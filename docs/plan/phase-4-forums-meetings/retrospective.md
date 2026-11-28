@@ -29,7 +29,7 @@
 - **CI green, including nightly and release stages:**
   - `ci` and `deploy-dev` are green on `master` (21786192).
   - The nightly had been red since 2026-11-18. The weekly `load` was red since 2026-11-22. Their causes are below, all fixed in #266.
-  - **The nightly and the load stage run green on `master` after #266 merges. Until then, #266's branch runs them by hand.**
+  - **On #266's branch, run by hand:** the `load` stage is green in all eight jobs. The nightly is green but for one intermittent dependency download in the Gatling smoke (below). Both run on `master` again after #266 merges.
 - **Test-plan coverage:**
   - Each epic's test plan is covered as its log records, with the folds noted there.
   - Gap: the quorum-rule fuzz target (above).
@@ -73,6 +73,15 @@
 | e2e (Firefox, WebKit, pseudo-locale, visual) | **Failed on 2026-11-28 09:51**; skipped on the hand run | The minutes reader's English baselines predated the "Decisions" menu item (E08 T6). Re-rendered in #266. The whole visual and pseudo projects (95 tests) pass against #266's build in the Playwright container. |
 | PIT | **Passed** (both runs on 2026-11-28) | 2026-11-19 and 2026-11-23 failed at start-up: Gradle did not resolve pitest's command-line artifacts from the lock state. This has not recurred and is recorded. |
 | Helm on kind, ZAP + Gatling smoke, e2e on Firefox/WebKit with ONLYOFFICE | Skipped on the hand run (no jar) | Green on 2026-11-28 09:51 and the days before, except the ZAP job once on 2026-11-27 |
+
+**On #266's branch, run by hand (2026-11-28/29):**
+- **`load` run 46163315791 (016d68a3): all eight jobs passed.** These include `committee-volume`, with the plan gate at 3,600 and 7,200, and `meeting-volume`, with the two classes in their own runs.
+- **Nightly run 46163312693 (016d68a3): every job passed but one.** Jazzer, Lighthouse, PIT, `build` (28 minutes against its new 50), the visual and pseudo-locale e2e, Helm on kind and ZAP passed. The Firefox and WebKit smoke failed in `committee-cycle.spec` at "Ends on". The run was at 22:34 in Dhaka, so the meeting ended the next day and the locator matched the checkbox too. That is the midnight locator #264 fixed.
+- **Nightly run 46169112143 (7ce78f30, with #264 merged):**
+  - `build`, Jazzer, Lighthouse, PIT, both e2e jobs (Firefox and WebKit smoke with ONLYOFFICE; visual and pseudo-locale) and Helm on kind passed.
+  - **ZAP passed (66 rules, no new warnings), but the Gatling smoke after it failed before starting.** Gradle did not resolve `:perf:gatlingCompileClasspath` artifacts "which are part of the dependency lock state".
+  - This is the same start-up failure PIT met on 2026-11-19 and 2026-11-23: an artifact that the read-only Gradle cache did not have, which then failed to download. It is intermittent; the same job passed on the two runs before.
+  - **Recorded as a follow-up**, not fixed here: a retry of the dependency download, or a warmed cache for `perf` and `pitest`.
 
 **Others:**
 - `deploy-dev` runs after each green `ci` on `master`. #261–#263 deployed to dev: run 46152170095 on 21786192. #263 has no other master-only workflow.
@@ -190,4 +199,5 @@
     - the release reads the agenda once per decision (2.0 s for 60 on a CI runner, within budget).
   - E07: `committee-escalation.spec` stops at "Mark as held" on the local stack. The race in `DecisionForm.tsx` was fixed in #264.
   - The demo tenant's earlier UTC rows on dev.
+  - CI: intermittent "did not resolve … dependency lock state" at the start of the nightly's PIT and Gatling smoke jobs (2026-11-19, 2026-11-23, 2026-11-29). Retry the download, or warm the cache for `perf` and `pitest`.
   - Phase 2's and Phase 1a's follow-ups as listed in STATUS.

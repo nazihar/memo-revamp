@@ -62,3 +62,8 @@ History of the phase, newest last. `STATUS.md` keeps only the current position.
   - `committee-cycle.spec` passed against dev (all fifteen legs).
   - 16 of the other 17 Phase 4 journey tests passed against dev. `action-items.spec`'s demo check found no BRC A2, because on dev the position Head of Credit Risk's holder has no clearance row, so the seeder refused the owner (`OWNER_NOT_CLEARED`).
   - Journey data is left on dev, noted in the retrospective and not deleted.
+- **#266's branch, run by hand:**
+  - `load` 46163315791: all eight jobs green.
+  - Nightly 46163312693: green except `committee-cycle.spec`'s midnight "Ends on" locator on Firefox and WebKit, which #264 fixed.
+  - Nightly 46169112143, with #264: green except the Gatling smoke's start-up, where Gradle did not resolve `perf` artifacts from the lock state. This is an intermittent download failure, as PIT met twice; recorded as a follow-up.
+  - #265, #266 and #267 are green on their latest heads, with `master` (#264) merged.

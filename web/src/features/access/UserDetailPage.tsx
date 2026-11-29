@@ -42,6 +42,7 @@ export function UserDetailPage({ userId }: { userId: string }) {
   const positionColumns: DataTableColumn<OrgUserPosition>[] = [
     {
       id: 'position',
+      phone: 'title',
       header: intl.formatMessage(am.colPosition),
       cell: ({ row }) => (
         <span>
@@ -73,6 +74,7 @@ export function UserDetailPage({ userId }: { userId: string }) {
   const grantColumns: DataTableColumn<Grant>[] = [
     {
       id: 'role',
+      phone: 'title',
       header: intl.formatMessage(am.colRole),
       cell: ({ row }) => (row.original.builtIn ? catalogueLabel(intl, row.original.builtIn) : row.original.roleName),
     },
@@ -84,6 +86,7 @@ export function UserDetailPage({ userId }: { userId: string }) {
     },
     {
       id: 'actions',
+      phone: 'actions',
       header: () => <span className="sr-only">{intl.formatMessage(am.colActions)}</span>,
       cell: ({ row }) => (
         <Button

@@ -44,6 +44,7 @@ export function MemoTypesPage() {
   const columns: DataTableColumn<MemoType>[] = [
     {
       id: 'name',
+      phone: 'title',
       header: intl.formatMessage(tm.colName),
       cell: ({ row }) => (
         <Link
@@ -67,6 +68,7 @@ export function MemoTypesPage() {
     { id: 'changes', header: intl.formatMessage(tm.colChanges), cell: ({ row }) => changes(row.original) },
     {
       id: 'status',
+      phone: 'badge',
       header: intl.formatMessage(tm.colStatus),
       cell: ({ row }) => (
         <Badge tone={row.original.active ? 'ok' : 'neutral'}>

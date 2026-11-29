@@ -77,8 +77,7 @@ const m = defineMessages({
 })
 
 // Messages with placeholders are typed (react-intl 12).
-const pm = defineMessages<{ showing: { from: number; to: number }; selected: { name: string } }>({
-  showing: { id: 'patterns.showing', defaultMessage: 'Rows {from}–{to}' },
+const pm = defineMessages<{ selected: { name: string } }>({
   selected: { id: 'patterns.selected', defaultMessage: 'Selected: {name}' },
 })
 
@@ -110,6 +109,7 @@ const USERS: DemoUser[] = Array.from({ length: 23 }, (_, i) => {
   }
 })
 
+/** A small batch, so the gallery's 23 users take Show more twice (the app's lists take 50, or 25 on phones). */
 const PAGE = 8
 
 /** Synthetic org units (data, not UI text). */
@@ -121,7 +121,7 @@ const PARENTS = [
 function ListSection() {
   const intl = useIntl()
   const [sorting, setSorting] = useState<SortingState>([])
-  const [cursor, setCursor] = useState(0)
+  const [shown, setShown] = useState(PAGE)
   const [filter, setFilter] = useState('')
   const rows = useMemo(() => {
     const q = filter.trim().toLowerCase()
@@ -131,11 +131,12 @@ function ListSection() {
     const key = sort.id as keyof DemoUser
     return [...filtered].sort((a, b) => a[key].localeCompare(b[key]) * (sort.desc ? -1 : 1))
   }, [filter, sorting])
-  const page = rows.slice(cursor, cursor + PAGE)
+  const page = rows.slice(0, shown)
   const columns: DataTableColumn<DemoUser>[] = [
     {
       id: 'name',
       accessorKey: 'name',
+      phone: 'title',
       header: intl.formatMessage(m.colName),
       cell: ({ row }) => (
         <div>
@@ -144,10 +145,11 @@ function ListSection() {
         </div>
       ),
     },
-    { id: 'role', accessorKey: 'role', header: intl.formatMessage(m.colRole) },
+    { id: 'role', accessorKey: 'role', phone: 'meta', header: intl.formatMessage(m.colRole) },
     {
       id: 'status',
       accessorKey: 'status',
+      phone: 'badge',
       header: intl.formatMessage(m.colStatus),
       cell: ({ row }) => <Badge tone={statusTone[row.original.status] ?? 'neutral'}>{row.original.status}</Badge>,
     },
@@ -179,7 +181,7 @@ function ListSection() {
               value={filter}
               onChange={(e) => {
                 setFilter(e.target.value)
-                setCursor(0)
+                setShown(PAGE)
               }}
             />
           )}
@@ -194,22 +196,15 @@ function ListSection() {
         sorting={sorting}
         onSortingChange={(s) => {
           setSorting(s)
-          setCursor(0)
+          setShown(PAGE)
         }}
         empty={<EmptyState title={intl.formatMessage(m.emptyTitle)} />}
-        paging={{
-          hasPrevious: cursor > 0,
-          hasNext: cursor + PAGE < rows.length,
-          onPrevious: () => {
-            setCursor(Math.max(0, cursor - PAGE))
+        more={{
+          hasMore: shown < rows.length,
+          loading: false,
+          onShowMore: () => {
+            setShown(shown + PAGE)
           },
-          onNext: () => {
-            setCursor(cursor + PAGE)
-          },
-          summary:
-            page.length > 0
-              ? intl.formatMessage(pm.showing, { from: cursor + 1, to: cursor + page.length })
-              : undefined,
         }}
       />
     </section>

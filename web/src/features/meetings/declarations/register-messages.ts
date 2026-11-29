@@ -50,7 +50,6 @@ export const gm = defineMessages({
   details: { id: 'declarations.register.details', defaultMessage: 'Details' },
   atMeeting: { id: 'declarations.register.atMeeting', defaultMessage: 'Declared during the meeting.' },
   empty: { id: 'declarations.register.empty', defaultMessage: 'No declarations match these filters.' },
-  loadMore: { id: 'declarations.register.loadMore', defaultMessage: 'Load more' },
   forbidden: {
     id: 'declarations.register.forbidden',
     defaultMessage:

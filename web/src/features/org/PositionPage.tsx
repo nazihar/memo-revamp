@@ -57,7 +57,12 @@ export function PositionPage({ positionId }: { positionId: string }) {
   )
 
   const columns: DataTableColumn<OrgAssignment>[] = [
-    { id: 'person', header: intl.formatMessage(om.colPerson), cell: ({ row }) => row.original.person.displayName },
+    {
+      id: 'person',
+      phone: 'title',
+      header: intl.formatMessage(om.colPerson),
+      cell: ({ row }) => row.original.person.displayName,
+    },
     {
       id: 'from',
       header: intl.formatMessage(om.colFrom),
@@ -73,6 +78,7 @@ export function PositionPage({ positionId }: { positionId: string }) {
     },
     {
       id: 'status',
+      phone: 'badge',
       header: intl.formatMessage(om.colStatus),
       cell: ({ row }) => {
         const p = phase(row.original, now)
@@ -81,6 +87,7 @@ export function PositionPage({ positionId }: { positionId: string }) {
     },
     {
       id: 'actions',
+      phone: 'actions',
       header: () => <span className="sr-only">{intl.formatMessage(om.colActions)}</span>,
       cell: ({ row }) =>
         canManage && row.original.status === 'ACTIVE' ? (

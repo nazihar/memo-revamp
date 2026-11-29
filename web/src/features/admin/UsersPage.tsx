@@ -1,9 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { MoreHorizontal, UserPlus } from 'lucide-react'
 import { useRef, useState, type SyntheticEvent } from 'react'
 import { defineMessages, useIntl, type NoMessageValues } from 'react-intl'
-import { listUsersOptions, listUsersQueryKey } from '@/api/generated/@tanstack/react-query.gen'
+import { listUsersInfiniteOptions, listUsersQueryKey } from '@/api/generated/@tanstack/react-query.gen'
 import {
   deactivateUser,
   inviteUser,
@@ -17,6 +17,7 @@ import { isProblem } from '@/api/http'
 import { useSession } from '@/features/auth/session'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
+import { useShowMore } from '@/components/page/use-show-more'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Badge, type Tone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -162,31 +163,30 @@ export function UsersPage() {
   const intl = useIntl()
   const [query, setQuery] = useState('')
   const [applied, setApplied] = useState<{ q?: string; status?: Status }>({})
-  const [cursors, setCursors] = useState<(string | undefined)[]>([undefined])
   const [statusFilter, setStatusFilter] = useState<Status | ''>('')
   const [inviting, setInviting] = useState(false)
-  const cursor = cursors[cursors.length - 1]
-  const list = useQuery(
-    listUsersOptions({
-      query: {
-        ...(applied.q ? { q: applied.q } : {}),
-        ...(applied.status ? { status: applied.status } : {}),
-        ...(cursor ? { cursor } : {}),
-        limit: 25,
-      },
-    }),
+  const list = useShowMore(
+    (limit) =>
+      listUsersInfiniteOptions({
+        query: {
+          ...(applied.q ? { q: applied.q } : {}),
+          ...(applied.status ? { status: applied.status } : {}),
+          limit,
+        },
+      }),
+    (page) => ({ items: page.items, next: page.nextCursor }),
   )
   const [pending, setPending] = useState<{ user: AdminUser; action: Action }>()
 
   const apply = (e: SyntheticEvent) => {
     e.preventDefault()
     setApplied({ ...(query.trim() ? { q: query.trim() } : {}), ...(statusFilter ? { status: statusFilter } : {}) })
-    setCursors([undefined])
   }
 
   const columns: DataTableColumn<AdminUser>[] = [
     {
       id: 'user',
+      phone: 'title',
       header: intl.formatMessage(m.colUser),
       cell: ({ row }) => (
         <div>
@@ -202,6 +202,7 @@ export function UsersPage() {
     },
     {
       id: 'status',
+      phone: 'badge',
       header: intl.formatMessage(m.colStatus),
       cell: ({ row }) => (
         <Badge tone={statusTone[row.original.status]}>{intl.formatMessage(m[row.original.status])}</Badge>
@@ -209,6 +210,7 @@ export function UsersPage() {
     },
     {
       id: 'mfa',
+      phone: 'hidden',
       header: intl.formatMessage(m.colMfa),
       cell: ({ row }) => intl.formatMessage(row.original.mfaEnrolled ? m.mfaOn : m.mfaOff),
     },
@@ -222,6 +224,7 @@ export function UsersPage() {
     },
     {
       id: 'actions',
+      phone: 'actions',
       header: () => <span className="sr-only">{intl.formatMessage(m.colActions)}</span>,
       cell: ({ row }) => (
         <RowActions
@@ -290,21 +293,9 @@ export function UsersPage() {
       <DataTable
         caption={intl.formatMessage(m.caption)}
         columns={columns}
-        rows={list.data?.items ?? []}
         getRowId={(u) => u.id}
-        state={list.isPending ? 'loading' : list.isError ? 'error' : 'ready'}
-        error={{ onRetry: () => void list.refetch() }}
+        {...list.table}
         empty={intl.formatMessage(m.empty)}
-        paging={{
-          hasPrevious: cursors.length > 1,
-          hasNext: !!list.data?.nextCursor,
-          onPrevious: () => {
-            setCursors(cursors.slice(0, -1))
-          },
-          onNext: () => {
-            if (list.data?.nextCursor) setCursors([...cursors, list.data.nextCursor])
-          },
-        }}
       />
       {pending ? (
         <ConfirmAction

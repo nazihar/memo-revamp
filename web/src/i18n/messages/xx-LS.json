@@ -21876,6 +21876,46 @@
       "value": "UnfollowSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "form.between": [
+    {
+      "type": 0,
+      "value": "Between "
+    },
+    {
+      "type": 1,
+      "value": "min"
+    },
+    {
+      "type": 0,
+      "value": " and "
+    },
+    {
+      "type": 1,
+      "value": "max"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "form.cancel": [
+    {
+      "type": 0,
+      "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "form.discard": [
+    {
+      "type": 0,
+      "value": "Discard changesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "form.failed": [
+    {
+      "type": 0,
+      "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "form.leave.cancel": [
     {
       "type": 0,
@@ -21898,6 +21938,18 @@
     {
       "type": 0,
       "value": "Leave without saving?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "form.notDone": [
+    {
+      "type": 0,
+      "value": "Not doneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "form.required": [
+    {
+      "type": 0,
+      "value": "Required.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "form.unsaved": [
@@ -54257,6 +54309,12 @@
       "value": "List pageSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "patterns.locked": [
+    {
+      "type": 0,
+      "value": "The unit is locked while its review is open.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "patterns.optional": [
     {
       "type": 0,
@@ -54619,12 +54677,6 @@
       "value": "RenameSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "patterns.required": [
-    {
-      "type": 0,
-      "value": "Enter a value.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "patterns.save": [
     {
       "type": 0,
@@ -54654,7 +54706,7 @@
   "patterns.simulate": [
     {
       "type": 0,
-      "value": "Code \"TAKEN\" simulates a server validation error.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Code \"TAKEN\" is refused on the field; \"LOCKED\" is refused for the whole form.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "patterns.states": [

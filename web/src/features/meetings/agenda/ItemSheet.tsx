@@ -13,7 +13,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Field } from '@/components/ui/field'
 import { Input, Select, Textarea } from '@/components/ui/form-controls'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/misc'
-import { FormDialog } from '@/features/forums/FormDialog'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { focusWhenGone, neighbours, paperMenuId, papersLeadId } from './focus'

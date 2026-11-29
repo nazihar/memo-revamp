@@ -15,7 +15,7 @@ import { Checkbox, Input, Select, Textarea } from '@/components/ui/form-controls
 import { useToast } from '@/components/ui/toast-context'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
-import { FormDialog } from './FormDialog'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { fm, fmt, fmv } from './messages'
 import { fieldProblems, refreshForums, refusalMessage, suggestKey, today } from './shared'
 

@@ -21,8 +21,32 @@ env:
   GITLEAKS_IMAGE: zricethezav/gitleaks:v8.30.1
 
 jobs:
+  # Docs-only pull requests (every changed file under docs/ or a Markdown file) skip the build, test, image and IaC
+  # jobs; the docs job then runs the secret scan itself. Pushes to master always run everything (deploy-dev follows).
+  changes:
+    name: changes (docs only?)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT" != pull_request ]; then echo code=true >> "$GITHUB_OUTPUT"; exit 0; fi
+          git fetch --no-tags --depth=1 origin "$BASE" "$HEAD"
+          others=$(git diff --name-only "$BASE" "$HEAD" | grep -vE '^docs/|.md$' || true)
+          if [ -n "$others" ]; then echo code=true >> "$GITHUB_OUTPUT"; else echo code=false >> "$GITHUB_OUTPUT"; fi
+          echo "Files outside docs and Markdown:"; echo "${others:-none}"
+
   backend:
     name: backend (build · tests · RLS · lint · SpotBugs · drift)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -66,6 +90,8 @@ jobs:
 
   web:
     name: web (lint · typecheck · unit · i18n + client drift · build)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -209,6 +235,8 @@ jobs:
 
   helm:
     name: IaC (Helm lint · schema · kubeconform · Ansible lint)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -231,10 +259,14 @@ jobs:
 
   docs:
     name: docs (ADR index · workflow lint)
+    needs: changes
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: gitleaks (docs-only pull requests; otherwise the security job scans)
+        if: needs.changes.outputs.code != 'true'
+        run: docker run --rm -v "$PWD:/repo" "$GITLEAKS_IMAGE" dir /repo --config /repo/.gitleaks.toml --redact --no-banner
       - run: node ci/check-adr-index.mjs
       - name: actionlint
         run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color

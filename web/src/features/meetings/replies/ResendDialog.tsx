@@ -6,7 +6,7 @@ import { resendMeetingInvitations } from '@/api/generated/sdk.gen'
 import type { InvitationsResponse, InviteeResponse } from '@/api/generated/types.gen'
 import { isProblem, PROBLEM } from '@/api/http'
 import { useToast } from '@/components/ui/toast-context'
-import { FormDialog } from '@/features/forums/FormDialog'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { rm, rmv } from './messages'
 

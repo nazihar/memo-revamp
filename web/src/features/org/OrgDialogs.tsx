@@ -1,82 +1,12 @@
-import { useState, type ReactNode, type SyntheticEvent } from 'react'
 import { useIntl } from 'react-intl'
 import type { OrgUnit } from '@/api/generated/types.gen'
-import { Button } from '@/components/ui/button'
-import { Dialog } from '@/components/ui/dialog'
-import { ComboboxSelect } from '@/components/ui/combobox'
-import { DatePicker } from '@/components/ui/date-picker'
-import { Field } from '@/components/ui/field'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Input } from '@/components/ui/form-controls'
-import { useToast } from '@/components/ui/toast-context'
+import { required, useAppForm } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { om, omv, orgProblemMessage, today } from './org-messages'
 import { PeoplePicker, type Picked } from './PeoplePicker'
 
-/**
- * A dialog with one form: [onSubmit] runs the change; a refusal is shown as a toast and keeps the dialog open, success
- * closes it. [valid] gates submission (the server checks again).
- */
-export function FormDialog({
-  title,
-  description,
-  submitLabel,
-  valid,
-  onSubmit,
-  onClose,
-  problemMessage,
-  children,
-}: {
-  title: string
-  description?: string
-  submitLabel: string
-  valid: boolean
-  onSubmit: () => Promise<unknown>
-  onClose: () => void
-  /** How a refusal reads; org refusals by default. */
-  problemMessage?: (error: unknown) => string
-  children: ReactNode
-}) {
-  const intl = useIntl()
-  const toast = useToast()
-  const [busy, setBusy] = useState(false)
-  const submit = async (e: SyntheticEvent) => {
-    e.preventDefault()
-    if (!valid || busy) return
-    setBusy(true)
-    try {
-      await onSubmit()
-      toast.show(intl.formatMessage(om.saved))
-      onClose()
-    } catch (error) {
-      toast.show(problemMessage ? problemMessage(error) : orgProblemMessage(intl, error), 'error')
-    } finally {
-      setBusy(false)
-    }
-  }
-  return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
-      title={title}
-      description={description}
-    >
-      <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
-        {children}
-        {/* On phones the action comes first, above Cancel (Rules §6). */}
-        <div className="flex justify-end gap-2 max-sm:flex-col-reverse">
-          <Button variant="outline" onClick={onClose}>
-            {intl.formatMessage(om.cancel)}
-          </Button>
-          <Button type="submit" disabled={!valid || busy}>
-            {submitLabel}
-          </Button>
-        </div>
-      </form>
-    </Dialog>
-  )
-}
+// Each dialog is the kit's FormDialog (redesign E02 T4): a missing field says "Required." under it; a refusal is the
+// "Not done" alert inside the dialog, which stays open with what was typed; success says "Saved." and closes it.
 
 /** Code and name of a new or renamed unit. */
 export function UnitFormDialog({
@@ -94,42 +24,28 @@ export function UnitFormDialog({
   onClose: () => void
 }) {
   const intl = useIntl()
-  const [code, setCode] = useState(initial?.code ?? '')
-  const [name, setName] = useState(initial?.name ?? '')
+  const form = useAppForm({ defaultValues: { name: initial?.name ?? '', code: initial?.code ?? '' } })
   return (
     <FormDialog
+      form={form}
       title={title}
       submitLabel={intl.formatMessage(om.save)}
-      valid={(!withCode || code.trim().length > 0) && name.trim().length > 0}
-      onSubmit={() => onSave({ code: code.trim(), name: name.trim() })}
+      saved={intl.formatMessage(om.saved)}
+      problemMessage={(error) => orgProblemMessage(intl, error)}
+      onSubmit={async ({ code, name }) => {
+        await onSave({ code: code.trim(), name: name.trim() })
+      }}
       onClose={onClose}
     >
-      <Field label={intl.formatMessage(om.name)} required>
-        {(p) => (
-          <Input
-            {...p}
-            value={name}
-            autoComplete="off"
-            onChange={(e) => {
-              setName(e.target.value)
-            }}
-          />
-        )}
-      </Field>
+      <form.AppField name="name" validators={{ onDynamic: required }}>
+        {(field) => <field.TextField label={intl.formatMessage(om.name)} required autoComplete="off" />}
+      </form.AppField>
       {withCode ? (
-        <Field label={intl.formatMessage(om.code)} required>
-          {(p) => (
-            <Input
-              {...p}
-              value={code}
-              autoComplete="off"
-              maxLength={30}
-              onChange={(e) => {
-                setCode(e.target.value)
-              }}
-            />
+        <form.AppField name="code" validators={{ onDynamic: required }}>
+          {(field) => (
+            <field.TextField label={intl.formatMessage(om.code)} required autoComplete="off" maxLength={30} />
           )}
-        </Field>
+        </form.AppField>
       ) : null}
     </FormDialog>
   )
@@ -162,25 +78,26 @@ export function MoveUnitDialog({
   const candidates = units
     .filter((u) => u.legalEntityId === unit.legalEntityId && !inSubtree.has(u.id) && u.id !== unit.parentId)
     .sort((a, b) => a.name.localeCompare(b.name))
-  const [parent, setParent] = useState('')
+  const form = useAppForm({ defaultValues: { parent: '' } })
   return (
     <FormDialog
+      form={form}
       title={intl.formatMessage(omv.moveTitle, { name: unit.name })}
       description={intl.formatMessage(om.moveLead)}
       submitLabel={intl.formatMessage(om.move)}
-      valid={parent !== ''}
-      onSubmit={() => onSave(parent)}
+      saved={intl.formatMessage(om.saved)}
+      problemMessage={(error) => orgProblemMessage(intl, error)}
+      onSubmit={async ({ parent }) => {
+        await onSave(parent)
+      }}
       onClose={onClose}
     >
-      <Field label={intl.formatMessage(om.newParent)} required>
-        {(p) => (
+      <form.AppField name="parent" validators={{ onDynamic: required }}>
+        {(field) => (
           // The organisation's own units, a growing list: a Combobox (redesign E02 T3, design §5).
-          <ComboboxSelect
-            {...p}
-            value={parent === '' ? null : parent}
-            onValueChange={(next) => {
-              setParent(next ?? '')
-            }}
+          <field.ComboboxField
+            label={intl.formatMessage(om.newParent)}
+            required
             options={candidates.map((u) => ({
               value: u.id,
               label: intl.formatMessage(omv.unitWithCode, { name: u.name, code: u.code }),
@@ -189,7 +106,7 @@ export function MoveUnitDialog({
             emptyText={intl.formatMessage(om.noUnits)}
           />
         )}
-      </Field>
+      </form.AppField>
     </FormDialog>
   )
 }
@@ -213,19 +130,24 @@ export function DateDialog({
   onSave: (date: string) => Promise<unknown>
   onClose: () => void
 }) {
-  const [date, setDate] = useState(initial ?? today())
+  const intl = useIntl()
+  const form = useAppForm({ defaultValues: { date: initial ?? today() } })
   return (
     <FormDialog
+      form={form}
       title={title}
       description={description}
       submitLabel={submitLabel}
-      valid={date !== ''}
-      onSubmit={() => onSave(date)}
+      saved={intl.formatMessage(om.saved)}
+      problemMessage={(error) => orgProblemMessage(intl, error)}
+      onSubmit={async ({ date }) => {
+        await onSave(date)
+      }}
       onClose={onClose}
     >
-      <Field label={label} required>
-        {(p) => <DatePicker {...p} value={date} onChange={setDate} />}
-      </Field>
+      <form.AppField name="date" validators={{ onDynamic: required }}>
+        {(field) => <field.DateField label={label} required />}
+      </form.AppField>
     </FormDialog>
   )
 }
@@ -243,46 +165,31 @@ export function PositionFormDialog({
   onClose: () => void
 }) {
   const intl = useIntl()
-  const [name, setName] = useState(initial?.title ?? '')
-  const [code, setCode] = useState(initial?.code ?? '')
-  const [head, setHead] = useState(initial?.head ?? false)
+  const form = useAppForm({
+    defaultValues: { title: initial?.title ?? '', code: initial?.code ?? '', head: initial?.head ?? false },
+  })
   return (
     <FormDialog
+      form={form}
       title={title}
       submitLabel={intl.formatMessage(om.save)}
-      valid={name.trim().length > 0}
-      onSubmit={() => onSave({ title: name.trim(), ...(code.trim() ? { code: code.trim() } : {}), head })}
+      saved={intl.formatMessage(om.saved)}
+      problemMessage={(error) => orgProblemMessage(intl, error)}
+      onSubmit={async (value) => {
+        const code = value.code.trim()
+        await onSave({ title: value.title.trim(), ...(code ? { code } : {}), head: value.head })
+      }}
       onClose={onClose}
     >
-      <Field label={intl.formatMessage(om.positionTitle)} required>
-        {(p) => (
-          <Input
-            {...p}
-            value={name}
-            autoComplete="off"
-            onChange={(e) => {
-              setName(e.target.value)
-            }}
-          />
-        )}
-      </Field>
-      <Field label={intl.formatMessage(om.positionCode)}>
-        {(p) => (
-          <Input
-            {...p}
-            value={code}
-            autoComplete="off"
-            maxLength={30}
-            onChange={(e) => {
-              setCode(e.target.value)
-            }}
-          />
-        )}
-      </Field>
-      <label className="flex items-center gap-2 text-sm">
-        <Checkbox checked={head} onCheckedChange={setHead} />
-        {intl.formatMessage(om.headOfUnit)}
-      </label>
+      <form.AppField name="title" validators={{ onDynamic: required }}>
+        {(field) => <field.TextField label={intl.formatMessage(om.positionTitle)} required autoComplete="off" />}
+      </form.AppField>
+      <form.AppField name="code">
+        {(field) => <field.TextField label={intl.formatMessage(om.positionCode)} autoComplete="off" maxLength={30} />}
+      </form.AppField>
+      <form.AppField name="head">
+        {(field) => <field.CheckboxField label={intl.formatMessage(om.headOfUnit)} />}
+      </form.AppField>
     </FormDialog>
   )
 }
@@ -307,24 +214,41 @@ export function PickAndDateDialog({
   onClose: () => void
 }) {
   const intl = useIntl()
-  const [picked, setPicked] = useState<Picked>()
-  const [from, setFrom] = useState(initial ?? today())
+  const form = useAppForm({ defaultValues: { picked: undefined as Picked | undefined, from: initial ?? today() } })
   return (
     <FormDialog
+      form={form}
       title={title}
       submitLabel={submitLabel}
-      valid={!!picked && from !== ''}
-      onSubmit={() => (picked ? onSave(picked, from) : Promise.resolve())}
+      saved={intl.formatMessage(om.saved)}
+      problemMessage={(error) => orgProblemMessage(intl, error)}
+      onSubmit={async ({ picked, from }) => {
+        if (picked) await onSave(picked, from)
+      }}
       onClose={onClose}
     >
-      <Field label={pickLabel} required>
-        {(p) => (
-          <PeoplePicker id={p.id} describedBy={p['aria-describedby']} kind={kind} value={picked} onChange={setPicked} />
+      <form.AppField name="picked" validators={{ onDynamic: required }}>
+        {(field) => (
+          <field.CustomField label={pickLabel} required>
+            {(p) => (
+              <PeoplePicker
+                id={p.id}
+                describedBy={p['aria-describedby']}
+                invalid={p['aria-invalid']}
+                kind={kind}
+                value={field.state.value}
+                onChange={(picked) => {
+                  field.handleChange(picked)
+                  field.handleBlur()
+                }}
+              />
+            )}
+          </field.CustomField>
         )}
-      </Field>
-      <Field label={intl.formatMessage(om.fromDate)} required>
-        {(p) => <DatePicker {...p} value={from} onChange={setFrom} />}
-      </Field>
+      </form.AppField>
+      <form.AppField name="from" validators={{ onDynamic: required }}>
+        {(field) => <field.DateField label={intl.formatMessage(om.fromDate)} required />}
+      </form.AppField>
     </FormDialog>
   )
 }

@@ -1,3 +1,4 @@
+import { useSelector } from '@tanstack/react-form'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
@@ -18,11 +19,12 @@ import { PageHeader } from '@/components/page/PageHeader'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { AlertDialog } from '@/components/ui/dialog'
+import { required, useAppForm } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { Field } from '@/components/ui/field'
 import { Select } from '@/components/ui/form-controls'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
-import { FormDialog } from '@/features/org/OrgDialogs'
 import { accessProblemMessage, am, catalogueLabel } from './access-messages'
 
 /** `/admin/users/$userId` (design E04 §13): a person's positions, role grants and clearance. */
@@ -165,8 +167,8 @@ function GrantDialog({ userId, onClose }: { userId: string; onClose: () => void 
   const withStepUp = useWithStepUp()
   const roles = useQuery(listRolesOptions())
   const units = useQuery(listOrgUnitsOptions())
-  const [roleId, setRoleId] = useState('')
-  const [scope, setScope] = useState('')
+  const form = useAppForm({ defaultValues: { roleId: '', scope: '' } })
+  const roleId = useSelector(form.store, (s) => s.values.roleId)
   const permissions = useQuery(listPermissionsOptions())
   const role = roles.data?.find((r) => r.id === roleId)
   const scopableKeys = new Set((permissions.data ?? []).filter((p) => p.scopable).map((p) => p.key))
@@ -174,15 +176,16 @@ function GrantDialog({ userId, onClose }: { userId: string; onClose: () => void 
   const choices = (roles.data ?? []).filter((r) => r.builtIn !== 'user')
   return (
     <FormDialog
+      form={form}
       title={intl.formatMessage(am.grantTitle)}
       submitLabel={intl.formatMessage(am.grant)}
-      valid={roleId !== ''}
+      saved={intl.formatMessage(am.saved)}
       problemMessage={(error) => accessProblemMessage(intl, error)}
-      onSubmit={async () => {
+      onSubmit={async (value) => {
         await withStepUp(() =>
           grantRole({
             path: { id: userId },
-            body: { roleId, ...(scopable && scope ? { scopeUnitId: scope } : {}) },
+            body: { roleId: value.roleId, ...(scopable && value.scope ? { scopeUnitId: value.scope } : {}) },
             throwOnError: true,
           }),
         )
@@ -190,43 +193,53 @@ function GrantDialog({ userId, onClose }: { userId: string; onClose: () => void 
       }}
       onClose={onClose}
     >
-      <Field label={intl.formatMessage(am.role)} required>
-        {(p) => (
-          <Select
-            {...p}
-            value={roleId}
-            onChange={(e) => {
-              setRoleId(e.target.value)
-            }}
-          >
-            <option value="" />
-            {choices.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.builtIn ? catalogueLabel(intl, r.builtIn, r.name) : r.name}
-              </option>
-            ))}
-          </Select>
+      <form.AppField name="roleId" validators={{ onDynamic: required }}>
+        {(field) => (
+          <field.CustomField label={intl.formatMessage(am.role)} required>
+            {(p) => (
+              <Select
+                {...p}
+                name={field.name}
+                value={field.state.value}
+                onChange={(e) => {
+                  field.handleChange(e.target.value)
+                }}
+              >
+                <option value="" />
+                {choices.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.builtIn ? catalogueLabel(intl, r.builtIn, r.name) : r.name}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </field.CustomField>
         )}
-      </Field>
-      <Field label={intl.formatMessage(am.scope)} hint={intl.formatMessage(am.scopeHint)}>
-        {(p) => (
-          <Select
-            {...p}
-            value={scope}
-            disabled={!scopable}
-            onChange={(e) => {
-              setScope(e.target.value)
-            }}
-          >
-            <option value="">{intl.formatMessage(am.wholeOrganisation)}</option>
-            {(units.data ?? []).map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.name}
-              </option>
-            ))}
-          </Select>
+      </form.AppField>
+      <form.AppField name="scope">
+        {(field) => (
+          <field.CustomField label={intl.formatMessage(am.scope)} hint={intl.formatMessage(am.scopeHint)}>
+            {(p) => (
+              <Select
+                {...p}
+                name={field.name}
+                value={field.state.value}
+                disabled={!scopable}
+                onChange={(e) => {
+                  field.handleChange(e.target.value)
+                }}
+              >
+                <option value="">{intl.formatMessage(am.wholeOrganisation)}</option>
+                {(units.data ?? []).map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.name}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </field.CustomField>
         )}
-      </Field>
+      </form.AppField>
     </FormDialog>
   )
 }

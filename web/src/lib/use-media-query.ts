@@ -27,3 +27,6 @@ export function useMediaQuery(query: string): boolean {
 export function usePhone(): boolean {
   return useMediaQuery(PHONE_QUERY)
 }
+
+/** Below 860 px the sidebar is a drawer (Rules §5; the `shell` breakpoint in index.css is the same width). */
+export const SHELL_DRAWER_QUERY = '(max-width: 859.98px)'

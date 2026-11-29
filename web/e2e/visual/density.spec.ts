@@ -45,8 +45,11 @@ test.describe('phone', () => {
     await app.visit('/patterns')
     expect(await smallTargets(page, 44)).toEqual([])
     // The navigation sheet too.
-    await page.getByRole('button', { name: 'Open menu' }).click()
-    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.getByRole('button', { name: 'Open navigation' }).click()
+    const sheet = page.getByRole('dialog')
+    await expect(sheet).toBeVisible()
+    // Measured once it has slid in: mid-slide, fractional offsets make a 44 px button read 43.99.
+    await expect.poll(async () => Math.round((await sheet.boundingBox())?.x ?? -1)).toBe(0)
     expect(await smallTargets(page, 44)).toEqual([])
   })
 

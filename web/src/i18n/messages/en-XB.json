@@ -102429,6 +102429,24 @@
       "value": "‬"
     }
   ],
+  "shell.back": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑɐɔʞ ʇo "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "shell.breadcrumb": [
     {
       "type": 0,
@@ -102437,6 +102455,20 @@
     {
       "type": 0,
       "value": "Ԑɹǝɐpɔɹnɯq"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "shell.closeNavigation": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅosǝ uɐʌıƃɐʇıou"
     },
     {
       "type": 0,
@@ -102457,14 +102489,14 @@
       "value": "‬"
     }
   ],
-  "shell.openMenu": [
+  "shell.openNavigation": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "Odǝu ɯǝun"
+      "value": "Odǝu uɐʌıƃɐʇıou"
     },
     {
       "type": 0,
@@ -102479,6 +102511,42 @@
     {
       "type": 0,
       "value": "Sʞıd ʇo ɯɐıu ɔouʇǝuʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "shell.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "app"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "shell.toggleNavigation": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥oƃƃʅǝ uɐʌıƃɐʇıou"
     },
     {
       "type": 0,

@@ -7,6 +7,7 @@ import { media } from '@/test/setup'
 import { Button } from './button'
 import { AlertDialog, Dialog, Sheet, type DialogSize } from './dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './dropdown-menu'
+import { focusLost } from './modal-layer'
 
 function DialogHarness({ size, side }: { size?: DialogSize; side?: 'start' | 'end' }) {
   const [open, setOpen] = useState(false)
@@ -512,5 +513,100 @@ describe('Dialog buttons (Rules §4)', () => {
     )
     expect((await screen.findByRole('button', { name: 'Rename' })).className.split(/\s+/)).toContain('min-h-9')
     expect(screen.getByRole('button', { name: 'Close' }).className.split(/\s+/)).toContain('size-8')
+  })
+})
+
+describe('focus after an action that removes its own opener (the agenda item sheet, E03 T9)', () => {
+  function Pack() {
+    const [papers, setPapers] = useState(['Credit proposal'])
+    const [confirming, setConfirming] = useState<string>()
+    const [removed, setRemoved] = useState(0)
+    const lead = useRef<HTMLParagraphElement>(null)
+    useEffect(() => {
+      if (removed > 0) lead.current?.focus()
+    }, [removed])
+    return (
+      <Dialog open onOpenChange={() => undefined} title="Item 3 papers">
+        <p ref={lead} tabIndex={-1}>
+          Papers in the order members see them.
+        </p>
+        {papers.map((paper) => (
+          <DropdownMenu key={paper}>
+            <DropdownMenuTrigger asChild>
+              <Button>{`Actions for the paper ${paper}`}</Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem
+                onSelect={() => {
+                  setConfirming(paper)
+                }}
+              >
+                Remove from the pack
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ))}
+        <AlertDialog
+          open={confirming !== undefined}
+          onOpenChange={(next) => {
+            if (!next) setConfirming(undefined)
+          }}
+          title="Remove it from the pack?"
+          description="It stays with the memo."
+          confirmLabel="Remove from the pack"
+          cancelLabel="Keep it"
+          destructive
+          onConfirm={() => {
+            setPapers((all) => all.filter((p) => p !== confirming))
+            setRemoved((n) => n + 1)
+          }}
+        />
+      </Dialog>
+    )
+  }
+
+  for (const how of ['pointer', 'keyboard'] as const) {
+    it(`leaves focus where the page puts it once the paper and its menu are gone (${how})`, async () => {
+      const user = userEvent.setup()
+      renderWithProviders(<Pack />)
+      const trigger = await screen.findByRole('button', { name: 'Actions for the paper Credit proposal' })
+      if (how === 'pointer') {
+        await user.click(trigger)
+        await user.click(await screen.findByRole('menuitem', { name: 'Remove from the pack' }))
+      } else {
+        trigger.focus()
+        await user.keyboard('{Enter}')
+        await screen.findByRole('menuitem', { name: 'Remove from the pack' })
+        await user.keyboard('{Enter}')
+      }
+      const confirm = await screen.findByRole('alertdialog', { name: 'Remove it from the pack?' })
+      await user.click(within(confirm).getByRole('button', { name: 'Remove from the pack' }))
+      await expectGone('alertdialog')
+      const lead = screen.getByText('Papers in the order members see them.')
+      await waitFor(() => {
+        expect(lead).toHaveFocus()
+      })
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      expect(lead).toHaveFocus()
+    })
+  }
+})
+
+describe('focusLost (ui/modal-layer)', () => {
+  it('counts the body, a removed element and an open modal’s own popup as lost; a control inside it as not', async () => {
+    renderWithProviders(
+      <Dialog open onOpenChange={() => undefined} title="Item 3">
+        <button type="button">Next paper</button>
+      </Dialog>,
+    )
+    const dialog = await screen.findByRole('dialog', { name: 'Item 3' })
+    const next = within(dialog).getByRole('button', { name: 'Next paper' })
+    next.focus()
+    expect(focusLost()).toBe(false)
+    dialog.focus()
+    expect(focusLost()).toBe(true)
+    next.blur()
+    ;(document.activeElement as HTMLElement | null)?.blur()
+    expect(focusLost()).toBe(true)
   })
 })

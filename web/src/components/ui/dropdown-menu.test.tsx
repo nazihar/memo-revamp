@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { expectNoA11yViolations, renderWithProviders } from '@/test/render'
 import { media } from '@/test/setup'
@@ -271,4 +271,95 @@ describe('ResponsiveMenu (a row’s ⋯ menu, Rules §9)', () => {
       expect(trigger).toHaveFocus()
     })
   })
+})
+
+describe('DropdownMenu: where focus goes as it closes', () => {
+  function Papers({ inDialog, how }: { inDialog: boolean; how: 'now' | 'effect' | 'remove' }) {
+    const [moved, setMoved] = useState(0)
+    const [shown, setShown] = useState(true)
+    const line = useRef<HTMLParagraphElement>(null)
+    useEffect(() => {
+      if (moved > 0) line.current?.focus()
+    }, [moved])
+    const menu = shown ? (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button>Actions for the paper</Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem
+            onSelect={() => {
+              if (how === 'now') line.current?.focus()
+              if (how === 'effect') setMoved((n) => n + 1)
+              if (how === 'remove') setShown(false)
+            }}
+          >
+            Put back in the pack
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ) : null
+    const body = (
+      <>
+        <p ref={line} tabIndex={-1}>
+          Papers in the order members see them.
+        </p>
+        {menu}
+        <button type="button">Next</button>
+      </>
+    )
+    return inDialog ? (
+      <Dialog open onOpenChange={() => undefined} title="Item 3">
+        {body}
+      </Dialog>
+    ) : (
+      body
+    )
+  }
+
+  for (const inDialog of [false, true]) {
+    const where = inDialog ? 'inside a dialog' : 'on the page'
+    it(`${where}: Escape gives focus back to the menu's button`, async () => {
+      const user = userEvent.setup()
+      renderWithProviders(<Papers inDialog={inDialog} how="now" />)
+      const trigger = await screen.findByRole('button', { name: 'Actions for the paper' })
+      await user.click(trigger)
+      await screen.findByRole('menuitem', { name: 'Put back in the pack' })
+      await user.keyboard('{Escape}')
+      await waitFor(() => {
+        expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+      })
+      await waitFor(() => {
+        expect(trigger).toHaveFocus()
+      })
+    })
+
+    for (const how of ['now', 'effect'] as const) {
+      it(`${where}: an item that moves focus (${how === 'now' ? 'in its handler' : 'in an effect'}) keeps it there`, async () => {
+        const user = userEvent.setup()
+        renderWithProviders(<Papers inDialog={inDialog} how={how} />)
+        await user.click(await screen.findByRole('button', { name: 'Actions for the paper' }))
+        await user.click(await screen.findByRole('menuitem', { name: 'Put back in the pack' }))
+        const line = screen.getByText('Papers in the order members see them.')
+        await waitFor(() => {
+          expect(line).toHaveFocus()
+        })
+        // Base UI's own return of focus comes a moment later; it must not take focus back.
+        await new Promise((resolve) => setTimeout(resolve, 100))
+        expect(line).toHaveFocus()
+      })
+    }
+
+    it(`${where}: when the menu's button goes with its row, focus is not forced anywhere`, async () => {
+      const user = userEvent.setup()
+      renderWithProviders(<Papers inDialog={inDialog} how="remove" />)
+      await user.click(await screen.findByRole('button', { name: 'Actions for the paper' }))
+      await user.click(await screen.findByRole('menuitem', { name: 'Put back in the pack' }))
+      await waitFor(() => {
+        expect(screen.queryByRole('button', { name: 'Actions for the paper', hidden: true })).toBeNull()
+      })
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      expect(screen.queryByRole('menu')).toBeNull()
+    })
+  }
 })

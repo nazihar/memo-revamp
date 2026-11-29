@@ -1,3 +1,5 @@
+import { focusLost } from '@/components/ui/modal-layer'
+
 /** How long, and how often, the builder waits for a removed row to leave the page (ms). */
 const WAIT_FOR = 3_000
 const WAIT_EVERY = 50
@@ -31,9 +33,7 @@ export function focusWhenGone(goneId: string, candidates: string[], fallbackId: 
     waited += WAIT_EVERY
     if (!document.getElementById(goneId)) {
       window.clearInterval(timer)
-      const active = document.activeElement
-      const lost = !active || active === document.body || !active.isConnected
-      if (!lost) return
+      if (!focusLost()) return
       const target = [...candidates, fallbackId].map((id) => document.getElementById(id)).find((el) => el !== null)
       target?.focus()
     } else if (waited >= WAIT_FOR) {

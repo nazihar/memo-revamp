@@ -10,9 +10,12 @@
 // - A radio item closes the menu when chosen, as Radix's did (Base UI keeps it open by default).
 // Keyboard: Enter, Space or ArrowDown opens, arrows move, Escape closes and focus goes back to the trigger.
 import { Menu as MenuPrimitive } from '@base-ui/react/menu'
-import { Children, isValidElement, useContext, useRef, type ComponentProps, type ReactNode } from 'react'
+import { Children, createContext, isValidElement, useContext, useRef, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { ModalLayer } from './modal-layer'
+
+/** Where an item's handler moved focus, for the menu to put it back there once it has closed (DropdownMenuContent). */
+const FocusAsked = createContext<(element: HTMLElement) => void>(() => undefined)
 
 /** The element `asChild` passes to Base UI's `render`, or the `render` given. */
 function renderOf(asChild: boolean | undefined, children: ReactNode, render: unknown) {
@@ -61,44 +64,74 @@ export function DropdownMenuContent({
   // Inside a modal the menu renders into it (ModalLayer). It fades in but not out: a closing menu stays mounted while
   // it fades, and Escape right after choosing an item that opens a dialog must reach that dialog (E03 T9).
   const layer = useContext(ModalLayer)
-  // Inside a modal, Base UI's dialog takes focus to its own popup a moment after the closing menu has given it back to
-  // its button. For a short while after the menu closes, the button takes it again whenever the popup gets it.
-  const popup = useRef<HTMLDivElement>(null)
-  const backToTrigger = () => {
-    const id = popup.current?.getAttribute('aria-labelledby')
-    const trigger = id ? document.getElementById(id) : null
-    if (!layer || !trigger) return true
-    const keep = (event: FocusEvent) => {
-      if (event.target === layer && trigger.isConnected) trigger.focus({ preventScroll: true })
+  // Where focus goes as the menu closes (Escape, a click outside, an item chosen):
+  // - Where the page put it, if the chosen item's handler moved it (the agenda builder's "Papers in the order members
+  //   see them."), or if the menu's button is gone with its row.
+  // - Otherwise to the menu's button, at once. Base UI would do it a moment later, after the page's own effects, and so
+  //   take focus back from a page that moves it as the menu closes; so it is told to leave focus alone.
+  // - Inside a modal, Base UI's dialog takes focus to its own popup a moment after that; for a short while after the menu
+  //   closes, the button takes it again whenever the dialog's popup gets it.
+  const popup = useRef<HTMLDivElement | null>(null)
+  const triggerId = useRef<string | null>(null)
+  const attach = (node: HTMLDivElement | null) => {
+    popup.current = node
+    if (node) triggerId.current = node.getAttribute('aria-labelledby')
+  }
+  const chosen = useRef<HTMLElement | null>(null)
+  const ask = (element: HTMLElement) => {
+    chosen.current = element
+  }
+  const finalFocus = () => {
+    const trigger = triggerId.current ? document.getElementById(triggerId.current) : null
+    const active = document.activeElement
+    const moved =
+      active instanceof HTMLElement &&
+      active !== document.body &&
+      active !== layer &&
+      !popup.current?.contains(active) &&
+      !active.hasAttribute('data-base-ui-focus-guard')
+    // The element an item's handler focused while the menu was open, which the open menu took focus back from.
+    const asked = chosen.current?.isConnected ? chosen.current : null
+    chosen.current = null
+    if (moved) return false
+    const target = asked ?? (trigger?.isConnected ? trigger : null)
+    if (!target) return false
+    target.focus({ preventScroll: true })
+    if (layer) {
+      const keep = (event: FocusEvent) => {
+        if (event.target === layer && target.isConnected) target.focus({ preventScroll: true })
+      }
+      layer.addEventListener('focusin', keep)
+      window.setTimeout(() => {
+        layer.removeEventListener('focusin', keep)
+      }, 400)
     }
-    layer.addEventListener('focusin', keep)
-    window.setTimeout(() => {
-      layer.removeEventListener('focusin', keep)
-    }, 400)
-    return true
+    return false
   }
   return (
-    <MenuPrimitive.Portal container={layer ?? undefined}>
-      <MenuPrimitive.Positioner
-        className="isolate z-50 outline-none"
-        align={align}
-        alignOffset={alignOffset}
-        side={side}
-        sideOffset={sideOffset}
-      >
-        <MenuPrimitive.Popup
-          data-slot="dropdown-menu-content"
-          ref={popup}
-          {...(layer ? { finalFocus: backToTrigger } : {})}
-          className={cn(
-            'max-h-(--available-height) min-w-40 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-card p-1 text-card-foreground shadow-md outline-none',
-            'transition-opacity duration-100 data-starting-style:opacity-0',
-            className,
-          )}
-          {...props}
-        />
-      </MenuPrimitive.Positioner>
-    </MenuPrimitive.Portal>
+    <FocusAsked.Provider value={ask}>
+      <MenuPrimitive.Portal container={layer ?? undefined}>
+        <MenuPrimitive.Positioner
+          className="isolate z-50 outline-none"
+          align={align}
+          alignOffset={alignOffset}
+          side={side}
+          sideOffset={sideOffset}
+        >
+          <MenuPrimitive.Popup
+            data-slot="dropdown-menu-content"
+            ref={attach}
+            finalFocus={finalFocus}
+            className={cn(
+              'max-h-(--available-height) min-w-40 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-card p-1 text-card-foreground shadow-md outline-none',
+              'transition-opacity duration-100 data-starting-style:opacity-0',
+              className,
+            )}
+            {...props}
+          />
+        </MenuPrimitive.Positioner>
+      </MenuPrimitive.Portal>
+    </FocusAsked.Provider>
   )
 }
 
@@ -138,6 +171,7 @@ export function DropdownMenuItem({
   variant?: 'default' | 'destructive'
 }) {
   const parts = renderOf(asChild, children, render)
+  const ask = useContext(FocusAsked)
   return (
     <MenuPrimitive.Item
       data-slot="dropdown-menu-item"
@@ -147,7 +181,11 @@ export function DropdownMenuItem({
       onClick={(event) => {
         onClick?.(event)
         if (!onSelect) return
+        const before = document.activeElement
         onSelect(event.nativeEvent)
+        // A handler that focuses something on the page asks for focus to go there once the menu has closed.
+        const after = document.activeElement
+        if (after !== before && after instanceof HTMLElement && !after.closest('[role="menu"]')) ask(after)
         if (event.nativeEvent.defaultPrevented) event.preventBaseUIHandler()
       }}
       {...props}

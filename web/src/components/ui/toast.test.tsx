@@ -66,6 +66,9 @@ describe('Toast (Base UI behind useToast)', () => {
     await user.click(screen.getByRole('button', { name: 'save' }))
     const toast = await within(region).findByRole('group', { name: 'Saved.' })
     expect(toast).toHaveAttribute('data-tone', 'success')
+    // Its words are a line of text, not a heading: a toast must not add to the page's outline (Base UI renders an h2).
+    expect(within(region).queryByRole('heading')).toBeNull()
+    expect(toast.querySelector('p')).toHaveTextContent('Saved.')
     // A toast is not a dialog: a page that checks no dialog is left open after it closes one still finds none.
     expect(screen.queryByRole('dialog')).toBeNull()
     await user.click(screen.getByRole('button', { name: 'fail' }))

@@ -54,7 +54,8 @@ function ToastList() {
             aria-hidden="true"
             className={cn('size-4 shrink-0', error ? 'text-status-danger-fg' : 'text-status-ok-fg')}
           />
-          <ToastPrimitive.Title className="min-w-0 flex-1 text-sm text-foreground" />
+          {/* A line of text, not a heading (Base UI renders an h2): a toast must not add to the page outline. */}
+          <ToastPrimitive.Title render={<p />} className="min-w-0 flex-1 text-sm text-foreground" />
         </ToastPrimitive.Content>
       </ToastPrimitive.Root>
     )

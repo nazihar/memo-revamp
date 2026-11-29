@@ -7,3 +7,15 @@ import { createContext } from 'react'
  * part of the page Base UI hides from assistive technology.
  */
 export const ModalLayer = createContext<HTMLElement | null>(null)
+
+/**
+ * Whether focus is nowhere a person put it: on the body, on an element no longer in the page, or on an open modal's
+ * popup itself. Base UI moves focus to the popup when the focused control inside it is removed (a row the action
+ * deleted), where the native `<dialog>` left it on the body; a page that puts focus somewhere sensible once a row has
+ * gone checks this rather than `document.body` alone.
+ */
+export function focusLost(): boolean {
+  const active = document.activeElement
+  if (!active || active === document.body || !active.isConnected) return true
+  return active.matches('[data-slot="dialog"], [data-slot="alert-dialog"], [data-slot="sheet"]')
+}

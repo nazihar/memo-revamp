@@ -100,7 +100,8 @@ function useModal(open: boolean, onOpenChange: (open: boolean) => void) {
     // <dialog> surfaces did, and Base UI is told to leave it.
     finalFocus: (closeType: string) => {
       if (movedAway(layer)) return false
-      if (!returnTo?.isConnected) return true
+      // The opener went (a row removed by the action): the page says where focus goes, as with the <dialog> surfaces.
+      if (!returnTo?.isConnected) return false
       returnTo.focus({ preventScroll: true, ...(closeType === 'keyboard' ? { focusVisible: true } : {}) })
       return false
     },

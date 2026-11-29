@@ -11,7 +11,9 @@ export async function chooseMemoType(page: Page, name: string) {
   // Wait for the loaded types: a list, or at least one choice (an empty group means they are still loading).
   await expect(list.or(choices.getByRole('radio').first())).toBeVisible()
   if (await list.isVisible()) {
-    await list.selectOption({ label: name })
+    // A Combobox (redesign E02 T6a): open it, then choose the type.
+    await list.click()
+    await page.getByRole('option', { name, exact: true }).click()
   } else {
     await choices
       .locator('label')

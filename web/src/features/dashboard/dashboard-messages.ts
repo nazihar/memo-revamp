@@ -10,6 +10,8 @@ export const dm = defineMessages({
   },
   scope: { id: 'dashboard.scope', defaultMessage: 'Scope' },
   scopeMe: { id: 'dashboard.scope.me', defaultMessage: 'Me' },
+  searchScope: { id: 'dashboard.scope.search', defaultMessage: 'Search units' },
+  noScope: { id: 'dashboard.scope.none', defaultMessage: 'No units found.' },
   period: { id: 'dashboard.period', defaultMessage: 'Period' },
   forbidden: {
     id: 'dashboard.forbidden',

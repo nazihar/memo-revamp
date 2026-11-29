@@ -42,6 +42,8 @@ export const im = defineMessages({
 
   filterTeam: { id: 'inbox.team.filter.team', defaultMessage: 'Team' },
   filterAllTeams: { id: 'inbox.team.filter.allTeams', defaultMessage: 'All the units I oversee' },
+  searchTeams: { id: 'inbox.team.filter.search', defaultMessage: 'Search units' },
+  noTeams: { id: 'inbox.team.filter.none', defaultMessage: 'No units found.' },
   filterStatus: { id: 'inbox.team.filter.status', defaultMessage: 'Status' },
   statusPending: { id: 'inbox.team.status.pending', defaultMessage: 'Pending' },
   statusOverdue: { id: 'inbox.team.status.overdue', defaultMessage: 'Overdue' },

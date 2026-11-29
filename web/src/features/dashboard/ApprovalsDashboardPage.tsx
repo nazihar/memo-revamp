@@ -8,7 +8,8 @@ import { isProblem } from '@/api/http'
 import { PageHeader } from '@/components/page/PageHeader'
 import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
-import { Select } from '@/components/ui/form-controls'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { SimpleSelect } from '@/components/ui/select'
 import { AgeChart, ChartLegend, CycleChart, PersonChart, ThroughputChart } from './charts'
 import { dm, dmv } from './dashboard-messages'
 import { DataTableOf, Figure } from './Figure'
@@ -58,37 +59,30 @@ export function ApprovalsDashboardPage({ search }: { search: DashboardSearch }) 
           <label htmlFor="dashboard-scope" className="text-sm font-medium">
             {intl.formatMessage(dm.scope)}
           </label>
-          <Select
+          {/* Me and the units the viewer may see, a growing list: a Combobox (redesign E02 T3, design §5). */}
+          <ComboboxSelect
             id="dashboard-scope"
             value={scope}
-            onChange={(e) => {
-              go({ scope: e.target.value, weeks })
+            onValueChange={(next) => {
+              if (next !== null) go({ scope: next, weeks })
             }}
-          >
-            {choices.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </Select>
+            options={choices}
+            searchLabel={intl.formatMessage(dm.searchScope)}
+            emptyText={intl.formatMessage(dm.noScope)}
+          />
         </div>
         <div className="flex min-w-44 flex-col gap-1.5">
           <label htmlFor="dashboard-period" className="text-sm font-medium">
             {intl.formatMessage(dm.period)}
           </label>
-          <Select
+          <SimpleSelect
             id="dashboard-period"
             value={String(weeks)}
-            onChange={(e) => {
-              go({ scope, weeks: PERIODS.find((w) => w === Number(e.target.value)) ?? 12 })
+            onValueChange={(next) => {
+              go({ scope, weeks: PERIODS.find((w) => w === Number(next)) ?? 12 })
             }}
-          >
-            {PERIODS.map((w) => (
-              <option key={w} value={w}>
-                {intl.formatMessage(dmv.weeks, { count: w })}
-              </option>
-            ))}
-          </Select>
+            options={PERIODS.map((w) => ({ value: String(w), label: intl.formatMessage(dmv.weeks, { count: w }) }))}
+          />
         </div>
       </div>
       {dashboard.isPending ? (

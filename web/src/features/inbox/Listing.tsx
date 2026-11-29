@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
 import { cn } from '@/lib/utils'
 import { mm } from '@/features/memo/memo-messages'
 import { imv } from './inbox-messages'
@@ -75,9 +75,7 @@ export function SelectableItem({
         <Checkbox
           aria-label={intl.formatMessage(imv.selectItem, { name })}
           checked={checked}
-          onChange={(e) => {
-            onChange(e.target.checked)
-          }}
+          onCheckedChange={onChange}
         />
       </label>
       <div className="min-w-0 flex-1">{children}</div>

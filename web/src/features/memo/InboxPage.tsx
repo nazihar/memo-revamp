@@ -8,7 +8,8 @@ import { PageHeader } from '@/components/page/PageHeader'
 import { EmptyState, LoadingState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Select } from '@/components/ui/form-controls'
+import { SimpleSelect } from '@/components/ui/select'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { myActionsTabLabel, useMyActionCounts } from '@/features/actions/my-actions'
 import { MyActions } from '@/features/actions/MyActions'
 import { useBulk, useSelection, type BulkAction } from '@/features/inbox/bulk'
@@ -71,75 +72,63 @@ export function InboxPage({ search }: { search: InboxSearch }) {
           </Button>
         }
       />
-      <div role="tablist" aria-label={intl.formatMessage(mm.inboxTitle)} className="mb-4 flex flex-wrap gap-1 border-b">
-        {tabs.map((t) => (
-          <button
-            key={t}
-            type="button"
-            role="tab"
-            id={`inbox-tab-${t}`}
-            aria-selected={t === tab}
-            aria-controls="inbox-panel"
-            tabIndex={t === tab ? 0 : -1}
-            onClick={() => {
-              go({ tab: t })
-            }}
-            className={cn(
-              '-mb-px min-h-11 border-b-2 px-3 text-sm',
-              t === tab
-                ? 'border-primary font-semibold'
-                : 'border-transparent text-muted-foreground hover:text-foreground',
-            )}
-          >
-            {t === 'actions' ? myActionsTabLabel(intl, actions.counts) : intl.formatMessage(tabLabel[t])}
-          </button>
-        ))}
-      </div>
-      <div
-        role="tabpanel"
-        id="inbox-panel"
-        aria-labelledby={tabs.includes(tab) ? `inbox-tab-${tab}` : undefined}
-        aria-label={tabs.includes(tab) ? undefined : intl.formatMessage(im.tabTeam)}
+      {/* The kit's Tabs (redesign E02 T6a). Each tab is an address, so the arrow keys move and Enter or Space opens:
+          choosing on focus would load every list the arrows pass. */}
+      <Tabs
+        value={tab}
+        onValueChange={(next: InboxTab) => {
+          go({ tab: next })
+        }}
+        className="gap-4"
       >
-        {tab === 'tasks' ? (
-          <TaskList
-            sort={search.sort}
-            onSort={(sort) => {
-              go({ tab: 'tasks', ...(sort === 'due' ? { sort } : {}) })
-            }}
-          />
-        ) : tab === 'actions' ? (
-          <MyActions
-            list={search.list ?? 'mine'}
-            onList={(list) => {
-              go({ tab: 'actions', ...(list === 'mine' ? {} : { list }) })
-            }}
-          />
-        ) : tab === 'watching' ? (
-          <WatchingList />
-        ) : tab === 'team' ? (
-          team.pending ? (
-            <LoadingState />
-          ) : team.visible ? (
-            <TeamList
-              units={team.units}
-              unit={search.unit}
-              status={search.status ?? 'pending'}
-              onFilters={({ unit, status }) => {
-                go({
-                  tab: 'team',
-                  ...(unit ? { unit } : {}),
-                  ...(status === 'overdue' ? { status } : {}),
-                })
+        <TabsList aria-label={intl.formatMessage(mm.inboxTitle)} activateOnFocus={false}>
+          {tabs.map((t) => (
+            <TabsTrigger key={t} value={t}>
+              {t === 'actions' ? myActionsTabLabel(intl, actions.counts) : intl.formatMessage(tabLabel[t])}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent value={tab} aria-label={tabs.includes(tab) ? undefined : intl.formatMessage(im.tabTeam)}>
+          {tab === 'tasks' ? (
+            <TaskList
+              sort={search.sort}
+              onSort={(sort) => {
+                go({ tab: 'tasks', ...(sort === 'due' ? { sort } : {}) })
               }}
             />
+          ) : tab === 'actions' ? (
+            <MyActions
+              list={search.list ?? 'mine'}
+              onList={(list) => {
+                go({ tab: 'actions', ...(list === 'mine' ? {} : { list }) })
+              }}
+            />
+          ) : tab === 'watching' ? (
+            <WatchingList />
+          ) : tab === 'team' ? (
+            team.pending ? (
+              <LoadingState />
+            ) : team.visible ? (
+              <TeamList
+                units={team.units}
+                unit={search.unit}
+                status={search.status ?? 'pending'}
+                onFilters={({ unit, status }) => {
+                  go({
+                    tab: 'team',
+                    ...(unit ? { unit } : {}),
+                    ...(status === 'overdue' ? { status } : {}),
+                  })
+                }}
+              />
+            ) : (
+              <EmptyState title={intl.formatMessage(im.noTeam)} />
+            )
           ) : (
-            <EmptyState title={intl.formatMessage(im.noTeam)} />
-          )
-        ) : (
-          <BoxList box={tab} />
-        )}
-      </div>
+            <BoxList box={tab} />
+          )}
+        </TabsContent>
+      </Tabs>
     </section>
   )
 }
@@ -178,23 +167,21 @@ function TaskList({ sort, onSort }: { sort?: 'due'; onSort: (sort: 'assigned' | 
         <label htmlFor="inbox-sort" className="text-sm font-medium">
           {intl.formatMessage(im.sort)}
         </label>
-        <Select
+        <SimpleSelect<'assigned' | 'due'>
           id="inbox-sort"
           className="w-auto"
           value={sort ?? 'assigned'}
-          onChange={(e) => {
-            onSort(e.target.value === 'due' ? 'due' : 'assigned')
-          }}
-        >
-          <option value="assigned">{intl.formatMessage(im.sortAssigned)}</option>
-          <option value="due">{intl.formatMessage(im.sortDue)}</option>
-        </Select>
+          onValueChange={onSort}
+          options={[
+            { value: 'assigned', label: intl.formatMessage(im.sortAssigned) },
+            { value: 'due', label: intl.formatMessage(im.sortDue) },
+          ]}
+        />
       </div>
       <BulkResults run={bulk.run} onDismiss={bulk.dismiss} />
       <BulkBar count={selection.selected.length} onClear={selection.clear}>
         <Button
           variant="outline"
-          className="min-h-11"
           disabled={bulk.busy}
           onClick={() => {
             act('CLAIM')
@@ -204,7 +191,6 @@ function TaskList({ sort, onSort }: { sort?: 'due'; onSort: (sort: 'assigned' | 
         </Button>
         <Button
           variant="outline"
-          className="min-h-11"
           disabled={bulk.busy}
           onClick={() => {
             act('RELEASE')
@@ -212,7 +198,7 @@ function TaskList({ sort, onSort }: { sort?: 'due'; onSort: (sort: 'assigned' | 
         >
           {intl.formatMessage(im.release)}
         </Button>
-        <Button variant="outline" className="min-h-11" disabled={bulk.busy} onClick={watch}>
+        <Button variant="outline" disabled={bulk.busy} onClick={watch}>
           {intl.formatMessage(im.watch)}
         </Button>
       </BulkBar>

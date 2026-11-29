@@ -61,6 +61,7 @@ export function DoaPreviewDialog({ memoId, onClose }: { memoId: string; onClose:
         if (!open) onClose()
       }}
       title={intl.formatMessage(mm.doaPreviewTitle)}
+      size="list"
       footer={
         <Button variant="outline" onClick={onClose}>
           {intl.formatMessage(mm.close)}

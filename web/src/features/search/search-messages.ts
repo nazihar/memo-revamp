@@ -67,7 +67,7 @@ export const sm = defineMessages({
   foundNoteAnyone: { id: 'search.foundIn.noteAnyone', defaultMessage: 'Found in: a note' },
   foundDocument: { id: 'search.foundIn.document', defaultMessage: 'Found in: the document' },
   foundAttachmentAny: { id: 'search.foundIn.attachmentAny', defaultMessage: 'Found in: an attachment' },
-  loadMore: { id: 'search.loadMore', defaultMessage: 'Load more' },
+  loadMore: { id: 'search.loadMore', defaultMessage: 'Show more' },
   empty: {
     id: 'search.empty',
     defaultMessage: 'No memos match. Check the spelling, remove filters, or search all of the memo’s text.',

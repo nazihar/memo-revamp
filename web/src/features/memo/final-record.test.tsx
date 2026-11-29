@@ -120,7 +120,10 @@ describe('final record', () => {
     await user.click(await screen.findByRole('button', { name: 'Make a new version' }))
     const dialog = await screen.findByRole('dialog', { name: 'Make a new version of the final record' })
     const make = within(dialog).getByRole('button', { name: 'Make version 3' })
-    expect(make).toBeDisabled()
+    // Never disabled for a mistake (redesign E02 T4): an empty reason says so under the field.
+    await user.click(make)
+    expect(within(dialog).getByText('Required.')).toBeInTheDocument()
+    expect(body).toBeUndefined()
     await user.type(within(dialog).getByLabelText(/Reason/), 'The converter lost a table.')
     await user.click(make)
     await vi.waitFor(() => {

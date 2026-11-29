@@ -1,18 +1,18 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useState, type SyntheticEvent } from 'react'
-import { useIntl, type MessageDescriptor } from 'react-intl'
+import { useIntl } from 'react-intl'
 import { listSavedSearchesQueryKey } from '@/api/generated/@tanstack/react-query.gen'
 import { createSavedSearch } from '@/api/generated/sdk.gen'
-import { Button } from '@/components/ui/button'
-import { Dialog } from '@/components/ui/dialog'
-import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/form-controls'
+import { useAppForm } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { sm } from './search-messages'
 import { criteriaOf, type SearchParams } from './search-params'
 import { saveProblem } from './search-problems'
 
-/** A dialog that asks for a saved search's name; refusals (the limit, a bad name) show at the field. */
+/**
+ * A dialog that asks for a saved search's name (the kit's FormDialog, redesign E02 T6a); refusals (the limit, a bad
+ * name) show at the field.
+ */
 export function NameDialog({
   title,
   initial = '',
@@ -29,60 +29,35 @@ export function NameDialog({
   onClose: () => void
 }) {
   const intl = useIntl()
-  const [name, setName] = useState(initial)
-  const [error, setError] = useState<MessageDescriptor>()
-  const [busy, setBusy] = useState(false)
-  const submit = async (e: SyntheticEvent) => {
-    e.preventDefault()
-    if (busy) return
-    if (!name.trim()) {
-      setError(sm.nameRequired)
-      return
-    }
-    setBusy(true)
-    try {
-      await onSave(name.trim())
-      onClose()
-    } catch (problem) {
-      setError(saveProblem(problem))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const form = useAppForm({ defaultValues: { name: initial } })
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
+    <FormDialog
+      form={form}
       title={title}
+      submitLabel={submitLabel}
+      cancelLabel={intl.formatMessage(sm.cancel)}
+      problemMessage={(problem) => ({ fields: { name: intl.formatMessage(saveProblem(problem)) } })}
+      onSubmit={async ({ name }) => {
+        await onSave(name.trim())
+        onClose()
+      }}
+      onClose={onClose}
     >
-      <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
-        <Field label={intl.formatMessage(sm.name)} required hint={hint} error={error && intl.formatMessage(error)}>
-          {(p) => (
-            <Input
-              {...p}
-              name="name"
-              value={name}
-              maxLength={200}
-              autoComplete="off"
-              onChange={(e) => {
-                setName(e.target.value)
-                setError(undefined)
-              }}
-            />
-          )}
-        </Field>
-        <div className="flex justify-end gap-2">
-          <Button variant="outline" onClick={onClose}>
-            {intl.formatMessage(sm.cancel)}
-          </Button>
-          <Button type="submit" disabled={busy}>
-            {submitLabel}
-          </Button>
-        </div>
-      </form>
-    </Dialog>
+      <form.AppField
+        name="name"
+        validators={{ onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(sm.nameRequired)) }}
+      >
+        {(field) => (
+          <field.TextField
+            label={intl.formatMessage(sm.name)}
+            required
+            hint={hint}
+            maxLength={200}
+            autoComplete="off"
+          />
+        )}
+      </form.AppField>
+    </FormDialog>
   )
 }
 

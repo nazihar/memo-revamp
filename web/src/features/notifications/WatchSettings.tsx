@@ -5,6 +5,8 @@ import { getWatchSettingsOptions, getWatchSettingsQueryKey } from '@/api/generat
 import { saveWatchSettings } from '@/api/generated/sdk.gen'
 import type { WatchSettings as Settings } from '@/api/generated/types.gen'
 import { ErrorState, LoadingState } from '@/components/page/States'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Switch } from '@/components/ui/switch'
 import { useToast } from '@/components/ui/toast-context'
 import { nm } from './notification-messages'
 
@@ -51,15 +53,13 @@ export function WatchSettings() {
       ) : (
         <div className="flex flex-col gap-6 rounded-md border bg-card p-4">
           <div className="flex items-start gap-3">
-            <input
+            <Switch
               id="watch-auto"
-              type="checkbox"
-              role="switch"
               aria-describedby="watch-auto-hint"
-              className="mt-0.5 size-5 accent-primary"
+              className="mt-0.5"
               checked={autoWatch}
               disabled={busy}
-              onChange={(e) => void save({ autoWatch: e.target.checked })}
+              onCheckedChange={(checked) => void save({ autoWatch: checked })}
             />
             <div className="flex flex-col gap-0.5">
               <label htmlFor="watch-auto" className="text-sm font-medium">
@@ -71,21 +71,23 @@ export function WatchSettings() {
             </div>
           </div>
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-sm font-medium">{intl.formatMessage(nm.watchEmail)}</legend>
-            {EMAILS.map((value) => (
-              <label key={value} className="flex min-h-8 items-center gap-3 text-sm">
-                <input
-                  type="radio"
-                  name="watch-email"
-                  value={value}
-                  className="size-4 accent-primary"
-                  checked={email === value}
-                  disabled={busy}
-                  onChange={() => void save({ email: value })}
-                />
-                <span>{intl.formatMessage(EMAIL_LABEL[value])}</span>
-              </label>
-            ))}
+            <legend id="watch-email" className="mb-2 text-sm font-medium">
+              {intl.formatMessage(nm.watchEmail)}
+            </legend>
+            <RadioGroup
+              aria-labelledby="watch-email"
+              name="watch-email"
+              value={email}
+              disabled={busy}
+              onValueChange={(value: Email) => void save({ email: value })}
+            >
+              {EMAILS.map((value) => (
+                <label key={value} className="flex items-center gap-3 py-1 text-sm">
+                  <RadioGroupItem value={value} />
+                  <span>{intl.formatMessage(EMAIL_LABEL[value])}</span>
+                </label>
+              ))}
+            </RadioGroup>
           </fieldset>
         </div>
       )}

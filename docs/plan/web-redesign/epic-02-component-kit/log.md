@@ -306,6 +306,128 @@
   - Vitest: new `ui/form-dialog.test.tsx` (13): two missing fields ("Required." under each, focus on the first, the button enabled, no alert, the message going as the field is fixed); Enter in a field submits through the footer's button; a server field error under its field with focus and the typed values kept, cleared on change; a refusal in the "Not done" alert (a sentence and a field the form lacks), values kept, axe; a thrown API problem on its field and anything else as "That did not work."; `problemMessage`; `saved`; the old props (children with their own state, a refusal sentence, `secondary`, `large` at 44 px); the phone bottom sheet with the action first; Select, Combobox, date, checkbox, checkbox group and `between` fields with focus on the first and axe; Arabic; `FormPage` (`noValidate`, "Required." and focus, a field refusal, the alert, Discard and the reset after a save). The affected areas (components, org, access, forums, meetings, minutes, resolutions, decisions, actions, patterns: 38 files, 404 tests) on a machine with three other worktrees building: the failures were route-level first renders timing out (a tab, heading or region not found after 5 s, a different set on each run, also with one worker), apart from the two real ones fixed above; CI runs them on a quiet machine.
   - E2E against the e2e build on port 4247 (the API proxied to a closed port: another worktree's backend held 8080 and answered 503, so every visit waited for the network): smoke `patterns` 9/9, including the two new tests (the form page: "Required." twice, focus on the first, the button enabled, the "Not done" alert, axe; the form dialog: "Required." twice and `aria-invalid`, focus, Enter submits, `TAKEN` under the field with focus and no alert, `LOCKED` in the alert with the values kept, success closes with the toast and focus back on the opener), and `primitives` 18/18 (three Kit variants timed out under load and passed alone); `visual` and `pseudo` with `--ignore-snapshots` 101/101. Baselines were not rendered (T7).
   - The journeys that use these dialogs (org, access, the committee and meeting ones) need the local stack. Its lock was held by T6a, whose stack was down but whose backend and dev servers still held ports 8080 and 5173, so they were not run here; CI runs them on its own stack.
+  - *The agenda item sheet's "Remove from the pack":* focus did not reach "Papers in the order members see them." When the focused control inside a Base UI modal is removed (the paper's ⋯ button, with its row), Base UI puts focus on the modal's popup, where the native `<dialog>` left it on the body; the page's `focusWhenGone` only takes over when focus is lost, so it left it on the popup. `ui/modal-layer` now has `focusLost()` (the body, a removed element, or an open modal's own popup), used by the agenda's and the declarations' focus helpers. A Dialog whose opener has gone now leaves focus to the page (it gave it to Base UI's fallback, which moved it after the page). Menus also keep focus where an item's handler put it (Base UI's open menu took it back) or where the page put it as the menu closed, give it to the menu's button otherwise, and force nothing when the button has gone; unit tests on the page and inside a dialog.
+  - *Minutes approval:* a toast's title was an `h2` (Base UI's), so "The record" matched two headings; it is a `p` now, and no toast renders a heading (unit test).
+  - *The workflow builder:* not reproduced against the local stack in four runs (CI's step was "No problems found." after closing a step). Locally the journey failed earlier, in `e2e/picker.ts`: the search field of the picker chosen a moment before can still be leaving when the next picker opens, so the helper now fills the expanded one.
+  - *Against the local stack* (`pnpm dev`, the full profile): the three journeys pass (the builder in four runs). The whole smoke suite: 78 passed and 8 failed (action items, authority ×2, the committee cycle, the dashboard, the team inbox, the legacy import, attachment search). The same 8 fail with `master`'s build against the same stack, so they come from that stack's long-lived demo data, not from this branch; CI's fresh stack passed them.
+
+## 2026-11-30 — T6a (sweep: memos and everyday pages)
+- **Area:** `features/` memo, inbox, search, dashboard, notifications, me, auth, org, health, home, and their journeys. Following T3's classification (design §5). No page in the area uses a native `<select>`, `type="date"`, a native checkbox, radio or switch, `form-controls`' `Select` or `Checkbox`, or hand-made tabs any more.
+- **Selects:**
+  - **`SimpleSelect`** for the fixed lists:
+    - the dashboard's Period;
+    - the team's Status;
+    - the Inbox and search Sort;
+    - the legacy Detail;
+    - "When to send to {name}" per copy row.
+  - **`ComboboxSelect`** for the organisation's data, each with a search label and an empty text ("Search units", "No units found." and so on, with Arabic):
+    - dashboard Scope and Team;
+    - "Send back to";
+    - Who may approve's Role;
+    - the two compared versions;
+    - the legacy New classification;
+    - the copy dialog's distribution list (chooses and adds; value stays empty);
+    - an attachment's classification;
+    - Memo type (the chooser's list form and the edit dialog);
+    - Classification;
+    - a CHOICE field with more than five choices (`clearable`, "Choose…" as the placeholder);
+    - Currency.
+  - **Radios** (2–4 choices kept in view) through a small `features/memo/ChoiceRadios.tsx` (a label that names the kit's `RadioGroup`, `inline` for a form row):
+    - "Add a" in Who may approve and in distribution lists;
+    - "How it relates" (memo links);
+    - the route editor's Add, "The group decides when" and "Member is";
+    - Email delivery's Encryption.
+- **Other controls:**
+  - **Dates on `DatePicker`:**
+    - share Until;
+    - the DATE field;
+    - search From and To;
+    - the legacy correction's date fields;
+    - the assignment dialog's From (left by T3).
+  - **Kit checkboxes, radios and the switch:**
+    - the inbox row and "Select all shown" checkboxes (`indeterminate`);
+    - search facets and the Origin radios;
+    - notification preferences;
+    - the follow switch and the email radios in Following;
+    - MULTI_CHOICE and short CHOICE fields;
+    - the memo type cards (`RadioGroup`; the card border follows `data-checked`);
+    - "I have saved my recovery codes";
+    - "Head of the unit".
+  - **Tabs:**
+    - The Inbox's tabs are the kit's underline Tabs with `activateOnFocus={false}`: each tab is an address, so the arrows move focus and Enter or Space opens the tab, rather than loading every list they pass.
+    - Open tasks' Blocked / Overdue / Open buttons (`aria-pressed`) are segmented Tabs around the table.
+  - **Menus and dialogs:**
+    - The note's ⋯ menu (a hand-made popup) is `ResponsiveMenu`.
+    - The delegation-of-authority preview and the distribution list dialog take `size="list"`.
+    - The other dialogs already had their size from T2.
+  - **Lists:**
+    - Signed-in devices (My security) is a `DataTable` with phone roles. Device is the title, Sign out the actions, and the button is `sm`.
+    - The notifications list's "Show older" and the search results' "Load more" now read **"Show more"** (Rules §7; Arabic "عرض المزيد"), as the Inbox already did.
+    - Those lists, the Inbox cards and saved searches stay as they are. Their move to `DataTable` is the screen restructure in E04 and E06; their endpoints are cursor lists, so `useShowMore` fits them then.
+  - **Heights:**
+    - `min-h-11` is gone from the bulk bar's buttons, the Inbox tabs, the team filters, the memo type cards, the choice rows and the health rows.
+    - The resolution link in the note sheet (a plain link, not a kit control) is `touch:min-h-11`.
+- **Forms (second pass, after T4 merged in #283):**
+  - **On `useAppForm` and `FormDialog`:**
+    - Save search and Rename (`search/SaveSearchDialog` `NameDialog`; the name's own "Enter a name." is its validator, and the server's refusal shows at the field through `problemMessage`);
+    - the two reassign dialogs (Inbox Team, Open tasks), with the directory picker through `CustomField`;
+    - Share (its fields carry the API's names, `userId`, `reason` and `expiresAt`, so the server's field errors land under them);
+    - the final record's "Make version n";
+    - the legacy correction (the date fields are a `DateField`, the text fields a `TextField`; choosing the detail fills in its value through a field listener) and the reclassification (the next level up is chosen once the levels arrive).
+  - **Step-up:**
+    - It is a `FormDialog` in its own lazy file, `auth/StepUpDialog.tsx`, loaded at the first step-up, so the first route does not carry TanStack Form.
+    - `StepUpProvider` now only holds the open state.
+    - A wrong code shows "That did not match. Try again." under the field.
+    - The Confirm button is no longer disabled while the field is empty; it says "Required.".
+  - **`FormDialog` without `form`** (fields in the dialog's own state, as the README allows):
+    - **The decision dialog** (`ActionDialog`; it keeps its own field errors and `destructive` for Reject and Discard).
+    - **Edit:** `MemoFields` and `MetadataFields` are shared with the create page, a page form for E05.
+    - **Write a note:** the note editor is not a form field.
+    - In Write a note, "Share and mention" is the dialog's action now, instead of two buttons inside the body; editing the note clears it, so Post comes back. An empty note says "Write the note first." and a long one "The note is longer than 4,000 characters." in the "Not done" alert. Both have Arabic; until now the button was disabled for both.
+    - These dialogs still send refusals that are not field errors to the page's `onProblem` toasts, as before; the decision dialogs on the engine are E05's.
+  - **Email delivery** is a `FormPage`. Mail server, Port and Sender address are required. The save's refusal is the "Not done" alert; it used to be a toast. The page gains the kit's Discard button and the unsaved-changes guard. Test and "Use the platform's server" are `actions`.
+  - The org dialogs came from T4 on `form`; the merge took T4's `OrgDialogs.tsx`, which already had this task's date and checkbox changes (`DateField`, `CheckboxField`).
+  - **Left as `Dialog`:**
+    - Copy to: a list editor, no fields.
+    - The distribution list editor: its destructive "Switch off" sits at the start of the footer, which `FormDialog` has no place for; E07's admin kit.
+    - The previews and read-only dialogs.
+  - **Page forms left for their screen epics** (E05, E06): the create page, the links form, My security's password, the sign-in pages and the search filters.
+- **Kit change (`ui/form.tsx`):** a submit now clears the server's field errors of the last try.
+  - TanStack keeps an `onServer` error until the field changes, so a field without validators that the server had refused blocked every later submit. The legacy correction's value is such a field: its second try, with the step-up, never ran.
+  - T4's notes already said they clear "on the next submit".
+  - New `form-dialog.test` case.
+- **Tests:**
+  - **Unit tests:** dashboard, inbox, search, notifications, memo (create, access, documents, imported, memo) and org choose by clicking the trigger and then the option, as T3 said.
+  - **The checkbox has a hidden input.** Base UI's checkbox renders a hidden `<input>` inside the wrapping label, so `getByLabelText` finds two elements. Tests use `getByRole('checkbox', { name })`, and `aria-disabled` instead of `toBeDisabled()` in jsdom.
+  - **E2E helpers and specs:**
+    - `e2e/memo-type.ts` opens the Memo type combobox.
+    - `dashboard.spec` and `attachments.spec` choose by clicking.
+    - `access-and-copies.spec` reads the Select's text with `toContainText`: Base UI's Select icon keeps a "▼" text node, which `toHaveText` sees; it is `aria-hidden`.
+    - `auth.spec` and `platform.spec` tick the recovery-codes checkbox by role. `platform.spec` is T6b's file, but the admin enrols on this area's `EnrolMfaPage`.
+- **Checks:**
+  - lint (no warnings), typecheck, Prettier, `pnpm i18n` and the build: clean.
+  - **Vitest:** the area's files pass (136 tests in 20 files). A full run on the loaded machine timed out on first renders in 7 files, and each passes when rerun with two workers.
+  - **Journeys against the local stack** (`pnpm dev`, full profile; the e2e build on port 4291), 16 specs, 29 tests: 26 pass. The 8 that failed at first passed when rerun with two workers.
+    - The first run at full parallelism lost 7 of them to "second step of user@demo.example failed": workers signed the same demo user in during one TOTP step. The eighth, `memo.spec`, ran out of its 30 s on the loaded machine.
+    - Three fail on this stack's data, as the E02 T2 log found on `master` too, so they are left to CI's fresh stack:
+      - `dashboard`: the head of credit's Scope offers only "Me";
+      - `inbox-team`: no Team tab for the head of credit;
+      - `search`: the attachment's words.
+  - **`visual` and `pseudo`** with `--ignore-snapshots`: 101 passed.
+    - They run against a preview whose `/api` goes nowhere (`MEMO_API_ORIGIN=http://127.0.0.1:9`).
+    - With the local backend live behind the preview, every page's `networkidle` waited forever, and 80 failed in the same way on pages this task did not touch.
+- **Bundle:** the entry script and its modulepreloads come to 210.0 KB gzip (209.9 after T2; budget 250).
+- **Checks after the forms pass:**
+  - lint, typecheck, Prettier, `pnpm i18n` and both builds: clean.
+  - Vitest: 351 tests in 43 files pass (the area, plus access, imports, minutes, resolutions, forum types, platform, admin and `components`), at three workers.
+  - Journeys against the local stack, at two workers (e2e build on port 4293): 26 of 29 pass. The same three fail on the stack's data as before: dashboard, inbox-team's Team tab and the attachment search.
+  - `visual` and `pseudo` with `--ignore-snapshots`: 101 passed. Smoke `patterns` and `primitives`: 27 passed; three Kit variants timed out under load and passed when rerun with one worker.
+  - **Bundle:** the entry script and its modulepreloads come to **188.7 KB** gzip (209.5 after T4). The step-up dialog (with the form layer it now uses) loads in its own chunk at the first step-up, which accounts for the drop.
+- **For T7:**
+  - The global search box's suggestion rows (`search/SearchBox`, `min-h-10`) are the shell's (E03).
+  - The breadcrumbs on Organisation still come from `ui/misc`.
+  - The kit Select's icon keeps Base UI's "▼" text node inside the chevron.
+  - Base UI's hidden checkbox input makes `getByLabel` match twice.
 
 ## 2026-11-30 — T6b (sweep: administration and the console)
 

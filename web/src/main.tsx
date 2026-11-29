@@ -1,4 +1,5 @@
 import './styles/index.css'
+import { CSPProvider } from '@base-ui/react/csp-provider'
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRouter, RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
@@ -48,13 +49,16 @@ if (!root) throw new Error('#root element missing from index.html')
 const render = () => {
   createRoot(root).render(
     <StrictMode>
-      <ThemeProvider>
-        <LocaleProvider>
-          <QueryClientProvider client={queryClient}>
-            <RouterProvider router={router} />
-          </QueryClientProvider>
-        </LocaleProvider>
-      </ThemeProvider>
+      {/* Strict CSP (style-src 'self'): Base UI renders no <style> elements; their rules are in index.css (ADR-0071). */}
+      <CSPProvider disableStyleElements>
+        <ThemeProvider>
+          <LocaleProvider>
+            <QueryClientProvider client={queryClient}>
+              <RouterProvider router={router} />
+            </QueryClientProvider>
+          </LocaleProvider>
+        </ThemeProvider>
+      </CSPProvider>
     </StrictMode>,
   )
 }

@@ -1,3 +1,4 @@
+import { DirectionProvider } from '@base-ui/react/direction-provider'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { IntlProvider, ReactIntlErrorCode } from 'react-intl'
 import { PREFERENCE_KEYS, readPreference, writePreference } from '@/lib/preferences'
@@ -137,7 +138,8 @@ export function LocaleProvider({ children, locale: forced }: { children: ReactNo
           if (err.code !== ReactIntlErrorCode.MISSING_TRANSLATION && import.meta.env.DEV) console.error(err)
         }}
       >
-        {children}
+        {/* Base UI reads the direction from context, not from <html dir> (arrow keys, inline-start/end sides). */}
+        <DirectionProvider direction={directionOf(shown)}>{children}</DirectionProvider>
       </IntlProvider>
     </LocaleContext.Provider>
   )

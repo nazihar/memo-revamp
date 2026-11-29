@@ -1242,7 +1242,10 @@ describe('Closing at the meeting (flow AM2)', () => {
     await expectNoA11yViolations(container)
     await user.click(within(region).getByRole('button', { name: 'Close the actions the committee agreed (2)' }))
     const said = await within(region).findByText(/^1 closed\. 1 was not closed:/)
-    expect(said).toHaveFocus()
+    // Focus moves in an effect after the text renders; findByText can resolve between the two (flaky on master too).
+    await waitFor(() => {
+      expect(said).toHaveFocus()
+    })
     expect(said).toHaveTextContent('BRC A10/2026: you are its owner or involved in it, so another officer closes it')
     expect(sent[0]?.body).toEqual({ actionIds: ['a9', 'a10'] })
   }, 40_000)

@@ -1,6 +1,6 @@
 # CI gates — what runs where, and how to run each locally
 
-The workflows (`.github/workflows/`) only orchestrate. Every gate is a command you can run on a developer machine. Stages are defined in TESTING_STRATEGY §9, and the decisions are in ADR-0011 to ADR-0014.
+The workflows (`.github/workflows/`) only orchestrate. Every gate is a command you can run on a developer machine. Stages are defined in TESTING_STRATEGY §9, and the decisions are in ADR-0011 to ADR-0014. A pull request that changes only `docs/` or Markdown files runs the docs job (ADR index, actionlint, gitleaks) and skips the rest; pushes to `master` always run everything.
 
 | Gate | Stage | Run locally |
 |---|---|---|

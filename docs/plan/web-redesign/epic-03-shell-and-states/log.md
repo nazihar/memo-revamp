@@ -43,7 +43,7 @@
   - `chooseOption`'s specs: `declarations`, `meeting-agenda` and `meeting-analytics` (4) pass; `action-items` 2 of 3 and `committee-cycle` fail at the same lines on this branch and on `master` (the demo's Rupsha Steel action not "Overdue" on this stack's data, line 170; "MCC A…/… was sent to its owner." not shown, line 217).
   - `pickInDirectory`'s specs: `access-and-copies`, `attachments`, `committee-actions`, `memo-types`, `memo`, `org`, `workflow` pass; `inbox-team`'s Team-tab test fails on `master` too (the known demo-data failure); `final-record` passed once and once timed out after 120 s waiting for the final record job (its picker steps had passed; it passed on `master` once).
 
-## 2026-11-30 — T5 (page states)
+## 2026-11-30 — T5 (page states), #288
 - **`page/States.tsx`** (design §6, the `States` and `StatesPhone` boards' words, with Arabic):
   - `LoadingState` (`rows`, `rowHeight`, default 52 px): skeleton rows in the list's shape (a two-line block and an end badge, a 1 px `--hover` line between rows), a `status` named "Loading", and "Still loading…" under the rows after 10 s, inside the status so it is read out. `PageSkeleton`: the detail page in grey (header, tabs, cards, the right column under the main one below `lg`), with the same line after 10 s.
   - `EmptyState` (`title`, `description`, `action`, `icon`, `onClearFilters` → "Clear filters"): the 40 px icon tile, 16 px title, one sentence. `ErrorState` (`title`, `correlationId`, `onRetry`): the red tile, "Something went wrong", "Reference: {id}", "Try again". `SectionError` (`title`, `description`, `correlationId`, `onRetry`): the red strip, "The rest of the page is fine." unless the page says what is fine, the reference, "Try again".

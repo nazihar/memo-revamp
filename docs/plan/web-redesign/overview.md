@@ -79,7 +79,7 @@ Estimates are in team-weeks and size the scope. As in Phases 0–4, the quality 
 
 | # | Epic | Purpose | Est. | Depends on |
 |---|---|---|---|---|
-| E01 | **Foundations: shadcn under our CSP, tokens, type** | ADR for shadcn under the strict CSP (§6 R1; Dialog, AlertDialog, Sheet and Drawer stay on `<dialog>` with shadcn's styling and API). `components.json` and the shadcn CLI. The neutral tokens in light and dark with tenant branding (a brand `--primary` only at 4.5:1). Geist with an Arabic pairing, self-hosted (`font-src 'self'`). The density change. The patterns gallery on the new tokens. The bundle measured | 2–3 wks | — |
+| E01 | **Foundations: shadcn under our CSP, tokens, type** | shadcn on **Base UI** under the strict CSP (§6 R1, §11 Q3): a spike proves every component against the CSP fixture and axe, modals included; an ADR records it, amending ADR-0021. `components.json` and the shadcn CLI. The neutral tokens in light and dark with tenant branding (a brand `--primary` only at 4.5:1). Geist with an Arabic pairing, self-hosted (`font-src 'self'`). The density change. The patterns gallery on the new tokens. The bundle measured | 2–3 wks | — |
 | E02 | **The component kit** | Button sizes, Input, Textarea, Label / Field, Checkbox, Switch, RadioGroup, Select, Combobox (a Drawer on phones), the directory picker rebuilt on Combobox, InputOTP, date picker, Tabs (underline, segmented, pills), Table and `DataTable` with a phone card mode and Show more, Card, Alert, Badge variants (with the action status pill), Skeleton, toasts. A form-dialog engine on TanStack Form (`noValidate`, field errors, a "Not done" alert, submit stays enabled), bottom sheets and side sheets. **Then the sweep:** every native Select becomes Select or Combobox, every paged list becomes Show more | 3–4 wks | E01 |
 | E03 | **App shell and page states** | Sidebar 240 / 56 / drawer, top bar with ⌘K search, bell and account menu, the navigation changes (Dashboard audience, committee entries, Administration sub-items), "Back to …" links, the operator shell's dark bar. Page states: skeletons, empty, section errors, not found, no access (403), offline bar, signed out (API 9) | 2 wks | E02 |
 | E04 | **Home and the Inbox** | Home (counts, Needs your decision, My meetings, My committees, Your memos, Your unit, notifications, saved searches). The Inbox table for My tasks, Watching, Team and My actions with filters, due-first sort, counts, unread markers and the bulk bar; select mode on phones; the reading pane at ≥ 1400 px. API 1–5, 8, 11 and the Home and list totals (§5) | 3–4 wks | E03; the reading pane needs E05 |
@@ -115,7 +115,8 @@ flowchart LR
 ```
 
 - **Critical path:** E01 → E02 → E03 → E05 → E04 (reading pane) → E10, about 15–20 team-weeks. Total about 28–38.
-- **After E03, the screen epics are independent.** The suggested order is E05, E04, E07, E09, E06, E08: the most-used pages first, the smallest last.
+- **After E03, the screen epics are independent and run in parallel** (§11 Q2), each in its own worktree and branch. Start order: E05, E04, E07, E09, E06, E08 (the most-used pages first). Files many epics touch (`app/navigation.ts`, the message catalogues, `ar.json`, the generated client, the visual baselines) merge often and in small PRs, `ar.json` by unioning keys; only one worktree runs the local Compose stack at a time.
+- **Inside E01–E03 too:** the font and token work runs beside the R1 spike, and the kit's components are built in parallel once the spike settles the primitive library.
 - **The backend items (§5) are small reads.** Each lands in the epic that needs it, as an expand-only API change, and the web client is regenerated.
 - **Each screen epic ships whole areas.** Old and new styles may sit side by side for a while after E02: the sweep moves every page to the new tokens and controls at once, so nothing looks half-way, and then the epics restructure the pages one area at a time.
 
@@ -167,7 +168,7 @@ The boards are the source of truth, but these contradict the code or each other.
 
 | # | Where | Problem | Fix |
 |---|---|---|---|
-| D1 | Every board | Product shown as "Memo & Meetings"; the app's name is `memo` | §10 Q4 |
+| D1 | Every board | Product shown as "Memo & Meetings"; the app shows `memo` and "Memo & Meeting Management" | "Memo & Meetings" everywhere on screen (§11 Q4); the app changes, not the boards |
 | D2 | Inbox boards vs about 65 others | The bell is a dropdown on the Inbox, a link everywhere else | Rules §5 says dropdown on desktop, page on phones: apply that everywhere |
 | D3 | NOTES, Branding | "Saving asks for step-up, as the app does": neither the app nor the backend does | Correct NOTES; no step-up added |
 | D4 | OrgEmail | "Tried again up to five times" (the backend allows 8); "the server checks on save" (it does not) | Follow the backend |
@@ -218,7 +219,7 @@ Each item is answered in the `research.md` of the epic shown, with sources and a
 
 | # | Question | Epic |
 |---|---|---|
-| R1 | **shadcn under `style-src 'self'`.** Checked so far: Radix Select always mounts `RemoveScroll`, which injects a `<style>` element, so stock shadcn Select fails the CSP fixture; Popover does so only when modal. To find out: Sonner's injected styles; Drawer (vaul) and its maintenance status; whether shadcn's Base UI variants avoid injection; cmdk, input-otp and the date picker. Options for Select: a non-modal Popover listbox under shadcn's Select API, or the Base UI Select. Every chosen component is proven against the e2e CSP fixture and axe | E01 |
+| R1 | **shadcn under `style-src 'self'`.** Checked so far: Radix Select always mounts `RemoveScroll`, which injects a `<style>` element, so stock shadcn Select fails the CSP fixture; Popover does so only when modal. **Base UI (checked in `@base-ui/react` 1.9.0 and `@base-ui/utils` 0.5.0, 2026-11-29):** it locks scrolling through the element's style object (CSSOM, which `style-src` allows), not a `<style>` element; only Select and ScrollArea render a small `<style>` to hide scrollbars, and `CSPProvider disableStyleElements` turns that off (the rule then goes in our stylesheet). Chosen (§11 Q3). To prove in the spike: shadcn's Base UI variants through the CLI; how Base UI's modal marks the background (`markOthers`: `aria-hidden` or `inert`) against axe's `aria-hidden-focus`, the other reason for ADR-0021; Drawer on phones; toasts (Base UI Toast instead of Sonner if Sonner injects styles); cmdk or Base UI Combobox; OTP field; the date picker. Fallback for any component that fails: our own `<dialog>` surface with shadcn's look and API | E01 |
 | R2 | **Fonts:** the Geist licence and how to self-host it; an Arabic face that pairs with it (IBM Plex Sans Arabic as today, or Noto Sans Arabic); subsetting; the effect on LCP | E01 |
 | R3 | **shadcn CLI with Tailwind 4 and React 19**, `components.json`, the neutral theme, and how generated files sit next to our owned ones | E01 |
 | R4 | **The bundle:** what cmdk, input-otp, the date picker and the fonts add against NFR P5 (first-route JS ≤ 250 KB gzip, about 199–242 KB today); code-splitting the admin and committee kits | E01, E02 |
@@ -232,7 +233,7 @@ Numbers are given when written, from ADR-0071.
 
 | ADR | Decision | Epic |
 |---|---|---|
-| ADR-SHADCN-CSP | shadcn/ui under the strict CSP: which components come from the CLI, which are ours with shadcn's API (amends ADR-0021, does not replace it) | E01 |
+| ADR-SHADCN-CSP | shadcn/ui on Base UI under the strict CSP: the primitive library, `CSPProvider`, modal surfaces on Base UI, any fallbacks to our own `<dialog>` (amends ADR-0021) | E01 |
 | ADR-TOKENS | The neutral tokens, Geist and its Arabic pairing, density, tenant branding of `--primary` (replaces the Phase 1a E01 "Ledger" tokens) | E01 |
 | ADR-LAST-SEEN | Last seen and unread: data model, writes, retention, what "changed since" includes | E05 |
 | ADR-PREFS | Per-person UI preferences, if R5 chooses the server | E04 |
@@ -257,10 +258,10 @@ Numbers are given when written, from ADR-0071.
 
 | # | Risk | Mitigation |
 |---|---|---|
-| R1 | **The CSP blocks a shadcn component** late, after pages use it | E01 proves every component against the CSP fixture before E02 builds on it; modals stay on `<dialog>` (ADR-0021) |
+| R1 | **The CSP blocks a shadcn component** late, after pages use it | E01's spike proves every Base UI component against the CSP fixture and axe before E02 builds on it; a failing one falls back to our `<dialog>` surface |
 | R2 | **Big-bang churn:** the sweep touches about 140 files and every baseline; journeys break on changed labels and structure | The sweep is mechanical and lands per area in small PRs; journeys use roles and names, which the boards keep; baselines re-rendered per area with "baseline mode all" |
-| R3 | **The Phase 4 exit walk and the redesign overlap:** the owner walks a UI that is about to change | §10 Q1: the walk first, on today's UI |
-| R4 | **Phase 1b builds new screens in the old kit** and redoes them | §10 Q1: E01–E03 before 1b's web work, so 1b builds in the new kit |
+| R3 | **The Phase 4 exit walk and the redesign overlap:** the owner walks a UI that is about to change | The walk can happen at any time on dev; it is easiest before E05 and E09 restructure the memo and committee pages. The committee cycle journey (`committee-cycle.spec`) stays green throughout |
+| R4 | **Phase 1b and the M1 security gate wait** about 28–38 team-weeks (§11 Q1) | Parallel screen epics shorten it (§2); 1b then builds its screens in the finished kit; the ASVS rows stay current so the one pen test still covers everything |
 | R5 | **Bundle over NFR P5** with fonts and new libraries | R4 measured in E01; admin and committee kits code-split; Lighthouse CI in the nightly |
 | R6 | **The boards drop behaviour** and a builder takes the drop literally | §1: nothing is removed; each epic's design lists what the boards leave out and keeps it |
 | R7 | **Density 32 px hurts older, occasional users** (`AGENTS.md §3.7`) | The meeting page stays at 44 px buttons and 17 px text (Rules §11); IMPROVEMENTS 20 (text size, density) is noted for later; the walkthrough includes an occasional user |
@@ -295,18 +296,13 @@ Recommendations first.
 
 ## 11. Approval
 
-Approved by the owner on 2026-11-29: "ok go with your recommendations".
+Approved by the owner on 2026-11-29: "ok go with your recommendations". Q1–Q4 were asked again the same day in short form; the answers below replace the first ones.
 
 ### Answers to open questions
-- **Q1 — Order:**
-  1. The owner walks the Phase 4 committee cycle on today's UI.
-  2. Redesign E01–E03.
-  3. Phase 1b, its screens in the new kit.
-  4. The redesign's screen epics beside 1b where they don't touch the same pages.
-  5. Phase 3 E07.
-- **Q2 — Gate delegation:** delegated, as in Phases 1a–4. The canvas is the approved screen design. The owner checks the new shell and one memo page on dev after E05.
-- **Q3 — The CSP:** unchanged (`style-src 'self'`, ADR-0021 kept). Modals stay on `<dialog>` with shadcn's look and API.
-- **Q4 — The product's name:** one catalogue string used everywhere. Until the owner chooses another, the app's current strings stay ("memo", and "Memo & Meeting Management" where the full name shows); the boards' "Memo & Meetings" is not used.
+- **Q1 — Order:** **the whole redesign first** (E01–E11), then Phase 1b, then Phase 3 E07. The Phase 4 walk is the owner's at any time (§9 R3).
+- **Q2 — Gate delegation:** delegated, as in Phases 1a–4, **and the work runs in parallel as much as possible** (§2). The canvas is the approved screen design. The owner checks the new shell and one memo page on dev after E05.
+- **Q3 — Components:** **shadcn on Base UI** under the unchanged CSP (`style-src 'self'`), after E01's spike (§6 R1). The owner asked first whether Base UI has Radix's problem: the problem is Radix's scroll lock, not shadcn, and Base UI locks scrolling without a `<style>` element. A component that fails the spike falls back to our own `<dialog>` surface.
+- **Q4 — The product's name on screen:** **"Memo & Meetings"**, as on the boards: one catalogue string used everywhere (D1). The package, image and code names stay `memo`.
 - **Q5 — The extra API reads:** X1–X12 are built; X11 is limited to labels the entry carries; X13 waits.
 - **Q6 — E11:** in scope, as the last epic.
 - **Q7 — Fonts:** Geist for Latin script, IBM Plex Sans Arabic for Arabic, subject to R2.

@@ -6,6 +6,8 @@ E01 is web-only. It builds the frame and the page templates every later screen u
 
 ## 1. Design tokens v2 (`web/src/styles/tokens.css`)
 
+> **Superseded** by ADR-0072 (the web redesign's neutral palette, Geist and compact density, 2026-11-29); kept as the record of the Phase 1a look.
+
 Names stay as in Phase 0 (shadcn convention) so components need no renames; values change, and status pairs are added.
 
 | Token | Light | Dark | Use |

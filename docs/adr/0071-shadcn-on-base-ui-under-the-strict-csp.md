@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-11-29
 deciders: product owner (chose Base UI, 2026-11-29), agent
 ---
@@ -34,12 +34,12 @@ The spike (`docs/plan/web-redesign/epic-01-foundations/research.md §R1`, "T1 sp
 - **Combobox with its search field on the page** (shadcn's default) fails axe `aria-hidden-focus`: while the list is open, Base UI hides the rest of the page but leaves it tabbable. **Fallback:** the search field inside the popup (shadcn's "Combobox in Popup"), which passes. Revisit when Base UI changes how it hides the page for a typeable combobox.
 - Also recorded: Base UI's Tooltip is visual only (no `role="tooltip"`, no `aria-describedby`), so tooltips never carry information the trigger's name lacks; Base UI's focus guards return focus on the next animation frame.
 
-The status stays **proposed** until these two replacements are part of E02's kit; the rest of the decision stands.
+The status stayed **proposed** after the spike, pending these two replacements. **Accepted at E01 T5 (2026-11-29):** the decision itself is settled and proven; the two replacements are E02 tasks (Consequences, follow-ups).
 
 ### Consequences
 - Good: one primitive library; the CSP unchanged; Select, Combobox, Drawer and Toast from shadcn instead of our own.
 - Bad: two primitive libraries side by side during E02; Base UI's modal background behaviour must be proven, not assumed.
-- Follow-ups: the T1 spike's results amend this ADR (see the amendment above), and the status moves to accepted once E02 builds the two replacements. `web/src/components/README.md` changes its modal rule.
+- Follow-ups (E02): **InputOTP on Base UI's `OTPField`** with shadcn's look (from `ui/base/otp-field.tsx`), replacing the sign-in, enrolment and step-up code fields; **the Combobox with its search field in the popup** for every searchable picker. E02 also moves `aliases.ui` in `components.json` back to `@/components/ui` as it replaces our own files, and removes Radix with its last use. `web/src/components/README.md` has the modal rule (rewritten at E01 T5).
 
 ### Confirmation
 - The e2e CSP-violation fixture is green on a patterns page that opens every Base UI surface: dialog, alert dialog, sheet, drawer, select, combobox, popover, menu, tooltip, toast and OTP field.

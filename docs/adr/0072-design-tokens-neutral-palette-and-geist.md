@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-11-29
 deciders: product owner (approved the redesign plan, 2026-11-29), agent
 ---
@@ -44,7 +44,15 @@ Chosen option: **1**.
 ### Consequences
 - Good: one look across every page; shadcn components drop in without re-theming.
 - Bad: every visual baseline changes. The denser desktop asks more of occasional users, so the meeting pages stay large and IMPROVEMENTS 20 (text size and density settings) is noted.
-- Follow-ups: the Phase 1a E01 tokens' design note is marked superseded by this ADR.
+- Follow-ups: the Phase 1a E01 tokens' design note is marked superseded by this ADR (done at E01 T5).
+
+### Accepted at E01 T5 (2026-11-29)
+Built in E01 T2–T4 (`docs/plan/web-redesign/epic-01-foundations/log.md`). What changed from the decision above, all for contrast or for the phone check:
+- Light `--muted-foreground` is `#6d6d6d` and light `--ring` `#8a8a8a` (the Rules' `#737373` and `#a3a3a3` miss 4.5:1 and 3:1 on the hover and page surfaces); `text-destructive` takes the status red (`--status-danger-fg`), the fill stays `--destructive`.
+- On phones and touch screens every button is at least 44 × 44 px (not 40 px for `default`); inputs are 40 px with 16 px text. The `touch:` variant carries it, and a Button without a size takes its surface's (`ButtonSizeContext`; dialog footers `lg`). `size="room"` (44 px, 16 px text) is the meeting, minutes and attendance pages' main actions.
+- The focus indicator stays a 2 px outline in `--ring` with a 2 px offset (a 50 % ring would fall under 3:1, and an outline survives forced colours).
+- Branding: the runtime rule above (`brandFitsPrimary`, `BrandingApplier`) and, from T5, the save checks on the Branding page (`BRAND_CHECKS`) and on the server (`Branding.kt`, which refuses a save): 4.5:1 with `--primary-foreground` (`#fafafa` / `#09090b`) and with the page (`#ffffff` / `#09090b`), 3:1 with the card (`#ffffff` / `#121214`). A colour saved under the old checks that fails is ignored at run time and refused on its next save.
+- Every visual baseline was re-rendered on the new tokens and fonts.
 
 ### Confirmation
 - axe contrast checks on every e2e visit, in light and dark.

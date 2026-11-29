@@ -122,27 +122,32 @@ class Branding(
         }
     }
 
-    private fun checks(
-        field: String,
-        colour: String,
-        against: List<Pair<String, Double>>,
-    ): List<ContrastProblem> =
-        against.mapNotNull { (background, minimum) ->
-            Contrast.ratio(colour, background).takeIf { it < minimum }?.let { ContrastProblem(field, background, it, minimum) }
-        }
-
     companion object {
         const val LIGHT = "branding.color.light"
         const val DARK = "branding.color.dark"
         const val LOGO = "branding.logo.file"
         private val KEYS = listOf(LIGHT, DARK, LOGO)
 
-        /** Light theme: white text on buttons (4.5:1) and the page background as a UI component (3:1). */
-        val LIGHT_CHECKS = listOf("#ffffff" to TEXT, "#f6f7f9" to UI)
+        /**
+         * Each theme's colour against the tokens it meets (ADR-0072; `BRAND_CHECKS` in web/src/lib/contrast.ts shows the
+         * same): the text on primary buttons (`--primary-foreground`) and the page (`--background`) at 4.5:1, panels
+         * (`--card`) at 3:1. Strictest first, so a field's first problem is the one to show.
+         */
+        val LIGHT_CHECKS = listOf("#fafafa" to TEXT, "#ffffff" to TEXT, "#ffffff" to UI)
 
-        /** Dark theme: the dark button text (4.5:1) and the dark background (3:1). */
-        val DARK_CHECKS = listOf("#0d1726" to TEXT, "#10151d" to UI)
+        /** Dark theme: the dark button text and page (4.5:1) and the dark card (3:1). */
+        val DARK_CHECKS = listOf("#09090b" to TEXT, "#09090b" to TEXT, "#121214" to UI)
         private const val TEXT = 4.5
         private const val UI = 3.0
+
+        /** The checks a colour misses, with the measured ratio (once each: in dark, the button text is the page colour). */
+        fun checks(
+            field: String,
+            colour: String,
+            against: List<Pair<String, Double>>,
+        ): List<ContrastProblem> =
+            against.distinct().mapNotNull { (background, minimum) ->
+                Contrast.ratio(colour, background).takeIf { it < minimum }?.let { ContrastProblem(field, background, it, minimum) }
+            }
     }
 }

@@ -14,20 +14,26 @@ export function contrast(a: string, b: string): number {
   return (lighter + 0.05) / (darker + 0.05)
 }
 
-/** What each theme's colour is checked against: button text (4.5:1) and the page background (3:1). */
-export const BRAND_CHECKS = {
-  light: [
-    { against: '#ffffff', minimum: 4.5 },
-    { against: '#f6f7f9', minimum: 3 },
-  ],
-  dark: [
-    { against: '#0d1726', minimum: 4.5 },
-    { against: '#10151d', minimum: 3 },
-  ],
-} as const
-
 /** Text on the primary colour in each theme (`--primary-foreground` in tokens.css, ADR-0072). */
 export const PRIMARY_TEXT = { light: '#fafafa', dark: '#09090b' } as const
+
+/**
+ * What the Branding page shows, and the server (`Branding.kt`) enforces on save, for each theme's colour, from
+ * tokens.css (ADR-0072): the text on primary buttons (`--primary-foreground`) and the page (`--background`) at 4.5:1,
+ * panels (`--card`) at 3:1.
+ */
+export const BRAND_CHECKS = {
+  light: [
+    { use: 'button', against: PRIMARY_TEXT.light, minimum: 4.5 },
+    { use: 'page', against: '#ffffff', minimum: 4.5 },
+    { use: 'panel', against: '#ffffff', minimum: 3 },
+  ],
+  dark: [
+    { use: 'button', against: PRIMARY_TEXT.dark, minimum: 4.5 },
+    { use: 'page', against: '#09090b', minimum: 4.5 },
+    { use: 'panel', against: '#121214', minimum: 3 },
+  ],
+} as const
 
 /**
  * Whether a tenant colour may replace `--primary` in a theme: only when the button text on it keeps 4.5:1 (ADR-0072).

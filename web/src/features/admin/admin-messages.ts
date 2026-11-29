@@ -62,6 +62,9 @@ export const am = defineMessages({
   colourHint: { id: 'admin.branding.colour.hint', defaultMessage: 'As #rrggbb. Leave empty for the default.' },
   contrastOk: { id: 'admin.branding.contrast.ok', defaultMessage: 'Readable' },
   contrastLow: { id: 'admin.branding.contrast.low', defaultMessage: 'Too little contrast' },
+  contrastButton: { id: 'admin.branding.contrast.button', defaultMessage: 'Text on buttons' },
+  contrastPage: { id: 'admin.branding.contrast.page', defaultMessage: 'On the page' },
+  contrastPanel: { id: 'admin.branding.contrast.panel', defaultMessage: 'On panels' },
 
   languageTitle: { id: 'admin.language.title', defaultMessage: 'Language and terms' },
   languageLead: {

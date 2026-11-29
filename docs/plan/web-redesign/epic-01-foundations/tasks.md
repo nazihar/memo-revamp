@@ -10,6 +10,8 @@
 
 **Parallel:** T1, T2 and T3 start together, in separate worktrees; T4 follows T2; T5 joins them.
 
+**Done (2026-11-29):** T1 #274, T2 and T3 #271, T4 #273, T5 #275; E01 is built (`log.md`). The `app.name` and `docs/dependencies.md` items of T5 were done with T2/T3 and T1.
+
 ## Acceptance criteria
 - **T1:**
   - **Given** the Primitives section in an e2e build, **when** each surface is opened and closed in turn, **then** the CSP fixture records no violation and axe reports no serious or critical issue, in light and dark and in English and Arabic.

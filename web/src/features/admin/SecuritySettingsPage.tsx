@@ -11,7 +11,6 @@ import { between, defaultRefusal, required, useAppForm } from '@/components/ui/f
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { am } from './admin-messages'
-import { RadioFormField } from './RadioField'
 
 type NumberField = Exclude<keyof SecuritySettings, 'mfaRequired'>
 
@@ -91,9 +90,9 @@ function SecurityForm({ view }: { view: SecuritySettingsView }) {
       }}
     >
       <form.AppField name="mfaRequired">
-        {() => (
+        {(field) => (
           // Two choices that stay in view: radios (redesign E02 T6b, design §5).
-          <RadioFormField
+          <field.RadioField
             label={intl.formatMessage(am.mfa)}
             required
             options={[

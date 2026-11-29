@@ -20,10 +20,16 @@ export default function ThemeMenuFull({ defaultOpen }: DeferredMenuProps) {
   const name = (t: Theme) => intl.formatMessage(messages[t])
   return (
     <DropdownMenu defaultOpen={defaultOpen}>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={intl.formatMessage(messages.trigger, { current: name(theme) })}>
-          <Icon aria-hidden="true" />
-        </Button>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={intl.formatMessage(messages.trigger, { current: name(theme) })}
+          />
+        }
+      >
+        <Icon aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>{intl.formatMessage(messages.label)}</DropdownMenuLabel>

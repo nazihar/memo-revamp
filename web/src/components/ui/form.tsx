@@ -10,7 +10,7 @@
 import { createFormHook, createFormHookContexts, revalidateLogic, useSelector } from '@tanstack/react-form'
 import type { AnyFormApi } from '@tanstack/react-form'
 import { TriangleAlert } from 'lucide-react'
-import { useCallback, useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from 'react'
+import { useCallback, useContext, useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { defineMessages, useIntl, type IntlShape, type MessageDescriptor } from 'react-intl'
 import { isProblem } from '@/api/http'
 import { cn } from '@/lib/utils'
@@ -19,10 +19,13 @@ import { Checkbox } from './checkbox'
 import { ComboboxSelect, type ComboboxOption, type ComboboxSearch } from './combobox'
 import { DatePicker } from './date-picker'
 import { Field, type FieldControlProps } from './field'
+import { FieldSizeContext, type FieldSize } from './field-size'
 import { Input } from './input'
 import { Label } from './label'
+import { RadioField as RadioControl, type RadioFieldProps } from './radio-field'
 import { SimpleSelect, type SelectOption } from './select'
 import { Textarea } from './textarea'
+import { TimeInput } from './time-input'
 
 const messages = defineMessages({
   required: { id: 'form.required', defaultMessage: 'Required.' },
@@ -98,6 +101,8 @@ export interface FieldLook {
   optionalLabel?: ReactNode
   /** On the field's box, e.g. `md:col-span-2` in a `FormGrid`. */
   className?: string
+  /** `room`: 16 px text and a 44 px control (the committee room); a `large` FormDialog gives it to its fields. */
+  size?: FieldSize
 }
 
 type InputProps = Omit<
@@ -105,16 +110,30 @@ type InputProps = Omit<
   'id' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'className' | 'children' | 'required' | 'pattern'
 >
 
-/** A text field (the kit's `Input`) for a string value. Other input props (`autoComplete`, `maxLength`) pass through. */
-function TextField({ label, hint, required, optionalLabel, className, onBlur, ...input }: FieldLook & InputProps) {
+/**
+ * A text field (the kit's `Input`) for a string value. Other input props (`autoComplete`, `maxLength`, `dir`) pass
+ * through to the control; `controlClassName` styles the control, `className` the field's box.
+ */
+function TextField({
+  label,
+  hint,
+  required,
+  optionalLabel,
+  className,
+  size,
+  controlClassName,
+  onBlur,
+  ...input
+}: FieldLook & InputProps & { controlClassName?: string }) {
   const field = useFieldContext<string>()
   const error = useFieldError()
   return (
-    <Field {...{ label, hint, required, optionalLabel, className, error }}>
+    <Field {...{ label, hint, required, optionalLabel, className, size, error }}>
       {(p) => (
         <Input
           {...input}
           {...p}
+          className={controlClassName}
           name={field.name}
           value={field.state.value}
           onBlur={(e) => {
@@ -135,24 +154,27 @@ type TextareaProps = Omit<
   'id' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'className' | 'children' | 'required'
 >
 
-/** A text area (the kit's `Textarea`) for a string value. */
+/** A text area (the kit's `Textarea`) for a string value; `controlClassName` styles the control. */
 function TextareaField({
   label,
   hint,
   required,
   optionalLabel,
   className,
+  size,
+  controlClassName,
   onBlur,
   ...area
-}: FieldLook & TextareaProps) {
+}: FieldLook & TextareaProps & { controlClassName?: string }) {
   const field = useFieldContext<string>()
   const error = useFieldError()
   return (
-    <Field {...{ label, hint, required, optionalLabel, className, error }}>
+    <Field {...{ label, hint, required, optionalLabel, className, size, error }}>
       {(p) => (
         <Textarea
           {...area}
           {...p}
+          className={controlClassName}
           name={field.name}
           value={field.state.value}
           onBlur={(e) => {
@@ -203,8 +225,9 @@ function SelectField<V extends string>({
 
 /**
  * The organisation's data or a long list (design §5) on the kit's `ComboboxSelect`: the value is the chosen option's
- * value, `''` for none. `searchLabel` names the search field in the popup ("Search units"); `selected`, `search` and
- * `clearable` are the ComboboxSelect's.
+ * value, `''` while nothing is chosen (unless `''` is an option itself, such as "All" or "In general").
+ * `searchLabel` names the search field in the popup ("Search units"); `selected`, `search`, `clearable` and `dir`
+ * are the ComboboxSelect's.
  */
 function ComboboxField({
   options,
@@ -215,6 +238,7 @@ function ComboboxField({
   search,
   clearable,
   disabled,
+  dir,
   onChoose,
   ...look
 }: FieldLook & {
@@ -226,6 +250,8 @@ function ComboboxField({
   search?: ComboboxSearch
   clearable?: boolean
   disabled?: boolean
+  /** The values' text direction (`ltr` for codes and time zones on an Arabic page). */
+  dir?: 'ltr' | 'rtl' | 'auto'
   /** Also told the whole option (or null) when the choice changes. */
   onChoose?: (option: ComboboxOption | null) => void
 }) {
@@ -236,13 +262,13 @@ function ComboboxField({
       {(p) => (
         <ComboboxSelect
           {...p}
-          value={field.state.value === '' ? null : field.state.value}
+          value={field.state.value === '' && !options.some((o) => o.value === '') ? null : field.state.value}
           onValueChange={(next, option) => {
             field.handleChange(next ?? '')
             field.handleBlur()
             onChoose?.(option)
           }}
-          {...{ options, searchLabel, emptyText, placeholder, selected, search, clearable, disabled }}
+          {...{ options, searchLabel, emptyText, placeholder, selected, search, clearable, disabled, dir }}
         />
       )}
     </Field>
@@ -270,6 +296,55 @@ function DateField({ min, max, disabled, ...look }: FieldLook & { min?: string; 
   )
 }
 
+/** A time of day on the kit's `TimeInput`: `HH:mm` on a 24-hour clock, `''` for none. */
+function TimeField({ disabled, ...look }: FieldLook & { disabled?: boolean }) {
+  const field = useFieldContext<string>()
+  const error = useFieldError()
+  return (
+    <Field {...look} error={error}>
+      {(p) => (
+        <TimeInput
+          {...p}
+          name={field.name}
+          value={field.state.value}
+          disabled={disabled}
+          onBlur={() => {
+            field.handleBlur()
+          }}
+          onChange={(next) => {
+            field.handleChange(next)
+          }}
+        />
+      )}
+    </Field>
+  )
+}
+
+/**
+ * 2–4 choices that stay in view (design §5) on the kit's `RadioField` (`ui/radio-field`): the value is the chosen
+ * option's, `''` while none is chosen (unless `''` is an option itself, such as "Blank"). Its other props (`inline`,
+ * `look`, `before`, `after`, the class names) are the RadioField's.
+ */
+function RadioFormField<V extends string>(
+  props: Omit<RadioFieldProps<V>, 'value' | 'onValueChange' | 'error' | 'name'>,
+) {
+  const field = useFieldContext<V | ''>()
+  const error = useFieldError()
+  const value = useSelector(field.store, (s) => s.value)
+  return (
+    <RadioControl<V>
+      {...props}
+      name={field.name}
+      value={value === '' && !props.options.some((o) => o.value === '') ? null : (value as V)}
+      onValueChange={(next) => {
+        field.handleChange(next)
+        field.handleBlur()
+      }}
+      error={error}
+    />
+  )
+}
+
 /**
  * One box with its label beside it (the kit's `Checkbox`) for a boolean value. With `required` (and the `required`
  * validator) it must be ticked, as for "I have read the papers".
@@ -279,14 +354,16 @@ function CheckboxField({
   hint,
   required,
   className,
+  size,
   disabled,
 }: Omit<FieldLook, 'optionalLabel'> & { disabled?: boolean }) {
   const field = useFieldContext<boolean>()
   const error = useFieldError()
+  const room = useRoom(size)
   return (
-    <Choices hint={hint} error={error} className={className}>
+    <Choices hint={hint} error={error} className={className} room={room}>
       {(describedBy) => (
-        <Label className="items-start font-normal">
+        <Label className={cn('items-start font-normal', room && 'text-base')}>
           <Checkbox
             name={field.name}
             checked={field.state.value}
@@ -321,18 +398,20 @@ function CheckboxGroupField({
   options,
   hint,
   className,
+  size,
 }: Omit<FieldLook, 'label' | 'optionalLabel' | 'required'> & {
   legend: ReactNode
   options: readonly CheckboxChoice[]
 }) {
   const field = useFieldContext<string[]>()
   const error = useFieldError()
+  const room = useRoom(size)
   const chosen = new Set(field.state.value)
   return (
-    <Choices hint={hint} error={error} className={className} legend={legend}>
+    <Choices hint={hint} error={error} className={className} legend={legend} room={room}>
       {(describedBy) =>
         options.map((o) => (
-          <Label key={o.value} className="items-start font-normal">
+          <Label key={o.value} className={cn('items-start font-normal', room && 'text-base')}>
             <Checkbox
               checked={chosen.has(o.value)}
               disabled={o.disabled}
@@ -358,18 +437,26 @@ function CheckboxGroupField({
   )
 }
 
+/** Whether a part is the room's size: its own `size`, else the one around it (a `large` FormDialog). */
+function useRoom(size: FieldSize | undefined): boolean {
+  const inherited = useContext(FieldSizeContext)
+  return (size ?? inherited) === 'room'
+}
+
 /** The box of a checkbox field or group: the hint and the error under the boxes, wired like `Field`'s. */
 function Choices({
   legend,
   hint,
   error,
   className,
+  room = false,
   children,
 }: {
   legend?: ReactNode
   hint?: ReactNode
   error?: string
   className?: string
+  room?: boolean
   children: (describedBy: string | undefined) => ReactNode
 }) {
   const base = useId()
@@ -380,12 +467,12 @@ function Choices({
     <>
       {children(describedBy)}
       {hint ? (
-        <p id={hintId} className="text-xs text-muted-foreground">
+        <p id={hintId} className={cn('text-xs text-muted-foreground', room && 'text-sm')}>
           {hint}
         </p>
       ) : null}
       {error ? (
-        <p id={errorId} className="text-xs font-medium text-destructive">
+        <p id={errorId} className={cn('text-xs font-medium text-destructive', room && 'text-sm')}>
           {error}
         </p>
       ) : null}
@@ -394,7 +481,7 @@ function Choices({
   const props = { 'data-slot': 'field', 'data-invalid': error ? '' : undefined }
   return legend ? (
     <fieldset {...props} className={cn('flex flex-col gap-2', className)}>
-      <legend className="mb-1 text-sm font-medium">{legend}</legend>
+      <legend className={cn('mb-1 text-sm font-medium', room && 'text-base')}>{legend}</legend>
       {body}
     </fieldset>
   ) : (
@@ -427,6 +514,8 @@ const { useAppForm: useTanStackForm, withForm } = createFormHook({
     SelectField,
     ComboboxField,
     DateField,
+    TimeField,
+    RadioField: RadioFormField,
     CheckboxField,
     CheckboxGroupField,
     CustomField,
@@ -484,7 +573,9 @@ export function defaultRefusal(intl: IntlShape, error: unknown): Refusal {
 /** Focus the first field with an error, in the order the page shows them. */
 export function focusFirstError(root: HTMLElement): boolean {
   const field = root.querySelector<HTMLElement>('[data-slot="field"][data-invalid]')
+  // In a radio group, the invalid radio that is the group's Tab stop, not the first one.
   const target =
+    field?.querySelector<HTMLElement>('[aria-invalid="true"]:not([tabindex="-1"])') ??
     field?.querySelector<HTMLElement>('[aria-invalid="true"]') ??
     field?.querySelector<HTMLElement>('input:not([type="hidden"]), textarea, select, button, [tabindex="0"]')
   if (!target) return false

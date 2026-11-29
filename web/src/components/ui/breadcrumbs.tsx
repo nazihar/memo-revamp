@@ -1,35 +1,7 @@
+// The breadcrumb trail: the shell's top bar (until E03 T1 replaces it with back links) and the Organisation unit path.
+// Moved out of the old `misc.tsx` when its Radix tabs went (redesign E02 T7).
 import { ChevronRight } from 'lucide-react'
-import { Tabs as TabsPrimitive } from 'radix-ui'
-import type * as React from 'react'
 import { useIntl } from 'react-intl'
-import { cn } from '@/lib/utils'
-
-// Tabs: Radix positions nothing and injects no styles (CSP-safe, ADR-0021). Arrow keys move between tabs. The kit's
-// Tabs on Base UI (./tabs, redesign E02 T1) replace these page by page in the sweep (T6); T7 removes them.
-export const Tabs = TabsPrimitive.Root
-
-/**
- * The tabs wrap onto a second line rather than widen the page at 320 px (400 % zoom, WCAG 1.4.10). The list is 36 px
- * tall on desktop, 44 px on phones and touch screens (Rules §4).
- */
-export function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.List>) {
-  return <TabsPrimitive.List className={cn('flex flex-wrap gap-1 border-b', className)} {...props} />
-}
-
-export function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
-  return (
-    <TabsPrimitive.Trigger
-      className={cn(
-        '-mb-px min-h-9 border-b-2 touch:min-h-11 border-transparent px-3 text-sm text-muted-foreground hover:text-foreground',
-        'data-[state=active]:border-primary data-[state=active]:font-semibold data-[state=active]:text-accent-foreground',
-        className,
-      )}
-      {...props}
-    />
-  )
-}
-
-export const TabsContent = TabsPrimitive.Content
 
 export interface Crumb {
   label: string
@@ -70,6 +42,3 @@ export function Breadcrumbs({ items, className, label }: { items: Crumb[]; class
     </nav>
   )
 }
-
-// The kit's Skeleton (redesign E02 T1), kept importable from here until the sweep.
-export { Skeleton } from './skeleton'

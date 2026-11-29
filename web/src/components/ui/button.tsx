@@ -6,7 +6,7 @@
 import { Button as ButtonPrimitive } from '@base-ui/react/button'
 import { useRender } from '@base-ui/react/use-render'
 import { cva, type VariantProps } from 'class-variance-authority'
-import { Children, isValidElement, useContext } from 'react'
+import { useContext } from 'react'
 import { cn } from '@/lib/utils'
 import { ButtonSizeContext, type ButtonSize } from './button-size'
 
@@ -27,7 +27,8 @@ const buttonVariants = cva(
           'border border-input bg-card text-foreground hover:bg-accent hover:text-accent-foreground aria-expanded:bg-accent',
         ghost: 'text-foreground hover:bg-accent hover:text-accent-foreground aria-expanded:bg-accent',
         // A fill, only for the action that ends something, inside its confirm dialog (Rules §6).
-        destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+        // Its hover is a darker red (--destructive-hover, 6.5:1 under white); a lighter one fell below 4.5:1.
+        destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive-hover',
         link: 'h-auto px-0 text-primary underline-offset-4 hover:underline',
       },
       size: {
@@ -45,11 +46,6 @@ const buttonVariants = cva(
 
 export interface ButtonProps extends Omit<ButtonPrimitive.Props, 'className'>, VariantProps<typeof buttonVariants> {
   className?: string
-  /**
-   * The Radix `Slot` way, kept for the pages that still use it until E02's sweep: the one child element (mostly a
-   * link) takes the button's look and keeps its own role. New code passes `render` instead.
-   */
-  asChild?: boolean
 }
 
 /** The button's look on another element, through Base UI's `useRender`: the element keeps its own role (a link). */
@@ -65,29 +61,19 @@ function ButtonLook({ render, ...props }: { render: ButtonPrimitive.Props['rende
  * with no `role="button"` added (Base UI advises against button semantics on a link). To make a real button out of a
  * non-button element, pass `nativeButton={false}` as well; Base UI then adds the role and the keyboard handling.
  */
-export function Button({
-  className,
-  variant,
-  size,
-  asChild = false,
-  type,
-  render,
-  nativeButton,
-  children,
-  ...props
-}: ButtonProps) {
+export function Button({ className, variant, size, type, render, nativeButton, children, ...props }: ButtonProps) {
   const inherited = useContext(ButtonSizeContext)
   const classes = cn(buttonVariants({ variant, size: size ?? inherited, className }))
-  if (asChild) {
-    const child: unknown = Children.only(children)
-    if (!isValidElement(child)) throw new Error('Button asChild takes one element')
-    return <ButtonLook render={child} data-slot="button" className={classes} {...props} />
-  }
   if (render !== undefined && nativeButton === undefined) {
+    // With no children of its own, the element given keeps its content (`render={<Link …>Open</Link>}`).
     return (
-      <ButtonLook render={render} data-slot="button" className={classes} {...props}>
-        {children}
-      </ButtonLook>
+      <ButtonLook
+        render={render}
+        data-slot="button"
+        className={classes}
+        {...props}
+        {...(children === undefined ? {} : { children })}
+      />
     )
   }
   return (

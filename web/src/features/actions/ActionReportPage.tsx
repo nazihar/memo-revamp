@@ -76,11 +76,13 @@ export function ActionReportPage({
               ? intl.formatMessage(am.reportOf, { committee: r.committee, meeting: r.meetingLabel })
               : intl.formatMessage(am.reportOfCommittee, { committee: r.committee })}
           </h1>
-          <Button asChild variant="outline" className="print:hidden">
-            <a href={pdf} target="_blank" rel="noopener" aria-describedby="report-print-hint">
-              <Printer aria-hidden="true" />
-              {intl.formatMessage(am.reportPrint)}
-            </a>
+          <Button
+            variant="outline"
+            className="print:hidden"
+            render={<a href={pdf} target="_blank" rel="noopener" aria-describedby="report-print-hint" />}
+          >
+            <Printer aria-hidden="true" />
+            {intl.formatMessage(am.reportPrint)}
           </Button>
         </div>
         <p id="report-print-hint" className="sr-only">

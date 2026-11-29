@@ -67,7 +67,7 @@ describe('Button sizes (ADR-0072, Rules §4)', () => {
 describe('Button on Base UI (redesign E02 T1)', () => {
   it('is a native button that never submits by accident, and submits when it says so', () => {
     render(
-      <form>
+      <form noValidate>
         <Button>Plain</Button>
         <Button type="submit">Send</Button>
       </form>,
@@ -107,24 +107,26 @@ describe('Button on Base UI (redesign E02 T1)', () => {
     expect(onClick).toHaveBeenCalledOnce()
   })
 
-  it('keeps `asChild` for the pages that use it: the child takes the look and keeps its own role and content', () => {
+  it('draws on the element `render` gives, keeping its own role and its content when the Button has none', () => {
     render(
-      <Button asChild size="lg" className="w-full">
-        <a href="/help">Help</a>
-      </Button>,
+      <>
+        <Button size="lg" className="w-full" render={<a href="/help" />}>
+          Help
+        </Button>
+        <Button render={<a href="/open">Open</a>} />
+      </>,
     )
+    expect(screen.getByRole('link', { name: 'Open' })).toHaveAttribute('data-slot', 'button')
     const link = screen.getByRole('link', { name: 'Help' })
     expect(link).not.toHaveAttribute('type')
     expect(link.className.split(/\s+/)).toEqual(expect.arrayContaining(['min-h-9', 'w-full']))
   })
 
-  it('takes its surface size through `render` and `asChild` too', () => {
+  it('takes its surface size through `render` too', () => {
     render(
       <ButtonSizeContext.Provider value="lg">
         <Button render={<a href="/a" />}>Rendered</Button>
-        <Button asChild>
-          <a href="/b">Child</a>
-        </Button>
+        <Button render={<a href="/b" />}>Child</Button>
       </ButtonSizeContext.Provider>,
     )
     expect(screen.getByRole('link', { name: 'Rendered' }).className.split(/\s+/)).toContain('min-h-9')

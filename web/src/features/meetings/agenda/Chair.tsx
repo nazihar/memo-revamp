@@ -1,11 +1,11 @@
 import { CircleCheck, Clock } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import { agreeAgenda, commentOnAgenda, decideLateItem, decideLatePaper } from '@/api/generated/sdk.gen'
 import { Button } from '@/components/ui/button'
 import { AlertDialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { RadioField } from '@/components/ui/radio-field'
 import { Textarea } from '@/components/ui/textarea'
 import { useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
@@ -385,7 +385,6 @@ function RecordAnswerDialog({
 }) {
   const intl = useIntl()
   const form = useAppForm({ defaultValues: { agree: true, note: '' } })
-  const answerId = useId()
   return (
     <FormDialog
       form={form}
@@ -402,30 +401,25 @@ function RecordAnswerDialog({
     >
       <form.AppField name="agree">
         {(field) => (
-          <div className="flex flex-col gap-2">
-            <p id={answerId} className="text-sm font-medium">
-              {intl.formatMessage(ap.chairAnswer)}
-            </p>
-            <RadioGroup
-              aria-labelledby={answerId}
-              value={field.state.value ? 'agree' : 'decline'}
-              onValueChange={(next) => {
-                field.handleChange(next === 'agree')
-              }}
-            >
-              {[true, false].map((value) => (
-                <label key={String(value)} className="flex items-start gap-2 py-1 text-sm">
-                  <RadioGroupItem value={value ? 'agree' : 'decline'} className="mt-0.5" />
-                  <span className="flex flex-col">
-                    <span className="font-medium">
-                      {intl.formatMessage(value ? ap.agreeInclude : ap.notThisMeeting)}
-                    </span>
-                    {!value ? <span className="text-muted-foreground">{declineText}</span> : null}
-                  </span>
-                </label>
-              ))}
-            </RadioGroup>
-          </div>
+          <RadioField
+            label={intl.formatMessage(ap.chairAnswer)}
+            value={field.state.value ? 'agree' : 'decline'}
+            onValueChange={(next) => {
+              field.handleChange(next === 'agree')
+            }}
+            itemClassName="py-1"
+            options={[
+              {
+                value: 'agree',
+                label: <span className="font-medium">{intl.formatMessage(ap.agreeInclude)}</span>,
+              },
+              {
+                value: 'decline',
+                label: <span className="font-medium">{intl.formatMessage(ap.notThisMeeting)}</span>,
+                detail: declineText,
+              },
+            ]}
+          />
         )}
       </form.AppField>
       <form.AppField

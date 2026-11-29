@@ -407,14 +407,18 @@ function Original({ original, onPreview }: { original: LegacyOriginalView; onPre
           <Eye aria-hidden="true" />
         </Button>
       )}
-      <Button variant="ghost" size="icon" asChild>
-        <a
-          href={`/api/v1/files/${original.fileId ?? ''}/versions/${original.versionId ?? ''}/content`}
-          download
-          aria-label={intl.formatMessage(lmv.download, { title })}
-        >
-          <Download aria-hidden="true" />
-        </a>
+      <Button
+        variant="ghost"
+        size="icon"
+        render={
+          <a
+            href={`/api/v1/files/${original.fileId ?? ''}/versions/${original.versionId ?? ''}/content`}
+            download
+            aria-label={intl.formatMessage(lmv.download, { title })}
+          />
+        }
+      >
+        <Download aria-hidden="true" />
       </Button>
     </li>
   )

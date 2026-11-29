@@ -8,7 +8,6 @@ import { isProblem, PROBLEM } from '@/api/http'
 import { useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
-import { RadioField } from '@/features/meetings/declarations/fields'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { rm, rmv } from './messages'
 
@@ -131,11 +130,11 @@ export function ResendDialog({
       onClose={onClose}
     >
       <form.AppField name="who">
-        {() => (
-          <RadioField
-            legend={intl.formatMessage(rm.resendWho)}
-            name="resend-who"
-            listClassName="flex-col flex-nowrap gap-3"
+        {(field) => (
+          <field.RadioField
+            size="room"
+            label={intl.formatMessage(rm.resendWho)}
+            listClassName="gap-3"
             itemClassName="gap-3"
             options={choices.map((c) => ({ value: c.value, label: c.label, disabled: c.count === 0 }))}
           />

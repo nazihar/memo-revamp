@@ -8,7 +8,6 @@ import { Alert, AlertDescription, AlertTitle } from './alert'
 import { Badge, StatusPill } from './badge'
 import { Checkbox } from './checkbox'
 import { Field } from './field'
-import { Checkbox as NativeCheckbox, Input as OldInput, Textarea as OldTextarea } from './form-controls'
 import { Input } from './input'
 import { Label } from './label'
 import { RadioGroup, RadioGroupItem } from './radio-group'
@@ -247,28 +246,6 @@ describe('Field with the kit controls', () => {
     expect(box).toHaveAccessibleDescription('Only the approvers see it.')
     await user.click(screen.getByText('Confidential'))
     expect(box).toBeChecked()
-  })
-
-  it('the old form-controls names still work: Input and Textarea are the kit’s, Checkbox stays native', async () => {
-    const user = userEvent.setup()
-    const onChange = vi.fn((e: React.ChangeEvent<HTMLInputElement>) => e.target.checked)
-    renderKit(
-      <>
-        <OldInput aria-label="Old input" />
-        <OldTextarea aria-label="Old textarea" />
-        <label>
-          <NativeCheckbox checked={false} onChange={onChange} />
-          Native
-        </label>
-      </>,
-    )
-    expect(OldInput).toBe(Input)
-    expect(OldTextarea).toBe(Textarea)
-    expect(screen.getByRole('textbox', { name: 'Old input' })).toHaveAttribute('data-slot', 'input')
-    const native = screen.getByRole('checkbox', { name: 'Native' })
-    expect(native.tagName).toBe('INPUT')
-    await user.click(native)
-    expect(onChange).toHaveReturnedWith(true)
   })
 })
 

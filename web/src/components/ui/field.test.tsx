@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { renderWithProviders } from '@/test/render'
 import { Field } from './field'
-import { Input } from './form-controls'
+import { Input } from './input'
 
 describe('Field', () => {
   it('labels the control and announces hint and error', () => {

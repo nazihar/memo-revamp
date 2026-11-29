@@ -15,6 +15,7 @@ import { Select as SelectPrimitive } from '@base-ui/react/select'
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from 'lucide-react'
 import { useContext } from 'react'
 import { cn } from '@/lib/utils'
+import { roomControlClassName } from './field-size'
 import { ModalLayer } from './modal-layer'
 
 const Select = SelectPrimitive.Root
@@ -38,8 +39,10 @@ function SelectValue({ className, ...props }: Omit<SelectPrimitive.Value.Props, 
 }
 
 /** The trigger's look, shared with the Combobox trigger: a 32 px field with a chevron (44 px with 16 px text on phones). */
-export const selectTriggerClassName =
-  "flex min-h-8 w-full min-w-0 items-center justify-between gap-1.5 rounded-md border border-input bg-transparent py-1 pe-2 ps-2.5 text-sm text-foreground whitespace-nowrap transition-colors select-none disabled:cursor-not-allowed disabled:opacity-60 data-disabled:cursor-not-allowed data-disabled:opacity-60 aria-invalid:border-destructive data-placeholder:text-muted-foreground dark:bg-input/30 dark:hover:bg-input/50 touch:min-h-11 touch:text-base [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+export const selectTriggerClassName = cn(
+  "flex min-h-8 w-full min-w-0 items-center justify-between gap-1.5 rounded-md border border-input bg-transparent py-1 pe-2 ps-2.5 text-sm text-foreground whitespace-nowrap transition-colors select-none disabled:cursor-not-allowed disabled:opacity-60 data-disabled:cursor-not-allowed data-disabled:opacity-60 aria-invalid:border-destructive data-placeholder:text-muted-foreground dark:bg-input/30 dark:hover:bg-input/50 touch:min-h-11 touch:text-base [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  roomControlClassName,
+)
 
 function SelectTrigger({
   className,
@@ -49,7 +52,10 @@ function SelectTrigger({
   return (
     <SelectPrimitive.Trigger data-slot="select-trigger" className={cn(selectTriggerClassName, className)} {...props}>
       {children}
-      <SelectPrimitive.Icon render={<ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />} />
+      {/* An icon only: Base UI's Icon puts its "▼" text inside whatever it renders unless given children. */}
+      <SelectPrimitive.Icon className="flex text-muted-foreground">
+        <ChevronDownIcon aria-hidden="true" className="pointer-events-none size-4" />
+      </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   )
 }

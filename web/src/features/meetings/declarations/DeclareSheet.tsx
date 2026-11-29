@@ -7,7 +7,7 @@ import { useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { newIdempotencyKey } from '@/lib/idempotency'
-import { NoteField, RadioField } from './fields'
+import { NoteField } from './fields'
 import { dm, dmv } from './messages'
 import { fieldCode, refusal } from './words'
 
@@ -97,12 +97,12 @@ export function DeclareSheet({
         )}
       </form.AppField>
       <form.AppField name="intent">
-        {() => (
-          <RadioField
-            legend={intl.formatMessage(dm.intentLegend)}
-            name="intent"
+        {(field) => (
+          <field.RadioField
+            size="room"
+            label={intl.formatMessage(dm.intentLegend)}
             className="gap-2"
-            listClassName="flex-col flex-nowrap gap-2"
+            listClassName="gap-2"
             itemClassName="items-start gap-3 rounded-md p-1"
             radioClassName="mt-1"
             options={(['LEAVE', 'ASK_CHAIR'] as const).map((value) => ({

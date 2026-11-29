@@ -81,6 +81,7 @@
   --color-status-danger-border: var(--status-danger-border);
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
+  --color-destructive-hover: var(--destructive-hover);
   /*
    * --destructive is a fill under white text (Rules §2); as text it would fall below 4.5:1 on the dark card (3.9:1) and
    * on its own light tint (bg-destructive/5, 4.47:1). Tailwind's text-* colours read --text-color-* before --color-*, so

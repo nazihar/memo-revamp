@@ -197,10 +197,12 @@ export function SecretaryPanel({
 
       <div className="flex flex-wrap gap-2">
         {page.mayEdit && page.editFileId ? (
-          <Button asChild variant={page.state === 'DRAFT' ? 'default' : 'outline'} size="room">
-            <Link to="/meetings/$meetingId/minutes/edit" params={{ meetingId: page.meetingId }}>
-              {intl.formatMessage(mn.openEditor)}
-            </Link>
+          <Button
+            variant={page.state === 'DRAFT' ? 'default' : 'outline'}
+            size="room"
+            render={<Link to="/meetings/$meetingId/minutes/edit" params={{ meetingId: page.meetingId }} />}
+          >
+            {intl.formatMessage(mn.openEditor)}
           </Button>
         ) : null}
         {page.copies.length ? (

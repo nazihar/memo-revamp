@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Download, Plus } from 'lucide-react'
 import { useState } from 'react'
@@ -13,6 +13,7 @@ import { createImportBatch, updateImportBatch } from '@/api/generated/sdk.gen'
 import type { ImportBatchSummary, ImportBatchView } from '@/api/generated/types.gen'
 import { isProblem, type Problem } from '@/api/http'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
+import { useShowMore } from '@/components/page/use-show-more'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -24,8 +25,6 @@ import { answerText } from './codes'
 import { stateLabels, stateTone } from './format'
 import { im } from './messages'
 
-const PAGE = { query: { limit: 50 } }
-
 /**
  * `/admin/imports` (ux-review L1): the batches, newest first, each opening its page; New batch and the template. The
  * menu shows it to holders of `memo.import`; the API answers 403 to anyone else.
@@ -33,16 +32,15 @@ const PAGE = { query: { limit: 50 } }
 export function ImportsPage() {
   const intl = useIntl()
   const [adding, setAdding] = useState(false)
-  const batches = useInfiniteQuery({
-    ...listImportBatchesInfiniteOptions(PAGE),
-    initialPageParam: PAGE,
-    getNextPageParam: (last) => (last.next ? { query: { ...PAGE.query, cursor: last.next } } : undefined),
-  })
-  const rows = batches.data?.pages.flatMap((p) => p.batches) ?? []
+  const batches = useShowMore(
+    (limit) => listImportBatchesInfiniteOptions({ query: { limit } }),
+    (page) => ({ items: page.batches, next: page.next }),
+  )
 
   const columns: DataTableColumn<ImportBatchSummary>[] = [
     {
       id: 'name',
+      phone: 'title',
       header: intl.formatMessage(im.colName),
       cell: ({ row }) => (
         <Link
@@ -61,6 +59,7 @@ export function ImportsPage() {
     },
     {
       id: 'state',
+      phone: 'badge',
       header: intl.formatMessage(im.colState),
       cell: ({ row }) => (
         <Badge tone={stateTone[row.original.state]}>{intl.formatMessage(stateLabels[row.original.state])}</Badge>
@@ -101,19 +100,10 @@ export function ImportsPage() {
       <DataTable
         caption={intl.formatMessage(im.caption)}
         columns={columns}
-        rows={rows}
         getRowId={(row) => row.id}
-        state={batches.isPending ? 'loading' : batches.isError ? 'error' : 'ready'}
-        error={{ onRetry: () => void batches.refetch() }}
+        {...batches.table}
         empty={intl.formatMessage(im.empty)}
       />
-      {batches.hasNextPage ? (
-        <div className="mt-3 flex justify-center">
-          <Button variant="outline" disabled={batches.isFetchingNextPage} onClick={() => void batches.fetchNextPage()}>
-            {intl.formatMessage(im.loadMore)}
-          </Button>
-        </div>
-      ) : null}
       {adding ? (
         <BatchSettingsDialog
           onClose={() => {
@@ -187,7 +177,7 @@ export function BatchSettingsDialog({
         onSaved?.(saved.data)
       } else {
         const created = await createImportBatch({ headers: { 'Idempotency-Key': key }, body, throwOnError: true })
-        await queryClient.invalidateQueries({ queryKey: listImportBatchesInfiniteQueryKey(PAGE) })
+        await queryClient.invalidateQueries({ queryKey: listImportBatchesInfiniteQueryKey() })
         await navigate({ to: '/admin/imports/$batchId', params: { batchId: created.data.id } })
       }
     } catch (error) {

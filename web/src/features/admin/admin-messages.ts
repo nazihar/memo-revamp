@@ -113,7 +113,6 @@ export const am = defineMessages({
   system: { id: 'admin.audit.system', defaultMessage: 'System' },
   platform: { id: 'admin.audit.platform', defaultMessage: 'Platform operator' },
   anonymous: { id: 'admin.audit.anonymous', defaultMessage: 'Not signed in' },
-  loadMore: { id: 'admin.audit.loadMore', defaultMessage: 'Load more' },
   empty: { id: 'admin.audit.empty', defaultMessage: 'Nothing in this period.' },
   export: { id: 'admin.audit.export', defaultMessage: 'Export' },
   exportHint: {

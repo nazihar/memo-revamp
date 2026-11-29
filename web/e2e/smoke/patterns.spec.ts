@@ -16,21 +16,52 @@ test('gallery renders every template accessibly in light and dark', async ({ app
   await app.checkA11y()
 })
 
-test('list template: sorting, selection and cursor pagination', async ({ app, page }) => {
+test('list template: sorting, selection and Show more', async ({ app, page }) => {
   await app.visit('/patterns')
-  const table = page.getByRole('table', { name: 'Users' })
+  const section = page.locator('section[aria-labelledby="patterns-list"]')
+  const table = section.getByRole('table', { name: 'Users' })
   const nameHeader = table.getByRole('columnheader', { name: /Name/ })
   await nameHeader.getByRole('button', { name: 'Sort by Name' }).click()
   await expect(nameHeader).toHaveAttribute('aria-sort', 'ascending')
 
-  const pagination = page.getByRole('navigation', { name: 'Pagination' })
-  await expect(pagination.getByRole('button', { name: 'Previous' })).toBeDisabled()
-  await pagination.getByRole('button', { name: 'Next' }).click()
-  await expect(pagination).toContainText('Rows 9–16')
-  await expect(pagination.getByRole('button', { name: 'Previous' })).toBeEnabled()
+  // Show more appends the next batch (never page numbers, Previous or Next) and focuses its first row.
+  await expect(section.getByRole('button', { name: /^(Previous|Next)$/ })).toHaveCount(0)
+  await expect(table.locator('tbody tr')).toHaveCount(8)
+  await expect(section.getByText('8 shown')).toBeVisible()
+  await section.getByRole('button', { name: 'Show more' }).click()
+  await expect(table.locator('tbody tr')).toHaveCount(16)
+  await expect(table.locator('tbody tr').nth(8)).toBeFocused()
+  await expect(section.getByText('16 shown')).toBeVisible()
+  await section.getByRole('button', { name: 'Show more' }).click()
+  await expect(table.locator('tbody tr')).toHaveCount(23)
+  await expect(section.getByRole('button', { name: 'Show more' })).toHaveCount(0)
+  await app.checkA11y()
 
   await table.getByRole('checkbox', { name: 'Select all rows' }).check()
   await expect(table.getByRole('checkbox', { name: /^Select row / }).first()).toBeChecked()
+})
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('list template: a list of cards, not a table, with Show more', async ({ app, page }) => {
+    await app.visit('/patterns')
+    const section = page.locator('section[aria-labelledby="patterns-list"]')
+    await expect(section.getByRole('table')).toHaveCount(0)
+    const list = section.getByRole('list', { name: 'Users' })
+    await expect(list.getByRole('listitem')).toHaveCount(8)
+    await section.getByRole('button', { name: 'Show more' }).click()
+    await expect(list.getByRole('listitem')).toHaveCount(16)
+    await expect(list.getByRole('listitem').nth(8)).toBeFocused()
+    await list
+      .getByRole('checkbox', { name: /^Select row / })
+      .first()
+      .check()
+    await expect(list.getByRole('checkbox', { name: /^Select row / }).first()).toBeChecked()
+    // The page never scrolls sideways (WCAG 1.4.10).
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+    await app.checkA11y()
+  })
 })
 
 test('modal dialog and confirmation: focus, Escape and no CSP violations', async ({ app, page }) => {

@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { FileSpreadsheet } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useIntl } from 'react-intl'
@@ -11,6 +11,7 @@ import { exportDeclarations } from '@/api/generated/sdk.gen'
 import type { DeclarationRegisterRowResponse, ListDeclarationsData } from '@/api/generated/types.gen'
 import { isProblem, problemType, PROBLEM } from '@/api/http'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
+import { useShowMore } from '@/components/page/use-show-more'
 import { FormGrid } from '@/components/page/FormPage'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Button } from '@/components/ui/button'
@@ -38,7 +39,7 @@ const dayOf = (locale: string, day: string) =>
 /**
  * `/declarations` (Phase 4 E04 T8, flow U): the register of declarations of interest across committees, for auditors
  * with oversight access, administrators, and each committee's secretaries and chairs (the server decides; anyone else
- * reads why). Filters by committee, dates, member and state; 50 rows a page with "Load more" (keyset); each row's
+ * reads why). Filters by committee, dates, member and state; 50 rows a batch with Show more (keyset); each row's
  * details say how it was made and decided; "Export to Excel" downloads the rows under the filters (rate-limited and
  * audited by the server). Titles and interests the reader may not see read "Restricted item" and "(restricted item)".
  */
@@ -75,13 +76,12 @@ export function RegisterPage({ forumId: initialForum }: { forumId?: string | und
     ...(userId ? { userId } : {}),
     ...(state ? { state } : {}),
   }
-  const register = useInfiniteQuery({
-    ...listDeclarationsInfiniteOptions({ query }),
-    initialPageParam: { query },
-    getNextPageParam: (last) => last.nextCursor ?? undefined,
-  })
-  const rows = register.data?.pages.flatMap((p) => p.items) ?? []
-  const refused = register.isError && isProblem(register.error) ? register.error.status : undefined
+  // The register takes no batch size: the server sends 50 rows a batch.
+  const register = useShowMore(
+    () => listDeclarationsInfiniteOptions({ query }),
+    (page) => ({ items: page.items, next: page.nextCursor }),
+  )
+  const refused = register.query.isError && isProblem(register.query.error) ? register.query.error.status : undefined
 
   const download = async () => {
     setExporting(true)
@@ -118,6 +118,7 @@ export function RegisterPage({ forumId: initialForum }: { forumId?: string | und
     },
     {
       id: 'item',
+      phone: 'title',
       header: intl.formatMessage(gm.colItem),
       cell: ({ row: { original: r } }) => <span dir="auto">{itemLabel(intl, r.itemNumber, r.itemTitle)}</span>,
     },
@@ -275,23 +276,11 @@ export function RegisterPage({ forumId: initialForum }: { forumId?: string | und
         <DataTable
           caption={intl.formatMessage(gm.caption)}
           columns={columns}
-          rows={rows}
           getRowId={(r) => r.id}
-          state={register.isPending ? 'loading' : register.isError ? 'error' : 'ready'}
-          error={{ onRetry: () => void register.refetch() }}
+          {...register.table}
           empty={<p className="p-4 text-muted-foreground">{intl.formatMessage(gm.empty)}</p>}
         />
       )}
-      {register.hasNextPage ? (
-        <Button
-          variant="outline"
-          className="min-h-11 self-center"
-          disabled={register.isFetchingNextPage}
-          onClick={() => void register.fetchNextPage()}
-        >
-          {intl.formatMessage(gm.loadMore)}
-        </Button>
-      ) : null}
     </section>
   )
 }

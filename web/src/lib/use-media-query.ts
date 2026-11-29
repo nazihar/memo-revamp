@@ -1,0 +1,29 @@
+import { useCallback, useSyncExternalStore } from 'react'
+
+/** Below 640 px: the phone layouts (Rules §6: lists, not tables; NOTES: 25 rows per batch). Tailwind's `sm` is 640. */
+export const PHONE_QUERY = '(max-width: 639.98px)'
+
+/** Whether [query] matches now; follows the window as it changes. False where there is no `matchMedia`. */
+export function useMediaQuery(query: string): boolean {
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      if (typeof window.matchMedia !== 'function') return () => undefined
+      const media = window.matchMedia(query)
+      media.addEventListener('change', onChange)
+      return () => {
+        media.removeEventListener('change', onChange)
+      }
+    },
+    [query],
+  )
+  return useSyncExternalStore(
+    subscribe,
+    () => typeof window.matchMedia === 'function' && window.matchMedia(query).matches,
+    () => false,
+  )
+}
+
+/** Whether the window is phone-sized (below 640 px). */
+export function usePhone(): boolean {
+  return useMediaQuery(PHONE_QUERY)
+}

@@ -68,7 +68,12 @@ export function SubmissionsTab({ forum, policy }: { forum: ForumResponse; policy
         header: intl.formatMessage(sm.colPurpose),
         cell: ({ row }) => intl.formatMessage(pm[row.original.purpose]),
       },
-      { id: 'memo', header: intl.formatMessage(sm.colMemo), cell: ({ row }) => <MemoCell submission={row.original} /> },
+      {
+        id: 'memo',
+        phone: 'title',
+        header: intl.formatMessage(sm.colMemo),
+        cell: ({ row }) => <MemoCell submission={row.original} />,
+      },
       { id: 'from', header: intl.formatMessage(sm.colFrom), cell: ({ row }) => row.original.submittedBy.name },
       {
         id: 'waiting',
@@ -85,6 +90,7 @@ export function SubmissionsTab({ forum, policy }: { forum: ForumResponse; policy
       { id: 'flags', header: intl.formatMessage(sm.colFlags), cell: ({ row }) => <Flags submission={row.original} /> },
       {
         id: 'status',
+        phone: 'badge',
         header: intl.formatMessage(sm.colStatus),
         cell: ({ row }) => (
           <Badge tone={paperTone[row.original.status]}>{intl.formatMessage(pm[row.original.status])}</Badge>
@@ -92,6 +98,7 @@ export function SubmissionsTab({ forum, policy }: { forum: ForumResponse; policy
       },
       {
         id: 'actions',
+        phone: 'actions',
         header: () => <span className="sr-only">{intl.formatMessage(sm.colActions)}</span>,
         cell: ({ row }) => (
           <RowActions

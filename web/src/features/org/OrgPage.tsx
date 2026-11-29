@@ -195,6 +195,7 @@ function UnitPanel({ id, onAction }: { id: string; onAction: (action: Pending) =
   const columns: DataTableColumn<OrgPositionWithHolder>[] = [
     {
       id: 'position',
+      phone: 'title',
       header: intl.formatMessage(om.colPosition),
       cell: ({ row }) => (
         <span className="flex flex-wrap items-center gap-2">

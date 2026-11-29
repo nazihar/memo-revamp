@@ -46,7 +46,12 @@ export function MembersTab({
   // Memoised: a cell function is a component to the table, so new functions would remount the row menus.
   const columns = useMemo(
     (): DataTableColumn<MemberResponse>[] => [
-      { id: 'name', header: intl.formatMessage(fm.colName), cell: ({ row }) => <NameCell member={row.original} /> },
+      {
+        id: 'name',
+        phone: 'title',
+        header: intl.formatMessage(fm.colName),
+        cell: ({ row }) => <NameCell member={row.original} />,
+      },
       {
         id: 'role',
         header: intl.formatMessage(fm.colRole),
@@ -72,6 +77,7 @@ export function MembersTab({
         ? [
             {
               id: 'actions',
+              phone: 'actions',
               header: () => <span className="sr-only">{intl.formatMessage(fm.colActions)}</span>,
               cell: ({ row }) => <RowMenu forum={forum} member={row.original} onAction={onAction} />,
             } satisfies DataTableColumn<MemberResponse>,

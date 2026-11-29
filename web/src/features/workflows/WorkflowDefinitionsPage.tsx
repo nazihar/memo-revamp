@@ -39,6 +39,7 @@ export function WorkflowDefinitionsPage() {
   const columns: DataTableColumn<DefinitionSummary>[] = [
     {
       id: 'name',
+      phone: 'title',
       header: intl.formatMessage(wm.colName),
       cell: ({ row }) => (
         <span className="flex flex-wrap items-center gap-2">

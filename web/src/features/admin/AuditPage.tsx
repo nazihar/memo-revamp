@@ -1,10 +1,10 @@
-import { useInfiniteQuery } from '@tanstack/react-query'
 import { useDeferredValue, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { queryAuditInfiniteOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { AuditEvent } from '@/api/generated/types.gen'
 import { csrfFetch, isProblem, problemType, PROBLEM } from '@/api/http'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
+import { useShowMore } from '@/components/page/use-show-more'
 import { FormGrid } from '@/components/page/FormPage'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Button } from '@/components/ui/button'
@@ -39,21 +39,19 @@ export function AuditPage() {
   const [action, setAction] = useState('')
   const [objectType, setObjectType] = useState('')
   const filters = useDeferredValue({ from, to, action: action.trim(), objectType: objectType.trim() })
-  const query = {
-    query: {
-      limit: 50,
-      from: instant(filters.from),
-      to: instant(filters.to, true),
-      ...(filters.action ? { action: filters.action } : {}),
-      ...(filters.objectType ? { objectType: filters.objectType } : {}),
-    },
-  }
-  const audit = useInfiniteQuery({
-    ...queryAuditInfiniteOptions(query),
-    initialPageParam: query,
-    getNextPageParam: (last) => last.nextCursor ?? undefined,
-  })
-  const rows = audit.data?.pages.flatMap((p) => p.items) ?? []
+  const audit = useShowMore(
+    (limit) =>
+      queryAuditInfiniteOptions({
+        query: {
+          limit,
+          from: instant(filters.from),
+          to: instant(filters.to, true),
+          ...(filters.action ? { action: filters.action } : {}),
+          ...(filters.objectType ? { objectType: filters.objectType } : {}),
+        },
+      }),
+    (page) => ({ items: page.items, next: page.nextCursor }),
+  )
 
   const actor = (e: AuditEvent) => {
     switch (e.actorType) {
@@ -70,11 +68,17 @@ export function AuditPage() {
   const columns: DataTableColumn<AuditEvent>[] = [
     {
       id: 'time',
+      phone: 'meta',
       header: intl.formatMessage(am.colTime),
       cell: ({ row }) => intl.formatDate(row.original.occurredAt, { dateStyle: 'medium', timeStyle: 'medium' }),
     },
-    { id: 'actor', header: intl.formatMessage(am.colActor), cell: ({ row }) => actor(row.original) },
-    { id: 'action', header: intl.formatMessage(am.colAction), cell: ({ row }) => <code>{row.original.action}</code> },
+    { id: 'actor', phone: 'meta', header: intl.formatMessage(am.colActor), cell: ({ row }) => actor(row.original) },
+    {
+      id: 'action',
+      phone: 'title',
+      header: intl.formatMessage(am.colAction),
+      cell: ({ row }) => <code>{row.original.action}</code>,
+    },
     {
       id: 'object',
       header: intl.formatMessage(am.colObject),
@@ -203,22 +207,10 @@ export function AuditPage() {
       <DataTable
         caption={intl.formatMessage(am.auditCaption)}
         columns={columns}
-        rows={rows}
         getRowId={(r) => String(r.seq)}
-        state={audit.isPending ? 'loading' : audit.isError ? 'error' : 'ready'}
-        error={{ onRetry: () => void audit.refetch() }}
+        {...audit.table}
         empty={intl.formatMessage(am.empty)}
       />
-      {audit.hasNextPage ? (
-        <Button
-          variant="outline"
-          className="self-center"
-          disabled={audit.isFetchingNextPage}
-          onClick={() => void audit.fetchNextPage()}
-        >
-          {intl.formatMessage(am.loadMore)}
-        </Button>
-      ) : null}
     </section>
   )
 }

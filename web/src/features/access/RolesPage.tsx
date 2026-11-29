@@ -28,6 +28,7 @@ export function RolesPage() {
   const columns: DataTableColumn<Role>[] = [
     {
       id: 'name',
+      phone: 'title',
       header: intl.formatMessage(am.colName),
       cell: ({ row }) => (
         <span className="flex flex-wrap items-center gap-2 font-medium">
@@ -44,6 +45,7 @@ export function RolesPage() {
     { id: 'grants', header: intl.formatMessage(am.colHolders), cell: ({ row }) => row.original.grants },
     {
       id: 'actions',
+      phone: 'actions',
       header: () => <span className="sr-only">{intl.formatMessage(am.colActions)}</span>,
       cell: ({ row }) =>
         row.original.builtIn ? null : (

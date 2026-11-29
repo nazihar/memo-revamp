@@ -42,7 +42,12 @@ export function HistoryTab({
   // Memoised: a cell function is a component to the table, so new functions would remount the row menus.
   const columns = useMemo(
     (): DataTableColumn<MemberResponse>[] => [
-      { id: 'name', header: intl.formatMessage(fm.colName), cell: ({ row }) => <NameCell member={row.original} /> },
+      {
+        id: 'name',
+        phone: 'title',
+        header: intl.formatMessage(fm.colName),
+        cell: ({ row }) => <NameCell member={row.original} />,
+      },
       {
         id: 'role',
         header: intl.formatMessage(fm.colRole),
@@ -57,6 +62,7 @@ export function HistoryTab({
       { id: 'to', header: intl.formatMessage(fm.colTo), cell: ({ row }) => until(intl, row.original) },
       {
         id: 'state',
+        phone: 'badge',
         header: intl.formatMessage(fm.colState),
         cell: ({ row }) => {
           const m = row.original
@@ -81,6 +87,7 @@ export function HistoryTab({
         ? [
             {
               id: 'actions',
+              phone: 'actions',
               header: () => <span className="sr-only">{intl.formatMessage(fm.colActions)}</span>,
               cell: ({ row }) => <RowMenu forum={forum} member={row.original} onAction={onAction} />,
             } satisfies DataTableColumn<MemberResponse>,

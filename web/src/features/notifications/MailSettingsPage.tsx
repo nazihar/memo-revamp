@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import {
@@ -9,6 +9,7 @@ import {
 import { removeMailSettings, setMailSettings, testMailSettings } from '@/api/generated/sdk.gen'
 import type { MailLogEntry, MailSettingsView } from '@/api/generated/types.gen'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
+import { useShowMore } from '@/components/page/use-show-more'
 import { FormActions, FormGrid } from '@/components/page/FormPage'
 import { PageHeader } from '@/components/page/PageHeader'
 import { ErrorState, LoadingState } from '@/components/page/States'
@@ -19,8 +20,6 @@ import { Input, Select } from '@/components/ui/form-controls'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { nm, nmv, statusLabel, templateLabel } from './notification-messages'
-
-const LOG_PAGE = { query: { limit: 50 } }
 
 interface Form {
   host: string
@@ -204,12 +203,10 @@ function MailSettingsForm({ current }: { current: MailSettingsView | undefined }
 
 function MailLog() {
   const intl = useIntl()
-  const log = useInfiniteQuery({
-    ...getMailLogInfiniteOptions(LOG_PAGE),
-    initialPageParam: LOG_PAGE,
-    getNextPageParam: (last) => last.nextCursor ?? undefined,
-  })
-  const rows = log.data?.pages.flatMap((p) => p.entries) ?? []
+  const log = useShowMore(
+    (limit) => getMailLogInfiniteOptions({ query: { limit } }),
+    (page) => ({ items: page.entries, next: page.nextCursor }),
+  )
   const columns: DataTableColumn<MailLogEntry>[] = [
     {
       id: 'when',
@@ -218,12 +215,14 @@ function MailLog() {
     },
     {
       id: 'template',
+      phone: 'title',
       header: intl.formatMessage(nm.colTemplate),
       cell: ({ row }) => templateLabel(intl, row.original.template),
     },
     { id: 'to', header: intl.formatMessage(nm.colTo), cell: ({ row }) => row.original.to },
     {
       id: 'status',
+      phone: 'badge',
       header: intl.formatMessage(nm.colStatus),
       cell: ({ row }) => (
         <span className="flex flex-wrap items-center gap-2">
@@ -236,7 +235,12 @@ function MailLog() {
         </span>
       ),
     },
-    { id: 'attempts', header: intl.formatMessage(nm.colAttempts), cell: ({ row }) => row.original.attempts },
+    {
+      id: 'attempts',
+      phone: 'hidden',
+      header: intl.formatMessage(nm.colAttempts),
+      cell: ({ row }) => row.original.attempts,
+    },
   ]
   return (
     <section aria-labelledby="mail-log-title" className="flex flex-col gap-3">
@@ -246,22 +250,10 @@ function MailLog() {
       <DataTable
         caption={intl.formatMessage(nm.logCaption)}
         columns={columns}
-        rows={rows}
         getRowId={(r) => r.id}
-        state={log.isPending ? 'loading' : log.isError ? 'error' : 'ready'}
-        error={{ onRetry: () => void log.refetch() }}
+        {...log.table}
         empty={intl.formatMessage(nm.logEmpty)}
       />
-      {log.hasNextPage ? (
-        <Button
-          variant="outline"
-          className="self-center"
-          disabled={log.isFetchingNextPage}
-          onClick={() => void log.fetchNextPage()}
-        >
-          {intl.formatMessage(nm.loadMore)}
-        </Button>
-      ) : null}
     </section>
   )
 }

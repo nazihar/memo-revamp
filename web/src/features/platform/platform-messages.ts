@@ -66,7 +66,6 @@ export const pm = defineMessages({
   colSlug: { id: 'platform.col.slug', defaultMessage: 'Address' },
   colStatus: { id: 'platform.col.status', defaultMessage: 'Status' },
   colCreated: { id: 'platform.col.created', defaultMessage: 'Created' },
-  loadMore: { id: 'platform.loadMore', defaultMessage: 'Load more' },
 
   newTitle: { id: 'platform.new.title', defaultMessage: 'New organisation' },
   newLead: {

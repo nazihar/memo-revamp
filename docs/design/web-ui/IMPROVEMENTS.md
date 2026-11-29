@@ -114,6 +114,15 @@ Proposed while designing the operator console (2026-11-18).
 |---|---|---|---|---|---|
 | 47 | **shadcn Select and Combobox instead of the native select.** `components/ui/form-controls.tsx` exports a `Select` that wraps the browser’s `<select>`; 42 screens use it. Replace it with shadcn Select for fixed lists of up to about 10 options, and add shadcn Combobox (Popover + Command, type to filter; a Drawer on phones) for longer lists and lists that grow with the organisation’s data: time zones, memo types, workflows, roles, units, versions. Rebuild `PeoplePicker` (people, positions, units) on the same Combobox, searching the directory as you type. Add each with the shadcn CLI; do not hand-build them on Radix or Base UI. | One look and one behaviour for every choice; long lists become searchable; the boards already show it. | Frontend only: `npx shadcn@latest add select popover command drawer`, then swap the 42 uses (the boards and `tools/combobox.py` list which lists become a Combobox). | Medium | Designed |
 
+## Committees and meetings
+
+| # | Improvement | Why | Needs | Priority | Status |
+|---|---|---|---|---|---|
+| 48 | **Check the agenda's total line.** `AgendaList` fills “ends {ends}” from `plannedEndsAt` and “planned end {planned}” from `endsAt`, which reads swapped (the computed end against the meeting's scheduled end). The board shows the intended reading. | An overrun warning that names the wrong time misleads the secretary. | Frontend only: swap the two values, or rename them. | High | Idea |
+| 49 | **“Now: item n” for members too.** While the meeting runs, the members' agenda marks the item in progress (the secretaries already set it) and scrolls to it. | In a long meeting members lose their place, above all those joining online. | The current item in the member's meeting view. | Medium | Idea |
+| 50 | **Fewer buttons on the secretary's minutes panel.** While circulated it shows six buttons in a row; keep Open in the editor and Read my copy, and put the others (See the copy for, Ask someone else, End the comment period, Take back to draft) in a ⋯ menu. | The two everyday actions get lost among rare ones; on a phone the row is six full-width buttons. | Frontend only. | Low | Idea |
+| 51 | **The reply deadline on My meetings.** The card says “Please reply” without the date the meeting page shows (“Please reply by …”). | People sort what to answer first by the deadline. | Frontend only. | Low | Idea |
+
 ## Decisions
 
 - **Reading pane (5): a per-person switch, off by default** (2026-11-18). A "Reading pane" switch in the My tasks toolbar, shown only at 1400px and wider, turns it on and is remembered per person. When on, the list and the selected memo sit side by side with the decision bar; "Open the full page" covers the note sheet, attachments, linked memos and history. Links from notifications, search and Home still open the full page.

@@ -43,6 +43,16 @@ I.update({
     'tri': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path>',
     'dot': '<circle cx="12" cy="12" r="4" fill="currentColor"></circle>',
     'half': '<circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path>',
+    'printer': '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"></path><rect x="6" y="14" width="12" height="8" rx="1"></rect>',
+    'info': '<circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path>',
+    'send': '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"></path><path d="m21.854 2.147-10.94 10.939"></path>',
+    'list': '<path d="M10 12h11"></path><path d="M10 18h11"></path><path d="M10 6h11"></path><path d="M4 10h2"></path><path d="M4 6h1v4"></path><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"></path>',
+    'grip': '<circle cx="9" cy="12" r="1"></circle><circle cx="9" cy="5" r="1"></circle><circle cx="9" cy="19" r="1"></circle><circle cx="15" cy="12" r="1"></circle><circle cx="15" cy="5" r="1"></circle><circle cx="15" cy="19" r="1"></circle>',
+    'lock': '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>',
+    'clock': '<circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline>',
+    'eye': '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle>',
+    'shield': '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path>',
+    'coffee': '<path d="M10 2v2"></path><path d="M14 2v2"></path><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"></path><path d="M6 2v2"></path>',
     'inbox': '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path>',
 })
 H = lambda phone: '44px' if phone else '32px'
@@ -151,12 +161,15 @@ def note(text, tone='warn'):
 
 # ---------------------------------------------------------------- dialogs: one spec per dialog, errors and refusal by the `error` tweak
 def dialog(key, spec, phone):
-    """spec: title, lead, body(phone) -> html, ok label, danger, wide (a side sheet / tall bottom sheet)."""
+    """spec: title, lead, body(phone) -> html, ok label, danger, wide (a side sheet / tall bottom sheet), cancel label, solo (one Close button)."""
     title, lead, body, ok, danger, wide = spec['title'], spec['lead'], spec['body'], spec['ok'], spec.get('danger', False), spec.get('wide', False)
     okst = f'height: {"44px" if phone else "36px"}; padding: 0 14px; border: 0; border-radius: 8px; background: {"var(--destructive)" if danger else "var(--primary)"}; color: {"var(--on-destructive)" if danger else "var(--primary-fg)"}; font-size: {"15px" if phone else "14px"}; font-weight: 500; cursor: pointer'
     hd = heading(f'dl-{key}', title, lead) if lead else heading(f'dl-{key}', title, '').replace('<p style="margin: 0; font-size: 14px; color: var(--muted-fg)"></p>', '')
     inner_body = body(phone) + '\n' + alert(f'al.{key}')
-    foot = buttons(ok, okst, phone)
+    if spec.get('solo'):  # one button that closes (a dialog that only shows something)
+        foot = (f'        <div style="display: flex; flex-direction: column"><button type="button" onClick="{{{{closeDlg}}}}" style="{okst.replace("var(--primary)", "var(--bg)").replace("var(--primary-fg)", "var(--fg)").replace("border: 0", "border: 1px solid var(--border)")}">{ok}</button></div>' if phone
+                else f'        <div style="display: flex; justify-content: flex-end"><button type="button" onClick="{{{{closeDlg}}}}" style="{okst.replace("var(--primary)", "var(--bg)").replace("var(--primary-fg)", "var(--fg)").replace("border: 0", "border: 1px solid var(--border)")}">{ok}</button></div>')
+    else: foot = buttons(ok, okst, phone, spec.get('cancel', 'Cancel'))
     role = 'alertdialog' if danger else 'dialog'
     if wide: html = frame_scroll(hd, inner_body, foot, f'dl-{key}', role, f'sb.{key}', phone, width=560)
     else: html = frame('\n'.join([hd, inner_body, foot]), f'dl-{key}', role, f'sb.{key}', phone)
@@ -175,3 +188,45 @@ def dialogs_js(specs):
 def menus_js(ids):
     import json as _j
     return ("    const mo = {}, mt = {};\n    " + _j.dumps(ids) + ".forEach((id) => { mo[id] = st.menu === id; mt[id] = () => this.setState({ menu: st.menu === id ? '' : id }); });\n")
+
+# ---------------------------------------------------------------- page assembly (user shell, main column, dialogs)
+h = lambda x: '{{' + x + '}}'
+MAIN = lambda phone: ('  <main class="ed-main" style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 16px 16px 24px">\n' if phone
+                      else '    <main style="flex: 1; padding: 20px 24px 32px; display: flex; flex-direction: column; gap: 16px; min-width: 0">\n')
+END_MAIN = lambda phone: '  </main>\n' if phone else '    </main>\n  </div>\n'
+def title_block(title, lead, phone, actions='', badge_html='', back=None):
+    b = (f'<a href="{back[1]}" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; {"min-height: 44px; margin: -12px 0 -8px; " if phone else ""}font-size: 13px; color: var(--muted-fg); text-decoration: none">{svg(I["back"], 14)}{back[0]}</a>' if back else '')
+    h1 = f'<h1 style="margin: 0; font-size: {"18px" if phone else "20px"}; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">{title}</h1>'
+    head = f'<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 420px"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px">{h1}{badge_html}</div>{lead}</div>'
+    return b + f'<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">{head}' + (f'<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">{actions}</div>' if actions else '') + '</div>'
+def lead(t, phone): return f'<p style="margin: 0; font-size: {"13px" if phone else "14px"}; color: var(--muted-fg); max-width: 760px">{t}</p>'
+def a(t, href, mono=False, weight=500): return f'<a href="{href}" style="{MONO + "; font-size: 13px; " if mono else ""}font-weight: {weight}; color: var(--fg); text-decoration: none">{t}</a>'
+def sec(cond, html): return f'<sc-if value="{h(cond)}" hint-placeholder-val="{h("false")}">{html}</sc-if>'
+def write(name, html, props, w, hgt, js):
+    (proj / name).write_text(html + script(props, w, hgt, js))
+PH_SUFFIX = lambda phone: 'Phone' if phone else ''
+DESK_JS = lambda body: DESK_HEAD_JS + BASE_JS + '    ' + TONE_JS + TABS_JS + body + DESK_SHELL_JS
+PHONE_JS = lambda body: PHONE_HEAD_JS + BASE_JS + '    ' + TONE_JS + TABS_JS + body + PHONE_SHELL_JS
+def page(name, title, active, href, phone, body, dialogs, props, js, hgt=1000):
+    if phone:
+        head, drawer = user_phone_parts(title + ' on a phone', active, href)
+        if '.ed-main>*' not in head: head = head.replace('</style>', '.ed-main>*{flex-shrink:0}\n</style>', 1)  # the phone page scrolls; its parts keep their height
+        write(name, head + MAIN(True) + body + '\n' + END_MAIN(True) + dialogs + toast(True) + drawer, props, 390, 844, PHONE_JS(js))
+    else:
+        pre = user_pre(title, active, href)
+        write(name, pre + MAIN(False) + body + '\n' + END_MAIN(False) + dialogs + toast(False) + '</div>\n</x-dc>\n', props, 1440, hgt, DESK_JS(js))
+
+def all_dialogs(specs, phone): return ''.join(dialog(k, v, phone) for k, v in specs.items()) + '\n'
+def dlg_props(specs): return '"dialog":{"editor":"enum","options":' + json.dumps(['none'] + list(specs)) + ',"default":"none"},"error":{"editor":"enum","options":["none","required","refused"],"default":"none"},'
+
+def canvas_rows(d, page_id, rows, y):
+    """Place [rows] (board base name, title, desktop height, note key) on the canvas page from [y]; returns the next y."""
+    for n, t2, hgt, key in rows:
+        for k, v in ((n + '.dc.html', {'x': 0, 'y': y, 'w': 1440, 'h': hgt, 'title': t2 + ' — Desktop', 'expand': 'fill', 'is_interactive': True, 'page': page_id}),
+                     (n + 'Phone.dc.html', {'x': 1520, 'y': y, 'w': 390, 'h': 844, 'title': t2 + ' — Phone', 'is_interactive': True, 'page': page_id})):
+            d['boards'].setdefault(k, v)
+            if k not in d['order']: d['order'].append(k)
+        d['notes'].setdefault(key, {'page': page_id, 'x': 0, 'y': y - 260, 'text': t2, 'kind': 'title1', 'maxW': 1910})
+        if 'noteOrder' in d and key not in d['noteOrder']: d['noteOrder'].append(key)
+        y += hgt + 360
+    return y

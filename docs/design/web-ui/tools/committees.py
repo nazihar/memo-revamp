@@ -16,32 +16,6 @@ Farhana's sidebar whichever viewer is chosen. Run after cm_kit changes; rewrites
 import json
 from cm_kit import *
 
-h = lambda x: '{{' + x + '}}'
-MAIN = lambda phone: ('  <main class="ed-main" style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 16px 16px 24px">\n' if phone
-                      else '    <main style="flex: 1; padding: 20px 24px 32px; display: flex; flex-direction: column; gap: 16px; min-width: 0">\n')
-END_MAIN = lambda phone: '  </main>\n' if phone else '    </main>\n  </div>\n'
-def title_block(title, lead, phone, actions='', badge_html='', back=None):
-    b = (f'<a href="{back[1]}" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; {"min-height: 44px; margin: -12px 0 -8px; " if phone else ""}font-size: 13px; color: var(--muted-fg); text-decoration: none">{svg(I["back"], 14)}{back[0]}</a>' if back else '')
-    h1 = f'<h1 style="margin: 0; font-size: {"18px" if phone else "20px"}; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">{title}</h1>'
-    head = f'<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 420px"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px">{h1}{badge_html}</div>{lead}</div>'
-    return b + f'<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">{head}' + (f'<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">{actions}</div>' if actions else '') + '</div>'
-def lead(t, phone): return f'<p style="margin: 0; font-size: {"13px" if phone else "14px"}; color: var(--muted-fg); max-width: 760px">{t}</p>'
-def a(t, href, mono=False, weight=500): return f'<a href="{href}" style="{MONO + "; font-size: 13px; " if mono else ""}font-weight: {weight}; color: var(--fg); text-decoration: none">{t}</a>'
-def sec(cond, html): return f'<sc-if value="{h(cond)}" hint-placeholder-val="{h("false")}">{html}</sc-if>'
-def write(name, html, props, w, hgt, js):
-    (proj / name).write_text(html + script(props, w, hgt, js))
-PH_SUFFIX = lambda phone: 'Phone' if phone else ''
-DESK_JS = lambda body: DESK_HEAD_JS + BASE_JS + '    ' + TONE_JS + TABS_JS + body + DESK_SHELL_JS
-PHONE_JS = lambda body: PHONE_HEAD_JS + BASE_JS + '    ' + TONE_JS + TABS_JS + body + PHONE_SHELL_JS
-def page(name, title, active, href, phone, body, dialogs, props, js, hgt=1000):
-    if phone:
-        head, drawer = user_phone_parts(title + ' on a phone', active, href)
-        if '.ed-main>*' not in head: head = head.replace('</style>', '.ed-main>*{flex-shrink:0}\n</style>', 1)  # the phone page scrolls; its parts keep their height
-        write(name, head + MAIN(True) + body + '\n' + END_MAIN(True) + dialogs + toast(True) + drawer, props, 390, 844, PHONE_JS(js))
-    else:
-        pre = user_pre(title, active, href)
-        write(name, pre + MAIN(False) + body + '\n' + END_MAIN(False) + dialogs + toast(False) + '</div>\n</x-dc>\n', props, 1440, hgt, DESK_JS(js))
-
 # ================================================================ data
 CHAIR, SEC = 'Abdul Kader', 'Nasrin Akter'
 COMMITTEES = [  # name, code, type, chair, members, warnings, active, farhana sits on it
@@ -196,9 +170,6 @@ TRIAGE_DIALOGS = {
     'refer': dict(title='Refer to another committee', lead=MEMO + '<br>The paper moves to the committee you choose, with your reason. The memo keeps waiting for a decision there.', body=d_refer, ok='Refer', req=['forum', 'reason'], refuse='This committee does not exist or is dissolved.', toast='Paper referred.'),
     'cover': dict(title='Cover sheet', lead='What the meeting sees about this paper. Nothing here changes the memo.', body=d_cover, ok='Save', wide=True, toast='Cover sheet saved.'),
 }
-def all_dialogs(specs, phone): return ''.join(dialog(k, v, phone) for k, v in specs.items()) + '\n'
-def dlg_props(specs): return '"dialog":{"editor":"enum","options":' + json.dumps(['none'] + list(specs)) + ',"default":"none"},"error":{"editor":"enum","options":["none","required","refused"],"default":"none"},'
-
 # ================================================================ Committees (list)
 def committees_list(phone):
     act = sec('v.admin', btn('New committee', 'op.newCommittee', phone, 'primary', 'plus'))
@@ -477,7 +448,7 @@ for n, t2, hgt, key in ROWS:
 d['notes'].setdefault('committeesPageNote', {'page': 'committees', 'x': 2030, 'y': 260, 'w': 620, 'size': 24, 'fill': 'blue', 'text': ''})
 d['notes']['committeesPageNote']['text'] = (
     'Committees: what is designed here\n\n'
-    '• Committees, a committee’s page (Members, Meetings, Submissions, Resolutions, Actions, History, Policy), a paper with its triage, and My committees. Meetings, minutes, actions, resolutions, the decisions register, declarations, analytics and committee types come next.\n'
+    '• Committees, a committee’s page (Members, Meetings, Submissions, Resolutions, Actions, History, Policy), a paper with its triage, and My committees. My meetings, a meeting, the agenda builder and the minutes are below, with their own note. Outcomes (a resolution, the decisions register, an action, the action report, declarations), committee analytics and committee types come next.\n'
     '• The `viewer` tweak on the committee page shows it as the app does for a member (Farhana Rahman), the secretary (Nasrin Akter) and an administrator (forums.manage): Submissions and Resolutions are for officers; Add member for the secretary and administrators; Clone, Edit and Dissolve for administrators. A secretary cannot act on the chair, a secretary or their own row. The boards keep Farhana’s sidebar whichever viewer is chosen.\n'
     '• `dialog` and `error` show every dialog with its field errors and its refusal, which shows inside the dialog. Long forms are a side sheet on desktop and a tall bottom sheet on phones.\n'
     '• Wording, rules and vocabularies are the app’s (features/forums, meetings, resolutions, actions). Exceptions, on purpose: required fields carry the star like every other board (the app marks optional ones only); back links say “Back to Committees”.\n'

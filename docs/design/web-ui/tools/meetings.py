@@ -90,6 +90,19 @@ def d_override(phone):
                       F('Reason', area('', phone, rows=3), phone, req=True, hint='For example “Urgent: the borrower’s facility expires on 15 December”. At most 500 characters.', err=('override_reason', 'Give the reason for recording this decision without a quorum.')),
                       muted('The chair and the other secretaries will be told.', 13)])
 def d_consent(phone): return '<p style="margin: 0; font-size: 14px">Items 7 and 8 will be Noted.</p>'
+def d_action_form(phone):
+    due = ('<fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px"><legend style="margin-bottom: 8px; font-size: 14px; font-weight: 500">Due</legend>'
+           + radios('', 'af-due', ['By the next meeting (16 Dec 2026)', 'On a date'], 0, phone).replace('<legend style="margin-bottom: 8px; padding: 0; font-size: 14px; font-weight: 500"></legend>', '') + muted('Due 16 Dec 2026.', 12) + '</fieldset>')
+    owner = ('<fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px"><legend style="margin-bottom: 8px; font-size: 14px; font-weight: 500">Owner</legend>'
+             + radios('', 'af-ok', ['A person', 'A position'], 1, phone).replace('<legend style="margin-bottom: 8px; padding: 0; font-size: 14px; font-weight: 500"></legend>', '')
+             + F('Who', picker('', phone, 'Type at least two letters of a name or title.'), phone, hint='Anyone in the organisation cleared for the action’s level. A position follows whoever holds it.') + '</fieldset>')
+    return '\n'.join([sec('s.inProgress', muted('During the meeting, actions are saved as drafts. Send them to their owners once it is held.', 13)),
+                      F('What is to be done', inp('', phone), phone, req=True, err=('actionForm_title', 'Say what is to be done.')),
+                      F('Details', area('', phone, rows=3), phone, opt=True),
+                      F('What the owner is told', area('', phone, rows=3), phone, opt=True, hint='The owner will see this text. They will not see the item’s papers or the discussion.'),
+                      owner, F('Also involved', picker('', phone, 'Find a person to add'), phone, opt=True, hint='Up to 5 people. They can post updates; only the owner marks it as done.'),
+                      due, radios('Priority', 'af-pri', ['Normal', 'High'], 0, phone),
+                      F('Level', sel(['As its source (the item or the meeting)', 'Confidential', 'Strictly confidential'], phone, 0), phone, hint='An action is never below its source’s level. A higher level keeps it from people not cleared for it.')])
 MEETING_DIALOGS = {
     'editSettings': dict(title='Settings of MCC 12/2026', lead='', body=settings_fields, ok='Save', wide=True, req=['where']),
     'reschedule': dict(title='Reschedule MCC 12/2026', lead='The members see the new date and time, and the reason is kept in the meeting’s history.', body=lambda phone: times(phone) + REASON_F('reschedule', 'For example “Chair unavailable”.')(phone), ok='Reschedule', wide=True, req=['to', 'reason'], toast='Meeting rescheduled.'),
@@ -110,6 +123,7 @@ MEETING_DIALOGS = {
     'quorumItem': dict(title='Quorum by item', lead='', body=d_quorum_item, ok='Close', solo=True),
     'entry': dict(title='At another time — Tasnim Ahmed', lead='For an arrival or a departure you could not record when it happened.', body=d_entry, ok='Record', wide=True, req=['at'], refuse='Give a time during the meeting (from an hour before it starts), not in the future.', toast='Recorded.'),
     'override': dict(title='Record without quorum', lead='This item is not quorate: 2 of 3 needed.', body=d_override, ok='Record without quorum', req=['reason'], refuse='You declared an interest in this item, so you cannot record its decision without a quorum.', toast='The decision is recorded.'),
+    'actionForm': dict(title='New action — from this meeting', lead='', body=d_action_form, ok='Save as draft', wide=True, req=['title'], refuse='Actions are raised once the meeting has started, until its minutes are approved.', toast='Saved as a draft.'),
     'consent': dict(title='Decide the consent items together', lead='', body=d_consent, ok='Decide together', refuse='Every item in this section already has a decision or was lifted for discussion.', toast='The consent items are decided.'),
 }
 
@@ -161,7 +175,10 @@ def reader_item(it, phone):
     if pres or late: facts.append(f'<span style="font-size: 14px">' + ' · '.join(x for x in ((f'Presenter: {pres}' if pres else ''), late) if x) + '</span>')
     if res: facts.append(f'<span style="font-size: 14px">{res}</span>')
     if num == '3': facts.append(f'<div>{btn("Minutes of MCC 11/2026 (draft) — read your copy", None, phone, "outline", "file", href="Minutes" + PH_SUFFIX(phone) + ".dc.html")}</div>')
-    if num == '4': facts.append('<span style="display: flex; flex-direction: column; gap: 4px; font-size: 14px">' + ''.join(f'<a href="Action{PH_SUFFIX(phone)}.dc.html" style="color: var(--fg)"><span style="{MONO13}">{r}</span> {t}</a>' for r, t in (('MCC A12/2026', 'Report the security cover of Meghna Agro after the revaluation'), ('MCC A13/2026', 'Confirm the funding plan for the cold-chain portfolio'))) + '</span>')
+    if num == '4': facts.append(f'<div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; max-width: 640px">'
+                                f'<span style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500">{svg(I["list"], 16)}Action taken report (as published on 17 November)</span>'
+                                + muted('1 proposed to close · 1 overdue · 4 open · 1 closed since the last meeting · 1 cancelled since the last meeting', 13)
+                                + f'<div>{btn("Open the report", None, phone, href="ActionReport" + PH_SUFFIX(phone) + ".dc.html")}</div></div>')
     if num == '2': facts.append('<span style="display: flex; flex-direction: column; gap: 2px; font-size: 14px"><span style="font-weight: 500">Declarations made so far</span><span>Shirin Akter — will leave the room for item 6</span></span>')
     if papers:
         pb = ''.join(f'<span style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px">{btn(f"{t} · {p} pages", "noop", phone, "outline", "file")}' + (f'<span style="font-size: 13px; color: var(--ok-fg)">✓ Opened</span>' if i == 0 and num == '6' else '') + '</span>' for i, (t, p) in enumerate(papers))
@@ -269,7 +286,10 @@ def t_decisions(phone):
              + f'<span style="font-size: 14px">Resolution sought: “{it[7]}”</span>'
              + sec('q.met', sec('s.inProgress', f'<span style="font-size: 14px">' + ok_line('Quorate for item 5: 5 of 5 voting members present, 3 needed.') + '</span>'))
              + sec('s.inProgress', decision_form(phone))
-             + sec('s.held', decision_text(phone) + f'<div style="display: flex; gap: 8px">{btn("Correct", "noop", phone)}{btn("History", "noop", phone)}</div>')
+             + sec('s.held', decision_text(phone) + f'<div style="display: flex; gap: 8px">{btn("Correct", "noop", phone)}{btn("History", "noop", phone)}</div>'
+                   + '<div style="display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--hover)"><h3 style="margin: 0; font-size: 14px; font-weight: 600">Actions from this item <span style="font-weight: 400; color: var(--muted-fg)">(2 drafts)</span></h3>'
+                   + muted('Restore the security cover of Meghna Agro to 120% · Imran Hossain · by 18 Dec 2026', 13) + muted('Quarterly stock reports for Meghna Agro · Head of Credit (Farhana Rahman) · by 31 Mar 2027', 13)
+                   + f'<div style="display: flex; flex-wrap: wrap; gap: 8px">{btn("Add an action", "op.actionForm", phone, "outline", "plus")}{btn("Make this an action", "op.actionForm", phone, aria="Make condition 1 an action")}</div></div>')
              + '<div style="display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--hover)"><label style="font-size: 14px; font-weight: 500">Notes for the minutes (only secretaries see these)</label>'
              + area('Imran Hossain presented the renewal. The chair asked for the revaluation dates; the Chief Risk Officer asked that the stock reports come quarterly.', phone, rows=3)
              + row(muted('Saved as you type. They fill “key points discussed” when the draft minutes are made.', 12), f'<span role="status" style="font-size: 12px; color: var(--muted-fg)">Saved at 10:14</span>') + '</div></section>')
@@ -322,9 +342,17 @@ def meeting_page(phone):
     tabs = sec('v.officer', tab_strip('Parts of the meeting page', phone))
     body = (sec('t.agenda', reader_agenda(phone)) + sec('t.attendance', t_attendance(phone)) + sec('t.decisions', t_decisions(phone))
             + sec('t.replies', t_replies(phone)) + sec('t.declarations', t_declarations(phone)))
+    arow = lambda t, src, own: (f'<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--hover)"><span style="{CHIP}{TONES["neutral"]}; border-style: dashed">Draft</span>'
+                                + f'<span style="flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; font-weight: 600">{t}</strong>{muted(src + " · " + own, 12)}</span>'
+                                + btn('Edit', 'op.actionForm', True, aria=f'Edit {t}').replace('font-size: 15px', 'font-size: 13px') + '</li>')
     acts = sec('c.actions', '<section style="display: flex; flex-direction: column; gap: 8px">' + h2('Actions from this meeting')
-               + f'<span style="font-size: 14px"><span style="{MONO13}">MCC A15/2026</span> Restore the security cover of Meghna Agro to 120% · Imran Hossain · due 18 Dec 2026 {badge("Draft", "neutral")}</span>'
-               + f'<span style="font-size: 14px"><span style="{MONO13}">MCC A16/2026</span> Quarterly stock reports for Meghna Agro · Credit Risk unit (Farhana Rahman) · due 31 Mar 2027 {badge("Draft", "neutral")}</span></section>')
+               + muted('Every action raised at this meeting. Those from an item are also on the Decisions tab.', 13)
+               + '<strong style="font-size: 14px; font-weight: 600">2 draft actions not sent</strong>'
+               + sec('s.inProgress', muted('Drafts are sent to their owners once the meeting is held.', 13))
+               + f'<ul style="list-style: none; margin: 0; padding: 0; {CARD}">' + arow('Restore the security cover of Meghna Agro to 120%', 'Item 5', 'Imran Hossain · by 18 Dec 2026').replace('border-top: 1px solid var(--hover)', 'border-top: 0', 1)
+               + arow('Quarterly stock reports for Meghna Agro', 'Item 5', 'Head of Credit (Farhana Rahman) · by 31 Mar 2027') + '</ul>'
+               + f'<div style="display: flex; flex-wrap: wrap; gap: 8px">' + sec('s.held', btn('Send the 2 drafts to their owners', 'sentDrafts', phone, 'primary')) + btn('Add an action for the meeting', 'op.actionForm', phone, 'outline', 'plus') + '</div>'
+               + sec('draftsSent', '<span role="status" style="font-size: 14px; color: var(--ok-fg)">2 actions were sent to their owners.</span>') + '</section>')
     facts = '<section style="display: flex; flex-direction: column; gap: 4px">' + h2('About this meeting') + dl([('Kind', 'Ordinary'), ('Classification', 'Confidential')], phone) + '</section>'
     guests = sec('v.officer', '<section style="display: flex; flex-direction: column; gap: 8px">' + row(h2('Guests'), sec('c.guestsOpen', btn('Add a guest', 'op.addGuest', phone, 'outline', 'userplus'))) + muted('In attendance for the whole meeting, for example the Chief Financial Officer.', 13) + muted('No guests.', 14) + '</section>')
     builder = sec('v.officer', sec('c.builder', '<section style="display: flex; flex-direction: column; gap: 6px">' + f'<div>{btn("Open the agenda builder", None, phone, "outline", "list", href="Agenda" + PH_SUFFIX(phone) + ".dc.html")}</div>' + muted('The draft agenda, the papers ready for it, the chair’s agreement and publishing.', 13) + '</section>'))
@@ -348,7 +376,7 @@ MEETING_JS = r"""
     const vals = Object.assign(base, { v: v, s: s, r: r, q: q, t: t, c: c, tabs: mkTabs(TABDEFS, tab, 'tab'),
       published: !s.draft, canDeclare: (s.scheduled || s.inProgress) && !s.cancelled,
       saved: !!st.saved, saidYes: () => this.setState({ reply: 'answered', saved: true }), decided: () => this.setState({ toast: 'The decision is recorded.' }),
-      reminded: !!st.reminded, remind: () => this.setState({ reminded: true }),
+      reminded: !!st.reminded, remind: () => this.setState({ reminded: true }), draftsSent: !!st.sent, sentDrafts: () => this.setState({ sent: true }),
       mo: mo, mt: mt, dg: dg, op: op, sb: sb, al: al, fe: fe, noop: noop, ro: false });
 """
 MEETING_PROPS = ('"viewer":{"editor":"enum","options":["member","secretary"],"default":"member"},"state":{"editor":"enum","options":["draft","scheduled","inProgress","held","cancelled"],"default":"scheduled"},'

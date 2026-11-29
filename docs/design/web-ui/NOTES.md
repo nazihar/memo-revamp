@@ -203,7 +203,7 @@ On the Committees canvas page. Wording, rules and vocabularies are the app's (`f
 - My committees: one card per membership, in office, standing invitee, or ended ("You no longer sit on it, so only your own membership is shown."), with the next meeting.
 - Dialogs: Add member and Edit membership (side sheets), Renew term, Change role, End membership, Withdraw; New committee, Edit, Clone, Dissolve; Set the starting resolution number; and the triage dialogs: Accept (with the late-paper note), Defer, Return, Decline, Refer, Cover sheet. The `error` tweak shows field errors and the refusal inside the dialog.
 - On purpose unlike the app: required fields carry the star like every other board (the app marks the optional ones only); back links say "Back to Committees".
-- Still to design on this page: outcomes (a resolution, the decisions register, an action, the action report, declarations of interest), committee analytics and committee types. The links to them already point at their boards.
+- Still to design on this page: committee analytics and committee types. The links to them already point at their boards.
 - API: nothing new.
 
 ## Meeting pages
@@ -218,4 +218,16 @@ On the Committees canvas page, below the committee pages. Wording, rules and voc
 - The minutes (MCC 11/2026, approved by circulation): the steps; the secretary's panel by stage (making and filling the draft, sending to the chair, circulating, the deadline, asking others, ending the period, taking back), the comments with Adopt and Do not adopt; the chair's review card and approval card (with the authenticator); the reader's card (No comments, Suggest a correction, their comments and replies); the approved record with its fingerprint, approval stamp, Check and corrections. A member cannot open draft minutes before they are circulated.
 - The minutes editor: the document server's editor in the page with "← Back to the minutes" always in view; item blocks are locked frames; the chair's changes show as suggestions. Leaving saves a new version; a refusal stays on the page.
 - On purpose unlike the app: required fields carry the star like every other board; dates are written day month year.
+- API: nothing new.
+
+## Outcome pages
+
+On the Committees canvas page, below the meeting pages. Wording, rules and vocabularies are the app's (`features/resolutions`, `decision-register`, `meetings/declarations/RegisterPage`, `actions` with `officer`).
+
+- A resolution (MCC/2026/031): number and state (In force, Void), the meeting line, the outcome in capitals, the text, conditions, validity, the memo (moved on) and the minutes' state, "Back to the meeting", "In the register", and certified extracts for secretaries (issued with the authenticator; being made, ready with its fingerprint, or failed). A recused reader gets the outcome and text only. The app's page has no vote, history or void button.
+- The decisions register: words (a resolution or memo number finds restricted rows too), Committee, Type, From, To, Outcome, Resolutions only, and More filters (exceptions, memo type, state); "Showing 8 decisions", the order, facets, then one line per decision (title, number and state, the outcome in capitals, exceptions, the meeting line, links). Restricted rows show their number only. Export (spreadsheet or PDF) for oversight. No match, nothing yet and refused states. No colours: states are words, as in the app.
+- The register of declarations of interest: Committee, From, To, Member (after a committee is chosen), State; a table of meeting, item, member and how it was made, what, the interest and the decision with Details; Export to Excel. A member is refused, as the app does.
+- The action taken report of MCC 12/2026: built when the agenda was published and never changed; the revision; numbered sections (proposed to close, overdue, open, closed and cancelled since the last meeting) with the colour in words on each row, the latest update and follow-up memos; "Close what the committee agreed" and the held-back line for officers; the key. The meeting page's item 4 links to it.
+- An action (MCC A14/2026, Farhana's): reference and committee, the colour in words, title, High priority, the facts (owner, also involved, due with a pending request for a new date, where it comes from, what the committee asked, details, where it stands), then what the viewer can do (owner: Post an update, I have started, Ask for a new date, Raise a memo, Link an existing memo, Mark as done; the secretary verifies once done), the officers' own section, follow-up memos and the timeline. Every owner and officer dialog is on the `dialog` tweak.
+- The meeting page gains the app's "Actions from this meeting" (drafts with Edit, "Send the 2 drafts to their owners" once held, "Add an action for the meeting"), "Actions from this item" with "Make this an action" on the Decisions tab, and the new action form.
 - API: nothing new.

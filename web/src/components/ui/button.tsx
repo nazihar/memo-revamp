@@ -1,29 +1,32 @@
-// shadcn/ui Button (copied source, owned by us). Compact density (ADR-0072, Rules §4): 32 px by default, 28 px small
-// (tables, footers, row menus), 36 px for decisions and dialogs, 44 px in the room (meeting, minutes and attendance
-// pages, Rules §11). On phones and touch screens (the `touch:` variant, index.css) every size is at least 44 × 44 px.
-// Icons are 14 px in 28–32 px buttons, 16 px in larger ones, 18 px on touch screens.
+// The kit's Button (redesign E02 T1): shadcn's Base UI Button (shadcn@4.23.1 add button, style base-nova) merged with
+// ours. Compact density (ADR-0072, Rules §4): 32 px by default, 28 px small (tables, footers, row menus), 36 px for
+// decisions and dialogs, 44 px in the room (meeting, minutes and attendance pages, Rules §11). On phones and touch
+// screens (the `touch:` variant, index.css) every size is at least 44 × 44 px. Icons are 14 px in 28–32 px buttons,
+// 16 px in larger ones, 18 px on touch screens.
+import { Button as ButtonPrimitive } from '@base-ui/react/button'
+import { useRender } from '@base-ui/react/use-render'
 import { cva, type VariantProps } from 'class-variance-authority'
-import { Slot } from 'radix-ui'
-import { useContext } from 'react'
-import type * as React from 'react'
+import { Children, isValidElement, useContext } from 'react'
 import { cn } from '@/lib/utils'
 import { ButtonSizeContext, type ButtonSize } from './button-size'
 
 const buttonVariants = cva(
   [
-    'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-sm font-medium transition-colors',
+    'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-sm font-medium transition-colors select-none',
     // The global focus outline (2 px in --ring, 3:1 on every surface; index.css), not the Rules' 50 % ring: --ring at
     // half strength falls below 3:1 (WCAG 1.4.11), and an outline stays visible in forced colours where a shadow does not.
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-    'disabled:pointer-events-none disabled:opacity-60 [&_svg]:size-3.5 [&_svg]:shrink-0',
+    'disabled:pointer-events-none disabled:opacity-60 [&_svg]:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0',
     'touch:min-w-11 touch:[&_svg]:size-4.5',
   ],
   {
     variants: {
       variant: {
         default: 'bg-primary text-primary-foreground hover:bg-primary/90',
-        outline: 'border border-input bg-card text-foreground hover:bg-accent hover:text-accent-foreground',
-        ghost: 'text-foreground hover:bg-accent hover:text-accent-foreground',
+        outline:
+          'border border-input bg-card text-foreground hover:bg-accent hover:text-accent-foreground aria-expanded:bg-accent',
+        ghost: 'text-foreground hover:bg-accent hover:text-accent-foreground aria-expanded:bg-accent',
+        // A fill, only for the action that ends something, inside its confirm dialog (Rules §6).
         destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
         link: 'h-auto px-0 text-primary underline-offset-4 hover:underline',
       },
@@ -40,21 +43,66 @@ const buttonVariants = cva(
   },
 )
 
-export interface ButtonProps extends React.ComponentProps<'button'>, VariantProps<typeof buttonVariants> {
+export interface ButtonProps extends Omit<ButtonPrimitive.Props, 'className'>, VariantProps<typeof buttonVariants> {
+  className?: string
+  /**
+   * The Radix `Slot` way, kept for the pages that still use it until E02's sweep: the one child element (mostly a
+   * link) takes the button's look and keeps its own role. New code passes `render` instead.
+   */
   asChild?: boolean
 }
 
-/** With no `size`, a Button takes its surface's size (a dialog footer gives `lg`), else `default`. */
-export function Button({ className, variant, size, asChild = false, type, ...props }: ButtonProps) {
-  const Comp = asChild ? Slot.Root : 'button'
+/** The button's look on another element, through Base UI's `useRender`: the element keeps its own role (a link). */
+function ButtonLook({ render, ...props }: { render: ButtonPrimitive.Props['render'] } & Record<string, unknown>) {
+  // A render function gets no button state here: the element is not a Base UI button.
+  return useRender({ render: render as useRender.RenderProp, props })
+}
+
+/**
+ * With no `size`, a Button takes its surface's size (a dialog footer gives `lg`), else `default`.
+ *
+ * `render` draws the button's look on another element: `render={<Link to="…" />}` is a link that looks like a button,
+ * with no `role="button"` added (Base UI advises against button semantics on a link). To make a real button out of a
+ * non-button element, pass `nativeButton={false}` as well; Base UI then adds the role and the keyboard handling.
+ */
+export function Button({
+  className,
+  variant,
+  size,
+  asChild = false,
+  type,
+  render,
+  nativeButton,
+  children,
+  ...props
+}: ButtonProps) {
   const inherited = useContext(ButtonSizeContext)
+  const classes = cn(buttonVariants({ variant, size: size ?? inherited, className }))
+  if (asChild) {
+    const child: unknown = Children.only(children)
+    if (!isValidElement(child)) throw new Error('Button asChild takes one element')
+    return <ButtonLook render={child} data-slot="button" className={classes} {...props} />
+  }
+  if (render !== undefined && nativeButton === undefined) {
+    return (
+      <ButtonLook render={render} data-slot="button" className={classes} {...props}>
+        {children}
+      </ButtonLook>
+    )
+  }
   return (
-    <Comp
+    <ButtonPrimitive
       data-slot="button"
       // Buttons never submit forms by accident; submit buttons say so explicitly.
-      type={asChild ? undefined : (type ?? 'button')}
-      className={cn(buttonVariants({ variant, size: size ?? inherited, className }))}
+      type={type ?? 'button'}
+      className={classes}
+      {...(render === undefined ? {} : { render })}
+      {...(nativeButton === undefined ? {} : { nativeButton })}
       {...props}
-    />
+    >
+      {children}
+    </ButtonPrimitive>
   )
 }
+
+export { buttonVariants }

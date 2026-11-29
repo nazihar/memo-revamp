@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
 import { Button } from './button'
 import { ButtonSizeContext } from './button-size'
 
@@ -60,5 +61,93 @@ describe('Button sizes (ADR-0072, Rules §4)', () => {
     render(<Button className="min-h-10">Override</Button>)
     expect(classes('Override')).toContain('min-h-10')
     expect(classes('Override')).not.toContain('min-h-8')
+  })
+})
+
+describe('Button on Base UI (redesign E02 T1)', () => {
+  it('is a native button that never submits by accident, and submits when it says so', () => {
+    render(
+      <form>
+        <Button>Plain</Button>
+        <Button type="submit">Send</Button>
+      </form>,
+    )
+    expect(screen.getByRole('button', { name: 'Plain' })).toHaveAttribute('type', 'button')
+    expect(screen.getByRole('button', { name: 'Send' })).toHaveAttribute('type', 'submit')
+  })
+
+  it('draws its look on a link with `render`, which stays a link', async () => {
+    const user = userEvent.setup()
+    const onClick = vi.fn((e: MouseEvent) => {
+      e.preventDefault()
+    })
+    render(
+      <Button
+        variant="outline"
+        size="sm"
+        render={
+          <a
+            href="/memos"
+            onClick={(e) => {
+              onClick(e.nativeEvent)
+            }}
+          />
+        }
+      >
+        All memos
+      </Button>,
+    )
+    const link = screen.getByRole('link', { name: 'All memos' })
+    expect(link).toHaveAttribute('href', '/memos')
+    expect(link).not.toHaveAttribute('role')
+    expect(link).toHaveAttribute('data-slot', 'button')
+    expect(link.className.split(/\s+/)).toEqual(expect.arrayContaining(['min-h-7', 'border']))
+    expect(screen.queryByRole('button')).toBeNull()
+    await user.click(link)
+    expect(onClick).toHaveBeenCalledOnce()
+  })
+
+  it('keeps `asChild` for the pages that use it: the child takes the look and keeps its own role and content', () => {
+    render(
+      <Button asChild size="lg" className="w-full">
+        <a href="/help">Help</a>
+      </Button>,
+    )
+    const link = screen.getByRole('link', { name: 'Help' })
+    expect(link).not.toHaveAttribute('type')
+    expect(link.className.split(/\s+/)).toEqual(expect.arrayContaining(['min-h-9', 'w-full']))
+  })
+
+  it('takes its surface size through `render` and `asChild` too', () => {
+    render(
+      <ButtonSizeContext.Provider value="lg">
+        <Button render={<a href="/a" />}>Rendered</Button>
+        <Button asChild>
+          <a href="/b">Child</a>
+        </Button>
+      </ButtonSizeContext.Provider>,
+    )
+    expect(screen.getByRole('link', { name: 'Rendered' }).className.split(/\s+/)).toContain('min-h-9')
+    expect(screen.getByRole('link', { name: 'Child' }).className.split(/\s+/)).toContain('min-h-9')
+  })
+
+  it('makes a real button of another element with `nativeButton={false}`', async () => {
+    const user = userEvent.setup()
+    const onClick = vi.fn()
+    render(
+      <Button render={<span />} nativeButton={false} onClick={onClick}>
+        Span
+      </Button>,
+    )
+    const button = screen.getByRole('button', { name: 'Span' })
+    expect(button.tagName).toBe('SPAN')
+    button.focus()
+    await user.keyboard('{Enter}')
+    expect(onClick).toHaveBeenCalledOnce()
+  })
+
+  it('is disabled natively', () => {
+    render(<Button disabled>Off</Button>)
+    expect(screen.getByRole('button', { name: 'Off' })).toBeDisabled()
   })
 })

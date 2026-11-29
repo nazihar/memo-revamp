@@ -3,7 +3,7 @@ import * as React from 'react'
 import { Combobox as ComboboxPrimitive } from '@base-ui/react/combobox'
 import { cn } from '@/lib/utils'
 
-import { Button } from '@/components/ui/base/button'
+import { Button } from '@/components/ui/button'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/base/input-group'
 import { ChevronDownIcon, XIcon, CheckIcon } from 'lucide-react'
 import { useIntl } from 'react-intl'
@@ -220,7 +220,7 @@ function ComboboxChip({
       {children}
       {showRemove && (
         <ComboboxPrimitive.ChipRemove
-          render={<Button variant="ghost" size="icon-xs" />}
+          render={<Button variant="ghost" size="icon-sm" />}
           className="-ms-1 opacity-50 hover:opacity-100"
           data-slot="combobox-chip-remove"
         >

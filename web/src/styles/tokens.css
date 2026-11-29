@@ -70,6 +70,10 @@
   --status-danger-fg: #b91c1c;
   --status-neutral-bg: #f5f5f5;
   --status-neutral-fg: #171717;
+  /* Badge borders (Rules §6). */
+  --status-ok-border: #bbf7d0;
+  --status-warn-border: #fcd34d;
+  --status-danger-border: #fecaca;
 
   /* Phase 0 names used by the health page; mapped onto the status pairs. */
   --status-up: var(--status-ok-fg);
@@ -131,6 +135,9 @@
   --status-danger-fg: #f87171;
   --status-neutral-bg: #232327;
   --status-neutral-fg: #f4f4f5;
+  --status-ok-border: #1c492e;
+  --status-warn-border: #524012;
+  --status-danger-border: #51282a;
 
   --series-1: #3987e5;
   --series-2: #d95926;

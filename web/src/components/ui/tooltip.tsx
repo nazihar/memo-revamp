@@ -1,4 +1,5 @@
-// From the shadcn CLI (shadcn@4.23.1 add tooltip, style base-nova, Base UI); ours to edit (E01 T1, ADR-0071).
+// The kit's Tooltip (shadcn@4.23.1 add tooltip, style base-nova, Base UI; E01 T1, moved into the kit in E02 T1). Base UI's
+// tooltip is visual only (no role="tooltip", no aria-describedby), so it only repeats a name the trigger already has.
 import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip'
 import { cn } from '@/lib/utils'
 

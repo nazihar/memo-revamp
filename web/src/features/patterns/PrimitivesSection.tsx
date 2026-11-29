@@ -13,7 +13,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/base/alert-dialog'
-import { Button } from '@/components/ui/base/button'
+import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/base/calendar'
 import {
   Combobox,
@@ -52,10 +52,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/base/dropdown-menu'
-import { Input } from '@/components/ui/base/input'
+import { Input } from '@/components/ui/input'
 import { OTPField, OTPFieldInput } from '@/components/ui/base/otp-field'
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from '@/components/ui/base/popover'
-import { ScrollArea } from '@/components/ui/base/scroll-area'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/base/select'
 import {
   Sheet,
@@ -68,7 +68,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/base/sheet'
 import { createToastManager, Toaster } from '@/components/ui/base/toast'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/base/tooltip'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useLocale } from '@/i18n/LocaleProvider'
 
 const m = defineMessages({
@@ -139,7 +139,8 @@ const UNITS = ['Credit Risk', 'Retail Credit', 'Treasury', 'Operations', 'Compli
 
 /**
  * The Base UI spike (redesign E01 T1, ADR-0071): one trigger per surface the redesign uses, each from the shadcn CLI
- * under `components/ui/base`. The e2e primitives spec opens every one with the CSP fixture and axe.
+ * (under `components/ui/base` until E02 T2 and T3 move the overlays and pickers into the kit; the tooltip and the scroll
+ * area are the kit's since T1). The e2e primitives spec opens every one with the CSP fixture and axe.
  */
 export function PrimitivesSection() {
   const intl = useIntl()

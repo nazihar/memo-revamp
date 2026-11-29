@@ -1,22 +1,17 @@
-// Native form controls at the compact density (ADR-0072, Rules §4): 32 px on desktop; on phones and touch screens 40 px
-// with 16 px text (which also keeps iOS from zooming into a focused field). Native elements keep keyboard, autofill and
-// screen-reader behaviour.
+// The old form controls, kept importable until E02's sweep moves every page to the kit (removed in T7).
+// - `Input` and `Textarea` are the kit's (same native props).
+// - `Select` stays the native <select> until T3's Select and Combobox replace it page by page.
+// - `Checkbox` stays native: pages pass `checked` with an `onChange` that reads `event.target.checked`, while the kit's
+//   Checkbox (Base UI, `./checkbox`) takes `onCheckedChange(checked)`. The sweep moves each page over.
 import type * as React from 'react'
 import { cn } from '@/lib/utils'
+import { controlClassName } from './input'
 
-const control =
-  'w-full min-h-8 rounded-md border border-input bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground disabled:opacity-60 aria-invalid:border-destructive touch:min-h-10 touch:text-base'
-
-export function Input({ className, ...props }: React.ComponentProps<'input'>) {
-  return <input data-slot="input" className={cn(control, className)} {...props} />
-}
-
-export function Textarea({ className, ...props }: React.ComponentProps<'textarea'>) {
-  return <textarea data-slot="textarea" className={cn(control, 'py-1.5 leading-relaxed', className)} {...props} />
-}
+export { Input } from './input'
+export { Textarea } from './textarea'
 
 export function Select({ className, ...props }: React.ComponentProps<'select'>) {
-  return <select data-slot="select" className={cn(control, 'pe-8', className)} {...props} />
+  return <select data-slot="select" className={cn(controlClassName, 'pe-8', className)} {...props} />
 }
 
 /**

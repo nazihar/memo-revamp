@@ -76,6 +76,9 @@
   --color-status-danger-fg: var(--status-danger-fg);
   --color-status-neutral-bg: var(--status-neutral-bg);
   --color-status-neutral-fg: var(--status-neutral-fg);
+  --color-status-ok-border: var(--status-ok-border);
+  --color-status-warn-border: var(--status-warn-border);
+  --color-status-danger-border: var(--status-danger-border);
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
   /*
@@ -276,7 +279,7 @@
 }
 
 /*
- * What the shadcn CLI's Base UI components (src/components/ui/base) expect from `shadcn/tailwind.css`, which we do not
+ * What the shadcn CLI's Base UI components (src/components/ui) expect from `shadcn/tailwind.css`, which we do not
  * import (it would make the CLI a dependency): the orientation variants and the no-scrollbar utility they use.
  */
 @custom-variant data-horizontal (&:where([data-orientation='horizontal']));

@@ -25,6 +25,19 @@ async function smallTargets(page: import('@playwright/test').Page, min: number):
   }, min)
 }
 
+/** The size of a control's invisible ::after target (the kit's checkbox, switch and radio, redesign E02 T1). */
+async function target(control: import('@playwright/test').Locator): Promise<{ width: number; height: number }> {
+  return control.evaluate((el) => {
+    const after = getComputedStyle(el, '::after')
+    const box = el.getBoundingClientRect()
+    const inset = (v: string) => (v === 'auto' ? 0 : parseFloat(v))
+    return {
+      width: Math.round(box.width - inset(after.left) - inset(after.right)),
+      height: Math.round(box.height - inset(after.top) - inset(after.bottom)),
+    }
+  })
+}
+
 test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
@@ -42,6 +55,30 @@ test.describe('phone', () => {
     const filter = page.getByRole('searchbox', { name: 'Filter' })
     expect((await filter.boundingBox())?.height).toBe(40)
     await expect(filter).toHaveCSS('font-size', '16px')
+    // The kit's Input (redesign E02 T1).
+    const subject = page.getByRole('textbox', { name: 'Subject' })
+    expect((await subject.boundingBox())?.height).toBe(40)
+    await expect(subject).toHaveCSS('font-size', '16px')
+  })
+
+  test('the kit: tabs are 44 px; the checkbox, switch and radio keep their size with 44 px targets', async ({
+    app,
+    page,
+  }) => {
+    await app.visit('/patterns')
+    for (const name of ['Overview', 'Active', 'My tasks']) {
+      const box = await page.getByRole('tab', { name, exact: true }).boundingBox()
+      expect(box?.height).toBeGreaterThanOrEqual(44)
+      expect(box?.width).toBeGreaterThanOrEqual(44)
+    }
+    const checkbox = page.getByRole('checkbox', { name: 'Watch this memo' })
+    expect((await checkbox.boundingBox())?.height).toBe(16)
+    expect(await target(checkbox)).toEqual({ width: 44, height: 44 })
+    expect(await target(page.getByRole('switch', { name: 'Email me when a task arrives' }))).toEqual({
+      width: 44,
+      height: 44,
+    })
+    expect(await target(page.getByRole('radio', { name: 'Online' }))).toEqual({ width: 44, height: 44 })
   })
 })
 
@@ -59,7 +96,27 @@ test('desktop controls are compact: buttons and inputs 32 px, tabs 36 px, dialog
   const dialog = page.getByRole('dialog', { name: 'Rename unit' })
   expect(await height(dialog.getByRole('button', { name: 'Rename' }))).toBe(36)
   expect(await height(dialog.getByRole('button', { name: 'Cancel' }))).toBe(36)
-  // Nothing anywhere is under the 24 px minimum (WCAG 2.5.8; axe's target-size rule also runs on every visit).
   await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  // The kit (redesign E02 T1): buttons 28, 32, 36 and 44 px; icon squares 32 and 28; the Input 32; tabs 36 (the
+  // segmented track too) and pills 32; the checkbox a 16 px box with a 24 px target, the switch and radio 24 px high.
+  const kit = page.getByRole('region', { name: 'Kit' })
+  const width = async (locator: import('@playwright/test').Locator) => (await locator.boundingBox())?.width
+  expect(await height(kit.getByRole('button', { name: 'Small', exact: true }))).toBe(28)
+  expect(await height(kit.getByRole('button', { name: 'Default', exact: true }))).toBe(32)
+  expect(await height(kit.getByRole('button', { name: 'Large', exact: true }))).toBe(36)
+  expect(await height(kit.getByRole('button', { name: 'In the room', exact: true }))).toBe(44)
+  expect(await width(kit.getByRole('button', { name: 'Row actions' }))).toBe(32)
+  expect(await width(kit.getByRole('button', { name: 'Dismiss' }))).toBe(28)
+  expect(await height(kit.getByRole('textbox', { name: 'Subject' }))).toBe(32)
+  expect(await height(kit.getByRole('tab', { name: 'Overview' }))).toBe(36)
+  expect(await height(kit.getByRole('tablist', { name: 'User status' }))).toBe(36)
+  expect(await height(kit.getByRole('tab', { name: 'My tasks' }))).toBe(32)
+  const checkbox = kit.getByRole('checkbox', { name: 'Watch this memo' })
+  expect(await height(checkbox)).toBe(16)
+  expect(await target(checkbox)).toEqual({ width: 24, height: 24 })
+  expect((await target(kit.getByRole('switch', { name: 'Email me when a task arrives' }))).height).toBe(24)
+  expect(await target(kit.getByRole('radio', { name: 'Online' }))).toEqual({ width: 24, height: 24 })
+  // Nothing anywhere is under the 24 px minimum (WCAG 2.5.8; axe's target-size rule also runs on every visit).
   expect(await smallTargets(page, 24)).toEqual([])
 })

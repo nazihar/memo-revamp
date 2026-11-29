@@ -13,7 +13,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from './alert-dialog'
-import { Button } from './button'
+import { Button } from '@/components/ui/button'
 import {
   Combobox,
   ComboboxContent,

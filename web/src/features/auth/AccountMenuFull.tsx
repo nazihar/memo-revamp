@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useTerms } from '@/features/terms/terms'
 import { useLocale } from '@/i18n/LocaleProvider'
+import { formattingLocale } from '@/i18n/locales'
 import { ACCOUNT_TRIGGER_CLASS, accountMessages as messages } from './account-menu'
 import { AccountInitial } from './AccountInitial'
 import { AccountMenuFace } from './AccountMenuFace'
@@ -90,7 +91,7 @@ export default function AccountMenuFull({ defaultOpen }: DeferredMenuProps) {
           <DropdownMenuSubTrigger>
             <Languages aria-hidden="true" />
             <span className="flex-1">{intl.formatMessage(localeMessages.label)}</span>
-            <span lang={locale} className="text-xs text-muted-foreground">
+            <span lang={formattingLocale(locale)} className="text-xs text-muted-foreground">
               {ENDONYMS[locale]}
             </span>
             <ChevronRight aria-hidden="true" className="text-muted-foreground rtl:rotate-180" />

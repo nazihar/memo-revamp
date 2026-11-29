@@ -15187,16 +15187,18 @@
       "value": "Views of this versionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "combobox.clear": [
+  "combobox.clearValue": [
     {
       "type": 0,
-      "value": "ClearSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "combobox.showOptions": [
+      "value": "Clear "
+    },
+    {
+      "type": 1,
+      "value": "value"
+    },
     {
       "type": 0,
-      "value": "Show the optionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.age.bucket": [
@@ -15931,6 +15933,24 @@
     {
       "type": 0,
       "value": "Approvals dashboardSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "datePicker.notADate": [
+    {
+      "type": 0,
+      "value": "Not a date. Type it like 28/11/2026, or choose it in the calendar.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "datePicker.open": [
+    {
+      "type": 0,
+      "value": "Choose a dateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "datePicker.placeholder": [
+    {
+      "type": 0,
+      "value": "dd/mm/yyyySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "decisionRegister.activeFilters": [
@@ -52519,6 +52539,12 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "org.noUnits": [
+    {
+      "type": 0,
+      "value": "No units found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "org.ongoing": [
     {
       "type": 0,
@@ -52761,6 +52787,12 @@
     {
       "type": 0,
       "value": "Saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.searchUnits": [
+    {
+      "type": 0,
+      "value": "Search unitsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "org.since": [
@@ -53549,6 +53581,134 @@
       "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "patterns.choosing": [
+    {
+      "type": 0,
+      "value": "ChoosingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.choosing.chosen": [
+    {
+      "type": 0,
+      "value": "Value: "
+    },
+    {
+      "type": 1,
+      "value": "value"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.choosing.code": [
+    {
+      "type": 0,
+      "value": "Verification codeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.choosing.code.hint": [
+    {
+      "type": 0,
+      "value": "The 6-digit code from your authenticator app.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.choosing.due": [
+    {
+      "type": 0,
+      "value": "Due dateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.choosing.due.hint": [
+    {
+      "type": 0,
+      "value": "Type it or choose it in the calendar.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.choosing.lead": [
+    {
+      "type": 0,
+      "value": "A Select for a short fixed list, a Combobox for a long or growing one, the directory search, the code boxes and the date picker.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.choosing.person": [
+    {
+      "type": 0,
+      "value": "PersonSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.choosing.person.hint": [
+    {
+      "type": 0,
+      "value": "Searches the directory as you type (synthetic people here).SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.choosing.person.none": [
+    {
+      "type": 0,
+      "value": "Nobody found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.choosing.person.search": [
+    {
+      "type": 0,
+      "value": "Search peopleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.choosing.person.searching": [
+    {
+      "type": 0,
+      "value": "Searching…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.choosing.person.typeMore": [
+    {
+      "type": 0,
+      "value": "Type at least two letters of a name.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.choosing.priority": [
+    {
+      "type": 0,
+      "value": "PrioritySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.choosing.priority.high": [
+    {
+      "type": 0,
+      "value": "HighSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.choosing.priority.low": [
+    {
+      "type": 0,
+      "value": "LowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.choosing.priority.normal": [
+    {
+      "type": 0,
+      "value": "NormalSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.choosing.unit": [
+    {
+      "type": 0,
+      "value": "UnitSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.choosing.unit.none": [
+    {
+      "type": 0,
+      "value": "No units found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.choosing.unit.search": [
+    {
+      "type": 0,
+      "value": "Search unitsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "patterns.code.taken": [
     {
       "type": 0,
@@ -54127,27 +54287,6 @@
       "value": "Primitives (Base UI)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "patterns.primitives.calendar.chosen": [
-    {
-      "type": 0,
-      "value": "Chosen: "
-    },
-    {
-      "type": 3,
-      "value": "date",
-      "style": "long"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.primitives.calendar.open": [
-    {
-      "type": 0,
-      "value": "Choose a dateSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "patterns.primitives.cancel": [
     {
       "type": 0,
@@ -54158,24 +54297,6 @@
     {
       "type": 0,
       "value": "CloseSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.primitives.combobox.empty": [
-    {
-      "type": 0,
-      "value": "No unit matches.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.primitives.combobox.label": [
-    {
-      "type": 0,
-      "value": "UnitSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.primitives.combobox.placeholder": [
-    {
-      "type": 0,
-      "value": "Type to searchSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "patterns.primitives.confirm.delete": [
@@ -54274,12 +54395,6 @@
       "value": "WatchSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "patterns.primitives.otp.label": [
-    {
-      "type": 0,
-      "value": "Verification codeSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "patterns.primitives.popover.description": [
     {
       "type": 0,
@@ -54322,30 +54437,6 @@
     {
       "type": 0,
       "value": "Audit entriesSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.primitives.select.high": [
-    {
-      "type": 0,
-      "value": "HighSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.primitives.select.label": [
-    {
-      "type": 0,
-      "value": "PrioritySSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.primitives.select.low": [
-    {
-      "type": 0,
-      "value": "LowSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.primitives.select.normal": [
-    {
-      "type": 0,
-      "value": "NormalSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "patterns.primitives.sheet.description": [
@@ -54550,6 +54641,24 @@
     {
       "type": 0,
       "value": "Nobody found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "picker.search.position": [
+    {
+      "type": 0,
+      "value": "Search positionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "picker.search.unit": [
+    {
+      "type": 0,
+      "value": "Search unitsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "picker.search.user": [
+    {
+      "type": 0,
+      "value": "Search peopleSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "picker.searching": [

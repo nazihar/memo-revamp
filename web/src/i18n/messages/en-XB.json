@@ -26767,28 +26767,18 @@
       "value": "‬"
     }
   ],
-  "combobox.clear": [
+  "combobox.clearValue": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "Ↄʅǝɐɹ"
+      "value": "Ↄʅǝɐɹ "
     },
     {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "combobox.showOptions": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Sɥoʍ ʇɥǝ odʇıous"
+      "type": 1,
+      "value": "value"
     },
     {
       "type": 0,
@@ -27875,6 +27865,48 @@
     {
       "type": 0,
       "value": "∀ddɹoʌɐʅs pɐsɥqoɐɹp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "datePicker.notADate": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʇ ɐ pɐʇǝ. ⊥ʎdǝ ıʇ ʅıʞǝ 28/11/2026, oɹ ɔɥoosǝ ıʇ ıu ʇɥǝ ɔɐʅǝupɐɹ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "datePicker.open": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɥoosǝ ɐ pɐʇǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "datePicker.placeholder": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "pp/ɯɯ/ʎʎʎʎ"
     },
     {
       "type": 0,
@@ -92095,6 +92127,20 @@
       "value": "‬"
     }
   ],
+  "org.noUnits": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No nuıʇs ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "org.ongoing": [
     {
       "type": 0,
@@ -92541,6 +92587,20 @@
     {
       "type": 0,
       "value": "Sɐʌǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "org.searchUnits": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ nuıʇs"
     },
     {
       "type": 0,
@@ -93763,6 +93823,290 @@
     {
       "type": 0,
       "value": "Ↄɐuɔǝʅ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.choosing": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɥoosıuƃ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.choosing.chosen": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ʌɐʅnǝ: "
+    },
+    {
+      "type": 1,
+      "value": "value"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.choosing.code": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ʌǝɹıɟıɔɐʇıou ɔopǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.choosing.code.hint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ 6-pıƃıʇ ɔopǝ ɟɹoɯ ʎonɹ ɐnʇɥǝuʇıɔɐʇoɹ ɐdd."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.choosing.due": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡnǝ pɐʇǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.choosing.due.hint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ʎdǝ ıʇ oɹ ɔɥoosǝ ıʇ ıu ʇɥǝ ɔɐʅǝupɐɹ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.choosing.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ Sǝʅǝɔʇ ɟoɹ ɐ sɥoɹʇ ɟıxǝp ʅısʇ, ɐ Ↄoɯqoqox ɟoɹ ɐ ʅouƃ oɹ ƃɹoʍıuƃ ouǝ, ʇɥǝ pıɹǝɔʇoɹʎ sǝɐɹɔɥ, ʇɥǝ ɔopǝ qoxǝs ɐup ʇɥǝ pɐʇǝ dıɔʞǝɹ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.choosing.person": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁǝɹsou"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.choosing.person.hint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥǝs ʇɥǝ pıɹǝɔʇoɹʎ ɐs ʎon ʇʎdǝ (sʎuʇɥǝʇıɔ dǝodʅǝ ɥǝɹǝ)."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.choosing.person.none": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noqopʎ ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.choosing.person.search": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ dǝodʅǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.choosing.person.searching": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥıuƃ…"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.choosing.person.typeMore": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ʎdǝ ɐʇ ʅǝɐsʇ ʇʍo ʅǝʇʇǝɹs oɟ ɐ uɐɯǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.choosing.priority": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁɹıoɹıʇʎ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.choosing.priority.high": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Hıƃɥ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.choosing.priority.low": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅂oʍ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.choosing.priority.normal": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noɹɯɐʅ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.choosing.unit": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∩uıʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.choosing.unit.none": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No nuıʇs ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.choosing.unit.search": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ nuıʇs"
     },
     {
       "type": 0,
@@ -95107,39 +95451,6 @@
       "value": "‬"
     }
   ],
-  "patterns.primitives.calendar.chosen": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ↄɥosǝu: "
-    },
-    {
-      "type": 3,
-      "value": "date",
-      "style": "long"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "patterns.primitives.calendar.open": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ↄɥoosǝ ɐ pɐʇǝ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "patterns.primitives.cancel": [
     {
       "type": 0,
@@ -95162,48 +95473,6 @@
     {
       "type": 0,
       "value": "Ↄʅosǝ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "patterns.primitives.combobox.empty": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "No nuıʇ ɯɐʇɔɥǝs."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "patterns.primitives.combobox.label": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "∩uıʇ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "patterns.primitives.combobox.placeholder": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⊥ʎdǝ ʇo sǝɐɹɔɥ"
     },
     {
       "type": 0,
@@ -95434,20 +95703,6 @@
       "value": "‬"
     }
   ],
-  "patterns.primitives.otp.label": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ʌǝɹıɟıɔɐʇıou ɔopǝ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "patterns.primitives.popover.description": [
     {
       "type": 0,
@@ -95530,62 +95785,6 @@
     {
       "type": 0,
       "value": "∀npıʇ ǝuʇɹıǝs"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "patterns.primitives.select.high": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Hıƃɥ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "patterns.primitives.select.label": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ԁɹıoɹıʇʎ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "patterns.primitives.select.low": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⅂oʍ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "patterns.primitives.select.normal": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Noɹɯɐʅ"
     },
     {
       "type": 0,
@@ -96022,6 +96221,48 @@
     {
       "type": 0,
       "value": "Noqopʎ ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "picker.search.position": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ dosıʇıous"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "picker.search.unit": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ nuıʇs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "picker.search.user": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ dǝodʅǝ"
     },
     {
       "type": 0,

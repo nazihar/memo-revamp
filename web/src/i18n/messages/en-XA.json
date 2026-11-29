@@ -26767,28 +26767,18 @@
       "value": "]"
     }
   ],
-  "combobox.clear": [
+  "combobox.clearValue": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ƈŀḗḗȧȧř"
+      "value": "Ƈŀḗḗȧȧř "
     },
     {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "combobox.showOptions": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Şħǿǿẇ ŧħḗḗ ǿǿƥŧīǿǿƞş"
+      "type": 1,
+      "value": "value"
     },
     {
       "type": 0,
@@ -27875,6 +27865,48 @@
     {
       "type": 0,
       "value": "Ȧƥƥřǿǿṽȧȧŀş ḓȧȧşħƀǿǿȧȧřḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "datePicker.notADate": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧ ȧȧ ḓȧȧŧḗḗ. Ŧẏƥḗḗ īŧ ŀīķḗḗ 28/11/2026, ǿǿř ƈħǿǿǿǿşḗḗ īŧ īƞ ŧħḗḗ ƈȧȧŀḗḗƞḓȧȧř."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "datePicker.open": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈħǿǿǿǿşḗḗ ȧȧ ḓȧȧŧḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "datePicker.placeholder": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "ḓḓ/ḿḿ/ẏẏẏẏ"
     },
     {
       "type": 0,
@@ -92095,6 +92127,20 @@
       "value": "]"
     }
   ],
+  "org.noUnits": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ ŭŭƞīŧş ƒǿǿŭŭƞḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "org.ongoing": [
     {
       "type": 0,
@@ -92541,6 +92587,20 @@
     {
       "type": 0,
       "value": "Şȧȧṽḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "org.searchUnits": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗȧȧřƈħ ŭŭƞīŧş"
     },
     {
       "type": 0,
@@ -93763,6 +93823,290 @@
     {
       "type": 0,
       "value": "Ƈȧȧƞƈḗḗŀ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.choosing": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈħǿǿǿǿşīƞɠ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.choosing.chosen": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ṽȧȧŀŭŭḗḗ: "
+    },
+    {
+      "type": 1,
+      "value": "value"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.choosing.code": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ṽḗḗřīƒīƈȧȧŧīǿǿƞ ƈǿǿḓḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.choosing.code.hint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ 6-ḓīɠīŧ ƈǿǿḓḗḗ ƒřǿǿḿ ẏǿǿŭŭř ȧȧŭŭŧħḗḗƞŧīƈȧȧŧǿǿř ȧȧƥƥ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.choosing.due": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓŭŭḗḗ ḓȧȧŧḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.choosing.due.hint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧẏƥḗḗ īŧ ǿǿř ƈħǿǿǿǿşḗḗ īŧ īƞ ŧħḗḗ ƈȧȧŀḗḗƞḓȧȧř."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.choosing.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧ Şḗḗŀḗḗƈŧ ƒǿǿř ȧȧ şħǿǿřŧ ƒīẋḗḗḓ ŀīşŧ, ȧȧ Ƈǿǿḿƀǿǿƀǿǿẋ ƒǿǿř ȧȧ ŀǿǿƞɠ ǿǿř ɠřǿǿẇīƞɠ ǿǿƞḗḗ, ŧħḗḗ ḓīřḗḗƈŧǿǿřẏ şḗḗȧȧřƈħ, ŧħḗḗ ƈǿǿḓḗḗ ƀǿǿẋḗḗş ȧȧƞḓ ŧħḗḗ ḓȧȧŧḗḗ ƥīƈķḗḗř."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.choosing.person": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥḗḗřşǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.choosing.person.hint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗȧȧřƈħḗḗş ŧħḗḗ ḓīřḗḗƈŧǿǿřẏ ȧȧş ẏǿǿŭŭ ŧẏƥḗḗ (şẏƞŧħḗḗŧīƈ ƥḗḗǿǿƥŀḗḗ ħḗḗřḗḗ)."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.choosing.person.none": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿƀǿǿḓẏ ƒǿǿŭŭƞḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.choosing.person.search": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗȧȧřƈħ ƥḗḗǿǿƥŀḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.choosing.person.searching": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗȧȧřƈħīƞɠ…"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.choosing.person.typeMore": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧẏƥḗḗ ȧȧŧ ŀḗḗȧȧşŧ ŧẇǿǿ ŀḗḗŧŧḗḗřş ǿǿƒ ȧȧ ƞȧȧḿḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.choosing.priority": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥřīǿǿřīŧẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.choosing.priority.high": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ħīɠħ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.choosing.priority.low": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŀǿǿẇ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.choosing.priority.normal": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿřḿȧȧŀ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.choosing.unit": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŭƞīŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.choosing.unit.none": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ ŭŭƞīŧş ƒǿǿŭŭƞḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.choosing.unit.search": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗȧȧřƈħ ŭŭƞīŧş"
     },
     {
       "type": 0,
@@ -95107,39 +95451,6 @@
       "value": "]"
     }
   ],
-  "patterns.primitives.calendar.chosen": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƈħǿǿşḗḗƞ: "
-    },
-    {
-      "type": 3,
-      "value": "date",
-      "style": "long"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "patterns.primitives.calendar.open": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƈħǿǿǿǿşḗḗ ȧȧ ḓȧȧŧḗḗ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "patterns.primitives.cancel": [
     {
       "type": 0,
@@ -95162,48 +95473,6 @@
     {
       "type": 0,
       "value": "Ƈŀǿǿşḗḗ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "patterns.primitives.combobox.empty": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƞǿǿ ŭŭƞīŧ ḿȧȧŧƈħḗḗş."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "patterns.primitives.combobox.label": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ŭƞīŧ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "patterns.primitives.combobox.placeholder": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ŧẏƥḗḗ ŧǿǿ şḗḗȧȧřƈħ"
     },
     {
       "type": 0,
@@ -95434,20 +95703,6 @@
       "value": "]"
     }
   ],
-  "patterns.primitives.otp.label": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ṽḗḗřīƒīƈȧȧŧīǿǿƞ ƈǿǿḓḗḗ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "patterns.primitives.popover.description": [
     {
       "type": 0,
@@ -95530,62 +95785,6 @@
     {
       "type": 0,
       "value": "Ȧŭŭḓīŧ ḗḗƞŧřīḗḗş"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "patterns.primitives.select.high": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ħīɠħ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "patterns.primitives.select.label": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƥřīǿǿřīŧẏ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "patterns.primitives.select.low": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ŀǿǿẇ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "patterns.primitives.select.normal": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƞǿǿřḿȧȧŀ"
     },
     {
       "type": 0,
@@ -96022,6 +96221,48 @@
     {
       "type": 0,
       "value": "Ƞǿǿƀǿǿḓẏ ƒǿǿŭŭƞḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "picker.search.position": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗȧȧřƈħ ƥǿǿşīŧīǿǿƞş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "picker.search.unit": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗȧȧřƈħ ŭŭƞīŧş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "picker.search.user": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗȧȧřƈħ ƥḗḗǿǿƥŀḗḗ"
     },
     {
       "type": 0,

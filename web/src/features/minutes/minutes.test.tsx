@@ -727,7 +727,7 @@ describe('Approval (flow AG)', () => {
     expect(within(card).getByRole('link', { name: 'Not yet' })).toHaveAttribute('href', '/meetings/m1')
     await user.click(within(card).getByRole('button', { name: 'Approve the minutes' }))
     const stepUp = await screen.findByRole('dialog', { name: 'Confirm it is you' })
-    await user.type(within(stepUp).getByLabelText('Code'), '123456')
+    await user.type(await within(stepUp).findByLabelText('Code'), '123456')
     await user.click(within(stepUp).getByRole('button', { name: 'Confirm' }))
     await waitFor(() => {
       expect(calls.posts).toHaveLength(1)
@@ -865,7 +865,7 @@ describe('Approval (flow AG)', () => {
 
     await user.click(screen.getByRole('button', { name: 'Approve the correction' }))
     const stepUp = await screen.findByRole('dialog', { name: 'Confirm it is you' })
-    await user.type(within(stepUp).getByLabelText('Code'), '123456')
+    await user.type(await within(stepUp).findByLabelText('Code'), '123456')
     await user.click(within(stepUp).getByRole('button', { name: 'Confirm' }))
     await waitFor(() => {
       expect(calls.posts.at(-1)).toMatchObject({ path: 'decide', body: { decision: 'APPROVE' } })

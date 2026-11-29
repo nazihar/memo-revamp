@@ -43,7 +43,7 @@ async function expectModal(page: Page, trigger: Locator, surface: Locator) {
 
 for (const variant of variants) {
   test(`every Base UI surface opens under the CSP with no axe violations — ${variant.name}`, async ({ app, page }) => {
-    // Thirteen surfaces, each with its own axe run.
+    // Nine surfaces, each with its own axe run (the Select, Combobox, code field and calendar are in the Choosing test).
     test.setTimeout(120_000)
     const t = (id: string) => {
       const text = catalogues[variant.locale][id]
@@ -134,55 +134,6 @@ for (const variant of variants) {
     const region = page.getByRole('region', { name: t('toast.region') })
     await expect(region).toHaveAttribute('aria-live', 'polite')
     await expect(region.getByRole('dialog', { name: t('patterns.primitives.toast.title') })).toBeVisible()
-    await app.checkA11y()
-
-    // Calendar (the date picker's popover).
-    trigger = button('patterns.primitives.calendar.open')
-    await trigger.click()
-    surface = page.getByRole('grid')
-    await expect(surface).toBeVisible()
-    await app.checkA11y()
-    await page.keyboard.press('Escape')
-    await expect(surface).toBeHidden()
-
-    // Select: arrows move, Enter chooses.
-    const select = section.getByRole('combobox', { name: t('patterns.primitives.select.label') })
-    // The trigger's text also holds Base UI's hidden ▼ (inside the aria-hidden chevron).
-    await expect(select).toContainText(t('patterns.primitives.select.normal'))
-    await select.click()
-    const listbox = page.getByRole('listbox')
-    await expect(listbox).toBeVisible()
-    await app.checkA11y()
-    await page.keyboard.press('ArrowDown')
-    await page.keyboard.press('Enter')
-    await expect(listbox).toBeHidden()
-    await expect(select).toContainText(t('patterns.primitives.select.high'))
-
-    // Combobox (the search field in the popup): typing filters, arrows move, Enter chooses, focus goes back.
-    // Named by its label and its value ("Unit Credit Risk"), so found by its slot.
-    const combo = section.locator('[data-slot="combobox-trigger"]')
-    await expect(combo).toHaveAccessibleName(`${t('patterns.primitives.combobox.label')} Credit Risk`)
-    await expect(combo).toContainText('Credit Risk')
-    await combo.click()
-    const search = page.getByRole('combobox', { name: t('patterns.primitives.combobox.label'), exact: true })
-    await expect(search).toBeFocused()
-    await search.fill('Tre')
-    await expect(page.getByRole('option', { name: 'Treasury' })).toBeVisible()
-    await app.checkA11y()
-    await page.keyboard.press('ArrowDown')
-    await page.keyboard.press('Enter')
-    await expect(search).toBeHidden()
-    await expect(combo).toContainText('Treasury')
-    await expect(combo).toBeFocused()
-
-    // OTP field (Base UI's; shadcn's Input OTP injects a <style> element): typing fills one character per input.
-    const otp = section.getByRole('group', { name: t('patterns.primitives.otp.label') })
-    const characters = otp.getByRole('textbox')
-    await expect(characters).toHaveCount(6)
-    await characters.first().click()
-    await page.keyboard.type('123456')
-    await expect(characters.first()).toHaveValue('1')
-    await expect(characters.last()).toHaveValue('6')
     await app.checkA11y()
 
     // Scroll area: the viewport scrolls and can be reached by keyboard.
@@ -316,3 +267,153 @@ for (const variant of variants) {
     await app.checkA11y()
   })
 }
+
+/**
+ * Choosing (redesign E02 T3): the gallery's Choosing section with the CSP fixture and axe, in light and dark, English
+ * and Arabic. Select and Combobox are Base UI's (the Combobox with its search field in the popup), the code boxes Base
+ * UI's OTP field, the date picker a Popover with react-day-picker's calendar.
+ */
+for (const variant of variants) {
+  test(`choosing works under the CSP with no axe violations — ${variant.name}`, async ({ app, page }) => {
+    test.setTimeout(90_000)
+    const t = (id: string) => {
+      const text = catalogues[variant.locale][id]
+      if (text === undefined) throw new Error(`no message ${id}`)
+      return text
+    }
+    await page.addInitScript(
+      ({ theme, locale }) => {
+        localStorage.setItem('memo.theme', theme)
+        localStorage.setItem('memo.locale', locale)
+      },
+      { theme: variant.theme, locale: variant.locale },
+    )
+    await app.visit('/patterns')
+    const section = page.getByRole('region', { name: t('patterns.choosing') })
+    await section.scrollIntoViewIfNeeded()
+    await expect(section).toBeVisible()
+    await app.checkA11y()
+
+    // Select: the label names it; arrows move, Enter chooses, focus stays on the trigger.
+    const select = section.getByRole('combobox', { name: t('patterns.choosing.priority') })
+    await expect(select).toContainText(t('patterns.choosing.priority.normal'))
+    await select.click()
+    const listbox = page.getByRole('listbox')
+    await expect(listbox).toBeVisible()
+    await app.checkA11y()
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Enter')
+    await expect(listbox).toBeHidden()
+    await expect(select).toContainText(t('patterns.choosing.priority.high'))
+    await expect(select).toBeFocused()
+
+    // Combobox: the search field is in the popup; typing filters, arrows move, Enter chooses, focus goes back.
+    const unit = section.getByRole('combobox', { name: t('patterns.choosing.unit'), exact: true })
+    await expect(unit).toContainText('Credit Risk')
+    await unit.click()
+    const search = page.getByRole('combobox', { name: t('patterns.choosing.unit.search') })
+    await expect(search).toBeFocused()
+    await search.fill('Tre')
+    // In the popup's list (the page's own native selects have options too).
+    await expect(page.getByRole('listbox').getByRole('option')).toHaveText(['Treasury'])
+    await app.checkA11y()
+    // No Base UI "Dismiss" button (English only) and nothing hidden from assistive technology behind the popup.
+    await expect(page.locator('span[aria-label="Dismiss"]')).toHaveCount(0)
+    expect(await select.evaluate((el) => el.closest('[aria-hidden="true"]') === null)).toBe(true)
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Enter')
+    await expect(search).toBeHidden()
+    await expect(unit).toContainText('Treasury')
+    await expect(unit).toBeFocused()
+    await unit.click()
+    await page.getByRole('combobox', { name: t('patterns.choosing.unit.search') }).fill('zzz')
+    await expect(page.getByText(t('patterns.choosing.unit.none'))).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(unit).toContainText('Treasury')
+
+    // The directory search: a status while typing, then the answer; the chosen person shows on the trigger.
+    const person = section.getByRole('combobox', { name: t('patterns.choosing.person'), exact: true })
+    await person.click()
+    const people = page.getByRole('combobox', { name: t('patterns.choosing.person.search') })
+    await expect(people).toBeFocused()
+    await expect(page.getByText(t('patterns.choosing.person.typeMore'))).toBeVisible()
+    await people.fill('Fa')
+    await expect(page.getByRole('option', { name: /Farah Begum/ })).toBeVisible()
+    await app.checkA11y()
+    await page.getByRole('option', { name: /Farah Begum/ }).click()
+    await expect(person).toContainText('Farah Begum')
+
+    // Code boxes: six boxes in two groups; the first takes the whole code (autofill, as the e2e sign-ins fill it),
+    // a paste fills them all, and the boxes stay left to right in Arabic.
+    const code = section.getByLabel(t('patterns.choosing.code'))
+    const slots = section.locator('[data-slot="input-otp-slot"]')
+    await expect(code).toHaveAttribute('autocomplete', 'one-time-code')
+    await expect(slots).toHaveCount(6)
+    await code.fill('123456')
+    await expect(slots.last()).toHaveValue('6')
+    const lefts = await slots.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().left))
+    expect(lefts).toEqual([...lefts].sort((a, b) => a - b))
+    await code.focus()
+    await page.evaluate(() => {
+      const data = new DataTransfer()
+      data.setData('text/plain', '654 321')
+      document.activeElement?.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }))
+    })
+    await expect(code).toHaveValue('6')
+    await expect(slots.last()).toHaveValue('1')
+    await app.checkA11y()
+
+    // Date picker: an ISO value shown day first; a typed date is taken; the calendar chooses with the keyboard.
+    const due = section.getByRole('textbox', { name: t('patterns.choosing.due') })
+    const value = section.getByTestId('choosing-due-value')
+    await expect(value).toContainText('2026-11-28')
+    await due.fill('3/12/2026')
+    await due.press('Tab')
+    await expect(value).toContainText('2026-12-03')
+    const open = section.getByRole('button', { name: t('datePicker.open') })
+    await open.click()
+    const grid = page.getByRole('grid')
+    await expect(grid).toBeVisible()
+    await expect(grid.locator('button[data-day][tabindex="0"]')).toBeFocused()
+    await app.checkA11y()
+    await page.keyboard.press(variant.locale === 'ar' ? 'ArrowLeft' : 'ArrowRight')
+    await page.keyboard.press('Enter')
+    await expect(grid).toBeHidden()
+    await expect(value).toContainText('2026-12-04')
+    await expect(open).toBeFocused()
+  })
+}
+
+test.describe('phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('the Combobox opens as a bottom sheet under the CSP with no axe violations', async ({ app, page }) => {
+    const t = (id: string) => catalogues.en[id] ?? id
+    await app.visit('/patterns')
+    const section = page.getByRole('region', { name: t('patterns.choosing') })
+    const unit = section.getByRole('combobox', { name: t('patterns.choosing.unit'), exact: true })
+    // To the end of the gallery (Choosing is last), so no control of the page behind sits half under the top bar,
+    // which axe's target-size rule would count while the non-modal sheet is open.
+    await page.evaluate(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight)
+    })
+    await unit.click()
+    const sheet = page.locator('[data-slot="combobox-content"]')
+    await expect(page.getByRole('combobox', { name: t('patterns.choosing.unit.search') })).toBeFocused()
+    // Full width, its bottom edge on the bottom of the screen.
+    await expect
+      .poll(async () => {
+        const box = await sheet.boundingBox()
+        return box ? [Math.round(box.x), Math.round(box.width), Math.round(box.y + box.height)] : []
+      })
+      .toEqual([0, 390, 844])
+    // axe after filtering: with the whole list, the row cut by the bottom of the scrolling list is a part-visible
+    // target, which axe's target-size rule counts as too small.
+    await page.getByRole('combobox', { name: t('patterns.choosing.unit.search') }).fill('Le')
+    await expect(page.getByRole('listbox').getByRole('option')).toHaveText(['Legal'])
+    await app.checkA11y()
+    await page.getByRole('option', { name: 'Legal' }).click()
+    await expect(sheet).toBeHidden()
+    await expect(unit).toContainText('Legal')
+  })
+})

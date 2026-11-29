@@ -2,6 +2,7 @@ import { docx } from '../docx'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
+import { pickInDirectory } from '../picker'
 
 /**
  * The Phase 3 E02 journey (test plan T8): an initiator names a co-author, attaches a PDF, previews it and classifies it
@@ -64,8 +65,11 @@ test.describe('as the initiator', () => {
 
     // A co-author.
     const coauthors = page.getByRole('region', { name: 'Co-authors' })
-    await coauthors.getByRole('combobox', { name: 'Add a co-author' }).fill('Head of Cr')
-    await page.getByRole('option', { name: /Demo Head of Credit/ }).click()
+    await pickInDirectory(
+      coauthors.getByRole('combobox', { name: 'Add a co-author' }),
+      'Head of Cr',
+      /Demo Head of Credit/,
+    )
     await expect(coauthors.getByRole('listitem').filter({ hasText: 'Demo Head of Credit' })).toBeVisible()
 
     // An attachment, previewed.

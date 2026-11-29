@@ -12,6 +12,7 @@ import type { MfaEnrolment, PlatformSession } from '@/api/generated/types.gen'
 import { problemType, PROBLEM } from '@/api/http'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
+import { InputOTP } from '@/components/ui/input-otp'
 import { Input } from '@/components/ui/form-controls'
 import { AuthHeading, FormAlert } from '@/features/auth/AuthLayout'
 import { pm } from './platform-messages'
@@ -126,18 +127,7 @@ function CodeForm({ onSubmit }: { onSubmit: (code: string) => Promise<PlatformSe
       <FormAlert>{error}</FormAlert>
       <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
         <Field label={intl.formatMessage(pm.code)} required>
-          {(p) => (
-            <Input
-              {...p}
-              name="code"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              value={code}
-              onChange={(e) => {
-                setCode(e.target.value)
-              }}
-            />
-          )}
+          {(p) => <InputOTP {...p} value={code} onValueChange={setCode} />}
         </Field>
         <Button type="submit" disabled={busy || code.trim() === ''}>
           {intl.formatMessage(pm.continue)}

@@ -523,7 +523,7 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
 
     await user.click(screen.getByRole('button', { name: 'Approve and publish' }))
     const stepUp = await screen.findByRole('dialog', { name: 'Confirm it is you' })
-    await user.type(within(stepUp).getByLabelText('Code'), '123456')
+    await user.type(await within(stepUp).findByLabelText('Code'), '123456')
     await user.click(within(stepUp).getByRole('button', { name: 'Confirm' }))
 
     expect(await screen.findByText('Someone other than the submitter has to review it.')).toBeInTheDocument()

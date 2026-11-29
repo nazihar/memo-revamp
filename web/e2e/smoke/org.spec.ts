@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from '../fixtures'
+import { pickInDirectory } from '../picker'
 
 /**
  * Org directory journeys (E04 test plan T10) on the real stack with the Demo Bank: the org administrator builds a unit
@@ -45,8 +46,7 @@ test.describe('as the org administrator', () => {
 
     await page.getByRole('button', { name: 'Assign person' }).click()
     const assign = page.getByRole('dialog', { name: `Assign a person to ${title}` })
-    await assign.getByRole('combobox').fill('Sohel')
-    await assign.getByRole('option', { name: /Sohel Rana/ }).click()
+    await pickInDirectory(assign.getByRole('combobox'), 'Sohel', /Sohel Rana/)
     await app.checkA11y()
     await assign.getByRole('button', { name: 'Assign person' }).click()
     const holders = page.getByRole('table', { name: 'Who held this position' })

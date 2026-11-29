@@ -1,9 +1,10 @@
-import type { Locator, Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from '../auth'
 import { docx } from '../docx'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
+import { pickInDirectory } from '../picker'
 
 /**
  * The Phase 2 exit journey (E06 T9, overview §5): a tenant administrator builds a workflow in the builder's Steps view
@@ -17,12 +18,6 @@ async function act(page: Page, memoUrl: string, button: string) {
   await page.getByRole('dialog').getByRole('button', { name: button }).click()
   await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), page.getByText('Done.'))
   await expect(page.getByText('Done.')).toBeVisible()
-}
-
-/** Picks [option] in the people picker [combobox] after typing [search]. */
-async function pick(page: Page, combobox: Locator, search: string, option: RegExp) {
-  await combobox.fill(search)
-  await page.getByRole('option', { name: option }).click()
 }
 
 test.describe('as a tenant admin', () => {
@@ -75,7 +70,7 @@ test.describe('as a tenant admin', () => {
     await panel.getByLabel('Name', { exact: true }).fill('Director')
     panel = step(/^1\. Director$/)
     await panel.getByLabel('Goes to', { exact: true }).selectOption({ label: 'A person' })
-    await pick(page, panel.getByRole('combobox', { name: 'Person' }), 'Director', /Demo Director/)
+    await pickInDirectory(panel.getByRole('combobox', { name: 'Person' }), 'Director', /Demo Director/)
     await panel.getByRole('checkbox', { name: 'This step has a deadline' }).check()
     await panel.getByLabel('Amount', { exact: true }).fill('2')
     await panel.getByLabel('When it is late', { exact: true }).selectOption({ label: 'Tell the holder’s supervisor' })
@@ -98,7 +93,7 @@ test.describe('as a tenant admin', () => {
     ] as const) {
       const group = panel.getByRole('group', { name: `Person or group ${String(n)}` })
       await group.getByLabel('Goes to', { exact: true }).selectOption({ label: 'A person' })
-      await pick(page, group.getByRole('combobox', { name: 'Person' }), who, option)
+      await pickInDirectory(group.getByRole('combobox', { name: 'Person' }), who, option)
     }
     await panel.getByLabel('Leads to', { exact: true }).selectOption({ label: 'End' })
     await panel.getByRole('button', { name: 'Close' }).click()
@@ -131,7 +126,7 @@ test.describe('as a tenant admin', () => {
       .fill('Credit review')
     panel = step(/^1\. Credit review$/)
     await panel.getByLabel('Goes to', { exact: true }).selectOption({ label: 'A person' })
-    await pick(page, panel.getByRole('combobox', { name: 'Person' }), 'Credit', /Demo Head of Credit/)
+    await pickInDirectory(panel.getByRole('combobox', { name: 'Person' }), 'Credit', /Demo Head of Credit/)
     await panel.getByRole('button', { name: 'Close' }).click()
 
     // Checked as it was built; the diagram draws it.
@@ -147,7 +142,7 @@ test.describe('as a tenant admin', () => {
 
     // Simulate both branches: nobody in the demo is cleared above rank 0, so the committee stops.
     const simulation = page.getByRole('region', { name: 'Simulate' })
-    await pick(page, simulation.getByRole('combobox', { name: /Started by/ }), 'Demo User', /Demo User/)
+    await pickInDirectory(simulation.getByRole('combobox', { name: /Started by/ }), 'Demo User', /Demo User/)
     await simulation.getByLabel('Classification rank').fill('0')
     await simulation.getByRole('button', { name: 'Simulate' }).click()
     await expect(simulation.getByText('It would be approved.')).toBeVisible()

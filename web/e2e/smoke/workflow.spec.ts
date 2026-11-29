@@ -4,6 +4,7 @@ import { docx } from '../docx'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
+import { pickInDirectory } from '../picker'
 
 /**
  * The E03 journey (test plan T11): a memo of the demo "Credit facility" type, whose definition names every step
@@ -28,8 +29,7 @@ async function act(
   await page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: button }).click()
   const dialog = page.getByRole('dialog')
   if (fill.person) {
-    await dialog.getByRole('combobox').fill(fill.person.search)
-    await page.getByRole('option', { name: fill.person.name }).click()
+    await pickInDirectory(dialog.getByRole('combobox'), fill.person.search, fill.person.name)
   }
   if (fill.remark) await dialog.getByRole('textbox', { name: /Remark/ }).fill(fill.remark)
   if (fill.text) await dialog.getByRole('textbox', { name: fill.text.label }).fill(fill.text.value)

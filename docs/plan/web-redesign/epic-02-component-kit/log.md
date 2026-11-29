@@ -64,3 +64,143 @@
   - Kit components take `className` as a string only (Base UI's function form is not exposed), so `cn()` and tailwind-merge keep working.
   - T5: `ui/table.tsx` is the parts `DataTable` should move onto.
   - Tests that matched classes may need updating as pages move to the kit (the neutral badge lost `bg-status-neutral-bg`; the RAG pill is `text-xs` now).
+
+## 2026-11-29 — T3 (choosing)
+- **Kit components** (`web/src/components/ui/`), moved from `ui/base/` and adapted like T1's (the global focus outline instead of shadcn's ring, `touch:` sizes, `className` as a string). `ui/base/select`, `combobox`, `input-group`, `otp-field`, `popover` and `calendar` are gone; T2's files stay there.
+
+  | File | What | API notes |
+  |---|---|---|
+  | `select.tsx` | Base UI Select: 32 px trigger and options, 44 px under `touch:`; the list renders into the open dialog (`ModalLayer`); `alignItemWithTrigger` off, so the list drops below the field | The shadcn parts, plus **`SimpleSelect`** for the sweep: `value`, `onValueChange(value)`, `options: { value, label, disabled? }[]`, `placeholder`; a `Field`'s props go on the trigger (a `<button>`, so the `<label for>` names it). An `""` option ("All") works like any other |
+  | `combobox.tsx` | Base UI Combobox in the "search field in the popup" form. Below 640 px the popup is a bottom sheet over a dimmed page | The parts, plus **`ComboboxSelect`**: `value` (string or null), `onValueChange(value, option)`, `options: { value, label, detail?, disabled? }[]`, `searchLabel` (names the search field and is its placeholder, "Search units"), `emptyText`, `selected` (the chosen option when `options` may not hold it), `search` (a server search: `inputValue`, `onInputValueChange`, `status`), `clearable` ("Clear {value}" at the top of the popup) |
+  | `popover.tsx` | Base UI Popover, non-modal, into `ModalLayer` | shadcn's parts |
+  | `calendar.tsx` | shadcn's Calendar on react-day-picker; 28 px days, 44 px under `touch:` | The CLI's `CalendarDayButton` never attached its ref, so the arrow keys moved the calendar's focus but not the browser's: fixed |
+  | `date-picker.tsx` (+ `date-picker-calendar.tsx`) | A text field and a calendar button; the Calendar in a Popover, loaded on first open | `value` / `onChange` in ISO `YYYY-MM-DD` (`""` for none), `min` / `max` (ISO; they only grey out days). It shows the day as "28 Nov 2026" (`lib/day.ts formatIsoDay`: English day first through `en-GB`, Arabic in its own order). Typing is read on blur or Enter: `28/11/2026` (day first), `2026-11-28`, `28 Nov 2026`, Arabic digits. Text that is not a day stays, gives `""` and shows "Not a date…" under the field. English calendars start on Monday |
+  | `input-otp.tsx` | **`InputOTP`**: six boxes in two groups of three, on Base UI's `OTPField` | `value`, `onValueChange`, `onComplete`, a `Field`'s props (on the first box). Boxes stay left to right on Arabic pages |
+
+- **The code field differs from the design's wording.** The design (§2 and Rules §6) asks for "one real input underneath; the boxes only show it", which is how `input-otp` works. Base UI's field has a real `<input>` per box, so the field works this way:
+  - It is one Tab stop.
+  - The first box takes the whole code: `maxLength` 6, `autocomplete="one-time-code"` and `inputmode="numeric"`, so phone autofill, password managers and Playwright's `fill()` fill all six.
+  - A paste into any box fills them all.
+  - The label names the first box; the others are "Character n of 6".
+  - The group has no name of its own (`render` drops Base UI's `aria-labelledby`), so `getByLabel('Code')` finds one control, as it did before.
+- **The directory picker** (`features/org/PeoplePicker.tsx`) is rebuilt in place on `ComboboxSelect` with the same props, so its 30 callers are unchanged.
+  - The trigger shows the chosen person, position or unit. Its search field is in the popup: "Search people", "Search positions" or "Search units".
+  - Typing waits for a 250 ms pause (`SEARCH_PAUSE_MS`), then needs two letters. Each search is its own TanStack Query with the text in the key, so when the person types on, the old query loses its observer and TanStack aborts it through the generated client's `signal`. The test checks the abort.
+  - The popup's status line reads, in turn: "Type at least two letters…", "Searching…", "Nobody found.", "Search failed. Try again."
+  - The option's second line is unchanged (position · unit, or email).
+  - Clearing the choice is "Clear {name}" at the top of the popup. It used to be done by deleting the text. It is not a button beside the field, because the committee forms require every button to be 44 px (the officer test checks this).
+- **Phones: the bottom sheet is the Combobox's own popup**, pinned to the bottom with a backdrop. It is not T2's Drawer: Base UI's Drawer portals to the body, which is inert under our native modal `<dialog>` until T2 lands, and the Combobox's keyboard and list semantics would have to be rebuilt inside it. After T2, `ComboboxContent` can move onto the Drawer if wanted; the API does not change.
+- **Base UI's "Dismiss":** with the search field inside a non-modal popup, Base UI renders neither its English "Dismiss" button nor `aria-hidden` on the page. The unit and e2e tests check both. No untranslated labels are left in T3's components.
+- **Code fields on InputOTP:**
+  - Where: step-up (`StepUpProvider`), sign-in (`LoginPage`), MFA enrolment (`EnrolMfaPage`) and the operator console's sign-in and enrolment (`PlatformLoginPage` `CodeForm`).
+  - Unchanged: labels, errors, the disabled Verify button and every flow. Recovery codes and the step-up password stay plain inputs.
+  - `StepUpProvider` wraps every page, so it loads `InputOTP` lazily (with `autoFocus`). Without that, the OTP field was in the first route (+5 KB).
+- **E2E helpers:**
+  - `e2e/auth.ts` is unchanged: `enterCode` still uses `getByLabel(field).fill(code)` on the first box, and `platform.spec`'s `getByLabel('Code', { exact: true })` too.
+  - New `e2e/picker.ts` `pickInDirectory(trigger, search, option)` clicks the trigger, fills the popup's search field and clicks the option. It replaces `.fill()` on the picker in `actions.ts`, `cycle.ts` (`routeTo`) and `access-and-copies`, `attachments`, `builder`, `committee-actions`, `committee-cycle`, `final-record`, `inbox-team`, `memo-types`, `memo`, `org` and `workflow`.
+  - Unit tests: `src/test/picker.ts` `typeInPicker(user, trigger, text)`, used in the 13 picker interactions in 9 test files.
+- **Proof conversions** (the rest is T6):
+  - Users' Status filter → `SimpleSelect`.
+  - Organisation "Move unit", New parent unit → `ComboboxSelect`.
+  - Organisation date dialog ("Closes on", "First day without the position") → `DatePicker`.
+- **How the rest classify** (148 `<Select` in features, read by hand; the rule is design §5: fixed and ≤ ~10 → Select, the organisation's data or > ~10 → Combobox, 2–4 form-level choices that should stay visible → RadioGroup):
+  - **T6a** (6 Select, 15 Combobox, 7 RadioGroup):
+    - dashboard/ApprovalsDashboardPage: Scope C, Period S
+    - inbox/TeamList: Team C, Status S
+    - notifications/MailSettingsPage: Encryption R
+    - org/OrgDialogs: done
+    - search/SearchPage: Sort S
+    - memo/ActionDialog: Send back to C
+    - memo/AllowedApproversEditor: Add a R, Role C
+    - memo/CompareVersions: Older and Newer version C
+    - memo/DistributionListsPage: Add a R
+    - memo/ImportedMemo: Detail S, New classification C
+    - memo/InboxPage: Sort S
+    - memo/MemoAccess: distribution list C, "When to send to {name}" (per row) S
+    - memo/MemoAttachments: classification C
+    - memo/MemoFields: Memo type C, Classification C
+    - memo/MemoLinks: How it relates R
+    - memo/MemoTypeChooser: Memo type C
+    - memo/MetadataFields: CHOICE field C, Currency C
+    - memo/RouteEditor: Add R, The group decides when R, Member is R
+  - **T6b** (17 Select, 25 Combobox, 15 RadioGroup):
+    - access/UserDetailPage: Role, Where and Clearance C
+    - admin/LanguagePage: Language S, Default language S, Grammatical gender S
+    - admin/SecuritySettingsPage: Who must use two-step sign-in R
+    - admin/UsersPage: done
+    - memo-types/FieldsTab: Type S
+    - memo-types/MemoTypePage: Version C
+    - memo-types/NumberingTab: Digits S, year style S, Start again at 1 R, Financial year starts in C (12 months; S also fine), Count R, Give the number when R
+    - memo-types/SettingsTab: Default classification C, Workflow C, Approvers R, Counted from R
+    - imports/DryRunStep: Level S, Code C, Sheet S, Result S
+    - imports/ImportsPage: Time zone C, Default classification C
+    - imports/MappingsStep: "Ours for {value}" C
+    - platform/NewTenantPage: Default language S
+    - workflows/CalendarPage: The day is R
+    - workflows/DoaPage: Memo type C, Version C
+    - workflows/DoaRulesEditor: Memo type C, Unit C, Add a R, Role C
+    - workflows/QueuesPage: Add a R
+    - builder/AssigneeEditor: Unit C, Goes to S, Levels up S, Units above it S, Role C, Queue C
+    - builder/ChangesView: Compared with C
+    - builder/ConditionEditor: Holds when R, Attribute C, Comparison S, bool value R
+    - builder/SimulationPanel: Memo type C, bool attribute R (it has an unset state)
+    - builder/SlaEditor: Unit S, When it is late R
+    - builder/StepDetails: Forwarding R, Decided when R, Sub-workflow C, committee type C
+    - builder/StepPanel: Leads to / If condition / Otherwise C, Add a step after this one S
+  - **T6c** (19 Select, 40 Combobox, 3 RadioGroup):
+    - forums/ForumDialogs: Reports to, Classification and Type C
+    - forums/MemberDialogs: New role S
+    - forums/MemberSheet: Role S
+    - forums/TriageDialogs: Purpose R, Refer to C
+    - meetings/MeetingFields: Classification C
+    - agenda/AgendaBuilderPage: Meeting to copy C
+    - agenda/AgendaList: Section (move) C, Standing item S, Section (item form) C, Purpose R
+    - agenda/ItemSheet: Classification ×2 C
+    - agenda/PlaceOnAgenda: meeting C
+    - agenda/Preview: Preview as C
+    - agenda/TemplateTab: Kind S, Purpose S
+    - attendance/EntryDialogs: During item C, Entry C
+    - attendance/ItemQuorumDialog: Item C
+    - declarations/RecordSheet: Member C, Item C
+    - declarations/RegisterPage: Committee C, Member C, State S
+    - page/MeetingAgenda: Revision C
+    - minutes/ApprovedPanel and ReaderCard: Which part? C
+    - resolutions/ResolutionsTab: Year C
+    - decisions/DecisionForm: Meeting, Referred to and Ratifies C
+    - decision-register/RegisterPage: Order S
+    - decision-register/SearchForm: committee C, Type C, Outcome S, Memo type C, State S
+    - actions/ActionReportPage: Agenda revision C
+    - actions/FollowUpMemos: Level C
+    - officer/ActionForm: Level C
+    - officer/OfficerActions: The action that replaces it C
+    - officer/Tracker: Status S, Colour S, Owner S, Meeting C, Sort by S
+    - analytics/OverviewPage: committee C
+    - analytics/PeriodPicker: Period S
+    - forum-types/ActionsTab: Start from an example S, Reminders follow C
+    - forum-types/ForumTypePage: Version C
+    - forum-types/MinutesTab: Digits S, year style S, financial year month C
+    - forum-types/PolicyTab: Default classification C
+    - forum-types/QuorumTab: Add a role S, how many S, attribute C
+    - forum-types/TermsTab: Late papers R
+  - **Dates → DatePicker:**
+    - T6a: memo/MemoAccess (Until), memo/MetadataFields (DATE field), search/SearchPage (From, To); org/OrgDialogs "From" in the assignment dialog is still native.
+    - T6b: admin/AuditPage (From, To), workflows/CalendarPage (First and Last day), workflows/DoaPage (Takes effect on), workflows/SubstitutionsPage (From, Until).
+    - T6c: actions/ActionDialogs, officer/ActionForm, officer/OfficerActions (`DateField`), analytics/PeriodPicker, decision-register/SearchForm, decisions/DecisionForm (×2), forums/ForumDialogs (×2), MemberDialogs (×3), MemberSheet (×2), MembersTab, TriageDialogs, meetings/MeetingFields (×2), declarations/RegisterPage (×2), minutes/dialogs (×2).
+- **Gallery:** a new lazy section `features/patterns/ChoosingSection.tsx`, appended after Kit. It shows Priority (`SimpleSelect`), Unit (`ComboboxSelect`, 14 synthetic units), Person (the directory behaviour on synthetic people), the verification code and a due date. 26 strings, with Arabic. The Primitives section loses its Select, Combobox, OTP and calendar demos and their 12 strings (Arabic removed too); its Popover demo now uses the kit's `ui/popover`.
+- **Bundle** (production build, gzip level 9, entry script plus its modulepreloads in `dist/index.html`):
+  - First route: 177.6 → 174.2 KB (budget 250). The kit pieces are their own chunks, loaded by the routes that use them: `select` 10.8 KB, `combobox` 13.3, `input-otp` 4.1, `date-picker` 2.5, and `date-picker-calendar` 22.7 (react-day-picker and two date-fns locales, on first open of a calendar).
+  - With `InputOTP` static in `StepUpProvider` it was 182.5 KB, hence the lazy load.
+- **Checks:**
+  - `pnpm install --frozen-lockfile`, lint (no warnings), typecheck, Prettier, `pnpm i18n` and build: clean.
+  - Vitest: RESULT_VITEST.
+    - New `ui/choosing.test.tsx` (20). Select: arrows, type-ahead, Enter, Escape, `SimpleSelect` with a `Field` and axe, the "All" option. Combobox: the parts; `ComboboxSelect` filter, Enter, Escape, focus back, the empty text, Clear, no "Dismiss" and no `aria-hidden`. InputOTP: six boxes in two groups, autocomplete and inputmode on the first, paste, autofill into the first box, typing, one Tab stop, the error, left to right in Arabic. DatePicker: ISO shown day first, four typed forms, not a date, the calendar's keyboard and focus.
+    - New `lib/day.test.ts` (4).
+    - The picker tests in `org.test.tsx` (4): pause and one search, cancellation of a search typed past, the status lines, Clear, axe.
+  - E2E: RESULT_E2E.
+  - The smoke journeys, the auth ones included (sign-in with a code, enrolment, step-up), need the local stack. `memo-local` was not running and was not started here, so CI runs them on the real stack.
+- **For T6:**
+  - Use `SimpleSelect` or `ComboboxSelect` with the `Field` render prop. `onValueChange` gives the value, not an event.
+  - Unit tests: a Select or Combobox trigger is `getByRole('combobox', { name })`. Click it, then click `findByRole('option', { name })`. A Combobox's search field is `combobox` named by `searchLabel`.
+  - E2E: `selectOption()` no longer works on these controls. Click the trigger, then the option. For the directory picker use `pickInDirectory`.
+  - A `DatePicker` shows "9 Nov 2026", not the ISO value, so tests that read `toHaveValue('2026-11-09')` change (as `org.test` did).
+  - `components/README.md` still names `ui/base/otp-field`; T7 rewrites it.

@@ -53681,6 +53681,434 @@
       "value": "Invite userSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "patterns.kit": [
+    {
+      "type": 0,
+      "value": "KitSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.alert.note.description": [
+    {
+      "type": 0,
+      "value": "Its approvals were not verified by this system.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.alert.note.title": [
+    {
+      "type": 0,
+      "value": "Imported memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.alert.refusal.description": [
+    {
+      "type": 0,
+      "value": "The memo changed meanwhile. Reload it and try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.alert.refusal.title": [
+    {
+      "type": 0,
+      "value": "Not doneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.badge.approved": [
+    {
+      "type": 0,
+      "value": "ApprovedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.badge.draft": [
+    {
+      "type": 0,
+      "value": "DraftSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.badge.inReview": [
+    {
+      "type": 0,
+      "value": "In reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.badge.overdue": [
+    {
+      "type": 0,
+      "value": "Overdue 1 daySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.badge.recommended": [
+    {
+      "type": 0,
+      "value": "RecommendedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.badge.rejected": [
+    {
+      "type": 0,
+      "value": "RejectedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.badges": [
+    {
+      "type": 0,
+      "value": "Badges and status pillsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.button.approve": [
+    {
+      "type": 0,
+      "value": "ApproveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.button.back": [
+    {
+      "type": 0,
+      "value": "Back to KitSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.button.default": [
+    {
+      "type": 0,
+      "value": "DefaultSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.button.dismiss": [
+    {
+      "type": 0,
+      "value": "DismissSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.button.large": [
+    {
+      "type": 0,
+      "value": "LargeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.button.reject": [
+    {
+      "type": 0,
+      "value": "RejectSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.button.return": [
+    {
+      "type": 0,
+      "value": "ReturnSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.button.room": [
+    {
+      "type": 0,
+      "value": "In the roomSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.button.rowMenu": [
+    {
+      "type": 0,
+      "value": "Row actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.button.showMore": [
+    {
+      "type": 0,
+      "value": "Show moreSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.button.small": [
+    {
+      "type": 0,
+      "value": "SmallSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.buttons": [
+    {
+      "type": 0,
+      "value": "ButtonsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.card.action": [
+    {
+      "type": 0,
+      "value": "Open the committeeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.card.content": [
+    {
+      "type": 0,
+      "value": "Three papers are on the agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.card.description": [
+    {
+      "type": 0,
+      "value": "Next meeting on 4 December at 10:00.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.card.title": [
+    {
+      "type": 0,
+      "value": "Credit committeeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.checkbox.substitute": [
+    {
+      "type": 0,
+      "value": "Tell my substituteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.checkbox.watch": [
+    {
+      "type": 0,
+      "value": "Watch this memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.choices": [
+    {
+      "type": 0,
+      "value": "ChoicesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.field.amount": [
+    {
+      "type": 0,
+      "value": "AmountSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.field.optional": [
+    {
+      "type": 0,
+      "value": "(optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.field.remark": [
+    {
+      "type": 0,
+      "value": "RemarkSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.field.required": [
+    {
+      "type": 0,
+      "value": "Required.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.field.subject": [
+    {
+      "type": 0,
+      "value": "SubjectSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.field.subject.hint": [
+    {
+      "type": 0,
+      "value": "Up to 200 characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.fields": [
+    {
+      "type": 0,
+      "value": "FieldsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.lead": [
+    {
+      "type": 0,
+      "value": "The kit’s base on Base UI: buttons, fields, choices, badges, cards, alerts, tables and tabs. Tooltip and scroll area are under Primitives.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.loading": [
+    {
+      "type": 0,
+      "value": "LoadingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.pill.atRisk": [
+    {
+      "type": 0,
+      "value": "At riskSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.pill.closed": [
+    {
+      "type": 0,
+      "value": "ClosedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.pill.draft": [
+    {
+      "type": 0,
+      "value": "DraftSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.pill.offTrack": [
+    {
+      "type": 0,
+      "value": "Off trackSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.pill.onTrack": [
+    {
+      "type": 0,
+      "value": "On trackSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.pill.toVerify": [
+    {
+      "type": 0,
+      "value": "Done, to be verifiedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.radio.apologies": [
+    {
+      "type": 0,
+      "value": "Send apologiesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.radio.inPerson": [
+    {
+      "type": 0,
+      "value": "In personSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.radio.label": [
+    {
+      "type": 0,
+      "value": "Will you attend?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.radio.online": [
+    {
+      "type": 0,
+      "value": "OnlineSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.surfaces": [
+    {
+      "type": 0,
+      "value": "Cards, alerts and loadingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.switch.email": [
+    {
+      "type": 0,
+      "value": "Email me when a task arrivesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.tab.active": [
+    {
+      "type": 0,
+      "value": "ActiveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.tab.attachments": [
+    {
+      "type": 0,
+      "value": "AttachmentsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.tab.deactivated": [
+    {
+      "type": 0,
+      "value": "DeactivatedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.tab.invited": [
+    {
+      "type": 0,
+      "value": "InvitedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.tab.myTasks": [
+    {
+      "type": 0,
+      "value": "My tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.tab.noteSheet": [
+    {
+      "type": 0,
+      "value": "Note sheetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.tab.overview": [
+    {
+      "type": 0,
+      "value": "OverviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.tab.team": [
+    {
+      "type": 0,
+      "value": "TeamSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.tab.watching": [
+    {
+      "type": 0,
+      "value": "WatchingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.table": [
+    {
+      "type": 0,
+      "value": "Recent memosSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.table.reference": [
+    {
+      "type": 0,
+      "value": "ReferenceSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.table.status": [
+    {
+      "type": 0,
+      "value": "StatusSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.table.subject": [
+    {
+      "type": 0,
+      "value": "SubjectSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.tabs": [
+    {
+      "type": 0,
+      "value": "TabsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.tabs.panel": [
+    {
+      "type": 0,
+      "value": "What "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " shows goes here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.tabs.pills": [
+    {
+      "type": 0,
+      "value": "Task listsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.tabs.segmented": [
+    {
+      "type": 0,
+      "value": "User statusSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.tabs.underline": [
+    {
+      "type": 0,
+      "value": "Memo sectionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "patterns.list": [
     {
       "type": 0,

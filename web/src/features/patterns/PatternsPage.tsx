@@ -2,7 +2,7 @@ import { useForm } from '@tanstack/react-form'
 import type { SortingState } from '@tanstack/react-table'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { Download, Plus } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useMemo, useRef, useState } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { FormActions, FormGrid, UnsavedBanner, UnsavedChangesGuard } from '@/components/page/FormPage'
@@ -17,7 +17,10 @@ import { Field } from '@/components/ui/field'
 import { Input, Select, Textarea } from '@/components/ui/form-controls'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/misc'
 import { useToast } from '@/components/ui/toast-context'
-import { PrimitivesSection } from './PrimitivesSection'
+
+// The Base UI sections load on their own, so the gallery's chunk stays under Vite's 500 kB warning.
+const PrimitivesSection = lazy(() => import('./PrimitivesSection').then((x) => ({ default: x.PrimitivesSection })))
+const KitSection = lazy(() => import('./KitSection').then((x) => ({ default: x.KitSection })))
 
 const m = defineMessages({
   title: { id: 'patterns.title', defaultMessage: 'Patterns' },
@@ -568,8 +571,11 @@ export function PatternsPage() {
       <TreeSection />
       <DialogSection />
       <StatesSection />
-      {/* Last, so the visual spec's section indexes (0, 2, 4) still address the same sections. */}
-      <PrimitivesSection />
+      {/* After the others, so the visual spec's section indexes (0, 2, 4) still address the same sections. */}
+      <Suspense fallback={null}>
+        <PrimitivesSection />
+        <KitSection />
+      </Suspense>
     </div>
   )
 }

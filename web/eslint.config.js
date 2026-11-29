@@ -75,9 +75,9 @@ export default defineConfig(
     rules: { 'react-refresh/only-export-components': 'off' },
   },
   {
-    // Files from the shadcn CLI (ADR-0071) export their cva variants, hooks and managers beside the components, as
-    // shadcn ships them; keeping that shape lets the CLI's later output diff cleanly against ours.
-    files: ['src/components/ui/base/**'],
+    // The kit's files come from the shadcn CLI (ADR-0071) and export their cva variants, hooks and managers beside the
+    // components, as shadcn ships them; keeping that shape lets the CLI's later output diff cleanly against ours.
+    files: ['src/components/ui/**'],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
   {

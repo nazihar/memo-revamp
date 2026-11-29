@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { Label } from './label'
 
 /** Props a control receives from [Field]: its id and the accessibility wiring for hint and error. */
 export interface FieldControlProps {
@@ -37,7 +38,7 @@ export function Field({
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined
   return (
     <div data-slot="field" className={cn('flex flex-col gap-1.5', className)}>
-      <label htmlFor={id} className="text-sm font-medium">
+      <Label htmlFor={id} className="block">
         {label}
         {!required && optionalLabel ? (
           <>
@@ -45,7 +46,7 @@ export function Field({
             <span className="font-normal text-muted-foreground">{optionalLabel}</span>
           </>
         ) : null}
-      </label>
+      </Label>
       {children({
         id,
         'aria-describedby': describedBy,

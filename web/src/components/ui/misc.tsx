@@ -4,7 +4,8 @@ import type * as React from 'react'
 import { useIntl } from 'react-intl'
 import { cn } from '@/lib/utils'
 
-// Tabs: Radix positions nothing and injects no styles (CSP-safe, ADR-0021). Arrow keys move between tabs.
+// Tabs: Radix positions nothing and injects no styles (CSP-safe, ADR-0021). Arrow keys move between tabs. The kit's
+// Tabs on Base UI (./tabs, redesign E02 T1) replace these page by page in the sweep (T6); T7 removes them.
 export const Tabs = TabsPrimitive.Root
 
 /**
@@ -70,7 +71,5 @@ export function Breadcrumbs({ items, className, label }: { items: Crumb[]; class
   )
 }
 
-/** Placeholder block while content loads; hidden from assistive technology (the surrounding region says "Loading"). */
-export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden="true" className={cn('animate-pulse rounded-md bg-muted', className)} />
-}
+// The kit's Skeleton (redesign E02 T1), kept importable from here until the sweep.
+export { Skeleton } from './skeleton'

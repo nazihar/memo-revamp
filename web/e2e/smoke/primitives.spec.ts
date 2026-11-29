@@ -221,3 +221,98 @@ test.describe('phone', () => {
     await expectModal(page, trigger, surface)
   })
 })
+
+/**
+ * The kit's base (redesign E02 T1): the gallery's Kit section with the CSP fixture and axe, in light and dark, English
+ * and Arabic. Checkbox, Switch and RadioGroup are Base UI's (a span with the role beside a hidden input); Tabs are Base
+ * UI's in three looks.
+ */
+for (const variant of variants) {
+  test(`the kit's base works under the CSP with no axe violations — ${variant.name}`, async ({ app, page }) => {
+    const t = (id: string) => {
+      const text = catalogues[variant.locale][id]
+      if (text === undefined) throw new Error(`no message ${id}`)
+      return text
+    }
+    await page.addInitScript(
+      ({ theme, locale }) => {
+        localStorage.setItem('memo.theme', theme)
+        localStorage.setItem('memo.locale', locale)
+      },
+      { theme: variant.theme, locale: variant.locale },
+    )
+    await app.visit('/patterns')
+    const kit = page.getByRole('region', { name: t('patterns.kit') })
+    await kit.scrollIntoViewIfNeeded()
+    await expect(kit).toBeVisible()
+    await app.checkA11y()
+
+    // Buttons: the variants are buttons; the link-styled one stays a link.
+    for (const id of ['approve', 'return', 'showMore', 'reject']) {
+      await expect(kit.getByRole('button', { name: t(`patterns.kit.button.${id}`), exact: true })).toBeVisible()
+    }
+    await expect(kit.getByRole('link', { name: t('patterns.kit.button.back') })).toHaveAttribute(
+      'href',
+      '#patterns-kit',
+    )
+
+    // Fields: label, hint and error wired.
+    const amount = kit.getByRole('textbox', { name: t('patterns.kit.field.amount') })
+    await expect(amount).toHaveAttribute('aria-invalid', 'true')
+    await expect(amount).toHaveAccessibleDescription(t('patterns.kit.field.required'))
+
+    // Checkbox: named by its label; click and Space toggle it, and so does a click on the label's words.
+    const watch = kit.getByRole('checkbox', { name: t('patterns.kit.checkbox.watch') })
+    await expect(watch).toBeChecked()
+    await watch.click()
+    await expect(watch).not.toBeChecked()
+    await page.keyboard.press('Space')
+    await expect(watch).toBeChecked()
+    await kit.getByText(t('patterns.kit.checkbox.substitute')).click()
+    await expect(kit.getByRole('checkbox', { name: t('patterns.kit.checkbox.substitute') })).toBeChecked()
+
+    // Switch.
+    const email = kit.getByRole('switch', { name: t('patterns.kit.switch.email') })
+    await expect(email).not.toBeChecked()
+    await email.click()
+    await expect(email).toBeChecked()
+
+    // Radio group: arrow keys move and choose.
+    const group = kit.getByRole('radiogroup', { name: t('patterns.kit.radio.label') })
+    const inPerson = group.getByRole('radio', { name: t('patterns.kit.radio.inPerson') })
+    await expect(inPerson).toBeChecked()
+    await inPerson.focus()
+    await page.keyboard.press('ArrowDown')
+    const online = group.getByRole('radio', { name: t('patterns.kit.radio.online') })
+    await expect(online).toBeFocused()
+    await expect(online).toBeChecked()
+    await expect(inPerson).not.toBeChecked()
+
+    // Badges and pills say their status in words.
+    await expect(kit.getByText(t('patterns.kit.badge.overdue'))).toHaveAttribute('data-tone', 'overdue')
+    await expect(kit.getByText(t('patterns.kit.pill.toVerify'))).toHaveAttribute('data-pill', 'blue')
+
+    // The refusal alert and the table.
+    await expect(kit.getByRole('alert')).toContainText(t('patterns.kit.alert.refusal.title'))
+    await expect(kit.getByRole('table', { name: t('patterns.kit.table') }).getByRole('row')).toHaveCount(4)
+
+    // Tabs, each look: the arrow pointing forward in the reading direction moves and chooses.
+    const forward = variant.locale === 'ar' ? 'ArrowLeft' : 'ArrowRight'
+    for (const [look, first, second] of [
+      ['underline', 'overview', 'noteSheet'],
+      ['segmented', 'active', 'invited'],
+      ['pills', 'myTasks', 'watching'],
+    ] as const) {
+      const tablist = kit.getByRole('tablist', { name: t(`patterns.kit.tabs.${look}`) })
+      await expect(tablist).toHaveAttribute('data-look', look)
+      const tab = tablist.getByRole('tab', { name: t(`patterns.kit.tab.${first}`) })
+      await expect(tab).toHaveAttribute('aria-selected', 'true')
+      await tab.focus()
+      await page.keyboard.press(forward)
+      const next = tablist.getByRole('tab', { name: t(`patterns.kit.tab.${second}`) })
+      await expect(next).toBeFocused()
+      await expect(next).toHaveAttribute('aria-selected', 'true')
+    }
+    await app.checkA11y()
+  })
+}

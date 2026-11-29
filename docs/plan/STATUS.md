@@ -44,6 +44,11 @@
   - **Nightly run 44113229080 on 8a6c68c is green in every job.**
   - #151: the Spring Modulith module order is precomputed, so no start builds the module model. The dev backend fell from 1.044 GiB to about 645 MiB.
 
+## State (web redesign)
+- [x] Overview written and approved (2026-11-29, #269): eleven epics; the whole redesign before Phase 1b; gate delegated, epics in parallel; shadcn on Base UI under the unchanged CSP; "Memo & Meetings" on screen
+- [x] E01 foundations plan written (2026-11-29): research R1–R4, ADR-0071 shadcn on Base UI under the strict CSP, ADR-0072 tokens, Geist, density (both proposed), design, threat model, tasks T1–T5, test plan (`web-redesign/epic-01-foundations/`)
+- [ ] E01 build: T1 spike (Base UI against the CSP fixture and axe), T2 tokens and T3 fonts in parallel, then T4 density, T5 close
+
 ## State (Phase 4)
 - [x] Overview written (2026-11-17): eight epics (E01 forum types and forums; E02 submissions and the escalation link; E03 meetings and the agenda builder; E04 conflicts of interest and recusal; E05 invitations, attendance and quorum; E06 minutes and resolutions; E07 action items; E08 decision register, analytics and close-out)
 - [x] Overview approved (2026-11-18), Q1–Q6 answered as recommended; per-epic gate delegated (screen flows for E01, E02/E03 and E06 to the owner before build) (#148)

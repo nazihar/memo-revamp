@@ -58,3 +58,4 @@ Our CSP (`web/security-headers.json`) is `style-src 'self'`: no `<style>` elemen
 - **NFR P5:** first-route JS ≤ 250 KB gzip. Lighthouse counted about 242 KB after #144, and #266 brought the build to about 199 KB measured without a backend.
 - **Base UI against Radix:** Base UI is tree-shaken per component. Radix stays until E02's sweep removes its last use, so the two sit side by side for a while.
 - **T1 measures the first route** with the spike's components and the fonts, and records the figure here. The admin and committee kits load with their routes (code-split), as today.
+- **After T2 and T3** (2026-11-29, measured as gzip of the entry script and its modulepreloads in `dist/index.html`): 168.8 KB, unchanged from before (tokens and fonts are CSS). The main stylesheet went from 12.19 to 11.50 KB gzip, and the build ships 17 font files instead of 60.

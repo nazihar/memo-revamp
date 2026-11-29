@@ -1,12 +1,15 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
-/* Self-hosted fonts (CSP font-src 'self'); unicode-range subsets download only when a page needs them. */
-@import '@fontsource/ibm-plex-sans/400.css';
-@import '@fontsource/ibm-plex-sans/500.css';
-@import '@fontsource/ibm-plex-sans/600.css';
-@import '@fontsource/ibm-plex-sans-arabic/400.css';
-@import '@fontsource/ibm-plex-sans-arabic/500.css';
-@import '@fontsource/ibm-plex-sans-arabic/600.css';
+/*
+ * Self-hosted fonts (CSP font-src 'self'), bundled by Vite (ADR-0072): Geist and Geist Mono as variable fonts (one file
+ * per script covers every weight; unicode-range subsets download only when a page needs them), and only the Arabic
+ * subset of IBM Plex Sans Arabic, so Latin words and digits on Arabic pages fall back to Geist glyph by glyph.
+ */
+@import '@fontsource-variable/geist/wght.css';
+@import '@fontsource-variable/geist-mono/wght.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-500.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';
 @import './tokens.css';
 
 /* Dark mode is class-based (.dark on <html>), set by the theme provider and public/theme-init.js. */
@@ -21,11 +24,37 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-hover: var(--hover);
+  --color-active: var(--active);
+  --color-chip: var(--chip);
+  --color-border-strong: var(--border-strong);
+  --color-text-1: var(--text-1);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-info-bg: var(--info-bg);
+  --color-info-fg: var(--info-fg);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-critical: var(--critical);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
   --color-status-ok-bg: var(--status-ok-bg);
   --color-status-ok-fg: var(--status-ok-fg);
   --color-status-warn-bg: var(--status-warn-bg);
@@ -36,14 +65,26 @@
   --color-status-neutral-fg: var(--status-neutral-fg);
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
+  /*
+   * --destructive is a fill under white text (Rules §2); as text it would fall below 4.5:1 on the dark card (3.9:1) and
+   * on its own light tint (bg-destructive/5, 4.47:1). Tailwind's text-* colours read --text-color-* before --color-*, so
+   * text-destructive takes the danger text colour while bg- and border-destructive keep the fill.
+   */
+  --text-color-destructive: var(--status-danger-fg);
   --color-status-up: var(--status-up);
   --color-status-degraded: var(--status-degraded);
   --color-status-down: var(--status-down);
   --color-status-disabled: var(--status-disabled);
+  /* The Rules' radii (§4): checkbox 4, badge and menu item 6, button and input 8, card 10, dialog 12, bottom sheet 16. */
+  --radius-xs: calc(var(--radius) - 6px);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 2px);
+  --radius-2xl: calc(var(--radius) + 6px);
   --font-sans: var(--font-system);
+  /* References, hashes and codes (font-mono). */
+  --font-mono: var(--font-code);
 }
 
 @layer base {

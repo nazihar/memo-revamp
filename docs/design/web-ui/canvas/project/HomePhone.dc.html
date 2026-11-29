@@ -80,6 +80,21 @@ button,input{font-family:inherit}
       </ul>
     </section>
 
+          <!-- Your committee work (IMPROVEMENTS 58): for secretaries, per committee they run -->
+          <sc-if value="{{showWork}}" hint-placeholder-val="{{false}}">
+          <section aria-labelledby="h-work" style="display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+              <h2 id="h-work" style="margin: 0; font-size: 14px; font-weight: 600">Your committee work</h2>
+              <a href="CommitteePhone.dc.html" style="font-size: 13px; font-weight: 500; color: var(--fg)">Open the committee</a>
+            </div>
+            <div style="border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--card)">
+              <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 12px 16px; border-bottom: 1px solid var(--hover)"><a href="CommitteePhone.dc.html" style="font-weight: 600; color: var(--fg); text-decoration: none">Management Credit Committee</a><span style="font-size: 13px; color: var(--muted-fg)">You are its secretary</span></div>
+              <ul style="list-style: none; margin: 0; padding: 0">
+                <sc-for list="{{work}}" as="w" hint-placeholder-count="5"><li><a href="{{w.href}}" style="{{w.rowStyle}}"><span style="{{w.countStyle}}">{{w.count}}</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">{{w.text}}</span><span style="font-size: 12px; color: var(--muted-fg)">{{w.sub}}</span></span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; color: var(--muted-fg)"><path d="m9 18 6-6-6-6"></path></svg></a></li></sc-for>
+              </ul>
+            </div>
+          </section>
+          </sc-if>
     <sc-if value="{{showSeat}}" hint-placeholder-val="{{true}}">
     <section aria-labelledby="ph-meet" style="display: flex; flex-direction: column; gap: 8px">
       <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
@@ -214,7 +229,7 @@ button,input{font-family:inherit}
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["system","light","dark"],"default":"system"},"viewer":{"editor":"enum","options":["head","approver"],"default":"head"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["system","light","dark"],"default":"system"},"viewer":{"editor":"enum","options":["head","approver","secretary"],"default":"head"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   renderVals() {
     const navOpen = !!(this.state && this.state.navOpen);
@@ -240,7 +255,21 @@ class Component extends DCLogic {
 
     const val = 'font-size: 24px; line-height: 30px; font-weight: 600; font-variant-numeric: tabular-nums; ';
     const HEAD = (this.props.viewer || 'head') === 'head';
-    const tiles = (HEAD ? [
+    const SEC = (this.props.viewer || 'head') === 'secretary';
+    const SX = {
+      tiles: [{ label: 'Waiting for you', value: '1', href: 'Phone.dc.html' }, { label: 'Overdue', value: '0', href: 'Phone.dc.html' }, { label: 'In review', value: '0', href: 'Phone.dc.html' }, { label: 'Returned to you', value: '0', href: 'Phone.dc.html' }],
+      tasks: [{ subject: 'Secretariat stationery budget, FY2027', ref: 'FIN/2026/0331', action: 'Give opinion', due: 'In 4 days', s: 'border: 1px solid var(--border); color: var(--text-2)' }],
+      mine: [{ subject: 'Committee calendar 2027', where: 'Not submitted', status: 'Draft', href: 'DraftPhone.dc.html', s: 'border: 1px solid var(--border); color: var(--text-2)' }],
+      notes: [{ text: 'The invitation update to Mahmud Karim was not delivered', time: '16:21', unread: true, urgent: true }, { text: 'Farhana Rahman suggested a correction to the minutes of MCC 11/2026', time: 'Yesterday', unread: true }],
+      me: { name: 'Nasrin Akter', first: 'Nasrin', initials: 'NA' } };
+    const work = [
+      { count: '2', text: 'Papers waiting for triage', sub: 'Oldest: 6 days, CR/2026/0158 Limit increase for Rupali Foods', href: 'CommitteePhone.dc.html', countStyle: 'flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 24px; padding: 0 6px; border-radius: 12px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; border: 1px solid var(--warn-border); background: var(--warn-bg); color: var(--warn-fg)' },
+      { count: '3', text: 'Changes not published on the agenda of MCC 12/2026', sub: 'The meeting is tomorrow at 09:00: publish revision 3', href: 'AgendaPhone.dc.html', countStyle: 'flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 24px; padding: 0 6px; border-radius: 12px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; border: 1px solid var(--warn-border); background: var(--warn-bg); color: var(--warn-fg)' },
+      { count: '1', text: 'Suggestion on the draft minutes of MCC 11/2026 to answer', sub: 'Comments close on Friday 20 November', href: 'MinutesPhone.dc.html', countStyle: 'flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 24px; padding: 0 6px; border-radius: 12px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; border: 1px solid var(--border); color: var(--text-2)' },
+      { count: '1', text: 'Invitation not delivered', sub: 'Mahmud Karim: the update of 17 Nov, 16:20 failed', href: 'MeetingPhone.dc.html', countStyle: 'flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 24px; padding: 0 6px; border-radius: 12px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; border: 1px solid var(--danger-border); background: var(--danger-bg); color: var(--danger-fg)' },
+      { count: '1', text: 'Action to verify', sub: 'MCC A10/2026 Collect the missing guarantees for Padma Textiles', href: 'ActionPhone.dc.html', countStyle: 'flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 24px; padding: 0 6px; border-radius: 12px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; border: 1px solid var(--border); color: var(--text-2)' }
+    ].map((w, i) => Object.assign({}, w, { rowStyle: 'display: flex; align-items: center; gap: 12px; padding: 12px 14px; color: var(--fg); text-decoration: none' + (i > 0 ? '; border-top: 1px solid var(--hover)' : '') }));
+    const tiles = (SEC ? SX.tiles : HEAD ? [
       { label: 'Waiting for you', value: '8', href: 'Phone.dc.html' },
       { label: 'Overdue', value: '2', href: 'Phone.dc.html', color: 'color: var(--danger-fg)' },
       { label: 'In review', value: '3', href: 'Phone.dc.html' },
@@ -252,7 +281,7 @@ class Component extends DCLogic {
       { label: 'Returned to you', value: '0', href: 'Phone.dc.html' }
     ]).map((k) => Object.assign({}, k, { valueStyle: val + (k.color || '') }));
     const dueBase = 'flex-shrink: 0; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 500; white-space: nowrap; ';
-    const tasks = (HEAD ? [
+    const tasks = (SEC ? SX.tasks : HEAD ? [
       { subject: 'Credit line renewal for Meghna Agro', ref: 'CR/2026/0142', action: 'Approve', due: 'Overdue 1d', s: 'background: var(--destructive); color: var(--on-destructive)' },
       { subject: 'Credit Risk unit budget, FY2027', ref: 'FIN/2026/0326', action: 'Approve', due: 'Tomorrow', s: 'border: 1px solid var(--warn-border); background: var(--warn-bg); color: var(--warn-fg)' },
       { subject: 'Vendor onboarding: core banking support', ref: 'PRC/2026/0087', action: 'Give opinion', due: 'In 3 days', s: 'border: 1px solid var(--border); color: var(--text-2)' }
@@ -262,7 +291,7 @@ class Component extends DCLogic {
       { subject: 'Working capital line for Surma Tea Estates', ref: 'CR/2026/0155', action: 'Recommend', due: 'In 3 days', s: 'border: 1px solid var(--border); color: var(--text-2)' }
     ]).map((t, i) => Object.assign({}, t, { dueStyle: dueBase + t.s, rowStyle: i > 0 ? 'border-top: 1px solid var(--hover)' : '' }));
     const badgeBase = 'flex-shrink: 0; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 500; ';
-    const mine = (HEAD ? [
+    const mine = (SEC ? SX.mine : HEAD ? [
       { subject: 'Branch network risk review, Q3', where: 'Back with you since yesterday', status: 'Returned', href: 'ReturnedPhone.dc.html', s: 'border: 1px solid var(--warn-border); background: var(--warn-bg); color: var(--warn-fg)', strong: true },
       { subject: 'Credit policy update for SME lending', where: 'Waiting for Rafiq Chowdhury', status: 'In review', href: '#', s: 'border: 1px solid var(--warn-border); background: var(--warn-bg); color: var(--warn-fg)' },
       { subject: 'Credit committee calendar 2027', where: 'Not submitted', status: 'Draft', href: 'DraftPhone.dc.html', s: 'border: 1px solid var(--border); color: var(--text-2)' }
@@ -270,7 +299,7 @@ class Component extends DCLogic {
       { subject: 'Site visit report: Rupali Foods', where: 'Waiting for Farhana Rahman', status: 'In review', href: '#', s: 'border: 1px solid var(--warn-border); background: var(--warn-bg); color: var(--warn-fg)' },
       { subject: 'Exposure note: Meghna Agro group', where: 'Not submitted', status: 'Draft', href: 'DraftPhone.dc.html', s: 'border: 1px solid var(--border); color: var(--text-2)' }
     ]).map((m, i) => Object.assign({}, m, { badgeStyle: badgeBase + m.s, rowStyle: (i > 0 ? 'border-top: 1px solid var(--hover)' : '') + (m.strong ? '; background: var(--subtle)' : '') }));
-    const notes = (HEAD ? [
+    const notes = (SEC ? SX.notes : HEAD ? [
       { text: 'You were mentioned in a note on memo PRC/2026/0087', time: '08:42', unread: true },
       { text: 'Memo CR/2026/0142 is overdue', time: '08:00', unread: true, urgent: true },
       { text: 'Memo RSK/2026/0044 was returned to you', time: 'Yesterday', unread: true }
@@ -285,8 +314,8 @@ class Component extends DCLogic {
       textStyle: 'font-size: 14px; line-height: 20px; font-weight: 600'
     }));
     return {
-      meetings: meetings, unit: unit, showDash: HEAD, showAdmin: HEAD, showSeat: HEAD, inboxCount: HEAD ? '8' : '6', ageLine: HEAD ? 'Oldest waiting: 6–10 working days.' : 'Oldest waiting: 3–5 working days.',
-      me: HEAD ? { name: 'Farhana Rahman', first: 'Farhana', initials: 'FR' } : { name: 'Imran Hossain', first: 'Imran', initials: 'IH' },
+      meetings: SEC ? meetings.slice(0, 1) : meetings, unit: unit, showDash: HEAD, showAdmin: HEAD, showSeat: HEAD || SEC, inboxCount: SEC ? '1' : HEAD ? '8' : '6', ageLine: SEC ? 'Oldest waiting: 0–2 working days.' : HEAD ? 'Oldest waiting: 6–10 working days.' : 'Oldest waiting: 3–5 working days.', showWork: SEC, work: work,
+      me: SEC ? SX.me : HEAD ? { name: 'Farhana Rahman', first: 'Farhana', initials: 'FR' } : { name: 'Imran Hossain', first: 'Imran', initials: 'IH' },
       themeClass: (this.state && this.state.theme) || this.props.theme || 'system',
       navOpen: navOpen, navAria: navOpen ? 'true' : 'false',
       openNav: () => this.setState({ navOpen: true }), closeNav: closeNav,

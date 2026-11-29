@@ -35,19 +35,19 @@ def section(title, body, first=False, lead_=''):
 def col(html, w='720px'): return f'<div style="display: flex; flex-direction: column; gap: 16px; max-width: {w}">{html}</div>'
 
 # ================================================================ the list
-TYPES = [('Board', 'BOARD', 'v2', 'None', True), ('Board audit committee', 'BAUD', 'v1', 'None', True), ('Board committee', 'BCOM', 'v3', 'In review v4 · Nusrat Jahan', True),
-         ('Management committee', 'MGMT', 'v3', 'Draft v4', True), ('Working group', 'WG', 'Not yet', 'Draft v1', False)]
+TYPES = [('Board', 'BOARD', 'v2', 'None', True, 'None'), ('Board audit committee', 'BAUD', 'v1', 'None', True, 'None'), ('Board committee', 'BCOM', 'v3', 'In review v4 · Nusrat Jahan', True, '2'),
+         ('Management committee', 'MGMT', 'v3', 'Draft v4', True, '4'), ('Working group', 'WG', 'Not yet', 'Draft v1', False, 'None')]
 def list_page(phone):
     act = sec('v.manager', btn('New committee type', 'op.newType', phone, 'primary', 'plus'))
     head = title_block('Committee types', lead('The policy of each kind of committee: who makes a quorum, the decisions it records and how long members serve. Every change is reviewed by a second administrator before it applies.', phone), phone, act)
     st = lambda on: badge('Active', 'ok') if on else badge('Switched off', 'neutral')
     href = 'CommitteeType' + P(phone) + '.dc.html'
     if phone:
-        items = [stack(f'<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px"><a href="{href}" style="font-weight: 500; color: var(--fg)">{n}</a>{st(on)}</span>', muted(f'<span style="{MONO}">{c}</span> · Published: {pb}', 12), muted(f'Changes: {ch}', 12)) for n, c, pb, ch, on in TYPES]
+        items = [stack(f'<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px"><a href="{href}" style="font-weight: 500; color: var(--fg)">{n}</a>{st(on)}</span>', muted(f'<span style="{MONO}">{c}</span> · Published: {pb} · Committees: {cm}', 12), muted(f'Changes: {ch}', 12)) for n, c, pb, ch, on, cm in TYPES]
         lst = plist('Committee types of the organisation', items)
     else:
-        rows = [[f'<a href="{href}" style="font-weight: 500; color: var(--fg)">{n}</a>', f'<span style="{MONO}; font-size: 13px">{c}</span>', pb, ch, st(on)] for n, c, pb, ch, on in TYPES]
-        lst = table('Committee types of the organisation', [('Name', '', False), ('Code', '110px', False), ('Published', '110px', False), ('Changes', '260px', False), ('Status', '130px', False)], rows, 820)
+        rows = [[f'<a href="{href}" style="font-weight: 500; color: var(--fg)">{n}</a>', f'<span style="{MONO}; font-size: 13px">{c}</span>', pb, cm, ch, st(on)] for n, c, pb, ch, on, cm in TYPES]
+        lst = table('Committee types of the organisation', [('Name', '', False), ('Code', '110px', False), ('Published', '110px', False), ('Committees', '120px', False), ('Changes', '260px', False), ('Status', '130px', False)], rows, 900)
     return head + lst
 def d_new(phone):
     return '\n'.join([F('Name', inp('', phone), phone, req=True, err=('newType_name', 'Required.')),
@@ -208,12 +208,26 @@ def t_actions(phone):
     return col(muted('How this type’s committees track their actions. Changes are reviewed by a second administrator, and apply to open actions from their next change.', 14) + preset + body, '760px')
 CHANGES = [('Member attribute “Independent”', None, 'Independent'), ('Quorum', Q_OLD, Q_NEW), ('Outcome “Withdrawn”', None, 'Withdrawn'),
            ('Papers due (working days before a meeting)', '5', '7'), ('Actions: evidence required when marked as done', 'No', 'Yes')]
+IMPACT = [('Asset Liability Committee', 'ALCO 12/2026, 22 Dec', '11 Dec (was 15 Dec)', False), ('Executive Committee', 'EXCO 12/2026, 9 Dec', '30 Nov (was 2 Dec)', True),
+          ('Management Credit Committee', 'MCC 13/2026, 16 Dec', '7 Dec (was 9 Dec)', False), ('Retail Credit Committee', 'RCC 12/2026, 10 Dec', '1 Dec (was 3 Dec)', False)]
+def impact(phone):
+    q = lambda ok: ('2 members are marked Independent: quorate as now' if ok else f'<span style="color: var(--warn-fg)">No member is marked Independent: not quorate under the new rule</span>')
+    if phone:
+        lst = plist('Committees this version applies to', [stack(f'<span style="font-weight: 500">{n}</span>', muted(f'Next meeting {m}', 12), f'<span style="font-size: 13px">Papers due {pd}</span>', f'<span style="font-size: 13px">{q(ok)}</span>') for n, m, pd, ok in IMPACT])
+    else:
+        lst = table('Committees this version applies to', [('Committee', '', False), ('Next meeting', '190px', False), ('Papers due', '170px', False), ('Quorum', '', False)],
+                    [[f'<span style="font-weight: 500">{n}</span>', m, pd, f'<span style="font-size: 13px">{q(ok)}</span>'] for n, m, pd, ok in IMPACT], 760)
+    warn = (f'<div role="note" style="display: flex; gap: 8px; padding: 10px 12px; border: 1px solid var(--warn-border); border-radius: 8px; background: var(--warn-bg); color: var(--warn-fg); font-size: 14px">{svg(I["tri"], 16, " style=\"flex-shrink: 0; margin-top: 2px\"")}'
+            '<span>3 of 4 committees have no member marked Independent. From their next meeting they would not be quorate under this rule. Mark their independent members first, or drop the condition.</span></div>')
+    more = '<ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 14px"><li>Evidence: 31 open actions will need a file when they are marked as done.</li><li>Withdrawn: a new outcome on the decision form from each committee’s next meeting.</li></ul>'
+    return (f'<section id="impact" style="display: flex; flex-direction: column; gap: 10px">' + h3('Who this affects')
+            + muted('From each committee’s next meeting. A meeting already started keeps the policy it started with. New, not in the app yet (IMPROVEMENTS 33).', 13) + warn + lst + more + '</section>')
 def t_changes(phone):
     arrow = f'<span aria-hidden="true" style="color: var(--muted-fg)"> → </span><span style="{SR}">changes to</span>'
     li = ''.join(f'<li style="padding: 10px 14px; border-top: 1px solid var(--hover); font-size: 14px; line-height: 1.5"><strong style="font-weight: 600">{w}:</strong> '
                  + (f'{badge("Added", "ok")} {a}' if b is None else f'<span style="color: var(--muted-fg)">{b}</span>{arrow}{a}') + '</li>' for w, b, a in CHANGES)
     lst = f'<ul aria-label="Changes" style="list-style: none; margin: 0; padding: 0; {CARD}">{li.replace("border-top: 1px solid var(--hover); ", "", 1)}</ul>'
-    return col(sec('c.v4', muted('What this version changes compared with the published one.', 14) + lst) + sec('c.old', '<p style="margin: 0; font-size: 14px">No changes.</p>'), '900px')
+    return col(sec('c.v4', impact(phone) + h3('What changes') + muted('What this version changes compared with the published one.', 14) + lst) + sec('c.old', '<p style="margin: 0; font-size: 14px">No changes.</p>'), '900px')
 
 # ================================================================ the editor: page
 TABS = [('policy', 'Policy', t_policy), ('quorum', 'Quorum', t_quorum), ('outcomes', 'Outcomes', t_outcomes), ('terms', 'Terms', t_terms), ('agenda', 'Agenda', t_agenda),
@@ -227,6 +241,8 @@ def editor_page(phone):
     picker_ = ''.join(sec('s.' + k, f'<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px"><div style="display: flex; flex-direction: column; gap: 6px; {"width: 100%" if phone else "width: 230px"}"><label style="font-size: 13px; font-weight: 500">Version</label>{sel(opts(k), phone)}</div>{muted("Published: v3", 13)}</div>') for k in VSTATES)
     vhead = ''.join(sec('s.' + k, f'<div style="display: flex; align-items: center; gap: 8px">{h2(l)}{badge(st_, tone)}</div>') for k, (l, st_, tone) in VSTATES.items())
     lines = (sec('s.review', muted('Submitted by Nusrat Jahan, 16 Nov 2026, 14:20', 13)) + sec('c.open', '<span style="font-size: 14px">Changes apply to every committee of this type from its next meeting.</span>')
+             + '<span style="font-size: 14px">Used by 4 committees: Asset Liability Committee, Executive Committee, Management Credit Committee, Retail Credit Committee.</span>'
+             + sec('c.v4', f'<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: var(--warn-fg)">{svg(I["tri"], 14)}Impact: 4 committees from their next meeting · 1 warning<button type="button" class="ghost" onClick="{{{{goImpact}}}}" style="padding: 0; border: 0; background: transparent; color: var(--fg); font-size: 14px; font-weight: 500; text-decoration: underline; cursor: pointer">See the impact</button></span>')
              + sec('c.remark', '<span style="font-size: 14px">Reviewer’s remark: Keep the papers deadline at 5 days; 7 is too long for monthly meetings.</span>')
              + sec('c.readOnly', muted('Only a draft can be changed. Start a new draft to change this type.', 13)))
     draft_acts = sec('c.editable', f'<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">' + sec('unsaved', muted('Unsaved changes. Save before submitting.', 13))
@@ -257,7 +273,7 @@ ED_JS = r"""
     const t = {}; TABDEFS.forEach((x) => { t[x[0]] = x[0] === tab; });
     const unsaved = editable && (st.unsaved !== undefined ? st.unsaved : !!this.props.unsaved);
 """ + menus_js(MENU_IDS) + dialogs_js(ED_DIALOGS) + r"""    const vals = Object.assign(base, { v: v, s: s, c: c, t: t, tabs: mkTabs(TABDEFS, tab, 'tab'), unsaved: unsaved, saved_: !unsaved,
-      saved: () => this.setState({ unsaved: false, toast: 'Saved.' }), submitted: () => this.setState({ toast: 'Saved.' }), problems: editable && !!this.props.problems,
+      saved: () => this.setState({ unsaved: false, toast: 'Saved.' }), goImpact: () => this.setState({ tab: 'changes' }), submitted: () => this.setState({ toast: 'Saved.' }), problems: editable && !!this.props.problems,
       tpl: { problems: !!this.props.templateProblems, builtin: !this.props.templateProblems },
       fsStyle: c.editable ? '' : 'pointer-events: none; opacity: 0.75', mo: mo, mt: mt, dg: dg, op: op, sb: sb, al: al, fe: fe, noop: () => this.setState({ menu: '' }), ro: false });
 """
@@ -280,6 +296,7 @@ d['notes']['ctypesNote']['text'] = (
     '• The type is Management committee: v3 is what the Management Credit Committee shows on its Policy tab; draft v4 adds the Independent attribute and a quorum condition on it, the Withdrawn outcome, papers due 7 working days before, and evidence for done actions. Changes (5) lists exactly these.\n'
     '• Quorum: the rule builder, “In words” as it is typed, the server’s example and “Try it” with sample numbers (not quorate without an independent member).\n'
     '• Tweaks: `viewer` (manager, approver), `version` (draft, review, published, retired), `tab`, `unsaved`, `problems`, `sentBack`, `templateProblems` (an uploaded minutes template with problems to fix in Word). Read-only versions keep the controls, disabled, without add and remove buttons.\n'
+    '• Who this affects (IMPROVEMENTS 33, new): the version panel names the committees using the type and gives the impact in one line; the Changes tab lists each committee’s next meeting, new papers deadline and quorum under the new rule, with a warning when some would not be quorate. The list has a Committees column (IMPROVEMENTS 56).\n'
     '• No autosave, as in the app: Save, then Submit for review. Only Approve and publish asks for the authenticator. Four-eyes is the server’s: the submitter cannot review.\n'
     '• API: nothing new.')
 c.write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')))

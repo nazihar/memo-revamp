@@ -113,3 +113,80 @@ for name in ('Home.dc.html', 'HomePhone.dc.html'):
     a = "guest: false, reply: 'Yes, in person', replyStyle: 'font-weight: 500' },\n"
     i = t.index(a, t.index("number: 'MCC 12/2026'")) + len(a)
     f.write_text(t[:i] + ALCO + t[i:]); print('ALCO meeting on', name)
+
+# ---------------------------------------------------------------- IMPROVEMENTS 58: a secretary's card on Home (designed)
+# viewer `secretary` (Nasrin Akter, secretary of the Management Credit Committee) and "Your committee work": per committee she
+# runs, what waits for her, each line linking to the page where it is done. Only lines with something in them show.
+WORK = [  # count, text, sub, href, tone
+    ('2', 'Papers waiting for triage', 'Oldest: 6 days, CR/2026/0158 Limit increase for Rupali Foods', 'Committee', 'warn'),
+    ('3', 'Changes not published on the agenda of MCC 12/2026', 'The meeting is tomorrow at 09:00: publish revision 3', 'Agenda', 'warn'),
+    ('1', 'Suggestion on the draft minutes of MCC 11/2026 to answer', 'Comments close on Friday 20 November', 'Minutes', ''),
+    ('1', 'Invitation not delivered', 'Mahmud Karim: the update of 17 Nov, 16:20 failed', 'Meeting', 'danger'),
+    ('1', 'Action to verify', 'MCC A10/2026 Collect the missing guarantees for Padma Textiles', 'Action', ''),
+]
+def _work_js(phone):
+    sfx = 'Phone' if phone else ''
+    tone = {'warn': 'border: 1px solid var(--warn-border); background: var(--warn-bg); color: var(--warn-fg)', 'danger': 'border: 1px solid var(--danger-border); background: var(--danger-bg); color: var(--danger-fg)', '': 'border: 1px solid var(--border); color: var(--text-2)'}
+    rows = ',\n'.join("      { count: '%s', text: '%s', sub: '%s', href: '%s%s.dc.html', countStyle: 'flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 24px; padding: 0 6px; border-radius: 12px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; %s' }"
+                      % (c, t, s.replace("'", "\\'"), h, sfx, tone[k]) for c, t, s, h, k in WORK)
+    return "    const work = [\n" + rows + "\n    ].map((w, i) => Object.assign({}, w, { rowStyle: 'display: flex; align-items: center; gap: 12px; padding: " + ("12px 14px" if phone else "10px 14px 10px 16px") + "; color: var(--fg); text-decoration: none' + (i > 0 ? '; border-top: 1px solid var(--hover)' : '') }));\n"
+CHEV = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; color: var(--muted-fg)"><path d="m9 18 6-6-6-6"></path></svg>'
+def _work_html(phone):
+    sfx = 'Phone' if phone else ''
+    return (f'''          <!-- Your committee work (IMPROVEMENTS 58): for secretaries, per committee they run -->
+          <sc-if value="{{{{showWork}}}}" hint-placeholder-val="{{{{false}}}}">
+          <section aria-labelledby="h-work" style="display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+              <h2 id="h-work" style="margin: 0; font-size: 14px; font-weight: 600">Your committee work</h2>
+              <a href="Committee{sfx}.dc.html" style="font-size: 13px; font-weight: 500; color: var(--fg)">Open the committee</a>
+            </div>
+            <div style="border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--card)">
+              <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 12px 16px; border-bottom: 1px solid var(--hover)"><a href="Committee{sfx}.dc.html" style="font-weight: 600; color: var(--fg); text-decoration: none">Management Credit Committee</a><span style="font-size: 13px; color: var(--muted-fg)">You are its secretary</span></div>
+              <ul style="list-style: none; margin: 0; padding: 0">
+                <sc-for list="{{{{work}}}}" as="w" hint-placeholder-count="5"><li><a href="{{{{w.href}}}}" style="{{{{w.rowStyle}}}}"><span style="{{{{w.countStyle}}}}">{{{{w.count}}}}</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: {"14px" if phone else "13px"}; font-weight: 500">{{{{w.text}}}}</span><span style="font-size: 12px; color: var(--muted-fg)">{{{{w.sub}}}}</span></span>{CHEV}</a></li></sc-for>
+              </ul>
+            </div>
+          </section>
+          </sc-if>
+''')
+SEC_DESK = """    const SEC = (this.props.viewer || 'head') === 'secretary';
+    const SX = {
+      tiles: [{ label: 'Waiting for you', value: '1', sub: 'Oldest: 0–2 working days', href: 'Main.dc.html' }, { label: 'Overdue', value: '0', sub: 'Nothing overdue', href: 'Main.dc.html' },
+              { label: 'Your memos in review', value: '0', sub: 'None', href: 'Main.dc.html' }, { label: 'Returned to you', value: '0', sub: 'Nothing to change', href: 'Main.dc.html' }],
+      tasks: [{ subject: 'Secretariat stationery budget, FY2027', ref: 'FIN/2026/0331', action: 'Give opinion', due: 'Due in 4 days', kind: 'later' }],
+      mine: [{ subject: 'Committee calendar 2027', where: 'Not submitted · changed 12 Nov', status: 'Draft', href: 'Draft.dc.html' }],
+      notes: [{ text: 'The invitation update to Mahmud Karim was not delivered', time: '16:21', unread: true, urgent: true }, { text: 'Farhana Rahman suggested a correction to the minutes of MCC 11/2026', time: 'Yesterday', unread: true },
+              { text: 'Abdul Kader agreed the agenda of MCC 12/2026', time: '10 Nov', unread: false }],
+      saved: ['Papers for the Management Credit Committee'],
+      me: { name: 'Nasrin Akter', first: 'Nasrin', initials: 'NA', email: 'n.akter@[domain]' } };
+"""
+SEC_PHONE = """    const SEC = (this.props.viewer || 'head') === 'secretary';
+    const SX = {
+      tiles: [{ label: 'Waiting for you', value: '1', href: 'Phone.dc.html' }, { label: 'Overdue', value: '0', href: 'Phone.dc.html' }, { label: 'In review', value: '0', href: 'Phone.dc.html' }, { label: 'Returned to you', value: '0', href: 'Phone.dc.html' }],
+      tasks: [{ subject: 'Secretariat stationery budget, FY2027', ref: 'FIN/2026/0331', action: 'Give opinion', due: 'In 4 days', s: 'border: 1px solid var(--border); color: var(--text-2)' }],
+      mine: [{ subject: 'Committee calendar 2027', where: 'Not submitted', status: 'Draft', href: 'DraftPhone.dc.html', s: 'border: 1px solid var(--border); color: var(--text-2)' }],
+      notes: [{ text: 'The invitation update to Mahmud Karim was not delivered', time: '16:21', unread: true, urgent: true }, { text: 'Farhana Rahman suggested a correction to the minutes of MCC 11/2026', time: 'Yesterday', unread: true }],
+      me: { name: 'Nasrin Akter', first: 'Nasrin', initials: 'NA' } };
+"""
+for name in ('Home.dc.html', 'HomePhone.dc.html'):
+    f = proj / name; t = f.read_text(); ph = 'Phone' in name
+    if 'const SEC =' in t: continue
+    t = t.replace('"viewer":{"editor":"enum","options":["head","approver"],"default":"head"}', '"viewer":{"editor":"enum","options":["head","approver","secretary"],"default":"head"}', 1)
+    t = t.replace("    const HEAD = (this.props.viewer || 'head') === 'head';\n", "    const HEAD = (this.props.viewer || 'head') === 'head';\n" + (SEC_PHONE if ph else SEC_DESK) + _work_js(ph), 1)
+    for k in ('tiles', 'tasks', 'mine', 'notes') + (() if ph else ('saved',)):
+        a = f'    const {k} = (HEAD ? ['
+        assert a in t, (name, k); t = t.replace(a, f'    const {k} = (SEC ? SX.{k} : HEAD ? [', 1)
+    if ph:
+        t = t.replace("showSeat: HEAD, inboxCount: HEAD ? '8' : '6', ageLine: HEAD ? 'Oldest waiting: 6–10 working days.' : 'Oldest waiting: 3–5 working days.',",
+                      "showSeat: HEAD || SEC, inboxCount: SEC ? '1' : HEAD ? '8' : '6', ageLine: SEC ? 'Oldest waiting: 0–2 working days.' : HEAD ? 'Oldest waiting: 6–10 working days.' : 'Oldest waiting: 3–5 working days.', showWork: SEC, work: work,", 1)
+        t = t.replace("      me: HEAD ? { name: 'Farhana Rahman', first: 'Farhana', initials: 'FR' }", "      me: SEC ? SX.me : HEAD ? { name: 'Farhana Rahman', first: 'Farhana', initials: 'FR' }", 1)
+        t = t.replace("      meetings: meetings, unit: unit,", "      meetings: SEC ? meetings.slice(0, 1) : meetings, unit: unit,", 1)
+        i = t.index('<h2 id="ph-meet"'); j = t.rfind('<sc-if value="{{showSeat}}"', 0, i); j = t.rfind('\n', 0, j) + 1
+    else:
+        t = t.replace("showSeat: HEAD, meetings: meetings, moreText: HEAD ? '3 more in your Inbox, none due this week.' : '2 more in your Inbox, none due this week.', inboxCount: HEAD ? '8' : '6',",
+                      "showSeat: HEAD || SEC, meetings: SEC ? meetings.slice(0, 1) : meetings, moreText: SEC ? 'Nothing else in your Inbox.' : HEAD ? '3 more in your Inbox, none due this week.' : '2 more in your Inbox, none due this week.', inboxCount: SEC ? '1' : HEAD ? '8' : '6', showWork: SEC, work: work,", 1)
+        t = t.replace("      me: HEAD ? { name: 'Farhana Rahman', first: 'Farhana', initials: 'FR', email: 'f.rahman@[domain]' }", "      me: SEC ? SX.me : HEAD ? { name: 'Farhana Rahman', first: 'Farhana', initials: 'FR', email: 'f.rahman@[domain]' }", 1)
+        j = t.index('          <!-- My meetings and My committees')
+    assert 'showWork: SEC' in t and 'SEC ? SX.me' in t, name
+    t = t[:j] + _work_html(ph) + t[j:]
+    f.write_text(t); print('secretary viewer and committee work on', name)

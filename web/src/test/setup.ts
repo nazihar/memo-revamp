@@ -3,7 +3,7 @@ import { cleanup, configure } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest'
 import { client } from '@/api/generated/client.gen'
 import { configureHttp } from '@/api/http'
-import { PHONE_QUERY } from '@/components/ui/use-phone'
+import { PHONE_QUERY } from '@/lib/use-media-query'
 import { rememberOrgToday } from '@/lib/org-today'
 import './prosemirror'
 import { API_ORIGIN, server } from './msw'
@@ -16,7 +16,7 @@ configure({ asyncUtilTimeout: 5_000 })
 
 /**
  * jsdom has no matchMedia; tests can flip `prefersDark` to simulate the OS theme and `phone` a window below 640 px
- * (ui/use-phone), set before rendering.
+ * (`usePhone`, lib/use-media-query), set before rendering.
  */
 export const media = { prefersDark: false, phone: false }
 

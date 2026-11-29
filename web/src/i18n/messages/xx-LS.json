@@ -6425,12 +6425,6 @@
       "value": "Every change in your organisation, newest first. The record cannot be altered without it showing.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "admin.audit.loadMore": [
-    {
-      "type": 0,
-      "value": "Load moreSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "admin.audit.objectType": [
     {
       "type": 0,
@@ -21078,12 +21072,6 @@
     {
       "type": 0,
       "value": "Declarations of interest in the committees you oversee, newest first. A row’s details say how it was made and decided.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "declarations.register.loadMore": [
-    {
-      "type": 0,
-      "value": "Load moreSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "declarations.register.meetingOf": [
@@ -44430,12 +44418,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoNumbering.more": [
-    {
-      "type": 0,
-      "value": "Show moreSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoNumbering.none": [
     {
       "type": 0,
@@ -54560,28 +54542,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "patterns.showing": [
-    {
-      "type": 0,
-      "value": "Rows "
-    },
-    {
-      "type": 1,
-      "value": "from"
-    },
-    {
-      "type": 0,
-      "value": "–"
-    },
-    {
-      "type": 1,
-      "value": "to"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "patterns.simulate": [
     {
       "type": 0,
@@ -54884,12 +54844,6 @@
     {
       "type": 0,
       "value": "Choose a longer password that is not on a list of breached passwords and does not contain your name.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "platform.loadMore": [
-    {
-      "type": 0,
-      "value": "Load moreSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.login.email": [
@@ -57291,22 +57245,58 @@
       "value": "That did not match. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "table.next": [
+  "table.loading": [
     {
       "type": 0,
-      "value": "NextSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "LoadingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "table.pagination": [
+  "table.moreFailed": [
     {
       "type": 0,
-      "value": "PaginationSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The next rows could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "table.previous": [
+  "table.moreShown": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " more shown"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " more shown"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
     {
       "type": 0,
-      "value": "PreviousSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "table.retry": [
+    {
+      "type": 0,
+      "value": "Try againSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "table.selectAll": [
@@ -57323,6 +57313,48 @@
     {
       "type": 1,
       "value": "label"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "table.showMore": [
+    {
+      "type": 0,
+      "value": "Show moreSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "table.shown": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " shown"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " shown"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
     },
     {
       "type": 0,
@@ -57463,12 +57495,6 @@
     {
       "type": 0,
       "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "toast.close": [
-    {
-      "type": 0,
-      "value": "Close the messageSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "toast.region": [

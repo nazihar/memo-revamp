@@ -4,13 +4,14 @@
 // modal hides the rest of the page, so a confirmation shown as a dialog closes is still heard. Two roles differ from
 // Base UI's: the region is a `status` (as our toasts' region always was) rather than a landmark `region`, and each toast
 // is a labelled `group` rather than a non-modal `dialog`, so "no dialog is open" stays true once a dialog has closed
-// with a toast. F6 still moves focus to the toasts (Base UI's own key).
+// with a toast (Base UI's `aria-modal`, which a group may not carry, is left off). F6 still moves focus to the toasts
+// (Base UI's own key). There is no close button, as before: Base UI hides it from assistive technology while leaving it
+// in the tab order (axe: aria-hidden-focus), and a confirmation goes by itself after six seconds.
 import { Toast as ToastPrimitive } from '@base-ui/react/toast'
-import { CircleCheck, CircleX, X } from 'lucide-react'
+import { CircleCheck, CircleX } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { cn } from '@/lib/utils'
-import { Button } from './button'
 import { ToastContext, type ToastApi } from './toast-context'
 
 const DISPLAY_MS = 6_000
@@ -18,7 +19,6 @@ const DISPLAY_MS = 6_000
 type Tone = 'success' | 'error'
 
 function ToastList() {
-  const intl = useIntl()
   const { toasts } = ToastPrimitive.useToastManager()
   return toasts.map((toast) => {
     const error = toast.type === 'error'
@@ -28,6 +28,11 @@ function ToastList() {
         key={toast.id}
         toast={toast}
         role="group"
+        render={(props) => {
+          const own: Record<string, unknown> = { ...props }
+          delete own['aria-modal']
+          return <div {...own} />
+        }}
         data-slot="toast"
         data-tone={error ? 'error' : 'success'}
         className={cn(
@@ -44,19 +49,12 @@ function ToastList() {
           'data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-movement-y)-150%))]',
         )}
       >
-        <ToastPrimitive.Content className="flex h-full items-center gap-2 overflow-hidden py-3 ps-4 pe-2 transition-opacity duration-250 data-behind:opacity-0 data-expanded:opacity-100">
+        <ToastPrimitive.Content className="flex h-full items-center gap-2 overflow-hidden px-4 py-3 transition-opacity duration-250 data-behind:opacity-0 data-expanded:opacity-100">
           <Icon
             aria-hidden="true"
             className={cn('size-4 shrink-0', error ? 'text-status-danger-fg' : 'text-status-ok-fg')}
           />
           <ToastPrimitive.Title className="min-w-0 flex-1 text-sm text-foreground" />
-          {/* Base UI hides it from assistive technology until the toasts are reached (F6) or it has focus. */}
-          <ToastPrimitive.Close
-            aria-label={intl.formatMessage({ id: 'toast.close', defaultMessage: 'Close the message' })}
-            render={<Button variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-foreground" />}
-          >
-            <X aria-hidden="true" />
-          </ToastPrimitive.Close>
         </ToastPrimitive.Content>
       </ToastPrimitive.Root>
     )
@@ -82,12 +80,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastPrimitive.Provider toastManager={manager} timeout={DISPLAY_MS} limit={3}>
       <ToastContext.Provider value={api}>{children}</ToastContext.Provider>
       <ToastPrimitive.Portal>
-        {/* Base UI names the live region "Notifications" in English; ours comes from the catalogue. */}
+        {/* Base UI names the live region "Notifications" in English; ours comes from the catalogue. It is as tall as the
+            front toast (the toasts are stacked absolutely inside it), so the region is visible while one shows. */}
         <ToastPrimitive.Viewport
           role="status"
           data-slot="toast-viewport"
           aria-label={intl.formatMessage({ id: 'toast.region', defaultMessage: 'Messages' })}
-          className="pointer-events-none fixed inset-x-4 bottom-4 z-50 mx-auto w-auto max-w-sm outline-none sm:start-auto sm:end-4 sm:mx-0 sm:w-full"
+          className="pointer-events-none fixed inset-x-4 bottom-4 z-50 mx-auto h-(--toast-frontmost-height,0px) w-auto max-w-sm outline-none sm:start-auto sm:end-4 sm:mx-0 sm:w-full"
         >
           <ToastList />
         </ToastPrimitive.Viewport>

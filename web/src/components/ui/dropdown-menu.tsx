@@ -4,11 +4,13 @@
 //   item, through Base UI's `render`. New code passes `render={<Button … />}` directly; T7 can drop `asChild`.
 // - An item's `onSelect` runs when it is chosen (click, Enter or Space), as Radix's did; `event.preventDefault()` in it
 //   keeps the menu open.
-// - Menus are non-modal (WAI-ARIA menu button pattern): the page stays as it is while one is open.
+// - Menus are modal, Base UI's default (the Radix menus were not, for the CSP): while one is open the page does not
+//   scroll and a press outside only closes it. A non-modal Base UI menu leaves its focus guards (aria-hidden, tabindex
+//   0) beside the trigger, which axe reports as aria-hidden-focus in the browser.
 // - A radio item closes the menu when chosen, as Radix's did (Base UI keeps it open by default).
 // Keyboard: Enter, Space or ArrowDown opens, arrows move, Escape closes and focus goes back to the trigger.
 import { Menu as MenuPrimitive } from '@base-ui/react/menu'
-import { Children, isValidElement, useContext, type ComponentProps, type ReactNode } from 'react'
+import { Children, isValidElement, useContext, useRef, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { ModalLayer } from './modal-layer'
 
@@ -20,8 +22,8 @@ function renderOf(asChild: boolean | undefined, children: ReactNode, render: unk
   return { render: child, children: undefined }
 }
 
-export function DropdownMenu({ modal = false, ...props }: MenuPrimitive.Root.Props) {
-  return <MenuPrimitive.Root data-slot="dropdown-menu" modal={modal} {...props} />
+export function DropdownMenu(props: MenuPrimitive.Root.Props) {
+  return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />
 }
 
 export function DropdownMenuTrigger({
@@ -59,6 +61,22 @@ export function DropdownMenuContent({
   // Inside a modal the menu renders into it (ModalLayer). It fades in but not out: a closing menu stays mounted while
   // it fades, and Escape right after choosing an item that opens a dialog must reach that dialog (E03 T9).
   const layer = useContext(ModalLayer)
+  // Inside a modal, Base UI's dialog takes focus to its own popup a moment after the closing menu has given it back to
+  // its button. For a short while after the menu closes, the button takes it again whenever the popup gets it.
+  const popup = useRef<HTMLDivElement>(null)
+  const backToTrigger = () => {
+    const id = popup.current?.getAttribute('aria-labelledby')
+    const trigger = id ? document.getElementById(id) : null
+    if (!layer || !trigger) return true
+    const keep = (event: FocusEvent) => {
+      if (event.target === layer && trigger.isConnected) trigger.focus({ preventScroll: true })
+    }
+    layer.addEventListener('focusin', keep)
+    window.setTimeout(() => {
+      layer.removeEventListener('focusin', keep)
+    }, 400)
+    return true
+  }
   return (
     <MenuPrimitive.Portal container={layer ?? undefined}>
       <MenuPrimitive.Positioner
@@ -70,6 +88,8 @@ export function DropdownMenuContent({
       >
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
+          ref={popup}
+          {...(layer ? { finalFocus: backToTrigger } : {})}
           className={cn(
             'max-h-(--available-height) min-w-40 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-card p-1 text-card-foreground shadow-md outline-none',
             'transition-opacity duration-100 data-starting-style:opacity-0',

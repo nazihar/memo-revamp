@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
@@ -75,15 +75,10 @@ describe('Toast (Base UI behind useToast)', () => {
     )
     await expectNoA11yViolations(container)
 
-    // Base UI hides the close button from assistive technology until the toasts are reached or it has focus, so the
-    // announcement is the message alone.
-    const close = toast.querySelector<HTMLButtonElement>('button')
-    expect(close).toHaveAttribute('aria-hidden', 'true')
-    close?.focus()
-    await waitFor(() => {
-      expect(close).not.toHaveAttribute('aria-hidden', 'true')
-    })
-    expect(close).toHaveAccessibleName('Close the message')
+    // A group without Base UI's aria-modal, and nothing to tab to (Base UI's close button hides from assistive
+    // technology while it stays in the tab order).
+    expect(toast).not.toHaveAttribute('aria-modal')
+    expect(within(toast).queryByRole('button', { hidden: true })).toBeNull()
   })
 
   it('stays readable while a modal hides the page, so a dialog that closes with a message is heard', async () => {

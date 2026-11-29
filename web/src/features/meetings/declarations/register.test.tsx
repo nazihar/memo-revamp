@@ -210,8 +210,8 @@ describe('the register of declarations (Phase 4 E04 T8, flow U)', () => {
     expect(rows[2]).toHaveTextContent('Note: “Shareholding below 0.1%.”')
     await expectNoA11yViolations(container)
 
-    // Load more: the next page by its cursor.
-    await user.click(screen.getByRole('button', { name: 'Load more' }))
+    // Show more: the next batch by its cursor.
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
     expect(await within(table).findByText('ALCO 9/2026')).toBeInTheDocument()
     expect(state.reads.at(-1)?.get('cursor')).toBe('c2')
     const restricted = within(table).getAllByRole('row').at(-1)
@@ -219,7 +219,7 @@ describe('the register of declarations (Phase 4 E04 T8, flow U)', () => {
     expect(restricted).toHaveTextContent('4 Restricted item')
     expect(restricted).toHaveTextContent('(restricted item)')
     expect(restricted).toHaveTextContent('Carried over from the memo')
-    expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull()
   }, 30_000)
 
   it('filters by committee, member, dates and state, and exports the rows under the filters', async () => {

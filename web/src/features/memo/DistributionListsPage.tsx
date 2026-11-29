@@ -61,7 +61,7 @@ export function DistributionListsPage() {
   const [editing, setEditing] = useState<DistributionListView | 'new'>()
 
   const columns: DataTableColumn<DistributionListView>[] = [
-    { id: 'name', header: intl.formatMessage(m.colName), cell: ({ row }) => row.original.name },
+    { id: 'name', phone: 'title', header: intl.formatMessage(m.colName), cell: ({ row }) => row.original.name },
     {
       id: 'members',
       header: intl.formatMessage(m.colMembers),
@@ -69,6 +69,7 @@ export function DistributionListsPage() {
     },
     {
       id: 'actions',
+      phone: 'actions',
       header: () => <span className="sr-only">{intl.formatMessage(m.colActions)}</span>,
       cell: ({ row }) => (
         <Button

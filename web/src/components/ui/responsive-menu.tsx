@@ -15,7 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from './dropdown-menu'
-import { usePhone } from './use-phone'
+import { usePhone } from '@/lib/use-media-query'
 
 /** On a phone, the sheet's way to close itself before an action runs; null in the desktop menu. */
 const SheetClose = createContext<(() => void) | null>(null)

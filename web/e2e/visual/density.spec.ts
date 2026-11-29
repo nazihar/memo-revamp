@@ -114,7 +114,8 @@ test('desktop controls are compact: buttons and inputs 32 px, tabs 36 px, dialog
   expect(await height(page.getByRole('tab', { name: 'Details' }))).toBe(36)
   await page.getByRole('button', { name: 'Open dialog' }).click()
   const dialog = page.getByRole('dialog', { name: 'Rename unit' })
-  expect(await height(dialog.getByRole('button', { name: 'Rename' }))).toBe(36)
+  // Measured once the dialog has finished zooming in (Base UI, redesign E02 T2).
+  await expect.poll(() => height(dialog.getByRole('button', { name: 'Rename' }))).toBe(36)
   expect(await height(dialog.getByRole('button', { name: 'Cancel' }))).toBe(36)
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
@@ -122,13 +123,13 @@ test('desktop controls are compact: buttons and inputs 32 px, tabs 36 px, dialog
   const overlays = page.getByRole('region', { name: 'Overlays' })
   await overlays.getByRole('button', { name: 'Rename the unit' }).click()
   const rename = page.getByRole('dialog', { name: 'Rename unit' })
-  expect(await height(rename.getByRole('button', { name: 'Rename' }))).toBe(36)
+  await expect.poll(() => height(rename.getByRole('button', { name: 'Rename' }))).toBe(36)
   await page.keyboard.press('Escape')
   await expect(rename).toBeHidden()
   const rowMenu = overlays.getByRole('button', { name: 'Actions for Managing Director' })
   expect(await height(rowMenu)).toBe(28)
   await rowMenu.click()
-  expect(await height(page.getByRole('menuitem', { name: 'Change role' }))).toBe(32)
+  await expect.poll(() => height(page.getByRole('menuitem', { name: 'Change role' }))).toBe(32)
   await page.keyboard.press('Escape')
   // The kit (redesign E02 T1): buttons 28, 32, 36 and 44 px; icon squares 32 and 28; the Input 32; tabs 36 (the
   // segmented track too) and pills 32; the checkbox a 16 px box with a 24 px target, the switch and radio 24 px high.

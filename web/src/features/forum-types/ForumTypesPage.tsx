@@ -50,6 +50,7 @@ export function ForumTypesPage() {
   const columns: DataTableColumn<ForumTypeResponse>[] = [
     {
       id: 'name',
+      phone: 'title',
       header: intl.formatMessage(ft.colName),
       cell: ({ row }) => (
         <Link
@@ -73,6 +74,7 @@ export function ForumTypesPage() {
     { id: 'changes', header: intl.formatMessage(ft.colChanges), cell: ({ row }) => changes(row.original) },
     {
       id: 'status',
+      phone: 'badge',
       header: intl.formatMessage(ft.colStatus),
       cell: ({ row }) => (
         <Badge tone={row.original.active ? 'ok' : 'neutral'}>

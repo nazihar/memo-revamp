@@ -29,6 +29,7 @@ export function ForumsPage() {
   const columns: DataTableColumn<ForumResponse>[] = [
     {
       id: 'name',
+      phone: 'title',
       header: intl.formatMessage(fm.colName),
       cell: ({ row }) => (
         <Link
@@ -61,6 +62,7 @@ export function ForumsPage() {
     },
     {
       id: 'status',
+      phone: 'badge',
       header: intl.formatMessage(fm.colStatus),
       cell: ({ row }) => (
         <Badge tone={row.original.status === 'ACTIVE' ? 'ok' : 'neutral'}>

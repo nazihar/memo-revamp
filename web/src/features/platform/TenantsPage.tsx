@@ -1,10 +1,10 @@
-import { useInfiniteQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useDeferredValue, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { listPlatformTenantsInfiniteOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { PlatformTenant } from '@/api/generated/types.gen'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
+import { useShowMore } from '@/components/page/use-show-more'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -17,16 +17,14 @@ export function TenantsPage() {
   const intl = useIntl()
   const [search, setSearch] = useState('')
   const q = useDeferredValue(search.trim())
-  const page = { query: { limit: 50, ...(q ? { q } : {}) } }
-  const tenants = useInfiniteQuery({
-    ...listPlatformTenantsInfiniteOptions(page),
-    initialPageParam: page,
-    getNextPageParam: (last) => last.nextCursor ?? undefined,
-  })
-  const rows = tenants.data?.pages.flatMap((p) => p.items) ?? []
+  const tenants = useShowMore(
+    (limit) => listPlatformTenantsInfiniteOptions({ query: { limit, ...(q ? { q } : {}) } }),
+    (page) => ({ items: page.items, next: page.nextCursor }),
+  )
   const columns: DataTableColumn<PlatformTenant>[] = [
     {
       id: 'name',
+      phone: 'title',
       header: intl.formatMessage(pm.colName),
       cell: ({ row }) => (
         <Link
@@ -41,6 +39,7 @@ export function TenantsPage() {
     { id: 'slug', header: intl.formatMessage(pm.colSlug), cell: ({ row }) => <code>{row.original.slug}</code> },
     {
       id: 'status',
+      phone: 'badge',
       header: intl.formatMessage(pm.colStatus),
       cell: ({ row }) => (
         <Badge tone={row.original.status === 'ACTIVE' ? 'ok' : 'warn'}>
@@ -82,22 +81,10 @@ export function TenantsPage() {
       <DataTable
         caption={intl.formatMessage(pm.tenantsCaption)}
         columns={columns}
-        rows={rows}
         getRowId={(r) => r.id}
-        state={tenants.isPending ? 'loading' : tenants.isError ? 'error' : 'ready'}
-        error={{ onRetry: () => void tenants.refetch() }}
+        {...tenants.table}
         empty={intl.formatMessage(pm.tenantsEmpty)}
       />
-      {tenants.hasNextPage ? (
-        <Button
-          variant="outline"
-          className="self-center"
-          disabled={tenants.isFetchingNextPage}
-          onClick={() => void tenants.fetchNextPage()}
-        >
-          {intl.formatMessage(pm.loadMore)}
-        </Button>
-      ) : null}
     </section>
   )
 }

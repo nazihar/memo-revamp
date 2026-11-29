@@ -73,6 +73,7 @@ export function DefinitionMigration({ definitionKey }: { definitionKey: string }
   const columns: DataTableColumn<MigrationItem>[] = [
     {
       id: 'select',
+      phone: 'actions',
       header: () => <span className="sr-only">{intl.formatMessage(wm.colCan)}</span>,
       cell: ({ row }) => {
         const item = row.original
@@ -93,6 +94,7 @@ export function DefinitionMigration({ definitionKey }: { definitionKey: string }
     },
     {
       id: 'memo',
+      phone: 'title',
       header: intl.formatMessage(wm.colMemo),
       cell: ({ row }) => {
         const { subject } = row.original

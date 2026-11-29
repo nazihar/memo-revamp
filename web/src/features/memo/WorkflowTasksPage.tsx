@@ -1,12 +1,13 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { Lock } from 'lucide-react'
 import { useState } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
-import { listOpenTasksOptions, listOpenTasksQueryKey } from '@/api/generated/@tanstack/react-query.gen'
+import { listOpenTasksInfiniteOptions, listOpenTasksQueryKey } from '@/api/generated/@tanstack/react-query.gen'
 import { reassignTask } from '@/api/generated/sdk.gen'
 import type { AdminTaskResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
+import { useShowMore } from '@/components/page/use-show-more'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -65,13 +66,16 @@ const mv = defineMessages<{ reassignFor: { reference: string } }>({
 export function WorkflowTasksPage() {
   const intl = useIntl()
   const [filter, setFilter] = useState<'blocked' | 'overdue' | 'open'>('blocked')
-  const query = { query: { filter, limit: 50 } }
-  const list = useQuery(listOpenTasksOptions(query))
+  const list = useShowMore(
+    (limit) => listOpenTasksInfiniteOptions({ query: { filter, limit } }),
+    (page) => ({ items: page.items, next: page.nextCursor }),
+  )
   const [reassigning, setReassigning] = useState<AdminTaskResponse>()
 
   const columns: DataTableColumn<AdminTaskResponse>[] = [
     {
       id: 'memo',
+      phone: 'title',
       header: intl.formatMessage(m.colMemo),
       cell: ({ row }) => {
         const s = row.original.subject
@@ -103,6 +107,7 @@ export function WorkflowTasksPage() {
     },
     {
       id: 'due',
+      phone: 'badge',
       header: intl.formatMessage(m.colDue),
       cell: ({ row }) =>
         row.original.dueAt ? (
@@ -118,6 +123,7 @@ export function WorkflowTasksPage() {
     },
     {
       id: 'actions',
+      phone: 'actions',
       header: () => <span className="sr-only">{intl.formatMessage(m.colActions)}</span>,
       cell: ({ row }) => (
         <Button
@@ -155,10 +161,8 @@ export function WorkflowTasksPage() {
       <DataTable
         caption={intl.formatMessage(m.caption)}
         columns={columns}
-        rows={list.data?.items ?? []}
         getRowId={(row) => row.taskId}
-        state={list.isPending ? 'loading' : list.isError ? 'error' : 'ready'}
-        error={{ onRetry: () => void list.refetch() }}
+        {...list.table}
         empty={intl.formatMessage(m.empty)}
       />
       {reassigning ? (
@@ -167,7 +171,7 @@ export function WorkflowTasksPage() {
           onClose={() => {
             setReassigning(undefined)
           }}
-          listKey={listOpenTasksQueryKey(query)}
+          listKey={listOpenTasksQueryKey({ query: { filter } })}
         />
       ) : null}
     </section>

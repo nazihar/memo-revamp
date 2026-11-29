@@ -80,7 +80,7 @@ export function QueuesPage() {
   const [editing, setEditing] = useState<QueueResponse | 'new'>()
 
   const columns: DataTableColumn<QueueResponse>[] = [
-    { id: 'name', header: intl.formatMessage(m.colName), cell: ({ row }) => row.original.name },
+    { id: 'name', phone: 'title', header: intl.formatMessage(m.colName), cell: ({ row }) => row.original.name },
     { id: 'key', header: intl.formatMessage(m.colKey), cell: ({ row }) => <code>{row.original.key}</code> },
     {
       id: 'members',
@@ -92,6 +92,7 @@ export function QueuesPage() {
     },
     {
       id: 'actions',
+      phone: 'actions',
       header: () => <span className="sr-only">{intl.formatMessage(m.colActions)}</span>,
       cell: ({ row }) => (
         <Button

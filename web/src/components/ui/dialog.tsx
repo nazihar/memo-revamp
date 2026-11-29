@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils'
 import { Button } from './button'
 import { ButtonSizeContext } from './button-size'
 import { ModalLayer } from './modal-layer'
-import { usePhone } from './use-phone'
+import { usePhone } from '@/lib/use-media-query'
 
 // The phone bottom sheets load on phones only (the Drawer is about 10 KB gzip); a Dialog on a phone starts loading
 // them as it mounts, which is before it opens on every page that keeps its dialogs mounted.

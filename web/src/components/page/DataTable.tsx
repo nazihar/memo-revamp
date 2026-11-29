@@ -2,46 +2,50 @@ import {
   flexRender,
   functionalUpdate,
   useTable,
+  type Cell,
+  type Column,
   type RowData,
   type RowSelectionState,
   type SortingState,
 } from '@tanstack/react-table'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { defineMessages, useIntl, type NoMessageValues } from 'react-intl'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
-import { ErrorState, LoadingState } from './States'
-import { TableScroll } from './TableScroll'
-import { dataTableFeatures, type DataTableColumn, type DataTableFeatures } from './data-table-features'
+import { ErrorState } from './States'
+import type { DataTableColumn, DataTableFeatures, PhoneRole } from './data-table-features'
+import { dataTableFeatures } from './data-table-features'
+import type { ShowMoreState } from './use-show-more'
 
 const messages = defineMessages<{
   selectAll: NoMessageValues
   selectRow: { label: string }
   sortBy: { column: string }
-  previous: NoMessageValues
-  next: NoMessageValues
-  pagination: NoMessageValues
+  loading: NoMessageValues
+  showMore: NoMessageValues
+  retry: NoMessageValues
+  shown: { count: number }
+  moreShown: { count: number }
+  moreFailed: NoMessageValues
 }>({
   selectAll: { id: 'table.selectAll', defaultMessage: 'Select all rows' },
   selectRow: { id: 'table.selectRow', defaultMessage: 'Select row {label}' },
   sortBy: { id: 'table.sortBy', defaultMessage: 'Sort by {column}' },
-  previous: { id: 'table.previous', defaultMessage: 'Previous' },
-  next: { id: 'table.next', defaultMessage: 'Next' },
-  pagination: { id: 'table.pagination', defaultMessage: 'Pagination' },
+  loading: { id: 'table.loading', defaultMessage: 'Loading' },
+  showMore: { id: 'table.showMore', defaultMessage: 'Show more' },
+  retry: { id: 'table.retry', defaultMessage: 'Try again' },
+  shown: { id: 'table.shown', defaultMessage: '{count, plural, one {# shown} other {# shown}}' },
+  moreShown: { id: 'table.moreShown', defaultMessage: '{count, plural, one {# more shown} other {# more shown}}' },
+  moreFailed: { id: 'table.moreFailed', defaultMessage: 'The next rows could not be loaded.' },
 })
 
-/** Cursor pagination state supplied by the caller (AGENTS.md §4: keyset, never page numbers). */
-export interface CursorPaging {
-  hasPrevious: boolean
-  hasNext: boolean
-  onPrevious: () => void
-  onNext: () => void
-  summary?: ReactNode
-}
-
-export type { DataTableColumn } from './data-table-features'
+export type { DataTableColumn, PhoneRole } from './data-table-features'
+export type { ShowMoreState } from './use-show-more'
 
 export interface DataTableProps<T extends RowData> {
   caption: string
@@ -55,16 +59,66 @@ export interface DataTableProps<T extends RowData> {
   onSortingChange?: (sorting: SortingState) => void
   selection?: RowSelectionState
   onSelectionChange?: (selection: RowSelectionState) => void
-  paging?: CursorPaging
+  /** Show more for a cursor list (`useShowMore`); a list without it is one batch. */
+  more?: ShowMoreState
+  /** The footer's left side: a count or a note. A list with Show more says "N shown" by default. */
+  note?: ReactNode
   state?: 'ready' | 'loading' | 'error'
   error?: { title?: string; correlationId?: string; onRetry?: () => void }
   empty?: ReactNode
 }
 
+const SKELETON_ROWS = 5
+
+/** Clicks on these, inside a row, are theirs: they never open the row (Rules §6: checkboxes and ⋯ do not). */
+const OWN_CLICKS =
+  'a,button,input,select,textarea,label,summary,details,dialog,[role=checkbox],[role=button],[role=menu],[role=menuitem],[role=dialog],[role=alertdialog],[data-row-ignore]'
+
 /**
- * List template table (E01 design §3) on TanStack Table v9: server-side sorting announced with `aria-sort`, optional
- * row selection with an accessible "select all", cursor pagination, and empty, loading and error states. Wide tables
- * scroll inside their own box so the page never scrolls sideways.
+ * The whole row opens the item (Rules §6): a click on the row's background is passed to the row's own link or
+ * button, the element marked `data-row-open` or else the first link or button in the title column. Keyboard and screen
+ * reader users reach that link itself; the row adds nothing for them, so no row is a fake button.
+ */
+function openRow(event: MouseEvent<HTMLElement>) {
+  if (event.defaultPrevented || event.button !== 0) return
+  const row = event.currentTarget
+  const target = event.target
+  // React passes clicks in a portal (a row's menu) up its tree: only clicks on the row itself count.
+  if (!(target instanceof Element) || !row.contains(target)) return
+  const own = target.closest(OWN_CLICKS)
+  if (own && row.contains(own)) return
+  if (window.getSelection()?.toString()) return
+  const opener =
+    row.querySelector<HTMLElement>('[data-row-open]') ??
+    row.querySelector<HTMLElement>('[data-row-title] a[href], [data-row-title] button')
+  opener?.click()
+}
+
+/** A selected row: --active under muted text is 4.3:1 (WCAG 1.4.3 wants 4.5), so the lighter --hover tint. */
+const SELECTED = 'data-[state=selected]:bg-hover/60'
+
+/** Rows with something to open show the pointer. */
+const OPENS =
+  'has-[[data-row-open]]:cursor-pointer has-[[data-row-title]_a[href]]:cursor-pointer has-[[data-row-title]_button]:cursor-pointer'
+
+function phoneRoles<T extends RowData>(columns: Column<DataTableFeatures, T>[]) {
+  const role = (c: Column<DataTableFeatures, T>): PhoneRole | undefined => (c.columnDef as DataTableColumn<T>).phone
+  const title =
+    columns.find((c) => role(c) === 'title') ??
+    columns.find((c) => !['badge', 'actions', 'hidden'].includes(role(c) ?? 'meta'))
+  return (c: Column<DataTableFeatures, T>): PhoneRole =>
+    c === title ? 'title' : (role(c) ?? 'meta') === 'title' ? 'meta' : (role(c) ?? 'meta')
+}
+
+/**
+ * List template table (E01 design §3, redesign E02 T5) on TanStack Table v9 and the kit's Table parts:
+ * - server-side sorting announced with `aria-sort`, optional row selection with an accessible "select all";
+ * - Show more for cursor lists (`more`, from `useShowMore`): the next batch is appended, focus moves to its first row
+ *   and screen readers hear "N more shown"; the footer has the count or a note on the left (Rules §9);
+ * - below 640 px a list of cards, not a table (Rules §6): each column's `phone` role places it;
+ * - the whole row opens the item; checkboxes, buttons, links and ⋯ menus keep their own clicks;
+ * - skeleton rows at the real height while loading, then the empty or error state.
+ * Wide tables scroll inside their own box so the page never scrolls sideways.
  */
 export function DataTable<T extends RowData>({
   caption,
@@ -76,12 +130,14 @@ export function DataTable<T extends RowData>({
   onSortingChange,
   selection,
   onSelectionChange,
-  paging,
+  more,
+  note,
   state = 'ready',
   error,
   empty,
 }: DataTableProps<T>) {
   const intl = useIntl()
+  const phone = usePhone()
   const [localSelection, setLocalSelection] = useState<RowSelectionState>({})
   const rowSelection = selection ?? localSelection
   const selectable = rowLabel !== undefined
@@ -101,125 +157,239 @@ export function DataTable<T extends RowData>({
     },
   })
 
-  const body = () => {
-    if (state === 'loading') return <LoadingState />
-    if (state === 'error') return <ErrorState {...error} />
-    if (rows.length === 0) return empty ?? null
-    return null
+  // Show more: remember where the new rows start, then focus the first of them and say how many came.
+  const box = useRef<HTMLDivElement>(null)
+  const live = useRef<HTMLDivElement>(null)
+  const focusFrom = useRef<number | null>(null)
+  useEffect(() => {
+    // A new filter or sort starts the list again: nothing to focus.
+    if (state === 'loading') focusFrom.current = null
+    const from = focusFrom.current
+    if (from === null || rows.length <= from) return
+    focusFrom.current = null
+    box.current?.querySelector<HTMLElement>(`[data-row-index="${String(from)}"]`)?.focus()
+    if (live.current) live.current.textContent = intl.formatMessage(messages.moreShown, { count: rows.length - from })
+  }, [rows.length, state, intl])
+  const showMore = () => {
+    if (!more || more.loading) return
+    focusFrom.current = rows.length
+    if (live.current) live.current.textContent = ''
+    more.onShowMore()
   }
-  const placeholder = body()
 
-  return (
-    <div className="flex flex-col gap-3">
-      <TableScroll className="rounded-lg border bg-card">
-        <table className="w-full min-w-[40rem] border-collapse text-sm">
-          <caption className="sr-only">{caption}</caption>
-          <thead>
-            {table.getHeaderGroups().map((group) => (
-              <tr key={group.id} className="border-b text-xs font-semibold text-muted-foreground">
-                {selectable ? (
-                  <th scope="col" className="w-11 px-3 py-2.5 text-start">
-                    <Checkbox
-                      aria-label={intl.formatMessage(messages.selectAll)}
-                      checked={table.getIsAllRowsSelected()}
-                      ref={(el) => {
-                        if (el) el.indeterminate = table.getIsSomeRowsSelected()
-                      }}
-                      onChange={table.getToggleAllRowsSelectedHandler()}
-                    />
-                  </th>
-                ) : null}
-                {group.headers.map((header) => {
-                  const sort = header.column.getIsSorted()
-                  const canSort = header.column.getCanSort() && onSortingChange !== undefined
-                  const label = flexRender(header.column.columnDef.header, header.getContext())
-                  return (
-                    <th
-                      key={header.id}
-                      scope="col"
-                      aria-sort={
-                        sort === 'asc' ? 'ascending' : sort === 'desc' ? 'descending' : canSort ? 'none' : undefined
-                      }
-                      className="px-3 py-2.5 text-start"
-                    >
-                      {canSort ? (
-                        <button
-                          type="button"
-                          onClick={header.column.getToggleSortingHandler()}
-                          aria-label={intl.formatMessage(messages.sortBy, {
-                            column:
-                              typeof header.column.columnDef.header === 'string'
-                                ? header.column.columnDef.header
-                                : header.id,
-                          })}
-                          className="-mx-1 inline-flex min-h-8 items-center gap-1 rounded px-1 hover:text-foreground touch:min-h-11 touch:min-w-11"
-                        >
-                          {label}
-                          {sort === 'asc' ? (
-                            <ArrowUp aria-hidden="true" className="size-3.5" />
-                          ) : sort === 'desc' ? (
-                            <ArrowDown aria-hidden="true" className="size-3.5" />
-                          ) : (
-                            <ArrowUpDown aria-hidden="true" className="size-3.5 opacity-60" />
-                          )}
-                        </button>
-                      ) : (
-                        label
-                      )}
-                    </th>
-                  )
-                })}
-              </tr>
-            ))}
-          </thead>
-          {placeholder === null ? (
-            <tbody>
-              {table.getRowModel().rows.map((row) => (
-                <tr
-                  key={row.id}
-                  data-selected={row.getIsSelected() || undefined}
-                  className="border-b last:border-b-0 data-[selected]:bg-accent/60"
-                >
-                  {selectable ? (
-                    <td className="px-3 py-2">
-                      <Checkbox
-                        aria-label={intl.formatMessage(messages.selectRow, { label: rowLabel(row.original) })}
-                        checked={row.getIsSelected()}
-                        onChange={row.getToggleSelectedHandler()}
-                      />
-                    </td>
-                  ) : null}
-                  {row.getAllCells().map((cell) => (
-                    <td key={cell.id} className="px-3 py-2 align-middle">
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          ) : null}
-        </table>
-        {placeholder}
-      </TableScroll>
-      {paging ? <CursorPagination {...paging} /> : null}
+  const placeholder =
+    state === 'error' ? <ErrorState {...error} /> : state === 'ready' && rows.length === 0 ? (empty ?? null) : null
+  const leafColumns = table.getAllLeafColumns()
+  const roleOf = phoneRoles(leafColumns)
+  const render = (cell: Cell<DataTableFeatures, T>) => flexRender(cell.column.columnDef.cell, cell.getContext())
+  const selectAll = (
+    <Checkbox
+      aria-label={intl.formatMessage(messages.selectAll)}
+      checked={table.getIsAllRowsSelected()}
+      // TanStack Table v9's "some" includes "all".
+      indeterminate={table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()}
+      onCheckedChange={(checked) => {
+        table.toggleAllRowsSelected(checked)
+      }}
+    />
+  )
+  const selectRow = (row: ReturnType<typeof table.getRowModel>['rows'][number]) =>
+    rowLabel ? (
+      <Checkbox
+        aria-label={intl.formatMessage(messages.selectRow, { label: rowLabel(row.original) })}
+        checked={row.getIsSelected()}
+        onCheckedChange={(checked) => {
+          row.toggleSelected(checked)
+        }}
+      />
+    ) : null
+  const loading = (
+    <div role="status" aria-label={intl.formatMessage(messages.loading)} className="sr-only">
+      {intl.formatMessage(messages.loading)}
     </div>
   )
-}
 
-export function CursorPagination({ hasPrevious, hasNext, onPrevious, onNext, summary }: CursorPaging) {
-  const intl = useIntl()
+  const cards = (
+    <>
+      {selectable && state === 'ready' && rows.length > 0 ? (
+        // No header row on phones: the "select all" box says what it does beside it.
+        <label className="flex items-center gap-3 border-b px-4 py-2 text-sm text-muted-foreground">
+          {selectAll}
+          {intl.formatMessage(messages.selectAll)}
+        </label>
+      ) : null}
+      {state === 'loading' ? (
+        <div aria-hidden="true">
+          {Array.from({ length: SKELETON_ROWS }, (_, i) => (
+            <div key={i} className="flex flex-col gap-2 border-b border-border/70 px-4 py-3 last:border-b-0">
+              <Skeleton className="h-4 w-3/4" />
+              <Skeleton className="h-3 w-1/2" />
+            </div>
+          ))}
+        </div>
+      ) : null}
+      {state === 'ready' && rows.length > 0 ? (
+        <ul aria-label={caption}>
+          {table.getRowModel().rows.map((row) => {
+            const cells = row.getAllCells()
+            const of = (role: PhoneRole) => cells.filter((c) => roleOf(c.column) === role)
+            return (
+              // A mouse shortcut to the row's own link (see openRow); keyboard users use that link.
+              <li
+                key={row.id}
+                data-row-index={row.index}
+                data-state={row.getIsSelected() ? 'selected' : undefined}
+                tabIndex={-1}
+                onClick={openRow}
+                className={cn(
+                  'flex items-start gap-3 border-b border-border/70 px-4 py-3 last:border-b-0 hover:bg-hover',
+                  SELECTED,
+                  OPENS,
+                )}
+              >
+                {selectable ? <div className="pt-0.5">{selectRow(row)}</div> : null}
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  {of('title').map((cell) => (
+                    <div key={cell.id} data-row-title="" className="line-clamp-2 text-sm font-medium">
+                      {render(cell)}
+                    </div>
+                  ))}
+                  {of('meta').length > 0 ? (
+                    <div className="flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground [&>:not(:empty)~:not(:empty)]:before:me-1 [&>:not(:empty)~:not(:empty)]:before:content-['·']">
+                      {of('meta').map((cell) => (
+                        <span key={cell.id} className="empty:hidden">
+                          {render(cell)}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+                {[...of('badge'), ...of('actions')].map((cell) => (
+                  <div key={cell.id} className="shrink-0">
+                    {render(cell)}
+                  </div>
+                ))}
+              </li>
+            )
+          })}
+        </ul>
+      ) : null}
+    </>
+  )
+
+  const grid = (
+    <Table className="min-w-[40rem]">
+      <TableCaption className="sr-only">{caption}</TableCaption>
+      <TableHeader>
+        {table.getHeaderGroups().map((group) => (
+          <TableRow key={group.id} className="hover:bg-transparent">
+            {selectable ? <TableHead className="w-11">{selectAll}</TableHead> : null}
+            {group.headers.map((header) => {
+              const sort = header.column.getIsSorted()
+              const canSort = header.column.getCanSort() && onSortingChange !== undefined
+              const label = flexRender(header.column.columnDef.header, header.getContext())
+              return (
+                <TableHead
+                  key={header.id}
+                  aria-sort={
+                    sort === 'asc' ? 'ascending' : sort === 'desc' ? 'descending' : canSort ? 'none' : undefined
+                  }
+                >
+                  {canSort ? (
+                    <button
+                      type="button"
+                      onClick={header.column.getToggleSortingHandler()}
+                      aria-label={intl.formatMessage(messages.sortBy, {
+                        column:
+                          typeof header.column.columnDef.header === 'string'
+                            ? header.column.columnDef.header
+                            : header.id,
+                      })}
+                      className="-mx-1 inline-flex min-h-8 items-center gap-1 rounded px-1 hover:text-foreground touch:min-h-11 touch:min-w-11"
+                    >
+                      {label}
+                      {sort === 'asc' ? (
+                        <ArrowUp aria-hidden="true" className="size-3.5" />
+                      ) : sort === 'desc' ? (
+                        <ArrowDown aria-hidden="true" className="size-3.5" />
+                      ) : (
+                        <ArrowUpDown aria-hidden="true" className="size-3.5 opacity-60" />
+                      )}
+                    </button>
+                  ) : (
+                    label
+                  )}
+                </TableHead>
+              )
+            })}
+          </TableRow>
+        ))}
+      </TableHeader>
+      {state === 'loading' ? (
+        <TableBody aria-hidden="true">
+          {Array.from({ length: SKELETON_ROWS }, (_, i) => (
+            <TableRow key={i} className="h-12 hover:bg-transparent">
+              {selectable ? <TableCell /> : null}
+              {leafColumns.map((column) => (
+                <TableCell key={column.id}>
+                  <Skeleton className="h-4 w-4/5" />
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      ) : state === 'ready' && rows.length > 0 ? (
+        <TableBody>
+          {table.getRowModel().rows.map((row) => (
+            // A mouse shortcut to the row's own link (see openRow); keyboard users use that link.
+            <TableRow
+              key={row.id}
+              data-row-index={row.index}
+              data-state={row.getIsSelected() ? 'selected' : undefined}
+              tabIndex={-1}
+              onClick={openRow}
+              className={cn(SELECTED, OPENS)}
+            >
+              {selectable ? <TableCell>{selectRow(row)}</TableCell> : null}
+              {row.getAllCells().map((cell) => (
+                <TableCell key={cell.id} data-row-title={roleOf(cell.column) === 'title' ? '' : undefined}>
+                  {render(cell)}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      ) : null}
+    </Table>
+  )
+
+  const footer =
+    (more || note !== undefined) && state === 'ready' && rows.length > 0 ? (
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t px-3 py-2 text-sm text-muted-foreground">
+        <div className="min-w-0 flex-1">
+          {more?.failed ? (
+            <p role="alert" className="text-destructive">
+              {intl.formatMessage(messages.moreFailed)}
+            </p>
+          ) : (
+            (note ?? intl.formatMessage(messages.shown, { count: rows.length }))
+          )}
+        </div>
+        {more && (more.hasMore || more.failed) ? (
+          <Button variant="outline" disabled={more.loading} onClick={showMore}>
+            {intl.formatMessage(more.failed ? messages.retry : messages.showMore)}
+          </Button>
+        ) : null}
+      </div>
+    ) : null
+
   return (
-    <nav
-      aria-label={intl.formatMessage(messages.pagination)}
-      className={cn('flex flex-wrap items-center gap-2 text-sm text-muted-foreground')}
-    >
-      <span className="flex-1">{summary}</span>
-      <Button variant="outline" disabled={!hasPrevious} onClick={onPrevious}>
-        {intl.formatMessage(messages.previous)}
-      </Button>
-      <Button variant="outline" disabled={!hasNext} onClick={onNext}>
-        {intl.formatMessage(messages.next)}
-      </Button>
-    </nav>
+    <div ref={box} className="rounded-lg border bg-card">
+      {phone ? cards : grid}
+      {state === 'loading' ? loading : null}
+      {placeholder}
+      {footer}
+      <div ref={live} aria-live="polite" className="sr-only" />
+    </div>
   )
 }

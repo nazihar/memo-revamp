@@ -96,24 +96,6 @@ describe('DropdownMenu (Base UI, the Radix API kept)', () => {
     expect(claim).not.toHaveBeenCalled()
   })
 
-  it('is not modal: the page stays reachable while it is open', async () => {
-    const user = userEvent.setup()
-    renderWithProviders(
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button>More actions</Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent>
-          <DropdownMenuItem>Claim</DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>,
-    )
-    const trigger = screen.getByRole('button', { name: 'More actions' })
-    await user.click(trigger)
-    await screen.findByRole('menu')
-    expect(trigger.closest('[aria-hidden="true"]')).toBeNull()
-  })
-
   it('event.preventDefault() in onSelect keeps the menu open, as with Radix', async () => {
     const user = userEvent.setup()
     renderWithProviders(

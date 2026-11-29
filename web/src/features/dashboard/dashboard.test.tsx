@@ -102,8 +102,8 @@ describe('approvals dashboard', () => {
       await screen.findByText('Showing: Me, Aug 24, 2026 – Nov 15, 2026', {}, { timeout: 10_000 }),
     ).toBeInTheDocument()
     expect([queries[0]?.get('scope'), queries[0]?.get('from')]).toEqual(['me', periodStart(12)])
-    expect(screen.getByRole('combobox', { name: 'Scope' })).toHaveValue('me')
-    expect(screen.getByRole('combobox', { name: 'Period' })).toHaveValue('12')
+    expect(screen.getByRole('combobox', { name: 'Scope' })).toHaveTextContent('Me')
+    expect(screen.getByRole('combobox', { name: 'Period' })).toHaveTextContent('Last 12 weeks')
 
     expect(screen.getAllByRole('figure').map((f) => f.querySelector('h2')?.textContent)).toEqual([
       'Pending by age',
@@ -177,14 +177,12 @@ describe('approvals dashboard', () => {
     const { container, router } = renderRoute('/dashboards/approvals')
 
     const scope = await screen.findByRole('combobox', { name: 'Scope' }, { timeout: 5000 })
+    // A Combobox (redesign E02 T6a): its options are in the popup.
+    await user.click(scope)
     await waitFor(() => {
-      expect(
-        within(scope)
-          .getAllByRole('option')
-          .map((o) => o.textContent),
-      ).toEqual(['Me', 'Credit Division', 'Treasury'])
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Me', 'Credit Division', 'Treasury'])
     })
-    await user.selectOptions(scope, 'Credit Division')
+    await user.click(screen.getByRole('option', { name: 'Credit Division' }))
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ scope: 'unit:u1' })
     })
@@ -280,12 +278,13 @@ describe('approvals dashboard', () => {
     const queries = dashboardHandler({ me: mine })
     const { router } = renderRoute('/dashboards/approvals')
     const period = await screen.findByRole('combobox', { name: 'Period' }, { timeout: 5000 })
-    expect(
-      within(period)
-        .getAllByRole('option')
-        .map((o) => o.textContent),
-    ).toEqual(['Last 4 weeks', 'Last 12 weeks', 'Last 26 weeks'])
-    await user.selectOptions(period, 'Last 4 weeks')
+    await user.click(period)
+    expect((await screen.findAllByRole('option')).map((o) => o.textContent)).toEqual([
+      'Last 4 weeks',
+      'Last 12 weeks',
+      'Last 26 weeks',
+    ])
+    await user.click(screen.getByRole('option', { name: 'Last 4 weeks' }))
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ weeks: 4 })
     })

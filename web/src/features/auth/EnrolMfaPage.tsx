@@ -11,7 +11,7 @@ import { refreshSession } from './session'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { InputOTP } from '@/components/ui/input-otp'
-import { Checkbox } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
 
 const messages = defineMessages({
   title: { id: 'enrol.title', defaultMessage: 'Set up two-step sign-in' },
@@ -65,12 +65,7 @@ export function EnrolMfaPage() {
         <AuthHeading title={intl.formatMessage(messages.codesTitle)} lead={intl.formatMessage(messages.codesLead)} />
         <RecoveryCodeList codes={codes} />
         <label className="mt-4 flex items-center gap-2 text-sm">
-          <Checkbox
-            checked={saved}
-            onChange={(e) => {
-              setSaved(e.target.checked)
-            }}
-          />
+          <Checkbox checked={saved} onCheckedChange={setSaved} />
           {intl.formatMessage(messages.saved)}
         </label>
         <Button className="mt-4 w-full" disabled={!saved} onClick={() => void navigate({ to: '/' })}>

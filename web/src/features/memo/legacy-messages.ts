@@ -49,6 +49,8 @@ export const lm = defineMessages({
   reason: { id: 'legacy.reason', defaultMessage: 'Reason' },
   reasonHint: { id: 'legacy.reason.hint', defaultMessage: 'Shown with the correction to everyone who reads the memo.' },
   level: { id: 'legacy.level', defaultMessage: 'New classification' },
+  searchLevels: { id: 'legacy.level.search', defaultMessage: 'Search classifications' },
+  noLevels: { id: 'legacy.level.none', defaultMessage: 'No classifications found.' },
   levelHint: {
     id: 'legacy.level.hint',
     defaultMessage: 'Only a stricter level. Readers not cleared to it lose access to the memo.',

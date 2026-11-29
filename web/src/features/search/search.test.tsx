@@ -245,7 +245,8 @@ describe('search page', () => {
     const bodies = searchHandler()
     const { router } = renderRoute('/search#q=rent')
     await screen.findByRole('heading', { name: '2 memos' }, { timeout: 5000 })
-    await user.selectOptions(screen.getByLabelText('Sort'), 'Newest')
+    await user.click(screen.getByRole('combobox', { name: 'Sort' }))
+    await user.click(await screen.findByRole('option', { name: 'Newest' }))
     await waitFor(() => {
       expect(bodies.at(-1)).toEqual(sent('rent', { sort: 'newest' }))
     })
@@ -277,10 +278,10 @@ describe('search page', () => {
     )
     renderRoute('/search#q=rent')
     await screen.findByRole('link', { name: /Office lease extension/ }, { timeout: 5000 })
-    await user.click(screen.getByRole('button', { name: 'Load more' }))
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
     expect(await screen.findByRole('link', { name: /Credit line renewal/ })).toBeInTheDocument()
     expect(bodies).toEqual([sent('rent'), sent('rent', { cursor: 'next' })])
-    expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
   })
 
   it('says when nothing matches, with Clear filters', async () => {

@@ -149,7 +149,8 @@ describe('new memo (Phase 3 E01 T7)', () => {
     const amount = await screen.findByRole('textbox', { name: /Facility amount/ }, { timeout: 3000 })
     await user.type(screen.getByRole('textbox', { name: /Subject/ }), 'Working capital line')
     await user.type(amount, '6000000')
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Currency' }), 'USD')
+    await user.click(screen.getByRole('combobox', { name: 'Currency' }))
+    await user.click(await screen.findByRole('option', { name: 'USD' }))
     await user.click(screen.getByRole('radio', { name: 'Working capital' }))
     await expectNoA11yViolations(container)
     await user.click(screen.getByRole('button', { name: 'Create draft' }))
@@ -304,7 +305,9 @@ describe('memo view details and links (Phase 3 E01 T7)', () => {
 
     await user.clear(number)
     await user.type(number, 'CP/0007')
-    await user.selectOptions(screen.getByRole('combobox', { name: 'How it relates' }), 'Supersedes')
+    await user.click(
+      within(screen.getByRole('radiogroup', { name: 'How it relates' })).getByRole('radio', { name: 'Supersedes' }),
+    )
     await user.click(screen.getByRole('button', { name: 'Link' }))
     expect(await screen.findByRole('link', { name: /CP\/0007/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Remove the link to .?CP\/0007/ })).toBeInTheDocument()

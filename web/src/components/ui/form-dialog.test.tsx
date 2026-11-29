@@ -135,6 +135,28 @@ describe('FormDialog (redesign E02 T4)', () => {
     expect(code).not.toHaveAttribute('aria-invalid')
   })
 
+  it('submits again after a server error on a field with no rule of its own (E02 T6a)', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn<(value: { note: string }) => Promise<Refusal | undefined>>()
+    onSubmit.mockResolvedValueOnce({ fields: { note: 'Not now.' } }).mockResolvedValue(undefined)
+    function NoteDialog() {
+      const form = useAppForm({ defaultValues: { note: '' } })
+      return (
+        <FormDialog form={form} title="Note" submitLabel="Save" onSubmit={onSubmit} onClose={() => undefined}>
+          <form.AppField name="note">{(field) => <field.TextField label="Note" />}</form.AppField>
+        </FormDialog>
+      )
+    }
+    renderDialog(<NoteDialog />)
+    const dialog = await screen.findByRole('dialog', { name: 'Note' })
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }))
+    expect(await within(dialog).findByText('Not now.')).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }))
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledTimes(2)
+    })
+  })
+
   it('shows any other refusal in the "Not done" alert, keeps what was typed and the button enabled', async () => {
     const user = userEvent.setup()
     const onClose = vi.fn()

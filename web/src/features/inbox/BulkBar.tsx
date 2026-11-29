@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
 import { failuresOf, summaryOf, type BulkRun } from './bulk'
 import { im, imv } from './inbox-messages'
 
@@ -20,7 +20,7 @@ export function BulkBar({ count, onClear, children }: { count: number; onClear: 
     >
       <span className="me-auto text-sm font-medium">{intl.formatMessage(imv.selected, { count })}</span>
       {children}
-      <Button variant="ghost" className="min-h-11" onClick={onClear}>
+      <Button variant="ghost" onClick={onClear}>
         {intl.formatMessage(im.clearSelection)}
       </Button>
     </div>
@@ -72,15 +72,11 @@ export function SelectAll({
   const intl = useIntl()
   if (total === 0) return null
   return (
-    <label className="flex min-h-11 items-center gap-3 px-4 text-sm">
+    <label className="flex items-center gap-3 px-4 py-3 text-sm">
       <Checkbox
-        ref={(el) => {
-          if (el) el.indeterminate = selected > 0 && selected < total
-        }}
+        indeterminate={selected > 0 && selected < total}
         checked={selected === total}
-        onChange={(e) => {
-          onChange(e.target.checked)
-        }}
+        onCheckedChange={onChange}
       />
       {intl.formatMessage(im.selectAll)}
     </label>

@@ -12,7 +12,11 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Sheet } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input, Select } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
+import { DatePicker } from '@/components/ui/date-picker'
+import { Input } from '@/components/ui/form-controls'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { SimpleSelect } from '@/components/ui/select'
 import { useSession } from '@/features/auth/session'
 import { statusLabels } from '@/features/memo/memo-messages'
 import { statusTone, type MemoStatus } from '@/features/memo/memo-status'
@@ -204,16 +208,17 @@ export function SearchPage({ params, q = '' }: { params: SearchParams; q?: strin
               </Button>
               <Field label={intl.formatMessage(sm.sort)} className="ms-auto w-44">
                 {(p) => (
-                  <Select
+                  <SimpleSelect<'relevance' | 'newest'>
                     {...p}
                     value={params.sort ?? 'relevance'}
-                    onChange={(e) => {
-                      go({ ...params, sort: e.target.value === 'newest' ? 'newest' : undefined })
+                    onValueChange={(next) => {
+                      go({ ...params, sort: next === 'newest' ? 'newest' : undefined })
                     }}
-                  >
-                    <option value="relevance">{intl.formatMessage(sm.sortRelevance)}</option>
-                    <option value="newest">{intl.formatMessage(sm.sortNewest)}</option>
-                  </Select>
+                    options={[
+                      { value: 'relevance', label: intl.formatMessage(sm.sortRelevance) },
+                      { value: 'newest', label: intl.formatMessage(sm.sortNewest) },
+                    ]}
+                  />
                 )}
               </Field>
             </div>
@@ -508,26 +513,22 @@ function FilterPanel({
       <Group legend={intl.formatMessage(sm.date)}>
         <Field label={intl.formatMessage(sm.from)} error={message('from')}>
           {(p) => (
-            <Input
+            <DatePicker
               {...p}
-              type="date"
-              name="from"
               value={draft.from}
-              onChange={(e) => {
-                setDraft((d) => ({ ...d, from: e.target.value }))
+              onChange={(from) => {
+                setDraft((d) => ({ ...d, from }))
               }}
             />
           )}
         </Field>
         <Field label={intl.formatMessage(sm.to)} error={message('to')}>
           {(p) => (
-            <Input
+            <DatePicker
               {...p}
-              type="date"
-              name="to"
               value={draft.to}
-              onChange={(e) => {
-                setDraft((d) => ({ ...d, to: e.target.value }))
+              onChange={(to) => {
+                setDraft((d) => ({ ...d, to }))
               }}
             />
           )}
@@ -579,21 +580,21 @@ function FilterPanel({
         ))}
       </Group>
       <Group legend={intl.formatMessage(sm.origin)}>
-        {(['', ...ORIGINS] as const).map((origin) => (
-          <label key={origin || 'all'} className="flex min-h-8 items-center gap-2 text-sm">
-            <input
-              type="radio"
-              name="origin"
-              value={origin}
-              checked={draft.origin === origin}
-              className="size-4 accent-primary"
-              onChange={() => {
-                setDraft((d) => ({ ...d, origin }))
-              }}
-            />
-            {origin ? intl.formatMessage(originLabels[origin]) : intl.formatMessage(sm.originAll)}
-          </label>
-        ))}
+        <RadioGroup
+          aria-label={intl.formatMessage(sm.origin)}
+          name="origin"
+          value={draft.origin}
+          onValueChange={(origin: '' | Origin) => {
+            setDraft((d) => ({ ...d, origin }))
+          }}
+        >
+          {(['', ...ORIGINS] as const).map((origin) => (
+            <label key={origin || 'all'} className="flex min-h-8 items-center gap-2 text-sm">
+              <RadioGroupItem value={origin} />
+              {origin ? intl.formatMessage(originLabels[origin]) : intl.formatMessage(sm.originAll)}
+            </label>
+          ))}
+        </RadioGroup>
       </Group>
       <Button type="submit">{intl.formatMessage(sm.apply)}</Button>
     </form>
@@ -632,12 +633,7 @@ function CheckRow({
 }) {
   return (
     <label className="flex min-h-8 items-center gap-2 text-sm">
-      <Checkbox
-        checked={checked}
-        onChange={(e) => {
-          onChange(e.target.checked)
-        }}
-      />
+      <Checkbox checked={checked} onCheckedChange={onChange} />
       <span className="min-w-0 break-words">{children}</span>
     </label>
   )

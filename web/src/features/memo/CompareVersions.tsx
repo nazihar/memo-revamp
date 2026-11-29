@@ -5,7 +5,7 @@ import { compareMemoFileVersionsOptions } from '@/api/generated/@tanstack/react-
 import type { VersionText } from '@/api/generated/types.gen'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Select } from '@/components/ui/form-controls'
+import { ComboboxSelect } from '@/components/ui/combobox'
 import { compareTexts, type DiffResult, type DiffSpan } from './version-diff'
 import { TableScroll } from '@/components/page/TableScroll'
 
@@ -13,6 +13,8 @@ const m = defineMessages({
   title: { id: 'memo.compare.title', defaultMessage: 'Compare versions' },
   from: { id: 'memo.compare.from', defaultMessage: 'Older version' },
   to: { id: 'memo.compare.to', defaultMessage: 'Newer version' },
+  searchVersions: { id: 'memo.compare.search', defaultMessage: 'Search versions' },
+  noVersions: { id: 'memo.compare.none', defaultMessage: 'No versions found.' },
   working: { id: 'memo.compare.working', defaultMessage: 'Comparing…' },
   noText: {
     id: 'memo.compare.noText',
@@ -123,36 +125,30 @@ export function CompareVersions({
       <div className="flex flex-wrap gap-4">
         <Field label={intl.formatMessage(m.from)} className="w-40">
           {(p) => (
-            <Select
+            <ComboboxSelect
               {...p}
-              value={from}
-              onChange={(e) => {
-                setFrom(Number(e.target.value))
+              value={String(from)}
+              onValueChange={(next) => {
+                if (next) setFrom(Number(next))
               }}
-            >
-              {numbers.map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </Select>
+              options={numbers.map((n) => ({ value: String(n), label: String(n) }))}
+              searchLabel={intl.formatMessage(m.searchVersions)}
+              emptyText={intl.formatMessage(m.noVersions)}
+            />
           )}
         </Field>
         <Field label={intl.formatMessage(m.to)} className="w-40">
           {(p) => (
-            <Select
+            <ComboboxSelect
               {...p}
-              value={to}
-              onChange={(e) => {
-                setTo(Number(e.target.value))
+              value={String(to)}
+              onValueChange={(next) => {
+                if (next) setTo(Number(next))
               }}
-            >
-              {numbers.map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </Select>
+              options={numbers.map((n) => ({ value: String(n), label: String(n) }))}
+              searchLabel={intl.formatMessage(m.searchVersions)}
+              emptyText={intl.formatMessage(m.noVersions)}
+            />
           )}
         </Field>
       </div>

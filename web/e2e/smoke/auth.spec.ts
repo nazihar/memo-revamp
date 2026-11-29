@@ -58,7 +58,7 @@ test.describe('as a tenant admin', () => {
     await enterCode(inviteePage, key, 'Code from the app', 'Turn on two-step sign-in')
     await expect(inviteePage.getByRole('heading', { level: 1, name: 'Save your recovery codes' })).toBeVisible()
     await expect(inviteePage.getByRole('list', { name: 'Recovery codes' }).getByRole('listitem')).toHaveCount(10)
-    await inviteePage.getByLabel('I have saved my recovery codes').check()
+    await inviteePage.getByRole('checkbox', { name: 'I have saved my recovery codes' }).check()
     await inviteePage.getByRole('button', { name: 'Continue' }).click()
     await expect(inviteePage.getByRole('heading', { level: 1, name: `Welcome, ${name}` })).toBeVisible()
 

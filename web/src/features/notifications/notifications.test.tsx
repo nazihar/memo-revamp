@@ -95,7 +95,7 @@ describe('notification settings', () => {
     const { container } = renderRoute('/me/notifications')
 
     const securityEmail = await screen.findByRole('checkbox', { name: 'Security: Email' }, { timeout: 5000 })
-    expect(securityEmail).toBeDisabled()
+    expect(securityEmail).toHaveAttribute('aria-disabled', 'true')
     expect(securityEmail).toBeChecked()
     await expectNoA11yViolations(container)
 

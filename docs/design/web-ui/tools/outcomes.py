@@ -302,6 +302,9 @@ def d_edit(phone):
                       F('Level', sel(['Confidential', 'Strictly confidential'], phone, 0), phone, hint='An action is never below its source’s level. A higher level keeps it from people not cleared for it.'),
                       F('Why it changes', area('', phone, rows=2), phone, req=True, hint='Kept on the action’s timeline. The owner and the people involved see it.', err=('edit_why', 'Give a reason.'))])
 ACTION_DIALOGS = {
+    'send': dict(title='Send the action to its owner', lead='It gets its reference, and Farhana Rahman is told by email, without its title.', body=lambda phone: '<strong style="font-size: 14px; font-weight: 600">Re-run the stress test on the agro portfolio</strong>', ok='Send',
+                 refuse='Choose who owns the action. Choose when it is due.', toast='Sent to the owner as MCC A14/2026.'),
+    'discard': dict(title='Discard the draft action', lead='A discarded draft is kept in the record, never numbered and never sent.', body=lambda phone: F('Why', area('', phone, rows=2), phone, opt=True), ok='Discard the draft', danger=True, toast='The draft was discarded.'),
     'update': dict(title='Post an update', lead='', body=d_update, ok='Post the update', wide=True, req=['text'], toast='Your update was posted.'),
     'newDate': dict(title='Ask for a new date', lead='The committee secretary will be asked to agree. Until then the date stays 19 November 2026.', body=d_new_date, ok='Ask for this date', req=['date', 'why'], refuse='A new date was asked for already. Wait for the answer.', toast='Your request was sent. The date stays the same until it is agreed.'),
     'changeDate': dict(title='Change the date', lead='The date changes at once. The owner and the people involved are told, and its reminders move with it.', body=d_change_date, ok='Change the date', req=['date', 'why'], toast='The due date was changed.'),
@@ -325,16 +328,16 @@ TL = [  # condition, date, headline, text, file
     ('s.started', '17 Nov 2026', 'Farhana Rahman raised a follow-up memo: memo RSK/2026/0047', '', ''),
     ('s.started', '17 Nov 2026', 'Update from Farhana Rahman · On track', 'The rice and jute scenarios are set up; the run finishes on Thursday.', ''),
     ('s.started', '17 Nov 2026', 'Farhana Rahman started work on it', '', ''),
-    (None, '16 Nov 2026', 'Sent to its owner by Nasrin Akter, due 19 Nov 2026', '', ''),
+    ('c.issued', '16 Nov 2026', 'Sent to its owner by Nasrin Akter, due 19 Nov 2026', '', ''),
     (None, '16 Nov 2026', 'Drafted by Nasrin Akter', '', ''),
 ]
 def action_page(phone):
-    rags = sec('r.amber', rag('Due soon', 'amber')) + sec('s.donePending', rag('Done, to be verified', 'blue')) + sec('s.closed', rag('Closed', 'grey'))
-    top = (f'<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: {"15px" if phone else "16px"}; color: var(--muted-fg)">MCC A14/2026 · Management Credit Committee</span>{rags}</div>'
+    rags = sec('s.draft', rag('Draft', 'draft')) + sec('r.amber', rag('Due soon', 'amber')) + sec('s.donePending', rag('Done, to be verified', 'blue')) + sec('s.closed', rag('Closed', 'grey'))
+    top = (f'<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: {"15px" if phone else "16px"}; color: var(--muted-fg)">' + sec('s.draft', 'Draft action') + sec('c.issued', 'MCC A14/2026') + ' · Management Credit Committee</span>{rags}</div>'
            + f'<h1 style="margin: 0; font-size: {"20px" if phone else "24px"}; line-height: 1.3; font-weight: 600">Re-run the stress test on the agro portfolio</h1>' + f'<span>{badge("High priority", "warn")}</span>')
     due = ('19 November 2026' + sec('c.request', '<span style="display: flex; flex-direction: column; gap: 2px; margin-top: 4px"><span>New date requested: 26 November 2026. Until it is agreed, the action stays due 19 November 2026.</span>'
                                     + muted('Asked by Farhana Rahman: “The October loan data closes on 23 November.”', 13) + '</span>'))
-    where = (sec('s.open', 'Not started') + sec('s.inProgress', 'In progress') + sec('s.donePending', 'Done, waiting to be verified') + sec('s.closed', 'Closed<br>Closed on 23 November 2026.'))
+    where = (sec('s.draft', 'Draft') + sec('s.open', 'Not started') + sec('s.inProgress', 'In progress') + sec('s.donePending', 'Done, waiting to be verified') + sec('s.closed', 'Closed<br>Closed on 23 November 2026.'))
     facts = dl([('Owner', 'Farhana Rahman'), ('Also', 'Tanvir Ahmed'), ('Due', due), ('From', 'Chair’s instruction of 6 November'),
                 ('What the committee asked', '“Re-run the stress test with a 30% fall in rice and jute prices and bring the result to MCC 13/2026.”'),
                 ('Details', 'Use the October portfolio. Show the effect on the cover of the ten largest agro borrowers.'), ('Where it stands', where)], phone).replace('140px 1fr', '200px 1fr')
@@ -347,13 +350,13 @@ def action_page(phone):
            + sec('c.ownerDone', f'<div style="display: flex; flex-wrap: wrap; gap: 8px">{B("Link an existing memo", "op.link")}</div>')
            + sec('c.verifier', f'<div style="display: flex; flex-wrap: wrap; gap: 8px">{B("Link an existing memo", "op.link")}{B("Verify", "op.verify", "primary")}</div>')
            + sec('c.nothing', '<span style="font-size: 15px">There is nothing for you to do on this action.</span>') + '</section>')
-    officer_btns = (sec('c.request', B('Answer the date request', 'op.answer')) + sec('c.underway', B('Edit', 'op.edit') + B('Record an update for the owner', 'op.record') + B('Change the owner', 'op.changeOwner') + B('Change the date', 'op.changeDate') + B('Set the colour', 'op.colour') + B('Keep out of the next report', 'op.keepOut') + B('Cancel the action', 'op.cancel'))
+    officer_btns = (sec('s.draft', B('Send to the owner', 'op.send', 'primary') + B('Edit', 'op.edit') + B('Discard the draft', 'op.discard')) + sec('c.request', B('Answer the date request', 'op.answer')) + sec('c.underway', B('Edit', 'op.edit') + B('Record an update for the owner', 'op.record') + B('Change the owner', 'op.changeOwner') + B('Change the date', 'op.changeDate') + B('Set the colour', 'op.colour') + B('Keep out of the next report', 'op.keepOut') + B('Cancel the action', 'op.cancel'))
                     + sec('s.donePending', B('Change the owner', 'op.changeOwner') + B('Cancel the action', 'op.cancel')) + sec('s.closed', B('Reopen', 'op.reopen')))
     officers = sec('v.secretary', '<section style="display: flex; flex-direction: column; gap: 10px">' + h2('For the committee’s officers') + f'<div style="display: flex; flex-wrap: wrap; gap: 8px">{officer_btns}</div></section>')
     memo_row = (f'<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px">{svg(I["file"], 14)}'
                 + f'<a href="Memo{P(phone)}.dc.html" style="font-size: 14px; font-weight: 500; color: var(--fg)">RSK/2026/0047 — Agro portfolio stress test, November 2026</a>'
                 + sec('s.inProgress', badge('In review', 'warn')) + sec('s.doneOrLater', badge('Approved', 'ok')) + muted('Raised from this action', 12) + '</li>')
-    memos = ('<section style="display: flex; flex-direction: column; gap: 8px">' + h2('Follow-up memos') + sec('s.open', muted('No memo follows up this action yet.', 14))
+    memos = ('<section style="display: flex; flex-direction: column; gap: 8px">' + h2('Follow-up memos') + sec('c.noMemo', muted('No memo follows up this action yet.', 14))
              + sec('s.started', f'<ul style="list-style: none; margin: 0; padding: 0">{memo_row}</ul>') + '</section>')
     tl = ''
     for cond, date, head_, text, f in TL:
@@ -362,21 +365,23 @@ def action_page(phone):
               + (f'<span style="display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px">{svg(I["file"], 13)}{f}</span>' if f else '') + '</span></li>')
         tl += sec(cond, li) if cond else li
     timeline = '<section style="display: flex; flex-direction: column">' + h2('Timeline') + f'<ol style="list-style: none; margin: 8px 0 0; padding: 0">{tl}</ol></section>'
-    return f'<div style="display: flex; flex-direction: column; gap: 16px; max-width: 900px">{top}{facts}{ann}{can}{officers}{memos}{timeline}</div>'
+    gone = empty('This action is not there, or it is not yours to see.', phone)
+    return f'<div style="display: flex; flex-direction: column; gap: 16px; max-width: 900px">' + sec('c.visible', f'{top}{facts}{ann}{can}{officers}{memos}{timeline}') + sec('c.gone', gone) + '</div>'
 ACTION_JS = r"""
     const viewer = this.props.viewer || 'owner';
     const v = { owner: viewer === 'owner', secretary: viewer === 'secretary', member: viewer === 'member' };
-    const sk = this.props.state || 'open'; const s = {}; ['open', 'inProgress', 'donePending', 'closed'].forEach((k) => { s[k] = k === sk; });
-    s.started = !s.open; s.doneOrLater = s.donePending || s.closed;
+    const sk = this.props.state || 'open'; const s = {}; ['draft', 'open', 'inProgress', 'donePending', 'closed'].forEach((k) => { s[k] = k === sk; });
+    s.started = !s.open && !s.draft; s.doneOrLater = s.donePending || s.closed;
     const underway = s.open || s.inProgress; const request = !!this.props.dateRequest && underway;
     const c = { request: request, underway: underway, canAsk: !request, ownerUnderway: v.owner && underway, ownerDone: v.owner && s.donePending, verifier: v.secretary && s.donePending,
       nothing: v.member || (v.owner && s.closed) };
     c.canSection = c.ownerUnderway || c.ownerDone || c.verifier || c.nothing;
+    c.issued = !s.draft; c.noMemo = s.open || s.draft; c.gone = s.draft && !v.secretary; c.visible = !c.gone;
     const r = { amber: underway };
 """ + dialogs_js(ACTION_DIALOGS) + r"""    const vals = Object.assign(base, { v: v, s: s, c: c, r: r, announce: !!st.announce, announceText: st.announce || '',
       started: () => this.setState({ announce: 'The action now shows as in progress.' }), noop: () => {}, dg: dg, op: op, sb: sb, al: al, fe: fe, ro: false });
 """
-ACTION_PROPS = ('"viewer":{"editor":"enum","options":["owner","secretary","member"],"default":"owner"},"state":{"editor":"enum","options":["open","inProgress","donePending","closed"],"default":"open"},'
+ACTION_PROPS = ('"viewer":{"editor":"enum","options":["owner","secretary","member"],"default":"owner"},"state":{"editor":"enum","options":["draft","open","inProgress","donePending","closed"],"default":"open"},'
                 '"dateRequest":{"editor":"boolean","default":false},' + dlg_props(ACTION_DIALOGS))
 BOARDS.append(('Action', 'MCC A14/2026', action_page, ACTION_DIALOGS, ACTION_PROPS, ACTION_JS, 1500, 'Committees', 'Committees'))
 
@@ -393,7 +398,7 @@ d['notes']['outcomesNote']['text'] = (
     '• Decisions register: `viewer` (member; oversight, who may export), `results` (list, no match, nothing yet, refused), `moreFilters`. Restricted rows show their number only. Like the app, the registers use words, not colours.\n'
     '• Declarations register, in the administrator’s shell: `viewer` (an administrator reads it, as do secretaries, chairs and oversight; a member is refused, as the app does) and `empty`.\n'
     '• Action taken report: `viewer` (member; secretary, who closes what the committee agreed). Built when the agenda is published; it never changes.\n'
-    '• Action: `viewer` (owner, secretary, member), `state` (not started, in progress, done to be verified, closed) and `dateRequest`. Buttons show by who may act; the officers’ buttons are their own section. After a change, a status line says what happened.\n'
+    '• Action: `viewer` (owner, secretary, member), `state` (a draft only officers see, not started, in progress, done to be verified, closed) and `dateRequest`. Buttons show by who may act; the officers’ buttons are their own section. After a change, a status line says what happened.\n'
     '• Every dialog is on the board’s `dialog` tweak, with `error`.\n'
     '• API: nothing new.')
 c.write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')))

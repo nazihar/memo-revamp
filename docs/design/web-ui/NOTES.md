@@ -261,3 +261,13 @@ On the Committees canvas page, at the bottom, in the administrator's shell (Arif
 - Home's My meetings shows the next three meetings, as the app does: MCC 12/2026, ALCO 11/2026 and BRC 6/2026, matching My meetings and My committees.
 - The committee page's "Schedule a meeting" opens "New meeting of Management Credit Committee" (Save as draft or Schedule) and "New action" opens "New action for the Management Credit Committee" (Save as draft or Save and send to the owner).
 - Pages only administrators, officers or oversight read use the administrator's shell (Committee types, the declarations register); pages members read use Farhana's. Boards whose `viewer` tweak shows a secretary or chair keep Farhana's sidebar, as noted on each page.
+
+## Last round on the committee pages
+
+- The document viewer (`DocViewer`): one full-screen viewer for a paper of the agenda ("Back to the agenda"), a reader's copy of the draft minutes (DRAFT on every page), the approved record, and the minutes template with a sample meeting; each use has its own words for opening, being made, not available and failing. Papers have no download, as in the app. The meeting's paper buttons, the minutes' Read buttons and the template preview open it.
+- The meeting page: the chair (late papers for you to decide; the Declarations tab with Decide…), a guest, a reader who is not attending (how only: "The place and the link are shown to the people attending."), online and hybrid meetings with "Join the meeting", a declaration waiting for the chair, and a secretary who declared an interest (the decision panel says another secretary records it). New dialogs: My declaration, the chair's ruling, Record the chair's decision, Record a declaration, Withdraw a declaration, Correct an entry, Mark everyone who said yes as present, Correct the decision and its History.
+- The agenda builder: `recused` shows item 6 as the app shows it to a secretary who declared an interest (no handle, no menu).
+- An action as a draft: "Draft action", the dashed Draft pill, Send to the owner, Edit and Discard the draft for officers; the owner and members get "This action is not there, or it is not yours to see."
+- The committee type: an uploaded minutes template with "Problems to fix in Word before the version is submitted" and "Worth changing".
+- The committee page's meeting row menus open the meeting's own dialogs (Edit settings, Reschedule, Start, Cancel; for the draft MCC 13/2026, Change the date and time, Schedule, Discard).
+- Design rules section 11: committees, meetings and minutes (who is looking, colour never alone, the meeting page reads like paper, numbers as sentences, records keep their history, dialogs and sheets).

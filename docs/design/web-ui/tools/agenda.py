@@ -131,8 +131,14 @@ def item_row(it, phone):
             + f'<span>{fl}</span>' + lock + (timing if phone else '') + '</span>')
     numc = f'<span style="width: {"30px" if not sub else "36px"}; flex-shrink: 0; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums">{num}</span>'
     right = '' if phone else f'<span style="flex-shrink: 0; text-align: right">{timing}</span>'
-    return (f'<li style="display: flex; align-items: flex-start; gap: 8px; padding: 10px {"0" if phone else "12px"} 10px {"24px" if sub else ("0" if phone else "12px")}; border-top: 1px solid var(--hover)">'
+    row_ = (f'<li style="display: flex; align-items: flex-start; gap: 8px; padding: 10px {"0" if phone else "12px"} 10px {"24px" if sub else ("0" if phone else "12px")}; border-top: 1px solid var(--hover)">'
             + handle + numc + main + right + menu + '</li>')
+    if num != '6': return row_
+    # an officer who declared an interest: no handle (its space kept), no menu, the item's own words
+    recused = (f'<li style="display: flex; align-items: flex-start; gap: 8px; padding: 10px {"0" if phone else "12px"}; border-top: 1px solid var(--hover)"><span aria-hidden="true" style="width: {"32px" if phone else "24px"}; flex-shrink: 0"></span>{numc}'
+               + f'<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 14px"><strong style="font-weight: 600">{title}</strong> <span style="color: var(--muted-fg)">{purpose}</span></span>'
+               + muted('You declared an interest. Another secretary or an administrator handles this item.', 13) + '</span>' + ('' if phone else f'<span style="flex-shrink: 0">{timing}</span>') + '</li>')
+    return sec('c.notRecused', row_) + sec('c.recused', recused)
 def agenda_list(phone):
     out = ''
     for i, (title, consent, members, lands, items) in enumerate(AGENDA):
@@ -209,14 +215,15 @@ AGENDA_JS = r"""
     const editable = v.secretary && (s.waitingChair || s.published); const canAdd = v.secretary && (editable || s.inProgress);
     const late = !!this.props.late;
     const c = { editable: editable, canAdd: canAdd, addOnly: canAdd && !editable, canPublish: v.secretary && (s.published || s.inProgress), canPublishFirst: v.secretary && s.waitingChair,
-      chairPanel: v.chair || s.published, chairWaiting: v.chair && s.waitingChair, chairNotWaiting: !(v.chair && s.waitingChair) };
+      chairPanel: v.chair || s.published, chairWaiting: v.chair && s.waitingChair, chairNotWaiting: !(v.chair && s.waitingChair), recused: v.secretary && !!this.props.recused };
+    c.notRecused = !c.recused;
 """ + menus_js(MENU_IDS) + dialogs_js(AGENDA_DIALOGS) + r"""    const noop = () => this.setState({ menu: '' });
     const vals = Object.assign(base, { v: v, s: s, c: c, lateOn: late && !st.lateDone, sentOk: !!st.sent, sent: () => this.setState({ sent: true }),
       agreeLate: () => this.setState({ lateDone: true, toast: 'Watch list addendum: Padma Textiles is agreed and will be published as a late paper.' }),
       mo: mo, mt: mt, dg: dg, op: op, sb: sb, al: al, fe: fe, noop: noop, ro: false });
 """
 AGENDA_PROPS = ('"viewer":{"editor":"enum","options":["secretary","chair"],"default":"secretary"},"stage":{"editor":"enum","options":["new","waitingChair","published","inProgress","held"],"default":"published"},'
-                '"late":{"editor":"boolean","default":false},' + dlg_props(AGENDA_DIALOGS))
+                '"late":{"editor":"boolean","default":false},"recused":{"editor":"boolean","default":false},' + dlg_props(AGENDA_DIALOGS))
 
 for phone in (False, True):
     sfx = PH_SUFFIX(phone)

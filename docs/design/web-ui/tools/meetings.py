@@ -103,6 +103,41 @@ def d_action_form(phone):
                       owner, F('Also involved', picker('', phone, 'Find a person to add'), phone, opt=True, hint='Up to 5 people. They can post updates; only the owner marks it as done.'),
                       due, radios('Priority', 'af-pri', ['Normal', 'High'], 0, phone),
                       F('Level', sel(['As its source (the item or the meeting)', 'Confidential', 'Strictly confidential'], phone, 0), phone, hint='An action is never below its source’s level. A higher level keeps it from people not cleared for it.')])
+def d_bulk(phone): return ''
+def d_correct_entry(phone):
+    return '\n'.join([F('Entry', sel(['Arrived in person at 09:10, during item 2', 'Sent apologies (from their reply)'], phone, 0), phone),
+                      F('What is wrong?', area('', phone, rows=3), phone, req=True, hint='For example “Karim Reza arrived at 10:20, during item 2”. At most 500 characters.', err=('correctEntry_what', 'Say why the register is corrected.')),
+                      check('Record the right entry now', True, phone),
+                      radios('Entry', 'ce-kind', ['Arrived', 'Left', 'Apologies', 'Absent'], 0, phone),
+                      F('At', inp('09:20', phone, typ='time'), phone, hint='On the meeting’s clock, during the meeting.')])
+def d_correct_decision(phone):
+    return '\n'.join([radios('Decision', 'cd-out', ['Sanctioned', 'Sanctioned with conditions', 'Declined', 'Deferred', 'Sent back', 'Noted'], 1, phone),
+                      F('Resolution (as it will be minuted)', area('The working capital line of BDT 250,000,000 is renewed for 12 months, on these conditions:', phone, rows=3), phone, req=True),
+                      F('Why are you correcting it?', area('', phone, rows=2), phone, req=True, err=('correctDecision_why', 'Give a reason.')),
+                      note('The minutes are with the chair or the members. Correcting this decision sends them back to the draft.')])
+def d_decision_history(phone):
+    li = lambda a, b: f'<li style="display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-top: 1px solid var(--hover)"><span style="font-size: 14px">{a}</span>{muted(b, 12)}</li>'
+    return '<ul style="list-style: none; margin: 0; padding: 0">' + li('Decision: Sanctioned with conditions', 'Corrected 18 Nov, 14:05 by Nasrin Akter: The second condition is quarterly, not monthly.') + li('Decision: Sanctioned with conditions', 'Recorded 18 Nov, 10:20 by Nasrin Akter') + '</ul>'
+def d_my_declaration(phone):
+    return '\n'.join(['<span style="font-size: 14px">Declared on 13 Nov 2026, by you in the app.</span>', '<span style="font-size: 14px">“My brother-in-law is a director of Jamuna Steel Mills.”</span>',
+                      '<strong style="font-size: 14px; font-weight: 600">You chose: I will leave the room for this item.</strong>',
+                      f'<div style="display: flex; flex-wrap: wrap; gap: 8px">{btn("Ask the chair to decide instead", "noop", phone)}{btn("Withdraw this declaration…", "op.withdrawDecl", phone, "danger")}</div>'])
+def d_ruling(phone):
+    return '\n'.join(['<div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; background: var(--subtle); font-size: 14px"><strong style="font-weight: 600">Mahmud Karim, item 5</strong>'
+                      '<span>“My son works in the treasury team of Meghna Agro Industries.”</span><span>Declared on 17 Nov 2026.</span><span>Mahmud Karim asks whether they may take part. Until you decide, the papers are withheld from them.</span></div>',
+                      F('Note', area('', phone, rows=2), phone, opt=True)])
+def d_record_ruling(phone):
+    return '\n'.join(['<span style="font-size: 14px">The decision is Abdul Kader’s.</span>', radios('The decision', 'rr-dec', ['They may take part', 'They should leave the room'], 0, phone),
+                      radios('How it was given', 'rr-how', ['At the meeting', 'In person', 'By email', 'By phone'], 2, phone), F('Note', area('', phone, rows=2), phone, opt=True)])
+def d_record_decl(phone):
+    return '\n'.join([F('Member', sel(['Choose who made it', 'Abdul Kader', 'Farhana Rahman', 'Karim Reza', 'Mahmud Karim', 'Rashed Khan', 'Shirin Akter', 'Tasnim Ahmed'], phone, 0), phone, req=True, err=('recordDecl_member', 'Please choose who made the declaration.')),
+                      F('Item', sel(['Choose the item', '5 Credit line renewal for Meghna Agro', '5.1 Security cover after the revaluation', '6 Restructuring: Jamuna Steel Mills'], phone, 0), phone, req=True, err=('recordDecl_item', 'Please choose the item.')),
+                      F('Their interest', area('', phone, rows=3), phone, req=True, err=('recordDecl_nature', 'Please say what their interest is.')),
+                      radios('How it was made', 'rd-how', ['At the meeting', 'In person', 'By email', 'By phone'], 0, phone),
+                      F('Note', inp('', phone), phone, opt=True, hint='For example: email of 8 December.'),
+                      radios('What they will do', 'rd-do', ['Leave the room for this item', 'Ask the chair to decide'], 0, phone)])
+def d_withdraw_decl(phone):
+    return F('Why is it being withdrawn?', area('', phone, rows=3), phone, req=True, err=('withdrawDecl_why', 'Give a reason.'))
 MEETING_DIALOGS = {
     'editSettings': dict(title='Settings of MCC 12/2026', lead='', body=settings_fields, ok='Save', wide=True, req=['where']),
     'reschedule': dict(title='Reschedule MCC 12/2026', lead='The members see the new date and time, and the reason is kept in the meeting’s history.', body=lambda phone: times(phone) + REASON_F('reschedule', 'For example “Chair unavailable”.')(phone), ok='Reschedule', wide=True, req=['to', 'reason'], toast='Meeting rescheduled.'),
@@ -124,6 +159,15 @@ MEETING_DIALOGS = {
     'entry': dict(title='At another time — Tasnim Ahmed', lead='For an arrival or a departure you could not record when it happened.', body=d_entry, ok='Record', wide=True, req=['at'], refuse='Give a time during the meeting (from an hour before it starts), not in the future.', toast='Recorded.'),
     'override': dict(title='Record without quorum', lead='This item is not quorate: 2 of 3 needed.', body=d_override, ok='Record without quorum', req=['reason'], refuse='You declared an interest in this item, so you cannot record its decision without a quorum.', toast='The decision is recorded.'),
     'actionForm': dict(title='New action — from this meeting', lead='', body=d_action_form, ok='Save as draft', wide=True, req=['title'], refuse='Actions are raised once the meeting has started, until its minutes are approved.', toast='Saved as a draft.'),
+    'bulk': dict(title='Mark everyone who said yes as present', lead='Mark 1 person present in the way they said (1 in person, 0 online)? You can change anyone afterwards.', body=d_bulk, ok='Mark 1 person present', toast='1 person is marked present.'),
+    'correctEntry': dict(title='Correct an entry for Karim Reza', lead='The wrong entry stays in the history, struck through, with who corrected it, when and why.', body=d_correct_entry, ok='Record the correction', wide=True, req=['what'], refuse='Karim Reza’s attendance was changed meanwhile, perhaps by another secretary. It is shown as it is now: try again.', toast='The entry is corrected.'),
+    'correctDecision': dict(title='Correct the decision on item 5', lead='', body=d_correct_decision, ok='Correct the decision', wide=True, req=['why'], refuse='The minutes of this meeting are approved: its decisions can no longer be changed.', toast='The decision is corrected.'),
+    'decisionHistory': dict(title='History of the decision on item 5', lead='', body=d_decision_history, ok='Close', solo=True),
+    'myDeclaration': dict(title='Your declaration — 6 Restructuring: Jamuna Steel Mills', lead='As Shirin Akter sees it.', body=d_my_declaration, ok='Close', solo=True, wide=True),
+    'ruling': dict(title='A declaration for 18 November — your decision is needed', lead='', body=d_ruling, ok='They may take part', second=('They should leave the room', 'noop'), wide=True, refuse='Nobody decides on their own declaration. When the chair declared, the vice-chair decides.', toast='Mahmud Karim may take part. They have been told.'),
+    'recordRuling': dict(title='Record the chair’s decision — Mahmud Karim, item 5', lead='For a decision the chair gave by email, by phone or in person. It is recorded as theirs, with your name as the one who entered it.', body=d_record_ruling, ok='Record', wide=True, toast='Recorded. Mahmud Karim has been told.'),
+    'recordDecl': dict(title='Record a declaration of interest', lead='For a declaration someone made to you: at the meeting, in person, by email or by phone. They will be told that it was recorded.', body=d_record_decl, ok='Record', wide=True, req=['member', 'item', 'nature'], refuse='This person already has a declaration on this item. Find it in the list to change or withdraw it.', toast='Recorded. Mahmud Karim has been told.'),
+    'withdrawDecl': dict(title='Withdraw Shirin Akter’s declaration — item 6?', lead='Shirin Akter, the secretaries and the chair will be told, and the withdrawal will be in the minutes.', body=d_withdraw_decl, ok='Withdraw', danger=True, req=['why'], toast='Shirin Akter’s declaration has been withdrawn. They have been told.'),
     'consent': dict(title='Decide the consent items together', lead='', body=d_consent, ok='Decide together', refuse='Every item in this section already has a decision or was lifted for discussion.', toast='The consent items are decided.'),
 }
 
@@ -135,7 +179,7 @@ MENUS = {'draft': [('Edit settings…', 'op.editSettings', False), ('Change the 
 
 def will_you_attend(phone):
     ans = lambda pressed=None: (f'<div style="display: flex; {"flex-direction: column; align-items: stretch" if phone else "flex-wrap: wrap"}; gap: 8px">'
-                                + big_btn('Yes, in person', 'saidYes', 'outline', 'check', pressed) + big_btn('No, I send my apologies', 'op.apologies', 'outline') + '</div>')
+                                + sec('m.inPersonAnswer', big_btn('Yes, in person', 'saidYes', 'outline', 'check', pressed)) + sec('m.onlineAnswer', big_btn('Yes, online', 'saidYes', 'outline', 'check', pressed)) + big_btn('No, I send my apologies', 'op.apologies', 'outline') + '</div>')
     answered = (f'<span style="{BIG(phone)}">' + ok_line('You said: Yes, in person (12 Nov, 10:14)') + '</span>'
                 + f'<div>{btn("Change my answer", "noop", phone)}</div>'
                 + F('A note for the secretary', area('', phone, rows=2), phone, opt=True, hint='For example “I will join after 11:00”. At most 300 characters.'))
@@ -179,9 +223,9 @@ def reader_item(it, phone):
                                 f'<span style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500">{svg(I["list"], 16)}Action taken report (as published on 17 November)</span>'
                                 + muted('1 proposed to close · 1 overdue · 4 open · 1 closed since the last meeting · 1 cancelled since the last meeting', 13)
                                 + f'<div>{btn("Open the report", None, phone, href="ActionReport" + PH_SUFFIX(phone) + ".dc.html")}</div></div>')
-    if num == '2': facts.append('<span style="display: flex; flex-direction: column; gap: 2px; font-size: 14px"><span style="font-weight: 500">Declarations made so far</span><span>Shirin Akter — will leave the room for item 6</span></span>')
+    if num == '2': facts.append('<span style="display: flex; flex-direction: column; gap: 2px; font-size: 14px"><span style="font-weight: 500">Declarations made so far</span>' + sec('ruling', '<span>Mahmud Karim — has asked the chair to decide on item 5</span>') + '<span>Shirin Akter — will leave the room for item 6</span></span>')
     if papers:
-        pb = ''.join(f'<span style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px">{btn(f"{t} · {p} pages", "noop", phone, "outline", "file")}' + (f'<span style="font-size: 13px; color: var(--ok-fg)">✓ Opened</span>' if i == 0 and num == '6' else '') + '</span>' for i, (t, p) in enumerate(papers))
+        pb = ''.join(f'<span style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px">{btn(f"{t} · {p} pages", None, phone, "outline", "file", href="DocViewer" + PH_SUFFIX(phone) + ".dc.html")}' + (f'<span style="font-size: 13px; color: var(--ok-fg)">✓ Opened</span>' if i == 0 and num == '6' else '') + '</span>' for i, (t, p) in enumerate(papers))
         facts.append(f'<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 6px">{pb}</div>')
     if num in ('5', '5.1'): facts.append(f'<span>{badge("Changed: added", "warn")}</span>')
     if num == '6': facts.append(f'<span>{badge("Changed: moved (was item 5)", "warn")}</span>')
@@ -221,12 +265,12 @@ ATT = [  # name, role, state line, extra line, buttons, alternate row
     ('Mahmud Karim', 'Member', 'In person since 09:00', '', ['Left'], False),
     ('Nasrin Akter', 'Secretary', 'In person since 08:50', '', ['Left'], False),
     ('Tasnim Ahmed', 'Standing invitee', 'Expected', '', ['In person', 'Apologies', 'Absent'], False),
-    ('Rashed Khan', 'Observer', 'In person since 09:00', '', ['Left'], False),
+    ('Rashed Khan', 'Observer', 'Expected', '', ['In person', 'Apologies', 'Absent'], False),
 ]
 ATT_OTHERS = [('Imran Hossain', 'In attendance', 'In person since 09:24', '', ['Left'], False)]
 def att_menu(name, state, phone):
-    items = ([('Arrived at another time…', 'op.entry', False)] if state == 'Expected' else [('Left at another time…', 'op.entry', False), ('Changed to online', 'noop', False)])
-    items_held = [('Record a missed entry…', 'op.entry', False), ('Correct an entry…', 'noop', False)]
+    items = ([('Arrived at another time…', 'op.entry', False)] if state == 'Expected' else [('Left at another time…', 'op.entry', False), ('Changed to online', 'noop', False), ('Correct an entry…', 'op.correctEntry', False)])
+    items_held = [('Record a missed entry…', 'op.entry', False), ('Correct an entry…', 'op.correctEntry', False)]
     mid = 'a_' + name.split()[0].lower()
     return sec('s.inProgress', row_menu(mid, f'More for {name}', items, phone)) + sec('s.held', row_menu(mid + 'H', f'More for {name}', items_held, phone))
 def att_rows(rows, phone):
@@ -241,13 +285,17 @@ def att_rows(rows, phone):
 def t_attendance(phone):
     head = row(h2('Attendance — MCC 12/2026', '; font-size: 18px'), sec('s.inProgress', f'<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span style="font-size: 14px">Now: item 5 Credit line renewal for Meghna Agro</span>{btn("Change the item", "noop", phone, "outline", "chev")}</span>'))
     hint = sec('s.held', muted('The meeting is over: what you record now corrects the register, with a reason, until the minutes are approved.', 14))
-    counts = muted('8 in person · 0 online · 1 apology · 1 expected · 0 left · 0 absent', 14)
+    counts = muted('7 in person · 0 online · 1 apology · 2 expected · 0 left · 0 absent', 14)
+    bulk = sec('s.inProgress', f'<div>{btn("Mark everyone who said yes as present (1)", "op.bulk", True, "primary", "check")}</div>')
     def grp(title, rows):
         r = att_rows(rows, phone)
         lst = plist(title, r) if phone else table(title, [('Name', '', False), ('Role', '200px', False), ('Attendance', '', False), ('Actions', '230px', True)], r, 900)
         return f'<h3 style="margin: 4px 0 0; font-size: 15px; font-weight: 600">{title}</h3>' + lst
-    hist = btn('History: arrivals, departures and corrections (9)', 'noop', phone, 'ghost', 'chev')
-    return head + hint + counts + grp('Members', ATT) + grp('In attendance', ATT_OTHERS) + f'<div>{hist}</div>'
+    hist = btn('History: arrivals, departures and corrections (9)', 'toggleHist', phone, 'ghost', 'chev')
+    hl = lambda a, b, x='': f'<li style="display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-top: 1px solid var(--hover)"><span style="font-size: 14px">{a}</span>{muted(b, 12)}' + (muted(x, 12) if x else '') + '</li>'
+    hlist = sec('histOpen', '<ol style="list-style: none; margin: 0; padding: 0">' + hl('Imran Hossain: Arrived in person at 09:24, during item 4', 'Recorded by Nasrin Akter at 09:24') + hl('Karim Reza: Arrived in person at 09:10, during item 2', 'Recorded by Nasrin Akter at 09:11')
+                    + hl('Rafiq Chowdhury: Sent apologies (from their reply)', 'Recorded by memo, from the replies at 09:00') + hl('<span style="text-decoration: line-through">Mahmud Karim: Arrived in person at 09:05</span>', 'Recorded by Nasrin Akter at 09:05', 'Voided by Nasrin Akter at 09:06: “Arrived at 09:00, before the opening.”') + '</ol>')
+    return head + hint + counts + bulk + grp('Members', ATT) + grp('In attendance', ATT_OTHERS) + f'<div>{hist}</div>' + hlist
 
 DEC_NAV = [('1', 'Welcome and apologies', 'Noted', True), ('2', 'Declarations of interest', 'Noted', True), ('3', 'Minutes of the last meeting', 'Noted', True), ('4', 'Matters arising and actions', 'Noted', True),
            ('5', 'Credit line renewal for Meghna Agro', None, False), ('6', 'Restructuring: Jamuna Steel Mills', None, False), ('9', 'Any other business', None, False)]
@@ -286,14 +334,16 @@ def t_decisions(phone):
              + f'<span style="font-size: 14px">Resolution sought: “{it[7]}”</span>'
              + sec('q.met', sec('s.inProgress', f'<span style="font-size: 14px">' + ok_line('Quorate for item 5: 5 of 5 voting members present, 3 needed.') + '</span>'))
              + sec('s.inProgress', decision_form(phone))
-             + sec('s.held', decision_text(phone) + f'<div style="display: flex; gap: 8px">{btn("Correct", "noop", phone)}{btn("History", "noop", phone)}</div>'
+             + sec('s.held', decision_text(phone) + f'<div style="display: flex; gap: 8px">{btn("Correct", "op.correctDecision", phone)}{btn("History", "op.decisionHistory", phone)}</div>'
                    + '<div style="display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--hover)"><h3 style="margin: 0; font-size: 14px; font-weight: 600">Actions from this item <span style="font-weight: 400; color: var(--muted-fg)">(2 drafts)</span></h3>'
                    + muted('Restore the security cover of Meghna Agro to 120% · Imran Hossain · by 18 Dec 2026', 13) + muted('Quarterly stock reports for Meghna Agro · Head of Credit (Farhana Rahman) · by 31 Mar 2027', 13)
                    + f'<div style="display: flex; flex-wrap: wrap; gap: 8px">{btn("Add an action", "op.actionForm", phone, "outline", "plus")}{btn("Make this an action", "op.actionForm", phone, aria="Make condition 1 an action")}</div></div>')
              + '<div style="display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--hover)"><label style="font-size: 14px; font-weight: 500">Notes for the minutes (only secretaries see these)</label>'
              + area('Imran Hossain presented the renewal. The chair asked for the revaluation dates; the Chief Risk Officer asked that the stock reports come quarterly.', phone, rows=3)
              + row(muted('Saved as you type. They fill “key points discussed” when the draft minutes are made.', 12), f'<span role="status" style="font-size: 12px; color: var(--muted-fg)">Saved at 10:14</span>') + '</div></section>')
-    return head + f'<div style="display: flex; {"flex-direction: column" if phone else "align-items: flex-start"}; gap: 16px">{nav}{panel}</div>'
+    recused = (f'<section style="flex: 1; min-width: 0; {CARD}; padding: {"14px" if phone else "16px 18px"}; display: flex; flex-direction: column; gap: 12px">' + row(h2('Item 6 — Restructuring: Jamuna Steel Mills'), muted('For decision', 13))
+               + '<div style="padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--subtle); font-size: 14px; color: var(--text-2)">You declared an interest in this item, so you cannot record its decision or read its notes. Another secretary records it.</div></section>')
+    return head + f'<div style="display: flex; {"flex-direction: column" if phone else "align-items: flex-start"}; gap: 16px">{nav}' + sec('c.notRecused', panel) + sec('c.recused', recused) + '</div>'
 
 INV = [  # name, role, reply, how, invitation
     ('Abdul Kader', 'Member', 'Yes, in person', 'in memo', 'Sent 17 Nov, 16:20 (update)'),
@@ -325,9 +375,14 @@ def t_declarations(phone):
     card_ = (f'<section style="{CARD}; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Item 6 Restructuring: Jamuna Steel Mills</h3>'
              + f'<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span style="font-weight: 500">Shirin Akter</span>{badge("Leaving the room", "warn")}</span>'
              + muted('In the app, 13 Nov 2026', 13) + '<span style="font-size: 14px">“My brother-in-law is a director of Jamuna Steel Mills.”</span>'
-             + f'<div>{btn("Withdraw…", "noop", phone, "danger")}</div></section>')
-    foot = row(btn('Record a declaration…', 'noop', phone), f'<a href="Declarations{PH_SUFFIX(phone)}.dc.html" style="font-size: 14px; color: var(--fg)">Register of declarations for this committee</a>', between=False, gap=16)
-    return head + rev + card_ + foot
+             + sec('v.officer', f'<div>{btn("Withdraw…", "op.withdrawDecl", phone, "danger")}</div>') + '</section>')
+    waiting = sec('ruling', f'<section style="{CARD}; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Item 5 Credit line renewal for Meghna Agro</h3>'
+                  + f'<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span style="font-weight: 500">Mahmud Karim</span>{badge("Waiting for a decision", "danger")}</span>'
+                  + muted('In the app, 17 Nov 2026', 13) + '<span style="font-size: 14px">“My son works in the treasury team of Meghna Agro Industries.”</span>'
+                  + sec('v.chair', '<span style="font-size: 14px">Waiting for your decision.</span>' + f'<div>{btn("Decide…", "op.ruling", phone, "primary")}</div>')
+                  + sec('v.officer', '<span style="font-size: 14px">Waiting for Abdul Kader to decide.</span>' + f'<div style="display: flex; flex-wrap: wrap; gap: 8px">{btn("Record the chair’s decision…", "op.recordRuling", phone, "primary")}{btn("Withdraw…", "op.withdrawDecl", phone, "danger")}</div>') + '</section>')
+    foot = row(sec('v.officer', btn('Record a declaration…', 'op.recordDecl', phone)), f'<a href="Declarations{PH_SUFFIX(phone)}.dc.html" style="font-size: 14px; color: var(--fg)">Register of declarations for this committee</a>', between=False, gap=16)
+    return head + rev + waiting + card_ + foot
 
 def meeting_page(phone):
     badges = ''.join(sec('s.' + k, badge(l, tone)) for k, l, tone in STATUS)
@@ -335,11 +390,17 @@ def meeting_page(phone):
     head = title_block(NAME, '', phone, menus, badges, back=('Back to Management Credit Committee', 'Committee' + PH_SUFFIX(phone) + '.dc.html'))
     when = (f'<div style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: {"18px" if phone else "20px"}; font-weight: 600">{WHEN_LONG}</strong><span style="{BIG(phone)}">{TIMES}</span></div>')
     banners = sec('s.cancelled', f'<div role="note" style="padding: 10px 12px; border-radius: 8px; border: 1px solid var(--danger-border, var(--border)); background: var(--danger-bg, var(--subtle)); color: var(--danger-fg); font-size: 14px">Cancelled. Reason: Not enough business.</div>') + sec('s.draft', muted('Only the secretaries and the chair see a draft.', 14))
-    place = dl([('How', 'In person'), ('Where', PLACE)], phone)
+    join = sec('c.join', f'<div>{btn("Join the meeting", None, True, "primary", "external", href="#")}</div>')
+    place = (sec('c.place', sec('m.person', dl([('How', 'In person'), ('Where', PLACE)], phone)) + sec('m.online', dl([('How', 'Online'), ('Joining instructions', 'Meeting ID 482 117 905. The passcode is in the invitation email.')], phone))
+             + sec('m.hybrid', dl([('How', 'Hybrid'), ('Where', PLACE), ('Joining instructions', 'Meeting ID 482 117 905. The passcode is in the invitation email.')], phone)) + join)
+             + sec('v.reader', muted(sec('m.person', 'In person') + sec('m.online', 'Online') + sec('m.hybrid', 'Hybrid') + ' · The place and the link are shown to the people attending.', 14)))
+    late = sec('c.late', box(h2('Late papers for you to decide') + muted('These came in after the paper deadline. The members see them only if you agree.', 13) + '<span style="font-size: 14px">Papers were due on 11 Nov 2026.</span>'
+               + '<div style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; font-weight: 600">Watch list addendum: Padma Textiles, for 7 Watch list movements, October</strong>' + muted('For noting', 13) + '</div>'
+               + f'<div style="display: flex; flex-wrap: wrap; gap: 8px">{btn("Not this meeting", "noop", phone)}{btn("Agree to include it", "agreeLate", phone, "primary")}</div>' + sec('lateAgreed', '<span role="status" style="font-size: 14px; color: var(--ok-fg)">Watch list addendum: Padma Textiles is agreed and will be published as a late paper.</span>'), phone, 'warn'))
     reply = sec('c.replyCard', will_you_attend(phone)) + sec('c.atMeeting', at_the_meeting(phone)) + sec('c.calendarOnly', f'<div style="display: flex; flex-direction: column; gap: 4px"><div>{btn("Add to my calendar", "noop", phone, "outline", "calplus")}</div></div>')
     quorum = sec('c.quorum', quorum_banner(phone))
     minutes = sec('c.minutesCard', box(h2('Minutes') + '<span style="font-size: 14px">The minutes: Draft.</span>' + f'<div>{btn("Open the minutes", None, phone, href="Minutes" + PH_SUFFIX(phone) + ".dc.html")}</div>', phone))
-    tabs = sec('v.officer', tab_strip('Parts of the meeting page', phone))
+    tabs = sec('c.tabs', tab_strip('Parts of the meeting page', phone))
     body = (sec('t.agenda', reader_agenda(phone)) + sec('t.attendance', t_attendance(phone)) + sec('t.decisions', t_decisions(phone))
             + sec('t.replies', t_replies(phone)) + sec('t.declarations', t_declarations(phone)))
     arow = lambda t, src, own: (f'<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--hover)"><span style="{CHIP}{TONES["neutral"]}; border-style: dashed">Draft</span>'
@@ -357,29 +418,38 @@ def meeting_page(phone):
     guests = sec('v.officer', '<section style="display: flex; flex-direction: column; gap: 8px">' + row(h2('Guests'), sec('c.guestsOpen', btn('Add a guest', 'op.addGuest', phone, 'outline', 'userplus'))) + muted('In attendance for the whole meeting, for example the Chief Financial Officer.', 13) + muted('No guests.', 14) + '</section>')
     builder = sec('v.officer', sec('c.builder', '<section style="display: flex; flex-direction: column; gap: 6px">' + f'<div>{btn("Open the agenda builder", None, phone, "outline", "list", href="Agenda" + PH_SUFFIX(phone) + ".dc.html")}</div>' + muted('The draft agenda, the papers ready for it, the chair’s agreement and publishing.', 13) + '</section>'))
     col = f'<div style="display: flex; flex-direction: column; gap: 16px; {"" if phone else "max-width: 1000px"}">'
-    return col + head + when + banners + place + reply + quorum + minutes + tabs + body + acts + facts + guests + builder + '</div>'
+    return col + head + when + banners + place + reply + quorum + late + minutes + tabs + body + acts + facts + guests + builder + '</div>'
 
 MEETING_MENUS = ['mm_' + k for k in MENUS] + ['a_' + n.split()[0].lower() + x for n, *_ in ATT + ATT_OTHERS for x in ('', 'H')] + ['i_' + n.split()[0].lower() for n, *_ in INV]
 MEETING_JS = r"""
     const viewer = st.viewer || this.props.viewer || 'member';
-    const v = { member: viewer === 'member', secretary: viewer === 'secretary' }; v.officer = v.secretary;
+    const v = { member: viewer === 'member', secretary: viewer === 'secretary', chair: viewer === 'chair', guest: viewer === 'guest', reader: viewer === 'reader' }; v.officer = v.secretary;
+    const answers = v.member || v.chair || v.guest;
+    const mk = this.props.mode || 'inPerson'; const m = { person: mk === 'inPerson', online: mk === 'online', hybrid: mk === 'hybrid' }; m.inPersonAnswer = !m.online; m.onlineAnswer = !m.person;
     const sk = this.props.state || 'scheduled'; const s = {}; ['draft', 'scheduled', 'inProgress', 'held', 'cancelled'].forEach((k) => { s[k] = k === sk; });
     const started = s.inProgress || s.held;
     const rk = st.reply || this.props.reply || 'answered'; const r = { answered: rk === 'answered', ask: rk === 'ask', stale: rk === 'stale' };
     const qk = this.props.quorum || 'met'; const q = { met: qk === 'met', lost: qk === 'lost' };
-    const TABDEFS = [['agenda', 'Agenda']].concat(started ? [['attendance', 'Attendance'], ['decisions', 'Decisions']] : []).concat(s.draft ? [] : [['replies', 'Invitations and replies']]).concat(s.cancelled ? [] : [['declarations', 'Declarations']]);
-    const tp = this.props.tab && this.props.tab !== 'auto' ? this.props.tab : ''; let tab = v.officer ? (st.tab || tp || (s.inProgress ? 'attendance' : 'agenda')) : 'agenda'; if (!TABDEFS.some((x) => x[0] === tab)) tab = 'agenda';
+    const TABDEFS = v.officer ? [['agenda', 'Agenda']].concat(started ? [['attendance', 'Attendance'], ['decisions', 'Decisions']] : []).concat(s.draft ? [] : [['replies', 'Invitations and replies']]).concat(s.cancelled ? [] : [['declarations', 'Declarations']])
+      : (v.chair && !s.cancelled ? [['agenda', 'Agenda'], ['declarations', 'Declarations']] : [['agenda', 'Agenda']]);
+    const tp = this.props.tab && this.props.tab !== 'auto' ? this.props.tab : ''; let tab = (v.officer || v.chair) ? (st.tab || tp || (v.officer && s.inProgress ? 'attendance' : 'agenda')) : 'agenda'; if (!TABDEFS.some((x) => x[0] === tab)) tab = 'agenda';
     const t = {}; ['agenda', 'attendance', 'decisions', 'replies', 'declarations'].forEach((id) => { t[id] = id === tab; });
-    const c = { replyCard: v.member && s.scheduled, atMeeting: v.member && s.inProgress, calendarOnly: v.officer && (s.scheduled || s.inProgress), quorum: v.officer && s.inProgress,
-      minutesCard: v.officer && s.held, actions: v.officer && started, guestsOpen: s.draft || s.scheduled || s.inProgress, builder: !s.cancelled };
+    const open = s.draft || s.scheduled || s.inProgress;
+    const c = { replyCard: answers && s.scheduled, atMeeting: answers && s.inProgress, calendarOnly: v.officer && (s.scheduled || s.inProgress), quorum: v.officer && s.inProgress,
+      minutesCard: v.officer && s.held, actions: v.officer && started, guestsOpen: open, builder: !s.cancelled, tabs: TABDEFS.length > 1,
+      place: !v.reader, join: !v.reader && !m.person && open, late: v.chair && !!this.props.late && open,
+      recused: !!this.props.recused, notRecused: !this.props.recused };
 """ + menus_js(MEETING_MENUS) + dialogs_js(MEETING_DIALOGS) + r"""    const noop = () => this.setState({ menu: '' });
     const vals = Object.assign(base, { v: v, s: s, r: r, q: q, t: t, c: c, tabs: mkTabs(TABDEFS, tab, 'tab'),
-      published: !s.draft, canDeclare: (s.scheduled || s.inProgress) && !s.cancelled,
+      m: m, published: !s.draft, canDeclare: (s.scheduled || s.inProgress) && !v.reader, ruling: !!this.props.ruling && (s.scheduled || s.inProgress),
+      histOpen: !!st.hist, toggleHist: () => this.setState({ hist: !st.hist }), lateAgreed: !!st.lateOk, agreeLate: () => this.setState({ lateOk: true }),
       saved: !!st.saved, saidYes: () => this.setState({ reply: 'answered', saved: true }), decided: () => this.setState({ toast: 'The decision is recorded.' }),
       reminded: !!st.reminded, remind: () => this.setState({ reminded: true }), draftsSent: !!st.sent, sentDrafts: () => this.setState({ sent: true }),
       mo: mo, mt: mt, dg: dg, op: op, sb: sb, al: al, fe: fe, noop: noop, ro: false });
 """
-MEETING_PROPS = ('"viewer":{"editor":"enum","options":["member","secretary"],"default":"member"},"state":{"editor":"enum","options":["draft","scheduled","inProgress","held","cancelled"],"default":"scheduled"},'
+MEETING_PROPS = ('"viewer":{"editor":"enum","options":["member","secretary","chair","guest","reader"],"default":"member"},"mode":{"editor":"enum","options":["inPerson","online","hybrid"],"default":"inPerson"},'
+                 '"late":{"editor":"boolean","default":false},"ruling":{"editor":"boolean","default":false},"recused":{"editor":"boolean","default":false},'
+                 '"state":{"editor":"enum","options":["draft","scheduled","inProgress","held","cancelled"],"default":"scheduled"},'
                  '"tab":{"editor":"enum","options":["auto","agenda","attendance","decisions","replies","declarations"],"default":"auto"},"reply":{"editor":"enum","options":["answered","ask","stale"],"default":"answered"},'
                  '"quorum":{"editor":"enum","options":["met","lost"],"default":"met"},' + dlg_props(MEETING_DIALOGS))
 
@@ -422,23 +492,24 @@ MY_JS = r"""
 """
 MY_PROPS = '"reply":{"editor":"enum","options":["ask","answered"],"default":"ask"},"empty":{"editor":"boolean","default":false},' + dlg_props(MY_DIALOGS)
 
-# ================================================================ build
-for phone in (False, True):
-    sfx = PH_SUFFIX(phone)
-    page(f'MyMeetings{sfx}.dc.html', 'My meetings', None, None, phone, my_meetings(phone), all_dialogs(MY_DIALOGS, phone), MY_PROPS, MY_JS, 1300)
-    page(f'Meeting{sfx}.dc.html', NAME, 'Committees', f'Committees{sfx}.dc.html', phone, meeting_page(phone), all_dialogs(MEETING_DIALOGS, phone), MEETING_PROPS, MEETING_JS, 2800)
+# ================================================================ build (only when run: tools/committees.py imports the meeting dialogs)
+if __name__ == '__main__':
+    for phone in (False, True):
+        sfx = PH_SUFFIX(phone)
+        page(f'MyMeetings{sfx}.dc.html', 'My meetings', None, None, phone, my_meetings(phone), all_dialogs(MY_DIALOGS, phone), MY_PROPS, MY_JS, 1300)
+        page(f'Meeting{sfx}.dc.html', NAME, 'Committees', f'Committees{sfx}.dc.html', phone, meeting_page(phone), all_dialogs(MEETING_DIALOGS, phone), MEETING_PROPS, MEETING_JS, 2800)
 
-c = proj / 'canvas.json'; d = json.loads(c.read_text())
-ROWS = [('MyMeetings', 'My meetings', 1300, 'mtMineTitle'), ('Meeting', 'A meeting: MCC 12/2026', 2800, 'mtPageTitle')]
-y = canvas_rows(d, 'committees', ROWS, 5600)
-d['notes'].setdefault('meetingsNote', {'page': 'committees', 'x': 2030, 'y': 5600, 'w': 620, 'size': 24, 'fill': 'blue', 'text': ''})
-d['notes']['meetingsNote']['text'] = (
-    'Meetings: what is designed here\n\n'
-    '• My meetings, a meeting’s page, the agenda builder, the minutes and the minutes editor. The meeting is MCC 12/2026 on 18 November, which decides CR/2026/0142; the minutes are those of MCC 11/2026, out for comments until 20 November.\n'
-    '• Meeting page: `viewer` (member Farhana Rahman, secretary Nasrin Akter), `state` (draft, scheduled, inProgress, held, cancelled), `tab`, `reply` (answered, ask, stale: the meeting moved from 19 November) and `quorum` (met, lost). Members read one column: their reply, declarations, the agenda. Officers get the tabs (Agenda; Attendance and Decisions once it starts; Invitations and replies; Declarations), the quorum banner while it runs, and the ⋯ menu by state.\n'
-    '• Agenda builder: `viewer` (the secretary edits; the chair reads, comments and agrees), `stage` (new, waitingChair, published, inProgress, held) and `late` (a late paper waits for the chair). Every drag is also a command in the row menu.\n'
-    '• Minutes: `viewer` (member, secretary, chair) and `stage` (draft, chairReview, circulated, awaitingChair, approved) show the card each person gets. The editor is the document server, embedded, with locked item blocks; the chair’s changes are suggestions.\n'
-    '• Every dialog is on the board’s `dialog` tweak, with `error` for field errors and the refusal. The meeting and minutes pages use the app’s large type and 44px buttons.\n'
-    '• API: nothing new.')
-c.write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')))
-print('ok', y)
+    c = proj / 'canvas.json'; d = json.loads(c.read_text())
+    ROWS = [('MyMeetings', 'My meetings', 1300, 'mtMineTitle'), ('Meeting', 'A meeting: MCC 12/2026', 2800, 'mtPageTitle')]
+    y = canvas_rows(d, 'committees', ROWS, 5600)
+    d['notes'].setdefault('meetingsNote', {'page': 'committees', 'x': 2030, 'y': 5600, 'w': 620, 'size': 24, 'fill': 'blue', 'text': ''})
+    d['notes']['meetingsNote']['text'] = (
+        'Meetings: what is designed here\n\n'
+        '• My meetings, a meeting’s page, the agenda builder, the minutes and the minutes editor. The meeting is MCC 12/2026 on 18 November, which decides CR/2026/0142; the minutes are those of MCC 11/2026, out for comments until 20 November.\n'
+        '• Meeting page: `viewer` (member Farhana Rahman, secretary Nasrin Akter, the chair, a guest, a reader who is not attending), `state` (draft, scheduled, inProgress, held, cancelled), `mode` (in person, online, hybrid: the join button), `tab`, `reply` (answered, ask, stale: the meeting moved from 19 November), `quorum` (met, lost), `late` (the chair’s late papers to decide), `ruling` (a declaration waits for the chair) and `recused` (the secretary declared an interest in item 6). Members read one column: their reply, declarations, the agenda. Officers get the tabs (Agenda; Attendance and Decisions once it starts; Invitations and replies; Declarations), the quorum banner while it runs, and the ⋯ menu by state.\n'
+        '• Agenda builder: `viewer` (the secretary edits; the chair reads, comments and agrees), `stage` (new, waitingChair, published, inProgress, held) and `late` (a late paper waits for the chair). Every drag is also a command in the row menu.\n'
+        '• Minutes: `viewer` (member, secretary, chair) and `stage` (draft, chairReview, circulated, awaitingChair, approved) show the card each person gets. The editor is the document server, embedded, with locked item blocks; the chair’s changes are suggestions.\n'
+        '• Every dialog is on the board’s `dialog` tweak, with `error` for field errors and the refusal: among them the declarations sheets (My declaration, Decide, Record the chair’s decision, Record a declaration, Withdraw), correcting an attendance entry, marking everyone who said yes as present, and correcting a decision and its history. The meeting and minutes pages use the app’s large type and 44px buttons. Papers and minutes open in the document viewer (its own board, at the bottom).\n'
+        '• API: nothing new.')
+    c.write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')))
+    print('ok', y)

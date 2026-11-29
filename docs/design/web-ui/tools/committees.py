@@ -237,7 +237,7 @@ def t_meetings(phone):
         for when, times, label, title, kind, how, status, tone, offi, menu in rows:
             name = label or 'Management Credit Committee'
             mcell = f'<span style="display: flex; flex-direction: column; gap: 2px">{a(name, "Meeting" + PH_SUFFIX(phone) + ".dc.html")}' + (muted(title, 12) if title else '') + (muted(kind, 12) if kind else '') + '</span>'
-            menu_html = sec('v.officer', row_menu('mt_' + label.replace(' ', '').replace('/', ''), f'Actions for {name}', [(x, 'noop', x.startswith(('Cancel', 'Discard'))) for x in menu], phone)) if menu else ''
+            menu_html = sec('v.officer', row_menu('mt_' + label.replace(' ', '').replace('/', ''), f'Actions for {name}', [(x, ROW_OPS.get((label, x), 'noop'), x.startswith(('Cancel', 'Discard'))) for x in menu], phone)) if menu else ''
             if phone:
                 it = stack(mcell, muted(f'{when} · {times}', 12), f'<span style="display: flex; gap: 6px; align-items: center">{badge(status, tone)}{muted(how, 12)}</span>') + menu_html
                 items.append(sec('v.officer', it) if offi else it)
@@ -370,7 +370,14 @@ OFFICER_DIALOGS = {
     'newAction': dict(title='New action for the Management Credit Committee', lead='', body=d_new_action, ok='Save and send to the owner', second=('Save as draft', 'savedDraft'), wide=True, req=['title'],
                       refuse='Someone changed this action meanwhile. It has been reloaded: check it and try again.', toast='MCC A15/2026 was sent to its owner.'),
 }
-PAGE_DIALOGS = dict(COMMITTEE_DIALOGS, **TRIAGE_DIALOGS, **OFFICER_DIALOGS)
+# the Meetings tab's row menus open the meeting's own dialogs (tools/meetings.py): MCC 12/2026 is scheduled, MCC 13/2026 a draft
+from meetings import MEETING_DIALOGS as _MD
+def _for13(spec): return dict(spec, title=spec['title'].replace('MCC 12/2026', 'MCC 13/2026'))
+MEETING_ROW_DIALOGS = {'editSettings': _MD['editSettings'], 'reschedule': _MD['reschedule'], 'start': _MD['start'], 'cancel': _MD['cancel'],
+                       'editSettings13': _for13(_MD['editSettings']), 'changeDate13': _for13(_MD['changeDate']), 'schedule13': _for13(_MD['schedule']), 'discard': _MD['discard']}
+ROW_OPS = {('MCC 12/2026', 'Edit settings…'): 'op.editSettings', ('MCC 12/2026', 'Reschedule…'): 'op.reschedule', ('MCC 12/2026', 'Start the meeting…'): 'op.start', ('MCC 12/2026', 'Cancel the meeting…'): 'op.cancel',
+           ('MCC 13/2026', 'Edit settings…'): 'op.editSettings13', ('MCC 13/2026', 'Change the date and time…'): 'op.changeDate13', ('MCC 13/2026', 'Schedule…'): 'op.schedule13', ('MCC 13/2026', 'Discard the draft…'): 'op.discard'}
+PAGE_DIALOGS = dict(COMMITTEE_DIALOGS, **TRIAGE_DIALOGS, **OFFICER_DIALOGS, **MEETING_ROW_DIALOGS)
 MENU_IDS = (['more'] + ['m_' + m[0] for m in MEMBERS] + ['h_' + x[0] for x in HISTORY] + ['mt_' + r[2].replace(' ', '').replace('/', '') for rows in MEETINGS.values() for r in rows if r[9]]
             + ['p_' + p[0] for rows in PAPERS.values() for p in rows])
 PAGE_JS = r"""

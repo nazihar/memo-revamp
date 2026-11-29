@@ -168,8 +168,15 @@ def t_minutes(phone):
              + part('Text', txt('/')) + part('Sequence', f'<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px">Digits {txt("3").replace("width: 90px", "width: 60px")}</span>') + '</ol>'
              + ED('<div style="display: flex; flex-wrap: wrap; gap: 6px">' + ''.join(btn(n, 'noop', phone, 'outline', 'plus', aria=f'Add {n}') for n in ('Text', 'Committee code', 'Year', 'Financial year', 'Meeting number', 'Sequence')) + '</div>'))
     example = f'<div aria-live="polite" style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; background: var(--subtle)"><strong style="font-size: 13px; font-weight: 600">Example</strong><span style="{MONO}; font-size: 13px">MCC/2026/031 — the first of the next period: MCC/2027/001</span></div>'
-    template = (f'<span style="font-size: 14px">Built-in template</span>' + ED(f'<div>{btn("Preview with a sample meeting", "noop", phone)}</div>')
-                + ED(F('Upload a Word template…', '<input type="file" accept=".docx" style="font-size: 14px">', phone, hint='A .docx file, at most 10 MB. Macros, embedded objects, links to other files and field codes are refused.'))
+    probs = (f'<div role="alert" style="display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--danger-border); border-radius: 8px; background: var(--danger-bg); color: var(--danger-fg); font-size: 13px"><strong style="font-weight: 600">Problems to fix in Word before the version is submitted</strong>'
+             + '<span style="display: flex; flex-direction: column; gap: 2px"><span>&#123;&#123;meeting.venue&#125;&#125; is not a known tag</span><span style="color: var(--text-2)">Body, paragraph 4: “Venue: &#123;&#123;meeting.venue&#125;&#125;” Did you mean &#123;&#123;meeting.place&#125;&#125;?</span></span>'
+             + '<span style="display: flex; flex-direction: column; gap: 2px"><span>A section is opened and not closed, or closed and not opened</span><span style="color: var(--text-2)">Body, paragraph 18: “&#123;&#123;#items&#125;&#125; Item &#123;&#123;item.number&#125;&#125;”</span></span></div>'
+             + f'<div style="display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--warn-border); border-radius: 8px; background: var(--warn-bg); color: var(--warn-fg); font-size: 13px"><strong style="font-weight: 600">Worth changing</strong>'
+             + '<span style="display: flex; flex-direction: column; gap: 2px"><span>&#123;&#123;committee&#125;&#125; still works but has a newer name</span><span style="color: var(--text-2)">Header, paragraph 1: “&#123;&#123;committee&#125;&#125; minutes” Did you mean &#123;&#123;committee.name&#125;&#125;?</span></span></div>')
+    uploaded = (f'<span style="font-size: 14px">MCC minutes template.docx (34 KB)</span>' + ED(f'<div style="opacity: 0.5">{btn("Preview with a sample meeting", "noop", phone)}</div>') + probs
+                + ED(F('Replace the template…', '<input type="file" accept=".docx" style="font-size: 14px">', phone, hint='A .docx file, at most 10 MB. Macros, embedded objects, links to other files and field codes are refused.')))
+    template = (sec('tpl.problems', uploaded) + sec('tpl.builtin', f'<span style="font-size: 14px">Built-in template</span>' + ED(f'<div>{btn("Preview with a sample meeting", None, phone, href="DocViewer" + P(phone) + ".dc.html")}</div>')
+                + ED(F('Upload a Word template…', '<input type="file" accept=".docx" style="font-size: 14px">', phone, hint='A .docx file, at most 10 MB. Macros, embedded objects, links to other files and field codes are refused.')))
                 + '<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; font-weight: 500">Tags it uses</span>'
                 + f'<span style="{MONO}; font-size: 12px; color: var(--text-2)">&#123;&#123;committee.name&#125;&#125; &#123;&#123;meeting.number&#125;&#125; &#123;&#123;meeting.date&#125;&#125; &#123;&#123;attendance.present&#125;&#125; &#123;&#123;#items&#125;&#125; &#123;&#123;item.title&#125;&#125; &#123;&#123;item.decision&#125;&#125; &#123;&#123;/items&#125;&#125;</span></div>'
                 + '<details><summary style="font-size: 14px; cursor: pointer">List of tags</summary></details>')
@@ -251,11 +258,12 @@ ED_JS = r"""
     const unsaved = editable && (st.unsaved !== undefined ? st.unsaved : !!this.props.unsaved);
 """ + menus_js(MENU_IDS) + dialogs_js(ED_DIALOGS) + r"""    const vals = Object.assign(base, { v: v, s: s, c: c, t: t, tabs: mkTabs(TABDEFS, tab, 'tab'), unsaved: unsaved, saved_: !unsaved,
       saved: () => this.setState({ unsaved: false, toast: 'Saved.' }), submitted: () => this.setState({ toast: 'Saved.' }), problems: editable && !!this.props.problems,
+      tpl: { problems: !!this.props.templateProblems, builtin: !this.props.templateProblems },
       fsStyle: c.editable ? '' : 'pointer-events: none; opacity: 0.75', mo: mo, mt: mt, dg: dg, op: op, sb: sb, al: al, fe: fe, noop: () => this.setState({ menu: '' }), ro: false });
 """
 ED_PROPS = ('"viewer":{"editor":"enum","options":["manager","approver"],"default":"manager"},"version":{"editor":"enum","options":["draft","review","published","retired"],"default":"draft"},'
             '"tab":{"editor":"enum","options":["auto","policy","quorum","outcomes","terms","agenda","meetings","minutes","actions","changes"],"default":"auto"},'
-            '"unsaved":{"editor":"boolean","default":false},"problems":{"editor":"boolean","default":false},"sentBack":{"editor":"boolean","default":false},' + dlg_props(ED_DIALOGS))
+            '"unsaved":{"editor":"boolean","default":false},"templateProblems":{"editor":"boolean","default":false},"problems":{"editor":"boolean","default":false},"sentBack":{"editor":"boolean","default":false},' + dlg_props(ED_DIALOGS))
 
 for phone in (False, True):
     sfx = P(phone)
@@ -271,7 +279,7 @@ d['notes']['ctypesNote']['text'] = (
     '• The list (name, code, published version, the version open for change or review, status) with New committee type, and a type’s editor in the administrator’s shell: the version picker, the version panel (Save and Submit for review on a draft; Remark, Send back and Approve and publish for a second administrator), and nine tabs: Policy, Quorum, Outcomes, Terms, Agenda, Meetings, Minutes, Actions, Changes.\n'
     '• The type is Management committee: v3 is what the Management Credit Committee shows on its Policy tab; draft v4 adds the Independent attribute and a quorum condition on it, the Withdrawn outcome, papers due 7 working days before, and evidence for done actions. Changes (5) lists exactly these.\n'
     '• Quorum: the rule builder, “In words” as it is typed, the server’s example and “Try it” with sample numbers (not quorate without an independent member).\n'
-    '• Tweaks: `viewer` (manager, approver), `version` (draft, review, published, retired), `tab`, `unsaved`, `problems`, `sentBack`. Read-only versions keep the controls, disabled, without add and remove buttons.\n'
+    '• Tweaks: `viewer` (manager, approver), `version` (draft, review, published, retired), `tab`, `unsaved`, `problems`, `sentBack`, `templateProblems` (an uploaded minutes template with problems to fix in Word). Read-only versions keep the controls, disabled, without add and remove buttons.\n'
     '• No autosave, as in the app: Save, then Submit for review. Only Approve and publish asks for the authenticator. Four-eyes is the server’s: the submitter cannot review.\n'
     '• API: nothing new.')
 c.write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')))

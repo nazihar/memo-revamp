@@ -413,6 +413,8 @@ class Component extends DCLogic {
     const meetings = [
       { month: 'NOV', day: '18', committee: 'Management Credit Committee', number: 'MCC 12/2026', when: 'Wednesday 18 November · 09:00–10:30', how: 'In person · Board room, 7th floor, Head Office',
         agenda: 'Agenda published', agendaStyle: chip('ok'), news: '2 changes since you last looked', hasNews: true, guest: false, reply: 'Yes, in person', replyStyle: 'font-weight: 500' },
+      { month: 'NOV', day: '24', committee: 'Asset Liability Committee', number: 'ALCO 11/2026', when: 'Tuesday 24 November · 15:00–16:30', how: 'Hybrid · Board room, 7th floor, Head Office',
+        agenda: 'Agenda published', agendaStyle: chip('ok'), news: '', hasNews: false, guest: false, reply: 'Yes, online', replyStyle: 'font-weight: 500' },
       { month: 'DEC', day: '3', committee: 'Board Risk Committee', number: 'BRC 6/2026', when: 'Thursday 3 December · 15:00–17:00', how: 'Online',
         agenda: 'Agenda not published yet', agendaStyle: chip(''), news: '', hasNews: false, guest: true, reply: 'Not yet', replyStyle: 'font-weight: 500; color: var(--warn-fg)' }
     ].map((m, i) => Object.assign({}, m, { rowStyle: 'display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px' + (i > 0 ? '; border-top: 1px solid var(--hover)' : '') }));

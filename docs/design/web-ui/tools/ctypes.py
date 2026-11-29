@@ -21,13 +21,7 @@ def h3(t): return f'<h3 style="margin: 0; font-size: 15px; font-weight: 600">{t}
 P = PH_SUFFIX
 def apage(name, title, phone, body, dialogs, props, js, hgt):
     """A page in the administrator's shell (kit.desk_pre / kit.phone_parts), Committee types marked."""
-    if phone:
-        head, drawer = phone_parts(title + ' on a phone', 'Committee types', 'CommitteeTypesPhone.dc.html')
-        if '.ed-main>*' not in head: head = head.replace('</style>', '.ed-main>*{flex-shrink:0}\n</style>', 1)
-        write(name, head + MAIN(True) + body + '\n' + END_MAIN(True) + dialogs + toast(True) + drawer, props, 390, 844, PHONE_JS(js))
-    else:
-        pre = desk_pre(title, 'Committee types', 'CommitteeTypes.dc.html')
-        write(name, pre + MAIN(False) + body + '\n' + END_MAIN(False) + dialogs + toast(False) + '</div>\n</x-dc>\n', props, 1440, hgt, DESK_JS(js))
+    return admin_page(name, title, 'Committee types', 'CommitteeTypes' + ('Phone' if phone else '') + '.dc.html', phone, body, dialogs, props, js, hgt)
 def num(v, phone, aria='', w='96px'): return f'<input type="number" value="{v}"{f" aria-label=\"{aria}\"" if aria else ""} style="width: {w}; height: {"44px" if phone else "36px"}; padding: 0 10px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-family: inherit; font-size: {"16px" if phone else "14px"}; font-variant-numeric: tabular-nums">'
 def iconbtn(icon, aria, phone):
     return f'<button type="button" class="ghost" aria-label="{aria}" style="display: inline-flex; align-items: center; justify-content: center; width: {"44px" if phone else "32px"}; height: {"44px" if phone else "32px"}; flex-shrink: 0; border: 0; border-radius: 6px; background: transparent; color: var(--muted-fg); cursor: pointer">{svg(I[icon], 15)}</button>'

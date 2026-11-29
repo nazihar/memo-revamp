@@ -99,7 +99,17 @@ for name, block, anchor in (('Home.dc.html', desk(), '          <!-- Your memos 
 
 # Home gets taller; tools/layout.py spaces the rows and keeps the Home note beside the board
 c = proj / 'canvas.json'; d = json.loads(c.read_text())
-if d['boards']['Home.dc.html']['h'] < 1360:
-    d['boards']['Home.dc.html']['h'] = 1360
+if d['boards']['Home.dc.html']['h'] < 1400:
+    d['boards']['Home.dc.html']['h'] = 1400
     c.write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':'))); changed.append('canvas.json')
 print(changed or 'nothing to do')
+
+# the next three meetings include ALCO 11/2026 (Tue 24 Nov), as My meetings and My committees show; idempotent
+ALCO = ("      { month: 'NOV', day: '24', committee: 'Asset Liability Committee', number: 'ALCO 11/2026', when: 'Tuesday 24 November · 15:00–16:30', how: 'Hybrid · Board room, 7th floor, Head Office',\n"
+        "        agenda: 'Agenda published', agendaStyle: chip('ok'), news: '', hasNews: false, guest: false, reply: 'Yes, online', replyStyle: 'font-weight: 500' },\n")
+for name in ('Home.dc.html', 'HomePhone.dc.html'):
+    f = proj / name; t = f.read_text()
+    if 'ALCO 11/2026' in t: continue
+    a = "guest: false, reply: 'Yes, in person', replyStyle: 'font-weight: 500' },\n"
+    i = t.index(a, t.index("number: 'MCC 12/2026'")) + len(a)
+    f.write_text(t[:i] + ALCO + t[i:]); print('ALCO meeting on', name)

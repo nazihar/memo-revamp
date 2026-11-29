@@ -128,6 +128,9 @@ Proposed while designing the operator console (2026-11-18).
 | 55 | **Time to approve the minutes** as a committee measure: days from the meeting to the minutes' approval, by quarter, beside papers on time. | Late minutes hold back memos that wait for approval and are a common governance finding; the data is already there (held date, approval date). | A measure in the analytics API; the figure follows the others. | Medium | Idea |
 | 56 | **Committees using a type on the list**, and on the type's page, “Used by 3 committees” with their names. | A change applies to every committee of the type from its next meeting; the reviewer should see which ones before approving. | The count and names in the type list and view. | Medium | Idea |
 | 57 | **Confirm “Switch off”** with a dialog that says what happens (“New committees cannot use this type. Those that do keep working.”). | It acts at once today, from a button beside New draft. | Frontend only. | Low | Idea |
+| 58 | **A secretary's card on Home**: for each committee they run, papers waiting for triage, late papers waiting for the chair, draft actions not sent, and minutes to circulate or with comments to answer. | Secretaries now open each committee to find their work; members already get My meetings and My actions. | One “my committee work” endpoint summarising what the committee pages already count. | High | Idea |
+| 59 | **One “Follow-up memo” menu on an action** (Raise a memo, Link an existing memo) instead of two buttons. | An owner sees six buttons in a row; memos are the rarer step. | Frontend only. | Low | Idea |
+| 60 | **Keep the quorum line in view while recording attendance**: when the banner scrolls away, a compact line under the tabs (“Quorate: 5 of 5, 3 needed”) stays. | The register is long; the secretary loses sight of the quorum just when someone leaves. | Frontend only. | Medium | Idea |
 
 ## Decisions
 

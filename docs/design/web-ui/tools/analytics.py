@@ -61,7 +61,7 @@ MEETINGS = [  # label, date, papers (On time, Late, No deadline), late items, la
     ('MCC 2/2026', '12 Mar 2026', 'On time', 0, 0, 5, 6), ('MCC 1/2026', '12 Feb 2026', 'On time', 0, 0, 6, 6), ('MCC 12/2025', '10 Dec 2025', 'On time', 0, 0, 5, 5)]
 SEATS = [  # name, role, expected, attended, remote, apologies, absent, rate
     ('Abdul Kader', 'Chair', '12', 12, 0, '0', 0, 100), ('Farhana Rahman', 'Member', '12', 10, 1, '2', 0, 83), ('Kamal Hasan', 'Member', '5', 4, 0, '1', 0, 80),
-    ('Mahmud Karim', 'Member', '11 (from 15 Dec)', 10, 0, '1', 0, 91), ('Rafiq Chowdhury', 'Member', '12', 8, 3, '4 (2 by alternate)', 0, 67), ('Shirin Akter', 'Vice-chair', '12', 11, 2, '1', 0, 92)]
+    ('Karim Reza', 'Member', '6', 5, 0, '1', 0, 83), ('Mahmud Karim', 'Member', '11 (from 15 Dec)', 10, 0, '1', 0, 91), ('Rafiq Chowdhury', 'Member', '6 (from 1 Jul)', 3, 1, '3 (2 by alternate)', 0, 50), ('Shirin Akter', 'Vice-chair', '12', 11, 2, '1', 0, 92)]
 QUARTERS = [('Q4 2025', 2, None, None, 0), ('Q1 2026', 6, 38, 75, 1), ('Q2 2026', 7, 44, 92, 2), ('Q3 2026', 5, 40, 81, 1), ('Q4 2026', 3, None, None, 0)]
 WORKING = {38: 27, 75: 53, 44: 31, 92: 65, 40: 28, 81: 57}
 TOO_FEW = 'Too few decisions to show a typical time'

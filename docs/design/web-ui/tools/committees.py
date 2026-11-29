@@ -230,7 +230,7 @@ def t_members(phone):
     return top + table('Members on 17 Nov 2026', [('Name', '', False), ('Role', '140px', False), ('Votes', '70px', False), ('Attributes', '100px', False), ('Alternate', '130px', False), ('Term', '210px', False), ('Actions', '48px', True)], rows, 900)
 def t_meetings(phone):
     top = (f'<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">{toggles("Which meetings", "meetTabs", phone)}'
-           + sec('v.officer', btn('Schedule a meeting', 'noop', phone, 'primary', 'calplus')) + '</div>')
+           + sec('v.officer', btn('Schedule a meeting', 'op.scheduleMeeting', phone, 'primary', 'calplus')) + '</div>')
     out = top
     for k, rows in MEETINGS.items():
         items, trs = [], []
@@ -299,7 +299,7 @@ def t_resolutions(phone):
     return head + chk + lst + f'<div style="display: flex; justify-content: {"center" if phone else "flex-end"}">{btn("Show more", "noop", phone)}</div>'
 def t_actions(phone):
     head = (f'<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Management Credit Committee — Actions</h2>'
-            + sec('v.officer', f'<span style="display: flex; gap: 8px">{btn("New action", "noop", phone, "primary", "plus")}{btn("Export", "noop", phone, "outline", "download")}</span>') + '</div>')
+            + sec('v.officer', f'<span style="display: flex; gap: 8px">{btn("New action", "op.newAction", phone, "primary", "plus")}{btn("Export", "noop", phone, "outline", "download")}</span>') + '</div>')
     lab = lambda l, c, w='': f'<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0{"; width: " + w if w and not phone else ""}"><label style="font-size: 13px; font-weight: 500">{l}</label>{c}</div>'
     filt = (f'<fieldset style="margin: 0; padding: 0; border: 0; display: {"grid; grid-template-columns: 1fr 1fr" if phone else "flex; flex-wrap: wrap; align-items: flex-end"}; gap: 10px"><legend style="{SR}">Filters</legend>'
             + lab('Status', sel(['Open', 'All', 'Drafts', 'Done, to be verified', 'Closed', 'Cancelled'], phone), '150px') + lab('Colour', sel(['All', 'Overdue', 'Red', 'Amber', 'Green', 'To verify'], phone), '130px')
@@ -342,7 +342,35 @@ def t_policy(phone):
             + hh('Terms') + ul(['A term usually lasts 12 months.', 'At most 3 terms in a row; renewing beyond it warns, never blocks.', 'The secretary is reminded 60 and 30 days before a term ends.'])
             + hh('Papers for meetings') + '<p style="margin: 0; font-size: 14px; color: var(--text-2)">Papers are due 5 working days before it. Late: the chair’s approval will be needed when it goes on the agenda.</p></div>')
 
-PAGE_DIALOGS = dict(COMMITTEE_DIALOGS, **TRIAGE_DIALOGS)
+def d_schedule(phone):
+    times = (f'<div style="display: grid; grid-template-columns: {"1fr 1fr" if phone else "1.4fr 1fr 1fr"}; gap: 12px">' + F('Date', DATE('2026-12-16', phone), phone, req=True, err=('scheduleMeeting_date', 'Fill this in.'))
+             + F('From', inp('09:00', phone, typ='time'), phone, req=True) + F('To', inp('10:30', phone, typ='time'), phone, req=True) + '</div>')
+    tz = F('Time zone', picker('Your organisation’s time zone', phone, ''), phone, hint='Search by city. Without a choice, your organisation’s time zone is used.')
+    return '\n'.join([radios('Kind of meeting', 'sm-kind', ['Ordinary', 'Special'], 0, phone),
+        F('Title', inp('', phone), phone, opt=True, hint='For example “Strategy day”. Without a title, the committee’s name is shown.'), times, check('Ends on another day', False, phone), tz,
+        radios('How', 'sm-how', ['In person', 'Online', 'Both (hybrid)'], 0, phone),
+        F('Where', inp('Board room, 7th floor, Head Office', phone), phone, req=True, hint='For example “Board Room, Level 12, Head Office”.'),
+        F('Classification', sel(['The committee’s level (Confidential)', 'Strictly confidential'], phone, 0), phone, req=True, hint='Not lower than the committee’s level, and not higher than your own clearance.'),
+        F('Guests', picker('', phone), phone, opt=True, hint='In attendance for the whole meeting, for example the Chief Financial Officer.')])
+def d_new_action(phone):
+    owner = ('<fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px"><legend style="margin-bottom: 8px; font-size: 14px; font-weight: 500">Owner</legend>'
+             + radios('', 'na-kind', ['A person', 'A position'], 1, phone).replace('<legend style="margin-bottom: 8px; padding: 0; font-size: 14px; font-weight: 500"></legend>', '')
+             + F('Who', picker('', phone, 'Type at least two letters of a name or title.'), phone, hint='Anyone in the organisation cleared for the action’s level. A position follows whoever holds it.') + '</fieldset>')
+    due = ('<fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px"><legend style="margin-bottom: 8px; font-size: 14px; font-weight: 500">Due</legend>'
+           + radios('', 'na-due', ['By the next meeting (18 Nov 2026)', 'On a date'], 0, phone).replace('<legend style="margin-bottom: 8px; padding: 0; font-size: 14px; font-weight: 500"></legend>', '') + muted('Due 18 Nov 2026.', 12) + '</fieldset>')
+    return '\n'.join([F('What is to be done', inp('', phone), phone, req=True, err=('newAction_title', 'Say what is to be done.')), F('Details', area('', phone, rows=3), phone, opt=True),
+        F('What the owner is told', area('', phone, rows=3), phone, opt=True, hint='The owner will see this text. They will not see the item’s papers or the discussion.'),
+        F('Where it comes from', inp('', phone), phone, opt=True, hint='For example: Chair’s instruction of 3 December.'), owner,
+        F('Also involved', picker('', phone, 'Find a person to add'), phone, opt=True, hint='Up to 5 people. They can post updates; only the owner marks it as done.'),
+        due, radios('Priority', 'na-pri', ['Normal', 'High'], 0, phone),
+        F('Level', sel(['As its source (the item or the meeting)', 'Confidential', 'Strictly confidential'], phone, 0), phone, hint='An action is never below its source’s level. A higher level keeps it from people not cleared for it.')])
+OFFICER_DIALOGS = {
+    'scheduleMeeting': dict(title='New meeting of Management Credit Committee', lead='Save as draft: only the secretaries and the chair see it. Schedule: the members see the date, the place and the link.', body=d_schedule, ok='Schedule', second=('Save as draft', 'savedDraft'), wide=True, req=['date'],
+                            refuse='The committee’s type has no published version yet. Ask an administrator to publish it.', toast='Meeting scheduled. The members can see it now.'),
+    'newAction': dict(title='New action for the Management Credit Committee', lead='', body=d_new_action, ok='Save and send to the owner', second=('Save as draft', 'savedDraft'), wide=True, req=['title'],
+                      refuse='Someone changed this action meanwhile. It has been reloaded: check it and try again.', toast='MCC A15/2026 was sent to its owner.'),
+}
+PAGE_DIALOGS = dict(COMMITTEE_DIALOGS, **TRIAGE_DIALOGS, **OFFICER_DIALOGS)
 MENU_IDS = (['more'] + ['m_' + m[0] for m in MEMBERS] + ['h_' + x[0] for x in HISTORY] + ['mt_' + r[2].replace(' ', '').replace('/', '') for rows in MEETINGS.values() for r in rows if r[9]]
             + ['p_' + p[0] for rows in PAPERS.values() for p in rows])
 PAGE_JS = r"""
@@ -360,7 +388,7 @@ PAGE_JS = r"""
       meetTabs: mkToggles([['upcoming', 'Upcoming'], ['past', 'Past'], ['cancelled', 'Cancelled']], mfk, 'mf'),
       hasPapers: !noPapers, noPapers: noPapers, checked: !!st.checked, checkReg: () => this.setState({ checked: true }),
       asked: !!st.asked, notAsked: !st.asked, askOwners: () => this.setState({ asked: true, toast: '3 owners were asked for an update.' }),
-      mo: mo, mt: mt, dg: dg, op: op, sb: sb, al: al, fe: fe, noop: noop, goPaper: noop, ro: false });
+      savedDraft: () => this.setState({ dlg: '', toast: 'Saved as a draft.' }), mo: mo, mt: mt, dg: dg, op: op, sb: sb, al: al, fe: fe, noop: noop, goPaper: noop, ro: false });
 """
 PAGE_PROPS = ('"viewer":{"editor":"enum","options":["member","secretary","admin"],"default":"member"},"tab":{"editor":"enum","options":["members","meetings","submissions","resolutions","actions","history","policy"],"default":"members"},'
               '"papers":{"editor":"enum","options":["waiting","accepted","deferred","closed"],"default":"waiting"},"meetings":{"editor":"enum","options":["upcoming","past","cancelled"],"default":"upcoming"},"empty":{"editor":"boolean","default":false},' + dlg_props(PAGE_DIALOGS))

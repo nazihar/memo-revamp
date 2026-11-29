@@ -3,7 +3,7 @@
 A redesign of the web app: every route of the organisation app (user and administration pages) and of the operator console, desktop and phone side by side, in light and dark. Committees and meetings, added to the app after this design started, appear on the existing screens (sidebar, account menu, Home, the Inbox's My actions, the memo page, the workflow builder, notifications, settings, terms, the administration overview); their own pages (committees, meetings, minutes, resolutions, decisions, declarations, actions, committee analytics and committee types) are designed on the Committees canvas page. It is a **design**, not code. The app is built from it with shadcn/ui components (see "Building from this design" below).
 
 - Live canvas: a private claude.ai Design artifact, `https://claude.ai/artifact/VRTQYT81opA8eMovd2rDo6`. It needs to be shared before others can open it.
-- Snapshot in this folder: 2026-11-29, canvas version 124.
+- Snapshot in this folder: 2026-11-29, canvas version 125.
 
 ## What is here
 

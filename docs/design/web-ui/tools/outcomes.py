@@ -182,12 +182,12 @@ def declarations_page(phone):
     return (f'<div style="display: flex; flex-direction: column; gap: 14px">{head}{sub}' + sec('a.refused', refused)
             + sec('a.allowed', filters + sec('a.rows', lst + f'<div style="display: flex; justify-content: center">{btn("Load more", "noop", phone)}</div>') + sec('a.empty', empty('No declarations match these filters.', phone))) + '</div>')
 DECL_JS = r"""
-    const viewer = this.props.viewer || 'secretary';
+    const viewer = this.props.viewer || 'admin';
     const none = !!this.props.empty;
     const a = { allowed: viewer !== 'member', refused: viewer === 'member' }; a.rows = a.allowed && !none; a.empty = a.allowed && none;
     const vals = Object.assign(base, { a: a, exported: () => this.setState({ toast: 'The workbook has been downloaded.' }), noop: () => {}, ro: false });
 """
-DECL_PROPS = '"viewer":{"editor":"enum","options":["secretary","member"],"default":"secretary"},"empty":{"editor":"boolean","default":false},'
+DECL_PROPS = '"viewer":{"editor":"enum","options":["admin","member"],"default":"admin"},"empty":{"editor":"boolean","default":false},'
 
 # ================================================================ the action taken report
 REPORT = [  # heading, rows: ref, title, colour, word, facts, update, memos, cancel reason
@@ -240,6 +240,8 @@ def build(boards):
     for name, title, fn, dlgs, props, js, hgt, active, href in boards:
         for phone in (False, True):
             sfx = P(phone)
+            if name == 'Declarations':  # Arif Rahman (forums.manage) reads it; Farhana's sidebar has no Declarations of interest
+                admin_page(f'{name}{sfx}.dc.html', title, 'Declarations of interest', f'Declarations{sfx}.dc.html', phone, fn(phone), '', props, js, hgt); continue
             page(f'{name}{sfx}.dc.html', title, active, (href + sfx + '.dc.html') if href else None, phone, fn(phone), all_dialogs(dlgs, phone) if dlgs else '', props, js, hgt)
 
 # ================================================================ an action
@@ -389,7 +391,7 @@ d['notes']['outcomesNote']['text'] = (
     '• A resolution (MCC/2026/031, the Meghna Agro renewal), the decisions register, the register of declarations of interest, the action taken report of MCC 12/2026 and an action (MCC A14/2026, Farhana’s stress test).\n'
     '• Resolution: `viewer` (member; secretary, who issues certified extracts; recused), `state` (in force, void), `extract` (none, being made, ready, failed). The page has no vote, history or void button: the app has none.\n'
     '• Decisions register: `viewer` (member; oversight, who may export), `results` (list, no match, nothing yet, refused), `moreFilters`. Restricted rows show their number only. Like the app, the registers use words, not colours.\n'
-    '• Declarations register: `viewer` (a secretary reads it; a member is refused, as the app does) and `empty`.\n'
+    '• Declarations register, in the administrator’s shell: `viewer` (an administrator reads it, as do secretaries, chairs and oversight; a member is refused, as the app does) and `empty`.\n'
     '• Action taken report: `viewer` (member; secretary, who closes what the committee agreed). Built when the agenda is published; it never changes.\n'
     '• Action: `viewer` (owner, secretary, member), `state` (not started, in progress, done to be verified, closed) and `dateRequest`. Buttons show by who may act; the officers’ buttons are their own section. After a change, a status line says what happened.\n'
     '• Every dialog is on the board’s `dialog` tweak, with `error`.\n'

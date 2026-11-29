@@ -170,6 +170,9 @@ def dialog(key, spec, phone):
         foot = (f'        <div style="display: flex; flex-direction: column"><button type="button" onClick="{{{{closeDlg}}}}" style="{okst.replace("var(--primary)", "var(--bg)").replace("var(--primary-fg)", "var(--fg)").replace("border: 0", "border: 1px solid var(--border)")}">{ok}</button></div>' if phone
                 else f'        <div style="display: flex; justify-content: flex-end"><button type="button" onClick="{{{{closeDlg}}}}" style="{okst.replace("var(--primary)", "var(--bg)").replace("var(--primary-fg)", "var(--fg)").replace("border: 0", "border: 1px solid var(--border)")}">{ok}</button></div>')
     else: foot = buttons(ok, okst, phone, spec.get('cancel', 'Cancel'))
+    if spec.get('second'):  # e.g. Save as draft beside the primary button
+        sec_btn = f'<button type="button" class="ghost" onClick="{{{{{spec["second"][1]}}}}}" style="height: {"44px" if phone else "36px"}; padding: 0 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-size: {"15px" if phone else "14px"}; font-weight: 500; cursor: pointer">{spec["second"][0]}</button>'
+        foot = foot.replace('<button type="submit"', sec_btn + '<button type="submit"', 1) if not phone else foot.replace('<button type="button" class="ghost" onClick="{{closeDlg}}"', sec_btn + '<button type="button" class="ghost" onClick="{{closeDlg}}"', 1)
     role = 'alertdialog' if danger else 'dialog'
     if wide: html = frame_scroll(hd, inner_body, foot, f'dl-{key}', role, f'sb.{key}', phone, width=560)
     else: html = frame('\n'.join([hd, inner_body, foot]), f'dl-{key}', role, f'sb.{key}', phone)
@@ -230,3 +233,13 @@ def canvas_rows(d, page_id, rows, y):
         if 'noteOrder' in d and key not in d['noteOrder']: d['noteOrder'].append(key)
         y += hgt + 360
     return y
+
+def admin_page(name, title, active, href, phone, body, dialogs, props, js, hgt=1000):
+    """A page in the administrator's shell (Arif Rahman: kit.desk_pre / kit.phone_parts) with [active] marked."""
+    if phone:
+        head, drawer = phone_parts(title + ' on a phone', active, href)
+        if '.ed-main>*' not in head: head = head.replace('</style>', '.ed-main>*{flex-shrink:0}\n</style>', 1)
+        write(name, head + MAIN(True) + body + '\n' + END_MAIN(True) + dialogs + toast(True) + drawer, props, 390, 844, PHONE_JS(js))
+    else:
+        pre = desk_pre(title, active, href)
+        write(name, pre + MAIN(False) + body + '\n' + END_MAIN(False) + dialogs + toast(False) + '</div>\n</x-dc>\n', props, 1440, hgt, DESK_JS(js))

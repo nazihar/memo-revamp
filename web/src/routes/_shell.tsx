@@ -14,11 +14,11 @@ import { partsForPath } from '@/i18n/catalogue-parts'
 import { CatalogueGate } from '@/i18n/CatalogueGate'
 
 /**
- * The search box shows to signed-in users only, so its code (with its messages and recent searches) loads when it first
- * shows, not with every first page (the first-route JS budget, NFR P5). Until then an empty field of the same size holds
- * its place, so the top bar does not move.
+ * The search button shows to signed-in users only, so its code (with its messages and shortcuts; the palette is a chunk
+ * of its own) loads when it first shows, not with every first page (the first-route JS budget, NFR P5). Until then an
+ * empty box of the same size holds its place on wider screens, so the top bar does not move.
  */
-const SearchBox = lazy(async () => ({ default: (await import('@/features/search/SearchBox')).SearchBox }))
+const SearchButton = lazy(async () => ({ default: (await import('@/features/search/SearchButton')).SearchButton }))
 
 /** The application frame; signed-in pages sit below `_signedIn`, the status page and the gallery do not. */
 export const Route = createFileRoute('/_shell')({
@@ -45,8 +45,10 @@ function ShellLayout() {
       notifications={<NotificationBell />}
       search={
         session.data?.state === 'AUTHENTICATED' ? (
-          <Suspense fallback={<div aria-hidden="true" className="h-8 w-full rounded-md border border-input bg-card" />}>
-            <SearchBox />
+          <Suspense
+            fallback={<div aria-hidden="true" className="h-8 w-full rounded-lg border bg-background max-sm:hidden" />}
+          >
+            <SearchButton />
           </Suspense>
         ) : undefined
       }

@@ -1,8 +1,13 @@
 import { defineMessages, type NoMessageValues } from 'react-intl'
 
-/** The top-bar search box (flow H1). Every page shows it, so these are in the core catalogue (`searchBox.*`). */
+/**
+ * The top bar's search button and the search palette (flow H1, E03 T3). Every signed-in page shows the button, so these
+ * are in the core catalogue (`searchBox.*`).
+ */
 export const sbm = defineMessages<{
   label: NoMessageValues
+  button: NoMessageValues
+  shortcut: { apple: string }
   placeholder: NoMessageValues
   searchFor: { text: string }
   groupMemos: NoMessageValues
@@ -12,6 +17,8 @@ export const sbm = defineMessages<{
   options: { count: number }
 }>({
   label: { id: 'searchBox.label', defaultMessage: 'Search memos' },
+  button: { id: 'searchBox.button', defaultMessage: 'Search memos…' },
+  shortcut: { id: 'searchBox.shortcut', defaultMessage: '{apple, select, true {⌘K} other {Ctrl K}}' },
   placeholder: { id: 'searchBox.placeholder', defaultMessage: 'Search memos, notes and documents…' },
   searchFor: { id: 'searchBox.searchFor', defaultMessage: 'Search for “{text}”' },
   groupMemos: { id: 'searchBox.group.memos', defaultMessage: 'Memos' },

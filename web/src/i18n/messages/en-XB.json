@@ -102835,6 +102835,20 @@
       "value": "‬"
     }
   ],
+  "searchBox.button": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ɯǝɯos…"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "searchBox.group.memos": [
     {
       "type": 0,
@@ -102969,6 +102983,38 @@
     {
       "type": 0,
       "value": "”"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "searchBox.shortcut": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 5,
+      "value": "apple",
+      "options": {
+        "true": {
+          "value": [
+            {
+              "type": 0,
+              "value": "⌘Ӽ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ↄʇɹʅ Ӽ"
+            }
+          ]
+        }
+      }
     },
     {
       "type": 0,

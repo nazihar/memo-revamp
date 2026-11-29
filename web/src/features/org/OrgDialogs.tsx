@@ -3,8 +3,10 @@ import { useIntl } from 'react-intl'
 import type { OrgUnit } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { DatePicker } from '@/components/ui/date-picker'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input, Select } from '@/components/ui/form-controls'
+import { Checkbox, Input } from '@/components/ui/form-controls'
 import { useToast } from '@/components/ui/toast-context'
 import { om, omv, orgProblemMessage, today } from './org-messages'
 import { PeoplePicker, type Picked } from './PeoplePicker'
@@ -171,20 +173,20 @@ export function MoveUnitDialog({
     >
       <Field label={intl.formatMessage(om.newParent)} required>
         {(p) => (
-          <Select
+          // The organisation's own units, a growing list: a Combobox (redesign E02 T3, design §5).
+          <ComboboxSelect
             {...p}
-            value={parent}
-            onChange={(e) => {
-              setParent(e.target.value)
+            value={parent === '' ? null : parent}
+            onValueChange={(next) => {
+              setParent(next ?? '')
             }}
-          >
-            <option value="" />
-            {candidates.map((u) => (
-              <option key={u.id} value={u.id}>
-                {intl.formatMessage(omv.unitWithCode, { name: u.name, code: u.code })}
-              </option>
-            ))}
-          </Select>
+            options={candidates.map((u) => ({
+              value: u.id,
+              label: intl.formatMessage(omv.unitWithCode, { name: u.name, code: u.code }),
+            }))}
+            searchLabel={intl.formatMessage(om.searchUnits)}
+            emptyText={intl.formatMessage(om.noUnits)}
+          />
         )}
       </Field>
     </FormDialog>
@@ -221,16 +223,7 @@ export function DateDialog({
       onClose={onClose}
     >
       <Field label={label} required>
-        {(p) => (
-          <Input
-            {...p}
-            type="date"
-            value={date}
-            onChange={(e) => {
-              setDate(e.target.value)
-            }}
-          />
-        )}
+        {(p) => <DatePicker {...p} value={date} onChange={setDate} />}
       </Field>
     </FormDialog>
   )

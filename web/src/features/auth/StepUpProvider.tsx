@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useCallback, useMemo, useRef, useState, type SyntheticEvent, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useMemo, useRef, useState, type SyntheticEvent, type ReactNode } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import { getPlatformSessionQueryKey, getSessionQueryKey } from '@/api/generated/@tanstack/react-query.gen'
 import { platformStepUp, stepUp } from '@/api/generated/sdk.gen'
@@ -10,6 +10,11 @@ import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/form-controls'
+import { Skeleton } from '@/components/ui/skeleton'
+
+// The provider wraps every page, so the code boxes (Base UI's OTP field) load when the dialog first asks for a code,
+// not with the first page (redesign E02 T3, design §6).
+const InputOTP = lazy(() => import('@/components/ui/input-otp').then((x) => ({ default: x.InputOTP })))
 
 const messages = defineMessages({
   title: { id: 'stepUp.title', defaultMessage: 'Confirm it is you' },
@@ -94,19 +99,24 @@ export function StepUpProvider({ children, platform = false }: { children: React
         {open ? (
           <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
             <Field label={intl.formatMessage(withCode ? messages.code : messages.password)} required error={error}>
-              {(p) => (
-                <Input
-                  {...p}
-                  name="step-up"
-                  type={withCode ? 'text' : 'password'}
-                  inputMode={withCode ? 'numeric' : undefined}
-                  autoComplete={withCode ? 'one-time-code' : 'current-password'}
-                  value={value}
-                  onChange={(e) => {
-                    setValue(e.target.value)
-                  }}
-                />
-              )}
+              {(p) =>
+                withCode ? (
+                  <Suspense fallback={<Skeleton className="h-10 w-60" />}>
+                    <InputOTP {...p} value={value} onValueChange={setValue} autoFocus />
+                  </Suspense>
+                ) : (
+                  <Input
+                    {...p}
+                    name="step-up"
+                    type="password"
+                    autoComplete="current-password"
+                    value={value}
+                    onChange={(e) => {
+                      setValue(e.target.value)
+                    }}
+                  />
+                )
+              }
             </Field>
             <div className="flex justify-end gap-2">
               <Button

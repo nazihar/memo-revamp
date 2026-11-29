@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
+import { ComboboxSelect, type ComboboxOption } from '@/components/ui/combobox'
 import { AlertDialog, Dialog, Sheet } from '@/components/ui/dialog'
 import {
   DropdownMenu,
@@ -43,6 +44,9 @@ const m = defineMessages({
   restrict: { id: 'patterns.overlays.papers.restrict', defaultMessage: 'Restrict' },
   removePaper: { id: 'patterns.overlays.papers.remove', defaultMessage: 'Remove from the pack' },
   done: { id: 'patterns.overlays.papers.done', defaultMessage: 'Done' },
+  section: { id: 'patterns.overlays.papers.section', defaultMessage: 'Section' },
+  searchSections: { id: 'patterns.overlays.papers.section.search', defaultMessage: 'Search the sections' },
+  noSection: { id: 'patterns.overlays.papers.section.empty', defaultMessage: 'No section matches.' },
   openAction: { id: 'patterns.overlays.action.open', defaultMessage: 'New action' },
   actionTitle: { id: 'patterns.overlays.action.title', defaultMessage: 'New action' },
   actionDescription: {
@@ -75,6 +79,11 @@ const m = defineMessages({
   failed: { id: 'patterns.overlays.toast.failed', defaultMessage: 'The copy was not sent. Try again.' },
 })
 
+/** Synthetic agenda sections, as the agenda builder's (data, not interface text). */
+const SECTIONS: ComboboxOption[] = ['Opening', 'For decision', 'For noting', 'Consent items', 'Any other business'].map(
+  (label) => ({ value: label, label }),
+)
+
 type Open = 'rename' | 'papers' | 'action' | 'discard' | 'filters'
 
 /**
@@ -87,6 +96,7 @@ export function OverlaysSection() {
   const toast = useToast()
   const t = (d: (typeof m)[keyof typeof m]) => intl.formatMessage(d)
   const [open, setOpen] = useState<Open>()
+  const [section, setSection] = useState<string | null>('For decision')
   const opener = (which: Open) => () => {
     setOpen(which)
   }
@@ -178,6 +188,21 @@ export function OverlaysSection() {
         description={t(m.papersDescription)}
         footer={<Button onClick={close}>{t(m.done)}</Button>}
       >
+        {/* A picker inside a dialog opens inside it too (ModalLayer); on phones its own bottom sheet. */}
+        <div className="mb-4">
+          <Field label={t(m.section)}>
+            {(p) => (
+              <ComboboxSelect
+                {...p}
+                value={section}
+                onValueChange={setSection}
+                options={SECTIONS}
+                searchLabel={t(m.searchSections)}
+                emptyText={t(m.noSection)}
+              />
+            )}
+          </Field>
+        </div>
         <div className="flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm">
           <span>{t(m.paper)}</span>
           <DropdownMenu>

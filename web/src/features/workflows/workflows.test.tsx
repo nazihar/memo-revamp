@@ -15,6 +15,7 @@ import { partForPath, partsForPath } from '@/i18n/catalogue-parts'
 import { accessHandler, API_ORIGIN, csrfHandler, server, sessionHandler, signedInSession } from '@/test/msw'
 import { installReactFlowStubs } from '@/test/react-flow'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
+import { typeInPicker } from '@/test/picker'
 
 const MANAGE = 'workflow.definitions.manage'
 const APPROVE = 'workflow.definitions.approve'
@@ -260,7 +261,7 @@ describe('workflow definitions', () => {
     const panel = await screen.findByRole('region', { name: 'Simulate' }, { timeout: 5000 })
     await user.click(within(panel).getByRole('button', { name: 'Simulate' }))
     expect(within(panel).getByText('Choose who starts it.')).toBeInTheDocument()
-    await user.type(within(panel).getByRole('combobox', { name: /Started by/ }), 'Am')
+    await typeInPicker(user, within(panel).getByRole('combobox', { name: /Started by/ }), 'Am')
     await user.click(await screen.findByRole('option', { name: /Amina Initiator/ }))
     await user.type(within(panel).getByLabelText('Classification rank'), '2')
     await user.click(within(panel).getByRole('button', { name: 'Simulate' }))

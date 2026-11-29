@@ -4,6 +4,7 @@ import { docx } from '../docx'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
+import { pickInDirectory } from '../picker'
 
 /**
  * Access and copies (Phase 3 E03 test plan, T9; ADR-0050): the initiator copies the memo to the head of finance after
@@ -13,8 +14,7 @@ import { pageAs } from '../roles'
  */
 /** Picks a person in the people picker labelled [field] inside [scope] (a dialog: the page has other pickers). */
 async function pick(scope: Locator, field: string, search: string, name: RegExp) {
-  await scope.getByRole('combobox', { name: field, exact: true }).fill(search)
-  await scope.getByRole('option', { name }).click()
+  await pickInDirectory(scope.getByRole('combobox', { name: field, exact: true }), search, name)
 }
 
 function tomorrow(): string {
@@ -45,8 +45,7 @@ test.describe('as the initiator', () => {
       buffer: docx('A memo copied to finance'),
     })
     await expect(page.getByText(/^Version 1 ·/)).toBeVisible()
-    await page.getByLabel('Approver', { exact: true }).fill('Head of Cr')
-    await page.getByRole('option', { name: /Demo Head of Credit/ }).click()
+    await pickInDirectory(page.getByLabel('Approver', { exact: true }), 'Head of Cr', /Demo Head of Credit/)
     await page.getByRole('button', { name: 'Add approver' }).click()
     await page.getByRole('button', { name: 'Save approvers' }).click()
     await expect(page.getByText('Approvers saved.')).toBeVisible()

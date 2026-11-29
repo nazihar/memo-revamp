@@ -26,6 +26,7 @@ import {
   signedInSession,
 } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute, renderWithProviders } from '@/test/render'
+import { typeInPicker } from '@/test/picker'
 import { TimeZonePicker } from './TimeZonePicker'
 
 const API = `${API_ORIGIN}/api/v1`
@@ -351,8 +352,8 @@ describe('scheduling a meeting (flow N2)', () => {
     await user.type(within(sheet).getByLabelText(/^To/), '12:00')
     await user.type(within(sheet).getByRole('textbox', { name: /^Where/ }), 'Head Office')
     await user.selectOptions(within(sheet).getByRole('combobox', { name: 'Classification' }), 'Strictly confidential')
-    await user.type(within(sheet).getByRole('combobox', { name: /^Guests/ }), 'Fa')
-    await user.click(await within(sheet).findByRole('option', { name: /Farah Begum/ }))
+    await typeInPicker(user, within(sheet).getByRole('combobox', { name: /^Guests/ }), 'Fa')
+    await user.click(await screen.findByRole('option', { name: /Farah Begum/ }))
     expect(within(sheet).getByRole('list', { name: 'Guests' })).toHaveTextContent('Farah Begum')
     await user.click(within(sheet).getByRole('button', { name: 'Save as draft' }))
 
@@ -556,8 +557,8 @@ describe('the meeting’s page (flow N2: reschedule, cancel, guests)', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Add a guest to BRC 3/2026' })
     await user.click(within(dialog).getByRole('button', { name: 'Add a guest' }))
     expect(within(dialog).getByText('Choose a person from the list.')).toBeInTheDocument()
-    await user.type(within(dialog).getByRole('combobox', { name: 'Person' }), 'Fa')
-    await user.click(await within(dialog).findByRole('option', { name: /Farah Begum/ }))
+    await typeInPicker(user, within(dialog).getByRole('combobox', { name: 'Person' }), 'Fa')
+    await user.click(await screen.findByRole('option', { name: /Farah Begum/ }))
     await user.type(within(dialog).getByRole('textbox', { name: /^Their role/ }), 'Head of Treasury')
     await user.click(within(dialog).getByRole('button', { name: 'Add a guest' }))
     expect(await screen.findByText('Guest added.')).toBeInTheDocument()

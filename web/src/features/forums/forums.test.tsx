@@ -27,6 +27,7 @@ import {
   signedInSession,
 } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
+import { typeInPicker } from '@/test/picker'
 import { termEnd, today } from './shared'
 
 const API = `${API_ORIGIN}/api/v1`
@@ -386,11 +387,11 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
     const sheet = await screen.findByRole('dialog', { name: 'Add a member to Board Risk Committee' })
     expect(within(sheet).getByRole('combobox', { name: 'Role' })).toHaveValue('MEMBER')
     expect(within(sheet).queryByText('Only an administrator can appoint a chair or a secretary.')).toBeNull()
-    await user.type(within(sheet).getByRole('combobox', { name: 'Person' }), 'Fa')
-    await user.click(await within(sheet).findByRole('option', { name: /Farah Begum/ }))
+    await typeInPicker(user, within(sheet).getByRole('combobox', { name: 'Person' }), 'Fa')
+    await user.click(await screen.findByRole('option', { name: /Farah Begum/ }))
     await user.click(within(sheet).getByRole('checkbox', { name: 'Independent' }))
-    await user.type(within(sheet).getByRole('combobox', { name: /Alternate/ }), 'Om')
-    await user.click(await within(sheet).findByRole('option', { name: /Omar Siddiq/ }))
+    await typeInPicker(user, within(sheet).getByRole('combobox', { name: /Alternate/ }), 'Om')
+    await user.click(await screen.findByRole('option', { name: /Omar Siddiq/ }))
     expect(within(sheet).getByText('36 months, as the type says.')).toBeInTheDocument()
     await user.type(within(sheet).getByRole('textbox', { name: /Authority/ }), 'Board resolution of 12 Oct 2026')
     await user.click(within(sheet).getByRole('button', { name: 'Add member' }))

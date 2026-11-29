@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import type { BuilderCatalogue, DirectorySearchResult, OrgUnit } from '@/api/generated/types.gen'
 import { API_ORIGIN, server } from '@/test/msw'
 import { expectNoA11yViolations, renderWithProviders } from '@/test/render'
+import { typeInPicker } from '@/test/picker'
 import type { DefinitionBody } from './definition'
 import { apply, type Command } from './edit'
 import { StepPanel } from './StepPanel'
@@ -101,7 +102,7 @@ describe('step panels: who and what', () => {
     expect(director()?.assignee).toEqual({ kind: 'supervisor', levels: 2 })
 
     await user.selectOptions(kind, 'The holder of a position')
-    await user.type(screen.getByRole('combobox', { name: 'Position' }), 'He')
+    await typeInPicker(user, screen.getByRole('combobox', { name: 'Position' }), 'He')
     await user.click(await screen.findByRole('option', { name: /Head of Credit/ }))
     expect(director()?.assignee).toEqual({ kind: 'position', positionId: 'p1' })
 

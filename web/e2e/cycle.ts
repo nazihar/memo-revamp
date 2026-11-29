@@ -6,6 +6,7 @@ import { expect } from './fixtures'
 import { checkPageA11y } from './meetings'
 import { chooseMemoType } from './memo-type'
 import { pageAs } from './roles'
+import { pickInDirectory } from './picker'
 
 /**
  * The legs of the Phase 4 exit journey (`committee-cycle.spec`, E08 T8) as screens, each what an earlier epic's journey
@@ -41,8 +42,7 @@ export async function uploadDocument(page: Page, text: string): Promise<void> {
 
 /** Names [approver] (typed [search], picked by [name]) as the memo's only approver and saves the route. */
 export async function routeTo(page: Page, search: string, name: RegExp): Promise<void> {
-  await page.getByLabel('Approver', { exact: true }).fill(search)
-  await page.getByRole('option', { name }).click()
+  await pickInDirectory(page.getByLabel('Approver', { exact: true }), search, name)
   await page.getByRole('button', { name: 'Add approver' }).click()
   await page.getByRole('button', { name: 'Save approvers' }).click()
   await expect(page.getByText('Approvers saved.')).toBeVisible()

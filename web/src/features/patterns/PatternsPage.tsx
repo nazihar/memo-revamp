@@ -21,6 +21,7 @@ import { useToast } from '@/components/ui/toast-context'
 // The Base UI sections load on their own, so the gallery's chunk stays under Vite's 500 kB warning.
 const PrimitivesSection = lazy(() => import('./PrimitivesSection').then((x) => ({ default: x.PrimitivesSection })))
 const KitSection = lazy(() => import('./KitSection').then((x) => ({ default: x.KitSection })))
+const ChoosingSection = lazy(() => import('./ChoosingSection').then((x) => ({ default: x.ChoosingSection })))
 const OverlaysSection = lazy(() => import('./OverlaysSection').then((x) => ({ default: x.OverlaysSection })))
 
 const m = defineMessages({
@@ -571,7 +572,9 @@ export function PatternsPage() {
       <Suspense fallback={null}>
         <PrimitivesSection />
         <KitSection />
+        {/* Overlays before Choosing: the Choosing phone spec scrolls to the end of the gallery. */}
         <OverlaysSection />
+        <ChoosingSection />
       </Suspense>
     </div>
   )

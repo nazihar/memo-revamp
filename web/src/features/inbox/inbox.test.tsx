@@ -185,7 +185,8 @@ describe('my tasks', () => {
     await screen.findByRole('link', { name: /Office lease extension/ }, { timeout: 5000 })
     expect(urls.at(-1)?.searchParams.get('sort')).toBeNull()
 
-    await user.selectOptions(screen.getByLabelText('Sort'), 'Due')
+    await user.click(screen.getByRole('combobox', { name: 'Sort' }))
+    await user.click(await screen.findByRole('option', { name: 'Due' }))
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ tab: 'tasks', sort: 'due' })
     })
@@ -193,7 +194,8 @@ describe('my tasks', () => {
       expect(urls.at(-1)?.searchParams.get('sort')).toBe('due')
     })
 
-    await user.selectOptions(screen.getByLabelText('Sort'), 'Assigned')
+    await user.click(screen.getByRole('combobox', { name: 'Sort' }))
+    await user.click(await screen.findByRole('option', { name: 'Assigned' }))
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ tab: 'tasks' })
     })
@@ -203,7 +205,7 @@ describe('my tasks', () => {
     const urls = recordUrls('/api/v1/inbox/tasks')
     renderRoute('/inbox?sort=due')
     await screen.findByRole('link', { name: /Office lease extension/ }, { timeout: 5000 })
-    expect(screen.getByLabelText('Sort')).toHaveValue('due')
+    expect(screen.getByRole('combobox', { name: 'Sort' })).toHaveTextContent('Due')
     expect(urls.map((u) => u.searchParams.get('sort'))).toEqual(['due'])
   })
 })
@@ -298,11 +300,13 @@ describe('team', () => {
     expect(screen.getByText('3 tasks · 1 overdue')).toBeInTheDocument()
     await expectNoA11yViolations(container)
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Team' }), 'Retail Banking')
+    await user.click(screen.getByRole('combobox', { name: 'Team' }))
+    await user.click(await screen.findByRole('option', { name: 'Retail Banking' }))
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ tab: 'team', unit: 'u2' })
     })
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Status' }), 'Overdue')
+    await user.click(screen.getByRole('combobox', { name: 'Status' }))
+    await user.click(await screen.findByRole('option', { name: 'Overdue' }))
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ tab: 'team', unit: 'u2', status: 'overdue' })
     })

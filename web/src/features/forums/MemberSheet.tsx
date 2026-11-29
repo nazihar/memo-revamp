@@ -15,7 +15,7 @@ import { useToast } from '@/components/ui/toast-context'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
-import { FormDialog } from './FormDialog'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { fm, fmv } from './messages'
 import {
   ADMIN_ROLES,

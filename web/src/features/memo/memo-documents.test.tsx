@@ -107,10 +107,8 @@ describe('memo attachments, comparison and co-authors (Phase 3 E02 T7)', () => {
     const section = (await screen.findByRole('heading', { name: 'Attachments' }, { timeout: 5000 })).closest('section')!
     expect(await within(section).findByText('quotation.pdf')).toBeInTheDocument()
     expect(within(section).getByText('Restricted attachment')).toBeInTheDocument()
-    await user.selectOptions(
-      within(section).getByRole('combobox', { name: 'Classification of quotation.pdf' }),
-      'Confidential',
-    )
+    await user.click(within(section).getByRole('combobox', { name: 'Classification of quotation.pdf' }))
+    await user.click(await screen.findByRole('option', { name: 'Confidential' }))
     await waitFor(() => {
       expect(patches).toEqual([{ body: { classificationId: 'c1' }, ifMatch: '"0"' }])
     })

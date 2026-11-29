@@ -389,7 +389,7 @@ describe('E03 task actions', () => {
 
     await user.click(screen.getByRole('button', { name: 'Send back' }))
     const dialog = await screen.findByRole('dialog', { name: /^Send .?M-2026-00042.? back[?]$/ })
-    expect(within(dialog).getByRole('combobox', { name: /Send back to/ })).toHaveDisplayValue(
+    expect(within(dialog).getByRole('combobox', { name: /Send back to/ })).toHaveTextContent(
       'Department review (Bob Approver)',
     )
     await user.type(within(dialog).getByRole('textbox', { name: /Remark/ }), 'Recheck the figures')
@@ -556,7 +556,7 @@ describe('E04 work', () => {
         entries: [{ positionId: 'p1' }, { group: { mode: 'ALL', members: [{ userId: 'u3' }, { positionId: 'p2' }] } }],
       },
     ])
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Add' }), 'group')
+    await user.click(within(screen.getByRole('radiogroup', { name: 'Add' })).getByRole('radio', { name: 'A group' }))
     expect(screen.getByRole('button', { name: 'Add group' })).toBeDisabled()
     await expectNoA11yViolations(container)
   })

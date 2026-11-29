@@ -11,15 +11,15 @@ import { RecoveryCodeList } from '@/features/auth/RecoveryCodeList'
 import { useMe } from '@/features/auth/session'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { deviceLabel } from './device-label'
+import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
-import { ErrorState, LoadingState } from '@/components/page/States'
+import { LoadingState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/form-controls'
 import { useToast } from '@/components/ui/toast-context'
-import { TableScroll } from '@/components/page/TableScroll'
 
 const m = defineMessages<{
   title: NoMessageValues
@@ -288,66 +288,56 @@ function SessionsSection() {
       : (d.browser ?? d.os ?? intl.formatMessage(m.unknownDevice))
   }
 
+  const columns: DataTableColumn<MySession>[] = [
+    {
+      id: 'device',
+      phone: 'title',
+      header: intl.formatMessage(m.device),
+      cell: ({ row }) => (
+        <span className="flex flex-wrap items-center gap-2">
+          {device(row.original)}
+          {row.original.current ? <Badge tone="neutral">{intl.formatMessage(m.thisDevice)}</Badge> : null}
+        </span>
+      ),
+    },
+    {
+      id: 'address',
+      header: intl.formatMessage(m.address),
+      cell: ({ row }) => <span dir="ltr">{row.original.ipAddress ?? intl.formatMessage(m.notRecorded)}</span>,
+    },
+    { id: 'signedIn', header: intl.formatMessage(m.signedIn), cell: ({ row }) => when(row.original.signedInAt) },
+    { id: 'lastActive', header: intl.formatMessage(m.lastActive), cell: ({ row }) => when(row.original.lastActiveAt) },
+    {
+      id: 'actions',
+      phone: 'actions',
+      header: () => <span className="sr-only">{intl.formatMessage(m.actions)}</span>,
+      cell: ({ row }) =>
+        row.original.current ? null : (
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={revoke.isPending}
+            onClick={() => {
+              revoke.mutate(row.original.id)
+            }}
+          >
+            {intl.formatMessage(m.signOut)}
+          </Button>
+        ),
+    },
+  ]
+
   return (
     <Section id="security-sessions" title={intl.formatMessage(m.sessions)} lead={intl.formatMessage(m.sessionsLead)}>
-      {sessions.isPending ? <LoadingState rows={2} /> : null}
-      {sessions.isError ? <ErrorState onRetry={() => void sessions.refetch()} /> : null}
-      {sessions.data ? (
-        <TableScroll>
-          <table className="w-full text-sm">
-            <caption className="sr-only">{intl.formatMessage(m.sessions)}</caption>
-            <thead className="text-start text-muted-foreground">
-              <tr className="border-b">
-                <th scope="col" className="py-2 pe-3 text-start font-medium">
-                  {intl.formatMessage(m.device)}
-                </th>
-                <th scope="col" className="py-2 pe-3 text-start font-medium">
-                  {intl.formatMessage(m.address)}
-                </th>
-                <th scope="col" className="py-2 pe-3 text-start font-medium">
-                  {intl.formatMessage(m.signedIn)}
-                </th>
-                <th scope="col" className="py-2 pe-3 text-start font-medium">
-                  {intl.formatMessage(m.lastActive)}
-                </th>
-                <th scope="col" className="py-2 text-end font-medium">
-                  <span className="sr-only">{intl.formatMessage(m.actions)}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {sessions.data.map((s) => (
-                <tr key={s.id} className="border-b last:border-b-0">
-                  <td className="py-2 pe-3">
-                    <span className="flex flex-wrap items-center gap-2">
-                      {device(s)}
-                      {s.current ? <Badge tone="neutral">{intl.formatMessage(m.thisDevice)}</Badge> : null}
-                    </span>
-                  </td>
-                  <td className="py-2 pe-3" dir="ltr">
-                    {s.ipAddress ?? intl.formatMessage(m.notRecorded)}
-                  </td>
-                  <td className="py-2 pe-3">{when(s.signedInAt)}</td>
-                  <td className="py-2 pe-3">{when(s.lastActiveAt)}</td>
-                  <td className="py-2 text-end">
-                    {s.current ? null : (
-                      <Button
-                        variant="outline"
-                        disabled={revoke.isPending}
-                        onClick={() => {
-                          revoke.mutate(s.id)
-                        }}
-                      >
-                        {intl.formatMessage(m.signOut)}
-                      </Button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </TableScroll>
-      ) : null}
+      {/* A list: the kit's DataTable, cards on phones (redesign E02 T6a). */}
+      <DataTable
+        caption={intl.formatMessage(m.sessions)}
+        columns={columns}
+        rows={sessions.data ?? []}
+        getRowId={(s) => s.id}
+        state={sessions.isPending ? 'loading' : sessions.isError ? 'error' : 'ready'}
+        error={{ onRetry: () => void sessions.refetch() }}
+      />
     </Section>
   )
 }

@@ -1,0 +1,586 @@
+// The kit's forms (redesign E02 T4; design §4, Rules §6): TanStack Form (`@tanstack/react-form`) with our rhythm and
+// our field parts, shared by `ui/form-dialog` (FormDialog) and `page/FormPage` (FormPage).
+//
+// - Validation runs on submit, then on every change once the person has submitted (`revalidateLogic`), so a message
+//   goes as soon as the field is fixed. Validators are `onDynamic`; `required` and `between` give our short messages.
+// - A submit that fails validation leaves the button enabled and moves focus to the first field with an error.
+// - A refusal from the server (`Refusal`) puts its field errors under their fields and the rest in the "Not done"
+//   alert above the buttons; what the person typed stays.
+// - No browser validation: the <form> is `noValidate`, and no `required`, `pattern` or `min` is left for the browser.
+import { createFormHook, createFormHookContexts, revalidateLogic, useSelector } from '@tanstack/react-form'
+import type { AnyFormApi } from '@tanstack/react-form'
+import { TriangleAlert } from 'lucide-react'
+import { useCallback, useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from 'react'
+import { defineMessages, useIntl, type IntlShape, type MessageDescriptor } from 'react-intl'
+import { isProblem } from '@/api/http'
+import { cn } from '@/lib/utils'
+import { Alert, AlertDescription, AlertTitle } from './alert'
+import { Checkbox } from './checkbox'
+import { ComboboxSelect, type ComboboxOption, type ComboboxSearch } from './combobox'
+import { DatePicker } from './date-picker'
+import { Field, type FieldControlProps } from './field'
+import { Input } from './input'
+import { Label } from './label'
+import { SimpleSelect, type SelectOption } from './select'
+import { Textarea } from './textarea'
+
+const messages = defineMessages({
+  required: { id: 'form.required', defaultMessage: 'Required.' },
+  between: { id: 'form.between', defaultMessage: 'Between {min} and {max}.' },
+  notDone: { id: 'form.notDone', defaultMessage: 'Not done' },
+  failed: { id: 'form.failed', defaultMessage: 'That did not work. Try again.' },
+  cancel: { id: 'form.cancel', defaultMessage: 'Cancel' },
+  discard: { id: 'form.discard', defaultMessage: 'Discard changes' },
+})
+export { messages as formMessages }
+
+// ── Validators ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * What a validator returns for a field with a problem: our own sentence (already translated), or a message the kit
+ * translates (what `required` and `between` return). `undefined` when the value is fine.
+ */
+export type FormError = string | (MessageDescriptor & { values?: Record<string, string | number> })
+
+function missing(value: unknown): boolean {
+  if (value === undefined || value === null || value === false) return true
+  if (typeof value === 'string') return value.trim() === ''
+  if (Array.isArray(value)) return value.length === 0
+  return false
+}
+
+/** "Required.": an empty or blank text, no choice (`''`, `null`, `undefined`), an empty list or an unticked box. */
+export function required({ value }: { value: unknown }): FormError | undefined {
+  return missing(value) ? messages.required : undefined
+}
+
+/** "Between 5 and 480.": a number (or a number typed as text) outside [min, max]. An empty value passes. */
+export function between(min: number, max: number) {
+  return ({ value }: { value: unknown }): FormError | undefined => {
+    if (missing(value)) return undefined
+    const n = typeof value === 'number' ? value : Number(String(value).trim())
+    return Number.isFinite(n) && n >= min && n <= max ? undefined : { ...messages.between, values: { min, max } }
+  }
+}
+
+export function formatFormError(intl: IntlShape, error: unknown): string | undefined {
+  if (error === undefined || error === null || error === false || error === '') return undefined
+  if (typeof error === 'string') return error
+  if (typeof error === 'object' && 'id' in error) {
+    const e = error as FormError & object
+    return intl.formatMessage(e, e.values)
+  }
+  return typeof error === 'number' ? String(error) : JSON.stringify(error)
+}
+
+// ── Field parts ─────────────────────────────────────────────────────────────────────────────────────────────────────
+
+const { fieldContext, formContext, useFieldContext } = createFormHookContexts()
+
+/** The field of the `form.AppField` (or `form.Field`) a part is rendered in. */
+export { useFieldContext }
+
+/** The first error of the current field, translated. */
+function useFieldError(): string | undefined {
+  const intl = useIntl()
+  const field = useFieldContext<unknown>()
+  const errors = useSelector(field.store, (s): unknown[] => s.meta.errors)
+  return formatFormError(intl, errors[0])
+}
+
+/** What every field part takes for its label and messages (the kit's `Field`). */
+export interface FieldLook {
+  label: ReactNode
+  hint?: ReactNode
+  /** Says the field is required (`aria-required`, no "(optional)"). The rule itself is the validator, `required`. */
+  required?: boolean
+  /** Shown after the label of an optional field, e.g. "(optional)". */
+  optionalLabel?: ReactNode
+  /** On the field's box, e.g. `md:col-span-2` in a `FormGrid`. */
+  className?: string
+}
+
+type InputProps = Omit<
+  ComponentProps<'input'>,
+  'id' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'className' | 'children' | 'required' | 'pattern'
+>
+
+/** A text field (the kit's `Input`) for a string value. Other input props (`autoComplete`, `maxLength`) pass through. */
+function TextField({ label, hint, required, optionalLabel, className, onBlur, ...input }: FieldLook & InputProps) {
+  const field = useFieldContext<string>()
+  const error = useFieldError()
+  return (
+    <Field {...{ label, hint, required, optionalLabel, className, error }}>
+      {(p) => (
+        <Input
+          {...input}
+          {...p}
+          name={field.name}
+          value={field.state.value}
+          onBlur={(e) => {
+            field.handleBlur()
+            onBlur?.(e)
+          }}
+          onChange={(e) => {
+            field.handleChange(e.target.value)
+          }}
+        />
+      )}
+    </Field>
+  )
+}
+
+type TextareaProps = Omit<
+  ComponentProps<'textarea'>,
+  'id' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'className' | 'children' | 'required'
+>
+
+/** A text area (the kit's `Textarea`) for a string value. */
+function TextareaField({
+  label,
+  hint,
+  required,
+  optionalLabel,
+  className,
+  onBlur,
+  ...area
+}: FieldLook & TextareaProps) {
+  const field = useFieldContext<string>()
+  const error = useFieldError()
+  return (
+    <Field {...{ label, hint, required, optionalLabel, className, error }}>
+      {(p) => (
+        <Textarea
+          {...area}
+          {...p}
+          name={field.name}
+          value={field.state.value}
+          onBlur={(e) => {
+            field.handleBlur()
+            onBlur?.(e)
+          }}
+          onChange={(e) => {
+            field.handleChange(e.target.value)
+          }}
+        />
+      )}
+    </Field>
+  )
+}
+
+/**
+ * A fixed list of up to about ten (design §5) on the kit's `SimpleSelect`. The value is the chosen option's value, `''`
+ * while nothing is chosen (unless `''` is an option itself, such as "All").
+ */
+function SelectField<V extends string>({
+  options,
+  placeholder,
+  disabled,
+  ...look
+}: FieldLook & { options: readonly SelectOption<V>[]; placeholder?: string; disabled?: boolean }) {
+  const field = useFieldContext<V | ''>()
+  const error = useFieldError()
+  const value = field.state.value
+  return (
+    <Field {...look} error={error}>
+      {(p) => (
+        <SimpleSelect<V>
+          {...p}
+          name={field.name}
+          value={value === '' && !options.some((o) => o.value === '') ? null : (value as V)}
+          onValueChange={(next) => {
+            field.handleChange(next)
+            field.handleBlur()
+          }}
+          options={options}
+          placeholder={placeholder}
+          disabled={disabled}
+        />
+      )}
+    </Field>
+  )
+}
+
+/**
+ * The organisation's data or a long list (design §5) on the kit's `ComboboxSelect`: the value is the chosen option's
+ * value, `''` for none. `searchLabel` names the search field in the popup ("Search units"); `selected`, `search` and
+ * `clearable` are the ComboboxSelect's.
+ */
+function ComboboxField({
+  options,
+  searchLabel,
+  emptyText,
+  placeholder,
+  selected,
+  search,
+  clearable,
+  disabled,
+  onChoose,
+  ...look
+}: FieldLook & {
+  options: readonly ComboboxOption[]
+  searchLabel: string
+  emptyText?: ReactNode
+  placeholder?: string
+  selected?: ComboboxOption
+  search?: ComboboxSearch
+  clearable?: boolean
+  disabled?: boolean
+  /** Also told the whole option (or null) when the choice changes. */
+  onChoose?: (option: ComboboxOption | null) => void
+}) {
+  const field = useFieldContext<string>()
+  const error = useFieldError()
+  return (
+    <Field {...look} error={error}>
+      {(p) => (
+        <ComboboxSelect
+          {...p}
+          value={field.state.value === '' ? null : field.state.value}
+          onValueChange={(next, option) => {
+            field.handleChange(next ?? '')
+            field.handleBlur()
+            onChoose?.(option)
+          }}
+          {...{ options, searchLabel, emptyText, placeholder, selected, search, clearable, disabled }}
+        />
+      )}
+    </Field>
+  )
+}
+
+/** A day on the kit's `DatePicker`: ISO `YYYY-MM-DD`, `''` for none. `min` and `max` grey out days. */
+function DateField({ min, max, disabled, ...look }: FieldLook & { min?: string; max?: string; disabled?: boolean }) {
+  const field = useFieldContext<string>()
+  const error = useFieldError()
+  return (
+    <Field {...look} error={error}>
+      {(p) => (
+        <DatePicker
+          {...p}
+          value={field.state.value}
+          onChange={(next) => {
+            field.handleChange(next)
+            field.handleBlur()
+          }}
+          {...{ min, max, disabled }}
+        />
+      )}
+    </Field>
+  )
+}
+
+/**
+ * One box with its label beside it (the kit's `Checkbox`) for a boolean value. With `required` (and the `required`
+ * validator) it must be ticked, as for "I have read the papers".
+ */
+function CheckboxField({
+  label,
+  hint,
+  required,
+  className,
+  disabled,
+}: Omit<FieldLook, 'optionalLabel'> & { disabled?: boolean }) {
+  const field = useFieldContext<boolean>()
+  const error = useFieldError()
+  return (
+    <Choices hint={hint} error={error} className={className}>
+      {(describedBy) => (
+        <Label className="items-start font-normal">
+          <Checkbox
+            name={field.name}
+            checked={field.state.value}
+            onCheckedChange={(checked) => {
+              field.handleChange(checked)
+              field.handleBlur()
+            }}
+            disabled={disabled}
+            aria-describedby={describedBy}
+            aria-invalid={error ? true : undefined}
+            aria-required={required ? true : undefined}
+            className="mt-0.5"
+          />
+          <span>{label}</span>
+        </Label>
+      )}
+    </Choices>
+  )
+}
+
+export interface CheckboxChoice {
+  value: string
+  label: ReactNode
+  /** Smaller lines under the label ("Privileged."). */
+  detail?: ReactNode
+  disabled?: boolean
+}
+
+/** A group of boxes named by `legend` (a `fieldset`) for the list of the chosen values. */
+function CheckboxGroupField({
+  legend,
+  options,
+  hint,
+  className,
+}: Omit<FieldLook, 'label' | 'optionalLabel' | 'required'> & {
+  legend: ReactNode
+  options: readonly CheckboxChoice[]
+}) {
+  const field = useFieldContext<string[]>()
+  const error = useFieldError()
+  const chosen = new Set(field.state.value)
+  return (
+    <Choices hint={hint} error={error} className={className} legend={legend}>
+      {(describedBy) =>
+        options.map((o) => (
+          <Label key={o.value} className="items-start font-normal">
+            <Checkbox
+              checked={chosen.has(o.value)}
+              disabled={o.disabled}
+              onCheckedChange={(checked) => {
+                const next = new Set(chosen)
+                if (checked) next.add(o.value)
+                else next.delete(o.value)
+                field.handleChange([...next])
+                field.handleBlur()
+              }}
+              aria-describedby={describedBy}
+              aria-invalid={error ? true : undefined}
+              className="mt-0.5"
+            />
+            <span>
+              {o.label}
+              {o.detail ? <span className="block text-xs text-muted-foreground">{o.detail}</span> : null}
+            </span>
+          </Label>
+        ))
+      }
+    </Choices>
+  )
+}
+
+/** The box of a checkbox field or group: the hint and the error under the boxes, wired like `Field`'s. */
+function Choices({
+  legend,
+  hint,
+  error,
+  className,
+  children,
+}: {
+  legend?: ReactNode
+  hint?: ReactNode
+  error?: string
+  className?: string
+  children: (describedBy: string | undefined) => ReactNode
+}) {
+  const base = useId()
+  const hintId = hint ? `${base}-hint` : undefined
+  const errorId = error ? `${base}-error` : undefined
+  const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined
+  const body = (
+    <>
+      {children(describedBy)}
+      {hint ? (
+        <p id={hintId} className="text-xs text-muted-foreground">
+          {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p id={errorId} className="text-xs font-medium text-destructive">
+          {error}
+        </p>
+      ) : null}
+    </>
+  )
+  const props = { 'data-slot': 'field', 'data-invalid': error ? '' : undefined }
+  return legend ? (
+    <fieldset {...props} className={cn('flex flex-col gap-2', className)}>
+      <legend className="mb-1 text-sm font-medium">{legend}</legend>
+      {body}
+    </fieldset>
+  ) : (
+    <div {...props} className={cn('flex flex-col gap-1.5', className)}>
+      {body}
+    </div>
+  )
+}
+
+/**
+ * Any other control (the directory picker, a native control the sweep has not reached): the kit's `Field` with this
+ * field's error. `children` gets the `Field`'s props (`id`, `aria-describedby`, `aria-invalid`, `aria-required`) and
+ * renders the control with `field.state.value` and `field.handleChange`.
+ */
+function CustomField({ children, ...look }: FieldLook & { children: (control: FieldControlProps) => ReactNode }) {
+  const error = useFieldError()
+  return (
+    <Field {...look} error={error}>
+      {children}
+    </Field>
+  )
+}
+
+const { useAppForm: useTanStackForm, withForm } = createFormHook({
+  fieldContext,
+  formContext,
+  fieldComponents: {
+    TextField,
+    TextareaField,
+    SelectField,
+    ComboboxField,
+    DateField,
+    CheckboxField,
+    CheckboxGroupField,
+    CustomField,
+  },
+  formComponents: {},
+})
+
+/** A part of a form in its own component (TanStack's `withForm`). */
+export { withForm }
+
+/** How FormDialog and FormPage hand their submit to the form (TanStack's `onSubmitMeta`). */
+interface SubmitMeta {
+  run?: (value: unknown) => Promise<void>
+}
+
+const noMeta: SubmitMeta = {}
+
+/**
+ * A form with the kit's validation rhythm (design §4). Give it the starting values; the submit is FormDialog's or
+ * FormPage's `onSubmit`, not an option here.
+ */
+export function useAppForm<TValues>({ defaultValues }: { defaultValues: TValues }) {
+  return useTanStackForm({
+    defaultValues,
+    validationLogic: revalidateLogic({ mode: 'submit', modeAfterSubmission: 'change' }),
+    onSubmitMeta: noMeta,
+    onSubmit: async ({ value, meta }) => {
+      await meta.run?.(value)
+    },
+  })
+}
+
+export type AppForm<TValues> = ReturnType<typeof useAppForm<TValues>>
+
+// ── Submitting ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * What a submit returns when the change was not made: a sentence for the "Not done" alert, or field errors (by field
+ * name) shown under their fields, with an optional sentence. Field errors for a field the form does not have go to the
+ * alert too. Nothing (`undefined`) means it worked.
+ */
+export type Refusal = string | { message?: string; fields?: Record<string, string> }
+
+/** FormDialog's and FormPage's `onSubmit`: nothing when it worked, else the refusal. */
+export type SubmitAction<TValues> = (value: TValues) => Promise<Refusal | undefined> | Promise<void>
+
+/** A thrown error as a refusal: an API problem's field errors on their fields, anything else "That did not work…". */
+export function defaultRefusal(intl: IntlShape, error: unknown): Refusal {
+  if (isProblem(error) && error.errors?.length) {
+    return { fields: Object.fromEntries(error.errors.map((e) => [e.field, e.message])) }
+  }
+  return intl.formatMessage(messages.failed)
+}
+
+/** Focus the first field with an error, in the order the page shows them. */
+export function focusFirstError(root: HTMLElement): boolean {
+  const field = root.querySelector<HTMLElement>('[data-slot="field"][data-invalid]')
+  const target =
+    field?.querySelector<HTMLElement>('[aria-invalid="true"]') ??
+    field?.querySelector<HTMLElement>('input:not([type="hidden"]), textarea, select, button, [tabindex="0"]')
+  if (!target) return false
+  target.focus()
+  return true
+}
+
+function applyRefusal(form: AnyFormApi, refusal: Refusal): { sentences: string[]; onFields: boolean } {
+  if (typeof refusal === 'string') return { sentences: [refusal], onFields: false }
+  const sentences = refusal.message ? [refusal.message] : []
+  let onFields = false
+  for (const [name, message] of Object.entries(refusal.fields ?? {})) {
+    if (form.fieldInfo[name]?.instance) {
+      form.setFieldMeta(name, (meta) => ({ ...meta, errorMap: { ...meta.errorMap, onServer: message } }))
+      onFields = true
+    } else {
+      sentences.push(message)
+    }
+  }
+  return { sentences, onFields }
+}
+
+/**
+ * The submit FormDialog and FormPage share. `submit(action)` validates the form; when every field is fine it runs
+ * `action(values)` and shows its refusal (or the thrown error through `problemMessage`, else `defaultRefusal`). It
+ * resolves to true when the action worked. `ref` goes on the `<form>`, so focus can move to the first error.
+ */
+export function useFormSubmit<TValues>(form: AppForm<TValues>, problemMessage?: (error: unknown) => Refusal) {
+  const intl = useIntl()
+  const ref = useRef<HTMLFormElement>(null)
+  const [notDone, setNotDone] = useState<string[]>([])
+  const [focusRequest, setFocusRequest] = useState(0)
+  const busy = useSelector(form.store, (s) => s.isSubmitting)
+
+  // After the render that shows the errors.
+  useEffect(() => {
+    if (focusRequest && ref.current) focusFirstError(ref.current)
+  }, [focusRequest])
+
+  const submit = useCallback(
+    async (action: SubmitAction<TValues>): Promise<boolean> => {
+      if (form.state.isSubmitting) return false
+      setNotDone([])
+      // The server's field errors from the last try go now: TanStack keeps an `onServer` error until the field
+      // changes, which would leave a field without validators invalid and stop this submit (E02 T6a).
+      for (const name of Object.keys(form.fieldInfo)) {
+        if (form.getFieldMeta(name as never)?.errorMap.onServer !== undefined) {
+          form.setFieldMeta(name as never, (meta) => ({ ...meta, errorMap: { ...meta.errorMap, onServer: undefined } }))
+        }
+      }
+      const outcome: { ran: boolean; refusal?: Refusal } = { ran: false }
+      await form.handleSubmit({
+        run: async (value) => {
+          outcome.ran = true
+          try {
+            outcome.refusal = (await action(value as TValues)) ?? undefined
+          } catch (error) {
+            outcome.refusal = problemMessage ? problemMessage(error) : defaultRefusal(intl, error)
+          }
+        },
+      })
+      if (!outcome.ran) {
+        setFocusRequest((n) => n + 1)
+        return false
+      }
+      if (outcome.refusal === undefined) return true
+      const { sentences, onFields } = applyRefusal(form, outcome.refusal)
+      setNotDone(sentences)
+      if (onFields) setFocusRequest((n) => n + 1)
+      return false
+    },
+    [form, intl, problemMessage],
+  )
+
+  return { ref, submit, busy, notDone }
+}
+
+/** The "Not done" alert above a form's buttons (Rules §6 and §9): read out as it appears, never a passing toast. */
+export function FormRefusal({ sentences, large = false }: { sentences: readonly string[]; large?: boolean }) {
+  const intl = useIntl()
+  if (!sentences.length) return null
+  return (
+    <Alert variant="destructive" className={cn(large && 'text-base')}>
+      <TriangleAlert aria-hidden="true" />
+      <AlertTitle>{intl.formatMessage(messages.notDone)}</AlertTitle>
+      <AlertDescription className={cn(large && 'text-base')}>
+        {sentences.length === 1 ? (
+          sentences[0]
+        ) : (
+          <ul className="list-disc ps-5">
+            {sentences.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ul>
+        )}
+      </AlertDescription>
+    </Alert>
+  )
+}

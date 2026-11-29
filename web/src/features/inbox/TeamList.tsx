@@ -7,7 +7,8 @@ import { listTeamTasksInfiniteOptions } from '@/api/generated/@tanstack/react-qu
 import type { Named, TeamTask } from '@/api/generated/types.gen'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Select } from '@/components/ui/form-controls'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { SimpleSelect } from '@/components/ui/select'
 import { dueLabel } from '@/features/memo/due'
 import { referenceOf } from '@/features/memo/memo-fields'
 import { mm } from '@/features/memo/memo-messages'
@@ -83,35 +84,36 @@ export function TeamList({
           <label htmlFor="team-unit" className="text-sm font-medium">
             {intl.formatMessage(im.filterTeam)}
           </label>
-          <Select
+          {/* The units the viewer oversees, the organisation's data: a Combobox (redesign E02 T3, design §5). */}
+          <ComboboxSelect
             id="team-unit"
             value={unit ?? ''}
-            onChange={(e) => {
-              onFilters({ unit: e.target.value || undefined, status })
+            onValueChange={(next) => {
+              onFilters({ unit: next === '' || next === null ? undefined : next, status })
             }}
-          >
-            <option value="">{intl.formatMessage(im.filterAllTeams)}</option>
-            {units.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.name}
-              </option>
-            ))}
-          </Select>
+            options={[
+              { value: '', label: intl.formatMessage(im.filterAllTeams) },
+              ...units.map((u) => ({ value: u.id, label: u.name })),
+            ]}
+            searchLabel={intl.formatMessage(im.searchTeams)}
+            emptyText={intl.formatMessage(im.noTeams)}
+          />
         </div>
         <div className="flex min-w-36 flex-col gap-1.5">
           <label htmlFor="team-status" className="text-sm font-medium">
             {intl.formatMessage(im.filterStatus)}
           </label>
-          <Select
+          <SimpleSelect<TeamStatus>
             id="team-status"
             value={status}
-            onChange={(e) => {
-              onFilters({ unit, status: e.target.value === 'overdue' ? 'overdue' : 'pending' })
+            onValueChange={(next) => {
+              onFilters({ unit, status: next })
             }}
-          >
-            <option value="pending">{intl.formatMessage(im.statusPending)}</option>
-            <option value="overdue">{intl.formatMessage(im.statusOverdue)}</option>
-          </Select>
+            options={[
+              { value: 'pending', label: intl.formatMessage(im.statusPending) },
+              { value: 'overdue', label: intl.formatMessage(im.statusOverdue) },
+            ]}
+          />
         </div>
         <div className="flex min-w-56 flex-1 flex-col gap-1.5 sm:max-w-80">
           <label htmlFor="team-person" className="text-sm font-medium">
@@ -129,7 +131,6 @@ export function TeamList({
       <BulkBar count={selection.selected.length} onClear={selection.clear}>
         <Button
           variant="outline"
-          className="min-h-11"
           disabled={bulk.busy}
           onClick={() => {
             setReassigning(true)
@@ -137,7 +138,7 @@ export function TeamList({
         >
           {intl.formatMessage(im.reassign)}
         </Button>
-        <Button variant="outline" className="min-h-11" disabled={bulk.busy} onClick={watch}>
+        <Button variant="outline" disabled={bulk.busy} onClick={watch}>
           {intl.formatMessage(im.watch)}
         </Button>
       </BulkBar>
@@ -167,7 +168,6 @@ export function TeamList({
       {reassigning ? (
         <ReassignDialog
           count={chosen.length}
-          busy={bulk.busy}
           onConfirm={(to, reason) =>
             bulk.perform(
               'REASSIGN',

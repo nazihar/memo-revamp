@@ -5,7 +5,7 @@ import type { DeclarationResponse, MyDeclarationsResponse } from '@/api/generate
 import { isProblem } from '@/api/http'
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/components/ui/toast-context'
-import { FormDialog } from '@/features/forums/FormDialog'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { dm, dmv } from './messages'
 import { declaredWords, isOpen, refusal, reviewItemName } from './words'
 

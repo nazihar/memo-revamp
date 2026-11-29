@@ -5,7 +5,7 @@ import { Field } from '@/components/ui/field'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Textarea } from '@/components/ui/textarea'
-import { FormDialog } from '@/features/forums/FormDialog'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { rm, rmv } from './messages'
 
 export const MAX_NOTE = 300

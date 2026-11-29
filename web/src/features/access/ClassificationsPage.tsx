@@ -14,11 +14,10 @@ import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Button } from '@/components/ui/button'
 import { AlertDialog } from '@/components/ui/dialog'
-import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/form-controls'
+import { required, useAppForm } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
-import { FormDialog } from '@/features/org/OrgDialogs'
 import { accessProblemMessage, am, amv } from './access-messages'
 import { newIdempotencyKey } from '@/lib/idempotency'
 
@@ -157,10 +156,9 @@ function LevelDialog({ level, onClose }: { level?: ClassificationLevel; onClose:
   const intl = useIntl()
   const queryClient = useQueryClient()
   const withStepUp = useWithStepUp()
-  const [name, setName] = useState(level?.name ?? '')
-  const [description, setDescription] = useState(level?.description ?? '')
+  const form = useAppForm({ defaultValues: { name: level?.name ?? '', description: level?.description ?? '' } })
   const [key] = useState(() => newIdempotencyKey())
-  const save = async () => {
+  const save = async ({ name, description }: { name: string; description: string }) => {
     const body = { name: name.trim(), ...(description.trim() ? { description: description.trim() } : {}) }
     await withStepUp(() =>
       level
@@ -176,37 +174,20 @@ function LevelDialog({ level, onClose }: { level?: ClassificationLevel; onClose:
   }
   return (
     <FormDialog
+      form={form}
       title={intl.formatMessage(level ? am.renameLevel : am.newLevel)}
       submitLabel={intl.formatMessage(am.save)}
-      valid={name.trim().length > 0}
+      saved={intl.formatMessage(am.saved)}
       problemMessage={(error) => accessProblemMessage(intl, error)}
       onSubmit={save}
       onClose={onClose}
     >
-      <Field label={intl.formatMessage(am.name)} required>
-        {(p) => (
-          <Input
-            {...p}
-            value={name}
-            autoComplete="off"
-            onChange={(e) => {
-              setName(e.target.value)
-            }}
-          />
-        )}
-      </Field>
-      <Field label={intl.formatMessage(am.description)}>
-        {(p) => (
-          <Input
-            {...p}
-            value={description}
-            autoComplete="off"
-            onChange={(e) => {
-              setDescription(e.target.value)
-            }}
-          />
-        )}
-      </Field>
+      <form.AppField name="name" validators={{ onDynamic: required }}>
+        {(field) => <field.TextField label={intl.formatMessage(am.name)} required autoComplete="off" />}
+      </form.AppField>
+      <form.AppField name="description">
+        {(field) => <field.TextField label={intl.formatMessage(am.description)} autoComplete="off" />}
+      </form.AppField>
     </FormDialog>
   )
 }

@@ -7,7 +7,8 @@ import type { NoteEntryView } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { FileUpload } from '@/components/page/FileUpload'
 import { Button } from '@/components/ui/button'
-import { Dialog } from '@/components/ui/dialog'
+import { formMessages, type Refusal } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/form-controls'
 import { MAX_FILES, MAX_TEXT, plainText, type NoteDoc } from './note-doc'
@@ -23,6 +24,7 @@ const m = defineMessages({
   cancel: { id: 'memo.notes.dialog.cancel', defaultMessage: 'Cancel' },
   reason: { id: 'memo.notes.dialog.reason', defaultMessage: 'Reason' },
   shareAndMention: { id: 'memo.notes.dialog.shareAndMention', defaultMessage: 'Share and mention' },
+  empty: { id: 'memo.notes.dialog.empty', defaultMessage: 'Write the note first.' },
 })
 
 const mv = defineMessages<{
@@ -32,6 +34,7 @@ const mv = defineMessages<{
   removeFile: { name: string }
   noAccess: { names: string }
   failed: { message: string }
+  tooLong: { max: number }
 }>({
   correctTitle: { id: 'memo.notes.dialog.correct', defaultMessage: 'Correction of your note of {when}' },
   saved: { id: 'memo.notes.dialog.saved', defaultMessage: 'Draft saved {time} · only you can see it' },
@@ -42,6 +45,7 @@ const mv = defineMessages<{
     defaultMessage: '{names} cannot see this memo. Share it with them?',
   },
   failed: { id: 'memo.notes.dialog.failed', defaultMessage: 'The note could not be posted: {message}' },
+  tooLong: { id: 'memo.notes.dialog.tooLong', defaultMessage: 'The note is longer than {max, number} characters.' },
 })
 
 interface Draft {
@@ -87,8 +91,7 @@ export default function WriteNoteDialog({
   const version = useRef<number | undefined>(undefined)
   const [blind, setBlind] = useState<{ ids: string[]; names: string[] } | undefined>()
   const [reason, setReason] = useState('')
-  const [error, setError] = useState<string | undefined>()
-  const [posting, setPosting] = useState(false)
+  const [reasonError, setReasonError] = useState<string | undefined>()
 
   useEffect(() => {
     if (draft.data && version.current === undefined) version.current = draft.data.version
@@ -118,69 +121,72 @@ export default function WriteNoteDialog({
   const text = doc ? plainText(doc) : ''
   const initial = corrects ? (corrects.body as unknown as NoteDoc) : (draft.data?.body ?? undefined)
 
-  async function post() {
-    if (!doc) return
-    setPosting(true)
-    setError(undefined)
+  // The kit's FormDialog (redesign E02 T6a), with the note in this dialog's own state (the editor is not a form field):
+  // its button is never disabled for a mistake, and a refusal is the "Not done" alert above the buttons.
+  async function post(): Promise<Refusal | undefined> {
+    if (!doc || text.length === 0) return intl.formatMessage(m.empty)
+    if (text.length > MAX_TEXT) return intl.formatMessage(mv.tooLong, { max: MAX_TEXT })
     const res = await postMemoNote({
       path: { id: memoId },
       body: { body: doc as never, correctsId: corrects?.id ?? null, attachmentIds: files.map((f) => f.fileId) },
     })
-    setPosting(false)
     if (res.response?.ok) {
       onPosted()
-      return
+      return undefined
     }
     const problem = isProblem(res.error) ? res.error : undefined
     const noAccess = (problem?.errors ?? []).filter((e) => e.code === 'MENTION_NO_ACCESS')
     if (noAccess.length > 0) {
       setBlind({
         ids: noAccess.map((e) => e.field.replace('mentions.', '')),
-        names: noAccess.map((e) => e.message.replace(/ cannot see this memo\.$/, '')),
+        names: noAccess.map((e) => e.message.replace(/ cannot see this memo.$/, '')),
       })
-      return
+      return {}
     }
-    setError(
-      intl.formatMessage(mv.failed, {
-        message: problem?.detail ?? problem?.title ?? String(res.response?.status ?? ''),
-      }),
-    )
+    return intl.formatMessage(mv.failed, {
+      message: problem?.detail ?? problem?.title ?? String(res.response?.status ?? ''),
+    })
   }
 
-  async function shareAndMention() {
-    if (!blind || reason.trim().length === 0) return
+  /** While someone mentioned cannot see the memo, the dialog's action is "Share and mention" (flow C2). */
+  async function shareAndMention(): Promise<Refusal | undefined> {
+    if (!blind) return post()
+    if (reason.trim().length === 0) {
+      setReasonError(intl.formatMessage(formMessages.required))
+      return {}
+    }
+    setReasonError(undefined)
     for (const userId of blind.ids) {
       await shareMemo({ path: { id: memoId }, body: { userId, reason: reason.trim() } })
     }
     setBlind(undefined)
-    await post()
+    return post()
   }
 
   const when = corrects ? intl.formatDate(corrects.createdAt, { dateStyle: 'medium', timeStyle: 'short' }) : ''
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
+    <FormDialog
       size="list"
       title={corrects ? intl.formatMessage(mv.correctTitle, { when }) : intl.formatMessage(m.title)}
       description={intl.formatMessage(m.final)}
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose}>
-            {intl.formatMessage(m.cancel)}
-          </Button>
-          <Button onClick={() => void post()} disabled={posting || text.length === 0 || text.length > MAX_TEXT}>
-            {intl.formatMessage(m.post)}
-          </Button>
-        </>
-      }
+      submitLabel={intl.formatMessage(blind ? m.shareAndMention : m.post)}
+      cancelLabel={intl.formatMessage(m.cancel)}
+      onSubmit={shareAndMention}
+      onClose={onClose}
     >
       <div className="flex flex-col gap-3">
         {draft.isPending && !corrects ? null : (
           <Suspense fallback={null}>
-            <NoteEditor initial={initial} label={intl.formatMessage(m.label)} onChange={setDoc} autoFocus />
+            <NoteEditor
+              initial={initial}
+              label={intl.formatMessage(m.label)}
+              onChange={(next) => {
+                setDoc(next)
+                // A changed note may no longer mention them: post it again to find out.
+                setBlind(undefined)
+              }}
+              autoFocus
+            />
           </Suspense>
         )}
         {files.length > 0 ? (
@@ -188,15 +194,16 @@ export default function WriteNoteDialog({
             {files.map((f) => (
               <li key={f.fileId} className="flex items-center gap-1 rounded border px-2 py-0.5">
                 {f.name}
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
                   aria-label={intl.formatMessage(mv.removeFile, { name: f.name })}
                   onClick={() => {
                     setFiles(files.filter((x) => x.fileId !== f.fileId))
                   }}
                 >
-                  <X className="size-3.5" aria-hidden="true" />
-                </button>
+                  <X aria-hidden="true" />
+                </Button>
               </li>
             ))}
           </ul>
@@ -224,7 +231,7 @@ export default function WriteNoteDialog({
         {blind ? (
           <div className="flex flex-col gap-2 rounded-md border p-3" role="alert">
             <p className="text-sm">{intl.formatMessage(mv.noAccess, { names: intl.formatList(blind.names) })}</p>
-            <Field label={intl.formatMessage(m.reason)}>
+            <Field label={intl.formatMessage(m.reason)} required error={reasonError}>
               {(props) => (
                 <Input
                   {...props}
@@ -232,31 +239,14 @@ export default function WriteNoteDialog({
                   maxLength={500}
                   onChange={(e) => {
                     setReason(e.target.value)
+                    setReasonError(undefined)
                   }}
                 />
               )}
             </Field>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setBlind(undefined)
-                }}
-              >
-                {intl.formatMessage(m.cancel)}
-              </Button>
-              <Button onClick={() => void shareAndMention()} disabled={reason.trim().length === 0}>
-                {intl.formatMessage(m.shareAndMention)}
-              </Button>
-            </div>
           </div>
         ) : null}
-        {error ? (
-          <p className="text-sm text-destructive" role="alert">
-            {error}
-          </p>
-        ) : null}
       </div>
-    </Dialog>
+    </FormDialog>
   )
 }

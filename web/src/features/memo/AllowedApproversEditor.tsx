@@ -6,8 +6,9 @@ import { listRolesOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { AllowedApprovers } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Select } from '@/components/ui/form-controls'
+import { ComboboxSelect } from '@/components/ui/combobox'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
+import { ChoiceRadios } from './ChoiceRadios'
 
 const m = defineMessages({
   title: { id: 'memoTypes.allowed', defaultMessage: 'Who may approve' },
@@ -17,6 +18,8 @@ const m = defineMessages({
   position: { id: 'memoTypes.allowed.position', defaultMessage: 'Position' },
   role: { id: 'memoTypes.allowed.role', defaultMessage: 'Role' },
   add: { id: 'memoTypes.allowed.add', defaultMessage: 'Add' },
+  searchRoles: { id: 'memoTypes.allowed.searchRoles', defaultMessage: 'Search roles' },
+  noRoles: { id: 'memoTypes.allowed.noRoles', defaultMessage: 'No roles found.' },
 })
 
 const mv = defineMessages<{ remove: { name: string } }>({
@@ -87,39 +90,33 @@ export function AllowedApproversEditor({
         </ul>
       )}
       <div className="flex flex-wrap items-end gap-2">
-        <Field label={intl.formatMessage(m.kind)}>
-          {(p) => (
-            <Select
-              {...p}
-              value={kind}
-              onChange={(e) => {
-                setKind(e.target.value as Kind)
-                setPicked(undefined)
-              }}
-            >
-              <option value="people">{intl.formatMessage(m.person)}</option>
-              <option value="positions">{intl.formatMessage(m.position)}</option>
-              <option value="roles">{intl.formatMessage(m.role)}</option>
-            </Select>
-          )}
-        </Field>
+        <ChoiceRadios<Kind>
+          label={intl.formatMessage(m.kind)}
+          inline
+          value={kind}
+          onValueChange={(next) => {
+            setKind(next)
+            setPicked(undefined)
+          }}
+          options={[
+            { value: 'people', label: intl.formatMessage(m.person) },
+            { value: 'positions', label: intl.formatMessage(m.position) },
+            { value: 'roles', label: intl.formatMessage(m.role) },
+          ]}
+        />
         {kind === 'roles' ? (
           <Field label={intl.formatMessage(m.role)} className="min-w-48 flex-1">
             {(p) => (
-              <Select
+              <ComboboxSelect
                 {...p}
-                value={role}
-                onChange={(e) => {
-                  setRole(e.target.value)
+                value={role || null}
+                onValueChange={(next) => {
+                  setRole(next ?? '')
                 }}
-              >
-                <option value="" />
-                {(roles.data ?? []).map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name}
-                  </option>
-                ))}
-              </Select>
+                options={(roles.data ?? []).map((r) => ({ value: r.id, label: r.name }))}
+                searchLabel={intl.formatMessage(m.searchRoles)}
+                emptyText={intl.formatMessage(m.noRoles)}
+              />
             )}
           </Field>
         ) : (

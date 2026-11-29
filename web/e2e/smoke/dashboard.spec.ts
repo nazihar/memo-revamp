@@ -28,9 +28,9 @@ test.describe('as a unit head', () => {
     await expect(age.getByRole('table', { name: 'Pending by age' })).toBeVisible()
     await app.checkA11y()
 
-    const scope = page.getByRole('combobox', { name: 'Scope' })
-    await expect(scope.getByRole('option', { name: 'Credit Division' })).toBeAttached()
-    await scope.selectOption({ label: 'Credit Division' })
+    // A Combobox (redesign E02 T6a): open it, then choose the unit.
+    await page.getByRole('combobox', { name: 'Scope' }).click()
+    await page.getByRole('option', { name: 'Credit Division' }).click()
     await expect(page.getByText(/^Showing: Credit Division, /)).toBeVisible()
     await expect(page.getByRole('figure', { name: 'Pending by person' })).toBeVisible()
     await expect(age.locator('svg.recharts-surface')).toBeVisible()

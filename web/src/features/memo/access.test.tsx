@@ -132,7 +132,9 @@ describe('people with access', () => {
     await user.click(screen.getByRole('button', { name: 'Share' }))
     const dialog = await screen.findByRole('dialog', { name: 'Share this memo' })
     const share_ = within(dialog).getByRole('button', { name: 'Share' })
-    expect(share_).toBeDisabled()
+    // Never disabled for a mistake (redesign E02 T4): the two required fields say so.
+    await user.click(share_)
+    expect(within(dialog).getAllByText('Required.')).toHaveLength(2)
     await typeInPicker(user, within(dialog).getByRole('combobox', { name: /Person/ }), 'Demo Le')
     await user.click(await screen.findByRole('option', { name: /Demo Legal Counsel/ }))
     await user.type(within(dialog).getByLabelText(/Reason/), 'Review of the guarantee')
@@ -158,11 +160,10 @@ describe('people with access', () => {
     // The copy already sent is listed but cannot change.
     expect(within(dialog).getByText('Demo Auditor')).toBeInTheDocument()
     expect(within(dialog).queryByRole('combobox', { name: 'When to send to Demo Auditor' })).not.toBeInTheDocument()
-    await user.selectOptions(within(dialog).getByRole('combobox', { name: /distribution list/ }), 'Risk team')
-    await user.selectOptions(
-      within(dialog).getByRole('combobox', { name: 'When to send to Credit committee' }),
-      'At submit',
-    )
+    await user.click(within(dialog).getByRole('combobox', { name: /distribution list/ }))
+    await user.click(await screen.findByRole('option', { name: 'Risk team' }))
+    await user.click(within(dialog).getByRole('combobox', { name: 'When to send to Credit committee' }))
+    await user.click(await screen.findByRole('option', { name: 'At submit' }))
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
     await vi.waitFor(() => {
       expect(sent).toEqual({

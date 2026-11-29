@@ -2,12 +2,20 @@ import { useId } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import type { MemoField } from '@/api/generated/types.gen'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input, Select, Textarea } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { DatePicker } from '@/components/ui/date-picker'
+import { Input, Textarea } from '@/components/ui/form-controls'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { PeoplePicker } from '@/features/org/PeoplePicker'
 
 const m = defineMessages({
   currency: { id: 'memo.field.currency', defaultMessage: 'Currency' },
   choose: { id: 'memo.field.choose', defaultMessage: 'Choose…' },
+  searchChoices: { id: 'memo.field.searchChoices', defaultMessage: 'Search the choices' },
+  noChoices: { id: 'memo.field.noChoices', defaultMessage: 'No choices found.' },
+  searchCurrencies: { id: 'memo.field.searchCurrencies', defaultMessage: 'Search currencies' },
+  noCurrencies: { id: 'memo.field.noCurrencies', defaultMessage: 'No currencies found.' },
   optional: { id: 'memo.field.optional', defaultMessage: '(optional)' },
 })
 
@@ -92,7 +100,7 @@ function MetadataControl({
           [field.help ? `${groupId}-hint` : '', error ? `${groupId}-error` : ''].join(' ').trim() || undefined
         }
       >
-        <legend className="text-sm font-medium">
+        <legend id={`${groupId}-legend`} className="text-sm font-medium">
           {field.label}
           {/* As every form here: optional fields say so, required ones carry no mark. */}
           {field.required ? null : <span className="text-muted-foreground"> {optional}</span>}
@@ -102,30 +110,36 @@ function MetadataControl({
             {field.help}
           </p>
         ) : null}
-        {choices.map((choice) => (
-          <label key={choice.key} className="flex min-h-10 items-center gap-2 text-sm">
-            {multiple ? (
+        {multiple ? (
+          choices.map((choice) => (
+            <label key={choice.key} className="flex items-center gap-2 py-1.5 text-sm">
               <Checkbox
                 checked={picked.includes(choice.key)}
-                onChange={(e) => {
-                  const next = e.target.checked ? [...picked, choice.key] : picked.filter((k) => k !== choice.key)
+                onCheckedChange={(checked) => {
+                  const next = checked ? [...picked, choice.key] : picked.filter((k) => k !== choice.key)
                   onChange(next.length ? next : undefined)
                 }}
               />
-            ) : (
-              <input
-                type="radio"
-                name={groupId}
-                className="size-4"
-                checked={text === choice.key}
-                onChange={() => {
-                  onChange(choice.key)
-                }}
-              />
-            )}
-            {choice.label}
-          </label>
-        ))}
+              {choice.label}
+            </label>
+          ))
+        ) : (
+          <RadioGroup
+            aria-labelledby={`${groupId}-legend`}
+            value={text || null}
+            onValueChange={(next) => {
+              onChange(String(next))
+            }}
+            className="gap-0"
+          >
+            {choices.map((choice) => (
+              <label key={choice.key} className="flex items-center gap-2 py-1.5 text-sm">
+                <RadioGroupItem value={choice.key} />
+                {choice.label}
+              </label>
+            ))}
+          </RadioGroup>
+        )}
         {error ? (
           <p id={`${groupId}-error`} className="text-sm text-destructive">
             {error}
@@ -172,12 +186,11 @@ function MetadataControl({
             return <AmountInput control={p} field={field} value={value} onChange={onChange} />
           case 'DATE':
             return (
-              <Input
+              <DatePicker
                 {...p}
-                type="date"
                 value={text}
-                onChange={(e) => {
-                  onChange(e.target.value || undefined)
+                onChange={(day) => {
+                  onChange(day || undefined)
                 }}
               />
             )
@@ -197,20 +210,19 @@ function MetadataControl({
             )
           case 'CHOICE':
             return (
-              <Select
+              // More than five choices, set by the memo type: a Combobox (redesign E02 T3, design §5).
+              <ComboboxSelect
                 {...p}
-                value={text}
-                onChange={(e) => {
-                  onChange(e.target.value || undefined)
+                value={text || null}
+                placeholder={intl.formatMessage(m.choose)}
+                clearable
+                onValueChange={(next) => {
+                  onChange(next ?? undefined)
                 }}
-              >
-                <option value="">{intl.formatMessage(m.choose)}</option>
-                {choices.map((choice) => (
-                  <option key={choice.key} value={choice.key}>
-                    {choice.label}
-                  </option>
-                ))}
-              </Select>
+                options={choices.map((choice) => ({ value: choice.key, label: choice.label }))}
+                searchLabel={intl.formatMessage(m.searchChoices)}
+                emptyText={intl.formatMessage(m.noChoices)}
+              />
             )
           default:
             return (
@@ -259,20 +271,17 @@ function AmountInput({
         }}
       />
       {currencies.length > 1 ? (
-        <Select
+        <ComboboxSelect
           aria-label={intl.formatMessage(m.currency)}
           className="w-28"
-          value={amount.currency}
-          onChange={(e) => {
-            set({ ...amount, currency: e.target.value })
+          value={amount.currency || null}
+          onValueChange={(next) => {
+            if (next) set({ ...amount, currency: next })
           }}
-        >
-          {currencies.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </Select>
+          options={currencies.map((c) => ({ value: c, label: c }))}
+          searchLabel={intl.formatMessage(m.searchCurrencies)}
+          emptyText={intl.formatMessage(m.noCurrencies)}
+        />
       ) : (
         <span className="self-center text-sm text-muted-foreground">{amount.currency}</span>
       )}

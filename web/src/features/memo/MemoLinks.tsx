@@ -8,10 +8,11 @@ import { isProblem, type Problem } from '@/api/http'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/form-controls'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { referenceOf } from './memo-fields'
 import { statusLabels } from './memo-messages'
+import { ChoiceRadios } from './ChoiceRadios'
 import { statusTone } from './memo-status'
 
 type LinkKind = NonNullable<LinkRequest['kind']>
@@ -124,23 +125,15 @@ export function MemoLinks({
       />
       {memo.canLink ? (
         <form noValidate onSubmit={(e) => void add(e)} className="mt-3 flex flex-wrap items-end gap-2">
-          <Field label={intl.formatMessage(lm.kind)} className="w-40">
-            {(p) => (
-              <Select
-                {...p}
-                value={kind}
-                onChange={(e) => {
-                  setKind(e.target.value as LinkKind)
-                }}
-              >
-                {KINDS.map((k) => (
-                  <option key={k} value={k}>
-                    {intl.formatMessage(lm[k])}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
+          {/* Three kinds that stay in view: radios (redesign E02 T3, design §5). */}
+          <ChoiceRadios<LinkKind>
+            label={intl.formatMessage(lm.kind)}
+            inline
+            className="w-full"
+            value={kind}
+            onValueChange={setKind}
+            options={KINDS.map((k) => ({ value: k, label: intl.formatMessage(lm[k]) }))}
+          />
           <Field
             label={intl.formatMessage(lm.number)}
             hint={intl.formatMessage(lm.numberHint)}

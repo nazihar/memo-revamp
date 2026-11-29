@@ -91,7 +91,7 @@ function HealthDetails({ health }: { health: Health }) {
         <h2 className="mb-2 text-base font-semibold">{intl.formatMessage(messages.components)}</h2>
         <dl className="divide-y">
           {health.components.map((c) => (
-            <div key={c.name} className="flex min-h-11 items-center justify-between gap-4 py-2">
+            <div key={c.name} className="flex items-center justify-between gap-4 py-2.5">
               <dt>{isComponentName(c.name) ? intl.formatMessage(messages[c.name]) : c.name}</dt>
               <dd>
                 <StatusBadge status={c.status} />

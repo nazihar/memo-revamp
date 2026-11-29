@@ -1,38 +1,40 @@
 # E02 The component kit and the sweep — log
 
 ## 2026-11-29 — Plan
+
 - E01 is built (T1–T4 merged in #271, #273 and #274; T5 closing). Per the owner's rule of 2026-11-29, E02's plan rides in its first build PR (T1).
 - Counted in `web/src` to size the sweep:
 
-  | What | Files |
-  |---|---|
-  | Our `<dialog>` surfaces | 58 |
-  | `form-controls` | 137 (`<Select` in 81) |
-  | `useToast` | 66 |
-  | `DataTable` | 29 |
-  | `PeoplePicker` | 30 |
-  | `FormDialog` (two copies) | 36 |
-  | `type="date"` | 22 |
-  | Radix DropdownMenu | 13 |
-  | Tabs | 12 |
-  | TanStack Form `useForm` | 2 |
+  | What                      | Files                 |
+  | ------------------------- | --------------------- |
+  | Our `<dialog>` surfaces   | 58                    |
+  | `form-controls`           | 137 (`<Select` in 81) |
+  | `useToast`                | 66                    |
+  | `DataTable`               | 29                    |
+  | `PeoplePicker`            | 30                    |
+  | `FormDialog` (two copies) | 36                    |
+  | `type="date"`             | 22                    |
+  | Radix DropdownMenu        | 13                    |
+  | Tabs                      | 12                    |
+  | TanStack Form `useForm`   | 2                     |
 
 - No research or ADR of its own: the component decisions are ADR-0071 and ADR-0072, proven by E01's spike. The two replacements the spike named, InputOTP on `OTPField` and the Combobox with its field in the popup, are T3.
 
 ## 2026-11-29 — T1 (the kit's base)
+
 - **`components.json`:** `aliases.ui` is `@/components/ui` again, so `shadcn add` writes into the kit. Run it in a scratch copy, not in `web/` (it would overwrite our files of the same name; see "For T2–T5").
 - **The live kit** (`web/src/components/ui/`), each file headed with the `shadcn@4.23.1 add …` it came from:
 
-  | File | What | API notes |
-  |---|---|---|
-  | `button.tsx` | shadcn's Base UI Button merged with ours | Our variants (`default`, `outline`, `ghost`, `destructive`, `link`), sizes (`sm` 28, `default` 32, `lg` 36, `icon` 32, `icon-sm` 28, `room` 44), `touch:` minimums and `ButtonSizeContext`, all unchanged. Base UI's `Button` underneath. Radix `Slot` is gone (below) |
-  | `input.tsx`, `textarea.tsx` | shadcn's look at our density | The native elements (below) |
-  | `label.tsx`, `field.tsx` | shadcn's Label; `Field` keeps its API (`label`, `hint`, `error`, `required`, `optionalLabel`, the render-prop wiring) and now renders the Label | — |
-  | `checkbox.tsx`, `switch.tsx`, `radio-group.tsx` | Base UI's | `checked` / `onCheckedChange(checked)`; `value` / `onValueChange(value)` on the group |
-  | `badge.tsx` | `Badge` with the Rules' tones `neutral`, `warn`, `ok`, `danger`, `overdue` (solid red), `muted`; `StatusPill` (the action status pill, icon and word: `red`, `amber`, `green`, `blue`, `grey`, `draft` dashed) | `tone` stays the prop name (62 files pass it); `icon` replaces or (`null`) drops the tone's icon |
-  | `card.tsx`, `alert.tsx`, `skeleton.tsx`, `separator.tsx`, `table.tsx` | shadcn's, on our tokens and radii | `Alert` is `role="alert"` unless told otherwise; `CardTitle` is an `h3` (`as` for another level); `Table` sits in `TableScroll` |
-  | `tabs.tsx` | Base UI Tabs with `look="underline" \| "segmented" \| "pills"` on `TabsList` | `activateOnFocus` on by default, as the Radix tabs were |
-  | `tooltip.tsx`, `scroll-area.tsx` | E01's, moved from `ui/base/` | — |
+  | File                                                                  | What                                                                                                                                                                                                           | API notes                                                                                                                                                                                                                                                              |
+  | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `button.tsx`                                                          | shadcn's Base UI Button merged with ours                                                                                                                                                                       | Our variants (`default`, `outline`, `ghost`, `destructive`, `link`), sizes (`sm` 28, `default` 32, `lg` 36, `icon` 32, `icon-sm` 28, `room` 44), `touch:` minimums and `ButtonSizeContext`, all unchanged. Base UI's `Button` underneath. Radix `Slot` is gone (below) |
+  | `input.tsx`, `textarea.tsx`                                           | shadcn's look at our density                                                                                                                                                                                   | The native elements (below)                                                                                                                                                                                                                                            |
+  | `label.tsx`, `field.tsx`                                              | shadcn's Label; `Field` keeps its API (`label`, `hint`, `error`, `required`, `optionalLabel`, the render-prop wiring) and now renders the Label                                                                | —                                                                                                                                                                                                                                                                      |
+  | `checkbox.tsx`, `switch.tsx`, `radio-group.tsx`                       | Base UI's                                                                                                                                                                                                      | `checked` / `onCheckedChange(checked)`; `value` / `onValueChange(value)` on the group                                                                                                                                                                                  |
+  | `badge.tsx`                                                           | `Badge` with the Rules' tones `neutral`, `warn`, `ok`, `danger`, `overdue` (solid red), `muted`; `StatusPill` (the action status pill, icon and word: `red`, `amber`, `green`, `blue`, `grey`, `draft` dashed) | `tone` stays the prop name (62 files pass it); `icon` replaces or (`null`) drops the tone's icon                                                                                                                                                                       |
+  | `card.tsx`, `alert.tsx`, `skeleton.tsx`, `separator.tsx`, `table.tsx` | shadcn's, on our tokens and radii                                                                                                                                                                              | `Alert` is `role="alert"` unless told otherwise; `CardTitle` is an `h3` (`as` for another level); `Table` sits in `TableScroll`                                                                                                                                        |
+  | `tabs.tsx`                                                            | Base UI Tabs with `look="underline" \| "segmented" \| "pills"` on `TabsList`                                                                                                                                   | `activateOnFocus` on by default, as the Radix tabs were                                                                                                                                                                                                                |
+  | `tooltip.tsx`, `scroll-area.tsx`                                      | E01's, moved from `ui/base/`                                                                                                                                                                                   | —                                                                                                                                                                                                                                                                      |
 
 - **Decisions:**
   - **`asChild` kept.** The 36 `<Button asChild>` uses in 31 files (links, mostly) keep working: the child gets the button's look through Base UI's `useRender`, as Radix `Slot` did. New code passes `render={<Link … />}`, which does the same. Base UI's own `Button` is not used for either, because it puts `role="button"` on a link (its docs advise against links through `render`). `render` with `nativeButton={false}` makes a real button of a non-button element. The sweep can move `asChild` callers to `render` as it touches them; T7 can then drop `asChild`. `DropdownMenuTrigger asChild` is Radix's and goes with T2.
@@ -66,6 +68,7 @@
   - Tests that matched classes may need updating as pages move to the kit (the neutral badge lost `bg-status-neutral-bg`; the RAG pill is `text-xs` now).
 
 ## 2026-11-29 — T5 (lists)
+
 - **`DataTable`** (`components/page/DataTable.tsx`) now sits on the kit's Table parts (`ui/table.tsx`) inside one bordered box, with the footer in the box. Props as before, except:
   - `paging` / `CursorPaging` / `CursorPagination` (Previous and Next) are gone. `more?: ShowMoreState` (`{ hasMore, loading, failed?, onShowMore }`) adds the footer's **Show more**; `note?: ReactNode` replaces the footer's left side, which otherwise says "N shown" (Rules §9). A list without `more` or `note` is one batch and has no footer.
   - After Show more, focus moves to the first new row (`tr` / `li` with `tabIndex=-1`) and a polite live region says "N more shown". A failed batch keeps the rows, says "The next rows could not be loaded." (`role="alert"`) and the button reads Try again.
@@ -91,16 +94,17 @@
   - The committee pages' Show more was `min-h-11`; the footer's button is the default size until the `room` sweep.
 
 ## 2026-11-29 — T3 (choosing)
+
 - **Kit components** (`web/src/components/ui/`), moved from `ui/base/` and adapted like T1's (the global focus outline instead of shadcn's ring, `touch:` sizes, `className` as a string). `ui/base/select`, `combobox`, `input-group`, `otp-field`, `popover` and `calendar` are gone; T2's files stay there.
 
-  | File | What | API notes |
-  |---|---|---|
-  | `select.tsx` | Base UI Select: 32 px trigger and options, 44 px under `touch:`; the list renders into the open dialog (`ModalLayer`); `alignItemWithTrigger` off, so the list drops below the field | The shadcn parts, plus **`SimpleSelect`** for the sweep: `value`, `onValueChange(value)`, `options: { value, label, disabled? }[]`, `placeholder`; a `Field`'s props go on the trigger (a `<button>`, so the `<label for>` names it). An `""` option ("All") works like any other |
-  | `combobox.tsx` | Base UI Combobox in the "search field in the popup" form. Below 640 px the popup is a bottom sheet over a dimmed page | The parts, plus **`ComboboxSelect`**: `value` (string or null), `onValueChange(value, option)`, `options: { value, label, detail?, disabled? }[]`, `searchLabel` (names the search field and is its placeholder, "Search units"), `emptyText`, `selected` (the chosen option when `options` may not hold it), `search` (a server search: `inputValue`, `onInputValueChange`, `status`), `clearable` ("Clear {value}" at the top of the popup) |
-  | `popover.tsx` | Base UI Popover, non-modal, into `ModalLayer` | shadcn's parts |
-  | `calendar.tsx` | shadcn's Calendar on react-day-picker; 28 px days, 44 px under `touch:` | The CLI's `CalendarDayButton` never attached its ref, so the arrow keys moved the calendar's focus but not the browser's: fixed |
-  | `date-picker.tsx` (+ `date-picker-calendar.tsx`) | A text field and a calendar button; the Calendar in a Popover, loaded on first open | `value` / `onChange` in ISO `YYYY-MM-DD` (`""` for none), `min` / `max` (ISO; they only grey out days). It shows the day as "28 Nov 2026" (`lib/day.ts formatIsoDay`: English day first through `en-GB`, Arabic in its own order). Typing is read on blur or Enter: `28/11/2026` (day first), `2026-11-28`, `28 Nov 2026`, Arabic digits. Text that is not a day stays, gives `""` and shows "Not a date…" under the field. English calendars start on Monday |
-  | `input-otp.tsx` | **`InputOTP`**: six boxes in two groups of three, on Base UI's `OTPField` | `value`, `onValueChange`, `onComplete`, a `Field`'s props (on the first box). Boxes stay left to right on Arabic pages |
+  | File                                             | What                                                                                                                                                                                 | API notes                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+  | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `select.tsx`                                     | Base UI Select: 32 px trigger and options, 44 px under `touch:`; the list renders into the open dialog (`ModalLayer`); `alignItemWithTrigger` off, so the list drops below the field | The shadcn parts, plus **`SimpleSelect`** for the sweep: `value`, `onValueChange(value)`, `options: { value, label, disabled? }[]`, `placeholder`; a `Field`'s props go on the trigger (a `<button>`, so the `<label for>` names it). An `""` option ("All") works like any other                                                                                                                                                                             |
+  | `combobox.tsx`                                   | Base UI Combobox in the "search field in the popup" form. Below 640 px the popup is a bottom sheet over a dimmed page                                                                | The parts, plus **`ComboboxSelect`**: `value` (string or null), `onValueChange(value, option)`, `options: { value, label, detail?, disabled? }[]`, `searchLabel` (names the search field and is its placeholder, "Search units"), `emptyText`, `selected` (the chosen option when `options` may not hold it), `search` (a server search: `inputValue`, `onInputValueChange`, `status`), `clearable` ("Clear {value}" at the top of the popup)                 |
+  | `popover.tsx`                                    | Base UI Popover, non-modal, into `ModalLayer`                                                                                                                                        | shadcn's parts                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+  | `calendar.tsx`                                   | shadcn's Calendar on react-day-picker; 28 px days, 44 px under `touch:`                                                                                                              | The CLI's `CalendarDayButton` never attached its ref, so the arrow keys moved the calendar's focus but not the browser's: fixed                                                                                                                                                                                                                                                                                                                               |
+  | `date-picker.tsx` (+ `date-picker-calendar.tsx`) | A text field and a calendar button; the Calendar in a Popover, loaded on first open                                                                                                  | `value` / `onChange` in ISO `YYYY-MM-DD` (`""` for none), `min` / `max` (ISO; they only grey out days). It shows the day as "28 Nov 2026" (`lib/day.ts formatIsoDay`: English day first through `en-GB`, Arabic in its own order). Typing is read on blur or Enter: `28/11/2026` (day first), `2026-11-28`, `28 Nov 2026`, Arabic digits. Text that is not a day stays, gives `""` and shows "Not a date…" under the field. English calendars start on Monday |
+  | `input-otp.tsx`                                  | **`InputOTP`**: six boxes in two groups of three, on Base UI's `OTPField`                                                                                                            | `value`, `onValueChange`, `onComplete`, a `Field`'s props (on the first box). Boxes stay left to right on Arabic pages                                                                                                                                                                                                                                                                                                                                        |
 
 - **The code field differs from the design's wording.** The design (§2 and Rules §6) asks for "one real input underneath; the boxes only show it", which is how `input-otp` works. Base UI's field has a real `<input>` per box, so the field works this way:
   - It is one Tab stop.
@@ -231,6 +235,7 @@
   - `components/README.md` still names `ui/base/otp-field`; T7 rewrites it.
 
 ## 2026-11-29 — T2 (overlays and toasts)
+
 - **`ui/dialog.tsx`** is Base UI now: `Dialog`, `AlertDialog` and `Sheet` keep their names and props (`open`, `onOpenChange`, `title`, `description`, `footer`, `label`, `className`), so the 58 files that use them did not change, except as listed below. New props:
   - `Dialog` `size`: `form` 460 px (the default; it was 512), `list` 560, `preview` 900 (Rules §6), `full` (the whole window at every width, for the paper and minutes viewers).
   - `Dialog` `side="start" | "end"`: a long form (Rules §11) is a side sheet on desktop (560 px, 900 with `size="preview"`) and a tall bottom sheet on phones.
@@ -272,10 +277,157 @@
   - T4: put the form's buttons in the Dialog's `footer` (or a footer slot of `ui/form-dialog`) so phones stack them action-first; the forums `FormDialog` `side` maps to `side="end"`.
   - T6: move row ⋯ menus to `ResponsiveMenu`; dialogs whose buttons sit inside their body (not in `footer`) do not stack action-first on phones yet; `className` widths on `Dialog` should become `size`.
 - **After the PR's first CI run** (the smoke journeys on the real stack, rerun locally against `pnpm dev`):
+  - _The agenda item sheet's "Remove from the pack":_ focus did not reach "Papers in the order members see them." When the focused control inside a Base UI modal is removed (the paper's ⋯ button, with its row), Base UI puts focus on the modal's popup, where the native `<dialog>` left it on the body; the page's `focusWhenGone` only takes over when focus is lost, so it left it on the popup. `ui/modal-layer` now has `focusLost()` (the body, a removed element, or an open modal's own popup), used by the agenda's and the declarations' focus helpers. A Dialog whose opener has gone now leaves focus to the page (it gave it to Base UI's fallback, which moved it after the page). Menus also keep focus where an item's handler put it (Base UI's open menu took it back) or where the page put it as the menu closed, give it to the menu's button otherwise, and force nothing when the button has gone; unit tests on the page and inside a dialog.
+  - _Minutes approval:_ a toast's title was an `h2` (Base UI's), so "The record" matched two headings; it is a `p` now, and no toast renders a heading (unit test).
+  - _The workflow builder:_ not reproduced against the local stack in four runs (CI's step was "No problems found." after closing a step). Locally the journey failed earlier, in `e2e/picker.ts`: the search field of the picker chosen a moment before can still be leaving when the next picker opens, so the helper now fills the expanded one.
+  - _Against the local stack_ (`pnpm dev`, the full profile): the three journeys pass (the builder in four runs). The whole smoke suite: 78 passed and 8 failed (action items, authority ×2, the committee cycle, the dashboard, the team inbox, the legacy import, attachment search). The same 8 fail with `master`'s build against the same stack, so they come from that stack's long-lived demo data, not from this branch; CI's fresh stack passed them.
+
+## 2026-11-30 — T4 (forms)
+
+- **`ui/form.tsx`** is the kit's form layer on TanStack Form (`@tanstack/react-form` 1.33.5, already a dependency), through its `createFormHook`:
+  - `useAppForm({ defaultValues })`: the only option. It sets `revalidateLogic({ mode: 'submit', modeAfterSubmission: 'change' })` (design §4: check on submit, then on every change once submitted, so a message goes as soon as the field is fixed). The submit is not an option: FormDialog and FormPage hand theirs in through TanStack's `onSubmitMeta`.
+  - Field parts, used as `<form.AppField name validators={{ onDynamic: required }}>{(field) => <field.TextField … />}</form.AppField>`: `TextField`, `TextareaField`, `SelectField` (`SimpleSelect`), `ComboboxField` (`ComboboxSelect`), `DateField` (`DatePicker`), `CheckboxField`, `CheckboxGroupField` (a `fieldset` of kit checkboxes, a `string[]`) and `CustomField` (the kit's `Field` with the field's error, for any other control: the directory `PeoplePicker`, a native select the sweep has not reached). Each takes `label`, `hint`, `required` (says so; the rule is the validator), `optionalLabel`, `className`. Choices are strings with `''` for none.
+  - Validators `required` ("Required.": blank text, no choice, an empty list, an unticked box) and `between(min, max)` ("Between 5 and 480."). They return a message descriptor the parts translate, so they need no hook; a page's own validator returns its translated sentence.
+  - `Refusal`: what a submit returns when the change was not made, a sentence or `{ fields, message }`. Field errors go under their fields (TanStack's `onServer` error, cleared when the field changes or on the next submit); a field the form does not have, and the sentence, go to the "Not done" alert (`FormRefusal`, the kit's destructive `Alert` titled "Not done", `role="alert"`). A thrown error goes through `problemMessage`, else `defaultRefusal`: an API problem's `errors` on their fields, anything else "That did not work. Try again."
+  - Focus: after a submit that fails validation, or a refusal with field errors, focus goes to the first field with an error in the page's order. `Field` now marks its box `data-invalid`, and the control with `aria-invalid` in that box (else its first focusable one) takes focus, so the directory picker and checkbox groups work too.
+- **`ui/form-dialog.tsx` (`FormDialog`)** replaced `features/forums/FormDialog.tsx` and the org copy in `features/org/OrgDialogs.tsx` (both deleted). Props: the forums copy's (`title`, `description`, `submitLabel`, `cancelLabel`, `secondary`, `side`, `destructive`, `large`, `onSubmit`, `onClose`, `children`) plus `form`, `problemMessage` (the org copy's), `saved` (the org copy's "Saved." toast and close) and `size` (`form` / `list`).
+  - Without `form`, `onSubmit` gets `{}` and returns its refusal sentence, as before, so the 28 forums-copy callers (forums, meetings, minutes, resolutions, decisions) only changed their import. With `form`, the fields validate first and `onSubmit(value)` gets the values.
+  - The buttons are now the Dialog's `footer` (36 px, or 44 with `large` through `size="room"`; on phones stacked action first, as T2 asked). **`Dialog` has a new `form` prop** (`ui/dialog-form.tsx`): the body and the footer are one `noValidate` `<form>`, so the footer's submit button submits it and Enter in a field does too, on desktop and in the phone bottom sheet.
+  - The submit button is disabled only while the submit is on its way (no double submit), never for a mistake. The org copy disabled it until the form was valid and showed refusals as toasts; both are gone.
+- **The org copy's 8 callers moved onto `form`:** `UnitFormDialog`, `MoveUnitDialog`, `DateDialog`, `PositionFormDialog` (the head flag is the kit checkbox now), `PickAndDateDialog` (the directory picker through `CustomField`; "From" is a `DateField`, which T3 listed as still native) in `OrgDialogs.tsx`, and in access the classification level, role (permissions as a `CheckboxGroupField`, at least one) and grant dialogs. The grant dialog keeps its two native selects inside `CustomField` for T6b; its "Where" reads the chosen role with `useSelector(form.store, …)`.
+- **`page/FormPage.tsx`:** new `FormPage` (`form`, `onSubmit`, `submitLabel`, `problemMessage`, `actions`, `discard`, `guard`, `className`): a `noValidate` `<form>` with the same submit and refusal handling, the "Not done" alert above `FormActions` (actions, Discard, the submit button) and `UnsavedChangesGuard` while dirty. After a save the form starts again from the saved values (`form.reset(values)`). `FormGrid`, `FormActions`, `UnsavedBanner` and `UnsavedChangesGuard` are unchanged, so the pages that use them alone (Branding, Language, Security settings, Mail settings, New tenant, Tenant, Audit, the declarations register, the workflow definition) still build; they move onto `FormPage` with the sweep (T6b, T6c). `page/problem-details` stays for them.
+- **Gallery:** the "Form page" section is a `FormPage` and the "Dialogs" section's Rename unit is a `FormDialog` (Name and Code required; code `TAKEN` is refused on the field, `LOCKED` for the whole form). No new section.
+- **Strings:** `form.required`, `form.between`, `form.notDone`, `form.failed`, `form.cancel`, `form.discard`, `patterns.locked`, with Arabic; `patterns.simulate` reworded; `patterns.required` removed.
+- **`components/README.md`:** "How to write a form" for the sweep.
+- **Bundle** (production build, gzip level 9, the entry script and its modulepreloads in `dist/index.html`): **209.5 KB** (209.9 after T2; budget 250). Only the Dialog's few lines of `dialog-form` are on the first route; `ui/form` (TanStack Form and the field parts, 23.0 KB) loads with the routes that have a form, with the Select, Combobox and DatePicker chunks it imports.
+- **Tests changed:** `org.test` finds the head-of-unit box by role (the kit checkbox's hidden input is labelled too); `replies.test`'s anchored refusal pattern starts with the alert's "Not done" title. FormDialog no longer needs a `ToastProvider` unless it is given `saved` (`attendance.test` renders the quorum override dialog without one).
+- **Checks:**
+  - `pnpm install --frozen-lockfile`, lint (no warnings), typecheck, Prettier, `pnpm i18n` and both builds: clean.
+  - Vitest: new `ui/form-dialog.test.tsx` (13): two missing fields ("Required." under each, focus on the first, the button enabled, no alert, the message going as the field is fixed); Enter in a field submits through the footer's button; a server field error under its field with focus and the typed values kept, cleared on change; a refusal in the "Not done" alert (a sentence and a field the form lacks), values kept, axe; a thrown API problem on its field and anything else as "That did not work."; `problemMessage`; `saved`; the old props (children with their own state, a refusal sentence, `secondary`, `large` at 44 px); the phone bottom sheet with the action first; Select, Combobox, date, checkbox, checkbox group and `between` fields with focus on the first and axe; Arabic; `FormPage` (`noValidate`, "Required." and focus, a field refusal, the alert, Discard and the reset after a save). The affected areas (components, org, access, forums, meetings, minutes, resolutions, decisions, actions, patterns: 38 files, 404 tests) on a machine with three other worktrees building: the failures were route-level first renders timing out (a tab, heading or region not found after 5 s, a different set on each run, also with one worker), apart from the two real ones fixed above; CI runs them on a quiet machine.
+  - E2E against the e2e build on port 4247 (the API proxied to a closed port: another worktree's backend held 8080 and answered 503, so every visit waited for the network): smoke `patterns` 9/9, including the two new tests (the form page: "Required." twice, focus on the first, the button enabled, the "Not done" alert, axe; the form dialog: "Required." twice and `aria-invalid`, focus, Enter submits, `TAKEN` under the field with focus and no alert, `LOCKED` in the alert with the values kept, success closes with the toast and focus back on the opener), and `primitives` 18/18 (three Kit variants timed out under load and passed alone); `visual` and `pseudo` with `--ignore-snapshots` 101/101. Baselines were not rendered (T7).
+  - The journeys that use these dialogs (org, access, the committee and meeting ones) need the local stack. Its lock was held by T6a, whose stack was down but whose backend and dev servers still held ports 8080 and 5173, so they were not run here; CI runs them on its own stack.
   - *The agenda item sheet's "Remove from the pack":* focus did not reach "Papers in the order members see them." When the focused control inside a Base UI modal is removed (the paper's ⋯ button, with its row), Base UI puts focus on the modal's popup, where the native `<dialog>` left it on the body; the page's `focusWhenGone` only takes over when focus is lost, so it left it on the popup. `ui/modal-layer` now has `focusLost()` (the body, a removed element, or an open modal's own popup), used by the agenda's and the declarations' focus helpers. A Dialog whose opener has gone now leaves focus to the page (it gave it to Base UI's fallback, which moved it after the page). Menus also keep focus where an item's handler put it (Base UI's open menu took it back) or where the page put it as the menu closed, give it to the menu's button otherwise, and force nothing when the button has gone; unit tests on the page and inside a dialog.
   - *Minutes approval:* a toast's title was an `h2` (Base UI's), so "The record" matched two headings; it is a `p` now, and no toast renders a heading (unit test).
   - *The workflow builder:* not reproduced against the local stack in four runs (CI's step was "No problems found." after closing a step). Locally the journey failed earlier, in `e2e/picker.ts`: the search field of the picker chosen a moment before can still be leaving when the next picker opens, so the helper now fills the expanded one.
   - *Against the local stack* (`pnpm dev`, the full profile): the three journeys pass (the builder in four runs). The whole smoke suite: 78 passed and 8 failed (action items, authority ×2, the committee cycle, the dashboard, the team inbox, the legacy import, attachment search). The same 8 fail with `master`'s build against the same stack, so they come from that stack's long-lived demo data, not from this branch; CI's fresh stack passed them.
+
+## 2026-11-30 — T6a (sweep: memos and everyday pages)
+- **Area:** `features/` memo, inbox, search, dashboard, notifications, me, auth, org, health, home, and their journeys. Following T3's classification (design §5). No page in the area uses a native `<select>`, `type="date"`, a native checkbox, radio or switch, `form-controls`' `Select` or `Checkbox`, or hand-made tabs any more.
+- **Selects:**
+  - **`SimpleSelect`** for the fixed lists:
+    - the dashboard's Period;
+    - the team's Status;
+    - the Inbox and search Sort;
+    - the legacy Detail;
+    - "When to send to {name}" per copy row.
+  - **`ComboboxSelect`** for the organisation's data, each with a search label and an empty text ("Search units", "No units found." and so on, with Arabic):
+    - dashboard Scope and Team;
+    - "Send back to";
+    - Who may approve's Role;
+    - the two compared versions;
+    - the legacy New classification;
+    - the copy dialog's distribution list (chooses and adds; value stays empty);
+    - an attachment's classification;
+    - Memo type (the chooser's list form and the edit dialog);
+    - Classification;
+    - a CHOICE field with more than five choices (`clearable`, "Choose…" as the placeholder);
+    - Currency.
+  - **Radios** (2–4 choices kept in view) through a small `features/memo/ChoiceRadios.tsx` (a label that names the kit's `RadioGroup`, `inline` for a form row):
+    - "Add a" in Who may approve and in distribution lists;
+    - "How it relates" (memo links);
+    - the route editor's Add, "The group decides when" and "Member is";
+    - Email delivery's Encryption.
+- **Other controls:**
+  - **Dates on `DatePicker`:**
+    - share Until;
+    - the DATE field;
+    - search From and To;
+    - the legacy correction's date fields;
+    - the assignment dialog's From (left by T3).
+  - **Kit checkboxes, radios and the switch:**
+    - the inbox row and "Select all shown" checkboxes (`indeterminate`);
+    - search facets and the Origin radios;
+    - notification preferences;
+    - the follow switch and the email radios in Following;
+    - MULTI_CHOICE and short CHOICE fields;
+    - the memo type cards (`RadioGroup`; the card border follows `data-checked`);
+    - "I have saved my recovery codes";
+    - "Head of the unit".
+  - **Tabs:**
+    - The Inbox's tabs are the kit's underline Tabs with `activateOnFocus={false}`: each tab is an address, so the arrows move focus and Enter or Space opens the tab, rather than loading every list they pass.
+    - Open tasks' Blocked / Overdue / Open buttons (`aria-pressed`) are segmented Tabs around the table.
+  - **Menus and dialogs:**
+    - The note's ⋯ menu (a hand-made popup) is `ResponsiveMenu`.
+    - The delegation-of-authority preview and the distribution list dialog take `size="list"`.
+    - The other dialogs already had their size from T2.
+  - **Lists:**
+    - Signed-in devices (My security) is a `DataTable` with phone roles. Device is the title, Sign out the actions, and the button is `sm`.
+    - The notifications list's "Show older" and the search results' "Load more" now read **"Show more"** (Rules §7; Arabic "عرض المزيد"), as the Inbox already did.
+    - Those lists, the Inbox cards and saved searches stay as they are. Their move to `DataTable` is the screen restructure in E04 and E06; their endpoints are cursor lists, so `useShowMore` fits them then.
+  - **Heights:**
+    - `min-h-11` is gone from the bulk bar's buttons, the Inbox tabs, the team filters, the memo type cards, the choice rows and the health rows.
+    - The resolution link in the note sheet (a plain link, not a kit control) is `touch:min-h-11`.
+- **Forms (second pass, after T4 merged in #283):**
+  - **On `useAppForm` and `FormDialog`:**
+    - Save search and Rename (`search/SaveSearchDialog` `NameDialog`; the name's own "Enter a name." is its validator, and the server's refusal shows at the field through `problemMessage`);
+    - the two reassign dialogs (Inbox Team, Open tasks), with the directory picker through `CustomField`;
+    - Share (its fields carry the API's names, `userId`, `reason` and `expiresAt`, so the server's field errors land under them);
+    - the final record's "Make version n";
+    - the legacy correction (the date fields are a `DateField`, the text fields a `TextField`; choosing the detail fills in its value through a field listener) and the reclassification (the next level up is chosen once the levels arrive).
+  - **Step-up:**
+    - It is a `FormDialog` in its own lazy file, `auth/StepUpDialog.tsx`, loaded at the first step-up, so the first route does not carry TanStack Form.
+    - `StepUpProvider` now only holds the open state.
+    - A wrong code shows "That did not match. Try again." under the field.
+    - The Confirm button is no longer disabled while the field is empty; it says "Required.".
+  - **`FormDialog` without `form`** (fields in the dialog's own state, as the README allows):
+    - **The decision dialog** (`ActionDialog`; it keeps its own field errors and `destructive` for Reject and Discard).
+    - **Edit:** `MemoFields` and `MetadataFields` are shared with the create page, a page form for E05.
+    - **Write a note:** the note editor is not a form field.
+    - In Write a note, "Share and mention" is the dialog's action now, instead of two buttons inside the body; editing the note clears it, so Post comes back. An empty note says "Write the note first." and a long one "The note is longer than 4,000 characters." in the "Not done" alert. Both have Arabic; until now the button was disabled for both.
+    - These dialogs still send refusals that are not field errors to the page's `onProblem` toasts, as before; the decision dialogs on the engine are E05's.
+  - **Email delivery** is a `FormPage`. Mail server, Port and Sender address are required. The save's refusal is the "Not done" alert; it used to be a toast. The page gains the kit's Discard button and the unsaved-changes guard. Test and "Use the platform's server" are `actions`.
+  - The org dialogs came from T4 on `form`; the merge took T4's `OrgDialogs.tsx`, which already had this task's date and checkbox changes (`DateField`, `CheckboxField`).
+  - **Left as `Dialog`:**
+    - Copy to: a list editor, no fields.
+    - The distribution list editor: its destructive "Switch off" sits at the start of the footer, which `FormDialog` has no place for; E07's admin kit.
+    - The previews and read-only dialogs.
+  - **Page forms left for their screen epics** (E05, E06): the create page, the links form, My security's password, the sign-in pages and the search filters.
+- **Kit change (`ui/form.tsx`):** a submit now clears the server's field errors of the last try.
+  - TanStack keeps an `onServer` error until the field changes, so a field without validators that the server had refused blocked every later submit. The legacy correction's value is such a field: its second try, with the step-up, never ran.
+  - T4's notes already said they clear "on the next submit".
+  - New `form-dialog.test` case.
+- **Tests:**
+  - **Unit tests:** dashboard, inbox, search, notifications, memo (create, access, documents, imported, memo) and org choose by clicking the trigger and then the option, as T3 said.
+  - **The checkbox has a hidden input.** Base UI's checkbox renders a hidden `<input>` inside the wrapping label, so `getByLabelText` finds two elements. Tests use `getByRole('checkbox', { name })`, and `aria-disabled` instead of `toBeDisabled()` in jsdom.
+  - **E2E helpers and specs:**
+    - `e2e/memo-type.ts` opens the Memo type combobox.
+    - `dashboard.spec` and `attachments.spec` choose by clicking.
+    - `access-and-copies.spec` reads the Select's text with `toContainText`: Base UI's Select icon keeps a "▼" text node, which `toHaveText` sees; it is `aria-hidden`.
+    - `auth.spec` and `platform.spec` tick the recovery-codes checkbox by role. `platform.spec` is T6b's file, but the admin enrols on this area's `EnrolMfaPage`.
+- **Checks:**
+  - lint (no warnings), typecheck, Prettier, `pnpm i18n` and the build: clean.
+  - **Vitest:** the area's files pass (136 tests in 20 files). A full run on the loaded machine timed out on first renders in 7 files, and each passes when rerun with two workers.
+  - **Journeys against the local stack** (`pnpm dev`, full profile; the e2e build on port 4291), 16 specs, 29 tests: 26 pass. The 8 that failed at first passed when rerun with two workers.
+    - The first run at full parallelism lost 7 of them to "second step of user@demo.example failed": workers signed the same demo user in during one TOTP step. The eighth, `memo.spec`, ran out of its 30 s on the loaded machine.
+    - Three fail on this stack's data, as the E02 T2 log found on `master` too, so they are left to CI's fresh stack:
+      - `dashboard`: the head of credit's Scope offers only "Me";
+      - `inbox-team`: no Team tab for the head of credit;
+      - `search`: the attachment's words.
+  - **`visual` and `pseudo`** with `--ignore-snapshots`: 101 passed.
+    - They run against a preview whose `/api` goes nowhere (`MEMO_API_ORIGIN=http://127.0.0.1:9`).
+    - With the local backend live behind the preview, every page's `networkidle` waited forever, and 80 failed in the same way on pages this task did not touch.
+- **Bundle:** the entry script and its modulepreloads come to 210.0 KB gzip (209.9 after T2; budget 250).
+- **Checks after the forms pass:**
+  - lint, typecheck, Prettier, `pnpm i18n` and both builds: clean.
+  - Vitest: 351 tests in 43 files pass (the area, plus access, imports, minutes, resolutions, forum types, platform, admin and `components`), at three workers.
+  - Journeys against the local stack, at two workers (e2e build on port 4293): 26 of 29 pass. The same three fail on the stack's data as before: dashboard, inbox-team's Team tab and the attachment search.
+  - `visual` and `pseudo` with `--ignore-snapshots`: 101 passed. Smoke `patterns` and `primitives`: 27 passed; three Kit variants timed out under load and passed when rerun with one worker.
+  - **Bundle:** the entry script and its modulepreloads come to **188.7 KB** gzip (209.5 after T4). The step-up dialog (with the form layer it now uses) loads in its own chunk at the first step-up, which accounts for the drop.
+- **For T7:**
+  - The global search box's suggestion rows (`search/SearchBox`, `min-h-10`) are the shell's (E03).
+  - The breadcrumbs on Organisation still come from `ui/misc`.
+  - The kit Select's icon keeps Base UI's "▼" text node inside the chevron.
+  - Base UI's hidden checkbox input makes `getByLabel` match twice.
 
 ## 2026-11-30 — T6c (sweep: committees), first pass
 - **Scope:** forums, forum-types, meetings (with agenda, attendance, declarations, page, replies), minutes, resolutions, decisions, decision-register, actions (with officer) and analytics, and their journeys. Forms stay hand-rolled until T4's `ui/form-dialog` lands (second pass); `features/forums/FormDialog.tsx` and its callers' imports are untouched.

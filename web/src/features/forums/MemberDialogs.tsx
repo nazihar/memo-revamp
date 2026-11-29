@@ -15,7 +15,7 @@ import { SimpleSelect } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/toast-context'
 import { useTerms } from '@/features/terms/terms'
-import { FormDialog } from './FormDialog'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { fm, fmv } from './messages'
 import {
   ADMIN_ROLES,

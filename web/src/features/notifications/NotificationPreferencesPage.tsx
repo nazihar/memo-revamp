@@ -8,7 +8,7 @@ import { setMyNotificationPreferences } from '@/api/generated/sdk.gen'
 import type { PreferenceView } from '@/api/generated/types.gen'
 import { PageHeader } from '@/components/page/PageHeader'
 import { ErrorState, LoadingState } from '@/components/page/States'
-import { Checkbox } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
 import { useToast } from '@/components/ui/toast-context'
 import { categoryLabel, nm, nmv } from './notification-messages'
 import { WatchSettings } from './WatchSettings'
@@ -84,7 +84,7 @@ export function NotificationPreferencesPage() {
                             aria-describedby={mandatory ? hintId : undefined}
                             checked={pref?.enabled ?? true}
                             disabled={mandatory}
-                            onChange={(e) => void change(category, channel, e.target.checked)}
+                            onCheckedChange={(checked) => void change(category, channel, checked)}
                           />
                         </td>
                       )

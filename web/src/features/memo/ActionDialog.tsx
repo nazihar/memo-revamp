@@ -25,9 +25,11 @@ import { isProblem, type Problem } from '@/api/http'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { Button } from '@/components/ui/button'
-import { Dialog } from '@/components/ui/dialog'
+import type { Refusal } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { Field } from '@/components/ui/field'
-import { Select, Textarea } from '@/components/ui/form-controls'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { Textarea } from '@/components/ui/form-controls'
 import { referenceOf } from './memo-fields'
 import { actionButtons, dialogLeads, dialogTitles, mm, mmv } from './memo-messages'
 import { newIdempotencyKey } from '@/lib/idempotency'
@@ -131,7 +133,6 @@ export function ActionDialog({
   const [step, setStep] = useState(memo.sendBackTargets[0]?.stepId ?? '')
   const [error, setError] = useState<string>()
   const [targetError, setTargetError] = useState<string>()
-  const [busy, setBusy] = useState(false)
   const needs = remarkOf[kind]
   const target = targetOf[kind]
 
@@ -190,63 +191,52 @@ export function ActionDialog({
     return undefined
   }
 
-  const confirm = async () => {
+  // The kit's FormDialog (redesign E02 T6a), with the fields in this dialog's own state; the decision dialogs move onto
+  // TanStack Form with the memo pages (E05). Its button is disabled only while the action is on its way.
+  const confirm = async (): Promise<Refusal | undefined> => {
     const noTarget = missingTarget()
     const noRemark = needs === 'required' && !remark.trim()
     setTargetError(noTarget)
     setError(noRemark ? intl.formatMessage(mm.remarkRequired) : undefined)
-    if (noTarget || noRemark) return
-    setBusy(true)
+    if (noTarget || noRemark) return {}
     try {
       onDone(await call())
+      return undefined
     } catch (problem) {
       onProblem(isProblem(problem) ? problem : undefined)
-    } finally {
-      setBusy(false)
+      return {}
     }
   }
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
+    <FormDialog
       title={intl.formatMessage(dialogTitles[kind], { reference: referenceOf(intl, memo.reference) })}
       description={intl.formatMessage(dialogLeads[kind], { number: memo.document?.number ?? 0 })}
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose}>
-            {intl.formatMessage(mm.cancel)}
-          </Button>
-          <Button
-            variant={kind === 'reject' || kind === 'discard' ? 'destructive' : 'default'}
-            disabled={busy}
-            onClick={() => void confirm()}
-          >
-            {intl.formatMessage(actionButtons[kind])}
-          </Button>
-        </>
-      }
+      submitLabel={intl.formatMessage(actionButtons[kind])}
+      cancelLabel={intl.formatMessage(mm.cancel)}
+      destructive={kind === 'reject' || kind === 'discard'}
+      onSubmit={confirm}
+      onClose={onClose}
     >
       <div className="flex flex-col gap-4">
         {target === 'step' ? (
           <Field label={intl.formatMessage(mm.sendBackTo)} required error={targetError}>
             {(p) => (
-              <Select
+              // The steps already done, which grow with the route: a Combobox (redesign E02 T3, design §5).
+              <ComboboxSelect
                 {...p}
-                value={step}
-                onChange={(e) => {
-                  setStep(e.target.value)
+                value={step || null}
+                onValueChange={(next) => {
+                  setStep(next ?? '')
                   setTargetError(undefined)
                 }}
-              >
-                {memo.sendBackTargets.map((t) => (
-                  <option key={t.stepId} value={t.stepId}>
-                    {intl.formatMessage(mmv.sendBackTarget, { step: t.name ?? '', name: t.holder.name })}
-                  </option>
-                ))}
-              </Select>
+                options={memo.sendBackTargets.map((t) => ({
+                  value: t.stepId,
+                  label: intl.formatMessage(mmv.sendBackTarget, { step: t.name ?? '', name: t.holder.name }),
+                }))}
+                searchLabel={intl.formatMessage(mm.searchSteps)}
+                emptyText={intl.formatMessage(mm.noSteps)}
+              />
             )}
           </Field>
         ) : null}
@@ -324,7 +314,7 @@ export function ActionDialog({
           </Field>
         )}
       </div>
-    </Dialog>
+    </FormDialog>
   )
 }
 

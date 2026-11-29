@@ -19,7 +19,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
-import { FormDialog } from '@/features/forums/FormDialog'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { meetingName } from '@/features/meetings/shared'
 import { CorrectDialog, EntryDialog } from './EntryDialogs'
 import { am, amv } from './messages'

@@ -15863,6 +15863,18 @@
       "value": "MeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "dashboard.scope.none": [
+    {
+      "type": 0,
+      "value": "No units found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.scope.search": [
+    {
+      "type": 0,
+      "value": "Search unitsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "dashboard.scope.unit": [
     {
       "type": 0,
@@ -22168,6 +22180,46 @@
       "value": "UnfollowSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "form.between": [
+    {
+      "type": 0,
+      "value": "Between "
+    },
+    {
+      "type": 1,
+      "value": "min"
+    },
+    {
+      "type": 0,
+      "value": " and "
+    },
+    {
+      "type": 1,
+      "value": "max"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "form.cancel": [
+    {
+      "type": 0,
+      "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "form.discard": [
+    {
+      "type": 0,
+      "value": "Discard changesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "form.failed": [
+    {
+      "type": 0,
+      "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "form.leave.cancel": [
     {
       "type": 0,
@@ -22190,6 +22242,18 @@
     {
       "type": 0,
       "value": "Leave without saving?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "form.notDone": [
+    {
+      "type": 0,
+      "value": "Not doneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "form.required": [
+    {
+      "type": 0,
+      "value": "Required.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "form.unsaved": [
@@ -33157,10 +33221,22 @@
       "value": "All the units I overseeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "inbox.team.filter.none": [
+    {
+      "type": 0,
+      "value": "No units found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "inbox.team.filter.person": [
     {
       "type": 0,
       "value": "PersonSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.filter.search": [
+    {
+      "type": 0,
+      "value": "Search unitsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.team.filter.status": [
@@ -33832,6 +33908,18 @@
     {
       "type": 0,
       "value": "Only a stricter level. Readers not cleared to it lose access to the memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "legacy.level.none": [
+    {
+      "type": 0,
+      "value": "No classifications found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "legacy.level.search": [
+    {
+      "type": 0,
+      "value": "Search classificationsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "legacy.linkedPerson": [
@@ -41343,6 +41431,12 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memo.attachments.noLevels": [
+    {
+      "type": 0,
+      "value": "No classifications found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memo.attachments.none": [
     {
       "type": 0,
@@ -41393,6 +41487,12 @@
     {
       "type": 0,
       "value": "Same as the memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.attachments.searchLevels": [
+    {
+      "type": 0,
+      "value": "Search classificationsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.attachments.upload": [
@@ -41557,6 +41657,18 @@
       "value": "The text of this version is not available yet, or cannot be read from this kind of file.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memo.compare.none": [
+    {
+      "type": 0,
+      "value": "No versions found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.compare.search": [
+    {
+      "type": 0,
+      "value": "Search versionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memo.compare.title": [
     {
       "type": 0,
@@ -41677,6 +41789,12 @@
       "value": "Copies can read the memo and its notes. They cannot act on it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memo.copy.noLists": [
+    {
+      "type": 0,
+      "value": "No lists found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memo.copy.remove": [
     {
       "type": 0,
@@ -41695,6 +41813,12 @@
     {
       "type": 0,
       "value": "SaveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.copy.searchLists": [
+    {
+      "type": 0,
+      "value": "Search listsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.copy.sendWhen": [
@@ -42379,10 +42503,34 @@
       "value": "CurrencySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memo.field.noChoices": [
+    {
+      "type": 0,
+      "value": "No choices found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.field.noCurrencies": [
+    {
+      "type": 0,
+      "value": "No currencies found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memo.field.optional": [
     {
       "type": 0,
       "value": "(optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.field.searchChoices": [
+    {
+      "type": 0,
+      "value": "Search the choicesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.field.searchCurrencies": [
+    {
+      "type": 0,
+      "value": "Search currenciesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.field.subject": [
@@ -42395,6 +42543,30 @@
     {
       "type": 0,
       "value": "Memo typeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.fields.noLevels": [
+    {
+      "type": 0,
+      "value": "No classifications found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.fields.noTypes": [
+    {
+      "type": 0,
+      "value": "No memo types found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.fields.searchLevels": [
+    {
+      "type": 0,
+      "value": "Search classificationsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.fields.searchTypes": [
+    {
+      "type": 0,
+      "value": "Search memo typesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.from": [
@@ -43219,6 +43391,12 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memo.notes.dialog.empty": [
+    {
+      "type": 0,
+      "value": "Write the note first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memo.notes.dialog.failed": [
     {
       "type": 0,
@@ -43320,6 +43498,21 @@
     {
       "type": 0,
       "value": "Write a noteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.notes.dialog.tooLong": [
+    {
+      "type": 0,
+      "value": "The note is longer than "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.notes.empty": [
@@ -44608,6 +44801,18 @@
       "value": "SaveSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memo.sendBack.none": [
+    {
+      "type": 0,
+      "value": "No steps found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.sendBack.search": [
+    {
+      "type": 0,
+      "value": "Search stepsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memo.sendBack.stepRequired": [
     {
       "type": 0,
@@ -44772,6 +44977,12 @@
       "value": "Asks for detailsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memo.type.none": [
+    {
+      "type": 0,
+      "value": "No memo types found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memo.type.numberedOnApproval": [
     {
       "type": 0,
@@ -44788,6 +44999,12 @@
     {
       "type": 0,
       "value": "What kind of memo?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.type.search": [
+    {
+      "type": 0,
+      "value": "Search memo typesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.unnumbered": [
@@ -45094,6 +45311,12 @@
       "value": "Add aSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoTypes.allowed.noRoles": [
+    {
+      "type": 0,
+      "value": "No roles found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoTypes.allowed.person": [
     {
       "type": 0,
@@ -45124,6 +45347,12 @@
     {
       "type": 0,
       "value": "RoleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.allowed.searchRoles": [
+    {
+      "type": 0,
+      "value": "Search rolesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.approve": [
@@ -52262,7 +52491,7 @@
   "notifications.loadMore": [
     {
       "type": 0,
-      "value": "Show olderSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Show moreSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "notifications.markAll": [
@@ -54721,6 +54950,12 @@
       "value": "List pageSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "patterns.locked": [
+    {
+      "type": 0,
+      "value": "The unit is locked while its review is open.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "patterns.optional": [
     {
       "type": 0,
@@ -55083,12 +55318,6 @@
       "value": "RenameSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "patterns.required": [
-    {
-      "type": 0,
-      "value": "Enter a value.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "patterns.save": [
     {
       "type": 0,
@@ -55118,7 +55347,7 @@
   "patterns.simulate": [
     {
       "type": 0,
-      "value": "Code \"TAKEN\" simulates a server validation error.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Code \"TAKEN\" is refused on the field; \"LOCKED\" is refused for the whole form.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "patterns.states": [
@@ -57101,7 +57330,7 @@
   "search.loadMore": [
     {
       "type": 0,
-      "value": "Load moreSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Show moreSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "search.origin": [

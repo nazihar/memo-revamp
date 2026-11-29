@@ -13,7 +13,7 @@ import { isProblem, type Problem } from '@/api/http'
 import { FileUpload } from '@/components/page/FileUpload'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Select } from '@/components/ui/form-controls'
+import { ComboboxSelect } from '@/components/ui/combobox'
 import { useMyAccess } from '@/features/access/access'
 import { FilePreviewDialog } from './FilePreviewDialog'
 
@@ -33,6 +33,8 @@ const m = defineMessages({
   restricted: { id: 'memo.attachments.restricted', defaultMessage: 'Restricted attachment' },
   restrictedHint: { id: 'memo.attachments.restricted.hint', defaultMessage: 'Classified above your clearance.' },
   sameAsMemo: { id: 'memo.attachments.sameAsMemo', defaultMessage: 'Same as the memo' },
+  searchLevels: { id: 'memo.attachments.searchLevels', defaultMessage: 'Search classifications' },
+  noLevels: { id: 'memo.attachments.noLevels', defaultMessage: 'No classifications found.' },
 })
 
 const named = defineMessages<{
@@ -128,19 +130,19 @@ export function MemoAttachments({
               <span className="text-xs text-muted-foreground">{size(intl, a.sizeBytes)}</span>
               {a.classification && !editable ? <Badge tone="warn">{a.classification.name}</Badge> : null}
               {editable && stricter.length > 0 ? (
-                <Select
+                // The organisation's classification levels: a Combobox (redesign E02 T3, design §5).
+                <ComboboxSelect
                   aria-label={intl.formatMessage(named.level, { title: a.title ?? '' })}
                   className="w-44"
                   value={a.classification?.id ?? ''}
-                  onChange={(e) => void reclassify(a, e.target.value)}
-                >
-                  <option value="">{intl.formatMessage(m.sameAsMemo)}</option>
-                  {stricter.map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {l.name}
-                    </option>
-                  ))}
-                </Select>
+                  onValueChange={(next) => void reclassify(a, next ?? '')}
+                  options={[
+                    { value: '', label: intl.formatMessage(m.sameAsMemo) },
+                    ...stricter.map((l) => ({ value: l.id, label: l.name })),
+                  ]}
+                  searchLabel={intl.formatMessage(m.searchLevels)}
+                  emptyText={intl.formatMessage(m.noLevels)}
+                />
               ) : null}
               <Button
                 variant="ghost"

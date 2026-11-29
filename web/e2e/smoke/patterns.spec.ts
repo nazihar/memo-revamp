@@ -104,6 +104,75 @@ test('form template: server field error focuses the field; unsaved changes ask b
   await expect(page).toHaveURL(/\/patterns/)
 })
 
+test('form page: missing fields say "Required." and focus the first; a refusal of the whole form is "Not done"', async ({
+  app,
+  page,
+}) => {
+  await app.visit('/patterns')
+  const form = page.getByRole('region', { name: 'Form page' })
+  const name = form.getByRole('textbox', { name: 'Name', exact: true })
+  const code = form.getByRole('textbox', { name: 'Code', exact: true })
+  await name.fill('')
+  await code.fill('')
+  const save = form.getByRole('button', { name: 'Save changes' })
+  await save.click()
+  await expect(form.getByText('Required.')).toHaveCount(2)
+  await expect(name).toBeFocused()
+  await expect(save).toBeEnabled()
+  await app.checkA11y()
+
+  await name.fill('Credit Risk')
+  await expect(form.getByText('Required.')).toHaveCount(1)
+  await code.fill('LOCKED')
+  await save.click()
+  const alert = form.getByRole('alert')
+  await expect(alert).toContainText('Not done')
+  await expect(alert).toContainText('The unit is locked while its review is open.')
+  await expect(code).toHaveValue('LOCKED')
+  await app.checkA11y()
+})
+
+test('form dialog: "Required." under each missing field, a field refusal under its field, the rest "Not done"', async ({
+  app,
+  page,
+}) => {
+  await app.visit('/patterns')
+  const opener = page.getByRole('button', { name: 'Open dialog' })
+  await opener.click()
+  const dialog = page.getByRole('dialog', { name: 'Rename unit' })
+  const name = dialog.getByRole('textbox', { name: 'Name' })
+  const code = dialog.getByRole('textbox', { name: 'Code' })
+  const rename = dialog.getByRole('button', { name: 'Rename' })
+  await name.fill('')
+  await rename.click()
+  await expect(dialog.getByText('Required.')).toHaveCount(2)
+  await expect(name).toBeFocused()
+  await expect(name).toHaveAttribute('aria-invalid', 'true')
+  await expect(code).toHaveAttribute('aria-invalid', 'true')
+  await expect(rename).toBeEnabled()
+  await app.checkA11y()
+
+  await name.fill('Credit Risk')
+  await code.fill('TAKEN')
+  await code.press('Enter')
+  await expect(dialog.getByText('This code is already used by another unit.')).toBeVisible()
+  await expect(code).toBeFocused()
+  await expect(dialog.getByRole('alert')).toHaveCount(0)
+
+  await code.fill('LOCKED')
+  await rename.click()
+  await expect(dialog.getByRole('alert')).toContainText('The unit is locked while its review is open.')
+  await expect(name).toHaveValue('Credit Risk')
+  await expect(code).toHaveValue('LOCKED')
+  await app.checkA11y()
+
+  await code.fill('CRD')
+  await rename.click()
+  await expect(dialog).toBeHidden()
+  await expect(page.getByRole('status').filter({ hasText: 'Changes saved' })).toBeVisible()
+  await expect(opener).toBeFocused()
+})
+
 test('tree template is keyboard operable', async ({ app, page }) => {
   await app.visit('/patterns')
   const tree = page.getByRole('tree', { name: 'Units' })

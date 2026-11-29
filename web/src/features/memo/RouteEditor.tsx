@@ -5,10 +5,10 @@ import { replaceMemoRoute } from '@/api/generated/sdk.gen'
 import type { MemoView } from '@/api/generated/types.gen'
 import { isProblem, type Problem } from '@/api/http'
 import { Button } from '@/components/ui/button'
-import { Select } from '@/components/ui/form-controls'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { mm, mmv, routeProblems } from './memo-messages'
 import { fromView, itemKey, itemLabel, toRequest, type RouteItem, type RouteMember } from './route-entry'
+import { ChoiceRadios } from './ChoiceRadios'
 import { rm, rmv } from './route-messages'
 
 type Kind = 'person' | 'position' | 'group'
@@ -194,56 +194,46 @@ function AddEntry({ onAdd }: { onAdd: (item: RouteItem) => void }) {
   return (
     <div className="flex flex-col gap-3 rounded-md border p-3">
       <div className="flex flex-wrap items-end gap-2">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${ids}-kind`} className="text-sm font-medium">
-            {intl.formatMessage(rm.kind)}
-          </label>
-          <Select
-            id={`${ids}-kind`}
-            value={kind}
-            onChange={(e) => {
-              setKind(e.target.value as Kind)
-              setPicked(undefined)
-            }}
-          >
-            <option value="person">{intl.formatMessage(rm.person)}</option>
-            <option value="position">{intl.formatMessage(rm.position)}</option>
-            <option value="group">{intl.formatMessage(rm.group)}</option>
-          </Select>
-        </div>
+        {/* Two or three choices each, kept in view: radios (redesign E02 T3, design §5). */}
+        <ChoiceRadios<Kind>
+          label={intl.formatMessage(rm.kind)}
+          inline
+          value={kind}
+          onValueChange={(next) => {
+            setKind(next)
+            setPicked(undefined)
+          }}
+          options={[
+            { value: 'person', label: intl.formatMessage(rm.person) },
+            { value: 'position', label: intl.formatMessage(rm.position) },
+            { value: 'group', label: intl.formatMessage(rm.group) },
+          ]}
+        />
         {kind === 'group' ? (
           <>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor={`${ids}-mode`} className="text-sm font-medium">
-                {intl.formatMessage(rm.mode)}
-              </label>
-              <Select
-                id={`${ids}-mode`}
-                value={mode}
-                onChange={(e) => {
-                  setMode(e.target.value as 'ALL' | 'ANY')
-                }}
-              >
-                <option value="ALL">{intl.formatMessage(rm.all)}</option>
-                <option value="ANY">{intl.formatMessage(rm.any)}</option>
-              </Select>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor={`${ids}-member-kind`} className="text-sm font-medium">
-                {intl.formatMessage(rm.memberKind)}
-              </label>
-              <Select
-                id={`${ids}-member-kind`}
-                value={memberKind}
-                onChange={(e) => {
-                  setMemberKind(e.target.value as RouteMember['kind'])
-                  setPicked(undefined)
-                }}
-              >
-                <option value="person">{intl.formatMessage(rm.person)}</option>
-                <option value="position">{intl.formatMessage(rm.position)}</option>
-              </Select>
-            </div>
+            <ChoiceRadios<'ALL' | 'ANY'>
+              label={intl.formatMessage(rm.mode)}
+              inline
+              value={mode}
+              onValueChange={setMode}
+              options={[
+                { value: 'ALL', label: intl.formatMessage(rm.all) },
+                { value: 'ANY', label: intl.formatMessage(rm.any) },
+              ]}
+            />
+            <ChoiceRadios<RouteMember['kind']>
+              label={intl.formatMessage(rm.memberKind)}
+              inline
+              value={memberKind}
+              onValueChange={(next) => {
+                setMemberKind(next)
+                setPicked(undefined)
+              }}
+              options={[
+                { value: 'person', label: intl.formatMessage(rm.person) },
+                { value: 'position', label: intl.formatMessage(rm.position) },
+              ]}
+            />
           </>
         ) : null}
       </div>

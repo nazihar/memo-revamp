@@ -41,7 +41,6 @@ export function WatchingList() {
       <BulkBar count={selection.selected.length} onClear={selection.clear}>
         <Button
           variant="outline"
-          className="min-h-11"
           disabled={bulk.busy}
           onClick={() =>
             void bulk.perform(

@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { MoreHorizontal, UserPlus } from 'lucide-react'
+import { UserPlus } from 'lucide-react'
 import { useRef, useState, type SyntheticEvent } from 'react'
 import { defineMessages, useIntl, type NoMessageValues } from 'react-intl'
 import { listUsersInfiniteOptions, listUsersQueryKey } from '@/api/generated/@tanstack/react-query.gen'
@@ -22,9 +22,10 @@ import { PageHeader } from '@/components/page/PageHeader'
 import { Badge, type Tone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { AlertDialog, Dialog } from '@/components/ui/dialog'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
+import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
 import { SimpleSelect } from '@/components/ui/select'
 import { useToast } from '@/components/ui/toast-context'
 import { newIdempotencyKey } from '@/lib/idempotency'
@@ -321,25 +322,19 @@ function RowActions({ user, onAction }: { user: AdminUser; onAction: (action: Ac
   ]
   if (actions.length === 0) return null
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={intl.formatMessage(m.actionsFor, { name: user.displayName })}>
-          <MoreHorizontal aria-hidden="true" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {actions.map((action) => (
-          <DropdownMenuItem
-            key={action}
-            onSelect={() => {
-              onAction(action)
-            }}
-          >
-            {intl.formatMessage(m[action])}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    // The row's ⋯ menu: a menu on desktop, a bottom sheet on phones (redesign E02 T6b).
+    <ResponsiveMenu label={intl.formatMessage(m.actionsFor, { name: user.displayName })}>
+      {actions.map((action) => (
+        <ResponsiveMenuItem
+          key={action}
+          onSelect={() => {
+            onAction(action)
+          }}
+        >
+          {intl.formatMessage(m[action])}
+        </ResponsiveMenuItem>
+      ))}
+    </ResponsiveMenu>
   )
 }
 
@@ -515,12 +510,7 @@ function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
           )}
         </Field>
         <label className="flex items-center gap-2 text-sm">
-          <Checkbox
-            checked={admin}
-            onChange={(e) => {
-              setAdmin(e.target.checked)
-            }}
-          />
+          <Checkbox checked={admin} onCheckedChange={setAdmin} />
           {intl.formatMessage(m.makeAdmin)}
         </label>
         <div className="flex justify-end gap-2">

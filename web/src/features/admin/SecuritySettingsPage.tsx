@@ -10,10 +10,11 @@ import { PageHeader } from '@/components/page/PageHeader'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/input'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { am } from './admin-messages'
+import { RadioField } from './RadioField'
 
 type NumberField = Exclude<keyof SecuritySettings, 'mfaRequired'>
 
@@ -102,20 +103,18 @@ function SecurityForm({ view }: { view: SecuritySettingsView }) {
         void save()
       }}
     >
-      <Field label={intl.formatMessage(am.mfa)} required error={errors.mfaRequired}>
-        {(p) => (
-          <Select
-            {...p}
-            value={mfa}
-            onChange={(e) => {
-              setMfa(e.target.value)
-            }}
-          >
-            <option value="all">{intl.formatMessage(am.mfaAll)}</option>
-            <option value="admins">{intl.formatMessage(am.mfaAdmins)}</option>
-          </Select>
-        )}
-      </Field>
+      {/* Two choices that stay in view: radios (redesign E02 T6b, design §5). */}
+      <RadioField
+        label={intl.formatMessage(am.mfa)}
+        required
+        error={errors.mfaRequired}
+        value={mfa}
+        onValueChange={setMfa}
+        options={[
+          { value: 'all', label: intl.formatMessage(am.mfaAll) },
+          { value: 'admins', label: intl.formatMessage(am.mfaAdmins) },
+        ]}
+      />
       <FormGrid>
         {NUMBER_FIELDS.map(({ field, label }) => {
           const l = limit(field)

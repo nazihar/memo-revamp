@@ -14,7 +14,9 @@ test.describe('as a tenant admin', () => {
 
     await page.getByRole('button', { name: 'Give a role' }).click()
     const dialog = page.getByRole('dialog', { name: 'Give a role' })
-    await dialog.getByLabel(/^Role/).selectOption({ label: 'Auditor' })
+    // Role is a Combobox (redesign E02 T6b): open it, then choose.
+    await dialog.getByRole('combobox', { name: /^Role/ }).click()
+    await page.getByRole('option', { name: 'Auditor', exact: true }).click()
     await dialog.getByRole('button', { name: 'Give a role' }).click()
     const grants = page.getByRole('table', { name: 'Roles given to this person' })
     await confirmIfAsked(page, secret, grants.getByRole('row', { name: /Auditor/ }))

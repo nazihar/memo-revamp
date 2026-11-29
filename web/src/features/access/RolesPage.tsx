@@ -11,7 +11,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { AlertDialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { FormDialog } from '@/features/org/OrgDialogs'
@@ -181,10 +182,11 @@ function RoleDialog({ role, onClose }: { role?: Role; onClose: () => void }) {
         {(catalogue.data ?? []).map((p) => (
           <label key={p.key} className="flex items-start gap-2 text-sm">
             <Checkbox
+              className="mt-0.5"
               checked={chosen.has(p.key)}
-              onChange={(e) => {
+              onCheckedChange={(checked) => {
                 const next = new Set(chosen)
-                if (e.target.checked) next.add(p.key)
+                if (checked) next.add(p.key)
                 else next.delete(p.key)
                 setChosen(next)
               }}

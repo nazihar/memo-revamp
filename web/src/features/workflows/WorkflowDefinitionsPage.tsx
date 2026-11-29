@@ -16,7 +16,9 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input, Textarea } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import { holds, PERMISSION, useMyAccess } from '@/features/access/access'
 import { stateLabels, wm, wmv } from './workflow-messages'
 
@@ -212,12 +214,7 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
           )}
         </Field>
         <label className="flex items-center gap-2 text-sm">
-          <Checkbox
-            checked={fragment}
-            onChange={(e) => {
-              setFragment(e.target.checked)
-            }}
-          />
+          <Checkbox checked={fragment} onCheckedChange={setFragment} />
           {intl.formatMessage(wm.fragmentField)}
         </label>
       </div>

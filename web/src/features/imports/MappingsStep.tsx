@@ -14,10 +14,9 @@ import type {
 import { isProblem, type Problem } from '@/api/http'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
-import { Checkbox, Select } from '@/components/ui/form-controls'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/misc'
-import { useLocale } from '@/i18n/LocaleProvider'
-import { directionOf } from '@/i18n/locales'
+import { Checkbox } from '@/components/ui/checkbox'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useToast } from '@/components/ui/toast-context'
 import { statusLabels } from '@/features/memo/memo-messages'
 import { PeoplePicker } from '@/features/org/PeoplePicker'
@@ -34,6 +33,12 @@ const kindLabels = {
   UNIT: im.kindUNIT,
   CLASSIFICATION: im.kindCLASSIFICATION,
   PERSON: im.kindPERSON,
+} as const
+const searchLabels = {
+  STATUS: im.searchSTATUS,
+  TYPE: im.searchTYPE,
+  UNIT: im.searchUNIT,
+  CLASSIFICATION: im.searchCLASSIFICATION,
 } as const
 /** What a legacy status can become (design E06 §6.2). */
 const STATUS_TARGETS = ['APPROVED', 'REJECTED', 'WITHDRAWN', 'CANCELLED', 'CLOSED', 'NOT_IMPORTED'] as const
@@ -70,8 +75,6 @@ export function MappingsStep({ batch, onChanged }: { batch: ImportBatchView; onC
   // One save at a time across the tabs: each save moves the batch version, so a second one sent before the first returns
   // would carry the old version and be refused as changed meanwhile.
   const [saving, setSaving] = useState(false)
-  // Radix Tabs set their own `dir` (ltr unless told), which would turn the tables left to right in Arabic.
-  const dir = directionOf(useLocale().locale)
   if (mappings.isPending) return <LoadingState />
   if (mappings.isError) return <ErrorState onRetry={() => void mappings.refetch()} />
   const view = mappings.data
@@ -85,13 +88,12 @@ export function MappingsStep({ batch, onChanged }: { batch: ImportBatchView; onC
         <p className="text-sm text-muted-foreground">{intl.formatMessage(im.mappingsNone)}</p>
       ) : (
         <Tabs
-          dir={dir}
           value={tab}
           onValueChange={(value) => {
             setTab(value as MappingKind)
           }}
         >
-          <TabsList aria-label={intl.formatMessage(im.stepMappings)} className="flex-wrap">
+          <TabsList aria-label={intl.formatMessage(im.stepMappings)}>
             {KINDS.map((kind) => (
               <TabsTrigger key={kind} value={kind} data-testid={`mappings-tab-${kind}`}>
                 {intl.formatMessage(kindLabels[kind])}
@@ -99,7 +101,7 @@ export function MappingsStep({ batch, onChanged }: { batch: ImportBatchView; onC
             ))}
           </TabsList>
           {KINDS.map((kind) => (
-            <TabsContent key={kind} value={kind} className="pt-4">
+            <TabsContent key={kind} value={kind} className="pt-1">
               <KindEditor
                 key={`${kind}:${String(view.batchVersion)}`}
                 batch={batch}
@@ -338,8 +340,8 @@ function KindEditor({
                     checked={row.confirmed}
                     disabled={!editable}
                     aria-label={intl.formatMessage(imv.confirm, { value: row.legacyValue })}
-                    onChange={(e) => {
-                      update(i, { confirmed: e.target.checked })
+                    onCheckedChange={(confirmed) => {
+                      update(i, { confirmed })
                     }}
                   />
                 </td>
@@ -388,23 +390,23 @@ function TargetSelect({
           label: s === 'NOT_IMPORTED' ? intl.formatMessage(im.statusNOT_IMPORTED) : intl.formatMessage(statusLabels[s]),
         }))
       : targets.map((t) => ({ id: t.id, label: t.detail ? `${t.label} (${t.detail})` : t.label }))
+  // The organisation's own types, units and levels: a Combobox (redesign E02 T6b, design §5).
   return (
-    <Select
+    <ComboboxSelect
       className="w-64"
       disabled={!editable}
       aria-label={intl.formatMessage(imv.target, { value: row.legacyValue })}
       value={row.target ?? ''}
-      onChange={(e) => {
-        onChange(e.target.value || null)
+      onValueChange={(next) => {
+        onChange(next === '' ? null : next)
       }}
-    >
-      <option value="">{intl.formatMessage(im.notMapped)}</option>
-      {options.map((o) => (
-        <option key={o.id} value={o.id}>
-          {o.label}
-        </option>
-      ))}
-    </Select>
+      options={[
+        { value: '', label: intl.formatMessage(im.notMapped) },
+        ...options.map((o) => ({ value: o.id, label: o.label })),
+      ]}
+      searchLabel={intl.formatMessage(searchLabels[kind as Exclude<MappingKind, 'PERSON'>])}
+      emptyText={intl.formatMessage(im.noTargets)}
+    />
   )
 }
 

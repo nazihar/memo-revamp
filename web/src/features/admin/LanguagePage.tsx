@@ -15,7 +15,8 @@ import { PageHeader } from '@/components/page/PageHeader'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/input'
+import { SimpleSelect } from '@/components/ui/select'
 import { useToast } from '@/components/ui/toast-context'
 import { TERMS, type TermKey } from '@/features/terms/terms'
 import { am, amv } from './admin-messages'
@@ -36,6 +37,11 @@ const termLabels = {
 
 function nativeName(code: string): string {
   return new Intl.DisplayNames([code], { type: 'language' }).of(code) ?? code
+}
+
+/** Each language by its own name: a fixed list, so a Select (redesign E02 T6b, design §5). */
+function languageOptions() {
+  return LANGUAGES.map((code) => ({ value: code, label: nativeName(code) }))
 }
 
 /** `/admin/language` (design E07 §7): default language and time zone, and the organisation's own terms per language. */
@@ -65,19 +71,7 @@ export function LanguagePage() {
         <div className="max-w-xs">
           <Field label={intl.formatMessage(am.termsLanguage)}>
             {(p) => (
-              <Select
-                {...p}
-                value={language}
-                onChange={(e) => {
-                  setLanguage(e.target.value as Language)
-                }}
-              >
-                {LANGUAGES.map((code) => (
-                  <option key={code} value={code}>
-                    {nativeName(code)}
-                  </option>
-                ))}
-              </Select>
+              <SimpleSelect<Language> {...p} value={language} onValueChange={setLanguage} options={languageOptions()} />
             )}
           </Field>
         </div>
@@ -127,21 +121,7 @@ function PreferencesForm({ view }: { view: TenantPreferencesView }) {
     >
       <FormGrid>
         <Field label={intl.formatMessage(am.defaultLanguage)} required error={errors.locale}>
-          {(p) => (
-            <Select
-              {...p}
-              value={locale}
-              onChange={(e) => {
-                setLocale(e.target.value)
-              }}
-            >
-              {LANGUAGES.map((code) => (
-                <option key={code} value={code}>
-                  {nativeName(code)}
-                </option>
-              ))}
-            </Select>
-          )}
+          {(p) => <SimpleSelect {...p} value={locale} onValueChange={setLocale} options={languageOptions()} />}
         </Field>
         <Field label={intl.formatMessage(am.timeZone)} required error={errors.timeZone}>
           {(p) => (
@@ -288,17 +268,20 @@ function TermsForm({ language, view }: { language: Language; view: Terms }) {
                   </td>
                   {gendered ? (
                     <td className="py-2">
-                      <Select
+                      <SimpleSelect
                         aria-label={intl.formatMessage(amv.termCell, {
                           term: label,
                           column: intl.formatMessage(am.colGender),
                         })}
                         value={rows[term].gender}
-                        onChange={set(term, 'gender')}
-                      >
-                        <option value="masculine">{intl.formatMessage(am.masculine)}</option>
-                        <option value="feminine">{intl.formatMessage(am.feminine)}</option>
-                      </Select>
+                        onValueChange={(value) => {
+                          set(term, 'gender')({ target: { value } })
+                        }}
+                        options={[
+                          { value: 'masculine', label: intl.formatMessage(am.masculine) },
+                          { value: 'feminine', label: intl.formatMessage(am.feminine) },
+                        ]}
+                      />
                     </td>
                   ) : null}
                 </tr>

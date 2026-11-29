@@ -55,6 +55,8 @@ export const tm = defineMessages({
   },
   back: { id: 'memoTypes.back', defaultMessage: 'All memo types' },
   versionLabel: { id: 'memoTypes.version.label', defaultMessage: 'Version' },
+  searchVersions: { id: 'memoTypes.version.search', defaultMessage: 'Search versions' },
+  noVersions: { id: 'memoTypes.version.none', defaultMessage: 'No versions found.' },
   newDraft: { id: 'memoTypes.newDraft', defaultMessage: 'New draft' },
   save: { id: 'memoTypes.save', defaultMessage: 'Save' },
   submit: { id: 'memoTypes.submit', defaultMessage: 'Submit for review' },
@@ -77,6 +79,10 @@ export const tm = defineMessages({
   // Settings
   classification: { id: 'memoTypes.classification', defaultMessage: 'Default classification' },
   lowest: { id: 'memoTypes.lowest', defaultMessage: 'Lowest level' },
+  searchClassifications: { id: 'memoTypes.searchClassifications', defaultMessage: 'Search classifications' },
+  noClassifications: { id: 'memoTypes.noClassifications', defaultMessage: 'No classifications found.' },
+  searchWorkflows: { id: 'memoTypes.searchWorkflows', defaultMessage: 'Search workflows' },
+  noWorkflows: { id: 'memoTypes.noWorkflows', defaultMessage: 'No workflows found.' },
   workflow: { id: 'memoTypes.workflow', defaultMessage: 'Workflow' },
   workflowHint: {
     id: 'memoTypes.workflow.hint',
@@ -172,6 +178,8 @@ export const tm = defineMessages({
   resetYearly: { id: 'memoTypes.numbering.reset.yearly', defaultMessage: 'Every year' },
   resetFinancial: { id: 'memoTypes.numbering.reset.financial', defaultMessage: 'Every financial year' },
   fyStart: { id: 'memoTypes.numbering.fyStart', defaultMessage: 'Financial year starts in month' },
+  searchMonths: { id: 'memoTypes.numbering.fyStart.search', defaultMessage: 'Search months' },
+  noMonths: { id: 'memoTypes.numbering.fyStart.none', defaultMessage: 'No months found.' },
   countPer: { id: 'memoTypes.numbering.countPer', defaultMessage: 'Count' },
   countSeries: { id: 'memoTypes.numbering.count.series', defaultMessage: 'One sequence for the series' },
   countUnit: { id: 'memoTypes.numbering.count.unit', defaultMessage: 'One sequence per unit' },

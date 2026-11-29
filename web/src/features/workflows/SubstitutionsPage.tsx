@@ -11,7 +11,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Input, Textarea } from '@/components/ui/form-controls'
+import { DatePicker } from '@/components/ui/date-picker'
+import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
@@ -292,29 +293,10 @@ function AddDialog({
         </Field>
         <div className="flex flex-wrap gap-4">
           <Field label={intl.formatMessage(m.from)} required>
-            {(p) => (
-              <Input
-                {...p}
-                type="date"
-                value={from}
-                onChange={(e) => {
-                  setFrom(e.target.value)
-                }}
-              />
-            )}
+            {(p) => <DatePicker {...p} value={from} onChange={setFrom} />}
           </Field>
           <Field label={intl.formatMessage(m.to)} hint={intl.formatMessage(m.toHint)}>
-            {(p) => (
-              <Input
-                {...p}
-                type="date"
-                min={from}
-                value={to}
-                onChange={(e) => {
-                  setTo(e.target.value)
-                }}
-              />
-            )}
+            {(p) => <DatePicker {...p} min={from} value={to} onChange={setTo} />}
           </Field>
         </div>
         <Field label={intl.formatMessage(m.reason)}>

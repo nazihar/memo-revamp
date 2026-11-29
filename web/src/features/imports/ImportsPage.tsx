@@ -19,7 +19,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/form-controls'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { Input } from '@/components/ui/input'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { answerText } from './codes'
 import { stateLabels, stateTone } from './format'
@@ -250,38 +251,35 @@ export function BatchSettingsDialog({
         </Field>
         <Field label={intl.formatMessage(im.timeZone)} required error={errors.timeZone}>
           {(p) => (
-            <Select
+            // Hundreds of time zones: a Combobox to type into (redesign E02 T6b, design §5).
+            <ComboboxSelect
               {...p}
-              dir="ltr"
               value={timeZone}
-              onChange={(e) => {
-                setTimeZone(e.target.value)
+              onValueChange={(zone) => {
+                if (zone !== null) setTimeZone(zone)
               }}
-            >
-              {timeZones(timeZone).map((zone) => (
-                <option key={zone} value={zone}>
-                  {zone}
-                </option>
-              ))}
-            </Select>
+              options={timeZones(timeZone).map((zone) => ({ value: zone, label: zone }))}
+              searchLabel={intl.formatMessage(im.searchTimeZones)}
+              emptyText={intl.formatMessage(im.noTimeZones)}
+            />
           )}
         </Field>
         <Field label={intl.formatMessage(im.defaultClassification)} error={errors.defaultClassificationId}>
           {(p) => (
-            <Select
+            // The organisation's own levels: a Combobox (redesign E02 T6b, design §5).
+            <ComboboxSelect
               {...p}
               value={defaultLevel}
-              onChange={(e) => {
-                setDefaultLevel(e.target.value)
+              onValueChange={(next) => {
+                setDefaultLevel(next ?? '')
               }}
-            >
-              <option value="">{intl.formatMessage(im.noDefault)}</option>
-              {(levels.data ?? []).map((level) => (
-                <option key={level.id} value={level.id}>
-                  {level.name}
-                </option>
-              ))}
-            </Select>
+              options={[
+                { value: '', label: intl.formatMessage(im.noDefault) },
+                ...(levels.data ?? []).map((level) => ({ value: level.id, label: level.name })),
+              ]}
+              searchLabel={intl.formatMessage(im.searchClassifications)}
+              emptyText={intl.formatMessage(im.noClassifications)}
+            />
           )}
         </Field>
         <Field

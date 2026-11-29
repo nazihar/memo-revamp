@@ -11,8 +11,9 @@ import { PageHeader } from '@/components/page/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/input'
 import { useToast } from '@/components/ui/toast-context'
+import { RadioField } from '@/features/admin/RadioField'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 
 const m = defineMessages({
@@ -268,21 +269,21 @@ function QueueDialog({ queue, onClose }: { queue?: QueueResponse; onClose: () =>
           </ul>
         )}
         <div className="flex flex-wrap items-end gap-2">
-          <Field label={intl.formatMessage(m.memberKind)}>
-            {(p) => (
-              <Select
-                {...p}
-                value={kind}
-                onChange={(e) => {
-                  setKind(e.target.value as Member['kind'])
-                  setPicked(undefined)
-                }}
-              >
-                <option value="person">{intl.formatMessage(m.person)}</option>
-                <option value="position">{intl.formatMessage(m.position)}</option>
-              </Select>
-            )}
-          </Field>
+          {/* Two choices that stay in view: a radio group (redesign E02 T6b, design §5). */}
+          <RadioField<Member['kind']>
+            label={intl.formatMessage(m.memberKind)}
+            value={kind}
+            onValueChange={(next) => {
+              setKind(next)
+              setPicked(undefined)
+            }}
+            options={[
+              { value: 'person', label: intl.formatMessage(m.person) },
+              { value: 'position', label: intl.formatMessage(m.position) },
+            ]}
+            inline
+            className="pb-2"
+          />
           <Field label={intl.formatMessage(m.member)} className="min-w-56 flex-1">
             {(p) => (
               <PeoplePicker

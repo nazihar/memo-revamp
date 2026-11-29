@@ -3,7 +3,7 @@ import { useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Textarea } from '@/components/ui/form-controls'
+import { Textarea } from '@/components/ui/textarea'
 import { im } from './messages'
 
 /** A confirmation that asks for a reason (closing needs one, abandoning may have one). */

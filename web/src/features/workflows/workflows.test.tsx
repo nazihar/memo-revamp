@@ -172,7 +172,8 @@ describe('workflow definitions', () => {
     renderRoute('/admin/workflows/purchase?version=2')
 
     await user.click(await screen.findByRole('tab', { name: 'Steps' }, { timeout: 5000 }))
-    await user.selectOptions(screen.getByLabelText('Add a step at the start'), 'Approval')
+    await user.click(screen.getByRole('combobox', { name: 'Add a step at the start' }))
+    await user.click(await screen.findByRole('option', { name: 'Approval' }))
     await user.click(screen.getByRole('button', { name: 'Add' }))
     const list = screen.getByRole('list', { name: 'Steps, in the order they are written' })
     expect(within(list).getAllByRole('listitem')).toHaveLength(2)

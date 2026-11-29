@@ -21,6 +21,16 @@ test.describe('as a tenant admin', () => {
       await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()
     }
     await expect(page.getByRole('table', { name: 'Audit entries, newest first' })).toBeVisible()
+    // The kit's date picker (redesign E02 T6b): a typed day is read on Enter and shown day first.
+    const from = page.getByLabel('From', { exact: true })
+    await from.fill('2026-01-01')
+    await from.press('Enter')
+    await expect(from).toHaveValue('1 Jan 2026')
+    await expect(page.getByRole('table', { name: 'Audit entries, newest first' })).toBeVisible()
+    await app.checkA11y()
+
+    await app.visit('/admin/security')
+    await expect(page.getByRole('radiogroup', { name: 'Who must use two-step sign-in' })).toBeVisible()
   })
 
   test('a colour with too little contrast is flagged before saving', async ({ app, page }) => {

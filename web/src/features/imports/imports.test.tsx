@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import type {
@@ -28,6 +28,12 @@ import { ImportStep } from './ImportStep'
 import { MappingsStep } from './MappingsStep'
 import { OriginalsStep } from './OriginalsStep'
 import { ReportStep } from './ReportStep'
+
+/** Chooses [option] in a kit Select or Combobox (redesign E02): a click on its trigger, then on the option. */
+async function choose(user: UserEvent, trigger: HTMLElement, option: string | RegExp): Promise<void> {
+  await user.click(trigger)
+  await user.click(await screen.findByRole('option', { name: option }))
+}
 
 const batch: ImportBatchView = {
   id: 'b1',
@@ -148,7 +154,7 @@ describe('Administration → Import (Phase 3 E06 T9, flow L1–L2)', () => {
     expect(within(dialog).getAllByText('Required.')).toHaveLength(2)
     await user.type(within(dialog).getByRole('textbox', { name: /^Name/ }), 'Head office 2015–2019')
     await user.type(within(dialog).getByRole('textbox', { name: /Source code/ }), 'legacy-dms')
-    await user.selectOptions(within(dialog).getByRole('combobox', { name: /Default classification/ }), 'l1')
+    await choose(user, within(dialog).getByRole('combobox', { name: /Default classification/ }), 'Confidential')
     await user.type(within(dialog).getByRole('textbox', { name: /Number prefix/ }), 'LEG-')
     await user.click(within(dialog).getByRole('button', { name: 'Create' }))
     await vi.waitFor(() => {
@@ -397,14 +403,16 @@ describe('mappings (flow M1)', () => {
     const { container } = renderStep(<MappingsStep batch={validated} onChanged={onChanged} />)
     const row = await screen.findByTestId('mapping-STATUS-Sanctioned')
     expect(within(row).getByText('6,102')).toBeInTheDocument()
-    expect(within(row).getByRole('combobox', { name: 'Ours for “Sanctioned”' })).toHaveValue('APPROVED')
+    expect(within(row).getByRole('combobox', { name: 'Ours for “Sanctioned”' })).toHaveTextContent('Approved')
     expect(within(row).getByText('Proposed')).toBeInTheDocument()
-    expect(
-      within(screen.getByTestId('mapping-STATUS-Pending with GM')).getByRole('option', {
-        name: 'Not imported (in flight)',
-      }),
-    ).toBeInTheDocument()
     await expectNoA11yViolations(container)
+    await user.click(
+      within(screen.getByTestId('mapping-STATUS-Pending with GM')).getByRole('combobox', {
+        name: 'Ours for “Pending with GM”',
+      }),
+    )
+    expect(await screen.findByRole('option', { name: 'Not imported (in flight)' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
 
     await user.click(screen.getByTestId('confirm-all-STATUS'))
     await vi.waitFor(() => {
@@ -478,7 +486,7 @@ describe('mappings (flow M1)', () => {
     screen.getByRole('button', { name: 'Move “Strictly private” down (stricter)' }).focus()
     await user.keyboard('{Enter}')
     expect(screen.queryByTestId('mapping-error')).not.toBeInTheDocument()
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Ours for “Strictly private”' }), 'l1')
+    await choose(user, screen.getByRole('combobox', { name: 'Ours for “Strictly private”' }), 'Confidential')
     await user.click(screen.getByRole('button', { name: 'Save mappings' }))
     await vi.waitFor(() => {
       expect(saved).toEqual([[{ legacyValue: 'Strictly private', target: 'l1', confirmed: true, legacyOrder: 2 }]])
@@ -588,9 +596,9 @@ describe('dry run (flow M2)', () => {
     expect(fileRow).toHaveTextContent('File 2017/CR-0108/main.pdf was not received.')
     await expectNoA11yViolations(container)
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Level' }), 'ERROR')
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Code' }), 'NUMBER_IN_USE')
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Sheet' }), 'MEMOS')
+    await choose(user, screen.getByRole('combobox', { name: 'Level' }), /^Errors/)
+    await choose(user, screen.getByRole('combobox', { name: 'Code' }), /^NUMBER_IN_USE/)
+    await choose(user, screen.getByRole('combobox', { name: 'Sheet' }), 'Memos')
     await user.type(screen.getByRole('textbox', { name: 'Row' }), '214')
     await vi.waitFor(() => {
       const last = queries.at(-1)
@@ -599,7 +607,7 @@ describe('dry run (flow M2)', () => {
       expect(last?.get('sheet')).toBe('MEMOS')
       expect(last?.get('row')).toBe('214')
     })
-    await user.click(await screen.findByRole('button', { name: 'Load more' }))
+    await user.click(await screen.findByRole('button', { name: 'Show more' }))
     await vi.waitFor(() => {
       expect(queries.some((q) => q.get('cursor') === 'c2')).toBe(true)
     })

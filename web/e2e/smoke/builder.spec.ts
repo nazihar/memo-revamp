@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from '../auth'
 import { docx } from '../docx'
 import { expect, test } from '../fixtures'
@@ -12,6 +12,12 @@ import { pickInDirectory } from '../picker'
  * simulates both branches, submits it; a second administrator approves it; a memo type uses it; and a memo routes
  * through it to Approved. Built with the keyboard-path view, not by dragging.
  */
+/** Opens the Select or Combobox [trigger] and chooses [option] in its list (redesign E02 T6b). */
+async function choose(trigger: Locator, option: string) {
+  await trigger.click()
+  await trigger.page().getByRole('option', { name: option, exact: true }).click()
+}
+
 async function act(page: Page, memoUrl: string, button: string) {
   await page.goto(memoUrl)
   await page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: button }).click()
@@ -49,7 +55,7 @@ test.describe('as a tenant admin', () => {
     const step = (heading: RegExp) =>
       steps.getByRole('listitem').filter({ has: page.getByRole('heading', { name: heading }) })
     const addFirst = async (type: string) => {
-      await page.getByRole('combobox', { name: 'Add a step at the start' }).selectOption({ label: type })
+      await choose(page.getByRole('combobox', { name: 'Add a step at the start' }), type)
       await page.getByRole('button', { name: 'Add', exact: true }).click()
     }
 
@@ -69,11 +75,11 @@ test.describe('as a tenant admin', () => {
     let panel = step(/^1\. Approval$/)
     await panel.getByLabel('Name', { exact: true }).fill('Director')
     panel = step(/^1\. Director$/)
-    await panel.getByLabel('Goes to', { exact: true }).selectOption({ label: 'A person' })
+    await choose(panel.getByRole('combobox', { name: 'Goes to', exact: true }), 'A person')
     await pickInDirectory(panel.getByRole('combobox', { name: 'Person' }), 'Director', /Demo Director/)
     await panel.getByRole('checkbox', { name: 'This step has a deadline' }).check()
     await panel.getByLabel('Amount', { exact: true }).fill('2')
-    await panel.getByLabel('When it is late', { exact: true }).selectOption({ label: 'Tell the holder’s supervisor' })
+    await panel.getByRole('radio', { name: 'Tell the holder’s supervisor' }).check()
     await panel.getByRole('button', { name: 'Close' }).click()
 
     // The credit committee: the director and the head of finance, all of them.
@@ -92,10 +98,10 @@ test.describe('as a tenant admin', () => {
       [2, 'Finance', /Demo Head of Finance/],
     ] as const) {
       const group = panel.getByRole('group', { name: `Person or group ${String(n)}` })
-      await group.getByLabel('Goes to', { exact: true }).selectOption({ label: 'A person' })
+      await choose(group.getByRole('combobox', { name: 'Goes to', exact: true }), 'A person')
       await pickInDirectory(group.getByRole('combobox', { name: 'Person' }), who, option)
     }
-    await panel.getByLabel('Leads to', { exact: true }).selectOption({ label: 'End' })
+    await choose(panel.getByRole('combobox', { name: 'Leads to', exact: true }), 'End')
     await panel.getByRole('button', { name: 'Close' }).click()
 
     // The branch: classification rank 2 or more goes to the committee, anything else to the director.
@@ -107,13 +113,14 @@ test.describe('as a tenant admin', () => {
       .getByLabel('Name', { exact: true })
       .fill('By classification')
     panel = step(/^1\. By classification$/)
-    await panel.getByLabel('Attribute', { exact: true }).selectOption({ label: 'Classification rank' })
-    await panel.getByLabel('Comparison', { exact: true }).selectOption({ label: 'is at least' })
+    await choose(panel.getByRole('combobox', { name: 'Attribute', exact: true }), 'Classification rank')
+    await choose(panel.getByRole('combobox', { name: 'Comparison', exact: true }), 'is at least')
     await panel.getByLabel('Value', { exact: true }).fill('2')
-    await panel
-      .getByLabel('If condition 1 holds, leads to', { exact: true })
-      .selectOption({ label: 'Credit committee' })
-    await panel.getByLabel('Otherwise', { exact: true }).selectOption({ label: 'Director' })
+    await choose(
+      panel.getByRole('combobox', { name: 'If condition 1 holds, leads to', exact: true }),
+      'Credit committee',
+    )
+    await choose(panel.getByRole('combobox', { name: 'Otherwise', exact: true }), 'Director')
     await panel.getByRole('button', { name: 'Close' }).click()
 
     // The review by the head of credit, first.
@@ -125,7 +132,7 @@ test.describe('as a tenant admin', () => {
       .getByLabel('Name', { exact: true })
       .fill('Credit review')
     panel = step(/^1\. Credit review$/)
-    await panel.getByLabel('Goes to', { exact: true }).selectOption({ label: 'A person' })
+    await choose(panel.getByRole('combobox', { name: 'Goes to', exact: true }), 'A person')
     await pickInDirectory(panel.getByRole('combobox', { name: 'Person' }), 'Credit', /Demo Head of Credit/)
     await panel.getByRole('button', { name: 'Close' }).click()
 
@@ -185,8 +192,8 @@ test.describe('as a tenant admin', () => {
     await typeDialog.getByRole('button', { name: 'Create draft' }).click()
     await expect(page.getByRole('heading', { level: 2, name: /Version 1 · Draft/ })).toBeVisible()
     const typeUrl = page.url()
-    await page.getByLabel('Workflow', { exact: true }).selectOption({ label: name })
-    await page.getByLabel('Approvers', { exact: true }).selectOption({ label: 'The workflow names every step' })
+    await choose(page.getByRole('combobox', { name: 'Workflow', exact: true }), name)
+    await page.getByRole('radio', { name: 'The workflow names every step' }).check()
     await page.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(page.getByText('Saved.')).toBeVisible()
     await page.getByRole('button', { name: 'Submit for review' }).click()

@@ -9,7 +9,8 @@ import { FormActions, FormGrid } from '@/components/page/FormPage'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/input'
+import { SimpleSelect } from '@/components/ui/select'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { pm } from './platform-messages'
@@ -109,13 +110,14 @@ export function NewTenantPage() {
           </Field>
           <Field label={intl.formatMessage(pm.locale)} required error={errors.locale}>
             {(p) => (
-              <Select {...p} value={form.locale} onChange={set('locale')}>
-                {LOCALES.map((code) => (
-                  <option key={code} value={code}>
-                    {nativeName(code)}
-                  </option>
-                ))}
-              </Select>
+              <SimpleSelect
+                {...p}
+                value={form.locale}
+                onValueChange={(value) => {
+                  set('locale')({ target: { value } })
+                }}
+                options={LOCALES.map((code) => ({ value: code, label: nativeName(code) }))}
+              />
             )}
           </Field>
           <Field label={intl.formatMessage(pm.timeZone)} required error={errors.timeZone}>

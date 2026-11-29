@@ -5,7 +5,10 @@ import { defineMessages, useIntl } from 'react-intl'
 import { getBuilderCatalogueOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/form-controls'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { Input } from '@/components/ui/input'
+import { SimpleSelect } from '@/components/ui/select'
+import { RadioField } from '@/features/admin/RadioField'
 import {
   comparisonsFor,
   parseCondition,
@@ -39,6 +42,8 @@ const cm = defineMessages({
   },
   yes: { id: 'builder.condition.true', defaultMessage: 'Yes' },
   no: { id: 'builder.condition.false', defaultMessage: 'No' },
+  searchAttributes: { id: 'builder.condition.searchAttributes', defaultMessage: 'Search attributes' },
+  noAttributesFound: { id: 'builder.condition.noAttributesFound', defaultMessage: 'No attributes found.' },
 })
 
 const cmv = defineMessages<{ removeRow: { n: number }; row: { n: number } }>({
@@ -158,20 +163,18 @@ export function ConditionEditor({
   return (
     <div className="flex flex-col gap-2">
       {condition.rows.length > 1 ? (
-        <Field label={intl.formatMessage(cm.join)}>
-          {(p) => (
-            <Select
-              {...p}
-              value={condition.join}
-              onChange={(e) => {
-                write({ ...condition, join: e.target.value as 'all' | 'any' })
-              }}
-            >
-              <option value="all">{intl.formatMessage(cm.joinAll)}</option>
-              <option value="any">{intl.formatMessage(cm.joinAny)}</option>
-            </Select>
-          )}
-        </Field>
+        // Two choices that stay in view: a RadioGroup (redesign E02 T6b, design §5).
+        <RadioField<'all' | 'any'>
+          label={intl.formatMessage(cm.join)}
+          value={condition.join}
+          onValueChange={(join) => {
+            write({ ...condition, join })
+          }}
+          options={[
+            { value: 'all', label: intl.formatMessage(cm.joinAll) },
+            { value: 'any', label: intl.formatMessage(cm.joinAny) },
+          ]}
+        />
       ) : null}
       {condition.rows.map((row, i) => {
         const kind = kinds[row.attribute]
@@ -181,44 +184,38 @@ export function ConditionEditor({
             <legend className="sr-only">{intl.formatMessage(cmv.row, { n: i + 1 })}</legend>
             <Field label={intl.formatMessage(cm.attribute)}>
               {(p) => (
-                <Select
+                // Every item type's attributes, a list that grows: a Combobox.
+                <ComboboxSelect
                   {...p}
                   value={row.attribute}
-                  onChange={(e) => {
-                    const attribute = e.target.value
+                  onValueChange={(attribute) => {
+                    if (attribute === null) return
                     const op = comparisonsFor(kinds[attribute] ?? 'string')[0] ?? '=='
                     setRow(i, { attribute, op, value: defaultValue(kinds[attribute], op) })
                   }}
-                >
-                  {names.includes(row.attribute) ? null : <option value={row.attribute}>{row.attribute}</option>}
-                  {names.map((n) => (
-                    <option key={n} value={n}>
-                      {label(n)}
-                    </option>
-                  ))}
-                </Select>
+                  options={[
+                    ...(names.includes(row.attribute) ? [] : [{ value: row.attribute, label: row.attribute }]),
+                    ...names.map((n) => ({ value: n, label: label(n) })),
+                  ]}
+                  searchLabel={intl.formatMessage(cm.searchAttributes)}
+                  emptyText={intl.formatMessage(cm.noAttributesFound)}
+                />
               )}
             </Field>
             <Field label={intl.formatMessage(cm.comparison)}>
               {(p) => (
-                <Select
+                <SimpleSelect<Comparison>
                   {...p}
                   value={row.op}
-                  onChange={(e) => {
-                    const op = e.target.value as Comparison
+                  onValueChange={(op) => {
                     setRow(i, {
                       ...row,
                       op,
                       value: op === 'in' || row.op === 'in' ? defaultValue(kind, op) : row.value,
                     })
                   }}
-                >
-                  {ops.map((op) => (
-                    <option key={op} value={op}>
-                      {intl.formatMessage(opLabels[op])}
-                    </option>
-                  ))}
-                </Select>
+                  options={ops.map((op) => ({ value: op, label: intl.formatMessage(opLabels[op]) }))}
+                />
               )}
             </Field>
             <ValueInput
@@ -305,20 +302,18 @@ function ValueInput({
   }
   if (kind === 'bool') {
     return (
-      <Field label={intl.formatMessage(cm.value)}>
-        {(p) => (
-          <Select
-            {...p}
-            value={row.value === false ? 'false' : 'true'}
-            onChange={(e) => {
-              onChange(e.target.value === 'true')
-            }}
-          >
-            <option value="true">{intl.formatMessage(cm.yes)}</option>
-            <option value="false">{intl.formatMessage(cm.no)}</option>
-          </Select>
-        )}
-      </Field>
+      <RadioField<'true' | 'false'>
+        label={intl.formatMessage(cm.value)}
+        inline
+        value={row.value === false ? 'false' : 'true'}
+        onValueChange={(next) => {
+          onChange(next === 'true')
+        }}
+        options={[
+          { value: 'true', label: intl.formatMessage(cm.yes) },
+          { value: 'false', label: intl.formatMessage(cm.no) },
+        ]}
+      />
     )
   }
   return <ScalarInput kind={kind} value={row.value} onChange={onChange} />

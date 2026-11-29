@@ -3,7 +3,11 @@ import { useIntl } from 'react-intl'
 import type { DefinitionChoice } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input, Select, Textarea } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { RadioField } from '@/features/admin/RadioField'
 import { AllowedApproversEditor } from '@/features/memo/AllowedApproversEditor'
 import { PeoplePicker } from '@/features/org/PeoplePicker'
 import { tm, tmv } from './messages'
@@ -72,20 +76,21 @@ export function SettingsTab({
       </div>
       <Field label={intl.formatMessage(tm.classification)} error={errors.defaultClassificationId}>
         {(p) => (
-          <Select
+          // The organisation's own levels: a Combobox (redesign E02 T6b, design §5).
+          <ComboboxSelect
             {...p}
+            disabled={readOnly}
             value={settings.defaultClassificationId ?? ''}
-            onChange={(e) => {
-              set({ defaultClassificationId: e.target.value || null })
+            onValueChange={(next) => {
+              set({ defaultClassificationId: next === '' ? null : next })
             }}
-          >
-            <option value="">{intl.formatMessage(tm.lowest)}</option>
-            {levels.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.name}
-              </option>
-            ))}
-          </Select>
+            options={[
+              { value: '', label: intl.formatMessage(tm.lowest) },
+              ...levels.map((l) => ({ value: l.id, label: l.name })),
+            ]}
+            searchLabel={intl.formatMessage(tm.searchClassifications)}
+            emptyText={intl.formatMessage(tm.noClassifications)}
+          />
         )}
       </Field>
       <Field
@@ -94,11 +99,12 @@ export function SettingsTab({
         error={errors.definitionKey}
       >
         {(p) => (
-          <Select
+          <ComboboxSelect
             {...p}
+            disabled={readOnly}
             value={settings.definitionKey}
-            onChange={(e) => {
-              const next = e.target.value
+            onValueChange={(next) => {
+              if (next === null) return
               // The policy has to fit the definition: FIXED exactly when it has no route step.
               const nextRouted = definitions.find((d) => d.key === next)?.routed ?? true
               const policy = settings.routePolicy
@@ -107,35 +113,27 @@ export function SettingsTab({
                 routePolicy: nextRouted ? (policy === 'FIXED' ? 'INITIATOR_DEFINED' : policy) : 'FIXED',
               })
             }}
-          >
-            {definitions.some((d) => d.key === settings.definitionKey) ? null : (
-              <option value={settings.definitionKey}>{settings.definitionKey}</option>
-            )}
-            {definitions.map((d) => (
-              <option key={d.key} value={d.key}>
-                {d.name}
-              </option>
-            ))}
-          </Select>
+            options={[
+              ...(definitions.some((d) => d.key === settings.definitionKey)
+                ? []
+                : [{ value: settings.definitionKey, label: settings.definitionKey }]),
+              ...definitions.map((d) => ({ value: d.key, label: d.name })),
+            ]}
+            searchLabel={intl.formatMessage(tm.searchWorkflows)}
+            emptyText={intl.formatMessage(tm.noWorkflows)}
+          />
         )}
       </Field>
-      <Field label={intl.formatMessage(tm.policy)} error={errors.routePolicy}>
-        {(p) => (
-          <Select
-            {...p}
-            value={settings.routePolicy}
-            onChange={(e) => {
-              set({ routePolicy: e.target.value as TypeSettings['routePolicy'] })
-            }}
-          >
-            {policies.map((option) => (
-              <option key={option} value={option}>
-                {intl.formatMessage(policyLabels[option])}
-              </option>
-            ))}
-          </Select>
-        )}
-      </Field>
+      <RadioField<TypeSettings['routePolicy']>
+        label={intl.formatMessage(tm.policy)}
+        error={errors.routePolicy}
+        disabled={readOnly}
+        value={settings.routePolicy}
+        onValueChange={(routePolicy) => {
+          set({ routePolicy })
+        }}
+        options={policies.map((option) => ({ value: option, label: intl.formatMessage(policyLabels[option]) }))}
+      />
       {settings.routePolicy !== 'FIXED' ? (
         <>
           <AllowedApproversEditor
@@ -146,22 +144,24 @@ export function SettingsTab({
               set({ allowedApprovers: next })
             }}
           />
-          <label className="flex min-h-10 items-center gap-2 text-sm">
+          <label className="flex items-center gap-2 text-sm">
             <Checkbox
               checked={settings.doaCheck}
-              onChange={(e) => {
-                set({ doaCheck: e.target.checked })
+              disabled={readOnly}
+              onCheckedChange={(checked) => {
+                set({ doaCheck: checked })
               }}
             />
             {intl.formatMessage(tm.doaCheck)}
           </label>
         </>
       ) : null}
-      <label className="flex min-h-10 items-center gap-2 text-sm">
+      <label className="flex items-center gap-2 text-sm">
         <Checkbox
           checked={settings.stepUpOnApprove}
-          onChange={(e) => {
-            set({ stepUpOnApprove: e.target.checked })
+          disabled={readOnly}
+          onCheckedChange={(checked) => {
+            set({ stepUpOnApprove: checked })
           }}
         />
         {intl.formatMessage(tm.stepUp)}
@@ -181,11 +181,12 @@ export function SettingsTab({
                 <label className="flex items-center gap-2">
                   <Checkbox
                     checked={unit.subtree}
-                    onChange={(e) => {
+                    disabled={readOnly}
+                    onCheckedChange={(checked) => {
                       set({
                         raiseScope: {
                           ...settings.raiseScope,
-                          units: scopeUnits.map((u, j) => (i === j ? { ...u, subtree: e.target.checked } : u)),
+                          units: scopeUnits.map((u, j) => (i === j ? { ...u, subtree: checked } : u)),
                         },
                       })
                     }}
@@ -246,21 +247,19 @@ export function SettingsTab({
               />
             )}
           </Field>
-          <Field label={intl.formatMessage(tm.retentionFrom)}>
-            {(p) => (
-              <Select
-                {...p}
-                disabled={readOnly || !retention}
-                value={retention?.from ?? 'CLOSURE'}
-                onChange={(e) => {
-                  if (retention) set({ retention: { ...retention, from: e.target.value as 'APPROVAL' | 'CLOSURE' } })
-                }}
-              >
-                <option value="APPROVAL">{intl.formatMessage(tm.fromApproval)}</option>
-                <option value="CLOSURE">{intl.formatMessage(tm.fromClosure)}</option>
-              </Select>
-            )}
-          </Field>
+          <RadioField<'APPROVAL' | 'CLOSURE'>
+            label={intl.formatMessage(tm.retentionFrom)}
+            inline
+            disabled={readOnly || !retention}
+            value={retention?.from ?? 'CLOSURE'}
+            onValueChange={(from) => {
+              if (retention) set({ retention: { ...retention, from } })
+            }}
+            options={[
+              { value: 'APPROVAL', label: intl.formatMessage(tm.fromApproval) },
+              { value: 'CLOSURE', label: intl.formatMessage(tm.fromClosure) },
+            ]}
+          />
         </div>
       </fieldset>
 
@@ -284,15 +283,16 @@ export function SettingsTab({
       </Field>
 
       <fieldset className="flex flex-col gap-2">
-        <label className="flex min-h-10 items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-sm">
           <Checkbox
             checked={rules.required}
-            onChange={(e) => {
+            disabled={readOnly}
+            onCheckedChange={(checked) => {
               set({
                 attachmentRules: {
                   ...rules,
-                  required: e.target.checked,
-                  min: e.target.checked ? Math.max(rules.min, 1) : 0,
+                  required: checked,
+                  min: checked ? Math.max(rules.min, 1) : 0,
                 },
               })
             }}

@@ -20,8 +20,11 @@ import { PageHeader } from '@/components/page/PageHeader'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input, Select } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
+import { DatePicker } from '@/components/ui/date-picker'
+import { Input } from '@/components/ui/input'
 import { useToast } from '@/components/ui/toast-context'
+import { RadioField } from '@/features/admin/RadioField'
 
 const m = defineMessages({
   title: { id: 'workflows.calendar.title', defaultMessage: 'Business calendar' },
@@ -378,44 +381,21 @@ function SpecialDays({ timeZone }: { timeZone: string }) {
       ) : null}
       <div className="mt-2 grid gap-3 sm:grid-cols-2">
         <Field label={intl.formatMessage(m.firstDay)} required>
-          {(p) => (
-            <Input
-              {...p}
-              type="date"
-              value={from}
-              onChange={(e) => {
-                setFrom(e.target.value)
-              }}
-            />
-          )}
+          {(p) => <DatePicker {...p} value={from} onChange={setFrom} />}
         </Field>
         <Field label={intl.formatMessage(m.lastDay)}>
-          {(p) => (
-            <Input
-              {...p}
-              type="date"
-              min={from}
-              value={to}
-              onChange={(e) => {
-                setTo(e.target.value)
-              }}
-            />
-          )}
+          {(p) => <DatePicker {...p} min={from} value={to} onChange={setTo} />}
         </Field>
-        <Field label={intl.formatMessage(m.dayKind)}>
-          {(p) => (
-            <Select
-              {...p}
-              value={kind}
-              onChange={(e) => {
-                setKind(e.target.value as 'closed' | 'hours')
-              }}
-            >
-              <option value="closed">{intl.formatMessage(m.kindClosed)}</option>
-              <option value="hours">{intl.formatMessage(m.kindHours)}</option>
-            </Select>
-          )}
-        </Field>
+        {/* Two choices that stay in view: a radio group (redesign E02 T6b, design §5). */}
+        <RadioField<'closed' | 'hours'>
+          label={intl.formatMessage(m.dayKind)}
+          value={kind}
+          onValueChange={setKind}
+          options={[
+            { value: 'closed', label: intl.formatMessage(m.kindClosed) },
+            { value: 'hours', label: intl.formatMessage(m.kindHours) },
+          ]}
+        />
         {kind === 'hours' ? (
           <div className="flex gap-2">
             <Field label={intl.formatMessage(m.from)}>
@@ -504,12 +484,7 @@ function DuePreview({ timeZone }: { timeZone: string }) {
           )}
         </Field>
         <label className="flex items-center gap-2 pb-2 text-sm">
-          <Checkbox
-            checked={working}
-            onChange={(e) => {
-              setWorking(e.target.checked)
-            }}
-          />
+          <Checkbox checked={working} onCheckedChange={setWorking} />
           {intl.formatMessage(m.workingTime)}
         </label>
         <Button variant="outline" onClick={() => void calculate()}>

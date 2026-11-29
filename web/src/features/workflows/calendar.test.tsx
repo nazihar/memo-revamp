@@ -66,6 +66,33 @@ describe('business calendar', () => {
     })
   }, 20_000)
 
+  it('adds a range of worked days through the date pickers and the day-kind radios', async () => {
+    const user = userEvent.setup()
+    const added: unknown[] = []
+    server.use(
+      ...handlers(),
+      http.post(`${API_ORIGIN}/api/v1/admin/workflow/calendar/days`, async ({ request }) => {
+        added.push(await request.json())
+        return HttpResponse.json<CalendarDayResponse[]>([])
+      }),
+    )
+    const { container } = renderRoute('/admin/workflow/calendar')
+
+    // The dates are typed day first and shown the organisation's way; the value sent is ISO (redesign E02 T6b).
+    const first = await screen.findByRole('textbox', { name: 'First day' }, { timeout: 5000 })
+    await user.type(first, '24/12/2026{Enter}')
+    expect(first).toHaveValue('24 Dec 2026')
+    await user.type(screen.getByRole('textbox', { name: 'Last day (for a range)' }), '26/12/2026{Enter}')
+    const kind = screen.getByRole('radiogroup', { name: 'The day is' })
+    expect(within(kind).getByRole('radio', { name: 'Closed (a holiday)' })).toBeChecked()
+    await user.click(within(kind).getByRole('radio', { name: 'Worked, with these hours' }))
+    expect(screen.getByLabelText('From')).toHaveValue('09:00')
+    await expectNoA11yViolations(container)
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    await screen.findByText('Saved.')
+    expect(added).toEqual([{ from: '2026-12-24', to: '2026-12-26', periods: [['09:00', '17:00']] }])
+  }, 20_000)
+
   it('previews when a deadline falls', async () => {
     const user = userEvent.setup()
     server.use(

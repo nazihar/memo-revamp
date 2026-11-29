@@ -95,6 +95,15 @@ export const dm = defineMessages({
   noRule: { id: 'workflows.doa.sim.noRule', defaultMessage: 'No rule applies to such a memo.' },
   nobody: { id: 'workflows.doa.sim.nobody', defaultMessage: 'Nobody holds these now.' },
   chooseInitiator: { id: 'workflows.doa.sim.chooseInitiator', defaultMessage: 'Choose the initiator.' },
+  // The search fields in the pickers' popups (redesign E02 T6b).
+  searchMemoTypes: { id: 'workflows.doa.searchMemoTypes', defaultMessage: 'Search memo types' },
+  noMemoTypes: { id: 'workflows.doa.noMemoTypes', defaultMessage: 'No memo types found.' },
+  searchUnits: { id: 'workflows.doa.searchUnits', defaultMessage: 'Search units' },
+  noUnits: { id: 'workflows.doa.noUnits', defaultMessage: 'No units found.' },
+  searchRoles: { id: 'workflows.doa.searchRoles', defaultMessage: 'Search roles' },
+  noRoles: { id: 'workflows.doa.noRoles', defaultMessage: 'No roles found.' },
+  searchVersions: { id: 'workflows.doa.searchVersions', defaultMessage: 'Search versions' },
+  noVersions: { id: 'workflows.doa.noVersions', defaultMessage: 'No versions found.' },
 })
 
 export const dmv = defineMessages<{

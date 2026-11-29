@@ -9,7 +9,9 @@ import { isProblem } from '@/api/http'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/form-controls'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { Input } from '@/components/ui/input'
+import { RadioField } from '@/features/admin/RadioField'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import type { DefinitionBody, SlaJson } from './definition'
 import { describeSla, type Labels } from './describe'
@@ -52,6 +54,9 @@ const sm = defineMessages({
   yes: { id: 'builder.sim.true', defaultMessage: 'Yes' },
   no: { id: 'builder.sim.false', defaultMessage: 'No' },
   memoType: { id: 'builder.sim.memoType', defaultMessage: 'Memo type' },
+  searchMemoTypes: { id: 'builder.sim.searchMemoTypes', defaultMessage: 'Search memo types' },
+  noMemoTypes: { id: 'builder.sim.noMemoTypes', defaultMessage: 'No memo types found.' },
+  unset: { id: 'builder.sim.unset', defaultMessage: 'Not set' },
   classificationRank: { id: 'builder.sim.classificationRank', defaultMessage: 'Classification rank' },
 })
 
@@ -116,41 +121,38 @@ function AttributeInput({
     return (
       <Field label={label}>
         {(p) => (
-          <Select
+          // The organisation's memo types: a Combobox; Clear leaves the attribute unset (redesign E02 T6b).
+          <ComboboxSelect
             {...p}
-            value={typeof value === 'string' ? value : ''}
-            onChange={(e) => {
-              onChange(e.target.value || undefined)
+            value={typeof value === 'string' && value !== '' ? value : null}
+            onValueChange={(next) => {
+              onChange(next ?? undefined)
             }}
-          >
-            <option value="" />
-            {(types.data ?? []).map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </Select>
+            options={(types.data ?? []).map((t) => ({ value: t.id, label: t.name }))}
+            searchLabel={intl.formatMessage(sm.searchMemoTypes)}
+            emptyText={intl.formatMessage(sm.noMemoTypes)}
+            clearable
+          />
         )}
       </Field>
     )
   }
   if (type === 'bool') {
     return (
-      <Field label={label}>
-        {(p) => (
-          <Select
-            {...p}
-            value={value === true ? 'true' : value === false ? 'false' : ''}
-            onChange={(e) => {
-              onChange(e.target.value === '' ? undefined : e.target.value === 'true')
-            }}
-          >
-            <option value="" />
-            <option value="true">{intl.formatMessage(sm.yes)}</option>
-            <option value="false">{intl.formatMessage(sm.no)}</option>
-          </Select>
-        )}
-      </Field>
+      // Yes, no, or left unset: three choices that stay in view.
+      <RadioField<'' | 'true' | 'false'>
+        label={label}
+        inline
+        value={value === true ? 'true' : value === false ? 'false' : ''}
+        onValueChange={(next) => {
+          onChange(next === '' ? undefined : next === 'true')
+        }}
+        options={[
+          { value: '', label: intl.formatMessage(sm.unset) },
+          { value: 'true', label: intl.formatMessage(sm.yes) },
+          { value: 'false', label: intl.formatMessage(sm.no) },
+        ]}
+      />
     )
   }
   const numeric = type === 'int' || type === 'double'

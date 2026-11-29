@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { defineMessages, useIntl } from 'react-intl'
 import { getBuilderCatalogueOptions, listOrgUnitsOptions } from '@/api/generated/@tanstack/react-query.gen'
+import { ComboboxSelect } from '@/components/ui/combobox'
 import { Field } from '@/components/ui/field'
-import { Select } from '@/components/ui/form-controls'
+import { SimpleSelect } from '@/components/ui/select'
 import { PeoplePicker } from '@/features/org/PeoplePicker'
 import type { AssigneeJson, AssigneeKind } from './definition'
 import type { Labels } from './describe'
@@ -25,6 +26,12 @@ const am = defineMessages({
   role: { id: 'builder.assignee.field.role', defaultMessage: 'Role' },
   queue: { id: 'builder.assignee.field.queue', defaultMessage: 'Queue' },
   choose: { id: 'builder.assignee.choose', defaultMessage: 'Choose…' },
+  searchUnits: { id: 'builder.assignee.searchUnits', defaultMessage: 'Search units' },
+  noUnits: { id: 'builder.assignee.noUnits', defaultMessage: 'No units found.' },
+  searchRoles: { id: 'builder.assignee.searchRoles', defaultMessage: 'Search roles' },
+  noRoles: { id: 'builder.assignee.noRoles', defaultMessage: 'No roles found.' },
+  searchQueues: { id: 'builder.assignee.searchQueues', defaultMessage: 'Search queues' },
+  noQueues: { id: 'builder.assignee.noQueues', defaultMessage: 'No queues found.' },
 })
 
 const KINDS: AssigneeKind[] = ['person', 'position', 'supervisor', 'unitHead', 'role', 'queue', 'initiator']
@@ -88,44 +95,45 @@ export function AssigneeEditor({
   const unitSelect = (
     <Field label={intl.formatMessage(am.unit)}>
       {(p) => (
-        <Select
+        // The organisation's units, a growing list: a Combobox (redesign E02 T6b, design §5).
+        <ComboboxSelect
           {...p}
           value={a.unit ?? 'initiator'}
-          onChange={(e) => {
-            const unit = units.data?.find((u) => u.id === e.target.value)
+          onValueChange={(next) => {
+            if (next === null) return
+            const unit = units.data?.find((u) => u.id === next)
             if (unit) onLabel(unit.id, unit.name)
-            set({ unit: e.target.value })
+            set({ unit: next })
           }}
-        >
-          <option value="initiator">{intl.formatMessage(am.initiatorsUnit)}</option>
-          {(units.data ?? []).map((u) => (
-            <option key={u.id} value={u.id}>
-              {u.name}
-            </option>
-          ))}
-        </Select>
+          options={[
+            { value: 'initiator', label: intl.formatMessage(am.initiatorsUnit) },
+            ...(units.data ?? []).map((u) => ({ value: u.id, label: u.name })),
+          ]}
+          // A unit chosen before the directory loaded shows by the name the views know.
+          selected={a.unit && a.unit !== 'initiator' ? { value: a.unit, label: labels[a.unit] ?? a.unit } : undefined}
+          searchLabel={intl.formatMessage(am.searchUnits)}
+          emptyText={intl.formatMessage(am.noUnits)}
+        />
       )}
     </Field>
   )
+  const levels = (from: number, to: number) =>
+    range(from, to).map((n) => ({ value: String(n), label: intl.formatNumber(n) }))
   return (
     <fieldset className="flex flex-col gap-2 rounded-md border p-2">
       {legend ? <legend className="px-1 text-sm font-medium">{legend}</legend> : null}
       <Field label={intl.formatMessage(am.kind)}>
         {(p) => (
-          <Select
+          // Seven fixed kinds: a Select.
+          <SimpleSelect<AssigneeKind>
             {...p}
-            value={value ? a.kind : ''}
-            onChange={(e) => {
-              onChange(fresh(e.target.value as AssigneeKind))
+            value={value ? a.kind : null}
+            onValueChange={(kind) => {
+              onChange(fresh(kind))
             }}
-          >
-            {value ? null : <option value="">{intl.formatMessage(am.choose)}</option>}
-            {kinds.map((k) => (
-              <option key={k} value={k}>
-                {intl.formatMessage(kindLabels[k])}
-              </option>
-            ))}
-          </Select>
+            options={kinds.map((k) => ({ value: k, label: intl.formatMessage(kindLabels[k]) }))}
+            placeholder={intl.formatMessage(am.choose)}
+          />
         )}
       </Field>
       {value && (a.kind === 'person' || a.kind === 'position') ? (
@@ -151,19 +159,14 @@ export function AssigneeEditor({
       {value && a.kind === 'supervisor' ? (
         <Field label={intl.formatMessage(am.levels)}>
           {(p) => (
-            <Select
+            <SimpleSelect
               {...p}
               value={String(a.levels ?? 1)}
-              onChange={(e) => {
-                set({ levels: Number(e.target.value) })
+              onValueChange={(next) => {
+                set({ levels: Number(next) })
               }}
-            >
-              {range(1, 10).map((n) => (
-                <option key={n} value={n}>
-                  {intl.formatNumber(n)}
-                </option>
-              ))}
-            </Select>
+              options={levels(1, 10)}
+            />
           )}
         </Field>
       ) : null}
@@ -172,19 +175,14 @@ export function AssigneeEditor({
           {unitSelect}
           <Field label={intl.formatMessage(am.up)}>
             {(p) => (
-              <Select
+              <SimpleSelect
                 {...p}
                 value={String(a.up ?? 0)}
-                onChange={(e) => {
-                  set({ up: Number(e.target.value) })
+                onValueChange={(next) => {
+                  set({ up: Number(next) })
                 }}
-              >
-                {range(0, 10).map((n) => (
-                  <option key={n} value={n}>
-                    {intl.formatNumber(n)}
-                  </option>
-                ))}
-              </Select>
+                options={levels(0, 10)}
+              />
             )}
           </Field>
         </>
@@ -193,22 +191,22 @@ export function AssigneeEditor({
         <>
           <Field label={intl.formatMessage(am.role)}>
             {(p) => (
-              <Select
+              // The organisation's roles: a Combobox.
+              <ComboboxSelect
                 {...p}
-                value={a.roleId ?? ''}
-                onChange={(e) => {
-                  const role = catalogue.data?.roles.find((r) => r.id === e.target.value)
+                value={a.roleId === undefined || a.roleId === '' ? null : a.roleId}
+                onValueChange={(next) => {
+                  if (next === null) return
+                  const role = catalogue.data?.roles.find((r) => r.id === next)
                   if (role) onLabel(role.id, role.name)
-                  set({ roleId: e.target.value })
+                  set({ roleId: next })
                 }}
-              >
-                <option value="">{intl.formatMessage(am.choose)}</option>
-                {(catalogue.data?.roles ?? []).map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name}
-                  </option>
-                ))}
-              </Select>
+                options={(catalogue.data?.roles ?? []).map((r) => ({ value: r.id, label: r.name }))}
+                placeholder={intl.formatMessage(am.choose)}
+                selected={a.roleId ? { value: a.roleId, label: labels[a.roleId] ?? a.roleId } : undefined}
+                searchLabel={intl.formatMessage(am.searchRoles)}
+                emptyText={intl.formatMessage(am.noRoles)}
+              />
             )}
           </Field>
           {unitSelect}
@@ -217,20 +215,18 @@ export function AssigneeEditor({
       {value && a.kind === 'queue' ? (
         <Field label={intl.formatMessage(am.queue)}>
           {(p) => (
-            <Select
+            // The organisation's queues: a Combobox.
+            <ComboboxSelect
               {...p}
-              value={a.queue ?? ''}
-              onChange={(e) => {
-                set({ queue: e.target.value })
+              value={a.queue === undefined || a.queue === '' ? null : a.queue}
+              onValueChange={(next) => {
+                if (next !== null) set({ queue: next })
               }}
-            >
-              <option value="">{intl.formatMessage(am.choose)}</option>
-              {(catalogue.data?.queues ?? []).map((q) => (
-                <option key={q.key} value={q.key}>
-                  {q.name}
-                </option>
-              ))}
-            </Select>
+              options={(catalogue.data?.queues ?? []).map((q) => ({ value: q.key, label: q.name }))}
+              placeholder={intl.formatMessage(am.choose)}
+              searchLabel={intl.formatMessage(am.searchQueues)}
+              emptyText={intl.formatMessage(am.noQueues)}
+            />
           )}
         </Field>
       ) : null}

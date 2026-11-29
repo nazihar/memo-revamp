@@ -5,7 +5,10 @@ import type { MemoField } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input, Select, Textarea } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
+import { SimpleSelect } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 import { MetadataFields, type MetadataState } from '@/features/memo/MetadataFields'
 import { tm, tmv } from './messages'
 
@@ -266,6 +269,8 @@ function FieldDialog({
         if (!open) onClose()
       }}
       title={intl.formatMessage(field ? tm.editField : tm.addField)}
+      // A long form: a side sheet on desktop, a tall bottom sheet on phones (Rules §11).
+      side="end"
       footer={
         <>
           <Button variant="outline" onClick={onClose}>
@@ -309,19 +314,12 @@ function FieldDialog({
         </Field>
         <Field label={intl.formatMessage(tm.fieldType)}>
           {(p) => (
-            <Select
+            <SimpleSelect<MemoField['type']>
               {...p}
               value={type}
-              onChange={(e) => {
-                setType(e.target.value as MemoField['type'])
-              }}
-            >
-              {TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {intl.formatMessage(tm[t])}
-                </option>
-              ))}
-            </Select>
+              onValueChange={setType}
+              options={TYPES.map((t) => ({ value: t, label: intl.formatMessage(tm[t]) }))}
+            />
           )}
         </Field>
         <Field label={intl.formatMessage(tm.fieldHelp)}>
@@ -385,31 +383,31 @@ function FieldDialog({
             )}
           </Field>
         ) : null}
-        <label className="flex min-h-10 items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-sm">
           <Checkbox
             checked={required}
-            onChange={(e) => {
-              setRequired(e.target.checked)
+            onCheckedChange={(checked) => {
+              setRequired(checked)
             }}
           />
           {intl.formatMessage(tm.fieldRequired)}
         </label>
         {ATTRIBUTABLE.has(type) ? (
-          <label className="flex min-h-10 items-center gap-2 text-sm">
+          <label className="flex items-center gap-2 text-sm">
             <Checkbox
               checked={attribute}
-              onChange={(e) => {
-                setAttribute(e.target.checked)
+              onCheckedChange={(checked) => {
+                setAttribute(checked)
               }}
             />
             {intl.formatMessage(tm.fieldAttribute)}
           </label>
         ) : null}
-        <label className="flex min-h-10 items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-sm">
           <Checkbox
             checked={inbox}
-            onChange={(e) => {
-              setInbox(e.target.checked)
+            onCheckedChange={(checked) => {
+              setInbox(checked)
             }}
           />
           {intl.formatMessage(tm.fieldInbox)}

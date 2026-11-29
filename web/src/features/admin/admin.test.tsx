@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
@@ -62,6 +62,72 @@ describe('security settings', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(await screen.findByText('Enter a number from 5 to 480.')).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+  })
+
+  it('chooses who needs two-step sign-in with radios (redesign E02 T6b)', async () => {
+    const user = userEvent.setup()
+    let sent: { mfaRequired?: string } = {}
+    server.use(
+      sessionHandler(signedInSession(true)),
+      accessHandler(['tenant.settings.manage']),
+      http.get(`${API_ORIGIN}/api/v1/admin/security-settings`, () => HttpResponse.json(security)),
+      http.put(`${API_ORIGIN}/api/v1/admin/security-settings`, async ({ request }) => {
+        sent = (await request.json()) as typeof sent
+        return HttpResponse.json(security)
+      }),
+    )
+    const { container } = renderRoute('/admin/security')
+
+    const group = await screen.findByRole('radiogroup', { name: 'Who must use two-step sign-in' })
+    expect(within(group).getByRole('radio', { name: 'Everyone' })).toBeChecked()
+    await user.click(within(group).getByRole('radio', { name: /Administrators only/ }))
+    await expectNoA11yViolations(container)
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+
+    await screen.findByText('Saved.')
+    expect(sent.mfaRequired).toBe('admins')
+  })
+})
+
+describe('language and terms', () => {
+  it('chooses languages with Selects (redesign E02 T6b)', async () => {
+    const user = userEvent.setup()
+    let preferences: { locale?: string } = {}
+    const asked: string[] = []
+    server.use(
+      sessionHandler(signedInSession(true)),
+      accessHandler(['tenant.settings.manage']),
+      http.get(`${API_ORIGIN}/api/v1/admin/preferences`, () =>
+        HttpResponse.json({ preferences: { locale: 'en', timeZone: 'Asia/Dhaka' }, version: 1 }),
+      ),
+      http.put(`${API_ORIGIN}/api/v1/admin/preferences`, async ({ request }) => {
+        preferences = (await request.json()) as typeof preferences
+        return HttpResponse.json({ preferences: { locale: 'ar', timeZone: 'Asia/Dhaka' }, version: 2 })
+      }),
+      http.get(`${API_ORIGIN}/api/v1/terms`, ({ request }) => {
+        const locale = new URL(request.url).searchParams.get('locale') ?? ''
+        asked.push(locale)
+        return HttpResponse.json({ locale, terms: [], version: 0 })
+      }),
+    )
+    const { container } = renderRoute('/admin/language')
+
+    const language = await screen.findByRole('combobox', { name: 'Default language' })
+    await user.click(language)
+    await user.click(await screen.findByRole('option', { name: 'العربية' }))
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await screen.findByText('Saved.')
+    expect(preferences.locale).toBe('ar')
+
+    // The terms' language: Arabic adds the grammatical gender column, a Select per term.
+    await user.click(screen.getByRole('combobox', { name: 'Language' }))
+    await user.click(await screen.findByRole('option', { name: 'العربية' }))
+    expect(await screen.findByRole('columnheader', { name: 'Grammatical gender' })).toBeInTheDocument()
+    expect(asked).toContain('ar')
+    const genders = screen.getAllByRole('combobox', { name: /Grammatical gender/ })
+    expect(genders).toHaveLength(4)
+    expect(genders[0]).toHaveTextContent('Masculine')
     await expectNoA11yViolations(container)
   })
 })

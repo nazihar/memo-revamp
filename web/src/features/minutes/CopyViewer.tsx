@@ -113,12 +113,7 @@ export function CopyViewer({
     intl.formatMessage(status === 403 || status === 404 ? mn.copyMissing : mn.copyFailed)
 
   return (
-    <Dialog
-      open={dialog.open}
-      onOpenChange={dialog.onOpenChange}
-      title={title}
-      className="h-dvh max-h-none w-screen max-w-none rounded-none border-0"
-    >
+    <Dialog open={dialog.open} onOpenChange={dialog.onOpenChange} title={title} size="full">
       <div className="flex flex-col gap-4">
         <div>
           <Button

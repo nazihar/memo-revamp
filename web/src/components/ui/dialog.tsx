@@ -1,14 +1,33 @@
-// Modal surfaces on the native <dialog> element (ADR-0021): the browser makes the page inert, traps focus and handles
-// Escape; no injected <style>, no aria-hidden on the app root, so the strict CSP stays unchanged.
+// Modal surfaces on Base UI (ADR-0071, redesign E02 T2): the shadcn CLI's Base UI dialog, alert dialog and sheet
+// (shadcn@4.23.1 add dialog alert-dialog sheet, style base-nova) behind the props our pages have always passed, so the
+// pages did not change when the native <dialog> (ADR-0021) went. Base UI traps focus, closes on Escape, hides the page
+// behind from assistive technology and locks scrolling through the element's style object, which the CSP allows.
+// Below 640 px a Dialog or an AlertDialog is a bottom sheet (ui/drawer, Rules §5–§6) with its primary button first.
+import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog'
+import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
+import { useDirection } from '@base-ui/react/direction-provider'
 import { X } from 'lucide-react'
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { cn } from '@/lib/utils'
 import { Button } from './button'
 import { ButtonSizeContext } from './button-size'
 import { ModalLayer } from './modal-layer'
+import { usePhone } from './use-phone'
 
-const MODAL_OPEN_CLASS = 'modal-open'
+// The phone bottom sheets load on phones only (the Drawer is about 10 KB gzip); a Dialog on a phone starts loading
+// them as it mounts, which is before it opens on every page that keeps its dialogs mounted.
+const loadPhone = () => import('./dialog-phone')
+const PhoneDialog = lazy(() => loadPhone().then((m) => ({ default: m.PhoneDialog })))
+const PhoneAlertDialog = lazy(() => loadPhone().then((m) => ({ default: m.PhoneAlertDialog })))
+
+function usePhoneSheets(): boolean {
+  const phone = usePhone()
+  useEffect(() => {
+    if (phone) void loadPhone()
+  }, [phone])
+  return phone
+}
 
 // Safari (WebKit) does not focus a button when it is clicked (focus goes to the nearest focusable ancestor, such as
 // <main tabindex="-1">, or stays on the body), so there the control that opened a dialog is not document.activeElement.
@@ -27,62 +46,105 @@ if (typeof document !== 'undefined') {
   )
 }
 
+/**
+ * A dialog opened from a menu item (a row's ⋯ menu, its phone sheet) returns focus to the menu's button: the item is
+ * gone by the time the dialog closes. Base UI's menu and sheet triggers name their popup in `aria-controls`.
+ */
+function triggerOf(element: HTMLElement): HTMLElement {
+  const popup = element.closest<HTMLElement>('[role="menu"], [data-slot="responsive-menu"]')
+  if (!popup?.id) return element
+  return document.querySelector<HTMLElement>(`[aria-controls="${CSS.escape(popup.id)}"]`) ?? element
+}
+
 function opener(): HTMLElement | null {
   const active = document.activeElement instanceof HTMLElement ? document.activeElement : null
   const pressed = lastPressed?.isConnected ? lastPressed : null
-  if (pressed && pressed !== active && (!active || active === document.body || active.contains(pressed))) return pressed
-  return active === document.body ? null : active
+  if (pressed && pressed !== active && (!active || active === document.body || active.contains(pressed))) {
+    return triggerOf(pressed)
+  }
+  return !active || active === document.body ? null : triggerOf(active)
 }
 
-/** Opens and closes a <dialog> with showModal(), restores focus, and reports closing (Escape, close button, backdrop). */
+/** Focus somewhere other than the closing popup: the page moved it on purpose (to what it says happened). */
+function movedAway(popup: HTMLElement | null): boolean {
+  const active = document.activeElement
+  if (!(active instanceof HTMLElement) || active === document.body) return false
+  return !popup?.contains(active) && !active.hasAttribute('data-base-ui-focus-guard')
+}
+
+/**
+ * The state a modal surface keeps around Base UI's own:
+ * - `finalFocus`: where focus goes back on close, the opener recorded as the surface opens (the Safari rule above).
+ *   Base UI's default is the element focused at that moment, which in Safari is `<main>` or the body.
+ * - `change`: Base UI's `onOpenChange`, which, like the `<dialog>` surfaces before it, also tells the page about a close
+ *   it made itself (setting `open` to false), so a page that cleans up on close sees every close once.
+ * - `layer` and `attach`: the open popup, for the menus opened inside it (ModalLayer).
+ */
 function useModal(open: boolean, onOpenChange: (open: boolean) => void) {
-  const ref = useRef<HTMLDialogElement>(null)
-  const returnFocus = useRef<HTMLElement | null>(null)
+  const [recorded, setRecorded] = useState(() => ({ open, opener: open ? opener() : null }))
+  if (recorded.open !== open) setRecorded({ open, opener: open ? opener() : recorded.opener })
+  const returnTo = recorded.opener
 
+  const told = useRef(false)
+  const wasOpen = useRef(open)
   useEffect(() => {
-    const dialog = ref.current
-    if (!dialog) return
-    if (open && !dialog.open) {
-      returnFocus.current = opener()
-      dialog.showModal()
-      document.documentElement.classList.add(MODAL_OPEN_CLASS)
-    } else if (!open && dialog.open) {
-      dialog.close()
-    }
-  }, [open])
+    if (wasOpen.current && !open && !told.current) onOpenChange(false)
+    if (open) told.current = false
+    wasOpen.current = open
+  }, [open, onOpenChange])
 
-  useEffect(() => {
-    const dialog = ref.current
-    if (!dialog) return
-    const onClose = () => {
-      if (!document.querySelector('dialog[open]')) document.documentElement.classList.remove(MODAL_OPEN_CLASS)
-      returnFocus.current?.focus()
-      returnFocus.current = null
-      onOpenChange(false)
-    }
-    dialog.addEventListener('close', onClose)
-    return () => {
-      dialog.removeEventListener('close', onClose)
-    }
-  }, [onOpenChange])
-
-  // Unmounting while open (route change) must not leave the page scroll-locked.
-  useEffect(
-    () => () => {
-      if (!document.querySelector('dialog[open]')) document.documentElement.classList.remove(MODAL_OPEN_CLASS)
+  const [layer, attach] = useState<HTMLElement | null>(null)
+  return {
+    // Base UI asks as the popup goes and moves focus a moment later, after the page's own effects; a page that then
+    // moves focus to a message ("Your update was posted.") would lose it. So focus goes back here, at once, as the
+    // <dialog> surfaces did, and Base UI is told to leave it.
+    finalFocus: (closeType: string) => {
+      if (movedAway(layer)) return false
+      if (!returnTo?.isConnected) return true
+      returnTo.focus({ preventScroll: true, ...(closeType === 'keyboard' ? { focusVisible: true } : {}) })
+      return false
     },
-    [],
-  )
-
-  // The open dialog's element, for the menus opened inside it (ModalLayer); kept as state so they render into it.
-  const [layer, setLayer] = useState<HTMLDialogElement | null>(null)
-  const attach = useCallback((node: HTMLDialogElement | null) => {
-    ref.current = node
-    setLayer(node)
-  }, [])
-
-  return { ref, attach, layer }
+    change: (next: boolean) => {
+      if (!next) told.current = true
+      onOpenChange(next)
+    },
+    layer,
+    attach,
+  }
 }
+
+const backdrop =
+  'fixed inset-0 z-50 bg-black/50 transition-opacity duration-150 data-starting-style:opacity-0 data-ending-style:opacity-0'
+const centred = 'fixed inset-0 z-50 flex items-center justify-center p-4'
+const popupLook =
+  'relative flex flex-col rounded-lg border bg-card text-card-foreground shadow-xl outline-none transition-[opacity,scale] duration-150 data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0'
+
+/** Rules §6: 460 px for a short form, 560 px for a list or an editor, 900 px for previews and comparisons. */
+export type DialogSize = 'form' | 'list' | 'preview' | 'full'
+const widths: Record<Exclude<DialogSize, 'full'>, string> = {
+  form: 'max-w-[460px]',
+  list: 'max-w-[560px]',
+  preview: 'max-w-[900px]',
+}
+
+/** A sheet's side: `start` and `end` follow the reading direction; the physical sides stay as they are. */
+export type SheetSide = 'start' | 'end' | 'left' | 'right' | 'top' | 'bottom'
+
+function physical(side: SheetSide, direction: 'ltr' | 'rtl'): 'left' | 'right' | 'top' | 'bottom' {
+  if (side === 'start') return direction === 'rtl' ? 'right' : 'left'
+  if (side === 'end') return direction === 'rtl' ? 'left' : 'right'
+  return side
+}
+
+/** Where a sheet sits and how it slides in and out (shadcn's Base UI sheet, its side physical). */
+const sheetSides = {
+  left: 'inset-y-0 left-0 h-dvh border-e data-starting-style:-translate-x-full data-ending-style:-translate-x-full',
+  right: 'inset-y-0 right-0 h-dvh border-s data-starting-style:translate-x-full data-ending-style:translate-x-full',
+  top: 'inset-x-0 top-0 border-b data-starting-style:-translate-y-full data-ending-style:-translate-y-full',
+  bottom: 'inset-x-0 bottom-0 border-t data-starting-style:translate-y-full data-ending-style:translate-y-full',
+} as const
+const sheetLook =
+  'fixed z-50 flex flex-col bg-card text-card-foreground shadow-xl outline-none transition-transform duration-200 ease-out'
 
 interface DialogProps {
   open: boolean
@@ -90,62 +152,131 @@ interface DialogProps {
   title: ReactNode
   description?: ReactNode
   children?: ReactNode
+  /** The buttons: Cancel, then the action, on the end side; on phones stacked with the action first. */
   footer?: ReactNode
+  /** The width (Rules §6). `full` is the whole window at every size, for a document viewer. */
+  size?: DialogSize
+  /**
+   * A long form (Rules §11): a side sheet on that side on desktop (560 px; 900 with `size="preview"`) and a tall bottom
+   * sheet on phones.
+   */
+  side?: 'start' | 'end'
   className?: string
 }
 
-export function Dialog({ open, onOpenChange, title, description, children, footer, className }: DialogProps) {
-  const intl = useIntl()
-  const { ref, attach, layer } = useModal(open, onOpenChange)
-  const titleId = useId()
-  const descriptionId = useId()
-  return (
-    <dialog
-      ref={attach}
-      aria-labelledby={titleId}
-      aria-describedby={description ? descriptionId : undefined}
-      className={cn(
-        'm-auto w-[min(32rem,calc(100vw-2rem))] rounded-lg border bg-card p-0 text-card-foreground shadow-xl backdrop:bg-black/50',
-        className,
-      )}
-    >
-      <ModalLayer.Provider value={layer}>
-        <div className="flex items-start gap-4 border-b px-5 py-4">
-          <div className="flex-1">
-            <h2 id={titleId} className="text-lg font-semibold">
-              {title}
-            </h2>
-            {description ? (
-              <p id={descriptionId} className="mt-1 text-sm text-muted-foreground">
-                {description}
-              </p>
-            ) : null}
-          </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={intl.formatMessage({ id: 'dialog.close', defaultMessage: 'Close' })}
-            onClick={() => ref.current?.close()}
-            className="-me-2 -mt-1"
-          >
-            <X aria-hidden="true" />
-          </Button>
+export function Dialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  children,
+  footer,
+  size = 'form',
+  side,
+  className,
+}: DialogProps) {
+  const closeLabel = useIntl().formatMessage({ id: 'dialog.close', defaultMessage: 'Close' })
+  const phone = usePhoneSheets()
+  const direction = useDirection()
+  const { finalFocus, change, layer, attach } = useModal(open, onOpenChange)
+
+  if (phone && size !== 'full') {
+    return (
+      <Suspense fallback={null}>
+        <PhoneDialog
+          open={open}
+          change={change}
+          finalFocus={finalFocus}
+          attach={attach}
+          layer={layer}
+          title={title}
+          description={description}
+          footer={footer}
+          tall={side !== undefined}
+          closeLabel={closeLabel}
+          className={className}
+        >
+          {children}
+        </PhoneDialog>
+      </Suspense>
+    )
+  }
+
+  const sheet = side && size !== 'full' ? physical(side, direction) : undefined
+  const content = (
+    <ModalLayer.Provider value={layer}>
+      <div className="flex shrink-0 items-start gap-4 border-b px-5 py-4">
+        <div className="min-w-0 flex-1">
+          <DialogPrimitive.Title className="text-lg font-semibold">{title}</DialogPrimitive.Title>
+          {description ? (
+            <DialogPrimitive.Description className="mt-1 text-sm text-muted-foreground">
+              {description}
+            </DialogPrimitive.Description>
+          ) : null}
         </div>
-        {children ? <div className="px-5 py-4">{children}</div> : null}
-        {/* Dialog buttons are 36 px (Rules §4); a footer button that sets its own size keeps it. */}
-        {footer ? (
-          <div className="flex flex-wrap justify-end gap-2 border-t px-5 py-3">
-            <ButtonSizeContext.Provider value="lg">{footer}</ButtonSizeContext.Provider>
-          </div>
-        ) : null}
-      </ModalLayer.Provider>
-    </dialog>
+        <DialogPrimitive.Close
+          render={<Button variant="ghost" size="icon" aria-label={closeLabel} className="-me-2 -mt-1" />}
+        >
+          <X aria-hidden="true" />
+        </DialogPrimitive.Close>
+      </div>
+      {children ? <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div> : null}
+      {/* Dialog buttons are 36 px (Rules §4); a footer button that sets its own size keeps it. */}
+      {footer ? (
+        <div data-slot="dialog-footer" className="flex shrink-0 flex-wrap justify-end gap-2 border-t px-5 py-3">
+          <ButtonSizeContext.Provider value="lg">{footer}</ButtonSizeContext.Provider>
+        </div>
+      ) : null}
+    </ModalLayer.Provider>
+  )
+
+  return (
+    <DialogPrimitive.Root open={open} onOpenChange={change}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Backdrop className={backdrop} />
+        {sheet ? (
+          <DialogPrimitive.Popup
+            ref={attach}
+            finalFocus={finalFocus}
+            data-slot="dialog"
+            data-side={sheet}
+            className={cn(
+              sheetLook,
+              sheetSides[sheet],
+              'w-full',
+              size === 'preview' ? 'sm:w-[min(900px,100vw)]' : 'sm:w-[560px]',
+              className,
+            )}
+          >
+            {content}
+          </DialogPrimitive.Popup>
+        ) : (
+          <DialogPrimitive.Viewport className={cn(centred, size === 'full' && 'p-0')}>
+            <DialogPrimitive.Popup
+              ref={attach}
+              finalFocus={finalFocus}
+              data-slot="dialog"
+              data-size={size}
+              className={cn(
+                popupLook,
+                size === 'full'
+                  ? 'h-dvh w-screen max-w-none rounded-none border-0'
+                  : cn('max-h-[calc(100dvh-2rem)] w-full', widths[size]),
+                className,
+              )}
+            >
+              {content}
+            </DialogPrimitive.Popup>
+          </DialogPrimitive.Viewport>
+        )}
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   )
 }
 
 /**
  * Confirmation for consequential actions. Cancel has the initial focus, so Enter never confirms a destructive action by
- * accident.
+ * accident; on phones the action is still drawn first, above Cancel.
  */
 export function AlertDialog({
   open,
@@ -166,65 +297,115 @@ export function AlertDialog({
   destructive?: boolean
   onConfirm: () => void
 }) {
-  const { ref, attach } = useModal(open, onOpenChange)
-  const titleId = useId()
-  const descriptionId = useId()
+  const phone = usePhoneSheets()
+  const { finalFocus, change, attach } = useModal(open, onOpenChange)
+  const cancel = useRef<HTMLButtonElement>(null)
+  const buttons = (
+    <>
+      <Button
+        ref={cancel}
+        variant="outline"
+        size="lg"
+        onClick={() => {
+          change(false)
+        }}
+      >
+        {cancelLabel}
+      </Button>
+      <Button
+        variant={destructive ? 'destructive' : 'default'}
+        size="lg"
+        onClick={() => {
+          onConfirm()
+          change(false)
+        }}
+      >
+        {confirmLabel}
+      </Button>
+    </>
+  )
+
+  if (phone) {
+    return (
+      <Suspense fallback={null}>
+        <PhoneAlertDialog
+          open={open}
+          change={change}
+          finalFocus={finalFocus}
+          attach={attach}
+          title={title}
+          description={description}
+          cancel={cancel}
+          buttons={buttons}
+        />
+      </Suspense>
+    )
+  }
+
   return (
-    <dialog
-      ref={attach}
-      role="alertdialog"
-      aria-labelledby={titleId}
-      aria-describedby={descriptionId}
-      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-lg border bg-card p-5 text-card-foreground shadow-xl backdrop:bg-black/50"
-    >
-      <h2 id={titleId} className="text-lg font-semibold">
-        {title}
-      </h2>
-      <p id={descriptionId} className="mt-2 text-sm text-muted-foreground">
-        {description}
-      </p>
-      <div className="mt-5 flex flex-wrap justify-end gap-2">
-        <Button variant="outline" size="lg" autoFocus onClick={() => ref.current?.close()}>
-          {cancelLabel}
-        </Button>
-        <Button
-          variant={destructive ? 'destructive' : 'default'}
-          size="lg"
-          onClick={() => {
-            onConfirm()
-            ref.current?.close()
-          }}
-        >
-          {confirmLabel}
-        </Button>
-      </div>
-    </dialog>
+    <AlertDialogPrimitive.Root open={open} onOpenChange={change}>
+      <AlertDialogPrimitive.Portal>
+        <AlertDialogPrimitive.Backdrop className={backdrop} />
+        <AlertDialogPrimitive.Viewport className={centred}>
+          <AlertDialogPrimitive.Popup
+            ref={attach}
+            initialFocus={cancel}
+            finalFocus={finalFocus}
+            data-slot="alert-dialog"
+            className={cn(popupLook, 'w-full max-w-[460px] p-5')}
+          >
+            <AlertDialogPrimitive.Title className="text-lg font-semibold">{title}</AlertDialogPrimitive.Title>
+            <AlertDialogPrimitive.Description className="mt-2 text-sm text-muted-foreground">
+              {description}
+            </AlertDialogPrimitive.Description>
+            <div className="mt-5 flex flex-wrap justify-end gap-2">{buttons}</div>
+          </AlertDialogPrimitive.Popup>
+        </AlertDialogPrimitive.Viewport>
+      </AlertDialogPrimitive.Portal>
+    </AlertDialogPrimitive.Root>
   )
 }
 
-/** Off-canvas panel on the inline-start side (navigation on small screens). Clicking the backdrop closes it. */
+/**
+ * An off-canvas panel (navigation and filters on small screens), on the inline-start side unless [side] says otherwise.
+ * Clicking the backdrop closes it.
+ */
 export function Sheet({
   open,
   onOpenChange,
   label,
+  side = 'start',
   children,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   label: string
+  side?: SheetSide
   children: ReactNode
 }) {
-  const { ref, attach, layer } = useModal(open, onOpenChange)
+  const direction = useDirection()
+  const { finalFocus, change, layer, attach } = useModal(open, onOpenChange)
+  const at = physical(side, direction)
   return (
-    <dialog
-      ref={attach}
-      aria-label={label}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) ref.current?.close()
-      }}
-      className="fixed inset-y-0 start-0 m-0 h-dvh max-h-none w-72 max-w-[85vw] border-e bg-card p-0 text-card-foreground shadow-xl backdrop:bg-black/50"
-    >
-      <ModalLayer.Provider value={layer}>{children}</ModalLayer.Provider>
-    </dialog>
+    <DialogPrimitive.Root open={open} onOpenChange={change}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Backdrop className={backdrop} />
+        <DialogPrimitive.Popup
+          ref={attach}
+          finalFocus={finalFocus}
+          aria-label={label}
+          data-slot="sheet"
+          data-side={at}
+          className={cn(
+            sheetLook,
+            sheetSides[at],
+            'overflow-y-auto',
+            at === 'left' || at === 'right' ? 'w-72 max-w-[85vw]' : 'max-h-[85dvh]',
+          )}
+        >
+          <ModalLayer.Provider value={layer}>{children}</ModalLayer.Provider>
+        </DialogPrimitive.Popup>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   )
 }

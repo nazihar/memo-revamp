@@ -48,7 +48,7 @@ export function ItemSheet({ itemId, tab, onClose }: { itemId: string; tab: Sheet
       description={
         item.memoReference ? intl.formatMessage(apv.fromQueue, { reference: item.memoReference }) : undefined
       }
-      className="fixed inset-y-0 end-0 start-auto m-0 h-dvh max-h-none w-full max-w-full overflow-y-auto rounded-none border-y-0 border-e-0 sm:w-[40rem]"
+      side="end"
     >
       <Tabs
         value={current}

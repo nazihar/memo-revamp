@@ -21,6 +21,7 @@ import { useToast } from '@/components/ui/toast-context'
 // The Base UI sections load on their own, so the gallery's chunk stays under Vite's 500 kB warning.
 const PrimitivesSection = lazy(() => import('./PrimitivesSection').then((x) => ({ default: x.PrimitivesSection })))
 const KitSection = lazy(() => import('./KitSection').then((x) => ({ default: x.KitSection })))
+const OverlaysSection = lazy(() => import('./OverlaysSection').then((x) => ({ default: x.OverlaysSection })))
 
 const m = defineMessages({
   title: { id: 'patterns.title', defaultMessage: 'Patterns' },
@@ -575,6 +576,7 @@ export function PatternsPage() {
       <Suspense fallback={null}>
         <PrimitivesSection />
         <KitSection />
+        <OverlaysSection />
       </Suspense>
     </div>
   )

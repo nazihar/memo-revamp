@@ -31,12 +31,7 @@ export function PaperViewer({
   // Back closes the dialog itself, so focus returns to the paper's button.
   const dialog = useClosable(onClose)
   return (
-    <Dialog
-      open={dialog.open}
-      onOpenChange={dialog.onOpenChange}
-      title={paper.title}
-      className="h-dvh max-h-none w-screen max-w-none rounded-none border-0"
-    >
+    <Dialog open={dialog.open} onOpenChange={dialog.onOpenChange} title={paper.title} size="full">
       <div className="flex flex-col gap-4">
         <div>
           <Button

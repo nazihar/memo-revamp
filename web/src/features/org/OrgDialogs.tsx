@@ -61,7 +61,8 @@ export function FormDialog({
     >
       <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
         {children}
-        <div className="flex justify-end gap-2">
+        {/* On phones the action comes first, above Cancel (Rules §6). */}
+        <div className="flex justify-end gap-2 max-sm:flex-col-reverse">
           <Button variant="outline" onClick={onClose}>
             {intl.formatMessage(om.cancel)}
           </Button>

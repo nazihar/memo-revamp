@@ -95093,6 +95093,580 @@
       "value": "]"
     }
   ],
+  "patterns.overlays": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿṽḗḗřŀȧȧẏş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.action.description": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŀǿǿƞɠ ƒǿǿřḿş ǿǿƥḗḗƞ īƞ ȧȧ şīḓḗḗ şħḗḗḗḗŧ; ǿǿƞ ƥħǿǿƞḗḗş, ȧȧ ŧȧȧŀŀ ƀǿǿŧŧǿǿḿ şħḗḗḗḗŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.action.field.details": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓḗḗŧȧȧīŀş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.action.field.owner": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿẇƞḗḗř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.action.field.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħȧȧŧ īş ŧǿǿ ƀḗḗ ḓǿǿƞḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.action.open": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞḗḗẇ ȧȧƈŧīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.action.submit": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈřḗḗȧȧŧḗḗ ŧħḗḗ ȧȧƈŧīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.action.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞḗḗẇ ȧȧƈŧīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.cancel": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈȧȧƞƈḗḗŀ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.discard.confirm": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓīşƈȧȧřḓ ŧħḗḗ ḓřȧȧƒŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.discard.description": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḓřȧȧƒŧ ȧȧƞḓ īŧş ȧȧŧŧȧȧƈħḿḗḗƞŧş ȧȧřḗḗ řḗḗḿǿǿṽḗḗḓ. Ŧħīş ƈȧȧƞƞǿǿŧ ƀḗḗ ŭŭƞḓǿǿƞḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.discard.keep": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ķḗḗḗḗƥ īŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.discard.open": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓīşƈȧȧřḓ ŧħḗḗ ḓřȧȧƒŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.discard.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓīşƈȧȧřḓ ŧħīş ḓřȧȧƒŧ?"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓīȧȧŀǿǿɠş, şħḗḗḗḗŧş, ḿḗḗƞŭŭş ȧȧƞḓ ḿḗḗşşȧȧɠḗḗş ǿǿƞ Ɓȧȧşḗḗ ŬĪ. Ɓḗḗŀǿǿẇ 640 ƥẋ ḓīȧȧŀǿǿɠş ȧȧƞḓ řǿǿẇ ḿḗḗƞŭŭş ǿǿƥḗḗƞ ȧȧş ƀǿǿŧŧǿǿḿ şħḗḗḗḗŧş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.menu.changeRole": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈħȧȧƞɠḗḗ řǿǿŀḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.menu.edit": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḗḓīŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.menu.end": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḗƞḓ ḿḗḗḿƀḗḗřşħīƥ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.menu.label": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧƈŧīǿǿƞş ƒǿǿř Ḿȧȧƞȧȧɠīƞɠ Ḓīřḗḗƈŧǿǿř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.menu.member": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿȧȧƞȧȧɠīƞɠ Ḓīřḗḗƈŧǿǿř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.papers.actions": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧƈŧīǿǿƞş ƒǿǿř ŧħḗḗ ƥȧȧƥḗḗř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.papers.description": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧ ḿḗḗƞŭŭ ǿǿƥḗḗƞḗḗḓ īƞşīḓḗḗ ȧȧ ḓīȧȧŀǿǿɠ ǿǿƥḗḗƞş īƞşīḓḗḗ īŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.papers.done": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓǿǿƞḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.papers.open": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şħǿǿẇ ŧħḗḗ ƥȧȧƥḗḗřş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.papers.paper": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈřḗḗḓīŧ ƥřǿǿƥǿǿşȧȧŀ, Ḓḗḗŀŧȧȧ Ȧɠřǿǿ Ŀŧḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.papers.remove": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗḿǿǿṽḗḗ ƒřǿǿḿ ŧħḗḗ ƥȧȧƈķ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.papers.replace": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗƥŀȧȧƈḗḗ ŧħḗḗ ƒīŀḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.papers.restrict": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗşŧřīƈŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.papers.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īŧḗḗḿ 3 ƥȧȧƥḗḗřş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.rename.description": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƞḗḗẇ ƞȧȧḿḗḗ şħǿǿẇş ḗḗṽḗḗřẏẇħḗḗřḗḗ ŧħḗḗ ŭŭƞīŧ ȧȧƥƥḗḗȧȧřş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.rename.field": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞȧȧḿḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.rename.open": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗƞȧȧḿḗḗ ŧħḗḗ ŭŭƞīŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.rename.submit": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗƞȧȧḿḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.rename.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗƞȧȧḿḗḗ ŭŭƞīŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.sheet.label": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƒīŀŧḗḗřş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.sheet.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧ şħḗḗḗḗŧ ǿǿƞ ŧħḗḗ ḗḗƞḓ şīḓḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.sheet.open": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şħǿǿẇ ŧħḗḗ ƒīŀŧḗḗřş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.toast.failed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƈǿǿƥẏ ẇȧȧş ƞǿǿŧ şḗḗƞŧ. Ŧřẏ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.toast.failed.open": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şħǿǿẇ ȧȧ ƒȧȧīŀŭŭřḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.toast.saved": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şȧȧṽḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.overlays.toast.saved.open": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şħǿǿẇ ȧȧ ƈǿǿƞƒīřḿȧȧŧīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "patterns.primitives": [
     {
       "type": 0,
@@ -95140,34 +95714,6 @@
       "value": "]"
     }
   ],
-  "patterns.primitives.cancel": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƈȧȧƞƈḗḗŀ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "patterns.primitives.close": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƈŀǿǿşḗḗ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "patterns.primitives.combobox.empty": [
     {
       "type": 0,
@@ -95204,160 +95750,6 @@
     {
       "type": 0,
       "value": "Ŧẏƥḗḗ ŧǿǿ şḗḗȧȧřƈħ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "patterns.primitives.confirm.delete": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ḓḗḗŀḗḗŧḗḗ ḓřȧȧƒŧ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "patterns.primitives.confirm.description": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ŧħḗḗ ḓřȧȧƒŧ ȧȧƞḓ īŧş ȧȧŧŧȧȧƈħḿḗḗƞŧş ȧȧřḗḗ řḗḗḿǿǿṽḗḗḓ. Ŧħīş ƈȧȧƞƞǿǿŧ ƀḗḗ ŭŭƞḓǿǿƞḗḗ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "patterns.primitives.confirm.open": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Şħǿǿẇ ƈǿǿƞƒīřḿȧȧŧīǿǿƞ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "patterns.primitives.confirm.title": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ḓḗḗŀḗḗŧḗḗ ŧħīş ḓřȧȧƒŧ?"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "patterns.primitives.dialog.description": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƈħȧȧƞɠḗḗ ŧħḗḗ ŭŭƞīŧ’ş şħǿǿřŧ ƞȧȧḿḗḗ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "patterns.primitives.dialog.field": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Şħǿǿřŧ ƞȧȧḿḗḗ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "patterns.primitives.dialog.open": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Şħǿǿẇ ḓīȧȧŀǿǿɠ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "patterns.primitives.dialog.title": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ḗḓīŧ ŭŭƞīŧ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "patterns.primitives.drawer.description": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ǿƞ ƥħǿǿƞḗḗş, ḓīȧȧŀǿǿɠş ȧȧƞḓ ƥīƈķḗḗřş ǿǿƥḗḗƞ ƒřǿǿḿ ŧħḗḗ ƀǿǿŧŧǿǿḿ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "patterns.primitives.drawer.open": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Şħǿǿẇ ƀǿǿŧŧǿǿḿ şħḗḗḗḗŧ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "patterns.primitives.drawer.title": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƒīŀŧḗḗřş"
     },
     {
       "type": 0,
@@ -95490,20 +95882,6 @@
       "value": "]"
     }
   ],
-  "patterns.primitives.save": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Şȧȧṽḗḗ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "patterns.primitives.scroll.entry": [
     {
       "type": 0,
@@ -95586,90 +95964,6 @@
     {
       "type": 0,
       "value": "Ƞǿǿřḿȧȧŀ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "patterns.primitives.sheet.description": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ŀǿǿƞɠ ƒǿǿřḿş ǿǿƥḗḗƞ īƞ ȧȧ şīḓḗḗ şħḗḗḗḗŧ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "patterns.primitives.sheet.open": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Şħǿǿẇ şīḓḗḗ şħḗḗḗḗŧ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "patterns.primitives.sheet.title": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƞḗḗẇ ȧȧƈŧīǿǿƞ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "patterns.primitives.toast.description": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ẏǿǿŭŭ ƈȧȧƞ ŀḗḗȧȧṽḗḗ ŧħīş ƥȧȧɠḗḗ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "patterns.primitives.toast.open": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Şħǿǿẇ ḿḗḗşşȧȧɠḗḗ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "patterns.primitives.toast.title": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ḓřȧȧƒŧ şȧȧṽḗḗḓ"
     },
     {
       "type": 0,

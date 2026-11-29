@@ -331,7 +331,7 @@ describe('Drafting the minutes (flow AD)', () => {
     )
     expect(screen.getByRole('button', { name: 'Fill item 5 again' })).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Send to the chair' }))
+    await user.click(await screen.findByRole('button', { name: 'Send to the chair' }))
     const dialog = await screen.findByRole('dialog', { name: 'Send the draft to the chair?' })
     await user.click(within(dialog).getByRole('button', { name: 'Send' }))
     await waitFor(() => {
@@ -374,7 +374,7 @@ describe('Drafting the minutes (flow AD)', () => {
       expect(calls.posts.at(-1)).toMatchObject({ path: 'regenerate:i6', body: { restore: true } })
     })
 
-    await user.click(screen.getByRole('button', { name: 'Send to the chair' }))
+    await user.click(await screen.findByRole('button', { name: 'Send to the chair' }))
     const send = await screen.findByRole('dialog', { name: 'Send the draft to the chair?' })
     await user.click(within(send).getByRole('button', { name: 'Send' }))
     expect(await within(send).findByRole('alert')).toHaveTextContent('The block for item 6 is missing.')
@@ -668,7 +668,8 @@ describe('Circulation (flow AF)', () => {
     await waitFor(() => {
       expect(pdf.urls).toEqual(['/api/v1/meetings/m1/minutes/preview?as=u3'])
     })
-    expect(screen.getByRole('button', { name: 'Take back to draft…' })).toBeInTheDocument()
+    // Behind the copy, which Base UI shows as a modal: the page is hidden from assistive technology meanwhile.
+    expect(screen.getByRole('button', { name: 'Take back to draft…', hidden: true })).toBeInTheDocument()
   }, 30_000)
 })
 

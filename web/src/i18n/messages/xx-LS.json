@@ -54121,6 +54121,252 @@
       "value": "(optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "patterns.overlays": [
+    {
+      "type": 0,
+      "value": "OverlaysSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.action.description": [
+    {
+      "type": 0,
+      "value": "Long forms open in a side sheet; on phones, a tall bottom sheet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.action.field.details": [
+    {
+      "type": 0,
+      "value": "DetailsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.action.field.owner": [
+    {
+      "type": 0,
+      "value": "OwnerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.action.field.title": [
+    {
+      "type": 0,
+      "value": "What is to be doneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.action.open": [
+    {
+      "type": 0,
+      "value": "New actionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.action.submit": [
+    {
+      "type": 0,
+      "value": "Create the actionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.action.title": [
+    {
+      "type": 0,
+      "value": "New actionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.cancel": [
+    {
+      "type": 0,
+      "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.discard.confirm": [
+    {
+      "type": 0,
+      "value": "Discard the draftSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.discard.description": [
+    {
+      "type": 0,
+      "value": "The draft and its attachments are removed. This cannot be undone.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.discard.keep": [
+    {
+      "type": 0,
+      "value": "Keep itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.discard.open": [
+    {
+      "type": 0,
+      "value": "Discard the draftSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.discard.title": [
+    {
+      "type": 0,
+      "value": "Discard this draft?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.lead": [
+    {
+      "type": 0,
+      "value": "Dialogs, sheets, menus and messages on Base UI. Below 640 px dialogs and row menus open as bottom sheets.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.menu.changeRole": [
+    {
+      "type": 0,
+      "value": "Change roleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.menu.edit": [
+    {
+      "type": 0,
+      "value": "EditSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.menu.end": [
+    {
+      "type": 0,
+      "value": "End membershipSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.menu.label": [
+    {
+      "type": 0,
+      "value": "Actions for Managing DirectorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.menu.member": [
+    {
+      "type": 0,
+      "value": "Managing DirectorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.papers.actions": [
+    {
+      "type": 0,
+      "value": "Actions for the paperSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.papers.description": [
+    {
+      "type": 0,
+      "value": "A menu opened inside a dialog opens inside it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.papers.done": [
+    {
+      "type": 0,
+      "value": "DoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.papers.open": [
+    {
+      "type": 0,
+      "value": "Show the papersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.papers.paper": [
+    {
+      "type": 0,
+      "value": "Credit proposal, Delta Agro LtdSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.papers.remove": [
+    {
+      "type": 0,
+      "value": "Remove from the packSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.papers.replace": [
+    {
+      "type": 0,
+      "value": "Replace the fileSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.papers.restrict": [
+    {
+      "type": 0,
+      "value": "RestrictSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.papers.title": [
+    {
+      "type": 0,
+      "value": "Item 3 papersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.rename.description": [
+    {
+      "type": 0,
+      "value": "The new name shows everywhere the unit appears.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.rename.field": [
+    {
+      "type": 0,
+      "value": "NameSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.rename.open": [
+    {
+      "type": 0,
+      "value": "Rename the unitSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.rename.submit": [
+    {
+      "type": 0,
+      "value": "RenameSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.rename.title": [
+    {
+      "type": 0,
+      "value": "Rename unitSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.sheet.label": [
+    {
+      "type": 0,
+      "value": "FiltersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.sheet.lead": [
+    {
+      "type": 0,
+      "value": "A sheet on the end side.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.sheet.open": [
+    {
+      "type": 0,
+      "value": "Show the filtersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.toast.failed": [
+    {
+      "type": 0,
+      "value": "The copy was not sent. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.toast.failed.open": [
+    {
+      "type": 0,
+      "value": "Show a failureSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.toast.saved": [
+    {
+      "type": 0,
+      "value": "Saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.overlays.toast.saved.open": [
+    {
+      "type": 0,
+      "value": "Show a confirmationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "patterns.primitives": [
     {
       "type": 0,
@@ -54148,18 +54394,6 @@
       "value": "Choose a dateSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "patterns.primitives.cancel": [
-    {
-      "type": 0,
-      "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.primitives.close": [
-    {
-      "type": 0,
-      "value": "CloseSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "patterns.primitives.combobox.empty": [
     {
       "type": 0,
@@ -54176,72 +54410,6 @@
     {
       "type": 0,
       "value": "Type to searchSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.primitives.confirm.delete": [
-    {
-      "type": 0,
-      "value": "Delete draftSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.primitives.confirm.description": [
-    {
-      "type": 0,
-      "value": "The draft and its attachments are removed. This cannot be undone.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.primitives.confirm.open": [
-    {
-      "type": 0,
-      "value": "Show confirmationSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.primitives.confirm.title": [
-    {
-      "type": 0,
-      "value": "Delete this draft?SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.primitives.dialog.description": [
-    {
-      "type": 0,
-      "value": "Change the unit’s short name.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.primitives.dialog.field": [
-    {
-      "type": 0,
-      "value": "Short nameSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.primitives.dialog.open": [
-    {
-      "type": 0,
-      "value": "Show dialogSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.primitives.dialog.title": [
-    {
-      "type": 0,
-      "value": "Edit unitSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.primitives.drawer.description": [
-    {
-      "type": 0,
-      "value": "On phones, dialogs and pickers open from the bottom.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.primitives.drawer.open": [
-    {
-      "type": 0,
-      "value": "Show bottom sheetSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.primitives.drawer.title": [
-    {
-      "type": 0,
-      "value": "FiltersSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "patterns.primitives.lead": [
@@ -54298,12 +54466,6 @@
       "value": "Due dateSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "patterns.primitives.save": [
-    {
-      "type": 0,
-      "value": "SaveSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "patterns.primitives.scroll.entry": [
     {
       "type": 0,
@@ -54346,42 +54508,6 @@
     {
       "type": 0,
       "value": "NormalSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.primitives.sheet.description": [
-    {
-      "type": 0,
-      "value": "Long forms open in a side sheet.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.primitives.sheet.open": [
-    {
-      "type": 0,
-      "value": "Show side sheetSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.primitives.sheet.title": [
-    {
-      "type": 0,
-      "value": "New actionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.primitives.toast.description": [
-    {
-      "type": 0,
-      "value": "You can leave this page.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.primitives.toast.open": [
-    {
-      "type": 0,
-      "value": "Show messageSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.primitives.toast.title": [
-    {
-      "type": 0,
-      "value": "Draft savedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "patterns.primitives.tooltip.content": [

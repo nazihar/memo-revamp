@@ -20,7 +20,7 @@ export function WhatChangedDialog({ changes, onClose }: { changes: WhatChangedRe
       open={dialog.open}
       onOpenChange={dialog.onOpenChange}
       title={intl.formatMessage(pm.changesTitle)}
-      className="md:max-w-2xl"
+      size="list"
       footer={
         <Button
           variant="outline"

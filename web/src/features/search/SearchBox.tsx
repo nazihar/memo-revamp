@@ -38,6 +38,9 @@ function isTyping(target: EventTarget | null): boolean {
   )
 }
 
+/** An open modal: the kit's dialogs and sheets are in the document only while open (ui/dialog). */
+const MODAL_OPEN = '[data-slot="dialog"], [data-slot="alert-dialog"], [data-slot="sheet"]'
+
 /**
  * The top bar's search box (flow H1): an ARIA 1.2 combobox. While typing it suggests memos (debounced; the last word as
  * a prefix), and it lists recent words (this session only) and saved searches. ↓/↑ move, Enter opens the chosen option
@@ -68,7 +71,7 @@ export function SearchBox() {
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || isTyping(e.target)) return
-      if (!input.current || document.querySelector('dialog[open]')) return
+      if (!input.current || document.querySelector(MODAL_OPEN)) return
       e.preventDefault()
       input.current.focus()
     }

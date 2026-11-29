@@ -395,7 +395,7 @@ function CopyDialog({
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
-      className="w-[min(40rem,calc(100vw-2rem))]"
+      size="list"
       title={intl.formatMessage(m.copyTitle)}
       description={intl.formatMessage(m.copyLead)}
       footer={
@@ -507,7 +507,7 @@ function ReceiptsDialog({ memoId, onClose }: { memoId: string; onClose: () => vo
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
-      className="w-[min(40rem,calc(100vw-2rem))]"
+      size="list"
       title={intl.formatMessage(m.receiptsTitle)}
       footer={
         <Button variant="outline" onClick={onClose}>

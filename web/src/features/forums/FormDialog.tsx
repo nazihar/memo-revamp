@@ -9,7 +9,7 @@ import { fm } from './messages'
 const buttonLarge = 'h-auto min-h-11 whitespace-normal text-base'
 
 /**
- * A form in a dialog, or in a side sheet on the inline-end side (full screen on a phone): one primary button, Cancel,
+ * A form in a dialog, or in a side sheet on the inline-end side (a tall bottom sheet on a phone): one primary button, Cancel,
  * and a refusal shown in words inside the form (role="alert") rather than in a passing toast, so nobody misses it.
  * [onSubmit] returns a refusal to show, or nothing when it worked. A [secondary] action ("Save as draft" beside
  * "Schedule") submits the same form another way; [cancelLabel] renames Cancel where that word is the action itself.
@@ -68,10 +68,7 @@ export function FormDialog({
       }}
       title={title}
       description={description}
-      className={cn(
-        side &&
-          'fixed inset-y-0 end-0 start-auto m-0 h-dvh max-h-none w-full max-w-full overflow-y-auto rounded-none border-y-0 border-e-0 sm:w-[34rem]',
-      )}
+      side={side ? 'end' : undefined}
     >
       <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-5">
         {children}
@@ -86,7 +83,8 @@ export function FormDialog({
             {refusal}
           </p>
         ) : null}
-        <div className="flex flex-wrap justify-end gap-2 border-t pt-4">
+        {/* On phones the action comes first, above Cancel (Rules §6). */}
+        <div className="flex flex-wrap justify-end gap-2 border-t pt-4 max-sm:flex-col-reverse">
           <Button type="button" variant="outline" className={cn(large && buttonLarge)} onClick={onClose}>
             {cancelLabel ?? intl.formatMessage(fm.cancel)}
           </Button>

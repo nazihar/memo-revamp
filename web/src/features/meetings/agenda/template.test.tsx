@@ -61,12 +61,12 @@ describe('the committee type’s Agenda tab (Phase 4 E03 T7, flow R)', () => {
     expect(latest()?.sections?.map((s) => s.receivesSubmissions)).toEqual([false, false, true])
 
     await user.click(screen.getByRole('button', { name: 'Actions for the section Opening' }))
-    expect(screen.getByRole('menuitem', { name: 'Move section up' })).toHaveAttribute('aria-disabled', 'true')
-    await user.click(screen.getByRole('menuitem', { name: 'Move section down' }))
+    expect(await screen.findByRole('menuitem', { name: 'Move section up' })).toHaveAttribute('aria-disabled', 'true')
+    await user.click(await screen.findByRole('menuitem', { name: 'Move section down' }))
     expect(latest()?.sections?.map((s) => s.title)).toEqual(['For decision', 'Opening', 'Consent items'])
 
     await user.click(screen.getByRole('button', { name: 'Actions for Declarations of interest' }))
-    await user.click(screen.getByRole('menuitem', { name: 'Move up' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Move up' }))
     expect(latest()?.sections?.[1]?.items?.map((i) => i.title)).toEqual([
       'Declarations of interest',
       'Welcome and apologies',
@@ -85,7 +85,7 @@ describe('the committee type’s Agenda tab (Phase 4 E03 T7, flow R)', () => {
     await user.click(screen.getByRole('button', { name: 'Add section' }))
     expect(latest()?.sections).toHaveLength(4)
     await user.click(screen.getByRole('button', { name: 'Actions for the section Section 4' }))
-    await user.click(screen.getByRole('menuitem', { name: 'Remove section' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Remove section' }))
     expect(latest()?.sections).toHaveLength(3)
     await expectNoA11yViolations(container)
   })

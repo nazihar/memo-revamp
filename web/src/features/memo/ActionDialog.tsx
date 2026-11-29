@@ -214,7 +214,6 @@ export function ActionDialog({
       }}
       title={intl.formatMessage(dialogTitles[kind], { reference: referenceOf(intl, memo.reference) })}
       description={intl.formatMessage(dialogLeads[kind], { number: memo.document?.number ?? 0 })}
-      className="max-md:h-dvh max-md:max-h-none max-md:w-screen max-md:max-w-none max-md:rounded-none"
       footer={
         <>
           <Button variant="outline" onClick={onClose}>

@@ -1,0 +1,132 @@
+// A row's "⋯" menu (redesign E02 T2, Rules §9 "Admin lists"): a DropdownMenu on desktop; on phones (below 640 px) a
+// bottom sheet titled "Actions for …" with one full-width button per action and Close (the committee boards' phone
+// pattern). The trigger is the ⋯ icon button, named by [label].
+import { Ellipsis } from 'lucide-react'
+import { createContext, useContext, useState, type ReactNode } from 'react'
+import { useIntl } from 'react-intl'
+import { cn } from '@/lib/utils'
+import { Button } from './button'
+import type { ButtonSize } from './button-size'
+import { Drawer, DrawerClose, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle, DrawerTrigger } from './drawer'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from './dropdown-menu'
+import { usePhone } from './use-phone'
+
+/** On a phone, the sheet's way to close itself before an action runs; null in the desktop menu. */
+const SheetClose = createContext<(() => void) | null>(null)
+
+export function ResponsiveMenu({
+  label,
+  size = 'icon-sm',
+  disabled,
+  align = 'end',
+  className,
+  children,
+}: {
+  /** "Actions for Managing Director": the trigger's accessible name and the phone sheet's title. */
+  label: string
+  /** The trigger's size: 28 px in tables (Rules §4), 44 px on touch screens either way. */
+  size?: Extract<ButtonSize, 'icon' | 'icon-sm'>
+  disabled?: boolean
+  align?: 'start' | 'center' | 'end'
+  /** The desktop menu's popup. */
+  className?: string
+  /** `ResponsiveMenuItem`s and `ResponsiveMenuSeparator`s. */
+  children: ReactNode
+}) {
+  const intl = useIntl()
+  const phone = usePhone()
+  const [open, setOpen] = useState(false)
+  const trigger = <Button variant="ghost" size={size} disabled={disabled} aria-label={label} />
+  const dots = <Ellipsis aria-hidden="true" />
+
+  if (phone) {
+    return (
+      <Drawer open={open} onOpenChange={setOpen} showSwipeHandle>
+        <DrawerTrigger render={trigger}>{dots}</DrawerTrigger>
+        <DrawerContent data-slot="responsive-menu">
+          <DrawerHeader className="pb-2">
+            <DrawerTitle className="text-lg font-semibold">{label}</DrawerTitle>
+          </DrawerHeader>
+          <div className="flex flex-col px-2">
+            <SheetClose.Provider
+              value={() => {
+                setOpen(false)
+              }}
+            >
+              {children}
+            </SheetClose.Provider>
+          </div>
+          <DrawerFooter className="pt-3">
+            <DrawerClose render={<Button variant="outline" size="lg" />}>
+              {intl.formatMessage({ id: 'dialog.close', defaultMessage: 'Close' })}
+            </DrawerClose>
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
+    )
+  }
+
+  return (
+    <DropdownMenu open={open} onOpenChange={setOpen}>
+      <DropdownMenuTrigger render={trigger}>{dots}</DropdownMenuTrigger>
+      <DropdownMenuContent align={align} className={className}>
+        {children}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+/** One action: a menu item on desktop, a full-width button in the phone sheet (which closes before it runs). */
+export function ResponsiveMenuItem({
+  onSelect,
+  destructive = false,
+  disabled,
+  className,
+  children,
+}: {
+  onSelect: () => void
+  /** The action that ends something: last, in red (Rules §9). */
+  destructive?: boolean
+  disabled?: boolean
+  className?: string
+  children: ReactNode
+}) {
+  const close = useContext(SheetClose)
+  if (close) {
+    return (
+      <Button
+        variant="ghost"
+        size="lg"
+        disabled={disabled}
+        className={cn('justify-start text-base', destructive && 'text-destructive hover:text-destructive', className)}
+        onClick={() => {
+          close()
+          onSelect()
+        }}
+      >
+        {children}
+      </Button>
+    )
+  }
+  return (
+    <DropdownMenuItem
+      variant={destructive ? 'destructive' : 'default'}
+      disabled={disabled}
+      className={className}
+      onSelect={onSelect}
+    >
+      {children}
+    </DropdownMenuItem>
+  )
+}
+
+export function ResponsiveMenuSeparator() {
+  const close = useContext(SheetClose)
+  return close ? <hr className="my-1 border-border" /> : <DropdownMenuSeparator />
+}

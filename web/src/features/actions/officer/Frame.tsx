@@ -59,11 +59,7 @@ export function OfficerFrame({
       }}
       title={title}
       description={description}
-      className={
-        wide
-          ? 'max-h-[calc(100dvh-2rem)] w-[min(44rem,calc(100vw-2rem))] overflow-y-auto'
-          : 'max-h-[calc(100dvh-2rem)] overflow-y-auto'
-      }
+      size={wide ? 'list' : 'form'}
       footer={
         <>
           <Button type="button" variant="outline" className="min-h-11" onClick={onClose}>

@@ -15169,6 +15169,18 @@
       "value": "Views of this versionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "combobox.clear": [
+    {
+      "type": 0,
+      "value": "ClearSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "combobox.showOptions": [
+    {
+      "type": 0,
+      "value": "Show the optionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "dashboard.age.bucket": [
     {
       "type": 1,
@@ -52817,6 +52829,28 @@
       "value": "VacantSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "otpField.character": [
+    {
+      "type": 0,
+      "value": "Character "
+    },
+    {
+      "type": 1,
+      "value": "n"
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "papers.decision.corrected": [
     {
       "type": 0,
@@ -53639,6 +53673,281 @@
     {
       "type": 0,
       "value": "(optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives": [
+    {
+      "type": 0,
+      "value": "Primitives (Base UI)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.calendar.chosen": [
+    {
+      "type": 0,
+      "value": "Chosen: "
+    },
+    {
+      "type": 3,
+      "value": "date",
+      "style": "long"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.calendar.open": [
+    {
+      "type": 0,
+      "value": "Choose a dateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.cancel": [
+    {
+      "type": 0,
+      "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.close": [
+    {
+      "type": 0,
+      "value": "CloseSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.combobox.empty": [
+    {
+      "type": 0,
+      "value": "No unit matches.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.combobox.label": [
+    {
+      "type": 0,
+      "value": "UnitSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.combobox.placeholder": [
+    {
+      "type": 0,
+      "value": "Type to searchSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.confirm.delete": [
+    {
+      "type": 0,
+      "value": "Delete draftSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.confirm.description": [
+    {
+      "type": 0,
+      "value": "The draft and its attachments are removed. This cannot be undone.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.confirm.open": [
+    {
+      "type": 0,
+      "value": "Show confirmationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.confirm.title": [
+    {
+      "type": 0,
+      "value": "Delete this draft?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.dialog.description": [
+    {
+      "type": 0,
+      "value": "Change the unit’s short name.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.dialog.field": [
+    {
+      "type": 0,
+      "value": "Short nameSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.dialog.open": [
+    {
+      "type": 0,
+      "value": "Show dialogSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.dialog.title": [
+    {
+      "type": 0,
+      "value": "Edit unitSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.drawer.description": [
+    {
+      "type": 0,
+      "value": "On phones, dialogs and pickers open from the bottom.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.drawer.open": [
+    {
+      "type": 0,
+      "value": "Show bottom sheetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.drawer.title": [
+    {
+      "type": 0,
+      "value": "FiltersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.lead": [
+    {
+      "type": 0,
+      "value": "Every Base UI surface from the shadcn CLI, opened under the strict content security policy.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.menu.claim": [
+    {
+      "type": 0,
+      "value": "ClaimSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.menu.open": [
+    {
+      "type": 0,
+      "value": "More actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.menu.release": [
+    {
+      "type": 0,
+      "value": "ReleaseSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.menu.watch": [
+    {
+      "type": 0,
+      "value": "WatchSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.otp.label": [
+    {
+      "type": 0,
+      "value": "Verification codeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.popover.description": [
+    {
+      "type": 0,
+      "value": "Set by the memo type; the approver can extend it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.popover.open": [
+    {
+      "type": 0,
+      "value": "Show popoverSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.popover.title": [
+    {
+      "type": 0,
+      "value": "Due dateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.save": [
+    {
+      "type": 0,
+      "value": "SaveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.scroll.entry": [
+    {
+      "type": 0,
+      "value": "Entry "
+    },
+    {
+      "type": 1,
+      "value": "n"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.scroll.label": [
+    {
+      "type": 0,
+      "value": "Audit entriesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.select.high": [
+    {
+      "type": 0,
+      "value": "HighSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.select.label": [
+    {
+      "type": 0,
+      "value": "PrioritySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.select.low": [
+    {
+      "type": 0,
+      "value": "LowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.select.normal": [
+    {
+      "type": 0,
+      "value": "NormalSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.sheet.description": [
+    {
+      "type": 0,
+      "value": "Long forms open in a side sheet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.sheet.open": [
+    {
+      "type": 0,
+      "value": "Show side sheetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.sheet.title": [
+    {
+      "type": 0,
+      "value": "New actionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.toast.description": [
+    {
+      "type": 0,
+      "value": "You can leave this page.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.toast.open": [
+    {
+      "type": 0,
+      "value": "Show messageSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.toast.title": [
+    {
+      "type": 0,
+      "value": "Draft savedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.tooltip.content": [
+    {
+      "type": 0,
+      "value": "A group of people who share tasks.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.primitives.tooltip.trigger": [
+    {
+      "type": 0,
+      "value": "What is a queue?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "patterns.rename": [
@@ -56582,6 +56891,18 @@
     {
       "type": 0,
       "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "toast.close": [
+    {
+      "type": 0,
+      "value": "Close the messageSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "toast.region": [
+    {
+      "type": 0,
+      "value": "MessagesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "upload.dropHint": [

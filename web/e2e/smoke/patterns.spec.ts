@@ -58,7 +58,7 @@ test('form template: server field error focuses the field; unsaved changes ask b
   page,
 }) => {
   await app.visit('/patterns')
-  const code = page.getByRole('textbox', { name: 'Code' })
+  const code = page.getByRole('textbox', { name: 'Code', exact: true })
   await code.fill('TAKEN')
   await expect(page.getByText('You have unsaved changes.')).toBeVisible()
   await page.getByRole('button', { name: 'Save changes' }).click()

@@ -17,6 +17,7 @@ import { Field } from '@/components/ui/field'
 import { Input, Select, Textarea } from '@/components/ui/form-controls'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/misc'
 import { useToast } from '@/components/ui/toast-context'
+import { PrimitivesSection } from './PrimitivesSection'
 
 const m = defineMessages({
   title: { id: 'patterns.title', defaultMessage: 'Patterns' },
@@ -567,6 +568,8 @@ export function PatternsPage() {
       <TreeSection />
       <DialogSection />
       <StatesSection />
+      {/* Last, so the visual spec's section indexes (0, 2, 4) still address the same sections. */}
+      <PrimitivesSection />
     </div>
   )
 }

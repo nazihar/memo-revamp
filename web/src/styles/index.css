@@ -209,3 +209,38 @@
 .ProseMirror a {
   text-decoration: underline;
 }
+
+/*
+ * Base UI under the strict CSP (ADR-0071, redesign E01 T1). The app root renders <CSPProvider disableStyleElements>, so
+ * Base UI's Select and ScrollArea render no <style> element of their own; their scrollbar rule lives here instead.
+ */
+.base-ui-disable-scrollbar {
+  scrollbar-width: none;
+}
+.base-ui-disable-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/*
+ * What the shadcn CLI's Base UI components (src/components/ui/base) expect from `shadcn/tailwind.css`, which we do not
+ * import (it would make the CLI a dependency): the orientation variants and the no-scrollbar utility they use.
+ */
+@custom-variant data-horizontal (&:where([data-orientation='horizontal']));
+@custom-variant data-vertical (&:where([data-orientation='vertical']));
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/*
+ * shadcn colour names the Base UI components use that the Ledger tokens lack. Each falls back to the nearest Ledger
+ * token until the neutral tokens (E01 T2) define it; drop this block once they do.
+ */
+@theme inline {
+  --color-popover: var(--popover, var(--card));
+  --color-popover-foreground: var(--popover-foreground, var(--card-foreground));
+  --color-secondary: var(--secondary, var(--muted));
+  --color-secondary-foreground: var(--secondary-foreground, var(--foreground));
+}

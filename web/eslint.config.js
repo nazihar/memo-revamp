@@ -75,6 +75,12 @@ export default defineConfig(
     rules: { 'react-refresh/only-export-components': 'off' },
   },
   {
+    // Files from the shadcn CLI (ADR-0071) export their cva variants, hooks and managers beside the components, as
+    // shadcn ships them; keeping that shape lets the CLI's later output diff cleanly against ours.
+    files: ['src/components/ui/base/**'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
+  {
     // Tests and tooling: strings in assertions are not UI; Node globals available.
     files: ['**/*.test.{ts,tsx}', 'src/test/**', 'e2e/**', '*.config.{ts,js}', 'nginx/*.mjs', 'scripts/*.mjs'],
     languageOptions: { globals: { ...globals.node } },

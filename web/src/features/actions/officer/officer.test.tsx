@@ -31,6 +31,7 @@ import {
   suggestedDueHandler,
 } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
+import { typeInPicker } from '@/test/picker'
 import { officerFieldText, officerRefusal, reasonWords } from './problems'
 
 const API = `${API_ORIGIN}/api/v1`
@@ -441,8 +442,8 @@ describe('Raising actions from decisions and the meeting (Phase 4 E07 T10, flow 
       within(form).getByText('The owner will see this text. They will not see the item’s papers or the discussion.'),
     ).toBeInTheDocument()
     await user.click(within(form).getByRole('radio', { name: 'A position' }))
-    await user.type(within(form).getByRole('combobox', { name: 'Who' }), 'Head')
-    await user.click(await within(form).findByRole('option', { name: /Head of Credit Risk/ }))
+    await typeInPicker(user, within(form).getByRole('combobox', { name: 'Who' }), 'Head')
+    await user.click(await screen.findByRole('option', { name: /Head of Credit Risk/ }))
     expect(within(form).getByText('Now: Credit Risk · S. Chowdhury')).toBeInTheDocument()
     // By the next meeting is the first choice, with its date.
     expect(within(form).getByRole('radio', { name: 'By the next meeting (March 12, 2099)' })).toBeChecked()
@@ -722,8 +723,8 @@ describe('The officers’ buttons on the action page (flow AN)', () => {
     expect(await within(dialog).findByText('Choose who owns the action.')).toBeInTheDocument()
     expect(within(dialog).getByText('Give a reason.')).toBeInTheDocument()
     await user.click(within(dialog).getByRole('radio', { name: 'A person' }))
-    await user.type(within(dialog).getByRole('combobox', { name: 'Who' }), 'A. R')
-    await user.click(await within(dialog).findByRole('option', { name: /A\. Rahman/ }))
+    await typeInPicker(user, within(dialog).getByRole('combobox', { name: 'Who' }), 'A. R')
+    await user.click(await screen.findByRole('option', { name: /A\. Rahman/ }))
     await user.type(within(dialog).getByRole('textbox', { name: 'Why it changes' }), 'A. Karim moved to Treasury Ops.')
     await user.click(within(dialog).getByRole('button', { name: 'Change the owner' }))
     const said = await screen.findByText('The owner was changed.')
@@ -1077,8 +1078,8 @@ describe('The committee’s action tracker (flow AN)', () => {
       'Chair’s instruction of 3 December',
     )
     await user.click(within(form).getByRole('button', { name: 'In a month' }))
-    await user.type(within(form).getByRole('combobox', { name: 'Find a person to add' }), 'Ra')
-    await user.click(await within(form).findByRole('option', { name: /R\. Hasan/ }))
+    await typeInPicker(user, within(form).getByRole('combobox', { name: 'Find a person to add' }), 'Ra')
+    await user.click(await screen.findByRole('option', { name: /R\. Hasan/ }))
     await user.click(within(form).getByRole('button', { name: 'Add this person' }))
     expect(within(form).getByRole('button', { name: 'Remove R. Hasan' })).toBeInTheDocument()
     await user.click(within(form).getByRole('button', { name: 'Save as draft' }))

@@ -24,7 +24,8 @@ import { Button } from '@/components/ui/button'
 import { AlertDialog, Dialog } from '@/components/ui/dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input, Select } from '@/components/ui/form-controls'
+import { Checkbox, Input } from '@/components/ui/form-controls'
+import { SimpleSelect } from '@/components/ui/select'
 import { useToast } from '@/components/ui/toast-context'
 import { newIdempotencyKey } from '@/lib/idempotency'
 
@@ -269,21 +270,18 @@ export function UsersPage() {
         </Field>
         <Field label={intl.formatMessage(m.status)}>
           {(p) => (
-            <Select
+            // A fixed list of five: a Select (redesign E02 T3, design §5).
+            <SimpleSelect<Status | ''>
               {...p}
               name="status"
               value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value as Status | '')
-              }}
-            >
-              <option value="">{intl.formatMessage(m.all)}</option>
-              {STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {intl.formatMessage(m[s])}
-                </option>
-              ))}
-            </Select>
+              onValueChange={setStatusFilter}
+              options={[
+                { value: '', label: intl.formatMessage(m.all) },
+                ...STATUSES.map((s) => ({ value: s, label: intl.formatMessage(m[s]) })),
+              ]}
+              className="w-44"
+            />
           )}
         </Field>
         <Button type="submit" variant="outline">

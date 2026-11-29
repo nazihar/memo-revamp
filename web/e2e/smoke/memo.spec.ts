@@ -4,6 +4,7 @@ import { docx } from '../docx'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
+import { pickInDirectory } from '../picker'
 
 /**
  * The first-slice journey (E01 test plan, T10; D1 scenario): create → upload → route → submit → return → version 2 →
@@ -53,8 +54,7 @@ test.describe('as the initiator', () => {
       ['Head of Cr', /Demo Head of Credit/],
       ['Director', /Demo Director/],
     ] as const) {
-      await page.getByLabel('Approver', { exact: true }).fill(search)
-      await page.getByRole('option', { name }).click()
+      await pickInDirectory(page.getByLabel('Approver', { exact: true }), search, name)
       await page.getByRole('button', { name: 'Add approver' }).click()
     }
     await page.getByRole('button', { name: 'Save approvers' }).click()

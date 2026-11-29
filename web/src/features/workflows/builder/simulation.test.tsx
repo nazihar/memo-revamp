@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { DirectorySearchResult } from '@/api/generated/types.gen'
 import { API_ORIGIN, server } from '@/test/msw'
 import { expectNoA11yViolations, renderWithProviders } from '@/test/render'
+import { typeInPicker } from '@/test/picker'
 import type { DefinitionBody } from './definition'
 import { SimulationPanel } from './SimulationPanel'
 
@@ -41,7 +42,7 @@ async function simulate() {
       onResult={() => undefined}
     />,
   )
-  await user.type(screen.getByRole('combobox', { name: /Started by/ }), 'Am')
+  await typeInPicker(user, screen.getByRole('combobox', { name: /Started by/ }), 'Am')
   await user.click(await screen.findByRole('option', { name: /Amina Initiator/ }))
   await user.click(screen.getByRole('button', { name: 'Simulate' }))
   return result

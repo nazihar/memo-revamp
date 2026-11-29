@@ -1,6 +1,7 @@
 import { expect, test } from '../fixtures'
 import { checkPageA11y, committeeId, dayFromNow, MeetingApi, myId } from '../meetings'
 import { pageAs } from '../roles'
+import { pickInDirectory } from '../picker'
 
 /**
  * The owner's side of a committee action (Phase 4 E07 T11, flows AK and AL): the company secretary raises a direct
@@ -90,8 +91,7 @@ test.describe('as the committee’s secretary', () => {
     await form.getByRole('textbox', { name: 'What is to be done' }).fill(title)
     await form.getByRole('textbox', { name: /Where it comes from/ }).fill('Chair’s instruction (end-to-end test)')
     await form.getByRole('radio', { name: 'A person' }).check()
-    await form.getByRole('combobox', { name: 'Who' }).fill('Demo Dir')
-    await form.getByRole('option', { name: /Demo Director/ }).click()
+    await pickInDirectory(form.getByRole('combobox', { name: 'Who' }), 'Demo Dir', /Demo Director/)
     if (await form.getByRole('radio', { name: 'On a date' }).isVisible()) {
       await form.getByRole('radio', { name: 'On a date' }).check()
     }

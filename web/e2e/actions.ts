@@ -2,6 +2,7 @@ import type { Browser, Locator, Page } from '@playwright/test'
 import { expect } from './fixtures'
 import { committeeId, MeetingApi, myId, type Draft } from './meetings'
 import { pageAs } from './roles'
+import { pickInDirectory } from './picker'
 
 /**
  * Helpers of the Phase 4 E07 journeys (`action-items.spec`, `committee-cycle.spec`): a Management Credit Committee meeting
@@ -100,8 +101,7 @@ export async function conditionAsDraftAction(page: Page, meeting: DecidedMeeting
   const form = page.getByRole('dialog', { name: /^New action — from .+, condition 1$/ })
   await expect(form.getByRole('textbox', { name: 'What is to be done' })).toHaveValue(meeting.condition)
   await form.getByRole('radio', { name: 'A person' }).check()
-  await form.getByRole('combobox', { name: 'Who' }).fill('Demo Dir')
-  await form.getByRole('option', { name: /Demo Director/ }).click()
+  await pickInDirectory(form.getByRole('combobox', { name: 'Who' }), 'Demo Dir', /Demo Director/)
   if (await form.getByRole('radio', { name: 'On a date' }).isVisible()) {
     await form.getByRole('radio', { name: 'On a date' }).check()
   }

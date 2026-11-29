@@ -27,6 +27,8 @@ export const om = defineMessages({
   newTopUnit: { id: 'org.newTopUnit', defaultMessage: 'New top unit' },
   moveLead: { id: 'org.moveLead', defaultMessage: 'Its sub-units and positions move with it.' },
   newParent: { id: 'org.newParent', defaultMessage: 'New parent unit' },
+  searchUnits: { id: 'org.searchUnits', defaultMessage: 'Search units' },
+  noUnits: { id: 'org.noUnits', defaultMessage: 'No units found.' },
   closeLead: {
     id: 'org.closeLead',
     defaultMessage: 'It stays in the history. Give the first day it no longer exists.',

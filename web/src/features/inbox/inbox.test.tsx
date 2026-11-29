@@ -15,6 +15,7 @@ import type {
 } from '@/api/generated/types.gen'
 import { accessHandler, API_ORIGIN, server, sessionHandler, signedInSession } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
+import { typeInPicker } from '@/test/picker'
 
 const task = (over: Partial<InboxItem> = {}): InboxItem => ({
   taskId: 'k1',
@@ -356,8 +357,8 @@ describe('team', () => {
     expect(within(dialog).getByText('A reason is required.')).toBeInTheDocument()
     expect(bodies).toEqual([])
 
-    await user.type(within(dialog).getByRole('combobox', { name: 'New person' }), 'Demo Cr')
-    await user.click(await within(dialog).findByRole('option', { name: /Demo Credit Manager/ }))
+    await typeInPicker(user, within(dialog).getByRole('combobox', { name: 'New person' }), 'Demo Cr')
+    await user.click(await screen.findByRole('option', { name: /Demo Credit Manager/ }))
     await user.click(within(dialog).getByRole('button', { name: 'Reassign' }))
     expect(within(dialog).getByText('A reason is required.')).toBeInTheDocument()
     expect(bodies).toEqual([])
@@ -365,7 +366,7 @@ describe('team', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Reassign' }))
 
     const stepUp = await screen.findByRole('dialog', { name: 'Confirm it is you' })
-    await user.type(within(stepUp).getByLabelText('Code'), '123456')
+    await user.type(await within(stepUp).findByLabelText('Code'), '123456')
     await user.click(within(stepUp).getByRole('button', { name: 'Confirm' }))
 
     expect(await screen.findByText('1 reassigned · 1 not allowed')).toBeInTheDocument()

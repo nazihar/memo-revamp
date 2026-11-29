@@ -10,7 +10,8 @@ import { RecoveryCodeList } from './RecoveryCodeList'
 import { refreshSession } from './session'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input } from '@/components/ui/form-controls'
+import { InputOTP } from '@/components/ui/input-otp'
+import { Checkbox } from '@/components/ui/form-controls'
 
 const messages = defineMessages({
   title: { id: 'enrol.title', defaultMessage: 'Set up two-step sign-in' },
@@ -146,18 +147,7 @@ function ConfirmStep({
       <FormAlert>{error}</FormAlert>
       <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
         <Field label={intl.formatMessage(messages.code)} required>
-          {(p) => (
-            <Input
-              {...p}
-              name="code"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              value={code}
-              onChange={(e) => {
-                setCode(e.target.value)
-              }}
-            />
-          )}
+          {(p) => <InputOTP {...p} value={code} onValueChange={setCode} />}
         </Field>
         <Button type="submit" disabled={busy || code.trim() === ''}>
           {intl.formatMessage(messages.confirm)}

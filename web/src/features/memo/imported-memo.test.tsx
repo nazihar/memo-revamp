@@ -248,7 +248,7 @@ describe('an imported memo (Phase 3 E06 T9, flow O1)', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Confirm and verify identity' }))
     const stepUp = await screen.findByRole('dialog', { name: 'Confirm it is you' })
     expect(stepUp).toBeInTheDocument()
-    await user.type(within(stepUp).getByRole('textbox', { name: /Code/ }), '123456')
+    await user.type(await within(stepUp).findByRole('textbox', { name: /Code/ }), '123456')
     await user.click(within(stepUp).getByRole('button', { name: 'Confirm' }))
     await vi.waitFor(() => {
       expect(corrections).toHaveLength(3)

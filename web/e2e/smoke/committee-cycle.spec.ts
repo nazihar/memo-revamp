@@ -20,6 +20,7 @@ import { expect, test } from '../fixtures'
 import { checkPageA11y } from '../meetings'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
+import { pickInDirectory } from '../picker'
 
 /**
  * The Phase 4 exit journey, the committee cycle (overview §5, M2; E08 T8), through the screens only, from the memo's
@@ -204,8 +205,7 @@ test.describe('the committee cycle', () => {
     const form = page.getByRole('dialog', { name: /^New action — from .+, condition 1$/ })
     await expect(form.getByRole('textbox', { name: 'What is to be done' })).toHaveValue(condition)
     await form.getByRole('radio', { name: 'A position' }).check()
-    await form.getByRole('combobox', { name: 'Who' }).fill('Chief Financial')
-    await form.getByRole('option', { name: /Chief Financial Officer/ }).click()
+    await pickInDirectory(form.getByRole('combobox', { name: 'Who' }), 'Chief Financial', /Chief Financial Officer/)
     await expect(form).toContainText('Now: ')
     if (await form.getByRole('radio', { name: 'On a date' }).isVisible()) {
       await form.getByRole('radio', { name: 'On a date' }).check()

@@ -235,7 +235,7 @@ describe('The resolution register (Phase 4 E06 T10, flow AC1)', () => {
     await user.type(within(dialog).getByLabelText(/^The next number to give/), '120')
     await user.click(within(dialog).getByRole('button', { name: 'Confirm with your authenticator' }))
     const stepUp = await screen.findByRole('dialog', { name: 'Confirm it is you' })
-    await user.type(within(stepUp).getByLabelText('Code'), '123456')
+    await user.type(await within(stepUp).findByLabelText('Code'), '123456')
     await user.click(within(stepUp).getByRole('button', { name: 'Confirm' }))
     expect(
       await screen.findByText('Numbers have already been given in this period, so its starting number cannot be set.'),
@@ -309,7 +309,7 @@ describe('One resolution and its extracts (flow AC2, AC3)', () => {
     expect(within(dialog).getByText('It will say that the minutes have not yet been approved.')).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Confirm with your authenticator' }))
     const stepUp = await screen.findByRole('dialog', { name: 'Confirm it is you' })
-    await user.type(within(stepUp).getByLabelText('Code'), '123456')
+    await user.type(await within(stepUp).findByLabelText('Code'), '123456')
     await user.click(within(stepUp).getByRole('button', { name: 'Confirm' }))
 
     const open = await screen.findByRole('link', { name: 'Open the extract (PDF)' }, { timeout: 8000 })

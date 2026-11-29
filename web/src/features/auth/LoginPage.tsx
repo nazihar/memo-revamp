@@ -10,6 +10,7 @@ import { pathForState, refreshSession, useSession } from './session'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/form-controls'
+import { InputOTP } from '@/components/ui/input-otp'
 
 const messages = defineMessages({
   title: { id: 'login.title', defaultMessage: 'Sign in' },
@@ -183,18 +184,21 @@ function CodeStep({ onDone }: { onDone: (result: Session) => void }) {
       <FormAlert>{error}</FormAlert>
       <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
         <Field label={intl.formatMessage(recovery ? messages.recoveryCode : messages.code)} required>
-          {(p) => (
-            <Input
-              {...p}
-              name="code"
-              inputMode={recovery ? 'text' : 'numeric'}
-              autoComplete="one-time-code"
-              value={code}
-              onChange={(e) => {
-                setCode(e.target.value)
-              }}
-            />
-          )}
+          {(p) =>
+            recovery ? (
+              <Input
+                {...p}
+                name="code"
+                autoComplete="one-time-code"
+                value={code}
+                onChange={(e) => {
+                  setCode(e.target.value)
+                }}
+              />
+            ) : (
+              <InputOTP {...p} value={code} onValueChange={setCode} />
+            )
+          }
         </Field>
         <Button type="submit" disabled={busy || code.trim() === ''}>
           {intl.formatMessage(messages.verify)}

@@ -4,6 +4,7 @@ import { docx } from '../docx'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
+import { pickInDirectory } from '../picker'
 
 /**
  * The final record (Phase 3 E04 test plan, T7; ADR-0053): once the memo is approved, a background job makes its PDF/A
@@ -43,8 +44,7 @@ test.describe('as the initiator', () => {
       buffer: docx('A memo with a final record'),
     })
     await expect(page.getByText(/^Version 1 ·/)).toBeVisible()
-    await page.getByLabel('Approver', { exact: true }).fill('Head of Cr')
-    await page.getByRole('option', { name: /Demo Head of Credit/ }).click()
+    await pickInDirectory(page.getByLabel('Approver', { exact: true }), 'Head of Cr', /Demo Head of Credit/)
     await page.getByRole('button', { name: 'Add approver' }).click()
     await page.getByRole('button', { name: 'Save approvers' }).click()
     await expect(page.getByText('Approvers saved.')).toBeVisible()
@@ -72,8 +72,7 @@ test.describe('as the initiator', () => {
     // The demo admin keeps records; the initiator shares the memo with them so they can read it.
     await box.page().getByRole('region', { name: 'People with access' }).getByRole('button', { name: 'Share' }).click()
     const share = page.getByRole('dialog', { name: 'Share this memo' })
-    await share.getByRole('combobox', { name: 'Person', exact: true }).fill('Demo Admin')
-    await share.getByRole('option', { name: /^Demo Admin/ }).click()
+    await pickInDirectory(share.getByRole('combobox', { name: 'Person', exact: true }), 'Demo Admin', /^Demo Admin/)
     await share.getByLabel('Reason').fill('Records check')
     await share.getByRole('button', { name: 'Share' }).click()
     await expect(share).toBeHidden()

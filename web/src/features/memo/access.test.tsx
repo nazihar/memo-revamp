@@ -17,6 +17,7 @@ import { ToastProvider } from '@/components/ui/toast'
 import { TemplateBlock } from '@/features/memo-types/TemplateBlock'
 import { API_ORIGIN, server } from '@/test/msw'
 import { renderWithProviders as renderBare } from '@/test/render'
+import { typeInPicker } from '@/test/picker'
 import { DistributionListsPage } from './DistributionListsPage'
 import { MemoAccess } from './MemoAccess'
 
@@ -132,8 +133,8 @@ describe('people with access', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Share this memo' })
     const share_ = within(dialog).getByRole('button', { name: 'Share' })
     expect(share_).toBeDisabled()
-    await user.type(within(dialog).getByRole('combobox', { name: /Person/ }), 'Demo Le')
-    await user.click(await within(dialog).findByRole('option', { name: /Demo Legal Counsel/ }))
+    await typeInPicker(user, within(dialog).getByRole('combobox', { name: /Person/ }), 'Demo Le')
+    await user.click(await screen.findByRole('option', { name: /Demo Legal Counsel/ }))
     await user.type(within(dialog).getByLabelText(/Reason/), 'Review of the guarantee')
     await user.click(share_)
     await vi.waitFor(() => {
@@ -294,8 +295,8 @@ describe('distribution lists', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
     expect(within(dialog).getByRole('alert')).toHaveTextContent('A name and at least one member are required.')
     await user.type(within(dialog).getByLabelText(/^Name/), 'Audit')
-    await user.type(within(dialog).getByRole('combobox', { name: 'Member' }), 'Demo Au')
-    await user.click(await within(dialog).findByRole('option', { name: /Demo Auditor/ }))
+    await typeInPicker(user, within(dialog).getByRole('combobox', { name: 'Member' }), 'Demo Au')
+    await user.click(await screen.findByRole('option', { name: /Demo Auditor/ }))
     await user.click(within(dialog).getByRole('button', { name: 'Add member' }))
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
     await vi.waitFor(() => {

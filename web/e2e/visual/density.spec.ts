@@ -80,6 +80,23 @@ test.describe('phone', () => {
     })
     expect(await target(page.getByRole('radio', { name: 'Online' }))).toEqual({ width: 44, height: 44 })
   })
+
+  test('choosing: triggers and code boxes 44 px, the date field 40 px with 16 px text, calendar days 44 px', async ({
+    app,
+    page,
+  }) => {
+    await app.visit('/patterns')
+    const choosing = page.getByRole('region', { name: 'Choosing' })
+    expect((await choosing.getByRole('combobox', { name: 'Priority' }).boundingBox())?.height).toBe(44)
+    expect((await choosing.getByRole('combobox', { name: 'Unit', exact: true }).boundingBox())?.height).toBe(44)
+    expect((await choosing.getByLabel('Verification code').boundingBox())?.height).toBe(44)
+    const due = choosing.getByRole('textbox', { name: 'Due date' })
+    expect((await due.boundingBox())?.height).toBe(40)
+    await expect(due).toHaveCSS('font-size', '16px')
+    await choosing.getByRole('button', { name: 'Choose a date' }).click()
+    const day = page.getByRole('grid').locator('button[data-day]').first()
+    expect(await day.boundingBox()).toMatchObject({ width: 44, height: 44 })
+  })
 })
 
 test('desktop controls are compact: buttons and inputs 32 px, tabs 36 px, dialog buttons 36 px', async ({
@@ -117,6 +134,17 @@ test('desktop controls are compact: buttons and inputs 32 px, tabs 36 px, dialog
   expect(await target(checkbox)).toEqual({ width: 24, height: 24 })
   expect((await target(kit.getByRole('switch', { name: 'Email me when a task arrives' }))).height).toBe(24)
   expect(await target(kit.getByRole('radio', { name: 'Online' }))).toEqual({ width: 24, height: 24 })
+  // Choosing (redesign E02 T3): the Select and Combobox triggers 32 px like a field, the code boxes 36 × 40, the date
+  // field and its calendar button 32.
+  const choosing = page.getByRole('region', { name: 'Choosing' })
+  expect(await height(choosing.getByRole('combobox', { name: 'Priority' }))).toBe(32)
+  expect(await height(choosing.getByRole('combobox', { name: 'Unit', exact: true }))).toBe(32)
+  expect(await choosing.getByLabel('Verification code').boundingBox()).toMatchObject({ width: 36, height: 40 })
+  expect(await height(choosing.getByRole('textbox', { name: 'Due date' }))).toBe(32)
+  expect(await choosing.getByRole('button', { name: 'Choose a date' }).boundingBox()).toMatchObject({
+    width: 32,
+    height: 32,
+  })
   // Nothing anywhere is under the 24 px minimum (WCAG 2.5.8; axe's target-size rule also runs on every visit).
   expect(await smallTargets(page, 24)).toEqual([])
 })

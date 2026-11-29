@@ -169,7 +169,7 @@ describe('user administration', () => {
     await user.click(within(confirm).getByRole('button', { name: 'Deactivate' }))
 
     const stepUp = await screen.findByRole('dialog', { name: 'Confirm it is you' })
-    await user.type(within(stepUp).getByLabelText('Code'), '123456')
+    await user.type(await within(stepUp).findByLabelText('Code'), '123456')
     await user.click(within(stepUp).getByRole('button', { name: 'Confirm' }))
 
     expect(await screen.findByText('Done.')).toBeInTheDocument()

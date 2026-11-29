@@ -4,6 +4,7 @@ import { docx } from '../docx'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
+import { pickInDirectory } from '../picker'
 
 /**
  * The team view and bulk actions (Phase 3 E05 test plan T8, flow I): the head of credit starts a memo for Demo User, who
@@ -31,8 +32,7 @@ async function sendMemo(page: Page, subject: string, type: string, approver?: { 
   })
   await expect(page.getByText(/^Version 1 ·/)).toBeVisible()
   if (approver) {
-    await page.getByLabel('Approver', { exact: true }).fill(approver.search)
-    await page.getByRole('option', { name: approver.name }).click()
+    await pickInDirectory(page.getByLabel('Approver', { exact: true }), approver.search, approver.name)
     await page.getByRole('button', { name: 'Add approver' }).click()
     await page.getByRole('button', { name: 'Save approvers' }).click()
     await expect(page.getByText('Approvers saved.')).toBeVisible()
@@ -63,8 +63,7 @@ test.describe('as the head of credit', () => {
     await row.getByRole('checkbox', { name: /^Select / }).check()
     await page.getByRole('button', { name: 'Reassign…' }).click()
     const dialog = page.getByRole('dialog', { name: 'Reassign the selected tasks' })
-    await dialog.getByLabel('New person').fill('Head of Fin')
-    await dialog.getByRole('option', { name: /Demo Head of Finance/ }).click()
+    await pickInDirectory(dialog.getByRole('combobox', { name: 'New person' }), 'Head of Fin', /Demo Head of Finance/)
     await dialog.getByLabel('Reason').fill('Demo User is on leave this week')
     await dialog.getByRole('button', { name: 'Reassign' }).click()
     // Step-up is asked unless the head confirmed it was them in the last 30 minutes.

@@ -3,6 +3,7 @@ import { docx } from '../docx'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
+import { pickInDirectory } from '../picker'
 
 /**
  * The Phase 3 E01 journey (test plan, T8): an administrator builds a memo type with a required amount and a `TA-` number
@@ -91,8 +92,7 @@ test.describe('as a tenant admin', () => {
       buffer: docx('A memo of a type built in the browser'),
     })
     await expect(author.getByText(/^Version 1 ·/)).toBeVisible()
-    await author.getByLabel('Approver', { exact: true }).fill('Director')
-    await author.getByRole('option', { name: /Demo Director/ }).click()
+    await pickInDirectory(author.getByLabel('Approver', { exact: true }), 'Director', /Demo Director/)
     await author.getByRole('button', { name: 'Add approver' }).click()
     await author.getByRole('button', { name: 'Save approvers' }).click()
     await expect(author.getByText('Approvers saved.')).toBeVisible()

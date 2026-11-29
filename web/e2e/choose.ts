@@ -27,6 +27,8 @@ export async function chooseOption(
         ? { name: option }
         : { name: option.containing }
   await page.getByRole('option', name).first().click()
-  // The list leaves after its exit transition; until then the page behind it is hidden (an axe check would fail).
-  await expect(page.locator('[data-slot="select-content"], [data-slot="combobox-content"]')).toHaveCount(0)
+  // The list leaves after its exit transition, and the page behind it is hidden until then (an axe check would fail). A
+  // Select keeps its list in the page, hidden, so wait for no visible list rather than none at all.
+  await expect(trigger).not.toHaveAttribute('aria-expanded', 'true')
+  await expect(page.getByRole('listbox')).toHaveCount(0)
 }

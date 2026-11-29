@@ -47,6 +47,13 @@ the gallery's Primitives section opens every Base UI surface under it (`e2e/smok
   never put information in one that the trigger's name lacks. `Sheet`'s `side` is physical, so pass `left` in
   right-to-left.
 - **Feedback:** `useToast()` for short confirmations; errors belong on the fields or in `ErrorState`.
+- **Page states** (`page/States`, redesign E03 T5; the gallery's "Page states"): `LoadingState` (`rows`, `rowHeight`:
+  the list's real row height) and `PageSkeleton`, both saying "Still loading…" after 10 s; `EmptyState` (one action,
+  or `onClearFilters`); `ErrorState` and, for one part of a page, `SectionError`, each with the reference
+  (`correlationId`) and "Try again"; `MissingState` for one object (the same words whether it does not exist or may not
+  be seen), `NotFoundState`, `NoAccessState`. For a failed read, `pageStateFor(query.error, { onRetry, missing })`
+  picks the state from the status and carries the reference. An unknown address and an Administration page the viewer
+  may not see get their state from the root and the shell (`app/page-access.ts`); pages need not check.
 
 ## How to write a form
 

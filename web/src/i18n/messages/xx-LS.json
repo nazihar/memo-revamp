@@ -54748,12 +54748,6 @@
       "value": "No users match these filtersSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "patterns.error.title": [
-    {
-      "type": 0,
-      "value": "The list could not be loadedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "patterns.export": [
     {
       "type": 0,
@@ -55494,6 +55488,180 @@
       "value": "Show a confirmationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "patterns.pageStates": [
+    {
+      "type": 0,
+      "value": "Page statesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.empty": [
+    {
+      "type": 0,
+      "value": "Empty: nothing yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.empty.action": [
+    {
+      "type": 0,
+      "value": "New memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.empty.description": [
+    {
+      "type": 0,
+      "value": "Memos you start but have not submitted yet appear here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.empty.lead": [
+    {
+      "type": 0,
+      "value": "Says what will appear here, and the one action that fills it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.empty.title": [
+    {
+      "type": 0,
+      "value": "You have no drafts.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.error": [
+    {
+      "type": 0,
+      "value": "Error: the page could not loadSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.error.lead": [
+    {
+      "type": 0,
+      "value": "A plain title and the reference for support, never technical details.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.lead": [
+    {
+      "type": 0,
+      "value": "What a page or a section shows while it loads, when it has nothing, when it fails, and when the link is no good. Each sits in the content area; the sidebar and the top bar stay.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.loadingList": [
+    {
+      "type": 0,
+      "value": "Loading a listSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.loadingList.lead": [
+    {
+      "type": 0,
+      "value": "Skeleton rows in the shape of the list; no spinner. After 10 seconds a line says “Still loading…”.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.loadingPage": [
+    {
+      "type": 0,
+      "value": "Loading a memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.loadingPage.lead": [
+    {
+      "type": 0,
+      "value": "The page’s own layout in grey: header, tabs, cards, right column.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.missing": [
+    {
+      "type": 0,
+      "value": "Memo not found or not yours to seeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.missing.lead": [
+    {
+      "type": 0,
+      "value": "The same message for both, so a link never reveals that a memo exists.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.noAccess": [
+    {
+      "type": 0,
+      "value": "No access to this pageSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.noAccess.lead": [
+    {
+      "type": 0,
+      "value": "For a page that needs a permission the person does not have, reached from a shared link or a bookmark. The menu never shows it to them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.noMatch": [
+    {
+      "type": 0,
+      "value": "Empty: filters match nothingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.noMatch.cleared": [
+    {
+      "type": 0,
+      "value": "Filters clearedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.noMatch.description": [
+    {
+      "type": 0,
+      "value": "Change the unit, status or person to see more.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.noMatch.lead": [
+    {
+      "type": 0,
+      "value": "Keeps the filters on screen and offers to clear them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.noMatch.title": [
+    {
+      "type": 0,
+      "value": "No task matches.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.notFound": [
+    {
+      "type": 0,
+      "value": "Page not foundSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.notFound.lead": [
+    {
+      "type": 0,
+      "value": "For an address the app does not know.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.retried": [
+    {
+      "type": 0,
+      "value": "Trying againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.section": [
+    {
+      "type": 0,
+      "value": "Error: one part could not loadSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.section.description": [
+    {
+      "type": 0,
+      "value": "The rest of the memo is fine.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.section.lead": [
+    {
+      "type": 0,
+      "value": "The rest of the page stays usable; only that section shows the error.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.pageStates.section.title": [
+    {
+      "type": 0,
+      "value": "The note sheet could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "patterns.primitives": [
     {
       "type": 0,
@@ -55616,12 +55784,6 @@
     {
       "type": 0,
       "value": "Code \"TAKEN\" is refused on the field; \"LOCKED\" is refused for the whole form.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.states": [
-    {
-      "type": 0,
-      "value": "StatesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "patterns.tab.details": [
@@ -56064,6 +56226,12 @@
     {
       "type": 0,
       "value": "New organisationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.notFound.home": [
+    {
+      "type": 0,
+      "value": "Go to OrganisationsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.notServed": [
@@ -58273,6 +58441,12 @@
       "value": "Toggle navigationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "state.empty.clearFilters": [
+    {
+      "type": 0,
+      "value": "Clear filtersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "state.error.reference": [
     {
       "type": 0,
@@ -58299,10 +58473,94 @@
       "value": "Something went wrongSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "state.home": [
+    {
+      "type": 0,
+      "value": "Go to HomeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "state.loading": [
     {
       "type": 0,
       "value": "LoadingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "state.loading.slow": [
+    {
+      "type": 0,
+      "value": "Still loading…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "state.missing.description": [
+    {
+      "type": 0,
+      "value": "If someone sent you this link, ask them to share the memo with you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "state.missing.inbox": [
+    {
+      "type": 0,
+      "value": "Go to InboxSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "state.missing.search": [
+    {
+      "type": 0,
+      "value": "Search memosSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "state.missing.title": [
+    {
+      "type": 0,
+      "value": "This memo does not exist, or you cannot see it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "state.noAccess.description": [
+    {
+      "type": 0,
+      "value": "It needs a permission your roles do not give you. If you need it, ask an administrator of your organisation.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "state.noAccess.title": [
+    {
+      "type": 0,
+      "value": "You do not have access to this page.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "state.notFound.description": [
+    {
+      "type": 0,
+      "value": "Check the address, or start again from Home.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "state.notFound.title": [
+    {
+      "type": 0,
+      "value": "This page does not exist.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "state.section.reference": [
+    {
+      "type": 1,
+      "value": "rest"
+    },
+    {
+      "type": 0,
+      "value": " Reference: "
+    },
+    {
+      "type": 1,
+      "value": "id"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "state.section.rest": [
+    {
+      "type": 0,
+      "value": "The rest of the page is fine.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "status.degraded": [

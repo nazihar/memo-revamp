@@ -3,7 +3,11 @@ import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input, Select, Textarea } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import { ft, ftv } from './messages'
 import { NumberInput } from './NumberInput'
 import { ATTRIBUTE_KEY, keyFromLabel, MAX_ATTRIBUTES, type Attribute, type TypeSettings } from './settings'
@@ -61,21 +65,21 @@ export function PolicyTab({
       </Field>
       <Field label={intl.formatMessage(ft.classification)} error={errors.defaultClassificationId}>
         {(p) => (
-          <Select
+          <ComboboxSelect
             {...p}
             className="max-w-xs"
+            disabled={!onChange}
             value={settings.defaultClassificationId ?? ''}
-            onChange={(e) => {
-              set({ defaultClassificationId: e.target.value || null })
+            onValueChange={(next) => {
+              set({ defaultClassificationId: next === '' ? null : next })
             }}
-          >
-            <option value="">{intl.formatMessage(ft.lowest)}</option>
-            {levels.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.name}
-              </option>
-            ))}
-          </Select>
+            options={[
+              { value: '', label: intl.formatMessage(ft.lowest) },
+              ...levels.map((l) => ({ value: l.id, label: l.name })),
+            ]}
+            searchLabel={intl.formatMessage(ft.searchClassifications)}
+            emptyText={intl.formatMessage(ft.noClassifications)}
+          />
         )}
       </Field>
       <Field
@@ -143,10 +147,10 @@ function Attributes({
             <li key={a.key} className="flex flex-col gap-1">
               <div className="flex flex-wrap items-center gap-3">
                 <Checkbox
-                  className="size-5"
                   checked
+                  disabled={!onChange}
                   aria-label={intl.formatMessage(ftv.attributeUse, { label: a.label || a.key })}
-                  onChange={() => onChange?.(attributes.filter((_, j) => j !== i))}
+                  onCheckedChange={() => onChange?.(attributes.filter((_, j) => j !== i))}
                 />
                 <Input
                   className="max-w-64"
@@ -170,15 +174,14 @@ function Attributes({
           const label = intl.formatMessage(s.label)
           return (
             <li key={s.key} className="flex flex-wrap items-center gap-3">
-              <label className="flex min-h-10 items-center gap-3 text-sm">
+              <Label className="py-1 font-normal">
                 <Checkbox
-                  className="size-5"
                   checked={false}
-                  disabled={full}
-                  onChange={() => onChange?.([...attributes, { key: s.key, label }])}
+                  disabled={!onChange || full}
+                  onCheckedChange={() => onChange?.([...attributes, { key: s.key, label }])}
                 />
                 {label}
-              </label>
+              </Label>
               <code className="text-xs text-muted-foreground">
                 {intl.formatMessage(ftv.attributeKeyShown, { key: s.key })}
               </code>

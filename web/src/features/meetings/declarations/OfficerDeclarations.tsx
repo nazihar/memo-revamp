@@ -46,7 +46,7 @@ import { RulingDialog, WithdrawForDialog } from './RulingDialog'
 
 const TITLE_ID = 'officer-declarations-title'
 
-const button = 'h-auto min-h-11 whitespace-normal text-base'
+const button = 'h-auto whitespace-normal'
 
 type Dialog =
   | { kind: 'record'; opener: HTMLElement | null }
@@ -215,6 +215,7 @@ export function OfficerDeclarations({ meeting }: { meeting: MeetingResponse }) {
         {canRecord ? (
           <Button
             variant="outline"
+            size="room"
             className={button}
             onClick={(e) => {
               setDialog({ kind: 'record', opener: e.currentTarget })
@@ -300,7 +301,7 @@ function Reviews({
         <p>{intl.formatMessage(om.everyoneReviewed)}</p>
       )}
       {data.canRemind && waiting.length ? (
-        <Button variant="outline" className={button} disabled={reminding} onClick={onRemind}>
+        <Button variant="outline" size="room" className={button} disabled={reminding} onClick={onRemind}>
           {intl.formatMessage(om.remind)}
         </Button>
       ) : null}
@@ -385,6 +386,7 @@ function ItemDeclarations({
                   <div className="flex flex-wrap gap-2 pt-1">
                     {rules && decision ? (
                       <Button
+                        size="room"
                         className={button}
                         aria-label={intl.formatMessage(
                           d.state === 'AWAITING_RULING' ? omv.decideNamed : omv.changeNamed,
@@ -400,6 +402,7 @@ function ItemDeclarations({
                     {records && decision ? (
                       <Button
                         variant={d.state === 'AWAITING_RULING' ? 'default' : 'outline'}
+                        size="room"
                         className={button}
                         aria-label={intl.formatMessage(omv.recordRulingNamed, values)}
                         onClick={(e) => {
@@ -412,6 +415,7 @@ function ItemDeclarations({
                     {withdraws ? (
                       <Button
                         variant="outline"
+                        size="room"
                         className={`${button} text-destructive`}
                         aria-label={intl.formatMessage(omv.withdrawNamed, values)}
                         onClick={(e) => {

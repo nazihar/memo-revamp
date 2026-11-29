@@ -1,6 +1,6 @@
-import { Checkbox } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
 
-/** A checkbox with its label and hint beside it, the whole line a 44 px target. */
+/** A checkbox with its label and hint beside it; the whole label is its target. */
 export function CheckField({
   label,
   hint,
@@ -15,13 +15,13 @@ export function CheckField({
   onChange: (checked: boolean) => void
 }) {
   return (
-    <label className="flex min-h-11 items-start gap-3 text-sm">
+    <label className="flex items-start gap-3 py-1 text-sm">
       <Checkbox
-        className="mt-1"
+        className="mt-0.5"
         checked={checked}
         disabled={disabled}
-        onChange={(e) => {
-          onChange(e.target.checked)
+        onCheckedChange={(next) => {
+          onChange(next)
         }}
       />
       <span className="flex flex-col gap-0.5">

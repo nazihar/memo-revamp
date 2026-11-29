@@ -1,16 +1,15 @@
-import { useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { ruleOnDeclaration, withdrawDeclaration } from '@/api/generated/sdk.gen'
 import type { DeclarationResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
-import { Field } from '@/components/ui/field'
-import { Textarea } from '@/components/ui/form-controls'
-import { useToast } from '@/components/ui/toast-context'
+import { useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
+import { useToast } from '@/components/ui/toast-context'
+import { NoteField, RadioField } from './fields'
+import { atMost } from './validators'
 import { dm, dmv } from './messages'
 import { om, omv } from './officer-messages'
 import { HOWS, officerRefusal, when, type How } from './officers'
-import { RadioGroup } from './RecordSheet'
 import { fieldCode } from './words'
 
 const MAX_NOTE = 500
@@ -63,29 +62,29 @@ export function RulingDialog({
   const intl = useIntl()
   const toast = useToast()
   const outcomes = outcomesFor(d.state)
-  const [outcome, setOutcome] = useState<Outcome | undefined>(outcomes.length === 1 ? outcomes[0] : undefined)
-  const [how, setHow] = useState<How>()
-  const [note, setNote] = useState('')
-  const [errors, setErrors] = useState<{ outcome?: string; how?: string; note?: string }>({})
-  const noteRef = useRef<HTMLTextAreaElement>(null)
+  const form = useAppForm<{ outcome: Outcome | ''; how: How | ''; note: string }>({
+    defaultValues: {
+      outcome: (outcomes.length === 1 ? outcomes[0] : undefined) ?? '',
+      how: '',
+      note: '',
+    },
+  })
   const name = d.user.name
 
-  const send = async (chosen: Outcome | undefined): Promise<string | undefined> => {
-    const found: typeof errors = {}
-    if (!chosen) found.outcome = intl.formatMessage(om.decisionRequired)
-    if (onBehalf && !how) found.how = intl.formatMessage(om.givenHowRequired)
-    if (note.trim().length > MAX_NOTE) found.note = intl.formatMessage(om.rulingNoteLength)
-    setErrors(found)
-    if (found.note) noteRef.current?.focus()
-    if (!chosen || Object.keys(found).length) return undefined
+  const send = async (
+    chosen: Outcome | '' | undefined,
+    value: { how: How | ''; note: string },
+  ): Promise<Refusal | undefined> => {
+    if (!chosen) return { fields: { outcome: intl.formatMessage(om.decisionRequired) } }
+    const note = value.note.trim()
     try {
       await ruleOnDeclaration({
         path: { meetingId: d.meetingId, declarationId: d.id },
         headers: { 'If-Match': `"${String(d.version)}"` },
         body: {
           outcome: chosen,
-          ...(note.trim() ? { note: note.trim() } : {}),
-          ...(onBehalf ? { onBehalf: true, ...(how ? { how } : {}) } : {}),
+          ...(note ? { note } : {}),
+          ...(onBehalf ? { onBehalf: true, ...(value.how ? { how: value.how } : {}) } : {}),
         },
         throwOnError: true,
       })
@@ -94,15 +93,8 @@ export function RulingDialog({
       onDone()
       return undefined
     } catch (problem) {
-      if (fieldCode(problem, 'note')) {
-        setErrors({ note: intl.formatMessage(om.rulingNoteLength) })
-        noteRef.current?.focus()
-        return undefined
-      }
-      if (fieldCode(problem, 'how')) {
-        setErrors({ how: intl.formatMessage(om.givenHowRequired) })
-        return undefined
-      }
+      if (fieldCode(problem, 'note')) return { fields: { note: intl.formatMessage(om.rulingNoteLength) } }
+      if (fieldCode(problem, 'how')) return { fields: { how: intl.formatMessage(om.givenHowRequired) } }
       if (refreshing(problem)) await refresh()
       return officerRefusal(intl, problem)
     }
@@ -123,25 +115,9 @@ export function RulingDialog({
     </div>
   )
   const noteField = (
-    <Field
-      label={intl.formatMessage(om.rulingNote)}
-      optionalLabel={intl.formatMessage(om.optional)}
-      error={errors.note}
-    >
-      {(p) => (
-        <Textarea
-          {...p}
-          ref={noteRef}
-          dir="auto"
-          rows={2}
-          className="field-sizing-content min-h-16 text-base"
-          value={note}
-          onChange={(e) => {
-            setNote(e.target.value)
-          }}
-        />
-      )}
-    </Field>
+    <form.AppField name="note" validators={{ onDynamic: atMost(MAX_NOTE, intl.formatMessage(om.rulingNoteLength)) }}>
+      {() => <NoteField label={intl.formatMessage(om.rulingNote)} optionalLabel={intl.formatMessage(om.optional)} />}
+    </form.AppField>
   )
   const label = (o: Outcome) => intl.formatMessage(o === 'LEAVE' ? om.ruleLeave : om.ruleTakePart)
 
@@ -150,30 +126,39 @@ export function RulingDialog({
       <FormDialog
         side
         large
+        form={form}
         title={intl.formatMessage(omv.recordRulingTitle, { name, item })}
         description={intl.formatMessage(om.recordRulingExplain)}
         submitLabel={intl.formatMessage(om.recordSubmit)}
         cancelLabel={intl.formatMessage(dm.cancel)}
-        onSubmit={() => send(outcome)}
+        onSubmit={(value) => send(value.outcome, value)}
         onClose={onClose}
       >
         {facts}
-        <RadioGroup<Outcome>
-          legend={intl.formatMessage(om.decisionLegend)}
-          name="ruling-outcome"
-          options={outcomes.map((o) => ({ value: o, label: label(o) }))}
-          value={outcome}
-          error={errors.outcome}
-          onChange={setOutcome}
-        />
-        <RadioGroup<How>
-          legend={intl.formatMessage(om.givenHow)}
-          name="ruling-how"
-          options={HOWS.map((h) => ({ value: h, label: intl.formatMessage(om[`how${h}`]) }))}
-          value={how}
-          error={errors.how}
-          onChange={setHow}
-        />
+        <form.AppField
+          name="outcome"
+          validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(om.decisionRequired)) }}
+        >
+          {() => (
+            <RadioField
+              legend={intl.formatMessage(om.decisionLegend)}
+              name="ruling-outcome"
+              options={outcomes.map((o) => ({ value: o, label: label(o) }))}
+            />
+          )}
+        </form.AppField>
+        <form.AppField
+          name="how"
+          validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(om.givenHowRequired)) }}
+        >
+          {() => (
+            <RadioField
+              legend={intl.formatMessage(om.givenHow)}
+              name="ruling-how"
+              options={HOWS.map((h) => ({ value: h, label: intl.formatMessage(om[`how${h}`]) }))}
+            />
+          )}
+        </form.AppField>
         {noteField}
       </FormDialog>
     )
@@ -185,11 +170,19 @@ export function RulingDialog({
     <FormDialog
       side
       large
+      form={form}
       title={intl.formatMessage(omv.rulingTitle, { date: meetingDate })}
       submitLabel={primary ? label(primary) : intl.formatMessage(dm.close)}
       cancelLabel={intl.formatMessage(dm.cancel)}
-      {...(secondary ? { secondary: { label: label(secondary), onSubmit: () => send(secondary) } } : {})}
-      onSubmit={() => send(primary)}
+      {...(secondary
+        ? {
+            secondary: {
+              label: label(secondary),
+              onSubmit: (value: { how: How | ''; note: string }) => send(secondary, value),
+            },
+          }
+        : {})}
+      onSubmit={(value) => send(primary, value)}
       onClose={onClose}
     >
       {facts}
@@ -218,75 +211,56 @@ export function WithdrawForDialog({
 }) {
   const intl = useIntl()
   const toast = useToast()
-  const [reason, setReason] = useState('')
-  const [error, setError] = useState<string>()
-  const reasonRef = useRef<HTMLTextAreaElement>(null)
+  const form = useAppForm({ defaultValues: { reason: '' } })
   const name = d.user.name
-
-  const refuse = (message: string) => {
-    setError(message)
-    reasonRef.current?.focus()
-  }
-
-  const submit = async (): Promise<string | undefined> => {
-    const text = reason.trim()
-    if (!text) {
-      refuse(intl.formatMessage(dm.reasonRequired))
-      return undefined
-    }
-    if (text.length > MAX_REASON) {
-      refuse(intl.formatMessage(dm.reasonLength))
-      return undefined
-    }
-    setError(undefined)
-    try {
-      await withdrawDeclaration({
-        path: { meetingId: d.meetingId, declarationId: d.id },
-        headers: { 'If-Match': `"${String(d.version)}"` },
-        body: { reason: text },
-        throwOnError: true,
-      })
-      toast.show(intl.formatMessage(omv.withdrawn, { name }), 'success')
-      await refresh()
-      onDone()
-      return undefined
-    } catch (problem) {
-      const code = fieldCode(problem, 'reason')
-      if (code) {
-        refuse(intl.formatMessage(code === 'LENGTH' ? dm.reasonLength : dm.reasonRequired))
-        return undefined
-      }
-      if (refreshing(problem)) await refresh()
-      return officerRefusal(intl, problem)
-    }
-  }
 
   return (
     <FormDialog
       large
       destructive
+      form={form}
       title={intl.formatMessage(omv.withdrawTitle, { name, item })}
       description={intl.formatMessage(omv.withdrawExplain, { name })}
       submitLabel={intl.formatMessage(dm.withdrawSubmit)}
       cancelLabel={intl.formatMessage(dm.cancel)}
-      onSubmit={submit}
+      onSubmit={async (value) => {
+        try {
+          await withdrawDeclaration({
+            path: { meetingId: d.meetingId, declarationId: d.id },
+            headers: { 'If-Match': `"${String(d.version)}"` },
+            body: { reason: value.reason.trim() },
+            throwOnError: true,
+          })
+          toast.show(intl.formatMessage(omv.withdrawn, { name }), 'success')
+          await refresh()
+          onDone()
+          return undefined
+        } catch (problem) {
+          const code = fieldCode(problem, 'reason')
+          if (code) {
+            return {
+              fields: { reason: intl.formatMessage(code === 'LENGTH' ? dm.reasonLength : dm.reasonRequired) },
+            }
+          }
+          if (refreshing(problem)) await refresh()
+          return officerRefusal(intl, problem)
+        }
+      }}
       onClose={onClose}
     >
-      <Field label={intl.formatMessage(om.withdrawReason)} required error={error}>
-        {(p) => (
-          <Textarea
-            {...p}
-            ref={reasonRef}
-            dir="auto"
-            rows={3}
-            className="field-sizing-content min-h-20 text-base"
-            value={reason}
-            onChange={(e) => {
-              setReason(e.target.value)
-            }}
-          />
-        )}
-      </Field>
+      <form.AppField
+        name="reason"
+        validators={{
+          onDynamic: ({ value }) =>
+            !value.trim()
+              ? intl.formatMessage(dm.reasonRequired)
+              : value.trim().length > MAX_REASON
+                ? intl.formatMessage(dm.reasonLength)
+                : undefined,
+        }}
+      >
+        {() => <NoteField label={intl.formatMessage(om.withdrawReason)} required rows={3} />}
+      </form.AppField>
     </FormDialog>
   )
 }

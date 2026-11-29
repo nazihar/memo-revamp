@@ -1,6 +1,7 @@
-import { Coffee, EllipsisVertical, Lock, Plus, TriangleAlert } from 'lucide-react'
-import { useState } from 'react'
+import { Coffee, Lock, Plus, TriangleAlert } from 'lucide-react'
+import { useId, useState } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
+import { useSelector } from '@tanstack/react-form'
 import {
   addAgendaItem,
   addAgendaSection,
@@ -12,15 +13,10 @@ import type { AgendaItemRequest, AgendaMoveRequest } from '@/api/generated/types
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { AlertDialog } from '@/components/ui/dialog'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/form-controls'
+import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
+import { required, useAppForm, type Refusal } from '@/components/ui/form'
+import { Label } from '@/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { om } from '@/features/meetings/declarations/officer-messages'
 import { quorumWords } from '@/features/meetings/declarations/officers'
 import { CheckField } from './CheckField'
@@ -134,7 +130,7 @@ function SectionBlock({
   const first = section.items.find((i) => i.localStartsAt)?.localStartsAt
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-1">
-      <div className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 border-b pb-1">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b pb-1">
         <h2 id={headingId} dir="auto" className="text-base font-semibold">
           {section.title}
         </h2>
@@ -195,17 +191,17 @@ function ItemRow({
     >
       {(handle) => (
         <>
-          <div className="flex min-h-11 items-start gap-2 py-1">
+          <div className="flex items-start gap-2 py-1">
             {/* A recused row has no handle; its place is kept so the numbers stay in line. */}
-            {handle ?? (editable ? <span aria-hidden="true" className="size-11 shrink-0" /> : null)}
-            <span className="mt-2.5 w-10 shrink-0 font-medium tabular-nums">
+            {handle ?? (editable ? <span aria-hidden="true" className="size-8 shrink-0 touch:size-11" /> : null)}
+            <span className="mt-1.5 w-10 touch:mt-2.5 shrink-0 font-medium tabular-nums">
               {isBreak ? (
                 <Coffee aria-hidden="true" className="size-4" />
               ) : (
                 (item.number ?? intl.formatMessage(ap.noNumber))
               )}
             </span>
-            <div className="mt-2 flex min-w-0 flex-1 flex-col gap-0.5">
+            <div className="mt-1 flex min-w-0 flex-1 flex-col gap-0.5 touch:mt-2">
               <p className="flex flex-wrap items-baseline gap-x-3">
                 <span dir="auto" className="font-medium">
                   {title}
@@ -224,7 +220,7 @@ function ItemRow({
                 </p>
               ) : null}
             </div>
-            <span className="mt-2.5 flex shrink-0 gap-3 text-sm tabular-nums text-muted-foreground">
+            <span className="mt-1.5 flex shrink-0 gap-3 text-sm touch:mt-2.5 tabular-nums text-muted-foreground">
               {item.localStartsAt ? <span>{localTime(intl.locale, item.localStartsAt)}</span> : null}
               {item.minutes ? <span>{duration(intl.locale, item.minutes)}</span> : null}
             </span>
@@ -318,116 +314,109 @@ function ItemMenu({
   const label = intl.formatMessage(apv.itemActions, { title: item.title })
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button id={menuId(item.id)} variant="ghost" size="icon" aria-label={label}>
-            <EllipsisVertical aria-hidden="true" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-64">
-          {editable ? (
-            <DropdownMenuItem
+      <ResponsiveMenu id={menuId(item.id)} size="icon" label={label} className="min-w-64">
+        {editable ? (
+          <ResponsiveMenuItem
+            onSelect={() => {
+              openSheet(item.id, 'details')
+            }}
+          >
+            {intl.formatMessage(ap.edit)}
+          </ResponsiveMenuItem>
+        ) : null}
+        {!isBreak ? (
+          <ResponsiveMenuItem
+            onSelect={() => {
+              openSheet(item.id, 'papers')
+            }}
+          >
+            {intl.formatMessage(ap.papersAction)}
+          </ResponsiveMenuItem>
+        ) : null}
+        {editable && !isBreak ? (
+          <ResponsiveMenuItem
+            onSelect={() => {
+              openSheet(item.id, 'access')
+            }}
+          >
+            {intl.formatMessage(ap.whoCanSee)}
+          </ResponsiveMenuItem>
+        ) : null}
+        {editable ? (
+          <>
+            <ResponsiveMenuSeparator />
+            <ResponsiveMenuItem
+              disabled={!body('up')}
               onSelect={() => {
-                openSheet(item.id, 'details')
+                command('up')
               }}
             >
-              {intl.formatMessage(ap.edit)}
-            </DropdownMenuItem>
-          ) : null}
-          {!isBreak ? (
-            <DropdownMenuItem
+              {intl.formatMessage(ap.moveUp)}
+            </ResponsiveMenuItem>
+            <ResponsiveMenuItem
+              disabled={!body('down')}
               onSelect={() => {
-                openSheet(item.id, 'papers')
+                command('down')
               }}
             >
-              {intl.formatMessage(ap.papersAction)}
-            </DropdownMenuItem>
-          ) : null}
-          {editable && !isBreak ? (
-            <DropdownMenuItem
+              {intl.formatMessage(ap.moveDown)}
+            </ResponsiveMenuItem>
+            {!parent ? (
+              <ResponsiveMenuItem
+                disabled={draft.sections.length < 2}
+                onSelect={() => {
+                  setDialog('section')
+                }}
+              >
+                {intl.formatMessage(ap.moveToSection)}
+              </ResponsiveMenuItem>
+            ) : null}
+            {!parent ? (
+              <ResponsiveMenuItem
+                disabled={!body('indent')}
+                onSelect={() => {
+                  command('indent')
+                }}
+              >
+                {intl.formatMessage(ap.indent)}
+              </ResponsiveMenuItem>
+            ) : (
+              <ResponsiveMenuItem
+                onSelect={() => {
+                  command('outdent')
+                }}
+              >
+                {intl.formatMessage(ap.outdent)}
+              </ResponsiveMenuItem>
+            )}
+            <ResponsiveMenuItem
               onSelect={() => {
-                openSheet(item.id, 'access')
+                setDialog('position')
               }}
             >
-              {intl.formatMessage(ap.whoCanSee)}
-            </DropdownMenuItem>
-          ) : null}
-          {editable ? (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                disabled={!body('up')}
+              {intl.formatMessage(ap.moveToPosition)}
+            </ResponsiveMenuItem>
+            {!parent && !isBreak ? (
+              <ResponsiveMenuItem
                 onSelect={() => {
-                  command('up')
+                  onAddSubItem(item.id)
                 }}
               >
-                {intl.formatMessage(ap.moveUp)}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                disabled={!body('down')}
-                onSelect={() => {
-                  command('down')
-                }}
-              >
-                {intl.formatMessage(ap.moveDown)}
-              </DropdownMenuItem>
-              {!parent ? (
-                <DropdownMenuItem
-                  disabled={draft.sections.length < 2}
-                  onSelect={() => {
-                    setDialog('section')
-                  }}
-                >
-                  {intl.formatMessage(ap.moveToSection)}
-                </DropdownMenuItem>
-              ) : null}
-              {!parent ? (
-                <DropdownMenuItem
-                  disabled={!body('indent')}
-                  onSelect={() => {
-                    command('indent')
-                  }}
-                >
-                  {intl.formatMessage(ap.indent)}
-                </DropdownMenuItem>
-              ) : (
-                <DropdownMenuItem
-                  onSelect={() => {
-                    command('outdent')
-                  }}
-                >
-                  {intl.formatMessage(ap.outdent)}
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem
-                onSelect={() => {
-                  setDialog('position')
-                }}
-              >
-                {intl.formatMessage(ap.moveToPosition)}
-              </DropdownMenuItem>
-              {!parent && !isBreak ? (
-                <DropdownMenuItem
-                  onSelect={() => {
-                    onAddSubItem(item.id)
-                  }}
-                >
-                  {intl.formatMessage(ap.addSubItem)}
-                </DropdownMenuItem>
-              ) : null}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                className="text-destructive"
-                onSelect={() => {
-                  setDialog('remove')
-                }}
-              >
-                {intl.formatMessage(ap.remove)}
-              </DropdownMenuItem>
-            </>
-          ) : null}
-        </DropdownMenuContent>
-      </DropdownMenu>
+                {intl.formatMessage(ap.addSubItem)}
+              </ResponsiveMenuItem>
+            ) : null}
+            <ResponsiveMenuSeparator />
+            <ResponsiveMenuItem
+              destructive
+              onSelect={() => {
+                setDialog('remove')
+              }}
+            >
+              {intl.formatMessage(ap.remove)}
+            </ResponsiveMenuItem>
+          </>
+        ) : null}
+      </ResponsiveMenu>
       {dialog === 'section' ? (
         <MoveToSectionDialog
           item={item}
@@ -471,15 +460,16 @@ function MoveToSectionDialog({
   const { draft } = useAgenda()
   const at = locate(draft, item.id)
   const others = draft.sections.filter((s) => s.id !== at?.section.id)
-  const [sectionId, setSectionId] = useState(others[0]?.id ?? '')
-  const [where, setWhere] = useState<'end' | 'start'>('end')
+  const form = useAppForm({ defaultValues: { sectionId: others[0]?.id ?? '', where: 'end' } })
+  const whereId = useId()
   return (
     <FormDialog
+      form={form}
       cancelLabel={intl.formatMessage(ap.cancel)}
       title={intl.formatMessage(apv.moveToSectionTitle, { title: item.title })}
       submitLabel={intl.formatMessage(ap.move)}
       onClose={onClose}
-      onSubmit={() => {
+      onSubmit={({ sectionId, where }) => {
         const section = draft.sections.find((s) => s.id === sectionId)
         if (!section) return Promise.resolve(undefined)
         onClose()
@@ -492,40 +482,41 @@ function MoveToSectionDialog({
         return Promise.resolve(undefined)
       }}
     >
-      <Field label={intl.formatMessage(ap.section)} required>
-        {(p) => (
-          <Select
-            {...p}
-            value={sectionId}
-            onChange={(e) => {
-              setSectionId(e.target.value)
-            }}
-          >
-            {others.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.title}
-              </option>
-            ))}
-          </Select>
+      <form.AppField name="sectionId" validators={{ onDynamic: required }}>
+        {(field) => (
+          // The agenda's own sections, as many as the officer adds: a Combobox (redesign E02 T3, design §5).
+          <field.ComboboxField
+            label={intl.formatMessage(ap.section)}
+            required
+            options={others.map((s) => ({ value: s.id, label: s.title }))}
+            searchLabel={intl.formatMessage(ap.searchSections)}
+            emptyText={intl.formatMessage(ap.noSectionsFound)}
+          />
         )}
-      </Field>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">{intl.formatMessage(ap.where)}</legend>
-        {(['end', 'start'] as const).map((w) => (
-          <label key={w} className="flex min-h-11 items-center gap-2 text-sm">
-            <input
-              type="radio"
-              name="where"
-              className="size-4 accent-primary"
-              checked={where === w}
-              onChange={() => {
-                setWhere(w)
+      </form.AppField>
+      <form.AppField name="where">
+        {(field) => (
+          <div className="flex flex-col gap-2">
+            <p id={whereId} className="text-sm font-medium">
+              {intl.formatMessage(ap.where)}
+            </p>
+            <RadioGroup
+              aria-labelledby={whereId}
+              value={field.state.value}
+              onValueChange={(next) => {
+                field.handleChange(String(next) === 'start' ? 'start' : 'end')
               }}
-            />
-            {intl.formatMessage(w === 'end' ? ap.atEnd : ap.atStart)}
-          </label>
-        ))}
-      </fieldset>
+            >
+              {(['end', 'start'] as const).map((w) => (
+                <Label key={w} className="font-normal">
+                  <RadioGroupItem value={w} />
+                  {intl.formatMessage(w === 'end' ? ap.atEnd : ap.atStart)}
+                </Label>
+              ))}
+            </RadioGroup>
+          </div>
+        )}
+      </form.AppField>
     </FormDialog>
   )
 }
@@ -543,22 +534,18 @@ function MoveToPositionDialog({
   const { draft } = useAgenda()
   const at = locate(draft, item.id)
   const count = at?.siblings.length ?? 1
-  const [position, setPosition] = useState(String((at?.index ?? 0) + 1))
-  const [error, setError] = useState<string>()
+  const form = useAppForm({ defaultValues: { position: String((at?.index ?? 0) + 1) } })
   const where = at?.parent ? intl.formatMessage(apv.underItem, { title: at.parent.title }) : (at?.section.title ?? '')
   return (
     <FormDialog
+      form={form}
       cancelLabel={intl.formatMessage(ap.cancel)}
       title={intl.formatMessage(apv.moveToPositionTitle, { title: item.title })}
       description={intl.formatMessage(apv.positionLead, { count, where })}
       submitLabel={intl.formatMessage(ap.move)}
       onClose={onClose}
-      onSubmit={() => {
+      onSubmit={({ position }) => {
         const n = Number(position)
-        if (!Number.isInteger(n) || n < 1 || n > count) {
-          setError(intl.formatMessage(apv.positionRange, { count }))
-          return Promise.resolve(undefined)
-        }
         onClose()
         if (at && n - 1 !== at.index) {
           onMove({
@@ -571,22 +558,29 @@ function MoveToPositionDialog({
         return Promise.resolve(undefined)
       }}
     >
-      <Field label={intl.formatMessage(ap.position)} required error={error}>
-        {(p) => (
-          <Input
-            {...p}
+      <form.AppField
+        name="position"
+        validators={{
+          onDynamic: ({ value }) => {
+            const n = Number(value)
+            return Number.isInteger(n) && n >= 1 && n <= count
+              ? undefined
+              : intl.formatMessage(apv.positionRange, { count })
+          },
+        }}
+      >
+        {(field) => (
+          <field.TextField
+            label={intl.formatMessage(ap.position)}
+            required
             type="number"
             inputMode="numeric"
             min={1}
             max={count}
             className="w-28"
-            value={position}
-            onChange={(e) => {
-              setPosition(e.target.value)
-            }}
           />
         )}
-      </Field>
+      </form.AppField>
     </FormDialog>
   )
 }
@@ -655,89 +649,79 @@ function SectionMenu({
   }
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={intl.formatMessage(apv.sectionActions, { title: section.title })}
-          >
-            <EllipsisVertical aria-hidden="true" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-64">
-          <DropdownMenuItem
-            onSelect={() => {
-              setDialog('edit')
-            }}
-          >
-            {intl.formatMessage(ap.renameSection)}
-          </DropdownMenuItem>
-          <DropdownMenuItem
+      <ResponsiveMenu
+        size="icon"
+        label={intl.formatMessage(apv.sectionActions, { title: section.title })}
+        className="min-w-64"
+      >
+        <ResponsiveMenuItem
+          onSelect={() => {
+            setDialog('edit')
+          }}
+        >
+          {intl.formatMessage(ap.renameSection)}
+        </ResponsiveMenuItem>
+        <ResponsiveMenuItem
+          onSelect={() =>
+            void toggle(
+              { kind: section.kind === 'CONSENT' ? 'STANDARD' : 'CONSENT' },
+              intl.formatMessage(section.kind === 'CONSENT' ? apv.consentOff : apv.consentOn, {
+                title: section.title,
+              }),
+            )
+          }
+        >
+          {intl.formatMessage(section.kind === 'CONSENT' ? ap.consentOffAction : ap.consentOnAction)}
+        </ResponsiveMenuItem>
+        <ResponsiveMenuItem
+          onSelect={() =>
+            void toggle(
+              { membersOnly: !section.membersOnly },
+              intl.formatMessage(section.membersOnly ? apv.membersOnlyOff : apv.membersOnlyOn, {
+                title: section.title,
+              }),
+            )
+          }
+        >
+          {intl.formatMessage(section.membersOnly ? ap.membersOnlyOffAction : ap.membersOnlyOnAction)}
+        </ResponsiveMenuItem>
+        {!section.receivesSubmissions ? (
+          <ResponsiveMenuItem
             onSelect={() =>
-              void toggle(
-                { kind: section.kind === 'CONSENT' ? 'STANDARD' : 'CONSENT' },
-                intl.formatMessage(section.kind === 'CONSENT' ? apv.consentOff : apv.consentOn, {
-                  title: section.title,
-                }),
-              )
+              void toggle({ receivesSubmissions: true }, intl.formatMessage(apv.landsHereOn, { title: section.title }))
             }
           >
-            {intl.formatMessage(section.kind === 'CONSENT' ? ap.consentOffAction : ap.consentOnAction)}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onSelect={() =>
-              void toggle(
-                { membersOnly: !section.membersOnly },
-                intl.formatMessage(section.membersOnly ? apv.membersOnlyOff : apv.membersOnlyOn, {
-                  title: section.title,
-                }),
-              )
-            }
-          >
-            {intl.formatMessage(section.membersOnly ? ap.membersOnlyOffAction : ap.membersOnlyOnAction)}
-          </DropdownMenuItem>
-          {!section.receivesSubmissions ? (
-            <DropdownMenuItem
-              onSelect={() =>
-                void toggle(
-                  { receivesSubmissions: true },
-                  intl.formatMessage(apv.landsHereOn, { title: section.title }),
-                )
-              }
-            >
-              {intl.formatMessage(ap.landsHereAction)}
-            </DropdownMenuItem>
-          ) : null}
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            disabled={index === 0}
-            onSelect={() => {
-              move(true)
-            }}
-          >
-            {intl.formatMessage(ap.moveSectionUp)}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            disabled={index === count - 1}
-            onSelect={() => {
-              move(false)
-            }}
-          >
-            {intl.formatMessage(ap.moveSectionDown)}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            className="text-destructive"
-            disabled={section.items.length > 0}
-            onSelect={() => {
-              setDialog('remove')
-            }}
-          >
-            {intl.formatMessage(ap.removeSection)}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+            {intl.formatMessage(ap.landsHereAction)}
+          </ResponsiveMenuItem>
+        ) : null}
+        <ResponsiveMenuSeparator />
+        <ResponsiveMenuItem
+          disabled={index === 0}
+          onSelect={() => {
+            move(true)
+          }}
+        >
+          {intl.formatMessage(ap.moveSectionUp)}
+        </ResponsiveMenuItem>
+        <ResponsiveMenuItem
+          disabled={index === count - 1}
+          onSelect={() => {
+            move(false)
+          }}
+        >
+          {intl.formatMessage(ap.moveSectionDown)}
+        </ResponsiveMenuItem>
+        <ResponsiveMenuSeparator />
+        <ResponsiveMenuItem
+          destructive
+          disabled={section.items.length > 0}
+          onSelect={() => {
+            setDialog('remove')
+          }}
+        >
+          {intl.formatMessage(ap.removeSection)}
+        </ResponsiveMenuItem>
+      </ResponsiveMenu>
       {dialog === 'edit' ? (
         <SectionDialog
           section={section}
@@ -778,21 +762,25 @@ function SectionMenu({
 function SectionDialog({ section, onClose }: { section?: Section; onClose: () => void }) {
   const intl = useIntl()
   const { meeting, change, announce } = useAgenda()
-  const [title, setTitle] = useState(section?.title ?? '')
-  const [consent, setConsent] = useState(section?.kind === 'CONSENT')
-  const [membersOnly, setMembersOnly] = useState(section?.membersOnly ?? false)
-  const [receives, setReceives] = useState(section?.receivesSubmissions ?? false)
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const submit = async () => {
-    if (!title.trim()) {
-      setErrors({ title: intl.formatMessage(ap.required) })
-      return undefined
-    }
+  const form = useAppForm({
+    defaultValues: {
+      title: section?.title ?? '',
+      consent: section?.kind === 'CONSENT',
+      membersOnly: section?.membersOnly ?? false,
+      receivesSubmissions: section?.receivesSubmissions ?? false,
+    },
+  })
+  const submit = async (values: {
+    title: string
+    consent: boolean
+    membersOnly: boolean
+    receivesSubmissions: boolean
+  }): Promise<Refusal | undefined> => {
     const body = {
-      title: title.trim(),
-      kind: consent ? ('CONSENT' as const) : ('STANDARD' as const),
-      membersOnly,
-      receivesSubmissions: receives,
+      title: values.title.trim(),
+      kind: values.consent ? ('CONSENT' as const) : ('STANDARD' as const),
+      membersOnly: values.membersOnly,
+      receivesSubmissions: values.receivesSubmissions,
     }
     const path = { meetingId: meeting.id }
     const out = await change((headers) =>
@@ -810,11 +798,25 @@ function SectionDialog({ section, onClose }: { section?: Section; onClose: () =>
       onClose()
       return undefined
     }
-    setErrors(out.fields)
-    return Object.keys(out.fields).length ? undefined : out.refusal
+    return refusalOf(out)
   }
+  const check = (name: 'consent' | 'membersOnly' | 'receivesSubmissions', label: string, hint: string) => (
+    <form.AppField name={name}>
+      {(field) => (
+        <CheckField
+          label={label}
+          hint={hint}
+          checked={field.state.value}
+          onChange={(next) => {
+            field.handleChange(next)
+          }}
+        />
+      )}
+    </form.AppField>
+  )
   return (
     <FormDialog
+      form={form}
       cancelLabel={intl.formatMessage(ap.cancel)}
       title={
         section ? intl.formatMessage(apv.editSectionTitle, { title: section.title }) : intl.formatMessage(ap.addSection)
@@ -823,42 +825,34 @@ function SectionDialog({ section, onClose }: { section?: Section; onClose: () =>
       onClose={onClose}
       onSubmit={submit}
     >
-      <Field label={intl.formatMessage(ap.sectionTitle)} required error={errors.title}>
-        {(p) => (
-          <Input
-            {...p}
-            dir="auto"
-            maxLength={200}
-            value={title}
-            onChange={(e) => {
-              setTitle(e.target.value)
-            }}
-          />
-        )}
-      </Field>
-      <CheckField
-        label={intl.formatMessage(ap.consentField)}
-        hint={intl.formatMessage(ap.consentHint)}
-        checked={consent}
-        onChange={setConsent}
-      />
-      <CheckField
-        label={intl.formatMessage(ap.membersOnlyField)}
-        hint={intl.formatMessage(ap.membersOnlyHint)}
-        checked={membersOnly}
-        onChange={setMembersOnly}
-      />
-      <CheckField
-        label={intl.formatMessage(ap.landsHereField)}
-        hint={intl.formatMessage(ap.landsHereHint)}
-        checked={receives}
-        onChange={setReceives}
-      />
+      <form.AppField
+        name="title"
+        validators={{ onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(ap.required)) }}
+      >
+        {(field) => <field.TextField label={intl.formatMessage(ap.sectionTitle)} required dir="auto" maxLength={200} />}
+      </form.AppField>
+      {check('consent', intl.formatMessage(ap.consentField), intl.formatMessage(ap.consentHint))}
+      {check('membersOnly', intl.formatMessage(ap.membersOnlyField), intl.formatMessage(ap.membersOnlyHint))}
+      {check('receivesSubmissions', intl.formatMessage(ap.landsHereField), intl.formatMessage(ap.landsHereHint))}
     </FormDialog>
   )
 }
 
+/** A refused change in the form's terms: the server's field problems under their fields, or the sentence. */
+function refusalOf(out: { fields: Record<string, string>; refusal: string }): Refusal {
+  return Object.keys(out.fields).length ? { fields: out.fields } : out.refusal
+}
+
 type AddKind = 'ITEM' | 'BREAK' | 'STANDING'
+
+interface AddItemValues {
+  kind: AddKind
+  standingKind: (typeof STANDING_KINDS)[number]
+  title: string
+  sectionId: string
+  purpose: Purpose
+  minutes: string
+}
 
 /** Adds an item, a break, a standing item or a sub-item (flow O2's "+ Add item"). */
 function AddItemDialog({
@@ -875,40 +869,41 @@ function AddItemDialog({
   const where = useWhere()
   const parent = parentId ? locate(draft, parentId)?.siblings.find((i) => i.id === parentId) : undefined
   const receiving = draft.sections.find((s) => s.receivesSubmissions)
-  const [kind, setKind] = useState<AddKind>('ITEM')
-  const [standingKind, setStandingKind] = useState<(typeof STANDING_KINDS)[number]>('AOB')
-  const [title, setTitle] = useState('')
-  const [section, setSection] = useState(sectionId ?? receiving?.id ?? draft.sections[0]?.id ?? '')
-  const [purpose, setPurpose] = useState<Purpose>('INFORMATION')
-  const [minutes, setMinutes] = useState('')
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const form = useAppForm<AddItemValues>({
+    defaultValues: {
+      kind: 'ITEM',
+      standingKind: 'AOB',
+      title: '',
+      sectionId: sectionId ?? receiving?.id ?? draft.sections[0]?.id ?? '',
+      purpose: 'INFORMATION',
+      minutes: '',
+    },
+  })
+  const kind = useSelector(form.store, (s) => s.values.kind)
+  const kindId = useId()
+  const purposeId = useId()
   const kinds: AddKind[] = parent ? ['ITEM'] : ['ITEM', 'BREAK', 'STANDING']
   const used = new Set(
     draft.sections.flatMap((s) => s.items.flatMap((i) => [i, ...i.subItems])).map((i) => i.standingKind),
   )
+  /** The title the item gets: the break's own, the one typed, or the standing item's name. */
+  const shownTitle = (v: Pick<AddItemValues, 'kind' | 'title' | 'standingKind'>) =>
+    v.kind === 'BREAK'
+      ? intl.formatMessage(ap.breakTitle)
+      : v.title.trim() || (v.kind === 'STANDING' ? intl.formatMessage(standingLabels[v.standingKind]) : '')
 
-  const submit = async () => {
-    const shown =
-      kind === 'BREAK'
-        ? intl.formatMessage(ap.breakTitle)
-        : title.trim() || (kind === 'STANDING' ? intl.formatMessage(standingLabels[standingKind]) : '')
-    const missing: Record<string, string> = {}
-    if (!shown) missing.title = intl.formatMessage(ap.required)
-    if (minutes && (!/^\d+$/.test(minutes) || Number(minutes) > 600))
-      missing.minutes = intl.formatMessage(ap.minutesRange)
-    setErrors(missing)
-    if (Object.keys(missing).length) return undefined
+  const submit = async (values: AddItemValues): Promise<Refusal | undefined> => {
     const before = new Set(
       draft.sections.flatMap((s) => s.items.flatMap((i) => [i.id, ...i.subItems.map((x) => x.id)])),
     )
     const body: AgendaItemRequest = {
-      kind,
-      title: shown,
-      sectionId: parent ? null : section,
+      kind: values.kind,
+      title: shownTitle(values),
+      sectionId: parent ? null : values.sectionId,
       parentId: parent?.id ?? null,
-      ...(kind === 'STANDING' ? { standingKind } : {}),
-      ...(kind !== 'BREAK' ? { purpose } : {}),
-      minutes: parent || !minutes ? null : Number(minutes),
+      ...(values.kind === 'STANDING' ? { standingKind: values.standingKind } : {}),
+      ...(values.kind !== 'BREAK' ? { purpose: values.purpose } : {}),
+      minutes: parent || !values.minutes ? null : Number(values.minutes),
     }
     const out = await change((headers) =>
       addAgendaItem({
@@ -929,12 +924,12 @@ function AddItemDialog({
       onClose()
       return undefined
     }
-    setErrors(out.fields)
-    return Object.keys(out.fields).length ? undefined : out.refusal
+    return refusalOf(out)
   }
 
   return (
     <FormDialog
+      form={form}
       cancelLabel={intl.formatMessage(ap.cancel)}
       title={parent ? intl.formatMessage(apv.addSubItemTitle, { title: parent.title }) : intl.formatMessage(ap.addItem)}
       description={meeting.status === 'IN_PROGRESS' ? intl.formatMessage(ap.tabledHint) : undefined}
@@ -943,123 +938,128 @@ function AddItemDialog({
       onSubmit={submit}
     >
       {kinds.length > 1 ? (
-        <fieldset className="flex flex-col gap-1">
-          <legend className="mb-1 text-sm font-medium">{intl.formatMessage(ap.whatToAdd)}</legend>
-          {kinds.map((k) => (
-            <label key={k} className="flex min-h-11 items-center gap-2 text-sm">
-              <input
-                type="radio"
-                name="kind"
-                className="size-4 accent-primary"
-                checked={kind === k}
-                onChange={() => {
-                  setKind(k)
+        <form.AppField name="kind">
+          {(field) => (
+            <div className="flex flex-col gap-2">
+              <p id={kindId} className="text-sm font-medium">
+                {intl.formatMessage(ap.whatToAdd)}
+              </p>
+              <RadioGroup
+                aria-labelledby={kindId}
+                value={field.state.value}
+                onValueChange={(next) => {
+                  const k = kinds.find((x) => x === next)
+                  if (k) field.handleChange(k)
                 }}
-              />
-              {intl.formatMessage(ap[`kind${k}`])}
-            </label>
-          ))}
-        </fieldset>
+              >
+                {kinds.map((k) => (
+                  <Label key={k} className="font-normal">
+                    <RadioGroupItem value={k} />
+                    {intl.formatMessage(ap[`kind${k}`])}
+                  </Label>
+                ))}
+              </RadioGroup>
+            </div>
+          )}
+        </form.AppField>
       ) : null}
       {kind === 'STANDING' ? (
-        <Field label={intl.formatMessage(ap.standingKind)} required error={errors.standingKind}>
-          {(p) => (
-            <Select
-              {...p}
-              value={standingKind}
-              onChange={(e) => {
-                setStandingKind(e.target.value as typeof standingKind)
-              }}
-            >
-              {STANDING_KINDS.map((k) => (
-                <option key={k} value={k} disabled={used.has(k)}>
-                  {intl.formatMessage(standingLabels[k])}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-      ) : null}
-      {kind !== 'BREAK' ? (
-        <Field
-          label={intl.formatMessage(ap.itemTitle)}
-          required={kind !== 'STANDING'}
-          optionalLabel={intl.formatMessage(ap.optional)}
-          hint={kind === 'STANDING' ? intl.formatMessage(ap.standingTitleHint) : undefined}
-          error={errors.title}
-        >
-          {(p) => (
-            <Input
-              {...p}
-              dir="auto"
-              maxLength={300}
-              value={title}
-              onChange={(e) => {
-                setTitle(e.target.value)
-              }}
+        <form.AppField name="standingKind">
+          {(field) => (
+            <field.SelectField
+              label={intl.formatMessage(ap.standingKind)}
+              required
+              options={STANDING_KINDS.map((k) => ({
+                value: k,
+                label: intl.formatMessage(standingLabels[k]),
+                disabled: used.has(k),
+              }))}
             />
           )}
-        </Field>
-      ) : null}
-      {!parent ? (
-        <Field label={intl.formatMessage(ap.section)} required error={errors.sectionId}>
-          {(p) => (
-            <Select
-              {...p}
-              value={section}
-              onChange={(e) => {
-                setSection(e.target.value)
-              }}
-            >
-              {draft.sections.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.title}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
+        </form.AppField>
       ) : null}
       {kind !== 'BREAK' ? (
-        <Field label={intl.formatMessage(ap.purpose)} required>
-          {(p) => (
-            <Select
-              {...p}
-              value={purpose}
-              onChange={(e) => {
-                setPurpose(e.target.value as Purpose)
-              }}
-            >
-              {PURPOSES.map((x) => (
-                <option key={x} value={x}>
-                  {intl.formatMessage(purposeLabels[x])}
-                </option>
-              ))}
-            </Select>
+        <form.AppField
+          name="title"
+          validators={{
+            onDynamic: ({ value, fieldApi }) =>
+              shownTitle({ ...fieldApi.form.state.values, title: value }) ? undefined : intl.formatMessage(ap.required),
+          }}
+        >
+          {(field) => (
+            <field.TextField
+              label={intl.formatMessage(ap.itemTitle)}
+              required={kind !== 'STANDING'}
+              optionalLabel={intl.formatMessage(ap.optional)}
+              hint={kind === 'STANDING' ? intl.formatMessage(ap.standingTitleHint) : undefined}
+              dir="auto"
+              maxLength={300}
+            />
           )}
-        </Field>
+        </form.AppField>
       ) : null}
       {!parent ? (
-        <Field
-          label={intl.formatMessage(ap.minutes)}
-          optionalLabel={intl.formatMessage(ap.optional)}
-          error={errors.minutes}
+        <form.AppField name="sectionId">
+          {(field) => (
+            <field.ComboboxField
+              label={intl.formatMessage(ap.section)}
+              required
+              options={draft.sections.map((s) => ({ value: s.id, label: s.title }))}
+              searchLabel={intl.formatMessage(ap.searchSections)}
+              emptyText={intl.formatMessage(ap.noSectionsFound)}
+            />
+          )}
+        </form.AppField>
+      ) : null}
+      {kind !== 'BREAK' ? (
+        // Three fixed choices that stay in view: radios (redesign E02 T3, design §5).
+        <form.AppField name="purpose">
+          {(field) => (
+            <div className="flex flex-col gap-2">
+              <p id={purposeId} className="text-sm font-medium">
+                {intl.formatMessage(ap.purpose)}
+              </p>
+              <RadioGroup
+                aria-labelledby={purposeId}
+                aria-required
+                value={field.state.value}
+                onValueChange={(next) => {
+                  const x = PURPOSES.find((y) => y === next)
+                  if (x) field.handleChange(x)
+                }}
+                className="flex flex-wrap gap-x-6 gap-y-3"
+              >
+                {PURPOSES.map((x) => (
+                  <Label key={x} className="font-normal">
+                    <RadioGroupItem value={x} />
+                    {intl.formatMessage(purposeLabels[x])}
+                  </Label>
+                ))}
+              </RadioGroup>
+            </div>
+          )}
+        </form.AppField>
+      ) : null}
+      {!parent ? (
+        <form.AppField
+          name="minutes"
+          validators={{
+            onDynamic: ({ value }) =>
+              value && (!/^\d+$/.test(value) || Number(value) > 600) ? intl.formatMessage(ap.minutesRange) : undefined,
+          }}
         >
-          {(p) => (
-            <Input
-              {...p}
+          {(field) => (
+            <field.TextField
+              label={intl.formatMessage(ap.minutes)}
+              optionalLabel={intl.formatMessage(ap.optional)}
               type="number"
               inputMode="numeric"
               min={0}
               max={600}
               className="w-28"
-              value={minutes}
-              onChange={(e) => {
-                setMinutes(e.target.value)
-              }}
             />
           )}
-        </Field>
+        </form.AppField>
       ) : (
         <p className="text-sm text-muted-foreground">{intl.formatMessage(ap.subItemNoTime)}</p>
       )}

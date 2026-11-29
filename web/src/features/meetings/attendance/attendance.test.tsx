@@ -572,7 +572,7 @@ describe('The attendance register (Phase 4 E05 T8, flow X)', () => {
     await user.click(within(await rowOf('R. Das')).getByRole('button', { name: 'More for R. Das' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Correct an entry…' }))
     const dialog = await screen.findByRole('dialog', { name: 'Correct an entry for R. Das' })
-    expect(within(dialog).getByRole('combobox', { name: 'Entry' })).toHaveDisplayValue(
+    expect(within(dialog).getByRole('combobox', { name: 'Entry' })).toHaveTextContent(
       'Arrived in person at 10:40 AM, during item 3',
     )
     // The reason is required: nothing is sent without it, and focus goes to it.
@@ -587,7 +587,9 @@ describe('The attendance register (Phase 4 E05 T8, flow X)', () => {
     const time = within(dialog).getByLabelText('At')
     await user.clear(time)
     await user.type(time, '10:20')
-    await user.selectOptions(within(dialog).getByRole('combobox', { name: 'During item' }), 'i1')
+    // The item is a Combobox (redesign E02 T6c): open it, then choose.
+    await user.click(within(dialog).getByRole('combobox', { name: 'During item' }))
+    await user.click(await within(dialog).findByRole('option', { name: '1 Welcome and apologies' }))
     await user.click(within(dialog).getByRole('button', { name: 'Record the correction' }))
     await waitFor(() => {
       expect(sent).toHaveLength(2)
@@ -806,7 +808,8 @@ describe('The live quorum (Phase 4 E05 T8, flow Y)', () => {
     renderRoute('/meetings/m1')
     await user.click(await screen.findByRole('button', { name: 'Quorum by item…' }))
     const dialog = await screen.findByRole('dialog', { name: 'Quorum by item' })
-    await user.selectOptions(within(dialog).getByRole('combobox', { name: 'Item' }), 'i5')
+    await user.click(within(dialog).getByRole('combobox', { name: 'Item' }))
+    await user.click(await within(dialog).findByRole('option', { name: '5 Term loan, Delta Textiles' }))
     expect(await within(dialog).findByText('Quorum for item 5 Term loan, Delta Textiles')).toBeInTheDocument()
     expect(dialog).toHaveTextContent('Needed: 4 of 7.')
     expect(dialog).toHaveTextContent('Counted (2): Dr F. Karim (chair) and A. Rahman (alternate for Demo Director)')

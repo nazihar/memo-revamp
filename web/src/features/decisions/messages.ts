@@ -54,6 +54,10 @@ export const dm = defineMessages({
   },
   ratifies: { id: 'decisions.ratifies', defaultMessage: 'This decision ratifies (optional)' },
   ratifiesNone: { id: 'decisions.ratifies.none', defaultMessage: 'Nothing' },
+  searchMeetings: { id: 'decisions.searchMeetings', defaultMessage: 'Search meetings' },
+  noMeetingsFound: { id: 'decisions.noMeetingsFound', defaultMessage: 'No meetings found.' },
+  searchDecisions: { id: 'decisions.searchDecisions', defaultMessage: 'Search decisions' },
+  noDecisionsFound: { id: 'decisions.noDecisionsFound', defaultMessage: 'No decisions found.' },
   ratifiesHint: {
     id: 'decisions.ratifiesHint',
     defaultMessage:
@@ -381,7 +385,11 @@ export const dmv = defineMessages<{
 })
 
 /** Texts with the organisation's words for a committee. */
-export const dmt = defineMessages<Record<'referTo' | 'noCommittees', TermValues>>({
+export const dmt = defineMessages<
+  Record<'referTo' | 'noCommittees' | 'searchCommittees' | 'noCommitteesFound', TermValues>
+>({
   referTo: { id: 'decisions.referTo', defaultMessage: 'Referred to which {forum}?' },
   noCommittees: { id: 'decisions.noCommittees', defaultMessage: 'No other {forum} can take it.' },
+  searchCommittees: { id: 'decisions.searchCommittees', defaultMessage: 'Search {forums}' },
+  noCommitteesFound: { id: 'decisions.noCommitteesFound', defaultMessage: 'No {forums} found.' },
 })

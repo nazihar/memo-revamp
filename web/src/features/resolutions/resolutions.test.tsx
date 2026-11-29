@@ -168,7 +168,7 @@ describe('The resolution register (Phase 4 E06 T10, flow AC1)', () => {
     ).toBeInTheDocument()
     const table = screen.getByRole('table', { name: 'Board Risk Committee — Resolutions' })
     const [, ...rows] = within(table).getAllByRole('row')
-    expect(rows.map((r) => within(r).getByRole('rowheader').textContent)).toEqual([
+    expect(rows.map((r) => within(r).getAllByRole('cell')[0]?.textContent)).toEqual([
       'BRC/2026/016',
       'BRC/2026/015',
       'BRC/2026/014',
@@ -232,6 +232,15 @@ describe('The resolution register (Phase 4 E06 T10, flow AC1)', () => {
     )
     const dialog = await screen.findByRole('dialog', { name: 'Set the starting resolution number' })
     expect(within(dialog).getByLabelText(/^Numbering period/)).toHaveValue('2026')
+    // No number yet: said under the field, which takes focus; nothing is sent (redesign E02 T6c, the kit's form).
+    await user.click(within(dialog).getByRole('button', { name: 'Confirm with your authenticator' }))
+    const next = within(dialog).getByLabelText(/^The next number to give/)
+    expect(within(dialog).getByText('Give a whole number from 1.')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(next).toHaveFocus()
+    })
+    expect(next).toHaveAttribute('aria-invalid', 'true')
+    expect(sent).toEqual([])
     await user.type(within(dialog).getByLabelText(/^The next number to give/), '120')
     await user.click(within(dialog).getByRole('button', { name: 'Confirm with your authenticator' }))
     const stepUp = await screen.findByRole('dialog', { name: 'Confirm it is you' })

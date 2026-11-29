@@ -184,7 +184,6 @@ export function ActionPage({ actionId }: { actionId: string }) {
               <Button
                 key={b.key}
                 variant={b.primary ? 'default' : 'outline'}
-                className="min-h-11 text-base"
                 disabled={b.key === 'start' && starting}
                 onClick={() => {
                   press(b.key)
@@ -294,7 +293,7 @@ function Facts({ action: a }: { action: ActionResponse }) {
             to="/meetings/$meetingId"
             params={{ meetingId: source.meetingId }}
             aria-describedby={sourceId}
-            className="ms-3 inline-flex min-h-11 items-center text-base text-primary underline underline-offset-4"
+            className="ms-3 inline-flex items-center text-base text-primary underline underline-offset-4"
           >
             {intl.formatMessage(am.openSourceMeeting)}
           </Link>

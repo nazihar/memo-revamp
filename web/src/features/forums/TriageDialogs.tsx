@@ -1,5 +1,4 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
 import { useIntl, type MessageDescriptor } from 'react-intl'
 import { listForumsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import {
@@ -11,15 +10,16 @@ import {
   returnForumSubmission,
 } from '@/api/generated/sdk.gen'
 import type { SubmissionPolicy } from '@/api/generated/types.gen'
-import { Field } from '@/components/ui/field'
-import { Input, Select, Textarea } from '@/components/ui/form-controls'
+import { required, useAppForm, type Refusal } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
+import { Label } from '@/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { useToast } from '@/components/ui/toast-context'
 import { usePlaceOnAgenda } from '@/features/meetings/agenda/PlaceOnAgenda'
-import { useTerms } from '@/features/terms/terms'
 import type { Picked } from '@/features/org/PeoplePicker'
-import { FormDialog } from '@/components/ui/form-dialog'
-import { PickerField } from './MemberSheet'
-import { fm, fmv } from './messages'
+import { useTerms } from '@/features/terms/terms'
+import { FieldPicker } from './MemberSheet'
+import { fm, fmt, fmv } from './messages'
 import type { Submission } from './papers'
 import { pm } from './papers-messages'
 import { today } from './shared'
@@ -28,6 +28,16 @@ import { refreshPapers, triageFieldProblems, triageRefusal, type TriageAction } 
 
 type Purpose = Submission['purpose']
 const PURPOSES: Purpose[] = ['DECISION', 'DISCUSSION', 'INFORMATION']
+
+/** The triage dialogs' fields, named as the server names them so its field errors land under them. */
+interface TriageValues {
+  reason: string
+  targetDate: string
+  forumId: string
+  purpose: Purpose
+  resolutionSought: string
+  presenterId?: Picked
+}
 
 /** The paper's version as the server's ETag spells it; every triage call sends it (`If-Match`). */
 function ifMatch(s: Submission) {
@@ -56,29 +66,24 @@ export function TriageDialog({
   const toast = useToast()
   const queryClient = useQueryClient()
   const forums = useQuery({ ...listForumsOptions(), enabled: action === 'refer' })
-  const [reason, setReason] = useState('')
-  const [targetDate, setTargetDate] = useState(
-    action === 'accept' || action === 'cover' ? (submission.targetDate ?? '') : '',
-  )
-  const [forumId, setForumId] = useState('')
-  const [purpose, setPurpose] = useState<Purpose>(submission.purpose)
-  const [resolution, setResolution] = useState(submission.resolutionSought ?? '')
-  const [presenter, setPresenter] = useState<Picked | undefined>(
-    submission.presenter ? { id: submission.presenter.id, label: submission.presenter.name } : undefined,
-  )
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  // Redesign E02 T6c: the kit's forms.
+  const form = useAppForm<TriageValues>({
+    defaultValues: {
+      reason: '',
+      targetDate: action === 'accept' || action === 'cover' ? (submission.targetDate ?? '') : '',
+      forumId: '',
+      purpose: submission.purpose,
+      resolutionSought: submission.resolutionSought ?? '',
+      presenterId: submission.presenter ? { id: submission.presenter.id, label: submission.presenter.name } : undefined,
+    },
+  })
   // Flow O6 (E03 T7): Accept can also place the paper on the agenda of a coming meeting.
   const onAgenda = usePlaceOnAgenda(submission.forumId, action === 'accept')
 
   const needsReason = action === 'defer' || action === 'return' || action === 'decline' || action === 'refer'
   const path = { forumId: submission.forumId, id: submission.id }
 
-  const run = async (call: () => Promise<unknown>, done: MessageDescriptor): Promise<string | undefined> => {
-    const missing: Record<string, string> = {}
-    if (needsReason && !reason.trim()) missing.reason = intl.formatMessage(sm.required)
-    if (action === 'refer' && !forumId) missing.forumId = intl.formatMessage(fm.required)
-    setErrors(missing)
-    if (Object.keys(missing).length) return undefined
+  const run = async (call: () => Promise<unknown>, done: MessageDescriptor): Promise<Refusal | undefined> => {
     try {
       await call()
       await refreshPapers(queryClient)
@@ -87,8 +92,7 @@ export function TriageDialog({
       return undefined
     } catch (problem) {
       const fields = triageFieldProblems(intl, terms, problem)
-      setErrors(fields)
-      if (Object.keys(fields).length) return undefined
+      if (Object.keys(fields).length) return { fields }
       await refreshPapers(queryClient)
       return triageRefusal(intl, terms, problem)
     }
@@ -103,9 +107,10 @@ export function TriageDialog({
     return undefined
   }
 
-  const text = reason.trim()
-  const date = targetDate || null
-  const submit = (): Promise<string | undefined> => {
+  const submit = (v: TriageValues): Promise<Refusal | undefined> => {
+    const text = v.reason.trim()
+    const date = v.targetDate || null
+    const { forumId, purpose } = v
     switch (action) {
       case 'accept':
         if (onAgenda.chosen) return acceptAndPlace()
@@ -161,8 +166,8 @@ export function TriageDialog({
               headers: ifMatch(submission),
               body: {
                 purpose,
-                resolutionSought: resolution.trim() || null,
-                presenterId: presenter?.id ?? null,
+                resolutionSought: v.resolutionSought.trim() || null,
+                presenterId: v.presenterId?.id ?? null,
                 targetDate: date,
               },
               throwOnError: true,
@@ -204,6 +209,7 @@ export function TriageDialog({
 
   return (
     <FormDialog
+      form={form}
       title={titles[action]}
       description={
         <span className="flex flex-col gap-1">
@@ -220,119 +226,117 @@ export function TriageDialog({
     >
       {action === 'cover' ? (
         <>
-          <Field label={intl.formatMessage(sm.purpose)} required>
-            {(p) => (
-              <Select
-                {...p}
-                value={purpose}
-                onChange={(e) => {
-                  setPurpose(e.target.value as Purpose)
-                }}
-              >
-                {PURPOSES.map((x) => (
-                  <option key={x} value={x}>
-                    {intl.formatMessage(pm[x])}
-                  </option>
-                ))}
-              </Select>
+          {/* Three choices that stay in view: radios (redesign E02 T3, design §5). */}
+          <form.AppField name="purpose">
+            {(field) => (
+              <div className="flex flex-col gap-1.5">
+                <p id="cover-purpose-label" className="text-sm font-medium">
+                  {intl.formatMessage(sm.purpose)}
+                </p>
+                <RadioGroup
+                  aria-labelledby="cover-purpose-label"
+                  aria-required
+                  value={field.state.value}
+                  onValueChange={(value) => {
+                    field.handleChange(String(value) as Purpose)
+                  }}
+                  className="gap-3"
+                >
+                  {PURPOSES.map((x) => (
+                    <Label key={x} className="font-normal">
+                      <RadioGroupItem value={x} />
+                      {intl.formatMessage(pm[x])}
+                    </Label>
+                  ))}
+                </RadioGroup>
+              </div>
             )}
-          </Field>
-          <Field
-            label={intl.formatMessage(sm.resolutionSought)}
-            hint={intl.formatMessage(smt.resolutionHint, terms)}
-            optionalLabel={intl.formatMessage(fm.optional)}
-            error={errors.resolutionSought}
-          >
-            {(p) => (
-              <Textarea
-                {...p}
+          </form.AppField>
+          <form.AppField name="resolutionSought">
+            {(field) => (
+              <field.TextareaField
+                label={intl.formatMessage(sm.resolutionSought)}
+                hint={intl.formatMessage(smt.resolutionHint, terms)}
+                optionalLabel={intl.formatMessage(fm.optional)}
                 rows={3}
                 maxLength={2000}
-                value={resolution}
-                onChange={(e) => {
-                  setResolution(e.target.value)
-                }}
               />
             )}
-          </Field>
-          <PickerField
-            label={intl.formatMessage(sm.presenter)}
-            optional
-            kind="user"
-            value={presenter}
-            onChange={setPresenter}
-            error={errors.presenterId}
-          />
+          </form.AppField>
+          <form.AppField name="presenterId">
+            {(field) => (
+              <field.CustomField
+                label={intl.formatMessage(sm.presenter)}
+                optionalLabel={intl.formatMessage(fm.optional)}
+              >
+                {(p) => (
+                  <FieldPicker
+                    control={p}
+                    kind="user"
+                    value={field.state.value}
+                    onChange={(next) => {
+                      field.handleChange(next)
+                      field.handleBlur()
+                    }}
+                  />
+                )}
+              </field.CustomField>
+            )}
+          </form.AppField>
         </>
       ) : null}
       {action === 'refer' ? (
-        <Field label={intl.formatMessage(smt.referTo, terms)} required error={errors.forumId}>
-          {(p) => (
-            <Select
-              {...p}
-              value={forumId}
-              onChange={(e) => {
-                setForumId(e.target.value)
-              }}
-            >
-              <option value="">{intl.formatMessage(sm.choose)}</option>
-              {others.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {intl.formatMessage(fmv.nameWithCode, { name: f.name, code: f.code })}
-                </option>
-              ))}
-            </Select>
+        <form.AppField name="forumId" validators={{ onDynamic: required }}>
+          {(field) => (
+            <field.ComboboxField
+              label={intl.formatMessage(smt.referTo, terms)}
+              required
+              options={others.map((f) => ({
+                value: f.id,
+                label: intl.formatMessage(fmv.nameWithCode, { name: f.name, code: f.code }),
+              }))}
+              placeholder={intl.formatMessage(sm.choose)}
+              searchLabel={intl.formatMessage(fmt.search, terms)}
+              emptyText={intl.formatMessage(fmt.searchEmpty, terms)}
+            />
           )}
-        </Field>
+        </form.AppField>
       ) : null}
       {onAgenda.field}
       {(action === 'accept' && !onAgenda.chosen) || action === 'defer' || action === 'cover' ? (
-        <Field
-          label={intl.formatMessage(sm.targetDate)}
-          optionalLabel={intl.formatMessage(fm.optional)}
-          hint={
-            policy && action !== 'defer'
-              ? intl.formatMessage(smv.deadline, {
-                  days: policy.deadlineWorkingDays ?? 5,
-                  mode: policy.lateMode ?? 'CHAIR_APPROVAL',
-                })
-              : undefined
-          }
-          error={errors.targetDate}
-        >
-          {(p) => (
-            <Input
-              {...p}
-              type="date"
+        <form.AppField name="targetDate">
+          {(field) => (
+            <field.DateField
+              label={intl.formatMessage(sm.targetDate)}
+              optionalLabel={intl.formatMessage(fm.optional)}
+              hint={
+                policy && action !== 'defer'
+                  ? intl.formatMessage(smv.deadline, {
+                      days: policy.deadlineWorkingDays ?? 5,
+                      mode: policy.lateMode ?? 'CHAIR_APPROVAL',
+                    })
+                  : undefined
+              }
               min={today()}
-              className="w-48"
-              value={targetDate}
-              onChange={(e) => {
-                setTargetDate(e.target.value)
-              }}
             />
           )}
-        </Field>
+        </form.AppField>
       ) : null}
       {needsReason ? (
-        <Field
-          label={intl.formatMessage(sm.reason)}
-          hint={intl.formatMessage(action === 'return' ? sm.returnHint : sm.reasonHint)}
-          required
-          error={errors.reason}
+        <form.AppField
+          name="reason"
+          validators={{ onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(sm.required)) }}
         >
-          {(p) => (
-            <Textarea
-              {...p}
+          {(field) => (
+            <field.TextareaField
+              label={intl.formatMessage(sm.reason)}
+              hint={intl.formatMessage(action === 'return' ? sm.returnHint : sm.reasonHint)}
+              required
               rows={3}
               maxLength={2000}
-              value={reason}
-              onChange={(e) => {
-                setReason(e.target.value)
-              }}
             />
           )}
-        </Field>
+        </form.AppField>
       ) : null}
     </FormDialog>
   )

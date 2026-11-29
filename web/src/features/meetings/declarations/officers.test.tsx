@@ -463,14 +463,20 @@ describe('managing declarations (Phase 4 E04 T7, flow T)', () => {
     expect(sent).toEqual([])
 
     // The items: the draft's items and submissions the secretary is not recused from, not a break.
-    const items = within(within(sheet).getByRole('combobox', { name: 'Item' })).getAllByRole('option')
-    expect(items.map((o) => o.textContent)).toEqual([
-      'Choose the item',
-      '5 Term loan, Delta Textiles',
-      '7 Liquidity stress results',
-    ])
-    await user.selectOptions(member, 'u3')
-    await user.selectOptions(within(sheet).getByRole('combobox', { name: 'Item' }), 'i5')
+    // Member and Item are Comboboxes (redesign E02 T6c): open, then choose.
+    const item = within(sheet).getByRole('combobox', { name: 'Item' })
+    expect(item).toHaveTextContent('Choose the item')
+    await user.click(item)
+    await waitFor(() => {
+      expect(
+        within(sheet)
+          .getAllByRole('option')
+          .map((o) => o.textContent),
+      ).toEqual(['5 Term loan, Delta Textiles', '7 Liquidity stress results'])
+    })
+    await user.click(within(sheet).getByRole('option', { name: '5 Term loan, Delta Textiles' }))
+    await user.click(member)
+    await user.click(await within(sheet).findByRole('option', { name: 'R. Khan' }))
     await user.click(within(sheet).getByRole('textbox', { name: 'Their interest' }))
     await user.keyboard('Owns shares in Delta Textiles.')
     await user.click(within(sheet).getByRole('radio', { name: 'By email' }))

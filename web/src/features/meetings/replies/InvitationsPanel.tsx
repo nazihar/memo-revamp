@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import { Ellipsis, Send } from 'lucide-react'
+import { Send } from 'lucide-react'
 import { useState } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import { getMeetingInvitationsOptions, getMeetingRsvpsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { InviteeResponse, MeetingResponse, ReplyResponse } from '@/api/generated/types.gen'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
 import { useSession } from '@/features/auth/session'
 import { ForecastLines } from '@/features/meetings/attendance/ForecastLines'
 import { rm, rmv } from './messages'
@@ -128,7 +128,6 @@ export function InvitationsPanel({ meeting: m }: { meeting: MeetingResponse }) {
         {data.canResend ? (
           <Button
             variant="outline"
-            className="min-h-11"
             onClick={() => {
               setResending({})
             }}
@@ -219,37 +218,26 @@ export function InvitationsPanel({ meeting: m }: { meeting: MeetingResponse }) {
                     <td className="py-3 pe-3">{invitationWords(intl, p)}</td>
                     <td className="py-3 text-end">
                       {record || resend ? (
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              aria-label={intl.formatMessage(rmv.actionsFor, { name: p.name })}
+                        <ResponsiveMenu label={intl.formatMessage(rmv.actionsFor, { name: p.name })}>
+                          {record ? (
+                            <ResponsiveMenuItem
+                              onSelect={() => {
+                                setRecording(record)
+                              }}
                             >
-                              <Ellipsis aria-hidden="true" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            {record ? (
-                              <DropdownMenuItem
-                                onSelect={() => {
-                                  setRecording(record)
-                                }}
-                              >
-                                {intl.formatMessage(rm.record)}
-                              </DropdownMenuItem>
-                            ) : null}
-                            {resend ? (
-                              <DropdownMenuItem
-                                onSelect={() => {
-                                  setResending({ only: p })
-                                }}
-                              >
-                                {intl.formatMessage(rm.resendPerson)}
-                              </DropdownMenuItem>
-                            ) : null}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                              {intl.formatMessage(rm.record)}
+                            </ResponsiveMenuItem>
+                          ) : null}
+                          {resend ? (
+                            <ResponsiveMenuItem
+                              onSelect={() => {
+                                setResending({ only: p })
+                              }}
+                            >
+                              {intl.formatMessage(rm.resendPerson)}
+                            </ResponsiveMenuItem>
+                          ) : null}
+                        </ResponsiveMenu>
                       ) : null}
                     </td>
                   </tr>

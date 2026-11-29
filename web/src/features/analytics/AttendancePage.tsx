@@ -112,7 +112,7 @@ function ExportButton({ forumId, period }: { forumId: string; period: PeriodSear
     }
   }
   return (
-    <Button className="min-h-11" disabled={busy} onClick={() => void download()}>
+    <Button disabled={busy} onClick={() => void download()}>
       <FileSpreadsheet aria-hidden="true" />
       {intl.formatMessage(am.export)}
     </Button>
@@ -285,7 +285,7 @@ function SortHeader({
         type="button"
         title={sortLabel}
         onClick={onSort}
-        className="inline-flex min-h-10 items-center gap-1.5 rounded-md px-2 hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+        className="inline-flex min-h-8 items-center gap-1.5 rounded-md px-2 hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring touch:min-h-11"
       >
         {label}
         <Icon aria-hidden="true" className={`size-4 ${active ? '' : 'text-muted-foreground'}`} />

@@ -18,7 +18,7 @@ export function AgendaLink({ meetingId }: { meetingId: string }) {
   return (
     <div className="flex flex-col gap-1">
       <div>
-        <Button asChild variant="outline" className="min-h-11">
+        <Button asChild variant="outline" size="room">
           <Link to="/meetings/$meetingId/agenda" params={{ meetingId }}>
             <ListOrdered aria-hidden="true" />
             {intl.formatMessage(messages.open)}

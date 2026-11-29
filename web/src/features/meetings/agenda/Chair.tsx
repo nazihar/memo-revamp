@@ -1,11 +1,13 @@
 import { CircleCheck, Clock } from 'lucide-react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { agreeAgenda, commentOnAgenda, decideLateItem, decideLatePaper } from '@/api/generated/sdk.gen'
 import { Button } from '@/components/ui/button'
 import { AlertDialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Textarea } from '@/components/ui/form-controls'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Textarea } from '@/components/ui/textarea'
+import { useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { waitingForChair, type Waiting } from './draft'
@@ -71,20 +73,16 @@ export function ChairAgreementLine() {
 function RecordAgreementDialog({ onClose }: { onClose: () => void }) {
   const intl = useIntl()
   const { meeting, change, announce } = useAgenda()
-  const [note, setNote] = useState('')
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const form = useAppForm({ defaultValues: { note: '' } })
   return (
     <FormDialog
+      form={form}
       title={intl.formatMessage(ap.recordAgreementTitle)}
       description={intl.formatMessage(ap.recordAgreementLead)}
       submitLabel={intl.formatMessage(ap.recordAgreementSubmit)}
       cancelLabel={intl.formatMessage(ap.cancel)}
       onClose={onClose}
-      onSubmit={async () => {
-        if (!note.trim()) {
-          setErrors({ note: intl.formatMessage(ap.howGiven) })
-          return undefined
-        }
+      onSubmit={async ({ note }) => {
         const out = await change((headers) =>
           agreeAgenda({
             path: { meetingId: meeting.id },
@@ -98,29 +96,24 @@ function RecordAgreementDialog({ onClose }: { onClose: () => void }) {
           onClose()
           return undefined
         }
-        setErrors(out.fields)
-        return Object.keys(out.fields).length ? undefined : out.refusal
+        return Object.keys(out.fields).length ? { fields: out.fields } : out.refusal
       }}
     >
-      <Field
-        label={intl.formatMessage(ap.howGivenField)}
-        hint={intl.formatMessage(ap.howGivenHint)}
-        required
-        error={errors.note}
+      <form.AppField
+        name="note"
+        validators={{ onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(ap.howGiven)) }}
       >
-        {(p) => (
-          <Textarea
-            {...p}
+        {(field) => (
+          <field.TextareaField
+            label={intl.formatMessage(ap.howGivenField)}
+            hint={intl.formatMessage(ap.howGivenHint)}
+            required
             dir="auto"
             rows={2}
             maxLength={500}
-            value={note}
-            onChange={(e) => {
-              setNote(e.target.value)
-            }}
           />
         )}
-      </Field>
+      </form.AppField>
     </FormDialog>
   )
 }
@@ -391,65 +384,65 @@ function RecordAnswerDialog({
   onClose: () => void
 }) {
   const intl = useIntl()
-  const [agree, setAgree] = useState(true)
-  const [note, setNote] = useState('')
-  const [error, setError] = useState<string>()
+  const form = useAppForm({ defaultValues: { agree: true, note: '' } })
+  const answerId = useId()
   return (
     <FormDialog
+      form={form}
       title={intl.formatMessage(apv.recordAnswerTitle, { title })}
       description={intl.formatMessage(ap.recordAnswerLead)}
       submitLabel={intl.formatMessage(ap.recordAnswerSubmit)}
       cancelLabel={intl.formatMessage(ap.cancel)}
       onClose={onClose}
-      onSubmit={async () => {
-        if (!note.trim()) {
-          setError(intl.formatMessage(ap.howGiven))
-          return undefined
-        }
+      onSubmit={async ({ agree, note }) => {
         const refused = await onDecide(agree, true, note.trim())
         if (!refused) onClose()
         return refused
       }}
     >
-      <fieldset className="flex flex-col gap-1">
-        <legend className="mb-1 text-sm font-medium">{intl.formatMessage(ap.chairAnswer)}</legend>
-        {[true, false].map((value) => (
-          <label key={String(value)} className="flex min-h-11 items-start gap-2 text-sm">
-            <input
-              type="radio"
-              name="answer"
-              className="mt-1 size-4 accent-primary"
-              checked={agree === value}
-              onChange={() => {
-                setAgree(value)
+      <form.AppField name="agree">
+        {(field) => (
+          <div className="flex flex-col gap-2">
+            <p id={answerId} className="text-sm font-medium">
+              {intl.formatMessage(ap.chairAnswer)}
+            </p>
+            <RadioGroup
+              aria-labelledby={answerId}
+              value={field.state.value ? 'agree' : 'decline'}
+              onValueChange={(next) => {
+                field.handleChange(next === 'agree')
               }}
-            />
-            <span className="flex flex-col">
-              <span className="font-medium">{intl.formatMessage(value ? ap.agreeInclude : ap.notThisMeeting)}</span>
-              {!value ? <span className="text-muted-foreground">{declineText}</span> : null}
-            </span>
-          </label>
-        ))}
-      </fieldset>
-      <Field
-        label={intl.formatMessage(ap.howGivenField)}
-        hint={intl.formatMessage(ap.howGivenHint)}
-        required
-        error={error}
+            >
+              {[true, false].map((value) => (
+                <label key={String(value)} className="flex items-start gap-2 py-1 text-sm">
+                  <RadioGroupItem value={value ? 'agree' : 'decline'} className="mt-0.5" />
+                  <span className="flex flex-col">
+                    <span className="font-medium">
+                      {intl.formatMessage(value ? ap.agreeInclude : ap.notThisMeeting)}
+                    </span>
+                    {!value ? <span className="text-muted-foreground">{declineText}</span> : null}
+                  </span>
+                </label>
+              ))}
+            </RadioGroup>
+          </div>
+        )}
+      </form.AppField>
+      <form.AppField
+        name="note"
+        validators={{ onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(ap.howGiven)) }}
       >
-        {(p) => (
-          <Textarea
-            {...p}
+        {(field) => (
+          <field.TextareaField
+            label={intl.formatMessage(ap.howGivenField)}
+            hint={intl.formatMessage(ap.howGivenHint)}
+            required
             dir="auto"
             rows={2}
             maxLength={500}
-            value={note}
-            onChange={(e) => {
-              setNote(e.target.value)
-            }}
           />
         )}
-      </Field>
+      </form.AppField>
     </FormDialog>
   )
 }

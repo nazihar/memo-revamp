@@ -1,5 +1,6 @@
+import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
-import { useId, useState, type SyntheticEvent } from 'react'
+import { useId, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { getForumActionsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import {
@@ -16,17 +17,17 @@ import {
 } from '@/api/generated/sdk.gen'
 import type { ActionResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
-import { Field } from '@/components/ui/field'
-import { Input, Select, Textarea } from '@/components/ui/form-controls'
+import { useAppForm } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { useTerms } from '@/features/terms/terms'
 import { confidenceWord, day, ownerWords, type CancelKind, type Confidence, type How } from '../words'
 import { ActionForm, Warnings } from './ActionForm'
-import { Choice, OfficerFrame } from './Frame'
+import { Choice, ChoiceGroup } from './Frame'
+import { problemOf, useActionSend } from './send'
 import { ao } from './messages'
 import { ownerChoice, ownerInput, type OwnerChoice } from './owner'
 import { OwnerPicker } from './OwnerPicker'
 import { officerRefusal } from './problems'
-import { useSend } from './send'
 import { ifMatch, ownerUserId, todayIso } from './shared'
 
 type Kind = 'edit' | 'issue' | 'discard' | 'decideDue' | 'owner' | 'colour' | 'cancel' | 'reopen' | 'hold' | 'behalf'
@@ -114,7 +115,6 @@ export function OfficerActions({
             <Button
               key={b.key}
               variant={b.key === 'issue' ? 'default' : 'outline'}
-              className="min-h-11 text-base"
               disabled={Boolean(busy) || (b.key === 'clear' && clearing)}
               onClick={() => {
                 if (b.key === 'clear') void clear()
@@ -165,346 +165,264 @@ interface DialogProps {
   onStale: () => void
 }
 
-function ReasonField({
-  label,
-  value,
-  onChange,
-  error,
-  required = true,
-  hint,
-  name = 'reason',
-}: {
-  label: string
-  value: string
-  onChange: (v: string) => void
-  error?: string | undefined
-  required?: boolean
-  hint?: string
-  name?: string
-}) {
-  const intl = useIntl()
-  return (
-    <Field
-      label={label}
-      required={required}
-      optionalLabel={intl.formatMessage(ao.optional)}
-      error={error}
-      {...(hint ? { hint } : {})}
-    >
-      {(p) => (
-        <Textarea
-          {...p}
-          data-field={name}
-          rows={3}
-          maxLength={REASON_MAX}
-          value={value}
-          className="text-base"
-          onChange={(e) => {
-            onChange(e.target.value)
-          }}
-        />
-      )}
-    </Field>
-  )
-}
-
-function DateField({
-  label,
-  value,
-  onChange,
-  error,
-  hint,
-  required = true,
-  name,
-}: {
-  label: string
-  value: string
-  onChange: (v: string) => void
-  error?: string | undefined
-  hint?: string
-  required?: boolean
-  name: string
-}) {
-  const intl = useIntl()
-  return (
-    <Field
-      label={label}
-      required={required}
-      optionalLabel={intl.formatMessage(ao.optional)}
-      error={error}
-      {...(hint ? { hint } : {})}
-    >
-      {(p) => (
-        <Input
-          {...p}
-          data-field={name}
-          type="date"
-          min={todayIso()}
-          className="min-h-11 w-fit text-base"
-          value={value}
-          onChange={(e) => {
-            onChange(e.target.value)
-          }}
-        />
-      )}
-    </Field>
-  )
+/** The officers' form checks (design §3 words): a blank text, or no choice, says [message]. */
+function needs(message: string) {
+  return ({ value }: { value: unknown }) =>
+    value === undefined || value === null || (typeof value === 'string' && value.trim() === '') ? message : undefined
 }
 
 /** Send a draft to its owner: it gets its reference; the owner is told by email, without its title. */
 function IssueDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
-  const s = useSend(onStale)
-  const submit = (e: SyntheticEvent) => {
-    e.preventDefault()
-    void s.send(['owner', 'dueDate', 'contributors'], async (headers) => {
-      const next = await issueAction({
-        path: { actionId: a.id },
-        headers: { ...headers, ...ifMatch(a) },
-        throwOnError: true,
-      })
-      onDone(next.data, s.intl.formatMessage(ao.issued, { reference: next.data.reference ?? '' }))
-    })
-  }
+  const s = useActionSend({ onStale })
+  const { intl } = s
   return (
-    <OfficerFrame
-      title={s.intl.formatMessage(ao.issueTitle)}
-      description={s.intl.formatMessage(ao.issueExplain, { owner: ownerWords(s.intl, a.owner) ?? '' })}
-      busy={s.busy}
-      submit={s.intl.formatMessage(ao.issueSend)}
-      errors={{}}
-      refusal={s.refusal ?? (Object.values(s.errors).join(' ') || undefined)}
+    <FormDialog
+      title={intl.formatMessage(ao.issueTitle)}
+      description={intl.formatMessage(ao.issueExplain, { owner: ownerWords(intl, a.owner) ?? '' })}
+      submitLabel={intl.formatMessage(ao.issueSend)}
       onClose={onClose}
-      onSubmit={submit}
+      // The owner, the date and the people involved are not on this dialog: their problems are said in the alert.
+      onSubmit={() =>
+        s.run(['owner', 'dueDate', 'contributors'], async (headers) => {
+          const next = await issueAction({
+            path: { actionId: a.id },
+            headers: { ...headers, ...ifMatch(a) },
+            throwOnError: true,
+          })
+          onDone(next.data, intl.formatMessage(ao.issued, { reference: next.data.reference ?? '' }))
+        })
+      }
     >
       <p className="text-base font-medium">{a.title}</p>
-    </OfficerFrame>
+    </FormDialog>
   )
 }
 
 /** Discard a draft: kept, never numbered. */
 function DiscardDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
-  const s = useSend(onStale)
-  const [reason, setReason] = useState('')
-  const submit = (e: SyntheticEvent) => {
-    e.preventDefault()
-    void s.send(['reason'], async (headers) => {
-      const next = await discardAction({
-        path: { actionId: a.id },
-        headers: { ...headers, ...ifMatch(a) },
-        body: reason.trim() ? { reason: reason.trim() } : {},
-        throwOnError: true,
-      })
-      onDone(next.data, s.intl.formatMessage(ao.discarded))
-    })
-  }
+  const s = useActionSend({ onStale })
+  const { intl } = s
+  const form = useAppForm({ defaultValues: { reason: '' } })
   return (
-    <OfficerFrame
+    <FormDialog
+      form={form}
       destructive
-      title={s.intl.formatMessage(ao.discardTitle)}
-      description={s.intl.formatMessage(ao.discardExplain)}
-      busy={s.busy}
-      submit={s.intl.formatMessage(ao.discard)}
-      errors={s.errors}
-      refusal={s.refusal}
+      title={intl.formatMessage(ao.discardTitle)}
+      description={intl.formatMessage(ao.discardExplain)}
+      submitLabel={intl.formatMessage(ao.discard)}
       onClose={onClose}
-      onSubmit={submit}
+      onSubmit={(value) =>
+        s.run(['reason'], async (headers) => {
+          const next = await discardAction({
+            path: { actionId: a.id },
+            headers: { ...headers, ...ifMatch(a) },
+            body: value.reason.trim() ? { reason: value.reason.trim() } : {},
+            throwOnError: true,
+          })
+          onDone(next.data, intl.formatMessage(ao.discarded))
+        })
+      }
     >
-      <ReasonField
-        label={s.intl.formatMessage(ao.discardWhy)}
-        value={reason}
-        onChange={setReason}
-        error={s.errors.reason}
-        required={false}
-      />
-    </OfficerFrame>
+      <form.AppField name="reason">
+        {(field) => (
+          <field.TextareaField
+            label={intl.formatMessage(ao.discardWhy)}
+            optionalLabel={intl.formatMessage(ao.optional)}
+            rows={3}
+            maxLength={REASON_MAX}
+          />
+        )}
+      </form.AppField>
+    </FormDialog>
   )
 }
 
 /** Answer the owner's request for a new date (design §1.7): agree or decline, with a note for the owner. */
 function DecideDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
-  const s = useSend(onStale)
-  const [decision, setDecision] = useState<'AGREE' | 'DECLINE'>('AGREE')
-  const [note, setNote] = useState('')
+  const s = useActionSend({ onStale })
+  const { intl } = s
+  const form = useAppForm<{ decision: 'AGREE' | 'DECLINE'; note: string }>({
+    defaultValues: { decision: 'AGREE', note: '' },
+  })
   const request = a.pendingRequest
   if (!request) return null
-  const submit = (e: SyntheticEvent) => {
-    e.preventDefault()
-    void s.send(['decision', 'note'], async (headers) => {
-      const next = await decideActionDue({
-        path: { actionId: a.id, requestId: request.id },
-        headers: { ...headers, ...ifMatch(a) },
-        body: { decision, ...(note.trim() ? { note: note.trim() } : {}) },
-        throwOnError: true,
-      })
-      onDone(next.data, s.intl.formatMessage(decision === 'AGREE' ? ao.agreed : ao.declined))
-    })
-  }
   return (
-    <OfficerFrame
-      title={s.intl.formatMessage(ao.decideTitle)}
-      busy={s.busy}
-      submit={s.intl.formatMessage(ao.decideSend)}
-      errors={s.errors}
-      refusal={s.refusal}
+    <FormDialog
+      form={form}
+      title={intl.formatMessage(ao.decideTitle)}
+      submitLabel={intl.formatMessage(ao.decideSend)}
       onClose={onClose}
-      onSubmit={submit}
+      onSubmit={(value) =>
+        s.run(['decision', 'note'], async (headers) => {
+          const next = await decideActionDue({
+            path: { actionId: a.id, requestId: request.id },
+            headers: { ...headers, ...ifMatch(a) },
+            body: { decision: value.decision, ...(value.note.trim() ? { note: value.note.trim() } : {}) },
+            throwOnError: true,
+          })
+          onDone(next.data, intl.formatMessage(value.decision === 'AGREE' ? ao.agreed : ao.declined))
+        })
+      }
     >
       <p className="text-base">
-        {s.intl.formatMessage(ao.decideAsked, {
+        {intl.formatMessage(ao.decideAsked, {
           name: request.requestedBy.name,
-          date: day(s.intl, request.newDate),
-          current: a.dueDate ? day(s.intl, a.dueDate) : '',
+          date: day(intl, request.newDate),
+          current: a.dueDate ? day(intl, a.dueDate) : '',
           reason: request.reason,
         })}
       </p>
-      <fieldset data-field="decision" className="flex flex-col gap-2">
-        <legend className="sr-only">{s.intl.formatMessage(ao.decideTitle)}</legend>
-        <Choice
-          name="due-decision"
-          checked={decision === 'AGREE'}
-          onSelect={() => {
-            setDecision('AGREE')
-          }}
-        >
-          {s.intl.formatMessage(ao.decideAgree)}
-        </Choice>
-        <Choice
-          name="due-decision"
-          checked={decision === 'DECLINE'}
-          onSelect={() => {
-            setDecision('DECLINE')
-          }}
-        >
-          {s.intl.formatMessage(ao.decideDecline)}
-        </Choice>
-      </fieldset>
-      <ReasonField
-        label={s.intl.formatMessage(ao.decideNote)}
-        name="note"
-        value={note}
-        onChange={setNote}
-        error={s.errors.note}
-        required={false}
-      />
-    </OfficerFrame>
+      <form.AppField name="decision">
+        {(field) => (
+          <ChoiceGroup
+            label={intl.formatMessage(ao.decideTitle)}
+            labelClassName="sr-only"
+            value={field.state.value}
+            onValueChange={(next) => {
+              field.handleChange(next)
+            }}
+            error={problemOf(intl, field.state.meta.errors)}
+          >
+            <Choice value="AGREE">{intl.formatMessage(ao.decideAgree)}</Choice>
+            <Choice value="DECLINE">{intl.formatMessage(ao.decideDecline)}</Choice>
+          </ChoiceGroup>
+        )}
+      </form.AppField>
+      <form.AppField name="note">
+        {(field) => (
+          <field.TextareaField
+            label={intl.formatMessage(ao.decideNote)}
+            optionalLabel={intl.formatMessage(ao.optional)}
+            rows={3}
+            maxLength={REASON_MAX}
+          />
+        )}
+      </form.AppField>
+    </FormDialog>
   )
 }
 
 /** Change the owner (design §1.3): a person or a position, with a reason; both are told. */
 function OwnerDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
-  const s = useSend(onStale)
-  const [owner, setOwner] = useState<OwnerChoice>({ kind: ownerChoice(a.owner).kind })
-  const [reason, setReason] = useState('')
-  const submit = (e: SyntheticEvent) => {
-    e.preventDefault()
-    const missing: Record<string, string> = {}
-    if (!owner.picked) missing.owner = s.intl.formatMessage(ao.fieldRequiredOwner)
-    if (!reason.trim()) missing.reason = s.intl.formatMessage(ao.fieldRequiredReason)
-    if (Object.keys(missing).length) {
-      s.setErrors(missing)
-      return
-    }
-    void s.send(['owner', 'reason'], async (headers) => {
-      const next = await changeActionOwner({
-        path: { actionId: a.id },
-        headers: { ...headers, ...ifMatch(a) },
-        body: { owner: ownerInput(owner) ?? null, reason: reason.trim() },
-        throwOnError: true,
-      })
-      onDone(next.data, s.intl.formatMessage(ao.ownerChanged))
-    })
-  }
+  const s = useActionSend({ onStale })
+  const { intl } = s
+  const form = useAppForm<{ owner: OwnerChoice; reason: string }>({
+    defaultValues: { owner: { kind: ownerChoice(a.owner).kind }, reason: '' },
+  })
   return (
-    <OfficerFrame
-      title={s.intl.formatMessage(ao.ownerTitle)}
-      description={s.intl.formatMessage(ao.ownerExplain)}
-      busy={s.busy}
-      submit={s.intl.formatMessage(ao.ownerSend)}
-      errors={s.errors}
-      refusal={s.refusal}
+    <FormDialog
+      form={form}
+      title={intl.formatMessage(ao.ownerTitle)}
+      description={intl.formatMessage(ao.ownerExplain)}
+      submitLabel={intl.formatMessage(ao.ownerSend)}
       onClose={onClose}
-      onSubmit={submit}
+      onSubmit={(value) =>
+        s.run(['owner', 'reason'], async (headers) => {
+          const next = await changeActionOwner({
+            path: { actionId: a.id },
+            headers: { ...headers, ...ifMatch(a) },
+            body: { owner: ownerInput(value.owner) ?? null, reason: value.reason.trim() },
+            throwOnError: true,
+          })
+          onDone(next.data, intl.formatMessage(ao.ownerChanged))
+        })
+      }
     >
-      <p className="text-sm">{s.intl.formatMessage(ao.ownerNow, { owner: ownerWords(s.intl, a.owner) ?? '' })}</p>
-      <OwnerPicker value={owner} onChange={setOwner} error={s.errors.owner} name="newOwner" />
-      <ReasonField
-        label={s.intl.formatMessage(ao.reason)}
-        value={reason}
-        onChange={setReason}
-        error={s.errors.reason}
-      />
-    </OfficerFrame>
+      <p className="text-sm">{intl.formatMessage(ao.ownerNow, { owner: ownerWords(intl, a.owner) ?? '' })}</p>
+      <form.AppField
+        name="owner"
+        validators={{
+          onDynamic: ({ value }) => (value.picked ? undefined : intl.formatMessage(ao.fieldRequiredOwner)),
+        }}
+      >
+        {(field) => (
+          <OwnerPicker
+            value={field.state.value}
+            onChange={(next) => {
+              field.handleChange(next)
+            }}
+            error={problemOf(intl, field.state.meta.errors)}
+            name="newOwner"
+          />
+        )}
+      </form.AppField>
+      <form.AppField name="reason" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredReason)) }}>
+        {(field) => (
+          <field.TextareaField label={intl.formatMessage(ao.reason)} required rows={3} maxLength={REASON_MAX} />
+        )}
+      </form.AppField>
+    </FormDialog>
   )
 }
 
 /** Set the colour by hand (design §1.5): red, amber or green, why, and until when (else until the next update). */
 function ColourDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
-  const s = useSend(onStale)
-  const [rag, setRag] = useState<'RED' | 'AMBER' | 'GREEN' | undefined>(a.rag.override?.rag as 'RED' | undefined)
-  const [reason, setReason] = useState('')
-  const [until, setUntil] = useState('')
-  const submit = (e: SyntheticEvent) => {
-    e.preventDefault()
-    const missing: Record<string, string> = {}
-    if (!rag) missing.rag = s.intl.formatMessage(ao.fieldRequiredRag)
-    if (!reason.trim()) missing.reason = s.intl.formatMessage(ao.fieldRequiredReason)
-    if (Object.keys(missing).length) {
-      s.setErrors(missing)
-      return
-    }
-    void s.send(['rag', 'reason', 'until'], async (headers) => {
-      const next = await overrideActionRag({
-        path: { actionId: a.id },
-        headers: { ...headers, ...ifMatch(a) },
-        body: { rag: rag ?? 'RED', reason: reason.trim(), ...(until ? { until } : {}) },
-        throwOnError: true,
-      })
-      onDone(next.data, s.intl.formatMessage(ao.colourSet))
-    })
-  }
+  const s = useActionSend({ onStale })
+  const { intl } = s
+  const form = useAppForm({
+    defaultValues: {
+      rag: (a.rag.override?.rag ?? '') as 'RED' | 'AMBER' | 'GREEN' | '',
+      reason: '',
+      until: '',
+    },
+  })
   return (
-    <OfficerFrame
-      title={s.intl.formatMessage(ao.colourTitle)}
-      description={s.intl.formatMessage(ao.colourExplain)}
-      busy={s.busy}
-      submit={s.intl.formatMessage(ao.colourSend)}
-      errors={s.errors}
-      refusal={s.refusal}
+    <FormDialog
+      form={form}
+      title={intl.formatMessage(ao.colourTitle)}
+      description={intl.formatMessage(ao.colourExplain)}
+      submitLabel={intl.formatMessage(ao.colourSend)}
       onClose={onClose}
-      onSubmit={submit}
+      onSubmit={(value) =>
+        s.run(['rag', 'reason', 'until'], async (headers) => {
+          const next = await overrideActionRag({
+            path: { actionId: a.id },
+            headers: { ...headers, ...ifMatch(a) },
+            body: {
+              rag: value.rag || 'RED',
+              reason: value.reason.trim(),
+              ...(value.until ? { until: value.until } : {}),
+            },
+            throwOnError: true,
+          })
+          onDone(next.data, intl.formatMessage(ao.colourSet))
+        })
+      }
     >
-      <fieldset data-field="rag" className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">{s.intl.formatMessage(ao.colourChoice)}</legend>
-        {(['RED', 'AMBER', 'GREEN'] as const).map((c) => (
-          <Choice
-            key={c}
-            name="rag"
-            checked={rag === c}
-            onSelect={() => {
-              setRag(c)
+      <form.AppField name="rag" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredRag)) }}>
+        {(field) => (
+          <ChoiceGroup
+            label={intl.formatMessage(ao.colourChoice)}
+            value={field.state.value || undefined}
+            onValueChange={(next) => {
+              field.handleChange(next)
             }}
+            error={problemOf(intl, field.state.meta.errors)}
           >
-            {s.intl.formatMessage(ao[`colour${c}`])}
-          </Choice>
-        ))}
-        {s.errors.rag ? <p className="text-xs font-medium text-destructive">{s.errors.rag}</p> : null}
-      </fieldset>
-      <ReasonField
-        label={s.intl.formatMessage(ao.reason)}
-        value={reason}
-        onChange={setReason}
-        error={s.errors.reason}
-      />
-      <DateField
-        name="until"
-        label={s.intl.formatMessage(ao.colourUntil)}
-        hint={s.intl.formatMessage(ao.colourUntilHint)}
-        value={until}
-        onChange={setUntil}
-        error={s.errors.until}
-        required={false}
-      />
-    </OfficerFrame>
+            {(['RED', 'AMBER', 'GREEN'] as const).map((c) => (
+              <Choice key={c} value={c}>
+                {intl.formatMessage(ao[`colour${c}`])}
+              </Choice>
+            ))}
+          </ChoiceGroup>
+        )}
+      </form.AppField>
+      <form.AppField name="reason" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredReason)) }}>
+        {(field) => (
+          <field.TextareaField label={intl.formatMessage(ao.reason)} required rows={3} maxLength={REASON_MAX} />
+        )}
+      </form.AppField>
+      <form.AppField name="until">
+        {(field) => (
+          <field.DateField
+            label={intl.formatMessage(ao.colourUntil)}
+            hint={intl.formatMessage(ao.colourUntilHint)}
+            optionalLabel={intl.formatMessage(ao.optional)}
+            min={todayIso()}
+          />
+        )}
+      </form.AppField>
+    </FormDialog>
   )
 }
 
@@ -521,11 +439,12 @@ const KINDS: readonly Exclude<CancelKind, 'DISCARDED'>[] = [
  * how the chair told them.
  */
 function CancelDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
-  const s = useSend(onStale)
-  const [kind, setKind] = useState<(typeof KINDS)[number]>()
-  const [reason, setReason] = useState('')
-  const [how, setHow] = useState<How>()
-  const [replacedBy, setReplacedBy] = useState('')
+  const s = useActionSend({ onStale })
+  const { intl } = s
+  const form = useAppForm<{ kind: (typeof KINDS)[number] | ''; reason: string; how: How | ''; supersededBy: string }>({
+    defaultValues: { kind: '', reason: '', how: '', supersededBy: '' },
+  })
+  const kind = useSelector(form.store, (state) => state.values.kind)
   const others = useQuery({
     ...getForumActionsOptions({
       path: { forumId: a.forumId },
@@ -534,297 +453,246 @@ function CancelDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
     enabled: kind === 'SUPERSEDED',
   })
   const forChair = kind === 'RISK_ACCEPTED' && !a.can.acceptRisk
-  const submit = (e: SyntheticEvent) => {
-    e.preventDefault()
-    const missing: Record<string, string> = {}
-    if (!kind) missing.kind = s.intl.formatMessage(ao.fieldRequiredKind)
-    if (!reason.trim()) missing.reason = s.intl.formatMessage(ao.fieldRequiredReason)
-    if (forChair && !how) missing.how = s.intl.formatMessage(ao.fieldRequiredHowChair)
-    if (kind === 'SUPERSEDED' && !replacedBy) missing.supersededBy = s.intl.formatMessage(ao.fieldSupersededBy)
-    if (Object.keys(missing).length) {
-      s.setErrors(missing)
-      return
-    }
-    void s.send(['kind', 'reason', 'how', 'supersededBy'], async (headers) => {
-      const next = await cancelAction({
-        path: { actionId: a.id },
-        headers: { ...headers, ...ifMatch(a) },
-        body: {
-          kind: kind ?? 'NO_LONGER_NEEDED',
-          reason: reason.trim(),
-          ...(forChair && how ? { how } : {}),
-          ...(kind === 'SUPERSEDED' ? { supersededBy: replacedBy } : {}),
-        },
-        throwOnError: true,
-      })
-      onDone(next.data, s.intl.formatMessage(ao.cancelled))
-    })
-  }
   const choices = (others.data?.items ?? []).filter((x) => x.id !== a.id && x.reference)
   return (
-    <OfficerFrame
+    <FormDialog
+      form={form}
       destructive
-      title={s.intl.formatMessage(ao.cancelTitle)}
-      description={s.intl.formatMessage(ao.cancelExplain)}
-      busy={s.busy}
-      submit={s.intl.formatMessage(ao.cancelSend)}
-      errors={s.errors}
-      refusal={s.refusal}
+      title={intl.formatMessage(ao.cancelTitle)}
+      description={intl.formatMessage(ao.cancelExplain)}
+      submitLabel={intl.formatMessage(ao.cancelSend)}
       onClose={onClose}
-      onSubmit={submit}
+      onSubmit={(value) =>
+        s.run(['kind', 'reason', 'how', 'supersededBy'], async (headers) => {
+          const next = await cancelAction({
+            path: { actionId: a.id },
+            headers: { ...headers, ...ifMatch(a) },
+            body: {
+              kind: value.kind || 'NO_LONGER_NEEDED',
+              reason: value.reason.trim(),
+              ...(forChair && value.how ? { how: value.how } : {}),
+              ...(value.kind === 'SUPERSEDED' ? { supersededBy: value.supersededBy } : {}),
+            },
+            throwOnError: true,
+          })
+          onDone(next.data, intl.formatMessage(ao.cancelled))
+        })
+      }
     >
-      <fieldset data-field="kind" className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">{s.intl.formatMessage(ao.cancelWhy)}</legend>
-        {KINDS.map((k) => (
-          <Choice
-            key={k}
-            name="cancel-kind"
-            checked={kind === k}
-            onSelect={() => {
-              setKind(k)
+      <form.AppField name="kind" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredKind)) }}>
+        {(field) => (
+          <ChoiceGroup
+            label={intl.formatMessage(ao.cancelWhy)}
+            value={field.state.value || undefined}
+            onValueChange={(next) => {
+              field.handleChange(next)
             }}
+            error={problemOf(intl, field.state.meta.errors)}
           >
-            {s.intl.formatMessage(ao[`cancel${k}`])}
-          </Choice>
-        ))}
-        {s.errors.kind ? <p className="text-xs font-medium text-destructive">{s.errors.kind}</p> : null}
-      </fieldset>
+            {KINDS.map((k) => (
+              <Choice key={k} value={k}>
+                {intl.formatMessage(ao[`cancel${k}`])}
+              </Choice>
+            ))}
+          </ChoiceGroup>
+        )}
+      </form.AppField>
       {kind === 'SUPERSEDED' ? (
-        <Field label={s.intl.formatMessage(ao.cancelReplacedBy)} required error={s.errors.supersededBy}>
-          {(p) => (
-            <Select
-              {...p}
-              data-field="supersededBy"
-              className="min-h-11"
-              value={replacedBy}
-              onChange={(e) => {
-                setReplacedBy(e.target.value)
-              }}
-            >
-              <option value="">{s.intl.formatMessage(ao.cancelChoose)}</option>
-              {choices.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {s.intl.formatMessage(ao.cancelOption, { reference: x.reference ?? '', title: x.title })}
-                </option>
-              ))}
-            </Select>
+        <form.AppField name="supersededBy" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldSupersededBy)) }}>
+          {(field) => (
+            // The committee's actions, a growing list: a Combobox (redesign E02 T6c, design §5).
+            <field.ComboboxField
+              label={intl.formatMessage(ao.cancelReplacedBy)}
+              required
+              placeholder={intl.formatMessage(ao.cancelChoose)}
+              options={choices.map((x) => ({
+                value: x.id,
+                label: intl.formatMessage(ao.cancelOption, { reference: x.reference ?? '', title: x.title }),
+              }))}
+              searchLabel={intl.formatMessage(ao.cancelSearch)}
+              emptyText={intl.formatMessage(ao.cancelNone)}
+            />
           )}
-        </Field>
+        </form.AppField>
       ) : null}
       {forChair ? (
-        <fieldset data-field="how" className="flex flex-col gap-2">
-          <legend className="mb-1 text-sm font-medium">{s.intl.formatMessage(ao.cancelHowChair)}</legend>
-          <p className="text-sm text-muted-foreground">{s.intl.formatMessage(ao.cancelRiskForChair)}</p>
-          {HOWS.map((h) => (
-            <Choice
-              key={h}
-              name="cancel-how"
-              checked={how === h}
-              onSelect={() => {
-                setHow(h)
+        <form.AppField name="how" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredHowChair)) }}>
+          {(field) => (
+            <ChoiceGroup
+              label={intl.formatMessage(ao.cancelHowChair)}
+              value={field.state.value || undefined}
+              onValueChange={(next) => {
+                field.handleChange(next)
               }}
+              error={problemOf(intl, field.state.meta.errors)}
+              before={<p className="text-sm text-muted-foreground">{intl.formatMessage(ao.cancelRiskForChair)}</p>}
             >
-              {s.intl.formatMessage(ao[`behalfHow${h}`])}
-            </Choice>
-          ))}
-          {s.errors.how ? <p className="text-xs font-medium text-destructive">{s.errors.how}</p> : null}
-        </fieldset>
+              {HOWS.map((h) => (
+                <Choice key={h} value={h}>
+                  {intl.formatMessage(ao[`behalfHow${h}`])}
+                </Choice>
+              ))}
+            </ChoiceGroup>
+          )}
+        </form.AppField>
       ) : null}
-      <ReasonField
-        label={s.intl.formatMessage(ao.cancelReason)}
-        value={reason}
-        onChange={setReason}
-        error={s.errors.reason}
-      />
-    </OfficerFrame>
+      <form.AppField name="reason" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredReason)) }}>
+        {(field) => (
+          <field.TextareaField label={intl.formatMessage(ao.cancelReason)} required rows={3} maxLength={REASON_MAX} />
+        )}
+      </form.AppField>
+    </FormDialog>
   )
 }
 
 /** Reopen within 90 days (design §1.10): why, and the new due date. */
 function ReopenDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
-  const s = useSend(onStale)
-  const [reason, setReason] = useState('')
-  const [dueDate, setDueDate] = useState('')
-  const submit = (e: SyntheticEvent) => {
-    e.preventDefault()
-    const missing: Record<string, string> = {}
-    if (!reason.trim()) missing.reason = s.intl.formatMessage(ao.fieldRequiredReason)
-    if (!dueDate) missing.dueDate = s.intl.formatMessage(ao.fieldRequiredDue)
-    if (Object.keys(missing).length) {
-      s.setErrors(missing)
-      return
-    }
-    void s.send(['reason', 'dueDate'], async (headers) => {
-      const next = await reopenAction({
-        path: { actionId: a.id },
-        headers: { ...headers, ...ifMatch(a) },
-        body: { reason: reason.trim(), dueDate },
-        throwOnError: true,
-      })
-      onDone(next.data, s.intl.formatMessage(ao.reopened))
-    })
-  }
+  const s = useActionSend({ onStale })
+  const { intl } = s
+  const form = useAppForm({ defaultValues: { reason: '', dueDate: '' } })
   return (
-    <OfficerFrame
-      title={s.intl.formatMessage(ao.reopenTitle)}
-      description={s.intl.formatMessage(ao.reopenExplain)}
-      busy={s.busy}
-      submit={s.intl.formatMessage(ao.reopenSend)}
-      errors={s.errors}
-      refusal={s.refusal}
+    <FormDialog
+      form={form}
+      title={intl.formatMessage(ao.reopenTitle)}
+      description={intl.formatMessage(ao.reopenExplain)}
+      submitLabel={intl.formatMessage(ao.reopenSend)}
       onClose={onClose}
-      onSubmit={submit}
+      onSubmit={(value) =>
+        s.run(['reason', 'dueDate'], async (headers) => {
+          const next = await reopenAction({
+            path: { actionId: a.id },
+            headers: { ...headers, ...ifMatch(a) },
+            body: { reason: value.reason.trim(), dueDate: value.dueDate },
+            throwOnError: true,
+          })
+          onDone(next.data, intl.formatMessage(ao.reopened))
+        })
+      }
     >
-      <ReasonField
-        label={s.intl.formatMessage(ao.reopenWhy)}
-        value={reason}
-        onChange={setReason}
-        error={s.errors.reason}
-      />
-      <DateField
-        name="dueDate"
-        label={s.intl.formatMessage(ao.reopenDue)}
-        value={dueDate}
-        onChange={setDueDate}
-        error={s.errors.dueDate}
-      />
-    </OfficerFrame>
+      <form.AppField name="reason" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredReason)) }}>
+        {(field) => (
+          <field.TextareaField label={intl.formatMessage(ao.reopenWhy)} required rows={3} maxLength={REASON_MAX} />
+        )}
+      </form.AppField>
+      <form.AppField name="dueDate" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredDue)) }}>
+        {(field) => <field.DateField label={intl.formatMessage(ao.reopenDue)} required min={todayIso()} />}
+      </form.AppField>
+    </FormDialog>
   )
 }
 
 /** Keep it out of the next meeting's action taken report (design §1.12 held back), with why. */
 function HoldDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
-  const s = useSend(onStale)
-  const [reason, setReason] = useState('')
-  const submit = (e: SyntheticEvent) => {
-    e.preventDefault()
-    if (!reason.trim()) {
-      s.setErrors({ reason: s.intl.formatMessage(ao.fieldRequiredReason) })
-      return
-    }
-    void s.send(['reason'], async (headers) => {
-      const held = await holdActionFromReport({
-        path: { actionId: a.id },
-        headers,
-        body: { reason: reason.trim() },
-        throwOnError: true,
-      })
-      const meeting = held.data.meetingLabel ?? s.intl.formatDate(held.data.meetingStartsAt, { dateStyle: 'long' })
-      onDone(undefined, s.intl.formatMessage(ao.held, { meeting }))
-    })
-  }
+  const s = useActionSend({ onStale })
+  const { intl } = s
+  const form = useAppForm({ defaultValues: { reason: '' } })
   return (
-    <OfficerFrame
-      title={s.intl.formatMessage(ao.holdTitle)}
-      description={s.intl.formatMessage(ao.holdExplain)}
-      busy={s.busy}
-      submit={s.intl.formatMessage(ao.holdSend)}
-      errors={s.errors}
-      refusal={s.refusal}
+    <FormDialog
+      form={form}
+      title={intl.formatMessage(ao.holdTitle)}
+      description={intl.formatMessage(ao.holdExplain)}
+      submitLabel={intl.formatMessage(ao.holdSend)}
       onClose={onClose}
-      onSubmit={submit}
+      onSubmit={(value) =>
+        s.run(['reason'], async (headers) => {
+          const held = await holdActionFromReport({
+            path: { actionId: a.id },
+            headers,
+            body: { reason: value.reason.trim() },
+            throwOnError: true,
+          })
+          const meeting = held.data.meetingLabel ?? intl.formatDate(held.data.meetingStartsAt, { dateStyle: 'long' })
+          onDone(undefined, intl.formatMessage(ao.held, { meeting }))
+        })
+      }
     >
-      <ReasonField
-        label={s.intl.formatMessage(ao.holdWhy)}
-        value={reason}
-        onChange={setReason}
-        error={s.errors.reason}
-      />
-    </OfficerFrame>
+      <form.AppField name="reason" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredReason)) }}>
+        {(field) => (
+          <field.TextareaField label={intl.formatMessage(ao.holdWhy)} required rows={3} maxLength={REASON_MAX} />
+        )}
+      </form.AppField>
+    </FormDialog>
   )
 }
 
 /** An update the owner gave by phone, email, in person or at a meeting (principle 3), recorded for them. */
 function BehalfDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
-  const s = useSend(onStale)
-  const [text, setText] = useState('')
-  const [how, setHow] = useState<How>()
-  const [confidence, setConfidence] = useState<Confidence | undefined>(a.confidence ?? undefined)
-  const owner = ownerWords(s.intl, a.owner) ?? ''
-  const submit = (e: SyntheticEvent) => {
-    e.preventDefault()
-    const missing: Record<string, string> = {}
-    if (!text.trim()) missing.text = s.intl.formatMessage(ao.fieldRequiredReason)
-    if (!how) missing.how = s.intl.formatMessage(ao.fieldRequiredHow)
-    if (Object.keys(missing).length) {
-      s.setErrors(missing)
-      return
-    }
-    void s.send(['text', 'how', 'confidence', 'onBehalfOf'], async (headers) => {
-      const next = await postActionUpdate({
-        path: { actionId: a.id },
-        headers: { ...headers, ...ifMatch(a) },
-        body: {
-          text: text.trim(),
-          onBehalfOf: ownerUserId(a) ?? null,
-          ...(how ? { how } : {}),
-          ...(confidence ? { confidence } : {}),
-        },
-        throwOnError: true,
-      })
-      onDone(next.data, s.intl.formatMessage(ao.behalfPosted))
-    })
-  }
+  const s = useActionSend({ onStale })
+  const { intl } = s
+  const form = useAppForm<{ text: string; how: How | ''; confidence: Confidence | '' }>({
+    defaultValues: { text: '', how: '', confidence: a.confidence ?? '' },
+  })
+  const owner = ownerWords(intl, a.owner) ?? ''
   return (
-    <OfficerFrame
-      title={s.intl.formatMessage(ao.behalfTitle, { owner })}
-      description={s.intl.formatMessage(ao.behalfExplain)}
-      busy={s.busy}
-      submit={s.intl.formatMessage(ao.behalfSend)}
-      errors={s.errors}
-      refusal={s.refusal}
+    <FormDialog
+      form={form}
+      title={intl.formatMessage(ao.behalfTitle, { owner })}
+      description={intl.formatMessage(ao.behalfExplain)}
+      submitLabel={intl.formatMessage(ao.behalfSend)}
       onClose={onClose}
-      onSubmit={submit}
+      onSubmit={(value) =>
+        s.run(['text', 'how', 'confidence', 'onBehalfOf'], async (headers) => {
+          const next = await postActionUpdate({
+            path: { actionId: a.id },
+            headers: { ...headers, ...ifMatch(a) },
+            body: {
+              text: value.text.trim(),
+              onBehalfOf: ownerUserId(a) ?? null,
+              ...(value.how ? { how: value.how } : {}),
+              ...(value.confidence ? { confidence: value.confidence } : {}),
+            },
+            throwOnError: true,
+          })
+          onDone(next.data, intl.formatMessage(ao.behalfPosted))
+        })
+      }
     >
-      <Field label={s.intl.formatMessage(ao.behalfText)} required error={s.errors.text}>
-        {(p) => (
-          <Textarea
-            {...p}
-            data-field="text"
-            rows={5}
-            maxLength={TEXT_MAX}
-            value={text}
-            className="text-base"
-            onChange={(e) => {
-              setText(e.target.value)
-            }}
-          />
+      <form.AppField name="text" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredReason)) }}>
+        {(field) => (
+          <field.TextareaField label={intl.formatMessage(ao.behalfText)} required rows={5} maxLength={TEXT_MAX} />
         )}
-      </Field>
-      <fieldset data-field="how" className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">{s.intl.formatMessage(ao.behalfHow)}</legend>
-        {HOWS.map((h) => (
-          <Choice
-            key={h}
-            name="behalf-how"
-            checked={how === h}
-            onSelect={() => {
-              setHow(h)
+      </form.AppField>
+      <form.AppField name="how" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredHow)) }}>
+        {(field) => (
+          <ChoiceGroup
+            label={intl.formatMessage(ao.behalfHow)}
+            value={field.state.value || undefined}
+            onValueChange={(next) => {
+              field.handleChange(next)
             }}
+            error={problemOf(intl, field.state.meta.errors)}
           >
-            {s.intl.formatMessage(ao[`behalfHow${h}`])}
-          </Choice>
-        ))}
-        {s.errors.how ? <p className="text-xs font-medium text-destructive">{s.errors.how}</p> : null}
-      </fieldset>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">
-          {s.intl.formatMessage(ao.behalfConfidence)}
-          <span className="ms-1 font-normal text-muted-foreground">{s.intl.formatMessage(ao.optional)}</span>
-        </legend>
-        {CONFIDENCES.map((c) => (
-          <Choice
-            key={c}
-            name="behalf-confidence"
-            checked={confidence === c}
-            onSelect={() => {
-              setConfidence(c)
+            {HOWS.map((h) => (
+              <Choice key={h} value={h}>
+                {intl.formatMessage(ao[`behalfHow${h}`])}
+              </Choice>
+            ))}
+          </ChoiceGroup>
+        )}
+      </form.AppField>
+      <form.AppField name="confidence">
+        {(field) => (
+          <ChoiceGroup
+            label={
+              <>
+                {intl.formatMessage(ao.behalfConfidence)}
+                <span className="ms-1 font-normal text-muted-foreground">{intl.formatMessage(ao.optional)}</span>
+              </>
+            }
+            value={field.state.value || undefined}
+            onValueChange={(next) => {
+              field.handleChange(next)
             }}
+            error={problemOf(intl, field.state.meta.errors)}
           >
-            {confidenceWord(s.intl, c)}
-          </Choice>
-        ))}
-      </fieldset>
-    </OfficerFrame>
+            {CONFIDENCES.map((c) => (
+              <Choice key={c} value={c}>
+                {confidenceWord(intl, c)}
+              </Choice>
+            ))}
+          </ChoiceGroup>
+        )}
+      </form.AppField>
+    </FormDialog>
   )
 }

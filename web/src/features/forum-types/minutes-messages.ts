@@ -50,6 +50,8 @@ export const fmm = defineMessages({
   resetFinancial: { id: 'forumMinutes.reset.financial', defaultMessage: 'Every financial year' },
   resetNever: { id: 'forumMinutes.reset.never', defaultMessage: 'Never' },
   fyStart: { id: 'forumMinutes.fyStart', defaultMessage: 'The financial year starts in' },
+  searchMonths: { id: 'forumMinutes.searchMonths', defaultMessage: 'Search months' },
+  noMonths: { id: 'forumMinutes.noMonths', defaultMessage: 'No months found.' },
   example: { id: 'forumMinutes.example', defaultMessage: 'Example' },
   exampleLoading: { id: 'forumMinutes.exampleLoading', defaultMessage: 'Working out an example…' },
   template: { id: 'forumMinutes.template', defaultMessage: 'Minutes template' },

@@ -79,7 +79,6 @@ export function RowMenu({
       {actions.map((action) => (
         <ResponsiveMenuItem
           key={action}
-          className="min-h-11"
           onSelect={() => {
             onAction(action, member)
           }}

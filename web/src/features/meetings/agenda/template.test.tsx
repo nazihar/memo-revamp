@@ -77,10 +77,16 @@ describe('the committee type’s Agenda tab (Phase 4 E03 T7, flow R)', () => {
       { title: 'Minutes of the last meeting', standingKind: 'PREVIOUS_MINUTES', purpose: 'INFORMATION', minutes: 5 },
     ])
     const decide = screen.getByRole('list', { name: 'Standing items of For decision' })
-    await user.selectOptions(within(decide).getByRole('combobox', { name: 'Purpose' }), 'DECISION')
+    await user.click(within(decide).getByRole('combobox', { name: 'Purpose' }))
+    await user.click(await screen.findByRole('option', { name: 'For decision' }))
     expect(latest()?.sections?.[0]?.items?.[0]?.purpose).toBe('DECISION')
     // A standing kind is on an agenda at most once.
-    expect(within(decide).getByRole('option', { name: 'Welcome and apologies' })).toBeDisabled()
+    await user.click(within(decide).getByRole('combobox', { name: 'Kind' }))
+    expect(await screen.findByRole('option', { name: 'Welcome and apologies' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+    await user.keyboard('{Escape}')
 
     await user.click(screen.getByRole('button', { name: 'Add section' }))
     expect(latest()?.sections).toHaveLength(4)

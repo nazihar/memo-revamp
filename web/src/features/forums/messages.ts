@@ -74,6 +74,10 @@ export const fm = defineMessages({
   reportsToNone: { id: 'forums.reportsTo.none', defaultMessage: 'No one' },
   classification: { id: 'forums.classification', defaultMessage: 'Classification' },
   classificationDefault: { id: 'forums.classification.default', defaultMessage: 'As the type says' },
+  searchTypes: { id: 'forums.type.search', defaultMessage: 'Search types' },
+  noTypes: { id: 'forums.type.searchEmpty', defaultMessage: 'No types found.' },
+  searchClassifications: { id: 'forums.classification.search', defaultMessage: 'Search classifications' },
+  noClassifications: { id: 'forums.classification.searchEmpty', defaultMessage: 'No classifications found.' },
   typeInactive: { id: 'forums.type.inactive', defaultMessage: 'This type is switched off or not yet published.' },
   create: { id: 'forums.create', defaultMessage: 'Create' },
   save: { id: 'forums.save', defaultMessage: 'Save' },
@@ -369,6 +373,8 @@ type TermMessage =
   | 'mineTitle'
   | 'mineLead'
   | 'mineEmpty'
+  | 'search'
+  | 'searchEmpty'
 
 /** Texts that name the committee: they take the organisation's terms (ADR-0032). */
 export const fmt = defineMessages<Record<TermMessage, TermValues>>({
@@ -385,6 +391,8 @@ export const fmt = defineMessages<Record<TermMessage, TermValues>>({
     defaultMessage: 'There is nothing to show yet. A {forum} appears here when you sit on it.',
   },
   back: { id: 'forums.back', defaultMessage: 'All {forums}' },
+  search: { id: 'forums.search', defaultMessage: 'Search {forums}' },
+  searchEmpty: { id: 'forums.searchEmpty', defaultMessage: 'No {forums} found.' },
   tabs: { id: 'forums.tabs', defaultMessage: 'Parts of the {forum} page' },
   keyHint: {
     id: 'forums.key.hint',

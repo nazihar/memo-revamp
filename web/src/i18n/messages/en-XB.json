@@ -5225,6 +5225,34 @@
       "value": "‬"
     }
   ],
+  "actions.raise.levelNone": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ʅǝʌǝʅs ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "actions.raise.levelSearch": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ʅǝʌǝʅs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "actions.raise.lowerConfirm": [
     {
       "type": 0,
@@ -5883,6 +5911,34 @@
       "type": 2,
       "value": "n",
       "style": null
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "actions.report.revisionNone": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ɹǝʌısıous ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "actions.report.revisionSearch": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ɹǝʌısıous"
     },
     {
       "type": 0,
@@ -7024,6 +7080,20 @@
       "value": "‬"
     }
   ],
+  "actionsOfficer.cancel.none": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ɐɔʇıous ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "actionsOfficer.cancel.option": [
     {
       "type": 0,
@@ -7096,6 +7166,20 @@
     {
       "type": 0,
       "value": "Ouʅʎ ʇɥǝ ɔɥɐıɹ ɐɔɔǝdʇs ʇɥǝ ɹısʞ. ⅄on ɹǝɔoɹp ıʇ ɟoɹ ʇɥǝ ɔɥɐıɹ: sɐʎ ɥoʍ ʇɥǝʎ ʇoʅp ʎon."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "actionsOfficer.cancel.search": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ɐɔʇıous"
     },
     {
       "type": 0,
@@ -8680,6 +8764,34 @@
     {
       "type": 0,
       "value": "∀u ɐɔʇıou ıs uǝʌǝɹ qǝʅoʍ ıʇs sonɹɔǝ’s ʅǝʌǝʅ. ∀ ɥıƃɥǝɹ ʅǝʌǝʅ ʞǝǝds ıʇ ɟɹoɯ dǝodʅǝ uoʇ ɔʅǝɐɹǝp ɟoɹ ıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "actionsOfficer.form.levelNone": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ʅǝʌǝʅs ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "actionsOfficer.form.levelSearch": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ʅǝʌǝʅs"
     },
     {
       "type": 0,
@@ -10782,6 +10894,34 @@
     {
       "type": 0,
       "value": "∀uʎ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "actionsOfficer.tracker.meeting.none": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ɯǝǝʇıuƃs ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "actionsOfficer.tracker.meeting.search": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ɯǝǝʇıuƃs"
     },
     {
       "type": 0,
@@ -14057,6 +14197,20 @@
       "value": "‬"
     }
   ],
+  "agendaBuilder.noMeetingsFound": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ɯǝǝʇıuƃs ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "agendaBuilder.noNumber": [
     {
       "type": 0,
@@ -14071,6 +14225,20 @@
       "value": "‬"
     }
   ],
+  "agendaBuilder.noPeopleFound": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noqopʎ ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "agendaBuilder.noSections": [
     {
       "type": 0,
@@ -14079,6 +14247,20 @@
     {
       "type": 0,
       "value": "⊥ɥǝ ɐƃǝupɐ ɥɐs uo sǝɔʇıous ʎǝʇ. ∀pp ɐ sǝɔʇıou ɟıɹsʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "agendaBuilder.noSectionsFound": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No sǝɔʇıous ɟonup."
     },
     {
       "type": 0,
@@ -15365,6 +15547,48 @@
     {
       "type": 0,
       "value": "Sɐʌǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "agendaBuilder.searchMeetings": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ɯǝǝʇıuƃs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "agendaBuilder.searchPeople": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ dǝodʅǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "agendaBuilder.searchSections": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ sǝɔʇıous"
     },
     {
       "type": 0,
@@ -20421,6 +20645,28 @@
       "value": "‬"
     }
   ],
+  "analytics.noCommittees": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "analytics.noDeadline": [
     {
       "type": 0,
@@ -21308,6 +21554,24 @@
     {
       "type": 0,
       "value": "Ʌıɔǝ-ɔɥɐıɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "analytics.searchCommittees": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ "
+    },
+    {
+      "type": 1,
+      "value": "forums"
     },
     {
       "type": 0,
@@ -29844,6 +30108,42 @@
       "value": "‬"
     }
   ],
+  "decisionRegister.noCommittees": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "decisionRegister.noMemoTypes": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ɯǝɯo ʇʎdǝs ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "decisionRegister.noNumber": [
     {
       "type": 0,
@@ -29906,6 +30206,28 @@
     {
       "type": 0,
       "value": " ɯǝɯqǝɹs, oɟɟıɔǝɹs ɐup oʌǝɹsıƃɥʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "decisionRegister.noTypes": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " ʇʎdǝs ɟonup."
     },
     {
       "type": 0,
@@ -30418,6 +30740,60 @@
     {
       "type": 0,
       "value": "Sǝɐɹɔɥ ɐƃɐıu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "decisionRegister.searchCommittees": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "decisionRegister.searchMemoTypes": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ɯǝɯo ʇʎdǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "decisionRegister.searchTypes": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " ʇʎdǝs"
     },
     {
       "type": 0,
@@ -32088,6 +32464,42 @@
       "value": "‬"
     }
   ],
+  "decisions.noCommitteesFound": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "decisions.noDecisionsFound": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No pǝɔısıous ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "decisions.noItems": [
     {
       "type": 0,
@@ -32096,6 +32508,20 @@
     {
       "type": 0,
       "value": "⊥ɥǝ ɐƃǝupɐ ɥɐs uo ıʇǝɯs ʇo pǝɔıpǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "decisions.noMeetingsFound": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ɯǝǝʇıuƃs ɟonup."
     },
     {
       "type": 0,
@@ -33290,6 +33716,52 @@
     {
       "type": 0,
       "value": "ᴚǝsoʅnʇıou (ɐs ıʇ ʍıʅʅ qǝ ɯıunʇǝp)"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "decisions.searchCommittees": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "decisions.searchDecisions": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ pǝɔısıous"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "decisions.searchMeetings": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ɯǝǝʇıuƃs"
     },
     {
       "type": 0,
@@ -36546,6 +37018,34 @@
       "value": "‬"
     }
   ],
+  "declarations.record.noItems": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ıʇǝɯs ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "declarations.record.noMembers": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noqopʎ ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "declarations.record.notInAudience": [
     {
       "type": 0,
@@ -36652,6 +37152,34 @@
     {
       "type": 0,
       "value": "Ԁʅǝɐsǝ sɐʎ ʍɥʎ ʇɥǝ ɹǝɔoɹp ıs qǝıuƃ ɔoɹɹǝɔʇǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "declarations.record.searchItems": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ıʇǝɯs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "declarations.record.searchMembers": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ɯǝɯqǝɹs"
     },
     {
       "type": 0,
@@ -37066,6 +37594,20 @@
       "value": "‬"
     }
   ],
+  "declarations.register.noCommittees": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ɔoɯɯıʇʇǝǝs ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "declarations.register.noDecision": [
     {
       "type": 0,
@@ -37074,6 +37616,20 @@
     {
       "type": 0,
       "value": "—"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "declarations.register.noMembers": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ɯǝɯqǝɹs ɟonup."
     },
     {
       "type": 0,
@@ -37102,6 +37658,48 @@
     {
       "type": 0,
       "value": "(ɹǝsʇɹıɔʇǝp ıʇǝɯ)"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "declarations.register.search": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "declarations.register.searchCommittees": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ɔoɯɯıʇʇǝǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "declarations.register.searchMembers": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ɯǝɯqǝɹs"
     },
     {
       "type": 0,
@@ -38902,6 +39500,20 @@
       "value": "‬"
     }
   ],
+  "forumActions.noWorkflows": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ʍoɹʞɟʅoʍs ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "forumActions.openBuilder": [
     {
       "type": 0,
@@ -38980,6 +39592,20 @@
     {
       "type": 0,
       "value": "⊥ɥǝ ǝxɐɯdʅǝ’s ʌɐʅnǝs ɐɹǝ ıu ʇɥǝ pɹɐɟʇ. Sɐʌǝ ʇo ʞǝǝd ʇɥǝɯ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumActions.searchWorkflows": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ʍoɹʞɟʅoʍs"
     },
     {
       "type": 0,
@@ -39520,6 +40146,20 @@
       "value": "‬"
     }
   ],
+  "forumMinutes.noMonths": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ɯouʇɥs ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "forumMinutes.numbers": [
     {
       "type": 0,
@@ -39700,6 +40340,20 @@
     {
       "type": 0,
       "value": "Ǝʌǝɹʎ ɔɐʅǝupɐɹ ʎǝɐɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumMinutes.searchMonths": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ɯouʇɥs"
     },
     {
       "type": 0,
@@ -41758,6 +42412,34 @@
       "value": "‬"
     }
   ],
+  "forumTypes.classification.search": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ɔʅɐssıɟıɔɐʇıous"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.classification.searchEmpty": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ɔʅɐssıɟıɔɐʇıous ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "forumTypes.code": [
     {
       "type": 0,
@@ -43494,6 +44176,34 @@
     {
       "type": 1,
       "value": "n"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.quorum.condition.search": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ɐʇʇɹıqnʇǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.quorum.condition.searchEmpty": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ɐʇʇɹıqnʇǝs ɟonup."
     },
     {
       "type": 0,
@@ -45249,6 +45959,34 @@
       "value": "‬"
     }
   ],
+  "forumTypes.version.search": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ʌǝɹsıous"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.version.searchEmpty": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ʌǝɹsıous ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "forumTypes.version.short": [
     {
       "type": 0,
@@ -45427,6 +46165,34 @@
     {
       "type": 0,
       "value": "∀s ʇɥǝ ʇʎdǝ sɐʎs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forums.classification.search": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ɔʅɐssıɟıɔɐʇıous"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forums.classification.searchEmpty": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ɔʅɐssıɟıɔɐʇıous ɟonup."
     },
     {
       "type": 0,
@@ -48397,6 +49163,46 @@
       "value": "‬"
     }
   ],
+  "forums.search": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forums.searchEmpty": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "forums.seatHolder": [
     {
       "type": 0,
@@ -50327,6 +51133,34 @@
     {
       "type": 0,
       "value": "⊥ɥıs ʇʎdǝ ıs sʍıʇɔɥǝp oɟɟ oɹ uoʇ ʎǝʇ dnqʅısɥǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forums.type.search": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ʇʎdǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forums.type.searchEmpty": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ʇʎdǝs ɟonup."
     },
     {
       "type": 0,
@@ -63348,6 +64182,34 @@
       "value": "‬"
     }
   ],
+  "meetingAttendance.noEntries": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ǝuʇɹıǝs ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingAttendance.noItemsFound": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ıʇǝɯs ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "meetingAttendance.nobody": [
     {
       "type": 0,
@@ -64662,6 +65524,34 @@
       "value": "‬"
     }
   ],
+  "meetingAttendance.searchEntries": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ǝuʇɹıǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingAttendance.searchItems": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ıʇǝɯs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "meetingAttendance.standsIn": [
     {
       "type": 0,
@@ -65800,6 +66690,20 @@
       "value": "‬"
     }
   ],
+  "meetingPage.noRevisions": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ɹǝʌısıous ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "meetingPage.notPublished": [
     {
       "type": 0,
@@ -66510,6 +67414,20 @@
     {
       "type": 0,
       "value": ")."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.searchRevisions": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ɹǝʌısıous"
     },
     {
       "type": 0,
@@ -70776,6 +71694,20 @@
       "value": "‬"
     }
   ],
+  "meetings.noClassifications": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ɔʅɐssıɟıɔɐʇıous ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "meetings.open": [
     {
       "type": 0,
@@ -71536,6 +72468,20 @@
       "value": "‬"
     }
   ],
+  "meetings.searchClassifications": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ɔʅɐssıɟıɔɐʇıous"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "meetings.showEarlier": [
     {
       "type": 0,
@@ -71544,20 +72490,6 @@
     {
       "type": 0,
       "value": "Sɥoʍ ǝɐɹʅıǝɹ ɯǝǝʇıuƃs"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "meetings.showMore": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Sɥoʍ ɯoɹǝ ɯǝǝʇıuƃs"
     },
     {
       "type": 0,
@@ -71890,6 +72822,20 @@
     {
       "type": 0,
       "value": "⅄onɹ oɹƃɐuısɐʇıou’s ʇıɯǝ zouǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetings.zone.search": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ʇıɯǝ zouǝs"
     },
     {
       "type": 0,
@@ -85510,6 +86456,20 @@
       "value": "‬"
     }
   ],
+  "minutes.suggest.noItems": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ıʇǝɯs ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "minutes.suggest.part": [
     {
       "type": 0,
@@ -85532,6 +86492,20 @@
     {
       "type": 0,
       "value": "Mɹıʇǝ ʎonɹ snƃƃǝsʇıou."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "minutes.suggest.searchItems": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ıʇǝɯs"
     },
     {
       "type": 0,
@@ -99958,20 +100932,6 @@
       "value": "‬"
     }
   ],
-  "resolutions.more": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Sɥoʍ ɯoɹǝ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "resolutions.noMemo": [
     {
       "type": 0,
@@ -99980,6 +100940,20 @@
     {
       "type": 0,
       "value": "—"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "resolutions.noYears": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ʎǝɐɹs ɟonup."
     },
     {
       "type": 0,
@@ -100240,6 +101214,20 @@
     {
       "type": 0,
       "value": "ᴚǝsʇɹıɔʇǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "resolutions.searchYears": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ʎǝɐɹs"
     },
     {
       "type": 0,

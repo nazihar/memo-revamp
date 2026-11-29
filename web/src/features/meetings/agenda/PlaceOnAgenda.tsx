@@ -8,12 +8,13 @@ import {
 } from '@/api/generated/@tanstack/react-query.gen'
 import { addAgendaItem } from '@/api/generated/sdk.gen'
 import { Field } from '@/components/ui/field'
-import { Select } from '@/components/ui/form-controls'
+import { ComboboxSelect } from '@/components/ui/combobox'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { meetingName } from '../shared'
 import { notEnded } from '../time'
 import { draftIfMatch } from './draft'
+import { ap } from './messages'
 import { lateness, placeMessages, placeValues } from './place'
 import { isProblem } from '@/api/http'
 import { triageRefusal } from '@/features/forums/submissions'
@@ -57,25 +58,29 @@ export function usePlaceOnAgenda(forumId: string, enabled: boolean) {
     <Field label={intl.formatMessage(placeMessages.field)} hint={intl.formatMessage(placeMessages.hint)}>
       {(p) => (
         <div className="flex flex-col gap-2">
-          <Select
+          {/* The committee's meetings, a growing list: a Combobox (redesign E02 T3, design §5). */}
+          <ComboboxSelect
             {...p}
             value={meetingId}
-            onChange={(e) => {
-              setMeetingId(e.target.value)
+            onValueChange={(next) => {
+              setMeetingId(next ?? '')
             }}
-          >
-            <option value="">{intl.formatMessage(placeMessages.notNow)}</option>
-            {upcoming.map((m, i) => {
-              const date = intl.formatDate(m.startsAt, { dateStyle: 'medium', timeZone: m.timeZone })
-              return (
-                <option key={m.id} value={m.id}>
-                  {i === 0
-                    ? intl.formatMessage(placeValues.next, { date })
-                    : intl.formatMessage(placeValues.other, { name: meetingName(m), date })}
-                </option>
-              )
-            })}
-          </Select>
+            options={[
+              { value: '', label: intl.formatMessage(placeMessages.notNow) },
+              ...upcoming.map((m, i) => {
+                const date = intl.formatDate(m.startsAt, { dateStyle: 'medium', timeZone: m.timeZone })
+                return {
+                  value: m.id,
+                  label:
+                    i === 0
+                      ? intl.formatMessage(placeValues.next, { date })
+                      : intl.formatMessage(placeValues.other, { name: meetingName(m), date }),
+                }
+              }),
+            ]}
+            searchLabel={intl.formatMessage(ap.searchMeetings)}
+            emptyText={intl.formatMessage(ap.noMeetingsFound)}
+          />
           {status ? (
             <p role="status" className={blocked ? 'text-sm font-medium text-destructive' : 'text-sm'}>
               {status}

@@ -60,7 +60,7 @@ export function NumberCheck({ forumId }: { forumId: string }) {
     <div className="flex flex-col gap-2">
       <Button
         variant="outline"
-        className="min-h-11 w-fit"
+        className="w-fit"
         disabled={asked && check.isFetching}
         onClick={() => {
           if (asked) void check.refetch()

@@ -233,7 +233,8 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
 
     await user.click(await screen.findByRole('button', { name: 'New committee' }, { timeout: 5000 }))
     const dialog = await screen.findByRole('dialog', { name: 'New committee' })
-    await user.selectOptions(await within(dialog).findByRole('combobox', { name: /Type/ }), 'Board committee')
+    await user.click(await within(dialog).findByRole('combobox', { name: /Type/ }))
+    await user.click(await screen.findByRole('option', { name: 'Board committee' }))
     await user.type(within(dialog).getByRole('textbox', { name: /^Name/ }), 'Board Audit Committee')
     await user.type(within(dialog).getByRole('textbox', { name: /Short name/ }), 'Audit')
     await user.type(within(dialog).getByRole('textbox', { name: /^Code/ }), 'bac')
@@ -253,6 +254,45 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
       },
     ])
     expect(keys[0]).toMatch(/^[0-9a-f-]{36}$/)
+  }, 20_000)
+
+  it('says what is missing under each field, then puts a taken code under Code (redesign E02 T6c)', async () => {
+    const user = userEvent.setup()
+    server.use(
+      ...handlers(),
+      http.post(`${API}/forums`, () =>
+        HttpResponse.json(
+          { status: 422, title: 'Invalid', errors: [{ field: 'code', code: 'CODE_TAKEN', message: 'taken' }] },
+          { status: 422, headers: { 'Content-Type': 'application/problem+json' } },
+        ),
+      ),
+    )
+    renderRoute('/committees')
+
+    await user.click(await screen.findByRole('button', { name: 'New committee' }, { timeout: 5000 }))
+    const dialog = await screen.findByRole('dialog', { name: 'New committee' })
+    await user.click(within(dialog).getByRole('button', { name: 'Create' }))
+    expect(within(dialog).getAllByText('Required.')).toHaveLength(5)
+    await vi.waitFor(() => {
+      expect(within(dialog).getByRole('combobox', { name: /Type/ })).toHaveFocus()
+    })
+    expect(within(dialog).getByRole('button', { name: 'Create' })).toBeEnabled()
+
+    await user.click(within(dialog).getByRole('combobox', { name: /Type/ }))
+    await user.click(await screen.findByRole('option', { name: 'Board committee' }))
+    await user.type(within(dialog).getByRole('textbox', { name: /^Name/ }), 'Board Audit Committee')
+    await user.type(within(dialog).getByRole('textbox', { name: /Short name/ }), 'Audit')
+    await user.type(within(dialog).getByRole('textbox', { name: /^Code/ }), 'bac')
+    expect(within(dialog).queryByText('Required.')).not.toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Create' }))
+
+    const code = within(dialog).getByRole('textbox', { name: /^Code/ })
+    await vi.waitFor(() => {
+      expect(code).toHaveAttribute('aria-invalid', 'true')
+    })
+    expect(code).toHaveAccessibleDescription(/has this code/)
+    expect(code).toHaveValue('BAC')
+    expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument()
   }, 20_000)
 
   it('shows the members on a chosen date with the quorum that day and the rule in words', async () => {
@@ -280,7 +320,7 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
 
     const date = screen.getByLabelText('Members on')
     await user.clear(date)
-    await user.type(date, '2027-03-01')
+    await user.type(date, '2027-03-01{Enter}')
     expect(await screen.findByText('Quorum on Mar 1, 2027: 2 of 3 voting members')).toBeInTheDocument()
     expect(seen.memberQueries.at(-1)?.get('on')).toBe('2027-03-01')
     expect(seen.policyQueries.at(-1)?.get('on')).toBe('2027-03-01')
@@ -385,7 +425,7 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Add member' }, { timeout: 5000 }))
     const sheet = await screen.findByRole('dialog', { name: 'Add a member to Board Risk Committee' })
-    expect(within(sheet).getByRole('combobox', { name: 'Role' })).toHaveValue('MEMBER')
+    expect(within(sheet).getByRole('combobox', { name: 'Role' })).toHaveTextContent('Member')
     expect(within(sheet).queryByText('Only an administrator can appoint a chair or a secretary.')).toBeNull()
     await typeInPicker(user, within(sheet).getByRole('combobox', { name: 'Person' }), 'Fa')
     await user.click(await screen.findByRole('option', { name: /Farah Begum/ }))
@@ -435,9 +475,8 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
 
     await user.click(screen.getByRole('button', { name: 'Add member' }))
     const sheet = await screen.findByRole('dialog', { name: 'Add a member to Board Risk Committee' })
-    const roles = within(within(sheet).getByRole('combobox', { name: 'Role' }))
-      .getAllByRole('option')
-      .map((o) => o.textContent)
+    await user.click(within(sheet).getByRole('combobox', { name: 'Role' }))
+    const roles = (await screen.findAllByRole('option')).map((o) => o.textContent)
     expect(roles).toEqual(['Vice-chair', 'Member', 'Standing invitee', 'Observer'])
     expect(within(sheet).getByText('Only an administrator can appoint a chair or a secretary.')).toBeInTheDocument()
   }, 20_000)
@@ -458,7 +497,7 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Renew the term of S. Ali' })
     expect(within(dialog).getByText('Term 3 starts on Jul 1, 2028.')).toBeInTheDocument()
     expect(within(dialog).getByRole('note')).toHaveTextContent('This will be term 3. The type allows at most 2')
-    expect(within(dialog).getByLabelText(/New term ends/)).toHaveValue('2031-06-30')
+    expect(within(dialog).getByLabelText(/New term ends/)).toHaveValue('30 Jun 2031')
     await user.click(within(dialog).getByRole('button', { name: 'Renew' }))
 
     await vi.waitFor(() => {
@@ -491,7 +530,8 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
       { name: 'Change the role of Demo Director' },
       { timeout: 5_000 },
     )
-    await user.selectOptions(within(roleDialog).getByRole('combobox', { name: 'New role' }), 'Vice-chair')
+    await user.click(within(roleDialog).getByRole('combobox', { name: 'New role' }))
+    await user.click(await screen.findByRole('option', { name: 'Vice-chair' }))
     const from = within(roleDialog).getByLabelText('First day in the new role')
     await user.clear(from)
     await user.type(from, '2027-01-01')
@@ -544,7 +584,8 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
 
     await rowAction(user, 'Demo Director', 'Change role')
     const dialog = await screen.findByRole('dialog', { name: 'Change the role of Demo Director' })
-    await user.selectOptions(within(dialog).getByRole('combobox', { name: 'New role' }), 'Chair')
+    await user.click(within(dialog).getByRole('combobox', { name: 'New role' }))
+    await user.click(await screen.findByRole('option', { name: 'Chair' }))
     await user.click(within(dialog).getByRole('button', { name: 'Change role' }))
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
       'The committee already has a chair for part of that time.',

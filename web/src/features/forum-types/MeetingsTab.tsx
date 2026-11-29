@@ -1,6 +1,10 @@
+import { useId } from 'react'
 import { useIntl } from 'react-intl'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { useTerms } from '@/features/terms/terms'
 import { ft, ftt } from './messages'
 import { NumberInput } from './NumberInput'
@@ -24,11 +28,14 @@ export function MeetingsTab({
 }) {
   const intl = useIntl()
   const terms = useTerms()
+  const id = useId()
   const policy = settings.meetings
   const set = (next: Partial<Meetings>) => onChange?.({ meetings: { ...policy, ...next } })
   const neutral = policy.invitationTitle === 'NEUTRAL'
+  // The kit's checkboxes and radios are not form elements, so the disabled fieldset does not reach them: each says so.
+  const off = !onChange
   return (
-    <fieldset disabled={!onChange} className="flex max-w-2xl flex-col gap-5">
+    <fieldset disabled={off} className="flex max-w-2xl flex-col gap-5">
       <legend className="sr-only">{intl.formatMessage(ft.tabMeetings)}</legend>
       <fieldset className="flex flex-col gap-3" aria-describedby="meetings-neutral-lead">
         <legend className="text-base font-semibold">{intl.formatMessage(ft.meetingsInvitations)}</legend>
@@ -36,21 +43,19 @@ export function MeetingsTab({
           {intl.formatMessage(ftt.meetingsNeutralLead, terms)}
         </p>
         <fieldset className="flex flex-col gap-1">
-          <legend className="text-sm font-medium">{intl.formatMessage(ft.meetingsTitle)}</legend>
-          <Radio
-            name="invitation-title"
-            checked={!neutral}
-            label={intl.formatMessage(ftt.invitationName, terms)}
-            onChange={() => {
-              set({ invitationTitle: 'NAME' })
-            }}
-          />
-          <Radio
-            name="invitation-title"
-            checked={neutral}
-            label={intl.formatMessage(ft.meetingsTitleNeutral)}
-            onChange={() => {
-              set({ invitationTitle: 'NEUTRAL' })
+          <legend id={`${id}-title`} className="text-sm font-medium">
+            {intl.formatMessage(ft.meetingsTitle)}
+          </legend>
+          <Choices
+            labelledBy={`${id}-title`}
+            disabled={off}
+            value={policy.invitationTitle}
+            choices={[
+              { value: 'NAME', label: intl.formatMessage(ftt.invitationName, terms) },
+              { value: 'NEUTRAL', label: intl.formatMessage(ft.meetingsTitleNeutral) },
+            ]}
+            onChange={(invitationTitle) => {
+              set({ invitationTitle })
             }}
           />
         </fieldset>
@@ -66,7 +71,6 @@ export function MeetingsTab({
                 {...p}
                 dir="auto"
                 maxLength={100}
-                className="min-h-11"
                 value={policy.neutralTitle}
                 onChange={(e) => {
                   set({ neutralTitle: e.target.value })
@@ -88,7 +92,6 @@ export function MeetingsTab({
               {...p}
               min={0}
               max={MAX_REPLY_DAYS}
-              className="min-h-11"
               value={policy.replyDeadlineWorkingDays}
               onChange={(replyDeadlineWorkingDays) => {
                 set({ replyDeadlineWorkingDays })
@@ -98,6 +101,7 @@ export function MeetingsTab({
         </Field>
         <Check
           checked={policy.replyReminder}
+          disabled={off}
           label={intl.formatMessage(ft.meetingsReplyReminder)}
           onChange={(replyReminder) => {
             set({ replyReminder })
@@ -105,6 +109,7 @@ export function MeetingsTab({
         />
         <Check
           checked={policy.meetingReminder}
+          disabled={off}
           label={intl.formatMessage(ft.meetingsMeetingReminder)}
           onChange={(meetingReminder) => {
             set({ meetingReminder })
@@ -112,21 +117,19 @@ export function MeetingsTab({
         />
       </fieldset>
       <fieldset className="flex flex-col gap-1 border-t pt-4" aria-describedby="meetings-override-hint">
-        <legend className="text-base font-semibold">{intl.formatMessage(ft.meetingsOverride)}</legend>
-        <Radio
-          name="quorum-override"
-          checked={policy.quorumOverride === 'NEVER'}
-          label={intl.formatMessage(ft.meetingsOverrideNever)}
-          onChange={() => {
-            set({ quorumOverride: 'NEVER' })
-          }}
-        />
-        <Radio
-          name="quorum-override"
-          checked={policy.quorumOverride === 'WITH_REASON'}
-          label={intl.formatMessage(ft.meetingsOverrideWithReason)}
-          onChange={() => {
-            set({ quorumOverride: 'WITH_REASON' })
+        <legend id={`${id}-override`} className="text-base font-semibold">
+          {intl.formatMessage(ft.meetingsOverride)}
+        </legend>
+        <Choices
+          labelledBy={`${id}-override`}
+          disabled={off}
+          value={policy.quorumOverride}
+          choices={[
+            { value: 'NEVER', label: intl.formatMessage(ft.meetingsOverrideNever) },
+            { value: 'WITH_REASON', label: intl.formatMessage(ft.meetingsOverrideWithReason) },
+          ]}
+          onChange={(quorumOverride) => {
+            set({ quorumOverride })
           }}
         />
         <p id="meetings-override-hint" className="text-xs text-muted-foreground">
@@ -137,42 +140,62 @@ export function MeetingsTab({
   )
 }
 
-function Radio({
-  name,
-  checked,
-  label,
+/** Radios in the kit's RadioGroup, named by the fieldset's legend ([labelledBy]). */
+function Choices<T extends string>({
+  labelledBy,
+  disabled,
+  value,
+  choices,
   onChange,
 }: {
-  name: string
-  checked: boolean
-  label: string
-  onChange: () => void
+  labelledBy: string
+  disabled: boolean
+  value: T
+  choices: { value: T; label: string }[]
+  onChange: (value: T) => void
 }) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
-      <input
-        type="radio"
-        name={name}
-        className="size-5 shrink-0 accent-primary"
-        checked={checked}
-        onChange={onChange}
-      />
-      {label}
-    </label>
+    <RadioGroup
+      aria-labelledby={labelledBy}
+      disabled={disabled}
+      value={value}
+      onValueChange={(next) => {
+        const chosen = choices.find((c) => c.value === next)
+        if (chosen) onChange(chosen.value)
+      }}
+      className="gap-3 py-1"
+    >
+      {choices.map((c) => (
+        <Label key={c.value} className="font-normal">
+          <RadioGroupItem value={c.value} />
+          {c.label}
+        </Label>
+      ))}
+    </RadioGroup>
   )
 }
 
-function Check({ checked, label, onChange }: { checked: boolean; label: string; onChange: (value: boolean) => void }) {
+function Check({
+  checked,
+  disabled,
+  label,
+  onChange,
+}: {
+  checked: boolean
+  disabled: boolean
+  label: string
+  onChange: (value: boolean) => void
+}) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+    <Label className="font-normal">
       <Checkbox
-        className="size-5"
+        disabled={disabled}
         checked={checked}
-        onChange={(e) => {
-          onChange(e.target.checked)
+        onCheckedChange={(next) => {
+          onChange(next)
         }}
       />
       {label}
-    </label>
+    </Label>
   )
 }

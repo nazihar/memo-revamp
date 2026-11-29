@@ -57,7 +57,7 @@ export function MeetingCard({ meeting: m }: { meeting: MeetingSummaryResponse })
         ) : null}
         <CardReply meeting={m} titleId={titleId} />
         <div>
-          <Button asChild variant="outline" className="min-h-11">
+          <Button asChild variant="outline" size="room">
             <Link
               to="/meetings/$meetingId"
               params={{ meetingId: m.id }}
@@ -87,7 +87,7 @@ export function MyMeetingsCard() {
         </h2>
         <Link
           to="/me/meetings"
-          className="inline-flex min-h-11 items-center text-sm underline-offset-4 hover:underline"
+          className="inline-flex items-center text-sm underline-offset-4 hover:underline touch:min-h-11"
         >
           {intl.formatMessage(mm.myAll)}
         </Link>
@@ -167,7 +167,7 @@ export function NextMeeting({ forumId, meetings }: { forumId: string; meetings: 
       <Link
         to="/meetings/$meetingId"
         params={{ meetingId: next.id }}
-        className="inline-flex min-h-11 items-center underline underline-offset-4"
+        className="inline-flex items-center underline underline-offset-4 touch:min-h-11"
       >
         {intl.formatMessage(mmv.nextMeeting, { when: whenLine(intl, next) })}
       </Link>

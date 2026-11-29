@@ -119,7 +119,7 @@ export function QuorumBanner({ meeting: m }: { meeting: MeetingResponse }) {
       <div>
         <Button
           variant="outline"
-          className="min-h-11"
+          size="room"
           onClick={() => {
             setOpened(true)
           }}

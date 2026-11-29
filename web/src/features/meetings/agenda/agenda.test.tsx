@@ -431,7 +431,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
     ).toBeInTheDocument()
     expect(screen.getByText('Opening · Welcome and apologies · For decision')).toBeInTheDocument()
     await user.click(screen.getByRole('radio', { name: /Copy an earlier meeting/ }))
-    expect(screen.getByRole('combobox', { name: 'Meeting to copy' })).toHaveDisplayValue(/BRC 2\/2026/)
+    expect(screen.getByRole('combobox', { name: 'Meeting to copy' })).toHaveTextContent(/BRC 2\/2026/)
     await user.click(screen.getByRole('radio', { name: /standard agenda/ }))
     await user.click(screen.getByRole('button', { name: 'Start' }))
 
@@ -533,7 +533,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
     await user.click(screen.getByRole('button', { name: 'Add item' }))
     dialog = await screen.findByRole('dialog', { name: 'Add item' })
     await user.type(within(dialog).getByRole('textbox', { name: /Title on the agenda/ }), 'Liquidity stress results')
-    await user.selectOptions(within(dialog).getByRole('combobox', { name: /Purpose/ }), 'DECISION')
+    await user.click(within(dialog).getByRole('radio', { name: 'For decision' }))
     await user.type(within(dialog).getByRole('spinbutton', { name: /Time in minutes/ }), '15')
     await user.click(within(dialog).getByRole('button', { name: 'Add' }))
     await waitFor(() => {
@@ -622,7 +622,8 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
     await user.click(screen.getByRole('button', { name: 'Actions for Quarterly compliance report' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Move to section…' }))
     const dialog = await screen.findByRole('dialog', { name: 'Move Quarterly compliance report to another section' })
-    await user.selectOptions(within(dialog).getByRole('combobox', { name: /Section/ }), 'sDecide')
+    await user.click(within(dialog).getByRole('combobox', { name: /Section/ }))
+    await user.click(await screen.findByRole('option', { name: 'For decision' }))
     await user.click(within(dialog).getByRole('radio', { name: 'At the start' }))
     await user.click(within(dialog).getByRole('button', { name: 'Move' }))
     await waitFor(() => {
@@ -771,7 +772,8 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
     await user.click(within(sheet).getByRole('checkbox', { name: 'S. Ali' }))
     await user.click(within(sheet).getByRole('checkbox', { name: 'Chief Financial Officer' }))
     await user.click(within(sheet).getByRole('checkbox', { name: /Hide the title/ }))
-    await user.selectOptions(within(sheet).getByRole('combobox', { name: 'Classification' }), 'l2')
+    await user.click(within(sheet).getByRole('combobox', { name: 'Classification' }))
+    await user.click(await screen.findByRole('option', { name: 'Strictly confidential' }))
     expect(within(sheet).getByRole('combobox', { name: 'Classification' })).not.toHaveTextContent('Internal')
     await user.click(within(sheet).getByRole('button', { name: 'Save' }))
     await waitFor(() => {
@@ -858,7 +860,8 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
     const user = userEvent.setup()
     setup()
     renderRoute('/meetings/m1/agenda')
-    await user.selectOptions(await screen.findByRole('combobox', { name: 'Preview as' }, { timeout: 5000 }), 'u3')
+    await user.click(await screen.findByRole('combobox', { name: 'Preview as' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('option', { name: 'R. Khan' }))
     await user.click(screen.getByRole('button', { name: 'Preview' }))
     const dialog = await screen.findByRole('dialog', { name: 'Preview as R. Khan' })
     expect(dialog).toHaveTextContent('This is what R. Khan would see if you published now.')

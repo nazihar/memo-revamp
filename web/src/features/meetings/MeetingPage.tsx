@@ -8,7 +8,7 @@ import type { MeetingGuestResponse, MeetingResponse } from '@/api/generated/type
 import { PageHeader } from '@/components/page/PageHeader'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/misc'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { MeetingActions } from '@/features/actions/officer/MeetingActions'
 import { WITH_ACTIONS } from '@/features/actions/officer/shared'
 import { DecisionsPanel } from '@/features/decisions/DecisionsPanel'
@@ -97,7 +97,7 @@ export function MeetingPage({ meetingId }: { meetingId: string }) {
         to="/committees/$forumId"
         params={{ forumId: m.forumId }}
         search={{ tab: 'meetings' }}
-        className="inline-flex min-h-11 w-fit items-center underline-offset-4 hover:underline print:hidden"
+        className="inline-flex w-fit items-center underline-offset-4 hover:underline touch:min-h-11 print:hidden"
       >
         {intl.formatMessage(mmv.backTo, { name: m.forumName })}
       </Link>
@@ -139,29 +139,11 @@ export function MeetingPage({ meetingId }: { meetingId: string }) {
           ]}
         >
           <TabsList aria-label={intl.formatMessage(rm.tabs)} className="flex-wrap print:hidden">
-            <TabsTrigger value="agenda" className="min-h-11">
-              {intl.formatMessage(rm.tabAgenda)}
-            </TabsTrigger>
-            {attendance ? (
-              <TabsTrigger value="attendance" className="min-h-11">
-                {intl.formatMessage(am.tab)}
-              </TabsTrigger>
-            ) : null}
-            {decisionsTab ? (
-              <TabsTrigger value="decisions" className="min-h-11">
-                {intl.formatMessage(dm.tab)}
-              </TabsTrigger>
-            ) : null}
-            {replies ? (
-              <TabsTrigger value="replies" className="min-h-11">
-                {intl.formatMessage(rm.tabReplies)}
-              </TabsTrigger>
-            ) : null}
-            {declarations ? (
-              <TabsTrigger value="declarations" className="min-h-11">
-                {intl.formatMessage(om.tab)}
-              </TabsTrigger>
-            ) : null}
+            <TabsTrigger value="agenda">{intl.formatMessage(rm.tabAgenda)}</TabsTrigger>
+            {attendance ? <TabsTrigger value="attendance">{intl.formatMessage(am.tab)}</TabsTrigger> : null}
+            {decisionsTab ? <TabsTrigger value="decisions">{intl.formatMessage(dm.tab)}</TabsTrigger> : null}
+            {replies ? <TabsTrigger value="replies">{intl.formatMessage(rm.tabReplies)}</TabsTrigger> : null}
+            {declarations ? <TabsTrigger value="declarations">{intl.formatMessage(om.tab)}</TabsTrigger> : null}
           </TabsList>
           <TabsContent value="agenda" className="pt-4">
             <MeetingAgenda meetingId={m.id} relation={m.relation} />
@@ -333,7 +315,7 @@ function Guests({ meeting: m }: { meeting: MeetingResponse }) {
       {m.guests.length ? (
         <ul className="flex flex-col divide-y rounded-md border">
           {m.guests.map((g) => (
-            <li key={g.userId} className="flex min-h-11 flex-wrap items-center justify-between gap-2 px-3 py-2">
+            <li key={g.userId} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
               <span className="flex flex-wrap gap-x-2">
                 <span className="font-medium">{g.name}</span>
                 {g.note ? <span className="text-muted-foreground">{g.note}</span> : null}

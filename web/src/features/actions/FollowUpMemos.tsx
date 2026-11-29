@@ -1,7 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { FileText, Lock } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type SyntheticEvent } from 'react'
+import { useSelector } from '@tanstack/react-form'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 import {
   getActionEntriesQueryKey,
@@ -15,7 +16,9 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input, Select } from '@/components/ui/form-controls'
+import { formatFormError, useAppForm } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
+import { Input } from '@/components/ui/input'
 import { useMyAccess } from '@/features/access/access'
 import { statusLabels } from '@/features/memo/memo-messages'
 import { MemoTypeChooser } from '@/features/memo/MemoTypeChooser'
@@ -94,7 +97,7 @@ export function MemoLine({ memo: m }: { memo: ActionMemoResponse }) {
       <Link
         to="/memos/$memoId"
         params={{ memoId: m.memoId }}
-        className="inline-flex min-h-11 items-center gap-2 font-medium underline-offset-4 hover:underline"
+        className="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline"
       >
         <FileText aria-hidden="true" className="size-4 shrink-0" />
         {name}
@@ -120,166 +123,130 @@ export function RaiseMemoDialog({ action, onClose }: { action: ActionResponse; o
   const access = useMyAccess()
   const clearance = access.data?.clearance.rank ?? 0
   const [key] = useState(() => newIdempotencyKey())
-  const [typeId, setTypeId] = useState('')
-  const [subject, setSubject] = useState(action.title)
   const [changing, setChanging] = useState(false)
-  const [level, setLevel] = useState(action.classificationId)
-  const [confirmLower, setConfirmLower] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [refusal, setRefusal] = useState<string>()
-  const formId = useId()
+  const form = useAppForm({
+    defaultValues: {
+      typeId: '',
+      subject: action.title,
+      classificationId: action.classificationId,
+      confirmLowerLevel: false,
+    },
+  })
+  const typeId = useSelector(form.store, (s) => s.values.typeId)
+  const level = useSelector(form.store, (s) => s.values.classificationId)
 
-  const chosenType = typeId !== '' ? typeId : (types.data?.[0]?.id ?? '')
+  const first = types.data?.[0]?.id ?? ''
+  const chosenType = typeId !== '' ? typeId : first
   const actionLevel = levels.data?.find((l) => l.id === action.classificationId)
   const memoLevel = levels.data?.find((l) => l.id === level)
   const lower = !!actionLevel && !!memoLevel && memoLevel.rank < actionLevel.rank
 
-  const submit = async (e: SyntheticEvent) => {
-    e.preventDefault()
-    if (!chosenType) {
-      setErrors({ typeId: intl.formatMessage(am.fieldTypeUnknown) })
-      return
-    }
-    if (lower && !confirmLower) {
-      setErrors({ classificationId: intl.formatMessage(am.fieldLowerLevel) })
-      return
-    }
-    setBusy(true)
-    setErrors({})
-    setRefusal(undefined)
-    try {
-      const raised = await raiseActionMemo({
-        path: { actionId: action.id },
-        headers: { 'Idempotency-Key': key },
-        body: {
-          typeId: chosenType,
-          ...(subject.trim() ? { subject: subject.trim() } : {}),
-          ...(level !== action.classificationId ? { classificationId: level } : {}),
-          ...(lower ? { confirmLowerLevel: true } : {}),
-        },
-        throwOnError: true,
-      })
-      // Back on the action from the memo ("Raised from action …"), its page lists the new memo at once (E07 T12).
-      queryClient.setQueryData(getActionQueryKey({ path: { actionId: action.id } }), raised.data.action)
-      void queryClient.invalidateQueries({ queryKey: getActionEntriesQueryKey({ path: { actionId: action.id } }) })
-      await navigate({ to: '/memos/$memoId', params: { memoId: raised.data.memoId } })
-    } catch (problem) {
-      const fields = Object.fromEntries(
-        Object.entries(fieldProblems(intl, terms, problem)).filter(([f]) =>
-          ['typeId', 'subject', 'classificationId'].includes(f),
-        ),
-      )
-      setErrors(fields)
-      if (!Object.keys(fields).length) setRefusal(actionRefusal(intl, terms, problem))
-    } finally {
-      setBusy(false)
-    }
-  }
-
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
+    <FormDialog
+      form={form}
       title={intl.formatMessage(am.raiseTitle, { reference: referenceWords(intl, action.reference) })}
       description={intl.formatMessage(am.raiseLead)}
-      footer={
-        <>
-          <Button type="button" variant="outline" className="min-h-11" onClick={onClose}>
-            {intl.formatMessage(am.cancel)}
-          </Button>
-          <Button type="submit" form={formId} className="min-h-11" disabled={busy || !types.data?.length}>
-            {intl.formatMessage(am.raiseSend)}
-          </Button>
-        </>
-      }
+      submitLabel={intl.formatMessage(am.raiseSend)}
+      cancelLabel={intl.formatMessage(am.cancel)}
+      onClose={onClose}
+      onSubmit={async (value) => {
+        const type = value.typeId !== '' ? value.typeId : first
+        if (!type) return { fields: { typeId: intl.formatMessage(am.fieldTypeUnknown) } }
+        if (lower && !value.confirmLowerLevel) {
+          return { fields: { classificationId: intl.formatMessage(am.fieldLowerLevel) } }
+        }
+        try {
+          const raised = await raiseActionMemo({
+            path: { actionId: action.id },
+            headers: { 'Idempotency-Key': key },
+            body: {
+              typeId: type,
+              ...(value.subject.trim() ? { subject: value.subject.trim() } : {}),
+              ...(value.classificationId !== action.classificationId
+                ? { classificationId: value.classificationId }
+                : {}),
+              ...(lower ? { confirmLowerLevel: true } : {}),
+            },
+            throwOnError: true,
+          })
+          // Back on the action from the memo ("Raised from action …"), its page lists the new memo at once (E07 T12).
+          queryClient.setQueryData(getActionQueryKey({ path: { actionId: action.id } }), raised.data.action)
+          void queryClient.invalidateQueries({ queryKey: getActionEntriesQueryKey({ path: { actionId: action.id } }) })
+          await navigate({ to: '/memos/$memoId', params: { memoId: raised.data.memoId } })
+          return undefined
+        } catch (problem) {
+          const fields = Object.fromEntries(
+            Object.entries(fieldProblems(intl, terms, problem)).filter(([f]) =>
+              ['typeId', 'subject', 'classificationId'].includes(f),
+            ),
+          )
+          return Object.keys(fields).length ? { fields } : actionRefusal(intl, terms, problem)
+        }
+      }}
     >
-      <form id={formId} noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
-        {types.data?.length === 0 ? (
-          <p role="alert">{intl.formatMessage(am.raiseNoTypes)}</p>
-        ) : types.data ? (
-          <MemoTypeChooser types={types.data} value={chosenType} onChange={setTypeId} error={errors.typeId} />
-        ) : null}
-        <Field label={intl.formatMessage(am.raiseSubject)} error={errors.subject}>
-          {(p) => (
-            <Input
-              {...p}
-              name="subject"
-              maxLength={300}
-              value={subject}
-              className="text-base"
-              onChange={(e) => {
-                setSubject(e.target.value)
+      {types.data?.length === 0 ? (
+        <p role="alert">{intl.formatMessage(am.raiseNoTypes)}</p>
+      ) : types.data ? (
+        <form.AppField name="typeId">
+          {(field) => (
+            <MemoTypeChooser
+              types={types.data}
+              value={chosenType}
+              onChange={(next) => {
+                field.handleChange(next)
+              }}
+              error={formatFormError(intl, field.state.meta.errors[0])}
+            />
+          )}
+        </form.AppField>
+      ) : null}
+      <form.AppField name="subject">
+        {(field) => <field.TextField label={intl.formatMessage(am.raiseSubject)} maxLength={300} />}
+      </form.AppField>
+      {changing ? (
+        <form.AppField name="classificationId">
+          {(field) => (
+            // The organisation's classification levels: a Combobox (redesign E02 T6c, design §5).
+            <field.ComboboxField
+              label={intl.formatMessage(am.raiseLevel)}
+              options={(levels.data ?? [])
+                .filter((l) => l.rank <= clearance || l.id === action.classificationId)
+                .map((l) => ({ value: l.id, label: l.name }))}
+              searchLabel={intl.formatMessage(am.raiseLevelSearch)}
+              emptyText={intl.formatMessage(am.raiseLevelNone)}
+              onChoose={() => {
+                form.setFieldValue('confirmLowerLevel', false)
               }}
             />
           )}
-        </Field>
-        {changing ? (
-          <Field label={intl.formatMessage(am.raiseLevel)} error={errors.classificationId}>
-            {(p) => (
-              <Select
-                {...p}
-                name="classificationId"
-                value={level}
-                onChange={(e) => {
-                  setLevel(e.target.value)
-                  setConfirmLower(false)
-                }}
-              >
-                {(levels.data ?? [])
-                  .filter((l) => l.rank <= clearance || l.id === action.classificationId)
-                  .map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {l.name}
-                    </option>
-                  ))}
-              </Select>
-            )}
-          </Field>
-        ) : (
-          <div className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium">{intl.formatMessage(am.raiseLevel)}</span>
-            <div className="flex flex-wrap items-center gap-3">
-              <span>{intl.formatMessage(am.raiseLevelFromAction, { level: actionLevel?.name ?? '' })}</span>
-              <Button
-                type="button"
-                variant="outline"
-                className="min-h-11"
-                onClick={() => {
-                  setChanging(true)
-                }}
-              >
-                {intl.formatMessage(am.raiseLevelChange)}
-              </Button>
-            </div>
-          </div>
-        )}
-        {lower ? (
-          <label className="flex min-h-11 items-center gap-3">
-            <Checkbox
-              name="confirmLowerLevel"
-              checked={confirmLower}
-              onChange={(e) => {
-                setConfirmLower(e.target.checked)
+        </form.AppField>
+      ) : (
+        <div className="flex flex-col gap-1.5">
+          <span className="text-sm font-medium">{intl.formatMessage(am.raiseLevel)}</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span>{intl.formatMessage(am.raiseLevelFromAction, { level: actionLevel?.name ?? '' })}</span>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setChanging(true)
               }}
+            >
+              {intl.formatMessage(am.raiseLevelChange)}
+            </Button>
+          </div>
+        </div>
+      )}
+      {lower ? (
+        <form.AppField name="confirmLowerLevel">
+          {(field) => (
+            <field.CheckboxField
+              label={intl.formatMessage(am.raiseLowerConfirm, { memo: memoLevel.name, action: actionLevel.name })}
             />
-            <span>
-              {intl.formatMessage(am.raiseLowerConfirm, {
-                memo: memoLevel.name,
-                action: actionLevel.name,
-              })}
-            </span>
-          </label>
-        ) : null}
-        {refusal ? (
-          <p role="alert" className="text-sm font-medium text-destructive">
-            {refusal}
-          </p>
-        ) : null}
-      </form>
-    </Dialog>
+          )}
+        </form.AppField>
+      ) : null}
+    </FormDialog>
   )
 }
 
@@ -356,8 +323,9 @@ export function LinkMemoDialog({
         if (!open) onClose()
       }}
       title={intl.formatMessage(am.linkTitle)}
+      size="list"
       footer={
-        <Button type="button" variant="outline" className="min-h-11" onClick={onClose}>
+        <Button type="button" variant="outline" onClick={onClose}>
           {intl.formatMessage(am.cancel)}
         </Button>
       }
@@ -398,7 +366,7 @@ export function LinkMemoDialog({
                     <Button
                       type="button"
                       variant="outline"
-                      className="min-h-11"
+                      size="sm"
                       disabled={busy !== undefined}
                       aria-label={intl.formatMessage(am.linkChoose, { name })}
                       onClick={() => void link(r.memoId)}

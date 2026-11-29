@@ -51,7 +51,6 @@ export function MyActions({ list = 'mine', onList }: { list?: MyActionsList; onL
             type="button"
             variant={l === list ? 'default' : 'outline'}
             aria-pressed={l === list}
-            className="min-h-11"
             onClick={() => {
               onList(l)
             }}
@@ -79,7 +78,6 @@ export function MyActions({ list = 'mine', onList }: { list?: MyActionsList; onL
             <div className="mt-4 flex justify-center">
               <Button
                 variant="outline"
-                className="min-h-11"
                 disabled={actions.isFetchingNextPage}
                 onClick={() => void actions.fetchNextPage()}
               >

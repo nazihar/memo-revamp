@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useIntl } from 'react-intl'
-import { Checkbox, Input } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
 import type { TermValues } from '@/features/terms/terms'
 import { effects, meaningLabels } from './labels'
 import { ft, ftt, ftv } from './messages'
@@ -93,11 +94,12 @@ export function OutcomesTab({
                 <tr key={kind} className="border-t align-top">
                   <td className="px-2 py-2">
                     <Checkbox
-                      className="mt-2.5 size-5"
+                      className="mt-2"
                       aria-label={intl.formatMessage(ftv.outcomeUse, { meaning: name })}
+                      disabled={!onChange}
                       checked={Boolean(outcome)}
-                      onChange={(e) => {
-                        toggle(kind, e.target.checked)
+                      onCheckedChange={(checked) => {
+                        toggle(kind, checked)
                       }}
                     />
                   </td>
@@ -119,12 +121,12 @@ export function OutcomesTab({
                   </td>
                   <td className="px-2 py-2">
                     <Checkbox
-                      className="mt-2.5 size-5"
+                      className="mt-2"
                       aria-label={intl.formatMessage(ftv.outcomeResolution, { meaning: name })}
-                      disabled={!outcome}
+                      disabled={!onChange || !outcome}
                       checked={outcome?.resolution ?? false}
-                      onChange={(e) => {
-                        update(kind, { resolution: e.target.checked })
+                      onCheckedChange={(checked) => {
+                        update(kind, { resolution: checked })
                       }}
                     />
                   </td>

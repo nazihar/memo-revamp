@@ -20,7 +20,7 @@ export function useCommitteeDetail(forumId: string, search: PeriodSearch) {
 
 /** The look of a figure's link; its arrow (`Arrow`) turns round in right-to-left languages. */
 export const LINK =
-  'inline-flex min-h-10 min-w-10 items-center gap-1.5 text-primary underline underline-offset-4 hover:decoration-2'
+  'inline-flex min-h-8 items-center gap-1.5 text-primary underline touch:min-h-11 underline-offset-4 hover:decoration-2'
 
 export function roleWords(intl: IntlShape, role: MemberAttendanceResponse['role']) {
   return intl.formatMessage(am[`role${role}`])

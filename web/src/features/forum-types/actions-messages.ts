@@ -79,6 +79,8 @@ export const fam = plain(
         'Copies only the actions settings of the example. Nothing applies until the version is published.',
     },
     presetChoose: { id: 'forumActions.presetChoose', defaultMessage: 'Choose an example' },
+    searchWorkflows: { id: 'forumActions.searchWorkflows', defaultMessage: 'Search workflows' },
+    noWorkflows: { id: 'forumActions.noWorkflows', defaultMessage: 'No workflows found.' },
     presetUse: { id: 'forumActions.presetUse', defaultMessage: 'Use these values' },
     presetUsed: {
       id: 'forumActions.presetUsed',

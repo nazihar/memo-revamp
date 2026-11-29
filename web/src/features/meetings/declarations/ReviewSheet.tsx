@@ -79,7 +79,8 @@ export function ReviewSheet({
               {/* One control per row whatever its state, so focus stays on it once the member has declared. */}
               <Button
                 variant="outline"
-                className="h-auto min-h-11 whitespace-normal text-base"
+                size="room"
+                className="h-auto whitespace-normal"
                 aria-label={
                   d
                     ? intl.formatMessage(dmv.declaredNamed, { what: declaredWords(intl, d.state), item: name })

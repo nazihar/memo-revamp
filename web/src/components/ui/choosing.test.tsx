@@ -426,6 +426,57 @@ describe('DatePicker', () => {
     )
   })
 
+  it('gives a whole typed day at once, so Enter sends it with the form and a next field does not lose it (E02 T6c)', async () => {
+    const user = userEvent.setup()
+    const sent = vi.fn()
+    function Meeting() {
+      const [form, setForm] = useState({ date: '', from: '' })
+      return (
+        <form
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault()
+            sent(form)
+          }}
+        >
+          <Field label="Date">
+            {(p) => (
+              <DatePicker
+                {...p}
+                value={form.date}
+                onChange={(date) => {
+                  setForm({ ...form, date })
+                }}
+              />
+            )}
+          </Field>
+          <label>
+            From
+            <input
+              value={form.from}
+              onChange={(e) => {
+                setForm({ ...form, from: e.target.value })
+              }}
+            />
+          </label>
+          <button type="submit">Schedule</button>
+        </form>
+      )
+    }
+    renderKit(<Meeting />)
+    const date = screen.getByRole('textbox', { name: 'Date' })
+    await user.type(date, '2026-12-27')
+    // The next field changes in the same moment as the date field is left (Playwright's fill does this).
+    act(() => {
+      fireEvent.blur(date)
+      fireEvent.change(screen.getByRole('textbox', { name: 'From' }), { target: { value: '14:00' } })
+    })
+    await user.click(screen.getByRole('textbox', { name: 'From' }))
+    await user.keyboard('{Enter}')
+    expect(sent).toHaveBeenLastCalledWith({ date: '2026-12-27', from: '14:00' })
+    expect(date).toHaveValue('27 Dec 2026')
+  })
+
   it('keeps text that is not a date, gives no value and says so under the field', async () => {
     const user = userEvent.setup()
     renderKit(<Dated initial="2026-11-28" />)

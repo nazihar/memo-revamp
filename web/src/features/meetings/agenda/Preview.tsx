@@ -7,7 +7,7 @@ import type { MemberItemResponse } from '@/api/generated/types.gen'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
-import { Select } from '@/components/ui/form-controls'
+import { ComboboxSelect } from '@/components/ui/combobox'
 import { useTerms } from '@/features/terms/terms'
 import { om, omv } from '@/features/meetings/declarations/officer-messages'
 import { allItems, localTime } from './draft'
@@ -29,20 +29,18 @@ export function PreviewAs() {
         <label htmlFor={id} className="text-sm font-medium">
           {intl.formatMessage(ap.previewAs)}
         </label>
-        <Select
+        {/* The meeting's audience, as many as the committee has: a Combobox (redesign E02 T3, design §5). */}
+        <ComboboxSelect
           id={id}
           className="w-56"
-          value={person}
-          onChange={(e) => {
-            setPerson(e.target.value)
+          value={person || null}
+          onValueChange={(next) => {
+            if (next !== null) setPerson(next)
           }}
-        >
-          {audience.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </Select>
+          options={audience.map((p) => ({ value: p.id, label: p.name }))}
+          searchLabel={intl.formatMessage(ap.searchPeople)}
+          emptyText={intl.formatMessage(ap.noPeopleFound)}
+        />
       </div>
       <Button
         variant="outline"

@@ -269,6 +269,8 @@ export const am = plain(
     },
     raiseSubject: { id: 'actions.raise.subject', defaultMessage: 'Subject' },
     raiseLevel: { id: 'actions.raise.level', defaultMessage: 'Level' },
+    raiseLevelSearch: { id: 'actions.raise.levelSearch', defaultMessage: 'Search levels' },
+    raiseLevelNone: { id: 'actions.raise.levelNone', defaultMessage: 'No levels found.' },
     raiseLevelFromAction: { id: 'actions.raise.levelFromAction', defaultMessage: '{level} (from the action)' },
     raiseLevelChange: { id: 'actions.raise.levelChange', defaultMessage: 'Change' },
     raiseLowerConfirm: {
@@ -470,6 +472,8 @@ export const am = plain(
     reportRevision: { id: 'actions.report.revision', defaultMessage: 'Agenda revision' },
     reportRevisionN: { id: 'actions.report.revisionN', defaultMessage: 'Revision {n, number}' },
     reportRevisionLatest: { id: 'actions.report.revisionLatest', defaultMessage: 'Revision {n, number} (latest)' },
+    reportRevisionSearch: { id: 'actions.report.revisionSearch', defaultMessage: 'Search revisions' },
+    reportRevisionNone: { id: 'actions.report.revisionNone', defaultMessage: 'No revisions found.' },
     reportBack: { id: 'actions.report.back', defaultMessage: 'Back to the meeting' },
     reportNone: {
       id: 'actions.report.none',

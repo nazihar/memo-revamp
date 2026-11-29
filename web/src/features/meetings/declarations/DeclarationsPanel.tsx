@@ -35,7 +35,8 @@ export function DeclarationsPanel() {
               {intl.formatMessage(mine.reviewedRevision == null ? dmv.toReview : dmv.newToReview, { count })}
             </span>
             <Button
-              className="h-auto min-h-11 whitespace-normal text-base"
+              size="room"
+              className="h-auto whitespace-normal"
               onClick={(e) => {
                 context.review(e.currentTarget)
               }}
@@ -58,7 +59,8 @@ export function DeclarationsPanel() {
                   <span>{standingLine(intl, d.state, name)}</span>
                   <Button
                     variant="outline"
-                    className="h-auto min-h-11 whitespace-normal text-base"
+                    size="room"
+                    className="h-auto whitespace-normal"
                     aria-label={intl.formatMessage(dmv.mineNamed, { item: name })}
                     onClick={(e) => {
                       context.show(d, name, e.currentTarget)

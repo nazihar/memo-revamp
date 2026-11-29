@@ -93,7 +93,7 @@ export function DecisionText({
         <Link
           to="/resolutions/$resolutionId"
           params={{ resolutionId: d.resolutionId }}
-          className="inline-flex min-h-11 w-fit items-center text-base underline underline-offset-4 print:hidden"
+          className="inline-flex min-h-8 w-fit items-center text-base underline touch:min-h-11 underline-offset-4 print:hidden"
         >
           {intl.formatMessage(dm.openResolution)}
         </Link>

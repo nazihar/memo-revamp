@@ -1,11 +1,11 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import { isProblem } from '@/api/http'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
-import { Field } from '@/components/ui/field'
-import { Textarea } from '@/components/ui/form-controls'
+import { useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
+import { NoteField } from '@/features/meetings/declarations/fields'
 import { useTerms } from '@/features/terms/terms'
 import { am, amt, amv } from './messages'
 
@@ -53,30 +53,14 @@ export function QuorumOverrideDialog({
 }) {
   const intl = useIntl()
   const terms = useTerms()
-  const [reason, setReason] = useState('')
-  const [error, setError] = useState<string>()
+  const form = useAppForm({ defaultValues: { reason: '' } })
   const [refused, setRefused] = useState(!allowed)
-  const reasonRef = useRef<HTMLTextAreaElement>(null)
   const numbers = { present: quorum.present, needed: quorum.needed }
+  const tooLong = intl.formatMessage(amv.overrideTooLong, { max: MAX_OVERRIDE_REASON })
 
-  const fieldError = (message: string) => {
-    setError(message)
-    reasonRef.current?.focus()
-  }
-
-  const submit = async (): Promise<string | undefined> => {
-    const text = reason.trim()
-    if (!text) {
-      fieldError(intl.formatMessage(am.overrideReasonRequired))
-      return undefined
-    }
-    if (text.length > MAX_OVERRIDE_REASON) {
-      fieldError(intl.formatMessage(amv.overrideTooLong, { max: MAX_OVERRIDE_REASON }))
-      return undefined
-    }
-    setError(undefined)
+  const submit = async ({ reason }: { reason: string }) => {
     try {
-      await onRecord(text)
+      await onRecord(reason.trim())
       onClose()
       return undefined
     } catch (problem) {
@@ -87,11 +71,9 @@ export function QuorumOverrideDialog({
           setRefused(true)
           return undefined
         case 'REASON_REQUIRED':
-          fieldError(intl.formatMessage(am.overrideReasonRequired))
-          return undefined
+          return { fields: { reason: intl.formatMessage(am.overrideReasonRequired) } }
         case 'LENGTH':
-          fieldError(intl.formatMessage(amv.overrideTooLong, { max: MAX_OVERRIDE_REASON }))
-          return undefined
+          return { fields: { reason: tooLong } }
         case 'RECUSED':
           return intl.formatMessage(am.overrideRecused)
         case 'NOT_QUORATE':
@@ -111,7 +93,7 @@ export function QuorumOverrideDialog({
         }}
         title={intl.formatMessage(am.overrideTitle)}
         footer={
-          <Button variant="outline" className="min-h-11 text-base" onClick={onClose}>
+          <Button variant="outline" size="room" onClick={onClose}>
             {intl.formatMessage(am.close)}
           </Button>
         }
@@ -127,6 +109,7 @@ export function QuorumOverrideDialog({
   return (
     <FormDialog
       large
+      form={form}
       title={intl.formatMessage(am.overrideTitle)}
       description={intl.formatMessage(amv.overrideNotQuorate, numbers)}
       submitLabel={intl.formatMessage(am.overrideSubmit)}
@@ -135,26 +118,26 @@ export function QuorumOverrideDialog({
       onClose={onClose}
     >
       <p className="text-base">{intl.formatMessage(amt.overrideRules, terms)}</p>
-      <Field
-        label={intl.formatMessage(am.overrideReason)}
-        hint={intl.formatMessage(amv.overrideReasonHint, { max: MAX_OVERRIDE_REASON })}
-        error={error}
-        required
+      <form.AppField
+        name="reason"
+        validators={{
+          onDynamic: ({ value }) =>
+            !value.trim()
+              ? intl.formatMessage(am.overrideReasonRequired)
+              : value.trim().length > MAX_OVERRIDE_REASON
+                ? tooLong
+                : undefined,
+        }}
       >
-        {(p) => (
-          <Textarea
-            {...p}
-            ref={reasonRef}
-            dir="auto"
+        {() => (
+          <NoteField
+            label={intl.formatMessage(am.overrideReason)}
+            hint={intl.formatMessage(amv.overrideReasonHint, { max: MAX_OVERRIDE_REASON })}
+            required
             rows={3}
-            className="field-sizing-content min-h-20 text-base"
-            value={reason}
-            onChange={(e) => {
-              setReason(e.target.value)
-            }}
           />
         )}
-      </Field>
+      </form.AppField>
       <p className="text-base">{intl.formatMessage(am.overrideTold)}</p>
     </FormDialog>
   )

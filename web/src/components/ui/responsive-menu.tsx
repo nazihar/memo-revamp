@@ -45,7 +45,11 @@ export function ResponsiveMenu({
   const intl = useIntl()
   const phone = usePhone()
   const [open, setOpen] = useState(false)
-  const trigger = <Button id={id} variant="ghost" size={size} disabled={disabled} aria-label={label} />
+  // An `id` only when given: an explicit undefined would replace the id Base UI gives its trigger, and focus would no
+  // longer go back to it when the menu closes.
+  const trigger = (
+    <Button {...(id === undefined ? {} : { id })} variant="ghost" size={size} disabled={disabled} aria-label={label} />
+  )
   const dots = <Ellipsis aria-hidden="true" />
 
   if (phone) {

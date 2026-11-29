@@ -152,7 +152,7 @@ export function DataTable<T extends RowData>({
                                 ? header.column.columnDef.header
                                 : header.id,
                           })}
-                          className="-mx-1 inline-flex min-h-8 items-center gap-1 rounded px-1 hover:text-foreground"
+                          className="-mx-1 inline-flex min-h-8 items-center gap-1 rounded px-1 hover:text-foreground touch:min-h-11 touch:min-w-11"
                         >
                           {label}
                           {sort === 'asc' ? (

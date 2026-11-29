@@ -216,7 +216,7 @@ function Details({
           {discussion.canAsk && actions.onAsk ? (
             <Button
               variant="outline"
-              className="min-h-11 text-base"
+              size="room"
               disabled={asking}
               aria-label={intl.formatMessage(pmv.askNamed, { item: name })}
               onClick={() => actions.onAsk?.(item)}
@@ -227,7 +227,7 @@ function Details({
           {discussion.mine && actions.onWithdraw ? (
             <Button
               variant="outline"
-              className="min-h-11 text-base"
+              size="room"
               disabled={asking}
               aria-label={intl.formatMessage(pmv.withdrawNamed, { item: name })}
               onClick={() => actions.onWithdraw?.(item)}
@@ -260,7 +260,8 @@ function Paper({
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1">
       <Button
         variant="outline"
-        className="h-auto min-h-11 max-w-full justify-start whitespace-normal py-2 text-start text-base"
+        size="room"
+        className="h-auto max-w-full justify-start whitespace-normal py-2 text-start"
         data-paper-id={paper.id}
         disabled={!actions.onOpenPaper}
         onClick={() => actions.onOpenPaper?.(paper, item)}

@@ -89,7 +89,7 @@ export function ReviewCard({ page, meetingName }: { page: Minutes; meetingName: 
         {page.mayReadCopy ? (
           <Button
             variant="outline"
-            className="min-h-11 text-base"
+            size="room"
             onClick={() => {
               setReading(true)
             }}
@@ -143,10 +143,10 @@ export function ReviewCard({ page, meetingName }: { page: Minutes; meetingName: 
         </p>
       ) : null}
       <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="outline" className="min-h-11 text-base" disabled={busy} onClick={() => void review('RETURN')}>
+        <Button variant="outline" size="room" disabled={busy} onClick={() => void review('RETURN')}>
           {intl.formatMessage(mn.sendBack)}
         </Button>
-        <Button className="min-h-11 text-base" disabled={busy} onClick={() => void review('AGREE')}>
+        <Button size="room" disabled={busy} onClick={() => void review('AGREE')}>
           {intl.formatMessage(mn.readyToCirculate)}
         </Button>
       </div>
@@ -230,7 +230,7 @@ export function ConfirmCard({
         <div>
           <Button
             variant="outline"
-            className="min-h-11 text-base"
+            size="room"
             onClick={() => {
               setReading(true)
             }}
@@ -254,12 +254,7 @@ export function ConfirmCard({
             {intl.formatMessage(mn.notYet)}
           </Link>
         </Button>
-        <Button
-          className="min-h-11 text-base"
-          disabled={busy}
-          aria-describedby={`${titleId}-stepup`}
-          onClick={() => void approve()}
-        >
+        <Button size="room" disabled={busy} aria-describedby={`${titleId}-stepup`} onClick={() => void approve()}>
           {intl.formatMessage(mn.approve)}
         </Button>
       </div>

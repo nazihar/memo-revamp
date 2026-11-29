@@ -123,3 +123,15 @@ describe('AlertDialog', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 })
+
+describe('Dialog buttons (Rules §4)', () => {
+  it('are 36 px: the footer gives its buttons the large size, the close button stays an icon button', () => {
+    renderWithProviders(
+      <Dialog open onOpenChange={() => undefined} title="Rename unit" footer={<Button>Rename</Button>}>
+        <input aria-label="Name" />
+      </Dialog>,
+    )
+    expect(screen.getByRole('button', { name: 'Rename' }).className.split(/\s+/)).toContain('min-h-9')
+    expect(screen.getByRole('button', { name: 'Close' }).className.split(/\s+/)).toContain('size-8')
+  })
+})

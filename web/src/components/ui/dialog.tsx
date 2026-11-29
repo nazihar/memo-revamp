@@ -5,6 +5,7 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { useIntl } from 'react-intl'
 import { cn } from '@/lib/utils'
 import { Button } from './button'
+import { ButtonSizeContext } from './button-size'
 import { ModalLayer } from './modal-layer'
 
 const MODAL_OPEN_CLASS = 'modal-open'
@@ -131,7 +132,12 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
           </Button>
         </div>
         {children ? <div className="px-5 py-4">{children}</div> : null}
-        {footer ? <div className="flex flex-wrap justify-end gap-2 border-t px-5 py-3">{footer}</div> : null}
+        {/* Dialog buttons are 36 px (Rules §4); a footer button that sets its own size keeps it. */}
+        {footer ? (
+          <div className="flex flex-wrap justify-end gap-2 border-t px-5 py-3">
+            <ButtonSizeContext.Provider value="lg">{footer}</ButtonSizeContext.Provider>
+          </div>
+        ) : null}
       </ModalLayer.Provider>
     </dialog>
   )
@@ -178,11 +184,12 @@ export function AlertDialog({
         {description}
       </p>
       <div className="mt-5 flex flex-wrap justify-end gap-2">
-        <Button variant="outline" autoFocus onClick={() => ref.current?.close()}>
+        <Button variant="outline" size="lg" autoFocus onClick={() => ref.current?.close()}>
           {cancelLabel}
         </Button>
         <Button
           variant={destructive ? 'destructive' : 'default'}
+          size="lg"
           onClick={() => {
             onConfirm()
             ref.current?.close()

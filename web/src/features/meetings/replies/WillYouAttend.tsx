@@ -184,6 +184,7 @@ function Question({ meeting: m, mine, titleId }: { meeting: MeetingResponse; min
                 key={choice}
                 variant={changing && !mine.stale && mine.answer === choice ? 'default' : 'outline'}
                 aria-pressed={changing && !mine.stale ? mine.answer === choice : undefined}
+                size="room"
                 className={BIG}
                 disabled={busy}
                 onClick={() => void choose(choice)}

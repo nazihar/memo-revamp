@@ -265,8 +265,12 @@ describe('declaring an interest on the meeting page (Phase 4 E04 T6, flow S)', (
       within(sheet).getByRole('radio', { name: /I will leave the room for this item\. \(recommended\)/ }),
     ).toBeChecked()
     expect(within(sheet).getByRole('radio', { name: /I ask the chair to decide/ })).not.toBeChecked()
-    // 44 px targets on every button of the sheet.
-    for (const button of within(sheet).getAllByRole('button')) expect(button.className).toMatch(/min-h-11|size-11/)
+    // 44 px targets on every button of the sheet. The dialog's own Close is 32 px on desktop and 44 px on touch screens
+    // (`touch:size-11`, ADR-0072).
+    for (const button of within(sheet).getAllByRole('button')) {
+      if (button.getAttribute('aria-label') !== 'Close')
+        expect(button.className).toMatch(/(^|\s)(min-h-11|size-11)(\s|$)/)
+    }
 
     // Nothing said: the field says what to do, and nothing is sent.
     await user.click(within(sheet).getByRole('button', { name: 'Declare' }))
@@ -454,7 +458,10 @@ describe('declaring an interest on the meeting page (Phase 4 E04 T6, flow S)', (
     expect(plain(sheet)).toMatch(/Declared on Dec 9, 2026, 2:10 PM, by you in the app\./)
     expect(sheet).toHaveTextContent('“My brother-in-law is a director of Delta Textiles.”')
     expect(sheet).toHaveTextContent('You chose: I will leave the room for this item.')
-    for (const button of within(sheet).getAllByRole('button')) expect(button.className).toMatch(/min-h-11|size-11/)
+    for (const button of within(sheet).getAllByRole('button')) {
+      if (button.getAttribute('aria-label') !== 'Close')
+        expect(button.className).toMatch(/(^|\s)(min-h-11|size-11)(\s|$)/)
+    }
 
     await user.click(within(sheet).getByRole('button', { name: 'Ask the chair to decide instead' }))
     expect(

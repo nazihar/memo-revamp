@@ -56,6 +56,7 @@
   | `icon-sm` | 28 px |
 
 - Below 640 px, `default` grows to 40 px and every tappable element meets 44 px through a min-size rule in `index.css` (`@media (pointer: coarse), (max-width: 639px)`).
+  - As built (T4): a `touch:` custom variant in `index.css` (the same two media conditions), used in the components' own classes, so each control's phone size reads where it is defined. Every button size, tab, menu item, table sort button and navigation link is at least 44 × 44 px there (the AC's check); inputs, selects and textareas are 40 px with 16 px text (the Rules' "phone secondary … inputs").
 - The meeting page's large type and 44 px buttons are a `size="room"` variant used by `features/meetings` (Rules §11), so its look does not shrink.
 - Inputs, selects and textareas follow the same heights.
 - **E01 changes only the shared primitives.** Pages that set their own heights (`min-h-10` and similar) are found by a search and listed in the log for E02's sweep.

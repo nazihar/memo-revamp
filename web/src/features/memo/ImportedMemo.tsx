@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Download, Eye } from 'lucide-react'
-import { useState } from 'react'
+import { useSelector } from '@tanstack/react-form'
+import { useEffect, useState } from 'react'
 import { useIntl, type IntlShape, type MessageDescriptor } from 'react-intl'
 import { getImportBatchOptions, listClassificationLevelsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { correctLegacyMemo, reclassifyLegacyMemo } from '@/api/generated/sdk.gen'
@@ -15,12 +16,8 @@ import { isProblem, PROBLEM, type Problem } from '@/api/http'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Dialog } from '@/components/ui/dialog'
-import { Field } from '@/components/ui/field'
-import { ComboboxSelect } from '@/components/ui/combobox'
-import { DatePicker } from '@/components/ui/date-picker'
-import { Input, Textarea } from '@/components/ui/form-controls'
-import { SimpleSelect } from '@/components/ui/select'
+import { useAppForm, type Refusal } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { holds, PERMISSION, useMyAccess } from '@/features/access/access'
 import { useWithStepUp } from '@/features/auth/step-up-context'
@@ -427,7 +424,10 @@ function problemOf(error: unknown): Problem | undefined {
   return isProblem(error) ? error : undefined
 }
 
-/** "Correct a legacy detail": the field, the corrected value and a reason; then the step-up (design E06 §11, T4). */
+/**
+ * "Correct a legacy detail": the field, the corrected value and a reason; then the step-up (design E06 §11, T4). The kit's
+ * FormDialog (redesign E02 T6a): a missing reason says "Required." under it, the server's refusal shows at its field.
+ */
 function CorrectDialog({
   view,
   legacy,
@@ -441,119 +441,93 @@ function CorrectDialog({
 }) {
   const intl = useIntl()
   const withStepUp = useWithStepUp()
-  const [field, setField] = useState<Exclude<LegacyField, 'CLASSIFICATION'>>('SUBJECT')
-  const [value, setValue] = useState(() => currentValue(view, legacy, 'SUBJECT'))
-  const [reason, setReason] = useState('')
-  const [problems, setProblems] = useState<Record<string, string>>({})
-  const [busy, setBusy] = useState(false)
-
-  const submit = async () => {
-    if (!reason.trim()) {
-      setProblems({ reason: intl.formatMessage(lm.errREQUIRED) })
-      return
-    }
-    setBusy(true)
-    setProblems({})
-    try {
-      const next = await withStepUp(() =>
-        correctLegacyMemo({
-          path: { id: view.id },
-          body: { field, value: value.trim() || null, reason: reason.trim() },
-          throwOnError: true,
-        }),
-      )
-      onDone(next.data)
-    } catch (e) {
-      const problem = problemOf(e)
-      if (problem?.type === PROBLEM.stepUpRequired) return
-      const found = problem?.errors ?? []
-      setProblems(
-        found.length > 0
-          ? Object.fromEntries(found.map((f) => [f.field === 'reason' ? 'reason' : 'value', errorText(intl, f.code)]))
-          : { value: errorText(intl, problem?.reason) },
-      )
-    } finally {
-      setBusy(false)
-    }
+  const defaultValues: { field: Exclude<LegacyField, 'CLASSIFICATION'>; value: string; reason: string } = {
+    field: 'SUBJECT',
+    value: currentValue(view, legacy, 'SUBJECT'),
+    reason: '',
   }
+  const form = useAppForm({ defaultValues })
+  const field = useSelector(form.store, (state) => state.values.field)
+  const reasonRequired = ({ value }: { value: string }) =>
+    value.trim() ? undefined : intl.formatMessage(lm.errREQUIRED)
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
+    <FormDialog
+      form={form}
       title={intl.formatMessage(lm.correct)}
       description={intl.formatMessage(lm.correctLead)}
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose}>
-            {intl.formatMessage(lm.cancel)}
-          </Button>
-          <Button disabled={busy} onClick={() => void submit()}>
-            {intl.formatMessage(lm.confirm)}
-          </Button>
-        </>
-      }
+      submitLabel={intl.formatMessage(lm.confirm)}
+      cancelLabel={intl.formatMessage(lm.cancel)}
+      problemMessage={(e) => {
+        const problem = problemOf(e)
+        // A cancelled step-up: nothing to say, the dialog stays as it was.
+        if (problem?.type === PROBLEM.stepUpRequired) return {}
+        const found = problem?.errors ?? []
+        return {
+          fields:
+            found.length > 0
+              ? Object.fromEntries(
+                  found.map((f) => [f.field === 'reason' ? 'reason' : 'value', errorText(intl, f.code)]),
+                )
+              : { value: errorText(intl, problem?.reason) },
+        }
+      }}
+      onSubmit={async (value) => {
+        const next = await withStepUp(() =>
+          correctLegacyMemo({
+            path: { id: view.id },
+            body: { field: value.field, value: value.value.trim() || null, reason: value.reason.trim() },
+            throwOnError: true,
+          }),
+        )
+        onDone(next.data)
+      }}
+      onClose={onClose}
     >
-      <div className="flex flex-col gap-4">
-        <Field label={intl.formatMessage(lm.field)} required>
-          {(p) => (
-            <SimpleSelect<Exclude<LegacyField, 'CLASSIFICATION'>>
-              {...p}
-              value={field}
-              onValueChange={(next) => {
-                setField(next)
-                setValue(currentValue(view, legacy, next))
-              }}
-              options={CORRECTABLE.map((f) => ({ value: f, label: intl.formatMessage(fieldLabels[f]) }))}
+      <form.AppField
+        name="field"
+        listeners={{
+          onChange: ({ value }) => {
+            form.setFieldValue('value', currentValue(view, legacy, value))
+          },
+        }}
+      >
+        {(f) => (
+          <f.SelectField
+            label={intl.formatMessage(lm.field)}
+            required
+            options={CORRECTABLE.map((c) => ({ value: c, label: intl.formatMessage(fieldLabels[c]) }))}
+          />
+        )}
+      </form.AppField>
+      <form.AppField name="value">
+        {(f) =>
+          DATES.has(field) ? (
+            <f.DateField
+              label={intl.formatMessage(lm.value)}
+              hint={field === 'DECIDED_ON' ? intl.formatMessage(lm.valueHint) : undefined}
             />
-          )}
-        </Field>
-        <Field
-          label={intl.formatMessage(lm.value)}
-          hint={field === 'DECIDED_ON' ? intl.formatMessage(lm.valueHint) : undefined}
-          error={problems.value}
-        >
-          {(p) =>
-            DATES.has(field) ? (
-              <DatePicker {...p} value={value} onChange={setValue} />
-            ) : (
-              <Input
-                {...p}
-                maxLength={field === 'SUBJECT' ? 300 : 200}
-                value={value}
-                onChange={(e) => {
-                  setValue(e.target.value)
-                }}
-              />
-            )
-          }
-        </Field>
-        <Field
-          label={intl.formatMessage(lm.reason)}
-          hint={intl.formatMessage(lm.reasonHint)}
-          required
-          error={problems.reason}
-        >
-          {(p) => (
-            <Textarea
-              {...p}
-              rows={3}
-              maxLength={500}
-              value={reason}
-              onChange={(e) => {
-                setReason(e.target.value)
-              }}
-            />
-          )}
-        </Field>
-      </div>
-    </Dialog>
+          ) : (
+            <f.TextField label={intl.formatMessage(lm.value)} maxLength={field === 'SUBJECT' ? 300 : 200} />
+          )
+        }
+      </form.AppField>
+      <form.AppField name="reason" validators={{ onDynamic: reasonRequired }}>
+        {(f) => (
+          <f.TextareaField
+            label={intl.formatMessage(lm.reason)}
+            hint={intl.formatMessage(lm.reasonHint)}
+            required
+            rows={3}
+            maxLength={500}
+          />
+        )}
+      </form.AppField>
+    </FormDialog>
   )
 }
 
-/** "Raise classification": a stricter level and a reason; then the step-up (design E06 §11, T4). */
+/** "Raise classification": a stricter level and a reason; then the step-up (design E06 §11, T4), as a FormDialog. */
 function ReclassifyDialog({
   view,
   onClose,
@@ -567,100 +541,72 @@ function ReclassifyDialog({
   const withStepUp = useWithStepUp()
   const levels = useQuery(listClassificationLevelsOptions())
   const higher = (levels.data ?? []).filter((l) => l.rank > view.classification.rank)
-  const [level, setLevel] = useState('')
-  const [reason, setReason] = useState('')
-  const [problems, setProblems] = useState<Record<string, string>>({})
-  const [busy, setBusy] = useState(false)
-  const chosen = level !== '' ? level : (higher[0]?.id ?? '')
-
-  const submit = async () => {
-    const missing: Record<string, string> = {}
-    if (!chosen) missing.level = intl.formatMessage(lm.noHigher)
-    if (!reason.trim()) missing.reason = intl.formatMessage(lm.errREQUIRED)
-    setProblems(missing)
-    if (Object.keys(missing).length > 0) return
-    setBusy(true)
-    try {
-      const next = await withStepUp(() =>
-        reclassifyLegacyMemo({
-          path: { id: view.id },
-          body: { classificationId: chosen, reason: reason.trim() },
-          throwOnError: true,
-        }),
-      )
-      onDone(next.data)
-    } catch (e) {
-      const problem = problemOf(e)
-      if (problem?.type === PROBLEM.stepUpRequired) return
-      const found = problem?.errors?.[0]
-      setProblems(
-        found?.field === 'reason'
-          ? { reason: errorText(intl, found.code) }
-          : { level: errorText(intl, found?.code ?? problem?.reason) },
-      )
-    } finally {
-      setBusy(false)
-    }
-  }
+  const form = useAppForm({ defaultValues: { level: '', reason: '' } })
+  // The next level up is chosen once the levels arrive, as the list used to show it.
+  const first = higher[0]?.id
+  useEffect(() => {
+    if (first && form.getFieldValue('level') === '') form.setFieldValue('level', first, { dontUpdateMeta: true })
+  }, [first, form])
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
+    <FormDialog
+      form={form}
       title={intl.formatMessage(lm.reclassify)}
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose}>
-            {intl.formatMessage(lm.cancel)}
-          </Button>
-          <Button disabled={busy || higher.length === 0} onClick={() => void submit()}>
-            {intl.formatMessage(lm.confirm)}
-          </Button>
-        </>
-      }
+      submitLabel={intl.formatMessage(lm.confirm)}
+      cancelLabel={intl.formatMessage(lm.cancel)}
+      problemMessage={(e): Refusal => {
+        const problem = problemOf(e)
+        if (problem?.type === PROBLEM.stepUpRequired) return {}
+        const found = problem?.errors?.[0]
+        return {
+          fields:
+            found?.field === 'reason'
+              ? { reason: errorText(intl, found.code) }
+              : { level: errorText(intl, found?.code ?? problem?.reason) },
+        }
+      }}
+      onSubmit={async ({ level, reason }) => {
+        const next = await withStepUp(() =>
+          reclassifyLegacyMemo({
+            path: { id: view.id },
+            body: { classificationId: level, reason: reason.trim() },
+            throwOnError: true,
+          }),
+        )
+        onDone(next.data)
+      }}
+      onClose={onClose}
     >
-      <div className="flex flex-col gap-4">
-        <Field
-          label={intl.formatMessage(lm.level)}
-          hint={intl.formatMessage(higher.length > 0 ? lm.levelHint : lm.noHigher)}
-          required
-          error={problems.level}
-        >
-          {(p) => (
-            // The organisation's classification levels: a Combobox (redesign E02 T3, design §5).
-            <ComboboxSelect
-              {...p}
-              value={chosen || null}
-              onValueChange={(next) => {
-                setLevel(next ?? '')
-              }}
-              options={higher.map((l) => ({ value: l.id, label: l.name }))}
-              searchLabel={intl.formatMessage(lm.searchLevels)}
-              emptyText={intl.formatMessage(lm.noLevels)}
-            />
-          )}
-        </Field>
-        <Field
-          label={intl.formatMessage(lm.reason)}
-          hint={intl.formatMessage(lm.reasonHint)}
-          required
-          error={problems.reason}
-        >
-          {(p) => (
-            <Textarea
-              {...p}
-              rows={3}
-              maxLength={500}
-              value={reason}
-              onChange={(e) => {
-                setReason(e.target.value)
-              }}
-            />
-          )}
-        </Field>
-      </div>
-    </Dialog>
+      <form.AppField
+        name="level"
+        validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(lm.noHigher)) }}
+      >
+        {(f) => (
+          // The organisation's classification levels: a Combobox (redesign E02 T3, design §5).
+          <f.ComboboxField
+            label={intl.formatMessage(lm.level)}
+            hint={intl.formatMessage(higher.length > 0 ? lm.levelHint : lm.noHigher)}
+            required
+            options={higher.map((l) => ({ value: l.id, label: l.name }))}
+            searchLabel={intl.formatMessage(lm.searchLevels)}
+            emptyText={intl.formatMessage(lm.noLevels)}
+          />
+        )}
+      </form.AppField>
+      <form.AppField
+        name="reason"
+        validators={{ onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(lm.errREQUIRED)) }}
+      >
+        {(f) => (
+          <f.TextareaField
+            label={intl.formatMessage(lm.reason)}
+            hint={intl.formatMessage(lm.reasonHint)}
+            required
+            rows={3}
+            maxLength={500}
+          />
+        )}
+      </form.AppField>
+    </FormDialog>
   )
 }

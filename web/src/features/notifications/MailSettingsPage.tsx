@@ -10,13 +10,12 @@ import { removeMailSettings, setMailSettings, testMailSettings } from '@/api/gen
 import type { MailLogEntry, MailSettingsView } from '@/api/generated/types.gen'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { useShowMore } from '@/components/page/use-show-more'
-import { FormActions, FormGrid } from '@/components/page/FormPage'
+import { FormGrid, FormPage } from '@/components/page/FormPage'
 import { PageHeader } from '@/components/page/PageHeader'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/form-controls'
+import { required, useAppForm } from '@/components/ui/form'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { ChoiceRadios } from '@/features/memo/ChoiceRadios'
@@ -85,11 +84,10 @@ function MailSettingsForm({ current }: { current: MailSettingsView | undefined }
   const queryClient = useQueryClient()
   const toast = useToast()
   const withStepUp = useWithStepUp()
-  const [form, setForm] = useState<Form>(() => formOf(current))
+  // The page's form is the kit's FormPage on TanStack Form (redesign E02 T6a): "Required." under an empty field, a
+  // refusal in the "Not done" alert above the buttons.
+  const form = useAppForm({ defaultValues: formOf(current) })
   const [busy, setBusy] = useState(false)
-  const set = (key: keyof Form) => (e: { target: { value: string } }) => {
-    setForm((f) => ({ ...f, [key]: e.target.value }))
-  }
   const run = async (action: () => Promise<void>) => {
     setBusy(true)
     try {
@@ -98,30 +96,6 @@ function MailSettingsForm({ current }: { current: MailSettingsView | undefined }
       setBusy(false)
     }
   }
-  const save = () =>
-    run(async () => {
-      try {
-        await withStepUp(() =>
-          setMailSettings({
-            headers: current ? { 'If-Match': `"${String(current.version)}"` } : undefined,
-            body: {
-              host: form.host.trim(),
-              port: Number(form.port),
-              tlsMode: form.tlsMode,
-              username: form.username.trim() || undefined,
-              password: form.password === '' ? undefined : form.password,
-              fromAddress: form.fromAddress.trim(),
-              fromName: form.fromName.trim() || undefined,
-            },
-            throwOnError: true,
-          }),
-        )
-        await queryClient.invalidateQueries({ queryKey: getMailSettingsQueryKey() })
-        toast.show(intl.formatMessage(nm.mailSaved))
-      } catch (error) {
-        toast.show(intl.formatMessage(nmv.mailInvalid, { detail: problemDetail(error) }), 'error')
-      }
-    })
   const remove = () =>
     run(async () => {
       await withStepUp(() => removeMailSettings({ throwOnError: true }))
@@ -142,70 +116,98 @@ function MailSettingsForm({ current }: { current: MailSettingsView | undefined }
     })
 
   return (
-    <form
+    <FormPage
+      form={form}
       className="flex max-w-2xl flex-col gap-4"
-      onSubmit={(e) => {
-        e.preventDefault()
-        void save()
+      submitLabel={intl.formatMessage(nm.save)}
+      problemMessage={(error) => intl.formatMessage(nmv.mailInvalid, { detail: problemDetail(error) })}
+      onSubmit={async (value) => {
+        await withStepUp(() =>
+          setMailSettings({
+            headers: current ? { 'If-Match': `"${String(current.version)}"` } : undefined,
+            body: {
+              host: value.host.trim(),
+              port: Number(value.port),
+              tlsMode: value.tlsMode,
+              username: value.username.trim() || undefined,
+              password: value.password === '' ? undefined : value.password,
+              fromAddress: value.fromAddress.trim(),
+              fromName: value.fromName.trim() || undefined,
+            },
+            throwOnError: true,
+          }),
+        )
+        await queryClient.invalidateQueries({ queryKey: getMailSettingsQueryKey() })
+        toast.show(intl.formatMessage(nm.mailSaved))
       }}
+      actions={
+        <>
+          <Button type="button" variant="outline" disabled={busy} onClick={() => void test()}>
+            {intl.formatMessage(nm.test)}
+          </Button>
+          {current ? (
+            <Button type="button" variant="ghost" disabled={busy} onClick={() => void remove()}>
+              {intl.formatMessage(nm.remove)}
+            </Button>
+          ) : null}
+        </>
+      }
     >
       {current ? null : <p className="text-sm text-muted-foreground">{intl.formatMessage(nm.mailPlatform)}</p>}
       <FormGrid>
-        <Field label={intl.formatMessage(nm.mailHost)} required>
-          {(p) => <Input {...p} value={form.host} onChange={set('host')} autoComplete="off" required />}
-        </Field>
-        <Field label={intl.formatMessage(nm.mailPort)} required>
-          {(p) => <Input {...p} value={form.port} onChange={set('port')} inputMode="numeric" required />}
-        </Field>
-        {/* Three choices that stay visible: a RadioGroup (redesign E02 T3, design §5). */}
-        <ChoiceRadios
-          label={intl.formatMessage(nm.mailTls)}
-          required
-          value={form.tlsMode}
-          onValueChange={(value) => {
-            set('tlsMode')({ target: { value } })
-          }}
-          options={TLS_MODES.map(([value, label]) => ({ value, label: intl.formatMessage(label) }))}
-        />
-        <Field label={intl.formatMessage(nm.mailFromAddress)} required>
-          {(p) => <Input {...p} type="email" value={form.fromAddress} onChange={set('fromAddress')} required />}
-        </Field>
-        <Field label={intl.formatMessage(nm.mailFromName)} optionalLabel={intl.formatMessage(nm.optional)}>
-          {(p) => <Input {...p} value={form.fromName} onChange={set('fromName')} />}
-        </Field>
-        <Field label={intl.formatMessage(nm.mailUsername)} optionalLabel={intl.formatMessage(nm.optional)}>
-          {(p) => <Input {...p} value={form.username} onChange={set('username')} autoComplete="off" />}
-        </Field>
-        <Field
-          label={intl.formatMessage(nm.mailPassword)}
-          optionalLabel={intl.formatMessage(nm.optional)}
-          hint={current?.passwordSet ? intl.formatMessage(nm.mailPasswordKeep) : undefined}
-        >
-          {(p) => (
-            <Input
-              {...p}
+        <form.AppField name="host" validators={{ onDynamic: required }}>
+          {(field) => <field.TextField label={intl.formatMessage(nm.mailHost)} required autoComplete="off" />}
+        </form.AppField>
+        <form.AppField name="port" validators={{ onDynamic: required }}>
+          {(field) => <field.TextField label={intl.formatMessage(nm.mailPort)} required inputMode="numeric" />}
+        </form.AppField>
+        {/* Three choices that stay visible: radios (redesign E02 T3, design §5); one is always chosen. */}
+        <form.AppField name="tlsMode">
+          {(field) => (
+            <ChoiceRadios
+              label={intl.formatMessage(nm.mailTls)}
+              required
+              value={field.state.value}
+              onValueChange={(value) => {
+                field.handleChange(value)
+              }}
+              options={TLS_MODES.map(([value, label]) => ({ value, label: intl.formatMessage(label) }))}
+            />
+          )}
+        </form.AppField>
+        <form.AppField name="fromAddress" validators={{ onDynamic: required }}>
+          {(field) => <field.TextField label={intl.formatMessage(nm.mailFromAddress)} required type="email" />}
+        </form.AppField>
+        <form.AppField name="fromName">
+          {(field) => (
+            <field.TextField
+              label={intl.formatMessage(nm.mailFromName)}
+              optionalLabel={intl.formatMessage(nm.optional)}
+            />
+          )}
+        </form.AppField>
+        <form.AppField name="username">
+          {(field) => (
+            <field.TextField
+              label={intl.formatMessage(nm.mailUsername)}
+              optionalLabel={intl.formatMessage(nm.optional)}
+              autoComplete="off"
+            />
+          )}
+        </form.AppField>
+        <form.AppField name="password">
+          {(field) => (
+            <field.TextField
+              label={intl.formatMessage(nm.mailPassword)}
+              optionalLabel={intl.formatMessage(nm.optional)}
+              hint={current?.passwordSet ? intl.formatMessage(nm.mailPasswordKeep) : undefined}
               type="password"
-              value={form.password}
-              onChange={set('password')}
               autoComplete="new-password"
             />
           )}
-        </Field>
+        </form.AppField>
       </FormGrid>
-      <FormActions>
-        <Button type="submit" disabled={busy}>
-          {intl.formatMessage(nm.save)}
-        </Button>
-        <Button type="button" variant="outline" disabled={busy} onClick={() => void test()}>
-          {intl.formatMessage(nm.test)}
-        </Button>
-        {current ? (
-          <Button type="button" variant="ghost" disabled={busy} onClick={() => void remove()}>
-            {intl.formatMessage(nm.remove)}
-          </Button>
-        ) : null}
-      </FormActions>
-    </form>
+    </FormPage>
   )
 }
 

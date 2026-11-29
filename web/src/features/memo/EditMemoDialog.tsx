@@ -5,8 +5,8 @@ import { getMemoTypeFormOptions, listMemoTypesOptions } from '@/api/generated/@t
 import { updateMemo } from '@/api/generated/sdk.gen'
 import type { MemoView } from '@/api/generated/types.gen'
 import { isProblem, type Problem } from '@/api/http'
-import { Button } from '@/components/ui/button'
-import { Dialog } from '@/components/ui/dialog'
+import type { Refusal } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import {
   EMPTY_METADATA,
   fieldErrors,
@@ -56,14 +56,15 @@ export function EditMemoDialog({
     if (next.typeId !== values.typeId) setMetadata(EMPTY_METADATA)
     setValues(next)
   }
-  const [busy, setBusy] = useState(false)
-
-  const save = async () => {
+  // The kit's FormDialog (redesign E02 T6a) with the fields in this dialog's own state: MemoFields and MetadataFields
+  // are shared with the create page, whose move onto TanStack Form is the memo pages' epic (E05). A refusal keeps the
+  // dialog open: field errors under their fields, anything else to the page as before.
+  const save = async (): Promise<Refusal | undefined> => {
     if (!values.subject.trim()) {
       setErrors({ subject: intl.formatMessage(mm.required) })
-      return
+      return {}
     }
-    setBusy(true)
+    setErrors({})
     try {
       const saved = await updateMemo({
         path: { id: memo.id },
@@ -77,32 +78,22 @@ export function EditMemoDialog({
         throwOnError: true,
       })
       onSaved(saved.data)
+      return undefined
     } catch (problem) {
       if (isProblem(problem) && problem.errors?.length) setErrors(fieldErrors(problem.errors))
       else onProblem(isProblem(problem) ? problem : undefined)
-    } finally {
-      setBusy(false)
+      return {}
     }
   }
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
+    <FormDialog
       title={intl.formatMessage(mm.actionEdit)}
       size="list"
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose}>
-            {intl.formatMessage(mm.cancel)}
-          </Button>
-          <Button disabled={busy} onClick={() => void save()}>
-            {intl.formatMessage(mm.save)}
-          </Button>
-        </>
-      }
+      submitLabel={intl.formatMessage(mm.save)}
+      cancelLabel={intl.formatMessage(mm.cancel)}
+      onSubmit={save}
+      onClose={onClose}
     >
       <div className="flex flex-col gap-4">
         <MemoFields values={values} onChange={change} errors={errors} classificationLocked={!draft} />
@@ -117,6 +108,6 @@ export function EditMemoDialog({
           />
         ) : null}
       </div>
-    </Dialog>
+    </FormDialog>
   )
 }

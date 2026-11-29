@@ -17,8 +17,8 @@ import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
 import { ComboboxSelect } from '@/components/ui/combobox'
-import { DatePicker } from '@/components/ui/date-picker'
-import { Input } from '@/components/ui/form-controls'
+import { required, useAppForm, type Refusal } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { SimpleSelect } from '@/components/ui/select'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { routeEntryLabel } from './route-entry'
@@ -258,71 +258,64 @@ function ShareDialog({
   onProblem: (problem: Problem | undefined) => void
 }) {
   const intl = useIntl()
-  const [person, setPerson] = useState<Picked>()
-  const [reason, setReason] = useState('')
-  const [until, setUntil] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const submit = async () => {
-    if (!person || !reason.trim()) return
-    setBusy(true)
-    const res = await shareMemo({
-      path: { id: memoId },
-      body: {
-        userId: person.id,
-        reason: reason.trim(),
-        expiresAt: until ? new Date(`${until}T23:59:59`).toISOString() : null,
-      },
-    })
-    setBusy(false)
-    if (res.response?.ok) {
-      onDone()
-      return
-    }
-    const problem = isProblem(res.error) ? res.error : undefined
-    if (problem?.errors?.length) setErrors(Object.fromEntries(problem.errors.map((e) => [e.field, e.message])))
-    else onProblem(problem)
-  }
+  // The kit's FormDialog (redesign E02 T6a). The fields are named as the API names them, so its field errors land under
+  // them; any other refusal goes to the page as before.
+  const form = useAppForm({ defaultValues: { userId: undefined as Picked | undefined, reason: '', expiresAt: '' } })
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
+    <FormDialog
+      form={form}
       title={intl.formatMessage(m.shareTitle)}
       description={intl.formatMessage(m.shareHint)}
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose}>
-            {intl.formatMessage(m.cancel)}
-          </Button>
-          <Button onClick={() => void submit()} disabled={busy || !person || !reason.trim()}>
-            {intl.formatMessage(m.share)}
-          </Button>
-        </>
-      }
+      submitLabel={intl.formatMessage(m.share)}
+      cancelLabel={intl.formatMessage(m.cancel)}
+      problemMessage={(error): Refusal => {
+        const problem = isProblem(error) ? error : undefined
+        if (problem?.errors?.length)
+          return { fields: Object.fromEntries(problem.errors.map((e) => [e.field, e.message])) }
+        onProblem(problem)
+        return {}
+      }}
+      onSubmit={async ({ userId, reason, expiresAt }) => {
+        if (!userId) return
+        await shareMemo({
+          path: { id: memoId },
+          body: {
+            userId: userId.id,
+            reason: reason.trim(),
+            expiresAt: expiresAt ? new Date(`${expiresAt}T23:59:59`).toISOString() : null,
+          },
+          throwOnError: true,
+        })
+        onDone()
+      }}
+      onClose={onClose}
     >
-      <div className="flex flex-col gap-3">
-        <Field label={intl.formatMessage(m.person)} required error={errors.userId}>
-          {(p) => <PeoplePicker id={p.id} kind="user" value={person} onChange={setPerson} invalid={!!errors.userId} />}
-        </Field>
-        <Field label={intl.formatMessage(m.reason)} required error={errors.reason}>
-          {(p) => (
-            <Input
-              {...p}
-              value={reason}
-              maxLength={500}
-              onChange={(e) => {
-                setReason(e.target.value)
-              }}
-            />
-          )}
-        </Field>
-        <Field label={intl.formatMessage(m.until)} error={errors.expiresAt}>
-          {(p) => <DatePicker {...p} value={until} onChange={setUntil} />}
-        </Field>
-      </div>
-    </Dialog>
+      <form.AppField name="userId" validators={{ onDynamic: required }}>
+        {(field) => (
+          <field.CustomField label={intl.formatMessage(m.person)} required>
+            {(p) => (
+              <PeoplePicker
+                id={p.id}
+                describedBy={p['aria-describedby']}
+                invalid={p['aria-invalid']}
+                kind="user"
+                value={field.state.value}
+                onChange={(next) => {
+                  field.handleChange(next)
+                  field.handleBlur()
+                }}
+              />
+            )}
+          </field.CustomField>
+        )}
+      </form.AppField>
+      <form.AppField name="reason" validators={{ onDynamic: required }}>
+        {(field) => <field.TextField label={intl.formatMessage(m.reason)} required maxLength={500} />}
+      </form.AppField>
+      <form.AppField name="expiresAt">
+        {(field) => <field.DateField label={intl.formatMessage(m.until)} />}
+      </form.AppField>
+    </FormDialog>
   )
 }
 

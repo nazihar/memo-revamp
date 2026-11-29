@@ -75967,6 +75967,20 @@
       "value": "]"
     }
   ],
+  "memo.notes.dialog.empty": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇřīŧḗḗ ŧħḗḗ ƞǿǿŧḗḗ ƒīřşŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "memo.notes.dialog.failed": [
     {
       "type": 0,
@@ -76144,6 +76158,29 @@
     {
       "type": 0,
       "value": "Ẇřīŧḗḗ ȧȧ ƞǿǿŧḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memo.notes.dialog.tooLong": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƞǿǿŧḗḗ īş ŀǿǿƞɠḗḗř ŧħȧȧƞ "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " ƈħȧȧřȧȧƈŧḗḗřş."
     },
     {
       "type": 0,

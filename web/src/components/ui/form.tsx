@@ -528,6 +528,13 @@ export function useFormSubmit<TValues>(form: AppForm<TValues>, problemMessage?: 
     async (action: SubmitAction<TValues>): Promise<boolean> => {
       if (form.state.isSubmitting) return false
       setNotDone([])
+      // The server's field errors from the last try go now: TanStack keeps an `onServer` error until the field
+      // changes, which would leave a field without validators invalid and stop this submit (E02 T6a).
+      for (const name of Object.keys(form.fieldInfo)) {
+        if (form.getFieldMeta(name as never)?.errorMap.onServer !== undefined) {
+          form.setFieldMeta(name as never, (meta) => ({ ...meta, errorMap: { ...meta.errorMap, onServer: undefined } }))
+        }
+      }
       const outcome: { ran: boolean; refusal?: Refusal } = { ran: false }
       await form.handleSubmit({
         run: async (value) => {

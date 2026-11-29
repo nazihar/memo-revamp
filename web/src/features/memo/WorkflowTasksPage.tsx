@@ -11,9 +11,8 @@ import { useShowMore } from '@/components/page/use-show-more'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Dialog } from '@/components/ui/dialog'
-import { Field } from '@/components/ui/field'
-import { Textarea } from '@/components/ui/form-controls'
+import { required, useAppForm } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
@@ -197,82 +196,61 @@ function ReassignDialog({
   const withStepUp = useWithStepUp()
   const queryClient = useQueryClient()
   const [key] = useState(() => newIdempotencyKey())
-  const [picked, setPicked] = useState<Picked>()
-  const [reason, setReason] = useState('')
-  const [error, setError] = useState<string>()
-  const [busy, setBusy] = useState(false)
-
-  const confirm = async () => {
-    if (!picked || !reason.trim()) {
-      setError(intl.formatMessage(mm.required))
-      return
-    }
-    setBusy(true)
-    try {
-      await withStepUp(() =>
-        reassignTask({
-          path: { taskId: task.taskId },
-          headers: { 'Idempotency-Key': key },
-          body: { newAssigneeId: picked.id, reason: reason.trim() },
-          throwOnError: true,
-        }),
-      )
-      toast.show(intl.formatMessage(mm.done), 'success')
-      await queryClient.invalidateQueries({ queryKey: listKey })
-      onClose()
-    } catch (problem) {
-      const reasonCode = isProblem(problem) ? problem.reason : undefined
-      setError(
-        reasonCode && reasonCode in m
-          ? intl.formatMessage(m[reasonCode as keyof typeof m])
-          : intl.formatMessage(mm.failed),
-      )
-    } finally {
-      setBusy(false)
-    }
-  }
+  // The kit's FormDialog (redesign E02 T6a): both fields are required, said under each; a refusal is the "Not done"
+  // alert in the dialog (it used to sit under the reason).
+  const form = useAppForm({ defaultValues: { person: undefined as Picked | undefined, reason: '' } })
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
+    <FormDialog
+      form={form}
       title={intl.formatMessage(mv.reassignFor, { reference: referenceOf(intl, task.subject.reference) })}
       description={intl.formatMessage(m.reassignLead)}
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose}>
-            {intl.formatMessage(mm.cancel)}
-          </Button>
-          <Button disabled={busy} onClick={() => void confirm()}>
-            {intl.formatMessage(m.reassign)}
-          </Button>
-        </>
-      }
+      submitLabel={intl.formatMessage(m.reassign)}
+      cancelLabel={intl.formatMessage(mm.cancel)}
+      problemMessage={(problem) => {
+        const reasonCode = isProblem(problem) ? problem.reason : undefined
+        return reasonCode && reasonCode in m
+          ? intl.formatMessage(m[reasonCode as keyof typeof m])
+          : intl.formatMessage(mm.failed)
+      }}
+      onSubmit={async ({ person, reason }) => {
+        if (!person) return
+        await withStepUp(() =>
+          reassignTask({
+            path: { taskId: task.taskId },
+            headers: { 'Idempotency-Key': key },
+            body: { newAssigneeId: person.id, reason: reason.trim() },
+            throwOnError: true,
+          }),
+        )
+        toast.show(intl.formatMessage(mm.done), 'success')
+        await queryClient.invalidateQueries({ queryKey: listKey })
+        onClose()
+      }}
+      onClose={onClose}
     >
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="reassign-picker" className="text-sm font-medium">
-            {intl.formatMessage(m.newAssignee)}
-          </label>
-          <PeoplePicker id="reassign-picker" kind="user" value={picked} onChange={setPicked} />
-        </div>
-        <Field label={intl.formatMessage(m.reason)} required error={error}>
-          {(p) => (
-            <Textarea
-              {...p}
-              rows={3}
-              maxLength={4000}
-              value={reason}
-              onChange={(e) => {
-                setReason(e.target.value)
-                setError(undefined)
-              }}
-            />
-          )}
-        </Field>
-      </div>
-    </Dialog>
+      <form.AppField name="person" validators={{ onDynamic: required }}>
+        {(field) => (
+          <field.CustomField label={intl.formatMessage(m.newAssignee)} required>
+            {(p) => (
+              <PeoplePicker
+                id={p.id}
+                describedBy={p['aria-describedby']}
+                invalid={p['aria-invalid']}
+                kind="user"
+                value={field.state.value}
+                onChange={(next) => {
+                  field.handleChange(next)
+                  field.handleBlur()
+                }}
+              />
+            )}
+          </field.CustomField>
+        )}
+      </form.AppField>
+      <form.AppField name="reason" validators={{ onDynamic: required }}>
+        {(field) => <field.TextareaField label={intl.formatMessage(m.reason)} required rows={3} maxLength={4000} />}
+      </form.AppField>
+    </FormDialog>
   )
 }

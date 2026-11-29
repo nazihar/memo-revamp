@@ -8,9 +8,8 @@ import type { MemoView, RecordVersionView } from '@/api/generated/types.gen'
 import { isProblem, type Problem } from '@/api/http'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Dialog } from '@/components/ui/dialog'
-import { Field } from '@/components/ui/field'
-import { Textarea } from '@/components/ui/form-controls'
+import { required, useAppForm } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { holds, useMyAccess } from '@/features/access/access'
 import { useWithStepUp } from '@/features/auth/step-up-context'
@@ -307,49 +306,22 @@ function RegenerateDialog({
   onSubmit: (reason: string) => Promise<void>
 }) {
   const intl = useIntl()
-  const [reason, setReason] = useState('')
-  const [busy, setBusy] = useState(false)
+  // The kit's FormDialog (redesign E02 T6a): the reason is required, said under the field.
+  const form = useAppForm({ defaultValues: { reason: '' } })
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
+    <FormDialog
+      form={form}
       title={intl.formatMessage(m.dialogTitle)}
       description={intl.formatMessage(m.dialogLead)}
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose}>
-            {intl.formatMessage(m.cancel)}
-          </Button>
-          <Button
-            disabled={busy || !reason.trim()}
-            onClick={() => {
-              setBusy(true)
-              void onSubmit(reason.trim()).finally(() => {
-                setBusy(false)
-              })
-            }}
-          >
-            {intl.formatMessage(mv.makeVersion, { version: next })}
-          </Button>
-        </>
-      }
+      submitLabel={intl.formatMessage(mv.makeVersion, { version: next })}
+      cancelLabel={intl.formatMessage(m.cancel)}
+      onSubmit={({ reason }) => onSubmit(reason.trim())}
+      onClose={onClose}
     >
-      <Field label={intl.formatMessage(m.reason)} required>
-        {(p) => (
-          <Textarea
-            {...p}
-            maxLength={500}
-            rows={3}
-            value={reason}
-            onChange={(e) => {
-              setReason(e.target.value)
-            }}
-          />
-        )}
-      </Field>
-    </Dialog>
+      <form.AppField name="reason" validators={{ onDynamic: required }}>
+        {(field) => <field.TextareaField label={intl.formatMessage(m.reason)} required maxLength={500} rows={3} />}
+      </form.AppField>
+    </FormDialog>
   )
 }
 

@@ -168,7 +168,6 @@ export function TeamList({
       {reassigning ? (
         <ReassignDialog
           count={chosen.length}
-          busy={bulk.busy}
           onConfirm={(to, reason) =>
             bulk.perform(
               'REASSIGN',

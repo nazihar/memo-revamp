@@ -42939,6 +42939,12 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memo.notes.dialog.empty": [
+    {
+      "type": 0,
+      "value": "Write the note first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memo.notes.dialog.failed": [
     {
       "type": 0,
@@ -43040,6 +43046,21 @@
     {
       "type": 0,
       "value": "Write a noteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.notes.dialog.tooLong": [
+    {
+      "type": 0,
+      "value": "The note is longer than "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.notes.empty": [

@@ -15,7 +15,10 @@ import { pickInDirectory } from '../picker'
 /** Opens the Select or Combobox [trigger] and chooses [option] in its list (redesign E02 T6b). */
 async function choose(trigger: Locator, option: string) {
   await trigger.click()
-  await trigger.page().getByRole('option', { name: option, exact: true }).click()
+  // The list of a choice made a moment ago can still be leaving (its exit transition), with the same options in it.
+  const choice = trigger.page().getByRole('option', { name: option, exact: true })
+  await expect(choice).toHaveCount(1)
+  await choice.click()
 }
 
 async function act(page: Page, memoUrl: string, button: string) {

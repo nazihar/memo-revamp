@@ -203,7 +203,7 @@ On the Committees canvas page. Wording, rules and vocabularies are the app's (`f
 - My committees: one card per membership, in office, standing invitee, or ended ("You no longer sit on it, so only your own membership is shown."), with the next meeting.
 - Dialogs: Add member and Edit membership (side sheets), Renew term, Change role, End membership, Withdraw; New committee, Edit, Clone, Dissolve; Set the starting resolution number; and the triage dialogs: Accept (with the late-paper note), Defer, Return, Decline, Refer, Cover sheet. The `error` tweak shows field errors and the refusal inside the dialog.
 - On purpose unlike the app: required fields carry the star like every other board (the app marks the optional ones only); back links say "Back to Committees".
-- Still to design on this page: committee analytics and committee types. The links to them already point at their boards.
+- Still to design on this page: committee types. The links to them already point at their boards.
 - API: nothing new.
 
 ## Meeting pages
@@ -230,4 +230,16 @@ On the Committees canvas page, below the meeting pages. Wording, rules and vocab
 - The action taken report of MCC 12/2026: built when the agenda was published and never changed; the revision; numbered sections (proposed to close, overdue, open, closed and cancelled since the last meeting) with the colour in words on each row, the latest update and follow-up memos; "Close what the committee agreed" and the held-back line for officers; the key. The meeting page's item 4 links to it.
 - An action (MCC A14/2026, Farhana's): reference and committee, the colour in words, title, High priority, the facts (owner, also involved, due with a pending request for a new date, where it comes from, what the committee asked, details, where it stands), then what the viewer can do (owner: Post an update, I have started, Ask for a new date, Raise a memo, Link an existing memo, Mark as done; the secretary verifies once done), the officers' own section, follow-up memos and the timeline. Every owner and officer dialog is on the `dialog` tweak.
 - The meeting page gains the app's "Actions from this meeting" (drafts with Edit, "Send the 2 drafts to their owners" once held, "Add an action for the meeting"), "Actions from this item" with "Make this an action" on the Decisions tab, and the new action form.
+- API: nothing new.
+
+## Committee analytics
+
+On the Committees canvas page, below the outcome pages. Wording, rules and measures are the app's (`features/analytics`). The period is the last 12 months to the boards' today: 18 Nov 2025 – 17 Nov 2026.
+
+- No KPI tiles, trends, arrows or rank numbers, as in the app. Each measure is a sentence first, then a table, then one-series horizontal bars that repeat the table (hidden from screen readers). Bars use the shell's chart hue (`--series-1`) on a light track with a 4px rounded end, and the value is written past the bar's end; shares are on a 0–100 scale, counts and days on the largest value.
+- Overview: the period (Last 12 months, Last 2 years, Last 5 years, This year so far, Last calendar year, Choose dates with From, To and Show), "Showing …", then one card per committee: the sentence ("86% attendance at 12 meetings · 1 action overdue · decisions took a median of 41 days"), the basis, the six measures with their value linking to the detail, and the links. The committee select appears only with more than one committee.
+- A committee's detail: time from submission to decision by quarter (median and "9 in 10 within", with "Count working days" and the memo types below), items deferred by quarter, actions overdue by owner with their ageing, and papers on time per held meeting (On time, Late, No deadline; late counts for officers and oversight only).
+- Attendance per member: expected, attended, of which remote, apologies (with "by alternate"), absent and the rate with its bar; Member and Rate sort; "Export for the annual report" for officers and oversight. A member sees their own row and the committee's total. Over 5 years the per-member table is replaced by a note.
+- One member's attendance: each held meeting during their seat, in words ("Attended remotely (joined late)").
+- Typical times need at least 5 decisions: below that the app says "Too few decisions to show a typical time".
 - API: nothing new.

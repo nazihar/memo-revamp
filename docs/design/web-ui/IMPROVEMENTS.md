@@ -125,6 +125,7 @@ Proposed while designing the operator console (2026-11-18).
 | 52 | **The resolution page shows the vote and the dissent** to those who may see them, and the history of corrections. Today it has only the outcome and text; the meeting's decision panel already holds the rest. | The resolution is the page people link to and print; it should answer “how was this decided?” without going back to the meeting. | The vote, dissent and corrections in the resolution view, by the same rules as the decision. | Medium | Idea |
 | 53 | **The action's evidence in one place.** Files sit inside timeline entries; add an “Evidence” list under the facts with every file attached so far. | The verifier and the auditor look for the evidence first. | Frontend only (the timeline already carries the files). | Low | Idea |
 | 54 | **Export the declarations register behind a dialog** like the decisions register (filters summary, the row count and that the export is recorded). | It is the most sensitive export of the committees and it starts on one click today. | Frontend only. | Low | Idea |
+| 55 | **Time to approve the minutes** as a committee measure: days from the meeting to the minutes' approval, by quarter, beside papers on time. | Late minutes hold back memos that wait for approval and are a common governance finding; the data is already there (held date, approval date). | A measure in the analytics API; the figure follows the others. | Medium | Idea |
 
 ## Decisions
 

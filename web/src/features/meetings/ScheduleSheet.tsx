@@ -6,7 +6,7 @@ import { addMeetingGuest, createMeeting, scheduleMeeting } from '@/api/generated
 import type { ForumPolicyResponse, ForumResponse, MeetingResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/components/ui/toast-context'
-import { FormDialog } from '@/features/forums/FormDialog'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'

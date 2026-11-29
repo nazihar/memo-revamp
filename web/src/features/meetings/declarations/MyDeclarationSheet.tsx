@@ -8,7 +8,7 @@ import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
 import { Textarea } from '@/components/ui/form-controls'
 import { useToast } from '@/components/ui/toast-context'
-import { FormDialog } from '@/features/forums/FormDialog'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { dm, dmv } from './messages'
 import { fieldCode, isOpen, refusal } from './words'
 

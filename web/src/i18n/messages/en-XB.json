@@ -38454,6 +38454,78 @@
       "value": "‬"
     }
   ],
+  "form.between": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑǝʇʍǝǝu "
+    },
+    {
+      "type": 1,
+      "value": "min"
+    },
+    {
+      "type": 0,
+      "value": " ɐup "
+    },
+    {
+      "type": 1,
+      "value": "max"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "form.cancel": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɐuɔǝʅ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "form.discard": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡısɔɐɹp ɔɥɐuƃǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "form.failed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥɐʇ pıp uoʇ ʍoɹʞ. ⊥ɹʎ ɐƃɐıu."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "form.leave.cancel": [
     {
       "type": 0,
@@ -38504,6 +38576,34 @@
     {
       "type": 0,
       "value": "⅂ǝɐʌǝ ʍıʇɥonʇ sɐʌıuƃ?"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "form.notDone": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʇ pouǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "form.required": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝbnıɹǝp."
     },
     {
       "type": 0,
@@ -95995,6 +96095,20 @@
       "value": "‬"
     }
   ],
+  "patterns.locked": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ nuıʇ ıs ʅoɔʞǝp ʍɥıʅǝ ıʇs ɹǝʌıǝʍ ıs odǝu."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "patterns.optional": [
     {
       "type": 0,
@@ -96825,20 +96939,6 @@
       "value": "‬"
     }
   ],
-  "patterns.required": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ǝuʇǝɹ ɐ ʌɐʅnǝ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "patterns.save": [
     {
       "type": 0,
@@ -96892,7 +96992,7 @@
     },
     {
       "type": 0,
-      "value": "Ↄopǝ \"⊥∀ӼƎN\" sıɯnʅɐʇǝs ɐ sǝɹʌǝɹ ʌɐʅıpɐʇıou ǝɹɹoɹ."
+      "value": "Ↄopǝ \"⊥∀ӼƎN\" ıs ɹǝɟnsǝp ou ʇɥǝ ɟıǝʅp; \"⅂OↃӼƎᗡ\" ıs ɹǝɟnsǝp ɟoɹ ʇɥǝ ʍɥoʅǝ ɟoɹɯ."
     },
     {
       "type": 0,

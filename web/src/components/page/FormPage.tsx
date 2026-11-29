@@ -1,8 +1,22 @@
+// The form page (E01 design §3; redesign E02 T4): `FormPage` is a page's `<form>` on TanStack Form (ui/form) with the
+// kit's rhythm: `noValidate`, errors under the fields, focus to the first one, the "Not done" alert above the buttons,
+// Discard and the unsaved-changes guard. `FormGrid`, `FormActions`, `UnsavedBanner` and `UnsavedChangesGuard` are its
+// parts, also used on their own by pages not yet on it.
+import { useSelector } from '@tanstack/react-form'
 import { useBlocker } from '@tanstack/react-router'
 import { CircleDot } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
+import { Button } from '@/components/ui/button'
 import { AlertDialog } from '@/components/ui/dialog'
+import {
+  FormRefusal,
+  formMessages,
+  useFormSubmit,
+  type AppForm,
+  type Refusal,
+  type SubmitAction,
+} from '@/components/ui/form'
 import { cn } from '@/lib/utils'
 
 const messages = defineMessages({
@@ -51,4 +65,79 @@ export function FormGrid({ children, className }: { children: ReactNode; classNa
 
 export function FormActions({ children }: { children: ReactNode }) {
   return <div className="mt-4 flex flex-wrap justify-end gap-2">{children}</div>
+}
+
+/**
+ * A page's form on TanStack Form: give it the `useAppForm` form, its fields as children (usually in a `FormGrid`), and
+ * `onSubmit`, which runs once every field is valid and returns nothing when it worked or a refusal (a sentence for the
+ * "Not done" alert, or `{ fields, message }`). A thrown error goes through `problemMessage`. After a save the form
+ * takes the saved values as its new starting point, so it is no longer "unsaved".
+ *
+ * The buttons are `actions` (other buttons, first), Discard (puts back the starting values; `discard={false}` hides
+ * it) and the submit button, which is never disabled for a mistake. While the form has unsaved changes, leaving the
+ * page asks first (`guard={false}` turns that off).
+ */
+export function FormPage<TValues>({
+  form,
+  onSubmit,
+  submitLabel,
+  discard = true,
+  actions,
+  problemMessage,
+  guard = true,
+  className,
+  children,
+}: {
+  form: AppForm<TValues>
+  onSubmit: SubmitAction<TValues>
+  submitLabel: string
+  discard?: boolean
+  actions?: ReactNode
+  problemMessage?: (error: unknown) => Refusal
+  guard?: boolean
+  className?: string
+  children: ReactNode
+}) {
+  const intl = useIntl()
+  const { ref, submit, busy, notDone } = useFormSubmit(form, problemMessage)
+  const dirty = useSelector(form.store, (s) => s.isDirty)
+  return (
+    <form
+      ref={ref}
+      noValidate
+      className={className}
+      onSubmit={(e) => {
+        e.preventDefault()
+        void submit(onSubmit).then((done) => {
+          if (done) form.reset(form.state.values)
+        })
+      }}
+    >
+      {children}
+      {notDone.length ? (
+        <div className="mt-4">
+          <FormRefusal sentences={notDone} />
+        </div>
+      ) : null}
+      {guard ? <UnsavedChangesGuard when={dirty && !busy} /> : null}
+      <FormActions>
+        {actions}
+        {discard ? (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={!dirty || busy}
+            onClick={() => {
+              form.reset()
+            }}
+          >
+            {intl.formatMessage(formMessages.discard)}
+          </Button>
+        ) : null}
+        <Button type="submit" disabled={busy}>
+          {submitLabel}
+        </Button>
+      </FormActions>
+    </form>
+  )
 }

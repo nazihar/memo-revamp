@@ -1,3 +1,4 @@
+import { useSelector } from '@tanstack/react-form'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
@@ -17,12 +18,13 @@ import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
-import { AlertDialog } from '@/components/ui/dialog'
-import { Field } from '@/components/ui/field'
 import { ComboboxSelect } from '@/components/ui/combobox'
+import { AlertDialog } from '@/components/ui/dialog'
+import { required, useAppForm } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
+import { Field } from '@/components/ui/field'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
-import { FormDialog } from '@/features/org/OrgDialogs'
 import { accessProblemMessage, am, catalogueLabel } from './access-messages'
 
 /** `/admin/users/$userId` (design E04 §13): a person's positions, role grants and clearance. */
@@ -165,8 +167,8 @@ function GrantDialog({ userId, onClose }: { userId: string; onClose: () => void 
   const withStepUp = useWithStepUp()
   const roles = useQuery(listRolesOptions())
   const units = useQuery(listOrgUnitsOptions())
-  const [roleId, setRoleId] = useState('')
-  const [scope, setScope] = useState('')
+  const form = useAppForm({ defaultValues: { roleId: '', scope: '' } })
+  const roleId = useSelector(form.store, (s) => s.values.roleId)
   const permissions = useQuery(listPermissionsOptions())
   const role = roles.data?.find((r) => r.id === roleId)
   const scopableKeys = new Set((permissions.data ?? []).filter((p) => p.scopable).map((p) => p.key))
@@ -174,15 +176,16 @@ function GrantDialog({ userId, onClose }: { userId: string; onClose: () => void 
   const choices = (roles.data ?? []).filter((r) => r.builtIn !== 'user')
   return (
     <FormDialog
+      form={form}
       title={intl.formatMessage(am.grantTitle)}
       submitLabel={intl.formatMessage(am.grant)}
-      valid={roleId !== ''}
+      saved={intl.formatMessage(am.saved)}
       problemMessage={(error) => accessProblemMessage(intl, error)}
-      onSubmit={async () => {
+      onSubmit={async (value) => {
         await withStepUp(() =>
           grantRole({
             path: { id: userId },
-            body: { roleId, ...(scopable && scope ? { scopeUnitId: scope } : {}) },
+            body: { roleId: value.roleId, ...(scopable && value.scope ? { scopeUnitId: value.scope } : {}) },
             throwOnError: true,
           }),
         )
@@ -190,15 +193,12 @@ function GrantDialog({ userId, onClose }: { userId: string; onClose: () => void 
       }}
       onClose={onClose}
     >
-      <Field label={intl.formatMessage(am.role)} required>
-        {(p) => (
+      <form.AppField name="roleId" validators={{ onDynamic: required }}>
+        {(field) => (
           // The organisation's roles, a growing list: a Combobox (redesign E02 T6b, design §5).
-          <ComboboxSelect
-            {...p}
-            value={roleId === '' ? null : roleId}
-            onValueChange={(next) => {
-              setRoleId(next ?? '')
-            }}
+          <field.ComboboxField
+            label={intl.formatMessage(am.role)}
+            required
             options={choices.map((r) => ({
               value: r.id,
               label: r.builtIn ? catalogueLabel(intl, r.builtIn, r.name) : r.name,
@@ -207,16 +207,13 @@ function GrantDialog({ userId, onClose }: { userId: string; onClose: () => void 
             emptyText={intl.formatMessage(am.noRolesFound)}
           />
         )}
-      </Field>
-      <Field label={intl.formatMessage(am.scope)} hint={intl.formatMessage(am.scopeHint)}>
-        {(p) => (
-          <ComboboxSelect
-            {...p}
-            value={scope}
+      </form.AppField>
+      <form.AppField name="scope">
+        {(field) => (
+          <field.ComboboxField
+            label={intl.formatMessage(am.scope)}
+            hint={intl.formatMessage(am.scopeHint)}
             disabled={!scopable}
-            onValueChange={(next) => {
-              setScope(next ?? '')
-            }}
             options={[
               { value: '', label: intl.formatMessage(am.wholeOrganisation) },
               ...(units.data ?? []).map((u) => ({ value: u.id, label: u.name })),
@@ -225,7 +222,7 @@ function GrantDialog({ userId, onClose }: { userId: string; onClose: () => void 
             emptyText={intl.formatMessage(am.noUnitsFound)}
           />
         )}
-      </Field>
+      </form.AppField>
     </FormDialog>
   )
 }

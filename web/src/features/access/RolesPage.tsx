@@ -10,12 +10,10 @@ import { PageHeader } from '@/components/page/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { AlertDialog } from '@/components/ui/dialog'
-import { Field } from '@/components/ui/field'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Input } from '@/components/ui/input'
+import { required, useAppForm } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
-import { FormDialog } from '@/features/org/OrgDialogs'
 import { accessProblemMessage, am, catalogueLabel } from './access-messages'
 import { newIdempotencyKey } from '@/lib/idempotency'
 
@@ -122,15 +120,19 @@ function RoleDialog({ role, onClose }: { role?: Role; onClose: () => void }) {
   const queryClient = useQueryClient()
   const withStepUp = useWithStepUp()
   const catalogue = useQuery(listPermissionsOptions())
-  const [name, setName] = useState(role?.name ?? '')
-  const [description, setDescription] = useState(role?.description ?? '')
-  const [chosen, setChosen] = useState(new Set(role?.permissions ?? []))
+  const form = useAppForm({
+    defaultValues: {
+      name: role?.name ?? '',
+      description: role?.description ?? '',
+      permissions: role?.permissions ?? ([] as string[]),
+    },
+  })
   const [key] = useState(() => newIdempotencyKey())
-  const save = async () => {
+  const save = async (value: { name: string; description: string; permissions: string[] }) => {
     const body = {
-      name: name.trim(),
-      ...(description.trim() ? { description: description.trim() } : {}),
-      permissions: [...chosen],
+      name: value.name.trim(),
+      ...(value.description.trim() ? { description: value.description.trim() } : {}),
+      permissions: value.permissions,
     }
     await withStepUp(() =>
       role
@@ -146,63 +148,40 @@ function RoleDialog({ role, onClose }: { role?: Role; onClose: () => void }) {
   }
   return (
     <FormDialog
+      form={form}
       title={intl.formatMessage(role ? am.editRole : am.newRole)}
+      // A long list of permissions: a side sheet (Rules §11; redesign E02 T6b).
+      side
       submitLabel={intl.formatMessage(am.save)}
-      valid={name.trim().length > 0 && chosen.size > 0}
+      saved={intl.formatMessage(am.saved)}
       problemMessage={(error) => accessProblemMessage(intl, error)}
       onSubmit={save}
       onClose={onClose}
     >
-      <Field label={intl.formatMessage(am.name)} required>
-        {(p) => (
-          <Input
-            {...p}
-            value={name}
-            autoComplete="off"
-            onChange={(e) => {
-              setName(e.target.value)
-            }}
+      <form.AppField name="name" validators={{ onDynamic: required }}>
+        {(field) => <field.TextField label={intl.formatMessage(am.name)} required autoComplete="off" />}
+      </form.AppField>
+      <form.AppField name="description">
+        {(field) => <field.TextField label={intl.formatMessage(am.description)} autoComplete="off" />}
+      </form.AppField>
+      <form.AppField name="permissions" validators={{ onDynamic: required }}>
+        {(field) => (
+          <field.CheckboxGroupField
+            legend={intl.formatMessage(am.permissions)}
+            options={(catalogue.data ?? []).map((p) => ({
+              value: p.key,
+              label: catalogueLabel(intl, p.key),
+              detail:
+                p.privileged || p.scopable ? (
+                  <>
+                    {p.privileged ? <span className="block">{intl.formatMessage(am.privileged)}</span> : null}
+                    {p.scopable ? <span className="block">{intl.formatMessage(am.scopable)}</span> : null}
+                  </>
+                ) : undefined,
+            }))}
           />
         )}
-      </Field>
-      <Field label={intl.formatMessage(am.description)}>
-        {(p) => (
-          <Input
-            {...p}
-            value={description}
-            autoComplete="off"
-            onChange={(e) => {
-              setDescription(e.target.value)
-            }}
-          />
-        )}
-      </Field>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">{intl.formatMessage(am.permissions)}</legend>
-        {(catalogue.data ?? []).map((p) => (
-          <label key={p.key} className="flex items-start gap-2 text-sm">
-            <Checkbox
-              className="mt-0.5"
-              checked={chosen.has(p.key)}
-              onCheckedChange={(checked) => {
-                const next = new Set(chosen)
-                if (checked) next.add(p.key)
-                else next.delete(p.key)
-                setChosen(next)
-              }}
-            />
-            <span>
-              {catalogueLabel(intl, p.key)}
-              {p.privileged ? (
-                <span className="block text-xs text-muted-foreground">{intl.formatMessage(am.privileged)}</span>
-              ) : null}
-              {p.scopable ? (
-                <span className="block text-xs text-muted-foreground">{intl.formatMessage(am.scopable)}</span>
-              ) : null}
-            </span>
-          </label>
-        ))}
-      </fieldset>
+      </form.AppField>
     </FormDialog>
   )
 }

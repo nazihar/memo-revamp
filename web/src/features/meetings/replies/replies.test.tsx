@@ -654,7 +654,7 @@ describe('Invitations and replies (Phase 4 E05 T7, flow W)', () => {
     expect(within(dialog).getByRole('radio', { name: 'Everyone (6)' })).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Resend the invitation' }))
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
-      /^The invitation was sent to M\. Hossain less than 10 minutes ago\. You can resend it after \d{1,2}:\d{2}/,
+      /Not doneThe invitation was sent to M\. Hossain less than 10 minutes ago\. You can resend it after \d{1,2}:\d{2}/,
     )
     expect(calls.resends[0]?.body).toEqual({ userIds: ['u3'] })
     expect(calls.resends[0]?.key).toMatch(UUID)

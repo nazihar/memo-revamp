@@ -37,7 +37,8 @@ export function Field({
   const errorId = error ? `${id}-error` : undefined
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined
   return (
-    <div data-slot="field" className={cn('flex flex-col gap-1.5', className)}>
+    // `data-invalid` marks a field with an error, so a form can move focus to the first one (ui/form).
+    <div data-slot="field" data-invalid={error ? '' : undefined} className={cn('flex flex-col gap-1.5', className)}>
       <Label htmlFor={id} className="block">
         {label}
         {!required && optionalLabel ? (

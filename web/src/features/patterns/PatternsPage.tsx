@@ -1,20 +1,20 @@
-import { useForm } from '@tanstack/react-form'
 import type { SortingState } from '@tanstack/react-table'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { Download, Plus } from 'lucide-react'
-import { lazy, Suspense, useMemo, useRef, useState } from 'react'
-import { defineMessages, useIntl } from 'react-intl'
+import { lazy, Suspense, useMemo, useState } from 'react'
+import { defineMessages, useIntl, type IntlShape } from 'react-intl'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
-import { FormActions, FormGrid, UnsavedBanner, UnsavedChangesGuard } from '@/components/page/FormPage'
-import { applyFieldErrors } from '@/components/page/problem-details'
+import { FormGrid, FormPage, UnsavedBanner } from '@/components/page/FormPage'
 import { PageHeader } from '@/components/page/PageHeader'
 import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { TreePanel, type TreeNode } from '@/components/page/TreePanel'
 import { Badge, type Tone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { AlertDialog, Dialog } from '@/components/ui/dialog'
+import { AlertDialog } from '@/components/ui/dialog'
+import { required, useAppForm, type Refusal } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { Field } from '@/components/ui/field'
-import { Input, Select, Textarea } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/form-controls'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/misc'
 import { useToast } from '@/components/ui/toast-context'
 
@@ -52,11 +52,14 @@ const m = defineMessages({
   unitParent: { id: 'patterns.unit.parent', defaultMessage: 'Parent unit' },
   unitDescription: { id: 'patterns.unit.description', defaultMessage: 'Description' },
   optional: { id: 'patterns.optional', defaultMessage: '(optional)' },
-  required: { id: 'patterns.required', defaultMessage: 'Enter a value.' },
   save: { id: 'patterns.save', defaultMessage: 'Save changes' },
   discard: { id: 'patterns.discard', defaultMessage: 'Discard changes' },
   saved: { id: 'patterns.saved', defaultMessage: 'Changes saved' },
-  simulateServer: { id: 'patterns.simulate', defaultMessage: 'Code "TAKEN" simulates a server validation error.' },
+  simulateServer: {
+    id: 'patterns.simulate',
+    defaultMessage: 'Code "TAKEN" is refused on the field; "LOCKED" is refused for the whole form.',
+  },
+  locked: { id: 'patterns.locked', defaultMessage: 'The unit is locked while its review is open.' },
   codeTaken: { id: 'patterns.code.taken', defaultMessage: 'This code is already used by another unit.' },
   units: { id: 'patterns.units', defaultMessage: 'Units' },
   openDialog: { id: 'patterns.dialog.open', defaultMessage: 'Open dialog' },
@@ -239,40 +242,19 @@ function DetailSection() {
   )
 }
 
-const UNIT_FIELDS = ['name', 'code', 'parent', 'description'] as const
+/** The server the gallery's forms pretend to talk to: "TAKEN" is refused on the code, "LOCKED" for the whole form. */
+function simulatedServer(intl: IntlShape, code: string): Refusal | undefined {
+  if (code.trim() === 'TAKEN') return { fields: { code: intl.formatMessage(m.codeTaken) } }
+  if (code.trim() === 'LOCKED') return intl.formatMessage(m.locked)
+  return undefined
+}
 
 function FormSection() {
   const intl = useIntl()
   const toast = useToast()
-  const container = useRef<HTMLFormElement>(null)
-  const form = useForm({
+  const form = useAppForm({
     defaultValues: { name: 'Credit Risk', code: 'CRD', parent: 'head-office', description: '' },
-    onSubmit: async ({ value, formApi }) => {
-      await Promise.resolve()
-      if (value.code === 'TAKEN') {
-        // Simulated server response: RFC 9457 Problem Details with field errors (E01 design §3).
-        applyFieldErrors(
-          {
-            title: 'Validation failed',
-            status: 400,
-            errors: [{ field: 'code', message: intl.formatMessage(m.codeTaken) }],
-          },
-          UNIT_FIELDS,
-          (field, message) => {
-            formApi.setFieldMeta(field as (typeof UNIT_FIELDS)[number], (meta) => ({
-              ...meta,
-              errorMap: { ...meta.errorMap, onServer: message },
-            }))
-          },
-          container.current,
-        )
-        return
-      }
-      formApi.reset(value)
-      toast.show(intl.formatMessage(m.saved))
-    },
   })
-  const required = ({ value }: { value: string }) => (value.trim() ? undefined : intl.formatMessage(m.required))
   return (
     <section aria-labelledby="patterns-form" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
@@ -282,121 +264,80 @@ function FormSection() {
         <form.Subscribe selector={(s) => s.isDirty}>{(dirty) => <UnsavedBanner visible={dirty} />}</form.Subscribe>
       </div>
       <p className="text-sm text-muted-foreground">{intl.formatMessage(m.simulateServer)}</p>
-      <form
-        ref={container}
-        noValidate
-        onSubmit={(e) => {
-          e.preventDefault()
-          void form.handleSubmit()
+      <FormPage
+        form={form}
+        submitLabel={intl.formatMessage(m.save)}
+        onSubmit={async ({ code }) => {
+          await Promise.resolve()
+          const refusal = simulatedServer(intl, code)
+          if (refusal) return refusal
+          toast.show(intl.formatMessage(m.saved))
+          return undefined
         }}
       >
         <FormGrid>
-          <form.Field name="name" validators={{ onChange: required, onSubmit: required }}>
+          <form.AppField name="name" validators={{ onDynamic: required }}>
+            {(field) => <field.TextField label={intl.formatMessage(m.unitName)} required />}
+          </form.AppField>
+          <form.AppField name="code" validators={{ onDynamic: required }}>
             {(field) => (
-              <Field label={intl.formatMessage(m.unitName)} required error={field.state.meta.errors[0]?.toString()}>
-                {(p) => (
-                  <Input
-                    {...p}
-                    name={field.name}
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={(e) => {
-                      field.handleChange(e.target.value)
-                    }}
-                  />
-                )}
-              </Field>
-            )}
-          </form.Field>
-          <form.Field name="code" validators={{ onChange: required, onSubmit: required }}>
-            {(field) => (
-              <Field
+              <field.TextField
                 label={intl.formatMessage(m.unitCode)}
                 hint={intl.formatMessage(m.unitCodeHint)}
                 required
-                error={field.state.meta.errors[0]?.toString()}
-              >
-                {(p) => (
-                  <Input
-                    {...p}
-                    name={field.name}
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={(e) => {
-                      field.handleChange(e.target.value)
-                    }}
-                  />
-                )}
-              </Field>
+              />
             )}
-          </form.Field>
-          <form.Field name="parent">
+          </form.AppField>
+          <form.AppField name="parent">
+            {(field) => <field.SelectField label={intl.formatMessage(m.unitParent)} options={PARENTS} />}
+          </form.AppField>
+          <form.AppField name="description">
             {(field) => (
-              <Field label={intl.formatMessage(m.unitParent)}>
-                {(p) => (
-                  <Select
-                    {...p}
-                    name={field.name}
-                    value={field.state.value}
-                    onChange={(e) => {
-                      field.handleChange(e.target.value)
-                    }}
-                  >
-                    {PARENTS.map((p) => (
-                      <option key={p.value} value={p.value}>
-                        {p.label}
-                      </option>
-                    ))}
-                  </Select>
-                )}
-              </Field>
-            )}
-          </form.Field>
-          <form.Field name="description">
-            {(field) => (
-              <Field
+              <field.TextareaField
                 label={intl.formatMessage(m.unitDescription)}
                 optionalLabel={intl.formatMessage(m.optional)}
                 className="md:col-span-2"
-              >
-                {(p) => (
-                  <Textarea
-                    {...p}
-                    name={field.name}
-                    rows={3}
-                    value={field.state.value}
-                    onChange={(e) => {
-                      field.handleChange(e.target.value)
-                    }}
-                  />
-                )}
-              </Field>
+                rows={3}
+              />
             )}
-          </form.Field>
+          </form.AppField>
         </FormGrid>
-        <form.Subscribe selector={(s) => [s.isDirty, s.isSubmitting] as const}>
-          {([dirty, submitting]) => (
-            <>
-              <UnsavedChangesGuard when={dirty && !submitting} />
-              <FormActions>
-                <Button
-                  variant="outline"
-                  disabled={!dirty}
-                  onClick={() => {
-                    form.reset()
-                  }}
-                >
-                  {intl.formatMessage(m.discard)}
-                </Button>
-                <Button type="submit" disabled={submitting}>
-                  {intl.formatMessage(m.save)}
-                </Button>
-              </FormActions>
-            </>
-          )}
-        </form.Subscribe>
-      </form>
+      </FormPage>
     </section>
+  )
+}
+
+/** The gallery's FormDialog: two required fields and the simulated server. */
+function RenameDialog({ onClose }: { onClose: () => void }) {
+  const intl = useIntl()
+  const form = useAppForm({ defaultValues: { name: 'Credit Risk', code: '' } })
+  return (
+    <FormDialog
+      form={form}
+      title={intl.formatMessage(m.dialogTitle)}
+      description={intl.formatMessage(m.dialogDescription)}
+      submitLabel={intl.formatMessage(m.rename)}
+      saved={intl.formatMessage(m.saved)}
+      onSubmit={async ({ code }) => {
+        await Promise.resolve()
+        return simulatedServer(intl, code)
+      }}
+      onClose={onClose}
+    >
+      <form.AppField name="name" validators={{ onDynamic: required }}>
+        {(field) => <field.TextField label={intl.formatMessage(m.unitName)} required autoComplete="off" />}
+      </form.AppField>
+      <form.AppField name="code" validators={{ onDynamic: required }}>
+        {(field) => (
+          <field.TextField
+            label={intl.formatMessage(m.unitCode)}
+            hint={intl.formatMessage(m.simulateServer)}
+            required
+            autoComplete="off"
+          />
+        )}
+      </form.AppField>
+    </FormDialog>
   )
 }
 
@@ -483,33 +424,13 @@ function DialogSection() {
           {intl.formatMessage(m.openConfirm)}
         </Button>
       </div>
-      <Dialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        title={intl.formatMessage(m.dialogTitle)}
-        description={intl.formatMessage(m.dialogDescription)}
-        footer={
-          <>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setDialogOpen(false)
-              }}
-            >
-              {intl.formatMessage(m.cancel)}
-            </Button>
-            <Button
-              onClick={() => {
-                setDialogOpen(false)
-              }}
-            >
-              {intl.formatMessage(m.rename)}
-            </Button>
-          </>
-        }
-      >
-        <Field label={intl.formatMessage(m.unitName)}>{(p) => <Input {...p} defaultValue="Credit Risk" />}</Field>
-      </Dialog>
+      {dialogOpen ? (
+        <RenameDialog
+          onClose={() => {
+            setDialogOpen(false)
+          }}
+        />
+      ) : null}
       <AlertDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}

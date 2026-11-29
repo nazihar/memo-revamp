@@ -3,7 +3,7 @@ import { useIntl } from 'react-intl'
 import type { MyRsvpResponse } from '@/api/generated/types.gen'
 import { Field } from '@/components/ui/field'
 import { Textarea } from '@/components/ui/form-controls'
-import { FormDialog } from '@/features/forums/FormDialog'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { rm, rmv } from './messages'
 
 export const MAX_NOTE = 300

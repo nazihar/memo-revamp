@@ -11489,20 +11489,6 @@
       "value": "‬"
     }
   ],
-  "admin.audit.loadMore": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⅂oɐp ɯoɹǝ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "admin.audit.objectType": [
     {
       "type": 0,
@@ -36638,20 +36624,6 @@
     {
       "type": 0,
       "value": "ᗡǝɔʅɐɹɐʇıous oɟ ıuʇǝɹǝsʇ ıu ʇɥǝ ɔoɯɯıʇʇǝǝs ʎon oʌǝɹsǝǝ, uǝʍǝsʇ ɟıɹsʇ. ∀ ɹoʍ’s pǝʇɐıʅs sɐʎ ɥoʍ ıʇ ʍɐs ɯɐpǝ ɐup pǝɔıpǝp."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "declarations.register.loadMore": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⅂oɐp ɯoɹǝ"
     },
     {
       "type": 0,
@@ -78530,20 +78502,6 @@
       "value": "‬"
     }
   ],
-  "memoNumbering.more": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Sɥoʍ ɯoɹǝ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "memoNumbering.none": [
     {
       "type": 0,
@@ -95977,32 +95935,6 @@
       "value": "‬"
     }
   ],
-  "patterns.showing": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "ᴚoʍs "
-    },
-    {
-      "type": 1,
-      "value": "from"
-    },
-    {
-      "type": 0,
-      "value": "–"
-    },
-    {
-      "type": 1,
-      "value": "to"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "patterns.simulate": [
     {
       "type": 0,
@@ -96727,20 +96659,6 @@
     {
       "type": 0,
       "value": "Ↄɥoosǝ ɐ ʅouƃǝɹ dɐssʍoɹp ʇɥɐʇ ıs uoʇ ou ɐ ʅısʇ oɟ qɹǝɐɔɥǝp dɐssʍoɹps ɐup poǝs uoʇ ɔouʇɐıu ʎonɹ uɐɯǝ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "platform.loadMore": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⅂oɐp ɯoɹǝ"
     },
     {
       "type": 0,
@@ -101386,42 +101304,82 @@
       "value": "‬"
     }
   ],
-  "table.next": [
+  "table.loading": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "Nǝxʇ"
+      "value": "⅂oɐpıuƃ"
     },
     {
       "type": 0,
       "value": "‬"
     }
   ],
-  "table.pagination": [
+  "table.moreFailed": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "Ԁɐƃıuɐʇıou"
+      "value": "⊥ɥǝ uǝxʇ ɹoʍs ɔonʅp uoʇ qǝ ʅoɐpǝp."
     },
     {
       "type": 0,
       "value": "‬"
     }
   ],
-  "table.previous": [
+  "table.moreShown": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɯoɹǝ sɥoʍu"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɯoɹǝ sɥoʍu"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "table.retry": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "Ԁɹǝʌıons"
+      "value": "⊥ɹʎ ɐƃɐıu"
     },
     {
       "type": 0,
@@ -101454,6 +101412,60 @@
     {
       "type": 1,
       "value": "label"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "table.showMore": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sɥoʍ ɯoɹǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "table.shown": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " sɥoʍu"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " sɥoʍu"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
     },
     {
       "type": 0,

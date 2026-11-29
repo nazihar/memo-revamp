@@ -124,7 +124,12 @@ export function SubstitutionsPage() {
 
   const formatDate = (value: string) => intl.formatDate(`${value}T00:00:00`, { dateStyle: 'medium' })
   const columns: DataTableColumn<SubstitutionResponse>[] = [
-    { id: 'person', header: intl.formatMessage(m.colPerson), cell: ({ row }) => row.original.principal.name },
+    {
+      id: 'person',
+      phone: 'title',
+      header: intl.formatMessage(m.colPerson),
+      cell: ({ row }) => row.original.principal.name,
+    },
     { id: 'substitute', header: intl.formatMessage(m.colSubstitute), cell: ({ row }) => row.original.substitute.name },
     {
       id: 'dates',
@@ -145,6 +150,7 @@ export function SubstitutionsPage() {
     { id: 'reason', header: intl.formatMessage(m.colReason), cell: ({ row }) => row.original.reason ?? '' },
     {
       id: 'actions',
+      phone: 'actions',
       header: () => <span className="sr-only">{intl.formatMessage(m.colActions)}</span>,
       cell: ({ row }) => {
         const phase = phaseOf(row.original, date)

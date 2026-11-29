@@ -83,11 +83,13 @@ export function WorkflowDefinitionPage({ definitionKey, version }: { definitionK
   const columns: DataTableColumn<VersionSummary>[] = [
     {
       id: 'number',
+      phone: 'title',
       header: intl.formatMessage(wm.colVersion),
       cell: ({ row }) => intl.formatMessage(wmv.version, { number: row.original.number }),
     },
     {
       id: 'state',
+      phone: 'badge',
       header: intl.formatMessage(wm.colState),
       cell: ({ row }) => (
         <Badge tone={row.original.state === 'PUBLISHED' ? 'ok' : 'neutral'}>
@@ -107,10 +109,12 @@ export function WorkflowDefinitionPage({ definitionKey, version }: { definitionK
     },
     {
       id: 'show',
+      phone: 'actions',
       header: () => <span className="sr-only">{intl.formatMessage(wm.show)}</span>,
       cell: ({ row }) => (
         <Button
           variant={row.original.number === shown ? 'default' : 'outline'}
+          data-row-open=""
           aria-pressed={row.original.number === shown}
           onClick={() => {
             show(row.original.number)

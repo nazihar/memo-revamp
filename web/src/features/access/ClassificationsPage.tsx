@@ -52,6 +52,7 @@ export function ClassificationsPage() {
     { id: 'rank', header: intl.formatMessage(am.colRank), cell: ({ row }) => row.original.rank + 1 },
     {
       id: 'name',
+      phone: 'title',
       header: intl.formatMessage(am.colName),
       cell: ({ row }) => (
         <span>
@@ -64,6 +65,7 @@ export function ClassificationsPage() {
     },
     {
       id: 'actions',
+      phone: 'actions',
       header: () => <span className="sr-only">{intl.formatMessage(am.colActions)}</span>,
       cell: ({ row }) => (
         <span className="flex flex-wrap justify-end gap-1">

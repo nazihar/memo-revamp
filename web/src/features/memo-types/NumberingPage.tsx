@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import {
-  getNumberRegisterOptions,
+  getNumberRegisterInfiniteOptions,
   listNumberSeriesOptions,
   listNumberSeriesQueryKey,
 } from '@/api/generated/@tanstack/react-query.gen'
@@ -10,6 +10,7 @@ import { startNumberCounter } from '@/api/generated/sdk.gen'
 import type { NumberCounterView, RegisterEntry } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
+import { useShowMore } from '@/components/page/use-show-more'
 import { PageHeader } from '@/components/page/PageHeader'
 import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
@@ -44,7 +45,6 @@ const m = defineMessages({
   void: { id: 'memoNumbering.void', defaultMessage: 'Void' },
   hidden: { id: 'memoNumbering.hidden', defaultMessage: 'Not visible to you' },
   complete: { id: 'memoNumbering.complete', defaultMessage: 'Complete: every number up to the last has its memo.' },
-  more: { id: 'memoNumbering.more', defaultMessage: 'Show more' },
   start: { id: 'memoNumbering.start', defaultMessage: 'Set a starting number' },
   startLead: {
     id: 'memoNumbering.startLead',
@@ -100,7 +100,12 @@ export function NumberingPage() {
       />
       {series.data.map((s) => {
         const columns: DataTableColumn<NumberCounterView>[] = [
-          { id: 'period', header: intl.formatMessage(m.period), cell: ({ row }) => row.original.period },
+          {
+            id: 'period',
+            phone: 'title',
+            header: intl.formatMessage(m.period),
+            cell: ({ row }) => row.original.period,
+          },
           { id: 'unit', header: intl.formatMessage(m.unit), cell: ({ row }) => row.original.scopeName ?? '' },
           {
             id: 'last',
@@ -114,10 +119,12 @@ export function NumberingPage() {
           },
           {
             id: 'open',
+            phone: 'actions',
             header: () => <span className="sr-only">{intl.formatMessage(m.open)}</span>,
             cell: ({ row }) => (
               <Button
                 variant="outline"
+                data-row-open=""
                 onClick={() => {
                   setShown({ series: s.series, counter: row.original })
                 }}
@@ -177,18 +184,18 @@ export function NumberingPage() {
 
 function Register({ series, counter }: { series: string; counter: NumberCounterView }) {
   const intl = useIntl()
-  const [after, setAfter] = useState(0)
-  const [rows, setRows] = useState<RegisterEntry[]>([])
-  const page = useQuery(
-    getNumberRegisterOptions({
-      path: { series },
-      query: { period: counter.period, scope: counter.scope, after, limit: 50 },
-    }),
+  const register = useShowMore(
+    (limit) =>
+      getNumberRegisterInfiniteOptions({
+        path: { series },
+        query: { period: counter.period, scope: counter.scope, limit },
+      }),
+    (page) => ({ items: page.entries, next: page.next }),
   )
-  const all = [...rows, ...(page.data?.entries ?? [])]
   const columns: DataTableColumn<RegisterEntry>[] = [
     {
       id: 'number',
+      phone: 'title',
       header: intl.formatMessage(m.number),
       cell: ({ row }) => <span dir="ltr">{row.original.number}</span>,
     },
@@ -200,6 +207,7 @@ function Register({ series, counter }: { series: string; counter: NumberCounterV
     },
     {
       id: 'status',
+      phone: 'badge',
       header: intl.formatMessage(m.status),
       cell: ({ row }) => (
         <span className="flex items-center gap-2">
@@ -209,7 +217,7 @@ function Register({ series, counter }: { series: string; counter: NumberCounterV
       ),
     },
   ]
-  const data = page.data
+  const data = register.query.data?.pages.at(-1)
   return (
     <section aria-labelledby="register-title" className="flex flex-col gap-2 rounded-md border p-4">
       <h2 id="register-title" className="text-lg font-semibold">
@@ -227,23 +235,9 @@ function Register({ series, counter }: { series: string; counter: NumberCounterV
       <DataTable
         caption={intl.formatMessage(m.registerCaption)}
         columns={columns}
-        rows={all}
         getRowId={(row) => String(row.sequence)}
-        state={page.isPending && all.length === 0 ? 'loading' : page.isError ? 'error' : 'ready'}
-        error={{ onRetry: () => void page.refetch() }}
+        {...register.table}
       />
-      {data?.next != null ? (
-        <Button
-          variant="outline"
-          className="self-start"
-          onClick={() => {
-            setRows(all)
-            setAfter(data.next ?? 0)
-          }}
-        >
-          {intl.formatMessage(m.more)}
-        </Button>
-      ) : null}
     </section>
   )
 }

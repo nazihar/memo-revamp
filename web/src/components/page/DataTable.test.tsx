@@ -1,26 +1,48 @@
 import type { SortingState } from '@tanstack/react-table'
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
 import { useState } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { listPlatformTenantsInfiniteOptions } from '@/api/generated/@tanstack/react-query.gen'
+import type { PlatformTenant, PlatformTenantPage } from '@/api/generated/types.gen'
+import { PHONE_QUERY } from '@/lib/use-media-query'
+import { API_ORIGIN, server } from '@/test/msw'
 import { expectNoA11yViolations, renderWithProviders } from '@/test/render'
 import { DataTable } from './DataTable'
 import type { DataTableColumn } from './data-table-features'
+import { useShowMore } from './use-show-more'
 
 interface Row {
   id: string
   name: string
   role: string
+  status: string
 }
 
 const rows: Row[] = [
-  { id: '1', name: 'Amina', role: 'Admin' },
-  { id: '2', name: 'Daniel', role: 'User' },
+  { id: '1', name: 'Amina', role: 'Admin', status: 'Active' },
+  { id: '2', name: 'Daniel', role: 'User', status: 'Locked' },
 ]
 const columns: DataTableColumn<Row>[] = [
-  { id: 'name', accessorKey: 'name', header: 'Name' },
-  { id: 'role', accessorKey: 'role', header: 'Role', enableSorting: false },
+  { id: 'name', accessorKey: 'name', header: 'Name', phone: 'title' },
+  { id: 'role', accessorKey: 'role', header: 'Role', enableSorting: false, phone: 'meta' },
+  { id: 'status', accessorKey: 'status', header: 'Status', enableSorting: false, phone: 'badge' },
 ]
+
+/** Below 640 px, as a 390 px phone: `matchMedia` answers the phone query. */
+function asPhone() {
+  const real = window.matchMedia.bind(window)
+  vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => {
+    const result = real(query)
+    if (query === PHONE_QUERY) Object.defineProperty(result, 'matches', { value: true })
+    return result
+  })
+}
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
 
 function SortableHarness({ onSort }: { onSort: (s: SortingState) => void }) {
   const [sorting, setSorting] = useState<SortingState>([])
@@ -36,7 +58,6 @@ function SortableHarness({ onSort }: { onSort: (s: SortingState) => void }) {
         setSorting(s)
         onSort(s)
       }}
-      paging={{ hasPrevious: false, hasNext: true, onPrevious: vi.fn(), onNext: vi.fn() }}
     />
   )
 }
@@ -55,39 +76,49 @@ describe('DataTable', () => {
     await user.click(within(nameHeader).getByRole('button', { name: 'Sort by Name' }))
     expect(onSort).toHaveBeenLastCalledWith([{ id: 'name', desc: false }])
     expect(nameHeader).toHaveAttribute('aria-sort', 'ascending')
+    await user.click(within(nameHeader).getByRole('button', { name: 'Sort by Name' }))
+    expect(nameHeader).toHaveAttribute('aria-sort', 'descending')
     await expectNoA11yViolations(container)
   })
 
-  it('selects all rows with one accessible checkbox', async () => {
+  it('selects all rows with one accessible checkbox, and each row by its name', async () => {
     const user = userEvent.setup()
     renderWithProviders(<SortableHarness onSort={vi.fn()} />)
+    await user.click(screen.getByRole('checkbox', { name: 'Select row Daniel' }))
+    expect(screen.getByRole('checkbox', { name: 'Select row Daniel' })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: 'Select all rows' })).toHaveAttribute('aria-checked', 'mixed')
     await user.click(screen.getByRole('checkbox', { name: 'Select all rows' }))
+    expect(screen.getByRole('checkbox', { name: 'Select all rows' })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: 'Select all rows' })).toHaveAttribute('aria-checked', 'true')
     expect(screen.getByRole('checkbox', { name: 'Select row Amina' })).toBeChecked()
     expect(screen.getByRole('checkbox', { name: 'Select row Daniel' })).toBeChecked()
   })
 
-  it('cursor pagination has Previous and Next only, Previous disabled on the first page', () => {
+  it('has no page numbers, Previous or Next: one batch has no footer', () => {
     renderWithProviders(<SortableHarness onSort={vi.fn()} />)
-    const nav = screen.getByRole('navigation', { name: 'Pagination' })
-    expect(
-      within(nav)
-        .getAllByRole('button')
-        .map((b) => b.textContent),
-    ).toEqual(['Previous', 'Next'])
-    expect(within(nav).getByRole('button', { name: 'Previous' })).toBeDisabled()
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Previous|Next|Show more/ })).not.toBeInTheDocument()
   })
 
-  it('shows empty, loading and error states instead of rows', () => {
+  it('shows skeleton rows while loading, then the empty and error states', () => {
+    const loading = renderWithProviders(
+      <DataTable caption="Users" columns={columns} rows={[]} getRowId={(r) => r.id} state="loading" />,
+    )
+    expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument()
+    const skeletonRows = loading.container.querySelectorAll('tbody[aria-hidden="true"] tr')
+    expect(skeletonRows).toHaveLength(5)
+    // At the real row height, one skeleton cell per column.
+    expect(skeletonRows[0]).toHaveClass('h-12')
+    expect(skeletonRows[0]?.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(columns.length)
+    loading.unmount()
+
     const empty = renderWithProviders(
       <DataTable caption="Users" columns={columns} rows={[]} getRowId={(r) => r.id} empty={<p>nothing here</p>} />,
     )
     expect(screen.getByText('nothing here')).toBeInTheDocument()
+    expect(screen.queryByRole('status', { name: 'Loading' })).not.toBeInTheDocument()
     empty.unmount()
-    const loading = renderWithProviders(
-      <DataTable caption="Users" columns={columns} rows={rows} getRowId={(r) => r.id} state="loading" />,
-    )
-    expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument()
-    loading.unmount()
+
     renderWithProviders(
       <DataTable
         caption="Users"
@@ -101,6 +132,345 @@ describe('DataTable', () => {
     const alert = screen.getByRole('alert')
     expect(alert).toHaveTextContent('Could not load')
     expect(alert).toHaveTextContent('Reference: abc-123')
+  })
+})
+
+/** A list of [total] rows shown in batches of [batch], fetched after a moment; [fail] fails the first Show more. */
+function ShowMoreHarness({
+  total,
+  batch,
+  fail = false,
+  note,
+}: {
+  total: number
+  batch: number
+  fail?: boolean
+  note?: string
+}) {
+  const all = Array.from({ length: total }, (_, i) => ({
+    id: String(i + 1),
+    name: `Person ${String(i + 1)}`,
+    role: 'User',
+    status: 'Active',
+  }))
+  const [shown, setShown] = useState(batch)
+  const [loading, setLoading] = useState(false)
+  const [failed, setFailed] = useState(false)
+  return (
+    <DataTable
+      caption="People"
+      columns={columns}
+      rows={all.slice(0, shown)}
+      getRowId={(r) => r.id}
+      note={note}
+      more={{
+        hasMore: shown < total,
+        loading,
+        failed,
+        onShowMore: () => {
+          setLoading(true)
+          setTimeout(() => {
+            setLoading(false)
+            if (fail && !failed) setFailed(true)
+            else {
+              setFailed(false)
+              setShown(shown + batch)
+            }
+          }, 10)
+        },
+      }}
+    />
+  )
+}
+
+describe('Show more', () => {
+  it('appends the next batch, moves focus to its first row and says how many came', async () => {
+    const user = userEvent.setup()
+    const { container } = renderWithProviders(<ShowMoreHarness total={5} batch={2} />)
+    const table = screen.getByRole('table', { name: 'People' })
+    expect(within(table).getAllByRole('row')).toHaveLength(3)
+    expect(screen.getByText('2 shown')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
+    await waitFor(() => {
+      expect(within(table).getAllByRole('row')).toHaveLength(5)
+    })
+    expect(within(table).getByRole('row', { name: /Person 3/ })).toHaveFocus()
+    expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent('2 more shown')
+    expect(screen.getByText('4 shown')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
+    await waitFor(() => {
+      expect(within(table).getByRole('row', { name: /Person 5/ })).toHaveFocus()
+    })
+    expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent('1 more shown')
+    // The end of the list: the count stays, Show more goes.
+    expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
+    expect(screen.getByText('5 shown')).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+  })
+
+  it('keeps the rows shown when the next batch fails, says so, and tries again', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ShowMoreHarness total={4} batch={2} fail />)
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('The next rows could not be loaded.')
+    expect(screen.getAllByRole('row')).toHaveLength(3)
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    await waitFor(() => {
+      expect(screen.getByRole('row', { name: /Person 3/ })).toHaveFocus()
+    })
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('puts the caller’s note on the footer’s left', () => {
+    renderWithProviders(<ShowMoreHarness total={5} batch={2} note="Newest first" />)
+    expect(screen.getByText('Newest first')).toBeInTheDocument()
+    expect(screen.queryByText('2 shown')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Show more' })).toBeInTheDocument()
+  })
+})
+
+const tenant = (n: number): PlatformTenant => ({
+  id: `t${String(n)}`,
+  name: `Organisation ${String(n)}`,
+  slug: `org-${String(n)}`,
+  status: 'ACTIVE',
+  createdAt: '2026-11-01T10:00:00Z',
+  version: 1,
+})
+
+/** 60 organisations served in batches of the requested `limit`, the cursor being the next index. */
+function serveTenants(requests: URLSearchParams[]) {
+  server.use(
+    http.get(`${API_ORIGIN}/api/v1/platform/tenants`, ({ request }) => {
+      const params = new URL(request.url).searchParams
+      requests.push(params)
+      const from = Number(params.get('cursor') ?? '0')
+      const limit = Number(params.get('limit') ?? '50')
+      const to = Math.min(60, from + limit)
+      return HttpResponse.json<PlatformTenantPage>({
+        items: Array.from({ length: to - from }, (_, i) => tenant(from + i + 1)),
+        nextCursor: to < 60 ? String(to) : null,
+      })
+    }),
+  )
+}
+
+function Tenants({ q }: { q?: string }) {
+  const list = useShowMore(
+    (limit) => listPlatformTenantsInfiniteOptions({ query: { limit, ...(q ? { q } : {}) } }),
+    (page) => ({ items: page.items, next: page.nextCursor }),
+  )
+  const tenantColumns: DataTableColumn<PlatformTenant>[] = [
+    { id: 'name', header: 'Name', phone: 'title', cell: ({ row }) => row.original.name },
+    { id: 'slug', header: 'Address', cell: ({ row }) => row.original.slug },
+  ]
+  return <DataTable caption="Organisations" columns={tenantColumns} getRowId={(r) => r.id} {...list.table} />
+}
+
+function FilteredTenants() {
+  const [q, setQ] = useState<string>()
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setQ('org')
+        }}
+      >
+        Filter
+      </button>
+      <Tenants {...(q ? { q } : {})} />
+    </>
+  )
+}
+
+describe('useShowMore', () => {
+  it('asks for 50 rows a batch on desktop and sends the cursor for the next one', async () => {
+    const user = userEvent.setup()
+    const requests: URLSearchParams[] = []
+    serveTenants(requests)
+    renderWithProviders(<Tenants />)
+    const table = await screen.findByRole('table', { name: 'Organisations' })
+    await waitFor(() => {
+      expect(within(table).getAllByRole('row')).toHaveLength(51)
+    })
+    expect(requests[0]?.get('limit')).toBe('50')
+    expect(requests[0]?.has('cursor')).toBe(false)
+
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
+    await waitFor(() => {
+      expect(within(table).getAllByRole('row')).toHaveLength(61)
+    })
+    expect(requests[1]?.get('cursor')).toBe('50')
+    expect(within(table).getByRole('row', { name: /Organisation 51/ })).toHaveFocus()
+    expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
+    expect(screen.getByText('60 shown')).toBeInTheDocument()
+  })
+
+  it('asks for 25 rows a batch on a phone', async () => {
+    asPhone()
+    const requests: URLSearchParams[] = []
+    serveTenants(requests)
+    renderWithProviders(<Tenants />)
+    const list = await screen.findByRole('list', { name: 'Organisations' })
+    expect(within(list).getAllByRole('listitem')).toHaveLength(25)
+    expect(requests[0]?.get('limit')).toBe('25')
+  })
+
+  it('starts again from the first batch when the request changes (a filter)', async () => {
+    const user = userEvent.setup()
+    const requests: URLSearchParams[] = []
+    serveTenants(requests)
+    renderWithProviders(<FilteredTenants />)
+    await user.click(await screen.findByRole('button', { name: 'Show more' }))
+    await waitFor(() => {
+      expect(screen.getAllByRole('row')).toHaveLength(61)
+    })
+    await user.click(screen.getByRole('button', { name: 'Filter' }))
+    await waitFor(() => {
+      expect(screen.getAllByRole('row')).toHaveLength(51)
+    })
+    expect(requests.at(-1)?.get('q')).toBe('org')
+    expect(requests.at(-1)?.has('cursor')).toBe(false)
+  })
+})
+
+describe('Phone cards (below 640 px)', () => {
+  it('shows a list, not a table: the title, then the meta line, the badge at the end', async () => {
+    asPhone()
+    const { container } = renderWithProviders(
+      <DataTable caption="Users" columns={columns} rows={rows} getRowId={(r) => r.id} rowLabel={(r) => r.name} />,
+    )
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    const list = screen.getByRole('list', { name: 'Users' })
+    const items = within(list).getAllByRole('listitem')
+    expect(items).toHaveLength(2)
+    const first = items[0]!
+    expect(first.querySelector('[data-row-title]')).toHaveTextContent('Amina')
+    expect(first.querySelector('[data-row-title]')).toHaveClass('line-clamp-2')
+    expect(first).toHaveTextContent('Admin')
+    expect(first.lastElementChild).toHaveTextContent('Active')
+    expect(within(first).getByRole('checkbox', { name: 'Select row Amina' })).toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: 'Select all rows' })).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+  })
+
+  it('leaves out the columns hidden on phones; with no title column the first is the title', () => {
+    asPhone()
+    const plain: DataTableColumn<Row>[] = [
+      { id: 'role', accessorKey: 'role', header: 'Role' },
+      { id: 'name', accessorKey: 'name', header: 'Name' },
+      { id: 'status', accessorKey: 'status', header: 'Status', phone: 'hidden' },
+    ]
+    renderWithProviders(<DataTable caption="Users" columns={plain} rows={rows} getRowId={(r) => r.id} />)
+    const first = screen.getAllByRole('listitem')[0]!
+    expect(first.querySelector('[data-row-title]')).toHaveTextContent('Admin')
+    expect(first).toHaveTextContent('Amina')
+    expect(first).not.toHaveTextContent('Active')
+  })
+
+  it('shows skeleton cards while loading', () => {
+    asPhone()
+    const { container } = renderWithProviders(
+      <DataTable caption="Users" columns={columns} rows={[]} getRowId={(r) => r.id} state="loading" />,
+    )
+    expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument()
+    expect(container.querySelectorAll('[aria-hidden="true"] > div')).toHaveLength(5)
+    expect(screen.queryByRole('list')).not.toBeInTheDocument()
+  })
+})
+
+describe('The whole row opens the item; checkboxes and ⋯ do not', () => {
+  const opened = vi.fn()
+  const menu = vi.fn()
+  const linked: DataTableColumn<Row>[] = [
+    {
+      id: 'name',
+      header: 'Name',
+      phone: 'title',
+      cell: ({ row }) => (
+        <a
+          href={`#${row.original.id}`}
+          onClick={(e) => {
+            e.preventDefault()
+            opened(row.original.id)
+          }}
+        >
+          {row.original.name}
+        </a>
+      ),
+    },
+    { id: 'role', accessorKey: 'role', header: 'Role' },
+    {
+      id: 'actions',
+      header: 'Actions',
+      phone: 'actions',
+      cell: ({ row }) => (
+        <button
+          type="button"
+          aria-label={`Actions for ${row.original.name}`}
+          onClick={() => {
+            menu(row.original.id)
+          }}
+        >
+          ⋯
+        </button>
+      ),
+    },
+  ]
+
+  for (const layout of ['desktop', 'phone'] as const) {
+    it(`on ${layout}`, async () => {
+      if (layout === 'phone') asPhone()
+      opened.mockClear()
+      menu.mockClear()
+      const user = userEvent.setup()
+      renderWithProviders(
+        <DataTable caption="Users" columns={linked} rows={rows} getRowId={(r) => r.id} rowLabel={(r) => r.name} />,
+      )
+      // A click on the row's background (the role text) opens it through its own link.
+      await user.click(screen.getByText('User'))
+      expect(opened).toHaveBeenCalledExactlyOnceWith('2')
+
+      await user.click(screen.getByRole('checkbox', { name: 'Select row Amina' }))
+      expect(screen.getByRole('checkbox', { name: 'Select row Amina' })).toBeChecked()
+      await user.click(screen.getByRole('button', { name: 'Actions for Amina' }))
+      expect(menu).toHaveBeenCalledExactlyOnceWith('1')
+      expect(opened).toHaveBeenCalledTimes(1)
+
+      // The link itself opens once, not twice.
+      await user.click(screen.getByRole('link', { name: 'Amina' }))
+      expect(opened).toHaveBeenCalledTimes(2)
+      expect(opened).toHaveBeenLastCalledWith('1')
+    })
+  }
+
+  it('a row marked with data-row-open opens through that element', async () => {
+    const user = userEvent.setup()
+    const show = vi.fn()
+    const marked: DataTableColumn<Row>[] = [
+      { id: 'name', accessorKey: 'name', header: 'Name' },
+      {
+        id: 'open',
+        header: 'Open',
+        cell: ({ row }) => (
+          <button
+            type="button"
+            data-row-open=""
+            onClick={() => {
+              show(row.original.id)
+            }}
+          >
+            Open
+          </button>
+        ),
+      },
+    ]
+    renderWithProviders(<DataTable caption="Users" columns={marked} rows={rows} getRowId={(r) => r.id} />)
+    await user.click(screen.getByText('Daniel'))
+    expect(show).toHaveBeenCalledExactlyOnceWith('2')
   })
 })
 

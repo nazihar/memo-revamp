@@ -77,11 +77,13 @@ export function DoaPage() {
   const columns: DataTableColumn<DoaVersionResponse>[] = [
     {
       id: 'version',
+      phone: 'title',
       header: intl.formatMessage(dm.colVersion),
       cell: ({ row }) => intl.formatMessage(dmv.version, { number: row.original.number }),
     },
     {
       id: 'state',
+      phone: 'badge',
       header: intl.formatMessage(dm.colState),
       cell: ({ row }) => (
         <Badge tone={tones[row.original.state]}>{intl.formatMessage(stateLabels[row.original.state])}</Badge>
@@ -104,6 +106,7 @@ export function DoaPage() {
     },
     {
       id: 'actions',
+      phone: 'actions',
       header: () => <span className="sr-only">{intl.formatMessage(dm.colActions)}</span>,
       cell: ({ row }) => (
         <Button

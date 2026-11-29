@@ -9,4 +9,16 @@ import {
 /** Features of every list table (TanStack Table v9 registers features explicitly). */
 export const dataTableFeatures = tableFeatures({ rowSortingFeature, rowSelectionFeature })
 export type DataTableFeatures = typeof dataTableFeatures
-export type DataTableColumn<T extends RowData> = ColumnDef<DataTableFeatures, T>
+
+/**
+ * Where a column goes in the phone card (below 640 px, Rules §6):
+ * - `title`: the first line, two lines at most; its link (or the element marked `data-row-open`) opens the row;
+ * - `meta`: the second line, the values joined by "·" (a column with no role is meta too);
+ * - `badge`: at the end of the card, beside the title;
+ * - `actions`: the row's ⋯ menu or buttons, last;
+ * - `hidden`: not on phones.
+ * With no `title` column, the first column that is not a badge, actions or hidden is the title.
+ */
+export type PhoneRole = 'title' | 'meta' | 'badge' | 'actions' | 'hidden'
+
+export type DataTableColumn<T extends RowData> = ColumnDef<DataTableFeatures, T> & { phone?: PhoneRole }

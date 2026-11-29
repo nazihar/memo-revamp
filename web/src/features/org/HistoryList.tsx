@@ -50,6 +50,7 @@ export function HistoryList({ type, id }: { type: 'unit' | 'position'; id: strin
     },
     {
       id: 'change',
+      phone: 'title',
       header: intl.formatMessage(om.colChange),
       cell: ({ row }) => {
         const verb = row.original.action.split('.').pop() ?? ''

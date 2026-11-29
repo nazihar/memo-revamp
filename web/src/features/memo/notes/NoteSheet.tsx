@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { MoreHorizontal, ShieldCheck } from 'lucide-react'
+import { ShieldCheck } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { defineMessages, useIntl, type IntlShape } from 'react-intl'
 import { checkMemoApprovals } from '@/api/generated/sdk.gen'
@@ -13,6 +13,7 @@ import type { HistoryAction, NoteEntryView, StampView } from '@/api/generated/ty
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
+import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
 import { pdm, pdmv } from '@/features/forums/papers-decision-messages'
 import { pm, pmv } from '@/features/forums/papers-messages'
 import { cn } from '@/lib/utils'
@@ -215,7 +216,6 @@ function noteLabel(intl: IntlShape, note: NoteEntryView): string {
 
 function NoteItem({ note, onCorrect }: { note: NoteEntryView; onCorrect: () => void }) {
   const intl = useIntl()
-  const [menu, setMenu] = useState(false)
   const corrected = note.correctedBy.length > 0
   return (
     <article className={cn('flex flex-col gap-1', corrected && 'text-muted-foreground')} id={`note-${note.id}`}>
@@ -227,31 +227,10 @@ function NoteItem({ note, onCorrect }: { note: NoteEntryView; onCorrect: () => v
           at={note.createdAt}
         />
         {note.canCorrect ? (
-          <div className="relative">
-            <button
-              type="button"
-              aria-label={intl.formatMessage(m.more)}
-              aria-expanded={menu}
-              onClick={() => {
-                setMenu(!menu)
-              }}
-              className="rounded p-1 hover:bg-accent"
-            >
-              <MoreHorizontal className="size-4" aria-hidden="true" />
-            </button>
-            {menu ? (
-              <button
-                type="button"
-                className="absolute end-0 z-10 mt-1 rounded-md border bg-popover px-3 py-1.5 text-sm shadow"
-                onClick={() => {
-                  setMenu(false)
-                  onCorrect()
-                }}
-              >
-                {intl.formatMessage(m.correct)}
-              </button>
-            ) : null}
-          </div>
+          // A row's ⋯ menu (redesign E02 T6a): a menu on desktop, a bottom sheet on phones.
+          <ResponsiveMenu label={intl.formatMessage(m.more)}>
+            <ResponsiveMenuItem onSelect={onCorrect}>{intl.formatMessage(m.correct)}</ResponsiveMenuItem>
+          </ResponsiveMenu>
         ) : null}
       </div>
       <div className={cn('flex flex-col gap-1', corrected && 'line-through decoration-1')}>
@@ -402,7 +381,7 @@ function ResolutionLine({ note }: { note: NoteEntryView }) {
         <Link
           to="/resolutions/$resolutionId"
           params={{ resolutionId: note.resolutionId }}
-          className="inline-flex min-h-11 items-center underline underline-offset-4"
+          className="inline-flex items-center underline underline-offset-4 touch:min-h-11"
         >
           {intl.formatMessage(pdm.openResolution)}
         </Link>

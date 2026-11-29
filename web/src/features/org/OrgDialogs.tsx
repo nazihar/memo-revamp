@@ -6,7 +6,8 @@ import { Dialog } from '@/components/ui/dialog'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { DatePicker } from '@/components/ui/date-picker'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/form-controls'
 import { useToast } from '@/components/ui/toast-context'
 import { om, omv, orgProblemMessage, today } from './org-messages'
 import { PeoplePicker, type Picked } from './PeoplePicker'
@@ -279,12 +280,7 @@ export function PositionFormDialog({
         )}
       </Field>
       <label className="flex items-center gap-2 text-sm">
-        <Checkbox
-          checked={head}
-          onChange={(e) => {
-            setHead(e.target.checked)
-          }}
-        />
+        <Checkbox checked={head} onCheckedChange={setHead} />
         {intl.formatMessage(om.headOfUnit)}
       </label>
     </FormDialog>
@@ -327,16 +323,7 @@ export function PickAndDateDialog({
         )}
       </Field>
       <Field label={intl.formatMessage(om.fromDate)} required>
-        {(p) => (
-          <Input
-            {...p}
-            type="date"
-            value={from}
-            onChange={(e) => {
-              setFrom(e.target.value)
-            }}
-          />
-        )}
+        {(p) => <DatePicker {...p} value={from} onChange={setFrom} />}
       </Field>
     </FormDialog>
   )

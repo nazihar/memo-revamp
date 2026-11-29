@@ -16,10 +16,17 @@ import { ErrorState, LoadingState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/form-controls'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
+import { ChoiceRadios } from '@/features/memo/ChoiceRadios'
 import { nm, nmv, statusLabel, templateLabel } from './notification-messages'
+
+const TLS_MODES = [
+  ['STARTTLS', nm.mailTlsStarttls],
+  ['TLS', nm.mailTlsTls],
+  ['NONE', nm.mailTlsNone],
+] as const
 
 interface Form {
   host: string
@@ -150,15 +157,16 @@ function MailSettingsForm({ current }: { current: MailSettingsView | undefined }
         <Field label={intl.formatMessage(nm.mailPort)} required>
           {(p) => <Input {...p} value={form.port} onChange={set('port')} inputMode="numeric" required />}
         </Field>
-        <Field label={intl.formatMessage(nm.mailTls)} required>
-          {(p) => (
-            <Select {...p} value={form.tlsMode} onChange={set('tlsMode')}>
-              <option value="STARTTLS">{intl.formatMessage(nm.mailTlsStarttls)}</option>
-              <option value="TLS">{intl.formatMessage(nm.mailTlsTls)}</option>
-              <option value="NONE">{intl.formatMessage(nm.mailTlsNone)}</option>
-            </Select>
-          )}
-        </Field>
+        {/* Three choices that stay visible: a RadioGroup (redesign E02 T3, design §5). */}
+        <ChoiceRadios
+          label={intl.formatMessage(nm.mailTls)}
+          required
+          value={form.tlsMode}
+          onValueChange={(value) => {
+            set('tlsMode')({ target: { value } })
+          }}
+          options={TLS_MODES.map(([value, label]) => ({ value, label: intl.formatMessage(label) }))}
+        />
         <Field label={intl.formatMessage(nm.mailFromAddress)} required>
           {(p) => <Input {...p} type="email" value={form.fromAddress} onChange={set('fromAddress')} required />}
         </Field>

@@ -86,7 +86,8 @@ test.describe('as the initiator', () => {
     const classify = attachments.getByRole('combobox', { name: 'Classification of quotation.pdf' })
     await Promise.all([
       page.waitForResponse((r) => r.request().method() === 'PATCH' && r.url().includes('/attachments/') && r.ok()),
-      classify.selectOption({ label: 'Internal' }),
+      // A Combobox (redesign E02 T6a): open it, then choose.
+      classify.click().then(() => page.getByRole('option', { name: 'Internal' }).click()),
     ])
     await app.checkA11y()
 

@@ -27,7 +27,8 @@ import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Select, Textarea } from '@/components/ui/form-controls'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { Textarea } from '@/components/ui/form-controls'
 import { referenceOf } from './memo-fields'
 import { actionButtons, dialogLeads, dialogTitles, mm, mmv } from './memo-messages'
 import { newIdempotencyKey } from '@/lib/idempotency'
@@ -233,20 +234,21 @@ export function ActionDialog({
         {target === 'step' ? (
           <Field label={intl.formatMessage(mm.sendBackTo)} required error={targetError}>
             {(p) => (
-              <Select
+              // The steps already done, which grow with the route: a Combobox (redesign E02 T3, design §5).
+              <ComboboxSelect
                 {...p}
-                value={step}
-                onChange={(e) => {
-                  setStep(e.target.value)
+                value={step || null}
+                onValueChange={(next) => {
+                  setStep(next ?? '')
                   setTargetError(undefined)
                 }}
-              >
-                {memo.sendBackTargets.map((t) => (
-                  <option key={t.stepId} value={t.stepId}>
-                    {intl.formatMessage(mmv.sendBackTarget, { step: t.name ?? '', name: t.holder.name })}
-                  </option>
-                ))}
-              </Select>
+                options={memo.sendBackTargets.map((t) => ({
+                  value: t.stepId,
+                  label: intl.formatMessage(mmv.sendBackTarget, { step: t.name ?? '', name: t.holder.name }),
+                }))}
+                searchLabel={intl.formatMessage(mm.searchSteps)}
+                emptyText={intl.formatMessage(mm.noSteps)}
+              />
             )}
           </Field>
         ) : null}

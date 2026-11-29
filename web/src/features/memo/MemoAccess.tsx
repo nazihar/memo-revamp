@@ -16,7 +16,10 @@ import { isProblem, type Problem } from '@/api/http'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/form-controls'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { DatePicker } from '@/components/ui/date-picker'
+import { Input } from '@/components/ui/form-controls'
+import { SimpleSelect } from '@/components/ui/select'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { routeEntryLabel } from './route-entry'
 
@@ -48,6 +51,8 @@ const m = defineMessages({
   addPosition: { id: 'memo.copy.addPosition', defaultMessage: 'Add a position' },
   addList: { id: 'memo.copy.addList', defaultMessage: 'Add a distribution list' },
   chooseList: { id: 'memo.copy.chooseList', defaultMessage: 'Choose a list' },
+  searchLists: { id: 'memo.copy.searchLists', defaultMessage: 'Search lists' },
+  noLists: { id: 'memo.copy.noLists', defaultMessage: 'No lists found.' },
   atSubmit: { id: 'memo.copy.atSubmit', defaultMessage: 'At submit' },
   afterApproval: { id: 'memo.copy.afterApproval', defaultMessage: 'After approval' },
   save: { id: 'memo.copy.save', defaultMessage: 'Save' },
@@ -314,16 +319,7 @@ function ShareDialog({
           )}
         </Field>
         <Field label={intl.formatMessage(m.until)} error={errors.expiresAt}>
-          {(p) => (
-            <Input
-              {...p}
-              type="date"
-              value={until}
-              onChange={(e) => {
-                setUntil(e.target.value)
-              }}
-            />
-          )}
+          {(p) => <DatePicker {...p} value={until} onChange={setUntil} />}
         </Field>
       </div>
     </Dialog>
@@ -435,21 +431,19 @@ function CopyDialog({
           </Field>
           <Field label={intl.formatMessage(m.addList)}>
             {(p) => (
-              <Select
+              // The organisation's distribution lists: a Combobox (redesign E02 T3, design §5). Choosing one adds it.
+              <ComboboxSelect
                 {...p}
-                value=""
-                onChange={(e) => {
-                  const list = lists.data?.find((l) => l.id === e.target.value)
+                value={null}
+                placeholder={intl.formatMessage(m.chooseList)}
+                onValueChange={(next) => {
+                  const list = lists.data?.find((l) => l.id === next)
                   if (list) add({ kind: 'LIST', id: list.id, name: list.name, sendWhen: 'AFTER_APPROVAL' })
                 }}
-              >
-                <option value="">{intl.formatMessage(m.chooseList)}</option>
-                {(lists.data ?? []).map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.name}
-                  </option>
-                ))}
-              </Select>
+                options={(lists.data ?? []).map((l) => ({ value: l.id, label: l.name }))}
+                searchLabel={intl.formatMessage(m.searchLists)}
+                emptyText={intl.formatMessage(m.noLists)}
+              />
             )}
           </Field>
         </div>
@@ -463,26 +457,29 @@ function CopyDialog({
             <li key={`${row.kind}-${row.id}`} className="flex flex-wrap items-center gap-3 px-3 py-2 text-sm">
               <span className="flex-1">{row.name + kindLabel(row)}</span>
               {adding ? null : (
-                <Select
+                <SimpleSelect<Row['sendWhen']>
                   aria-label={intl.formatMessage(mv.sendWhen, { name: row.name })}
+                  className="w-auto"
                   value={row.sendWhen}
-                  onChange={(e) => {
-                    setRows(rows.map((r) => (r === row ? { ...r, sendWhen: e.target.value as Row['sendWhen'] } : r)))
+                  onValueChange={(sendWhen) => {
+                    setRows(rows.map((r) => (r === row ? { ...r, sendWhen } : r)))
                   }}
-                >
-                  <option value="AT_SUBMIT">{intl.formatMessage(m.atSubmit)}</option>
-                  <option value="AFTER_APPROVAL">{intl.formatMessage(m.afterApproval)}</option>
-                </Select>
+                  options={[
+                    { value: 'AT_SUBMIT', label: intl.formatMessage(m.atSubmit) },
+                    { value: 'AFTER_APPROVAL', label: intl.formatMessage(m.afterApproval) },
+                  ]}
+                />
               )}
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 aria-label={intl.formatMessage(mv.remove, { name: row.name })}
                 onClick={() => {
                   setRows(rows.filter((r) => r !== row))
                 }}
               >
-                <X className="size-4" aria-hidden="true" />
-              </button>
+                <X aria-hidden="true" />
+              </Button>
             </li>
           ))}
         </ul>

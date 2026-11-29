@@ -17,7 +17,10 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Input, Select, Textarea } from '@/components/ui/form-controls'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { DatePicker } from '@/components/ui/date-picker'
+import { Input, Textarea } from '@/components/ui/form-controls'
+import { SimpleSelect } from '@/components/ui/select'
 import { useToast } from '@/components/ui/toast-context'
 import { holds, PERMISSION, useMyAccess } from '@/features/access/access'
 import { useWithStepUp } from '@/features/auth/step-up-context'
@@ -496,21 +499,15 @@ function CorrectDialog({
       <div className="flex flex-col gap-4">
         <Field label={intl.formatMessage(lm.field)} required>
           {(p) => (
-            <Select
+            <SimpleSelect<Exclude<LegacyField, 'CLASSIFICATION'>>
               {...p}
               value={field}
-              onChange={(e) => {
-                const next = e.target.value as Exclude<LegacyField, 'CLASSIFICATION'>
+              onValueChange={(next) => {
                 setField(next)
                 setValue(currentValue(view, legacy, next))
               }}
-            >
-              {CORRECTABLE.map((f) => (
-                <option key={f} value={f}>
-                  {intl.formatMessage(fieldLabels[f])}
-                </option>
-              ))}
-            </Select>
+              options={CORRECTABLE.map((f) => ({ value: f, label: intl.formatMessage(fieldLabels[f]) }))}
+            />
           )}
         </Field>
         <Field
@@ -518,17 +515,20 @@ function CorrectDialog({
           hint={field === 'DECIDED_ON' ? intl.formatMessage(lm.valueHint) : undefined}
           error={problems.value}
         >
-          {(p) => (
-            <Input
-              {...p}
-              type={DATES.has(field) ? 'date' : 'text'}
-              maxLength={field === 'SUBJECT' ? 300 : 200}
-              value={value}
-              onChange={(e) => {
-                setValue(e.target.value)
-              }}
-            />
-          )}
+          {(p) =>
+            DATES.has(field) ? (
+              <DatePicker {...p} value={value} onChange={setValue} />
+            ) : (
+              <Input
+                {...p}
+                maxLength={field === 'SUBJECT' ? 300 : 200}
+                value={value}
+                onChange={(e) => {
+                  setValue(e.target.value)
+                }}
+              />
+            )
+          }
         </Field>
         <Field
           label={intl.formatMessage(lm.reason)}
@@ -629,19 +629,17 @@ function ReclassifyDialog({
           error={problems.level}
         >
           {(p) => (
-            <Select
+            // The organisation's classification levels: a Combobox (redesign E02 T3, design §5).
+            <ComboboxSelect
               {...p}
-              value={chosen}
-              onChange={(e) => {
-                setLevel(e.target.value)
+              value={chosen || null}
+              onValueChange={(next) => {
+                setLevel(next ?? '')
               }}
-            >
-              {higher.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.name}
-                </option>
-              ))}
-            </Select>
+              options={higher.map((l) => ({ value: l.id, label: l.name }))}
+              searchLabel={intl.formatMessage(lm.searchLevels)}
+              emptyText={intl.formatMessage(lm.noLevels)}
+            />
           )}
         </Field>
         <Field

@@ -11,9 +11,10 @@ import { PageHeader } from '@/components/page/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/form-controls'
 import { useToast } from '@/components/ui/toast-context'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
+import { ChoiceRadios } from './ChoiceRadios'
 
 const m = defineMessages({
   title: { id: 'memo.lists.title', defaultMessage: 'Distribution lists' },
@@ -193,6 +194,7 @@ function ListDialog({ list, onClose }: { list?: DistributionListView; onClose: (
         if (!open) onClose()
       }}
       title={list ? intl.formatMessage(mv.editName, { name: list.name }) : intl.formatMessage(m.add)}
+      size="list"
       footer={
         <>
           {list ? (
@@ -256,21 +258,19 @@ function ListDialog({ list, onClose }: { list?: DistributionListView; onClose: (
           </ul>
         )}
         <div className="flex flex-wrap items-end gap-2">
-          <Field label={intl.formatMessage(m.memberKind)}>
-            {(p) => (
-              <Select
-                {...p}
-                value={kind}
-                onChange={(e) => {
-                  setKind(e.target.value as ListMemberView['kind'])
-                  setPicked(undefined)
-                }}
-              >
-                <option value="USER">{intl.formatMessage(m.person)}</option>
-                <option value="POSITION">{intl.formatMessage(m.position)}</option>
-              </Select>
-            )}
-          </Field>
+          <ChoiceRadios<ListMemberView['kind']>
+            label={intl.formatMessage(m.memberKind)}
+            inline
+            value={kind}
+            onValueChange={(next) => {
+              setKind(next)
+              setPicked(undefined)
+            }}
+            options={[
+              { value: 'USER', label: intl.formatMessage(m.person) },
+              { value: 'POSITION', label: intl.formatMessage(m.position) },
+            ]}
+          />
           <Field label={intl.formatMessage(m.member)} className="min-w-56 flex-1">
             {(p) => (
               <PeoplePicker

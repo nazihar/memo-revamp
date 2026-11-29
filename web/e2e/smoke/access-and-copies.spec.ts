@@ -55,8 +55,8 @@ test.describe('as the initiator', () => {
     await access.getByRole('button', { name: 'Copy to…' }).click()
     const copyTo = page.getByRole('dialog', { name: 'Copy to' })
     await pick(copyTo, 'Add a person', 'Head of Fin', /Demo Head of Finance/)
-    await expect(copyTo.getByRole('combobox', { name: 'When to send to Demo Head of Finance' })).toHaveValue(
-      'AFTER_APPROVAL',
+    await expect(copyTo.getByRole('combobox', { name: 'When to send to Demo Head of Finance' })).toHaveText(
+      'After approval',
     )
     await app.checkA11y()
     await copyTo.getByRole('button', { name: 'Save' }).click()

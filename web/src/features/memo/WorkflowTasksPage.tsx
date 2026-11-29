@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
 import { Textarea } from '@/components/ui/form-controls'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
@@ -144,27 +145,31 @@ export function WorkflowTasksPage() {
         title={<span id="workflow-tasks-title">{intl.formatMessage(m.title)}</span>}
         description={intl.formatMessage(m.lead)}
       />
-      <div className="mb-4 flex gap-2">
-        {(['blocked', 'overdue', 'open'] as const).map((f) => (
-          <Button
-            key={f}
-            variant={f === filter ? 'default' : 'outline'}
-            aria-pressed={f === filter}
-            onClick={() => {
-              setFilter(f)
-            }}
-          >
-            {intl.formatMessage(f === 'blocked' ? m.filterBlocked : f === 'overdue' ? m.filterOverdue : m.filterOpen)}
-          </Button>
-        ))}
-      </div>
-      <DataTable
-        caption={intl.formatMessage(m.caption)}
-        columns={columns}
-        getRowId={(row) => row.taskId}
-        {...list.table}
-        empty={intl.formatMessage(m.empty)}
-      />
+      {/* The list's main filter: segmented tabs (redesign E02 T6a, Rules §6). */}
+      <Tabs
+        value={filter}
+        onValueChange={(next: typeof filter) => {
+          setFilter(next)
+        }}
+        className="gap-4"
+      >
+        <TabsList look="segmented" aria-label={intl.formatMessage(m.title)}>
+          {(['blocked', 'overdue', 'open'] as const).map((f) => (
+            <TabsTrigger key={f} value={f}>
+              {intl.formatMessage(f === 'blocked' ? m.filterBlocked : f === 'overdue' ? m.filterOverdue : m.filterOpen)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent value={filter}>
+          <DataTable
+            caption={intl.formatMessage(m.caption)}
+            columns={columns}
+            getRowId={(row) => row.taskId}
+            {...list.table}
+            empty={intl.formatMessage(m.empty)}
+          />
+        </TabsContent>
+      </Tabs>
       {reassigning ? (
         <ReassignDialog
           task={reassigning}

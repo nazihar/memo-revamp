@@ -2,7 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useIntl } from 'react-intl'
 import { listClassificationLevelsOptions, listMemoTypesOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/form-controls'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { Input } from '@/components/ui/form-controls'
 import { useMyAccess } from '@/features/access/access'
 import { SUBJECT_MAX, type FormErrors, type MemoFieldValues } from './memo-fields'
 import { mm } from './memo-messages'
@@ -48,20 +49,17 @@ export function MemoFields({
       {showType ? (
         <Field label={intl.formatMessage(mm.type)} required error={errors.typeId}>
           {(p) => (
-            <Select
+            // The organisation's memo types, a growing list: a Combobox (redesign E02 T3, design §5).
+            <ComboboxSelect
               {...p}
-              name="typeId"
-              value={values.typeId}
-              onChange={(e) => {
-                onChange({ ...values, typeId: e.target.value })
+              value={values.typeId || null}
+              onValueChange={(next) => {
+                if (next) onChange({ ...values, typeId: next })
               }}
-            >
-              {(types.data ?? []).map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </Select>
+              options={(types.data ?? []).map((t) => ({ value: t.id, label: t.name }))}
+              searchLabel={intl.formatMessage(mm.searchTypes)}
+              emptyText={intl.formatMessage(mm.noTypes)}
+            />
           )}
         </Field>
       ) : null}
@@ -71,24 +69,21 @@ export function MemoFields({
         error={errors.classificationId}
       >
         {(p) => (
-          <Select
+          // The organisation's classification levels: a Combobox (redesign E02 T3, design §5).
+          <ComboboxSelect
             {...p}
-            name="classificationId"
             disabled={classificationLocked}
             value={values.classificationId}
-            onChange={(e) => {
-              onChange({ ...values, classificationId: e.target.value })
+            onValueChange={(next) => {
+              onChange({ ...values, classificationId: next ?? '' })
             }}
-          >
-            <option value="">{intl.formatMessage(mm.typeDefault)}</option>
-            {(levels.data ?? [])
-              .filter((l) => l.rank <= clearance)
-              .map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.name}
-                </option>
-              ))}
-          </Select>
+            options={[
+              { value: '', label: intl.formatMessage(mm.typeDefault) },
+              ...(levels.data ?? []).filter((l) => l.rank <= clearance).map((l) => ({ value: l.id, label: l.name })),
+            ]}
+            searchLabel={intl.formatMessage(mm.searchLevels)}
+            emptyText={intl.formatMessage(mm.noLevels)}
+          />
         )}
       </Field>
     </div>

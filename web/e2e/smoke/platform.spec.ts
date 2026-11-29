@@ -82,7 +82,7 @@ test('an operator creates an organisation; its first admin joins, manages sessio
   await expect(admin.getByRole('heading', { level: 1, name: 'Set up two-step sign-in' })).toBeVisible()
   const key = (await admin.locator('code').innerText()).replace(/\s/g, '')
   await enterCode(admin, key, 'Code from the app', 'Turn on two-step sign-in')
-  await admin.getByLabel('I have saved my recovery codes').check()
+  await admin.getByRole('checkbox', { name: 'I have saved my recovery codes' }).check()
   await admin.getByRole('button', { name: 'Continue' }).click()
   await expect(admin.getByRole('heading', { level: 1, name: `Welcome, ${adminName}` })).toBeVisible()
 

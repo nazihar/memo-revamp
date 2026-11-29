@@ -235,8 +235,10 @@ describe('an imported memo (Phase 3 E06 T9, flow O1)', () => {
     renderRoute('/memos/m1')
     await user.click(await screen.findByRole('button', { name: 'Correct a legacy detail' }, { timeout: 5000 }))
     const dialog = await screen.findByRole('dialog', { name: 'Correct a legacy detail' })
-    await user.selectOptions(within(dialog).getByRole('combobox', { name: /Detail/ }), 'DECIDED_ON')
-    expect(within(dialog).getByLabelText(/Corrected value/)).toHaveValue('2016-03-21')
+    await user.click(within(dialog).getByRole('combobox', { name: /Detail/ }))
+    await user.click(await screen.findByRole('option', { name: 'Decided on' }))
+    // A DatePicker shows the day the organisation's way; it sends the ISO day.
+    expect(within(dialog).getByLabelText(/Corrected value/)).toHaveValue('21 Mar 2016')
     await user.click(within(dialog).getByRole('button', { name: 'Confirm and verify identity' }))
     expect(within(dialog).getByText('Required.')).toBeInTheDocument()
     await user.type(within(dialog).getByRole('textbox', { name: /Reason/ }), 'Wrong day in the export')
@@ -258,11 +260,10 @@ describe('an imported memo (Phase 3 E06 T9, flow O1)', () => {
     await user.click(screen.getByRole('button', { name: 'Raise classification' }))
     const raise = await screen.findByRole('dialog', { name: 'Raise classification' })
     const level = within(raise).getByRole('combobox', { name: /New classification/ })
-    expect(
-      within(level)
-        .getAllByRole('option')
-        .map((o) => o.textContent),
-    ).toEqual(['Secret'])
+    expect(level).toHaveTextContent('Secret')
+    await user.click(level)
+    expect((await screen.findAllByRole('option')).map((o) => o.textContent)).toEqual(['Secret'])
+    await user.keyboard('{Escape}')
     await user.type(within(raise).getByRole('textbox', { name: /Reason/ }), 'Board material')
     await user.click(within(raise).getByRole('button', { name: 'Confirm and verify identity' }))
     expect(await within(raise).findByText('You are not cleared to that level.')).toBeInTheDocument()

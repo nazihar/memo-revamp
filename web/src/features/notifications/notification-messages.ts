@@ -5,7 +5,7 @@ export const nm = defineMessages({
   title: { id: 'notifications.title', defaultMessage: 'Notifications' },
   lead: { id: 'notifications.lead', defaultMessage: 'What happened to your account and your work.' },
   markAll: { id: 'notifications.markAll', defaultMessage: 'Mark all as read' },
-  loadMore: { id: 'notifications.loadMore', defaultMessage: 'Show older' },
+  loadMore: { id: 'notifications.loadMore', defaultMessage: 'Show more' },
   empty: {
     id: 'notifications.empty',
     defaultMessage: 'Nothing new. Notifications about your account and work appear here.',

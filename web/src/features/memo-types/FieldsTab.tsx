@@ -1,14 +1,12 @@
+import { useSelector } from '@tanstack/react-form'
 import { ArrowDown, ArrowUp, Pencil, Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import type { MemoField } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
-import { Dialog } from '@/components/ui/dialog'
-import { Field } from '@/components/ui/field'
-import { Checkbox } from '@/components/ui/checkbox'
+import { required, useAppForm } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { Input } from '@/components/ui/input'
-import { SimpleSelect } from '@/components/ui/select'
-import { Textarea } from '@/components/ui/textarea'
 import { MetadataFields, type MetadataState } from '@/features/memo/MetadataFields'
 import { tm, tmv } from './messages'
 
@@ -212,208 +210,164 @@ function FieldDialog({
   onSave: (field: MemoField) => void
 }) {
   const intl = useIntl()
-  const [label, setLabel] = useState(field?.label ?? '')
-  const [key, setKey] = useState(field?.key ?? '')
-  const [help, setHelp] = useState(field?.help ?? '')
-  const [type, setType] = useState<MemoField['type']>(field?.type ?? 'TEXT')
-  const [required, setRequired] = useState(field?.required ?? false)
-  const [attribute, setAttribute] = useState(field?.attribute ?? false)
-  const [inbox, setInbox] = useState(field?.inbox ?? false)
-  const [maxLength, setMaxLength] = useState(field?.rules.maxLength == null ? '' : String(field.rules.maxLength))
-  const [min, setMin] = useState(field?.rules.min == null ? '' : String(field.rules.min))
-  const [max, setMax] = useState(field?.rules.max == null ? '' : String(field.rules.max))
-  const [decimals, setDecimals] = useState(field?.rules.decimals == null ? '' : String(field.rules.decimals))
-  const [currencies, setCurrencies] = useState((field?.rules.currencies ?? ['BDT']).join(', '))
-  const [choices, setChoices] = useState(choicesText(field))
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const form = useAppForm({
+    defaultValues: {
+      label: field?.label ?? '',
+      key: field?.key ?? '',
+      help: field?.help ?? '',
+      type: field?.type ?? 'TEXT',
+      required: field?.required ?? false,
+      attribute: field?.attribute ?? false,
+      inbox: field?.inbox ?? false,
+      maxLength: field?.rules.maxLength == null ? '' : String(field.rules.maxLength),
+      min: field?.rules.min == null ? '' : String(field.rules.min),
+      max: field?.rules.max == null ? '' : String(field.rules.max),
+      decimals: field?.rules.decimals == null ? '' : String(field.rules.decimals),
+      currencies: (field?.rules.currencies ?? ['BDT']).join(', '),
+      choices: choicesText(field),
+    },
+  })
+  const type = useSelector(form.store, (s) => s.values.type)
   const text = type === 'TEXT' || type === 'LONG_TEXT'
   const numeric = type === 'NUMBER' || type === 'AMOUNT'
   const chosen = type === 'CHOICE' || type === 'MULTI_CHOICE'
 
-  const save = () => {
-    const problems: Record<string, string> = {}
-    if (!label.trim()) problems.label = intl.formatMessage(tm.required)
-    if (!/^[a-z][a-zA-Z0-9]{0,39}$/.test(key)) problems.key = intl.formatMessage(tm.fieldKeyHint)
-    else if (taken.includes(key)) problems.key = intl.formatMessage(tm.fieldKeyHint)
-    setErrors(problems)
-    if (Object.keys(problems).length) return
-    onSave({
-      key,
-      label: label.trim(),
-      help: help.trim() || null,
-      type,
-      required,
-      attribute: attribute && ATTRIBUTABLE.has(type),
-      inbox,
-      rules: {
-        maxLength: text ? decimalOrNull(maxLength) : null,
-        min: numeric ? decimalOrNull(min) : null,
-        max: numeric ? decimalOrNull(max) : null,
-        decimals: numeric ? decimalOrNull(decimals) : null,
-        currencies:
-          type === 'AMOUNT'
-            ? currencies
-                .split(',')
-                .map((c) => c.trim().toUpperCase())
-                .filter(Boolean)
-            : [],
-        choices: chosen ? parseChoices(choices) : [],
-      },
-    })
-  }
-
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
+    <FormDialog
+      form={form}
       title={intl.formatMessage(field ? tm.editField : tm.addField)}
+      submitLabel={intl.formatMessage(tm.saveField)}
+      cancelLabel={intl.formatMessage(tm.cancel)}
       // A long form: a side sheet on desktop, a tall bottom sheet on phones (Rules §11).
-      side="end"
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose}>
-            {intl.formatMessage(tm.cancel)}
-          </Button>
-          <Button onClick={save}>{intl.formatMessage(tm.saveField)}</Button>
-        </>
-      }
+      side
+      onSubmit={(value) => {
+        const t = value.type
+        const isText = t === 'TEXT' || t === 'LONG_TEXT'
+        const isNumeric = t === 'NUMBER' || t === 'AMOUNT'
+        onSave({
+          key: value.key,
+          label: value.label.trim(),
+          help: value.help.trim() || null,
+          type: t,
+          required: value.required,
+          attribute: value.attribute && ATTRIBUTABLE.has(t),
+          inbox: value.inbox,
+          rules: {
+            maxLength: isText ? decimalOrNull(value.maxLength) : null,
+            min: isNumeric ? decimalOrNull(value.min) : null,
+            max: isNumeric ? decimalOrNull(value.max) : null,
+            decimals: isNumeric ? decimalOrNull(value.decimals) : null,
+            currencies:
+              t === 'AMOUNT'
+                ? value.currencies
+                    .split(',')
+                    .map((c) => c.trim().toUpperCase())
+                    .filter(Boolean)
+                : [],
+            choices: t === 'CHOICE' || t === 'MULTI_CHOICE' ? parseChoices(value.choices) : [],
+          },
+        })
+        return Promise.resolve()
+      }}
+      onClose={onClose}
     >
-      <div className="flex flex-col gap-4">
-        <Field label={intl.formatMessage(tm.fieldLabel)} required error={errors.label}>
-          {(p) => (
-            <Input
-              {...p}
-              maxLength={100}
-              value={label}
-              onChange={(e) => {
-                setLabel(e.target.value)
-                // A new field's key follows its label until it is edited by hand.
-                if (!field && (key === '' || key === keyOf(label))) setKey(keyOf(e.target.value))
-              }}
-            />
-          )}
-        </Field>
-        <Field
-          label={intl.formatMessage(tm.fieldKey)}
-          hint={intl.formatMessage(tm.fieldKeyHint)}
-          required
-          error={errors.key}
-        >
-          {(p) => (
-            <Input
-              {...p}
-              maxLength={40}
-              value={key}
-              onChange={(e) => {
-                setKey(e.target.value)
-              }}
-            />
-          )}
-        </Field>
-        <Field label={intl.formatMessage(tm.fieldType)}>
-          {(p) => (
-            <SimpleSelect<MemoField['type']>
-              {...p}
-              value={type}
-              onValueChange={setType}
-              options={TYPES.map((t) => ({ value: t, label: intl.formatMessage(tm[t]) }))}
-            />
-          )}
-        </Field>
-        <Field label={intl.formatMessage(tm.fieldHelp)}>
-          {(p) => (
-            <Input
-              {...p}
-              maxLength={300}
-              value={help}
-              onChange={(e) => {
-                setHelp(e.target.value)
-              }}
-            />
-          )}
-        </Field>
-        {text ? (
-          <Field label={intl.formatMessage(tm.maxLength)}>
+      <form.AppField name="label" validators={{ onDynamic: required }}>
+        {(f) => (
+          <f.CustomField label={intl.formatMessage(tm.fieldLabel)} required>
             {(p) => (
               <Input
                 {...p}
-                inputMode="numeric"
-                className="w-28"
-                value={maxLength}
+                name={f.name}
+                maxLength={100}
+                value={f.state.value}
+                onBlur={f.handleBlur}
                 onChange={(e) => {
-                  setMaxLength(e.target.value)
+                  const before = f.state.value
+                  f.handleChange(e.target.value)
+                  // A new field's key follows its label until it is edited by hand.
+                  const key = form.getFieldValue('key')
+                  if (!field && (key === '' || key === keyOf(before))) form.setFieldValue('key', keyOf(e.target.value))
                 }}
               />
             )}
-          </Field>
-        ) : null}
-        {numeric ? (
-          <div className="flex flex-wrap gap-3">
-            <NumberSetting label={intl.formatMessage(tm.min)} value={min} onChange={setMin} />
-            <NumberSetting label={intl.formatMessage(tm.max)} value={max} onChange={setMax} />
-            <NumberSetting label={intl.formatMessage(tm.decimals)} value={decimals} onChange={setDecimals} />
-          </div>
-        ) : null}
-        {type === 'AMOUNT' ? (
-          <Field label={intl.formatMessage(tm.currencies)} hint={intl.formatMessage(tm.currenciesHint)}>
-            {(p) => (
-              <Input
-                {...p}
-                value={currencies}
-                onChange={(e) => {
-                  setCurrencies(e.target.value)
-                }}
-              />
-            )}
-          </Field>
-        ) : null}
-        {chosen ? (
-          <Field label={intl.formatMessage(tm.choices)} hint={intl.formatMessage(tm.choicesHint)}>
-            {(p) => (
-              <Textarea
-                {...p}
-                rows={5}
-                value={choices}
-                onChange={(e) => {
-                  setChoices(e.target.value)
-                }}
-              />
-            )}
-          </Field>
-        ) : null}
-        <label className="flex items-center gap-2 text-sm">
-          <Checkbox
-            checked={required}
-            onCheckedChange={(checked) => {
-              setRequired(checked)
-            }}
+          </f.CustomField>
+        )}
+      </form.AppField>
+      <form.AppField
+        name="key"
+        validators={{
+          onDynamic: ({ value }) =>
+            !/^[a-z][a-zA-Z0-9]{0,39}$/.test(value) || taken.includes(value)
+              ? intl.formatMessage(tm.fieldKeyHint)
+              : undefined,
+        }}
+      >
+        {(f) => (
+          <f.TextField
+            label={intl.formatMessage(tm.fieldKey)}
+            hint={intl.formatMessage(tm.fieldKeyHint)}
+            required
+            maxLength={40}
           />
-          {intl.formatMessage(tm.fieldRequired)}
-        </label>
-        {ATTRIBUTABLE.has(type) ? (
-          <label className="flex items-center gap-2 text-sm">
-            <Checkbox
-              checked={attribute}
-              onCheckedChange={(checked) => {
-                setAttribute(checked)
-              }}
+        )}
+      </form.AppField>
+      <form.AppField name="type">
+        {(f) => (
+          <f.SelectField<MemoField['type']>
+            label={intl.formatMessage(tm.fieldType)}
+            options={TYPES.map((t) => ({ value: t, label: intl.formatMessage(tm[t]) }))}
+          />
+        )}
+      </form.AppField>
+      <form.AppField name="help">
+        {(f) => <f.TextField label={intl.formatMessage(tm.fieldHelp)} maxLength={300} />}
+      </form.AppField>
+      {text ? (
+        <form.AppField name="maxLength">
+          {(f) => <f.TextField label={intl.formatMessage(tm.maxLength)} inputMode="numeric" className="w-28" />}
+        </form.AppField>
+      ) : null}
+      {numeric ? (
+        <div className="flex flex-wrap gap-3">
+          <form.AppField name="min">
+            {(f) => <f.TextField label={intl.formatMessage(tm.min)} inputMode="decimal" className="w-32" />}
+          </form.AppField>
+          <form.AppField name="max">
+            {(f) => <f.TextField label={intl.formatMessage(tm.max)} inputMode="decimal" className="w-32" />}
+          </form.AppField>
+          <form.AppField name="decimals">
+            {(f) => <f.TextField label={intl.formatMessage(tm.decimals)} inputMode="decimal" className="w-32" />}
+          </form.AppField>
+        </div>
+      ) : null}
+      {type === 'AMOUNT' ? (
+        <form.AppField name="currencies">
+          {(f) => (
+            <f.TextField label={intl.formatMessage(tm.currencies)} hint={intl.formatMessage(tm.currenciesHint)} />
+          )}
+        </form.AppField>
+      ) : null}
+      {chosen ? (
+        <form.AppField name="choices">
+          {(f) => (
+            <f.TextareaField
+              label={intl.formatMessage(tm.choices)}
+              hint={intl.formatMessage(tm.choicesHint)}
+              rows={5}
             />
-            {intl.formatMessage(tm.fieldAttribute)}
-          </label>
-        ) : null}
-        <label className="flex items-center gap-2 text-sm">
-          <Checkbox
-            checked={inbox}
-            onCheckedChange={(checked) => {
-              setInbox(checked)
-            }}
-          />
-          {intl.formatMessage(tm.fieldInbox)}
-        </label>
-      </div>
-    </Dialog>
+          )}
+        </form.AppField>
+      ) : null}
+      <form.AppField name="required">
+        {(f) => <f.CheckboxField label={intl.formatMessage(tm.fieldRequired)} />}
+      </form.AppField>
+      {ATTRIBUTABLE.has(type) ? (
+        <form.AppField name="attribute">
+          {(f) => <f.CheckboxField label={intl.formatMessage(tm.fieldAttribute)} />}
+        </form.AppField>
+      ) : null}
+      <form.AppField name="inbox">{(f) => <f.CheckboxField label={intl.formatMessage(tm.fieldInbox)} />}</form.AppField>
+    </FormDialog>
   )
 }
 
@@ -429,30 +383,4 @@ function keyOf(label: string): string {
     .map((w, i) => (i === 0 ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()))
     .join('')
   return /^[a-z]/.test(key) ? key.slice(0, 40) : ''
-}
-
-function NumberSetting({
-  label,
-  value,
-  onChange,
-}: {
-  label: string
-  value: string
-  onChange: (value: string) => void
-}) {
-  return (
-    <Field label={label}>
-      {(p) => (
-        <Input
-          {...p}
-          inputMode="decimal"
-          className="w-32"
-          value={value}
-          onChange={(e) => {
-            onChange(e.target.value)
-          }}
-        />
-      )}
-    </Field>
-  )
 }

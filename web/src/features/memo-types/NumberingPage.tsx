@@ -15,9 +15,8 @@ import { PageHeader } from '@/components/page/PageHeader'
 import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Dialog } from '@/components/ui/dialog'
-import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { required, useAppForm } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { PERMISSION, holds, useMyAccess } from '@/features/access/access'
 import { useWithStepUp } from '@/features/auth/step-up-context'
@@ -248,92 +247,49 @@ function StartDialog({ series, onClose }: { series: string; onClose: () => void 
   const withStepUp = useWithStepUp()
   const queryClient = useQueryClient()
   const [key] = useState(() => newIdempotencyKey())
-  const [period, setPeriod] = useState('')
-  const [scope, setScope] = useState('')
-  const [next, setNext] = useState('')
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [busy, setBusy] = useState(false)
-
-  const start = async () => {
-    setBusy(true)
-    setErrors({})
-    try {
-      await withStepUp(() =>
-        startNumberCounter({
-          path: { series },
-          headers: { 'Idempotency-Key': key },
-          body: { period: period.trim(), scope: scope.trim(), next: Number.parseInt(next, 10) || 0 },
-          throwOnError: true,
-        }),
-      )
-      await queryClient.invalidateQueries({ queryKey: listNumberSeriesQueryKey() })
-      toast.show(intl.formatMessage(tm.done), 'success')
-      onClose()
-    } catch (problem) {
-      const p = isProblem(problem) ? problem : undefined
-      if (p?.errors?.length) setErrors(Object.fromEntries(p.errors.map((e) => [e.field, e.message])))
-      else setErrors({ next: intl.formatMessage(p?.reason === 'ALREADY_STARTED' ? tm.ALREADY_STARTED : tm.failed) })
-    } finally {
-      setBusy(false)
-    }
-  }
+  const form = useAppForm({ defaultValues: { period: '', scope: '', next: '' } })
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
+    <FormDialog
+      form={form}
       title={intl.formatMessage(m.start)}
       description={intl.formatMessage(m.startLead)}
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose}>
-            {intl.formatMessage(tm.cancel)}
-          </Button>
-          <Button disabled={busy} onClick={() => void start()}>
-            {intl.formatMessage(m.save)}
-          </Button>
-        </>
-      }
+      submitLabel={intl.formatMessage(m.save)}
+      cancelLabel={intl.formatMessage(tm.cancel)}
+      problemMessage={(problem) => {
+        // A refusal stays in the dialog (Rules §6): on its field when the server names one, else in the "Not done" alert.
+        const p = isProblem(problem) ? problem : undefined
+        if (p?.errors?.length) return { fields: Object.fromEntries(p.errors.map((e) => [e.field, e.message])) }
+        return intl.formatMessage(p?.reason === 'ALREADY_STARTED' ? tm.ALREADY_STARTED : tm.failed)
+      }}
+      onSubmit={async (value) => {
+        await withStepUp(() =>
+          startNumberCounter({
+            path: { series },
+            headers: { 'Idempotency-Key': key },
+            body: {
+              period: value.period.trim(),
+              scope: value.scope.trim(),
+              next: Number.parseInt(value.next, 10) || 0,
+            },
+            throwOnError: true,
+          }),
+        )
+        await queryClient.invalidateQueries({ queryKey: listNumberSeriesQueryKey() })
+        toast.show(intl.formatMessage(tm.done), 'success')
+        onClose()
+      }}
+      onClose={onClose}
     >
-      <div className="flex flex-col gap-4">
-        <Field label={intl.formatMessage(m.startPeriod)} required error={errors.period}>
-          {(p) => (
-            <Input
-              {...p}
-              value={period}
-              onChange={(e) => {
-                setPeriod(e.target.value)
-              }}
-            />
-          )}
-        </Field>
-        <Field label={intl.formatMessage(m.startScope)} error={errors.scope}>
-          {(p) => (
-            <Input
-              {...p}
-              value={scope}
-              onChange={(e) => {
-                setScope(e.target.value)
-              }}
-            />
-          )}
-        </Field>
-        <Field label={intl.formatMessage(m.startNext)} required error={errors.next}>
-          {(p) => (
-            <Input
-              {...p}
-              inputMode="numeric"
-              className="w-40"
-              value={next}
-              onChange={(e) => {
-                setNext(e.target.value)
-              }}
-            />
-          )}
-        </Field>
-      </div>
-    </Dialog>
+      <form.AppField name="period" validators={{ onDynamic: required }}>
+        {(field) => <field.TextField label={intl.formatMessage(m.startPeriod)} required />}
+      </form.AppField>
+      <form.AppField name="scope">
+        {(field) => <field.TextField label={intl.formatMessage(m.startScope)} />}
+      </form.AppField>
+      <form.AppField name="next" validators={{ onDynamic: required }}>
+        {(field) => <field.TextField label={intl.formatMessage(m.startNext)} required inputMode="numeric" />}
+      </form.AppField>
+    </FormDialog>
   )
 }

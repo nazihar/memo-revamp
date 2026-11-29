@@ -85,3 +85,45 @@ describe('organisation page', () => {
     expect(sent).toEqual(['"3"'])
   })
 })
+
+describe('new organisation', () => {
+  it('checks the fields on submit, then sends the form (redesign E02 T6b)', async () => {
+    const user = userEvent.setup()
+    let body: Record<string, string> = {}
+    server.use(
+      platformCsrf,
+      platformSessionHandler(operator),
+      http.post(`${API_ORIGIN}/api/v1/platform/tenants`, async ({ request }) => {
+        body = (await request.json()) as Record<string, string>
+        return HttpResponse.json(
+          { type: 'urn:memo:problem:validation', status: 400, errors: [{ field: 'slug', message: 'Taken.' }] },
+          { status: 400 },
+        )
+      }),
+    )
+    const { container } = renderRoute('/platform/tenants/new')
+
+    const create = await screen.findByRole('button', { name: 'Create and invite' }, { timeout: 5000 })
+    await user.click(create)
+    // Four empty fields say so; focus is on the first; the button stays enabled (Rules §6).
+    expect(screen.getAllByText('Required.')).toHaveLength(4)
+    expect(screen.getByLabelText(/^Name/)).toHaveFocus()
+    expect(create).toBeEnabled()
+
+    await user.type(screen.getByLabelText(/^Name/), 'Beta Bank')
+    await user.type(screen.getByLabelText(/^Address/), 'Beta-')
+    await user.type(screen.getByLabelText(/administrator’s name/), 'Rana Das')
+    await user.type(screen.getByLabelText(/administrator’s email/), 'rana@beta.example')
+    expect(screen.getByLabelText(/^Address/)).toHaveValue('beta-')
+    await user.click(create)
+    expect(screen.getByLabelText(/^Address/)).toHaveAttribute('aria-invalid', 'true')
+    expect(body).toEqual({})
+
+    await user.type(screen.getByLabelText(/^Address/), 'x')
+    await user.click(create)
+    expect(await screen.findByText('Taken.')).toBeInTheDocument()
+    expect(body).toMatchObject({ name: 'Beta Bank', slug: 'beta-x', locale: 'en', adminEmail: 'rana@beta.example' })
+    expect(screen.getByRole('alert')).toHaveTextContent('Check the highlighted fields.')
+    await expectNoA11yViolations(container)
+  })
+})

@@ -1,3 +1,4 @@
+import { useSelector } from '@tanstack/react-form'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
@@ -9,10 +10,8 @@ import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Dialog } from '@/components/ui/dialog'
-import { Field } from '@/components/ui/field'
-import { DatePicker } from '@/components/ui/date-picker'
-import { Textarea } from '@/components/ui/textarea'
+import { required, useAppForm } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
@@ -44,7 +43,6 @@ const m = defineMessages({
   to: { id: 'workflows.substitutions.to', defaultMessage: 'Until (not included)' },
   toHint: { id: 'workflows.substitutions.to.hint', defaultMessage: 'Leave empty until someone ends it.' },
   reason: { id: 'workflows.substitutions.reason', defaultMessage: 'Reason' },
-  required: { id: 'workflows.substitutions.required', defaultMessage: 'Choose both people and a start date.' },
   OVERLAP: {
     id: 'workflows.substitutions.refused.overlap',
     defaultMessage: 'This person already has a substitute for some of these dates.',
@@ -223,96 +221,79 @@ function AddDialog({
   onSaved: () => Promise<void>
 }) {
   const intl = useIntl()
-  const [principal, setPrincipal] = useState<Picked>()
-  const [substitute, setSubstitute] = useState<Picked>()
-  const [from, setFrom] = useState(defaultFrom)
-  const [to, setTo] = useState('')
-  const [reason, setReason] = useState('')
-  const [error, setError] = useState<string>()
-  const [busy, setBusy] = useState(false)
-
-  const save = async () => {
-    if (!principal || !substitute || !from) {
-      setError(intl.formatMessage(m.required))
-      return
-    }
-    setBusy(true)
-    try {
-      await createSubstitution({
-        body: {
-          principalId: principal.id,
-          substituteId: substitute.id,
-          validFrom: from,
-          validTo: to || undefined,
-          reason: reason.trim() || undefined,
-        },
-        throwOnError: true,
-      })
-      await onSaved()
-    } catch (problem) {
-      const code = isProblem(problem) ? problem.reason : undefined
-      setError(
-        code && code in m
-          ? intl.formatMessage(m[code as keyof typeof m])
-          : ((isProblem(problem) ? problem.detail : undefined) ?? intl.formatMessage(m.failed)),
-      )
-    } finally {
-      setBusy(false)
-    }
-  }
+  const form = useAppForm({
+    defaultValues: {
+      principal: undefined as Picked | undefined,
+      substitute: undefined as Picked | undefined,
+      from: defaultFrom,
+      to: '',
+      reason: '',
+    },
+  })
+  const from = useSelector(form.store, (s) => s.values.from)
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
+    <FormDialog
+      form={form}
       title={intl.formatMessage(m.add)}
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose}>
-            {intl.formatMessage(m.cancel)}
-          </Button>
-          <Button disabled={busy} onClick={() => void save()}>
-            {intl.formatMessage(m.save)}
-          </Button>
-        </>
-      }
+      submitLabel={intl.formatMessage(m.save)}
+      cancelLabel={intl.formatMessage(m.cancel)}
+      problemMessage={(problem) => {
+        const code = isProblem(problem) ? problem.reason : undefined
+        return code && code in m
+          ? intl.formatMessage(m[code as keyof typeof m])
+          : ((isProblem(problem) ? problem.detail : undefined) ?? intl.formatMessage(m.failed))
+      }}
+      onSubmit={async (value) => {
+        if (!value.principal || !value.substitute) return
+        await createSubstitution({
+          body: {
+            principalId: value.principal.id,
+            substituteId: value.substitute.id,
+            validFrom: value.from,
+            validTo: value.to || undefined,
+            reason: value.reason.trim() || undefined,
+          },
+          throwOnError: true,
+        })
+        await onSaved()
+      }}
+      onClose={onClose}
     >
-      <div className="flex flex-col gap-4">
-        {error ? (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        ) : null}
-        <Field label={intl.formatMessage(m.person)} required>
-          {(p) => <PeoplePicker id={p.id} kind="user" value={principal} onChange={setPrincipal} />}
-        </Field>
-        <Field label={intl.formatMessage(m.substitute)} required>
-          {(p) => <PeoplePicker id={p.id} kind="user" value={substitute} onChange={setSubstitute} />}
-        </Field>
-        <div className="flex flex-wrap gap-4">
-          <Field label={intl.formatMessage(m.from)} required>
-            {(p) => <DatePicker {...p} value={from} onChange={setFrom} />}
-          </Field>
-          <Field label={intl.formatMessage(m.to)} hint={intl.formatMessage(m.toHint)}>
-            {(p) => <DatePicker {...p} min={from} value={to} onChange={setTo} />}
-          </Field>
-        </div>
-        <Field label={intl.formatMessage(m.reason)}>
-          {(p) => (
-            <Textarea
-              {...p}
-              rows={2}
-              maxLength={2000}
-              value={reason}
-              onChange={(e) => {
-                setReason(e.target.value)
-              }}
-            />
+      {(['principal', 'substitute'] as const).map((name) => (
+        <form.AppField key={name} name={name} validators={{ onDynamic: required }}>
+          {(field) => (
+            <field.CustomField label={intl.formatMessage(name === 'principal' ? m.person : m.substitute)} required>
+              {(p) => (
+                <PeoplePicker
+                  id={p.id}
+                  describedBy={p['aria-describedby']}
+                  invalid={p['aria-invalid']}
+                  kind="user"
+                  value={field.state.value}
+                  onChange={(picked) => {
+                    field.handleChange(picked)
+                    field.handleBlur()
+                  }}
+                />
+              )}
+            </field.CustomField>
           )}
-        </Field>
+        </form.AppField>
+      ))}
+      <div className="flex flex-wrap gap-4">
+        <form.AppField name="from" validators={{ onDynamic: required }}>
+          {(field) => <field.DateField label={intl.formatMessage(m.from)} required />}
+        </form.AppField>
+        <form.AppField name="to">
+          {(field) => (
+            <field.DateField label={intl.formatMessage(m.to)} hint={intl.formatMessage(m.toHint)} min={from} />
+          )}
+        </form.AppField>
       </div>
-    </Dialog>
+      <form.AppField name="reason">
+        {(field) => <field.TextareaField label={intl.formatMessage(m.reason)} rows={2} maxLength={2000} />}
+      </form.AppField>
+    </FormDialog>
   )
 }

@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useSelector } from '@tanstack/react-form'
 import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import {
@@ -10,13 +11,12 @@ import { updateBranding } from '@/api/generated/sdk.gen'
 import type { Branding } from '@/api/generated/types.gen'
 import { problemType, PROBLEM, type Problem } from '@/api/http'
 import { FileUpload } from '@/components/page/FileUpload'
-import { FormActions, FormGrid } from '@/components/page/FormPage'
+import { FormGrid, FormPage } from '@/components/page/FormPage'
 import { PageHeader } from '@/components/page/PageHeader'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { defaultRefusal, useAppForm, type Refusal } from '@/components/ui/form'
 import { useToast } from '@/components/ui/toast-context'
 import { BRAND_CHECKS, contrast, isColour } from '@/lib/contrast'
 import { am, amv } from './admin-messages'
@@ -76,43 +76,56 @@ function BrandingForm({ view }: { view: Branding }) {
   const intl = useIntl()
   const toast = useToast()
   const queryClient = useQueryClient()
-  const [light, setLight] = useState(view.colourLight ?? '')
-  const [dark, setDark] = useState(view.colourDark ?? '')
+  const form = useAppForm({ defaultValues: { colourLight: view.colourLight ?? '', colourDark: view.colourDark ?? '' } })
+  const light = useSelector(form.store, (s) => s.values.colourLight)
+  const dark = useSelector(form.store, (s) => s.values.colourDark)
   const [logo, setLogo] = useState(view.logoFileId ?? undefined)
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [logoError, setLogoError] = useState<string>()
   const [busy, setBusy] = useState(false)
 
-  const save = async (logoFileId: string | undefined = logo) => {
+  const refresh = async () => {
+    await queryClient.invalidateQueries({ queryKey: getAdminBrandingQueryKey() })
+    await queryClient.invalidateQueries({ queryKey: getBrandingQueryKey() })
+  }
+  const send = (colours: { colourLight: string; colourDark: string }, logoFileId: string | undefined) =>
+    updateBranding({
+      headers: { 'If-Match': `"${String(view.version)}"` },
+      body: {
+        colourLight: colours.colourLight.trim() || undefined,
+        colourDark: colours.colourDark.trim() || undefined,
+        logoFileId,
+      },
+      throwOnError: true,
+    })
+  // A refusal on its fields; a field's first problem is kept, as the server checks in BRAND_CHECKS order, the strictest
+  // first.
+  const refusal = (err: unknown): Refusal => {
+    if (problemType(err) === PROBLEM.conflict) return intl.formatMessage(am.stale)
+    const problems = (err as Problem).errors ?? []
+    if (problems.length === 0) return defaultRefusal(intl, err)
+    return { fields: Object.fromEntries(problems.map((p): [string, string] => [p.field, p.message]).reverse()) }
+  }
+
+  // The logo saves as soon as it is uploaded or removed, with the colours as they are in the form.
+  const saveLogo = async (logoFileId: string | undefined) => {
     setBusy(true)
-    setErrors({})
+    setLogoError(undefined)
     try {
-      await updateBranding({
-        headers: { 'If-Match': `"${String(view.version)}"` },
-        body: { colourLight: light.trim() || undefined, colourDark: dark.trim() || undefined, logoFileId },
-        throwOnError: true,
-      })
+      await send(form.state.values, logoFileId)
       toast.show(intl.formatMessage(am.saved))
     } catch (err) {
-      // Keep a field's first problem: the server checks in BRAND_CHECKS order, the strictest first.
-      const problems = ((err as Problem).errors ?? []).map((p): [string, string] => [p.field, p.message])
-      setErrors(Object.fromEntries(problems.reverse()))
-      toast.show(intl.formatMessage(problemType(err) === PROBLEM.conflict ? am.stale : am.invalid), 'error')
+      const answer = refusal(err)
+      const message =
+        typeof answer === 'string' ? answer : (answer.fields?.logoFileId ?? intl.formatMessage(am.invalid))
+      setLogoError(message)
     } finally {
       setBusy(false)
-      await queryClient.invalidateQueries({ queryKey: getAdminBrandingQueryKey() })
-      await queryClient.invalidateQueries({ queryKey: getBrandingQueryKey() })
+      await refresh()
     }
   }
 
   return (
-    <form
-      noValidate
-      className="flex max-w-2xl flex-col gap-6"
-      onSubmit={(e) => {
-        e.preventDefault()
-        void save()
-      }}
-    >
+    <div className="flex max-w-2xl flex-col gap-6">
       <div className="flex flex-col gap-2">
         <FileUpload
           label={intl.formatMessage(am.logo)}
@@ -123,69 +136,64 @@ function BrandingForm({ view }: { view: Branding }) {
           maxBytes={512 * 1024}
           onUploaded={({ fileId }) => {
             setLogo(fileId)
-            void save(fileId)
+            void saveLogo(fileId)
           }}
         />
-        {errors.logoFileId ? (
+        {logoError ? (
           <p role="alert" className="text-sm text-destructive">
-            {errors.logoFileId}
+            {logoError}
           </p>
         ) : null}
         {logo ? (
-          <Button variant="outline" className="self-start" disabled={busy} onClick={() => void save(undefined)}>
+          <Button variant="outline" className="self-start" disabled={busy} onClick={() => void saveLogo(undefined)}>
             {intl.formatMessage(am.logoRemove)}
           </Button>
         ) : (
           <p className="text-sm text-muted-foreground">{intl.formatMessage(am.logoNone)}</p>
         )}
       </div>
-      <FormGrid>
-        <div className="flex flex-col gap-2">
-          <Field
-            label={intl.formatMessage(am.colourLight)}
-            hint={intl.formatMessage(am.colourHint)}
-            error={errors.colourLight}
-          >
-            {(p) => (
-              <Input
-                {...p}
-                value={light}
-                placeholder={LIGHT_EXAMPLE}
-                spellCheck={false}
-                onChange={(e) => {
-                  setLight(e.target.value)
-                }}
-              />
-            )}
-          </Field>
-          <ContrastReport colour={light.trim()} theme="light" />
-        </div>
-        <div className="flex flex-col gap-2">
-          <Field
-            label={intl.formatMessage(am.colourDark)}
-            hint={intl.formatMessage(am.colourHint)}
-            error={errors.colourDark}
-          >
-            {(p) => (
-              <Input
-                {...p}
-                value={dark}
-                placeholder={DARK_EXAMPLE}
-                spellCheck={false}
-                onChange={(e) => {
-                  setDark(e.target.value)
-                }}
-              />
-            )}
-          </Field>
-          <ContrastReport colour={dark.trim()} theme="dark" />
-        </div>
-      </FormGrid>
-      <FormActions>
-        <Button type="submit" disabled={busy}>
-          {intl.formatMessage(am.save)}
-        </Button>
-      </FormActions>
-    </form>
+      <FormPage
+        form={form}
+        submitLabel={intl.formatMessage(am.save)}
+        problemMessage={(err) => {
+          void refresh()
+          return refusal(err)
+        }}
+        onSubmit={async (value) => {
+          await send(value, logo)
+          toast.show(intl.formatMessage(am.saved))
+          await refresh()
+        }}
+      >
+        <FormGrid>
+          <div className="flex flex-col gap-2">
+            <form.AppField name="colourLight">
+              {(field) => (
+                <field.TextField
+                  label={intl.formatMessage(am.colourLight)}
+                  hint={intl.formatMessage(am.colourHint)}
+                  placeholder={LIGHT_EXAMPLE}
+                  spellCheck={false}
+                />
+              )}
+            </form.AppField>
+            <ContrastReport colour={light.trim()} theme="light" />
+          </div>
+          <div className="flex flex-col gap-2">
+            <form.AppField name="colourDark">
+              {(field) => (
+                <field.TextField
+                  label={intl.formatMessage(am.colourDark)}
+                  hint={intl.formatMessage(am.colourHint)}
+                  placeholder={DARK_EXAMPLE}
+                  spellCheck={false}
+                />
+              )}
+            </form.AppField>
+            <ContrastReport colour={dark.trim()} theme="dark" />
+          </div>
+        </FormGrid>
+      </FormPage>
+    </div>
   )
 }

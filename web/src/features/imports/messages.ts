@@ -45,7 +45,6 @@ export const im = defineMessages({
   create: { id: 'imports.create', defaultMessage: 'Create' },
   save: { id: 'imports.save', defaultMessage: 'Save' },
   cancel: { id: 'imports.cancel', defaultMessage: 'Cancel' },
-  required: { id: 'imports.required', defaultMessage: 'Required.' },
   failed: { id: 'imports.failed', defaultMessage: 'That did not work. Try again.' },
   conflict: {
     id: 'imports.conflict',

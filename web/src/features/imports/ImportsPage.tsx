@@ -17,9 +17,9 @@ import { useShowMore } from '@/components/page/use-show-more'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Dialog } from '@/components/ui/dialog'
-import { Field } from '@/components/ui/field'
 import { ComboboxSelect } from '@/components/ui/combobox'
+import { required, useAppForm, type Refusal } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { Input } from '@/components/ui/input'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { answerText } from './codes'
@@ -144,28 +144,24 @@ export function BatchSettingsDialog({
   const queryClient = useQueryClient()
   const levels = useQuery(listClassificationLevelsOptions())
   const [key] = useState(() => newIdempotencyKey())
-  const [name, setName] = useState(batch?.name ?? '')
-  const [sourceCode, setSourceCode] = useState(batch?.sourceCode ?? '')
-  const [timeZone, setTimeZone] = useState(batch?.timeZone ?? browserZone())
-  const [defaultLevel, setDefaultLevel] = useState(batch?.defaultClassificationId ?? '')
-  const [prefix, setPrefix] = useState(batch?.numberPrefix ?? '')
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [busy, setBusy] = useState(false)
+  const form = useAppForm({
+    defaultValues: {
+      name: batch?.name ?? '',
+      sourceCode: batch?.sourceCode ?? '',
+      timeZone: batch?.timeZone ?? browserZone(),
+      defaultClassificationId: batch?.defaultClassificationId ?? '',
+      numberPrefix: batch?.numberPrefix ?? '',
+    },
+  })
 
-  const save = async () => {
-    const missing: Record<string, string> = {}
-    if (!name.trim()) missing.name = intl.formatMessage(im.required)
-    if (!sourceCode.trim()) missing.sourceCode = intl.formatMessage(im.required)
-    setErrors(missing)
-    if (Object.keys(missing).length) return
+  const save = async (value: typeof form.state.values): Promise<Refusal | undefined> => {
     const body = {
-      name: name.trim(),
-      sourceCode: sourceCode.trim(),
-      timeZone,
-      defaultClassificationId: defaultLevel || null,
-      numberPrefix: prefix.trim() || null,
+      name: value.name.trim(),
+      sourceCode: value.sourceCode.trim(),
+      timeZone: value.timeZone,
+      defaultClassificationId: value.defaultClassificationId || null,
+      numberPrefix: value.numberPrefix.trim() || null,
     }
-    setBusy(true)
     try {
       if (batch) {
         const saved = await updateImportBatch({
@@ -181,127 +177,118 @@ export function BatchSettingsDialog({
         await queryClient.invalidateQueries({ queryKey: listImportBatchesInfiniteQueryKey() })
         await navigate({ to: '/admin/imports/$batchId', params: { batchId: created.data.id } })
       }
+      return undefined
     } catch (error) {
+      // A refusal stays in the dialog (Rules §6): on its field when the server names one, else in the "Not done" alert.
       const problem: Problem | undefined = isProblem(error) ? error : undefined
       if (problem?.errors?.length) {
-        setErrors(
-          Object.fromEntries(
+        return {
+          fields: Object.fromEntries(
             problem.errors.map((e) => [e.field, e.code ? answerText(intl, e.code) : e.message] as const),
           ),
-        )
-      } else if (problem?.status === 412) {
-        setErrors({ name: intl.formatMessage(im.conflict) })
-      } else {
-        setErrors({ name: problem?.reason ? answerText(intl, problem.reason) : intl.formatMessage(im.failed) })
+        }
       }
-    } finally {
-      setBusy(false)
+      if (problem?.status === 412) return intl.formatMessage(im.conflict)
+      return problem?.reason ? answerText(intl, problem.reason) : intl.formatMessage(im.failed)
     }
   }
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
+    <FormDialog
+      form={form}
       title={intl.formatMessage(batch ? im.settingsTitle : im.newTitle)}
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose}>
-            {intl.formatMessage(im.cancel)}
-          </Button>
-          <Button disabled={busy} onClick={() => void save()}>
-            {intl.formatMessage(batch ? im.save : im.create)}
-          </Button>
-        </>
-      }
+      submitLabel={intl.formatMessage(batch ? im.save : im.create)}
+      cancelLabel={intl.formatMessage(im.cancel)}
+      onSubmit={save}
+      onClose={onClose}
     >
-      <div className="flex flex-col gap-4">
-        <Field label={intl.formatMessage(im.name)} required error={errors.name}>
-          {(p) => (
-            <Input
-              {...p}
-              maxLength={200}
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value)
-              }}
-            />
-          )}
-        </Field>
-        <Field
-          label={intl.formatMessage(im.sourceCode)}
-          hint={intl.formatMessage(im.sourceCodeHint)}
-          required
-          error={errors.sourceCode}
-        >
-          {(p) => (
-            <Input
-              {...p}
-              dir="ltr"
-              maxLength={20}
-              className="w-48 uppercase"
-              value={sourceCode}
-              onChange={(e) => {
-                setSourceCode(e.target.value.toUpperCase())
-              }}
-            />
-          )}
-        </Field>
-        <Field label={intl.formatMessage(im.timeZone)} required error={errors.timeZone}>
-          {(p) => (
-            // Hundreds of time zones: a Combobox to type into (redesign E02 T6b, design §5).
-            <ComboboxSelect
-              {...p}
-              value={timeZone}
-              onValueChange={(zone) => {
-                if (zone !== null) setTimeZone(zone)
-              }}
-              options={timeZones(timeZone).map((zone) => ({ value: zone, label: zone }))}
-              searchLabel={intl.formatMessage(im.searchTimeZones)}
-              emptyText={intl.formatMessage(im.noTimeZones)}
-            />
-          )}
-        </Field>
-        <Field label={intl.formatMessage(im.defaultClassification)} error={errors.defaultClassificationId}>
-          {(p) => (
-            // The organisation's own levels: a Combobox (redesign E02 T6b, design §5).
-            <ComboboxSelect
-              {...p}
-              value={defaultLevel}
-              onValueChange={(next) => {
-                setDefaultLevel(next ?? '')
-              }}
-              options={[
-                { value: '', label: intl.formatMessage(im.noDefault) },
-                ...(levels.data ?? []).map((level) => ({ value: level.id, label: level.name })),
-              ]}
-              searchLabel={intl.formatMessage(im.searchClassifications)}
-              emptyText={intl.formatMessage(im.noClassifications)}
-            />
-          )}
-        </Field>
-        <Field
-          label={intl.formatMessage(im.numberPrefix)}
-          hint={intl.formatMessage(im.numberPrefixHint)}
-          optionalLabel={intl.formatMessage(im.optional)}
-          error={errors.numberPrefix}
-        >
-          {(p) => (
-            <Input
-              {...p}
-              dir="ltr"
-              maxLength={20}
-              className="w-48"
-              value={prefix}
-              onChange={(e) => {
-                setPrefix(e.target.value)
-              }}
-            />
-          )}
-        </Field>
-      </div>
-    </Dialog>
+      <form.AppField name="name" validators={{ onDynamic: required }}>
+        {(field) => <field.TextField label={intl.formatMessage(im.name)} required maxLength={200} />}
+      </form.AppField>
+      <form.AppField name="sourceCode" validators={{ onDynamic: required }}>
+        {(field) => (
+          <field.CustomField
+            label={intl.formatMessage(im.sourceCode)}
+            hint={intl.formatMessage(im.sourceCodeHint)}
+            required
+          >
+            {(p) => (
+              <Input
+                {...p}
+                name={field.name}
+                dir="ltr"
+                maxLength={20}
+                className="w-48 uppercase"
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={(e) => {
+                  field.handleChange(e.target.value.toUpperCase())
+                }}
+              />
+            )}
+          </field.CustomField>
+        )}
+      </form.AppField>
+      <form.AppField name="timeZone" validators={{ onDynamic: required }}>
+        {(field) => (
+          // Hundreds of time zones: a Combobox to type into (redesign E02 T6b, design §5).
+          <field.ComboboxField
+            label={intl.formatMessage(im.timeZone)}
+            required
+            options={timeZones(field.state.value).map((zone) => ({ value: zone, label: zone }))}
+            searchLabel={intl.formatMessage(im.searchTimeZones)}
+            emptyText={intl.formatMessage(im.noTimeZones)}
+          />
+        )}
+      </form.AppField>
+      <form.AppField name="defaultClassificationId">
+        {(field) => (
+          // The organisation's own levels: a Combobox whose first choice, "No default", is the empty value, so it is
+          // rendered here rather than through ComboboxField (which shows '' as nothing chosen).
+          <field.CustomField label={intl.formatMessage(im.defaultClassification)}>
+            {(p) => (
+              <ComboboxSelect
+                {...p}
+                value={field.state.value}
+                onValueChange={(next) => {
+                  field.handleChange(next ?? '')
+                  field.handleBlur()
+                }}
+                options={[
+                  { value: '', label: intl.formatMessage(im.noDefault) },
+                  ...(levels.data ?? []).map((level) => ({ value: level.id, label: level.name })),
+                ]}
+                searchLabel={intl.formatMessage(im.searchClassifications)}
+                emptyText={intl.formatMessage(im.noClassifications)}
+              />
+            )}
+          </field.CustomField>
+        )}
+      </form.AppField>
+      <form.AppField name="numberPrefix">
+        {(field) => (
+          <field.CustomField
+            label={intl.formatMessage(im.numberPrefix)}
+            hint={intl.formatMessage(im.numberPrefixHint)}
+            optionalLabel={intl.formatMessage(im.optional)}
+          >
+            {(p) => (
+              <Input
+                {...p}
+                name={field.name}
+                dir="ltr"
+                maxLength={20}
+                className="w-48"
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={(e) => {
+                  field.handleChange(e.target.value)
+                }}
+              />
+            )}
+          </field.CustomField>
+        )}
+      </form.AppField>
+    </FormDialog>
   )
 }

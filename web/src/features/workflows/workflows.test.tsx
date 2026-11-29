@@ -122,9 +122,11 @@ describe('workflow definitions', () => {
     expect(within(dialog).getByText('Say what needs to change.')).toBeInTheDocument()
     await user.type(within(dialog).getByRole('textbox', { name: /Remark/ }), 'Name the steps')
     await user.click(within(dialog).getByRole('button', { name: 'Send back' }))
+    // The refusal is said inside the dialog, which stays open with the remark (redesign E02 T6b, Rules §6).
     expect(
-      await screen.findByText('Someone other than the person who submitted it has to review it.'),
+      await within(dialog).findByText('Someone other than the person who submitted it has to review it.'),
     ).toBeInTheDocument()
+    expect(within(dialog).getByRole('textbox', { name: /Remark/ })).toHaveValue('Name the steps')
   })
 
   it('lets an author check an unsaved draft and shows each problem with its pointer', async () => {

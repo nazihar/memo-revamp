@@ -26,7 +26,8 @@ import { PageHeader } from '@/components/page/PageHeader'
 import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Dialog } from '@/components/ui/dialog'
+import { useAppForm } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { Field } from '@/components/ui/field'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
@@ -706,80 +707,63 @@ function DecisionDialog({
 }) {
   const intl = useIntl()
   const withStepUp = useWithStepUp()
-  const [remark, setRemark] = useState('')
-  const [error, setError] = useState<string>()
-  const [busy, setBusy] = useState(false)
+  const form = useAppForm({ defaultValues: { remark: '' } })
   const path = { key: definitionKey, number: String(number) }
   const title = { approve: wm.approveTitle, sendBack: wm.sendBackTitle, retire: wm.retireTitle }[kind]
   const button = { approve: wm.approve, sendBack: wm.sendBack, retire: wm.retire }[kind]
 
-  const confirm = async () => {
-    const text = remark.trim() || undefined
-    if (kind === 'sendBack' && !text) {
-      setError(intl.formatMessage(wm.remarkRequired))
-      return
-    }
-    setBusy(true)
-    try {
-      const result =
-        kind === 'sendBack'
-          ? await sendBackWorkflowDefinition({ path, body: { remark: text }, throwOnError: true })
-          : kind === 'approve'
-            ? await withStepUp(() => approveWorkflowDefinition({ path, body: { remark: text }, throwOnError: true }))
-            : await withStepUp(() => retireWorkflowDefinition({ path, throwOnError: true }))
-      onDone(result.data)
-    } catch (problem) {
-      onProblem(isProblem(problem) ? problem : undefined)
-    } finally {
-      setBusy(false)
-    }
-  }
-
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
+    <FormDialog
+      form={form}
       title={intl.formatMessage(title)}
       {...(kind === 'approve' ? { description: intl.formatMessage(wm.approveLead) } : {})}
       {...(kind === 'retire' ? { description: intl.formatMessage(wm.retireLead) } : {})}
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose}>
-            {intl.formatMessage(wm.cancel)}
-          </Button>
-          <Button
-            variant={kind === 'retire' ? 'destructive' : 'default'}
-            disabled={busy}
-            onClick={() => void confirm()}
-          >
-            {intl.formatMessage(button)}
-          </Button>
-        </>
-      }
+      submitLabel={intl.formatMessage(button)}
+      cancelLabel={intl.formatMessage(wm.cancel)}
+      destructive={kind === 'retire'}
+      onSubmit={async (value) => {
+        const text = value.remark.trim() || undefined
+        try {
+          const result =
+            kind === 'sendBack'
+              ? await sendBackWorkflowDefinition({ path, body: { remark: text }, throwOnError: true })
+              : kind === 'approve'
+                ? await withStepUp(() =>
+                    approveWorkflowDefinition({ path, body: { remark: text }, throwOnError: true }),
+                  )
+                : await withStepUp(() => retireWorkflowDefinition({ path, throwOnError: true }))
+          onDone(result.data)
+        } catch (problem) {
+          const p = isProblem(problem) ? problem : undefined
+          // A refusal in words stays in the dialog (Rules §6); an invalid body or a version changed meanwhile goes to
+          // the page, which lists the problems or shows the version as it is now.
+          const refusal = p?.reason ? REFUSALS[p.reason] : undefined
+          if (refusal) return intl.formatMessage(refusal)
+          onProblem(p)
+        }
+      }}
+      onClose={onClose}
     >
       {kind === 'retire' ? null : (
-        <Field
-          label={intl.formatMessage(kind === 'sendBack' ? wm.remark : wm.remarkOptional)}
-          required={kind === 'sendBack'}
-          error={error}
+        <form.AppField
+          name="remark"
+          validators={
+            kind === 'sendBack'
+              ? { onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(wm.remarkRequired)) }
+              : {}
+          }
         >
-          {(p) => (
-            <Textarea
-              {...p}
+          {(field) => (
+            <field.TextareaField
+              label={intl.formatMessage(kind === 'sendBack' ? wm.remark : wm.remarkOptional)}
+              required={kind === 'sendBack'}
               rows={4}
               maxLength={4000}
-              value={remark}
-              onChange={(e) => {
-                setRemark(e.target.value)
-                setError(undefined)
-              }}
             />
           )}
-        </Field>
+        </form.AppField>
       )}
-    </Dialog>
+    </FormDialog>
   )
 }
 

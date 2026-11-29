@@ -31845,12 +31845,6 @@
       "value": "ValidSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "imports.required": [
-    {
-      "type": 0,
-      "value": "Required.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "imports.rerun": [
     {
       "type": 0,
@@ -45696,12 +45690,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoTypes.required": [
-    {
-      "type": 0,
-      "value": "Required.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoTypes.retention": [
     {
       "type": 0,
@@ -58286,12 +58274,6 @@
       "value": "Not possible in the account’s current status.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "users.required": [
-    {
-      "type": 0,
-      "value": "Required.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "users.search": [
     {
       "type": 0,
@@ -59956,6 +59938,12 @@
       "value": "KeySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflows.queues.key.format": [
+    {
+      "type": 0,
+      "value": "Lower case letters, digits and dashes, starting with a letter.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflows.queues.key.hint": [
     {
       "type": 0,
@@ -60022,12 +60010,6 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.queues.required": [
-    {
-      "type": 0,
-      "value": "A key and a name are required.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.queues.save": [
@@ -60112,12 +60094,6 @@
     {
       "type": 0,
       "value": "Say what needs to change.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.required": [
-    {
-      "type": 0,
-      "value": "Required.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.restricted": [
@@ -60398,12 +60374,6 @@
     {
       "type": 0,
       "value": "This person already has a substitute for some of these dates.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.substitutions.required": [
-    {
-      "type": 0,
-      "value": "Choose both people and a start date.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.substitutions.save": [

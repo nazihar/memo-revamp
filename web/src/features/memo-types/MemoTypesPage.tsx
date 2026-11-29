@@ -11,8 +11,8 @@ import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Dialog } from '@/components/ui/dialog'
-import { Field } from '@/components/ui/field'
+import { required, useAppForm } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { Input } from '@/components/ui/input'
 import { PERMISSION, holds, useMyAccess } from '@/features/access/access'
 import { stateLabels } from '@/features/workflows/workflow-messages'
@@ -120,80 +120,53 @@ function NewTypeDialog({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [key] = useState(() => newIdempotencyKey())
-  const [name, setName] = useState('')
-  const [code, setCode] = useState('')
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [busy, setBusy] = useState(false)
-
-  const create = async () => {
-    const missing: Record<string, string> = {}
-    if (!name.trim()) missing.name = intl.formatMessage(tm.required)
-    if (!code.trim()) missing.code = intl.formatMessage(tm.required)
-    setErrors(missing)
-    if (Object.keys(missing).length) return
-    setBusy(true)
-    try {
-      const created = await createMemoType({
-        headers: { 'Idempotency-Key': key },
-        body: { name: name.trim(), code: code.trim() },
-        throwOnError: true,
-      })
-      await queryClient.invalidateQueries({ queryKey: listAllMemoTypesQueryKey() })
-      await navigate({ to: '/admin/memo-types/$typeId', params: { typeId: created.data.id }, search: { version: 1 } })
-    } catch (problem) {
-      const found = isProblem(problem) ? problem.errors : undefined
-      if (found?.length) setErrors(Object.fromEntries(found.map((e) => [e.field, e.message])))
-      else setErrors({ name: intl.formatMessage(tm.failed) })
-    } finally {
-      setBusy(false)
-    }
-  }
+  const form = useAppForm({ defaultValues: { name: '', code: '' } })
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
+    <FormDialog
+      form={form}
       title={intl.formatMessage(tm.add)}
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose}>
-            {intl.formatMessage(tm.cancel)}
-          </Button>
-          <Button disabled={busy} onClick={() => void create()}>
-            {intl.formatMessage(tm.create)}
-          </Button>
-        </>
-      }
+      submitLabel={intl.formatMessage(tm.create)}
+      cancelLabel={intl.formatMessage(tm.cancel)}
+      problemMessage={(problem) => {
+        const found = isProblem(problem) ? problem.errors : undefined
+        return found?.length
+          ? { fields: Object.fromEntries(found.map((e) => [e.field, e.message])) }
+          : intl.formatMessage(tm.failed)
+      }}
+      onSubmit={async (value) => {
+        const created = await createMemoType({
+          headers: { 'Idempotency-Key': key },
+          body: { name: value.name.trim(), code: value.code.trim() },
+          throwOnError: true,
+        })
+        await queryClient.invalidateQueries({ queryKey: listAllMemoTypesQueryKey() })
+        await navigate({ to: '/admin/memo-types/$typeId', params: { typeId: created.data.id }, search: { version: 1 } })
+      }}
+      onClose={onClose}
     >
-      <div className="flex flex-col gap-4">
-        <Field label={intl.formatMessage(tm.name)} required error={errors.name}>
-          {(p) => (
-            <Input
-              {...p}
-              maxLength={200}
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value)
-              }}
-            />
-          )}
-        </Field>
-        <Field label={intl.formatMessage(tm.code)} hint={intl.formatMessage(tm.codeHint)} required error={errors.code}>
-          {(p) => (
-            <Input
-              {...p}
-              maxLength={10}
-              className="w-40 uppercase"
-              value={code}
-              onChange={(e) => {
-                setCode(e.target.value.toUpperCase())
-              }}
-            />
-          )}
-        </Field>
-      </div>
-    </Dialog>
+      <form.AppField name="name" validators={{ onDynamic: required }}>
+        {(field) => <field.TextField label={intl.formatMessage(tm.name)} required maxLength={200} />}
+      </form.AppField>
+      <form.AppField name="code" validators={{ onDynamic: required }}>
+        {(field) => (
+          <field.CustomField label={intl.formatMessage(tm.code)} hint={intl.formatMessage(tm.codeHint)} required>
+            {(p) => (
+              <Input
+                {...p}
+                name={field.name}
+                maxLength={10}
+                className="w-40 uppercase"
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={(e) => {
+                  field.handleChange(e.target.value.toUpperCase())
+                }}
+              />
+            )}
+          </field.CustomField>
+        )}
+      </form.AppField>
+    </FormDialog>
   )
 }

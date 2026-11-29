@@ -61,6 +61,15 @@ describe('security settings', () => {
     await user.type(idle, '2')
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
+    // Out of range is said before sending (FormPage, redesign E02 T6b), with focus on the field.
+    expect(await screen.findByText('Between 5 and 480.')).toBeInTheDocument()
+    expect(idle).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled()
+    await user.clear(idle)
+    await user.type(idle, '6')
+    expect(screen.queryByText('Between 5 and 480.')).not.toBeInTheDocument()
+    // The server is the authority: its refusal goes under the field.
+    await user.click(screen.getByRole('button', { name: 'Save' }))
     expect(await screen.findByText('Enter a number from 5 to 480.')).toBeInTheDocument()
     await expectNoA11yViolations(container)
   })
@@ -175,5 +184,33 @@ describe('suspended organisation', () => {
     renderRoute('/')
 
     expect(await screen.findByRole('heading', { name: 'This organisation is suspended' })).toBeInTheDocument()
+  })
+})
+
+describe('users', () => {
+  it('says what the invitation lacks, in the dialog (redesign E02 T6b)', async () => {
+    const user = userEvent.setup()
+    let sent = 0
+    server.use(
+      sessionHandler(signedInSession(true)),
+      accessHandler(['identity.users.manage']),
+      http.get(`${API_ORIGIN}/api/v1/admin/users`, () => HttpResponse.json({ items: [] })),
+      http.post(`${API_ORIGIN}/api/v1/admin/users`, () => {
+        sent += 1
+        return HttpResponse.json({}, { status: 201 })
+      }),
+    )
+    renderRoute('/admin/users')
+
+    await user.click(await screen.findByRole('button', { name: 'Invite user' }, { timeout: 5000 }))
+    const dialog = await screen.findByRole('dialog', { name: 'Invite a user' })
+    const send = within(dialog).getByRole('button', { name: 'Send invitation' })
+    await user.click(send)
+    expect(within(dialog).getAllByText('Required.')).toHaveLength(2)
+    expect(within(dialog).getByLabelText('Work email')).toHaveFocus()
+    expect(send).toBeEnabled()
+    expect(within(dialog).getByRole('checkbox', { name: 'Administrator of the organisation' })).not.toBeChecked()
+    await expectNoA11yViolations(dialog)
+    expect(sent).toBe(0)
   })
 })

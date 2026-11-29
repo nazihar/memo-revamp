@@ -154,7 +154,6 @@ export const tm = defineMessages({
     defaultMessage: 'One per line, as key = label (for example sme = Small business).',
   },
   saveField: { id: 'memoTypes.field.save', defaultMessage: 'Keep field' },
-  required: { id: 'memoTypes.required', defaultMessage: 'Required.' },
   TEXT: { id: 'memoTypes.type.text', defaultMessage: 'Text' },
   LONG_TEXT: { id: 'memoTypes.type.longText', defaultMessage: 'Long text' },
   NUMBER: { id: 'memoTypes.type.number', defaultMessage: 'Number' },

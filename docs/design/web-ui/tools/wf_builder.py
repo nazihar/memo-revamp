@@ -62,7 +62,13 @@ def step_panel(phone):
     remove = (f'<sc-if value="{{{{editable}}}}" hint-placeholder-val="{{{{true}}}}"><button type="button" class="ghost" onClick="{{{{openRemoveStep}}}}" style="align-self: flex-start; '
               f'{OUTLINE.replace("color: var(--fg)", "color: var(--danger-fg)").replace("height: 32px", "height: " + ("40px" if phone else "32px"))}">Remove this step</button></sc-if>')
     typ = '<div style="display: flex; align-items: center; gap: 8px; font-size: 13px"><span style="color: var(--muted-fg)">Type of step</span><span style="font-weight: 500">Parallel decision</span></div>'
-    return '\n'.join([field('Name', text('Credit committee')), typ, goes, decided, actions, sla, leads, remove])
+    # Escalate to a committee (StepDetails.tsx, flow L2): the committee, and whether the memo waits for its decision
+    typ = '<div style="display: flex; align-items: center; gap: 8px; font-size: 13px"><span style="color: var(--muted-fg)">Type of step</span><span style="font-weight: 500">Escalate to a committee</span></div>'
+    forum = ('<div style="display: flex; flex-direction: column; gap: 6px">' + field('Committee', select(['Management Credit Committee', 'Executive Committee', 'Board Risk Committee', 'Board Audit Committee'], 0))
+             + '<span style="font-size: 12px; color: var(--muted-fg)">Only active committees are listed.</span></div>')
+    waits = ('<div style="display: flex; flex-direction: column; gap: 8px">' + radios('Waits for the decision', 'sp-wait', ['Yes: the memo waits here', 'No: sent for information, the route continues'], 0)
+             + '<span style="font-size: 12px; color: var(--muted-fg)">On: the memo waits here until the committee decides; nobody else acts on it meanwhile.</span></div>')
+    return '\n'.join([field('Name', text('Management Credit Committee')), typ, forum, waits, leads, remove])
 
 def sim_panel(phone):
     label, field, text, select, check, radios = ctl(phone)
@@ -199,7 +205,7 @@ def builder_dialogs(phone):
     if phone:
         close = lambda style: f'<div style="display: flex; gap: 8px"><button type="button" onClick="{{{{closeDlg}}}}" style="{style}; flex: 1">Close</button></div>'
         out += f'''  <sc-if value="{{{{phoneStep}}}}" hint-placeholder-val="{{{{false}}}}">
-    {frame_scroll('<h2 id="ps-title" style="margin: 0; font-size: 18px; font-weight: 600">Credit committee</h2>', step_panel(True), close(primary(True)), 'ps-title', 'dialog', 'noop', True)}
+    {frame_scroll('<h2 id="ps-title" style="margin: 0; font-size: 18px; font-weight: 600">Management Credit Committee</h2>', step_panel(True), close(primary(True)), 'ps-title', 'dialog', 'noop', True)}
   </sc-if>
   <sc-if value="{{{{phoneSim}}}}" hint-placeholder-val="{{{{false}}}}">
     {frame_scroll('<h2 id="sm-title" style="margin: 0; font-size: 18px; font-weight: 600">Simulate</h2>', sim_panel(True), close(obtn(True)), 'sm-title', 'dialog', 'noop', True)}
@@ -222,7 +228,7 @@ BUILDER_JS = r"""
     const ND = [
       { id: 'line', x: 270, y: 78, type: 'Review', name: 'Line manager review', who: 'The initiator’s supervisor', due: 'Due in 2 working days', changed: true },
       { id: 'size', x: 270, y: 192, type: 'Branch', name: 'Size of the facility', who: 'If amount > 5 crore · Otherwise', due: '', changed: true },
-      { id: 'committee', x: 50, y: 330, type: 'Parallel decision', name: 'Credit committee', who: '3 of 5: CFO, Deputy CFO, Head of Credit…', due: 'Due in 3 working days', added: true },
+      { id: 'committee', x: 50, y: 330, type: 'Escalate to a committee', name: 'Management Credit Committee', who: 'Waits for the committee’s decision', due: '', added: true },
       { id: 'doa', x: 490, y: 330, type: 'Delegation of authority', name: 'Approval by authority', who: 'The approval groups of the delegation of authority', due: 'Due in 3 working days' },
       { id: 'tell', x: 270, y: 466, type: 'Notify', name: 'Tell the initiator', who: 'Tells the initiator: creditDecided', due: '' }
     ];
@@ -236,17 +242,17 @@ BUILDER_JS = r"""
     const L = (k, v) => ({ k: k, v: v });
     const stepList = [
       { name: 'Line manager review', type: 'Review', changed: true, lines: [L('Goes to', 'The initiator’s supervisor'), L('Deadline', 'Due in 2 working days, reminder 1 day before'), L('Leads to', 'Size of the facility')] },
-      { name: 'Size of the facility', type: 'Branch', changed: true, lines: [L('If', 'amount > 50000000 → Credit committee'), L('Otherwise', 'Approval by authority')] },
-      { name: 'Credit committee', type: 'Parallel decision', added: true, lines: [L('Goes to', '3 of: CFO, Deputy CFO, Head of Credit, Head of Corporate Banking, Credit committee members'), L('Deadline', 'Due in 3 working days; the supervisor is told 1 day late'), L('Leads to', 'Tell the initiator')] },
+      { name: 'Size of the facility', type: 'Branch', changed: true, lines: [L('If', 'amount > 50000000 → Management Credit Committee'), L('Otherwise', 'Approval by authority')] },
+      { name: 'Management Credit Committee', type: 'Escalate to a committee', added: true, lines: [L('Committee', 'Management Credit Committee'), L('Waits for the decision', 'Yes: the memo waits here'), L('Leads to', 'Tell the initiator')] },
       { name: 'Approval by authority', type: 'Delegation of authority', lines: [L('Goes to', 'The approval groups of the delegation of authority'), L('Deadline', 'Due in 3 working days'), L('Leads to', 'Tell the initiator')] },
       { name: 'Tell the initiator', type: 'Notify', lines: [L('Tells', 'The initiator'), L('Message', 'creditDecided'), L('Leads to', 'End')] }
     ].map((s, i) => Object.assign(s, { n: String(i + 1), added: !!s.added && !isPub, changed: !!s.changed && !isPub, btn: editable ? 'Change' : 'Details', select: () => this.setState({ sel: 'committee', panel: 'step', dlg: PHONE ? 'step' : '' }) }));
     const CH = (kind, what, lines, i) => ({ kind: kind, what: what, kindStyle: TONE[kind === 'Added' ? 'ok' : (kind === 'Removed' ? 'danger' : 'warn')], lines: lines.map((t) => ({ t: t })),
       style: 'display: flex; flex-direction: column; gap: 4px; padding: 12px 14px' + (i > 0 ? '; border-top: 1px solid var(--hover)' : '') });
-    const changeList = [CH('Added', 'Credit committee (Parallel decision)', ['3 of: CFO, Deputy CFO, Head of Credit, Head of Corporate Banking, Credit committee members', 'Reached when the amount is over 5 crore'], 0),
-      CH('Changed', 'Size of the facility', ['Condition: amount > 30000000 → amount > 50000000', 'If it holds: Approval by authority → Credit committee'], 1),
+    const changeList = [CH('Added', 'Management Credit Committee (Escalate to a committee)', ['Committee: Management Credit Committee', 'Waits for the decision: yes, the memo waits here', 'Reached when the amount is over 5 crore'], 0),
+      CH('Changed', 'Size of the facility', ['Condition: amount > 30000000 → amount > 50000000', 'If it holds: Approval by authority → Management Credit Committee'], 1),
       CH('Changed', 'Line manager review', ['Deadline: Due in 3 working days → Due in 2 working days'], 2)];
-    const json = '{\n  "schemaVersion": 2,\n  "start": "line",\n  "steps": [\n    { "id": "line", "type": "review", "name": "Line manager review",\n      "assignee": { "kind": "supervisor", "levels": 1 },\n      "sla": { "due": "P2D", "workingTime": true, "remindBefore": "P1D" },\n      "next": "size" },\n    { "id": "size", "type": "branch", "name": "Size of the facility",\n      "when": [ { "if": "item.amount > 50000000", "next": "committee" } ],\n      "otherwise": "doa" },\n    { "id": "committee", "type": "parallel", "name": "Credit committee",\n      "mode": { "kind": "n", "n": 3 }, ...\n';
+    const json = '{\n  "schemaVersion": 2,\n  "start": "line",\n  "steps": [\n    { "id": "line", "type": "review", "name": "Line manager review",\n      "assignee": { "kind": "supervisor", "levels": 1 },\n      "sla": { "due": "P2D", "workingTime": true, "remindBefore": "P1D" },\n      "next": "size" },\n    { "id": "size", "type": "branch", "name": "Size of the facility",\n      "when": [ { "if": "item.amount > 50000000", "next": "committee" } ],\n      "otherwise": "doa" },\n    { "id": "committee", "type": "escalate-to-forum", "name": "Management Credit Committee",\n      "forum": "MCC", "waits": true, "next": "tell" },\n    ...\n';
     const views = mkTabs([['diagram', 'Diagram'], ['steps', 'Steps'], ['json', 'JSON']].concat(isPub ? [] : [['changes', 'Changes', 3]]), view, 'view');
     const checkRan = !!st.checked || err === 'invalid';
     const BAR = { invalid: 'Fix the problems first.', draftExists: 'There is already a draft or a version in review.', conflict: 'Someone changed this version meanwhile. It was reloaded.' };
@@ -257,14 +263,14 @@ BUILDER_JS = r"""
       editable: editable, ro: !editable, isDraft: isDraft, isReview: isReview, isPublished: isPub, showBar: true,
       versions: V.map((v) => ({ label: v[0], sel: v[1] })), stateLabel: isPub ? 'Published' : (isDraft ? 'Draft' : 'In review'), stateChip: TONE[isPub ? 'ok' : (isDraft ? 'neutral' : 'warn')],
       versionNote: isReview ? 'Submitted by Shirin Akter, 17 Nov.' : (isDraft ? 'Draft by Shirin Akter, sent back on 16 Nov.' : 'Published 2 Sep 2026; 14 memos run on it.'),
-      hasRemark: isDraft, remark: 'Keep the line manager’s deadline at 2 working days, and let the committee ask for opinions.',
+      hasRemark: isDraft, remark: 'Keep the line manager’s deadline at 2 working days, and send large credits to the Management Credit Committee.',
       views: views, viewDiagram: view === 'diagram', viewSteps: view === 'steps', viewJson: view === 'json', viewChanges: view === 'changes',
       nodes: nodes, stepList: stepList, changeList: changeList, json: json,
       panelStep: panel === 'step', panelSim: simOn, panelNone: panel === 'none', panelTitle: simOn ? 'Simulate' : 'Selected step',
       closePanel: () => this.setState({ panel: 'none' }), toggleSim: () => PHONE ? this.setState({ dlg: 'sim' }) : this.setState({ panel: simOn ? 'step' : 'sim' }),
       simAria: simOn ? 'true' : 'false', simBtnStyle: 'display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; ' + (simOn ? 'border: 1px solid var(--primary); background: var(--primary); color: var(--primary-fg)' : 'border: 1px solid var(--border); background: var(--bg); color: var(--fg)'),
       runSim: () => this.setState({ simRan: true }), simRan: st.simRan !== undefined ? st.simRan : true,
-      simPath: [['Line manager review', 'Decided', 'Farhana Rahman'], ['Size of the facility', 'Branch', 'Condition 1 held: amount > 50000000'], ['Credit committee', 'Decided', 'Rafiq Chowdhury, Karim Reza, Farhana Rahman'], ['Tell the initiator', 'Told', 'Tanvir Ahmed']]
+      simPath: [['Line manager review', 'Decided', 'Farhana Rahman'], ['Size of the facility', 'Branch', 'Condition 1 held: amount > 50000000'], ['Management Credit Committee', 'Decided', 'MCC 12/2026: approved with conditions'], ['Tell the initiator', 'Told', 'Tanvir Ahmed']]
         .map((p, i) => ({ n: String(i + 1), name: p[0], what: p[1], detail: p[2], style: 'display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; font-size: 13px' + (i > 0 ? '; border-top: 1px solid var(--hover)' : '') })),
       check: () => this.setState({ checked: true }), hasCheck: checkRan, checkText: err === 'invalid' ? '1 problem found. Approval by authority: the delegation of authority has no version in force for Credit proposal.' : 'No problems found.',
       checkStyle: 'margin: 0; padding: 8px 12px; font-size: 13px; ' + (err === 'invalid' ? 'background: var(--danger-bg); color: var(--danger-fg); border-bottom: 1px solid var(--danger-border)' : 'background: var(--ok-bg); color: var(--ok-fg); border-bottom: 1px solid var(--ok-border)') + (PHONE ? '; border-radius: 8px' : ''),
@@ -277,8 +283,8 @@ BUILDER_JS = r"""
       phoneStep: PHONE && dlg === 'step', phoneSim: PHONE && dlg === 'sim', noop: (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); },
       bar: { hasAlert: !!barAlert, alert: barAlert },
       migration: MIG.map((m) => ({ ref: m[0], subject: m[1], from: m[2], at: m[3], can: m[4] || 'Yes', cannot: !!m[4], checked: !m[4], canStyle: m[4] ? 'color: var(--muted-fg)' : 'color: var(--ok-fg); font-weight: 500', selectLabel: 'Select ' + m[0] })),
-      cf: { title: 'Remove “Credit committee”?', explain: 'What led to this step will lead where it led, when that is one place. You can undo this until you save.', confirm: 'Remove', cancel: 'Cancel', btnStyle: okStyle(true), hasDetail: false, detail: '', detailSub: '', hasAlert: false, alert: '',
-        submit: (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); this.setState({ dlg: '', toast: 'Credit committee removed.' }); } }
+      cf: { title: 'Remove “Management Credit Committee”?', explain: 'What led to this step will lead where it led, when that is one place. You can undo this until you save.', confirm: 'Remove', cancel: 'Cancel', btnStyle: okStyle(true), hasDetail: false, detail: '', detailSub: '', hasAlert: false, alert: '',
+        submit: (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); this.setState({ dlg: '', toast: 'Management Credit Committee removed.' }); } }
     });
 """ + REMARK_JS
 BUILDER_PROPS = '"state":{"editor":"enum","options":["review","draft","published"],"default":"review"},"view":{"editor":"enum","options":["auto","diagram","steps","json","changes"],"default":"auto"},"panel":{"editor":"enum","options":["step","sim","none"],"default":"step"},"dialog":{"editor":"enum","options":["none","approve","sendBack","retire","removeStep","step","sim"],"default":"none"},"error":{"editor":"enum","options":["none","invalid","required","samePerson","inUse","conflict","draftExists"],"default":"none"},'

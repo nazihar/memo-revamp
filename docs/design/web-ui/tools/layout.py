@@ -13,6 +13,7 @@ ROWS = [  # (desktop board, phone board or 'note:<key>' when there is none, titl
     ('InboxReading', 'note:InboxReadingPhone', 'InboxReadingTitle', None),
     ('InboxWatching', 'InboxWatchingPhone', 'InboxWatchingTitle', None),
     ('InboxTeam', 'InboxTeamPhone', 'InboxTeamTitle', None),
+    ('InboxActions', 'InboxActionsPhone', 'InboxActionsTitle', None),
     ('NewMemo', 'NewMemoPhone', 'newMemoTitle', None),
     ('Draft', 'DraftPhone', 'draftTitle', None),
     ('Sent', 'SentPhone', 'sentTitle', None),
@@ -69,5 +70,8 @@ for desk, phone, note, title in ROWS:
         ph = B[phone + '.dc.html'].get('h', 844)
     y = by + max(B[desk + '.dc.html'].get('h', 900), ph) + 360
 d['order'] = order + [b for b in d['order'] if b in others]
+# side notes that belong to a row follow it
+if 'homeDashNote' in N: N['homeDashNote']['y'] = B['Home.dc.html']['y']
+if 'committeesNote' in N: N['committeesNote']['y'] = B['InboxActions.dc.html']['y']
 c.write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')))
 print(f'{len(ROWS)} rows laid out')

@@ -245,6 +245,24 @@ DIALOGS = {
  'interest': ('interest', '', 'Declare interest · the initiator, while the memo is a draft or returned', 'Declare interest', 'People with an interest in this memo cannot approve it. The reason stays with the memo.', interest_body, 'Declare interest', 'primary', 460),
 }
 
+# ------------------------------------------------------------------ committees (memo/MemoCommittees.tsx, actions/ActionLinks.tsx)
+def committee_panel(k):
+    """A paper with a committee, still open: "With the Management Credit Committee", Accepted, its timeline and what comes next."""
+    dot = lambda done: f'<span aria-hidden="true" style="flex-shrink: 0; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; {"background: var(--primary)" if done else "border: 1.5px solid var(--border-strong); box-sizing: border-box"}"></span>'
+    ev = [(True, 'Sent to the Management Credit Committee', '17 Nov, 15:21 · Recorded by the system'), (True, 'Accepted for the meeting of 18 Nov', '17 Nov, 16:10 · by Nasrin Akter'), (False, 'Next: decided at a meeting', '')]
+    tl = ''.join(f'<li style="display: flex; gap: 8px; font-size: 12px">{dot(d)}<span style="display: flex; flex-direction: column"><span style="color: {"var(--fg)" if d else "var(--muted-fg)"}">{t}</span>' + (f'<span style="color: var(--muted-fg)">{w}</span>' if w else '') + '</span></li>' for d, t, w in ev)
+    body = (f'<div style="display: flex; flex-direction: column; gap: 8px">'
+            f'<span style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px"><a href="Paper{"Phone" if k.phone else ""}.dc.html" style="font-size: 13px; font-weight: 500; color: var(--fg)">With the Management Credit Committee</a>{chip("Accepted", "ok")}</span>'
+            f'<ol aria-label="What has happened to the paper" style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px">{tl}</ol></div>')
+    return card('Committees', body, k, 'Where this memo stands with each committee it was sent to, newest first.')
+def origin_line(k):
+    """At the top of a memo raised from a committee action: the reference links to the action for those who may see it."""
+    return (f'<p style="margin: 0; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--subtle); font-size: 13px; color: var(--text-2)">'
+            f'{svg(I["link"], 14)}<span>Raised from action <a href="Action{"Phone" if k.phone else ""}.dc.html" style="font-family: \'Geist Mono\', ui-monospace, monospace; font-size: 12px; color: var(--fg)">MCC A12/2026</a> (Management Credit Committee)</span></p>')
+def reference_line(k):
+    """The reference under the title while a paper is open with a committee."""
+    return f'<span style="font-size: 13px; color: var(--muted-fg)"><span style="font-family: \'Geist Mono\', ui-monospace, monospace; color: var(--text-2)">CR/2026/0142</span> · With the Management Credit Committee</span>'
+
 # ------------------------------------------------------------------ desktop gallery
 k = K(False)
 def section(title, lead, items):
@@ -276,6 +294,8 @@ sections = [
             [fig('With interests', interests_panel(k)), fig('None yet', interests_panel(k, True)), D('interest')]),
     section('9. Search box (⌘K)', 'In the top bar on desktop. On phones the search icon opens the Search page instead.',
             [fig('Typing “meghna”', searchbox(), True)]),
+    section('10. Committees', 'When the workflow sends a memo to a committee. The panel sits in the right column under the approvers; the reference says where the memo is; a memo raised from a committee action says so at the top.',
+            [fig('Committees panel while the paper is open (decided: see the Approved memo)', committee_panel(k)), fig('Reference line while the committee has it', reference_line(k)), fig('A memo raised from a committee action, above the overview', origin_line(k))]),
 ]
 desk = HEAD('Memo page parts').replace('</style>', '@keyframes spin{to{transform:rotate(360deg)}}\n</style>') + f'''<div class="th {{{{themeClass}}}}" style="min-height: 100vh; display: flex; flex-direction: column; gap: 36px; padding: 32px; box-sizing: border-box; background: var(--subtle); color: var(--fg); font-family: 'Geist', ui-sans-serif, system-ui, sans-serif; font-size: 14px; line-height: 20px">
   <header style="display: flex; flex-direction: column; gap: 4px; max-width: 900px">
@@ -285,7 +305,7 @@ desk = HEAD('Memo page parts').replace('</style>', '@keyframes spin{to{transform
 {chr(10).join(sections)}
 </div>
 </x-dc>
-''' + JS('{"width":1440,"height":6200}', '', '    const extra = {};\n')
+''' + JS('{"width":1440,"height":6700}', '', '    const extra = {};\n')
 (proj / 'MemoParts.dc.html').write_text(desk)
 
 # ------------------------------------------------------------------ phone: one part at a time
@@ -303,6 +323,7 @@ PARTS = [
     ('notes', page(notes_panel(kp))), ('correct', sheet('correct')), ('checkOk', sheet('checkok')), ('checkBad', sheet('checkbad')),
     ('record', page(record_panel(kp))), ('newVersion', sheet('newversion')),
     ('interests', page(interests_panel(kp))), ('interest', sheet('interest')),
+    ('committees', page(committee_panel(kp) + reference_line(kp))), ('origin', page(origin_line(kp))),
 ]
 keys = [p[0] for p in PARTS]
 blocks = '\n'.join(f'<sc-if value="{{{{is.{key}}}}}" hint-placeholder-val="{{{{{"true" if key == "access" else "false"}}}}}">\n{html}\n</sc-if>' for key, html in PARTS)
@@ -322,7 +343,7 @@ phone = HEAD('Memo page parts on a phone').replace('</style>', '@keyframes spin{
 
 c = proj / 'canvas.json'; d = json.loads(c.read_text())
 y = 49500
-d['boards']['MemoParts.dc.html'] = {"x": 0, "y": y, "w": 1440, "h": 6200, "title": "Memo page parts — Desktop", "expand": "fill", "is_interactive": True}
+d['boards']['MemoParts.dc.html'] = {"x": 0, "y": y, "w": 1440, "h": 6700, "title": "Memo page parts — Desktop", "expand": "fill", "is_interactive": True}
 d['boards']['MemoPartsPhone.dc.html'] = {"x": 1520, "y": y, "w": 390, "h": 844, "title": "Memo page parts — Phone (pick with the part tweak)", "is_interactive": True}
 d['notes']['memoPartsTitle'] = {"x": 0, "y": y - 260, "text": "Memo page parts", "kind": "title1", "maxW": 1910}
 for f in ('MemoParts.dc.html', 'MemoPartsPhone.dc.html'):

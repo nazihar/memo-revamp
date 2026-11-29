@@ -85,6 +85,18 @@ textarea{font-family:inherit}
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"></path></svg>
         <span class="lbl">Status</span>
       </a>
+      <a href="Committees.dc.html" class="nav-item" title="Committees" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 6px; text-decoration: none; color: var(--fg)">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21a8 8 0 0 0-16 0"></path><circle cx="10" cy="8" r="5"></circle><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"></path></svg>
+        <span class="lbl">Committees</span>
+      </a>
+      <a href="Decisions.dc.html" class="nav-item" title="Decisions" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 6px; text-decoration: none; color: var(--fg)">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 12.5-8 8a2.119 2.119 0 1 1-3-3l8-8"></path><path d="m16 16 6-6"></path><path d="m8 8 6-6"></path><path d="m9 7 8 8"></path><path d="m21 11-8-8"></path></svg>
+        <span class="lbl">Decisions</span>
+      </a>
+      <a href="CommitteeAnalytics.dc.html" class="nav-item" title="Committee analytics" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 6px; text-decoration: none; color: var(--fg)">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="18" y1="20" y2="10"></line><line x1="12" x2="12" y1="20" y2="4"></line><line x1="6" x2="6" y1="20" y2="14"></line></svg>
+        <span class="lbl">Committee analytics</span>
+      </a>
       <a href="Org.dc.html" class="nav-item" title="Organisation" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 6px; text-decoration: none; color: var(--fg)">
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"></rect><rect x="2" y="16" width="6" height="6" rx="1"></rect><rect x="9" y="2" width="6" height="6" rx="1"></rect><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"></path><path d="M12 12V8"></path></svg>
         <span class="lbl">Organisation</span>
@@ -193,6 +205,7 @@ textarea{font-family:inherit}
                         <sc-if value="{{n.isAdmin}}" hint-placeholder-val="{{false}}">
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                         </sc-if>
+                        <sc-if value="{{n.isCalendar}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path></svg></sc-if>
                       </span>
                       <a href="{{n.href}}" onClick="{{n.read}}" class="nlink" style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; text-decoration: none; color: var(--fg)">
                         <span style="{{n.textStyle}}"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{n.srUnread}}</span>{{n.text}}</span>
@@ -239,11 +252,15 @@ class Component extends DCLogic {
       { id: 'n1', day: 'Today', cat: 'WORKFLOW', text: 'Reminder: memo CR/2026/0142 is waiting for your decision', sub: 'Credit line renewal for Meghna Agro · Head of Credit review', time: '09:00', href: 'Memo.dc.html' },
       { id: 'n2', day: 'Today', cat: 'WORKFLOW', text: 'Memo CR/2026/0142 is overdue', sub: 'Due yesterday at 17:00', time: '08:00', href: 'Memo.dc.html', urgent: true },
       { id: 'n3', day: 'Today', cat: 'WATCHING', text: 'You were mentioned in a note on memo PRC/2026/0087', sub: 'Rafiq Chowdhury: “@Farhana can Credit confirm the vendor exposure?”', time: '08:42', href: '#' },
+      { id: 'm1', day: 'Today', cat: 'WORKFLOW', text: 'The agenda for Management Credit Committee on 18 Nov has changed', sub: 'MCC 12/2026 · 2 changes since you last looked', time: '07:30', href: 'Meeting.dc.html' },
+      { id: 'm2', day: 'Yesterday', cat: 'CALENDAR', text: 'You are invited to the meeting of Board Risk Committee on 3 Dec: tell us whether you will attend', sub: 'BRC 6/2026 · 15:00–17:00, online · you attend as a guest', time: '17:05', href: 'Meeting.dc.html' },
       { id: 'n4', day: 'Yesterday', cat: 'WORKFLOW', text: 'Memo FIN/2026/0298 is waiting for your approval', sub: 'ATM fleet replacement, phase 2 · Risk review', time: '15:47', href: '#' },
+      { id: 'm3', day: 'Yesterday', cat: 'WORKFLOW', text: 'Management Credit Committee has given you an action, due 19 Nov (MCC A14/2026)', sub: 'Re-run the stress test on the agro portfolio', time: '12:40', href: 'Action.dc.html' },
       { id: 'n5', day: 'Yesterday', cat: 'WATCHING', text: 'There is news about memo CR/2025/0388', sub: 'Linked as followed up by CR/2026/0142', time: '11:10', href: '#' },
       { id: 'n6', day: 'Yesterday', cat: 'SECURITY', text: 'New sign-in to your account from Chrome on Windows', sub: 'Dhaka, Bangladesh · not you? Check your devices', time: '08:31', href: '#' },
       { id: 'n7', day: 'Earlier this week', cat: 'WORKFLOW', text: 'Memo AUD/2026/0021 was copied to you for information', sub: 'Internal audit plan 2027', time: 'Mon 13:10', href: '#' },
       { id: 'n8', day: 'Earlier this week', cat: 'WORKFLOW', text: 'Your changes to Credit memo — Meghna Agro.docx in the browser editor could not be saved', sub: 'Open the document again to recover them', time: 'Mon 10:02', href: '#', urgent: true },
+      { id: 'm4', day: 'Earlier this week', cat: 'WORKFLOW', text: 'Your comments on the draft minutes of Management Credit Committee on 5 Nov are asked for, by 20 Nov', sub: 'MCC 11/2026', time: 'Mon 09:15', href: 'Minutes.dc.html' },
       { id: 'n9', day: 'Earlier this week', cat: 'ADMINISTRATION', text: 'You were given the role Credit approver', sub: 'By the administrator, for Credit Risk', time: 'Sun 16:20', href: '#' }
     ];
   }
@@ -265,7 +282,7 @@ class Component extends DCLogic {
     }));
     const chip = 'height: 28px; padding: 0 10px; border-radius: 14px; font-size: 12px; font-weight: 500; cursor: pointer; ';
     const kinds = [
-      { id: 'ALL', label: 'All kinds' }, { id: 'WORKFLOW', label: 'Memo approvals' }, { id: 'WATCHING', label: 'Memos you follow' },
+      { id: 'ALL', label: 'All kinds' }, { id: 'WORKFLOW', label: 'Memo approvals' }, { id: 'CALENDAR', label: 'Meeting invitations' }, { id: 'WATCHING', label: 'Memos you follow' },
       { id: 'SECURITY', label: 'Security' }, { id: 'ADMINISTRATION', label: 'Access and administration' }
     ].map((k) => ({
       label: k.label,
@@ -289,7 +306,7 @@ class Component extends DCLogic {
         unread: d.unread, isRead: !d.unread,
         srUnread: d.unread ? 'Unread: ' : '',
         markLabel: 'Mark as read: ' + d.text,
-        isWorkflow: d.cat === 'WORKFLOW', isWatching: d.cat === 'WATCHING', isSecurity: d.cat === 'SECURITY', isAdmin: d.cat === 'ADMINISTRATION',
+        isWorkflow: d.cat === 'WORKFLOW', isWatching: d.cat === 'WATCHING', isSecurity: d.cat === 'SECURITY', isAdmin: d.cat === 'ADMINISTRATION', isCalendar: d.cat === 'CALENDAR',
         read: () => setRead(d.id),
         rowStyle: 'display: flex; align-items: center; gap: 12px; padding: 10px 8px 10px 10px; border-bottom: 1px solid var(--hover)' + (d.unread ? '; background: var(--subtle)' : ''),
         dotStyle: 'width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; background: ' + (d.unread ? (d.urgent ? 'var(--destructive)' : 'var(--primary)') : 'transparent'),

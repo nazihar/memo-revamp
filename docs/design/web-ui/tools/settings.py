@@ -237,10 +237,10 @@ LANG_JS = r"""
 """ + BAR_JS + r"""
     const lang = st.lang || this.props.terms || 'en';
     const tabs = mkTabs([['en', 'English'], ['ar', 'العربية (Arabic)']], lang, 'lang');
-    const TERMS = { en: [['Unit (department, branch)', 'department', 'departments', ''], ['Position', 'designation', 'designations', ''], ['Memo', '', '', '']],
-                    ar: [['Unit (department, branch)', 'إدارة', 'إدارات', 'Feminine'], ['Position', 'وظيفة', 'وظائف', 'Feminine'], ['Memo', 'مذكرة', 'مذكرات', 'Feminine']] };
+    const TERMS = { en: [['Unit (department, branch)', 'department', 'departments', ''], ['Position', 'designation', 'designations', ''], ['Memo', '', '', ''], ['Committee', '', '', '']],
+                    ar: [['Unit (department, branch)', 'إدارة', 'إدارات', 'Feminine'], ['Position', 'وظيفة', 'وظائف', 'Feminine'], ['Memo', 'مذكرة', 'مذكرات', 'Feminine'], ['Committee', 'لجنة', 'لجان', 'Feminine']] };
     const isAr = lang === 'ar';
-    const STD = { en: [['unit', 'units'], ['position', 'positions'], ['memo', 'memos']], ar: [['وحدة', 'وحدات'], ['منصب', 'مناصب'], ['مذكرة', 'مذكرات']] };
+    const STD = { en: [['unit', 'units'], ['position', 'positions'], ['memo', 'memos'], ['committee', 'committees']], ar: [['وحدة', 'وحدات'], ['منصب', 'مناصب'], ['مذكرة', 'مذكرات'], ['لجنة', 'لجان']] };
     const terms = TERMS[lang].map((t, i) => ({ term: t[0], one: t[1], other: t[2], phOne: STD[lang][i][0], phOther: STD[lang][i][1], masc: t[3] === 'Masculine', fem: t[3] === 'Feminine',
       oneLabel: t[0] + ': One', otherLabel: t[0] + ': Several', genderLabel: t[0] + ': Grammatical gender' }));
     const vals = Object.assign(base, barVals, {

@@ -1,9 +1,9 @@
 # Web UI redesign (design canvas)
 
-A redesign of the web app: every route of the organisation app (user and administration pages) and of the operator console, desktop and phone side by side, in light and dark. Committees (`/committees`, `/me/committees`, `/admin/committee-types`), added to the app after this design started, are not designed yet. It is a **design**, not code. The app is built from it with shadcn/ui components (see "Building from this design" below).
+A redesign of the web app: every route of the organisation app (user and administration pages) and of the operator console, desktop and phone side by side, in light and dark. Committees and meetings, added to the app after this design started, appear on the existing screens (sidebar, account menu, Home, the Inbox's My actions, the memo page, the workflow builder, notifications, settings, terms, the administration overview); their own pages (committees, meetings, minutes, actions, resolutions, decisions, declarations, committee analytics, committee types) are not designed yet. It is a **design**, not code. The app is built from it with shadcn/ui components (see "Building from this design" below).
 
 - Live canvas: a private claude.ai Design artifact, `https://claude.ai/artifact/VRTQYT81opA8eMovd2rDo6`. It needs to be shared before others can open it.
-- Snapshot in this folder: 2026-11-18, canvas version 111.
+- Snapshot in this folder: 2026-11-29, canvas version 117.
 
 ## What is here
 
@@ -26,7 +26,7 @@ On the **Screens** page, in canvas order (`tools/layout.py`):
 
 | Group | Boards |
 |---|---|
-| Start | Home (tweak `viewer`), Inbox · My tasks (`Main`, `Phone`), Inbox with reading pane (`InboxReading`, desktop only), Inbox · Watching, Inbox · Team |
+| Start | Home (tweak `viewer`), Inbox · My tasks (`Main`, `Phone`), Inbox with reading pane (`InboxReading`, desktop only), Inbox · Watching, Inbox · Team, Inbox · My actions (`InboxActions`) |
 | A memo's life | New memo, Draft, Your memo in review (`Sent`), Memo in review for an approver (`Memo`), Returned, Approved, Closed, Rejected, Withdrawn, Cancelled, Discarded, Imported, Document |
 | Memo pieces | Memo page parts (`MemoParts`), Memo dialogs (`MemoDialogs`), Confirm it is you (`StepUp`) |
 | Finding things | Search, Saved searches (`Saved`), Notifications, Approvals dashboard (`Dashboard`) |
@@ -80,6 +80,11 @@ These can be rerun safely, and reproduce the committed boards exactly:
 | `tools/home_dash.py` | Home and the Approvals dashboard with one job each: the age line and the Your unit card on `Home`/`HomePhone` (tweak `viewer`: head or approver), the dashboard's unit-first scope and View list, the dead Dashboard and Saved searches sidebar links on every board, and the implementation note beside Home. Skips what is already done | — |
 | `tools/combobox.py` | Turns the long or growing lists (time zones, memo types, workflows, roles, units, versions) on 17 boards into a searchable select (shadcn Combobox): a popover on desktop, a bottom sheet on phones, a `combobox` tweak to show each open. Run after the scripts that build those boards and before `card_surface.py`. Skips boards already converted | `tools/card_surface.py` |
 | `tools/rules_select.py` | The select rule and "use the shadcn component, never hand-build on Radix or Base UI" on `Rules` (section 1) and in the build note. Skips what is already there | — |
+| `tools/committee_nav.py` | Committees reach the sidebar (Committees, Decisions, Declarations of interest, Committee analytics; Committee types under Administration) and the account menu (My committees, My meetings) on every board, by who may see them. Run after every script that builds boards | — |
+| `tools/committee_home.py` | My meetings and My committees on `Home`/`HomePhone`, for people on a committee | — |
+| `tools/inbox_actions.py` | The Inbox's My actions tab on every Inbox board, and the `InboxActions` boards | `tools/layout.py` |
+| `tools/committee_memo.py` | The committee step on the memo's route (`Memo`), the committee panel and history on `Approved` | `tools/layout.py` |
+| `tools/committee_notifications.py` | Committee and meeting notifications and the Meeting invitations filter (`Notifications`), the Meeting invitations category (`Prefs`) | — |
 | `tools/api_notes.py` | Adds the admin and operator items to the API changes note and to `NOTES.md`. Skips them when already there | — |
 | `tools/smoke.py` | Nothing; checks a board | — |
 | `tools/preview.py` | Nothing; renders a board to a PNG outside the canvas, for checking it by eye (`python3 tools/preview.py Users.dc.html out.png '{"props":{"dialog":"invite"}}'`; needs Node and the Playwright Chromium) | — |
@@ -89,6 +94,13 @@ Run them from this folder, for example:
 ```bash
 cd docs/design/web-ui
 python3 tools/dialogs_gallery.py && python3 tools/otp.py && python3 tools/card_surface.py && python3 tools/layout.py
+```
+
+To rebuild everything that can be rebuilt, in the order the scripts depend on each other (each skips what is already done, so the boards come out the same):
+
+```bash
+cd docs/design/web-ui
+for s in persona users access memo_admin workflows settings records rules_admin op_console states_access rules_operator api_notes home_dash committee_nav committee_home inbox_actions committee_memo committee_notifications combobox rules_select parts card_surface layout; do python3 tools/$s.py || break; done
 ```
 
 The one-time scripts, roughly in the order they ran: `theme.py` (tokens and dark mode), `tabs.py`, `bell.py`, `phoneshell.py`, `tasks.py`, `dialogs.py`, `savedialog.py`, `auth.py`, `orgnav.py`, `orgfix.py`, `orgphone.py`, `position.py`, `ended.py`, `sent.py`, `closed.py`, `inbox_tabs.py`, `states.py`, `access_swap.py`, `review_fix.py`, `ux_next_unread.py` (next task, “Since you last looked”, unread markers), `reading_pane.py` (builds `InboxReading` from the Inbox board), `pane_toggle.py` (the reading-pane switch), `dark_options.py` and `dark_preview.py` (the temporary dark-palette comparison, since removed), `apply_dark.py` (made palette A, Crisp neutral, the dark theme everywhere), and a one-time no-wrap fix to the Open tasks table headers and Approver column (done inline, not kept as a script). The `*-body.html`, `*-fields.html` and `*-logic.js` files are fragments they assembled.

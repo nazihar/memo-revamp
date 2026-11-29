@@ -203,7 +203,6 @@ On the Committees canvas page. Wording, rules and vocabularies are the app's (`f
 - My committees: one card per membership, in office, standing invitee, or ended ("You no longer sit on it, so only your own membership is shown."), with the next meeting.
 - Dialogs: Add member and Edit membership (side sheets), Renew term, Change role, End membership, Withdraw; New committee, Edit, Clone, Dissolve; Set the starting resolution number; and the triage dialogs: Accept (with the late-paper note), Defer, Return, Decline, Refer, Cover sheet. The `error` tweak shows field errors and the refusal inside the dialog.
 - On purpose unlike the app: required fields carry the star like every other board (the app marks the optional ones only); back links say "Back to Committees".
-- Still to design on this page: committee types. The links to them already point at their boards.
 - API: nothing new.
 
 ## Meeting pages
@@ -242,4 +241,15 @@ On the Committees canvas page, below the outcome pages. Wording, rules and measu
 - Attendance per member: expected, attended, of which remote, apologies (with "by alternate"), absent and the rate with its bar; Member and Rate sort; "Export for the annual report" for officers and oversight. A member sees their own row and the committee's total. Over 5 years the per-member table is replaced by a note.
 - One member's attendance: each held meeting during their seat, in words ("Attended remotely (joined late)").
 - Typical times need at least 5 decisions: below that the app says "Too few decisions to show a typical time".
+- API: nothing new.
+
+## Committee types
+
+On the Committees canvas page, at the bottom, in the administrator's shell (Arif Rahman; Administration > Committee types). Wording, rules and vocabularies are the app's (`features/forum-types`, `meetings/agenda/TemplateTab`).
+
+- Committee types: name, code, published version ("Not yet"), the version open for change ("Draft v4", "In review v4 · Nusrat Jahan") and status (Active, Switched off); "New committee type" (forum.types.manage) asks for the name, the code (fixed for ever) and what to start from (blank or a preset) and opens draft v1.
+- A type's editor (Management committee, MGMT): "All committee types", New draft and Switch off; the version picker ("v4 · Draft", "Published: v3"); the version panel (submitter, "Changes apply to every committee of this type from its next meeting.", the reviewer's remark, the read-only line); Save and Submit for review on a draft (no autosave: "Unsaved changes. Save before submitting."); Remark, Send back and Approve and publish (with the authenticator) for a second administrator; "Fix these before saving:".
+- Tabs: Policy (name, description, default classification, records, member attributes), Quorum (the rule builder, "In words", the server's example and "Try it"), Outcomes (eight fixed meanings with your labels and which are numbered as resolutions), Terms (term, consecutive terms, reminders, papers deadline and late papers), Agenda (the chair agrees, the standard agenda), Meetings (calendar title, replies, decisions without a quorum), Minutes (how they are approved, when a memo moves on, resolution numbers with an example, the Word template), Actions (amber, no recent update, new due dates, verification, evidence, default due date, asking owners, the workflow), Changes (against the published version).
+- Draft v4 against v3: the Independent attribute, a quorum condition on it, the Withdrawn outcome, papers due 7 working days before, evidence for done actions. v3 is what the Management Credit Committee's Policy tab shows.
+- On purpose unlike the app: read-only versions are shown dimmed so the board reads as read-only at a glance; the app disables the fieldset.
 - API: nothing new.

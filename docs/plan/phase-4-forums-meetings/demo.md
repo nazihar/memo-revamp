@@ -132,19 +132,18 @@ The exit journey `committee-cycle.spec` in fifteen legs, through the screens onl
 ## 10. What dev does not show
 Checked on 2026-11-28 by reading dev as `secretary@` and `auditor@`, without changing anything.
 
-**Not deployed yet.** Dev runs `master` at bc2fa6fe (#253, E06 T12). E07 T12 (#256) is merged but not deployed, and E08 T8 (#261) is open. Until both are deployed and the seeders have run at start-up:
-- dev has no demo actions: no BRC A1–A4, no seeded MCC action, no follow-up memo, and no revision 3 or action taken report on the quarterly review (§7);
-- there is no year of history: analytics counts one held BRC meeting and two held MCC meetings, and the register holds only the E06 seed's and the journeys' decisions (§8);
-- `auditor@` has no "Committee oversight": the register and analytics answer "for committee members, officers and oversight" (403), and the Declarations of interest entry is not in his menu (§4 row 13).
+**Deployed since (2026-11-28).** E07 T12 (#256), E08 T8 (#261) and the phase close (#265–#267) are on dev. The backend log has "Demo committee history seeded: 15 meetings", and `committee-cycle.spec` and the other Phase 4 journeys passed against dev (`retrospective.md`, "Dev"). Two demo actions waited for a seat fix on dev and are now seeded under higher numbers:
+- the Rupsha Steel action (BRC A2 on a fresh seed) is **BRC A7/2026** on dev;
+- the charge condition's action with the follow-up memo (MCC A1 on a fresh seed, §6 row 27) is **MCC A4/2026** on dev.
 
-**After the deploys,** check that the backend log has "Demo committee history seeded: n meetings" (15 expected on dev: 10 BRC, 5 MCC), with no "Demo history: … not seeded" or "Demo actions: …" warnings. Then re-read §7 and §8 on dev.
+Before a walk, re-read the backend log for "Demo history: … not seeded" or "Demo actions: …" warnings after the latest deploy.
 
 **Dev's older meetings** (the E06 and E07 close notes):
 - **Meeting numbers differ.** Meetings are numbered at publication. Dev's quarterly review was published first, so it is **BRC 1/2026**, and "Risk review, third quarter" is **BRC 2/2026**. On a fresh seed it is the other way round. BRC/2026/001–003 are the same on both.
 - **The quarterly review is in the past.** It is dated 23 November 2026 and still "Scheduled". Show it as a published agenda, not as the next meeting.
 - **The MCC "Monthly credit review" (MCC 1/2026) was held under the management type's first version.** Its minutes are "at the next meeting" and stop at Circulated: there is no approval by circulation, no record and no extract. "The next meeting" they are linked to is MCC 2/2026, a journey's leftover (below). The override was refused, so there is **no decision under override**: the portfolio report is undecided, and "To be ratified" is empty. Its Meghna Foods item has no memo, so MCC/2026/001 is there, with both conditions, the 2–1 vote, the named dissent and the head of credit taking no part, but **no memo moves on** (§6 rows 20–22). The cycle in §9 makes a new meeting on the type's current version, so its minutes leg runs.
 - **Dev's management type predates E07 T2.** An MCC action's owner asks the secretary for a new date, where a fresh seed's MCC lets the owner move it with a reason. The date request in §7 is on a BRC action.
-- **Journey leftovers** (titles with a time stamp): MCC 2/2026 "E2E committee cycle 1795850059094" is stuck "In progress" in UTC (the run before #253). MCC 3/2026 "E2E committee cycle 1795850875877" has its minutes approved, MCC/2026/002 and **MCC A1/2026**. So the seeded Meghna Foods action will be **MCC A2/2026** on dev, and every number a live run makes will be one higher than on a fresh seed.
+- **Journey leftovers** (titles with a time stamp): MCC 2/2026 "E2E committee cycle 1795850059094" is stuck "In progress" in UTC (the run before #253). MCC 3/2026 "E2E committee cycle 1795850875877" has its minutes approved, MCC/2026/002 and **MCC A1/2026**. Later journey runs took more numbers, so the seeded Meghna Foods action is **MCC A4/2026** on dev (above), and every number a live run makes is higher than on a fresh seed.
 
 **The history's limits** (E08 T8: what the record cannot be told after the fact stays as it happened):
 - **Papers are counted as late.** The history agendas were published on the day of seeding, so "Papers on time" counts every history meeting as late. It reads close to 0 % for both committees.

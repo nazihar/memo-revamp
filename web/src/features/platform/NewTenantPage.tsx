@@ -60,8 +60,8 @@ export function NewTenantPage() {
         discard={false}
         guard={false}
         actions={
-          <Button variant="outline" asChild>
-            <Link to="/platform">{intl.formatMessage(pm.cancel)}</Link>
+          <Button variant="outline" render={<Link to="/platform" />}>
+            {intl.formatMessage(pm.cancel)}
           </Button>
         }
         problemMessage={(err) => {

@@ -14,7 +14,7 @@ import { Sheet } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
 import { Checkbox } from '@/components/ui/checkbox'
 import { DatePicker } from '@/components/ui/date-picker'
-import { Input } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/input'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { SimpleSelect } from '@/components/ui/select'
 import { useSession } from '@/features/auth/session'
@@ -132,11 +132,9 @@ export function SearchPage({ params, q = '' }: { params: SearchParams; q?: strin
         title={<span id="search-title">{intl.formatMessage(sm.title)}</span>}
         actions={
           <>
-            <Button variant="outline" asChild>
-              <Link to="/search/saved">
-                <Bookmark aria-hidden="true" />
-                {intl.formatMessage(sm.savedLink)}
-              </Link>
+            <Button variant="outline" render={<Link to="/search/saved" />}>
+              <Bookmark aria-hidden="true" />
+              {intl.formatMessage(sm.savedLink)}
             </Button>
             {q ? (
               <Button

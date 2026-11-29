@@ -248,9 +248,7 @@ describe('Dialog (Base UI, redesign E02 T2)', () => {
     renderWithProviders(
       <Dialog open onOpenChange={() => undefined} title="Item 3">
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button>Actions for the paper</Button>
-          </DropdownMenuTrigger>
+          <DropdownMenuTrigger render={<Button />}>Actions for the paper</DropdownMenuTrigger>
           <DropdownMenuContent>
             <DropdownMenuItem onSelect={chosen}>Remove from the pack</DropdownMenuItem>
           </DropdownMenuContent>
@@ -279,9 +277,7 @@ describe('Dialog (Base UI, redesign E02 T2)', () => {
       return (
         <>
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button>Actions for Credit Risk</Button>
-            </DropdownMenuTrigger>
+            <DropdownMenuTrigger render={<Button />}>Actions for Credit Risk</DropdownMenuTrigger>
             <DropdownMenuContent>
               <DropdownMenuItem
                 onSelect={() => {
@@ -532,9 +528,7 @@ describe('focus after an action that removes its own opener (the agenda item she
         </p>
         {papers.map((paper) => (
           <DropdownMenu key={paper}>
-            <DropdownMenuTrigger asChild>
-              <Button>{`Actions for the paper ${paper}`}</Button>
-            </DropdownMenuTrigger>
+            <DropdownMenuTrigger render={<Button />}>{`Actions for the paper ${paper}`}</DropdownMenuTrigger>
             <DropdownMenuContent>
               <DropdownMenuItem
                 onSelect={() => {

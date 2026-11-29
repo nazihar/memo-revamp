@@ -22,7 +22,6 @@ import { FormDialog } from '@/components/ui/form-dialog'
 import { useTerms } from '@/features/terms/terms'
 import { confidenceWord, day, ownerWords, type CancelKind, type Confidence, type How } from '../words'
 import { ActionForm, Warnings } from './ActionForm'
-import { Choice, ChoiceGroup } from './Frame'
 import { problemOf, useActionSend } from './send'
 import { ao } from './messages'
 import { ownerChoice, ownerInput, type OwnerChoice } from './owner'
@@ -274,18 +273,15 @@ function DecideDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
       </p>
       <form.AppField name="decision">
         {(field) => (
-          <ChoiceGroup
+          <field.RadioField
+            look="boxed"
             label={intl.formatMessage(ao.decideTitle)}
             labelClassName="sr-only"
-            value={field.state.value}
-            onValueChange={(next) => {
-              field.handleChange(next)
-            }}
-            error={problemOf(intl, field.state.meta.errors)}
-          >
-            <Choice value="AGREE">{intl.formatMessage(ao.decideAgree)}</Choice>
-            <Choice value="DECLINE">{intl.formatMessage(ao.decideDecline)}</Choice>
-          </ChoiceGroup>
+            options={[
+              { value: 'AGREE', label: intl.formatMessage(ao.decideAgree) },
+              { value: 'DECLINE', label: intl.formatMessage(ao.decideDecline) },
+            ]}
+          />
         )}
       </form.AppField>
       <form.AppField name="note">
@@ -391,20 +387,14 @@ function ColourDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
     >
       <form.AppField name="rag" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredRag)) }}>
         {(field) => (
-          <ChoiceGroup
+          <field.RadioField
+            look="boxed"
             label={intl.formatMessage(ao.colourChoice)}
-            value={field.state.value || undefined}
-            onValueChange={(next) => {
-              field.handleChange(next)
-            }}
-            error={problemOf(intl, field.state.meta.errors)}
-          >
-            {(['RED', 'AMBER', 'GREEN'] as const).map((c) => (
-              <Choice key={c} value={c}>
-                {intl.formatMessage(ao[`colour${c}`])}
-              </Choice>
-            ))}
-          </ChoiceGroup>
+            options={(['RED', 'AMBER', 'GREEN'] as const).map((c) => ({
+              value: c,
+              label: intl.formatMessage(ao[`colour${c}`]),
+            }))}
+          />
         )}
       </form.AppField>
       <form.AppField name="reason" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredReason)) }}>
@@ -481,20 +471,11 @@ function CancelDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
     >
       <form.AppField name="kind" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredKind)) }}>
         {(field) => (
-          <ChoiceGroup
+          <field.RadioField
+            look="boxed"
             label={intl.formatMessage(ao.cancelWhy)}
-            value={field.state.value || undefined}
-            onValueChange={(next) => {
-              field.handleChange(next)
-            }}
-            error={problemOf(intl, field.state.meta.errors)}
-          >
-            {KINDS.map((k) => (
-              <Choice key={k} value={k}>
-                {intl.formatMessage(ao[`cancel${k}`])}
-              </Choice>
-            ))}
-          </ChoiceGroup>
+            options={KINDS.map((k) => ({ value: k, label: intl.formatMessage(ao[`cancel${k}`]) }))}
+          />
         )}
       </form.AppField>
       {kind === 'SUPERSEDED' ? (
@@ -518,21 +499,12 @@ function CancelDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
       {forChair ? (
         <form.AppField name="how" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredHowChair)) }}>
           {(field) => (
-            <ChoiceGroup
+            <field.RadioField
+              look="boxed"
               label={intl.formatMessage(ao.cancelHowChair)}
-              value={field.state.value || undefined}
-              onValueChange={(next) => {
-                field.handleChange(next)
-              }}
-              error={problemOf(intl, field.state.meta.errors)}
               before={<p className="text-sm text-muted-foreground">{intl.formatMessage(ao.cancelRiskForChair)}</p>}
-            >
-              {HOWS.map((h) => (
-                <Choice key={h} value={h}>
-                  {intl.formatMessage(ao[`behalfHow${h}`])}
-                </Choice>
-              ))}
-            </ChoiceGroup>
+              options={HOWS.map((h) => ({ value: h, label: intl.formatMessage(ao[`behalfHow${h}`]) }))}
+            />
           )}
         </form.AppField>
       ) : null}
@@ -654,43 +626,21 @@ function BehalfDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
       </form.AppField>
       <form.AppField name="how" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredHow)) }}>
         {(field) => (
-          <ChoiceGroup
+          <field.RadioField
+            look="boxed"
             label={intl.formatMessage(ao.behalfHow)}
-            value={field.state.value || undefined}
-            onValueChange={(next) => {
-              field.handleChange(next)
-            }}
-            error={problemOf(intl, field.state.meta.errors)}
-          >
-            {HOWS.map((h) => (
-              <Choice key={h} value={h}>
-                {intl.formatMessage(ao[`behalfHow${h}`])}
-              </Choice>
-            ))}
-          </ChoiceGroup>
+            options={HOWS.map((h) => ({ value: h, label: intl.formatMessage(ao[`behalfHow${h}`]) }))}
+          />
         )}
       </form.AppField>
       <form.AppField name="confidence">
         {(field) => (
-          <ChoiceGroup
-            label={
-              <>
-                {intl.formatMessage(ao.behalfConfidence)}
-                <span className="ms-1 font-normal text-muted-foreground">{intl.formatMessage(ao.optional)}</span>
-              </>
-            }
-            value={field.state.value || undefined}
-            onValueChange={(next) => {
-              field.handleChange(next)
-            }}
-            error={problemOf(intl, field.state.meta.errors)}
-          >
-            {CONFIDENCES.map((c) => (
-              <Choice key={c} value={c}>
-                {confidenceWord(intl, c)}
-              </Choice>
-            ))}
-          </ChoiceGroup>
+          <field.RadioField
+            look="boxed"
+            label={intl.formatMessage(ao.behalfConfidence)}
+            optionalLabel={intl.formatMessage(ao.optional)}
+            options={CONFIDENCES.map((c) => ({ value: c, label: confidenceWord(intl, c) }))}
+          />
         )}
       </form.AppField>
     </FormDialog>

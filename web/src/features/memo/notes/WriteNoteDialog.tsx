@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { formMessages, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/input'
 import { MAX_FILES, MAX_TEXT, plainText, type NoteDoc } from './note-doc'
 
 const NoteEditor = lazy(() => import('./NoteEditor'))

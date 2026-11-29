@@ -7,7 +7,7 @@ import { useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { newIdempotencyKey } from '@/lib/idempotency'
-import { LineField, NoteField, RadioField } from './fields'
+import { LineField, NoteField } from './fields'
 import { atMost } from './validators'
 import { dm } from './messages'
 import { om, omv } from './officer-messages'
@@ -186,10 +186,12 @@ export function RecordSheet({
         name="how"
         validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(om.howRequired)) }}
       >
-        {() => (
-          <RadioField
-            legend={intl.formatMessage(om.how)}
-            name="record-how"
+        {(field) => (
+          <field.RadioField
+            size="room"
+            inline
+            listClassName="gap-x-4 gap-y-3"
+            label={intl.formatMessage(om.how)}
             options={HOWS.map((h) => ({ value: h, label: intl.formatMessage(om[`how${h}`]) }))}
           />
         )}
@@ -204,10 +206,12 @@ export function RecordSheet({
         )}
       </form.AppField>
       <form.AppField name="intent">
-        {() => (
-          <RadioField
-            legend={intl.formatMessage(om.theyWill)}
-            name="record-intent"
+        {(field) => (
+          <field.RadioField
+            size="room"
+            inline
+            listClassName="gap-x-4 gap-y-3"
+            label={intl.formatMessage(om.theyWill)}
             options={[
               { value: 'LEAVE', label: intl.formatMessage(om.theyLeave) },
               { value: 'ASK_CHAIR', label: intl.formatMessage(om.theyAsk) },

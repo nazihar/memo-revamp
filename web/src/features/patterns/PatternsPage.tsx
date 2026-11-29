@@ -14,8 +14,8 @@ import { AlertDialog } from '@/components/ui/dialog'
 import { required, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/form-controls'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/misc'
+import { Input } from '@/components/ui/input'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useToast } from '@/components/ui/toast-context'
 
 // The Base UI sections load on their own, so the gallery's chunk stays under Vite's 500 kB warning.
@@ -226,7 +226,10 @@ function DetailSection() {
       <h2 id="patterns-detail" className="text-lg font-semibold">
         {intl.formatMessage(m.detail)}
       </h2>
-      <Tabs value={tab} onValueChange={(value) => void navigate({ to: '.', search: { tab: value }, replace: true })}>
+      <Tabs
+        value={tab}
+        onValueChange={(value) => void navigate({ to: '.', search: { tab: String(value) }, replace: true })}
+      >
         <TabsList>
           <TabsTrigger value="details">{intl.formatMessage(m.details)}</TabsTrigger>
           <TabsTrigger value="history">{intl.formatMessage(m.history)}</TabsTrigger>

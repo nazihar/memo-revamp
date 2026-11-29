@@ -98,14 +98,18 @@ export function ReviewCard({ page, meetingName }: { page: Minutes; meetingName: 
           </Button>
         ) : null}
         {page.mayEdit ? (
-          <Button asChild variant="outline" size="room">
-            <Link
-              to="/meetings/$meetingId/minutes/edit"
-              params={{ meetingId: page.meetingId }}
-              aria-describedby={`${titleId}-suggest`}
-            >
-              {intl.formatMessage(mn.suggestChanges)}
-            </Link>
+          <Button
+            variant="outline"
+            size="room"
+            render={
+              <Link
+                to="/meetings/$meetingId/minutes/edit"
+                params={{ meetingId: page.meetingId }}
+                aria-describedby={`${titleId}-suggest`}
+              />
+            }
+          >
+            {intl.formatMessage(mn.suggestChanges)}
           </Button>
         ) : null}
       </div>
@@ -249,10 +253,12 @@ export function ConfirmCard({
         </p>
       ) : null}
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <Button asChild variant="outline" size="room">
-          <Link to="/meetings/$meetingId" params={{ meetingId: page.meetingId }}>
-            {intl.formatMessage(mn.notYet)}
-          </Link>
+        <Button
+          variant="outline"
+          size="room"
+          render={<Link to="/meetings/$meetingId" params={{ meetingId: page.meetingId }} />}
+        >
+          {intl.formatMessage(mn.notYet)}
         </Button>
         <Button size="room" disabled={busy} aria-describedby={`${titleId}-stepup`} onClick={() => void approve()}>
           {intl.formatMessage(mn.approve)}

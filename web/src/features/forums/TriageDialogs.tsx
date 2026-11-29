@@ -12,8 +12,6 @@ import {
 import type { SubmissionPolicy } from '@/api/generated/types.gen'
 import { required, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
-import { Label } from '@/components/ui/label'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { useToast } from '@/components/ui/toast-context'
 import { usePlaceOnAgenda } from '@/features/meetings/agenda/PlaceOnAgenda'
 import type { Picked } from '@/features/org/PeoplePicker'
@@ -229,27 +227,12 @@ export function TriageDialog({
           {/* Three choices that stay in view: radios (redesign E02 T3, design §5). */}
           <form.AppField name="purpose">
             {(field) => (
-              <div className="flex flex-col gap-1.5">
-                <p id="cover-purpose-label" className="text-sm font-medium">
-                  {intl.formatMessage(sm.purpose)}
-                </p>
-                <RadioGroup
-                  aria-labelledby="cover-purpose-label"
-                  aria-required
-                  value={field.state.value}
-                  onValueChange={(value) => {
-                    field.handleChange(String(value) as Purpose)
-                  }}
-                  className="gap-3"
-                >
-                  {PURPOSES.map((x) => (
-                    <Label key={x} className="font-normal">
-                      <RadioGroupItem value={x} />
-                      {intl.formatMessage(pm[x])}
-                    </Label>
-                  ))}
-                </RadioGroup>
-              </div>
+              <field.RadioField
+                label={intl.formatMessage(sm.purpose)}
+                required
+                listClassName="gap-3"
+                options={PURPOSES.map((x) => ({ value: x, label: intl.formatMessage(pm[x]) }))}
+              />
             )}
           </form.AppField>
           <form.AppField name="resolutionSought">

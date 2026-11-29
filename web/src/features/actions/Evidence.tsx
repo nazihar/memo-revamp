@@ -114,11 +114,14 @@ export function EvidenceLinks({ files }: { files: EvidenceFile[] }) {
     <ul className="flex flex-wrap gap-2">
       {files.map((f) => (
         <li key={f.id}>
-          <Button asChild variant="outline" size="sm" className="underline-offset-4 hover:underline">
-            <a href={`/api/v1/files/${f.id}/content`} target="_blank" rel="noopener">
-              <Paperclip aria-hidden="true" className="shrink-0" />
-              {f.name}
-            </a>
+          <Button
+            variant="outline"
+            size="sm"
+            className="underline-offset-4 hover:underline"
+            render={<a href={`/api/v1/files/${f.id}/content`} target="_blank" rel="noopener" />}
+          >
+            <Paperclip aria-hidden="true" className="shrink-0" />
+            {f.name}
           </Button>
         </li>
       ))}

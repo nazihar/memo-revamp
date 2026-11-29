@@ -10,6 +10,56 @@ import globals from 'globals'
 import { defineConfig } from 'eslint/config'
 import tseslint from 'typescript-eslint'
 
+// No raw HTML anywhere: names and notes written by people (workflow steps, memos) render as text (E06 threat E1).
+const rawHtml = {
+  selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
+  message: 'Render text, never raw HTML (threat model E06 E1).',
+}
+
+// The component kit's guards (redesign E02 design §7 and §4, Rules §1 and §6), with no exceptions outside the kit.
+const kitControls = [
+  {
+    selector: "JSXOpeningElement[name.name='select']",
+    message: "Use the kit's SimpleSelect (a fixed list) or ComboboxSelect (the organisation's data), E02 design §5.",
+  },
+  {
+    selector:
+      "JSXOpeningElement[name.name=/^(input|Input)$/] > JSXAttribute[name.name='type'][value.value=/^(date|datetime-local|month|week)$/]",
+    message: "Use the kit's DatePicker (field.DateField in a form), E02 design §2.",
+  },
+  {
+    selector: "JSXOpeningElement > JSXAttribute[name.name='type'][value.value='time']",
+    message: "Use the kit's TimeInput (field.TimeField in a form), E02 T7.",
+  },
+  {
+    selector: "JSXAttribute[name.name='asChild']",
+    message: "Radix's asChild went in E02 T7: pass the element as Base UI's render (render={<Link … />}).",
+  },
+  {
+    selector: "JSXOpeningElement[name.name='form']:not(:has(JSXAttribute[name.name='noValidate']))",
+    message: 'Every <form> is noValidate: the kit checks fields and says why (E02 design §4, Rules §6).',
+  },
+]
+const restrictedSyntax = [rawHtml, ...kitControls]
+
+const removed = (name, message) => ({ name, message })
+const restrictedImports = [
+  removed('radix-ui', 'Radix was removed in E02 T7: use the kit in @/components/ui (Base UI, ADR-0071).'),
+  removed('@/components/ui/form-controls', 'Removed in E02 T7: use ui/input, ui/textarea, ui/select, ui/checkbox.'),
+  removed(
+    '@/components/ui/misc',
+    'Removed in E02 T7: Tabs are ui/tabs, Skeleton ui/skeleton, Breadcrumbs ui/breadcrumbs.',
+  ),
+  removed('@/components/page/problem-details', 'Removed in E02 T7: forms take refusals through ui/form (Refusal).'),
+]
+const restrictedImportPatterns = [
+  { group: ['@radix-ui/*'], message: 'Radix was removed in E02 T7: use the kit in @/components/ui (ADR-0071).' },
+  {
+    group: ['@/components/ui/base', '@/components/ui/base/*'],
+    message: 'ui/base went in E02: import from @/components/ui.',
+  },
+]
+
 export default defineConfig(
   {
     ignores: [
@@ -59,14 +109,9 @@ export default defineConfig(
       // Flags every obj[key]; with typed union keys (our usage) it is pure noise. XSS/injection is covered by React
       // escaping, CSP and the formatjs rules; re-evaluate if untyped user input is ever used as a key.
       'security/detect-object-injection': 'off',
-      // No raw HTML anywhere: names and notes written by people (workflow steps, memos) render as text (E06 threat E1).
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
-          message: 'Render text, never raw HTML (threat model E06 E1).',
-        },
-      ],
+      'no-restricted-syntax': ['error', ...restrictedSyntax],
+      // The component kit's guards (redesign E02 design §7): no Radix, no removed parts, no shadcn files outside the kit.
+      'no-restricted-imports': ['error', { paths: restrictedImports, patterns: restrictedImportPatterns }],
     },
   },
   {

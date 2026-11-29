@@ -231,11 +231,7 @@ function RowActions({
     </Link>
   )
   if (actions.length === 0) {
-    return (
-      <Button variant="outline" size="sm" asChild>
-        {open}
-      </Button>
-    )
+    return <Button variant="outline" size="sm" render={open} />
   }
   const labels: Record<TriageAction, string> = {
     accept: intl.formatMessage(sm.accept),
@@ -247,15 +243,17 @@ function RowActions({
   }
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="outline"
-          size="sm"
-          aria-label={intl.formatMessage(smv.triageFor, { memo: paperName(intl, submission) })}
-        >
-          {intl.formatMessage(sm.triage)}
-          <ChevronDown aria-hidden="true" />
-        </Button>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="outline"
+            size="sm"
+            aria-label={intl.formatMessage(smv.triageFor, { memo: paperName(intl, submission) })}
+          />
+        }
+      >
+        {intl.formatMessage(sm.triage)}
+        <ChevronDown aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {actions.map((action) => (
@@ -269,7 +267,7 @@ function RowActions({
             {labels[action]}
           </DropdownMenuItem>
         ))}
-        <DropdownMenuItem asChild>{open}</DropdownMenuItem>
+        <DropdownMenuItem render={open} />
       </DropdownMenuContent>
     </DropdownMenu>
   )

@@ -17,7 +17,7 @@ import { FormRefusal, useAppForm, useFormSubmit, type Refusal } from '@/componen
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { day, ownerWords } from '../words'
-import { Choice, ChoiceGroup } from './Frame'
+import { RadioField } from '@/components/ui/radio-field'
 import { problemOf, useActionSend } from './send'
 import { ao } from './messages'
 import { ownerChoice, ownerInput } from './owner'
@@ -362,12 +362,24 @@ export function ActionForm({
             {(field) => {
               const error = problemOf(intl, field.state.meta.errors)
               return (
-                <ChoiceGroup
+                <RadioField
+                  look="boxed"
                   label={intl.formatMessage(ao.due)}
                   describedBy={ids.due}
                   value={mode}
                   onValueChange={setDueMode}
                   error={error}
+                  options={[
+                    ...(next
+                      ? [
+                          {
+                            value: 'next' as const,
+                            label: intl.formatMessage(ao.dueNextMeeting, { date: day(intl, next.date) }),
+                          },
+                        ]
+                      : []),
+                    { value: 'date' as const, label: intl.formatMessage(ao.dueOnDate) },
+                  ]}
                   after={
                     <>
                       {mode === 'date' ? (
@@ -430,35 +442,22 @@ export function ActionForm({
                       </p>
                     </>
                   }
-                >
-                  {next ? (
-                    <Choice value="next">
-                      {intl.formatMessage(ao.dueNextMeeting, { date: day(intl, next.date) })}
-                    </Choice>
-                  ) : null}
-                  <Choice value="date">{intl.formatMessage(ao.dueOnDate)}</Choice>
-                </ChoiceGroup>
+                />
               )
             }}
           </form.AppField>
         )}
         <form.AppField name="priority">
           {(field) => (
-            <ChoiceGroup
+            <field.RadioField
+              look="boxed"
+              inline
               label={intl.formatMessage(ao.priority)}
-              value={field.state.value}
-              onValueChange={(next) => {
-                field.handleChange(next)
-              }}
-              error={problemOf(intl, field.state.meta.errors)}
-              className="flex-row flex-wrap"
-            >
-              {(['NORMAL', 'HIGH'] as const).map((p) => (
-                <Choice key={p} value={p}>
-                  {intl.formatMessage(ao[`priority${p}`])}
-                </Choice>
-              ))}
-            </ChoiceGroup>
+              options={(['NORMAL', 'HIGH'] as const).map((p) => ({
+                value: p,
+                label: intl.formatMessage(ao[`priority${p}`]),
+              }))}
+            />
           )}
         </form.AppField>
         <form.AppField name="classificationId">

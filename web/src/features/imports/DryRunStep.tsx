@@ -234,6 +234,8 @@ export function ProblemList({ batchId }: { batchId: string }) {
               ]}
               searchLabel={intl.formatMessage(im.searchCodes)}
               emptyText={intl.formatMessage(im.noCodes)}
+              // Codes read left to right on an Arabic page; "Any code" keeps its own direction.
+              dir="auto"
             />
           )}
         </Field>

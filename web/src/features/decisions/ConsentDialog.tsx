@@ -125,12 +125,7 @@ export function ConsentDialog({
       {held && remaining.length ? (
         <form.AppField name="time">
           {(field) => (
-            <field.TextField
-              label={intl.formatMessage(dm.whenTaken)}
-              hint={intl.formatMessage(dm.whenTakenHint)}
-              className="max-w-xs"
-              type="time"
-            />
+            <field.TimeField label={intl.formatMessage(dm.whenTaken)} hint={intl.formatMessage(dm.whenTakenHint)} />
           )}
         </form.AppField>
       ) : null}

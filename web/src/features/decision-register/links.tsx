@@ -44,11 +44,9 @@ export function CommitteeDecisionsLink({ forum }: { forum: ForumResponse }) {
     holds(access.data, PERMISSION.forumsManage)
   if (!sees) return null
   return (
-    <Button variant="outline" asChild>
-      <Link to="/decisions" search={{ committee: forum.id }}>
-        <ScrollText aria-hidden="true" />
-        {intl.formatMessage(lm.ofCommittee, terms)}
-      </Link>
+    <Button variant="outline" render={<Link to="/decisions" search={{ committee: forum.id }} />}>
+      <ScrollText aria-hidden="true" />
+      {intl.formatMessage(lm.ofCommittee, terms)}
     </Button>
   )
 }

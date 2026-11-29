@@ -118,7 +118,7 @@ export function CompareVersions({
         if (!open) onClose()
       }}
       title={intl.formatMessage(m.title)}
-      className="max-md:h-dvh max-md:max-h-none max-md:w-screen max-md:max-w-none max-md:rounded-none md:max-w-6xl"
+      size="preview"
     >
       <div className="flex flex-wrap gap-4">
         <Field label={intl.formatMessage(m.from)} className="w-40">

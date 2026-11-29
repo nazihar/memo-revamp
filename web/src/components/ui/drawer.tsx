@@ -1,4 +1,7 @@
-// From the shadcn CLI (shadcn@4.23.1 add drawer, style base-nova, Base UI); ours to edit (E01 T1, ADR-0071).
+// From the shadcn CLI (shadcn@4.23.1 add drawer, style base-nova, Base UI); ours to edit (E01 T1, ADR-0071). The phone
+// bottom sheet (Rules §5–§6): `Dialog` and `AlertDialog` (ui/dialog) and `ResponsiveMenu` (ui/responsive-menu) render it
+// below 640 px. Moved into the kit at redesign E02 T2: the backdrop is the dialogs' (black at 50 %, no blur), the header
+// reads from the start edge like the dialogs' and the footer clears the phone's home indicator.
 import * as React from 'react'
 import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer'
 import { cn } from '@/lib/utils'
@@ -67,7 +70,7 @@ function DrawerOverlay({ className, ...props }: DrawerPrimitive.Backdrop.Props) 
     <DrawerPrimitive.Backdrop
       data-slot="drawer-overlay"
       className={cn(
-        'fixed inset-0 z-50 min-h-dvh bg-black/10 opacity-[max(var(--drawer-overlay-min-opacity,0),calc(1-var(--drawer-swipe-progress)))] transition-opacity duration-450 ease-[cubic-bezier(0.32,0.72,0,1)] select-none data-ending-style:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-snap-points:[--drawer-overlay-min-opacity:0.5] data-starting-style:opacity-0 data-swiping:duration-0 supports-backdrop-filter:backdrop-blur-xs supports-[-webkit-touch-callout:none]:absolute',
+        'fixed inset-0 z-50 min-h-dvh bg-black/50 opacity-[max(var(--drawer-overlay-min-opacity,0),calc(1-var(--drawer-swipe-progress)))] transition-opacity duration-450 ease-[cubic-bezier(0.32,0.72,0,1)] select-none data-ending-style:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-snap-points:[--drawer-overlay-min-opacity:0.5] data-starting-style:opacity-0 data-swiping:duration-0 supports-[-webkit-touch-callout:none]:absolute',
         className,
       )}
       {...props}
@@ -153,10 +156,7 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="drawer-header"
-      className={cn(
-        'flex shrink-0 flex-col gap-0.5 p-4 pb-0 group-data-[swipe-axis=y]/drawer-popup:text-center md:gap-0.5 md:text-start',
-        className,
-      )}
+      className={cn('flex shrink-0 flex-col gap-0.5 p-4 pb-0 text-start', className)}
       {...props}
     />
   )
@@ -166,7 +166,10 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="drawer-footer"
-      className={cn('mt-auto flex shrink-0 flex-col gap-2 p-4 pt-0', className)}
+      className={cn(
+        'mt-auto flex shrink-0 flex-col gap-2 p-4 pt-0 pb-[max(1rem,env(safe-area-inset-bottom))]',
+        className,
+      )}
       {...props}
     />
   )

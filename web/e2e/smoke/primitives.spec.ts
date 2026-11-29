@@ -43,7 +43,8 @@ async function expectModal(page: Page, trigger: Locator, surface: Locator) {
 
 for (const variant of variants) {
   test(`every Base UI surface opens under the CSP with no axe violations — ${variant.name}`, async ({ app, page }) => {
-    // Nine surfaces, each with its own axe run (the Select, Combobox, code field and calendar are in the Choosing test).
+    // Four surfaces, each with its own axe run (the Select, Combobox, code field and calendar are in the Choosing test,
+    // the dialogs, sheets and toasts in the Overlays tests).
     test.setTimeout(120_000)
     const t = (id: string) => {
       const text = catalogues[variant.locale][id]
@@ -63,44 +64,10 @@ for (const variant of variants) {
     await expect(section).toBeVisible()
     const button = (id: string) => section.getByRole('button', { name: t(id), exact: true, includeHidden: true })
 
-    // Dialog.
-    let trigger = button('patterns.primitives.dialog.open')
-    await trigger.click()
-    let surface = page.getByRole('dialog', { name: t('patterns.primitives.dialog.title') })
-    await expect(surface).toBeVisible()
-    await expect(surface).toContainText(t('patterns.primitives.dialog.description'))
-    await app.checkA11y()
-    await expectModal(page, trigger, surface)
-
-    // Alert dialog: a destructive confirmation does not start on its action.
-    trigger = button('patterns.primitives.confirm.open')
-    await trigger.click()
-    surface = page.getByRole('alertdialog', { name: t('patterns.primitives.confirm.title') })
-    await expect(surface).toBeVisible()
-    await expect(surface.getByRole('button', { name: t('patterns.primitives.confirm.delete') })).not.toBeFocused()
-    await app.checkA11y()
-    await expectModal(page, trigger, surface)
-
-    // Sheet.
-    trigger = button('patterns.primitives.sheet.open')
-    await trigger.click()
-    surface = page.getByRole('dialog', { name: t('patterns.primitives.sheet.title') })
-    await expect(surface).toBeVisible()
-    await app.checkA11y()
-    await expectModal(page, trigger, surface)
-
-    // Drawer (the phone bottom sheet).
-    trigger = button('patterns.primitives.drawer.open')
-    await trigger.click()
-    surface = page.getByRole('dialog', { name: t('patterns.primitives.drawer.title') })
-    await expect(surface).toBeVisible()
-    await app.checkA11y()
-    await expectModal(page, trigger, surface)
-
     // Popover (non-modal).
-    trigger = button('patterns.primitives.popover.open')
+    let trigger = button('patterns.primitives.popover.open')
     await trigger.click()
-    surface = page.getByRole('dialog', { name: t('patterns.primitives.popover.title') })
+    let surface = page.getByRole('dialog', { name: t('patterns.primitives.popover.title') })
     await expect(surface).toBeVisible()
     await app.checkA11y()
     await page.keyboard.press('Escape')
@@ -129,13 +96,6 @@ for (const variant of variants) {
     await page.keyboard.press('Escape')
     await expect(surface).toBeHidden()
 
-    // Toast: shown in the polite live region.
-    await button('patterns.primitives.toast.open').click()
-    const region = page.getByRole('region', { name: t('toast.region') })
-    await expect(region).toHaveAttribute('aria-live', 'polite')
-    await expect(region.getByRole('dialog', { name: t('patterns.primitives.toast.title') })).toBeVisible()
-    await app.checkA11y()
-
     // Scroll area: the viewport scrolls and can be reached by keyboard.
     const viewport = section.locator('[data-slot="scroll-area-viewport"]')
     await viewport.evaluate((el) => {
@@ -145,33 +105,6 @@ for (const variant of variants) {
     await app.checkA11y()
   })
 }
-
-test.describe('phone', () => {
-  test.use({ viewport: { width: 390, height: 844 } })
-
-  test('the bottom sheet (Drawer) opens from the bottom under the CSP with no axe violations', async ({
-    app,
-    page,
-  }) => {
-    const t = (id: string) => catalogues.en[id] ?? id
-    await app.visit('/patterns')
-    const section = page.getByRole('region', { name: t('patterns.primitives'), includeHidden: true })
-    const trigger = section.getByRole('button', { name: t('patterns.primitives.drawer.open'), includeHidden: true })
-    await trigger.click()
-    const surface = page.getByRole('dialog', { name: t('patterns.primitives.drawer.title') })
-    await expect(surface).toBeVisible()
-    await expect(surface).toBeInViewport()
-    // Its bottom edge meets the bottom of the screen once it has slid in.
-    await expect
-      .poll(async () => {
-        const box = await surface.boundingBox()
-        return box ? Math.round(box.y + box.height) : 0
-      })
-      .toBe(844)
-    await app.checkA11y()
-    await expectModal(page, trigger, surface)
-  })
-})
 
 /**
  * The kit's base (redesign E02 T1): the gallery's Kit section with the CSP fixture and axe, in light and dark, English
@@ -415,5 +348,248 @@ test.describe('phone', () => {
     await page.getByRole('option', { name: 'Legal' }).click()
     await expect(sheet).toBeHidden()
     await expect(unit).toContainText('Legal')
+  })
+})
+
+/**
+ * The kit's overlays (redesign E02 T2): the gallery's Overlays section with the CSP fixture and axe, light and dark,
+ * English and Arabic. Dialog, AlertDialog and Sheet are ours on Base UI (ui/dialog), the menus Base UI's, the toasts
+ * Base UI's behind useToast.
+ */
+for (const variant of variants) {
+  test(`the overlays work under the CSP with no axe violations — ${variant.name}`, async ({ app, page }) => {
+    test.setTimeout(120_000)
+    const t = (id: string) => {
+      const text = catalogues[variant.locale][id]
+      if (text === undefined) throw new Error(`no message ${id}`)
+      return text
+    }
+    await page.addInitScript(
+      ({ theme, locale }) => {
+        localStorage.setItem('memo.theme', theme)
+        localStorage.setItem('memo.locale', locale)
+      },
+      { theme: variant.theme, locale: variant.locale },
+    )
+    await app.visit('/patterns')
+    const section = page.getByRole('region', { name: t('patterns.overlays'), includeHidden: true })
+    await section.scrollIntoViewIfNeeded()
+    await expect(section).toBeVisible()
+    const button = (id: string) => section.getByRole('button', { name: t(id), exact: true, includeHidden: true })
+    const viewport = page.viewportSize() ?? { width: 1280, height: 720 }
+
+    // A short form: centred, 460 px.
+    let trigger = button('patterns.overlays.rename.open')
+    await trigger.click()
+    let surface = page.getByRole('dialog', { name: t('patterns.overlays.rename.title') })
+    await expect(surface).toBeVisible()
+    await expect(surface).toContainText(t('patterns.overlays.rename.description'))
+    await expect.poll(async () => Math.round((await surface.boundingBox())?.width ?? 0)).toBe(460)
+    const box = await surface.boundingBox()
+    expect(Math.abs((box?.x ?? 0) * 2 + (box?.width ?? 0) - viewport.width)).toBeLessThanOrEqual(2)
+    await app.checkA11y()
+    await expectModal(page, trigger, surface)
+
+    // A list (560 px) with a menu inside: it opens inside the dialog, and Escape closes the menu first.
+    trigger = button('patterns.overlays.papers.open')
+    await trigger.click()
+    surface = page.getByRole('dialog', { name: t('patterns.overlays.papers.title') })
+    await expect.poll(async () => Math.round((await surface.boundingBox())?.width ?? 0)).toBe(560)
+    const menuButton = surface.getByRole('button', { name: t('patterns.overlays.papers.actions') })
+    await menuButton.click()
+    const remove = page.getByRole('menuitem', { name: t('patterns.overlays.papers.remove') })
+    await expect(remove).toBeVisible()
+    await expect(surface.getByRole('menuitem', { name: t('patterns.overlays.papers.remove') })).toBeVisible()
+    await app.checkA11y()
+    await page.keyboard.press('Escape')
+    await expect(remove).toBeHidden()
+    await expect(surface).toBeVisible()
+    await expect(menuButton).toBeFocused()
+    // A Combobox inside the dialog (redesign E02 T3) opens inside it; Escape closes it, not the dialog.
+    const sectionPicker = surface.getByRole('combobox', { name: t('patterns.overlays.papers.section'), exact: true })
+    await sectionPicker.click()
+    const search = page.getByRole('combobox', { name: t('patterns.overlays.papers.section.search') })
+    await expect(search).toBeFocused()
+    await search.fill('Cons')
+    const option = surface.getByRole('option', { name: 'Consent items' })
+    await expect(option).toBeVisible()
+    await app.checkA11y()
+    await page.keyboard.press('Escape')
+    await expect(option).toBeHidden()
+    await expect(surface).toBeVisible()
+    await sectionPicker.click()
+    await page.getByRole('combobox', { name: t('patterns.overlays.papers.section.search') }).fill('Cons')
+    await surface.getByRole('option', { name: 'Consent items' }).click()
+    await expect(sectionPicker).toContainText('Consent items')
+    await expect(surface).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(surface).toBeHidden()
+    await expect(trigger).toBeFocused()
+
+    // A long form: a side sheet on the end of the reading direction.
+    trigger = button('patterns.overlays.action.open')
+    await trigger.click()
+    surface = page.getByRole('dialog', { name: t('patterns.overlays.action.title') })
+    await expect(surface).toHaveAttribute('data-side', variant.locale === 'ar' ? 'left' : 'right')
+    await expect
+      .poll(async () => {
+        const sheet = await surface.boundingBox()
+        return variant.locale === 'ar' ? Math.round(sheet?.x ?? -1) : Math.round((sheet?.x ?? 0) + (sheet?.width ?? 0))
+      })
+      .toBe(variant.locale === 'ar' ? 0 : viewport.width)
+    await app.checkA11y()
+    await expectModal(page, trigger, surface)
+
+    // A destructive confirmation starts on the button that keeps things as they are.
+    trigger = button('patterns.overlays.discard.open')
+    await trigger.click()
+    surface = page.getByRole('alertdialog', { name: t('patterns.overlays.discard.title') })
+    await expect(surface.getByRole('button', { name: t('patterns.overlays.discard.keep') })).toBeFocused()
+    await expect(surface.getByRole('button', { name: t('patterns.overlays.discard.confirm') })).not.toBeFocused()
+    // The pointer off the dialog: where the trigger was, it can rest on the red button, whose hover shade (90 %) is
+    // under 4.5:1 with its white text (a kit token for T7, not this dialog).
+    await page.mouse.move(0, 0)
+    await app.checkA11y()
+    await expectModal(page, trigger, surface)
+
+    // A Sheet on the end side.
+    trigger = button('patterns.overlays.sheet.open')
+    await trigger.click()
+    surface = page.getByRole('dialog', { name: t('patterns.overlays.sheet.label') })
+    await expect(surface).toHaveAttribute('data-side', variant.locale === 'ar' ? 'left' : 'right')
+    await app.checkA11y()
+    await expectModal(page, trigger, surface)
+
+    // A row's ⋯ menu is a menu on desktop.
+    trigger = section.getByRole('button', { name: t('patterns.overlays.menu.label') })
+    await trigger.click()
+    const end = page.getByRole('menuitem', { name: t('patterns.overlays.menu.end') })
+    await expect(end).toBeVisible()
+    await app.checkA11y()
+    await page.keyboard.press('Escape')
+    await expect(end).toBeHidden()
+    await expect(trigger).toBeFocused()
+
+    // Toasts: said in the polite live region, which a modal does not hide.
+    await button('patterns.overlays.toast.saved.open').click()
+    const region = page.getByRole('status', { name: t('toast.region') })
+    await expect(region).toHaveAttribute('aria-live', 'polite')
+    await expect(region.getByRole('group', { name: t('patterns.overlays.toast.saved') })).toBeVisible()
+    await button('patterns.overlays.toast.failed.open').click()
+    await expect(region.getByRole('group', { name: t('patterns.overlays.toast.failed') })).toBeVisible()
+    await app.checkA11y()
+  })
+}
+
+test.describe('phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('below 640 px dialogs, confirmations and row menus are bottom sheets, the action first', async ({
+    app,
+    page,
+  }) => {
+    test.setTimeout(90_000)
+    const t = (id: string) => catalogues.en[id] ?? id
+    await app.visit('/patterns')
+    const section = page.getByRole('region', { name: t('patterns.overlays'), includeHidden: true })
+    await section.scrollIntoViewIfNeeded()
+    const button = (id: string) => section.getByRole('button', { name: t(id), exact: true, includeHidden: true })
+    /** Once it has slid in, its bottom edge meets the bottom of the screen and it is the screen's width. */
+    const atBottom = async (surface: Locator) => {
+      await expect
+        .poll(async () => {
+          const box = await surface.boundingBox()
+          return box ? [Math.round(box.y + box.height), Math.round(box.width)] : []
+        })
+        .toEqual([844, 390])
+    }
+    const above = async (first: Locator, second: Locator) => {
+      const a = await first.boundingBox()
+      const b = await second.boundingBox()
+      expect((a?.y ?? 0) + (a?.height ?? 0)).toBeLessThanOrEqual(b?.y ?? 0)
+    }
+
+    // A dialog: a bottom sheet with Rename above Cancel.
+    let trigger = button('patterns.overlays.rename.open')
+    await trigger.click()
+    let surface = page.getByRole('dialog', { name: t('patterns.overlays.rename.title') })
+    await expect(surface).toBeVisible()
+    await atBottom(surface)
+    await above(
+      surface.getByRole('button', { name: t('patterns.overlays.rename.submit') }),
+      surface.getByRole('button', { name: t('patterns.overlays.cancel') }),
+    )
+    await app.checkA11y()
+    await expectModal(page, trigger, surface)
+
+    // A Combobox inside a bottom sheet: its own bottom sheet, the screen's width, over the dialog.
+    trigger = button('patterns.overlays.papers.open')
+    await trigger.click()
+    surface = page.getByRole('dialog', { name: t('patterns.overlays.papers.title') })
+    await atBottom(surface)
+    const sectionPicker = surface.getByRole('combobox', { name: t('patterns.overlays.papers.section'), exact: true })
+    await sectionPicker.click()
+    const picker = page.locator('[data-slot="combobox-content"]')
+    await expect
+      .poll(async () => {
+        const box = await picker.boundingBox()
+        return box ? [Math.round(box.x), Math.round(box.width), Math.round(box.y + box.height)] : []
+      })
+      .toEqual([0, 390, 844])
+    await page.getByRole('combobox', { name: t('patterns.overlays.papers.section.search') }).fill('Cons')
+    await app.checkA11y()
+    await page.getByRole('option', { name: 'Consent items' }).click()
+    await expect(picker).toBeHidden()
+    await expect(sectionPicker).toContainText('Consent items')
+    await expect(surface).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(surface).toBeHidden()
+    await expect(trigger).toBeFocused()
+
+    // A long form: a tall bottom sheet.
+    trigger = button('patterns.overlays.action.open')
+    await trigger.click()
+    surface = page.getByRole('dialog', { name: t('patterns.overlays.action.title') })
+    await atBottom(surface)
+    expect((await surface.boundingBox())?.height).toBeGreaterThanOrEqual(844 - 24 - 1)
+    await above(
+      surface.getByRole('button', { name: t('patterns.overlays.action.submit') }),
+      surface.getByRole('button', { name: t('patterns.overlays.cancel') }),
+    )
+    await app.checkA11y()
+    await expectModal(page, trigger, surface)
+
+    // A confirmation: the action above Keep it, which has the focus.
+    trigger = button('patterns.overlays.discard.open')
+    await trigger.click()
+    surface = page.getByRole('alertdialog', { name: t('patterns.overlays.discard.title') })
+    await atBottom(surface)
+    const keep = surface.getByRole('button', { name: t('patterns.overlays.discard.keep') })
+    await expect(keep).toBeFocused()
+    await above(surface.getByRole('button', { name: t('patterns.overlays.discard.confirm') }), keep)
+    await app.checkA11y()
+    await expectModal(page, trigger, surface)
+
+    // A row's ⋯ menu: a sheet titled "Actions for …", its actions as buttons and Close.
+    trigger = section.getByRole('button', { name: t('patterns.overlays.menu.label'), includeHidden: true })
+    await trigger.click()
+    surface = page.getByRole('dialog', { name: t('patterns.overlays.menu.label') })
+    await atBottom(surface)
+    await expect(surface.getByRole('button')).toHaveText([
+      t('patterns.overlays.menu.changeRole'),
+      t('patterns.overlays.menu.edit'),
+      t('patterns.overlays.menu.end'),
+      t('dialog.close'),
+    ])
+    await app.checkA11y()
+    await surface.getByRole('button', { name: t('dialog.close') }).click()
+    await expect(surface).toBeHidden()
+    await expect(trigger).toBeFocused()
+    // An action that opens a dialog: the sheet closes, the dialog opens and takes the focus, and gives it back to ⋯.
+    await trigger.click()
+    await surface.getByRole('button', { name: t('patterns.overlays.menu.changeRole') }).click()
+    surface = page.getByRole('dialog', { name: t('patterns.overlays.rename.title') })
+    await atBottom(surface)
+    await expectModal(page, trigger, surface)
   })
 })

@@ -95395,21 +95395,119 @@
       "value": "‬"
     }
   ],
-  "patterns.primitives": [
+  "patterns.overlays": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "Ԁɹıɯıʇıʌǝs (Ԑɐsǝ ∩I)"
+      "value": "Oʌǝɹʅɐʎs"
     },
     {
       "type": 0,
       "value": "‬"
     }
   ],
-  "patterns.primitives.cancel": [
+  "patterns.overlays.action.description": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅂ouƃ ɟoɹɯs odǝu ıu ɐ sıpǝ sɥǝǝʇ; ou dɥouǝs, ɐ ʇɐʅʅ qoʇʇoɯ sɥǝǝʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.action.field.details": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡǝʇɐıʅs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.action.field.owner": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Oʍuǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.action.field.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɥɐʇ ıs ʇo qǝ pouǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.action.open": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Nǝʍ ɐɔʇıou"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.action.submit": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɹǝɐʇǝ ʇɥǝ ɐɔʇıou"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.action.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Nǝʍ ɐɔʇıou"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.cancel": [
     {
       "type": 0,
       "value": "‮"
@@ -95423,35 +95521,21 @@
       "value": "‬"
     }
   ],
-  "patterns.primitives.close": [
+  "patterns.overlays.discard.confirm": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "Ↄʅosǝ"
+      "value": "ᗡısɔɐɹp ʇɥǝ pɹɐɟʇ"
     },
     {
       "type": 0,
       "value": "‬"
     }
   ],
-  "patterns.primitives.confirm.delete": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "ᗡǝʅǝʇǝ pɹɐɟʇ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "patterns.primitives.confirm.description": [
+  "patterns.overlays.discard.description": [
     {
       "type": 0,
       "value": "‮"
@@ -95465,119 +95549,371 @@
       "value": "‬"
     }
   ],
-  "patterns.primitives.confirm.open": [
+  "patterns.overlays.discard.keep": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "Sɥoʍ ɔouɟıɹɯɐʇıou"
+      "value": "Ӽǝǝd ıʇ"
     },
     {
       "type": 0,
       "value": "‬"
     }
   ],
-  "patterns.primitives.confirm.title": [
+  "patterns.overlays.discard.open": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "ᗡǝʅǝʇǝ ʇɥıs pɹɐɟʇ?"
+      "value": "ᗡısɔɐɹp ʇɥǝ pɹɐɟʇ"
     },
     {
       "type": 0,
       "value": "‬"
     }
   ],
-  "patterns.primitives.dialog.description": [
+  "patterns.overlays.discard.title": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "Ↄɥɐuƃǝ ʇɥǝ nuıʇ’s sɥoɹʇ uɐɯǝ."
+      "value": "ᗡısɔɐɹp ʇɥıs pɹɐɟʇ?"
     },
     {
       "type": 0,
       "value": "‬"
     }
   ],
-  "patterns.primitives.dialog.field": [
+  "patterns.overlays.lead": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "Sɥoɹʇ uɐɯǝ"
+      "value": "ᗡıɐʅoƃs, sɥǝǝʇs, ɯǝuns ɐup ɯǝssɐƃǝs ou Ԑɐsǝ ∩I. Ԑǝʅoʍ 640 dx pıɐʅoƃs ɐup ɹoʍ ɯǝuns odǝu ɐs qoʇʇoɯ sɥǝǝʇs."
     },
     {
       "type": 0,
       "value": "‬"
     }
   ],
-  "patterns.primitives.dialog.open": [
+  "patterns.overlays.menu.changeRole": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "Sɥoʍ pıɐʅoƃ"
+      "value": "Ↄɥɐuƃǝ ɹoʅǝ"
     },
     {
       "type": 0,
       "value": "‬"
     }
   ],
-  "patterns.primitives.dialog.title": [
+  "patterns.overlays.menu.edit": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "Ǝpıʇ nuıʇ"
+      "value": "Ǝpıʇ"
     },
     {
       "type": 0,
       "value": "‬"
     }
   ],
-  "patterns.primitives.drawer.description": [
+  "patterns.overlays.menu.end": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "Ou dɥouǝs, pıɐʅoƃs ɐup dıɔʞǝɹs odǝu ɟɹoɯ ʇɥǝ qoʇʇoɯ."
+      "value": "Ǝup ɯǝɯqǝɹsɥıd"
     },
     {
       "type": 0,
       "value": "‬"
     }
   ],
-  "patterns.primitives.drawer.open": [
+  "patterns.overlays.menu.label": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "Sɥoʍ qoʇʇoɯ sɥǝǝʇ"
+      "value": "∀ɔʇıous ɟoɹ Wɐuɐƃıuƃ ᗡıɹǝɔʇoɹ"
     },
     {
       "type": 0,
       "value": "‬"
     }
   ],
-  "patterns.primitives.drawer.title": [
+  "patterns.overlays.menu.member": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wɐuɐƃıuƃ ᗡıɹǝɔʇoɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.papers.actions": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ɔʇıous ɟoɹ ʇɥǝ dɐdǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.papers.description": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ ɯǝun odǝuǝp ıusıpǝ ɐ pıɐʅoƃ odǝus ıusıpǝ ıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.papers.done": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡouǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.papers.open": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sɥoʍ ʇɥǝ dɐdǝɹs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.papers.paper": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɹǝpıʇ dɹodosɐʅ, ᗡǝʅʇɐ ∀ƃɹo ⅂ʇp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.papers.remove": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɯoʌǝ ɟɹoɯ ʇɥǝ dɐɔʞ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.papers.replace": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝdʅɐɔǝ ʇɥǝ ɟıʅǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.papers.restrict": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝsʇɹıɔʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.papers.section": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɔʇıou"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.papers.section.empty": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No sǝɔʇıou ɯɐʇɔɥǝs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.papers.section.search": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ʇɥǝ sǝɔʇıous"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.papers.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iʇǝɯ 3 dɐdǝɹs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.rename.description": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ uǝʍ uɐɯǝ sɥoʍs ǝʌǝɹʎʍɥǝɹǝ ʇɥǝ nuıʇ ɐddǝɐɹs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.rename.field": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Nɐɯǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.rename.open": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝuɐɯǝ ʇɥǝ nuıʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.rename.submit": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝuɐɯǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.rename.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝuɐɯǝ nuıʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.sheet.label": [
     {
       "type": 0,
       "value": "‮"
@@ -95585,6 +95921,104 @@
     {
       "type": 0,
       "value": "Ⅎıʅʇǝɹs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.sheet.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ sɥǝǝʇ ou ʇɥǝ ǝup sıpǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.sheet.open": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sɥoʍ ʇɥǝ ɟıʅʇǝɹs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.toast.failed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ ɔodʎ ʍɐs uoʇ sǝuʇ. ⊥ɹʎ ɐƃɐıu."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.toast.failed.open": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sɥoʍ ɐ ɟɐıʅnɹǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.toast.saved": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sɐʌǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.overlays.toast.saved.open": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sɥoʍ ɐ ɔouɟıɹɯɐʇıou"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.primitives": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁɹıɯıʇıʌǝs (Ԑɐsǝ ∩I)"
     },
     {
       "type": 0,
@@ -95703,20 +96137,6 @@
       "value": "‬"
     }
   ],
-  "patterns.primitives.save": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Sɐʌǝ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "patterns.primitives.scroll.entry": [
     {
       "type": 0,
@@ -95743,90 +96163,6 @@
     {
       "type": 0,
       "value": "∀npıʇ ǝuʇɹıǝs"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "patterns.primitives.sheet.description": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⅂ouƃ ɟoɹɯs odǝu ıu ɐ sıpǝ sɥǝǝʇ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "patterns.primitives.sheet.open": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Sɥoʍ sıpǝ sɥǝǝʇ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "patterns.primitives.sheet.title": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Nǝʍ ɐɔʇıou"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "patterns.primitives.toast.description": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⅄on ɔɐu ʅǝɐʌǝ ʇɥıs dɐƃǝ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "patterns.primitives.toast.open": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Sɥoʍ ɯǝssɐƃǝ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "patterns.primitives.toast.title": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "ᗡɹɐɟʇ sɐʌǝp"
     },
     {
       "type": 0,
@@ -101758,20 +102094,6 @@
     {
       "type": 0,
       "value": ")"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "toast.close": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ↄʅosǝ ʇɥǝ ɯǝssɐƃǝ"
     },
     {
       "type": 0,

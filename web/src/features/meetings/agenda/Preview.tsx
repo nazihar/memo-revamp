@@ -79,7 +79,7 @@ function PreviewDialog({ person, onClose }: { person: Person; onClose: () => voi
         if (!o) onClose()
       }}
       title={intl.formatMessage(apv.previewTitle, { name: person.name })}
-      className="w-[min(48rem,calc(100vw-2rem))]"
+      size="preview"
     >
       <p
         role="note"

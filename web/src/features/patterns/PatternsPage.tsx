@@ -22,6 +22,7 @@ import { useToast } from '@/components/ui/toast-context'
 const PrimitivesSection = lazy(() => import('./PrimitivesSection').then((x) => ({ default: x.PrimitivesSection })))
 const KitSection = lazy(() => import('./KitSection').then((x) => ({ default: x.KitSection })))
 const ChoosingSection = lazy(() => import('./ChoosingSection').then((x) => ({ default: x.ChoosingSection })))
+const OverlaysSection = lazy(() => import('./OverlaysSection').then((x) => ({ default: x.OverlaysSection })))
 
 const m = defineMessages({
   title: { id: 'patterns.title', defaultMessage: 'Patterns' },
@@ -571,6 +572,8 @@ export function PatternsPage() {
       <Suspense fallback={null}>
         <PrimitivesSection />
         <KitSection />
+        {/* Overlays before Choosing: the Choosing phone spec scrolls to the end of the gallery. */}
+        <OverlaysSection />
         <ChoosingSection />
       </Suspense>
     </div>

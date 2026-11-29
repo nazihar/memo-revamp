@@ -113,10 +113,6 @@
      */
     scroll-padding-top: 4.5rem;
   }
-  /* Modal open (ADR-0021): lock page scroll with a class, never an inline style. */
-  html.modal-open {
-    overflow: hidden;
-  }
   body {
     @apply bg-background text-foreground font-sans antialiased;
   }

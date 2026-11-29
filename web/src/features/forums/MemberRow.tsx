@@ -1,8 +1,6 @@
-import { Ellipsis } from 'lucide-react'
 import { useIntl } from 'react-intl'
 import type { ForumResponse, MemberResponse } from '@/api/generated/types.gen'
-import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
 import { useSession } from '@/features/auth/session'
 import type { MemberAction } from './ForumPage'
 import { fm, fmv } from './messages'
@@ -75,30 +73,20 @@ export function RowMenu({
     end: intl.formatMessage(fm.end),
     withdraw: intl.formatMessage(fm.withdraw),
   }
+  // A ⋯ menu on desktop, a bottom sheet titled "Actions for …" on phones (Rules §9, the committee boards).
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={intl.formatMessage(fmv.rowActions, { name: memberName(intl, member) })}
+    <ResponsiveMenu label={intl.formatMessage(fmv.rowActions, { name: memberName(intl, member) })} size="icon">
+      {actions.map((action) => (
+        <ResponsiveMenuItem
+          key={action}
+          className="min-h-11"
+          onSelect={() => {
+            onAction(action, member)
+          }}
         >
-          <Ellipsis aria-hidden="true" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {actions.map((action) => (
-          <DropdownMenuItem
-            key={action}
-            className="min-h-11"
-            onSelect={() => {
-              onAction(action, member)
-            }}
-          >
-            {labels[action]}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+          {labels[action]}
+        </ResponsiveMenuItem>
+      ))}
+    </ResponsiveMenu>
   )
 }

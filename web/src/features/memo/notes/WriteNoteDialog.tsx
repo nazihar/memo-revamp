@@ -163,7 +163,7 @@ export default function WriteNoteDialog({
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
-      className="w-[min(44rem,calc(100vw-2rem))]"
+      size="list"
       title={corrects ? intl.formatMessage(mv.correctTitle, { when }) : intl.formatMessage(m.title)}
       description={intl.formatMessage(m.final)}
       footer={

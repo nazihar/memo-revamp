@@ -1,3 +1,4 @@
+import { focusLost } from '@/components/ui/modal-layer'
 import { ITEM_BUTTON, PANEL_TITLE_ID } from './context'
 
 /** How long, and how often, focus is watched while the agenda reloads after a change (ms). */
@@ -22,10 +23,7 @@ export function restoreFocus(opener: HTMLElement | null): void {
   const key = opener?.getAttribute(ITEM_BUTTON) ?? null
   const button = () => (key ? document.querySelector<HTMLElement>(`[${ITEM_BUTTON}="${CSS.escape(key)}"]`) : null)
   let placed: HTMLElement | null = null
-  const lost = () => {
-    const active = document.activeElement
-    return !active || active === document.body || !active.isConnected
-  }
+  const lost = focusLost
   const settle = () => {
     placed = button() ?? heading()
     placed?.focus()

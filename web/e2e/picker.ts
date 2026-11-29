@@ -8,6 +8,10 @@ import type { Locator } from '@playwright/test'
 export async function pickInDirectory(trigger: Locator, search: string, option: string | RegExp): Promise<void> {
   const page = trigger.page()
   await trigger.click()
-  await page.getByRole('combobox', { name: /^Search (people|positions|units)$/ }).fill(search)
+  // The open popup's field: the one of a picker chosen from a moment ago can still be leaving (its exit transition).
+  await page
+    .getByRole('combobox', { name: /^Search (people|positions|units)$/ })
+    .and(page.locator('[aria-expanded="true"]'))
+    .fill(search)
   await page.getByRole('option', { name: option }).click()
 }

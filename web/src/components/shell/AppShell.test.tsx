@@ -19,9 +19,11 @@ describe('AppShell', () => {
     renderRoute('/status')
     await user.click(await screen.findByRole('button', { name: 'Open menu' }))
     const sheet = screen.getByRole('dialog', { name: 'Main navigation' })
-    expect(sheet).toHaveAttribute('open')
+    expect(sheet).toBeVisible()
     await user.click(within(sheet).getByRole('link', { name: 'Status' }))
-    expect(sheet).not.toHaveAttribute('open')
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Main navigation' })).not.toBeInTheDocument()
+    })
   })
 
   it('marks the current page in the navigation and the breadcrumb', async () => {

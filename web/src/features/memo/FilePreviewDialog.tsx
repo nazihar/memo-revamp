@@ -38,7 +38,7 @@ export function FilePreviewDialog({
         if (!open) onClose()
       }}
       title={title}
-      className="max-md:h-dvh max-md:max-h-none max-md:w-screen max-md:max-w-none max-md:rounded-none md:max-w-4xl"
+      size="preview"
     >
       {kind === 'PDF' ? (
         <Suspense fallback={<p className="text-sm">{intl.formatMessage(m.loading)}</p>}>

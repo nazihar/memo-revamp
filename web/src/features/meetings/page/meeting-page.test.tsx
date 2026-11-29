@@ -298,8 +298,9 @@ function handlers(
 const plain = (element: Element) => element.textContent.replace(/\s+/g, ' ')
 
 /** The agenda item whose heading is [name]. */
+// hidden: also while a dialog is open, when Base UI hides the page behind it from assistive technology.
 const itemNamed = (name: RegExp | string) => {
-  const heading = screen.getByRole('heading', { level: 4, name })
+  const heading = screen.getByRole('heading', { level: 4, name, hidden: true })
   const li = heading.closest('li')
   if (!li) throw new Error('no item')
   return li

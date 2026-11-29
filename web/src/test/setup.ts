@@ -3,25 +3,27 @@ import { cleanup, configure } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest'
 import { client } from '@/api/generated/client.gen'
 import { configureHttp } from '@/api/http'
+import { PHONE_QUERY } from '@/lib/use-media-query'
 import { rememberOrgToday } from '@/lib/org-today'
-import { installDialogPolyfill } from './dialog-polyfill'
 import './prosemirror'
 import { API_ORIGIN, server } from './msw'
 
-installDialogPolyfill()
 configureHttp()
 
 // A busy CI runner or a laptop running Gradle beside the tests can take more than Testing Library's default second to
 // render a page; five seconds only delays a failure that is real.
 configure({ asyncUtilTimeout: 5_000 })
 
-/** jsdom has no matchMedia; tests can flip `prefersDark` to simulate the OS theme. */
-export const media = { prefersDark: false }
+/**
+ * jsdom has no matchMedia; tests can flip `prefersDark` to simulate the OS theme and `phone` a window below 640 px
+ * (`usePhone`, lib/use-media-query), set before rendering.
+ */
+export const media = { prefersDark: false, phone: false }
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' })
   vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: query.includes('dark') ? media.prefersDark : false,
+    matches: query.includes('dark') ? media.prefersDark : query === PHONE_QUERY ? media.phone : false,
     media: query,
     onchange: null,
     addEventListener: () => undefined,
@@ -38,6 +40,7 @@ beforeEach(() => {
   // The organisation's today comes from the session each test serves; none is left from an earlier test.
   rememberOrgToday(undefined)
   media.prefersDark = false
+  media.phone = false
   document.documentElement.className = ''
   document.documentElement.lang = 'en'
   document.documentElement.dir = 'ltr'

@@ -590,8 +590,8 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
     await user.click(
       await screen.findByRole('button', { name: 'Actions for Welcome and apologies' }, { timeout: 5000 }),
     )
-    expect(screen.getByRole('menuitem', { name: 'Move up' })).toHaveAttribute('aria-disabled', 'true')
-    await user.click(screen.getByRole('menuitem', { name: 'Move down' }))
+    expect(await screen.findByRole('menuitem', { name: 'Move up' })).toHaveAttribute('aria-disabled', 'true')
+    await user.click(await screen.findByRole('menuitem', { name: 'Move down' }))
     await waitFor(() => {
       expect(last(calls)).toMatchObject({
         path: '/meetings/m1/agenda/moves',
@@ -608,19 +608,19 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
 
     // The last item of a section moves down into the next section.
     await user.click(screen.getByRole('button', { name: 'Actions for Market risk limits' }))
-    await user.click(screen.getByRole('menuitem', { name: 'Move down' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Move down' }))
     await waitFor(() => {
       expect(last(calls)?.body).toEqual({ itemId: 'i4', toSectionId: 'sConsent', toParentId: null, toPosition: 0 })
     })
 
     await user.click(screen.getByRole('button', { name: 'Actions for Market risk limits' }))
-    expect(screen.getByRole('menuitem', { name: 'Make a sub-item of the item above' })).toHaveAttribute(
+    expect(await screen.findByRole('menuitem', { name: 'Make a sub-item of the item above' })).toHaveAttribute(
       'aria-disabled',
       'true',
     )
     await user.keyboard('{Escape}')
     await user.click(screen.getByRole('button', { name: 'Actions for Quarterly compliance report' }))
-    await user.click(screen.getByRole('menuitem', { name: 'Move to section…' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Move to section…' }))
     const dialog = await screen.findByRole('dialog', { name: 'Move Quarterly compliance report to another section' })
     await user.selectOptions(within(dialog).getByRole('combobox', { name: /Section/ }), 'sDecide')
     await user.click(within(dialog).getByRole('radio', { name: 'At the start' }))
@@ -630,19 +630,19 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
     })
 
     await user.click(screen.getByRole('button', { name: 'Actions for VaR back-testing' }))
-    await user.click(screen.getByRole('menuitem', { name: 'Make an item again' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Make an item again' }))
     await waitFor(() => {
       expect(last(calls)?.body).toEqual({ itemId: 'i5', toSectionId: 'sDecide', toParentId: null, toPosition: 2 })
     })
 
     await user.click(screen.getByRole('button', { name: 'Actions for Declarations of interest' }))
-    await user.click(screen.getByRole('menuitem', { name: 'Make a sub-item of the item above' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Make a sub-item of the item above' }))
     await waitFor(() => {
       expect(last(calls)?.body).toEqual({ itemId: 'i2', toSectionId: 'sOpen', toParentId: 'i1', toPosition: 0 })
     })
 
     await user.click(screen.getByRole('button', { name: 'Actions for Term loan, Delta Textiles' }))
-    await user.click(screen.getByRole('menuitem', { name: 'Move to position…' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Move to position…' }))
     const position = await screen.findByRole('dialog', { name: 'Move Term loan, Delta Textiles to a position' })
     const field = within(position).getByRole('spinbutton', { name: /Position/ })
     await user.clear(field)
@@ -666,7 +666,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
       await screen.findByRole('button', { name: 'Actions for Welcome and apologies' }, { timeout: 5000 }),
     )
     const reads = state.draftReads
-    await user.click(screen.getByRole('menuitem', { name: 'Move down' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Move down' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Someone changed the agenda after you opened it.')
     await waitFor(() => {
       expect(state.draftReads).toBeGreaterThan(reads)
@@ -674,7 +674,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
 
     refusal = { status: 409, problem: { status: 409, reason: 'ONE_LEVEL', title: 'Conflict' } }
     await user.click(screen.getByRole('button', { name: 'Actions for Declarations of interest' }))
-    await user.click(screen.getByRole('menuitem', { name: 'Make a sub-item of the item above' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Make a sub-item of the item above' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Items have one level of sub-items')
   })
 
@@ -736,7 +736,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
     await user.click(
       await screen.findByRole('button', { name: 'Actions for Term loan, Delta Textiles' }, { timeout: 5000 }),
     )
-    await user.click(screen.getByRole('menuitem', { name: 'Edit…' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Edit…' }))
     const sheet = await screen.findByRole('dialog', { name: 'Item 3 · Term loan, Delta Textiles' })
     expect(within(sheet).getByText('From the queue: CR/HO-CR/2026-27/0042')).toBeInTheDocument()
     const minutes = within(sheet).getByRole('spinbutton', { name: /Time in minutes/ })
@@ -792,7 +792,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
       expect(last(calls)).toMatchObject({ path: '/meetings/m1/agenda/items/i3/papers', body: { fileId: 'file3' } })
     })
     await user.click(within(sheet).getByRole('button', { name: 'Actions for the paper Security valuation report' }))
-    await user.click(screen.getByRole('menuitem', { name: 'Remove from the pack' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Remove from the pack' }))
     const confirm = await screen.findByRole('alertdialog', { name: 'Remove Security valuation report from the pack?' })
     await user.click(within(confirm).getByRole('button', { name: 'Remove from the pack' }))
     await waitFor(() => {
@@ -884,7 +884,7 @@ describe('focus after a removal (Phase 4 E03 T9 follow-up)', () => {
   async function removePaper(user: ReturnType<typeof userEvent.setup>, title: string) {
     const sheet = await screen.findByRole('dialog', { name: 'Item 3 · Term loan, Delta Textiles' })
     await user.click(within(sheet).getByRole('button', { name: `Actions for the paper ${title}` }))
-    await user.click(screen.getByRole('menuitem', { name: 'Remove from the pack' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Remove from the pack' }))
     const confirm = await screen.findByRole('alertdialog', { name: `Remove ${title} from the pack?` })
     await user.click(within(confirm).getByRole('button', { name: 'Remove from the pack' }))
     return sheet
@@ -897,7 +897,7 @@ describe('focus after a removal (Phase 4 E03 T9 follow-up)', () => {
     await user.click(
       await screen.findByRole('button', { name: 'Actions for Term loan, Delta Textiles' }, { timeout: 15_000 }),
     )
-    await user.click(screen.getByRole('menuitem', { name: 'Papers…' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Papers…' }))
 
     const sheet = await removePaper(user, 'Security valuation report')
     await waitFor(() => {
@@ -919,7 +919,7 @@ describe('focus after a removal (Phase 4 E03 T9 follow-up)', () => {
     await user.click(
       await screen.findByRole('button', { name: 'Actions for Declarations of interest' }, { timeout: 15_000 }),
     )
-    await user.click(screen.getByRole('menuitem', { name: 'Remove from agenda' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Remove from agenda' }))
     const confirm = await screen.findByRole('alertdialog', { name: 'Remove Declarations of interest from the agenda?' })
     await user.click(within(confirm).getByRole('button', { name: 'Remove' }))
     await waitFor(() => {
@@ -1076,7 +1076,7 @@ describe('the agenda builder in Arabic', () => {
     await expectNoA11yViolations(container)
 
     await user.click(screen.getByRole('button', { name: 'إجراءات Term loan, Delta Textiles' }))
-    await user.click(screen.getByRole('menuitem', { name: 'تعديل…' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'تعديل…' }))
     const sheet = await screen.findByRole('dialog', { name: /Term loan, Delta Textiles/ })
     await expectNoA11yViolations(sheet)
   }, 20_000)

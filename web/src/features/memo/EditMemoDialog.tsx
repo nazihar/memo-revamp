@@ -92,7 +92,7 @@ export function EditMemoDialog({
         if (!open) onClose()
       }}
       title={intl.formatMessage(mm.actionEdit)}
-      className="max-md:h-dvh max-md:max-h-none max-md:w-screen max-md:max-w-none max-md:rounded-none"
+      size="list"
       footer={
         <>
           <Button variant="outline" onClick={onClose}>

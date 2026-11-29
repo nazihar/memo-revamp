@@ -55,7 +55,7 @@ export function ItemQuorumDialog({
         if (!open) onClose()
       }}
       title={intl.formatMessage(am.byItemTitle)}
-      className="w-[min(40rem,calc(100vw-2rem))]"
+      size="list"
     >
       <div className="flex flex-col gap-4">
         {agenda.isPending ? (

@@ -101,7 +101,7 @@ export function MyDeclarationSheet({
           if (!o) onClose()
         }}
         title={intl.formatMessage(dmv.mineTitle, { item: name })}
-        className="fixed inset-y-0 end-0 start-auto m-0 h-dvh max-h-none w-full max-w-full overflow-y-auto rounded-none border-y-0 border-e-0 sm:w-[34rem]"
+        side="end"
       >
         <div className="flex flex-col gap-4 text-base">
           <p>{origin(intl, d, timeZone)}</p>

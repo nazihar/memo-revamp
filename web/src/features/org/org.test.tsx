@@ -12,6 +12,9 @@ import type {
 } from '@/api/generated/types.gen'
 import { accessHandler, API_ORIGIN, server, sessionHandler, signedInSession } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute, renderWithProviders } from '@/test/render'
+import { ToastProvider } from '@/components/ui/toast'
+import { media } from '@/test/setup'
+import { MoveUnitDialog } from './OrgDialogs'
 import { PeoplePicker, type Picked } from './PeoplePicker'
 
 const entity: LegalEntity = { id: 'e1', name: 'Bank of Example', validFrom: '2026-01-01', version: 0 }
@@ -260,4 +263,48 @@ describe('people picker (the directory Combobox)', () => {
     await screen.findAllByRole('option')
     await expectNoA11yViolations(document.body)
   })
+})
+
+describe('a Combobox inside a Base UI dialog (redesign E02 T2 with T3)', () => {
+  for (const phone of [false, true]) {
+    it(`moves a unit: the picker opens inside the ${phone ? 'bottom sheet' : 'dialog'}, chooses, and Escape closes only it`, async () => {
+      media.phone = phone
+      const user = userEvent.setup()
+      const saved: string[] = []
+      const units = [unit('u1', 'Credit Risk', 'u0'), unit('u0', 'Head Office'), unit('u2', 'Treasury', 'u0')]
+      renderWithProviders(
+        <ToastProvider>
+          <MoveUnitDialog
+            unit={units[0]!}
+            units={units}
+            onSave={(parentId) => {
+              saved.push(parentId)
+              return Promise.resolve()
+            }}
+            onClose={() => undefined}
+          />
+        </ToastProvider>,
+      )
+      const dialog = await screen.findByRole('dialog', { name: 'Move Credit Risk' })
+      const picker = within(dialog).getByRole('combobox', { name: /New parent unit/ })
+      await user.click(picker)
+      const search = await screen.findByRole('combobox', { name: 'Search units' })
+      expect(dialog).toContainElement(search)
+      await user.keyboard('{Escape}')
+      await waitFor(() => {
+        expect(screen.queryByRole('combobox', { name: 'Search units' })).not.toBeInTheDocument()
+      })
+      expect(screen.getByRole('dialog', { name: 'Move Credit Risk' })).toBeInTheDocument()
+      await user.click(picker)
+      await user.type(await screen.findByRole('combobox', { name: 'Search units' }), 'Treas')
+      await user.click(await screen.findByRole('option', { name: /Treasury/ }))
+      await waitFor(() => {
+        expect(picker).toHaveTextContent('Treasury')
+      })
+      await user.click(within(dialog).getByRole('button', { name: 'Move' }))
+      await waitFor(() => {
+        expect(saved).toEqual(['u2'])
+      })
+    })
+  }
 })

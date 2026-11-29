@@ -422,7 +422,7 @@
   - Vitest: 351 tests in 43 files pass (the area, plus access, imports, minutes, resolutions, forum types, platform, admin and `components`), at three workers.
   - Journeys against the local stack, at two workers (e2e build on port 4293): 26 of 29 pass. The same three fail on the stack's data as before: dashboard, inbox-team's Team tab and the attachment search.
   - `visual` and `pseudo` with `--ignore-snapshots`: 101 passed. Smoke `patterns` and `primitives`: 27 passed; three Kit variants timed out under load and passed when rerun with one worker.
-  - **Bundle:** the entry script and its modulepreloads come to **188.7 KB** gzip (209.5 after T4). The step-up dialog moved into its own chunk, and with it Base UI's Dialog and the form layer left the first route.
+  - **Bundle:** the entry script and its modulepreloads come to **188.7 KB** gzip (209.5 after T4). The step-up dialog (with the form layer it now uses) loads in its own chunk at the first step-up, which accounts for the drop.
 - **For T7:**
   - The global search box's suggestion rows (`search/SearchBox`, `min-h-10`) are the shell's (E03).
   - The breadcrumbs on Organisation still come from `ui/misc`.

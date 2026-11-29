@@ -1,11 +1,11 @@
-import type { Locator } from '@playwright/test'
+import { expect, type Locator } from '@playwright/test'
 
 /**
  * Chooses [option] in one of the kit's Select or Combobox fields (redesign E02 T3, replacing `selectOption()` on the
  * native selects): a click on the [trigger] (the combobox the field's label names) opens its list, which renders in the
  * open dialog or in the page, and the option is clicked. A string matches the option's whole name, `{ containing }` a
  * part of it (agenda items carry their numbers), a RegExp what it matches. [search] first types into a Combobox's
- * search field, for long lists.
+ * search field, for long lists. It returns once the list has gone.
  */
 export async function chooseOption(
   trigger: Locator,
@@ -27,4 +27,6 @@ export async function chooseOption(
         ? { name: option }
         : { name: option.containing }
   await page.getByRole('option', name).first().click()
+  // The list leaves after its exit transition; until then the page behind it is hidden (an axe check would fail).
+  await expect(page.locator('[data-slot="select-content"], [data-slot="combobox-content"]')).toHaveCount(0)
 }

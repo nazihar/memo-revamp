@@ -56,7 +56,7 @@ export function MinutesToRead({ meetings }: { meetings: MeetingSummaryResponse[]
               <p className="text-sm">{whenLine(intl, m)}</p>
               <p className="text-lg">{intl.formatMessage(tm[action])}</p>
               <div>
-                <Button asChild variant={action === 'READ' ? 'outline' : 'default'} className="min-h-11 text-base">
+                <Button asChild variant={action === 'READ' ? 'outline' : 'default'} size="room">
                   <Link
                     to="/meetings/$meetingId/minutes"
                     params={{ meetingId: m.id }}

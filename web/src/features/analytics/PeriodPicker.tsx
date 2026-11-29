@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
+import { DatePicker } from '@/components/ui/date-picker'
 import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/form-controls'
+import { SimpleSelect } from '@/components/ui/select'
 import { isDay, PRESETS, type PeriodSearch, type Preset } from './analytics-params'
 import { am } from './messages'
 
@@ -26,8 +27,15 @@ export function PeriodPicker({ search, onChange }: { search: PeriodSearch; onCha
   const [from, setFrom] = useState(search.from ?? '')
   const [to, setTo] = useState(search.to ?? '')
   const choice = custom ? 'custom' : (search.period ?? '')
+  // A fixed list of six periods: a Select (redesign E02 design §5).
+  const options = [
+    { value: '', label: intl.formatMessage(am.period12m) },
+    ...PRESETS.map((p) => ({ value: p, label: intl.formatMessage(LABELS[p]) })),
+    { value: 'custom', label: intl.formatMessage(am.periodCustom) },
+  ]
   return (
     <form
+      noValidate
       aria-label={intl.formatMessage(am.period)}
       className="flex flex-wrap items-end gap-3"
       onSubmit={(e) => {
@@ -37,12 +45,11 @@ export function PeriodPicker({ search, onChange }: { search: PeriodSearch; onCha
     >
       <Field label={intl.formatMessage(am.period)} className="min-w-52">
         {(p) => (
-          <Select
+          <SimpleSelect
             {...p}
-            className="min-h-11"
             value={choice}
-            onChange={(e) => {
-              const value = e.target.value
+            options={options}
+            onValueChange={(value) => {
               if (value === 'custom') {
                 setCustom(true)
                 return
@@ -51,48 +58,16 @@ export function PeriodPicker({ search, onChange }: { search: PeriodSearch; onCha
               const preset = PRESETS.find((x) => x === value)
               onChange(preset ? { period: preset } : {})
             }}
-          >
-            <option value="">{intl.formatMessage(am.period12m)}</option>
-            {PRESETS.map((p) => (
-              <option key={p} value={p}>
-                {intl.formatMessage(LABELS[p])}
-              </option>
-            ))}
-            <option value="custom">{intl.formatMessage(am.periodCustom)}</option>
-          </Select>
+          />
         )}
       </Field>
       {custom ? (
         <>
           <Field label={intl.formatMessage(am.from)}>
-            {(p) => (
-              <Input
-                {...p}
-                type="date"
-                className="min-h-11"
-                value={from}
-                onChange={(e) => {
-                  setFrom(e.target.value)
-                }}
-              />
-            )}
+            {(p) => <DatePicker {...p} value={from} onChange={setFrom} />}
           </Field>
-          <Field label={intl.formatMessage(am.to)}>
-            {(p) => (
-              <Input
-                {...p}
-                type="date"
-                className="min-h-11"
-                value={to}
-                onChange={(e) => {
-                  setTo(e.target.value)
-                }}
-              />
-            )}
-          </Field>
-          <Button type="submit" className="min-h-11">
-            {intl.formatMessage(am.apply)}
-          </Button>
+          <Field label={intl.formatMessage(am.to)}>{(p) => <DatePicker {...p} value={to} onChange={setTo} />}</Field>
+          <Button type="submit">{intl.formatMessage(am.apply)}</Button>
         </>
       ) : null}
     </form>

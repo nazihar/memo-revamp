@@ -201,11 +201,12 @@ describe('the register of declarations (Phase 4 E04 T8, flow U)', () => {
     )
     expect(state.reads[0]?.toString()).toBe('')
 
-    // A row's details: 44 px, then how it was made and decided.
+    // A row's details: 44 px on touch screens (the register is not a room page, Rules §11), then how it was made and
+    // decided.
     const stress = rows[2]
     if (!stress) throw new Error('no second row')
     const details = within(stress).getByText('Details')
-    expect(details.className).toMatch(/(^|\s)min-h-11(\s|$)/)
+    expect(details.className).toMatch(/(^|\s)touch:min-h-11(\s|$)/)
     await user.click(details)
     expect(rows[2]).toHaveTextContent('Note: “Shareholding below 0.1%.”')
     await expectNoA11yViolations(container)
@@ -227,25 +228,31 @@ describe('the register of declarations (Phase 4 E04 T8, flow U)', () => {
     const state = setup({ exportStatus: [200, 429] })
     renderRoute('/declarations?forumId=f1')
 
+    // Committee and Member are Comboboxes and State a Select (redesign E02 T6c): open, then choose.
     const committee = await screen.findByRole('combobox', { name: 'Committee' })
     await waitFor(() => {
-      expect(committee).toHaveValue('f1')
+      expect(committee).toHaveTextContent('Board Risk Committee')
     })
     await waitFor(() => {
       expect(state.reads.at(-1)?.get('forumId')).toBe('f1')
     })
     const member = screen.getByRole('combobox', { name: 'Member' })
+    expect(member).toHaveTextContent('Any')
     await waitFor(() => {
-      expect(
-        within(member)
-          .getAllByRole('option')
-          .map((o) => o.textContent),
-      ).toEqual(['Any', 'Demo Director'])
+      expect(member).toBeEnabled()
     })
-    await user.selectOptions(member, 'u2')
-    await user.selectOptions(screen.getByRole('combobox', { name: 'State' }), 'AWAITING_RULING')
+    await user.click(member)
+    await waitFor(() => {
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Demo Director'])
+    })
+    await user.click(screen.getByRole('option', { name: 'Demo Director' }))
+    await user.click(screen.getByRole('combobox', { name: 'State' }))
+    await user.click(await screen.findByRole('option', { name: 'Waiting for a decision' }))
     await user.type(screen.getByLabelText('From'), '2026-01-01')
     await user.type(screen.getByLabelText('To'), '2026-12-31')
+    // The filters are a FormPage (redesign E02 T6c): they apply with Search, as in the decision register.
+    expect(Object.fromEntries(state.reads.at(-1) ?? [])).toEqual({ forumId: 'f1' })
+    await user.click(screen.getByRole('button', { name: 'Search' }))
     await waitFor(() => {
       expect(Object.fromEntries(state.reads.at(-1) ?? [])).toEqual({
         forumId: 'f1',
@@ -273,7 +280,8 @@ describe('the register of declarations (Phase 4 E04 T8, flow U)', () => {
     ).toBeInTheDocument()
 
     // Choosing all committees again clears the member.
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Committee' }), '')
+    await user.click(screen.getByRole('combobox', { name: 'Committee' }))
+    await user.click(await screen.findByRole('button', { name: 'Clear Board Risk Committee' }))
     expect(screen.getByRole('combobox', { name: 'Member' })).toBeDisabled()
     expect(screen.getByRole('combobox', { name: 'Member' })).toHaveAccessibleDescription(
       'Choose a committee to pick one of its members.',

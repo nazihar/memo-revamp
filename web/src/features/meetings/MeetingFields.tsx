@@ -1,223 +1,167 @@
 import { useQuery } from '@tanstack/react-query'
+import { useSelector } from '@tanstack/react-form'
+import { X } from 'lucide-react'
+import { useId, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { listClassificationLevelsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { MeetingResponse } from '@/api/generated/types.gen'
-import { Field } from '@/components/ui/field'
-import { Checkbox, Input, Select, Textarea } from '@/components/ui/form-controls'
+import { Button } from '@/components/ui/button'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import type { AppForm } from '@/components/ui/form'
+import { Label } from '@/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { PeoplePicker } from '@/features/org/PeoplePicker'
 import { useTerms } from '@/features/terms/terms'
 import { mm, mmt, mmv } from './messages'
-import { timesBody, type PlaceValue, type TimesValue } from './form'
+import { timesBody, type MeetingFormValues, type PlaceValue } from './form'
 import { MODES } from './shared'
 import { instantOf, yourTimes } from './time'
 import { TimeZonePicker } from './TimeZonePicker'
 
-/** Date, from, to, "ends on another day", the time zone by city, and the times on the viewer's clock when they differ. */
-export function TimesFields({
-  value,
-  onChange,
-  errors,
-}: {
-  value: TimesValue
-  onChange: (next: TimesValue) => void
-  errors: Record<string, string>
-}) {
+/** The meeting forms' fields (redesign E02 T6c): parts of one TanStack form (`useAppForm` of `MeetingFormValues`). */
+type MeetingForm = AppForm<MeetingFormValues>
+
+/**
+ * Date, from, to, "ends on another day", the time zone by city, and the times on the viewer's clock when they differ.
+ * The date and both times are needed ("Fill this in."); the server checks the rest, in words.
+ */
+export function TimesFields({ form }: { form: MeetingForm }) {
   const intl = useIntl()
-  const set = (patch: Partial<TimesValue>) => {
-    onChange({ ...value, ...patch })
-  }
-  const body = timesBody(value)
-  const start = value.zone && value.date && value.from ? instantOf(body.startsAt, value.zone) : undefined
-  const end = value.zone && value.date && value.to ? instantOf(body.endsAt, value.zone) : undefined
+  const filled = ({ value }: { value: string }) => (value ? undefined : intl.formatMessage(mm.required))
+  const times = useSelector(form.store, (s) => s.values)
+  const body = timesBody(times)
+  const start = times.zone && times.date && times.from ? instantOf(body.startsAt, times.zone) : undefined
+  const end = times.zone && times.date && times.to ? instantOf(body.endsAt, times.zone) : undefined
   const mine =
-    start && end && end > start ? yourTimes(intl, { startsAt: start, endsAt: end, timeZone: value.zone }) : undefined
+    start && end && end > start ? yourTimes(intl, { startsAt: start, endsAt: end, timeZone: times.zone }) : undefined
   return (
     <>
       <div className="flex flex-wrap gap-4">
-        <Field label={intl.formatMessage(mm.date)} required error={errors.date}>
-          {(p) => (
-            <Input
-              {...p}
-              type="date"
-              className="w-44"
-              value={value.date}
-              onChange={(e) => {
-                set({ date: e.target.value })
-              }}
-            />
-          )}
-        </Field>
-        <Field label={intl.formatMessage(mm.from)} required error={errors.startsAt}>
-          {(p) => (
-            <Input
-              {...p}
-              type="time"
-              className="w-32"
-              value={value.from}
-              onChange={(e) => {
-                set({ from: e.target.value })
-              }}
-            />
-          )}
-        </Field>
-        <Field label={intl.formatMessage(mm.to)} required error={value.otherDay ? undefined : errors.endsAt}>
-          {(p) => (
-            <Input
-              {...p}
-              type="time"
-              className="w-32"
-              value={value.to}
-              onChange={(e) => {
-                set({ to: e.target.value })
-              }}
-            />
-          )}
-        </Field>
+        <form.AppField name="date" validators={{ onDynamic: filled }}>
+          {(field) => <field.DateField label={intl.formatMessage(mm.date)} required className="w-44" />}
+        </form.AppField>
+        <form.AppField name="from" validators={{ onDynamic: filled }}>
+          {(field) => <field.TextField label={intl.formatMessage(mm.from)} required type="time" className="w-32" />}
+        </form.AppField>
+        <form.AppField name="to" validators={{ onDynamic: filled }}>
+          {(field) => <field.TextField label={intl.formatMessage(mm.to)} required type="time" className="w-32" />}
+        </form.AppField>
       </div>
-      <label className="flex min-h-11 items-center gap-3 text-sm">
-        <Checkbox
-          className="size-5"
-          checked={value.otherDay}
-          onChange={(e) => {
-            set({ otherDay: e.target.checked, endDate: e.target.checked ? value.endDate || value.date : '' })
-          }}
-        />
-        {intl.formatMessage(mm.otherDay)}
-      </label>
-      {value.otherDay ? (
-        <Field label={intl.formatMessage(mm.endDate)} required error={errors.endDate ?? errors.endsAt}>
-          {(p) => (
-            <Input
-              {...p}
-              type="date"
-              className="w-44"
-              value={value.endDate}
-              onChange={(e) => {
-                set({ endDate: e.target.value })
-              }}
-            />
-          )}
-        </Field>
-      ) : null}
-      <Field
-        label={intl.formatMessage(mm.timeZone)}
-        hint={
-          mine
-            ? `${intl.formatMessage(mm.timeZoneHint)} ${intl.formatMessage(mmv.onYourClock, { times: mine })}`
-            : intl.formatMessage(mm.timeZoneHint)
-        }
-        error={errors.timeZone}
+      <form.AppField
+        name="otherDay"
+        listeners={{
+          onChange: ({ value, fieldApi }) => {
+            const { endDate, date } = fieldApi.form.state.values
+            fieldApi.form.setFieldValue('endDate', value ? endDate || date : '')
+          },
+        }}
       >
-        {(p) => (
-          <TimeZonePicker
-            id={p.id}
-            describedBy={p['aria-describedby']}
-            invalid={Boolean(p['aria-invalid'])}
-            value={value.zone}
-            onChange={(zone) => {
-              set({ zone })
-            }}
-          />
+        {(field) => <field.CheckboxField label={intl.formatMessage(mm.otherDay)} />}
+      </form.AppField>
+      {times.otherDay ? (
+        <form.AppField name="endDate" validators={{ onDynamic: filled }}>
+          {(field) => <field.DateField label={intl.formatMessage(mm.endDate)} required className="w-44" />}
+        </form.AppField>
+      ) : null}
+      <form.AppField name="zone">
+        {(field) => (
+          <field.CustomField
+            label={intl.formatMessage(mm.timeZone)}
+            hint={
+              mine
+                ? `${intl.formatMessage(mm.timeZoneHint)} ${intl.formatMessage(mmv.onYourClock, { times: mine })}`
+                : intl.formatMessage(mm.timeZoneHint)
+            }
+          >
+            {(p) => (
+              <TimeZonePicker
+                id={p.id}
+                describedBy={p['aria-describedby']}
+                invalid={Boolean(p['aria-invalid'])}
+                value={field.state.value}
+                onChange={(zone) => {
+                  field.handleChange(zone)
+                  field.handleBlur()
+                }}
+              />
+            )}
+          </field.CustomField>
         )}
-      </Field>
+      </form.AppField>
     </>
   )
 }
 
 /** In person, online or both; where; the join link (a plain https field) and the joining instructions. */
-export function PlaceFields({
-  value,
-  onChange,
-  errors,
-}: {
-  value: PlaceValue
-  onChange: (next: PlaceValue) => void
-  errors: Record<string, string>
-}) {
+export function PlaceFields({ form }: { form: MeetingForm }) {
   const intl = useIntl()
-  const set = (patch: Partial<PlaceValue>) => {
-    onChange({ ...value, ...patch })
-  }
+  const legendId = useId()
+  const mode = useSelector(form.store, (s) => s.values.mode)
   return (
     <>
-      <fieldset className="flex flex-col gap-1">
-        <legend className="mb-1 text-sm font-medium">{intl.formatMessage(mm.howLegend)}</legend>
-        <div className="flex flex-wrap gap-x-6">
-          {MODES.map((mode) => (
-            <label key={mode} className="flex min-h-11 items-center gap-3 text-sm">
-              <input
-                type="radio"
-                name="meeting-mode"
-                className="size-5 accent-primary"
-                checked={value.mode === mode}
-                onChange={() => {
-                  set({ mode })
-                }}
-              />
-              {intl.formatMessage(mode === 'HYBRID' ? mm.hybridChoice : mm[mode])}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      {value.mode !== 'ONLINE' ? (
-        <Field
-          label={intl.formatMessage(mm.location)}
-          hint={intl.formatMessage(mm.locationHint)}
-          required
-          error={errors.location}
-        >
-          {(p) => (
-            <Input
-              {...p}
-              maxLength={500}
-              value={value.location}
-              onChange={(e) => {
-                set({ location: e.target.value })
+      <form.AppField name="mode">
+        {(field) => (
+          <div className="flex flex-col gap-2">
+            <p id={legendId} className="text-sm font-medium">
+              {intl.formatMessage(mm.howLegend)}
+            </p>
+            <RadioGroup
+              aria-labelledby={legendId}
+              value={field.state.value}
+              onValueChange={(next) => {
+                field.handleChange(String(next) as PlaceValue['mode'])
               }}
+              className="flex flex-wrap gap-x-6 gap-y-3"
+            >
+              {MODES.map((m) => (
+                <Label key={m} className="font-normal">
+                  <RadioGroupItem value={m} />
+                  {intl.formatMessage(m === 'HYBRID' ? mm.hybridChoice : mm[m])}
+                </Label>
+              ))}
+            </RadioGroup>
+          </div>
+        )}
+      </form.AppField>
+      {mode !== 'ONLINE' ? (
+        <form.AppField name="location">
+          {(field) => (
+            <field.TextField
+              label={intl.formatMessage(mm.location)}
+              hint={intl.formatMessage(mm.locationHint)}
+              required
+              maxLength={500}
             />
           )}
-        </Field>
+        </form.AppField>
       ) : null}
-      {value.mode !== 'IN_PERSON' ? (
+      {mode !== 'IN_PERSON' ? (
         <>
-          <Field
-            label={intl.formatMessage(mm.joinUrl)}
-            hint={intl.formatMessage(mm.joinUrlHint)}
-            required
-            error={errors.joinUrl}
-          >
-            {(p) => (
-              <Input
-                {...p}
+          <form.AppField name="joinUrl">
+            {(field) => (
+              <field.TextField
+                label={intl.formatMessage(mm.joinUrl)}
+                hint={intl.formatMessage(mm.joinUrlHint)}
+                required
                 type="url"
                 inputMode="url"
                 dir="ltr"
                 placeholder="https://"
                 maxLength={2000}
-                value={value.joinUrl}
-                onChange={(e) => {
-                  set({ joinUrl: e.target.value })
-                }}
               />
             )}
-          </Field>
-          <Field
-            label={intl.formatMessage(mm.joinDetails)}
-            hint={intl.formatMessage(mm.joinDetailsHint)}
-            optionalLabel={intl.formatMessage(mm.optional)}
-            error={errors.joinDetails}
-          >
-            {(p) => (
-              <Textarea
-                {...p}
+          </form.AppField>
+          <form.AppField name="joinDetails">
+            {(field) => (
+              <field.TextareaField
+                label={intl.formatMessage(mm.joinDetails)}
+                hint={intl.formatMessage(mm.joinDetailsHint)}
+                optionalLabel={intl.formatMessage(mm.optional)}
                 rows={2}
                 maxLength={1000}
-                value={value.joinDetails}
-                onChange={(e) => {
-                  set({ joinDetails: e.target.value })
-                }}
               />
             )}
-          </Field>
+          </form.AppField>
         </>
       ) : null}
     </>
@@ -225,67 +169,52 @@ export function PlaceFields({
 }
 
 /** Ordinary or special. */
-export function KindField({
-  value,
-  onChange,
-}: {
-  value: MeetingResponse['kind']
-  onChange: (kind: MeetingResponse['kind']) => void
-}) {
+export function KindField({ form }: { form: MeetingForm }) {
   const intl = useIntl()
+  const legendId = useId()
   return (
-    <fieldset className="flex flex-col gap-1">
-      <legend className="mb-1 text-sm font-medium">{intl.formatMessage(mm.kindLegend)}</legend>
-      <div className="flex flex-wrap gap-x-6">
-        {(['ORDINARY', 'SPECIAL'] as const).map((kind) => (
-          <label key={kind} className="flex min-h-11 items-center gap-3 text-sm">
-            <input
-              type="radio"
-              name="meeting-kind"
-              className="size-5 accent-primary"
-              checked={value === kind}
-              onChange={() => {
-                onChange(kind)
-              }}
-            />
-            {intl.formatMessage(mm[kind])}
-          </label>
-        ))}
-      </div>
-    </fieldset>
+    <form.AppField name="kind">
+      {(field) => (
+        <div className="flex flex-col gap-2">
+          <p id={legendId} className="text-sm font-medium">
+            {intl.formatMessage(mm.kindLegend)}
+          </p>
+          <RadioGroup
+            aria-labelledby={legendId}
+            value={field.state.value}
+            onValueChange={(next) => {
+              field.handleChange(String(next) as MeetingResponse['kind'])
+            }}
+            className="flex flex-wrap gap-x-6 gap-y-3"
+          >
+            {(['ORDINARY', 'SPECIAL'] as const).map((kind) => (
+              <Label key={kind} className="font-normal">
+                <RadioGroupItem value={kind} />
+                {intl.formatMessage(mm[kind])}
+              </Label>
+            ))}
+          </RadioGroup>
+        </div>
+      )}
+    </form.AppField>
   )
 }
 
 /** The optional title. */
-export function TitleField({
-  value,
-  onChange,
-  error,
-}: {
-  value: string
-  onChange: (title: string) => void
-  error?: string
-}) {
+export function TitleField({ form }: { form: MeetingForm }) {
   const intl = useIntl()
   const terms = useTerms()
   return (
-    <Field
-      label={intl.formatMessage(mm.title)}
-      hint={intl.formatMessage(mmt.titleHint, terms)}
-      optionalLabel={intl.formatMessage(mm.optional)}
-      error={error}
-    >
-      {(p) => (
-        <Input
-          {...p}
+    <form.AppField name="title">
+      {(field) => (
+        <field.TextField
+          label={intl.formatMessage(mm.title)}
+          hint={intl.formatMessage(mmt.titleHint, terms)}
+          optionalLabel={intl.formatMessage(mm.optional)}
           maxLength={200}
-          value={value}
-          onChange={(e) => {
-            onChange(e.target.value)
-          }}
         />
       )}
-    </Field>
+    </form.AppField>
   )
 }
 
@@ -295,17 +224,13 @@ export function TitleField({
  * an empty choice (a new meeting).
  */
 export function ClassificationField({
-  value,
-  onChange,
+  form,
   floorId,
   withDefault = false,
-  error,
 }: {
-  value: string
-  onChange: (id: string) => void
+  form: MeetingForm
   floorId?: string | null
   withDefault?: boolean
-  error?: string
 }) {
   const intl = useIntl()
   const terms = useTerms()
@@ -313,37 +238,117 @@ export function ClassificationField({
   const floor = levels.data?.find((l) => l.id === floorId)
   const choices = (levels.data ?? []).filter((l) => !floor || l.rank >= floor.rank).sort((a, b) => a.rank - b.rank)
   return (
-    <Field
-      label={intl.formatMessage(mm.classification)}
-      hint={intl.formatMessage(mmt.classificationHint, terms)}
-      error={error}
-    >
-      {(p) => (
-        <Select
-          {...p}
-          className="w-72"
-          value={value}
-          onChange={(e) => {
-            onChange(e.target.value)
-          }}
+    <form.AppField name="classificationId">
+      {(field) => (
+        <field.CustomField
+          label={intl.formatMessage(mm.classification)}
+          hint={intl.formatMessage(mmt.classificationHint, terms)}
         >
-          {withDefault ? (
-            <option value="">
-              {floor
-                ? intl.formatMessage(mmv.withDetail, {
-                    label: intl.formatMessage(mmt.committeeLevel, terms),
-                    detail: floor.name,
-                  })
-                : intl.formatMessage(mmt.committeeLevel, terms)}
-            </option>
-          ) : null}
-          {choices.map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.name}
-            </option>
-          ))}
-        </Select>
+          {(p) => (
+            // The organisation's own levels: a Combobox (redesign E02 T3, design §5). Its "" choice is the committee's
+            // level, so the value goes in as it is (the kit's ComboboxField takes "" for none).
+            <ComboboxSelect
+              {...p}
+              className="w-72"
+              value={field.state.value}
+              onValueChange={(next) => {
+                field.handleChange(next ?? '')
+                field.handleBlur()
+              }}
+              options={[
+                ...(withDefault
+                  ? [
+                      {
+                        value: '',
+                        label: floor
+                          ? intl.formatMessage(mmv.withDetail, {
+                              label: intl.formatMessage(mmt.committeeLevel, terms),
+                              detail: floor.name,
+                            })
+                          : intl.formatMessage(mmt.committeeLevel, terms),
+                      },
+                    ]
+                  : []),
+                ...choices.map((l) => ({ value: l.id, label: l.name })),
+              ]}
+              searchLabel={intl.formatMessage(mm.searchClassifications)}
+              emptyText={intl.formatMessage(mm.noClassifications)}
+            />
+          )}
+        </field.CustomField>
       )}
-    </Field>
+    </form.AppField>
+  )
+}
+
+/** The reason for rescheduling or cancelling; with [needed], "Give a reason." while it is empty. */
+export function ReasonField({ form, hint, needed }: { form: MeetingForm; hint: string; needed: boolean }) {
+  const intl = useIntl()
+  return (
+    <form.AppField
+      name="reason"
+      validators={{
+        onDynamic: ({ value }) => (needed && !value.trim() ? intl.formatMessage(mm.REASON_REQUIRED) : undefined),
+      }}
+    >
+      {(field) => (
+        <field.TextareaField label={intl.formatMessage(mm.reason)} hint={hint} required rows={2} maxLength={500} />
+      )}
+    </form.AppField>
+  )
+}
+
+/** Guests for the whole meeting, chosen one by one in the directory; they are added once the meeting exists. */
+export function GuestsField({ form }: { form: MeetingForm }) {
+  const intl = useIntl()
+  const guestsId = useId()
+  // A fresh picker after each choice, so it is empty for the next guest.
+  const [pickerKey, setPickerKey] = useState(0)
+  return (
+    <form.AppField name="guests">
+      {(field) => (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={guestsId} className="flex gap-1 text-sm font-medium">
+            {intl.formatMessage(mm.guests)}
+            <span className="font-normal text-muted-foreground">{intl.formatMessage(mm.optional)}</span>
+          </label>
+          <PeoplePicker
+            key={pickerKey}
+            id={guestsId}
+            kind="user"
+            describedBy={`${guestsId}-hint`}
+            onChange={(picked) => {
+              if (!picked) return
+              const guests = field.state.value
+              if (!guests.some((g) => g.id === picked.id)) field.handleChange([...guests, picked])
+              setPickerKey((k) => k + 1)
+            }}
+          />
+          <p id={`${guestsId}-hint`} className="text-xs text-muted-foreground">
+            {intl.formatMessage(mm.guestsHint)}
+          </p>
+          {field.state.value.length ? (
+            <ul aria-label={intl.formatMessage(mm.guests)} className="flex flex-wrap gap-2">
+              {field.state.value.map((g) => (
+                <li key={g.id} className="flex items-center gap-1 rounded-full border bg-muted ps-3 text-sm">
+                  {g.label}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label={intl.formatMessage(mmv.removeGuest, { name: g.label })}
+                    onClick={() => {
+                      field.handleChange(field.state.value.filter((x) => x.id !== g.id))
+                    }}
+                  >
+                    <X aria-hidden="true" />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      )}
+    </form.AppField>
   )
 }

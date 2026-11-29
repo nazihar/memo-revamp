@@ -14,7 +14,12 @@ import type {
 import { isProblem } from '@/api/http'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input, Select, Textarea } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { DatePicker } from '@/components/ui/date-picker'
+import { Input } from '@/components/ui/input'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/toast-context'
 import { localTime } from '@/features/meetings/attendance/words'
 import { NotQuorateNotice, QuorumOverrideDialog } from '@/features/meetings/attendance/QuorumOverrideDialog'
@@ -44,7 +49,10 @@ const MAX_REASON = 500
 const MAX_DISSENT_REASON = 1000
 
 type Named = 'DISSENT' | 'ABSTAIN'
-type DeferMode = 'next' | 'date' | 'meeting'
+/** The per-person choice that names nobody: they agreed (a radio needs a value of its own). */
+const AGREED = 'AGREED'
+const DEFER_MODES = ['next', 'date', 'meeting'] as const
+type DeferMode = (typeof DEFER_MODES)[number]
 
 interface Draft {
   outcome: OutcomeKind | undefined
@@ -297,7 +305,11 @@ export function DecisionForm({
 
   const focusFirstError = () => {
     requestAnimationFrame(() => {
-      formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-error="true"] input')?.focus()
+      formRef.current
+        ?.querySelector<HTMLElement>(
+          ':is([aria-invalid="true"], [data-error="true"] :is(input, [role="radio"], [role="combobox"])):not([aria-hidden="true"])',
+        )
+        ?.focus()
     })
   }
 
@@ -378,32 +390,34 @@ export function DecisionForm({
           {correcting ? intl.formatMessage(dmv.correctTitle, { item: name }) : intl.formatMessage(dm.decision)}
         </h3>
         <fieldset className="flex flex-col gap-2" aria-describedby={released ? `${formId}-released` : undefined}>
-          <legend className="mb-1 text-base font-semibold">{intl.formatMessage(dm.decision)}</legend>
-          <div className="grid gap-2 sm:grid-cols-2" data-error={errors.outcome ? 'true' : undefined}>
+          <legend id={`${formId}-outcome`} className="mb-1 text-base font-semibold">
+            {intl.formatMessage(dm.decision)}
+          </legend>
+          <RadioGroup
+            aria-labelledby={`${formId}-outcome`}
+            className="grid gap-2 sm:grid-cols-2"
+            data-error={errors.outcome ? 'true' : undefined}
+            value={draft.outcome ?? null}
+            disabled={released}
+            onValueChange={(value) => {
+              const next = outcomes.find((o) => o.kind === value)
+              if (next) set({ outcome: next.kind })
+            }}
+          >
             {outcomes.map((o) => (
               <label
                 key={o.kind}
                 className={cn(
-                  'flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3 py-2 text-base',
+                  'flex cursor-pointer items-center gap-3 rounded-md border px-3 py-2.5 text-base',
                   draft.outcome === o.kind && 'border-primary bg-primary/5 font-semibold',
                   released && 'cursor-not-allowed opacity-70',
                 )}
               >
-                <input
-                  type="radio"
-                  name={`${formId}-outcome`}
-                  className="size-5 shrink-0 accent-primary"
-                  checked={draft.outcome === o.kind}
-                  disabled={released}
-                  aria-invalid={errors.outcome ? true : undefined}
-                  onChange={() => {
-                    set({ outcome: o.kind })
-                  }}
-                />
+                <RadioGroupItem value={o.kind} aria-invalid={errors.outcome ? true : undefined} />
                 {o.label}
               </label>
             ))}
-          </div>
+          </RadioGroup>
           {errors.outcome ? <p className="text-sm text-destructive">{errors.outcome}</p> : null}
           {released ? (
             <p id={`${formId}-released`} className="rounded-md bg-muted/50 p-3 text-base">
@@ -451,13 +465,11 @@ export function DecisionForm({
             className="max-w-xs"
           >
             {(p) => (
-              <Input
+              <DatePicker
                 {...p}
-                type="date"
-                className="min-h-11"
                 value={draft.validUntil}
-                onChange={(e) => {
-                  set({ validUntil: e.target.value })
+                onChange={(value) => {
+                  set({ validUntil: value })
                 }}
               />
             )}
@@ -466,31 +478,34 @@ export function DecisionForm({
 
         {draft.outcome === 'DEFERRED' ? (
           <fieldset className="flex flex-col gap-2" data-error={errors.deferTo ? 'true' : undefined}>
-            <legend className="mb-1 text-sm font-medium">{intl.formatMessage(dm.deferTo)}</legend>
-            {(['next', 'date', 'meeting'] as const).map((mode) => (
-              <label key={mode} className="flex min-h-11 cursor-pointer items-center gap-3 text-base">
-                <input
-                  type="radio"
-                  name={`${formId}-defer`}
-                  className="size-5 accent-primary"
-                  checked={draft.deferMode === mode}
-                  onChange={() => {
-                    set({ deferMode: mode })
-                  }}
-                />
-                {intl.formatMessage(mode === 'next' ? dm.deferNext : mode === 'date' ? dm.deferDate : dm.deferMeeting)}
-              </label>
-            ))}
+            <legend id={`${formId}-defer`} className="mb-1 text-sm font-medium">
+              {intl.formatMessage(dm.deferTo)}
+            </legend>
+            <RadioGroup
+              aria-labelledby={`${formId}-defer`}
+              value={draft.deferMode}
+              onValueChange={(value) => {
+                const mode = DEFER_MODES.find((m) => m === value)
+                if (mode) set({ deferMode: mode })
+              }}
+            >
+              {DEFER_MODES.map((mode) => (
+                <label key={mode} className="flex cursor-pointer items-center gap-3 py-1 text-base">
+                  <RadioGroupItem value={mode} />
+                  {intl.formatMessage(
+                    mode === 'next' ? dm.deferNext : mode === 'date' ? dm.deferDate : dm.deferMeeting,
+                  )}
+                </label>
+              ))}
+            </RadioGroup>
             {draft.deferMode === 'date' ? (
               <Field label={intl.formatMessage(dm.deferDateLabel)} error={errors.deferTo} required className="max-w-xs">
                 {(p) => (
-                  <Input
+                  <DatePicker
                     {...p}
-                    type="date"
-                    className="min-h-11"
                     value={draft.deferDate}
-                    onChange={(e) => {
-                      set({ deferDate: e.target.value })
+                    onChange={(value) => {
+                      set({ deferDate: value })
                     }}
                   />
                 )}
@@ -500,23 +515,22 @@ export function DecisionForm({
               laterMeetings.length ? (
                 <Field label={intl.formatMessage(dm.deferMeetingLabel)} error={errors.deferTo} required>
                   {(p) => (
-                    <Select
+                    <ComboboxSelect
                       {...p}
-                      className="min-h-11"
-                      value={draft.deferMeetingId}
-                      onChange={(e) => {
-                        set({ deferMeetingId: e.target.value })
+                      value={draft.deferMeetingId || null}
+                      onValueChange={(next) => {
+                        set({ deferMeetingId: next ?? '' })
                       }}
-                    >
-                      <option value="">{intl.formatMessage(dm.chooseCommittee)}</option>
-                      {laterMeetings.map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {[m.label, intl.formatDate(m.startsAt, { dateStyle: 'long', timeZone: m.timeZone })]
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </option>
-                      ))}
-                    </Select>
+                      placeholder={intl.formatMessage(dm.chooseCommittee)}
+                      options={laterMeetings.map((m) => ({
+                        value: m.id,
+                        label: [m.label, intl.formatDate(m.startsAt, { dateStyle: 'long', timeZone: m.timeZone })]
+                          .filter(Boolean)
+                          .join(' · '),
+                      }))}
+                      searchLabel={intl.formatMessage(dm.searchMeetings)}
+                      emptyText={intl.formatMessage(dm.noMeetingsFound)}
+                    />
                   )}
                 </Field>
               ) : (
@@ -534,21 +548,17 @@ export function DecisionForm({
             {otherForums.length || forums.isPending ? (
               <Field label={intl.formatMessage(dmt.referTo, terms)} error={errors.referToForumId} required>
                 {(p) => (
-                  <Select
+                  <ComboboxSelect
                     {...p}
-                    className="min-h-11"
-                    value={draft.referToForumId}
-                    onChange={(e) => {
-                      set({ referToForumId: e.target.value })
+                    value={draft.referToForumId || null}
+                    onValueChange={(next) => {
+                      set({ referToForumId: next ?? '' })
                     }}
-                  >
-                    <option value="">{intl.formatMessage(dm.chooseCommittee)}</option>
-                    {otherForums.map((f) => (
-                      <option key={f.id} value={f.id}>
-                        {f.name}
-                      </option>
-                    ))}
-                  </Select>
+                    placeholder={intl.formatMessage(dm.chooseCommittee)}
+                    options={otherForums.map((f) => ({ value: f.id, label: f.name }))}
+                    searchLabel={intl.formatMessage(dmt.searchCommittees, terms)}
+                    emptyText={intl.formatMessage(dmt.noCommitteesFound, terms)}
+                  />
                 )}
               </Field>
             ) : (
@@ -579,25 +589,26 @@ export function DecisionForm({
             error={errors.ratifiesDecisionId}
           >
             {(p) => (
-              <Select
+              <ComboboxSelect
                 {...p}
-                className="min-h-11"
                 value={draft.ratifiesDecisionId}
-                onChange={(e) => {
-                  set({ ratifiesDecisionId: e.target.value })
+                onValueChange={(next) => {
+                  set({ ratifiesDecisionId: next ?? '' })
                 }}
-              >
-                <option value="">{intl.formatMessage(dm.ratifiesNone)}</option>
-                {others.map((r) => (
-                  <option key={r.decisionId} value={r.decisionId}>
-                    {intl.formatMessage(dmv.ratifiesItem, {
+                options={[
+                  { value: '', label: intl.formatMessage(dm.ratifiesNone) },
+                  ...others.map((r) => ({
+                    value: r.decisionId,
+                    label: intl.formatMessage(dmv.ratifiesItem, {
                       meeting: r.meetingLabel ?? '',
                       item: r.itemNumber ?? '',
                       outcome: r.outcomeLabel,
-                    })}
-                  </option>
-                ))}
-              </Select>
+                    }),
+                  })),
+                ]}
+                searchLabel={intl.formatMessage(dm.searchDecisions)}
+                emptyText={intl.formatMessage(dm.noDecisionsFound)}
+              />
             )}
           </Field>
         ) : null}
@@ -613,7 +624,6 @@ export function DecisionForm({
               <Input
                 {...p}
                 type="time"
-                className="min-h-11"
                 value={draft.time}
                 onChange={(e) => {
                   set({ time: e.target.value })
@@ -645,7 +655,7 @@ export function DecisionForm({
                     <Input
                       {...p}
                       inputMode="numeric"
-                      className="min-h-11 text-base tabular-nums"
+                      className="text-base tabular-nums"
                       aria-invalid={errors.votes ? true : undefined}
                       value={draft[key]}
                       onChange={(e) => {
@@ -708,12 +718,11 @@ export function DecisionForm({
               )}
             </Field>
             {decision.drifted ? (
-              <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base">
+              <label className="flex cursor-pointer items-center gap-3 text-base">
                 <Checkbox
-                  className="size-5"
                   checked={draft.recheck}
-                  onChange={(e) => {
-                    set({ recheck: e.target.checked })
+                  onCheckedChange={(checked) => {
+                    set({ recheck: checked })
                   }}
                 />
                 {intl.formatMessage(dm.recheck)}
@@ -743,7 +752,7 @@ export function DecisionForm({
 
         <div className="flex flex-wrap justify-end gap-2">
           {onCancel ? (
-            <Button type="button" variant="outline" className="min-h-11 text-base" onClick={onCancel}>
+            <Button type="button" variant="outline" size="room" onClick={onCancel}>
               {intl.formatMessage(dm.cancel)}
             </Button>
           ) : null}
@@ -751,7 +760,7 @@ export function DecisionForm({
             quorumOverride !== 'NEVER' ? (
               <Button
                 type="button"
-                className="min-h-11 text-base"
+                size="room"
                 disabled={busy}
                 onClick={() => {
                   const local = validate()
@@ -768,7 +777,7 @@ export function DecisionForm({
               </Button>
             ) : null
           ) : (
-            <Button type="submit" className="min-h-11 text-base" disabled={busy}>
+            <Button type="submit" size="room" disabled={busy}>
               {intl.formatMessage(correcting ? dm.correctSubmit : dm.record)}
             </Button>
           )}
@@ -803,11 +812,13 @@ function Disclosure({
   const id = useId()
   return (
     <div className="flex flex-col gap-2 rounded-md border">
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="room"
         aria-expanded={open}
         aria-controls={id}
-        className="flex min-h-11 items-center gap-2 px-3 text-start text-base font-medium"
+        className="h-auto justify-start whitespace-normal px-3 text-start font-medium"
         onClick={onToggle}
       >
         <ChevronDown
@@ -815,7 +826,7 @@ function Disclosure({
           className={cn('size-5 transition-transform', !open && '-rotate-90 rtl:rotate-90')}
         />
         {label}
-      </button>
+      </Button>
       <div id={id} hidden={!open} className="px-3 pb-3">
         {children}
       </div>
@@ -856,7 +867,7 @@ function Conditions({
               aria-label={intl.formatMessage(dmv.conditionLabel, { number: i + 1 })}
               aria-invalid={error && !conditions.some((x) => x.trim()) ? true : undefined}
               maxLength={MAX_CONDITION}
-              className="min-h-11 flex-1 text-base"
+              className="flex-1 text-base"
               value={c}
               onChange={(e) => {
                 onChange(conditions.map((x, j) => (j === i ? e.target.value : x)))
@@ -879,7 +890,7 @@ function Conditions({
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
       {conditions.length < MAX_CONDITIONS ? (
         <div>
-          <Button type="button" variant="outline" className="min-h-11 text-base" onClick={add}>
+          <Button type="button" variant="outline" size="room" onClick={add}>
             <Plus aria-hidden="true" />
             {intl.formatMessage(dm.addCondition)}
           </Button>
@@ -932,30 +943,31 @@ function People({
           return (
             <li key={p.id} className="flex flex-col gap-2 py-2" data-error={error ? 'true' : undefined}>
               <fieldset>
-                <legend className="text-base font-medium">{p.name}</legend>
-                <div className="flex flex-wrap gap-x-4">
+                <legend id={`${formId}-person-${p.id}`} className="text-base font-medium">
+                  {p.name}
+                </legend>
+                <RadioGroup
+                  aria-labelledby={`${formId}-person-${p.id}`}
+                  className="flex flex-wrap gap-x-4 gap-y-1 pt-1"
+                  value={mine?.kind ?? AGREED}
+                  onValueChange={(value) => {
+                    const kind = String(value)
+                    choose(p.id, kind === 'DISSENT' || kind === 'ABSTAIN' ? kind : undefined)
+                  }}
+                >
                   {(
                     [
-                      [undefined, dm.agreed],
+                      [AGREED, dm.agreed],
                       ['DISSENT', dm.dissented],
                       ['ABSTAIN', dm.abstained],
                     ] as const
                   ).map(([kind, label]) => (
-                    <label key={kind ?? 'none'} className="flex min-h-11 cursor-pointer items-center gap-2 text-base">
-                      <input
-                        type="radio"
-                        name={`${formId}-person-${p.id}`}
-                        className="size-5 accent-primary"
-                        checked={mine?.kind === kind}
-                        aria-invalid={error ? true : undefined}
-                        onChange={() => {
-                          choose(p.id, kind)
-                        }}
-                      />
+                    <label key={kind} className="flex cursor-pointer items-center gap-2 py-1 text-base">
+                      <RadioGroupItem value={kind} aria-invalid={error ? true : undefined} />
                       {intl.formatMessage(label)}
                     </label>
                   ))}
-                </div>
+                </RadioGroup>
               </fieldset>
               {error ? <p className="text-sm text-destructive">{error}</p> : null}
               {mine?.kind === 'DISSENT' ? (
@@ -965,7 +977,7 @@ function People({
                       {...f}
                       dir="auto"
                       maxLength={MAX_DISSENT_REASON}
-                      className="min-h-11 text-base"
+                      className="text-base"
                       value={mine.reason}
                       onChange={(e) => {
                         onChange({ ...named, [p.id]: { kind: 'DISSENT', reason: e.target.value } })

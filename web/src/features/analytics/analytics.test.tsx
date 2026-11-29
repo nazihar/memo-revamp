@@ -346,13 +346,15 @@ describe('committee analytics overview (flow AU)', () => {
     const queries = summaryHandler()
     const { router } = renderRoute('/analytics/committees')
     const committee = await screen.findByRole('combobox', { name: 'Committee' }, { timeout: 5000 })
-    await user.selectOptions(committee, 'Management Credit Committee')
+    await user.click(committee)
+    await user.click(await screen.findByRole('option', { name: 'Management Credit Committee' }))
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ committee: MCC })
     })
     expect(screen.queryByRole('figure', { name: 'Board Risk Committee' })).not.toBeInTheDocument()
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Period' }), 'Last 2 years')
+    await user.click(screen.getByRole('combobox', { name: 'Period' }))
+    await user.click(await screen.findByRole('option', { name: 'Last 2 years' }))
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ period: '2y', committee: MCC })
     })
@@ -361,7 +363,8 @@ describe('committee analytics overview (flow AU)', () => {
       expect([queries.at(-1)?.get('from'), queries.at(-1)?.get('to')]).toEqual([range.from, range.to])
     })
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Period' }), 'Choose dates')
+    await user.click(screen.getByRole('combobox', { name: 'Period' }))
+    await user.click(await screen.findByRole('option', { name: 'Choose dates' }))
     await user.type(screen.getByLabelText('From'), '2026-01-01')
     await user.type(screen.getByLabelText('To'), '2026-12-31')
     await user.click(screen.getByRole('button', { name: 'Show' }))

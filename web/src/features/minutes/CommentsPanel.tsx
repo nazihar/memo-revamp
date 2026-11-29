@@ -6,7 +6,7 @@ import { respondToMinutesComment } from '@/api/generated/sdk.gen'
 import type { MinutesCommentResponse } from '@/api/generated/types.gen'
 import { LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/input'
 import { useMinutesWrite } from './data'
 import { mn, mnv } from './messages'
 import { moment, refusal, type Minutes } from './words'
@@ -123,7 +123,6 @@ function Suggestion({
             <Input
               id={noteId}
               maxLength={MAX_NOTE}
-              className="min-h-11"
               value={note}
               onChange={(e) => {
                 setNote(e.target.value)
@@ -132,7 +131,7 @@ function Suggestion({
           </div>
           <Button
             variant="outline"
-            className="min-h-11"
+            size="room"
             disabled={busy}
             aria-label={intl.formatMessage(mnv.respondNamed, {
               action: intl.formatMessage(mn.adopt),
@@ -145,7 +144,7 @@ function Suggestion({
           </Button>
           <Button
             variant="outline"
-            className="min-h-11"
+            size="room"
             disabled={busy}
             aria-label={intl.formatMessage(mnv.respondNamed, {
               action: intl.formatMessage(mn.notAdopt),

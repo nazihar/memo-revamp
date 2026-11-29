@@ -21,6 +21,7 @@ import { usePhone } from '@/lib/use-media-query'
 const SheetClose = createContext<(() => void) | null>(null)
 
 export function ResponsiveMenu({
+  id,
   label,
   size = 'icon-sm',
   disabled,
@@ -28,6 +29,8 @@ export function ResponsiveMenu({
   className,
   children,
 }: {
+  /** The trigger's id, for pages that put focus back on a row's menu by id (the agenda builder). */
+  id?: string
   /** "Actions for Managing Director": the trigger's accessible name and the phone sheet's title. */
   label: string
   /** The trigger's size: 28 px in tables (Rules §4), 44 px on touch screens either way. */
@@ -42,7 +45,11 @@ export function ResponsiveMenu({
   const intl = useIntl()
   const phone = usePhone()
   const [open, setOpen] = useState(false)
-  const trigger = <Button variant="ghost" size={size} disabled={disabled} aria-label={label} />
+  // An `id` only when given: an explicit undefined would replace the id Base UI gives its trigger, and focus would no
+  // longer go back to it when the menu closes.
+  const trigger = (
+    <Button {...(id === undefined ? {} : { id })} variant="ghost" size={size} disabled={disabled} aria-label={label} />
+  )
   const dots = <Ellipsis aria-hidden="true" />
 
   if (phone) {

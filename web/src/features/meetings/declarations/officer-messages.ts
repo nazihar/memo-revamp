@@ -80,6 +80,10 @@ export const om = defineMessages({
   },
   item: { id: 'declarations.record.item', defaultMessage: 'Item' },
   chooseItem: { id: 'declarations.record.chooseItem', defaultMessage: 'Choose the item' },
+  searchMembers: { id: 'declarations.record.searchMembers', defaultMessage: 'Search members' },
+  noMembers: { id: 'declarations.record.noMembers', defaultMessage: 'Nobody found.' },
+  searchItems: { id: 'declarations.record.searchItems', defaultMessage: 'Search items' },
+  noItems: { id: 'declarations.record.noItems', defaultMessage: 'No items found.' },
   itemRequired: { id: 'declarations.record.itemRequired', defaultMessage: 'Please choose the item.' },
   theirInterest: { id: 'declarations.record.nature', defaultMessage: 'Their interest' },
   theirInterestRequired: {

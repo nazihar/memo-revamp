@@ -7,10 +7,12 @@ import { getForumActionsInfiniteOptions, listForumMeetingsOptions } from '@/api/
 import { askForActionUpdates, exportForumActions } from '@/api/generated/sdk.gen'
 import type { ActionSummary, ForumResponse, GetForumActionsData } from '@/api/generated/types.gen'
 import { isProblem, PROBLEM, type Problem } from '@/api/http'
+import { DataTable, type DataTableColumn, type ShowMoreState } from '@/components/page/DataTable'
 import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
-import { TableScroll } from '@/components/page/TableScroll'
 import { Button } from '@/components/ui/button'
-import { Input, Select } from '@/components/ui/form-controls'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { Input } from '@/components/ui/input'
+import { SimpleSelect } from '@/components/ui/select'
 import { useToast } from '@/components/ui/toast-context'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { useTerms } from '@/features/terms/terms'
@@ -192,7 +194,6 @@ export function Tracker({ forum }: { forum: ForumResponse }) {
         <div className="flex flex-wrap gap-2">
           {can.raise ? (
             <Button
-              className="min-h-11"
               onClick={() => {
                 setCreating(true)
               }}
@@ -202,7 +203,7 @@ export function Tracker({ forum }: { forum: ForumResponse }) {
             </Button>
           ) : null}
           {can.export ? (
-            <Button variant="outline" className="min-h-11" disabled={exporting} onClick={() => void download()}>
+            <Button variant="outline" disabled={exporting} onClick={() => void download()}>
               <Download aria-hidden="true" />
               {intl.formatMessage(ao.export)}
             </Button>
@@ -214,57 +215,47 @@ export function Tracker({ forum }: { forum: ForumResponse }) {
         <legend className="sr-only">{intl.formatMessage(ao.filters)}</legend>
         <Labelled label={intl.formatMessage(ao.filterStatus)}>
           {(id) => (
-            <Select
+            <SimpleSelect
               id={id}
-              className="min-h-11"
               value={status}
-              onChange={(e) => {
-                setStatus(e.target.value as StatusFilter)
-              }}
-            >
-              {(Object.keys(STATUSES) as StatusFilter[]).map((s) => (
-                <option key={s} value={s}>
-                  {intl.formatMessage(ao[`status${s}`])}
-                </option>
-              ))}
-            </Select>
+              onValueChange={setStatus}
+              options={(Object.keys(STATUSES) as StatusFilter[]).map((s) => ({
+                value: s,
+                label: intl.formatMessage(ao[`status${s}`]),
+              }))}
+            />
           )}
         </Labelled>
         <Labelled label={intl.formatMessage(ao.filterColour)}>
           {(id) => (
-            <Select
+            <SimpleSelect
               id={id}
-              className="min-h-11"
               value={colour}
-              onChange={(e) => {
-                setColour(e.target.value as ColourFilter)
-              }}
-            >
-              {COLOURS.map((c) => (
-                <option key={c} value={c}>
-                  {intl.formatMessage(
-                    c === 'ALL' ? ao.colourALL : c === 'OVERDUE' ? ao.colourOVERDUE : ao[`colourFilter${c}`],
-                  )}
-                </option>
-              ))}
-            </Select>
+              onValueChange={setColour}
+              options={COLOURS.map((c) => ({
+                value: c,
+                label: intl.formatMessage(
+                  c === 'ALL' ? ao.colourALL : c === 'OVERDUE' ? ao.colourOVERDUE : ao[`colourFilter${c}`],
+                ),
+              }))}
+            />
           )}
         </Labelled>
         <Labelled label={intl.formatMessage(ao.filterOwner)}>
           {(id) => (
-            <Select
+            <SimpleSelect<OwnerFilter>
               id={id}
-              className="min-h-11"
               value={ownerKind}
-              onChange={(e) => {
-                setOwnerKind(e.target.value as OwnerFilter)
+              onValueChange={(next) => {
+                setOwnerKind(next)
                 setOwner(undefined)
               }}
-            >
-              <option value="ANYONE">{intl.formatMessage(ao.ownerANYONE)}</option>
-              <option value="PERSON">{intl.formatMessage(ao.ownerPerson)}</option>
-              <option value="POSITION">{intl.formatMessage(ao.ownerPosition)}</option>
-            </Select>
+              options={[
+                { value: 'ANYONE', label: intl.formatMessage(ao.ownerANYONE) },
+                { value: 'PERSON', label: intl.formatMessage(ao.ownerPerson) },
+                { value: 'POSITION', label: intl.formatMessage(ao.ownerPosition) },
+              ]}
+            />
           )}
         </Labelled>
         {ownerKind !== 'ANYONE' ? (
@@ -282,21 +273,27 @@ export function Tracker({ forum }: { forum: ForumResponse }) {
         ) : null}
         <Labelled label={intl.formatMessage(ao.filterMeeting)}>
           {(id) => (
-            <Select
+            // The committee's meetings, a growing list: a Combobox (redesign E02 T6c, design §5).
+            <ComboboxSelect
               id={id}
-              className="min-h-11"
+              className="w-56"
               value={meetingId}
-              onChange={(e) => {
-                setMeetingId(e.target.value)
+              onValueChange={(next) => {
+                setMeetingId(next ?? '')
               }}
-            >
-              <option value="">{intl.formatMessage(ao.meetingANY)}</option>
-              {(meetings.data?.items ?? []).map((mt) => (
-                <option key={mt.id} value={mt.id}>
-                  {mt.label ?? mt.title ?? intl.formatDate(mt.startsAt, { dateStyle: 'medium', timeZone: mt.timeZone })}
-                </option>
-              ))}
-            </Select>
+              options={[
+                { value: '', label: intl.formatMessage(ao.meetingANY) },
+                ...(meetings.data?.items ?? []).map((mt) => ({
+                  value: mt.id,
+                  label:
+                    mt.label ??
+                    mt.title ??
+                    intl.formatDate(mt.startsAt, { dateStyle: 'medium', timeZone: mt.timeZone }),
+                })),
+              ]}
+              searchLabel={intl.formatMessage(ao.meetingSearch)}
+              emptyText={intl.formatMessage(ao.meetingNoneFound)}
+            />
           )}
         </Labelled>
         <Labelled label={intl.formatMessage(ao.search)} className="w-56">
@@ -305,7 +302,6 @@ export function Tracker({ forum }: { forum: ForumResponse }) {
               id={id}
               type="search"
               maxLength={200}
-              className="min-h-11"
               value={text}
               onChange={(e) => {
                 setText(e.target.value)
@@ -315,20 +311,12 @@ export function Tracker({ forum }: { forum: ForumResponse }) {
         </Labelled>
         <Labelled label={intl.formatMessage(ao.sort)}>
           {(id) => (
-            <Select
+            <SimpleSelect
               id={id}
-              className="min-h-11"
               value={sort}
-              onChange={(e) => {
-                setSort(e.target.value as NonNullable<Query['sort']>)
-              }}
-            >
-              {SORTS.map((s) => (
-                <option key={s} value={s}>
-                  {intl.formatMessage(ao[`sort${s}`])}
-                </option>
-              ))}
-            </Select>
+              onValueChange={setSort}
+              options={SORTS.map((s) => ({ value: s, label: intl.formatMessage(ao[`sort${s}`]) }))}
+            />
           )}
         </Labelled>
       </fieldset>
@@ -345,7 +333,7 @@ export function Tracker({ forum }: { forum: ForumResponse }) {
                 aria-pressed={pressed}
                 data-rag={t.colour}
                 className={cn(
-                  'inline-flex min-h-11 items-center gap-2 rounded-full border px-3 text-base font-medium',
+                  'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium touch:min-h-11',
                   t.tone,
                   pressed ? 'border-foreground' : 'border-transparent',
                 )}
@@ -360,7 +348,7 @@ export function Tracker({ forum }: { forum: ForumResponse }) {
           })}
         </div>
         {askable ? (
-          <Button variant="outline" className="min-h-11" disabled={asking} onClick={() => void ask()}>
+          <Button variant="outline" disabled={asking} onClick={() => void ask()}>
             {intl.formatMessage(ao.askUpdates)}
           </Button>
         ) : can.askedToday || askedNow ? (
@@ -385,20 +373,17 @@ export function Tracker({ forum }: { forum: ForumResponse }) {
       {items.length === 0 ? (
         <p className="text-lg">{intl.formatMessage(filtered ? ao.noneMatch : ao.empty)}</p>
       ) : (
-        <Rows items={items} />
+        <Rows
+          caption={intl.formatMessage(ao.trackerTitle, { name: forum.name })}
+          items={items}
+          more={{
+            hasMore: rows.hasNextPage,
+            loading: rows.isFetchingNextPage,
+            failed: rows.isFetchNextPageError,
+            onShowMore: () => void rows.fetchNextPage(),
+          }}
+        />
       )}
-      {rows.hasNextPage ? (
-        <div>
-          <Button
-            variant="outline"
-            className="min-h-11"
-            disabled={rows.isFetchingNextPage}
-            onClick={() => void rows.fetchNextPage()}
-          >
-            {intl.formatMessage(am.loadMore)}
-          </Button>
-        </div>
-      ) : null}
       <RagKey amberWorkingDays={key.amberWorkingDays} />
       <p className="text-sm text-muted-foreground">
         {key.staleWorkingDays
@@ -444,9 +429,10 @@ function Labelled({
 }
 
 /**
- * The rows (reference, action, owner, due with its revisions, status); each reference opens the action page.
+ * The rows (reference, action, owner, due with its revisions, status); each reference opens the action page. On a
+ * phone each row is a card: the reference first, the action, owner and date under it, the status at the end.
  */
-function Rows({ items }: { items: ActionSummary[] }) {
+function Rows({ caption, items, more }: { caption: string; items: ActionSummary[]; more: ShowMoreState }) {
   const intl = useIntl()
   const due = (a: ActionSummary) =>
     a.dueDate
@@ -456,56 +442,39 @@ function Rows({ items }: { items: ActionSummary[] }) {
     <Link
       to="/actions/$actionId"
       params={{ actionId: a.id }}
-      className="inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
+      className="inline-flex items-center font-medium whitespace-nowrap tabular-nums underline-offset-4 hover:underline touch:min-h-11"
     >
       {referenceWords(intl, a.reference)}
     </Link>
   )
-  // One table: on a phone each row becomes a card with the status word first (flow AN).
-  return (
-    <TableScroll>
-      <table className="w-full border-collapse text-start">
-        <thead className="max-md:sr-only">
-          <tr className="border-b text-sm text-muted-foreground">
-            <th scope="col" className="py-2 pe-3 text-start font-medium">
-              {intl.formatMessage(ao.colRef)}
-            </th>
-            <th scope="col" className="py-2 pe-3 text-start font-medium">
-              {intl.formatMessage(ao.colAction)}
-            </th>
-            <th scope="col" className="py-2 pe-3 text-start font-medium">
-              {intl.formatMessage(ao.colOwner)}
-            </th>
-            <th scope="col" className="py-2 pe-3 text-start font-medium">
-              {intl.formatMessage(ao.colDue)}
-            </th>
-            <th scope="col" className="py-2 text-start font-medium">
-              {intl.formatMessage(ao.colStatus)}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((a) => (
-            <tr
-              key={a.id}
-              className="border-b align-top max-md:mb-2 max-md:flex max-md:flex-col max-md:rounded-md max-md:border max-md:p-3"
-            >
-              <td className="py-1 pe-3 whitespace-nowrap tabular-nums max-md:py-0">{link(a)}</td>
-              <td className="py-3 pe-3 max-md:py-0">
-                {a.title}
-                <span className="block text-sm text-muted-foreground">{a.sourceLabel}</span>
-              </td>
-              <td className="py-3 pe-3 max-md:py-0">
-                {ownerWords(intl, a.owner) ?? intl.formatMessage(ao.rowNoOwner)}
-              </td>
-              <td className="py-3 pe-3 whitespace-nowrap max-md:py-0">{due(a)}</td>
-              <td className="py-3 max-md:order-first max-md:py-1">
-                <RagBadge rag={a.rag} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </TableScroll>
-  )
+  const columns: DataTableColumn<ActionSummary>[] = [
+    { id: 'reference', phone: 'title', header: intl.formatMessage(ao.colRef), cell: ({ row }) => link(row.original) },
+    {
+      id: 'action',
+      header: intl.formatMessage(ao.colAction),
+      cell: ({ row }) => (
+        <>
+          {row.original.title}
+          <span className="block text-sm text-muted-foreground">{row.original.sourceLabel}</span>
+        </>
+      ),
+    },
+    {
+      id: 'owner',
+      header: intl.formatMessage(ao.colOwner),
+      cell: ({ row }) => ownerWords(intl, row.original.owner) ?? intl.formatMessage(ao.rowNoOwner),
+    },
+    {
+      id: 'due',
+      header: intl.formatMessage(ao.colDue),
+      cell: ({ row }) => <span className="whitespace-nowrap">{due(row.original)}</span>,
+    },
+    {
+      id: 'status',
+      phone: 'badge',
+      header: intl.formatMessage(ao.colStatus),
+      cell: ({ row }) => <RagBadge rag={row.original.rag} />,
+    },
+  ]
+  return <DataTable caption={caption} columns={columns} rows={items} getRowId={(a) => a.id} more={more} />
 }

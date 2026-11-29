@@ -1,7 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { EllipsisVertical, FileText, X } from 'lucide-react'
+import { FileText, X } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
+import { useSelector } from '@tanstack/react-form'
 import { getAgendaDraftQueryKey, getFileOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { addAgendaPaper, removeAgendaPaper, updateAgendaItem, updateAgendaPaper } from '@/api/generated/sdk.gen'
 import type { AgendaItemChangeRequest } from '@/api/generated/types.gen'
@@ -9,10 +10,17 @@ import { FileUpload } from '@/components/page/FileUpload'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { AlertDialog, Dialog } from '@/components/ui/dialog'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
 import { Field } from '@/components/ui/field'
-import { Input, Select, Textarea } from '@/components/ui/form-controls'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/misc'
+import { Checkbox } from '@/components/ui/checkbox'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Textarea } from '@/components/ui/textarea'
+import { mm } from '../messages'
+import { formatFormError, useAppForm, type AppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { newIdempotencyKey } from '@/lib/idempotency'
@@ -146,6 +154,7 @@ function DetailsTab({ item, subItem, onClose }: { item: Item; subItem: boolean; 
   const isBreak = item.kind === 'BREAK'
   const [title, setTitle] = useState(item.title)
   const [purpose, setPurpose] = useState<Purpose>(item.purpose ?? 'INFORMATION')
+  const purposeId = useId()
   const [resolution, setResolution] = useState(item.resolutionSought ?? '')
   const [description, setDescription] = useState(item.description ?? '')
   const [minutes, setMinutes] = useState(item.minutes == null ? '' : String(item.minutes))
@@ -208,25 +217,27 @@ function DetailsTab({ item, subItem, onClose }: { item: Item; subItem: boolean; 
         )}
       </Field>
       {!isBreak ? (
-        <fieldset className="flex flex-col gap-1">
-          <legend className="mb-1 text-sm font-medium">{intl.formatMessage(ap.purpose)}</legend>
-          <div className="flex flex-wrap gap-x-5">
+        <div className="flex flex-col gap-2">
+          <p id={purposeId} className="text-sm font-medium">
+            {intl.formatMessage(ap.purpose)}
+          </p>
+          <RadioGroup
+            aria-labelledby={purposeId}
+            value={purpose}
+            onValueChange={(next) => {
+              const x = PURPOSES.find((y) => y === next)
+              if (x) setPurpose(x)
+            }}
+            className="flex flex-wrap gap-x-5 gap-y-3"
+          >
             {PURPOSES.map((x) => (
-              <label key={x} className="flex min-h-11 items-center gap-2 text-sm">
-                <input
-                  type="radio"
-                  name="purpose"
-                  className="size-4 accent-primary"
-                  checked={purpose === x}
-                  onChange={() => {
-                    setPurpose(x)
-                  }}
-                />
+              <Label key={x} className="font-normal">
+                <RadioGroupItem value={x} />
                 {intl.formatMessage(purposeLabels[x])}
-              </label>
+              </Label>
             ))}
-          </div>
-        </fieldset>
+          </RadioGroup>
+        </div>
       ) : null}
       {!isBreak ? (
         <Field
@@ -431,23 +442,27 @@ function Restriction({
 }) {
   const intl = useIntl()
   const { audience } = useAgenda()
+  const legendId = useId()
   return (
-    <fieldset className="flex flex-col gap-1">
-      <legend className="mb-1 text-sm font-medium">{intl.formatMessage(ap.whoCanSeeField)}</legend>
-      {[false, true].map((value) => (
-        <label key={String(value)} className="flex min-h-11 items-center gap-2 text-sm">
-          <input
-            type="radio"
-            name={name}
-            className="size-4 accent-primary"
-            checked={only === value}
-            onChange={() => {
-              onOnly(value)
-            }}
-          />
-          {value ? intl.formatMessage(ap.onlyThese) : everyoneLabel}
-        </label>
-      ))}
+    <fieldset className="flex flex-col gap-2">
+      <legend id={legendId} className="mb-1 text-sm font-medium">
+        {intl.formatMessage(ap.whoCanSeeField)}
+      </legend>
+      <RadioGroup
+        name={name}
+        aria-labelledby={legendId}
+        value={only ? 'only' : 'everyone'}
+        onValueChange={(next) => {
+          onOnly(next === 'only')
+        }}
+      >
+        {[false, true].map((value) => (
+          <Label key={String(value)} className="font-normal">
+            <RadioGroupItem value={value ? 'only' : 'everyone'} />
+            {value ? intl.formatMessage(ap.onlyThese) : everyoneLabel}
+          </Label>
+        ))}
+      </RadioGroup>
       {only ? (
         <div className="ms-6 flex flex-col gap-1">
           <p className="text-xs text-muted-foreground">{intl.formatMessage(ap.onlyTheseHint)}</p>
@@ -457,13 +472,11 @@ function Restriction({
           >
             {audience.map((person) => (
               <li key={person.id}>
-                <label className="flex min-h-11 items-center gap-2 px-2 text-sm">
-                  <input
-                    type="checkbox"
-                    className="size-4 accent-primary"
+                <label className="flex items-center gap-2 px-2 py-1.5 text-sm">
+                  <Checkbox
                     checked={chosen.includes(person.id)}
-                    onChange={(e) => {
-                      onChosen(e.target.checked ? [...chosen, person.id] : chosen.filter((id) => id !== person.id))
+                    onCheckedChange={(checked) => {
+                      onChosen(checked ? [...chosen, person.id] : chosen.filter((id) => id !== person.id))
                     }}
                   />
                   <span dir="auto">{person.name}</span>
@@ -532,19 +545,16 @@ function AccessTab({ item, onClose }: { item: Item; onClose: () => void }) {
       />
       <Field label={intl.formatMessage(ap.classification)} error={errors.classificationId}>
         {(p) => (
-          <Select
+          <ComboboxSelect
             {...p}
-            value={level}
-            onChange={(e) => {
-              setLevel(e.target.value)
+            value={level || null}
+            onValueChange={(next) => {
+              if (next !== null) setLevel(next)
             }}
-          >
-            {levels.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.name}
-              </option>
-            ))}
-          </Select>
+            options={levels.map((l) => ({ value: l.id, label: l.name }))}
+            searchLabel={intl.formatMessage(mm.searchClassifications)}
+            emptyText={intl.formatMessage(mm.noClassifications)}
+          />
         )}
       </Field>
       <p className="text-sm text-muted-foreground">{intl.formatMessage(ap.conflictsLater)}</p>
@@ -593,7 +603,7 @@ function PapersTab({ item }: { item: Item }) {
           </h3>
           <ul className="flex flex-col divide-y rounded-md border">
             {item.outOfPack.map((f) => (
-              <li key={f.fileId} className="flex min-h-11 flex-wrap items-center justify-between gap-2 px-3 py-1">
+              <li key={f.fileId} className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5">
                 <span dir="auto" className="text-sm">
                   {intl.formatMessage(apv.outOfPackFile, {
                     title: f.title,
@@ -650,9 +660,9 @@ function PaperRow({ paper, item, onRefusal }: { paper: Paper; item: Item; onRefu
     setDialog(undefined)
   }
   return (
-    <li className="flex min-h-11 items-start gap-2 px-3 py-1">
-      <FileText aria-hidden="true" className="mt-3 size-4 shrink-0 text-muted-foreground" />
-      <div className="mt-2 flex min-w-0 flex-1 flex-col gap-0.5">
+    <li className="flex items-start gap-2 px-3 py-1">
+      <FileText aria-hidden="true" className="mt-2 size-4 shrink-0 text-muted-foreground touch:mt-3" />
+      <div className="mt-1.5 flex min-w-0 flex-1 flex-col gap-0.5 touch:mt-2">
         <span dir="auto" className="text-sm font-medium">
           {paper.title}
         </span>
@@ -664,51 +674,44 @@ function PaperRow({ paper, item, onRefusal }: { paper: Paper; item: Item; onRefu
         ) : null}
       </div>
       {editable ? (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              id={paperMenuId(paper.id)}
-              variant="ghost"
-              size="icon"
-              aria-label={intl.formatMessage(apv.paperActions, { title: paper.title })}
-            >
-              <EllipsisVertical aria-hidden="true" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="min-w-60">
-            <DropdownMenuItem
+        <ResponsiveMenu
+          id={paperMenuId(paper.id)}
+          size="icon"
+          label={intl.formatMessage(apv.paperActions, { title: paper.title })}
+          className="min-w-60"
+        >
+          <ResponsiveMenuItem
+            onSelect={() => {
+              setDialog('rename')
+            }}
+          >
+            {intl.formatMessage(ap.rename)}
+          </ResponsiveMenuItem>
+          {paper.source === 'UPLOAD' ? (
+            <ResponsiveMenuItem
               onSelect={() => {
-                setDialog('rename')
+                setDialog('replace')
               }}
             >
-              {intl.formatMessage(ap.rename)}
-            </DropdownMenuItem>
-            {paper.source === 'UPLOAD' ? (
-              <DropdownMenuItem
-                onSelect={() => {
-                  setDialog('replace')
-                }}
-              >
-                {intl.formatMessage(ap.replace)}
-              </DropdownMenuItem>
-            ) : null}
-            <DropdownMenuItem
-              onSelect={() => {
-                setDialog('access')
-              }}
-            >
-              {intl.formatMessage(ap.onlyTheseAction)}
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              className="text-destructive"
-              onSelect={() => {
-                setDialog('remove')
-              }}
-            >
-              {intl.formatMessage(ap.removeFromPack)}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+              {intl.formatMessage(ap.replace)}
+            </ResponsiveMenuItem>
+          ) : null}
+          <ResponsiveMenuItem
+            onSelect={() => {
+              setDialog('access')
+            }}
+          >
+            {intl.formatMessage(ap.onlyTheseAction)}
+          </ResponsiveMenuItem>
+          <ResponsiveMenuItem
+            destructive
+            onSelect={() => {
+              setDialog('remove')
+            }}
+          >
+            {intl.formatMessage(ap.removeFromPack)}
+          </ResponsiveMenuItem>
+        </ResponsiveMenu>
       ) : null}
       {dialog === 'rename' ? <RenamePaperDialog paper={paper} onClose={close} /> : null}
       {dialog === 'replace' ? <ReplacePaperDialog paper={paper} onClose={close} /> : null}
@@ -744,22 +747,25 @@ function PaperRow({ paper, item, onRefusal }: { paper: Paper; item: Item; onRefu
   )
 }
 
-function PaperDialog({
+function PaperDialog<TValues>({
+  form,
   title,
   description,
   onSubmit,
   onClose,
   children,
 }: {
+  form: AppForm<TValues>
   title: string
   description?: string
-  onSubmit: () => Promise<string | undefined>
+  onSubmit: (values: TValues) => Promise<Refusal | undefined>
   onClose: () => void
   children: ReactNode
 }) {
   const intl = useIntl()
   return (
     <FormDialog
+      form={form}
       title={title}
       description={description}
       submitLabel={intl.formatMessage(ap.save)}
@@ -772,10 +778,14 @@ function PaperDialog({
   )
 }
 
+/** Saves the paper; a refusal comes back with the server's field problems under the form's fields ([names] maps them). */
 function useSavePaper(paper: Paper, onClose: () => void) {
   const { meeting, change, announce } = useAgenda()
   const intl = useIntl()
-  return async (overrides: Parameters<typeof paperChange>[1], setErrors: (e: Record<string, string>) => void) => {
+  return async (
+    overrides: Parameters<typeof paperChange>[1],
+    names: Record<string, string> = {},
+  ): Promise<Refusal | undefined> => {
     const out = await change((headers) =>
       updateAgendaPaper({
         path: { meetingId: meeting.id, paperId: paper.id },
@@ -789,41 +799,28 @@ function useSavePaper(paper: Paper, onClose: () => void) {
       onClose()
       return undefined
     }
-    setErrors(out.fields)
-    return Object.keys(out.fields).length ? undefined : out.refusal
+    const fields = Object.fromEntries(Object.entries(out.fields).map(([k, v]) => [names[k] ?? k, v]))
+    return Object.keys(fields).length ? { fields } : out.refusal
   }
 }
 
 function RenamePaperDialog({ paper, onClose }: { paper: Paper; onClose: () => void }) {
   const intl = useIntl()
   const save = useSavePaper(paper, onClose)
-  const [title, setTitle] = useState(paper.title)
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const form = useAppForm({ defaultValues: { title: paper.title } })
   return (
     <PaperDialog
+      form={form}
       title={intl.formatMessage(apv.renamePaperTitle, { title: paper.title })}
       onClose={onClose}
-      onSubmit={() => {
-        if (!title.trim()) {
-          setErrors({ title: intl.formatMessage(ap.required) })
-          return Promise.resolve(undefined)
-        }
-        return save({ title: title.trim() }, setErrors)
-      }}
+      onSubmit={({ title }) => save({ title: title.trim() })}
     >
-      <Field label={intl.formatMessage(ap.paperTitle)} required error={errors.title}>
-        {(p) => (
-          <Input
-            {...p}
-            dir="auto"
-            maxLength={300}
-            value={title}
-            onChange={(e) => {
-              setTitle(e.target.value)
-            }}
-          />
-        )}
-      </Field>
+      <form.AppField
+        name="title"
+        validators={{ onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(ap.required)) }}
+      >
+        {(field) => <field.TextField label={intl.formatMessage(ap.paperTitle)} required dir="auto" maxLength={300} />}
+      </form.AppField>
     </PaperDialog>
   )
 }
@@ -832,49 +829,65 @@ function PaperAccessDialog({ paper, item, onClose }: { paper: Paper; item: Item;
   const intl = useIntl()
   const save = useSavePaper(paper, onClose)
   const levels = useLevels(item.classificationId)
-  const [only, setOnly] = useState(Boolean(paper.restrictedTo))
-  const [chosen, setChosen] = useState<string[]>(paper.restrictedTo?.map((p) => p.id) ?? [])
-  const [level, setLevel] = useState(paper.classificationId)
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const form = useAppForm({
+    defaultValues: {
+      only: Boolean(paper.restrictedTo),
+      restrictedTo: paper.restrictedTo?.map((p) => p.id) ?? [],
+      classificationId: paper.classificationId,
+    },
+  })
+  const only = useSelector(form.store, (s) => s.values.only)
   return (
     <PaperDialog
+      form={form}
       title={intl.formatMessage(apv.paperAccessTitle, { title: paper.title })}
       description={intl.formatMessage(ap.paperAccessLead)}
       onClose={onClose}
-      onSubmit={() => {
-        if (only && !chosen.length) {
-          setErrors({ restrictedTo: intl.formatMessage(ap.restrictionEmpty) })
-          return Promise.resolve(undefined)
-        }
-        return save({ restrictedTo: only ? chosen : null, classificationId: level }, setErrors)
-      }}
+      onSubmit={(values) =>
+        save({ restrictedTo: values.only ? values.restrictedTo : null, classificationId: values.classificationId })
+      }
     >
-      <Restriction
-        name="paper-access"
-        only={only}
-        chosen={chosen}
-        onOnly={setOnly}
-        onChosen={setChosen}
-        error={errors.restrictedTo}
-        everyoneLabel={intl.formatMessage(ap.everyoneWhoSeesItem)}
-      />
-      <Field label={intl.formatMessage(ap.classification)} error={errors.classificationId}>
-        {(p) => (
-          <Select
-            {...p}
-            value={level}
-            onChange={(e) => {
-              setLevel(e.target.value)
+      <form.AppField
+        name="restrictedTo"
+        validators={{
+          onDynamic: ({ value, fieldApi }) =>
+            fieldApi.form.getFieldValue('only') && !value.length ? intl.formatMessage(ap.restrictionEmpty) : undefined,
+        }}
+      >
+        {(field) => (
+          <Restriction
+            name="paper-access"
+            only={only}
+            chosen={field.state.value}
+            onOnly={(next) => {
+              form.setFieldValue('only', next)
             }}
-          >
-            {levels.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.name}
-              </option>
-            ))}
-          </Select>
+            onChosen={(ids) => {
+              field.handleChange(ids)
+            }}
+            error={formatFormError(intl, field.state.meta.errors[0])}
+            everyoneLabel={intl.formatMessage(ap.everyoneWhoSeesItem)}
+          />
         )}
-      </Field>
+      </form.AppField>
+      <form.AppField name="classificationId">
+        {(field) => (
+          <field.CustomField label={intl.formatMessage(ap.classification)}>
+            {(p) => (
+              <ComboboxSelect
+                {...p}
+                value={field.state.value || null}
+                onValueChange={(next) => {
+                  if (next !== null) field.handleChange(next)
+                }}
+                options={levels.map((l) => ({ value: l.id, label: l.name }))}
+                searchLabel={intl.formatMessage(mm.searchClassifications)}
+                emptyText={intl.formatMessage(mm.noClassifications)}
+              />
+            )}
+          </field.CustomField>
+        )}
+      </form.AppField>
     </PaperDialog>
   )
 }

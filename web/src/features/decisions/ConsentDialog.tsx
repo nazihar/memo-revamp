@@ -4,8 +4,7 @@ import { useIntl } from 'react-intl'
 import { decideConsentSection } from '@/api/generated/sdk.gen'
 import type { DecisionResponse, MeetingResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
-import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/form-controls'
+import { useAppForm, type Refusal } from '@/components/ui/form'
 import { useToast } from '@/components/ui/toast-context'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { instantOf, joinLocal } from '@/features/meetings/time'
@@ -48,7 +47,7 @@ export function ConsentDialog({
   const toast = useToast()
   const queryClient = useQueryClient()
   const key = useRef(newIdempotencyKey())
-  const [time, setTime] = useState('')
+  const form = useAppForm({ defaultValues: { time: '' } })
   const [returnToDraft, setReturnToDraft] = useState(minutesInReview)
   const held = meeting.status !== 'IN_PROGRESS'
   const section = items.filter((i) => i.sectionId === sectionId)
@@ -62,7 +61,7 @@ export function ConsentDialog({
     groups.set(label, [...(groups.get(label) ?? []), item])
   }
 
-  const submit = async (): Promise<string | undefined> => {
+  const submit = async ({ time }: { time: string }): Promise<Refusal | undefined> => {
     if (!remaining.length) return intl.formatMessage(dm.consentNothing)
     const decidedAt =
       held && time ? instantOf(joinLocal(meeting.localStartsAt.slice(0, 10), time), meeting.timeZone) : undefined
@@ -86,8 +85,9 @@ export function ConsentDialog({
       }
       if (isProblem(problem) && problem.status === 422) {
         const code = problem.errors?.[0]?.code
+        // The time taken is the only field: its refusals show under it.
         return code === 'TIME_REQUIRED' || code === 'TIME_OUT_OF_RANGE'
-          ? intl.formatMessage(dm[code])
+          ? { fields: { time: intl.formatMessage(dm[code]) } }
           : intl.formatMessage(dm.invalid)
       }
       return decisionRefusal(intl, problem)
@@ -97,6 +97,7 @@ export function ConsentDialog({
   return (
     <FormDialog
       large
+      form={form}
       title={intl.formatMessage(dm.decideConsentTitle)}
       submitLabel={intl.formatMessage(dm.decideConsentSubmit)}
       cancelLabel={intl.formatMessage(dm.cancel)}
@@ -122,23 +123,16 @@ export function ConsentDialog({
         {returnToDraft ? <p>{intl.formatMessage(dm.minutesInReview)}</p> : null}
       </div>
       {held && remaining.length ? (
-        <Field
-          label={intl.formatMessage(dm.whenTaken)}
-          hint={intl.formatMessage(dm.whenTakenHint)}
-          className="max-w-xs"
-        >
-          {(p) => (
-            <Input
-              {...p}
+        <form.AppField name="time">
+          {(field) => (
+            <field.TextField
+              label={intl.formatMessage(dm.whenTaken)}
+              hint={intl.formatMessage(dm.whenTakenHint)}
+              className="max-w-xs"
               type="time"
-              className="min-h-11"
-              value={time}
-              onChange={(e) => {
-                setTime(e.target.value)
-              }}
             />
           )}
-        </Field>
+        </form.AppField>
       ) : null}
     </FormDialog>
   )

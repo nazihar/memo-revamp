@@ -4,9 +4,11 @@
 // - The value is the server's form, `YYYY-MM-DD` ("" for none). The field shows it day, month, year in the page's
 //   language ("28 Nov 2026", Rules §7).
 // - Typing is accepted (keyboard users, people who know the date): `28/11/2026` (day first, the organisation's order),
-//   `28 Nov 2026`, `2026-11-28`, with Arabic digits too. It is read when the field loses focus or on Enter. Text that is
-//   not a day keeps what was typed, gives "" and says so under the field ("Not a date…"), so a form never takes a
-//   wrong day silently.
+//   `28 Nov 2026`, `2026-11-28`, with Arabic digits too. A whole day is given as soon as it is typed (E02 T6c: read only
+//   on blur, a date typed and sent with Enter, or with the next field's change in the same moment, was lost to the
+//   form's older state); the field shows it the organisation's way when it loses focus or on Enter. Text that is not a
+//   day keeps what was typed, gives "" and says so under the field ("Not a date…"), so a form never takes a wrong day
+//   silently.
 // - `min` / `max` (ISO) only grey out the calendar's days outside them: the form checks the value (Rules §6, no
 //   browser checks).
 // - The calendar (react-day-picker) loads on first open, so pages that show a date picker do not carry it.
@@ -121,6 +123,11 @@ export function DatePicker({
           className="w-36"
           onChange={(e) => {
             setText(e.target.value)
+            const day = parseTypedDay(e.target.value, intl.locale)
+            if (day) {
+              setBad(false)
+              give(day)
+            }
           }}
           onBlur={read}
           onKeyDown={onKeyDown}

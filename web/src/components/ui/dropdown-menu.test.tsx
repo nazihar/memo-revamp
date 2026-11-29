@@ -205,6 +205,34 @@ describe('ResponsiveMenu (a row’s ⋯ menu, Rules §9)', () => {
     expect(onAction).toHaveBeenCalledWith('end')
   })
 
+  it('on desktop keeps Base UI’s trigger id unless given one, so Escape gives focus back to ⋯ (E02 T6c)', async () => {
+    const user = userEvent.setup()
+    const { unmount } = renderWithProviders(<MemberRow onAction={vi.fn()} />)
+    const trigger = screen.getByRole('button', { name: 'Actions for Managing Director' })
+    expect(trigger.id).not.toBe('')
+    await user.click(trigger)
+    await screen.findByRole('menuitem', { name: 'End membership' })
+    await user.keyboard('{Escape}')
+    await waitFor(() => {
+      expect(trigger).toHaveFocus()
+    })
+    unmount()
+
+    renderWithProviders(
+      <ResponsiveMenu id="row-menu" label="Actions for Managing Director">
+        <ResponsiveMenuItem onSelect={vi.fn()}>Change role…</ResponsiveMenuItem>
+      </ResponsiveMenu>,
+    )
+    const named = screen.getByRole('button', { name: 'Actions for Managing Director' })
+    expect(named.id).toBe('row-menu')
+    await user.click(named)
+    await screen.findByRole('menuitem', { name: 'Change role…' })
+    await user.keyboard('{Escape}')
+    await waitFor(() => {
+      expect(named).toHaveFocus()
+    })
+  })
+
   it('on a phone is a bottom sheet titled "Actions for …" with the actions as buttons and Close', async () => {
     media.phone = true
     const user = userEvent.setup()

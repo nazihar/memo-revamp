@@ -7,6 +7,7 @@ import {
   resolutionNumber,
   said,
 } from '../actions'
+import { chooseOption } from '../choose'
 import { expect, test } from '../fixtures'
 import { checkPageA11y, committeeId, dayFromNow, MeetingApi, myId } from '../meetings'
 import { pageAs } from '../roles'
@@ -122,7 +123,7 @@ test.describe('an action from a condition', () => {
     await director.getByRole('button', { name: 'Post an update' }).click()
     const update = director.getByRole('dialog', { name: 'Post an update' })
     await update.getByRole('textbox', { name: /What has happened\?/ }).fill('The first report is with the credit desk.')
-    await update.getByRole('group', { name: 'How is it going?' }).getByRole('radio', { name: 'On track' }).check()
+    await update.getByRole('radiogroup', { name: 'How is it going?' }).getByRole('radio', { name: 'On track' }).check()
     await update.getByRole('button', { name: 'Post the update' }).click()
     await expect(said(director, 'Your update was posted.')).toBeFocused()
 
@@ -164,7 +165,7 @@ test.describe('the demo’s actions', () => {
     // The tracker, every status: each state in words with its icon, never by colour alone.
     await app.visit(`/committees/${brc}?tab=actions`)
     const tracker = page.getByRole('region', { name: /— Actions$/ })
-    await tracker.getByRole('combobox', { name: 'Status' }).selectOption({ label: 'All' })
+    await chooseOption(tracker.getByRole('combobox', { name: 'Status' }), 'All')
     const row = (title: string) => tracker.getByRole('row').filter({ hasText: title })
     await expect(row(RUPSHA).locator('[data-rag]')).toHaveText('Overdue')
     await expect(row(INSURANCE).locator('[data-rag]')).toHaveText('Done, to be verified')

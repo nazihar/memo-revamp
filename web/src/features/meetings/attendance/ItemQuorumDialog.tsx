@@ -8,9 +8,9 @@ import {
 } from '@/api/generated/@tanstack/react-query.gen'
 import type { LiveQuorumResponse, MeetingResponse, QuorumRule, QuorumSeatResponse } from '@/api/generated/types.gen'
 import { ErrorState, LoadingState } from '@/components/page/States'
+import { ComboboxSelect } from '@/components/ui/combobox'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Select } from '@/components/ui/form-controls'
 import { am, amv } from './messages'
 import { useQuorumPolicy } from './policy'
 import {
@@ -66,20 +66,17 @@ export function ItemQuorumDialog({
           <>
             <Field label={intl.formatMessage(am.byItemChoose)}>
               {(p) => (
-                <Select
+                // The agenda's items, a list that can be long: a Combobox (redesign E02 T6c).
+                <ComboboxSelect
                   {...p}
-                  className="min-h-11"
-                  value={current ?? ''}
-                  onChange={(e) => {
-                    setChosen(e.target.value)
+                  value={current ?? null}
+                  onValueChange={(next) => {
+                    if (next !== null) setChosen(next)
                   }}
-                >
-                  {items.map((i) => (
-                    <option key={i.id} value={i.id}>
-                      {itemTitle(intl, i)}
-                    </option>
-                  ))}
-                </Select>
+                  options={items.map((i) => ({ value: i.id, label: itemTitle(intl, i) }))}
+                  searchLabel={intl.formatMessage(am.searchItems)}
+                  emptyText={intl.formatMessage(am.noItemsFound)}
+                />
               )}
             </Field>
             {item ? <ItemQuorum meeting={m} item={item} items={items} /> : null}

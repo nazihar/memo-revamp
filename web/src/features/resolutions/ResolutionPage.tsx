@@ -90,11 +90,7 @@ export function ResolutionPage({ resolutionId }: { resolutionId: string }) {
           <>
             <dt className="font-medium">{intl.formatMessage(rsm.memo)}</dt>
             <dd>
-              <Link
-                to="/memos/$memoId"
-                params={{ memoId: r.memo.id }}
-                className="inline-flex min-h-11 items-center underline underline-offset-4"
-              >
+              <Link to="/memos/$memoId" params={{ memoId: r.memo.id }} className="underline underline-offset-4">
                 {r.releasedAt
                   ? intl.formatMessage(rsmv.memoMoved, {
                       reference: r.memo.reference ?? intl.formatMessage(rsm.memo),
@@ -116,7 +112,7 @@ export function ResolutionPage({ resolutionId }: { resolutionId: string }) {
         <Link
           to="/meetings/$meetingId"
           params={{ meetingId: r.meetingId }}
-          className="inline-flex min-h-11 w-fit items-center underline-offset-4 hover:underline"
+          className="w-fit underline-offset-4 hover:underline"
         >
           {intl.formatMessage(rsm.backToMeeting)}
         </Link>
@@ -187,7 +183,6 @@ function Extracts({ resolution: r }: { resolution: ResolutionResponse }) {
         </h2>
         {r.mayIssueExtract ? (
           <Button
-            className="min-h-11 text-base"
             onClick={() => {
               setIssuing(true)
             }}
@@ -258,7 +253,7 @@ function ExtractRow({
         </span>
       ) : null}
       {e.state === 'READY' ? (
-        <Button asChild variant="outline" className="mt-1 min-h-11 w-fit text-base">
+        <Button asChild variant="outline" className="mt-1 w-fit">
           <a ref={openRef} href={url} download>
             <FileDown aria-hidden="true" />
             {intl.formatMessage(rsm.open)}

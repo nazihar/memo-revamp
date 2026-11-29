@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { CircleCheck, Send, TriangleAlert } from 'lucide-react'
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useId, useMemo, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import {
   getAgendaDraftOptions,
@@ -19,7 +19,8 @@ import { PageHeader } from '@/components/page/PageHeader'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Select } from '@/components/ui/form-controls'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { fullName, meetingName, whenLine } from '../shared'
@@ -178,6 +179,7 @@ function StartChooser() {
   const others = (earlier.data?.items ?? [])
     .filter((m) => m.id !== meeting.id)
     .sort((a, b) => b.startsAt.localeCompare(a.startsAt))
+  const howId = useId()
   const [from, setFrom] = useState<'TEMPLATE' | 'MEETING'>('TEMPLATE')
   const [source, setSource] = useState('')
   const [refusal, setRefusal] = useState<string>()
@@ -211,6 +213,7 @@ function StartChooser() {
         <p>{intl.formatMessage(ap.notStartedYet)}</p>
       ) : (
         <form
+          noValidate
           className="flex flex-col gap-4"
           onSubmit={(e) => {
             e.preventDefault()
@@ -218,62 +221,58 @@ function StartChooser() {
           }}
         >
           <fieldset className="flex flex-col gap-3">
-            <legend className="mb-2 text-lg font-semibold">{intl.formatMessage(ap.howToStart)}</legend>
-            <label className="flex min-h-11 items-start gap-3">
-              <input
-                type="radio"
-                name="from"
-                className="mt-1 size-4 accent-primary"
-                checked={from === 'TEMPLATE'}
-                onChange={() => {
-                  setFrom('TEMPLATE')
-                }}
-              />
-              <span className="flex flex-col gap-1">
-                <span className="font-medium">{intl.formatMessage(apt.fromTemplate, terms)}</span>
-                {standard.length ? <span className="text-sm text-muted-foreground">{standard.join(' · ')}</span> : null}
-              </span>
-            </label>
-            <label className="flex min-h-11 items-start gap-3">
-              <input
-                type="radio"
-                name="from"
-                className="mt-1 size-4 accent-primary"
-                checked={from === 'MEETING'}
-                disabled={!others.length}
-                onChange={() => {
-                  setFrom('MEETING')
-                }}
-              />
-              <span className="flex flex-col gap-1">
-                <span className="font-medium">{intl.formatMessage(ap.fromMeeting)}</span>
-                <span className="text-sm text-muted-foreground">
-                  {intl.formatMessage(others.length ? ap.fromMeetingHint : ap.noEarlier)}
+            <legend id={howId} className="mb-2 text-lg font-semibold">
+              {intl.formatMessage(ap.howToStart)}
+            </legend>
+            <RadioGroup
+              aria-labelledby={howId}
+              value={from}
+              onValueChange={(next) => {
+                setFrom(String(next) === 'MEETING' ? 'MEETING' : 'TEMPLATE')
+              }}
+              className="gap-3"
+            >
+              <label className="flex items-start gap-3">
+                <RadioGroupItem value="TEMPLATE" className="mt-0.5" />
+                <span className="flex flex-col gap-1">
+                  <span className="font-medium">{intl.formatMessage(apt.fromTemplate, terms)}</span>
+                  {standard.length ? (
+                    <span className="text-sm text-muted-foreground">{standard.join(' · ')}</span>
+                  ) : null}
                 </span>
-              </span>
-            </label>
+              </label>
+              <label className="flex items-start gap-3">
+                <RadioGroupItem value="MEETING" className="mt-0.5" disabled={!others.length} />
+                <span className="flex flex-col gap-1">
+                  <span className="font-medium">{intl.formatMessage(ap.fromMeeting)}</span>
+                  <span className="text-sm text-muted-foreground">
+                    {intl.formatMessage(others.length ? ap.fromMeetingHint : ap.noEarlier)}
+                  </span>
+                </span>
+              </label>
+            </RadioGroup>
             {from === 'MEETING' ? (
               <div className="ms-7 flex flex-col gap-1.5">
                 <label htmlFor="agenda-source" className="text-sm font-medium">
                   {intl.formatMessage(ap.copyFrom)}
                 </label>
-                <Select
+                <ComboboxSelect
                   id="agenda-source"
                   className="w-80 max-w-full"
-                  value={chosen}
-                  onChange={(e) => {
-                    setSource(e.target.value)
+                  value={chosen || null}
+                  onValueChange={(next) => {
+                    if (next !== null) setSource(next)
                   }}
-                >
-                  {others.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {intl.formatMessage(apv.meetingOption, {
-                        name: meetingName(m),
-                        date: intl.formatDate(m.startsAt, { dateStyle: 'medium', timeZone: m.timeZone }),
-                      })}
-                    </option>
-                  ))}
-                </Select>
+                  options={others.map((m) => ({
+                    value: m.id,
+                    label: intl.formatMessage(apv.meetingOption, {
+                      name: meetingName(m),
+                      date: intl.formatDate(m.startsAt, { dateStyle: 'medium', timeZone: m.timeZone }),
+                    }),
+                  }))}
+                  searchLabel={intl.formatMessage(ap.searchMeetings)}
+                  emptyText={intl.formatMessage(ap.noMeetingsFound)}
+                />
               </div>
             ) : null}
           </fieldset>

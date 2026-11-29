@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import type { EvidenceFile } from '@/api/generated/types.gen'
 import { FileUpload } from '@/components/page/FileUpload'
+import { Button } from '@/components/ui/button'
 import { am } from './messages'
 
 /** What evidence an action takes (ADR-0029, design §1.6): the types `action.evidence` allows, 25 MiB each, 10 at most. */
@@ -61,17 +62,18 @@ export function EvidenceFiles({
             <li key={f.fileId} className="flex items-center gap-2 text-sm">
               <Paperclip aria-hidden="true" className="size-4 shrink-0" />
               <span className="min-w-0 flex-1 truncate">{f.name}</span>
-              <button
+              <Button
                 type="button"
-                className="inline-flex size-11 items-center justify-center rounded-md hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+                variant="ghost"
+                size="icon-sm"
                 aria-label={intl.formatMessage(am.removeFile, { name: f.name })}
                 onClick={() => {
                   onChange(files.filter((x) => x.fileId !== f.fileId))
                   setSaid(intl.formatMessage(am.fileRemoved, { name: f.name }))
                 }}
               >
-                <X aria-hidden="true" className="size-4" />
-              </button>
+                <X aria-hidden="true" />
+              </Button>
             </li>
           ))}
         </ul>
@@ -112,15 +114,12 @@ export function EvidenceLinks({ files }: { files: EvidenceFile[] }) {
     <ul className="flex flex-wrap gap-2">
       {files.map((f) => (
         <li key={f.id}>
-          <a
-            href={`/api/v1/files/${f.id}/content`}
-            target="_blank"
-            rel="noopener"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3 text-sm underline-offset-4 hover:underline"
-          >
-            <Paperclip aria-hidden="true" className="size-4 shrink-0" />
-            {f.name}
-          </a>
+          <Button asChild variant="outline" size="sm" className="underline-offset-4 hover:underline">
+            <a href={`/api/v1/files/${f.id}/content`} target="_blank" rel="noopener">
+              <Paperclip aria-hidden="true" className="shrink-0" />
+              {f.name}
+            </a>
+          </Button>
         </li>
       ))}
     </ul>

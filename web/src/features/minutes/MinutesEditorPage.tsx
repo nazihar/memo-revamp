@@ -94,12 +94,7 @@ export function MinutesEditorPage({ meetingId }: { meetingId: string }) {
   return (
     <section aria-labelledby="minutes-editor-title" className="flex h-[calc(100dvh-8rem)] flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        <Button
-          variant="outline"
-          className="min-h-11 text-base"
-          onClick={() => void leave()}
-          disabled={state === 'saving'}
-        >
+        <Button variant="outline" onClick={() => void leave()} disabled={state === 'saving'}>
           <ArrowLeft aria-hidden="true" className="rtl:rotate-180" />
           {intl.formatMessage(mn.backToMinutes)}
         </Button>

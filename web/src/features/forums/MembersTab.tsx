@@ -6,7 +6,7 @@ import type { ForumPolicyResponse, ForumResponse, MemberResponse } from '@/api/g
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { EmptyState } from '@/components/page/States'
 import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/form-controls'
+import { DatePicker } from '@/components/ui/date-picker'
 import { quorumSentence } from '@/features/forum-types/quorum-words'
 import { ruleOf } from '@/features/forum-types/settings'
 import type { MemberAction } from './ForumPage'
@@ -92,16 +92,7 @@ export function MembersTab({
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <Field label={intl.formatMessage(fm.membersOn)} className="w-52">
-          {(p) => (
-            <Input
-              {...p}
-              type="date"
-              value={on}
-              onChange={(e) => {
-                onDate(e.target.value)
-              }}
-            />
-          )}
+          {(p) => <DatePicker {...p} value={on} onChange={onDate} />}
         </Field>
         {policy && on ? (
           <div className="flex max-w-xl flex-col gap-1 pb-1 text-sm sm:items-end sm:text-end">

@@ -3,12 +3,14 @@ import { useId, useState } from 'react'
 import { useIntl } from 'react-intl'
 import type { ActionPerson } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import type { OwnerChoice } from './owner'
 import { ao } from './messages'
 
 /**
- * The owner (flow AJ2, design §1.3): "A person" or "A position" as two 44 px radios, then the directory's picker for
+ * The owner (flow AJ2, design §1.3): "A person" or "A position" as two radios, then the directory's picker for
  * that kind; a position shows who holds it now. Anyone in the organisation may own an action, member or not.
  */
 export function OwnerPicker({
@@ -26,28 +28,36 @@ export function OwnerPicker({
   const pickerId = useId()
   const hintId = useId()
   const errorId = useId()
+  const legendId = useId()
   return (
-    <fieldset data-field={name} className="flex flex-col gap-2" aria-describedby={hintId}>
-      <legend className="mb-1 text-sm font-medium">{intl.formatMessage(ao.owner)}</legend>
-      <div className="flex flex-wrap gap-2">
+    <fieldset
+      data-field={name}
+      data-slot="field"
+      data-invalid={error ? '' : undefined}
+      className="flex flex-col gap-2"
+      aria-describedby={hintId}
+    >
+      <legend id={legendId} className="mb-1 text-sm font-medium">
+        {intl.formatMessage(ao.owner)}
+      </legend>
+      <RadioGroup
+        aria-labelledby={legendId}
+        value={value.kind}
+        onValueChange={(kind) => {
+          onChange({ kind: String(kind) === 'POSITION' ? 'POSITION' : 'PERSON' })
+        }}
+        className="flex flex-wrap gap-2"
+      >
         {(['PERSON', 'POSITION'] as const).map((kind) => (
-          <label
+          <Label
             key={kind}
-            className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3 has-[:checked]:border-primary"
+            className="cursor-pointer gap-3 rounded-md border px-3 py-2 font-normal has-[[data-checked]]:border-primary"
           >
-            <input
-              type="radio"
-              name={`${name}-kind`}
-              className="size-5 accent-primary"
-              checked={value.kind === kind}
-              onChange={() => {
-                onChange({ kind })
-              }}
-            />
+            <RadioGroupItem value={kind} />
             {intl.formatMessage(kind === 'PERSON' ? ao.ownerPerson : ao.ownerPosition)}
-          </label>
+          </Label>
         ))}
-      </div>
+      </RadioGroup>
       <label htmlFor={pickerId} className="text-sm font-medium">
         {intl.formatMessage(ao.ownerWho)}
       </label>
@@ -80,7 +90,7 @@ export function OwnerPicker({
 }
 
 /**
- * The people also involved (flow AJ2): up to five, each with a 44 px "Remove {name}", added one at a time through the
+ * The people also involved (flow AJ2): up to five, each with a "Remove {name}", added one at a time through the
  * directory's picker, and announced as they come and go.
  */
 export function ContributorsField({
@@ -108,7 +118,13 @@ export function ContributorsField({
     setReset((n) => n + 1)
   }
   return (
-    <fieldset data-field="contributors" className="flex flex-col gap-2" aria-describedby={hintId}>
+    <fieldset
+      data-field="contributors"
+      data-slot="field"
+      data-invalid={error ? '' : undefined}
+      className="flex flex-col gap-2"
+      aria-describedby={hintId}
+    >
       <legend className="mb-1 text-sm font-medium">
         {intl.formatMessage(ao.contributors)}
         <span className="ms-1 font-normal text-muted-foreground">{intl.formatMessage(ao.optional)}</span>
@@ -116,12 +132,12 @@ export function ContributorsField({
       {value.length ? (
         <ul className="flex flex-col gap-1">
           {value.map((p) => (
-            <li key={p.id} className="flex min-h-11 items-center justify-between gap-2 rounded-md border px-3">
+            <li key={p.id} className="flex items-center justify-between gap-2 rounded-md border py-1 ps-3 pe-1">
               <span>{p.name}</span>
               <Button
                 type="button"
                 variant="ghost"
-                className="min-h-11 min-w-11"
+                size="icon-sm"
                 aria-label={intl.formatMessage(ao.removePerson, { name: p.name })}
                 onClick={() => {
                   onChange(value.filter((x) => x.id !== p.id))
@@ -152,7 +168,7 @@ export function ContributorsField({
               describedBy={error ? errorId : undefined}
             />
           </div>
-          <Button type="button" variant="outline" className="min-h-11" disabled={!picked} onClick={add}>
+          <Button type="button" variant="outline" disabled={!picked} onClick={add}>
             {intl.formatMessage(ao.addPerson)}
           </Button>
         </div>

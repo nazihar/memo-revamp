@@ -1,17 +1,12 @@
-import { EllipsisVertical, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useIntl } from 'react-intl'
 import type { AgendaPolicy, AgendaTemplateItem, AgendaTemplateSection } from '@/api/generated/types.gen'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
 import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/input'
+import { SimpleSelect } from '@/components/ui/select'
 import { CheckField } from './CheckField'
 import { duration, PURPOSES, type Purpose } from './draft'
 import { purposeLabels, STANDING_KINDS, standingLabels } from './messages'
@@ -209,38 +204,33 @@ function StandingItems({
               </Field>
               <Field label={intl.formatMessage(tm.standingKind)}>
                 {(p) => (
-                  <Select
+                  <SimpleSelect<StandingKind | ''>
                     {...p}
                     value={item.standingKind ?? ''}
-                    onChange={(e) => {
-                      const value = e.target.value as StandingKind | ''
+                    onValueChange={(value) => {
                       setItem(index, value ? { standingKind: value } : { standingKind: undefined })
                     }}
-                  >
-                    <option value="">{intl.formatMessage(tm.noKind)}</option>
-                    {STANDING_KINDS.map((k) => (
-                      <option key={k} value={k} disabled={used.has(k) && item.standingKind !== k}>
-                        {intl.formatMessage(standingLabels[k])}
-                      </option>
-                    ))}
-                  </Select>
+                    options={[
+                      { value: '', label: intl.formatMessage(tm.noKind) },
+                      ...STANDING_KINDS.map((k) => ({
+                        value: k,
+                        label: intl.formatMessage(standingLabels[k]),
+                        disabled: used.has(k) && item.standingKind !== k,
+                      })),
+                    ]}
+                  />
                 )}
               </Field>
               <Field label={intl.formatMessage(tm.purpose)}>
                 {(p) => (
-                  <Select
+                  <SimpleSelect<Purpose>
                     {...p}
                     value={item.purpose ?? 'INFORMATION'}
-                    onChange={(e) => {
-                      setItem(index, { purpose: e.target.value as Purpose })
+                    onValueChange={(purpose) => {
+                      setItem(index, { purpose })
                     }}
-                  >
-                    {PURPOSES.map((x) => (
-                      <option key={x} value={x}>
-                        {intl.formatMessage(purposeLabels[x])}
-                      </option>
-                    ))}
-                  </Select>
+                    options={PURPOSES.map((x) => ({ value: x, label: intl.formatMessage(purposeLabels[x]) }))}
+                  />
                 )}
               </Field>
               <Field label={intl.formatMessage(tm.minutes)}>
@@ -320,35 +310,28 @@ function ListMenu({
   onRemove: () => void
 }) {
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={label}>
-          <EllipsisVertical aria-hidden="true" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-52">
-        <DropdownMenuItem
-          disabled={first}
-          onSelect={() => {
-            onMove(true)
-          }}
-        >
-          {upLabel}
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          disabled={last}
-          onSelect={() => {
-            onMove(false)
-          }}
-        >
-          {downLabel}
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem className="text-destructive" onSelect={onRemove}>
-          {removeLabel}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <ResponsiveMenu size="icon" label={label} className="min-w-52">
+      <ResponsiveMenuItem
+        disabled={first}
+        onSelect={() => {
+          onMove(true)
+        }}
+      >
+        {upLabel}
+      </ResponsiveMenuItem>
+      <ResponsiveMenuItem
+        disabled={last}
+        onSelect={() => {
+          onMove(false)
+        }}
+      >
+        {downLabel}
+      </ResponsiveMenuItem>
+      <ResponsiveMenuSeparator />
+      <ResponsiveMenuItem destructive onSelect={onRemove}>
+        {removeLabel}
+      </ResponsiveMenuItem>
+    </ResponsiveMenu>
   )
 }
 

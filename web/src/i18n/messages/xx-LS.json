@@ -2877,6 +2877,18 @@
       "value": " (from the action)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "actions.raise.levelNone": [
+    {
+      "type": 0,
+      "value": "No levels found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "actions.raise.levelSearch": [
+    {
+      "type": 0,
+      "value": "Search levelsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "actions.raise.lowerConfirm": [
     {
       "type": 0,
@@ -3279,6 +3291,18 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "actions.report.revisionNone": [
+    {
+      "type": 0,
+      "value": "No revisions found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "actions.report.revisionSearch": [
+    {
+      "type": 0,
+      "value": "Search revisionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actions.report.row.cancelled": [
@@ -3920,6 +3944,12 @@
       "value": "No longer neededSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "actionsOfficer.cancel.none": [
+    {
+      "type": 0,
+      "value": "No actions found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "actionsOfficer.cancel.option": [
     {
       "type": 1,
@@ -3960,6 +3990,12 @@
     {
       "type": 0,
       "value": "Only the chair accepts the risk. You record it for the chair: say how they told you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "actionsOfficer.cancel.search": [
+    {
+      "type": 0,
+      "value": "Search actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actionsOfficer.cancel.send": [
@@ -4764,6 +4800,18 @@
     {
       "type": 0,
       "value": "An action is never below its source’s level. A higher level keeps it from people not cleared for it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "actionsOfficer.form.levelNone": [
+    {
+      "type": 0,
+      "value": "No levels found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "actionsOfficer.form.levelSearch": [
+    {
+      "type": 0,
+      "value": "Search levelsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actionsOfficer.form.levelSource": [
@@ -6062,6 +6110,18 @@
     {
       "type": 0,
       "value": "AnySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "actionsOfficer.tracker.meeting.none": [
+    {
+      "type": 0,
+      "value": "No meetings found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "actionsOfficer.tracker.meeting.search": [
+    {
+      "type": 0,
+      "value": "Search meetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actionsOfficer.tracker.new": [
@@ -7541,16 +7601,34 @@
       "value": "Where in the sectionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.noMeetingsFound": [
+    {
+      "type": 0,
+      "value": "No meetings found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.noNumber": [
     {
       "type": 0,
       "value": "–SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.noPeopleFound": [
+    {
+      "type": 0,
+      "value": "Nobody found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.noSections": [
     {
       "type": 0,
       "value": "The agenda has no sections yet. Add a section first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.noSectionsFound": [
+    {
+      "type": 0,
+      "value": "No sections found.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.notOfficer": [
@@ -8109,6 +8187,24 @@
     {
       "type": 0,
       "value": "Saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.searchMeetings": [
+    {
+      "type": 0,
+      "value": "Search meetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.searchPeople": [
+    {
+      "type": 0,
+      "value": "Search peopleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.searchSections": [
+    {
+      "type": 0,
+      "value": "Search sectionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.section.add": [
@@ -11457,6 +11553,20 @@
       "value": "No action was closed in this period.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "analytics.noCommittees": [
+    {
+      "type": 0,
+      "value": "No "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "analytics.noDeadline": [
     {
       "type": 0,
@@ -12036,6 +12146,20 @@
     {
       "type": 0,
       "value": "Vice-chairSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.searchCommittees": [
+    {
+      "type": 0,
+      "value": "Search "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "analytics.seat.absent": [
@@ -17116,6 +17240,26 @@
       "value": "More filtersSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "decisionRegister.noCommittees": [
+    {
+      "type": 0,
+      "value": "No "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "decisionRegister.noMemoTypes": [
+    {
+      "type": 0,
+      "value": "No memo types found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "decisionRegister.noNumber": [
     {
       "type": 0,
@@ -17162,6 +17306,20 @@
     {
       "type": 0,
       "value": " members, officers and oversight.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "decisionRegister.noTypes": [
+    {
+      "type": 0,
+      "value": "No "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " types found.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "decisionRegister.outcome": [
@@ -17422,6 +17580,40 @@
     {
       "type": 0,
       "value": "Search againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "decisionRegister.searchCommittees": [
+    {
+      "type": 0,
+      "value": "Search "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "decisionRegister.searchMemoTypes": [
+    {
+      "type": 0,
+      "value": "Search memo typesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "decisionRegister.searchTypes": [
+    {
+      "type": 0,
+      "value": "Search "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " typesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "decisionRegister.searching": [
@@ -18488,10 +18680,36 @@
       "value": " can take it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "decisions.noCommitteesFound": [
+    {
+      "type": 0,
+      "value": "No "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "decisions.noDecisionsFound": [
+    {
+      "type": 0,
+      "value": "No decisions found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "decisions.noItems": [
     {
       "type": 0,
       "value": "The agenda has no items to decide.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "decisions.noMeetingsFound": [
+    {
+      "type": 0,
+      "value": "No meetings found.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "decisions.noVoters": [
@@ -19106,6 +19324,32 @@
     {
       "type": 0,
       "value": "Resolution (as it will be minuted)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "decisions.searchCommittees": [
+    {
+      "type": 0,
+      "value": "Search "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "decisions.searchDecisions": [
+    {
+      "type": 0,
+      "value": "Search decisionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "decisions.searchMeetings": [
+    {
+      "type": 0,
+      "value": "Search meetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "decisions.stateLine": [
@@ -21058,6 +21302,18 @@
       "value": "Please say what their interest is.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "declarations.record.noItems": [
+    {
+      "type": 0,
+      "value": "No items found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "declarations.record.noMembers": [
+    {
+      "type": 0,
+      "value": "Nobody found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "declarations.record.notInAudience": [
     {
       "type": 0,
@@ -21104,6 +21360,18 @@
     {
       "type": 0,
       "value": "Please say why the record is being corrected.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "declarations.record.searchItems": [
+    {
+      "type": 0,
+      "value": "Search itemsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "declarations.record.searchMembers": [
+    {
+      "type": 0,
+      "value": "Search membersSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "declarations.record.submit": [
@@ -21294,10 +21562,22 @@
       "value": "Choose a committee to pick one of its members.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "declarations.register.noCommittees": [
+    {
+      "type": 0,
+      "value": "No committees found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "declarations.register.noDecision": [
     {
       "type": 0,
       "value": "—SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "declarations.register.noMembers": [
+    {
+      "type": 0,
+      "value": "No members found.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "declarations.register.notFound": [
@@ -21310,6 +21590,24 @@
     {
       "type": 0,
       "value": "(restricted item)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "declarations.register.search": [
+    {
+      "type": 0,
+      "value": "SearchSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "declarations.register.searchCommittees": [
+    {
+      "type": 0,
+      "value": "Search committeesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "declarations.register.searchMembers": [
+    {
+      "type": 0,
+      "value": "Search membersSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "declarations.register.state": [
@@ -22250,6 +22548,12 @@
       "value": " track their actions. Changes are reviewed by a second administrator, and apply to open actions from their next change.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "forumActions.noWorkflows": [
+    {
+      "type": 0,
+      "value": "No workflows found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "forumActions.openBuilder": [
     {
       "type": 0,
@@ -22284,6 +22588,12 @@
     {
       "type": 0,
       "value": "The example’s values are in the draft. Save to keep them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumActions.searchWorkflows": [
+    {
+      "type": 0,
+      "value": "Search workflowsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumActions.stale": [
@@ -22552,6 +22862,12 @@
       "value": " earlierSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "forumMinutes.noMonths": [
+    {
+      "type": 0,
+      "value": "No months found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "forumMinutes.numbers": [
     {
       "type": 0,
@@ -22636,6 +22952,12 @@
     {
       "type": 0,
       "value": "Every calendar yearSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumMinutes.searchMonths": [
+    {
+      "type": 0,
+      "value": "Search monthsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumMinutes.style.long": [
@@ -23838,6 +24160,18 @@
       "value": "Default classificationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "forumTypes.classification.search": [
+    {
+      "type": 0,
+      "value": "Search classificationsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.classification.searchEmpty": [
+    {
+      "type": 0,
+      "value": "No classifications found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "forumTypes.code": [
     {
       "type": 0,
@@ -24770,6 +25104,18 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.quorum.condition.search": [
+    {
+      "type": 0,
+      "value": "Search attributesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.quorum.condition.searchEmpty": [
+    {
+      "type": 0,
+      "value": "No attributes found.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.quorum.counts.all": [
@@ -25721,6 +26067,18 @@
       "value": "VersionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "forumTypes.version.search": [
+    {
+      "type": 0,
+      "value": "Search versionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.version.searchEmpty": [
+    {
+      "type": 0,
+      "value": "No versions found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "forumTypes.version.short": [
     {
       "type": 0,
@@ -25819,6 +26177,18 @@
     {
       "type": 0,
       "value": "As the type saysSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forums.classification.search": [
+    {
+      "type": 0,
+      "value": "Search classificationsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forums.classification.searchEmpty": [
+    {
+      "type": 0,
+      "value": "No classifications found.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.clone.copyFrom": [
@@ -27573,6 +27943,34 @@
       "value": "Saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "forums.search": [
+    {
+      "type": 0,
+      "value": "Search "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forums.searchEmpty": [
+    {
+      "type": 0,
+      "value": "No "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "forums.seatHolder": [
     {
       "type": 0,
@@ -28723,6 +29121,18 @@
     {
       "type": 0,
       "value": "This type is switched off or not yet published.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forums.type.search": [
+    {
+      "type": 0,
+      "value": "Search typesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forums.type.searchEmpty": [
+    {
+      "type": 0,
+      "value": "No types found.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.vacant": [
@@ -36072,6 +36482,18 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "meetingAttendance.noEntries": [
+    {
+      "type": 0,
+      "value": "No entries found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingAttendance.noItemsFound": [
+    {
+      "type": 0,
+      "value": "No items found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "meetingAttendance.nobody": [
     {
       "type": 0,
@@ -36858,6 +37280,18 @@
       "value": "Vice-chairSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "meetingAttendance.searchEntries": [
+    {
+      "type": 0,
+      "value": "Search entriesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingAttendance.searchItems": [
+    {
+      "type": 0,
+      "value": "Search itemsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "meetingAttendance.standsIn": [
     {
       "type": 1,
@@ -37508,6 +37942,12 @@
       "value": " minSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "meetingPage.noRevisions": [
+    {
+      "type": 0,
+      "value": "No revisions found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "meetingPage.notPublished": [
     {
       "type": 0,
@@ -37934,6 +38374,12 @@
     {
       "type": 0,
       "value": ").SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.searchRevisions": [
+    {
+      "type": 0,
+      "value": "Search revisionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetingPage.showChanges": [
@@ -40256,6 +40702,12 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "meetings.noClassifications": [
+    {
+      "type": 0,
+      "value": "No classifications found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "meetings.open": [
     {
       "type": 0,
@@ -40660,16 +41112,16 @@
       "value": "?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "meetings.searchClassifications": [
+    {
+      "type": 0,
+      "value": "Search classificationsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "meetings.showEarlier": [
     {
       "type": 0,
       "value": "Show earlier meetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetings.showMore": [
-    {
-      "type": 0,
-      "value": "Show more meetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.start.explain": [
@@ -40850,6 +41302,12 @@
     {
       "type": 0,
       "value": "Your organisation’s time zoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetings.zone.search": [
+    {
+      "type": 0,
+      "value": "Search time zonesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.zone.type": [
@@ -47662,6 +48120,12 @@
       "value": "Choose an item you can read, or the minutes in general.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "minutes.suggest.noItems": [
+    {
+      "type": 0,
+      "value": "No items found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "minutes.suggest.part": [
     {
       "type": 0,
@@ -47672,6 +48136,12 @@
     {
       "type": 0,
       "value": "Write your suggestion.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "minutes.suggest.searchItems": [
+    {
+      "type": 0,
+      "value": "Search itemsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "minutes.suggest.send": [
@@ -56490,16 +56960,16 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "resolutions.more": [
-    {
-      "type": 0,
-      "value": "Show moreSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "resolutions.noMemo": [
     {
       "type": 0,
       "value": "—SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "resolutions.noYears": [
+    {
+      "type": 0,
+      "value": "No years found.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "resolutions.none": [
@@ -56620,6 +57090,12 @@
     {
       "type": 0,
       "value": "RestrictedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "resolutions.searchYears": [
+    {
+      "type": 0,
+      "value": "Search yearsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "resolutions.start": [

@@ -14,7 +14,7 @@ import {
 } from './words'
 
 const LINK =
-  'inline-flex min-h-11 items-center text-primary underline underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+  'inline-flex min-h-8 items-center text-primary underline underline-offset-4 touch:min-h-11 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 
 /**
  * One decision of the register (flow AS1). In full: the date, the meeting and item, the resolution number and whether it

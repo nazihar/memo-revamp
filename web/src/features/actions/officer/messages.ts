@@ -82,6 +82,8 @@ export const ao = plain(
     priorityHIGH: { id: 'actionsOfficer.form.priorityHigh', defaultMessage: 'High' },
     level: { id: 'actionsOfficer.form.level', defaultMessage: 'Level' },
     levelSource: { id: 'actionsOfficer.form.levelSource', defaultMessage: 'As its source (the item or the meeting)' },
+    levelSearch: { id: 'actionsOfficer.form.levelSearch', defaultMessage: 'Search levels' },
+    levelNone: { id: 'actionsOfficer.form.levelNone', defaultMessage: 'No levels found.' },
     levelHint: {
       id: 'actionsOfficer.form.levelHint',
       defaultMessage:
@@ -362,6 +364,8 @@ export const ao = plain(
     cancelHowChair: { id: 'actionsOfficer.cancel.howChair', defaultMessage: 'How the chair told you' },
     cancelReplacedBy: { id: 'actionsOfficer.cancel.replacedBy', defaultMessage: 'The action that replaces it' },
     cancelChoose: { id: 'actionsOfficer.cancel.choose', defaultMessage: 'Choose an action' },
+    cancelSearch: { id: 'actionsOfficer.cancel.search', defaultMessage: 'Search actions' },
+    cancelNone: { id: 'actionsOfficer.cancel.none', defaultMessage: 'No actions found.' },
     cancelReason: { id: 'actionsOfficer.cancel.reason', defaultMessage: 'Reason' },
     cancelSend: { id: 'actionsOfficer.cancel.send', defaultMessage: 'Cancel the action' },
     cancelled: { id: 'actionsOfficer.cancel.done', defaultMessage: 'The action was cancelled.' },
@@ -486,6 +490,8 @@ export const ao = plain(
     ownerANYONE: { id: 'actionsOfficer.tracker.owner.anyone', defaultMessage: 'Anyone' },
     filterMeeting: { id: 'actionsOfficer.tracker.meeting', defaultMessage: 'Meeting' },
     meetingANY: { id: 'actionsOfficer.tracker.meeting.any', defaultMessage: 'Any' },
+    meetingSearch: { id: 'actionsOfficer.tracker.meeting.search', defaultMessage: 'Search meetings' },
+    meetingNoneFound: { id: 'actionsOfficer.tracker.meeting.none', defaultMessage: 'No meetings found.' },
     search: { id: 'actionsOfficer.tracker.search', defaultMessage: 'Search actions' },
     sort: { id: 'actionsOfficer.tracker.sort', defaultMessage: 'Sort by' },
     sortDUE: { id: 'actionsOfficer.tracker.sort.due', defaultMessage: 'Due date' },

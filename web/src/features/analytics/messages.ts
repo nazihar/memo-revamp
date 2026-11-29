@@ -323,6 +323,8 @@ type TermMessage =
   | 'toOverview'
   | 'committee'
   | 'allCommittees'
+  | 'searchCommittees'
+  | 'noCommittees'
   | 'linkDetail'
   | 'linkMeetings'
   | 'linkBackToDetail'
@@ -343,6 +345,8 @@ export const amt = defineMessages<Record<TermMessage, TermValues>>({
   toOverview: { id: 'analytics.toOverview', defaultMessage: 'All {forum} analytics' },
   committee: { id: 'analytics.committee', defaultMessage: '{Forum}' },
   allCommittees: { id: 'analytics.allCommittees', defaultMessage: 'All my {forums}' },
+  searchCommittees: { id: 'analytics.searchCommittees', defaultMessage: 'Search {forums}' },
+  noCommittees: { id: 'analytics.noCommittees', defaultMessage: 'No {forums} found.' },
   linkDetail: { id: 'analytics.link.detail', defaultMessage: '{Forum} detail' },
   linkMeetings: { id: 'analytics.link.meetings', defaultMessage: 'Meetings of this {forum}' },
   linkBackToDetail: { id: 'analytics.link.backToDetail', defaultMessage: 'Back to the {forum} detail' },

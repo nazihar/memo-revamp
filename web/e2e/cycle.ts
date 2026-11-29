@@ -1,6 +1,7 @@
 import type { Browser, Locator, Page } from '@playwright/test'
 import { dhaka } from './actions'
 import { confirmIfAsked, demoSecret } from './auth'
+import { chooseOption } from './choose'
 import { docx } from './docx'
 import { expect } from './fixtures'
 import { checkPageA11y } from './meetings'
@@ -146,9 +147,10 @@ export async function scheduleNowAndPlace(
     await sheet.getByRole('textbox', { name: /^Ends on$/ }).fill(ends.slice(0, 10))
   }
   // The times are Dhaka's: the zone is chosen by city, whatever the organisation's (dev was on UTC before E06 T12).
-  const zone = sheet.getByRole('combobox', { name: /^Time zone/ })
-  await zone.fill('Dhaka')
-  await sheet.getByRole('option', { name: /Dhaka/ }).first().click()
+  await chooseOption(sheet.getByRole('combobox', { name: /^Time zone/ }), /Dhaka/, {
+    label: 'Search time zones',
+    text: 'Dhaka',
+  })
   await sheet.getByRole('radio', { name: 'In person' }).check()
   await sheet.getByRole('textbox', { name: /^Where/ }).fill('Credit Committee Room, Level 9')
   await checkPageA11y(page)

@@ -6,7 +6,7 @@ import { getMinutesQueryKey } from '@/api/generated/@tanstack/react-query.gen'
 import { confirmMinutes, reviewMinutes } from '@/api/generated/sdk.gen'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Textarea } from '@/components/ui/form-controls'
+import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { refreshMeetings } from '@/features/meetings/shared'
@@ -98,7 +98,7 @@ export function ReviewCard({ page, meetingName }: { page: Minutes; meetingName: 
           </Button>
         ) : null}
         {page.mayEdit ? (
-          <Button asChild variant="outline" className="min-h-11 text-base">
+          <Button asChild variant="outline" size="room">
             <Link
               to="/meetings/$meetingId/minutes/edit"
               params={{ meetingId: page.meetingId }}
@@ -249,7 +249,7 @@ export function ConfirmCard({
         </p>
       ) : null}
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <Button asChild variant="outline" className="min-h-11 text-base">
+        <Button asChild variant="outline" size="room">
           <Link to="/meetings/$meetingId" params={{ meetingId: page.meetingId }}>
             {intl.formatMessage(mn.notYet)}
           </Link>

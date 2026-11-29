@@ -4,6 +4,7 @@ import { useIntl, type IntlShape } from 'react-intl'
 import type { DecisionFacetsView, RegisterScopeView } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { useToast } from '@/components/ui/toast-context'
 import { useTerms, type TermValues } from '@/features/terms/terms'
 import { MAX_ROWS, requestExport, saveFile, type ExportFormat, type ExportOutcome } from './export'
@@ -93,11 +94,10 @@ export function ExportDialog({
       title={intl.formatMessage(drm.exportTitle)}
       footer={
         <>
-          <Button variant="outline" className="min-h-11" onClick={onClose}>
+          <Button variant="outline" onClick={onClose}>
             {intl.formatMessage(drm.cancel)}
           </Button>
           <Button
-            className="min-h-11"
             disabled={blocked || busy}
             aria-describedby={blockedWords ? `${formatId}-blocked` : undefined}
             onClick={() => void download()}
@@ -117,41 +117,47 @@ export function ExportDialog({
           </p>
           <p className="text-muted-foreground">{filterSummary(intl, search, q, scope, facets, terms)}</p>
         </div>
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 font-semibold">{intl.formatMessage(drm.format)}</legend>
-          {formats.map((f) => (
-            <div
-              key={f.value}
-              className="flex items-start gap-3 rounded-md border px-3 py-1 has-[:checked]:border-primary"
-            >
-              <input
-                id={`${formatId}-${f.value}-radio`}
-                type="radio"
-                name={`${formatId}-format`}
-                value={f.value}
-                checked={format === f.value}
-                aria-describedby={`${formatId}-${f.value}`}
-                className="mt-3.5 size-4 accent-primary"
-                onChange={() => {
-                  setFormat(f.value)
-                  setRefusal(undefined)
-                }}
-              />
-              <div className="flex min-w-0 flex-1 flex-col pb-2">
-                <label
-                  htmlFor={`${formatId}-${f.value}-radio`}
-                  className="flex min-h-11 cursor-pointer items-center gap-1.5 font-medium"
-                >
-                  <f.icon aria-hidden="true" className="size-4" />
-                  {f.label}
-                </label>
-                <p id={`${formatId}-${f.value}`} className="text-muted-foreground">
-                  {f.hint}
-                </p>
+        <div className="flex flex-col gap-2">
+          <p id={`${formatId}-legend`} className="mb-1 font-semibold">
+            {intl.formatMessage(drm.format)}
+          </p>
+          <RadioGroup
+            aria-labelledby={`${formatId}-legend`}
+            value={format}
+            onValueChange={(value) => {
+              const next = formats.find((x) => x.value === value)
+              if (!next) return
+              setFormat(next.value)
+              setRefusal(undefined)
+            }}
+          >
+            {formats.map((f) => (
+              <div
+                key={f.value}
+                className="flex items-start gap-3 rounded-md border px-3 py-1 has-[[data-checked]]:border-primary"
+              >
+                <RadioGroupItem
+                  id={`${formatId}-${f.value}-radio`}
+                  value={f.value}
+                  aria-describedby={`${formatId}-${f.value}`}
+                  className="mt-2"
+                />
+                <div className="flex min-w-0 flex-1 flex-col pb-2">
+                  <label
+                    htmlFor={`${formatId}-${f.value}-radio`}
+                    className="flex min-h-8 cursor-pointer items-center gap-1.5 font-medium"
+                  >
+                    <f.icon aria-hidden="true" className="size-4" />
+                    {f.label}
+                  </label>
+                  <p id={`${formatId}-${f.value}`} className="text-muted-foreground">
+                    {f.hint}
+                  </p>
+                </div>
               </div>
-            </div>
-          ))}
-        </fieldset>
+            ))}
+          </RadioGroup>
+        </div>
         <p>{intl.formatMessage(drm.exportAbout, terms)}</p>
         <p>{intl.formatMessage(drm.exportRestricted)}</p>
         {blockedWords ? (

@@ -15,6 +15,8 @@ export const pm = defineMessages({
   print: { id: 'meetingPage.print', defaultMessage: 'Print the agenda' },
   // Revisions
   revision: { id: 'meetingPage.revision', defaultMessage: 'Revision of the agenda' },
+  searchRevisions: { id: 'meetingPage.searchRevisions', defaultMessage: 'Search revisions' },
+  noRevisions: { id: 'meetingPage.noRevisions', defaultMessage: 'No revisions found.' },
   readLatest: { id: 'meetingPage.readLatest', defaultMessage: 'Read the latest revision' },
   showChanges: { id: 'meetingPage.showChanges', defaultMessage: 'Show changes' },
   changesTitle: { id: 'meetingPage.changes.title', defaultMessage: 'Changes since you last looked' },

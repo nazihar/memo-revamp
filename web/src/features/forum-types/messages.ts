@@ -40,6 +40,8 @@ export const ft = defineMessages({
   failed: { id: 'forumTypes.failed', defaultMessage: 'That did not work. Try again.' },
   // Type page
   versionLabel: { id: 'forumTypes.version.label', defaultMessage: 'Version' },
+  searchVersions: { id: 'forumTypes.version.search', defaultMessage: 'Search versions' },
+  noVersions: { id: 'forumTypes.version.searchEmpty', defaultMessage: 'No versions found.' },
   newDraft: { id: 'forumTypes.newDraft', defaultMessage: 'New draft' },
   switchOff: { id: 'forumTypes.switchOff', defaultMessage: 'Switch off' },
   switchOn: { id: 'forumTypes.switchOn', defaultMessage: 'Switch on' },
@@ -80,6 +82,8 @@ export const ft = defineMessages({
   description: { id: 'forumTypes.description', defaultMessage: 'Description' },
   classification: { id: 'forumTypes.classification', defaultMessage: 'Default classification' },
   lowest: { id: 'forumTypes.lowest', defaultMessage: 'Lowest level' },
+  searchClassifications: { id: 'forumTypes.classification.search', defaultMessage: 'Search classifications' },
+  noClassifications: { id: 'forumTypes.classification.searchEmpty', defaultMessage: 'No classifications found.' },
   retention: { id: 'forumTypes.retention', defaultMessage: 'Keep records for (years after the meeting)' },
   retentionHint: {
     id: 'forumTypes.retention.hint',
@@ -130,6 +134,8 @@ export const ft = defineMessages({
   noRequirement: { id: 'forumTypes.quorum.required.none', defaultMessage: 'No particular role has to be there.' },
   anyOne: { id: 'forumTypes.quorum.required.anyOne', defaultMessage: '(any one of them)' },
   addRole: { id: 'forumTypes.quorum.required.addRole', defaultMessage: 'Add a role…' },
+  searchAttributes: { id: 'forumTypes.quorum.condition.search', defaultMessage: 'Search attributes' },
+  noAttributes: { id: 'forumTypes.quorum.condition.searchEmpty', defaultMessage: 'No attributes found.' },
   addRequirement: { id: 'forumTypes.quorum.required.add', defaultMessage: 'Add a requirement' },
   addAnotherRequirement: { id: 'forumTypes.quorum.required.addAnother', defaultMessage: 'Add another requirement' },
   ofThosePresent: { id: 'forumTypes.quorum.composition', defaultMessage: 'Of those present' },

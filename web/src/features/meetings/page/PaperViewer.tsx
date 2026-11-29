@@ -36,7 +36,7 @@ export function PaperViewer({
         <div>
           <Button
             variant="outline"
-            className="min-h-11 text-base"
+            size="room"
             onClick={() => {
               dialog.close()
             }}

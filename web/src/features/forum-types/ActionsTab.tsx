@@ -1,12 +1,16 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { listActionDefinitionsOptions, listForumTypePresetsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { ActionsPolicy, ForumTypePresetResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Select } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { Label } from '@/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { SimpleSelect } from '@/components/ui/select'
 import { useTerms } from '@/features/terms/terms'
 import { fam } from './actions-messages'
 import { ft } from './messages'
@@ -44,6 +48,8 @@ export function ActionsTab({
   const [said, setSaid] = useState('')
   const known = (definitions.data ?? []).some((d) => d.key === actions.definitionKey)
   const err = (field: string) => errors[`actions/${field}`]
+  const off = !onChange
+  const defaultDueId = useId()
 
   return (
     <div className="flex max-w-3xl flex-col gap-6">
@@ -52,26 +58,21 @@ export function ActionsTab({
         <div className="flex flex-wrap items-end gap-2 rounded-md bg-muted/30 p-3">
           <Field label={intl.formatMessage(fam.preset)} hint={intl.formatMessage(fam.presetHint)}>
             {(p) => (
-              <Select
+              <SimpleSelect<ForumTypePresetResponse['key']>
                 {...p}
-                className="min-h-11 w-64"
-                value={preset}
-                onChange={(e) => {
-                  setPreset(e.target.value as ForumTypePresetResponse['key'] | '')
-                }}
-              >
-                <option value="">{intl.formatMessage(fam.presetChoose)}</option>
-                {(presets.data ?? []).map((p) => (
-                  <option key={p.key} value={p.key}>
-                    {p.key in ft ? intl.formatMessage(ft[p.key]) : p.name}
-                  </option>
-                ))}
-              </Select>
+                className="w-64"
+                value={preset === '' ? null : preset}
+                onValueChange={setPreset}
+                placeholder={intl.formatMessage(fam.presetChoose)}
+                options={(presets.data ?? []).map((x) => ({
+                  value: x.key,
+                  label: x.key in ft ? intl.formatMessage(ft[x.key]) : x.name,
+                }))}
+              />
             )}
           </Field>
           <Button
             variant="outline"
-            className="min-h-11"
             disabled={!preset}
             onClick={() => {
               const chosen = presets.data?.find((p) => p.key === preset)?.settings.actions
@@ -101,7 +102,6 @@ export function ActionsTab({
                 {...p}
                 min={1}
                 max={60}
-                className="min-h-11"
                 value={actions.amberWorkingDays}
                 onChange={(v) => {
                   set({ amberWorkingDays: v ?? 0 })
@@ -114,12 +114,12 @@ export function ActionsTab({
 
         <fieldset className="flex flex-col gap-2 border-t pt-4">
           <legend className="text-base font-semibold">{intl.formatMessage(fam.stale)}</legend>
-          <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+          <Label className="font-normal">
             <Checkbox
-              className="size-5"
+              disabled={off}
               checked={actions.staleWorkingDays > 0}
-              onChange={(e) => {
-                if (e.target.checked) set({ staleWorkingDays: lastStale })
+              onCheckedChange={(checked) => {
+                if (checked) set({ staleWorkingDays: lastStale })
                 else {
                   setLastStale(actions.staleWorkingDays || lastStale)
                   set({ staleWorkingDays: 0 })
@@ -127,7 +127,7 @@ export function ActionsTab({
               }}
             />
             {intl.formatMessage(fam.staleUse)}
-          </label>
+          </Label>
           {actions.staleWorkingDays > 0 ? (
             <Field
               label={intl.formatMessage(fam.stale)}
@@ -139,7 +139,6 @@ export function ActionsTab({
                   {...p}
                   min={5}
                   max={120}
-                  className="min-h-11"
                   value={actions.staleWorkingDays}
                   onChange={(v) => {
                     set({ staleWorkingDays: v ?? -1 })
@@ -162,6 +161,7 @@ export function ActionsTab({
             set({ dueChange })
           }}
           error={err('dueChange')}
+          disabled={off}
         />
         <Choices
           name="actions-verified-by"
@@ -173,31 +173,40 @@ export function ActionsTab({
             set({ verifiedBy })
           }}
           error={err('verifiedBy')}
+          disabled={off}
         />
-        <label className="flex min-h-11 cursor-pointer items-center gap-3 border-t pt-4 text-sm">
+        <Label className="border-t pt-4 font-normal">
           <Checkbox
-            className="size-5"
+            disabled={off}
             checked={actions.evidenceRequired}
-            onChange={(e) => {
-              set({ evidenceRequired: e.target.checked })
+            onCheckedChange={(checked) => {
+              set({ evidenceRequired: checked })
             }}
           />
           {intl.formatMessage(fam.evidence)}
-        </label>
+        </Label>
 
         <fieldset className="flex flex-col gap-2 border-t pt-4">
-          <legend className="text-base font-semibold">{intl.formatMessage(fam.defaultDue)}</legend>
-          {DEFAULTS.map((d) => (
-            <Radio
-              key={d}
-              name="actions-default-due"
-              checked={actions.defaultDue === d}
-              label={intl.formatMessage(fam[`default${d}`])}
-              onChange={() => {
-                set({ defaultDue: d })
-              }}
-            />
-          ))}
+          <legend id={defaultDueId} className="text-base font-semibold">
+            {intl.formatMessage(fam.defaultDue)}
+          </legend>
+          <RadioGroup
+            aria-labelledby={defaultDueId}
+            disabled={off}
+            value={actions.defaultDue}
+            onValueChange={(value) => {
+              const next = DEFAULTS.find((d) => d === value)
+              if (next) set({ defaultDue: next })
+            }}
+            className="gap-3"
+          >
+            {DEFAULTS.map((d) => (
+              <Label key={d} className="font-normal">
+                <RadioGroupItem value={d} />
+                {intl.formatMessage(fam[`default${d}`])}
+              </Label>
+            ))}
+          </RadioGroup>
           <Field
             label={intl.formatMessage(fam.defaultDays)}
             hint={intl.formatMessage(fam.defaultDaysHint)}
@@ -208,7 +217,6 @@ export function ActionsTab({
                 {...p}
                 min={1}
                 max={120}
-                className="min-h-11"
                 value={actions.defaultDueWorkingDays}
                 onChange={(v) => {
                   set({ defaultDueWorkingDays: v ?? 0 })
@@ -220,12 +228,12 @@ export function ActionsTab({
 
         <fieldset className="flex flex-col gap-2 border-t pt-4">
           <legend className="text-base font-semibold">{intl.formatMessage(fam.updates)}</legend>
-          <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+          <Label className="font-normal">
             <Checkbox
-              className="size-5"
+              disabled={off}
               checked={actions.updateRequestWorkingDays > 0}
-              onChange={(e) => {
-                if (e.target.checked) set({ updateRequestWorkingDays: lastUpdates })
+              onCheckedChange={(checked) => {
+                if (checked) set({ updateRequestWorkingDays: lastUpdates })
                 else {
                   setLastUpdates(actions.updateRequestWorkingDays || lastUpdates)
                   set({ updateRequestWorkingDays: 0 })
@@ -233,7 +241,7 @@ export function ActionsTab({
               }}
             />
             {intl.formatMessage(fam.updatesUse)}
-          </label>
+          </Label>
           {actions.updateRequestWorkingDays > 0 ? (
             <Field
               label={intl.formatMessage(fam.updatesDays)}
@@ -245,7 +253,6 @@ export function ActionsTab({
                   {...p}
                   min={1}
                   max={20}
-                  className="min-h-11"
                   value={actions.updateRequestWorkingDays}
                   onChange={(v) => {
                     set({ updateRequestWorkingDays: v ?? -1 })
@@ -265,25 +272,28 @@ export function ActionsTab({
             error={err('definitionKey')}
           >
             {(p) => (
-              <Select
+              <ComboboxSelect
                 {...p}
-                className="min-h-11 w-72"
+                className="w-72"
+                disabled={off}
                 value={actions.definitionKey}
-                onChange={(e) => {
-                  set({ definitionKey: e.target.value })
+                onValueChange={(next) => {
+                  if (next !== null) set({ definitionKey: next })
                 }}
-              >
-                {known ? null : (
-                  <option value={actions.definitionKey}>
-                    {intl.formatMessage(fam.definitionMissing, { key: actions.definitionKey })}
-                  </option>
-                )}
-                {(definitions.data ?? []).map((d) => (
-                  <option key={d.key} value={d.key}>
-                    {d.name}
-                  </option>
-                ))}
-              </Select>
+                options={[
+                  ...(known
+                    ? []
+                    : [
+                        {
+                          value: actions.definitionKey,
+                          label: intl.formatMessage(fam.definitionMissing, { key: actions.definitionKey }),
+                        },
+                      ]),
+                  ...(definitions.data ?? []).map((d) => ({ value: d.key, label: d.name })),
+                ]}
+                searchLabel={intl.formatMessage(fam.searchWorkflows)}
+                emptyText={intl.formatMessage(fam.noWorkflows)}
+              />
             )}
           </Field>
         </div>
@@ -292,7 +302,7 @@ export function ActionsTab({
         <Link
           to="/admin/workflows/$key"
           params={{ key: actions.definitionKey }}
-          className="inline-flex min-h-11 items-center text-primary underline underline-offset-4"
+          className="inline-flex items-center text-primary underline underline-offset-4 touch:min-h-11"
         >
           {intl.formatMessage(fam.openBuilder)}
         </Link>
@@ -301,31 +311,7 @@ export function ActionsTab({
   )
 }
 
-function Radio({
-  name,
-  checked,
-  label,
-  onChange,
-}: {
-  name: string
-  checked: boolean
-  label: string
-  onChange: () => void
-}) {
-  return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
-      <input
-        type="radio"
-        name={name}
-        className="size-5 shrink-0 accent-primary"
-        checked={checked}
-        onChange={onChange}
-      />
-      {label}
-    </label>
-  )
-}
-
+/** A setting with a few choices that stay in view: radios in the kit's RadioGroup, named by the legend. */
 function Choices<T extends string>({
   name,
   legend,
@@ -334,6 +320,7 @@ function Choices<T extends string>({
   value,
   onChange,
   error,
+  disabled,
 }: {
   name: string
   legend: string
@@ -342,22 +329,36 @@ function Choices<T extends string>({
   value: T
   onChange: (value: T) => void
   error?: string | undefined
+  disabled?: boolean
 }) {
+  const id = useId()
   return (
     <fieldset className="flex flex-col gap-1 border-t pt-4">
-      <legend className="text-base font-semibold">{legend}</legend>
-      {choices.map((c) => (
-        <Radio
-          key={c.value}
-          name={name}
-          checked={value === c.value}
-          label={c.label}
-          onChange={() => {
-            onChange(c.value)
-          }}
-        />
-      ))}
-      <p className="text-xs text-muted-foreground">{hint}</p>
+      <legend id={`${id}-legend`} className="text-base font-semibold">
+        {legend}
+      </legend>
+      <RadioGroup
+        name={name}
+        aria-labelledby={`${id}-legend`}
+        aria-describedby={`${id}-hint`}
+        disabled={disabled}
+        value={value}
+        onValueChange={(next) => {
+          const chosen = choices.find((c) => c.value === next)
+          if (chosen) onChange(chosen.value)
+        }}
+        className="gap-3 py-1"
+      >
+        {choices.map((c) => (
+          <Label key={c.value} className="font-normal">
+            <RadioGroupItem value={c.value} />
+            {c.label}
+          </Label>
+        ))}
+      </RadioGroup>
+      <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+        {hint}
+      </p>
       {error ? <p className="text-xs font-medium text-destructive">{error}</p> : null}
     </fieldset>
   )

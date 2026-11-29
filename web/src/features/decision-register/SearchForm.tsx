@@ -3,8 +3,13 @@ import { useId, useState, type SyntheticEvent } from 'react'
 import { useIntl, type MessageDescriptor } from 'react-intl'
 import type { RegisterScopeView } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { DatePicker } from '@/components/ui/date-picker'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input, Select } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { SimpleSelect } from '@/components/ui/select'
 import { useTerms } from '@/features/terms/terms'
 import { drm } from './messages'
 import { type Flag, type Outcome, type RegisterSearch, type RegisterState } from './register-params'
@@ -37,8 +42,6 @@ function draftOf(search: RegisterSearch, q: string): Draft {
     state: search.state ?? '',
   }
 }
-
-const CONTROL = 'min-h-11'
 
 /**
  * The register's words and filters (flow AS1) as one form: Search applies them together, so a date typed digit by digit
@@ -122,12 +125,11 @@ export function SearchForm({
               autoComplete="off"
               enterKeyHint="search"
               maxLength={400}
-              className={CONTROL}
               onChange={(e) => {
                 set('q', e.target.value)
               }}
             />
-            <Button type="submit" className="min-h-11">
+            <Button type="submit">
               <Search aria-hidden="true" />
               {intl.formatMessage(drm.search)}
             </Button>
@@ -139,56 +141,48 @@ export function SearchForm({
         <div className="flex flex-wrap items-end gap-3">
           <Field label={intl.formatMessage(drm.committee, terms)} className="w-full sm:w-64">
             {(p) => (
-              <Select
+              // The organisation's committees, a growing list: a Combobox (redesign E02 design §5).
+              <ComboboxSelect
                 {...p}
-                name="committee"
-                className={CONTROL}
                 value={draft.committee}
-                onChange={(e) => {
-                  set('committee', e.target.value)
+                onValueChange={(next) => {
+                  set('committee', next ?? '')
                 }}
-              >
-                <option value="">{intl.formatMessage(drm.allCommittees, terms)}</option>
-                {committees.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {committeeName(intl, scope, c.id)}
-                  </option>
-                ))}
-              </Select>
+                options={[
+                  { value: '', label: intl.formatMessage(drm.allCommittees, terms) },
+                  ...committees.map((c) => ({ value: c.id, label: committeeName(intl, scope, c.id) ?? c.name })),
+                ]}
+                searchLabel={intl.formatMessage(drm.searchCommittees, terms)}
+                emptyText={intl.formatMessage(drm.noCommittees, terms)}
+              />
             )}
           </Field>
           {scope.committeeTypes.length > 1 ? (
             <Field label={intl.formatMessage(drm.committeeType)} className="w-full sm:w-48">
               {(p) => (
-                <Select
+                <ComboboxSelect
                   {...p}
-                  name="type"
-                  className={CONTROL}
                   value={draft.type}
-                  onChange={(e) => {
-                    set('type', e.target.value)
+                  onValueChange={(next) => {
+                    set('type', next ?? '')
                   }}
-                >
-                  <option value="">{intl.formatMessage(drm.any)}</option>
-                  {scope.committeeTypes.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name}
-                    </option>
-                  ))}
-                </Select>
+                  options={[
+                    { value: '', label: intl.formatMessage(drm.any) },
+                    ...scope.committeeTypes.map((t) => ({ value: t.id, label: t.name })),
+                  ]}
+                  searchLabel={intl.formatMessage(drm.searchTypes, terms)}
+                  emptyText={intl.formatMessage(drm.noTypes, terms)}
+                />
               )}
             </Field>
           ) : null}
           <Field label={intl.formatMessage(drm.from)} className="w-full sm:w-44">
             {(p) => (
-              <Input
+              <DatePicker
                 {...p}
-                type="date"
-                name="from"
-                className={CONTROL}
                 value={draft.from}
-                onChange={(e) => {
-                  set('from', e.target.value)
+                onChange={(value) => {
+                  set('from', value)
                 }}
               />
             )}
@@ -199,52 +193,44 @@ export function SearchForm({
             error={datesMessage ? intl.formatMessage(datesMessage) : undefined}
           >
             {(p) => (
-              <Input
+              <DatePicker
                 {...p}
-                type="date"
-                name="to"
-                className={CONTROL}
                 value={draft.to}
-                onChange={(e) => {
-                  set('to', e.target.value)
+                onChange={(value) => {
+                  set('to', value)
                 }}
               />
             )}
           </Field>
           <Field label={intl.formatMessage(drm.outcome)} className="w-full sm:w-56">
             {(p) => (
-              <Select
+              <SimpleSelect
                 {...p}
                 name="outcome"
-                className={CONTROL}
                 value={draft.outcome}
-                onChange={(e) => {
-                  set('outcome', scope.outcomes.find((o) => o === e.target.value) ?? '')
+                onValueChange={(value) => {
+                  set('outcome', scope.outcomes.find((o) => o === value) ?? '')
                 }}
-              >
-                <option value="">{intl.formatMessage(drm.any)}</option>
-                {scope.outcomes.map((o) => (
-                  <option key={o} value={o}>
-                    {outcomeWords(intl, o)}
-                  </option>
-                ))}
-              </Select>
+                options={[
+                  { value: '', label: intl.formatMessage(drm.any) },
+                  ...scope.outcomes.map((o) => ({ value: o, label: outcomeWords(intl, o) })),
+                ]}
+              />
             )}
           </Field>
-          <label className="flex min-h-11 items-center gap-2 text-sm">
+          <Label className="font-normal">
             <Checkbox
               name="resolutions"
               checked={draft.resolutions}
-              onChange={(e) => {
-                set('resolutions', e.target.checked)
+              onCheckedChange={(checked) => {
+                set('resolutions', checked)
               }}
             />
             {intl.formatMessage(drm.resolutionsOnly)}
-          </label>
+          </Label>
           <Button
             type="button"
             variant="ghost"
-            className="min-h-11"
             aria-expanded={more}
             aria-controls={`${id}-more`}
             onClick={() => {
@@ -256,60 +242,53 @@ export function SearchForm({
           </Button>
         </div>
         <div id={`${id}-more`} hidden={!more} className="flex flex-wrap items-start gap-6">
-          <fieldset className="flex flex-col gap-1">
+          <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 text-sm font-medium">{intl.formatMessage(drm.exceptions)}</legend>
             {scope.flags.map((flag) => (
-              <label key={flag} className="flex min-h-11 items-center gap-2 text-sm">
+              <Label key={flag} className="font-normal">
                 <Checkbox
                   name="flag"
                   value={flag}
                   checked={draft.flag.includes(flag)}
-                  onChange={(e) => {
-                    set('flag', e.target.checked ? [...draft.flag, flag] : draft.flag.filter((f) => f !== flag))
+                  onCheckedChange={(checked) => {
+                    set('flag', checked ? [...draft.flag, flag] : draft.flag.filter((f) => f !== flag))
                   }}
                 />
                 {flagWords(intl, flag)}
-              </label>
+              </Label>
             ))}
           </fieldset>
           <Field label={intl.formatMessage(drm.memoType)} className="w-full sm:w-56">
             {(p) => (
-              <Select
+              <ComboboxSelect
                 {...p}
-                name="memoType"
-                className={CONTROL}
                 value={draft.memoType}
-                onChange={(e) => {
-                  set('memoType', e.target.value)
+                onValueChange={(next) => {
+                  set('memoType', next ?? '')
                 }}
-              >
-                <option value="">{intl.formatMessage(drm.any)}</option>
-                {memoTypes.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </Select>
+                options={[
+                  { value: '', label: intl.formatMessage(drm.any) },
+                  ...memoTypes.map((t) => ({ value: t.id, label: t.name })),
+                ]}
+                searchLabel={intl.formatMessage(drm.searchMemoTypes)}
+                emptyText={intl.formatMessage(drm.noMemoTypes)}
+              />
             )}
           </Field>
           <Field label={intl.formatMessage(drm.state)} className="w-full sm:w-56">
             {(p) => (
-              <Select
+              <SimpleSelect
                 {...p}
                 name="state"
-                className={CONTROL}
                 value={draft.state}
-                onChange={(e) => {
-                  set('state', scope.states.find((s) => s === e.target.value) ?? '')
+                onValueChange={(value) => {
+                  set('state', scope.states.find((s) => s === value) ?? '')
                 }}
-              >
-                <option value="">{intl.formatMessage(drm.any)}</option>
-                {scope.states.map((s) => (
-                  <option key={s} value={s}>
-                    {stateWords(intl, s)}
-                  </option>
-                ))}
-              </Select>
+                options={[
+                  { value: '', label: intl.formatMessage(drm.any) },
+                  ...scope.states.map((s) => ({ value: s, label: stateWords(intl, s) })),
+                ]}
+              />
             )}
           </Field>
         </div>

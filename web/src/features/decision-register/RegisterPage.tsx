@@ -11,7 +11,7 @@ import { PageHeader } from '@/components/page/PageHeader'
 import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Select } from '@/components/ui/form-controls'
+import { SimpleSelect } from '@/components/ui/select'
 import { useTerms, type TermValues } from '@/features/terms/terms'
 import { ExportDialog } from './ExportDialog'
 import { drm } from './messages'
@@ -198,7 +198,6 @@ function Register({
         {scope.canExport ? (
           <Button
             variant="outline"
-            className="min-h-11"
             disabled={!first || first.total === 0}
             onClick={() => {
               setExporting(true)
@@ -229,27 +228,20 @@ function Register({
           </h2>
           <Field label={intl.formatMessage(drm.sort)} className="w-48">
             {(p) => (
-              <Select
+              <SimpleSelect
                 {...p}
-                className="min-h-11"
                 value={sort}
-                onChange={(e) => {
-                  const next = SORTS.find((s) => s === e.target.value)
+                onValueChange={(value) => {
+                  const next = SORTS.find((s) => s === value)
                   if (next) apply({ ...search, sort: next })
                 }}
-              >
-                {sorts.map((s) => (
-                  <option key={s} value={s}>
-                    {intl.formatMessage(sortLabels[s])}
-                  </option>
-                ))}
-              </Select>
+                options={sorts.map((s) => ({ value: s, label: intl.formatMessage(sortLabels[s]) }))}
+              />
             )}
           </Field>
           {filtered ? (
             <Button
               variant="outline"
-              className="min-h-11"
               onClick={() => {
                 apply({}, '')
               }}
@@ -339,7 +331,7 @@ function Chips({ chips, onRemove }: { chips: Chip[]; onRemove: (chip: Chip) => v
               onClick={() => {
                 onRemove(chip)
               }}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border bg-card px-4 text-sm hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-full border bg-card px-3 text-sm touch:min-h-11 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {text}
               <X aria-hidden="true" className="size-4" />
@@ -352,7 +344,7 @@ function Chips({ chips, onRemove }: { chips: Chip[]; onRemove: (chip: Chip) => v
 }
 
 const FACET_LINK =
-  'inline-flex min-h-11 items-center text-primary underline underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-ring'
+  'inline-flex min-h-8 items-center text-primary underline touch:min-h-11 underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-ring'
 
 /**
  * Counts by committee, outcome and year, each leading to the register narrowed to it. Committee and year counts include
@@ -475,7 +467,7 @@ function Results({
     ) : refusal === 'cursor' ? (
       <div role="alert" className="flex flex-col items-center gap-2 py-6 text-center">
         <p className="font-medium">{intl.formatMessage(drm.cursorInvalid)}</p>
-        <Button variant="outline" className="min-h-11" onClick={onSearchAgain}>
+        <Button variant="outline" onClick={onSearchAgain}>
           {intl.formatMessage(drm.searchAgain)}
         </Button>
       </div>
@@ -492,7 +484,7 @@ function Results({
         title={intl.formatMessage(drm.empty)}
         description={intl.formatMessage(drm.emptyHint)}
         action={
-          <Button variant="outline" className="min-h-11" onClick={onReset}>
+          <Button variant="outline" onClick={onReset}>
             {intl.formatMessage(drm.reset)}
           </Button>
         }
@@ -519,7 +511,7 @@ function Results({
       {problem}
       {more ? (
         <div className="flex justify-center">
-          <Button variant="outline" className="min-h-11" disabled={loadingMore} onClick={more}>
+          <Button variant="outline" disabled={loadingMore} onClick={more}>
             {intl.formatMessage(loadingMore ? drm.loadingMore : drm.showMore)}
           </Button>
         </div>

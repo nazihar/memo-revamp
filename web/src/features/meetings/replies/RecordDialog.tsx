@@ -1,13 +1,17 @@
+import { useSelector } from '@tanstack/react-form'
 import { useQueryClient } from '@tanstack/react-query'
-import { useRef, useState, type Ref } from 'react'
+import { useRef } from 'react'
 import { useIntl } from 'react-intl'
 import { recordMeetingRsvp } from '@/api/generated/sdk.gen'
 import type { MeetingResponse, RecordRsvpRequest, ReplyResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
-import { Field } from '@/components/ui/field'
-import { Checkbox, Textarea } from '@/components/ui/form-controls'
-import { useToast } from '@/components/ui/toast-context'
+import { Checkbox } from '@/components/ui/checkbox'
+import { useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
+import { Label } from '@/components/ui/label'
+import { useToast } from '@/components/ui/toast-context'
+import { RadioField } from '@/features/meetings/declarations/fields'
+import { atMost } from '@/features/meetings/declarations/validators'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { rm, rmv } from './messages'
@@ -44,177 +48,119 @@ export function RecordDialog({
   const toast = useToast()
   const queryClient = useQueryClient()
   const offered = offeredFor(meeting.mode)
-  const [answer, setAnswer] = useState<Answer | undefined>(
-    reply.answer && offered.includes(reply.answer) ? reply.answer : undefined,
-  )
-  const [alternate, setAlternate] = useState(reply.alternateAttends)
-  const [how, setHow] = useState<How>()
-  const [howNote, setHowNote] = useState('')
-  const [errors, setErrors] = useState<{ answer?: string; how?: string; howNote?: string }>({})
+  const form = useAppForm<{
+    answer: Answer | ''
+    alternate: boolean
+    how: Exclude<How, 'IN_APP'> | ''
+    howNote: string
+  }>({
+    defaultValues: {
+      answer: reply.answer && offered.includes(reply.answer) ? reply.answer : '',
+      alternate: reply.alternateAttends,
+      how: '',
+      howNote: '',
+    },
+  })
+  const answer = useSelector(form.store, (s) => s.values.answer)
   const sent = useRef<{ key: string; request: string } | null>(null)
-  const answerRef = useRef<HTMLFieldSetElement>(null)
-  const howRef = useRef<HTMLFieldSetElement>(null)
   const member = reply.capacity === 'MEMBER'
-
-  const submit = async (): Promise<string | undefined> => {
-    const note = howNote.trim()
-    const missing = {
-      ...(answer ? {} : { answer: intl.formatMessage(rm.recordAnswerRequired) }),
-      ...(how ? {} : { how: intl.formatMessage(rm.HOW_REQUIRED) }),
-      ...(note.length > MAX_HOW_NOTE ? { howNote: intl.formatMessage(rm.LENGTH) } : {}),
-    }
-    setErrors(missing)
-    if (missing.answer) answerRef.current?.querySelector('input')?.focus()
-    else if (missing.how) howRef.current?.querySelector('input')?.focus()
-    if (!answer || !how || missing.howNote) return undefined
-    const body: RecordRsvpRequest = {
-      answer,
-      alternateAttends: member && answer === 'APOLOGIES' && alternate,
-      how,
-      howNote: note || null,
-      note: reply.note ?? null,
-    }
-    const headers = ifMatchVersion(reply.version)
-    const request = JSON.stringify({ body, headers })
-    if (sent.current?.request !== request) sent.current = { key: newIdempotencyKey(), request }
-    try {
-      await recordMeetingRsvp({
-        path: { meetingId: meeting.id, userId: reply.userId },
-        headers: { 'Idempotency-Key': sent.current.key, ...headers },
-        body,
-        throwOnError: true,
-      })
-      await refreshReplies(queryClient, false)
-      toast.show(intl.formatMessage(rm.recorded), 'success')
-      onClose()
-      return undefined
-    } catch (problem) {
-      if (isProblem(problem) && problem.status === 422) {
-        const code = problem.errors?.[0]?.code
-        if (code === 'HOW_REQUIRED') {
-          setErrors({ how: intl.formatMessage(rm.HOW_REQUIRED) })
-          return undefined
-        }
-        if (code === 'LENGTH') {
-          setErrors({ howNote: intl.formatMessage(rm.LENGTH) })
-          return undefined
-        }
-      }
-      if (isProblem(problem) && (problem.status === 409 || problem.status === 412 || problem.status === 428)) {
-        await refreshReplies(queryClient, false)
-      }
-      return answerRefusal(intl, terms, problem, { name: reply.name })
-    }
-  }
 
   return (
     <FormDialog
       side
+      form={form}
       title={intl.formatMessage(rmv.recordTitle, { name: reply.name })}
       description={intl.formatMessage(rmv.recordTold, { name: reply.name })}
       submitLabel={intl.formatMessage(rm.recordSubmit)}
       cancelLabel={intl.formatMessage(rm.cancel)}
-      onSubmit={submit}
+      onSubmit={async (value): Promise<Refusal | undefined> => {
+        if (!value.answer || !value.how) return undefined
+        const note = value.howNote.trim()
+        const body: RecordRsvpRequest = {
+          answer: value.answer,
+          alternateAttends: member && value.answer === 'APOLOGIES' && value.alternate,
+          how: value.how,
+          howNote: note || null,
+          note: reply.note ?? null,
+        }
+        const headers = ifMatchVersion(reply.version)
+        const request = JSON.stringify({ body, headers })
+        if (sent.current?.request !== request) sent.current = { key: newIdempotencyKey(), request }
+        try {
+          await recordMeetingRsvp({
+            path: { meetingId: meeting.id, userId: reply.userId },
+            headers: { 'Idempotency-Key': sent.current.key, ...headers },
+            body,
+            throwOnError: true,
+          })
+          await refreshReplies(queryClient, false)
+          toast.show(intl.formatMessage(rm.recorded), 'success')
+          onClose()
+          return undefined
+        } catch (problem) {
+          if (isProblem(problem) && problem.status === 422) {
+            const code = problem.errors?.[0]?.code
+            if (code === 'HOW_REQUIRED') return { fields: { how: intl.formatMessage(rm.HOW_REQUIRED) } }
+            if (code === 'LENGTH') return { fields: { howNote: intl.formatMessage(rm.LENGTH) } }
+          }
+          if (isProblem(problem) && (problem.status === 409 || problem.status === 412 || problem.status === 428)) {
+            await refreshReplies(queryClient, false)
+          }
+          return answerRefusal(intl, terms, problem, { name: reply.name })
+        }
+      }}
       onClose={onClose}
     >
-      <Choice
-        ref={answerRef}
-        legend={intl.formatMessage(rm.recordAnswer)}
+      <form.AppField
         name="answer"
-        error={errors.answer}
-        options={offered.map((value) => ({ value, label: intl.formatMessage(ANSWER_LABEL[value]) }))}
-        value={answer}
-        onChange={setAnswer}
-      />
-      {member && answer === 'APOLOGIES' ? (
-        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base">
-          <Checkbox
-            className="size-5"
-            checked={alternate}
-            onChange={(e) => {
-              setAlternate(e.target.checked)
-            }}
-          />
-          {intl.formatMessage(rm.recordAlternate)}
-        </label>
-      ) : null}
-      <Choice
-        ref={howRef}
-        legend={intl.formatMessage(rm.recordHow)}
-        name="how"
-        error={errors.how}
-        options={HOWS.map((h) => ({ value: h.value, label: intl.formatMessage(rm[h.label]) }))}
-        value={how}
-        onChange={setHow}
-      />
-      <Field
-        label={intl.formatMessage(rm.recordNote)}
-        optionalLabel={intl.formatMessage(rm.optional)}
-        hint={intl.formatMessage(rm.recordNoteHint)}
-        error={errors.howNote}
+        validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(rm.recordAnswerRequired)) }}
       >
-        {(p) => (
-          <Textarea
-            {...p}
-            dir="auto"
-            rows={2}
-            className="field-sizing-content min-h-16"
-            value={howNote}
-            onChange={(e) => {
-              setHowNote(e.target.value)
-            }}
+        {() => (
+          <RadioField
+            legend={intl.formatMessage(rm.recordAnswer)}
+            name="answer"
+            options={offered.map((value) => ({ value, label: intl.formatMessage(ANSWER_LABEL[value]) }))}
           />
         )}
-      </Field>
-    </FormDialog>
-  )
-}
-
-/** A radio group with a legend and its error, 44 px per choice. */
-function Choice<T extends string>({
-  ref,
-  legend,
-  name,
-  error,
-  options,
-  value,
-  onChange,
-}: {
-  ref: Ref<HTMLFieldSetElement>
-  legend: string
-  name: string
-  error: string | undefined
-  options: { value: T; label: string }[]
-  value: T | undefined
-  onChange: (value: T) => void
-}) {
-  const errorId = `${name}-error`
-  return (
-    <fieldset ref={ref} className="flex flex-col gap-1" aria-describedby={error ? errorId : undefined}>
-      <legend className="mb-1 text-sm font-medium">{legend}</legend>
-      <div className="flex flex-wrap gap-x-4">
-        {options.map((o) => (
-          <label key={o.value} className="flex min-h-11 cursor-pointer items-center gap-2 text-base">
-            <input
-              type="radio"
-              name={name}
-              value={o.value}
-              className="size-5 shrink-0 accent-primary"
-              checked={value === o.value}
-              aria-invalid={error ? true : undefined}
-              onChange={() => {
-                onChange(o.value)
-              }}
-            />
-            {o.label}
-          </label>
-        ))}
-      </div>
-      {error ? (
-        <p id={errorId} className="text-xs font-medium text-destructive">
-          {error}
-        </p>
+      </form.AppField>
+      {member && answer === 'APOLOGIES' ? (
+        <form.AppField name="alternate">
+          {(field) => (
+            <Label className="cursor-pointer gap-3 text-base font-normal">
+              <Checkbox
+                checked={field.state.value}
+                onCheckedChange={(checked) => {
+                  field.handleChange(checked)
+                }}
+              />
+              {intl.formatMessage(rm.recordAlternate)}
+            </Label>
+          )}
+        </form.AppField>
       ) : null}
-    </fieldset>
+      <form.AppField
+        name="how"
+        validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(rm.HOW_REQUIRED)) }}
+      >
+        {() => (
+          <RadioField
+            legend={intl.formatMessage(rm.recordHow)}
+            name="how"
+            options={HOWS.map((h) => ({ value: h.value, label: intl.formatMessage(rm[h.label]) }))}
+          />
+        )}
+      </form.AppField>
+      <form.AppField name="howNote" validators={{ onDynamic: atMost(MAX_HOW_NOTE, intl.formatMessage(rm.LENGTH)) }}>
+        {(field) => (
+          <field.TextareaField
+            label={intl.formatMessage(rm.recordNote)}
+            optionalLabel={intl.formatMessage(rm.optional)}
+            hint={intl.formatMessage(rm.recordNoteHint)}
+            dir="auto"
+            rows={2}
+          />
+        )}
+      </form.AppField>
+    </FormDialog>
   )
 }

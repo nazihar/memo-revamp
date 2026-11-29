@@ -10,6 +10,10 @@ type WithValues =
   | 'queryHint'
   | 'committee'
   | 'allCommittees'
+  | 'searchCommittees'
+  | 'noCommittees'
+  | 'searchTypes'
+  | 'noTypes'
   | 'dissolved'
   | 'chip'
   | 'removeFilter'
@@ -68,6 +72,8 @@ type Plain =
   | 'exceptions'
   | 'memoType'
   | 'state'
+  | 'searchMemoTypes'
+  | 'noMemoTypes'
   | 'toBeforeFrom'
   | 'activeFilters'
   | 'reset'
@@ -187,6 +193,12 @@ export const drm = defineMessages<Values>({
   exceptions: { id: 'decisionRegister.exceptions', defaultMessage: 'Exceptions' },
   memoType: { id: 'decisionRegister.memoType', defaultMessage: 'Memo type' },
   state: { id: 'decisionRegister.state', defaultMessage: 'State' },
+  searchCommittees: { id: 'decisionRegister.searchCommittees', defaultMessage: 'Search {forums}' },
+  noCommittees: { id: 'decisionRegister.noCommittees', defaultMessage: 'No {forums} found.' },
+  searchTypes: { id: 'decisionRegister.searchTypes', defaultMessage: 'Search {forum} types' },
+  noTypes: { id: 'decisionRegister.noTypes', defaultMessage: 'No {forum} types found.' },
+  searchMemoTypes: { id: 'decisionRegister.searchMemoTypes', defaultMessage: 'Search memo types' },
+  noMemoTypes: { id: 'decisionRegister.noMemoTypes', defaultMessage: 'No memo types found.' },
   toBeforeFrom: {
     id: 'decisionRegister.toBeforeFrom',
     defaultMessage: 'The end date must be on or after the start date.',

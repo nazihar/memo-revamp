@@ -233,12 +233,15 @@ describe('the action taken report (Phase 4 E07 T11, flow AO)', () => {
     const user = userEvent.setup()
     const { router } = renderRoute('/meetings/m4/action-report')
     const select = await screen.findByRole('combobox', { name: 'Agenda revision' }, { timeout: 5000 })
+    expect(select).toHaveTextContent('Revision 2 (latest)')
+    await user.click(select)
+    const listbox = await screen.findByRole('listbox')
     expect(
-      within(select)
+      within(listbox)
         .getAllByRole('option')
         .map((o) => o.textContent),
     ).toEqual(['Revision 2 (latest)', 'Revision 1'])
-    await user.selectOptions(select, 'Revision 1')
+    await user.click(within(listbox).getByRole('option', { name: 'Revision 1' }))
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ revision: 1 })
     })

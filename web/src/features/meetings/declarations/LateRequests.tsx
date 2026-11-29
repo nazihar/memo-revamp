@@ -17,7 +17,7 @@ import { itemName } from './words'
 
 const TITLE_ID = 'late-requests-title'
 
-const button = 'h-auto min-h-11 whitespace-normal text-base'
+const button = 'h-auto whitespace-normal'
 
 /** "Valuation report, for 5 Term loan, Delta Textiles", or "Restricted item" and "A restricted paper" by the rule. */
 function requestName(intl: IntlShape, r: LateRequestResponse): string {
@@ -141,6 +141,7 @@ export function LateRequests({ meeting }: { meeting: MeetingResponse }) {
                   <div className="flex flex-wrap gap-2">
                     <Button
                       variant="outline"
+                      size="room"
                       className={button}
                       disabled={busy}
                       aria-label={intl.formatMessage(lmv.declineNamed, { name })}
@@ -151,6 +152,7 @@ export function LateRequests({ meeting }: { meeting: MeetingResponse }) {
                       {intl.formatMessage(lm.decline)}
                     </Button>
                     <Button
+                      size="room"
                       className={button}
                       disabled={busy}
                       aria-label={intl.formatMessage(lmv.includeNamed, { name })}

@@ -260,8 +260,9 @@ describe('scheduling a meeting (flow N2)', () => {
     await user.type(within(sheet).getByLabelText(/^Date/), '2026-12-12')
     await user.type(within(sheet).getByLabelText(/^From/), '10:00')
     await user.type(within(sheet).getByLabelText(/^To/), '13:00')
-    await user.type(within(sheet).getByRole('combobox', { name: /^Time zone/ }), 'Dhaka')
-    await user.click(await within(sheet).findByRole('option', { name: /^Dhaka \(GMT\+6\)/ }))
+    await user.click(within(sheet).getByRole('combobox', { name: /^Time zone/ }))
+    await user.type(await screen.findByRole('combobox', { name: 'Search time zones' }), 'Dhaka')
+    await user.click(await screen.findByRole('option', { name: /^Dhaka \(GMT\+6\)/ }))
   }
 
   it('creates the meeting with an Idempotency-Key and schedules it with If-Match', async () => {
@@ -285,10 +286,17 @@ describe('scheduling a meeting (flow N2)', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Schedule a meeting' }, { timeout: 5000 }))
     const sheet = await screen.findByRole('dialog', { name: 'New meeting of Board Risk Committee' })
-    expect(within(sheet).getByRole('combobox', { name: /^Time zone/ })).toHaveValue('Your organisation’s time zone')
-    await within(sheet).findByRole('option', { name: 'Confidential' })
-    expect(within(sheet).getByRole('combobox', { name: 'Classification' })).toHaveValue('')
-    expect(within(sheet).queryByRole('option', { name: 'Internal' })).toBeNull()
+    expect(within(sheet).getByRole('combobox', { name: /^Time zone/ })).toHaveTextContent(
+      'Your organisation’s time zone',
+    )
+    const classification = within(sheet).getByRole('combobox', { name: 'Classification' })
+    await vi.waitFor(() => {
+      expect(classification).toHaveTextContent(/level/)
+    })
+    await user.click(classification)
+    await screen.findByRole('option', { name: 'Confidential' })
+    expect(screen.queryByRole('option', { name: 'Internal' })).toBeNull()
+    await user.keyboard('{Escape}')
     await fillTimes(user, sheet)
     await user.click(within(sheet).getByRole('radio', { name: 'Both (hybrid)' }))
     await user.type(within(sheet).getByRole('textbox', { name: /^Where/ }), 'Board Room')
@@ -351,7 +359,8 @@ describe('scheduling a meeting (flow N2)', () => {
     await user.type(within(sheet).getByLabelText(/^From/), '10:00')
     await user.type(within(sheet).getByLabelText(/^To/), '12:00')
     await user.type(within(sheet).getByRole('textbox', { name: /^Where/ }), 'Head Office')
-    await user.selectOptions(within(sheet).getByRole('combobox', { name: 'Classification' }), 'Strictly confidential')
+    await user.click(within(sheet).getByRole('combobox', { name: 'Classification' }))
+    await user.click(await screen.findByRole('option', { name: 'Strictly confidential' }))
     await typeInPicker(user, within(sheet).getByRole('combobox', { name: /^Guests/ }), 'Fa')
     await user.click(await screen.findByRole('option', { name: /Farah Begum/ }))
     expect(within(sheet).getByRole('list', { name: 'Guests' })).toHaveTextContent('Farah Begum')
@@ -456,9 +465,9 @@ describe('the meeting’s page (flow N2: reschedule, cancel, guests)', () => {
     await user.click(screen.getByRole('button', { name: 'Actions for Board Risk Committee — BRC 3/2026' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Reschedule…' }))
     const dialog = await screen.findByRole('dialog', { name: 'Reschedule BRC 3/2026' })
-    expect(within(dialog).getByLabelText(/^Date/)).toHaveValue('2026-12-12')
+    expect(within(dialog).getByLabelText(/^Date/)).toHaveValue('12 Dec 2026')
     expect(within(dialog).getByLabelText(/^From/)).toHaveValue('10:00')
-    expect(within(dialog).getByRole('combobox', { name: /^Time zone/ })).toHaveValue('Dhaka (GMT+6)')
+    expect(within(dialog).getByRole('combobox', { name: /^Time zone/ })).toHaveTextContent('Dhaka (GMT+6)')
     const date = within(dialog).getByLabelText(/^Date/)
     await user.clear(date)
     await user.type(date, '2026-12-15')
@@ -696,29 +705,34 @@ describe('the time-zone picker by city', () => {
     const picked: string[] = []
     renderWithProviders(<Picker onPick={(z) => picked.push(z)} />)
 
-    const input = await screen.findByRole('combobox', { name: 'Time zone' })
-    expect(input).toHaveValue('Your organisation’s time zone')
-    await user.click(input)
-    expect(screen.getAllByRole('option')[0]).toHaveTextContent('Your organisation’s time zone')
+    const trigger = await screen.findByRole('combobox', { name: 'Time zone' })
+    expect(trigger).toHaveTextContent('Your organisation’s time zone')
+    await user.click(trigger)
+    const search = await screen.findByRole('combobox', { name: 'Search time zones' })
+    expect((await screen.findAllByRole('option'))[0]).toHaveTextContent('Your organisation’s time zone')
+    expect(await screen.findByText('Type a city, for example Dhaka or London.')).toBeInTheDocument()
 
-    await user.type(input, 'buenos aires')
-    expect(screen.getByRole('option', { name: /^Buenos Aires \(GMT-3\)/ })).toBeInTheDocument()
+    await user.type(search, 'buenos aires')
+    expect(await screen.findByRole('option', { name: /^Buenos Aires \(GMT-3\)/ })).toBeInTheDocument()
 
-    await user.clear(input)
-    await user.type(input, 'bangladesh')
-    const options = screen.getAllByRole('option')
-    expect(options[0]).toHaveTextContent(/^Dhaka \(GMT\+6\)Asia\/Dhaka/)
+    await user.clear(search)
+    await user.type(search, 'bangladesh')
+    await vi.waitFor(() => {
+      expect(screen.getAllByRole('option')[0]).toHaveTextContent(/^Dhaka \(GMT\+6\)Asia\/Dhaka/)
+    })
     await user.keyboard('{ArrowDown}{Enter}')
     expect(picked).toEqual(['Asia/Dhaka'])
-    expect(input).toHaveValue('Dhaka (GMT+6)')
-    expect(input).toHaveAttribute('aria-expanded', 'false')
+    await vi.waitFor(() => {
+      expect(trigger).toHaveTextContent('Dhaka (GMT+6)')
+    })
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
 
-    await user.clear(input)
-    await user.type(input, 'atlantis')
-    expect(screen.getByText('No time zone found for that city.')).toBeInTheDocument()
+    await user.click(trigger)
+    await user.type(await screen.findByRole('combobox', { name: 'Search time zones' }), 'atlantis')
+    expect(await screen.findByText('No time zone found for that city.')).toBeInTheDocument()
     await user.keyboard('{Escape}')
-    await user.tab()
-    expect(input).toHaveValue('Dhaka (GMT+6)')
+    expect(picked).toEqual(['Asia/Dhaka'])
+    expect(trigger).toHaveTextContent('Dhaka (GMT+6)')
   })
 })
 
@@ -741,7 +755,9 @@ describe('meetings in Arabic', () => {
 
     await user.click(screen.getByRole('button', { name: 'جدولة اجتماع' }))
     const sheet = await screen.findByRole('dialog', { name: 'اجتماع جديد لـ Board Risk Committee' })
-    expect(within(sheet).getByRole('combobox', { name: /^المنطقة الزمنية/ })).toHaveValue('المنطقة الزمنية لمؤسستك')
+    expect(within(sheet).getByRole('combobox', { name: /^المنطقة الزمنية/ })).toHaveTextContent(
+      'المنطقة الزمنية لمؤسستك',
+    )
     await expectNoA11yViolations(sheet)
   }, 20_000)
 })

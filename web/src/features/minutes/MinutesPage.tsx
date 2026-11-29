@@ -69,7 +69,7 @@ export function MinutesPage({ meetingId }: { meetingId: string }) {
         <Link
           to="/meetings/$meetingId"
           params={{ meetingId }}
-          className="inline-flex min-h-11 w-fit items-center underline-offset-4 hover:underline"
+          className="inline-flex min-h-8 w-fit items-center underline-offset-4 hover:underline touch:min-h-11"
         >
           {intl.formatMessage(mn.backToMeeting)}
         </Link>
@@ -124,7 +124,7 @@ function Steps({ page }: { page: Minutes }) {
               key={label}
               aria-current={current ? 'step' : undefined}
               className={cn(
-                'flex min-h-11 items-center gap-2 text-base',
+                'flex items-center gap-2 py-2 text-base',
                 current ? 'font-semibold' : done ? '' : 'text-muted-foreground',
               )}
             >

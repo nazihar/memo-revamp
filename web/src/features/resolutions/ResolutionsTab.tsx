@@ -9,12 +9,14 @@ import {
 import { startResolutionCounter } from '@/api/generated/sdk.gen'
 import type { ForumResponse, ResolutionEntryResponse } from '@/api/generated/types.gen'
 import { isProblem, problemType, PROBLEM } from '@/api/http'
-import { TableScroll } from '@/components/page/TableScroll'
+import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { ErrorState, LoadingState } from '@/components/page/States'
+import { useListBatch } from '@/components/page/use-show-more'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { ComboboxSelect } from '@/components/ui/combobox'
 import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/form-controls'
+import { useAppForm, type Refusal } from '@/components/ui/form'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { FormDialog } from '@/components/ui/form-dialog'
@@ -27,16 +29,19 @@ import { checkWords } from './register'
  * The committee's resolutions (flow AC1): the register for a period (the latest first), each number linking to its
  * resolution; a row the reader may not see in full says "Restricted"; a void number says why. "Check the register"
  * answers whether every number from the first to the last is accounted for. Administrators (`forums.manage`) set the
- * starting number for going live (flow AI, with a step-up).
+ * starting number for going live (flow AI, with a step-up). The list grows with Show more and is a list of cards on
+ * phones (redesign E02 T6c).
  */
 export function ResolutionsTab({ forum }: { forum: ForumResponse }) {
   const intl = useIntl()
   const terms = useTerms()
   const titleId = useId()
+  const batch = useListBatch()
+  const columns = useColumns()
   const [period, setPeriod] = useState<string>()
   const [checking, setChecking] = useState(false)
   const [starting, setStarting] = useState(false)
-  const query = { path: { forumId: forum.id }, query: { ...(period ? { period } : {}), limit: 50 } }
+  const query = { path: { forumId: forum.id }, query: { ...(period ? { period } : {}), limit: batch } }
   const register = useInfiniteQuery({
     ...getResolutionRegisterInfiniteOptions(query),
     initialPageParam: query,
@@ -53,13 +58,14 @@ export function ResolutionsTab({ forum }: { forum: ForumResponse }) {
   const first = register.data.pages[0]
   const rows = register.data.pages.flatMap((p) => p.entries)
   const periods = first?.periods ?? []
+  const caption = intl.formatMessage(rsmv.registerTitle, { committee: forum.name })
 
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h2 id={titleId} className="text-lg font-semibold">
-            {intl.formatMessage(rsmv.registerTitle, { committee: forum.name })}
+            {caption}
           </h2>
           <p className="text-sm text-muted-foreground">{intl.formatMessage(rsmt.lead, terms)}</p>
         </div>
@@ -67,28 +73,25 @@ export function ResolutionsTab({ forum }: { forum: ForumResponse }) {
           {periods.length > 1 ? (
             <Field label={intl.formatMessage(rsm.year)} className="w-40">
               {(p) => (
-                <Select
+                // The years grow with the register: a Combobox (redesign E02 design §5).
+                <ComboboxSelect
                   {...p}
-                  className="min-h-11"
-                  value={shown ?? ''}
-                  onChange={(e) => {
-                    setPeriod(e.target.value)
+                  value={shown ?? null}
+                  onValueChange={(next) => {
+                    if (next === null) return
+                    setPeriod(next)
                     setChecking(false)
                   }}
-                >
-                  {periods.map((x) => (
-                    <option key={x} value={x}>
-                      {x}
-                    </option>
-                  ))}
-                </Select>
+                  options={periods.map((x) => ({ value: x, label: x }))}
+                  searchLabel={intl.formatMessage(rsm.searchYears)}
+                  emptyText={intl.formatMessage(rsm.noYears)}
+                />
               )}
             </Field>
           ) : null}
           {rows.length ? (
             <Button
               variant="outline"
-              className="min-h-11"
               onClick={() => {
                 setChecking(true)
                 void check.refetch()
@@ -100,7 +103,6 @@ export function ResolutionsTab({ forum }: { forum: ForumResponse }) {
           {forum.canManage ? (
             <Button
               variant="outline"
-              className="min-h-11"
               onClick={() => {
                 setStarting(true)
               }}
@@ -120,48 +122,19 @@ export function ResolutionsTab({ forum }: { forum: ForumResponse }) {
       {rows.length === 0 ? (
         <p className="text-base">{intl.formatMessage(rsm.none)}</p>
       ) : (
-        <TableScroll>
-          <table className="w-full text-start text-base">
-            <caption className="sr-only">{intl.formatMessage(rsmv.registerTitle, { committee: forum.name })}</caption>
-            <thead>
-              <tr className="border-b text-sm">
-                <th scope="col" className="p-2 text-start">
-                  {intl.formatMessage(rsm.colNumber)}
-                </th>
-                <th scope="col" className="p-2 text-start">
-                  {intl.formatMessage(rsm.colMeeting)}
-                </th>
-                <th scope="col" className="p-2 text-start">
-                  {intl.formatMessage(rsm.colItem)}
-                </th>
-                <th scope="col" className="p-2 text-start">
-                  {intl.formatMessage(rsm.colOutcome)}
-                </th>
-                <th scope="col" className="p-2 text-start">
-                  {intl.formatMessage(rsm.colMemo)}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <Row key={r.id} entry={r} />
-              ))}
-            </tbody>
-          </table>
-        </TableScroll>
+        <DataTable
+          caption={caption}
+          columns={columns}
+          rows={rows}
+          getRowId={(r) => r.id}
+          more={{
+            hasMore: register.hasNextPage,
+            loading: register.isFetchingNextPage,
+            failed: register.isFetchNextPageError,
+            onShowMore: () => void register.fetchNextPage(),
+          }}
+        />
       )}
-      {register.hasNextPage ? (
-        <div>
-          <Button
-            variant="outline"
-            className="min-h-11"
-            disabled={register.isFetchingNextPage}
-            onClick={() => void register.fetchNextPage()}
-          >
-            {intl.formatMessage(rsm.more)}
-          </Button>
-        </div>
-      ) : null}
       {starting ? (
         <StartNumberDialog
           forumId={forum.id}
@@ -175,61 +148,80 @@ export function ResolutionsTab({ forum }: { forum: ForumResponse }) {
   )
 }
 
-function Row({ entry: r }: { entry: ResolutionEntryResponse }) {
+/** The register's columns: the number opens the resolution (the card's title on phones). */
+function useColumns(): DataTableColumn<ResolutionEntryResponse>[] {
   const intl = useIntl()
   const restricted = intl.formatMessage(rsm.restricted)
-  const outcome =
-    r.state === 'VOID'
-      ? r.voidReason
-        ? intl.formatMessage(rsmv.voidReason, { reason: r.voidReason })
-        : intl.formatMessage(rsm.void)
-      : r.restricted
-        ? restricted
-        : (r.outcomeLabel ?? '')
-  return (
-    <tr className="border-b align-top">
-      <th scope="row" className="p-2 text-start font-medium">
+  return [
+    {
+      id: 'number',
+      header: intl.formatMessage(rsm.colNumber),
+      phone: 'title',
+      cell: ({ row: { original: r } }) => (
         <Link
           to="/resolutions/$resolutionId"
           params={{ resolutionId: r.id }}
-          className="inline-flex min-h-11 items-center underline underline-offset-4"
+          className="font-medium underline underline-offset-4"
           dir="ltr"
         >
           {r.number}
         </Link>
-      </th>
-      <td className="p-2">
-        {r.meetingLabel ? (
+      ),
+    },
+    {
+      id: 'meeting',
+      header: intl.formatMessage(rsm.colMeeting),
+      cell: ({ row: { original: r } }) =>
+        r.meetingLabel ? (
           <Link
             to="/meetings/$meetingId"
             params={{ meetingId: r.meetingId }}
-            className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+            className="underline-offset-4 hover:underline"
           >
             {r.meetingLabel}
           </Link>
-        ) : null}
-      </td>
-      <td className="p-2">{[r.itemNumber, r.restricted ? restricted : r.itemTitle].filter(Boolean).join('  ')}</td>
-      <td className="p-2">
-        {r.state === 'VOID' ? <Badge tone="neutral">{intl.formatMessage(rsm.void)}</Badge> : null} {outcome}
-      </td>
-      <td className="p-2">
-        {r.restricted ? (
+        ) : null,
+    },
+    {
+      id: 'item',
+      header: intl.formatMessage(rsm.colItem),
+      cell: ({ row: { original: r } }) =>
+        [r.itemNumber, r.restricted ? restricted : r.itemTitle].filter(Boolean).join('  '),
+    },
+    {
+      id: 'outcome',
+      header: intl.formatMessage(rsm.colOutcome),
+      cell: ({ row: { original: r } }) => {
+        const outcome =
+          r.state === 'VOID'
+            ? r.voidReason
+              ? intl.formatMessage(rsmv.voidReason, { reason: r.voidReason })
+              : intl.formatMessage(rsm.void)
+            : r.restricted
+              ? restricted
+              : (r.outcomeLabel ?? '')
+        return (
+          <>
+            {r.state === 'VOID' ? <Badge tone="neutral">{intl.formatMessage(rsm.void)}</Badge> : null} {outcome}
+          </>
+        )
+      },
+    },
+    {
+      id: 'memo',
+      header: intl.formatMessage(rsm.colMemo),
+      cell: ({ row: { original: r } }) =>
+        r.restricted ? (
           restricted
         ) : r.memo ? (
-          <Link
-            to="/memos/$memoId"
-            params={{ memoId: r.memo.id }}
-            className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
-          >
+          <Link to="/memos/$memoId" params={{ memoId: r.memo.id }} className="underline-offset-4 hover:underline">
             {r.memo.reference ?? intl.formatMessage(rsm.colMemo)}
           </Link>
         ) : (
           intl.formatMessage(rsm.noMemo)
-        )}
-      </td>
-    </tr>
-  )
+        ),
+    },
+  ]
 }
 
 /**
@@ -241,22 +233,14 @@ function StartNumberDialog({ forumId, period, onClose }: { forumId: string; peri
   const toast = useToast()
   const queryClient = useQueryClient()
   const withStepUp = useWithStepUp()
-  const [value, setValue] = useState(period)
-  const [next, setNext] = useState('')
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const submit = async (): Promise<string | undefined> => {
-    const n = Number(next)
-    if (!Number.isInteger(n) || n < 1) {
-      setErrors({ next: intl.formatMessage(rsm.RANGE) })
-      return undefined
-    }
-    setErrors({})
+  const form = useAppForm({ defaultValues: { period, next: '' } })
+  const submit = async ({ period: value, next }: { period: string; next: string }): Promise<Refusal | undefined> => {
     const key = newIdempotencyKey()
     try {
       await withStepUp(() =>
         startResolutionCounter({
           path: { forumId, period: value.trim() },
-          body: { next: n },
+          body: { next: Number(next) },
           headers: { 'Idempotency-Key': key },
           throwOnError: true,
         }),
@@ -272,20 +256,15 @@ function StartNumberDialog({ forumId, period, onClose }: { forumId: string; peri
       if (!isProblem(problem)) return intl.formatMessage(rsm.failed)
       const code = problem.reason ?? problem.errors?.[0]?.code
       if (code === 'ALREADY_STARTED') return intl.formatMessage(rsm.ALREADY_STARTED)
-      if (code === 'FORMAT') {
-        setErrors({ period: intl.formatMessage(rsm.FORMAT) })
-        return undefined
-      }
-      if (code === 'RANGE') {
-        setErrors({ next: intl.formatMessage(rsm.RANGE) })
-        return undefined
-      }
+      if (code === 'FORMAT') return { fields: { period: intl.formatMessage(rsm.FORMAT) } }
+      if (code === 'RANGE') return { fields: { next: intl.formatMessage(rsm.RANGE) } }
       return intl.formatMessage(rsm.failed)
     }
   }
   return (
     <FormDialog
       large
+      form={form}
       title={intl.formatMessage(rsm.startTitle)}
       description={intl.formatMessage(rsm.startLead)}
       submitLabel={intl.formatMessage(rsm.startSubmit)}
@@ -293,37 +272,29 @@ function StartNumberDialog({ forumId, period, onClose }: { forumId: string; peri
       onSubmit={submit}
       onClose={onClose}
     >
-      <Field
-        label={intl.formatMessage(rsm.startPeriod)}
-        hint={intl.formatMessage(rsm.startPeriodHint)}
-        error={errors.period}
-        required
-      >
-        {(p) => (
-          <Input
-            {...p}
+      <form.AppField name="period">
+        {(field) => (
+          <field.TextField
+            label={intl.formatMessage(rsm.startPeriod)}
+            hint={intl.formatMessage(rsm.startPeriodHint)}
+            required
             dir="ltr"
-            className="min-h-11 text-base"
-            value={value}
-            onChange={(e) => {
-              setValue(e.target.value)
-            }}
           />
         )}
-      </Field>
-      <Field label={intl.formatMessage(rsm.startNext)} error={errors.next} required className="w-48">
-        {(p) => (
-          <Input
-            {...p}
-            inputMode="numeric"
-            className="min-h-11 text-base"
-            value={next}
-            onChange={(e) => {
-              setNext(e.target.value)
-            }}
-          />
+      </form.AppField>
+      <form.AppField
+        name="next"
+        validators={{
+          onDynamic: ({ value }) => {
+            const n = Number(value)
+            return value.trim() && Number.isInteger(n) && n >= 1 ? undefined : intl.formatMessage(rsm.RANGE)
+          },
+        }}
+      >
+        {(field) => (
+          <field.TextField label={intl.formatMessage(rsm.startNext)} required inputMode="numeric" className="w-48" />
         )}
-      </Field>
+      </form.AppField>
     </FormDialog>
   )
 }

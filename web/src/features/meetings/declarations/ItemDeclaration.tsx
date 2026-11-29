@@ -31,7 +31,8 @@ export function ItemDeclaration({ item, name, latest }: { item: MemberItemRespon
       {button ? (
         <Button
           variant="outline"
-          className="h-auto min-h-11 whitespace-normal text-base print:hidden"
+          size="room"
+          className="h-auto whitespace-normal print:hidden"
           aria-label={intl.formatMessage(mine ? dmv.mineNamed : dmv.declareNamed, { item: name })}
           {...{ [ITEM_BUTTON]: item.id }}
           onClick={(e) => {

@@ -1,13 +1,14 @@
-import { useId, useRef, useState } from 'react'
+import { useRef } from 'react'
 import { useIntl } from 'react-intl'
 import { declareInterest } from '@/api/generated/sdk.gen'
 import type { DeclarationRequest } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
-import { Field } from '@/components/ui/field'
-import { Input, Select, Textarea } from '@/components/ui/form-controls'
-import { useToast } from '@/components/ui/toast-context'
+import { useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
+import { useToast } from '@/components/ui/toast-context'
 import { newIdempotencyKey } from '@/lib/idempotency'
+import { LineField, NoteField, RadioField } from './fields'
+import { atMost } from './validators'
 import { dm } from './messages'
 import { om, omv } from './officer-messages'
 import { HOWS, officerRefusal, type How } from './officers'
@@ -22,59 +23,24 @@ export interface Choice {
   name: string
 }
 
-type Errors = Partial<Record<'onBehalfOf' | 'item' | 'nature' | 'how' | 'howNote' | 'reason', string>>
-
-/** Radio buttons in a fieldset, 44 px each, with the group's error said once (flows T2, T3). */
-export function RadioGroup<T extends string>({
-  legend,
-  name,
-  options,
-  value,
-  error,
-  onChange,
-}: {
-  legend: string
-  name: string
-  options: { value: T; label: string }[]
-  value: T | undefined
-  error?: string | undefined
-  onChange: (value: T) => void
-}) {
-  const errorId = useId()
-  return (
-    <fieldset aria-describedby={error ? errorId : undefined} className="flex flex-col gap-1">
-      <legend className="mb-1 text-sm font-medium">{legend}</legend>
-      <div className="flex flex-wrap gap-x-4">
-        {options.map((o) => (
-          <label key={o.value} className="flex min-h-11 cursor-pointer items-center gap-2 text-base">
-            <input
-              type="radio"
-              name={name}
-              value={o.value}
-              className="size-5 shrink-0 accent-primary"
-              checked={value === o.value}
-              onChange={() => {
-                onChange(o.value)
-              }}
-            />
-            {o.label}
-          </label>
-        ))}
-      </div>
-      {error ? (
-        <p id={errorId} className="text-sm text-destructive">
-          {error}
-        </p>
-      ) : null}
-    </fieldset>
-  )
+interface RecordValues {
+  onBehalfOf: string
+  item: string
+  nature: string
+  how: How | ''
+  howNote: string
+  intent: 'LEAVE' | 'ASK_CHAIR'
+  reason: string
 }
+
+type Errors = Partial<Record<'onBehalfOf' | 'item' | 'nature' | 'how' | 'howNote' | 'reason', string>>
 
 /**
  * "Record a declaration of interest" (flow T2): a secretary or the chair records a declaration someone made to them —
  * who, on which item, their interest, how it was made (at the meeting, in person, by email or by phone) with a note, and
  * what they will do. During the meeting "At the meeting" is chosen already; once the meeting is held the sheet says it
- * corrects the record and asks why. The same request keeps its Idempotency-Key; a changed one gets a new key.
+ * corrects the record and asks why. The same request keeps its Idempotency-Key; a changed one gets a new key. The fields
+ * are the kit's form (E02 T6c): each check says its message under its field, and focus goes to the first.
  */
 export function RecordSheet({
   meetingId,
@@ -96,44 +62,18 @@ export function RecordSheet({
   const intl = useIntl()
   const toast = useToast()
   const held = status === 'HELD'
-  const [person, setPerson] = useState('')
-  const [item, setItem] = useState('')
-  const [nature, setNature] = useState('')
-  const [how, setHow] = useState<How | undefined>(status === 'IN_PROGRESS' || held ? 'AT_MEETING' : undefined)
-  const [note, setNote] = useState('')
-  const [intent, setIntent] = useState<'LEAVE' | 'ASK_CHAIR'>('LEAVE')
-  const [reason, setReason] = useState('')
-  const [errors, setErrors] = useState<Errors>({})
+  const form = useAppForm<RecordValues>({
+    defaultValues: {
+      onBehalfOf: '',
+      item: '',
+      nature: '',
+      how: status === 'IN_PROGRESS' || held ? 'AT_MEETING' : '',
+      howNote: '',
+      intent: 'LEAVE',
+      reason: '',
+    },
+  })
   const sent = useRef<{ key: string; body: string } | null>(null)
-  const refs = {
-    onBehalfOf: useRef<HTMLSelectElement>(null),
-    item: useRef<HTMLSelectElement>(null),
-    nature: useRef<HTMLTextAreaElement>(null),
-    howNote: useRef<HTMLInputElement>(null),
-    reason: useRef<HTMLTextAreaElement>(null),
-  }
-
-  /** Shows [found] and puts focus on the first field refused. */
-  const refuse = (found: Errors) => {
-    setErrors(found)
-    const first = (['onBehalfOf', 'item', 'nature', 'how', 'howNote', 'reason'] as const).find((k) => found[k])
-    if (first === 'how') document.querySelector<HTMLInputElement>('input[name="record-how"]')?.focus()
-    else if (first) refs[first].current?.focus()
-  }
-
-  const check = (): Errors => {
-    const found: Errors = {}
-    if (!person) found.onBehalfOf = intl.formatMessage(om.memberRequired)
-    if (!item) found.item = intl.formatMessage(om.itemRequired)
-    const text = nature.trim()
-    if (!text) found.nature = intl.formatMessage(om.theirInterestRequired)
-    else if (text.length > MAX_NATURE) found.nature = intl.formatMessage(dm.natureLength)
-    if (!how) found.how = intl.formatMessage(om.howRequired)
-    if (note.trim().length > MAX_NOTE) found.howNote = intl.formatMessage(om.noteLength)
-    if (held && !reason.trim()) found.reason = intl.formatMessage(om.reasonRequired)
-    else if (reason.trim().length > MAX_REASON) found.reason = intl.formatMessage(dm.reasonLength)
-    return found
-  }
 
   const fromServer = (problem: unknown): Errors => {
     const found: Errors = {}
@@ -148,55 +88,45 @@ export function RecordSheet({
     return found
   }
 
-  const submit = async (): Promise<string | undefined> => {
-    const found = check()
-    if (Object.keys(found).length) {
-      refuse(found)
-      return undefined
-    }
-    setErrors({})
-    const body: DeclarationRequest = {
-      nature: nature.trim(),
-      intent,
-      onBehalfOf: person,
-      ...(how ? { how } : {}),
-      ...(note.trim() ? { howNote: note.trim() } : {}),
-      ...(held ? { reason: reason.trim() } : {}),
-    }
-    const json = JSON.stringify({ item, ...body })
-    if (sent.current?.body !== json) sent.current = { key: newIdempotencyKey(), body: json }
-    try {
-      await declareInterest({
-        path: { meetingId, itemId: item },
-        headers: { 'Idempotency-Key': sent.current.key },
-        body,
-        throwOnError: true,
-      })
-      const name = people.find((p) => p.id === person)?.name ?? ''
-      toast.show(intl.formatMessage(omv.recorded, { name }), 'success')
-      await refresh()
-      onDone()
-      return undefined
-    } catch (problem) {
-      const fields = fromServer(problem)
-      if (Object.keys(fields).length) {
-        refuse(fields)
-        return undefined
-      }
-      if (isProblem(problem) && (problem.status === 409 || problem.status === 404)) await refresh()
-      return officerRefusal(intl, problem)
-    }
-  }
-
   return (
     <FormDialog
       side
       large
+      form={form}
       title={intl.formatMessage(om.recordTitle)}
       description={intl.formatMessage(held ? om.correctionExplain : om.recordExplain)}
       submitLabel={intl.formatMessage(om.recordSubmit)}
       cancelLabel={intl.formatMessage(dm.cancel)}
-      onSubmit={submit}
+      onSubmit={async (value) => {
+        const body: DeclarationRequest = {
+          nature: value.nature.trim(),
+          intent: value.intent,
+          onBehalfOf: value.onBehalfOf,
+          ...(value.how ? { how: value.how } : {}),
+          ...(value.howNote.trim() ? { howNote: value.howNote.trim() } : {}),
+          ...(held ? { reason: value.reason.trim() } : {}),
+        }
+        const json = JSON.stringify({ item: value.item, ...body })
+        if (sent.current?.body !== json) sent.current = { key: newIdempotencyKey(), body: json }
+        try {
+          await declareInterest({
+            path: { meetingId, itemId: value.item },
+            headers: { 'Idempotency-Key': sent.current.key },
+            body,
+            throwOnError: true,
+          })
+          const name = people.find((p) => p.id === value.onBehalfOf)?.name ?? ''
+          toast.show(intl.formatMessage(omv.recorded, { name }), 'success')
+          await refresh()
+          onDone()
+          return undefined
+        } catch (problem) {
+          const fields = fromServer(problem)
+          if (Object.keys(fields).length) return { fields }
+          if (isProblem(problem) && (problem.status === 409 || problem.status === 404)) await refresh()
+          return officerRefusal(intl, problem)
+        }
+      }}
       onClose={onClose}
     >
       {held ? (
@@ -207,114 +137,98 @@ export function RecordSheet({
           {intl.formatMessage(om.correctionTitle)}
         </p>
       ) : null}
-      <Field label={intl.formatMessage(om.member)} required error={errors.onBehalfOf}>
-        {(p) => (
-          <Select
-            {...p}
-            ref={refs.onBehalfOf}
-            className="min-h-11 text-base"
-            value={person}
-            onChange={(e) => {
-              setPerson(e.target.value)
-            }}
-          >
-            <option value="">{intl.formatMessage(om.chooseMember)}</option>
-            {people.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </Select>
-        )}
-      </Field>
-      <Field label={intl.formatMessage(om.item)} required error={errors.item}>
-        {(p) => (
-          <Select
-            {...p}
-            ref={refs.item}
-            className="min-h-11 text-base"
-            value={item}
-            onChange={(e) => {
-              setItem(e.target.value)
-            }}
-          >
-            <option value="">{intl.formatMessage(om.chooseItem)}</option>
-            {items.map((i) => (
-              <option key={i.id} value={i.id}>
-                {i.name}
-              </option>
-            ))}
-          </Select>
-        )}
-      </Field>
-      <Field label={intl.formatMessage(om.theirInterest)} required error={errors.nature}>
-        {(p) => (
-          <Textarea
-            {...p}
-            ref={refs.nature}
-            dir="auto"
-            rows={3}
-            className="field-sizing-content min-h-20 text-base"
-            value={nature}
-            onChange={(e) => {
-              setNature(e.target.value)
-            }}
-          />
-        )}
-      </Field>
-      <RadioGroup<How>
-        legend={intl.formatMessage(om.how)}
-        name="record-how"
-        options={HOWS.map((h) => ({ value: h, label: intl.formatMessage(om[`how${h}`]) }))}
-        value={how}
-        error={errors.how}
-        onChange={setHow}
-      />
-      <Field
-        label={intl.formatMessage(om.note)}
-        optionalLabel={intl.formatMessage(om.optional)}
-        hint={intl.formatMessage(om.noteHint)}
-        error={errors.howNote}
+      <form.AppField
+        name="onBehalfOf"
+        validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(om.memberRequired)) }}
       >
-        {(p) => (
-          <Input
-            {...p}
-            ref={refs.howNote}
-            dir="auto"
-            className="min-h-11 text-base"
-            value={note}
-            onChange={(e) => {
-              setNote(e.target.value)
-            }}
+        {(field) => (
+          // The meeting's people, a list that can be long: a Combobox (redesign E02 T6c).
+          <field.ComboboxField
+            label={intl.formatMessage(om.member)}
+            required
+            options={people.map((x) => ({ value: x.id, label: x.name }))}
+            placeholder={intl.formatMessage(om.chooseMember)}
+            searchLabel={intl.formatMessage(om.searchMembers)}
+            emptyText={intl.formatMessage(om.noMembers)}
           />
         )}
-      </Field>
-      <RadioGroup<'LEAVE' | 'ASK_CHAIR'>
-        legend={intl.formatMessage(om.theyWill)}
-        name="record-intent"
-        options={[
-          { value: 'LEAVE', label: intl.formatMessage(om.theyLeave) },
-          { value: 'ASK_CHAIR', label: intl.formatMessage(om.theyAsk) },
-        ]}
-        value={intent}
-        onChange={setIntent}
-      />
+      </form.AppField>
+      <form.AppField
+        name="item"
+        validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(om.itemRequired)) }}
+      >
+        {(field) => (
+          // The agenda's items: a Combobox (redesign E02 T6c).
+          <field.ComboboxField
+            label={intl.formatMessage(om.item)}
+            required
+            options={items.map((i) => ({ value: i.id, label: i.name }))}
+            placeholder={intl.formatMessage(om.chooseItem)}
+            searchLabel={intl.formatMessage(om.searchItems)}
+            emptyText={intl.formatMessage(om.noItems)}
+          />
+        )}
+      </form.AppField>
+      <form.AppField
+        name="nature"
+        validators={{
+          onDynamic: ({ value }) =>
+            !value.trim()
+              ? intl.formatMessage(om.theirInterestRequired)
+              : value.trim().length > MAX_NATURE
+                ? intl.formatMessage(dm.natureLength)
+                : undefined,
+        }}
+      >
+        {() => <NoteField label={intl.formatMessage(om.theirInterest)} required rows={3} />}
+      </form.AppField>
+      <form.AppField
+        name="how"
+        validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(om.howRequired)) }}
+      >
+        {() => (
+          <RadioField
+            legend={intl.formatMessage(om.how)}
+            name="record-how"
+            options={HOWS.map((h) => ({ value: h, label: intl.formatMessage(om[`how${h}`]) }))}
+          />
+        )}
+      </form.AppField>
+      <form.AppField name="howNote" validators={{ onDynamic: atMost(MAX_NOTE, intl.formatMessage(om.noteLength)) }}>
+        {() => (
+          <LineField
+            label={intl.formatMessage(om.note)}
+            optionalLabel={intl.formatMessage(om.optional)}
+            hint={intl.formatMessage(om.noteHint)}
+          />
+        )}
+      </form.AppField>
+      <form.AppField name="intent">
+        {() => (
+          <RadioField
+            legend={intl.formatMessage(om.theyWill)}
+            name="record-intent"
+            options={[
+              { value: 'LEAVE', label: intl.formatMessage(om.theyLeave) },
+              { value: 'ASK_CHAIR', label: intl.formatMessage(om.theyAsk) },
+            ]}
+          />
+        )}
+      </form.AppField>
       {held ? (
-        <Field label={intl.formatMessage(om.reason)} required error={errors.reason}>
-          {(p) => (
-            <Textarea
-              {...p}
-              ref={refs.reason}
-              dir="auto"
-              rows={2}
-              className="field-sizing-content min-h-16 text-base"
-              value={reason}
-              onChange={(e) => {
-                setReason(e.target.value)
-              }}
-            />
-          )}
-        </Field>
+        <form.AppField
+          name="reason"
+          validators={{
+            onDynamic: ({ value }) =>
+              !value.trim()
+                ? intl.formatMessage(om.reasonRequired)
+                : value.trim().length > MAX_REASON
+                  ? intl.formatMessage(dm.reasonLength)
+                  : undefined,
+          }}
+        >
+          {() => <NoteField label={intl.formatMessage(om.reason)} required />}
+        </form.AppField>
       ) : null}
     </FormDialog>
   )

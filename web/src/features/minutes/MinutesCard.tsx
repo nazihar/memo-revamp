@@ -47,7 +47,7 @@ export function MinutesCard({ meeting: m }: { meeting: MeetingResponse }) {
       </h2>
       <p className="text-lg">{line}</p>
       <div>
-        <Button asChild variant={page.myAction ? 'default' : 'outline'} className="min-h-11 text-base">
+        <Button asChild variant={page.myAction ? 'default' : 'outline'} size="room">
           <Link to="/meetings/$meetingId/minutes" params={{ meetingId: m.id }}>
             {intl.formatMessage(mn.openMinutes)}
           </Link>

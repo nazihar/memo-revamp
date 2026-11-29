@@ -422,7 +422,7 @@ export function MemoPage({ memoId }: { memoId: string }) {
           {claims.map((kind) => (
             <Button
               key={kind}
-              className="min-h-11 min-w-11"
+              size="lg"
               variant="outline"
               disabled={claiming}
               onClick={() => void claim(kind === 'release')}
@@ -433,7 +433,7 @@ export function MemoPage({ memoId }: { memoId: string }) {
           {dialogs.map((kind) => (
             <Button
               key={kind}
-              className="min-h-11 min-w-11"
+              size="lg"
               variant={PRIMARY.has(kind) ? 'default' : 'outline'}
               onClick={() => {
                 setDialog(kind)

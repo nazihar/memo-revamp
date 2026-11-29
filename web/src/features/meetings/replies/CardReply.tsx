@@ -71,7 +71,8 @@ export function CardReply({ meeting: m, titleId }: { meeting: MeetingSummaryResp
               <Button
                 key={choice}
                 variant="outline"
-                className="h-auto min-h-11 whitespace-normal text-base"
+                size="room"
+                className="h-auto whitespace-normal"
                 disabled={busy}
                 onClick={() => void choose(choice)}
               >

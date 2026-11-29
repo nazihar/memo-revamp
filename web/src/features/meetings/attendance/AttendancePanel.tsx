@@ -210,7 +210,8 @@ export function AttendancePanel({ meeting: m }: { meeting: MeetingResponse }) {
       {live && recording && yesCount > 0 ? (
         <div>
           <Button
-            className="h-auto min-h-12 whitespace-normal px-5 text-base"
+            size="room"
+            className="h-auto min-h-12 whitespace-normal"
             disabled={busy}
             onClick={() => {
               setOpened({ kind: 'bulk', groups })
@@ -448,7 +449,7 @@ function Row({ person: p, ...props }: { person: Person } & RowProps) {
           <Button
             key={mode}
             variant="outline"
-            className="min-h-11"
+            size="room"
             disabled={busy}
             aria-label={intl.formatMessage(amv.actionFor, { action: label, name })}
             onClick={() => {
@@ -470,7 +471,7 @@ function Row({ person: p, ...props }: { person: Person } & RowProps) {
           <Button
             key={kind}
             variant="outline"
-            className="min-h-11"
+            size="room"
             disabled={busy}
             aria-label={intl.formatMessage(amv.actionFor, { action: text, name })}
             onClick={() => {
@@ -488,7 +489,7 @@ function Row({ person: p, ...props }: { person: Person } & RowProps) {
         <Button
           key="back"
           variant="outline"
-          className="min-h-11"
+          size="room"
           disabled={busy}
           aria-label={intl.formatMessage(amv.actionFor, { action: text, name })}
           onClick={() => {
@@ -504,7 +505,7 @@ function Row({ person: p, ...props }: { person: Person } & RowProps) {
         <Button
           key="out"
           variant="outline"
-          className="min-h-11"
+          size="room"
           disabled={busy}
           aria-label={intl.formatMessage(amv.actionFor, { action: text, name })}
           onClick={() => {
@@ -525,7 +526,7 @@ function Row({ person: p, ...props }: { person: Person } & RowProps) {
         <Button
           key="left"
           variant="outline"
-          className="min-h-11"
+          size="room"
           disabled={busy}
           aria-label={intl.formatMessage(amv.actionFor, { action: text, name })}
           onClick={() => {

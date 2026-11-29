@@ -266,7 +266,7 @@ function Place({ meeting: m }: { meeting: MeetingResponse }) {
       </dl>
       {m.joinUrl && (m.status === 'SCHEDULED' || m.status === 'IN_PROGRESS' || m.status === 'DRAFT') ? (
         <div className="print:hidden">
-          <Button asChild size="default" className="min-h-12 text-lg">
+          <Button asChild size="room" className="min-h-12 text-lg">
             <a href={m.joinUrl} target="_blank" rel="noopener noreferrer">
               <ExternalLink aria-hidden="true" />
               {intl.formatMessage(mm.join)}

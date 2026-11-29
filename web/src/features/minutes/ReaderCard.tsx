@@ -64,7 +64,7 @@ export function ReaderCard({
       <div className="flex flex-wrap gap-2">
         {page.mayReadCopy ? (
           <Button
-            className="min-h-11 text-base"
+            size="room"
             onClick={() => {
               setReading(true)
             }}
@@ -75,7 +75,7 @@ export function ReaderCard({
         {page.mayComment && !page.answered ? (
           <Button
             variant="outline"
-            className="min-h-11 text-base"
+            size="room"
             onClick={() => {
               setAsking('none')
             }}
@@ -86,7 +86,7 @@ export function ReaderCard({
         {page.mayComment ? (
           <Button
             variant="outline"
-            className="min-h-11 text-base"
+            size="room"
             onClick={() => {
               setAsking('suggest')
             }}

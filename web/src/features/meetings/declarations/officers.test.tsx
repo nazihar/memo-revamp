@@ -415,7 +415,7 @@ describe('managing declarations (Phase 4 E04 T7, flow T)', () => {
     const restricted = itemBlock('Item 8 Restricted item')
     expect(restricted).toHaveTextContent(/S\. Ali decided: may take part, .*\. Note: “Not material\.”/)
     expect(itemBlock('Item 9 Treasury mandate')).toHaveTextContent('Waiting for T. Islam to decide.')
-    for (const button of within(panel).getAllByRole('button')) expect(button.className).toMatch(/min-h-11/)
+    for (const button of within(panel).getAllByRole('button')) expect(button.className).toMatch(/(^|\s)min-h-11(\s|$)/)
     expect(within(panel).getByRole('link', { name: 'Register of declarations for this committee' })).toHaveAttribute(
       'href',
       '/declarations?forumId=f1',

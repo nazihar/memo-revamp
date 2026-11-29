@@ -205,7 +205,7 @@ describe('the register of declarations (Phase 4 E04 T8, flow U)', () => {
     const stress = rows[2]
     if (!stress) throw new Error('no second row')
     const details = within(stress).getByText('Details')
-    expect(details.className).toMatch(/min-h-11/)
+    expect(details.className).toMatch(/(^|\s)min-h-11(\s|$)/)
     await user.click(details)
     expect(rows[2]).toHaveTextContent('Note: “Shareholding below 0.1%.”')
     await expectNoA11yViolations(container)

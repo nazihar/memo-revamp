@@ -126,7 +126,8 @@ export function DecisionsPanel({ meeting: m }: { meeting: MeetingResponse }) {
               {recording && items.some((i) => i.sectionId === sid && !i.lifted && !byItem.has(i.id)) ? (
                 <Button
                   variant="outline"
-                  className="h-auto min-h-11 whitespace-normal text-base"
+                  size="room"
+                  className="h-auto whitespace-normal"
                   onClick={() => {
                     setConsent(sid)
                   }}
@@ -339,7 +340,7 @@ function ItemPanel({
               {recording && !frozen ? (
                 <Button
                   variant="outline"
-                  className="min-h-11 text-base"
+                  size="room"
                   onClick={() => {
                     setCorrecting(true)
                   }}

@@ -14,6 +14,19 @@
 
 /* Dark mode is class-based (.dark on <html>), set by the theme provider and public/theme-init.js. */
 @custom-variant dark (&:where(.dark, .dark *));
+/*
+ * Phones and touch screens (ADR-0072, Rules §4): below 640 px or with a coarse pointer, controls grow to the 44 px touch
+ * minimum (inputs to 40 px with 16 px text). The components say so in their own classes (`touch:min-h-11`), so a
+ * control's size on every screen reads in one place.
+ */
+@custom-variant touch {
+  @media (pointer: coarse) {
+    @slot;
+  }
+  @media (width < 40rem) {
+    @slot;
+  }
+}
 
 @theme inline {
   --color-background: var(--background);

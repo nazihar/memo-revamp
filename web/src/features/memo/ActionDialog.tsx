@@ -217,11 +217,10 @@ export function ActionDialog({
       className="max-md:h-dvh max-md:max-h-none max-md:w-screen max-md:max-w-none max-md:rounded-none"
       footer={
         <>
-          <Button variant="outline" className="min-h-11" onClick={onClose}>
+          <Button variant="outline" onClick={onClose}>
             {intl.formatMessage(mm.cancel)}
           </Button>
           <Button
-            className="min-h-11"
             variant={kind === 'reject' || kind === 'discard' ? 'destructive' : 'default'}
             disabled={busy}
             onClick={() => void confirm()}

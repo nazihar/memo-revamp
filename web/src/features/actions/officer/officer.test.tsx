@@ -448,7 +448,7 @@ describe('Raising actions from decisions and the meeting (Phase 4 E07 T10, flow 
     expect(within(form).getByRole('radio', { name: 'By the next meeting (March 12, 2099)' })).toBeChecked()
     // Every button is a 44 px target.
     for (const b of within(form).getAllByRole('button')) {
-      if (b.getAttribute('aria-label') !== 'Close') expect(b.className).toMatch(/min-h-11|size-11/)
+      if (b.getAttribute('aria-label') !== 'Close') expect(b.className).toMatch(/(^|\s)(min-h-11|size-11)(\s|$)/)
     }
     await expectNoA11yViolations(container)
     await user.click(within(form).getByRole('button', { name: 'Save and send to the owner' }))
@@ -608,7 +608,7 @@ describe('Raising actions from decisions and the meeting (Phase 4 E07 T10, flow 
       name: 'Send the 2 draft actions to their owners now',
     })
     expect(tick).toBeChecked()
-    expect(tick.closest('label')?.className).toMatch(/min-h-11/)
+    expect(tick.closest('label')?.className).toMatch(/(^|\s)min-h-11(\s|$)/)
     await user.click(within(dialog).getByRole('button', { name: /held/i }))
     expect(await screen.findByText('The meeting is held. 2 actions were sent to their owners.')).toBeInTheDocument()
     expect(sent.map((s) => s.path)).toEqual(['/meetings/m1/end', '/meetings/m1/actions/issue'])

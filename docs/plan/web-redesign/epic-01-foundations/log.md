@@ -22,3 +22,137 @@
 - **Bundle:** first-route JS 168.8 KB gzip before and after (entry script plus its modulepreloads in `dist/index.html`, gzip level 9); the main stylesheet 12.19 → 11.50 KB gzip.
 - **Checks:** lint, typecheck, `pnpm i18n`, build: clean, no new warnings. Vitest: 597 tests. Two full runs on a machine shared with a parallel build hit load timeouts (15 route tests, then 2: the dashboard and the delegation-of-authority list); each of them passes when its files are rerun. E2E `visual` and `pseudo` projects (95 tests, API mocked) against the e2e build with `--ignore-snapshots`: all pass, so no axe or CSP failure in light, dark, English, Arabic and en-XA. Baselines were not rendered (T5).
 - **For T4 and T5:** `bg-accent` is now a quiet grey (`#f0f0f0` / `#1c1c1f`), so selected states that relied on Ledger's blue accent (the active nav item, the import step, the chosen memo type) are now told apart by weight and border only; E02/E03 restyle them. `text-accent-foreground` is the foreground colour. `--status-neutral-fg` is near-black (`#171717`). `bg-popover` had no Tailwind colour before (the note editor's menus were transparent); it is now the card.
+
+## 2026-11-29 — T4 (density)
+- **Button** (`components/ui/button.tsx`): `sm` 28 px, `default` 32, `lg` 36, `icon` 32, `icon-sm` 28, and `room` 44 px with 16 px text (Rules §11). Icons 14 px in 28–32 px buttons, 16 px in `lg`, 20 px in `room`, 18 px on touch screens; icon-to-label gap 6 px (Rules §4). A Button with no `size` takes its surface's size (`ButtonSizeContext`, `components/ui/button-size.ts`): the `Dialog` footer provides `lg`, so every dialog's buttons are 36 px without a change on each page; `AlertDialog` sets `lg` itself. The memo decision bar (Approve, Return, Reject and the rest) and the decision dialog's two buttons dropped their `min-h-11`/`min-w-11` overrides for `size="lg"`.
+- **Inputs, selects, textareas** 32 px; **tabs** 36 px; **menu items** 32 px (were 44); the **checkbox** stays a 16 px box — its target is the label around it or 24 px of space (WCAG 2.5.8's spacing exception), which axe's `target-size` rule (in our `wcag22aa` tag set) checks on every e2e visit.
+- **Phones and touch screens:** a `touch:` custom variant in `index.css` (`@media (pointer: coarse)` and `@media (width < 40rem)`) rather than one global min-size rule, so each component's phone size reads in its own classes and a page class (via tailwind-merge) cannot silently undo it. Under it every Button size is at least 44 × 44 px (`touch:min-h-11 touch:min-w-11`, icon sizes `touch:size-11`), tabs and menu items 44 px, inputs 40 px with 16 px text. Design §4 said `default` grows to 40 px; buttons take 44 instead, because the Rules' "44 px for anything tappable" and the T4 acceptance check (every button and link at 390 px) require it; 40 px is kept for inputs, the Rules' "phone secondary … inputs (16px text)". The shorthand `@custom-variant touch (@media (pointer: coarse), (width < 40rem))` compiles to an invalid selector (Lightning CSS warns, the rule is dropped), hence the block form with two `@slot`s.
+- **Fixed for the phone check** (the gallery at 390 px): the DataTable sort buttons (32 px) and the navigation links (40 px) get `touch:min-h-11` (sort buttons also `touch:min-w-11`).
+- **Focus:** kept the 2 px outline in `--ring` with a 2 px offset rather than the Rules' 3 px ring at 50 %: `--ring` was darkened in T2 to reach 3:1 as an outline, and at 50 % it falls back under 3:1 (WCAG 1.4.11); an outline also survives forced-colours mode, a box-shadow ring does not.
+- **`size="room"`** (the person's main actions in the room; their `min-h-11 text-base` overrides removed):
+  - `meetings/MeetingPage.tsx` — Join the meeting (keeps `min-h-12 text-lg`, the page's one large button).
+  - `meetings/replies/WillYouAttend.tsx` — the reply choices (keep `BIG`); `meetings/replies/CardReply.tsx` — the reply choices on the meeting card.
+  - `meetings/page/AgendaView.tsx` — Ask to discuss this item, withdraw that request, and each paper.
+  - `meetings/attendance/AttendancePanel.tsx` — mark everyone who said yes as arrived; the per-person arrivals and departures (arrived in person/online, back, apologies, absent, stepped out, back in the room, left).
+  - `decisions/DecisionsPanel.tsx` — Decide the consent items together, Correct.
+  - `minutes/ReaderCard.tsx` — Read the minutes, No comments, Suggest a correction; `minutes/MinutesCard.tsx` — Open the minutes; `minutes/ReviewCard.tsx` — Read the draft/final, Send back, Ready to circulate, Approve.
+  - Not changed: secondary buttons on those pages (Print, What changed, Back to the agenda, Add to calendar, Save note, History, Suggest changes, Not yet, Adopt/Not adopt, the officer panels). They keep their `min-h-11`, so they stay 44 px; E02 can turn them into `room`.
+- **Tests that matched `/min-h-11|size-11/` against class names** (officer, declarations, late, officers, register) now match whole classes, since `touch:min-h-11` would otherwise make them pass for any button. The two declarations-sheet checks skip the dialog's own Close (32 px on desktop, 44 px on touch), as the officer test already did.
+- **Page-level overrides for E02's sweep:** 310 height or size classes in 110 files fight the new sizes (search: tokens `min-h|h|size|min-w` `-9…-12`, any variant prefix except `touch:`, in `features`, `components` and `routes`, excluding `components/ui` and tests): `min-h-11` 277, `min-h-10` 19, `min-h-12` 3, `size-11` 2, `min-w-11` 2, `size-10` 2, `size-9` 2, `min-w-10` 1, `h-9` 1, `min-h-9` 1. Most are 44 px buttons on the Phase 4 committee pages, which Rules §11 keeps at 44 on the meeting, minutes and attendance pages but not on the officer and register pages; a few are not controls (avatars, the `States` icon tile). None breaks a layout or a test, so none was changed beyond the ones above. By file (count, then lines):
+
+| File | Count | Lines |
+|---|---|---|
+| `features/decisions/DecisionForm.tsx` | 18 | 387, 457, 471, 490, 505, 539, 584, 616, 648, 711, 746, 754, 771, 810, 859, 882, 944, 968 |
+| `features/actions/officer/Tracker.tsx` | 12 | 195, 205, 219, 237, 257, 287, 308, 320, 348, 363, 394, 459 |
+| `features/forum-types/ActionsTab.tsx` | 12 | 57, 74, 104, 117, 142, 177, 211, 223, 248, 270, 295, 316 |
+| `features/forum-types/MinutesTab.tsx` | 11 | 113, 131, 196, 271, 282, 295, 310, 364, 411, 520, 583 |
+| `features/actions/officer/ActionForm.tsx` | 9 | 249, 258, 264, 283, 342, 386, 400, 419, 462 |
+| `features/resolutions/ResolutionsTab.tsx` | 9 | 72, 91, 103, 157, 195, 206, 223, 306, 319 |
+| `features/decision-register/RegisterPage.tsx` | 8 | 201, 234, 252, 342, 355, 478, 495, 522 |
+| `features/meetings/declarations/RegisterPage.tsx` | 8 | 165, 183, 204, 217, 229, 249, 288, 305 |
+| `features/meetings/MeetingPage.tsx` | 8 | 100, 142, 146, 151, 156, 161, 269, 336 |
+| `features/actions/FollowUpMemos.tsx` | 7 | 97, 190, 193, 249, 260, 360, 401 |
+| `features/actions/officer/MeetingActions.tsx` | 7 | 78, 87, 137, 229, 312, 319, 358 |
+| `features/minutes/dialogs.tsx` | 7 | 214, 283, 306, 433, 509, 548, 602 |
+| `features/actions/officer/OwnerPicker.tsx` | 5 | 36, 119, 124, 155 |
+| `features/decision-register/SearchForm.tsx` | 5 | 41, 130, 234, 247, 262 |
+| `features/forums/SubmissionsTab.tsx` | 5 | 120, 229, 247, 258, 266 |
+| `features/meetings/agenda/AgendaList.tsx` | 5 | 137, 198, 200, 515, 949 |
+| `features/meetings/agenda/ItemSheet.tsx` | 5 | 215, 438, 460, 596, 653 |
+| `features/meetings/attendance/AttendancePanel.tsx` | 5 | 214, 333, 347, 656, 719 |
+| `features/meetings/attendance/EntryDialogs.tsx` | 5 | 128, 141, 356, 391, 435 |
+| `features/analytics/PeriodPicker.tsx` | 4 | 42, 72, 85, 93 |
+| `features/forum-types/MeetingsTab.tsx` | 4 | 69, 91, 152, 167 |
+| `features/meetings/declarations/RecordSheet.tsx` | 4 | 49, 215, 235, 284 |
+| `features/meetings/page/MeetingAgenda.tsx` | 4 | 227, 286, 301, 391 |
+| `features/meetings/replies/WillYouAttend.tsx` | 4 | 27, 200, 226, 368 |
+| `features/memo/InboxPage.tsx` | 4 | 88, 197, 207, 215 |
+| `features/resolutions/ResolutionPage.tsx` | 4 | 96, 119, 190, 261 |
+| `components/shell/AppShell.tsx` | 3 | 37, 41, 71 |
+| `features/actions/ActionDialogs.tsx` | 3 | 142, 145, 176 |
+| `features/actions/ActionReportPage.tsx` | 3 | 79, 145, 278 |
+| `features/actions/officer/Frame.tsx` | 3 | 69, 78, 113 |
+| `features/actions/officer/OfficerActions.tsx` | 3 | 117, 243, 598 |
+| `features/decision-register/ExportDialog.tsx` | 3 | 96, 100, 143 |
+| `features/forum-types/QuorumTab.tsx` | 3 | 200, 327, 687 |
+| `features/forums/MemberSheet.tsx` | 3 | 195, 254, 273 |
+| `features/meetings/declarations/MyDeclarationSheet.tsx` | 3 | 135, 144, 155 |
+| `features/meetings/MeetingFields.tsx` | 3 | 76, 146, 241 |
+| `features/meetings/MyMeetings.tsx` | 3 | 60, 90, 170 |
+| `features/memo-types/FieldsTab.tsx` | 3 | 388, 398, 408 |
+| `features/memo-types/SettingsTab.tsx` | 3 | 149, 160, 287 |
+| `features/minutes/CommentsPanel.tsx` | 3 | 126, 135, 148 |
+| `features/actions/ActionLinks.tsx` | 2 | 31, 66 |
+| `features/actions/ActionPage.tsx` | 2 | 187, 297 |
+| `features/actions/Evidence.tsx` | 2 | 66, 119 |
+| `features/actions/MyActions.tsx` | 2 | 54, 82 |
+| `features/actions/officer/CloseAgreed.tsx` | 2 | 97, 134 |
+| `features/analytics/AttendancePage.tsx` | 2 | 115, 288 |
+| `features/analytics/words.ts` | 2 | 23 |
+| `features/decision-register/links.tsx` | 2 | 47, 83 |
+| `features/decisions/DecisionsPanel.tsx` | 2 | 202, 353 |
+| `features/forums/MemberDialogs.tsx` | 2 | 219, 292 |
+| `features/inbox/BulkBar.tsx` | 2 | 23, 75 |
+| `features/inbox/TeamList.tsx` | 2 | 132, 140 |
+| `features/meetings/agenda/AgendaBuilderPage.tsx` | 2 | 222, 237 |
+| `features/meetings/declarations/DeclarationsPanel.tsx` | 2 | 38, 61 |
+| `features/meetings/declarations/OfficerDeclarations.tsx` | 2 | 49, 230 |
+| `features/meetings/replies/RecordDialog.tsx` | 2 | 130, 197 |
+| `features/minutes/ApprovedPanel.tsx` | 2 | 48, 595 |
+| `features/minutes/MinutesPage.tsx` | 2 | 72, 127 |
+| `features/minutes/ReviewCard.tsx` | 2 | 101, 252 |
+| `components/page/States.tsx` | 1 | 43 |
+| `components/page/TreePanel.tsx` | 1 | 132 |
+| `features/analytics/DetailPage.tsx` | 1 | 159 |
+| `features/analytics/OverviewPage.tsx` | 1 | 52 |
+| `features/auth/AuthLayout.tsx` | 1 | 39 |
+| `features/decision-register/NumberCheck.tsx` | 1 | 63 |
+| `features/decision-register/RegisterRow.tsx` | 1 | 17 |
+| `features/decisions/ConsentDialog.tsx` | 1 | 134 |
+| `features/decisions/DecisionText.tsx` | 1 | 96 |
+| `features/forum-types/ForumTypesPage.tsx` | 1 | 226 |
+| `features/forum-types/PolicyTab.tsx` | 1 | 173 |
+| `features/forums/FormDialog.tsx` | 1 | 9 |
+| `features/forums/ForumDialogs.tsx` | 1 | 386 |
+| `features/forums/ForumsPage.tsx` | 1 | 37 |
+| `features/forums/MemberRow.tsx` | 1 | 93 |
+| `features/forums/SubmissionPage.tsx` | 1 | 106 |
+| `features/health/HealthPage.tsx` | 1 | 94 |
+| `features/imports/BatchPage.tsx` | 1 | 129 |
+| `features/inbox/Listing.tsx` | 1 | 74 |
+| `features/inbox/WatchingList.tsx` | 1 | 44 |
+| `features/meetings/agenda/AgendaLink.tsx` | 1 | 21 |
+| `features/meetings/agenda/Chair.tsx` | 1 | 417 |
+| `features/meetings/agenda/CheckField.tsx` | 1 | 18 |
+| `features/meetings/attendance/ItemQuorumDialog.tsx` | 1 | 71 |
+| `features/meetings/attendance/QuorumBanner.tsx` | 1 | 122 |
+| `features/meetings/attendance/QuorumOverrideDialog.tsx` | 1 | 114 |
+| `features/meetings/declarations/DeclareSheet.tsx` | 1 | 122 |
+| `features/meetings/declarations/ItemDeclaration.tsx` | 1 | 34 |
+| `features/meetings/declarations/LateRequests.tsx` | 1 | 20 |
+| `features/meetings/declarations/ReviewSheet.tsx` | 1 | 82 |
+| `features/meetings/MeetingsTab.tsx` | 1 | 210 |
+| `features/meetings/page/PaperViewer.tsx` | 1 | 44 |
+| `features/meetings/page/WhatChanged.tsx` | 1 | 27 |
+| `features/meetings/replies/ApologiesDialog.tsx` | 1 | 61 |
+| `features/meetings/replies/InvitationsPanel.tsx` | 1 | 131 |
+| `features/meetings/replies/ResendDialog.tsx` | 1 | 131 |
+| `features/meetings/replies/words.ts` | 1 | 12 |
+| `features/meetings/TimeZonePicker.tsx` | 1 | 128 |
+| `features/memo/MemoTypeChooser.tsx` | 1 | 70 |
+| `features/memo/MetadataFields.tsx` | 1 | 106 |
+| `features/memo/notes/NoteSheet.tsx` | 1 | 405 |
+| `features/minutes/CopyViewer.tsx` | 1 | 126 |
+| `features/minutes/MinutesCard.tsx` | 1 | 92 |
+| `features/minutes/MinutesEditorPage.tsx` | 1 | 99 |
+| `features/minutes/MinutesToRead.tsx` | 1 | 59 |
+| `features/minutes/ReaderCard.tsx` | 1 | 267 |
+| `features/minutes/SecretaryPanel.tsx` | 1 | 42 |
+| `features/notifications/NotificationBell.tsx` | 1 | 43 |
+| `features/search/SearchBox.tsx` | 1 | 266 |
+| `features/workflows/builder/StepDetails.tsx` | 1 | 511 |
+| `routes/_shell.tsx` | 1 | 41 |
+
+- **Bundle:** first-route JS unchanged; the main stylesheet 11.50 → 11.67 KB gzip (the `touch:` rules).
+- **Checks:** lint, typecheck, `pnpm i18n` (no catalogue change), build: clean, no new warnings. Vitest: 602 tests (new: `components/ui/button.test.tsx` — the six sizes, the touch classes, the inherited size, a page class winning; `dialog.test.tsx` — footer buttons `lg`, Close `icon`). One full run on a machine shared with a parallel build hit load timeouts in 8 files (dashboard, imports, meetings, minutes, DOA, officer, attendance, meeting page); all 8 pass (127 tests) when rerun alone. E2E `visual` and `pseudo` projects against the e2e build with `--ignore-snapshots`: 98 passed (95 before plus the new `e2e/visual/density.spec.ts`: at 390 px every visible button, link and tab in the gallery and in the navigation sheet is at least 44 × 44 px, inline links in running text excepted as WCAG 2.5.8 allows; inputs 40 px with 16 px text; at 1280 px a default Button and the filter input are 32 px, a tab 36 px, the dialog's buttons 36 px, and nothing is under 24 px). No axe or CSP failure. Baselines were not rendered (T5).
+- **For T5 and E02:** every baseline changes (heights, gaps, icon sizes). The gallery's Primitives section (T1) should take the same `touch:` classes when its shadcn Base UI files are adjusted (their `h-8`/`size-8` have no phone size); `density.spec` will then check them at 390 px. The tightened class-name tests above will fail if E02 replaces a `min-h-11` with `size="room"` without updating them; they should then check for the `room` classes or measure in e2e instead.

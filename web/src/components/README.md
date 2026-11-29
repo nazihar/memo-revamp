@@ -29,8 +29,13 @@ the gallery's Primitives section opens every Base UI surface under it (`e2e/smok
 
 ## Building blocks
 
-- **Frame:** routes render inside `AppShell`. Add a screen to the menu in `src/app/navigation.ts` (`enabled: true` when its
-  epic ships) and give its route a breadcrumb with `staticData: { crumb: messages.x }`.
+- **Frame:** routes render inside `AppShell` (redesign E03): the sidebar (`ui/sidebar`, shadcn's, adapted: 240 px, 56 px
+  collapsed and remembered in `memo.sidebar`, a drawer below 860 px, the `shell:` breakpoint), the 48 px top bar whose
+  parts (`search`, `menus`, `notifications`, `account`) come from `routes/_shell.tsx`, and `main` with a `notices` slot.
+  Add a screen to the menu in `src/app/navigation.ts` (`enabled: true` when its epic ships). Give its route a name with
+  `staticData: { crumb: messages.x }`: it titles the tab ("{page} · Memo & Meetings"); there are no breadcrumbs. A
+  deeper page without a way back of its own declares `staticData.back: { to, label }` and the shell shows "Back to
+  {label}" above it; a page that draws its own uses `page/BackLink`.
 - **Page header:** `page/PageHeader` (one h1, description, actions).
 - **Lists:** `page/DataTable` with `DataTableColumn<T>` columns, server-side sorting, optional selection (`rowLabel`),
   cursor pagination (`paging`) and the `state` prop for loading and errors. A hand-written `<table>` goes in

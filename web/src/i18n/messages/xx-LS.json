@@ -58205,10 +58205,30 @@
       "value": "My securitySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "shell.back": [
+    {
+      "type": 0,
+      "value": "Back to "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "shell.breadcrumb": [
     {
       "type": 0,
       "value": "BreadcrumbSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "shell.closeNavigation": [
+    {
+      "type": 0,
+      "value": "Close navigationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "shell.navigation": [
@@ -58217,16 +58237,40 @@
       "value": "Main navigationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "shell.openMenu": [
+  "shell.openNavigation": [
     {
       "type": 0,
-      "value": "Open menuSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Open navigationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "shell.skipToContent": [
     {
       "type": 0,
       "value": "Skip to main contentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "shell.title": [
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "app"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "shell.toggleNavigation": [
+    {
+      "type": 0,
+      "value": "Toggle navigationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "state.error.reference": [

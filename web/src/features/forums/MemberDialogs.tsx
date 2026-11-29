@@ -9,7 +9,7 @@ import { Field } from '@/components/ui/field'
 import { Checkbox, Input, Select, Textarea } from '@/components/ui/form-controls'
 import { useToast } from '@/components/ui/toast-context'
 import { useTerms } from '@/features/terms/terms'
-import { FormDialog } from './FormDialog'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { fm, fmv } from './messages'
 import {
   ADMIN_ROLES,

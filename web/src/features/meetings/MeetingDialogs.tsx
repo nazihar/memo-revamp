@@ -22,7 +22,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Field } from '@/components/ui/field'
 import { Input, Textarea } from '@/components/ui/form-controls'
 import { useToast } from '@/components/ui/toast-context'
-import { FormDialog } from '@/features/forums/FormDialog'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { sendHeldDrafts } from '@/features/actions/officer/issue'
 import { HeldDraftsLine } from '@/features/actions/officer/MeetingActions'

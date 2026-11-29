@@ -17,7 +17,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { InTheRegisterLink } from '@/features/decision-register/links'
-import { FormDialog } from '@/features/forums/FormDialog'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { rsm, rsmv } from './messages'
 

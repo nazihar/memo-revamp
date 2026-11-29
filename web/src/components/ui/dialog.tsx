@@ -12,6 +12,7 @@ import { useIntl } from 'react-intl'
 import { cn } from '@/lib/utils'
 import { Button } from './button'
 import { ButtonSizeContext } from './button-size'
+import { DialogFormFrame, type DialogForm } from './dialog-form'
 import { ModalLayer } from './modal-layer'
 import { usePhone } from '@/lib/use-media-query'
 
@@ -162,6 +163,11 @@ interface DialogProps {
    * sheet on phones.
    */
   side?: 'start' | 'end'
+  /**
+   * Makes the body and the footer one `<form>` (always `noValidate`), so a submit button in `footer` submits it and
+   * Enter in a field does too (ui/form-dialog).
+   */
+  form?: DialogForm
   className?: string
 }
 
@@ -174,6 +180,7 @@ export function Dialog({
   footer,
   size = 'form',
   side,
+  form,
   className,
 }: DialogProps) {
   const closeLabel = useIntl().formatMessage({ id: 'dialog.close', defaultMessage: 'Close' })
@@ -193,6 +200,7 @@ export function Dialog({
           title={title}
           description={description}
           footer={footer}
+          form={form}
           tall={side !== undefined}
           closeLabel={closeLabel}
           className={className}
@@ -221,13 +229,15 @@ export function Dialog({
           <X aria-hidden="true" />
         </DialogPrimitive.Close>
       </div>
-      {children ? <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div> : null}
-      {/* Dialog buttons are 36 px (Rules §4); a footer button that sets its own size keeps it. */}
-      {footer ? (
-        <div data-slot="dialog-footer" className="flex shrink-0 flex-wrap justify-end gap-2 border-t px-5 py-3">
-          <ButtonSizeContext.Provider value="lg">{footer}</ButtonSizeContext.Provider>
-        </div>
-      ) : null}
+      <DialogFormFrame form={form}>
+        {children ? <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div> : null}
+        {/* Dialog buttons are 36 px (Rules §4); a footer button that sets its own size keeps it. */}
+        {footer ? (
+          <div data-slot="dialog-footer" className="flex shrink-0 flex-wrap justify-end gap-2 border-t px-5 py-3">
+            <ButtonSizeContext.Provider value="lg">{footer}</ButtonSizeContext.Provider>
+          </div>
+        ) : null}
+      </DialogFormFrame>
     </ModalLayer.Provider>
   )
 

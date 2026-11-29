@@ -95,7 +95,7 @@ describe('org directory', () => {
     await user.click(await screen.findByRole('button', { name: 'Add position' }, { timeout: 5000 }))
     const dialog = await screen.findByRole('dialog', { name: 'New position in Credit Division' })
     await user.type(within(dialog).getByLabelText(/Title/), 'Head of Credit')
-    await user.click(within(dialog).getByLabelText('Head of the unit'))
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Head of the unit' }))
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
 
     expect(await screen.findByText('Saved.')).toBeInTheDocument()

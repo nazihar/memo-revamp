@@ -35,13 +35,93 @@ the gallery's Primitives section opens every Base UI surface under it (`e2e/smok
 - **Lists:** `page/DataTable` with `DataTableColumn<T>` columns, server-side sorting, optional selection (`rowLabel`),
   cursor pagination (`paging`) and the `state` prop for loading and errors. A hand-written `<table>` goes in
   `page/TableScroll`, so a wide table scrolls inside it at 320 px (WCAG 1.4.10; a unit test checks).
-- **Forms:** TanStack Form + `ui/field` (`Field` wires label, hint and error); `page/FormPage` for `FormGrid`,
-  `FormActions`, `UnsavedBanner` and `UnsavedChangesGuard`; map server Problem Details with `page/problem-details`.
+- **Forms:** `ui/form-dialog` (`FormDialog`) for a form in a dialog and `page/FormPage` (`FormPage`, in a `FormGrid`)
+  for a page's form, both on TanStack Form through `ui/form` (`useAppForm`). See "How to write a form" below.
 - **Trees:** `page/TreePanel` (WAI-ARIA tree keyboard pattern).
 - **Modals and popups:** Base UI hides the page behind a modal, traps focus and returns it. Its tooltips are visual only:
   never put information in one that the trigger's name lacks. `Sheet`'s `side` is physical, so pass `left` in
   right-to-left.
 - **Feedback:** `useToast()` for short confirmations; errors belong on the fields or in `ErrorState`.
+
+## How to write a form
+
+Every form is TanStack Form through `ui/form`, in a `FormDialog` (`ui/form-dialog`) or a `FormPage` (`page/FormPage`).
+Both are `noValidate` forms that check on submit, then again as the person types once they have submitted; they put
+"Required." (or your message) under each field, move focus to the first field with an error, never disable the submit
+button for a mistake, and show a refusal under its field or in a "Not done" alert above the buttons, keeping what was
+typed (Rules §6, E02 design §4). The gallery's "Form page" and "Dialogs" sections are the working examples
+(`features/patterns/PatternsPage.tsx`).
+
+```tsx
+import { required, useAppForm } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
+
+function NewUnitDialog({ onClose }: { onClose: () => void }) {
+  const intl = useIntl()
+  const form = useAppForm({ defaultValues: { name: '', code: '', parent: '', opens: '' } })
+  return (
+    <FormDialog
+      form={form}
+      title={intl.formatMessage(m.newUnit)}
+      submitLabel={intl.formatMessage(m.save)}
+      saved={intl.formatMessage(m.saved)} // "Saved." as a toast, then close; leave it out to finish yourself
+      problemMessage={(error) => orgProblemMessage(intl, error)} // a thrown API problem in words
+      onSubmit={async (value) => {
+        await createUnit({ body: value, throwOnError: true })
+        // or return a refusal: 'A sentence.' or { fields: { code: 'This code is taken.' }, message: '…' }
+      }}
+      onClose={onClose}
+    >
+      <form.AppField name="name" validators={{ onDynamic: required }}>
+        {(field) => <field.TextField label={intl.formatMessage(m.name)} required autoComplete="off" />}
+      </form.AppField>
+      <form.AppField name="parent" validators={{ onDynamic: required }}>
+        {(field) => (
+          <field.ComboboxField label={…} required options={units} searchLabel={intl.formatMessage(m.searchUnits)} />
+        )}
+      </form.AppField>
+      <form.AppField name="opens">{(field) => <field.DateField label={…} optionalLabel={…} />}</form.AppField>
+    </FormDialog>
+  )
+}
+```
+
+- **The form:** `useAppForm({ defaultValues })` only. The submit is `FormDialog`'s or `FormPage`'s `onSubmit(value)`,
+  which runs when every field is valid. It returns nothing when it worked, a sentence for the "Not done" alert, or
+  `{ fields, message }`: errors by field name go under those fields (a name the form lacks goes to the alert). A thrown
+  error goes through `problemMessage` (return a sentence or `{ fields }`); without one, an API problem's `errors` go on
+  their fields and anything else reads "That did not work. Try again."
+- **Fields:** inside `<form.AppField name="…" validators={{ onDynamic: … }}>{(field) => …}</form.AppField>`:
+  - `field.TextField` (the kit's `Input`; other input props such as `autoComplete`, `maxLength`, `inputMode` pass
+    through) and `field.TextareaField` (`rows`), string values;
+  - `field.SelectField` (`options`, `placeholder`: a fixed list of about ten or fewer) and `field.ComboboxField`
+    (`options`, `searchLabel`, `emptyText`, `selected`, `search`, `clearable`, `onChoose`: the organisation's data or
+    a longer list), string values with `''` for none (design §5 says which);
+  - `field.DateField` (`min`, `max`), an ISO `YYYY-MM-DD` string, `''` for none;
+  - `field.CheckboxField` (one box, a boolean) and `field.CheckboxGroupField` (`legend`, `options` with `detail`, a
+    `string[]`);
+  - `field.CustomField` for any other control (the directory `PeoplePicker`, a native control not swept yet): it is the
+    kit's `Field` with the field's error; render the control from `field.state.value` and `field.handleChange`, with the
+    `Field`'s props (`id`, `aria-describedby`, `aria-invalid`).
+  - Every part takes `label`, `hint`, `required` (says so; the rule is the validator), `optionalLabel` and `className`
+    (on the field's box, such as `md:col-span-2`).
+- **Validators** are `onDynamic` (the kit's rhythm): `required` ("Required."), `between(5, 480)` ("Between 5 and
+  480."), or your own `({ value, fieldApi }) => intl.formatMessage(m.x) | undefined`. Read another field with
+  `fieldApi.form.getFieldValue('…')`. A value that depends on another field on screen:
+  `useSelector(form.store, (s) => s.values.roleId)` (`@tanstack/react-form`).
+- **FormDialog** also takes `description`, `cancelLabel`, `secondary` (`{ label, onSubmit }`, a second way to submit,
+  validated the same way), `side` (a long form: a side sheet, a tall bottom sheet on phones), `size` (`form` 460 px
+  or `list` 560 px), `destructive` and `large` (44 px buttons, 16 px text, for the committee pages). It is always open:
+  render it while it should show and close it in `onClose`. Its buttons are the dialog's footer, action first on phones.
+- **Old dialogs** that keep fields in `useState` can use `FormDialog` without `form`: `onSubmit` then gets `{}` and
+  returns its refusal sentence, as with the forums copy it replaced. Move them onto `form` as you touch them.
+- **FormPage** takes `form`, `onSubmit`, `submitLabel`, `problemMessage`, `actions` (more buttons, before Discard),
+  `discard` (default on) and `guard` (asks before leaving with unsaved changes; default on). After a save the form starts
+  again from the saved values. Show `UnsavedBanner` in the header with
+  `<form.Subscribe selector={(s) => s.isDirty}>{(dirty) => <UnsavedBanner visible={dirty} />}</form.Subscribe>`.
+- **Tests:** a missing field is `getByText('Required.')` and the control has `aria-invalid="true"`; the refusal is
+  `getByRole('alert')` with "Not done". A Select or Combobox field is `getByRole('combobox', { name })` (see T3's notes in
+  the E02 log).
 
 ## Tokens, fonts and density (ADR-0072)
 

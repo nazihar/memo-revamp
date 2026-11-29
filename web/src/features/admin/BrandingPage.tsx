@@ -25,6 +25,9 @@ import { am, amv } from './admin-messages'
 const LIGHT_EXAMPLE = '#1f4e8c'
 const DARK_EXAMPLE = '#8db2ea'
 
+/** What each contrast check is about (`BRAND_CHECKS`). */
+const USE_LABEL = { button: am.contrastButton, page: am.contrastPage, panel: am.contrastPanel } as const
+
 /** `/admin/branding` (design E07 §6, §7): logo upload and the two theme colours with live contrast. */
 export function BrandingPage() {
   const intl = useIntl()
@@ -51,11 +54,12 @@ function ContrastReport({ colour, theme }: { colour: string; theme: 'light' | 'd
   if (!isColour(colour)) return null
   return (
     <ul className="flex flex-col gap-1 text-xs">
-      {BRAND_CHECKS[theme].map(({ against, minimum }) => {
+      {BRAND_CHECKS[theme].map(({ use, against, minimum }) => {
         const ratio = contrast(colour, against)
         const ok = ratio >= minimum
         return (
-          <li key={against} className="flex items-center gap-2">
+          <li key={use} className="flex flex-wrap items-center gap-2">
+            <span className="min-w-28">{intl.formatMessage(USE_LABEL[use])}</span>
             <Badge tone={ok ? 'ok' : 'danger'}>{intl.formatMessage(ok ? am.contrastOk : am.contrastLow)}</Badge>
             {intl.formatMessage(amv.contrast, {
               ratio: intl.formatNumber(ratio, { maximumFractionDigits: 2 }),
@@ -89,7 +93,9 @@ function BrandingForm({ view }: { view: Branding }) {
       })
       toast.show(intl.formatMessage(am.saved))
     } catch (err) {
-      setErrors(Object.fromEntries(((err as Problem).errors ?? []).map((p) => [p.field, p.message])))
+      // Keep a field's first problem: the server checks in BRAND_CHECKS order, the strictest first.
+      const problems = ((err as Problem).errors ?? []).map((p): [string, string] => [p.field, p.message])
+      setErrors(Object.fromEntries(problems.reverse()))
       toast.show(intl.formatMessage(problemType(err) === PROBLEM.conflict ? am.stale : am.invalid), 'error')
     } finally {
       setBusy(false)

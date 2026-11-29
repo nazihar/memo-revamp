@@ -11627,6 +11627,20 @@
       "value": "‬"
     }
   ],
+  "admin.branding.contrast.button": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ǝxʇ ou qnʇʇous"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "admin.branding.contrast.low": [
     {
       "type": 0,
@@ -11649,6 +11663,34 @@
     {
       "type": 0,
       "value": "ᴚǝɐpɐqʅǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "admin.branding.contrast.page": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ou ʇɥǝ dɐƃǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "admin.branding.contrast.panel": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ou dɐuǝʅs"
     },
     {
       "type": 0,

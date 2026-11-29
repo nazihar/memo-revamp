@@ -169,3 +169,34 @@
 - **Bundle:** first-route JS unchanged; the main stylesheet 11.50 → 11.67 KB gzip (the `touch:` rules).
 - **Checks:** lint, typecheck, `pnpm i18n` (no catalogue change), build: clean, no new warnings. Vitest: 602 tests (new: `components/ui/button.test.tsx` — the six sizes, the touch classes, the inherited size, a page class winning; `dialog.test.tsx` — footer buttons `lg`, Close `icon`). One full run on a machine shared with a parallel build hit load timeouts in 8 files (dashboard, imports, meetings, minutes, DOA, officer, attendance, meeting page); all 8 pass (127 tests) when rerun alone. E2E `visual` and `pseudo` projects against the e2e build with `--ignore-snapshots`: 98 passed (95 before plus the new `e2e/visual/density.spec.ts`: at 390 px every visible button, link and tab in the gallery and in the navigation sheet is at least 44 × 44 px, inline links in running text excepted as WCAG 2.5.8 allows; inputs 40 px with 16 px text; at 1280 px a default Button and the filter input are 32 px, a tab 36 px, the dialog's buttons 36 px, and nothing is under 24 px). No axe or CSP failure. Baselines were not rendered (T5).
 - **For T5 and E02:** every baseline changes (heights, gaps, icon sizes). The gallery's Primitives section (T1) should take the same `touch:` classes when its shadcn Base UI files are adjusted (their `h-8`/`size-8` have no phone size); `density.spec` will then check them at 390 px. The tightened class-name tests above will fail if E02 replaces a `min-h-11` with `size="room"` without updating them; they should then check for the `room` classes or measure in e2e instead.
+
+## 2026-11-29 — T5 (close)
+- **Branding checks on the new tokens** (ADR-0072). The Branding page's live checks (`BRAND_CHECKS`, `lib/contrast.ts`) and the server's save checks (`Branding.LIGHT_CHECKS`/`DARK_CHECKS`) now agree. A colour keeps 4.5:1 with its theme's button text (`--primary-foreground`: `#fafafa`, `#09090b`) and with the page (`--background`: `#ffffff`, `#09090b`), and 3:1 with panels (`--card`: `#ffffff`, `#121214`). The Rules (§2) and NOTES ("Branding": 4.5:1 on the page, 3:1 on panels) together give these checks. Before, both checked against Ledger's `#ffffff`/`#f6f7f9` and `#0d1726`/`#10151d`.
+  - The server is still the authority. It refuses a save with the existing `LOW_CONTRAST` field problem and reports identical checks once (in dark, the button text is the page colour). The API and contract do not change.
+  - Light is stricter than before: `#767676` was 4.54:1 on white and passed, but it is 4.35:1 on `#fafafa`. Dark is a little looser (`#09090b` is darker than `#0d1726`), and dark matches what `BrandingApplier` already applies at run time. A stored colour that now fails stays ignored at run time and is refused on its next save.
+  - The page labels each check ("Text on buttons", "On the page", "On panels", with Arabic). On a refusal, the field shows its first (strictest) problem.
+  - Tests: `BrandingChecksTest` (new, 5: the values, the examples, `#767676` in light, a colour that fails everything, the dark duplicate reported once), `BrandingIT` (`#767676` refused at "4.35:1 against #fafafa"), `contrast.test.ts` (the checks and which ones a colour misses), `admin.test.tsx` (the labelled checks as you type).
+- **ADRs:** ADR-0072 is accepted, with a note of what T2–T4 changed (light `--muted-foreground` and `--ring`, `text-destructive`, 44 px touch buttons, the outline focus, the branding checks). ADR-0071 is accepted: the spike settled the decision. Its two replacements, InputOTP on `OTPField` and the Combobox with its field in the popup, are E02 follow-ups in its Consequences. The Phase 1a E01 tokens section is marked superseded by ADR-0072.
+- **`web/src/components/README.md`** is rewritten for the redesign:
+  - where shadcn components come from (`components.json`, Base UI, `ui/base/` until E02);
+  - the CSPProvider rule;
+  - which of our own components remain, and what is not allowed;
+  - tokens, fonts and density (sizes, `touch:`, `room`, `ButtonSizeContext`);
+  - react-intl and logical properties.
+- **ASVS:** rows for V3.4 (the CSP proof on the Primitives page, the fixture, CSPProvider, fonts from the origin) and V15.2 (the new packages pinned, licence-checked and in the SBOM).
+- **Visual baselines:** all 108 were re-rendered (`--update-snapshots=all`) in `mcr.microsoft.com/playwright:v1.64.0-noble`, against the e2e build on a fresh preview port. The file set is unchanged.
+  - The render used a copy of `update-visual-baselines.sh` that writes to a separate mount, because on the Windows mount the script's `rm -rf` of `e2e/__screenshots__` half-fails.
+  - Reviewed by eye: the memo view (light), the dashboard (dark, RTL), the phone approve sheet (RTL), the form pattern (dark), the status page (RTL) and the phone minutes reader. All show the neutral palette, Geist and Plex Sans Arabic. No page is blank, no font is missing and no page shows an error state.
+  - Compare mode in the same image: `visual` + `pseudo` 98/98, with no axe or CSP failure.
+- **Bundle (NFR P5):** first-route JS, meaning the entry script and its modulepreloads in `dist/index.html` at gzip level 9, is **169.3 KB** (T1: 169.1), within 250. The main stylesheet is 20.7 KB gzip, up from 11.7 at T4: T1's merge brought the `ui/base` files' Tailwind classes and Base UI's rules. It is outside P5, and E02 should watch it.
+- **Checks:**
+  - `pnpm install --frozen-lockfile`, lint (after typing one tuple), typecheck, `pnpm i18n` and build: clean.
+  - Vitest: 614 tests. The one full run on a loaded machine had 5 load timeouts in route tests (dashboard, decisions, meeting page, declarations, replies). All 5 files pass when rerun alone (55 tests).
+  - Backend: `:backend:test --tests '*Branding*' --tests '*Contrast*'` passes (7 tests), and `ktlintCheck` is clean.
+  - The full smoke suite against the stack runs in the PR's CI and nightly.
+- **Carried to E02:**
+  - InputOTP on `OTPField`, and the Combobox with its field in the popup.
+  - Point `aliases.ui` back at `@/components/ui` and remove Radix.
+  - The 310 page-level height overrides (T4) and `touch:` sizes for the `ui/base` files.
+  - Measure each component's bundle cost as pages adopt it (§R4).
+- E01 is built. The owner checks the shell after E05, per the plan, so this epic has no `ux-review.md`.

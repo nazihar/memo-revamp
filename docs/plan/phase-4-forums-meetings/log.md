@@ -67,3 +67,18 @@ History of the phase, newest last. `STATUS.md` keeps only the current position.
   - Nightly 46163312693: green except `committee-cycle.spec`'s midnight "Ends on" locator on Firefox and WebKit, which #264 fixed.
   - Nightly 46169112143, with #264: green except the Gatling smoke's start-up, where Gradle did not resolve `perf` artifacts from the lock state. This is an intermittent download failure, as PIT met twice; recorded as a follow-up.
   - #265, #266 and #267 are green on their latest heads, with `master` (#264) merged.
+
+## 2026-11-29 — After the close: `master` green, dev's seats corrected
+- **#265, #266 and #267 merged** on 2026-11-28. On `master` at 24f6585b:
+  - `ci` 46182323337: green;
+  - the nightly 46182340629: all ten jobs green;
+  - `load` 46182336879: all eight jobs green;
+  - `deploy-dev` 46183348641 deployed it.
+- **Dev's seats corrected.** `action-items.spec`'s failure on dev (above) came from the seat, not from a missing grant.
+  - The seeder puts staff in open seats in position order. The positions added since 2026-11-02 shifted that order on dev's older database, so on dev Sajid Khan (invited, not cleared) held Head of Credit Risk and `laila.arjumand@` held Head of Applications.
+  - As `orgadmin@`, through the organisation API, the two assignments were swapped: the old ones cancelled, the new ones from 2026-01-01.
+  - At the next start-up the E07 seeder added the two actions, as **MCC A4/2026** and **BRC A7/2026** on dev (journey runs had taken the lower numbers).
+  - `action-items.spec` then passed against dev, 3 of 3, with `--workers=1` (parallel workers collide on one TOTP step).
+  - `retrospective.md` ("Dev") and `demo.md §10` are corrected.
+- **`.trivyignore`:** the two zlib exceptions expired on 2026-11-22, and the image scan has passed since (#267's `images` job on `master`), so the image no longer carries them. The entries are removed.
+- **Follow-up:** the nightly's Gatling and PIT jobs sometimes fail when Gradle does "not resolve dependency lock state".

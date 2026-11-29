@@ -2,6 +2,7 @@ package com.memo.workflow
 
 import com.memo.common.events.TenantScopedEvent
 import io.swagger.v3.oas.annotations.media.Schema
+import java.time.Instant
 import java.util.UUID
 
 /**
@@ -63,6 +64,57 @@ interface WorkflowSubject {
         subjectId: UUID,
         kind: ActionKind,
     ) {}
+
+    /**
+     * The names of the people this subject names per item (ADR-0068), for `{"kind": "subject", "slot": …}` assignees in
+     * definitions bound to it: for example `owner` or `verifier`. The validator refuses other names (`UNKNOWN_SLOT`).
+     */
+    val slots: Set<String> get() = emptySet()
+
+    /**
+     * Who [slot] names on [subjectId] now, asked when a step on it activates and whenever it resolves again. Several
+     * holders make a pool, as a role does (claims and release); empty means nobody (the step's `fallback`, else a task
+     * for an administrator). Inside the action's tenant transaction.
+     */
+    fun slot(
+        subjectId: UUID,
+        slot: String,
+    ): List<SlotHolder> = emptyList()
+
+    /**
+     * When the task of the step [nodeId] on [subjectId] is due, for steps whose SLA is `from: "subject"` (ADR-0068);
+     * null means no due time and no timers. Read when the step activates and on [Workflows.redue].
+     */
+    fun dueAt(
+        subjectId: UUID,
+        nodeId: String,
+    ): Instant? = null
+
+    /**
+     * This subject's own rules for definitions bound to it (ADR-0068), checked at submit and publish beside the engine's.
+     * The default: none.
+     */
+    fun checkDefinition(definition: SubjectDefinition): List<DefinitionProblem> = emptyList()
+
+    /**
+     * When true, the initiator is not left out of this subject's steps (SOD-1, ADR-0068): they may hold its tasks, be
+     * reassigned or forwarded one, and act as a substitute. SOD-2 and SOD-4 still apply. The default: false.
+     */
+    val initiatorTakesPart: Boolean get() = false
+
+    /**
+     * The definitions every tenant gets for this subject type (ADR-0067), seeded when missing as a published version 1 and
+     * then the tenant's to change. The default: none.
+     */
+    val seededDefinitions: List<SeededDefinition> get() = emptyList()
+
+    /**
+     * When true, an item of this type may run again after its instance ended (ADR-0068 amendment, E07 T4: a reopened
+     * action): [Workflows.start] then starts its next run, a new instance, and every read by subject follows the newest
+     * run. Only one run is open at a time. The default, false, keeps one instance per item for its whole life (design E01
+     * §2, invariant 1).
+     */
+    val runsAgain: Boolean get() = false
 }
 
 /** Where an instance is now, returned by every [Workflows] call. */
@@ -125,6 +177,8 @@ data class WorkflowTaskCreated(
     val blocked: BlockedReason?,
     /** The action that created it: SUBMIT, APPROVE (next step), RESUBMIT or REASSIGN. */
     val action: ActionKind,
+    /** The definition step the task is on (ADR-0068), so subjects need no query; null only for events made elsewhere. */
+    val nodeId: String? = null,
 ) : TenantScopedEvent
 
 /** A task was completed, cancelled or reassigned away from [assigneeId]. */
@@ -154,7 +208,11 @@ data class WorkflowNotifyRequested(
     val messageKey: String,
 ) : TenantScopedEvent
 
-/** An escalate-to-forum step was passed; the meetings module (Phase 4) puts the item on the agenda of [forumKey]. */
+/**
+ * An escalate-to-forum step was reached ([stepId] is its definition id); the forum module queues a submission for
+ * [forumKey] in the same transaction (ADR-0059). [waitingStepId] is the step the item now waits at (ADR-0058); null when
+ * the step passes through ("for information").
+ */
 data class WorkflowEscalatedToForum(
     override val tenantId: UUID,
     val instanceId: UUID,
@@ -162,6 +220,9 @@ data class WorkflowEscalatedToForum(
     val subjectId: UUID,
     val stepId: String,
     val forumKey: String,
+    val waitingStepId: UUID? = null,
+    /** Who raised the item: the submission's author (ADR-0059). */
+    val initiatorId: UUID? = null,
 ) : TenantScopedEvent
 
 /** A step that holds tasks was completed (design E03 §1): its decision is made and the walk went on. */

@@ -101,6 +101,10 @@ class ArchitectureRulesTest {
                 "Workflow" to "workflow",
                 "Memo" to "memo",
                 "Imports" to "imports",
+                "Forum" to "forum",
+                "Meeting" to "meeting",
+                "Minutes" to "minutes",
+                "Actions" to "actions",
             )
         tableModules.forEach { (prefix, module) ->
             noClasses()
@@ -192,6 +196,75 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    fun `only the demo seeders use a seeding facade`() {
+        // Phase 4 E08 T11: every `*Seeding` facade acts through the services without a step-up and outside a session, and
+        // some do what no request may (an action issued as on a past day, overdue timers fired at once). Only the demo
+        // seeders (started by `memo.demo.seed`, refused under `prod`) and the facades themselves may reach them.
+        val seeding = """com\.memo\..*Seeding(\$.*)?"""
+        noClasses()
+            .that()
+            .resideOutsideOfPackage("com.memo.demo..")
+            .and()
+            .haveNameNotMatching(seeding)
+            .should()
+            .dependOnClassesThat()
+            .haveNameMatching(seeding)
+            .because("seeding facades skip the step-up and are for the demo tenant's seeders only (Phase 4 E08 T11)")
+            .check(classes)
+        classes()
+            .that()
+            .haveFullyQualifiedName("com.memo.demo.DemoActionsSeeder")
+            .should()
+            .dependOnClassesThat()
+            .haveNameMatching(seeding)
+            .because("the pattern above names the facades the seeders use, so the rule cannot pass by matching none")
+            .check(classes)
+    }
+
+    @Test
+    fun `only the timer seeding facade fires overdue timers at once`() {
+        val catchUp = """com\.memo\.workflow\.internal\.TimerCatchUp(\$.*)?"""
+        noClasses()
+            .that()
+            .doNotHaveFullyQualifiedName("com.memo.workflow.WorkflowTimerSeeding")
+            .and()
+            .haveNameNotMatching(catchUp)
+            .should()
+            .dependOnClassesThat()
+            .haveNameMatching(catchUp)
+            .because("firing overdue timers at once is for seeders only (Phase 4 E07 T12)")
+            .check(classes)
+        classes()
+            .that()
+            .haveFullyQualifiedName("com.memo.workflow.WorkflowTimerSeeding")
+            .should()
+            .dependOnClassesThat()
+            .haveNameMatching(catchUp)
+            .check(classes)
+    }
+
+    @Test
+    fun `only the action seeding facade issues an action as on a past day`() {
+        // The explicit `asOf` overload of ActionIssuing.issue. Requests call the default (today).
+        val issueAsOf = arrayOf("java.util.UUID", "java.lang.Long", "java.time.LocalDate")
+        val issuing = "com.memo.actions.internal.ActionIssuing"
+        noClasses()
+            .that()
+            .haveNameNotMatching("""com\.memo\.actions\.(ActionSeeding|internal\.ActionIssuing)(\$.*)?""")
+            .should()
+            .callMethod(issuing, "issue", *issueAsOf)
+            .because("only the seeders issue an action as on a past day (Phase 4 E07 T12)")
+            .check(classes)
+        classes()
+            .that()
+            .haveFullyQualifiedName("com.memo.actions.ActionSeeding")
+            .should()
+            .callMethod(issuing, "issue", *issueAsOf)
+            .because("the rule above names the overload the seeder calls, so it cannot pass by naming none")
+            .check(classes)
+    }
+
+    @Test
     fun `no coroutines on the backend`() {
         noClasses()
             .should()
@@ -245,13 +318,28 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    fun `iCalendar files are written behind the invitation writer only`() {
+        // ADR-0063: one place builds invitation files, with its input hygiene, its own VTIMEZONE and its validation.
+        noClasses()
+            .that()
+            .resideOutsideOfPackage("com.memo.meeting.internal.ical..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("net.fortuna.ical4j..")
+            .because("ical4j is used only behind InviteWriter (ADR-0063)")
+            .check(classes)
+    }
+
+    @Test
     fun `who reads a memo is decided by MemoReadable, and participant rows are written by their stores only`() {
         // ADR-0050: one read rule for every get, list and search; a query of its own would miss shares, expiry or units.
+        // ADR-0059 adds the committee readers' store.
+        val stores = "MemoReadable|MemoStore|MemoCoauthorStore|MemoShareStore|MemoForumReaderStore"
         noClasses()
             .that()
             .resideOutsideOfPackage("com.memo.jooq..")
             .and()
-            .haveNameNotMatching("""com\.memo\.memo\.internal\.(MemoReadable|MemoStore|MemoCoauthorStore|MemoShareStore)(\$.*)?""")
+            .haveNameNotMatching("""com\.memo\.memo\.internal\.($stores)(\$.*)?""")
             .should()
             .callMethod("com.memo.jooq.tables.references.TablesKt", "getMEMO_PARTICIPANT")
             .because("memo visibility goes through MemoReadable (ADR-0050)")
@@ -282,5 +370,26 @@ class ArchitectureRulesTest {
                 }.filterNot { (owner, method) -> owners.getValue(method).any { owner.packageName.startsWith(it) } }
                 .map { (owner, method) -> "${owner.name}.$method" }
         assertThat(offenders).describedAs("purpose declarations outside the import's modules").isEmpty()
+    }
+
+    @Test
+    fun `business numbers are written by the shared format code, and memo numbering delegates to it`() {
+        // E06 T1 (ADR-0065): memo and resolution numbers share com.memo.common.numbering; memo keeps its types and JSON.
+        classes()
+            .that()
+            .haveFullyQualifiedName("com.memo.memo.internal.NumberFormats")
+            .should()
+            .dependOnClassesThat()
+            .haveFullyQualifiedName("com.memo.common.numbering.NumberFormats")
+            .because("memo numbering delegates to the shared format code (E06 T1)")
+            .check(classes)
+        noClasses()
+            .that()
+            .resideInAPackage("com.memo.common.numbering..")
+            .should()
+            .dependOnClassesThat()
+            .resideOutsideOfPackages("com.memo.common..", "java..", "kotlin..", "org.jetbrains.annotations..")
+            .because("the shared format code is pure (ADR-0044)")
+            .check(classes)
     }
 }

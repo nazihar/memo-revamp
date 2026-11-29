@@ -107,16 +107,19 @@ class ActionEffects(
                         TaskClosure.valueOf(it.state.name),
                         outcome.action.kind,
                     )
-                } ?: (effect as? Effect.TaskCreated)?.task?.let {
+                } ?: (effect as? Effect.TaskCreated)?.let { created ->
                     WorkflowTaskCreated(
                         tenant,
                         instance.id,
                         instance.subjectType,
                         instance.subjectId,
-                        it.id,
-                        it.assignee,
-                        it.blocked,
+                        created.task.id,
+                        created.task.assignee,
+                        created.task.blocked,
                         outcome.action.kind,
+                        outcome.state.round.steps
+                            .firstOrNull { it.id == created.stepId }
+                            ?.nodeId,
                     )
                 }
             }.forEach(events::publishEvent)
@@ -204,7 +207,16 @@ class ActionEffects(
             }
             (effect as? Effect.EscalateToForum)?.let {
                 events.publishEvent(
-                    WorkflowEscalatedToForum(tenant, instance.id, instance.subjectType, instance.subjectId, it.nodeId, it.forum),
+                    WorkflowEscalatedToForum(
+                        tenant,
+                        instance.id,
+                        instance.subjectType,
+                        instance.subjectId,
+                        it.nodeId,
+                        it.forum,
+                        it.waitingStepId,
+                        outcome.state.initiator,
+                    ),
                 )
             }
         }
@@ -238,6 +250,8 @@ class ActionEffects(
                 ActionKind.WITHDRAW to "workflow.instance.withdrawn",
                 ActionKind.RESUBMIT to "workflow.instance.resubmitted",
                 ActionKind.REASSIGN to "workflow.task.reassigned",
+                ActionKind.FORUM_DECIDED to "workflow.forum.decided",
+                ActionKind.FORUM_DECLINED to "workflow.forum.declined",
             )
     }
 }

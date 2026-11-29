@@ -1,0 +1,277 @@
+# E04 Conflicts of interest and recusal — log
+
+## 2026-11-18
+- **Plan written under the delegated gate** (Phase 4 Q1; E04's screens are not among those the owner reviews):
+  - research: R1 (nothing new to add) and R6 from the Basel Committee's 2015 principles, EBA/GL/2021/05, the Companies Act 2006 s.177 and s.185, the UK model articles, the UK Code 2024, the Charity Commission, ORIC, the ABA (2025), CGI's *Minute taking* guidance and factsheet, DWPV on directors' information rights, a Bangladeshi bank's code of conduct and Bangladesh Bank's 2025 dissent directive, and the help centres or product pages of eScribe, OnBoard, Diligent, Boardvantage, Convene, Admincontrol, BoardPro, iBabs and BoardEffect;
+  - ADR-0062 (per-item declarations and one recusal rule);
+  - design, threat model, tasks T1–T9, test plan with the recusal leak suite, and flows S–U recorded as delegated.
+- **Choices that came from the research:**
+  - **Leave the room by default.** Basel ¶83 and EBA ¶115(c) ask for abstention; EBA ¶125, ORIC, the ABA and the Charity Commission go further (no papers, no discussion, no decision). A bank product takes the stricter reading.
+  - **A ruling by the chair** for a member who thinks the interest is immaterial (EBA ¶119, CGI §5.3.6, ORIC), with the papers withheld until then (fail-closed).
+  - **The declaration is the access change.** Every portal studied treats a declaration as a record and restricts access by hand; none documents a declaration that withholds papers, notifications and the decision.
+  - **Carry-over** from the memo's interests (SOD-4) and from an earlier placement of the same paper, and a declaration on a submission item recorded back on the memo, so a director never declares the same matter twice and never approves it later.
+  - **One review confirmation per meeting**, re-asked only for new items (ABA's disclosure statement; CGI warns against boilerplate).
+  - **The quorum warning** before the meeting from the committee's own rule (CGI §5.2.1: the secretary must know whether the meeting is quorate; recusals are the usual reason for doubt).
+- **Change from the overview, recorded in ADR-0062, to report to the owner:** the recused member's minutes show the item's heading, their declaration and the decision, not the discussion. The overview said "a version without the items they were recused from". CGI §6.4 found financial-services boards lean to redaction, with a recognised middle view that the director "is entitled to know the decision, but not any detail of the discussion". E06 builds it.
+- **Confirmed against the research:** Phase 4 Q6 (per item now, a standing register later) is consistent with every source; per-matter disclosure is the core duty, and a register is good practice on top (EBA ¶114, s.185, CGI).
+- **Found while reading:**
+  - Memo interests (`memo_interest`) are internal to the memo module; T3 adds a published `MemoInterestLinks`.
+  - The rule needs each revision item's parent (sub-items inherit the parent's recusal). E03 T3 must keep `parent_item_id` on `agenda_revision_item`; to note on the T3 branch.
+  - E03 T2 (`meeting/V2`) and T3 (`meeting/V3`) are in progress, so E04's migration is `meeting/V4`.
+- **Uncertain, no owner input needed:** whether a recused member's alternate stands in for that item is left to E05 (no source found); "stays but does not vote" is not offered in Phase 4 and is revisited with electronic voting in Phase 5.
+
+## 2026-11-18 — T1 declarations (backend)
+- **The migration is `meeting/V5`, not V4:** E03 T4 (members' reads, consent requests) is built at the same time and takes `meeting/V4`. E03 T4 merged first (#180), and this branch merged master with V4 before merging itself. Recorded in tasks.md and design §7.
+- **Built:**
+  - `meeting/V5__declarations.sql`: `meeting_declaration`, `meeting_declaration_event`, `meeting_declaration_review`, `meeting_declaration_reminder` (RLS forced, `tenant_id` first, composite foreign keys, the `ONE_OPEN` partial unique index, the effective-declaration index for T2's anti-join, the register indexes); no DELETE or TRUNCATE for the app role, no UPDATE on the history, the reviews and the reminders; on declarations only `state`, `intent`, `ruling` and `version`, behind the guard trigger (other columns, a version that does not move by one, and pairs of states outside design §1.2 are refused). `meeting_item` gains the unique `(tenant_id, meeting_id, id)` for the declaration's foreign key. jOOQ, the contract and the web client regenerated.
+  - Declaring for oneself (LEAVE → RECUSED, ASK_CHAIR → AWAITING_RULING) on an item whose title the actor sees in the latest revision (officers: any live draft item too); recording for someone in the audience or an officer, by an officer not recused from the item, with `how` and an optional note; `ONE_OPEN` (409 with the open declaration's id); intent changes by the declarant; rulings by the chair, by the vice-chair when the chair declared, is recused or is absent, and recorded by a secretary on the chair's behalf (`SELF_RULING`, `NO_CHAIR`, 403 `RECUSED`); withdrawals with a reason by the declarant or an officer not recused from the item; the windows by meeting status and the secretary's corrections once HELD (`FROZEN` otherwise). Guarded updates with If-Match (412), an event row per transition, Idempotency-Key on the create.
+  - The review: `GET …/declarations/mine` (the actor's declarations, the latest revision, the last revision confirmed and the items to review) and `POST …/declarations/review` against the latest revision (`STALE_REVISION`), once per person and revision.
+  - The draft agenda's and the members' agenda's items gain `myDeclaration` and `declarations` (names and states of the others' open declarations). After E03 T4 (#180) merged, `SEES_ITEM` and the items to review use `PaperAccess.revision` (the lines not HIDDEN) instead of a copy of the title rule.
+  - Notifications: `MEETING_DECLARATION_RECORDED`, `MEETING_DECLARATION_MADE`, `MEETING_RULING_NEEDED`, `MEETING_DECLARATION_RULED` and `MEETING_DECLARATIONS_DUE` (sent from T4), English and Arabic mail texts with subjects without parameters and bodies without the item's title or the nature, web labels and in-app texts with the item's number; the prompt to declare interests in E03's agenda-published and agenda-changed mail bodies.
+  - Audit: `meeting.declaration.made`, `.intent_changed`, `.ruled`, `.withdrawn` and `meeting.declarations.reviewed`, with ids and the SHA-256 of the nature, reasons and ruling notes, never the text.
+  - Tests: `DeclarationStateTest`, `DeclarationFieldsTest` (unit), `DeclarationsIT`, `DeclarationReviewIT`, `DeclarationNotificationsIT`, `DeclarationConcurrencyIT`, declarations and the guard trigger in `MeetingCrossTenantIT`, `notification-messages.test.ts` (web); matrix `p4-e04-declarations.yaml`.
+- **Deviations from the design** (recorded in `design.md` as "as built"): the intent column is updatable with the state; `correction` on declarations and events; one review row per person and revision; withdrawals told with the `MEETING_DECLARATION_MADE` and `MEETING_DECLARATION_RECORDED` kinds and `change: WITHDRAWN` (no sixth kind); a ruling that would not change the state is `WRONG_STATE`; intent changes, rulings and reviews are frozen once HELD (the correction covers recording and withdrawing only); standing items and breaks are not in the items to review, and a break takes no declaration; on the members' agenda the others' declarations show only on items the viewer sees in full.
+- **Left for T2:** `DeclarationExclusions` in `PaperAccess`, the recused line and `recused`, the builder's 403 `RECUSED`, `Recusals` and `DeclarationChanged`, routing of officer notifications by recusal beyond declarations (late papers, discussion requests, items withdrawn).
+
+## 2026-11-19 — T2 the recusal rule on every E03 surface (backend, and the member's recused line on the web)
+- **No migration:** the T1 tables and the effective-declaration index serve the rule.
+- **Built:**
+  - `DeclarationExclusions` in `PaperAccess` (draft and revision tables, officers included); `NoExclusions` kept for tests only; the officer line clause in `lineCondition`; `Visibility.recused`.
+  - The recused line and `recused` on the members' agenda (every revision, "What changed", the revision list, `/me/meetings` counts), the draft and the preview (the target's recusals and the previewing officer's own); paper content and `meeting.paper` reads 404/403 through the rule; consent requests 404 for a recused member.
+  - The builder's 403 `RECUSED` for every change of an item (or its papers) the actor is recused from, and for a new version of its paper file; the publish preview cut to the line for a recused officer.
+  - Late requests routed to whoever decides for the item (chair, vice-chair, else the secretaries not recused), and only the decider answers in the app; discussion requests and item-withdrawn notices not sent to recused officers.
+  - `Recusals` and `DeclarationChanged` for E05–E08 (design §2 as built).
+  - Web: the meeting page shows "— You declared an interest" or "— Waiting for the chair's decision, papers withheld until then" on a recused line (en/ar).
+  - Tests: `RecusalRuleIT`, `RecusedOfficerIT` (builder, preview, publish preview, late-paper routing, discussion and withdrawn notices), `RecusalsApiIT`, `RecusalNarrowsProperties` (40 seeded runs over an agenda with every shape the rule distinguishes, for officers, members, guest, attendee and `forum.read`, revision and draft; declarations rolled back), the recused member (one title line, one hidden, one awaiting a ruling) on every `PaperSurfaceRegistry` surface in `PaperLeakIT`; `DeclarationsIT` follows the recused draft row; web `meeting-page.test.tsx`.
+- **Deviations:** the property test is a seeded JUnit integration test, not jqwik (the rule is SQL; jqwik does not run in the Spring test context). The declaration enums moved to the published package for `Recusals`. A recused officer's draft row carries `""` as the title when it is hidden (the field stays required, so the web builder types do not change). The decision on a late paper in the app moved from "the chair in office" to "who decides for the item".
+- **Left:** the recused and awaiting-ruling columns in `p4-e03-meetings.yaml` and the canary/differential leak suite (T5); the builder's and the preview's recused rows on the web (T7: today the builder shows the row's title and no papers; a hidden title shows empty); the vice-chair's "decide" button when the chair is recused (T7, `canAgree` is still the chair in office).
+
+## 2026-11-19 — T6 declaring an interest (web, flow S)
+- **No backend change.** The screens use T1's endpoints and T2's `recused` and `myDeclaration` as they are.
+- **Built** (`web/src/features/meetings/declarations/`, wired into E03's meeting page):
+  - **The Declarations panel** above the agenda (S1's banner): "Please read the agenda and tell us about any interest", "9 items to review" ("2 new items to review" after a confirmation) and "Review and declare"; once confirmed, "You confirmed your declarations for revision 2 of the agenda"; and the member's own open declarations, each with "My declaration". Nothing is shown when there is nothing to say.
+  - **On each item** whose title the member sees (in full or title only), an item or a submission: "Declare an interest". Not on "Restricted item", breaks or standing items. Shown only on the latest revision while the meeting is SCHEDULED or IN_PROGRESS, and not to a `forum.read` holder outside the audience (the page does not read `/declarations/mine` for them).
+  - **The declaration sheet** (S2): a side sheet with the interest (grows with the text; "Please say what your interest is"), leave the room (default, "(recommended)") or ask the chair, each with its consequence. It has one Idempotency-Key per request; a changed request gets a new key. Success tells the member who was told.
+  - **The recused line:** T2's heading suffix stays, and S1's second line is added below it. RECUSED: "You will be asked to leave the room for this item. Its papers are not shown to you." AWAITING_RULING: "You asked the chair to decide whether you may take part." TAKING_PART shows the item in full with "You declared an interest. The chair decided you may take part." Each line has "My declaration".
+  - **My declaration** (S4):
+    - when and how the declaration was made: by the member in the app, recorded by someone (by email, by phone, in person or at the meeting, with their note), or carried over from the memo or an earlier meeting;
+    - the interest in quotes, what the member chose, and the chair's decision with its note;
+    - "Ask the chair to decide instead" or "I will leave the room instead", sent with If-Match;
+    - "Withdraw this declaration…", which needs a reason and says that the secretary and the chair will be told and that it will be in the minutes;
+    - once the meeting is held, it can only be read.
+  - **The review** (S3): a side sheet listing `toReview` (every item before a first confirmation, then only those added since, with "Only the items added since you confirmed revision 1 are listed"). Each row has "I have an interest", which opens the declaration sheet over the list, or what was declared (it opens My declaration). The sheet ends with "I have declared my interests in this agenda" against the latest revision. On `STALE_REVISION` it says so, reads the new list and asks again.
+  - **The Declarations standing item** lists the open declarations on the items the reader sees, theirs and others' ("S. Ali — will leave the room for item 5"), never the nature.
+  - **Refusals in words, where they happen:**
+    - in the sheet: `ONE_OPEN`, `FROZEN`, `WRONG_STATE`, `STALE_REVISION`, 403 `RECUSED`, 403, 404 and 412; after a 404, 409 or 412 the agenda and declarations are read again;
+    - at the field: 422 `NATURE_REQUIRED`, `REASON_REQUIRED` and `LENGTH`.
+  - **Focus:**
+    - an item's declaration button keeps its place, so "Declare an interest" becomes "My declaration" (and back after a withdrawal) without losing focus;
+    - a review row's button keeps its place in the same way;
+    - when the opener is gone (the review button after confirming), focus goes to the panel's heading.
+  - **Targets:** 44 px for all controls; `FormDialog` gained `large` for that.
+  - **Strings:** en and ar in a new catalogue part `declarations` (`/meetings` routes; 2.0 KiB en, 2.5 KiB ar gzip).
+  - **Tests:** `declarations.test.tsx` (8):
+    - declare with leave the room: Idempotency-Key kept on retry, the body, the empty-field message, 44 px, axe;
+    - ask the chair, and the awaiting line;
+    - a 422 `LENGTH` at the field, then `ONE_OPEN` in words, with a new key for the changed request;
+    - change intent and withdraw with If-Match and a reason, `FROZEN` in words, focus kept;
+    - the review asking only about new items, declaring from the list, `STALE_REVISION`, confirming;
+    - the standing item and where Declare is offered or not ("Restricted item", break, standing item);
+    - nothing for a `forum.read` reader or once HELD;
+    - Arabic RTL with axe.
+    `meeting-page.test.tsx` and `agenda.test.tsx` were updated for the new part, and the title-only and recused lines now carry their button.
+- **Deviations from flow S:**
+  - "Declare an interest" is on items and submissions only, not on standing items. This matches T1's review, which does not ask about standing items or breaks; S1 drew none on items 1–2.
+  - The banner is a "Declarations of interest" panel. The confirmation line gives the revision but not the date: `MyDeclarationsResponse` has no confirmation time.
+  - The carried-over line does not name the memo or its date. The nature T1 stores ("Interest declared on memo {number}") is quoted just below, and the response carries no memo-interest date.
+  - S4 also offers "I will leave the room instead" while waiting for a ruling or after a ruling to take part, as the lifecycle allows.
+  - A declared row in the review opens My declaration instead of being plain text, so focus stays on it.
+  - Dates in My declaration are on the meeting's clock, like the rest of the page.
+- **Left:** officers' screens (T7); the register (T8); the journey `declarations.spec` and the manual keyboard and screen-reader pass (T9).
+## 2026-11-19 — T3 carry-over and the memo (backend)
+- **No migration.** The earlier placement is found from the declarations joined to their items by key, so removed items need no index on their submission; the memo interest uses memo/V4's columns.
+- **Built:**
+  - `MemoInterestLinks` in the memo module's published package: `of`, `ofMemos` (with the memo's number), `recordFromMeeting` (idempotent, audited `memo.interest.declared` with `via: meeting` and the declaration id) and `readersAmong` (an active participant row, read through `MemoReadable.participantsAmong` as the ADR-0050 architecture rule requires, and the clearance for the memo's level).
+  - `DeclarationCarryOver`: at placement, the declarations of the submission's last earlier placement (RECUSED and AWAITING_RULING arrive RECUSED, TAKING_PART arrives AWAITING_RULING and the ruler is asked, WITHDRAWN stays behind), then the memo's interests; at each publication, the memo's interests on every live submission item. To the audience and the officers only, once per person and item (never to someone who held one there, withdrawn included). Fixed nature "Interest declared on memo {number}", never the memo's reason; the declarant is told; audited with `source`, `sourceRef` and `how: SYSTEM`.
+  - Out to the memo: every new declaration on a submission item except a MEMO-sourced one records the interest on the memo with "Declared an interest at {label}, item {n}", never the nature; the workflow then passes the declarant by on the memo's later steps (SOD-4). A withdrawal leaves it.
+  - `RecusedMemoReaders.of(meetingId)` for T4's "also reads the memo" flag.
+  - `DeclarationEffects` takes the meeting and the actor (not only a scene), so carried declarations share the audit, `DeclarationChanged` and notification code.
+  - Tests: `DeclarationCarryOverIT` (placement and publication, once, the fixed nature, the audience filter, a newcomer at the next publication, withdrawn not carried again, an earlier placement after a deferral and after a removal, cloning copies none), `MemoInterestFromMeetingIT` (the fixed reason and its audit, recorded on behalf, withdrawal leaves it, no second audit, the forum's decision sends the later step past the declarant to the fallback, `readersAmong` and `RecusedMemoReaders`).
+- **Deviations from the design** (recorded in `design.md` §1.4 and §2 as "as built"): a declaration carried from an earlier placement keeps the declarant's words (the design did not say); carried declarations are told to the declarant only, not to the officers; "once" means never having held a declaration on the item, so a withdrawn one is not carried back; `MemoInterestLinks.ofMemos` added; `readersAmong` does not count `memo.read.unit` grants.
+- **Found:** a recused chair or secretary keeps the committee's `FORUM` reader row on the memo while its submission is open (ADR-0059): the memo's own rule, so it stays; `readersAmong` counts it, so the register flags them too.
+
+## 2026-11-20 — T4 registers and reminders (backend)
+- **No migration.** T1's `meeting/V5` already holds `meeting_declaration_reminder` (the mark, once per person and revision) and the register indexes; nothing else is stored.
+- **Built** (design §1.5, §1.8, §3 and §9 "as built (T4)"):
+  - **The meeting register** `GET /meetings/{id}/declarations` for the forum's officers, chair and vice-chair: per item the declarations with their natures (withdrawn ones included), `alsoReadsMemo` from T3's `RecusedMemoReaders`, and the quorum warning — `Quorum.evaluate` on the pinned type version's rule with every member in office present and the declarants recused, so `recusedCount` decides; the review per member (MEMBER-source audience and officers): last confirmed revision, items left to review (by the title rule for each person), last reminded revision. A recused officer sees only their own row on the item and no warning; rows on items above the viewer's clearance are left out.
+  - `PaperAccess.titled(viewers, revision)`: the items whose line each of several people sees with its title, in one statement, for the review states; `RevisionStore.latestPublished` and `RevisionStore.Conditions.everPublished` keep the register's revision reads inside the paper rule's architecture test.
+  - **The reminder** (`DeclarationReminders`): part (d) of E03 T5's hourly `meeting-sweep`, from 09:00 in the meeting's zone on the working day before (`WorkingDays.before(date, 1)`, holidays skipped) until the meeting starts, for scheduled meetings with a published agenda; `MEETING_DECLARATIONS_DUE` to each person counted who has items to review and was not reminded of the latest revision, marked in `meeting_declaration_reminder` before sending; audited `meeting.reminded.declarations_due` (revision, count, `manual`). **"Remind them now"** `POST …/declarations/remind` (secretaries, `forums.manage`) sends the same at once with the same mark; 409 `NOT_PUBLISHED` / `WRONG_STATE`.
+  - **The register across committees** `GET /declarations` (`forum.read` and `forums.manage`: every committee; secretaries and chairs: theirs; others 403): filters committee, dates, person and state; 50 a page, keyset on `(declared_at, id)`; titles by the title rule, natures (and the notes on how it was given and on the ruling) only with the title and when not recused, or one's own.
+  - **The export** `GET /declarations/export`: the same rows, at most 20,000, one SXSSF sheet with encrypted temporary data, formula-injection prefix on every cell (`SheetCells`, moved from the import report to `common.poi`, `ReportCells` delegating), "Restricted item" and "(restricted item)" in place of what the viewer may not read; audited `meeting.declarations.exported` with the filter and count; `DECLARATION_EXPORT_PER_USER` 5 an hour.
+  - `PaperSurfaceRegistry`: surface `REGISTERS` (the register and its export; the meeting register and the reminder as officers-only entries), probed in `PaperLeakIT` for the member not named, the guest, the `forum.read` holder (titles and natures of d1's recused and hidden items absent from the register and the workbook) and the recused member (403 everywhere).
+  - Matrix: four rows in `p4-e04-declarations.yaml` (the register and its export 403 to a user without either permission or a seat).
+  - The volume generator adds declarations (5 % of items, 1.5 each; 36 on the focal meeting with the director's), their events and reviews; `MeetingVolumeIT` gains the meeting register, my declarations, both register orders and the export, every read statement `EXPLAIN`ed (weekly `load`).
+- **Volume** (`MEETING_VOLUME=3600`, local run, 18,031 declarations, 18,037 events, 34,410 reviews; p95): meeting register 144 ms (budget 200), my declarations 141 ms (budget 100, T1's endpoint, within the CI limit of 2x), a page of the register across committees 22 ms and of one committee 31 ms (200), the export of all rows 4.1 s (5 s); every read statement `EXPLAIN`ed without a sequential scan of a large table. Two changes came from it: the items to review of every person are judged in one statement (`PaperAccess.titled`, a `UNION ALL` of each person's title condition, 50 a statement) instead of two per person (449 ms before), and the register reads the latest revision's rows and then their revisions' numbers by key instead of a join that hashed the whole revision table.
+- **Tests:** `DeclarationRegisterIT` (the meeting register's rows, natures, reviews and who may read it, a recused secretary's own row only; quorum warnings with `recusedCount` off and on over two published type versions; remind now once per person and revision, again after a revision adding an item, 403 to the chair and members, `NOT_PUBLISHED`, `WRONG_STATE` once held; the register across committees for `forum.read`, each committee's secretary, filters, 403 and 404, a recused secretary; keyset paging over 57 rows and a malformed cursor; the export's rows, restricted ones, the injection prefix, the audit with count, the rate limit), `MeetingSweepIT` (the reminder from 09:00 on the working day before a holiday, not before, not to who confirmed, once per revision, again for revision 2, none once the meeting started), `MemoInterestFromMeetingIT` (the register's memo flag), `PaperLeakIT` (REGISTERS).
+- **Deviations from the design:**
+  - The reminder goes from 09:00 on the working day before **until the meeting starts** (an hourly run missed at 09:00, or a revision published that evening, still reminds); the design said "on the working day before".
+  - A `forum.read` holder reads titles in the register by the reader's rule only (published, cleared, not hidden, unrestricted, not members-only), even when they are also a member: the register judges titles in one set-based read, not per meeting through `PaperAccess`, so it shows them fewer titles than their agenda, never more.
+  - The register lists declarations on items never published only to the committee's officers, and outside them only for meetings past DRAFT.
+  - Bad cursors are 422 `cursor INVALID` (the meeting module has no 400 for `IllegalArgumentException`).
+  - The volume budgets run in `MeetingVolumeIT`, not a separate `DeclarationVolumeIT`, so the volume is written once.
+- **Left:** the web panels (T7 managing declarations, with the quorum warning and the memo flag in the builder; T8 the register and its export button); the canary/differential leak suite over these surfaces (T5).
+
+## 2026-11-20 — T7 managing declarations (web, flow T)
+- **No backend change.** The screens use T1's and T4's endpoints as they are. Who rules, and whether the viewer holds the chair's or vice-chair's seat, are worked out on the web (below), because the API has no flag for either.
+- **Built** (`web/src/features/meetings/declarations/`, wired into the meeting page and the builder):
+  - **The Declarations tab** (T1, `OfficerDeclarations`). It sits beside Agenda and "Invitations and replies" for the officers, and beside Agenda alone for a chair or vice-chair who is only a member of the meeting (the seat is read from `/me/forums`). It shows on DRAFT meetings too, because officers record on draft items. It reads `GET …/declarations`:
+    - "Revision 2 published", "Reviewed: 5 of 7", "Not yet: N. Rahman (reminded), K. Hossain" and "Remind them now" when `canRemind`. The answer is said in a status line ("2 people were reminded: …", or that nobody was).
+    - Per item: "Item 5 Term loan, Delta Textiles" ("Restricted item" when the title is null). Each declaration shows the person, the state as a badge, how it was made ("By email, recorded by Company Secretary, 9 Dec (email of 8 Dec)", "Carried over from the memo", "In the app"), the correction flag, the interest in quotes, and the decision with who recorded it and how.
+    - For a declaration waiting for a ruling: "Waiting for S. Ali to decide.", "Waiting for your decision." or, with nobody able, that nobody can decide.
+    - "also reads the memo" in words, and the quorum warning in words, with the tip.
+    - On an item the officer is recused from: "only your own declaration is shown".
+  - **Actions on a row** (buttons, 44 px, each named with the person and the item):
+    - "Decide…" for the person who rules ("Change the decision…" after a ruling);
+    - "Record the chair's decision…" for secretaries and `forums.manage`;
+    - "Withdraw…" for officers not recused from the item, and on one's own declaration;
+    - once the meeting is HELD, only the secretary's withdrawal remains, as a correction.
+  - **Who rules** (`rulerOf`) mirrors `DeclarationAccess.ruler`: the first of the chair and the vice-chair in office (from the committee's members) who is not the declarant and not recused from the item or its parent. The recusals come from the register's effective declarations, and the parents from the draft (officers) or the members' agenda. The server still decides; a mismatch comes back as 403 and is said in words.
+  - **Record a declaration** (T2, `RecordSheet`, a side sheet). It has:
+    - the member (the committee in office, the guests and item attendees);
+    - the item (the draft's items and submissions the officer is not recused from; no breaks);
+    - their interest; how it was made (At the meeting, In person, By email, By phone); the optional note; leave the room (default) or ask the chair.
+    - During the meeting "At the meeting" is chosen already. Once HELD (secretaries) it says "Correcting the record of a held meeting" and asks why.
+    - Field problems are shown at the field, 422 included (`onBehalfOf NOT_IN_AUDIENCE`, `how`, `howNote`, `nature`, `reason`). `ONE_OPEN` and the other refusals are said in words.
+    - One Idempotency-Key per request; a changed request gets a new one. Focus goes back to the button that opened it.
+  - **The chair's decision** (T3, `RulingDialog`):
+    - The ruler's dialog reads "A declaration for 12 December 2026 — your decision is needed". It shows the person and the item, the interest, when it was declared, "… asks whether they may take part. Until you decide, the papers are withheld from them." and, for the vice-chair, "The chair declared this interest, so the vice-chair decides." It has an optional note and "They should leave the room" / "They may take part". Only the decisions that change the state are offered.
+    - The secretary's version records the decision on the chair's behalf: the decision, how it was given (required), the note, and "The decision is S. Ali's.".
+    - Both send If-Match. `SELF_RULING`, `NO_CHAIR`, `WRONG_STATE`, `FROZEN`, `RECUSED`, 412 and 429 are said in words.
+  - **Withdraw for someone** (`WithdrawForDialog`): a reason is required, sent with If-Match. The dialog says who will be told and that the withdrawal will be in the minutes.
+  - **The builder** (T7, flow T4):
+    - **Gap 1 fixed.** A row the officer is recused from reads its number, time and title, or "Restricted item" when T2 sends `""` for a hidden title, with "You declared an interest. Another secretary or an administrator handles this item." It has no ⋯ menu and no drag handle (its place is kept so the numbers stay in line).
+    - A row that cannot be quorate shows the quorum warning, read from the meeting register.
+    - "Preview as…" adds "Items you declared an interest in are hidden in this preview." when the officer is recused from any item, and shows a recused line as "6 Restricted item — an interest is declared, papers withheld".
+    - A 403 `RECUSED` from any builder change is said in words.
+  - **Strings:** en and ar in the `declarations` part (now 4.4 KiB en and 5.2 KiB ar gzip); `agendaBuilder.problem.recused` in its part.
+  - **Tests:**
+    - `officers.test.tsx` (10): the secretary's tab (review, natures, memo flag, quorum warning, ruler line, register link, 44 px, axe, "Remind them now"); recording "by email" from the keyboard (field errors and focus, items offered, 422 at the field, `ONE_OPEN` in words, the same Idempotency-Key on retry, the body, focus back); "At the meeting" during the meeting; the correction once held; recording the chair's decision on their behalf (how required, `NO_CHAIR`, body and If-Match); withdrawing with a reason (412 in words); the chair deciding (not on their own declaration; "Change the decision…"); the vice-chair as a member deciding on the chair's own declaration; no tab for a plain member; Arabic RTL with axe.
+    - `agenda/recused.test.tsx` (3): the recused row with a hidden title and no menu or handle, the quorum warning on a row, axe; the preview banner and line; `RECUSED` in words.
+- **Gap 2 not fixable on the web; the backend is unchanged.** The vice-chair cannot get a "decide" button in the builder. With a chair in office, a vice-chair's relation to the meeting is MEMBER, and `GET …/agenda/draft` answers them 403 (`AgendaGuard.requireReader`), so they cannot open the builder at all. `AgendaDraftResponse` also has no per-item flag for who decides (`canAgree` is still "the chair in office"). T2 routes a late request on an item the chair is recused from to the vice-chair, but today a secretary must record the answer on their behalf (`onBehalf` skips the decider check). It needs a backend choice: a per-item `decides` flag plus draft read access for the decider, or the late requests listed for the decider on a surface they can read (the Declarations tab is one). The chair's own buttons are right: an item the chair is recused from comes as a line without lateness, so no button is offered there.
+- **Deviations from flow T:**
+  - Row actions are buttons, not a ⋯ menu.
+  - There is no "History": the API returns a declaration and its latest ruling, not its events, so the row shows how it was made, the correction flag and the latest decision with who recorded it.
+  - The secretary's "Record the chair's decision…" has no date field; the server stamps the time and the note carries "email of 8 Dec".
+  - The quorum tip leaves out "(from the next release)".
+  - Who rules is worked out on the web, as above.
+- **Left:** the vice-chair's late-paper decision (gap 2, needs a backend decision); the manual keyboard and screen-reader pass and the journey `declarations.spec` (T9).
+
+## 2026-11-20 — T8 the register of declarations (web, flow U)
+- **No backend change.**
+- **Built:**
+  - **The page** `/declarations` (`RegisterPage`, route `_shell/_signedIn/declarations.tsx`, `?forumId=` opens it on one committee).
+  - **Filters:**
+    - Committee: every committee for `forum.read` and `forums.manage`, otherwise those where the reader is secretary, chair or vice-chair.
+    - From and To (days).
+    - Member: the chosen committee's members, past ones included. It is disabled under "All" and says why.
+    - State, in words.
+    - Each change reads the first page again.
+  - **The table** (`DataTable`) has the columns Meeting (label and day), Item ("Restricted item" when the title is null), Member (with how it was made), What (the state in words), Interest ("(restricted item)" when the nature is null) and Decision (with who recorded it).
+    - Each row has "Details" (44 px), which shows how it was made, at the meeting, correction, state and the ruling's note.
+    - "Load more" reads the next page by `nextCursor` (keyset).
+  - **"Export to Excel"** downloads the rows under the filters through `exportDeclarations` as a blob. Rate limits (429) are said in words.
+  - **Who sees it:** a 403 reads "This register is for auditors and administrators, and for the secretaries and chairs of each committee." and the export is disabled. A committee out of scope (404) says so.
+  - **The menu** has "Declarations of interest" for `forum.read` and `forums.manage` (the label is in core; the Arabic core is still 14.8 KiB). Secretaries and chairs reach the page from the meeting's Declarations tab ("Register of declarations for this committee").
+  - **Strings:** `declarations.register.*` in the `declarations` part, which now also loads on `/declarations` (`catalogue-parts.json`). No new part was needed, so nothing changes in the list of parts (#198).
+  - **Tests:** `register.test.tsx` (4):
+    - the rows, the restricted row, the details, keyset "Load more", the menu entry, axe;
+    - the filters in the request, the export with the same filters, the 429 in words, the member filter cleared and disabled under "All";
+    - 403 for others, with the export disabled and no menu entry;
+    - Arabic RTL with axe.
+- **Deviations from flow U:**
+  - The dates start empty (everything) rather than the calendar year.
+  - The member is picked from the chosen committee rather than from anyone.
+  - The interest is clamped to three lines in the table; the export has it in full.
+## 2026-11-20 — T5 the recusal leak suite (backend)
+- **No migration.** Tests, the matrix's recusal columns and one fix in the declarations' views.
+- **Built:**
+  - **`RecusalLeakIT`** with `RecusalLeakFixture` (test plan "The recusal leak suite"). The planted agenda has two items, one in the consent section with its title shown and one with its title hidden. Canaries sit in the hidden title, the descriptions, the resolution sought, the papers' titles, their file names (and so the extracted text), the PDFs' content (both versions), the natures of five declarants, and a member's request to discuss. Revision 2 changes the items' text and papers.
+  - **Viewers:** a member recused (LEAVE), a member awaiting the chair's ruling, a recused secretary and a recused chair. **Controls:** the second secretary, the vice-chair and a member without a declaration read every canary; at the end the vice-chair lets the waiting member take part and they read the item in full.
+  - **Canary and status, on every `PaperSurfaceRegistry` surface:** the members' agenda (latest, `?revision=1` and `2`) with the recused lines checked field by field; "What changed"; the revision list; the preview both ways; paper content (`?revision=`, originals) 404; the generic files endpoints for every version, with its renditions, 403/404; the revisions' notifications; My meetings; consent requests 404; the meeting, the committee's meetings and the RSVP; the declarations (own view, ONE_OPEN, someone else's declaration 403/404); the meeting register (an officer's own rows only), the register across committees and its XLSX export.
+  - **Channels** (`PaperSurfaceRegistry.Channel`):
+    - in-app notifications: the list, and no officer notice once they had declared;
+    - email: `RecusalMailIT` delivers every outbox mail of the scenario through SMTP into Mailpit and reads each message back decoded part by part. The scenario covers the agenda notices, declarations and rulings asked, the discussion request, a late paper on an item whose chair and secretary are recused (only the vice-chair is told), and the invitations with their `.ics`. No canary, nature or item title appears in any message, to anyone;
+    - exports: the register's workbook and `calendar.ics`;
+    - search (`/search` and `/search/suggest`, after the paper's text rendition is done): no hit;
+    - audit: the viewer as an `audit.read` holder and the verifiable export carry no nature, and the declaration entries no item text;
+    - the forum queue: none to a recused member.
+  - **Differential:** a twin meeting whose two items have no papers and no text, built with the same history. Each viewer's view of the two must be equal once ids, times and dates are replaced and the two items' own lines are left out. Compared: the agenda (latest, revisions 1 and 2), the revision list, the My meetings row, the items to review and the agenda notices; for the officers also the draft and the publish preview; for the secretary the preview of the control. A self-check shows the control's views differ, so the comparison does see content.
+  - **The matrix's recusal columns** (`recusal:` with `recused`, `awaiting`, `recusedSecretary`, `recusedChair`, read by `AuthzMatrix.recusal`):
+    - `p4-e03-agenda.yaml`: the draft, every item and paper change (moves of the item, a sub-item under it, an upload on it), both late decisions, the publish preview, the agenda, the revisions, the preview, paper content and discussion requests;
+    - `p4-e03-meetings.yaml`: the meeting, the committee's meetings and My meetings;
+    - `p4-e04-declarations.yaml`: mine, declare, intent, ruling, withdraw, review, the meeting register and "Remind them now".
+    - `RecusalLeakIT` runs all 28 rows × 4 columns on the planted meeting, each answer also checked for canaries. It then runs 25 probes of the officer endpoints that name no item (sections, publishing, the chair's part, running the meeting, invitations, replies, attendance) as the recused secretary or chair.
+  - **Meta-test:** every controller method of `meeting`, `forum`, `minutes`, `actions` and `decision` must be registered (`PaperSurfaceRegistry.forum` lists the forum module's 42 endpoints with why none is an item surface). Every surface and channel has a probe. Every endpoint naming an item, paper or declaration, and every agenda read, has recusal columns. Every officer endpoint has columns or an officer probe. The placeholders of later epics (`PaperSurfaceRegistry.pending`) fail when their paths exist: E06 decisions and votes, minutes and resolutions; E07 actions; E08 the decision register, `search_decision` and analytics. E05 T4 (attendance and the live quorum, #200) merged while T5 was written: its two reads joined the MEETING probe and its five officer endpoints (arrivals, events, void, the item in progress, quorum changes) the officer probes, run while the meeting is in progress; who counts for an item a holder is recused from stays E05's `PresenceBuilderProperties` and `LiveQuorumIT`.
+- **Leak found and fixed:** a recused officer read the **hidden title** of an item they are recused from in `GET …/declarations/mine` and in the answer to the review. It appeared in their own declaration's `itemTitle` and in `toReview`. `DeclarationViews` gave officers every title, so the answers to declaring, intent changes, rulings and withdrawals carried it too. The fix is `DeclarationAccess.officerReadsTitle`: an officer reads every title except a hidden one of an item they are recused from (or whose parent they are recused from). `toReview` leaves such items out for officers, as it does for members (HIDDEN lines), so it agrees with the meeting register's count (T4). Recorded in design §1.7 as built (T5).
+- **Found, unchanged (by design or safer than the rule):**
+  - a recused member declaring again on the hidden item gets 404, not 409 `ONE_OPEN`;
+  - a recused chair may preview, comment and rule on other items;
+  - a recused secretary publishes, adds and renames sections and runs the meeting. None of these names the item; removing a section that holds it is 409;
+  - the committee's submissions stay readable by the officers by role, and by everyone else by the memo's own rule (design §1.4, the register's `alsoReadsMemo`);
+  - the agenda builder's audit entries carry item titles for `audit.read` holders (E03);
+  - meeting papers are not in search.
+- **Tests:** `RecusalLeakIT` (canaries and status on every surface and channel; the differential; the recusal columns and officer probes; the meta-test), `RecusalMailIT`.
+- **Left:** the placeholders, for E06–E08 to turn into probes; the officers' web screens (T7, T8).
+
+## 2026-11-21 — The vice-chair decides late papers when the chair is recused (gap 2 of T7)
+- **The gap** (T7 above): with a chair in office the vice-chair is a MEMBER of the meeting, so `GET …/agenda/draft` was 403 to them, and the late-decision endpoints, which answer with the draft, rolled the vice-chair's own decision back with that 403 (T2's `RecusedOfficerIT` called the service, so it did not show). The draft had no flag for who decides; a secretary recorded the answer on the chair's behalf.
+- **Choice: the decider's own list, not the draft** (design §1.7 as built). Opening the draft to the decider read-only through `PaperAccess` would have meant a third, rule-filtered view of the whole draft (unpublished items, restrictions, attendees, the tray, the chair's comments) for a non-officer, and a second answer type for the late-decision endpoints the builder uses. A list of what one decides is one small surface, judged once by the paper rule, and the decision reuses `AgendaChair` unchanged.
+- **Built:**
+  - `GET /api/v1/meetings/{id}/agenda/late-requests` (`getMyLateRequests`) and `POST …/late-requests/decisions` (`decideLateRequest`, `{itemId, paperId?, agree}`, If-Match), in `LateRequests` and `AgendaPublishController`. Titles by `PaperAccess.draft` for the actor: the item's title only when their line shows one, the paper's only when they may read it, the purpose only when they see the item in full. Empty for everyone who decides nothing, and once the agenda no longer changes.
+  - `DeclarationAccess.decidedBy` (the T2 `decider` per item and parent; no recusal read unless the actor holds the chair or vice-chair seat), used by the list and by the draft's new `decides` on each item.
+  - Web: "Late papers for you to decide" on the meeting page (where `MEETING_LATE_PAPER` links) for officers and the chair or vice-chair seat: "Agree to include it", "Not this meeting" (confirmed), refusals in words (`RECUSED`, 403, 412 with the list read again, `WRONG_STATE`, `FROZEN`, 404, 429), focus back on the heading. The builder's late papers offer the decision on rows with `decides` instead of `canAgree`. Strings in the `declarations` part (en 4.8 KiB, ar 5.7 KiB); the core part is untouched.
+- **Access kept:** the matrix entries with recusal columns (the list 200 to every recused viewer and never names the item; the decision 403 to all four, `RECUSED` for the chair), the `LATE_REQUESTS` surface in `PaperSurfaceRegistry` with a probe in `PaperLeakIT` (people outside the rule: empty, 403 on decisions, no canary) and in `RecusalLeakIT`.
+- **Tests:** `LateRequestsIT` (the vice-chair lists and decides the recused chair's item only and still cannot read the draft; the chair decides the other and the draft's `decides` says so; secretary, member, guest and `forum.read` listed nothing, a stranger 404; vice-chair 403 where the chair decides; recused chair 403 `RECUSED`; a paper of another item 404; `WRONG_STATE`; 412; audited as the vice-chair; declining; the paper rule with canaries on a restricted and a hidden item; both chairs recused: nobody listed, the secretary records); web `declarations/late.test.tsx` (agree and decline with If-Match, "Restricted item" and "A restricted paper", refusals in words, nothing to decide, Arabic and axe) and the builder test for `decides`.
+- **Left:** the decider cannot open a late paper's content (draft papers are for officers, ADR-0061); the Declarations tab's ruler guess (`rulerOf`) stays client-side, display only (the server checks every ruling).
+
+## 2026-11-21 — T9 close
+- **Built on E03 T9:** PR #208 was not merged when this started, so `origin/phase4/e03-t9` was merged into this branch (its `DemoMeetingSeeder`, `MeetingSeeding`, `AgendaSeeding`, `e2e/meetings.ts` and the runbook).
+- **Demo seed** (`DemoMeetingSeeder`, with the new `DeclarationSeeding` in the meeting module and `MemoSeeding.act` with `STAND_ASIDE`; through the same services as the API):
+  - **The BRC's "Quarterly risk review"** gains "Term loan, Delta Textiles" (For decision, with a paper) in revision 1. After revision 2:
+    - Demo Director declares in the app on it, "My brother-in-law is a director of Delta Textiles.", leaving the room (RECUSED);
+    - he asks the chair to decide on "Operational risk incidents, third quarter" (AWAITING_RULING, Demo Board Member to rule);
+    - he confirms the review of revision 2;
+    - the company secretary records the Chairman's declaration on "Large exposures and concentration limits" "By email" ("Email of {yesterday}"), leaving the room. The Chairman is the holder of the BOD seat, a member of the BRC.
+  - **The MCC's "Credit approvals":** at the credit desk, Demo Head of Credit stands aside on the Padma Spinning Mills proposal ("My brother holds shares in Padma Spinning Mills.", an interest on the memo, SOD-4), and Demo Director, the desk's other member, recommends it. Placing it carries a RECUSED declaration "Interest declared on memo CR/…" to the vice-chair (T3).
+  - **Gap-filling:**
+    - each declaration is added only while the risk review is SCHEDULED, and only for a person who never had one on that item;
+    - the review is confirmed only when it is not confirmed yet;
+    - a risk review seeded before this change has no Delta Textiles item, and a credit proposal recommended before it has no interest, so on such an environment those two are skipped. The runbook says so.
+  - **`DemoMeetingsIT`** checks:
+    - the director's two declarations, his recused and waiting lines without papers, and his review of revision 2;
+    - the declaration by email;
+    - the carried declaration on the placed item and the memo's interest;
+    - that a second run adds nothing (four declarations, one review).
+- **Journey `declarations.spec`** (smoke, PR stage), on an MCC agenda the secretary publishes through the API:
+  - Demo Head of Finance declares on "Term loan, Delta Textiles" with the keyboard. The line becomes "— You declared an interest", without its paper, and focus stays on "My declaration". They review and confirm, and focus goes to the panel's heading. Every target is at least 44 px, nothing scrolls sideways at 320 px, and axe finds nothing in English or Arabic;
+  - the secretary sees the declaration with its interest, and records Demo Head of Credit's on "Market risk limits", "By email", asking the chair;
+  - Demo Director, the chair, decides "They may take part" in the app, and Demo Head of Credit reads "The chair decided you may take part";
+  - the organisation administrator finds both rows in the register, exports the workbook (`.xlsx`), and axe passes in English and Arabic.
+  - It passes locally against `ci/e2e-stack.sh` (three runs), with `meeting-page.spec` and `meeting-agenda.spec` passing beside it twice each.
+- **Keyboard and screen-reader pass** over flows S, T and U, recorded in `ux-review.md` (T9):
+  - axe with every impact, landmarks and headings, the tab order and focus rings, keyboard-only use of every sheet, targets and reflow at 320 px;
+  - the checklist a person must still run with NVDA and VoiceOver.
+- **Defects found and fixed:**
+  - **Focus fell to the page after declaring** (WCAG 2.4.3). The agenda reloads after a change and the item's button is briefly replaced; the old 100 ms check missed it against a real server, and the unit tests' instant answers hid it. The item's declaration button now carries `data-declaration-item`. `declarations/focus.ts` follows it for three seconds, leaving alone focus the person moved, and a newer sheet's watch replaces an older one. Covered by `focus.test.ts` and the journey.
+  - **`DemoMemosIT` and `DemoMeetingsIT` depended on their order** (classes run in random order), found here and on #208 at the same time. The meeting seed creates Demo User's credit proposal, and the memo seeder skips an author who already has memos. #208's fix (5c228d5) is taken here unchanged: `DemoMeetingsIT` seeds the demo memos first, as start-up does, and `DemoMemosIT` leaves the credit proposal out of its sent-box count.
+- **Docs:**
+  - a "Conflicts of interest" section in `docs/runbooks/meetings-and-agendas.md`: declarations, rulings, what a declaration does, the registers and the export, reminders, what to do when…, and the demo data;
+  - six E04 rows in `docs/security/asvs-checklist.md`;
+  - `STATUS.md`.
+- **Verified:**
+  - backend: `DemoMeetingsIT` and the other demo ITs, `ModuleMetadataIT`, `ArchitectureRulesTest`, `ModularityTest`, ktlint, detekt and SpotBugs;
+  - web: the declarations unit tests (28), `pnpm typecheck`, lint and Prettier on the changed files;
+  - the three journeys against the local stack.
+- **Left:**
+  - the journey on dev once deployed;
+  - the person's screen-reader pass (`ux-review.md`).

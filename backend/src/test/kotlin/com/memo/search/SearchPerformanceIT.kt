@@ -9,6 +9,7 @@ import com.memo.search.internal.SearchFinder
 import com.memo.tenancy.TenantRegistry
 import com.memo.tenancy.TenantSettings
 import com.memo.testsupport.IntegrationTest
+import com.memo.testsupport.Latency
 import com.memo.testsupport.TestDatabase
 import com.memo.testsupport.TestTenant
 import com.memo.testsupport.aTestTenant
@@ -217,17 +218,7 @@ class SearchPerformanceIT : IntegrationTest() {
             .plus(listOf("true", "true", "true", "${SearchFinder.DEFAULT_CAP}", "$origins::text[]"))
             .joinToString()
 
-    private fun p95(call: () -> Unit): Long {
-        repeat(WARM_UP) { call() }
-        val times =
-            (1..RUNS)
-                .map {
-                    val start = System.nanoTime()
-                    call()
-                    (System.nanoTime() - start) / NANOS_PER_MILLI
-                }.sorted()
-        return times[(RUNS * 95 / 100) - 1]
-    }
+    private fun p95(call: () -> Unit): Long = Latency.p95(WARM_UP, RUNS, call = call)
 
     /** A transaction as the schema owner, bound to the tenant (transaction-local, as the application binds it). */
     private fun owner(block: (Connection) -> Unit) =
@@ -235,6 +226,9 @@ class SearchPerformanceIT : IntegrationTest() {
             c.autoCommit = false
             // A lock wait fails the test (with this statement) instead of stalling the whole suite.
             c.createStatement().use { it.execute("set local lock_timeout = '30s'") }
+            // The bulk load is far larger than any request: the statement timeout meant for requests cancelled it on a
+            // busy runner (CI, 2026-11-18 and 2026-11-19).
+            c.createStatement().use { it.execute("set local statement_timeout = '10min'") }
             c.prepareStatement("select set_config('app.tenant_id', ?, true)").use {
                 it.setString(1, tenant.id.value.toString())
                 it.execute()

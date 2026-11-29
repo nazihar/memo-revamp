@@ -12,6 +12,7 @@ import com.memo.memo.internal.MemoInbox
 import com.memo.tenancy.TenantRegistry
 import com.memo.tenancy.TenantSettings
 import com.memo.testsupport.IntegrationTest
+import com.memo.testsupport.Latency
 import com.memo.testsupport.TestTenant
 import com.memo.testsupport.aPassword
 import com.memo.testsupport.aTestTenant
@@ -54,7 +55,7 @@ class MemoPerformanceIT : IntegrationTest() {
             val t = tenant.id.value
             val type = dsl.fetchValue("select id from memo_type where key = 'general'") as UUID
             val level = dsl.fetchValue("select id from authz_classification_level where rank = 0") as UUID
-            val definition = dsl.fetchValue("select id from workflow_definition_version limit 1") as UUID
+            val definition = dsl.fetchValue(SEQUENTIAL_VERSION) as UUID
             // Memo i: sent by the reader for i <= 500, else by one of 50 others; its open task is the reader's for i <= 300.
             val initiator = "case when i <= $SENT then '$reader'::uuid else md5('u' || (i % 50))::uuid end"
             val assignee = "case when i <= $MINE then '$reader'::uuid else md5('a' || (i % 97))::uuid end"
@@ -104,7 +105,9 @@ class MemoPerformanceIT : IntegrationTest() {
                 from generate_series(1, $MEMOS) i
                 """,
             )
-            dsl.execute("analyze memo, memo_participant, workflow_instance, workflow_task")
+            // Every table loaded above, so the planner has current statistics for all of the inbox query's joins: without
+            // workflow_round and workflow_step, CI once planned the first page at 321 ms against 11 ms locally (#243).
+            dsl.execute("analyze memo, memo_participant, workflow_instance, workflow_round, workflow_step, workflow_task")
         }
     }
 
@@ -133,17 +136,7 @@ class MemoPerformanceIT : IntegrationTest() {
         assertThat(p95).isLessThan(SENT_BUDGET_MS * 2)
     }
 
-    private fun p95(call: () -> Unit): Long {
-        repeat(WARM_UP) { call() }
-        val times =
-            (1..RUNS)
-                .map {
-                    val start = System.nanoTime()
-                    call()
-                    (System.nanoTime() - start) / NANOS_PER_MILLI
-                }.sorted()
-        return times[(RUNS * 95 / 100) - 1]
-    }
+    private fun p95(call: () -> Unit): Long = Latency.p95(WARM_UP, RUNS, call = call)
 
     private fun <T> asReader(block: () -> T): T =
         ActorContext.call(ActorScope(Actor.User(reader), null)) {
@@ -151,13 +144,16 @@ class MemoPerformanceIT : IntegrationTest() {
         }
 
     private companion object {
+        /** The memo definition's version: every tenant has others (the built-in `action-item`, E07), not for memos. */
+        const val SEQUENTIAL_VERSION =
+            "select v.id from workflow_definition_version v join workflow_definition d on d.id = v.definition_id " +
+                "where d.key = 'sequential-approval'"
         const val MEMOS = 10_000
         const val MINE = 300
         const val SENT = 500
         const val PAGE = 25
         const val WARM_UP = 5
         const val RUNS = 20
-        const val NANOS_PER_MILLI = 1_000_000L
         const val INBOX_BUDGET_MS = 150L
         const val SENT_BUDGET_MS = 150L
     }

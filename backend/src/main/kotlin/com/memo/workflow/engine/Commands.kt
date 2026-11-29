@@ -2,6 +2,7 @@ package com.memo.workflow.engine
 
 import com.memo.workflow.ActionKind
 import com.memo.workflow.BlockedReason
+import com.memo.workflow.ForumOutcome
 import com.memo.workflow.InstanceStatus
 import com.memo.workflow.RouteEntry
 import com.memo.workflow.definition.Definition
@@ -34,6 +35,26 @@ data class Migrate(
     val target: Definition,
     val from: Int,
     val to: Int,
+) : Command
+
+/**
+ * The forum decided on an item waiting at its step [stepId] (ADR-0058): issued by the forum module only, with the forum
+ * officer who recorded it as [actor]. Its [details] never replace the action's own `step`, `forum` and `outcome`.
+ */
+data class ForumDecided(
+    override val actor: UUID,
+    val stepId: UUID,
+    val outcome: ForumOutcome,
+    val remark: String? = null,
+    /** Added to the FORUM_DECIDED action's details beside its own keys (a resolution number, the decision; ADR-0065). */
+    val details: Map<String, Any?> = emptyMap(),
+) : Command
+
+/** The forum will not consider the item waiting at [stepId]; it goes back to its initiator with [remark] (ADR-0058). */
+data class ForumDeclined(
+    override val actor: UUID,
+    val stepId: UUID,
+    val remark: String,
 ) : Command
 
 /** A command on one task. */
@@ -95,11 +116,13 @@ data class Block(
 
 /**
  * The person a step resolved to changed (a position's holder changed, design E04 §4.6): its open decision tasks are
- * closed and the step resolves again. [actor] is whoever changed the organisation.
+ * closed and the step resolves again. [actor] is whoever changed the organisation. [reason] is recorded: HOLDER_CHANGED,
+ * or SUBJECT_CHANGED when the item named someone else for the step (ADR-0068 amendment: an action's new owner).
  */
 data class Reresolve(
     override val actor: UUID,
     val stepId: UUID,
+    val reason: String = StaffChanges.HOLDER_CHANGED,
 ) : Command
 
 /**
@@ -281,10 +304,11 @@ sealed interface Effect {
         val recipients: List<UUID>,
     ) : Effect
 
-    /** An escalate-to-forum step was passed (Phase 4 acts on it). */
+    /** An escalate-to-forum step was reached; [waitingStepId] is set when the item waits there (ADR-0058). */
     data class EscalateToForum(
         val nodeId: String,
         val forum: String,
+        val waitingStepId: UUID? = null,
     ) : Effect
 }
 
@@ -349,6 +373,11 @@ class TransitionContext(
     val doa: () -> DoaMatch = { DoaMatch.NONE },
     /** Whether [to] is within [limit] of the holder (design E04 §4.7), for steps that limit forwarding. */
     val within: (holder: UUID, to: UUID, limit: ForwardWithin) -> Boolean = { _, _, _ -> true },
+    /**
+     * The subject lets its initiator take part (ADR-0068): SOD-1 is off, so the initiator may be a candidate, be named in a
+     * route, and be reassigned or handed a task. SOD-2 and SOD-4 still apply.
+     */
+    val initiatorTakesPart: Boolean = false,
 )
 
 /** An approval of [nodeId] by [person] that can carry over into the next round. */

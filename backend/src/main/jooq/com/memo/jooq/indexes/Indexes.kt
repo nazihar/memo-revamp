@@ -5,6 +5,13 @@
 package com.memo.jooq.indexes
 
 
+import com.memo.jooq.tables.ActionsContributor
+import com.memo.jooq.tables.ActionsDigest
+import com.memo.jooq.tables.ActionsDueRequest
+import com.memo.jooq.tables.ActionsItem
+import com.memo.jooq.tables.ActionsMemo
+import com.memo.jooq.tables.ActionsReportHold
+import com.memo.jooq.tables.ActionsReportRow
 import com.memo.jooq.tables.AuditAnchor
 import com.memo.jooq.tables.AuditEvent
 import com.memo.jooq.tables.AuthzClearance
@@ -14,6 +21,10 @@ import com.memo.jooq.tables.FilesFile
 import com.memo.jooq.tables.FilesPendingUpload
 import com.memo.jooq.tables.FilesRendition
 import com.memo.jooq.tables.FilesVersion
+import com.memo.jooq.tables.Forum
+import com.memo.jooq.tables.ForumMember
+import com.memo.jooq.tables.ForumSubmission
+import com.memo.jooq.tables.ForumTypeVersion
 import com.memo.jooq.tables.IdentityActionToken
 import com.memo.jooq.tables.IdentityHttpSession
 import com.memo.jooq.tables.IdentityMfa
@@ -28,6 +39,33 @@ import com.memo.jooq.tables.ImportsRow
 import com.memo.jooq.tables.ImportsRowApproval
 import com.memo.jooq.tables.ImportsRowFile
 import com.memo.jooq.tables.ImportsStaged
+import com.memo.jooq.tables.Meeting
+import com.memo.jooq.tables.MeetingAgenda
+import com.memo.jooq.tables.MeetingAttendanceEvent
+import com.memo.jooq.tables.MeetingAudience
+import com.memo.jooq.tables.MeetingChairComment
+import com.memo.jooq.tables.MeetingConsentRequest
+import com.memo.jooq.tables.MeetingDeclaration
+import com.memo.jooq.tables.MeetingDeclarationEvent
+import com.memo.jooq.tables.MeetingDeclarationReminder
+import com.memo.jooq.tables.MeetingDeclarationReview
+import com.memo.jooq.tables.MeetingGuest
+import com.memo.jooq.tables.MeetingInvitation
+import com.memo.jooq.tables.MeetingInvitationMessage
+import com.memo.jooq.tables.MeetingItem
+import com.memo.jooq.tables.MeetingItemAttendee
+import com.memo.jooq.tables.MeetingItemProgress
+import com.memo.jooq.tables.MeetingPaper
+import com.memo.jooq.tables.MeetingPaperOpen
+import com.memo.jooq.tables.MeetingQuorumChange
+import com.memo.jooq.tables.MeetingQuorumSnapshot
+import com.memo.jooq.tables.MeetingReaderState
+import com.memo.jooq.tables.MeetingRevisionItem
+import com.memo.jooq.tables.MeetingRevisionPaper
+import com.memo.jooq.tables.MeetingRevisionSection
+import com.memo.jooq.tables.MeetingRsvp
+import com.memo.jooq.tables.MeetingRsvpEvent
+import com.memo.jooq.tables.MeetingSection
 import com.memo.jooq.tables.Memo
 import com.memo.jooq.tables.MemoAttachment
 import com.memo.jooq.tables.MemoCopy
@@ -47,6 +85,19 @@ import com.memo.jooq.tables.MemoType
 import com.memo.jooq.tables.MemoTypeVersion
 import com.memo.jooq.tables.MemoWatch
 import com.memo.jooq.tables.MemoWatchEvent
+import com.memo.jooq.tables.Minutes
+import com.memo.jooq.tables.MinutesApproval
+import com.memo.jooq.tables.MinutesComment
+import com.memo.jooq.tables.MinutesCommentRequest
+import com.memo.jooq.tables.MinutesCopy
+import com.memo.jooq.tables.MinutesCorrection
+import com.memo.jooq.tables.MinutesDecision
+import com.memo.jooq.tables.MinutesDecisionEntry
+import com.memo.jooq.tables.MinutesEvent
+import com.memo.jooq.tables.MinutesExtract
+import com.memo.jooq.tables.MinutesItemNote
+import com.memo.jooq.tables.MinutesRecord
+import com.memo.jooq.tables.MinutesResolution
 import com.memo.jooq.tables.NotificationItem
 import com.memo.jooq.tables.NotificationMailOutbox
 import com.memo.jooq.tables.OrgAssignment
@@ -78,6 +129,24 @@ import org.jooq.impl.Internal
 // INDEX definitions
 // -------------------------------------------------------------------------
 
+val ACTIONS_CONTRIBUTOR_ACTION_IDX: Index = Internal.createIndex(DSL.name("actions_contributor_action_idx"), ActionsContributor.ACTIONS_CONTRIBUTOR, arrayOf(ActionsContributor.ACTIONS_CONTRIBUTOR.TENANT_ID, ActionsContributor.ACTIONS_CONTRIBUTOR.ACTION_ID), false)
+val ACTIONS_CONTRIBUTOR_CURRENT_UK: Index = Internal.createIndex(DSL.name("actions_contributor_current_uk"), ActionsContributor.ACTIONS_CONTRIBUTOR, arrayOf(ActionsContributor.ACTIONS_CONTRIBUTOR.TENANT_ID, ActionsContributor.ACTIONS_CONTRIBUTOR.ACTION_ID, ActionsContributor.ACTIONS_CONTRIBUTOR.USER_ID), true)
+val ACTIONS_CONTRIBUTOR_USER_IDX: Index = Internal.createIndex(DSL.name("actions_contributor_user_idx"), ActionsContributor.ACTIONS_CONTRIBUTOR, arrayOf(ActionsContributor.ACTIONS_CONTRIBUTOR.TENANT_ID, ActionsContributor.ACTIONS_CONTRIBUTOR.USER_ID), false)
+val ACTIONS_DIGEST_DAY_IDX: Index = Internal.createIndex(DSL.name("actions_digest_day_idx"), ActionsDigest.ACTIONS_DIGEST, arrayOf(ActionsDigest.ACTIONS_DIGEST.TENANT_ID, ActionsDigest.ACTIONS_DIGEST.DAY, ActionsDigest.ACTIONS_DIGEST.USER_ID), false)
+val ACTIONS_DUE_REQUEST_ACTION_IDX: Index = Internal.createIndex(DSL.name("actions_due_request_action_idx"), ActionsDueRequest.ACTIONS_DUE_REQUEST, arrayOf(ActionsDueRequest.ACTIONS_DUE_REQUEST.TENANT_ID, ActionsDueRequest.ACTIONS_DUE_REQUEST.ACTION_ID), false)
+val ACTIONS_DUE_REQUEST_PENDING_UK: Index = Internal.createIndex(DSL.name("actions_due_request_pending_uk"), ActionsDueRequest.ACTIONS_DUE_REQUEST, arrayOf(ActionsDueRequest.ACTIONS_DUE_REQUEST.TENANT_ID, ActionsDueRequest.ACTIONS_DUE_REQUEST.ACTION_ID), true)
+val ACTIONS_ITEM_CLOSED_IDX: Index = Internal.createIndex(DSL.name("actions_item_closed_idx"), ActionsItem.ACTIONS_ITEM, arrayOf(ActionsItem.ACTIONS_ITEM.TENANT_ID, ActionsItem.ACTIONS_ITEM.FORUM_ID, ActionsItem.ACTIONS_ITEM.CLOSED_AT), false)
+val ACTIONS_ITEM_DECISION_IDX: Index = Internal.createIndex(DSL.name("actions_item_decision_idx"), ActionsItem.ACTIONS_ITEM, arrayOf(ActionsItem.ACTIONS_ITEM.TENANT_ID, ActionsItem.ACTIONS_ITEM.DECISION_ID), false)
+val ACTIONS_ITEM_FORUM_IDX: Index = Internal.createIndex(DSL.name("actions_item_forum_idx"), ActionsItem.ACTIONS_ITEM, arrayOf(ActionsItem.ACTIONS_ITEM.TENANT_ID, ActionsItem.ACTIONS_ITEM.FORUM_ID, ActionsItem.ACTIONS_ITEM.STATUS, ActionsItem.ACTIONS_ITEM.DUE_DATE, ActionsItem.ACTIONS_ITEM.ID), false)
+val ACTIONS_ITEM_HOLDER_IDX: Index = Internal.createIndex(DSL.name("actions_item_holder_idx"), ActionsItem.ACTIONS_ITEM, arrayOf(ActionsItem.ACTIONS_ITEM.TENANT_ID, ActionsItem.ACTIONS_ITEM.HOLDER_USER_ID, ActionsItem.ACTIONS_ITEM.STATUS, ActionsItem.ACTIONS_ITEM.DUE_DATE), false)
+val ACTIONS_ITEM_INSTANCE_IDX: Index = Internal.createIndex(DSL.name("actions_item_instance_idx"), ActionsItem.ACTIONS_ITEM, arrayOf(ActionsItem.ACTIONS_ITEM.TENANT_ID, ActionsItem.ACTIONS_ITEM.WORKFLOW_INSTANCE_ID), false)
+val ACTIONS_ITEM_MEETING_IDX: Index = Internal.createIndex(DSL.name("actions_item_meeting_idx"), ActionsItem.ACTIONS_ITEM, arrayOf(ActionsItem.ACTIONS_ITEM.TENANT_ID, ActionsItem.ACTIONS_ITEM.MEETING_ID), false)
+val ACTIONS_ITEM_OWNER_POSITION_IDX: Index = Internal.createIndex(DSL.name("actions_item_owner_position_idx"), ActionsItem.ACTIONS_ITEM, arrayOf(ActionsItem.ACTIONS_ITEM.TENANT_ID, ActionsItem.ACTIONS_ITEM.OWNER_POSITION_ID), false)
+val ACTIONS_ITEM_OWNER_USER_IDX: Index = Internal.createIndex(DSL.name("actions_item_owner_user_idx"), ActionsItem.ACTIONS_ITEM, arrayOf(ActionsItem.ACTIONS_ITEM.TENANT_ID, ActionsItem.ACTIONS_ITEM.OWNER_USER_ID), false)
+val ACTIONS_ITEM_SUPERSEDED_IDX: Index = Internal.createIndex(DSL.name("actions_item_superseded_idx"), ActionsItem.ACTIONS_ITEM, arrayOf(ActionsItem.ACTIONS_ITEM.TENANT_ID, ActionsItem.ACTIONS_ITEM.SUPERSEDED_BY), false)
+val ACTIONS_MEMO_MEMO_IDX: Index = Internal.createIndex(DSL.name("actions_memo_memo_idx"), ActionsMemo.ACTIONS_MEMO, arrayOf(ActionsMemo.ACTIONS_MEMO.TENANT_ID, ActionsMemo.ACTIONS_MEMO.MEMO_ID), false)
+val ACTIONS_REPORT_HOLD_ACTION_IDX: Index = Internal.createIndex(DSL.name("actions_report_hold_action_idx"), ActionsReportHold.ACTIONS_REPORT_HOLD, arrayOf(ActionsReportHold.ACTIONS_REPORT_HOLD.TENANT_ID, ActionsReportHold.ACTIONS_REPORT_HOLD.ACTION_ID), false)
+val ACTIONS_REPORT_ROW_ACTION_IDX: Index = Internal.createIndex(DSL.name("actions_report_row_action_idx"), ActionsReportRow.ACTIONS_REPORT_ROW, arrayOf(ActionsReportRow.ACTIONS_REPORT_ROW.TENANT_ID, ActionsReportRow.ACTIONS_REPORT_ROW.ACTION_ID), false)
 val AUDIT_ANCHOR_TENANT_SEQ_UK: Index = Internal.createIndex(DSL.name("audit_anchor_tenant_seq_uk"), AuditAnchor.AUDIT_ANCHOR, arrayOf(AuditAnchor.AUDIT_ANCHOR.TENANT_ID, AuditAnchor.AUDIT_ANCHOR.SEQ), true)
 val AUDIT_EVENT_TENANT_ACTOR_IDX: Index = Internal.createIndex(DSL.name("audit_event_tenant_actor_idx"), AuditEvent.AUDIT_EVENT, arrayOf(AuditEvent.AUDIT_EVENT.TENANT_ID, AuditEvent.AUDIT_EVENT.ACTOR_ID, AuditEvent.AUDIT_EVENT.OCCURRED_AT), false)
 val AUDIT_EVENT_TENANT_OBJECT_IDX: Index = Internal.createIndex(DSL.name("audit_event_tenant_object_idx"), AuditEvent.AUDIT_EVENT, arrayOf(AuditEvent.AUDIT_EVENT.TENANT_ID, AuditEvent.AUDIT_EVENT.OBJECT_TYPE, AuditEvent.AUDIT_EVENT.OBJECT_ID, AuditEvent.AUDIT_EVENT.OCCURRED_AT), false)
@@ -92,6 +161,25 @@ val FILES_FILE_TENANT_OWNER_IDX: Index = Internal.createIndex(DSL.name("files_fi
 val FILES_PENDING_UPLOAD_TENANT_CREATED_IDX: Index = Internal.createIndex(DSL.name("files_pending_upload_tenant_created_idx"), FilesPendingUpload.FILES_PENDING_UPLOAD, arrayOf(FilesPendingUpload.FILES_PENDING_UPLOAD.TENANT_ID, FilesPendingUpload.FILES_PENDING_UPLOAD.CREATED_AT), false)
 val FILES_RENDITION_PENDING_IDX: Index = Internal.createIndex(DSL.name("files_rendition_pending_idx"), FilesRendition.FILES_RENDITION, arrayOf(FilesRendition.FILES_RENDITION.TENANT_ID, FilesRendition.FILES_RENDITION.CREATED_AT), false)
 val FILES_VERSION_TENANT_PROVISIONAL_IDX: Index = Internal.createIndex(DSL.name("files_version_tenant_provisional_idx"), FilesVersion.FILES_VERSION, arrayOf(FilesVersion.FILES_VERSION.TENANT_ID, FilesVersion.FILES_VERSION.UPLOADED_AT), false)
+val FORUM_MEMBER_ALTERNATE_IDX: Index = Internal.createIndex(DSL.name("forum_member_alternate_idx"), ForumMember.FORUM_MEMBER, arrayOf(ForumMember.FORUM_MEMBER.TENANT_ID, ForumMember.FORUM_MEMBER.ALTERNATE_USER_ID), false)
+val FORUM_MEMBER_FORUM_IDX: Index = Internal.createIndex(DSL.name("forum_member_forum_idx"), ForumMember.FORUM_MEMBER, arrayOf(ForumMember.FORUM_MEMBER.TENANT_ID, ForumMember.FORUM_MEMBER.FORUM_ID, ForumMember.FORUM_MEMBER.STARTS_ON), false)
+val FORUM_MEMBER_POSITION_IDX: Index = Internal.createIndex(DSL.name("forum_member_position_idx"), ForumMember.FORUM_MEMBER, arrayOf(ForumMember.FORUM_MEMBER.TENANT_ID, ForumMember.FORUM_MEMBER.POSITION_ID), false)
+val FORUM_MEMBER_PREVIOUS_IDX: Index = Internal.createIndex(DSL.name("forum_member_previous_idx"), ForumMember.FORUM_MEMBER, arrayOf(ForumMember.FORUM_MEMBER.TENANT_ID, ForumMember.FORUM_MEMBER.PREVIOUS_ID), false)
+val FORUM_MEMBER_TERM_IDX: Index = Internal.createIndex(DSL.name("forum_member_term_idx"), ForumMember.FORUM_MEMBER, arrayOf(ForumMember.FORUM_MEMBER.TENANT_ID, ForumMember.FORUM_MEMBER.TERM_ENDS_ON), false)
+val FORUM_MEMBER_USER_IDX: Index = Internal.createIndex(DSL.name("forum_member_user_idx"), ForumMember.FORUM_MEMBER, arrayOf(ForumMember.FORUM_MEMBER.TENANT_ID, ForumMember.FORUM_MEMBER.USER_ID), false)
+val FORUM_PARENT_IDX: Index = Internal.createIndex(DSL.name("forum_parent_idx"), Forum.FORUM, arrayOf(Forum.FORUM.TENANT_ID, Forum.FORUM.PARENT_FORUM_ID), false)
+val FORUM_STATUS_IDX: Index = Internal.createIndex(DSL.name("forum_status_idx"), Forum.FORUM, arrayOf(Forum.FORUM.TENANT_ID, Forum.FORUM.STATUS), false)
+val FORUM_SUBMISSION_INSTANCE_IDX: Index = Internal.createIndex(DSL.name("forum_submission_instance_idx"), ForumSubmission.FORUM_SUBMISSION, arrayOf(ForumSubmission.FORUM_SUBMISSION.TENANT_ID, ForumSubmission.FORUM_SUBMISSION.INSTANCE_ID), false)
+val FORUM_SUBMISSION_MEETING_IDX: Index = Internal.createIndex(DSL.name("forum_submission_meeting_idx"), ForumSubmission.FORUM_SUBMISSION, arrayOf(ForumSubmission.FORUM_SUBMISSION.TENANT_ID, ForumSubmission.FORUM_SUBMISSION.MEETING_ID), false)
+val FORUM_SUBMISSION_PREVIOUS_IDX: Index = Internal.createIndex(DSL.name("forum_submission_previous_idx"), ForumSubmission.FORUM_SUBMISSION, arrayOf(ForumSubmission.FORUM_SUBMISSION.TENANT_ID, ForumSubmission.FORUM_SUBMISSION.PREVIOUS_ID), false)
+val FORUM_SUBMISSION_QUEUE_IDX: Index = Internal.createIndex(DSL.name("forum_submission_queue_idx"), ForumSubmission.FORUM_SUBMISSION, arrayOf(ForumSubmission.FORUM_SUBMISSION.TENANT_ID, ForumSubmission.FORUM_SUBMISSION.FORUM_ID, ForumSubmission.FORUM_SUBMISSION.STATUS, ForumSubmission.FORUM_SUBMISSION.SUBMITTED_AT), false)
+val FORUM_SUBMISSION_STEP_UK: Index = Internal.createIndex(DSL.name("forum_submission_step_uk"), ForumSubmission.FORUM_SUBMISSION, arrayOf(ForumSubmission.FORUM_SUBMISSION.TENANT_ID, ForumSubmission.FORUM_SUBMISSION.STEP_ID), true)
+val FORUM_SUBMISSION_SUBJECT_IDX: Index = Internal.createIndex(DSL.name("forum_submission_subject_idx"), ForumSubmission.FORUM_SUBMISSION, arrayOf(ForumSubmission.FORUM_SUBMISSION.TENANT_ID, ForumSubmission.FORUM_SUBMISSION.SUBJECT_TYPE, ForumSubmission.FORUM_SUBMISSION.SUBJECT_ID), false)
+val FORUM_SUBMISSION_TRAY_IDX: Index = Internal.createIndex(DSL.name("forum_submission_tray_idx"), ForumSubmission.FORUM_SUBMISSION, arrayOf(ForumSubmission.FORUM_SUBMISSION.TENANT_ID, ForumSubmission.FORUM_SUBMISSION.FORUM_ID, ForumSubmission.FORUM_SUBMISSION.STATUS), false)
+val FORUM_SUBMISSION_WAITING_IDX: Index = Internal.createIndex(DSL.name("forum_submission_waiting_idx"), ForumSubmission.FORUM_SUBMISSION, arrayOf(ForumSubmission.FORUM_SUBMISSION.TENANT_ID, ForumSubmission.FORUM_SUBMISSION.SUBMITTED_AT), false)
+val FORUM_TYPE_IDX: Index = Internal.createIndex(DSL.name("forum_type_idx"), Forum.FORUM, arrayOf(Forum.FORUM.TENANT_ID, Forum.FORUM.FORUM_TYPE_ID), false)
+val FORUM_TYPE_VERSION_ONE_OPEN_IDX: Index = Internal.createIndex(DSL.name("forum_type_version_one_open_idx"), ForumTypeVersion.FORUM_TYPE_VERSION, arrayOf(ForumTypeVersion.FORUM_TYPE_VERSION.TENANT_ID, ForumTypeVersion.FORUM_TYPE_VERSION.FORUM_TYPE_ID), true)
+val FORUM_TYPE_VERSION_ONE_PUBLISHED_IDX: Index = Internal.createIndex(DSL.name("forum_type_version_one_published_idx"), ForumTypeVersion.FORUM_TYPE_VERSION, arrayOf(ForumTypeVersion.FORUM_TYPE_VERSION.TENANT_ID, ForumTypeVersion.FORUM_TYPE_VERSION.FORUM_TYPE_ID), true)
 val IDENTITY_ACTION_TOKEN_TENANT_HASH_UK: Index = Internal.createIndex(DSL.name("identity_action_token_tenant_hash_uk"), IdentityActionToken.IDENTITY_ACTION_TOKEN, arrayOf(IdentityActionToken.IDENTITY_ACTION_TOKEN.TENANT_ID, IdentityActionToken.IDENTITY_ACTION_TOKEN.TOKEN_HASH), true)
 val IDENTITY_ACTION_TOKEN_TENANT_USER_IDX: Index = Internal.createIndex(DSL.name("identity_action_token_tenant_user_idx"), IdentityActionToken.IDENTITY_ACTION_TOKEN, arrayOf(IdentityActionToken.IDENTITY_ACTION_TOKEN.TENANT_ID, IdentityActionToken.IDENTITY_ACTION_TOKEN.USER_ID), false)
 val IDENTITY_HTTP_SESSION_EXPIRY_IDX: Index = Internal.createIndex(DSL.name("identity_http_session_expiry_idx"), IdentityHttpSession.IDENTITY_HTTP_SESSION, arrayOf(IdentityHttpSession.IDENTITY_HTTP_SESSION.EXPIRY_TIME), false)
@@ -120,6 +208,60 @@ val IMPORTS_ROW_KEY_IDX: Index = Internal.createIndex(DSL.name("imports_row_key_
 val IMPORTS_ROW_NUMBER_UK: Index = Internal.createIndex(DSL.name("imports_row_number_uk"), ImportsRow.IMPORTS_ROW, arrayOf(ImportsRow.IMPORTS_ROW.TENANT_ID, ImportsRow.IMPORTS_ROW.BATCH_ID, ImportsRow.IMPORTS_ROW.ROW_NUMBER), true)
 val IMPORTS_ROW_RESULT_IDX: Index = Internal.createIndex(DSL.name("imports_row_result_idx"), ImportsRow.IMPORTS_ROW, arrayOf(ImportsRow.IMPORTS_ROW.TENANT_ID, ImportsRow.IMPORTS_ROW.BATCH_ID, ImportsRow.IMPORTS_ROW.RESULT, ImportsRow.IMPORTS_ROW.ROW_NUMBER), false)
 val IMPORTS_STAGED_BATCH_IDX: Index = Internal.createIndex(DSL.name("imports_staged_batch_idx"), ImportsStaged.IMPORTS_STAGED, arrayOf(ImportsStaged.IMPORTS_STAGED.TENANT_ID, ImportsStaged.IMPORTS_STAGED.BATCH_ID, ImportsStaged.IMPORTS_STAGED.PURGED_AT, ImportsStaged.IMPORTS_STAGED.SUPERSEDED_AT), false)
+val MEETING_AGENDA_SOURCE_IDX: Index = Internal.createIndex(DSL.name("meeting_agenda_source_idx"), MeetingAgenda.MEETING_AGENDA, arrayOf(MeetingAgenda.MEETING_AGENDA.TENANT_ID, MeetingAgenda.MEETING_AGENDA.SOURCE_MEETING_ID), false)
+val MEETING_ATTENDANCE_EVENT_IDX: Index = Internal.createIndex(DSL.name("meeting_attendance_event_idx"), MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT, arrayOf(MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT.TENANT_ID, MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT.MEETING_ID, MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT.AT, MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT.ID), false)
+val MEETING_ATTENDANCE_EVENT_USER_IDX: Index = Internal.createIndex(DSL.name("meeting_attendance_event_user_idx"), MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT, arrayOf(MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT.TENANT_ID, MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT.MEETING_ID, MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT.USER_ID, MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT.AT), false)
+val MEETING_ATTENDANCE_EVENT_VOIDS_IDX: Index = Internal.createIndex(DSL.name("meeting_attendance_event_voids_idx"), MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT, arrayOf(MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT.TENANT_ID, MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT.VOIDS_EVENT_ID), true)
+val MEETING_AUDIENCE_FOR_USER_IDX: Index = Internal.createIndex(DSL.name("meeting_audience_for_user_idx"), MeetingAudience.MEETING_AUDIENCE, arrayOf(MeetingAudience.MEETING_AUDIENCE.TENANT_ID, MeetingAudience.MEETING_AUDIENCE.MEETING_ID, MeetingAudience.MEETING_AUDIENCE.FOR_USER_ID), false)
+val MEETING_AUDIENCE_SEAT_IDX: Index = Internal.createIndex(DSL.name("meeting_audience_seat_idx"), MeetingAudience.MEETING_AUDIENCE, arrayOf(MeetingAudience.MEETING_AUDIENCE.TENANT_ID, MeetingAudience.MEETING_AUDIENCE.MEETING_ID, MeetingAudience.MEETING_AUDIENCE.FOR_MEMBER_ID), true)
+val MEETING_AUDIENCE_USER_IDX: Index = Internal.createIndex(DSL.name("meeting_audience_user_idx"), MeetingAudience.MEETING_AUDIENCE, arrayOf(MeetingAudience.MEETING_AUDIENCE.TENANT_ID, MeetingAudience.MEETING_AUDIENCE.USER_ID, MeetingAudience.MEETING_AUDIENCE.MEETING_ID), false)
+val MEETING_CHAIR_COMMENT_MEETING_IDX: Index = Internal.createIndex(DSL.name("meeting_chair_comment_meeting_idx"), MeetingChairComment.MEETING_CHAIR_COMMENT, arrayOf(MeetingChairComment.MEETING_CHAIR_COMMENT.TENANT_ID, MeetingChairComment.MEETING_CHAIR_COMMENT.MEETING_ID, MeetingChairComment.MEETING_CHAIR_COMMENT.CREATED_AT), false)
+val MEETING_CONSENT_REQUEST_ITEM_IDX: Index = Internal.createIndex(DSL.name("meeting_consent_request_item_idx"), MeetingConsentRequest.MEETING_CONSENT_REQUEST, arrayOf(MeetingConsentRequest.MEETING_CONSENT_REQUEST.TENANT_ID, MeetingConsentRequest.MEETING_CONSENT_REQUEST.ITEM_ID), false)
+val MEETING_CONSENT_REQUEST_MEETING_IDX: Index = Internal.createIndex(DSL.name("meeting_consent_request_meeting_idx"), MeetingConsentRequest.MEETING_CONSENT_REQUEST, arrayOf(MeetingConsentRequest.MEETING_CONSENT_REQUEST.TENANT_ID, MeetingConsentRequest.MEETING_CONSENT_REQUEST.MEETING_ID), false)
+val MEETING_CONSENT_REQUEST_OPEN_UK: Index = Internal.createIndex(DSL.name("meeting_consent_request_open_uk"), MeetingConsentRequest.MEETING_CONSENT_REQUEST, arrayOf(MeetingConsentRequest.MEETING_CONSENT_REQUEST.TENANT_ID, MeetingConsentRequest.MEETING_CONSENT_REQUEST.ITEM_ID, MeetingConsentRequest.MEETING_CONSENT_REQUEST.USER_ID), true)
+val MEETING_DECLARATION_DECLARED_IDX: Index = Internal.createIndex(DSL.name("meeting_declaration_declared_idx"), MeetingDeclaration.MEETING_DECLARATION, arrayOf(MeetingDeclaration.MEETING_DECLARATION.TENANT_ID, MeetingDeclaration.MEETING_DECLARATION.DECLARED_AT.desc(), MeetingDeclaration.MEETING_DECLARATION.ID), false)
+val MEETING_DECLARATION_EFFECTIVE_IDX: Index = Internal.createIndex(DSL.name("meeting_declaration_effective_idx"), MeetingDeclaration.MEETING_DECLARATION, arrayOf(MeetingDeclaration.MEETING_DECLARATION.TENANT_ID, MeetingDeclaration.MEETING_DECLARATION.USER_ID, MeetingDeclaration.MEETING_DECLARATION.ITEM_ID), false)
+val MEETING_DECLARATION_EVENT_DECLARATION_IDX: Index = Internal.createIndex(DSL.name("meeting_declaration_event_declaration_idx"), MeetingDeclarationEvent.MEETING_DECLARATION_EVENT, arrayOf(MeetingDeclarationEvent.MEETING_DECLARATION_EVENT.TENANT_ID, MeetingDeclarationEvent.MEETING_DECLARATION_EVENT.DECLARATION_ID, MeetingDeclarationEvent.MEETING_DECLARATION_EVENT.AT), false)
+val MEETING_DECLARATION_FORUM_IDX: Index = Internal.createIndex(DSL.name("meeting_declaration_forum_idx"), MeetingDeclaration.MEETING_DECLARATION, arrayOf(MeetingDeclaration.MEETING_DECLARATION.TENANT_ID, MeetingDeclaration.MEETING_DECLARATION.FORUM_ID, MeetingDeclaration.MEETING_DECLARATION.DECLARED_AT.desc(), MeetingDeclaration.MEETING_DECLARATION.ID), false)
+val MEETING_DECLARATION_MEETING_IDX: Index = Internal.createIndex(DSL.name("meeting_declaration_meeting_idx"), MeetingDeclaration.MEETING_DECLARATION, arrayOf(MeetingDeclaration.MEETING_DECLARATION.TENANT_ID, MeetingDeclaration.MEETING_DECLARATION.MEETING_ID, MeetingDeclaration.MEETING_DECLARATION.ITEM_ID), false)
+val MEETING_DECLARATION_OPEN_UK: Index = Internal.createIndex(DSL.name("meeting_declaration_open_uk"), MeetingDeclaration.MEETING_DECLARATION, arrayOf(MeetingDeclaration.MEETING_DECLARATION.TENANT_ID, MeetingDeclaration.MEETING_DECLARATION.ITEM_ID, MeetingDeclaration.MEETING_DECLARATION.USER_ID), true)
+val MEETING_DECLARATION_REMINDER_REVISION_IDX: Index = Internal.createIndex(DSL.name("meeting_declaration_reminder_revision_idx"), MeetingDeclarationReminder.MEETING_DECLARATION_REMINDER, arrayOf(MeetingDeclarationReminder.MEETING_DECLARATION_REMINDER.TENANT_ID, MeetingDeclarationReminder.MEETING_DECLARATION_REMINDER.MEETING_ID, MeetingDeclarationReminder.MEETING_DECLARATION_REMINDER.REVISION), false)
+val MEETING_DECLARATION_REVIEW_REVISION_IDX: Index = Internal.createIndex(DSL.name("meeting_declaration_review_revision_idx"), MeetingDeclarationReview.MEETING_DECLARATION_REVIEW, arrayOf(MeetingDeclarationReview.MEETING_DECLARATION_REVIEW.TENANT_ID, MeetingDeclarationReview.MEETING_DECLARATION_REVIEW.MEETING_ID, MeetingDeclarationReview.MEETING_DECLARATION_REVIEW.REVISION), false)
+val MEETING_DECLARATION_USER_IDX: Index = Internal.createIndex(DSL.name("meeting_declaration_user_idx"), MeetingDeclaration.MEETING_DECLARATION, arrayOf(MeetingDeclaration.MEETING_DECLARATION.TENANT_ID, MeetingDeclaration.MEETING_DECLARATION.USER_ID, MeetingDeclaration.MEETING_DECLARATION.DECLARED_AT.desc(), MeetingDeclaration.MEETING_DECLARATION.ID), false)
+val MEETING_FORUM_IDX: Index = Internal.createIndex(DSL.name("meeting_forum_idx"), Meeting.MEETING, arrayOf(Meeting.MEETING.TENANT_ID, Meeting.MEETING.FORUM_ID, Meeting.MEETING.STARTS_AT), false)
+val MEETING_GUEST_CURRENT_UK: Index = Internal.createIndex(DSL.name("meeting_guest_current_uk"), MeetingGuest.MEETING_GUEST, arrayOf(MeetingGuest.MEETING_GUEST.TENANT_ID, MeetingGuest.MEETING_GUEST.MEETING_ID, MeetingGuest.MEETING_GUEST.USER_ID), true)
+val MEETING_GUEST_MEETING_IDX: Index = Internal.createIndex(DSL.name("meeting_guest_meeting_idx"), MeetingGuest.MEETING_GUEST, arrayOf(MeetingGuest.MEETING_GUEST.TENANT_ID, MeetingGuest.MEETING_GUEST.MEETING_ID), false)
+val MEETING_INVITATION_DUE_IDX: Index = Internal.createIndex(DSL.name("meeting_invitation_due_idx"), MeetingInvitation.MEETING_INVITATION, arrayOf(MeetingInvitation.MEETING_INVITATION.TENANT_ID, MeetingInvitation.MEETING_INVITATION.DUE_AT), false)
+val MEETING_INVITATION_MESSAGE_IDX: Index = Internal.createIndex(DSL.name("meeting_invitation_message_idx"), MeetingInvitationMessage.MEETING_INVITATION_MESSAGE, arrayOf(MeetingInvitationMessage.MEETING_INVITATION_MESSAGE.TENANT_ID, MeetingInvitationMessage.MEETING_INVITATION_MESSAGE.MEETING_ID, MeetingInvitationMessage.MEETING_INVITATION_MESSAGE.USER_ID, MeetingInvitationMessage.MEETING_INVITATION_MESSAGE.QUEUED_AT), false)
+val MEETING_ITEM_ATTENDEE_USER_IDX: Index = Internal.createIndex(DSL.name("meeting_item_attendee_user_idx"), MeetingItemAttendee.MEETING_ITEM_ATTENDEE, arrayOf(MeetingItemAttendee.MEETING_ITEM_ATTENDEE.TENANT_ID, MeetingItemAttendee.MEETING_ITEM_ATTENDEE.USER_ID), false)
+val MEETING_ITEM_MEETING_IDX: Index = Internal.createIndex(DSL.name("meeting_item_meeting_idx"), MeetingItem.MEETING_ITEM, arrayOf(MeetingItem.MEETING_ITEM.TENANT_ID, MeetingItem.MEETING_ITEM.MEETING_ID), false)
+val MEETING_ITEM_PARENT_IDX: Index = Internal.createIndex(DSL.name("meeting_item_parent_idx"), MeetingItem.MEETING_ITEM, arrayOf(MeetingItem.MEETING_ITEM.TENANT_ID, MeetingItem.MEETING_ITEM.PARENT_ID), false)
+val MEETING_ITEM_PROGRESS_IDX: Index = Internal.createIndex(DSL.name("meeting_item_progress_idx"), MeetingItemProgress.MEETING_ITEM_PROGRESS, arrayOf(MeetingItemProgress.MEETING_ITEM_PROGRESS.TENANT_ID, MeetingItemProgress.MEETING_ITEM_PROGRESS.MEETING_ID, MeetingItemProgress.MEETING_ITEM_PROGRESS.STARTED_AT, MeetingItemProgress.MEETING_ITEM_PROGRESS.ID), false)
+val MEETING_ITEM_SECTION_IDX: Index = Internal.createIndex(DSL.name("meeting_item_section_idx"), MeetingItem.MEETING_ITEM, arrayOf(MeetingItem.MEETING_ITEM.TENANT_ID, MeetingItem.MEETING_ITEM.SECTION_ID), false)
+val MEETING_ITEM_SUBMISSION_UK: Index = Internal.createIndex(DSL.name("meeting_item_submission_uk"), MeetingItem.MEETING_ITEM, arrayOf(MeetingItem.MEETING_ITEM.TENANT_ID, MeetingItem.MEETING_ITEM.SUBMISSION_ID), true)
+val MEETING_PAPER_FILE_IDX: Index = Internal.createIndex(DSL.name("meeting_paper_file_idx"), MeetingPaper.MEETING_PAPER, arrayOf(MeetingPaper.MEETING_PAPER.TENANT_ID, MeetingPaper.MEETING_PAPER.FILE_ID), false)
+val MEETING_PAPER_FILE_UK: Index = Internal.createIndex(DSL.name("meeting_paper_file_uk"), MeetingPaper.MEETING_PAPER, arrayOf(MeetingPaper.MEETING_PAPER.TENANT_ID, MeetingPaper.MEETING_PAPER.ITEM_ID, MeetingPaper.MEETING_PAPER.FILE_ID), true)
+val MEETING_PAPER_ITEM_IDX: Index = Internal.createIndex(DSL.name("meeting_paper_item_idx"), MeetingPaper.MEETING_PAPER, arrayOf(MeetingPaper.MEETING_PAPER.TENANT_ID, MeetingPaper.MEETING_PAPER.ITEM_ID, MeetingPaper.MEETING_PAPER.POSITION), false)
+val MEETING_PAPER_MEETING_IDX: Index = Internal.createIndex(DSL.name("meeting_paper_meeting_idx"), MeetingPaper.MEETING_PAPER, arrayOf(MeetingPaper.MEETING_PAPER.TENANT_ID, MeetingPaper.MEETING_PAPER.MEETING_ID), false)
+val MEETING_PAPER_OPEN_USER_IDX: Index = Internal.createIndex(DSL.name("meeting_paper_open_user_idx"), MeetingPaperOpen.MEETING_PAPER_OPEN, arrayOf(MeetingPaperOpen.MEETING_PAPER_OPEN.TENANT_ID, MeetingPaperOpen.MEETING_PAPER_OPEN.USER_ID, MeetingPaperOpen.MEETING_PAPER_OPEN.PAPER_ID), false)
+val MEETING_QUORUM_CHANGE_CAUSE_IDX: Index = Internal.createIndex(DSL.name("meeting_quorum_change_cause_idx"), MeetingQuorumChange.MEETING_QUORUM_CHANGE, arrayOf(MeetingQuorumChange.MEETING_QUORUM_CHANGE.TENANT_ID, MeetingQuorumChange.MEETING_QUORUM_CHANGE.CAUSE_EVENT_ID), false)
+val MEETING_QUORUM_CHANGE_IDX: Index = Internal.createIndex(DSL.name("meeting_quorum_change_idx"), MeetingQuorumChange.MEETING_QUORUM_CHANGE, arrayOf(MeetingQuorumChange.MEETING_QUORUM_CHANGE.TENANT_ID, MeetingQuorumChange.MEETING_QUORUM_CHANGE.MEETING_ID, MeetingQuorumChange.MEETING_QUORUM_CHANGE.LEVEL, MeetingQuorumChange.MEETING_QUORUM_CHANGE.RECORDED_AT, MeetingQuorumChange.MEETING_QUORUM_CHANGE.ID), false)
+val MEETING_QUORUM_SNAPSHOT_IDX: Index = Internal.createIndex(DSL.name("meeting_quorum_snapshot_idx"), MeetingQuorumSnapshot.MEETING_QUORUM_SNAPSHOT, arrayOf(MeetingQuorumSnapshot.MEETING_QUORUM_SNAPSHOT.TENANT_ID, MeetingQuorumSnapshot.MEETING_QUORUM_SNAPSHOT.MEETING_ID, MeetingQuorumSnapshot.MEETING_QUORUM_SNAPSHOT.ITEM_ID, MeetingQuorumSnapshot.MEETING_QUORUM_SNAPSHOT.AT), false)
+val MEETING_READER_STATE_USER_IDX: Index = Internal.createIndex(DSL.name("meeting_reader_state_user_idx"), MeetingReaderState.MEETING_READER_STATE, arrayOf(MeetingReaderState.MEETING_READER_STATE.TENANT_ID, MeetingReaderState.MEETING_READER_STATE.USER_ID, MeetingReaderState.MEETING_READER_STATE.MEETING_ID), false)
+val MEETING_REVISION_ITEM_ITEM_IDX: Index = Internal.createIndex(DSL.name("meeting_revision_item_item_idx"), MeetingRevisionItem.MEETING_REVISION_ITEM, arrayOf(MeetingRevisionItem.MEETING_REVISION_ITEM.TENANT_ID, MeetingRevisionItem.MEETING_REVISION_ITEM.ITEM_ID), false)
+val MEETING_REVISION_ITEM_ORDER_IDX: Index = Internal.createIndex(DSL.name("meeting_revision_item_order_idx"), MeetingRevisionItem.MEETING_REVISION_ITEM, arrayOf(MeetingRevisionItem.MEETING_REVISION_ITEM.TENANT_ID, MeetingRevisionItem.MEETING_REVISION_ITEM.REVISION_ID, MeetingRevisionItem.MEETING_REVISION_ITEM.POSITION), false)
+val MEETING_REVISION_ITEM_PARENT_IDX: Index = Internal.createIndex(DSL.name("meeting_revision_item_parent_idx"), MeetingRevisionItem.MEETING_REVISION_ITEM, arrayOf(MeetingRevisionItem.MEETING_REVISION_ITEM.TENANT_ID, MeetingRevisionItem.MEETING_REVISION_ITEM.PARENT_ITEM_ID), false)
+val MEETING_REVISION_ITEM_SECTION_IDX: Index = Internal.createIndex(DSL.name("meeting_revision_item_section_idx"), MeetingRevisionItem.MEETING_REVISION_ITEM, arrayOf(MeetingRevisionItem.MEETING_REVISION_ITEM.TENANT_ID, MeetingRevisionItem.MEETING_REVISION_ITEM.SECTION_ID), false)
+val MEETING_REVISION_PAPER_ITEM_IDX: Index = Internal.createIndex(DSL.name("meeting_revision_paper_item_idx"), MeetingRevisionPaper.MEETING_REVISION_PAPER, arrayOf(MeetingRevisionPaper.MEETING_REVISION_PAPER.TENANT_ID, MeetingRevisionPaper.MEETING_REVISION_PAPER.REVISION_ID, MeetingRevisionPaper.MEETING_REVISION_PAPER.ITEM_ID), false)
+val MEETING_REVISION_PAPER_OF_ITEM_IDX: Index = Internal.createIndex(DSL.name("meeting_revision_paper_of_item_idx"), MeetingRevisionPaper.MEETING_REVISION_PAPER, arrayOf(MeetingRevisionPaper.MEETING_REVISION_PAPER.TENANT_ID, MeetingRevisionPaper.MEETING_REVISION_PAPER.ITEM_ID), false)
+val MEETING_REVISION_PAPER_PAPER_IDX: Index = Internal.createIndex(DSL.name("meeting_revision_paper_paper_idx"), MeetingRevisionPaper.MEETING_REVISION_PAPER, arrayOf(MeetingRevisionPaper.MEETING_REVISION_PAPER.TENANT_ID, MeetingRevisionPaper.MEETING_REVISION_PAPER.PAPER_ID, MeetingRevisionPaper.MEETING_REVISION_PAPER.REVISION_ID), false)
+val MEETING_REVISION_SECTION_SECTION_IDX: Index = Internal.createIndex(DSL.name("meeting_revision_section_section_idx"), MeetingRevisionSection.MEETING_REVISION_SECTION, arrayOf(MeetingRevisionSection.MEETING_REVISION_SECTION.TENANT_ID, MeetingRevisionSection.MEETING_REVISION_SECTION.SECTION_ID), false)
+val MEETING_RSVP_EVENT_IDX: Index = Internal.createIndex(DSL.name("meeting_rsvp_event_idx"), MeetingRsvpEvent.MEETING_RSVP_EVENT, arrayOf(MeetingRsvpEvent.MEETING_RSVP_EVENT.TENANT_ID, MeetingRsvpEvent.MEETING_RSVP_EVENT.MEETING_ID, MeetingRsvpEvent.MEETING_RSVP_EVENT.USER_ID, MeetingRsvpEvent.MEETING_RSVP_EVENT.AT), false)
+val MEETING_RSVP_USER_IDX: Index = Internal.createIndex(DSL.name("meeting_rsvp_user_idx"), MeetingRsvp.MEETING_RSVP, arrayOf(MeetingRsvp.MEETING_RSVP.TENANT_ID, MeetingRsvp.MEETING_RSVP.USER_ID, MeetingRsvp.MEETING_RSVP.MEETING_ID), false)
+val MEETING_SECTION_MEETING_IDX: Index = Internal.createIndex(DSL.name("meeting_section_meeting_idx"), MeetingSection.MEETING_SECTION, arrayOf(MeetingSection.MEETING_SECTION.TENANT_ID, MeetingSection.MEETING_SECTION.MEETING_ID, MeetingSection.MEETING_SECTION.POSITION), false)
+val MEETING_SECTION_RECEIVES_UK: Index = Internal.createIndex(DSL.name("meeting_section_receives_uk"), MeetingSection.MEETING_SECTION, arrayOf(MeetingSection.MEETING_SECTION.TENANT_ID, MeetingSection.MEETING_SECTION.MEETING_ID), true)
+val MEETING_STATUS_IDX: Index = Internal.createIndex(DSL.name("meeting_status_idx"), Meeting.MEETING, arrayOf(Meeting.MEETING.TENANT_ID, Meeting.MEETING.STATUS, Meeting.MEETING.ENDS_AT), false)
+val MEETING_STATUS_START_IDX: Index = Internal.createIndex(DSL.name("meeting_status_start_idx"), Meeting.MEETING, arrayOf(Meeting.MEETING.TENANT_ID, Meeting.MEETING.STATUS, Meeting.MEETING.STARTS_AT), false)
 val MEMO_ATTACHMENT_PRESENT_IDX: Index = Internal.createIndex(DSL.name("memo_attachment_present_idx"), MemoAttachment.MEMO_ATTACHMENT, arrayOf(MemoAttachment.MEMO_ATTACHMENT.TENANT_ID, MemoAttachment.MEMO_ATTACHMENT.MEMO_ID, MemoAttachment.MEMO_ATTACHMENT.POSITION), false)
 val MEMO_COPY_DELIVERY_TENANT_MEMO_IDX: Index = Internal.createIndex(DSL.name("memo_copy_delivery_tenant_memo_idx"), MemoCopyDelivery.MEMO_COPY_DELIVERY, arrayOf(MemoCopyDelivery.MEMO_COPY_DELIVERY.TENANT_ID, MemoCopyDelivery.MEMO_COPY_DELIVERY.MEMO_ID, MemoCopyDelivery.MEMO_COPY_DELIVERY.USER_ID), false)
 val MEMO_COPY_ONE_STANDING_IDX: Index = Internal.createIndex(DSL.name("memo_copy_one_standing_idx"), MemoCopy.MEMO_COPY, arrayOf(MemoCopy.MEMO_COPY.TENANT_ID, MemoCopy.MEMO_COPY.MEMO_ID, MemoCopy.MEMO_COPY.RECIPIENT_KIND, MemoCopy.MEMO_COPY.RECIPIENT_ID), true)
@@ -160,6 +302,40 @@ val MEMO_WATCH_EVENT_MEMO_IDX: Index = Internal.createIndex(DSL.name("memo_watch
 val MEMO_WATCH_EVENT_UNEMAILED_IDX: Index = Internal.createIndex(DSL.name("memo_watch_event_unemailed_idx"), MemoWatchEvent.MEMO_WATCH_EVENT, arrayOf(MemoWatchEvent.MEMO_WATCH_EVENT.TENANT_ID, MemoWatchEvent.MEMO_WATCH_EVENT.USER_ID), false)
 val MEMO_WATCH_EVENT_UNNOTIFIED_IDX: Index = Internal.createIndex(DSL.name("memo_watch_event_unnotified_idx"), MemoWatchEvent.MEMO_WATCH_EVENT, arrayOf(MemoWatchEvent.MEMO_WATCH_EVENT.TENANT_ID, MemoWatchEvent.MEMO_WATCH_EVENT.USER_ID, MemoWatchEvent.MEMO_WATCH_EVENT.MEMO_ID), false)
 val MEMO_WATCH_USER_IDX: Index = Internal.createIndex(DSL.name("memo_watch_user_idx"), MemoWatch.MEMO_WATCH, arrayOf(MemoWatch.MEMO_WATCH.TENANT_ID, MemoWatch.MEMO_WATCH.USER_ID, MemoWatch.MEMO_WATCH.CREATED_AT.desc(), MemoWatch.MEMO_WATCH.MEMO_ID), false)
+val MINUTES_APPROVAL_CHAIN_UK: Index = Internal.createIndex(DSL.name("minutes_approval_chain_uk"), MinutesApproval.MINUTES_APPROVAL, arrayOf(MinutesApproval.MINUTES_APPROVAL.TENANT_ID, MinutesApproval.MINUTES_APPROVAL.FORUM_ID, MinutesApproval.MINUTES_APPROVAL.PREVIOUS_HASH), true)
+val MINUTES_APPROVAL_CORRECTION_IDX: Index = Internal.createIndex(DSL.name("minutes_approval_correction_idx"), MinutesApproval.MINUTES_APPROVAL, arrayOf(MinutesApproval.MINUTES_APPROVAL.TENANT_ID, MinutesApproval.MINUTES_APPROVAL.CORRECTION_ID), false)
+val MINUTES_APPROVAL_FORUM_IDX: Index = Internal.createIndex(DSL.name("minutes_approval_forum_idx"), MinutesApproval.MINUTES_APPROVAL, arrayOf(MinutesApproval.MINUTES_APPROVAL.TENANT_ID, MinutesApproval.MINUTES_APPROVAL.FORUM_ID, MinutesApproval.MINUTES_APPROVAL.AT), false)
+val MINUTES_APPROVAL_MEETING_IDX: Index = Internal.createIndex(DSL.name("minutes_approval_meeting_idx"), MinutesApproval.MINUTES_APPROVAL, arrayOf(MinutesApproval.MINUTES_APPROVAL.TENANT_ID, MinutesApproval.MINUTES_APPROVAL.MEETING_ID), false)
+val MINUTES_APPROVING_DECISION_IDX: Index = Internal.createIndex(DSL.name("minutes_approving_decision_idx"), Minutes.MINUTES, arrayOf(Minutes.MINUTES.TENANT_ID, Minutes.MINUTES.APPROVING_DECISION_ID), false)
+val MINUTES_COMMENT_MEETING_IDX: Index = Internal.createIndex(DSL.name("minutes_comment_meeting_idx"), MinutesComment.MINUTES_COMMENT, arrayOf(MinutesComment.MINUTES_COMMENT.TENANT_ID, MinutesComment.MINUTES_COMMENT.MEETING_ID, MinutesComment.MINUTES_COMMENT.USER_ID), false)
+val MINUTES_COMMENT_NONE_UK: Index = Internal.createIndex(DSL.name("minutes_comment_none_uk"), MinutesComment.MINUTES_COMMENT, arrayOf(MinutesComment.MINUTES_COMMENT.TENANT_ID, MinutesComment.MINUTES_COMMENT.MEETING_ID, MinutesComment.MINUTES_COMMENT.USER_ID), true)
+val MINUTES_COMMENT_REQUEST_MEETING_IDX: Index = Internal.createIndex(DSL.name("minutes_comment_request_meeting_idx"), MinutesCommentRequest.MINUTES_COMMENT_REQUEST, arrayOf(MinutesCommentRequest.MINUTES_COMMENT_REQUEST.TENANT_ID, MinutesCommentRequest.MINUTES_COMMENT_REQUEST.MEETING_ID, MinutesCommentRequest.MINUTES_COMMENT_REQUEST.USER_ID), false)
+val MINUTES_COPY_APPROVED_IDX: Index = Internal.createIndex(DSL.name("minutes_copy_approved_idx"), MinutesCopy.MINUTES_COPY, arrayOf(MinutesCopy.MINUTES_COPY.TENANT_ID, MinutesCopy.MINUTES_COPY.ID), false)
+val MINUTES_COPY_FAILED_IDX: Index = Internal.createIndex(DSL.name("minutes_copy_failed_idx"), MinutesCopy.MINUTES_COPY, arrayOf(MinutesCopy.MINUTES_COPY.TENANT_ID, MinutesCopy.MINUTES_COPY.ID), false)
+val MINUTES_COPY_SET_IDX: Index = Internal.createIndex(DSL.name("minutes_copy_set_idx"), MinutesCopy.MINUTES_COPY, arrayOf(MinutesCopy.MINUTES_COPY.TENANT_ID, MinutesCopy.MINUTES_COPY.MEETING_ID, MinutesCopy.MINUTES_COPY.SET_KEY, MinutesCopy.MINUTES_COPY.CREATED_AT), false)
+val MINUTES_CORRECTION_APPROVAL_IDX: Index = Internal.createIndex(DSL.name("minutes_correction_approval_idx"), MinutesCorrection.MINUTES_CORRECTION, arrayOf(MinutesCorrection.MINUTES_CORRECTION.TENANT_ID, MinutesCorrection.MINUTES_CORRECTION.APPROVAL_ID), false)
+val MINUTES_CORRECTION_FORUM_IDX: Index = Internal.createIndex(DSL.name("minutes_correction_forum_idx"), MinutesCorrection.MINUTES_CORRECTION, arrayOf(MinutesCorrection.MINUTES_CORRECTION.TENANT_ID, MinutesCorrection.MINUTES_CORRECTION.FORUM_ID, MinutesCorrection.MINUTES_CORRECTION.DECIDED_AT), false)
+val MINUTES_CORRECTION_MEETING_IDX: Index = Internal.createIndex(DSL.name("minutes_correction_meeting_idx"), MinutesCorrection.MINUTES_CORRECTION, arrayOf(MinutesCorrection.MINUTES_CORRECTION.TENANT_ID, MinutesCorrection.MINUTES_CORRECTION.MEETING_ID, MinutesCorrection.MINUTES_CORRECTION.PROPOSED_AT), false)
+val MINUTES_DEADLINE_IDX: Index = Internal.createIndex(DSL.name("minutes_deadline_idx"), Minutes.MINUTES, arrayOf(Minutes.MINUTES.TENANT_ID, Minutes.MINUTES.STATE, Minutes.MINUTES.COMMENTS_UNTIL), false)
+val MINUTES_DECISION_ENTRY_RATIFIES_IDX: Index = Internal.createIndex(DSL.name("minutes_decision_entry_ratifies_idx"), MinutesDecisionEntry.MINUTES_DECISION_ENTRY, arrayOf(MinutesDecisionEntry.MINUTES_DECISION_ENTRY.TENANT_ID, MinutesDecisionEntry.MINUTES_DECISION_ENTRY.RATIFIES_DECISION_ID), false)
+val MINUTES_DECISION_FORUM_IDX: Index = Internal.createIndex(DSL.name("minutes_decision_forum_idx"), MinutesDecision.MINUTES_DECISION, arrayOf(MinutesDecision.MINUTES_DECISION.TENANT_ID, MinutesDecision.MINUTES_DECISION.FORUM_ID), false)
+val MINUTES_DECISION_MEETING_IDX: Index = Internal.createIndex(DSL.name("minutes_decision_meeting_idx"), MinutesDecision.MINUTES_DECISION, arrayOf(MinutesDecision.MINUTES_DECISION.TENANT_ID, MinutesDecision.MINUTES_DECISION.MEETING_ID), false)
+val MINUTES_DECISION_SUBMISSION_IDX: Index = Internal.createIndex(DSL.name("minutes_decision_submission_idx"), MinutesDecision.MINUTES_DECISION, arrayOf(MinutesDecision.MINUTES_DECISION.TENANT_ID, MinutesDecision.MINUTES_DECISION.SUBMISSION_ID), false)
+val MINUTES_EVENT_MEETING_IDX: Index = Internal.createIndex(DSL.name("minutes_event_meeting_idx"), MinutesEvent.MINUTES_EVENT, arrayOf(MinutesEvent.MINUTES_EVENT.TENANT_ID, MinutesEvent.MINUTES_EVENT.MEETING_ID, MinutesEvent.MINUTES_EVENT.AT), false)
+val MINUTES_EXTRACT_READY_IDX: Index = Internal.createIndex(DSL.name("minutes_extract_ready_idx"), MinutesExtract.MINUTES_EXTRACT, arrayOf(MinutesExtract.MINUTES_EXTRACT.TENANT_ID, MinutesExtract.MINUTES_EXTRACT.ID), false)
+val MINUTES_EXTRACT_RESOLUTION_IDX: Index = Internal.createIndex(DSL.name("minutes_extract_resolution_idx"), MinutesExtract.MINUTES_EXTRACT, arrayOf(MinutesExtract.MINUTES_EXTRACT.TENANT_ID, MinutesExtract.MINUTES_EXTRACT.RESOLUTION_ID, MinutesExtract.MINUTES_EXTRACT.ISSUED_AT), false)
+val MINUTES_FILE_UK: Index = Internal.createIndex(DSL.name("minutes_file_uk"), Minutes.MINUTES, arrayOf(Minutes.MINUTES.TENANT_ID, Minutes.MINUTES.FILE_ID), true)
+val MINUTES_FORUM_IDX: Index = Internal.createIndex(DSL.name("minutes_forum_idx"), Minutes.MINUTES, arrayOf(Minutes.MINUTES.TENANT_ID, Minutes.MINUTES.FORUM_ID, Minutes.MINUTES.STATE), false)
+val MINUTES_ITEM_NOTE_MEETING_IDX: Index = Internal.createIndex(DSL.name("minutes_item_note_meeting_idx"), MinutesItemNote.MINUTES_ITEM_NOTE, arrayOf(MinutesItemNote.MINUTES_ITEM_NOTE.TENANT_ID, MinutesItemNote.MINUTES_ITEM_NOTE.MEETING_ID, MinutesItemNote.MINUTES_ITEM_NOTE.ITEM_ID), false)
+val MINUTES_LINKED_IDX: Index = Internal.createIndex(DSL.name("minutes_linked_idx"), Minutes.MINUTES, arrayOf(Minutes.MINUTES.TENANT_ID, Minutes.MINUTES.LINKED_MEETING_ID), false)
+val MINUTES_RECORD_APPROVAL_IDX: Index = Internal.createIndex(DSL.name("minutes_record_approval_idx"), MinutesRecord.MINUTES_RECORD, arrayOf(MinutesRecord.MINUTES_RECORD.TENANT_ID, MinutesRecord.MINUTES_RECORD.APPROVAL_ID), false)
+val MINUTES_RECORD_FAILED_IDX: Index = Internal.createIndex(DSL.name("minutes_record_failed_idx"), MinutesRecord.MINUTES_RECORD, arrayOf(MinutesRecord.MINUTES_RECORD.TENANT_ID, MinutesRecord.MINUTES_RECORD.ID), false)
+val MINUTES_RECORD_READY_IDX: Index = Internal.createIndex(DSL.name("minutes_record_ready_idx"), MinutesRecord.MINUTES_RECORD, arrayOf(MinutesRecord.MINUTES_RECORD.TENANT_ID, MinutesRecord.MINUTES_RECORD.ID), false)
+val MINUTES_RECORD_VERSION_UK: Index = Internal.createIndex(DSL.name("minutes_record_version_uk"), MinutesRecord.MINUTES_RECORD, arrayOf(MinutesRecord.MINUTES_RECORD.TENANT_ID, MinutesRecord.MINUTES_RECORD.MEETING_ID, MinutesRecord.MINUTES_RECORD.RECORD_VERSION), true)
+val MINUTES_RESOLUTION_DECISION_IDX: Index = Internal.createIndex(DSL.name("minutes_resolution_decision_idx"), MinutesResolution.MINUTES_RESOLUTION, arrayOf(MinutesResolution.MINUTES_RESOLUTION.TENANT_ID, MinutesResolution.MINUTES_RESOLUTION.DECISION_ID), false)
+val MINUTES_RESOLUTION_IN_FORCE_UK: Index = Internal.createIndex(DSL.name("minutes_resolution_in_force_uk"), MinutesResolution.MINUTES_RESOLUTION, arrayOf(MinutesResolution.MINUTES_RESOLUTION.TENANT_ID, MinutesResolution.MINUTES_RESOLUTION.DECISION_ID), true)
+val MINUTES_RESOLUTION_MEETING_IDX: Index = Internal.createIndex(DSL.name("minutes_resolution_meeting_idx"), MinutesResolution.MINUTES_RESOLUTION, arrayOf(MinutesResolution.MINUTES_RESOLUTION.TENANT_ID, MinutesResolution.MINUTES_RESOLUTION.MEETING_ID), false)
+val MINUTES_STATE_IDX: Index = Internal.createIndex(DSL.name("minutes_state_idx"), Minutes.MINUTES, arrayOf(Minutes.MINUTES.TENANT_ID, Minutes.MINUTES.STATE), false)
 val NOTIFICATION_ITEM_UNREAD_IDX: Index = Internal.createIndex(DSL.name("notification_item_unread_idx"), NotificationItem.NOTIFICATION_ITEM, arrayOf(NotificationItem.NOTIFICATION_ITEM.TENANT_ID, NotificationItem.NOTIFICATION_ITEM.USER_ID), false)
 val NOTIFICATION_ITEM_USER_IDX: Index = Internal.createIndex(DSL.name("notification_item_user_idx"), NotificationItem.NOTIFICATION_ITEM, arrayOf(NotificationItem.NOTIFICATION_ITEM.TENANT_ID, NotificationItem.NOTIFICATION_ITEM.USER_ID, NotificationItem.NOTIFICATION_ITEM.CREATED_AT.desc(), NotificationItem.NOTIFICATION_ITEM.ID.desc()), false)
 val NOTIFICATION_MAIL_OUTBOX_TENANT_CREATED_IDX: Index = Internal.createIndex(DSL.name("notification_mail_outbox_tenant_created_idx"), NotificationMailOutbox.NOTIFICATION_MAIL_OUTBOX, arrayOf(NotificationMailOutbox.NOTIFICATION_MAIL_OUTBOX.TENANT_ID, NotificationMailOutbox.NOTIFICATION_MAIL_OUTBOX.CREATED_AT.desc(), NotificationMailOutbox.NOTIFICATION_MAIL_OUTBOX.ID.desc()), false)
@@ -184,6 +360,7 @@ val WORKFLOW_DOA_VERSION_EFFECTIVE_IDX: Index = Internal.createIndex(DSL.name("w
 val WORKFLOW_DOA_VERSION_ONE_OPEN_IDX: Index = Internal.createIndex(DSL.name("workflow_doa_version_one_open_idx"), WorkflowDoaVersion.WORKFLOW_DOA_VERSION, arrayOf(WorkflowDoaVersion.WORKFLOW_DOA_VERSION.TENANT_ID), true)
 val WORKFLOW_INSTANCE_DEFINITION_IDX: Index = Internal.createIndex(DSL.name("workflow_instance_definition_idx"), WorkflowInstance.WORKFLOW_INSTANCE, arrayOf(WorkflowInstance.WORKFLOW_INSTANCE.TENANT_ID, WorkflowInstance.WORKFLOW_INSTANCE.DEFINITION_VERSION_ID), false)
 val WORKFLOW_INSTANCE_DOA_VERSION_IDX: Index = Internal.createIndex(DSL.name("workflow_instance_doa_version_idx"), WorkflowInstance.WORKFLOW_INSTANCE, arrayOf(WorkflowInstance.WORKFLOW_INSTANCE.TENANT_ID, WorkflowInstance.WORKFLOW_INSTANCE.DOA_VERSION_ID), false)
+val WORKFLOW_INSTANCE_SUBJECT_RUNNING_UK: Index = Internal.createIndex(DSL.name("workflow_instance_subject_running_uk"), WorkflowInstance.WORKFLOW_INSTANCE, arrayOf(WorkflowInstance.WORKFLOW_INSTANCE.TENANT_ID, WorkflowInstance.WORKFLOW_INSTANCE.SUBJECT_TYPE, WorkflowInstance.WORKFLOW_INSTANCE.SUBJECT_ID), true)
 val WORKFLOW_QUEUE_MEMBER_POSITION_IDX: Index = Internal.createIndex(DSL.name("workflow_queue_member_position_idx"), WorkflowQueueMember.WORKFLOW_QUEUE_MEMBER, arrayOf(WorkflowQueueMember.WORKFLOW_QUEUE_MEMBER.TENANT_ID, WorkflowQueueMember.WORKFLOW_QUEUE_MEMBER.QUEUE_ID, WorkflowQueueMember.WORKFLOW_QUEUE_MEMBER.POSITION_ID), true)
 val WORKFLOW_QUEUE_MEMBER_USER_IDX: Index = Internal.createIndex(DSL.name("workflow_queue_member_user_idx"), WorkflowQueueMember.WORKFLOW_QUEUE_MEMBER, arrayOf(WorkflowQueueMember.WORKFLOW_QUEUE_MEMBER.TENANT_ID, WorkflowQueueMember.WORKFLOW_QUEUE_MEMBER.QUEUE_ID, WorkflowQueueMember.WORKFLOW_QUEUE_MEMBER.USER_ID), true)
 val WORKFLOW_ROUND_ONE_OPEN_IDX: Index = Internal.createIndex(DSL.name("workflow_round_one_open_idx"), WorkflowRound.WORKFLOW_ROUND, arrayOf(WorkflowRound.WORKFLOW_ROUND.TENANT_ID, WorkflowRound.WORKFLOW_ROUND.INSTANCE_ID), true)

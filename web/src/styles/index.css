@@ -50,6 +50,11 @@
   html {
     /* 16px root (rem); working screens use 14px text (text-sm), director mode larger (AGENTS.md §3.7). */
     font-size: 100%;
+    /*
+     * The top bar is sticky (AppShell): what the browser scrolls to (focus moved by the agenda builder, a link to an
+     * anchor) stops below it, never under it (WCAG 2.4.11 Focus Not Obscured). The bar is 3.5rem high.
+     */
+    scroll-padding-top: 4.5rem;
   }
   /* Modal open (ADR-0021): lock page scroll with a class, never an inline style. */
   html.modal-open {
@@ -128,6 +133,31 @@
 .memo-chart .recharts-surface:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+/*
+ * Committee analytics bars (Phase 4 E08 T7): one series in --chart-1 on a light track, a 4 px rounded data end on the
+ * inline end (logical, so it mirrors in right-to-left languages). In forced colours the fill becomes the text colour,
+ * so the bar still shows; its number is always written beside it.
+ */
+.memo-bar-track {
+  display: block;
+  border-radius: 4px;
+  background: var(--muted);
+}
+.memo-bar {
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+  background: var(--chart-1);
+}
+@media (forced-colors: active) {
+  .memo-bar-track {
+    border: 1px solid CanvasText;
+  }
+  .memo-bar {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
 }
 
 .react-flow__node.selected > div {

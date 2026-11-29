@@ -22,10 +22,12 @@ object DefinitionJson {
             resubmit = json.text("resubmit")?.let(ResubmitPolicy::of),
             start = json["start"].asString(),
             steps = json.array("steps").map(::step),
+            subject = json.text("subject"),
         )
 
     fun print(definition: Definition): ObjectNode {
         val out = nodes.objectNode().put("schemaVersion", Definition.SCHEMA_VERSION)
+        definition.subject?.let { out.put("subject", it) }
         if (definition.attributes.isNotEmpty()) {
             val attributes = out.putArray("attributes")
             definition.attributes.forEach { attributes.addObject().put("name", it.name).put("type", it.type.json) }
@@ -55,6 +57,7 @@ object DefinitionJson {
             message = json.text("message"),
             definition = json.text("definition"),
             forum = json.text("forum"),
+            wait = json["wait"]?.asBoolean() == true,
             sla = json["sla"]?.let { SlaJson.read(it, ::assignee) },
             fallback = json["fallback"]?.let(::assignee),
             forward = json["forward"]?.get("within")?.asString()?.let(ForwardWithin::of),
@@ -70,6 +73,7 @@ object DefinitionJson {
             up = json["up"]?.asInt(),
             roleId = json.text("roleId")?.let(UUID::fromString),
             queue = json.text("queue"),
+            slot = json.text("slot"),
         )
 
     private fun print(step: StepDef): ObjectNode {
@@ -103,6 +107,7 @@ object DefinitionJson {
         step.message?.let { out.put("message", it) }
         step.definition?.let { out.put("definition", it) }
         step.forum?.let { out.put("forum", it) }
+        if (step.wait) out.put("wait", true)
         step.sla?.let { SlaJson.write(out.putObject("sla"), it, ::print) }
     }
 
@@ -129,6 +134,7 @@ object DefinitionJson {
         assignee.up?.let { out.put("up", it) }
         assignee.roleId?.let { out.put("roleId", it.toString()) }
         assignee.queue?.let { out.put("queue", it) }
+        assignee.slot?.let { out.put("slot", it) }
         return out
     }
 

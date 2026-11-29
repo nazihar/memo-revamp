@@ -4,6 +4,17 @@
 package com.memo.jooq
 
 
+import com.memo.jooq.tables.ActionsContributor
+import com.memo.jooq.tables.ActionsCounter
+import com.memo.jooq.tables.ActionsDigest
+import com.memo.jooq.tables.ActionsDueRequest
+import com.memo.jooq.tables.ActionsEntry
+import com.memo.jooq.tables.ActionsItem
+import com.memo.jooq.tables.ActionsMemo
+import com.memo.jooq.tables.ActionsReport
+import com.memo.jooq.tables.ActionsReportHold
+import com.memo.jooq.tables.ActionsReportRow
+import com.memo.jooq.tables.ActionsUpdateAsk
 import com.memo.jooq.tables.AuditAnchor
 import com.memo.jooq.tables.AuditChainHead
 import com.memo.jooq.tables.AuditEvent
@@ -19,6 +30,13 @@ import com.memo.jooq.tables.FilesPendingUpload
 import com.memo.jooq.tables.FilesRendition
 import com.memo.jooq.tables.FilesTenantKeyset
 import com.memo.jooq.tables.FilesVersion
+import com.memo.jooq.tables.Forum
+import com.memo.jooq.tables.ForumMember
+import com.memo.jooq.tables.ForumReaderSync
+import com.memo.jooq.tables.ForumSubmission
+import com.memo.jooq.tables.ForumTermReminder
+import com.memo.jooq.tables.ForumType
+import com.memo.jooq.tables.ForumTypeVersion
 import com.memo.jooq.tables.IdentityActionToken
 import com.memo.jooq.tables.IdentityHttpSession
 import com.memo.jooq.tables.IdentityHttpSessionAttributes
@@ -35,6 +53,39 @@ import com.memo.jooq.tables.ImportsRow
 import com.memo.jooq.tables.ImportsRowApproval
 import com.memo.jooq.tables.ImportsRowFile
 import com.memo.jooq.tables.ImportsStaged
+import com.memo.jooq.tables.Meeting
+import com.memo.jooq.tables.MeetingAgenda
+import com.memo.jooq.tables.MeetingAttendance
+import com.memo.jooq.tables.MeetingAttendanceEvent
+import com.memo.jooq.tables.MeetingAudience
+import com.memo.jooq.tables.MeetingChairComment
+import com.memo.jooq.tables.MeetingConsentRequest
+import com.memo.jooq.tables.MeetingCounter
+import com.memo.jooq.tables.MeetingDeclaration
+import com.memo.jooq.tables.MeetingDeclarationEvent
+import com.memo.jooq.tables.MeetingDeclarationReminder
+import com.memo.jooq.tables.MeetingDeclarationReview
+import com.memo.jooq.tables.MeetingGuest
+import com.memo.jooq.tables.MeetingInvitation
+import com.memo.jooq.tables.MeetingInvitationMessage
+import com.memo.jooq.tables.MeetingInvitee
+import com.memo.jooq.tables.MeetingItem
+import com.memo.jooq.tables.MeetingItemAttendee
+import com.memo.jooq.tables.MeetingItemProgress
+import com.memo.jooq.tables.MeetingPaper
+import com.memo.jooq.tables.MeetingPaperOpen
+import com.memo.jooq.tables.MeetingQuorumChange
+import com.memo.jooq.tables.MeetingQuorumSnapshot
+import com.memo.jooq.tables.MeetingReaderState
+import com.memo.jooq.tables.MeetingReminder
+import com.memo.jooq.tables.MeetingRevision
+import com.memo.jooq.tables.MeetingRevisionItem
+import com.memo.jooq.tables.MeetingRevisionNotice
+import com.memo.jooq.tables.MeetingRevisionPaper
+import com.memo.jooq.tables.MeetingRevisionSection
+import com.memo.jooq.tables.MeetingRsvp
+import com.memo.jooq.tables.MeetingRsvpEvent
+import com.memo.jooq.tables.MeetingSection
 import com.memo.jooq.tables.MemoApproval
 import com.memo.jooq.tables.MemoAttachment
 import com.memo.jooq.tables.MemoCopy
@@ -65,6 +116,21 @@ import com.memo.jooq.tables.MemoTypeVersion
 import com.memo.jooq.tables.MemoWatch
 import com.memo.jooq.tables.MemoWatchEvent
 import com.memo.jooq.tables.MemoWatchSetting
+import com.memo.jooq.tables.Minutes
+import com.memo.jooq.tables.MinutesApproval
+import com.memo.jooq.tables.MinutesComment
+import com.memo.jooq.tables.MinutesCommentRequest
+import com.memo.jooq.tables.MinutesCopy
+import com.memo.jooq.tables.MinutesCorrection
+import com.memo.jooq.tables.MinutesDecision
+import com.memo.jooq.tables.MinutesDecisionEntry
+import com.memo.jooq.tables.MinutesEvent
+import com.memo.jooq.tables.MinutesExtract
+import com.memo.jooq.tables.MinutesItemNote
+import com.memo.jooq.tables.MinutesRecord
+import com.memo.jooq.tables.MinutesReminder
+import com.memo.jooq.tables.MinutesResolution
+import com.memo.jooq.tables.MinutesResolutionCounter
 import com.memo.jooq.tables.NotificationItem
 import com.memo.jooq.tables.NotificationMailOutbox
 import com.memo.jooq.tables.NotificationPreference
@@ -74,7 +140,10 @@ import com.memo.jooq.tables.OrgLegalEntity
 import com.memo.jooq.tables.OrgPosition
 import com.memo.jooq.tables.OrgReportingLine
 import com.memo.jooq.tables.OrgUnit
+import com.memo.jooq.tables.SearchDecisionStats
+import com.memo.jooq.tables.SearchDecisionUnindexed
 import com.memo.jooq.tables.SearchFind
+import com.memo.jooq.tables.SearchFindDecisions
 import com.memo.jooq.tables.SearchSaved
 import com.memo.jooq.tables.SearchSnippets
 import com.memo.jooq.tables.SearchUnindexed
@@ -91,6 +160,7 @@ import com.memo.jooq.tables.WorkflowDefinition
 import com.memo.jooq.tables.WorkflowDefinitionVersion
 import com.memo.jooq.tables.WorkflowDoaRule
 import com.memo.jooq.tables.WorkflowDoaVersion
+import com.memo.jooq.tables.WorkflowHolderSync
 import com.memo.jooq.tables.WorkflowInstance
 import com.memo.jooq.tables.WorkflowQueue
 import com.memo.jooq.tables.WorkflowQueueMember
@@ -99,11 +169,15 @@ import com.memo.jooq.tables.WorkflowStep
 import com.memo.jooq.tables.WorkflowSubstitution
 import com.memo.jooq.tables.WorkflowTask
 import com.memo.jooq.tables.WorkflowTimer
+import com.memo.jooq.tables.records.SearchDecisionStatsRecord
+import com.memo.jooq.tables.records.SearchDecisionUnindexedRecord
+import com.memo.jooq.tables.records.SearchFindDecisionsRecord
 import com.memo.jooq.tables.records.SearchFindRecord
 import com.memo.jooq.tables.records.SearchSnippetsRecord
 import com.memo.jooq.tables.records.SearchUnindexedRecord
 
 import java.math.BigDecimal
+import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.util.UUID
 
@@ -131,6 +205,61 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
          */
         val MEMO: Memo = Memo()
     }
+
+    /**
+     * The table <code>memo.actions_contributor</code>.
+     */
+    val ACTIONS_CONTRIBUTOR: ActionsContributor get() = ActionsContributor.ACTIONS_CONTRIBUTOR
+
+    /**
+     * The table <code>memo.actions_counter</code>.
+     */
+    val ACTIONS_COUNTER: ActionsCounter get() = ActionsCounter.ACTIONS_COUNTER
+
+    /**
+     * The table <code>memo.actions_digest</code>.
+     */
+    val ACTIONS_DIGEST: ActionsDigest get() = ActionsDigest.ACTIONS_DIGEST
+
+    /**
+     * The table <code>memo.actions_due_request</code>.
+     */
+    val ACTIONS_DUE_REQUEST: ActionsDueRequest get() = ActionsDueRequest.ACTIONS_DUE_REQUEST
+
+    /**
+     * The table <code>memo.actions_entry</code>.
+     */
+    val ACTIONS_ENTRY: ActionsEntry get() = ActionsEntry.ACTIONS_ENTRY
+
+    /**
+     * The table <code>memo.actions_item</code>.
+     */
+    val ACTIONS_ITEM: ActionsItem get() = ActionsItem.ACTIONS_ITEM
+
+    /**
+     * The table <code>memo.actions_memo</code>.
+     */
+    val ACTIONS_MEMO: ActionsMemo get() = ActionsMemo.ACTIONS_MEMO
+
+    /**
+     * The table <code>memo.actions_report</code>.
+     */
+    val ACTIONS_REPORT: ActionsReport get() = ActionsReport.ACTIONS_REPORT
+
+    /**
+     * The table <code>memo.actions_report_hold</code>.
+     */
+    val ACTIONS_REPORT_HOLD: ActionsReportHold get() = ActionsReportHold.ACTIONS_REPORT_HOLD
+
+    /**
+     * The table <code>memo.actions_report_row</code>.
+     */
+    val ACTIONS_REPORT_ROW: ActionsReportRow get() = ActionsReportRow.ACTIONS_REPORT_ROW
+
+    /**
+     * The table <code>memo.actions_update_ask</code>.
+     */
+    val ACTIONS_UPDATE_ASK: ActionsUpdateAsk get() = ActionsUpdateAsk.ACTIONS_UPDATE_ASK
 
     /**
      * The table <code>memo.audit_anchor</code>.
@@ -206,6 +335,41 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
      * The table <code>memo.files_version</code>.
      */
     val FILES_VERSION: FilesVersion get() = FilesVersion.FILES_VERSION
+
+    /**
+     * The table <code>memo.forum</code>.
+     */
+    val FORUM: Forum get() = Forum.FORUM
+
+    /**
+     * The table <code>memo.forum_member</code>.
+     */
+    val FORUM_MEMBER: ForumMember get() = ForumMember.FORUM_MEMBER
+
+    /**
+     * The table <code>memo.forum_reader_sync</code>.
+     */
+    val FORUM_READER_SYNC: ForumReaderSync get() = ForumReaderSync.FORUM_READER_SYNC
+
+    /**
+     * The table <code>memo.forum_submission</code>.
+     */
+    val FORUM_SUBMISSION: ForumSubmission get() = ForumSubmission.FORUM_SUBMISSION
+
+    /**
+     * The table <code>memo.forum_term_reminder</code>.
+     */
+    val FORUM_TERM_REMINDER: ForumTermReminder get() = ForumTermReminder.FORUM_TERM_REMINDER
+
+    /**
+     * The table <code>memo.forum_type</code>.
+     */
+    val FORUM_TYPE: ForumType get() = ForumType.FORUM_TYPE
+
+    /**
+     * The table <code>memo.forum_type_version</code>.
+     */
+    val FORUM_TYPE_VERSION: ForumTypeVersion get() = ForumTypeVersion.FORUM_TYPE_VERSION
 
     /**
      * The table <code>memo.identity_action_token</code>.
@@ -286,6 +450,171 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
      * The table <code>memo.imports_staged</code>.
      */
     val IMPORTS_STAGED: ImportsStaged get() = ImportsStaged.IMPORTS_STAGED
+
+    /**
+     * The table <code>memo.meeting</code>.
+     */
+    val MEETING: Meeting get() = Meeting.MEETING
+
+    /**
+     * The table <code>memo.meeting_agenda</code>.
+     */
+    val MEETING_AGENDA: MeetingAgenda get() = MeetingAgenda.MEETING_AGENDA
+
+    /**
+     * The table <code>memo.meeting_attendance</code>.
+     */
+    val MEETING_ATTENDANCE: MeetingAttendance get() = MeetingAttendance.MEETING_ATTENDANCE
+
+    /**
+     * The table <code>memo.meeting_attendance_event</code>.
+     */
+    val MEETING_ATTENDANCE_EVENT: MeetingAttendanceEvent get() = MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT
+
+    /**
+     * The table <code>memo.meeting_audience</code>.
+     */
+    val MEETING_AUDIENCE: MeetingAudience get() = MeetingAudience.MEETING_AUDIENCE
+
+    /**
+     * The table <code>memo.meeting_chair_comment</code>.
+     */
+    val MEETING_CHAIR_COMMENT: MeetingChairComment get() = MeetingChairComment.MEETING_CHAIR_COMMENT
+
+    /**
+     * The table <code>memo.meeting_consent_request</code>.
+     */
+    val MEETING_CONSENT_REQUEST: MeetingConsentRequest get() = MeetingConsentRequest.MEETING_CONSENT_REQUEST
+
+    /**
+     * The table <code>memo.meeting_counter</code>.
+     */
+    val MEETING_COUNTER: MeetingCounter get() = MeetingCounter.MEETING_COUNTER
+
+    /**
+     * The table <code>memo.meeting_declaration</code>.
+     */
+    val MEETING_DECLARATION: MeetingDeclaration get() = MeetingDeclaration.MEETING_DECLARATION
+
+    /**
+     * The table <code>memo.meeting_declaration_event</code>.
+     */
+    val MEETING_DECLARATION_EVENT: MeetingDeclarationEvent get() = MeetingDeclarationEvent.MEETING_DECLARATION_EVENT
+
+    /**
+     * The table <code>memo.meeting_declaration_reminder</code>.
+     */
+    val MEETING_DECLARATION_REMINDER: MeetingDeclarationReminder get() = MeetingDeclarationReminder.MEETING_DECLARATION_REMINDER
+
+    /**
+     * The table <code>memo.meeting_declaration_review</code>.
+     */
+    val MEETING_DECLARATION_REVIEW: MeetingDeclarationReview get() = MeetingDeclarationReview.MEETING_DECLARATION_REVIEW
+
+    /**
+     * The table <code>memo.meeting_guest</code>.
+     */
+    val MEETING_GUEST: MeetingGuest get() = MeetingGuest.MEETING_GUEST
+
+    /**
+     * The table <code>memo.meeting_invitation</code>.
+     */
+    val MEETING_INVITATION: MeetingInvitation get() = MeetingInvitation.MEETING_INVITATION
+
+    /**
+     * The table <code>memo.meeting_invitation_message</code>.
+     */
+    val MEETING_INVITATION_MESSAGE: MeetingInvitationMessage get() = MeetingInvitationMessage.MEETING_INVITATION_MESSAGE
+
+    /**
+     * The table <code>memo.meeting_invitee</code>.
+     */
+    val MEETING_INVITEE: MeetingInvitee get() = MeetingInvitee.MEETING_INVITEE
+
+    /**
+     * The table <code>memo.meeting_item</code>.
+     */
+    val MEETING_ITEM: MeetingItem get() = MeetingItem.MEETING_ITEM
+
+    /**
+     * The table <code>memo.meeting_item_attendee</code>.
+     */
+    val MEETING_ITEM_ATTENDEE: MeetingItemAttendee get() = MeetingItemAttendee.MEETING_ITEM_ATTENDEE
+
+    /**
+     * The table <code>memo.meeting_item_progress</code>.
+     */
+    val MEETING_ITEM_PROGRESS: MeetingItemProgress get() = MeetingItemProgress.MEETING_ITEM_PROGRESS
+
+    /**
+     * The table <code>memo.meeting_paper</code>.
+     */
+    val MEETING_PAPER: MeetingPaper get() = MeetingPaper.MEETING_PAPER
+
+    /**
+     * The table <code>memo.meeting_paper_open</code>.
+     */
+    val MEETING_PAPER_OPEN: MeetingPaperOpen get() = MeetingPaperOpen.MEETING_PAPER_OPEN
+
+    /**
+     * The table <code>memo.meeting_quorum_change</code>.
+     */
+    val MEETING_QUORUM_CHANGE: MeetingQuorumChange get() = MeetingQuorumChange.MEETING_QUORUM_CHANGE
+
+    /**
+     * The table <code>memo.meeting_quorum_snapshot</code>.
+     */
+    val MEETING_QUORUM_SNAPSHOT: MeetingQuorumSnapshot get() = MeetingQuorumSnapshot.MEETING_QUORUM_SNAPSHOT
+
+    /**
+     * The table <code>memo.meeting_reader_state</code>.
+     */
+    val MEETING_READER_STATE: MeetingReaderState get() = MeetingReaderState.MEETING_READER_STATE
+
+    /**
+     * The table <code>memo.meeting_reminder</code>.
+     */
+    val MEETING_REMINDER: MeetingReminder get() = MeetingReminder.MEETING_REMINDER
+
+    /**
+     * The table <code>memo.meeting_revision</code>.
+     */
+    val MEETING_REVISION: MeetingRevision get() = MeetingRevision.MEETING_REVISION
+
+    /**
+     * The table <code>memo.meeting_revision_item</code>.
+     */
+    val MEETING_REVISION_ITEM: MeetingRevisionItem get() = MeetingRevisionItem.MEETING_REVISION_ITEM
+
+    /**
+     * The table <code>memo.meeting_revision_notice</code>.
+     */
+    val MEETING_REVISION_NOTICE: MeetingRevisionNotice get() = MeetingRevisionNotice.MEETING_REVISION_NOTICE
+
+    /**
+     * The table <code>memo.meeting_revision_paper</code>.
+     */
+    val MEETING_REVISION_PAPER: MeetingRevisionPaper get() = MeetingRevisionPaper.MEETING_REVISION_PAPER
+
+    /**
+     * The table <code>memo.meeting_revision_section</code>.
+     */
+    val MEETING_REVISION_SECTION: MeetingRevisionSection get() = MeetingRevisionSection.MEETING_REVISION_SECTION
+
+    /**
+     * The table <code>memo.meeting_rsvp</code>.
+     */
+    val MEETING_RSVP: MeetingRsvp get() = MeetingRsvp.MEETING_RSVP
+
+    /**
+     * The table <code>memo.meeting_rsvp_event</code>.
+     */
+    val MEETING_RSVP_EVENT: MeetingRsvpEvent get() = MeetingRsvpEvent.MEETING_RSVP_EVENT
+
+    /**
+     * The table <code>memo.meeting_section</code>.
+     */
+    val MEETING_SECTION: MeetingSection get() = MeetingSection.MEETING_SECTION
 
     /**
      * The table <code>memo.memo</code>.
@@ -443,6 +772,81 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
     val MEMO_WATCH_SETTING: MemoWatchSetting get() = MemoWatchSetting.MEMO_WATCH_SETTING
 
     /**
+     * The table <code>memo.minutes</code>.
+     */
+    val MINUTES: Minutes get() = Minutes.MINUTES
+
+    /**
+     * The table <code>memo.minutes_approval</code>.
+     */
+    val MINUTES_APPROVAL: MinutesApproval get() = MinutesApproval.MINUTES_APPROVAL
+
+    /**
+     * The table <code>memo.minutes_comment</code>.
+     */
+    val MINUTES_COMMENT: MinutesComment get() = MinutesComment.MINUTES_COMMENT
+
+    /**
+     * The table <code>memo.minutes_comment_request</code>.
+     */
+    val MINUTES_COMMENT_REQUEST: MinutesCommentRequest get() = MinutesCommentRequest.MINUTES_COMMENT_REQUEST
+
+    /**
+     * The table <code>memo.minutes_copy</code>.
+     */
+    val MINUTES_COPY: MinutesCopy get() = MinutesCopy.MINUTES_COPY
+
+    /**
+     * The table <code>memo.minutes_correction</code>.
+     */
+    val MINUTES_CORRECTION: MinutesCorrection get() = MinutesCorrection.MINUTES_CORRECTION
+
+    /**
+     * The table <code>memo.minutes_decision</code>.
+     */
+    val MINUTES_DECISION: MinutesDecision get() = MinutesDecision.MINUTES_DECISION
+
+    /**
+     * The table <code>memo.minutes_decision_entry</code>.
+     */
+    val MINUTES_DECISION_ENTRY: MinutesDecisionEntry get() = MinutesDecisionEntry.MINUTES_DECISION_ENTRY
+
+    /**
+     * The table <code>memo.minutes_event</code>.
+     */
+    val MINUTES_EVENT: MinutesEvent get() = MinutesEvent.MINUTES_EVENT
+
+    /**
+     * The table <code>memo.minutes_extract</code>.
+     */
+    val MINUTES_EXTRACT: MinutesExtract get() = MinutesExtract.MINUTES_EXTRACT
+
+    /**
+     * The table <code>memo.minutes_item_note</code>.
+     */
+    val MINUTES_ITEM_NOTE: MinutesItemNote get() = MinutesItemNote.MINUTES_ITEM_NOTE
+
+    /**
+     * The table <code>memo.minutes_record</code>.
+     */
+    val MINUTES_RECORD: MinutesRecord get() = MinutesRecord.MINUTES_RECORD
+
+    /**
+     * The table <code>memo.minutes_reminder</code>.
+     */
+    val MINUTES_REMINDER: MinutesReminder get() = MinutesReminder.MINUTES_REMINDER
+
+    /**
+     * The table <code>memo.minutes_resolution</code>.
+     */
+    val MINUTES_RESOLUTION: MinutesResolution get() = MinutesResolution.MINUTES_RESOLUTION
+
+    /**
+     * The table <code>memo.minutes_resolution_counter</code>.
+     */
+    val MINUTES_RESOLUTION_COUNTER: MinutesResolutionCounter get() = MinutesResolutionCounter.MINUTES_RESOLUTION_COUNTER
+
+    /**
      * The table <code>memo.notification_item</code>.
      */
     val NOTIFICATION_ITEM: NotificationItem get() = NotificationItem.NOTIFICATION_ITEM
@@ -486,6 +890,138 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
      * The table <code>memo.org_unit</code>.
      */
     val ORG_UNIT: OrgUnit get() = OrgUnit.ORG_UNIT
+
+    /**
+     * The table <code>memo.search_decision_stats</code>.
+     */
+    val SEARCH_DECISION_STATS: SearchDecisionStats get() = SearchDecisionStats.SEARCH_DECISION_STATS
+
+    /**
+     * Call <code>memo.search_decision_stats</code>.
+     */
+    fun SEARCH_DECISION_STATS(
+          configuration: Configuration
+        , pTenant: UUID?
+        , pViewer: UUID?
+        , pRank: Int?
+        , pOfficerAll: Boolean?
+        , pOfficers: Array<UUID?>?
+        , pMembers: Array<UUID?>?
+        , pReader: Boolean?
+        , pRecused: Array<UUID?>?
+        , pForums: Array<UUID?>?
+        , pFrom: LocalDate?
+        , pTo: LocalDate?
+    ): Result<SearchDecisionStatsRecord> = configuration.dsl().selectFrom(com.memo.jooq.tables.SearchDecisionStats.SEARCH_DECISION_STATS.call(
+          pTenant
+        , pViewer
+        , pRank
+        , pOfficerAll
+        , pOfficers
+        , pMembers
+        , pReader
+        , pRecused
+        , pForums
+        , pFrom
+        , pTo
+    )).fetch()
+
+    /**
+     * Get <code>memo.search_decision_stats</code> as a table.
+     */
+    fun SEARCH_DECISION_STATS(
+          pTenant: UUID?
+        , pViewer: UUID?
+        , pRank: Int?
+        , pOfficerAll: Boolean?
+        , pOfficers: Array<UUID?>?
+        , pMembers: Array<UUID?>?
+        , pReader: Boolean?
+        , pRecused: Array<UUID?>?
+        , pForums: Array<UUID?>?
+        , pFrom: LocalDate?
+        , pTo: LocalDate?
+    ): SearchDecisionStats = com.memo.jooq.tables.SearchDecisionStats.SEARCH_DECISION_STATS.call(
+        pTenant,
+        pViewer,
+        pRank,
+        pOfficerAll,
+        pOfficers,
+        pMembers,
+        pReader,
+        pRecused,
+        pForums,
+        pFrom,
+        pTo
+    )
+
+    /**
+     * Get <code>memo.search_decision_stats</code> as a table.
+     */
+    fun SEARCH_DECISION_STATS(
+          pTenant: Field<UUID?>
+        , pViewer: Field<UUID?>
+        , pRank: Field<Int?>
+        , pOfficerAll: Field<Boolean?>
+        , pOfficers: Field<Array<UUID?>?>
+        , pMembers: Field<Array<UUID?>?>
+        , pReader: Field<Boolean?>
+        , pRecused: Field<Array<UUID?>?>
+        , pForums: Field<Array<UUID?>?>
+        , pFrom: Field<LocalDate?>
+        , pTo: Field<LocalDate?>
+    ): SearchDecisionStats = com.memo.jooq.tables.SearchDecisionStats.SEARCH_DECISION_STATS.call(
+        pTenant,
+        pViewer,
+        pRank,
+        pOfficerAll,
+        pOfficers,
+        pMembers,
+        pReader,
+        pRecused,
+        pForums,
+        pFrom,
+        pTo
+    )
+
+    /**
+     * The table <code>memo.search_decision_unindexed</code>.
+     */
+    val SEARCH_DECISION_UNINDEXED: SearchDecisionUnindexed get() = SearchDecisionUnindexed.SEARCH_DECISION_UNINDEXED
+
+    /**
+     * Call <code>memo.search_decision_unindexed</code>.
+     */
+    fun SEARCH_DECISION_UNINDEXED(
+          configuration: Configuration
+        , pTenant: UUID?
+        , pLimit: Int?
+    ): Result<SearchDecisionUnindexedRecord> = configuration.dsl().selectFrom(com.memo.jooq.tables.SearchDecisionUnindexed.SEARCH_DECISION_UNINDEXED.call(
+          pTenant
+        , pLimit
+    )).fetch()
+
+    /**
+     * Get <code>memo.search_decision_unindexed</code> as a table.
+     */
+    fun SEARCH_DECISION_UNINDEXED(
+          pTenant: UUID?
+        , pLimit: Int?
+    ): SearchDecisionUnindexed = com.memo.jooq.tables.SearchDecisionUnindexed.SEARCH_DECISION_UNINDEXED.call(
+        pTenant,
+        pLimit
+    )
+
+    /**
+     * Get <code>memo.search_decision_unindexed</code> as a table.
+     */
+    fun SEARCH_DECISION_UNINDEXED(
+          pTenant: Field<UUID?>
+        , pLimit: Field<Int?>
+    ): SearchDecisionUnindexed = com.memo.jooq.tables.SearchDecisionUnindexed.SEARCH_DECISION_UNINDEXED.call(
+        pTenant,
+        pLimit
+    )
 
     /**
      * The table <code>memo.search_find</code>.
@@ -644,6 +1180,219 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         pInDocs,
         pCap,
         pOrigins
+    )
+
+    /**
+     * The table <code>memo.search_find_decisions</code>.
+     */
+    val SEARCH_FIND_DECISIONS: SearchFindDecisions get() = SearchFindDecisions.SEARCH_FIND_DECISIONS
+
+    /**
+     * Call <code>memo.search_find_decisions</code>.
+     */
+    fun SEARCH_FIND_DECISIONS(
+          configuration: Configuration
+        , pTenant: UUID?
+        , pViewer: UUID?
+        , pRank: Int?
+        , pOfficerAll: Boolean?
+        , pOfficers: Array<UUID?>?
+        , pMembers: Array<UUID?>?
+        , pReader: Boolean?
+        , pRecused: Array<UUID?>?
+        , pQuery: String?
+        , pPrefix: String?
+        , pRefNorm: String?
+        , pRefTail: String?
+        , pForums: Array<UUID?>?
+        , pForumTypes: Array<UUID?>?
+        , pFrom: LocalDate?
+        , pTo: LocalDate?
+        , pOutcomes: Array<String?>?
+        , pResolutionsOnly: Boolean?
+        , pStates: Array<String?>?
+        , pMemoTypes: Array<UUID?>?
+        , pFlags: Array<String?>?
+        , pToday: LocalDate?
+        , pSort: String?
+        , pAfterDate: LocalDate?
+        , pAfterAt: OffsetDateTime?
+        , pAfterScore: Float?
+        , pAfterPeriod: String?
+        , pAfterSequence: Long?
+        , pAfterId: UUID?
+        , pLimit: Int?
+        , pCap: Int?
+    ): Result<SearchFindDecisionsRecord> = configuration.dsl().selectFrom(com.memo.jooq.tables.SearchFindDecisions.SEARCH_FIND_DECISIONS.call(
+          pTenant
+        , pViewer
+        , pRank
+        , pOfficerAll
+        , pOfficers
+        , pMembers
+        , pReader
+        , pRecused
+        , pQuery
+        , pPrefix
+        , pRefNorm
+        , pRefTail
+        , pForums
+        , pForumTypes
+        , pFrom
+        , pTo
+        , pOutcomes
+        , pResolutionsOnly
+        , pStates
+        , pMemoTypes
+        , pFlags
+        , pToday
+        , pSort
+        , pAfterDate
+        , pAfterAt
+        , pAfterScore
+        , pAfterPeriod
+        , pAfterSequence
+        , pAfterId
+        , pLimit
+        , pCap
+    )).fetch()
+
+    /**
+     * Get <code>memo.search_find_decisions</code> as a table.
+     */
+    fun SEARCH_FIND_DECISIONS(
+          pTenant: UUID?
+        , pViewer: UUID?
+        , pRank: Int?
+        , pOfficerAll: Boolean?
+        , pOfficers: Array<UUID?>?
+        , pMembers: Array<UUID?>?
+        , pReader: Boolean?
+        , pRecused: Array<UUID?>?
+        , pQuery: String?
+        , pPrefix: String?
+        , pRefNorm: String?
+        , pRefTail: String?
+        , pForums: Array<UUID?>?
+        , pForumTypes: Array<UUID?>?
+        , pFrom: LocalDate?
+        , pTo: LocalDate?
+        , pOutcomes: Array<String?>?
+        , pResolutionsOnly: Boolean?
+        , pStates: Array<String?>?
+        , pMemoTypes: Array<UUID?>?
+        , pFlags: Array<String?>?
+        , pToday: LocalDate?
+        , pSort: String?
+        , pAfterDate: LocalDate?
+        , pAfterAt: OffsetDateTime?
+        , pAfterScore: Float?
+        , pAfterPeriod: String?
+        , pAfterSequence: Long?
+        , pAfterId: UUID?
+        , pLimit: Int?
+        , pCap: Int?
+    ): SearchFindDecisions = com.memo.jooq.tables.SearchFindDecisions.SEARCH_FIND_DECISIONS.call(
+        pTenant,
+        pViewer,
+        pRank,
+        pOfficerAll,
+        pOfficers,
+        pMembers,
+        pReader,
+        pRecused,
+        pQuery,
+        pPrefix,
+        pRefNorm,
+        pRefTail,
+        pForums,
+        pForumTypes,
+        pFrom,
+        pTo,
+        pOutcomes,
+        pResolutionsOnly,
+        pStates,
+        pMemoTypes,
+        pFlags,
+        pToday,
+        pSort,
+        pAfterDate,
+        pAfterAt,
+        pAfterScore,
+        pAfterPeriod,
+        pAfterSequence,
+        pAfterId,
+        pLimit,
+        pCap
+    )
+
+    /**
+     * Get <code>memo.search_find_decisions</code> as a table.
+     */
+    fun SEARCH_FIND_DECISIONS(
+          pTenant: Field<UUID?>
+        , pViewer: Field<UUID?>
+        , pRank: Field<Int?>
+        , pOfficerAll: Field<Boolean?>
+        , pOfficers: Field<Array<UUID?>?>
+        , pMembers: Field<Array<UUID?>?>
+        , pReader: Field<Boolean?>
+        , pRecused: Field<Array<UUID?>?>
+        , pQuery: Field<String?>
+        , pPrefix: Field<String?>
+        , pRefNorm: Field<String?>
+        , pRefTail: Field<String?>
+        , pForums: Field<Array<UUID?>?>
+        , pForumTypes: Field<Array<UUID?>?>
+        , pFrom: Field<LocalDate?>
+        , pTo: Field<LocalDate?>
+        , pOutcomes: Field<Array<String?>?>
+        , pResolutionsOnly: Field<Boolean?>
+        , pStates: Field<Array<String?>?>
+        , pMemoTypes: Field<Array<UUID?>?>
+        , pFlags: Field<Array<String?>?>
+        , pToday: Field<LocalDate?>
+        , pSort: Field<String?>
+        , pAfterDate: Field<LocalDate?>
+        , pAfterAt: Field<OffsetDateTime?>
+        , pAfterScore: Field<Float?>
+        , pAfterPeriod: Field<String?>
+        , pAfterSequence: Field<Long?>
+        , pAfterId: Field<UUID?>
+        , pLimit: Field<Int?>
+        , pCap: Field<Int?>
+    ): SearchFindDecisions = com.memo.jooq.tables.SearchFindDecisions.SEARCH_FIND_DECISIONS.call(
+        pTenant,
+        pViewer,
+        pRank,
+        pOfficerAll,
+        pOfficers,
+        pMembers,
+        pReader,
+        pRecused,
+        pQuery,
+        pPrefix,
+        pRefNorm,
+        pRefTail,
+        pForums,
+        pForumTypes,
+        pFrom,
+        pTo,
+        pOutcomes,
+        pResolutionsOnly,
+        pStates,
+        pMemoTypes,
+        pFlags,
+        pToday,
+        pSort,
+        pAfterDate,
+        pAfterAt,
+        pAfterScore,
+        pAfterPeriod,
+        pAfterSequence,
+        pAfterId,
+        pLimit,
+        pCap
     )
 
     /**
@@ -837,6 +1586,11 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
     val WORKFLOW_DOA_VERSION: WorkflowDoaVersion get() = WorkflowDoaVersion.WORKFLOW_DOA_VERSION
 
     /**
+     * The table <code>memo.workflow_holder_sync</code>.
+     */
+    val WORKFLOW_HOLDER_SYNC: WorkflowHolderSync get() = WorkflowHolderSync.WORKFLOW_HOLDER_SYNC
+
+    /**
      * The table <code>memo.workflow_instance</code>.
      */
     val WORKFLOW_INSTANCE: WorkflowInstance get() = WorkflowInstance.WORKFLOW_INSTANCE
@@ -879,6 +1633,17 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
     override fun getCatalog(): Catalog = DefaultCatalog.DEFAULT_CATALOG
 
     override fun getTables(): List<Table<*>> = listOf(
+        ActionsContributor.ACTIONS_CONTRIBUTOR,
+        ActionsCounter.ACTIONS_COUNTER,
+        ActionsDigest.ACTIONS_DIGEST,
+        ActionsDueRequest.ACTIONS_DUE_REQUEST,
+        ActionsEntry.ACTIONS_ENTRY,
+        ActionsItem.ACTIONS_ITEM,
+        ActionsMemo.ACTIONS_MEMO,
+        ActionsReport.ACTIONS_REPORT,
+        ActionsReportHold.ACTIONS_REPORT_HOLD,
+        ActionsReportRow.ACTIONS_REPORT_ROW,
+        ActionsUpdateAsk.ACTIONS_UPDATE_ASK,
         AuditAnchor.AUDIT_ANCHOR,
         AuditChainHead.AUDIT_CHAIN_HEAD,
         AuditEvent.AUDIT_EVENT,
@@ -894,6 +1659,13 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         FilesRendition.FILES_RENDITION,
         FilesTenantKeyset.FILES_TENANT_KEYSET,
         FilesVersion.FILES_VERSION,
+        Forum.FORUM,
+        ForumMember.FORUM_MEMBER,
+        ForumReaderSync.FORUM_READER_SYNC,
+        ForumSubmission.FORUM_SUBMISSION,
+        ForumTermReminder.FORUM_TERM_REMINDER,
+        ForumType.FORUM_TYPE,
+        ForumTypeVersion.FORUM_TYPE_VERSION,
         IdentityActionToken.IDENTITY_ACTION_TOKEN,
         IdentityHttpSession.IDENTITY_HTTP_SESSION,
         IdentityHttpSessionAttributes.IDENTITY_HTTP_SESSION_ATTRIBUTES,
@@ -910,6 +1682,39 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         ImportsRowApproval.IMPORTS_ROW_APPROVAL,
         ImportsRowFile.IMPORTS_ROW_FILE,
         ImportsStaged.IMPORTS_STAGED,
+        Meeting.MEETING,
+        MeetingAgenda.MEETING_AGENDA,
+        MeetingAttendance.MEETING_ATTENDANCE,
+        MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT,
+        MeetingAudience.MEETING_AUDIENCE,
+        MeetingChairComment.MEETING_CHAIR_COMMENT,
+        MeetingConsentRequest.MEETING_CONSENT_REQUEST,
+        MeetingCounter.MEETING_COUNTER,
+        MeetingDeclaration.MEETING_DECLARATION,
+        MeetingDeclarationEvent.MEETING_DECLARATION_EVENT,
+        MeetingDeclarationReminder.MEETING_DECLARATION_REMINDER,
+        MeetingDeclarationReview.MEETING_DECLARATION_REVIEW,
+        MeetingGuest.MEETING_GUEST,
+        MeetingInvitation.MEETING_INVITATION,
+        MeetingInvitationMessage.MEETING_INVITATION_MESSAGE,
+        MeetingInvitee.MEETING_INVITEE,
+        MeetingItem.MEETING_ITEM,
+        MeetingItemAttendee.MEETING_ITEM_ATTENDEE,
+        MeetingItemProgress.MEETING_ITEM_PROGRESS,
+        MeetingPaper.MEETING_PAPER,
+        MeetingPaperOpen.MEETING_PAPER_OPEN,
+        MeetingQuorumChange.MEETING_QUORUM_CHANGE,
+        MeetingQuorumSnapshot.MEETING_QUORUM_SNAPSHOT,
+        MeetingReaderState.MEETING_READER_STATE,
+        MeetingReminder.MEETING_REMINDER,
+        MeetingRevision.MEETING_REVISION,
+        MeetingRevisionItem.MEETING_REVISION_ITEM,
+        MeetingRevisionNotice.MEETING_REVISION_NOTICE,
+        MeetingRevisionPaper.MEETING_REVISION_PAPER,
+        MeetingRevisionSection.MEETING_REVISION_SECTION,
+        MeetingRsvp.MEETING_RSVP,
+        MeetingRsvpEvent.MEETING_RSVP_EVENT,
+        MeetingSection.MEETING_SECTION,
         com.memo.jooq.tables.Memo.MEMO_,
         MemoApproval.MEMO_APPROVAL,
         MemoAttachment.MEMO_ATTACHMENT,
@@ -941,6 +1746,21 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         MemoWatch.MEMO_WATCH,
         MemoWatchEvent.MEMO_WATCH_EVENT,
         MemoWatchSetting.MEMO_WATCH_SETTING,
+        Minutes.MINUTES,
+        MinutesApproval.MINUTES_APPROVAL,
+        MinutesComment.MINUTES_COMMENT,
+        MinutesCommentRequest.MINUTES_COMMENT_REQUEST,
+        MinutesCopy.MINUTES_COPY,
+        MinutesCorrection.MINUTES_CORRECTION,
+        MinutesDecision.MINUTES_DECISION,
+        MinutesDecisionEntry.MINUTES_DECISION_ENTRY,
+        MinutesEvent.MINUTES_EVENT,
+        MinutesExtract.MINUTES_EXTRACT,
+        MinutesItemNote.MINUTES_ITEM_NOTE,
+        MinutesRecord.MINUTES_RECORD,
+        MinutesReminder.MINUTES_REMINDER,
+        MinutesResolution.MINUTES_RESOLUTION,
+        MinutesResolutionCounter.MINUTES_RESOLUTION_COUNTER,
         NotificationItem.NOTIFICATION_ITEM,
         NotificationMailOutbox.NOTIFICATION_MAIL_OUTBOX,
         NotificationPreference.NOTIFICATION_PREFERENCE,
@@ -950,7 +1770,10 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         OrgPosition.ORG_POSITION,
         OrgReportingLine.ORG_REPORTING_LINE,
         OrgUnit.ORG_UNIT,
+        SearchDecisionStats.SEARCH_DECISION_STATS,
+        SearchDecisionUnindexed.SEARCH_DECISION_UNINDEXED,
         SearchFind.SEARCH_FIND,
+        SearchFindDecisions.SEARCH_FIND_DECISIONS,
         SearchSaved.SEARCH_SAVED,
         SearchSnippets.SEARCH_SNIPPETS,
         SearchUnindexed.SEARCH_UNINDEXED,
@@ -967,6 +1790,7 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         WorkflowDefinitionVersion.WORKFLOW_DEFINITION_VERSION,
         WorkflowDoaRule.WORKFLOW_DOA_RULE,
         WorkflowDoaVersion.WORKFLOW_DOA_VERSION,
+        WorkflowHolderSync.WORKFLOW_HOLDER_SYNC,
         WorkflowInstance.WORKFLOW_INSTANCE,
         WorkflowQueue.WORKFLOW_QUEUE,
         WorkflowQueueMember.WORKFLOW_QUEUE_MEMBER,

@@ -23,12 +23,15 @@ import { Route as PlatformEnrolRouteImport } from './routes/platform/enrol'
 import { Route as PlatformLoginRouteImport } from './routes/platform/login'
 import { Route as AuthLoginEnrolMfaRouteImport } from './routes/_auth/login_.enrol-mfa'
 import { Route as ShellSignedInIndexRouteImport } from './routes/_shell/_signedIn/index'
+import { Route as ShellSignedInDecisionsRouteImport } from './routes/_shell/_signedIn/decisions'
+import { Route as ShellSignedInDeclarationsRouteImport } from './routes/_shell/_signedIn/declarations'
 import { Route as ShellSignedInInboxRouteImport } from './routes/_shell/_signedIn/inbox'
 import { Route as ShellSignedInNotificationsRouteImport } from './routes/_shell/_signedIn/notifications'
 import { Route as ShellSignedInOrgRouteImport } from './routes/_shell/_signedIn/org'
 import { Route as ShellSignedInSearchRouteImport } from './routes/_shell/_signedIn/search'
 import { Route as PlatformOperatorIndexRouteImport } from './routes/platform/_operator/index'
 import { Route as PlatformOperatorAuditRouteImport } from './routes/platform/_operator/audit'
+import { Route as ShellSignedInActionsActionIdRouteImport } from './routes/_shell/_signedIn/actions.$actionId'
 import { Route as ShellSignedInAdminIndexRouteImport } from './routes/_shell/_signedIn/admin.index'
 import { Route as ShellSignedInAdminAuditRouteImport } from './routes/_shell/_signedIn/admin.audit'
 import { Route as ShellSignedInAdminBrandingRouteImport } from './routes/_shell/_signedIn/admin.branding'
@@ -40,14 +43,24 @@ import { Route as ShellSignedInAdminMemoNumberingRouteImport } from './routes/_s
 import { Route as ShellSignedInAdminRolesRouteImport } from './routes/_shell/_signedIn/admin.roles'
 import { Route as ShellSignedInAdminSecurityRouteImport } from './routes/_shell/_signedIn/admin.security'
 import { Route as ShellSignedInAdminUsersRouteImport } from './routes/_shell/_signedIn/admin.users'
+import { Route as ShellSignedInAnalyticsIndexRouteImport } from './routes/_shell/_signedIn/analytics.index'
+import { Route as ShellSignedInAnalyticsCommitteesRouteImport } from './routes/_shell/_signedIn/analytics.committees'
+import { Route as ShellSignedInCommitteesIndexRouteImport } from './routes/_shell/_signedIn/committees.index'
+import { Route as ShellSignedInCommitteesForumIdRouteImport } from './routes/_shell/_signedIn/committees.$forumId'
 import { Route as ShellSignedInDashboardsApprovalsRouteImport } from './routes/_shell/_signedIn/dashboards.approvals'
+import { Route as ShellSignedInMeCommitteesRouteImport } from './routes/_shell/_signedIn/me.committees'
+import { Route as ShellSignedInMeMeetingsRouteImport } from './routes/_shell/_signedIn/me.meetings'
 import { Route as ShellSignedInMeNotificationsRouteImport } from './routes/_shell/_signedIn/me.notifications'
 import { Route as ShellSignedInMeSecurityRouteImport } from './routes/_shell/_signedIn/me.security'
+import { Route as ShellSignedInMeetingsMeetingIdRouteImport } from './routes/_shell/_signedIn/meetings.$meetingId'
 import { Route as ShellSignedInMemosMemoIdRouteImport } from './routes/_shell/_signedIn/memos.$memoId'
 import { Route as ShellSignedInMemosNewRouteImport } from './routes/_shell/_signedIn/memos.new'
+import { Route as ShellSignedInResolutionsResolutionIdRouteImport } from './routes/_shell/_signedIn/resolutions.$resolutionId'
 import { Route as ShellSignedInSearchSavedRouteImport } from './routes/_shell/_signedIn/search_.saved'
 import { Route as PlatformOperatorTenantsTenantIdRouteImport } from './routes/platform/_operator/tenants.$tenantId'
 import { Route as PlatformOperatorTenantsNewRouteImport } from './routes/platform/_operator/tenants.new'
+import { Route as ShellSignedInAdminCommitteeTypesIndexRouteImport } from './routes/_shell/_signedIn/admin.committee-types.index'
+import { Route as ShellSignedInAdminCommitteeTypesTypeIdRouteImport } from './routes/_shell/_signedIn/admin.committee-types.$typeId'
 import { Route as ShellSignedInAdminImportsIndexRouteImport } from './routes/_shell/_signedIn/admin.imports.index'
 import { Route as ShellSignedInAdminImportsBatchIdRouteImport } from './routes/_shell/_signedIn/admin.imports.$batchId'
 import { Route as ShellSignedInAdminMemoTypesIndexRouteImport } from './routes/_shell/_signedIn/admin.memo-types.index'
@@ -60,8 +73,19 @@ import { Route as ShellSignedInAdminWorkflowSubstitutionsRouteImport } from './r
 import { Route as ShellSignedInAdminWorkflowTasksRouteImport } from './routes/_shell/_signedIn/admin.workflow.tasks'
 import { Route as ShellSignedInAdminWorkflowsIndexRouteImport } from './routes/_shell/_signedIn/admin.workflows.index'
 import { Route as ShellSignedInAdminWorkflowsKeyRouteImport } from './routes/_shell/_signedIn/admin.workflows.$key'
+import { Route as ShellSignedInAnalyticsCommitteesIndexRouteImport } from './routes/_shell/_signedIn/analytics.committees.index'
+import { Route as ShellSignedInAnalyticsCommitteesForumIdRouteImport } from './routes/_shell/_signedIn/analytics.committees.$forumId'
+import { Route as ShellSignedInMeetingsMeetingIdActionReportRouteImport } from './routes/_shell/_signedIn/meetings.$meetingId_.action-report'
+import { Route as ShellSignedInMeetingsMeetingIdAgendaRouteImport } from './routes/_shell/_signedIn/meetings.$meetingId_.agenda'
+import { Route as ShellSignedInMeetingsMeetingIdMinutesRouteImport } from './routes/_shell/_signedIn/meetings.$meetingId_.minutes'
 import { Route as ShellSignedInMemosMemoIdDocumentRouteImport } from './routes/_shell/_signedIn/memos.$memoId_.document'
 import { Route as ShellSignedInOrgPositionsPositionIdRouteImport } from './routes/_shell/_signedIn/org_.positions.$positionId'
+import { Route as ShellSignedInAnalyticsCommitteesForumIdIndexRouteImport } from './routes/_shell/_signedIn/analytics.committees.$forumId.index'
+import { Route as ShellSignedInAnalyticsCommitteesForumIdAttendanceRouteImport } from './routes/_shell/_signedIn/analytics.committees.$forumId.attendance'
+import { Route as ShellSignedInCommitteesForumIdSubmissionsSubmissionIdRouteImport } from './routes/_shell/_signedIn/committees.$forumId_.submissions.$submissionId'
+import { Route as ShellSignedInMeetingsMeetingIdMinutesEditRouteImport } from './routes/_shell/_signedIn/meetings.$meetingId_.minutes_.edit'
+import { Route as ShellSignedInAnalyticsCommitteesForumIdAttendanceIndexRouteImport } from './routes/_shell/_signedIn/analytics.committees.$forumId.attendance.index'
+import { Route as ShellSignedInAnalyticsCommitteesForumIdAttendanceUserIdRouteImport } from './routes/_shell/_signedIn/analytics.committees.$forumId.attendance.$userId'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
@@ -129,6 +153,17 @@ const ShellSignedInIndexRoute = ShellSignedInIndexRouteImport.update({
   path: '/',
   getParentRoute: () => ShellSignedInRoute,
 } as any)
+const ShellSignedInDecisionsRoute = ShellSignedInDecisionsRouteImport.update({
+  id: '/decisions',
+  path: '/decisions',
+  getParentRoute: () => ShellSignedInRoute,
+} as any)
+const ShellSignedInDeclarationsRoute =
+  ShellSignedInDeclarationsRouteImport.update({
+    id: '/declarations',
+    path: '/declarations',
+    getParentRoute: () => ShellSignedInRoute,
+  } as any)
 const ShellSignedInInboxRoute = ShellSignedInInboxRouteImport.update({
   id: '/inbox',
   path: '/inbox',
@@ -160,6 +195,12 @@ const PlatformOperatorAuditRoute = PlatformOperatorAuditRouteImport.update({
   path: '/audit',
   getParentRoute: () => PlatformOperatorRoute,
 } as any)
+const ShellSignedInActionsActionIdRoute =
+  ShellSignedInActionsActionIdRouteImport.update({
+    id: '/actions/$actionId',
+    path: '/actions/$actionId',
+    getParentRoute: () => ShellSignedInRoute,
+  } as any)
 const ShellSignedInAdminIndexRoute = ShellSignedInAdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
@@ -221,12 +262,47 @@ const ShellSignedInAdminUsersRoute = ShellSignedInAdminUsersRouteImport.update({
   path: '/admin/users',
   getParentRoute: () => ShellSignedInRoute,
 } as any)
+const ShellSignedInAnalyticsIndexRoute =
+  ShellSignedInAnalyticsIndexRouteImport.update({
+    id: '/analytics/',
+    path: '/analytics/',
+    getParentRoute: () => ShellSignedInRoute,
+  } as any)
+const ShellSignedInAnalyticsCommitteesRoute =
+  ShellSignedInAnalyticsCommitteesRouteImport.update({
+    id: '/analytics/committees',
+    path: '/analytics/committees',
+    getParentRoute: () => ShellSignedInRoute,
+  } as any)
+const ShellSignedInCommitteesIndexRoute =
+  ShellSignedInCommitteesIndexRouteImport.update({
+    id: '/committees/',
+    path: '/committees/',
+    getParentRoute: () => ShellSignedInRoute,
+  } as any)
+const ShellSignedInCommitteesForumIdRoute =
+  ShellSignedInCommitteesForumIdRouteImport.update({
+    id: '/committees/$forumId',
+    path: '/committees/$forumId',
+    getParentRoute: () => ShellSignedInRoute,
+  } as any)
 const ShellSignedInDashboardsApprovalsRoute =
   ShellSignedInDashboardsApprovalsRouteImport.update({
     id: '/dashboards/approvals',
     path: '/dashboards/approvals',
     getParentRoute: () => ShellSignedInRoute,
   } as any)
+const ShellSignedInMeCommitteesRoute =
+  ShellSignedInMeCommitteesRouteImport.update({
+    id: '/me/committees',
+    path: '/me/committees',
+    getParentRoute: () => ShellSignedInRoute,
+  } as any)
+const ShellSignedInMeMeetingsRoute = ShellSignedInMeMeetingsRouteImport.update({
+  id: '/me/meetings',
+  path: '/me/meetings',
+  getParentRoute: () => ShellSignedInRoute,
+} as any)
 const ShellSignedInMeNotificationsRoute =
   ShellSignedInMeNotificationsRouteImport.update({
     id: '/me/notifications',
@@ -238,6 +314,12 @@ const ShellSignedInMeSecurityRoute = ShellSignedInMeSecurityRouteImport.update({
   path: '/me/security',
   getParentRoute: () => ShellSignedInRoute,
 } as any)
+const ShellSignedInMeetingsMeetingIdRoute =
+  ShellSignedInMeetingsMeetingIdRouteImport.update({
+    id: '/meetings/$meetingId',
+    path: '/meetings/$meetingId',
+    getParentRoute: () => ShellSignedInRoute,
+  } as any)
 const ShellSignedInMemosMemoIdRoute =
   ShellSignedInMemosMemoIdRouteImport.update({
     id: '/memos/$memoId',
@@ -249,6 +331,12 @@ const ShellSignedInMemosNewRoute = ShellSignedInMemosNewRouteImport.update({
   path: '/memos/new',
   getParentRoute: () => ShellSignedInRoute,
 } as any)
+const ShellSignedInResolutionsResolutionIdRoute =
+  ShellSignedInResolutionsResolutionIdRouteImport.update({
+    id: '/resolutions/$resolutionId',
+    path: '/resolutions/$resolutionId',
+    getParentRoute: () => ShellSignedInRoute,
+  } as any)
 const ShellSignedInSearchSavedRoute =
   ShellSignedInSearchSavedRouteImport.update({
     id: '/search_/saved',
@@ -266,6 +354,18 @@ const PlatformOperatorTenantsNewRoute =
     id: '/tenants/new',
     path: '/tenants/new',
     getParentRoute: () => PlatformOperatorRoute,
+  } as any)
+const ShellSignedInAdminCommitteeTypesIndexRoute =
+  ShellSignedInAdminCommitteeTypesIndexRouteImport.update({
+    id: '/admin/committee-types/',
+    path: '/admin/committee-types/',
+    getParentRoute: () => ShellSignedInRoute,
+  } as any)
+const ShellSignedInAdminCommitteeTypesTypeIdRoute =
+  ShellSignedInAdminCommitteeTypesTypeIdRouteImport.update({
+    id: '/admin/committee-types/$typeId',
+    path: '/admin/committee-types/$typeId',
+    getParentRoute: () => ShellSignedInRoute,
   } as any)
 const ShellSignedInAdminImportsIndexRoute =
   ShellSignedInAdminImportsIndexRouteImport.update({
@@ -339,6 +439,36 @@ const ShellSignedInAdminWorkflowsKeyRoute =
     path: '/admin/workflows/$key',
     getParentRoute: () => ShellSignedInRoute,
   } as any)
+const ShellSignedInAnalyticsCommitteesIndexRoute =
+  ShellSignedInAnalyticsCommitteesIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => ShellSignedInAnalyticsCommitteesRoute,
+  } as any)
+const ShellSignedInAnalyticsCommitteesForumIdRoute =
+  ShellSignedInAnalyticsCommitteesForumIdRouteImport.update({
+    id: '/$forumId',
+    path: '/$forumId',
+    getParentRoute: () => ShellSignedInAnalyticsCommitteesRoute,
+  } as any)
+const ShellSignedInMeetingsMeetingIdActionReportRoute =
+  ShellSignedInMeetingsMeetingIdActionReportRouteImport.update({
+    id: '/meetings/$meetingId_/action-report',
+    path: '/meetings/$meetingId/action-report',
+    getParentRoute: () => ShellSignedInRoute,
+  } as any)
+const ShellSignedInMeetingsMeetingIdAgendaRoute =
+  ShellSignedInMeetingsMeetingIdAgendaRouteImport.update({
+    id: '/meetings/$meetingId_/agenda',
+    path: '/meetings/$meetingId/agenda',
+    getParentRoute: () => ShellSignedInRoute,
+  } as any)
+const ShellSignedInMeetingsMeetingIdMinutesRoute =
+  ShellSignedInMeetingsMeetingIdMinutesRouteImport.update({
+    id: '/meetings/$meetingId_/minutes',
+    path: '/meetings/$meetingId/minutes',
+    getParentRoute: () => ShellSignedInRoute,
+  } as any)
 const ShellSignedInMemosMemoIdDocumentRoute =
   ShellSignedInMemosMemoIdDocumentRouteImport.update({
     id: '/memos/$memoId_/document',
@@ -350,6 +480,44 @@ const ShellSignedInOrgPositionsPositionIdRoute =
     id: '/org_/positions/$positionId',
     path: '/org/positions/$positionId',
     getParentRoute: () => ShellSignedInRoute,
+  } as any)
+const ShellSignedInAnalyticsCommitteesForumIdIndexRoute =
+  ShellSignedInAnalyticsCommitteesForumIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => ShellSignedInAnalyticsCommitteesForumIdRoute,
+  } as any)
+const ShellSignedInAnalyticsCommitteesForumIdAttendanceRoute =
+  ShellSignedInAnalyticsCommitteesForumIdAttendanceRouteImport.update({
+    id: '/attendance',
+    path: '/attendance',
+    getParentRoute: () => ShellSignedInAnalyticsCommitteesForumIdRoute,
+  } as any)
+const ShellSignedInCommitteesForumIdSubmissionsSubmissionIdRoute =
+  ShellSignedInCommitteesForumIdSubmissionsSubmissionIdRouteImport.update({
+    id: '/committees/$forumId_/submissions/$submissionId',
+    path: '/committees/$forumId/submissions/$submissionId',
+    getParentRoute: () => ShellSignedInRoute,
+  } as any)
+const ShellSignedInMeetingsMeetingIdMinutesEditRoute =
+  ShellSignedInMeetingsMeetingIdMinutesEditRouteImport.update({
+    id: '/meetings/$meetingId_/minutes_/edit',
+    path: '/meetings/$meetingId/minutes/edit',
+    getParentRoute: () => ShellSignedInRoute,
+  } as any)
+const ShellSignedInAnalyticsCommitteesForumIdAttendanceIndexRoute =
+  ShellSignedInAnalyticsCommitteesForumIdAttendanceIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () =>
+      ShellSignedInAnalyticsCommitteesForumIdAttendanceRoute,
+  } as any)
+const ShellSignedInAnalyticsCommitteesForumIdAttendanceUserIdRoute =
+  ShellSignedInAnalyticsCommitteesForumIdAttendanceUserIdRouteImport.update({
+    id: '/$userId',
+    path: '/$userId',
+    getParentRoute: () =>
+      ShellSignedInAnalyticsCommitteesForumIdAttendanceRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -363,12 +531,15 @@ export interface FileRoutesByFullPath {
   '/platform/enrol': typeof PlatformEnrolRoute
   '/platform/login': typeof PlatformLoginRoute
   '/login/enrol-mfa': typeof AuthLoginEnrolMfaRoute
+  '/decisions': typeof ShellSignedInDecisionsRoute
+  '/declarations': typeof ShellSignedInDeclarationsRoute
   '/inbox': typeof ShellSignedInInboxRoute
   '/notifications': typeof ShellSignedInNotificationsRoute
   '/org': typeof ShellSignedInOrgRoute
   '/search': typeof ShellSignedInSearchRoute
   '/platform/audit': typeof PlatformOperatorAuditRoute
   '/platform/': typeof PlatformOperatorIndexRoute
+  '/actions/$actionId': typeof ShellSignedInActionsActionIdRoute
   '/admin/audit': typeof ShellSignedInAdminAuditRoute
   '/admin/branding': typeof ShellSignedInAdminBrandingRoute
   '/admin/classifications': typeof ShellSignedInAdminClassificationsRoute
@@ -379,15 +550,24 @@ export interface FileRoutesByFullPath {
   '/admin/roles': typeof ShellSignedInAdminRolesRoute
   '/admin/security': typeof ShellSignedInAdminSecurityRoute
   '/admin/users': typeof ShellSignedInAdminUsersRoute
+  '/analytics/committees': typeof ShellSignedInAnalyticsCommitteesRouteWithChildren
+  '/committees/$forumId': typeof ShellSignedInCommitteesForumIdRoute
   '/dashboards/approvals': typeof ShellSignedInDashboardsApprovalsRoute
+  '/me/committees': typeof ShellSignedInMeCommitteesRoute
+  '/me/meetings': typeof ShellSignedInMeMeetingsRoute
   '/me/notifications': typeof ShellSignedInMeNotificationsRoute
   '/me/security': typeof ShellSignedInMeSecurityRoute
+  '/meetings/$meetingId': typeof ShellSignedInMeetingsMeetingIdRoute
   '/memos/$memoId': typeof ShellSignedInMemosMemoIdRoute
   '/memos/new': typeof ShellSignedInMemosNewRoute
+  '/resolutions/$resolutionId': typeof ShellSignedInResolutionsResolutionIdRoute
   '/search/saved': typeof ShellSignedInSearchSavedRoute
   '/platform/tenants/$tenantId': typeof PlatformOperatorTenantsTenantIdRoute
   '/platform/tenants/new': typeof PlatformOperatorTenantsNewRoute
   '/admin/': typeof ShellSignedInAdminIndexRoute
+  '/analytics/': typeof ShellSignedInAnalyticsIndexRoute
+  '/committees/': typeof ShellSignedInCommitteesIndexRoute
+  '/admin/committee-types/$typeId': typeof ShellSignedInAdminCommitteeTypesTypeIdRoute
   '/admin/imports/$batchId': typeof ShellSignedInAdminImportsBatchIdRoute
   '/admin/memo-types/$typeId': typeof ShellSignedInAdminMemoTypesTypeIdRoute
   '/admin/users/$userId': typeof ShellSignedInAdminUsersUserIdRoute
@@ -397,11 +577,23 @@ export interface FileRoutesByFullPath {
   '/admin/workflow/substitutions': typeof ShellSignedInAdminWorkflowSubstitutionsRoute
   '/admin/workflow/tasks': typeof ShellSignedInAdminWorkflowTasksRoute
   '/admin/workflows/$key': typeof ShellSignedInAdminWorkflowsKeyRoute
+  '/analytics/committees/$forumId': typeof ShellSignedInAnalyticsCommitteesForumIdRouteWithChildren
+  '/meetings/$meetingId/action-report': typeof ShellSignedInMeetingsMeetingIdActionReportRoute
+  '/meetings/$meetingId/agenda': typeof ShellSignedInMeetingsMeetingIdAgendaRoute
+  '/meetings/$meetingId/minutes': typeof ShellSignedInMeetingsMeetingIdMinutesRoute
   '/memos/$memoId/document': typeof ShellSignedInMemosMemoIdDocumentRoute
   '/org/positions/$positionId': typeof ShellSignedInOrgPositionsPositionIdRoute
+  '/admin/committee-types/': typeof ShellSignedInAdminCommitteeTypesIndexRoute
   '/admin/imports/': typeof ShellSignedInAdminImportsIndexRoute
   '/admin/memo-types/': typeof ShellSignedInAdminMemoTypesIndexRoute
   '/admin/workflows/': typeof ShellSignedInAdminWorkflowsIndexRoute
+  '/analytics/committees/': typeof ShellSignedInAnalyticsCommitteesIndexRoute
+  '/analytics/committees/$forumId/attendance': typeof ShellSignedInAnalyticsCommitteesForumIdAttendanceRouteWithChildren
+  '/committees/$forumId/submissions/$submissionId': typeof ShellSignedInCommitteesForumIdSubmissionsSubmissionIdRoute
+  '/meetings/$meetingId/minutes/edit': typeof ShellSignedInMeetingsMeetingIdMinutesEditRoute
+  '/analytics/committees/$forumId/': typeof ShellSignedInAnalyticsCommitteesForumIdIndexRoute
+  '/analytics/committees/$forumId/attendance/$userId': typeof ShellSignedInAnalyticsCommitteesForumIdAttendanceUserIdRoute
+  '/analytics/committees/$forumId/attendance/': typeof ShellSignedInAnalyticsCommitteesForumIdAttendanceIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof ShellSignedInIndexRoute
@@ -414,11 +606,14 @@ export interface FileRoutesByTo {
   '/platform/enrol': typeof PlatformEnrolRoute
   '/platform/login': typeof PlatformLoginRoute
   '/login/enrol-mfa': typeof AuthLoginEnrolMfaRoute
+  '/decisions': typeof ShellSignedInDecisionsRoute
+  '/declarations': typeof ShellSignedInDeclarationsRoute
   '/inbox': typeof ShellSignedInInboxRoute
   '/notifications': typeof ShellSignedInNotificationsRoute
   '/org': typeof ShellSignedInOrgRoute
   '/search': typeof ShellSignedInSearchRoute
   '/platform/audit': typeof PlatformOperatorAuditRoute
+  '/actions/$actionId': typeof ShellSignedInActionsActionIdRoute
   '/admin/audit': typeof ShellSignedInAdminAuditRoute
   '/admin/branding': typeof ShellSignedInAdminBrandingRoute
   '/admin/classifications': typeof ShellSignedInAdminClassificationsRoute
@@ -429,15 +624,23 @@ export interface FileRoutesByTo {
   '/admin/roles': typeof ShellSignedInAdminRolesRoute
   '/admin/security': typeof ShellSignedInAdminSecurityRoute
   '/admin/users': typeof ShellSignedInAdminUsersRoute
+  '/committees/$forumId': typeof ShellSignedInCommitteesForumIdRoute
   '/dashboards/approvals': typeof ShellSignedInDashboardsApprovalsRoute
+  '/me/committees': typeof ShellSignedInMeCommitteesRoute
+  '/me/meetings': typeof ShellSignedInMeMeetingsRoute
   '/me/notifications': typeof ShellSignedInMeNotificationsRoute
   '/me/security': typeof ShellSignedInMeSecurityRoute
+  '/meetings/$meetingId': typeof ShellSignedInMeetingsMeetingIdRoute
   '/memos/$memoId': typeof ShellSignedInMemosMemoIdRoute
   '/memos/new': typeof ShellSignedInMemosNewRoute
+  '/resolutions/$resolutionId': typeof ShellSignedInResolutionsResolutionIdRoute
   '/search/saved': typeof ShellSignedInSearchSavedRoute
   '/platform/tenants/$tenantId': typeof PlatformOperatorTenantsTenantIdRoute
   '/platform/tenants/new': typeof PlatformOperatorTenantsNewRoute
   '/admin': typeof ShellSignedInAdminIndexRoute
+  '/analytics': typeof ShellSignedInAnalyticsIndexRoute
+  '/committees': typeof ShellSignedInCommitteesIndexRoute
+  '/admin/committee-types/$typeId': typeof ShellSignedInAdminCommitteeTypesTypeIdRoute
   '/admin/imports/$batchId': typeof ShellSignedInAdminImportsBatchIdRoute
   '/admin/memo-types/$typeId': typeof ShellSignedInAdminMemoTypesTypeIdRoute
   '/admin/users/$userId': typeof ShellSignedInAdminUsersUserIdRoute
@@ -447,11 +650,21 @@ export interface FileRoutesByTo {
   '/admin/workflow/substitutions': typeof ShellSignedInAdminWorkflowSubstitutionsRoute
   '/admin/workflow/tasks': typeof ShellSignedInAdminWorkflowTasksRoute
   '/admin/workflows/$key': typeof ShellSignedInAdminWorkflowsKeyRoute
+  '/meetings/$meetingId/action-report': typeof ShellSignedInMeetingsMeetingIdActionReportRoute
+  '/meetings/$meetingId/agenda': typeof ShellSignedInMeetingsMeetingIdAgendaRoute
+  '/meetings/$meetingId/minutes': typeof ShellSignedInMeetingsMeetingIdMinutesRoute
   '/memos/$memoId/document': typeof ShellSignedInMemosMemoIdDocumentRoute
   '/org/positions/$positionId': typeof ShellSignedInOrgPositionsPositionIdRoute
+  '/admin/committee-types': typeof ShellSignedInAdminCommitteeTypesIndexRoute
   '/admin/imports': typeof ShellSignedInAdminImportsIndexRoute
   '/admin/memo-types': typeof ShellSignedInAdminMemoTypesIndexRoute
   '/admin/workflows': typeof ShellSignedInAdminWorkflowsIndexRoute
+  '/analytics/committees': typeof ShellSignedInAnalyticsCommitteesIndexRoute
+  '/committees/$forumId/submissions/$submissionId': typeof ShellSignedInCommitteesForumIdSubmissionsSubmissionIdRoute
+  '/meetings/$meetingId/minutes/edit': typeof ShellSignedInMeetingsMeetingIdMinutesEditRoute
+  '/analytics/committees/$forumId': typeof ShellSignedInAnalyticsCommitteesForumIdIndexRoute
+  '/analytics/committees/$forumId/attendance/$userId': typeof ShellSignedInAnalyticsCommitteesForumIdAttendanceUserIdRoute
+  '/analytics/committees/$forumId/attendance': typeof ShellSignedInAnalyticsCommitteesForumIdAttendanceIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -468,6 +681,8 @@ export interface FileRoutesById {
   '/platform/enrol': typeof PlatformEnrolRoute
   '/platform/login': typeof PlatformLoginRoute
   '/_auth/login_/enrol-mfa': typeof AuthLoginEnrolMfaRoute
+  '/_shell/_signedIn/decisions': typeof ShellSignedInDecisionsRoute
+  '/_shell/_signedIn/declarations': typeof ShellSignedInDeclarationsRoute
   '/_shell/_signedIn/inbox': typeof ShellSignedInInboxRoute
   '/_shell/_signedIn/notifications': typeof ShellSignedInNotificationsRoute
   '/_shell/_signedIn/org': typeof ShellSignedInOrgRoute
@@ -475,6 +690,7 @@ export interface FileRoutesById {
   '/platform/_operator/audit': typeof PlatformOperatorAuditRoute
   '/_shell/_signedIn/': typeof ShellSignedInIndexRoute
   '/platform/_operator/': typeof PlatformOperatorIndexRoute
+  '/_shell/_signedIn/actions/$actionId': typeof ShellSignedInActionsActionIdRoute
   '/_shell/_signedIn/admin/audit': typeof ShellSignedInAdminAuditRoute
   '/_shell/_signedIn/admin/branding': typeof ShellSignedInAdminBrandingRoute
   '/_shell/_signedIn/admin/classifications': typeof ShellSignedInAdminClassificationsRoute
@@ -485,15 +701,24 @@ export interface FileRoutesById {
   '/_shell/_signedIn/admin/roles': typeof ShellSignedInAdminRolesRoute
   '/_shell/_signedIn/admin/security': typeof ShellSignedInAdminSecurityRoute
   '/_shell/_signedIn/admin/users': typeof ShellSignedInAdminUsersRoute
+  '/_shell/_signedIn/analytics/committees': typeof ShellSignedInAnalyticsCommitteesRouteWithChildren
+  '/_shell/_signedIn/committees/$forumId': typeof ShellSignedInCommitteesForumIdRoute
   '/_shell/_signedIn/dashboards/approvals': typeof ShellSignedInDashboardsApprovalsRoute
+  '/_shell/_signedIn/me/committees': typeof ShellSignedInMeCommitteesRoute
+  '/_shell/_signedIn/me/meetings': typeof ShellSignedInMeMeetingsRoute
   '/_shell/_signedIn/me/notifications': typeof ShellSignedInMeNotificationsRoute
   '/_shell/_signedIn/me/security': typeof ShellSignedInMeSecurityRoute
+  '/_shell/_signedIn/meetings/$meetingId': typeof ShellSignedInMeetingsMeetingIdRoute
   '/_shell/_signedIn/memos/$memoId': typeof ShellSignedInMemosMemoIdRoute
   '/_shell/_signedIn/memos/new': typeof ShellSignedInMemosNewRoute
+  '/_shell/_signedIn/resolutions/$resolutionId': typeof ShellSignedInResolutionsResolutionIdRoute
   '/_shell/_signedIn/search_/saved': typeof ShellSignedInSearchSavedRoute
   '/platform/_operator/tenants/$tenantId': typeof PlatformOperatorTenantsTenantIdRoute
   '/platform/_operator/tenants/new': typeof PlatformOperatorTenantsNewRoute
   '/_shell/_signedIn/admin/': typeof ShellSignedInAdminIndexRoute
+  '/_shell/_signedIn/analytics/': typeof ShellSignedInAnalyticsIndexRoute
+  '/_shell/_signedIn/committees/': typeof ShellSignedInCommitteesIndexRoute
+  '/_shell/_signedIn/admin/committee-types/$typeId': typeof ShellSignedInAdminCommitteeTypesTypeIdRoute
   '/_shell/_signedIn/admin/imports/$batchId': typeof ShellSignedInAdminImportsBatchIdRoute
   '/_shell/_signedIn/admin/memo-types/$typeId': typeof ShellSignedInAdminMemoTypesTypeIdRoute
   '/_shell/_signedIn/admin/users_/$userId': typeof ShellSignedInAdminUsersUserIdRoute
@@ -503,11 +728,23 @@ export interface FileRoutesById {
   '/_shell/_signedIn/admin/workflow/substitutions': typeof ShellSignedInAdminWorkflowSubstitutionsRoute
   '/_shell/_signedIn/admin/workflow/tasks': typeof ShellSignedInAdminWorkflowTasksRoute
   '/_shell/_signedIn/admin/workflows/$key': typeof ShellSignedInAdminWorkflowsKeyRoute
+  '/_shell/_signedIn/analytics/committees/$forumId': typeof ShellSignedInAnalyticsCommitteesForumIdRouteWithChildren
+  '/_shell/_signedIn/meetings/$meetingId_/action-report': typeof ShellSignedInMeetingsMeetingIdActionReportRoute
+  '/_shell/_signedIn/meetings/$meetingId_/agenda': typeof ShellSignedInMeetingsMeetingIdAgendaRoute
+  '/_shell/_signedIn/meetings/$meetingId_/minutes': typeof ShellSignedInMeetingsMeetingIdMinutesRoute
   '/_shell/_signedIn/memos/$memoId_/document': typeof ShellSignedInMemosMemoIdDocumentRoute
   '/_shell/_signedIn/org_/positions/$positionId': typeof ShellSignedInOrgPositionsPositionIdRoute
+  '/_shell/_signedIn/admin/committee-types/': typeof ShellSignedInAdminCommitteeTypesIndexRoute
   '/_shell/_signedIn/admin/imports/': typeof ShellSignedInAdminImportsIndexRoute
   '/_shell/_signedIn/admin/memo-types/': typeof ShellSignedInAdminMemoTypesIndexRoute
   '/_shell/_signedIn/admin/workflows/': typeof ShellSignedInAdminWorkflowsIndexRoute
+  '/_shell/_signedIn/analytics/committees/': typeof ShellSignedInAnalyticsCommitteesIndexRoute
+  '/_shell/_signedIn/analytics/committees/$forumId/attendance': typeof ShellSignedInAnalyticsCommitteesForumIdAttendanceRouteWithChildren
+  '/_shell/_signedIn/committees/$forumId_/submissions/$submissionId': typeof ShellSignedInCommitteesForumIdSubmissionsSubmissionIdRoute
+  '/_shell/_signedIn/meetings/$meetingId_/minutes_/edit': typeof ShellSignedInMeetingsMeetingIdMinutesEditRoute
+  '/_shell/_signedIn/analytics/committees/$forumId/': typeof ShellSignedInAnalyticsCommitteesForumIdIndexRoute
+  '/_shell/_signedIn/analytics/committees/$forumId/attendance/$userId': typeof ShellSignedInAnalyticsCommitteesForumIdAttendanceUserIdRoute
+  '/_shell/_signedIn/analytics/committees/$forumId/attendance/': typeof ShellSignedInAnalyticsCommitteesForumIdAttendanceIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -522,12 +759,15 @@ export interface FileRouteTypes {
     | '/platform/enrol'
     | '/platform/login'
     | '/login/enrol-mfa'
+    | '/decisions'
+    | '/declarations'
     | '/inbox'
     | '/notifications'
     | '/org'
     | '/search'
     | '/platform/audit'
     | '/platform/'
+    | '/actions/$actionId'
     | '/admin/audit'
     | '/admin/branding'
     | '/admin/classifications'
@@ -538,15 +778,24 @@ export interface FileRouteTypes {
     | '/admin/roles'
     | '/admin/security'
     | '/admin/users'
+    | '/analytics/committees'
+    | '/committees/$forumId'
     | '/dashboards/approvals'
+    | '/me/committees'
+    | '/me/meetings'
     | '/me/notifications'
     | '/me/security'
+    | '/meetings/$meetingId'
     | '/memos/$memoId'
     | '/memos/new'
+    | '/resolutions/$resolutionId'
     | '/search/saved'
     | '/platform/tenants/$tenantId'
     | '/platform/tenants/new'
     | '/admin/'
+    | '/analytics/'
+    | '/committees/'
+    | '/admin/committee-types/$typeId'
     | '/admin/imports/$batchId'
     | '/admin/memo-types/$typeId'
     | '/admin/users/$userId'
@@ -556,11 +805,23 @@ export interface FileRouteTypes {
     | '/admin/workflow/substitutions'
     | '/admin/workflow/tasks'
     | '/admin/workflows/$key'
+    | '/analytics/committees/$forumId'
+    | '/meetings/$meetingId/action-report'
+    | '/meetings/$meetingId/agenda'
+    | '/meetings/$meetingId/minutes'
     | '/memos/$memoId/document'
     | '/org/positions/$positionId'
+    | '/admin/committee-types/'
     | '/admin/imports/'
     | '/admin/memo-types/'
     | '/admin/workflows/'
+    | '/analytics/committees/'
+    | '/analytics/committees/$forumId/attendance'
+    | '/committees/$forumId/submissions/$submissionId'
+    | '/meetings/$meetingId/minutes/edit'
+    | '/analytics/committees/$forumId/'
+    | '/analytics/committees/$forumId/attendance/$userId'
+    | '/analytics/committees/$forumId/attendance/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -573,11 +834,14 @@ export interface FileRouteTypes {
     | '/platform/enrol'
     | '/platform/login'
     | '/login/enrol-mfa'
+    | '/decisions'
+    | '/declarations'
     | '/inbox'
     | '/notifications'
     | '/org'
     | '/search'
     | '/platform/audit'
+    | '/actions/$actionId'
     | '/admin/audit'
     | '/admin/branding'
     | '/admin/classifications'
@@ -588,15 +852,23 @@ export interface FileRouteTypes {
     | '/admin/roles'
     | '/admin/security'
     | '/admin/users'
+    | '/committees/$forumId'
     | '/dashboards/approvals'
+    | '/me/committees'
+    | '/me/meetings'
     | '/me/notifications'
     | '/me/security'
+    | '/meetings/$meetingId'
     | '/memos/$memoId'
     | '/memos/new'
+    | '/resolutions/$resolutionId'
     | '/search/saved'
     | '/platform/tenants/$tenantId'
     | '/platform/tenants/new'
     | '/admin'
+    | '/analytics'
+    | '/committees'
+    | '/admin/committee-types/$typeId'
     | '/admin/imports/$batchId'
     | '/admin/memo-types/$typeId'
     | '/admin/users/$userId'
@@ -606,11 +878,21 @@ export interface FileRouteTypes {
     | '/admin/workflow/substitutions'
     | '/admin/workflow/tasks'
     | '/admin/workflows/$key'
+    | '/meetings/$meetingId/action-report'
+    | '/meetings/$meetingId/agenda'
+    | '/meetings/$meetingId/minutes'
     | '/memos/$memoId/document'
     | '/org/positions/$positionId'
+    | '/admin/committee-types'
     | '/admin/imports'
     | '/admin/memo-types'
     | '/admin/workflows'
+    | '/analytics/committees'
+    | '/committees/$forumId/submissions/$submissionId'
+    | '/meetings/$meetingId/minutes/edit'
+    | '/analytics/committees/$forumId'
+    | '/analytics/committees/$forumId/attendance/$userId'
+    | '/analytics/committees/$forumId/attendance'
   id:
     | '__root__'
     | '/_auth'
@@ -626,6 +908,8 @@ export interface FileRouteTypes {
     | '/platform/enrol'
     | '/platform/login'
     | '/_auth/login_/enrol-mfa'
+    | '/_shell/_signedIn/decisions'
+    | '/_shell/_signedIn/declarations'
     | '/_shell/_signedIn/inbox'
     | '/_shell/_signedIn/notifications'
     | '/_shell/_signedIn/org'
@@ -633,6 +917,7 @@ export interface FileRouteTypes {
     | '/platform/_operator/audit'
     | '/_shell/_signedIn/'
     | '/platform/_operator/'
+    | '/_shell/_signedIn/actions/$actionId'
     | '/_shell/_signedIn/admin/audit'
     | '/_shell/_signedIn/admin/branding'
     | '/_shell/_signedIn/admin/classifications'
@@ -643,15 +928,24 @@ export interface FileRouteTypes {
     | '/_shell/_signedIn/admin/roles'
     | '/_shell/_signedIn/admin/security'
     | '/_shell/_signedIn/admin/users'
+    | '/_shell/_signedIn/analytics/committees'
+    | '/_shell/_signedIn/committees/$forumId'
     | '/_shell/_signedIn/dashboards/approvals'
+    | '/_shell/_signedIn/me/committees'
+    | '/_shell/_signedIn/me/meetings'
     | '/_shell/_signedIn/me/notifications'
     | '/_shell/_signedIn/me/security'
+    | '/_shell/_signedIn/meetings/$meetingId'
     | '/_shell/_signedIn/memos/$memoId'
     | '/_shell/_signedIn/memos/new'
+    | '/_shell/_signedIn/resolutions/$resolutionId'
     | '/_shell/_signedIn/search_/saved'
     | '/platform/_operator/tenants/$tenantId'
     | '/platform/_operator/tenants/new'
     | '/_shell/_signedIn/admin/'
+    | '/_shell/_signedIn/analytics/'
+    | '/_shell/_signedIn/committees/'
+    | '/_shell/_signedIn/admin/committee-types/$typeId'
     | '/_shell/_signedIn/admin/imports/$batchId'
     | '/_shell/_signedIn/admin/memo-types/$typeId'
     | '/_shell/_signedIn/admin/users_/$userId'
@@ -661,11 +955,23 @@ export interface FileRouteTypes {
     | '/_shell/_signedIn/admin/workflow/substitutions'
     | '/_shell/_signedIn/admin/workflow/tasks'
     | '/_shell/_signedIn/admin/workflows/$key'
+    | '/_shell/_signedIn/analytics/committees/$forumId'
+    | '/_shell/_signedIn/meetings/$meetingId_/action-report'
+    | '/_shell/_signedIn/meetings/$meetingId_/agenda'
+    | '/_shell/_signedIn/meetings/$meetingId_/minutes'
     | '/_shell/_signedIn/memos/$memoId_/document'
     | '/_shell/_signedIn/org_/positions/$positionId'
+    | '/_shell/_signedIn/admin/committee-types/'
     | '/_shell/_signedIn/admin/imports/'
     | '/_shell/_signedIn/admin/memo-types/'
     | '/_shell/_signedIn/admin/workflows/'
+    | '/_shell/_signedIn/analytics/committees/'
+    | '/_shell/_signedIn/analytics/committees/$forumId/attendance'
+    | '/_shell/_signedIn/committees/$forumId_/submissions/$submissionId'
+    | '/_shell/_signedIn/meetings/$meetingId_/minutes_/edit'
+    | '/_shell/_signedIn/analytics/committees/$forumId/'
+    | '/_shell/_signedIn/analytics/committees/$forumId/attendance/$userId'
+    | '/_shell/_signedIn/analytics/committees/$forumId/attendance/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -774,6 +1080,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellSignedInIndexRouteImport
       parentRoute: typeof ShellSignedInRoute
     }
+    '/_shell/_signedIn/decisions': {
+      id: '/_shell/_signedIn/decisions'
+      path: '/decisions'
+      fullPath: '/decisions'
+      preLoaderRoute: typeof ShellSignedInDecisionsRouteImport
+      parentRoute: typeof ShellSignedInRoute
+    }
+    '/_shell/_signedIn/declarations': {
+      id: '/_shell/_signedIn/declarations'
+      path: '/declarations'
+      fullPath: '/declarations'
+      preLoaderRoute: typeof ShellSignedInDeclarationsRouteImport
+      parentRoute: typeof ShellSignedInRoute
+    }
     '/_shell/_signedIn/inbox': {
       id: '/_shell/_signedIn/inbox'
       path: '/inbox'
@@ -815,6 +1135,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/platform/audit'
       preLoaderRoute: typeof PlatformOperatorAuditRouteImport
       parentRoute: typeof PlatformOperatorRoute
+    }
+    '/_shell/_signedIn/actions/$actionId': {
+      id: '/_shell/_signedIn/actions/$actionId'
+      path: '/actions/$actionId'
+      fullPath: '/actions/$actionId'
+      preLoaderRoute: typeof ShellSignedInActionsActionIdRouteImport
+      parentRoute: typeof ShellSignedInRoute
     }
     '/_shell/_signedIn/admin/': {
       id: '/_shell/_signedIn/admin/'
@@ -893,11 +1220,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellSignedInAdminUsersRouteImport
       parentRoute: typeof ShellSignedInRoute
     }
+    '/_shell/_signedIn/analytics/': {
+      id: '/_shell/_signedIn/analytics/'
+      path: '/analytics'
+      fullPath: '/analytics/'
+      preLoaderRoute: typeof ShellSignedInAnalyticsIndexRouteImport
+      parentRoute: typeof ShellSignedInRoute
+    }
+    '/_shell/_signedIn/analytics/committees': {
+      id: '/_shell/_signedIn/analytics/committees'
+      path: '/analytics/committees'
+      fullPath: '/analytics/committees'
+      preLoaderRoute: typeof ShellSignedInAnalyticsCommitteesRouteImport
+      parentRoute: typeof ShellSignedInRoute
+    }
+    '/_shell/_signedIn/committees/': {
+      id: '/_shell/_signedIn/committees/'
+      path: '/committees'
+      fullPath: '/committees/'
+      preLoaderRoute: typeof ShellSignedInCommitteesIndexRouteImport
+      parentRoute: typeof ShellSignedInRoute
+    }
+    '/_shell/_signedIn/committees/$forumId': {
+      id: '/_shell/_signedIn/committees/$forumId'
+      path: '/committees/$forumId'
+      fullPath: '/committees/$forumId'
+      preLoaderRoute: typeof ShellSignedInCommitteesForumIdRouteImport
+      parentRoute: typeof ShellSignedInRoute
+    }
     '/_shell/_signedIn/dashboards/approvals': {
       id: '/_shell/_signedIn/dashboards/approvals'
       path: '/dashboards/approvals'
       fullPath: '/dashboards/approvals'
       preLoaderRoute: typeof ShellSignedInDashboardsApprovalsRouteImport
+      parentRoute: typeof ShellSignedInRoute
+    }
+    '/_shell/_signedIn/me/committees': {
+      id: '/_shell/_signedIn/me/committees'
+      path: '/me/committees'
+      fullPath: '/me/committees'
+      preLoaderRoute: typeof ShellSignedInMeCommitteesRouteImport
+      parentRoute: typeof ShellSignedInRoute
+    }
+    '/_shell/_signedIn/me/meetings': {
+      id: '/_shell/_signedIn/me/meetings'
+      path: '/me/meetings'
+      fullPath: '/me/meetings'
+      preLoaderRoute: typeof ShellSignedInMeMeetingsRouteImport
       parentRoute: typeof ShellSignedInRoute
     }
     '/_shell/_signedIn/me/notifications': {
@@ -914,6 +1283,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellSignedInMeSecurityRouteImport
       parentRoute: typeof ShellSignedInRoute
     }
+    '/_shell/_signedIn/meetings/$meetingId': {
+      id: '/_shell/_signedIn/meetings/$meetingId'
+      path: '/meetings/$meetingId'
+      fullPath: '/meetings/$meetingId'
+      preLoaderRoute: typeof ShellSignedInMeetingsMeetingIdRouteImport
+      parentRoute: typeof ShellSignedInRoute
+    }
     '/_shell/_signedIn/memos/$memoId': {
       id: '/_shell/_signedIn/memos/$memoId'
       path: '/memos/$memoId'
@@ -926,6 +1302,13 @@ declare module '@tanstack/react-router' {
       path: '/memos/new'
       fullPath: '/memos/new'
       preLoaderRoute: typeof ShellSignedInMemosNewRouteImport
+      parentRoute: typeof ShellSignedInRoute
+    }
+    '/_shell/_signedIn/resolutions/$resolutionId': {
+      id: '/_shell/_signedIn/resolutions/$resolutionId'
+      path: '/resolutions/$resolutionId'
+      fullPath: '/resolutions/$resolutionId'
+      preLoaderRoute: typeof ShellSignedInResolutionsResolutionIdRouteImport
       parentRoute: typeof ShellSignedInRoute
     }
     '/_shell/_signedIn/search_/saved': {
@@ -948,6 +1331,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/platform/tenants/new'
       preLoaderRoute: typeof PlatformOperatorTenantsNewRouteImport
       parentRoute: typeof PlatformOperatorRoute
+    }
+    '/_shell/_signedIn/admin/committee-types/': {
+      id: '/_shell/_signedIn/admin/committee-types/'
+      path: '/admin/committee-types'
+      fullPath: '/admin/committee-types/'
+      preLoaderRoute: typeof ShellSignedInAdminCommitteeTypesIndexRouteImport
+      parentRoute: typeof ShellSignedInRoute
+    }
+    '/_shell/_signedIn/admin/committee-types/$typeId': {
+      id: '/_shell/_signedIn/admin/committee-types/$typeId'
+      path: '/admin/committee-types/$typeId'
+      fullPath: '/admin/committee-types/$typeId'
+      preLoaderRoute: typeof ShellSignedInAdminCommitteeTypesTypeIdRouteImport
+      parentRoute: typeof ShellSignedInRoute
     }
     '/_shell/_signedIn/admin/imports/': {
       id: '/_shell/_signedIn/admin/imports/'
@@ -1033,6 +1430,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellSignedInAdminWorkflowsKeyRouteImport
       parentRoute: typeof ShellSignedInRoute
     }
+    '/_shell/_signedIn/analytics/committees/': {
+      id: '/_shell/_signedIn/analytics/committees/'
+      path: '/'
+      fullPath: '/analytics/committees/'
+      preLoaderRoute: typeof ShellSignedInAnalyticsCommitteesIndexRouteImport
+      parentRoute: typeof ShellSignedInAnalyticsCommitteesRoute
+    }
+    '/_shell/_signedIn/analytics/committees/$forumId': {
+      id: '/_shell/_signedIn/analytics/committees/$forumId'
+      path: '/$forumId'
+      fullPath: '/analytics/committees/$forumId'
+      preLoaderRoute: typeof ShellSignedInAnalyticsCommitteesForumIdRouteImport
+      parentRoute: typeof ShellSignedInAnalyticsCommitteesRoute
+    }
+    '/_shell/_signedIn/meetings/$meetingId_/action-report': {
+      id: '/_shell/_signedIn/meetings/$meetingId_/action-report'
+      path: '/meetings/$meetingId/action-report'
+      fullPath: '/meetings/$meetingId/action-report'
+      preLoaderRoute: typeof ShellSignedInMeetingsMeetingIdActionReportRouteImport
+      parentRoute: typeof ShellSignedInRoute
+    }
+    '/_shell/_signedIn/meetings/$meetingId_/agenda': {
+      id: '/_shell/_signedIn/meetings/$meetingId_/agenda'
+      path: '/meetings/$meetingId/agenda'
+      fullPath: '/meetings/$meetingId/agenda'
+      preLoaderRoute: typeof ShellSignedInMeetingsMeetingIdAgendaRouteImport
+      parentRoute: typeof ShellSignedInRoute
+    }
+    '/_shell/_signedIn/meetings/$meetingId_/minutes': {
+      id: '/_shell/_signedIn/meetings/$meetingId_/minutes'
+      path: '/meetings/$meetingId/minutes'
+      fullPath: '/meetings/$meetingId/minutes'
+      preLoaderRoute: typeof ShellSignedInMeetingsMeetingIdMinutesRouteImport
+      parentRoute: typeof ShellSignedInRoute
+    }
     '/_shell/_signedIn/memos/$memoId_/document': {
       id: '/_shell/_signedIn/memos/$memoId_/document'
       path: '/memos/$memoId/document'
@@ -1046,6 +1478,48 @@ declare module '@tanstack/react-router' {
       fullPath: '/org/positions/$positionId'
       preLoaderRoute: typeof ShellSignedInOrgPositionsPositionIdRouteImport
       parentRoute: typeof ShellSignedInRoute
+    }
+    '/_shell/_signedIn/analytics/committees/$forumId/': {
+      id: '/_shell/_signedIn/analytics/committees/$forumId/'
+      path: '/'
+      fullPath: '/analytics/committees/$forumId/'
+      preLoaderRoute: typeof ShellSignedInAnalyticsCommitteesForumIdIndexRouteImport
+      parentRoute: typeof ShellSignedInAnalyticsCommitteesForumIdRoute
+    }
+    '/_shell/_signedIn/analytics/committees/$forumId/attendance': {
+      id: '/_shell/_signedIn/analytics/committees/$forumId/attendance'
+      path: '/attendance'
+      fullPath: '/analytics/committees/$forumId/attendance'
+      preLoaderRoute: typeof ShellSignedInAnalyticsCommitteesForumIdAttendanceRouteImport
+      parentRoute: typeof ShellSignedInAnalyticsCommitteesForumIdRoute
+    }
+    '/_shell/_signedIn/committees/$forumId_/submissions/$submissionId': {
+      id: '/_shell/_signedIn/committees/$forumId_/submissions/$submissionId'
+      path: '/committees/$forumId/submissions/$submissionId'
+      fullPath: '/committees/$forumId/submissions/$submissionId'
+      preLoaderRoute: typeof ShellSignedInCommitteesForumIdSubmissionsSubmissionIdRouteImport
+      parentRoute: typeof ShellSignedInRoute
+    }
+    '/_shell/_signedIn/meetings/$meetingId_/minutes_/edit': {
+      id: '/_shell/_signedIn/meetings/$meetingId_/minutes_/edit'
+      path: '/meetings/$meetingId/minutes/edit'
+      fullPath: '/meetings/$meetingId/minutes/edit'
+      preLoaderRoute: typeof ShellSignedInMeetingsMeetingIdMinutesEditRouteImport
+      parentRoute: typeof ShellSignedInRoute
+    }
+    '/_shell/_signedIn/analytics/committees/$forumId/attendance/': {
+      id: '/_shell/_signedIn/analytics/committees/$forumId/attendance/'
+      path: '/'
+      fullPath: '/analytics/committees/$forumId/attendance/'
+      preLoaderRoute: typeof ShellSignedInAnalyticsCommitteesForumIdAttendanceIndexRouteImport
+      parentRoute: typeof ShellSignedInAnalyticsCommitteesForumIdAttendanceRoute
+    }
+    '/_shell/_signedIn/analytics/committees/$forumId/attendance/$userId': {
+      id: '/_shell/_signedIn/analytics/committees/$forumId/attendance/$userId'
+      path: '/$userId'
+      fullPath: '/analytics/committees/$forumId/attendance/$userId'
+      preLoaderRoute: typeof ShellSignedInAnalyticsCommitteesForumIdAttendanceUserIdRouteImport
+      parentRoute: typeof ShellSignedInAnalyticsCommitteesForumIdAttendanceRoute
     }
   }
 }
@@ -1066,12 +1540,69 @@ const AuthRouteChildren: AuthRouteChildren = {
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
+interface ShellSignedInAnalyticsCommitteesForumIdAttendanceRouteChildren {
+  ShellSignedInAnalyticsCommitteesForumIdAttendanceUserIdRoute: typeof ShellSignedInAnalyticsCommitteesForumIdAttendanceUserIdRoute
+  ShellSignedInAnalyticsCommitteesForumIdAttendanceIndexRoute: typeof ShellSignedInAnalyticsCommitteesForumIdAttendanceIndexRoute
+}
+
+const ShellSignedInAnalyticsCommitteesForumIdAttendanceRouteChildren: ShellSignedInAnalyticsCommitteesForumIdAttendanceRouteChildren =
+  {
+    ShellSignedInAnalyticsCommitteesForumIdAttendanceUserIdRoute:
+      ShellSignedInAnalyticsCommitteesForumIdAttendanceUserIdRoute,
+    ShellSignedInAnalyticsCommitteesForumIdAttendanceIndexRoute:
+      ShellSignedInAnalyticsCommitteesForumIdAttendanceIndexRoute,
+  }
+
+const ShellSignedInAnalyticsCommitteesForumIdAttendanceRouteWithChildren =
+  ShellSignedInAnalyticsCommitteesForumIdAttendanceRoute._addFileChildren(
+    ShellSignedInAnalyticsCommitteesForumIdAttendanceRouteChildren,
+  )
+
+interface ShellSignedInAnalyticsCommitteesForumIdRouteChildren {
+  ShellSignedInAnalyticsCommitteesForumIdAttendanceRoute: typeof ShellSignedInAnalyticsCommitteesForumIdAttendanceRouteWithChildren
+  ShellSignedInAnalyticsCommitteesForumIdIndexRoute: typeof ShellSignedInAnalyticsCommitteesForumIdIndexRoute
+}
+
+const ShellSignedInAnalyticsCommitteesForumIdRouteChildren: ShellSignedInAnalyticsCommitteesForumIdRouteChildren =
+  {
+    ShellSignedInAnalyticsCommitteesForumIdAttendanceRoute:
+      ShellSignedInAnalyticsCommitteesForumIdAttendanceRouteWithChildren,
+    ShellSignedInAnalyticsCommitteesForumIdIndexRoute:
+      ShellSignedInAnalyticsCommitteesForumIdIndexRoute,
+  }
+
+const ShellSignedInAnalyticsCommitteesForumIdRouteWithChildren =
+  ShellSignedInAnalyticsCommitteesForumIdRoute._addFileChildren(
+    ShellSignedInAnalyticsCommitteesForumIdRouteChildren,
+  )
+
+interface ShellSignedInAnalyticsCommitteesRouteChildren {
+  ShellSignedInAnalyticsCommitteesForumIdRoute: typeof ShellSignedInAnalyticsCommitteesForumIdRouteWithChildren
+  ShellSignedInAnalyticsCommitteesIndexRoute: typeof ShellSignedInAnalyticsCommitteesIndexRoute
+}
+
+const ShellSignedInAnalyticsCommitteesRouteChildren: ShellSignedInAnalyticsCommitteesRouteChildren =
+  {
+    ShellSignedInAnalyticsCommitteesForumIdRoute:
+      ShellSignedInAnalyticsCommitteesForumIdRouteWithChildren,
+    ShellSignedInAnalyticsCommitteesIndexRoute:
+      ShellSignedInAnalyticsCommitteesIndexRoute,
+  }
+
+const ShellSignedInAnalyticsCommitteesRouteWithChildren =
+  ShellSignedInAnalyticsCommitteesRoute._addFileChildren(
+    ShellSignedInAnalyticsCommitteesRouteChildren,
+  )
+
 interface ShellSignedInRouteChildren {
+  ShellSignedInDecisionsRoute: typeof ShellSignedInDecisionsRoute
+  ShellSignedInDeclarationsRoute: typeof ShellSignedInDeclarationsRoute
   ShellSignedInInboxRoute: typeof ShellSignedInInboxRoute
   ShellSignedInNotificationsRoute: typeof ShellSignedInNotificationsRoute
   ShellSignedInOrgRoute: typeof ShellSignedInOrgRoute
   ShellSignedInSearchRoute: typeof ShellSignedInSearchRoute
   ShellSignedInIndexRoute: typeof ShellSignedInIndexRoute
+  ShellSignedInActionsActionIdRoute: typeof ShellSignedInActionsActionIdRoute
   ShellSignedInAdminAuditRoute: typeof ShellSignedInAdminAuditRoute
   ShellSignedInAdminBrandingRoute: typeof ShellSignedInAdminBrandingRoute
   ShellSignedInAdminClassificationsRoute: typeof ShellSignedInAdminClassificationsRoute
@@ -1082,13 +1613,22 @@ interface ShellSignedInRouteChildren {
   ShellSignedInAdminRolesRoute: typeof ShellSignedInAdminRolesRoute
   ShellSignedInAdminSecurityRoute: typeof ShellSignedInAdminSecurityRoute
   ShellSignedInAdminUsersRoute: typeof ShellSignedInAdminUsersRoute
+  ShellSignedInAnalyticsCommitteesRoute: typeof ShellSignedInAnalyticsCommitteesRouteWithChildren
+  ShellSignedInCommitteesForumIdRoute: typeof ShellSignedInCommitteesForumIdRoute
   ShellSignedInDashboardsApprovalsRoute: typeof ShellSignedInDashboardsApprovalsRoute
+  ShellSignedInMeCommitteesRoute: typeof ShellSignedInMeCommitteesRoute
+  ShellSignedInMeMeetingsRoute: typeof ShellSignedInMeMeetingsRoute
   ShellSignedInMeNotificationsRoute: typeof ShellSignedInMeNotificationsRoute
   ShellSignedInMeSecurityRoute: typeof ShellSignedInMeSecurityRoute
+  ShellSignedInMeetingsMeetingIdRoute: typeof ShellSignedInMeetingsMeetingIdRoute
   ShellSignedInMemosMemoIdRoute: typeof ShellSignedInMemosMemoIdRoute
   ShellSignedInMemosNewRoute: typeof ShellSignedInMemosNewRoute
+  ShellSignedInResolutionsResolutionIdRoute: typeof ShellSignedInResolutionsResolutionIdRoute
   ShellSignedInSearchSavedRoute: typeof ShellSignedInSearchSavedRoute
   ShellSignedInAdminIndexRoute: typeof ShellSignedInAdminIndexRoute
+  ShellSignedInAnalyticsIndexRoute: typeof ShellSignedInAnalyticsIndexRoute
+  ShellSignedInCommitteesIndexRoute: typeof ShellSignedInCommitteesIndexRoute
+  ShellSignedInAdminCommitteeTypesTypeIdRoute: typeof ShellSignedInAdminCommitteeTypesTypeIdRoute
   ShellSignedInAdminImportsBatchIdRoute: typeof ShellSignedInAdminImportsBatchIdRoute
   ShellSignedInAdminMemoTypesTypeIdRoute: typeof ShellSignedInAdminMemoTypesTypeIdRoute
   ShellSignedInAdminUsersUserIdRoute: typeof ShellSignedInAdminUsersUserIdRoute
@@ -1098,19 +1638,28 @@ interface ShellSignedInRouteChildren {
   ShellSignedInAdminWorkflowSubstitutionsRoute: typeof ShellSignedInAdminWorkflowSubstitutionsRoute
   ShellSignedInAdminWorkflowTasksRoute: typeof ShellSignedInAdminWorkflowTasksRoute
   ShellSignedInAdminWorkflowsKeyRoute: typeof ShellSignedInAdminWorkflowsKeyRoute
+  ShellSignedInMeetingsMeetingIdActionReportRoute: typeof ShellSignedInMeetingsMeetingIdActionReportRoute
+  ShellSignedInMeetingsMeetingIdAgendaRoute: typeof ShellSignedInMeetingsMeetingIdAgendaRoute
+  ShellSignedInMeetingsMeetingIdMinutesRoute: typeof ShellSignedInMeetingsMeetingIdMinutesRoute
   ShellSignedInMemosMemoIdDocumentRoute: typeof ShellSignedInMemosMemoIdDocumentRoute
   ShellSignedInOrgPositionsPositionIdRoute: typeof ShellSignedInOrgPositionsPositionIdRoute
+  ShellSignedInAdminCommitteeTypesIndexRoute: typeof ShellSignedInAdminCommitteeTypesIndexRoute
   ShellSignedInAdminImportsIndexRoute: typeof ShellSignedInAdminImportsIndexRoute
   ShellSignedInAdminMemoTypesIndexRoute: typeof ShellSignedInAdminMemoTypesIndexRoute
   ShellSignedInAdminWorkflowsIndexRoute: typeof ShellSignedInAdminWorkflowsIndexRoute
+  ShellSignedInCommitteesForumIdSubmissionsSubmissionIdRoute: typeof ShellSignedInCommitteesForumIdSubmissionsSubmissionIdRoute
+  ShellSignedInMeetingsMeetingIdMinutesEditRoute: typeof ShellSignedInMeetingsMeetingIdMinutesEditRoute
 }
 
 const ShellSignedInRouteChildren: ShellSignedInRouteChildren = {
+  ShellSignedInDecisionsRoute: ShellSignedInDecisionsRoute,
+  ShellSignedInDeclarationsRoute: ShellSignedInDeclarationsRoute,
   ShellSignedInInboxRoute: ShellSignedInInboxRoute,
   ShellSignedInNotificationsRoute: ShellSignedInNotificationsRoute,
   ShellSignedInOrgRoute: ShellSignedInOrgRoute,
   ShellSignedInSearchRoute: ShellSignedInSearchRoute,
   ShellSignedInIndexRoute: ShellSignedInIndexRoute,
+  ShellSignedInActionsActionIdRoute: ShellSignedInActionsActionIdRoute,
   ShellSignedInAdminAuditRoute: ShellSignedInAdminAuditRoute,
   ShellSignedInAdminBrandingRoute: ShellSignedInAdminBrandingRoute,
   ShellSignedInAdminClassificationsRoute:
@@ -1123,13 +1672,25 @@ const ShellSignedInRouteChildren: ShellSignedInRouteChildren = {
   ShellSignedInAdminRolesRoute: ShellSignedInAdminRolesRoute,
   ShellSignedInAdminSecurityRoute: ShellSignedInAdminSecurityRoute,
   ShellSignedInAdminUsersRoute: ShellSignedInAdminUsersRoute,
+  ShellSignedInAnalyticsCommitteesRoute:
+    ShellSignedInAnalyticsCommitteesRouteWithChildren,
+  ShellSignedInCommitteesForumIdRoute: ShellSignedInCommitteesForumIdRoute,
   ShellSignedInDashboardsApprovalsRoute: ShellSignedInDashboardsApprovalsRoute,
+  ShellSignedInMeCommitteesRoute: ShellSignedInMeCommitteesRoute,
+  ShellSignedInMeMeetingsRoute: ShellSignedInMeMeetingsRoute,
   ShellSignedInMeNotificationsRoute: ShellSignedInMeNotificationsRoute,
   ShellSignedInMeSecurityRoute: ShellSignedInMeSecurityRoute,
+  ShellSignedInMeetingsMeetingIdRoute: ShellSignedInMeetingsMeetingIdRoute,
   ShellSignedInMemosMemoIdRoute: ShellSignedInMemosMemoIdRoute,
   ShellSignedInMemosNewRoute: ShellSignedInMemosNewRoute,
+  ShellSignedInResolutionsResolutionIdRoute:
+    ShellSignedInResolutionsResolutionIdRoute,
   ShellSignedInSearchSavedRoute: ShellSignedInSearchSavedRoute,
   ShellSignedInAdminIndexRoute: ShellSignedInAdminIndexRoute,
+  ShellSignedInAnalyticsIndexRoute: ShellSignedInAnalyticsIndexRoute,
+  ShellSignedInCommitteesIndexRoute: ShellSignedInCommitteesIndexRoute,
+  ShellSignedInAdminCommitteeTypesTypeIdRoute:
+    ShellSignedInAdminCommitteeTypesTypeIdRoute,
   ShellSignedInAdminImportsBatchIdRoute: ShellSignedInAdminImportsBatchIdRoute,
   ShellSignedInAdminMemoTypesTypeIdRoute:
     ShellSignedInAdminMemoTypesTypeIdRoute,
@@ -1142,12 +1703,24 @@ const ShellSignedInRouteChildren: ShellSignedInRouteChildren = {
     ShellSignedInAdminWorkflowSubstitutionsRoute,
   ShellSignedInAdminWorkflowTasksRoute: ShellSignedInAdminWorkflowTasksRoute,
   ShellSignedInAdminWorkflowsKeyRoute: ShellSignedInAdminWorkflowsKeyRoute,
+  ShellSignedInMeetingsMeetingIdActionReportRoute:
+    ShellSignedInMeetingsMeetingIdActionReportRoute,
+  ShellSignedInMeetingsMeetingIdAgendaRoute:
+    ShellSignedInMeetingsMeetingIdAgendaRoute,
+  ShellSignedInMeetingsMeetingIdMinutesRoute:
+    ShellSignedInMeetingsMeetingIdMinutesRoute,
   ShellSignedInMemosMemoIdDocumentRoute: ShellSignedInMemosMemoIdDocumentRoute,
   ShellSignedInOrgPositionsPositionIdRoute:
     ShellSignedInOrgPositionsPositionIdRoute,
+  ShellSignedInAdminCommitteeTypesIndexRoute:
+    ShellSignedInAdminCommitteeTypesIndexRoute,
   ShellSignedInAdminImportsIndexRoute: ShellSignedInAdminImportsIndexRoute,
   ShellSignedInAdminMemoTypesIndexRoute: ShellSignedInAdminMemoTypesIndexRoute,
   ShellSignedInAdminWorkflowsIndexRoute: ShellSignedInAdminWorkflowsIndexRoute,
+  ShellSignedInCommitteesForumIdSubmissionsSubmissionIdRoute:
+    ShellSignedInCommitteesForumIdSubmissionsSubmissionIdRoute,
+  ShellSignedInMeetingsMeetingIdMinutesEditRoute:
+    ShellSignedInMeetingsMeetingIdMinutesEditRoute,
 }
 
 const ShellSignedInRouteWithChildren = ShellSignedInRoute._addFileChildren(

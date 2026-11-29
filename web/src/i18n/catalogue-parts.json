@@ -12,6 +12,70 @@
     "routes": ["/admin/memo-types", "/admin/memo-numbering"],
     "prefixes": ["memoTypes", "memoNumbering"]
   },
+  "forumAdmin": {
+    "$comment": "Also on the committee pages, which read a type's quorum sentence, outcome meanings and term words.",
+    "routes": ["/admin/committee-types", "/committees"],
+    "prefixes": ["forumTypes"]
+  },
+  "forums": {
+    "routes": ["/committees", "/me/committees"],
+    "prefixes": ["forums"]
+  },
+  "papers": {
+    "$comment": "A paper sent to a committee (Phase 4 E02 T4): its status and timeline, on the committee pages and on the memo page.",
+    "routes": ["/committees", "/memos"],
+    "prefixes": ["papers"]
+  },
+  "meetings": {
+    "$comment": "Meetings (Phase 4 E03 T6): the committee page's Meetings tab, a meeting's page, My meetings, and the My meetings card on the home page and the next meeting on the My committees cards.",
+    "routes": ["/", "/committees", "/me/committees", "/me/meetings", "/meetings"],
+    "prefixes": ["meetings"]
+  },
+  "agendaBuilder": {
+    "$comment": "The agenda builder (Phase 4 E03 T7): a meeting's agenda page and the committee type's Agenda tab. A route segment written $ matches any one segment.",
+    "routes": ["/meetings/$/agenda", "/admin/committee-types"],
+    "prefixes": ["agendaBuilder"]
+  },
+  "meetingPage": {
+    "$comment": "The meeting page members read (Phase 4 E03 T8, flow P): the agenda, papers, What changed and consent requests.",
+    "routes": ["/meetings"],
+    "prefixes": ["meetingPage"]
+  },
+  "meetingReplies": {
+    "$comment": "Invitations and replies (Phase 4 E05 T7, flows V and W): Will you attend? on the meeting page and the My meetings cards (also on the home page), Add to my calendar, and the officers' Invitations and replies tab.",
+    "routes": ["/", "/me/meetings", "/meetings"],
+    "prefixes": ["meetingReplies"]
+  },
+  "meetingAttendance": {
+    "$comment": "Attendance and quorum at the meeting (Phase 4 E05 T8, flows X and Y): the officers’ Attendance tab, the live quorum banner and the per-item view, the members’ summary during the meeting, the forecast lines of the Invitations and replies tab, and the override dialog E06’s decisions open.",
+    "routes": ["/meetings"],
+    "prefixes": ["meetingAttendance"]
+  },
+  "declarations": {
+    "$comment": "Declarations of interest (Phase 4 E04): declaring on the meeting page (T6, flow S); the officers' Declarations tab, the chair's decision and the builder's recused rows (T7, flow T); the register across committees at /declarations (T8, flow U).",
+    "routes": ["/meetings", "/declarations"],
+    "prefixes": ["declarations"]
+  },
+  "minutes": {
+    "$comment": "Minutes (Phase 4 E06 T11, flows AD–AG): the minutes page per stage, the editor, the copy viewer, the meeting page’s Minutes card and the previous minutes’ link on the next agenda.",
+    "routes": ["/meetings"],
+    "prefixes": ["minutes"]
+  },
+  "minutesToRead": {
+    "$comment": "Minutes to read in My meetings (Phase 4 E06 T11, flow AF1).",
+    "routes": ["/me/meetings"],
+    "prefixes": ["minutesToRead"]
+  },
+  "mySecurity": {
+    "$comment": "The user's own security page (sign-in methods, sessions), and only there: split from core when the meeting invitation texts (Phase 4 E05 T2) took the Arabic core past its limit.",
+    "routes": ["/me/security"],
+    "prefixes": ["security"]
+  },
+  "notificationKinds": {
+    "$comment": "The text of each kind of notification, shown only in the notification list: split from core when the meeting reminders (Phase 4 E05 T6) would have taken the Arabic core past its limit.",
+    "routes": ["/notifications"],
+    "prefixes": ["notificationKinds"]
+  },
   "platform": {
     "routes": ["/platform"],
     "prefixes": ["platform"]
@@ -32,6 +96,21 @@
     "routes": ["/dashboards"],
     "prefixes": ["dashboard"]
   },
+  "analytics": {
+    "$comment": "Committee analytics (Phase 4 E08 T7, flows AU–AW): the overview, a committee's detail, attendance per member and a member's meetings.",
+    "routes": ["/analytics"],
+    "prefixes": ["analytics"]
+  },
+  "decisionRegister": {
+    "$comment": "The decision register (Phase 4 E08 T6, flows AS and AT): search, filters, the number check and the export.",
+    "routes": ["/decisions"],
+    "prefixes": ["decisionRegister"]
+  },
+  "registerLinks": {
+    "$comment": "The register's entry points on other pages (E08 T6, design §1.6): Decisions of this committee on the committee page, and In the register on a resolution's page (a page that places it adds its route here).",
+    "routes": ["/committees", "/resolutions"],
+    "prefixes": ["registerLinks"]
+  },
   "imports": {
     "routes": ["/admin/imports"],
     "prefixes": ["imports"]
@@ -39,5 +118,40 @@
   "legacy": {
     "routes": ["/memos"],
     "prefixes": ["legacy"]
+  },
+  "actions": {
+    "$comment": "Committee actions, the owner's and members' side (Phase 4 E07 T11, flows AK, AL, AO, AP): My actions in the inbox, the action page with its dialogs, timeline and follow-up memos, and the action taken report page. Also on the meeting and committee pages (E07 T10), whose action lists, tracker and forms use its words (colours, statuses, owners, dates).",
+    "routes": ["/inbox", "/actions", "/meetings", "/committees"],
+    "prefixes": ["actions"]
+  },
+  "actionLinks": {
+    "$comment": "The few action texts other pages show (Phase 4 E07 T11): the Matters arising item's link to its action taken report on the agenda, and Raised from action on the memo.",
+    "routes": ["/meetings", "/memos"],
+    "prefixes": ["actionLinks"]
+  },
+  "decisions": {
+    "$comment": "Recording decisions (Phase 4 E06 T10, flows AA and AB): the officers’ Decisions tab on the meeting page, notes, consent sections and corrections, what Mark the meeting as held says will happen (also from the committee page’s meeting menu), and the decisions on the members’ agenda.",
+    "routes": ["/meetings", "/committees"],
+    "prefixes": ["decisions"]
+  },
+  "resolutions": {
+    "$comment": "Resolutions (Phase 4 E06 T10, flow AC): the committee’s register, one resolution, certified extracts and the starting number.",
+    "routes": ["/committees", "/resolutions"],
+    "prefixes": ["resolutions"]
+  },
+  "forumMinutes": {
+    "$comment": "The committee type’s Minutes tab (Phase 4 E06 T10, flow AI): how minutes are approved, when memos move on, resolution numbers and the minutes template.",
+    "routes": ["/admin/committee-types"],
+    "prefixes": ["forumMinutes"]
+  },
+  "actionsOfficer": {
+    "$comment": "Committee actions, the secretary's side (Phase 4 E07 T10, flows AJ, AM, AN): raising actions from the decision panel and the meeting page, the action form, drafts and Send the drafts, the line in Mark as held (also from the committee page's meeting menu), the officers' buttons and verification on the action page, closing at the meeting on the report, and the committee's tracker.",
+    "routes": ["/meetings", "/committees", "/actions"],
+    "prefixes": ["actionsOfficer"]
+  },
+  "forumActions": {
+    "$comment": "The committee type's Actions tab (Phase 4 E07 T10, flow AQ): red, amber and green, new dates, verification, evidence, the default due date, update requests and the workflow.",
+    "routes": ["/admin/committee-types"],
+    "prefixes": ["forumActions"]
   }
 }

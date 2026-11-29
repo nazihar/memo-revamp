@@ -3,17 +3,21 @@ import {
   Bookmark,
   CalendarClock,
   ChartColumn,
+  ChartNoAxesColumn,
   FileClock,
+  Gavel,
   House,
   Inbox,
   ListChecks,
   ListTodo,
   Scale,
+  ScrollText,
   UserRoundCog,
   Workflow,
   FileStack,
   FileInput,
   Hash,
+  Landmark,
   Languages,
   LayoutTemplate,
   LockKeyhole,
@@ -24,6 +28,7 @@ import {
   ShieldCheck,
   Tags,
   Users,
+  UsersRound,
   type LucideIcon,
 } from 'lucide-react'
 import { defineMessages, type MessageDescriptor } from 'react-intl'
@@ -31,8 +36,12 @@ import { patternsEnabled } from './features'
 
 export type NavGroup = 'work' | 'administration' | 'developer'
 
-/** Who sees a menu entry: everyone, any signed-in user, or holders of a permission (ADR-0027). The server decides. */
-export type Audience = 'everyone' | 'signedIn' | { permission: string } | { anyOf: string[] }
+/**
+ * Who sees a menu entry: everyone, any signed-in user, holders of a permission (ADR-0027), or people with a committee
+ * seat in office and holders of a permission (`seatOrAnyOf`). The server decides.
+ */
+export type Audience =
+  'everyone' | 'signedIn' | { permission: string } | { anyOf: string[] } | { seatOrAnyOf: string[] }
 
 export interface NavItem {
   id: string
@@ -50,6 +59,8 @@ export interface Viewer {
   signedIn: boolean
   /** Permission keys held anywhere (`GET /me/access`). */
   permissions: string[]
+  /** A secretary, chair, vice-chair or member seat in office on a committee (`GET /me/forums`). */
+  committeeSeat?: boolean
 }
 
 export const ANONYMOUS: Viewer = { signedIn: false, permissions: [] }
@@ -59,9 +70,15 @@ const messages = defineMessages({
   inbox: { id: 'nav.inbox', defaultMessage: 'Inbox' },
   savedSearches: { id: 'nav.savedSearches', defaultMessage: 'Saved searches' },
   dashboard: { id: 'nav.dashboard', defaultMessage: 'Dashboard' },
+  analytics: { id: 'nav.analytics', defaultMessage: '{Forum} analytics' },
   workflowTasks: { id: 'nav.workflowTasks', defaultMessage: 'Open tasks' },
   memoTypes: { id: 'nav.memoTypes', defaultMessage: 'Memo types' },
   memoNumbering: { id: 'nav.memoNumbering', defaultMessage: 'Memo numbering' },
+  // Takes the organisation's terms (ADR-0032): the menu, breadcrumbs and overview pass them to every label.
+  forumTypes: { id: 'nav.forumTypes', defaultMessage: '{Forum} types' },
+  forums: { id: 'nav.forums', defaultMessage: '{Forums}' },
+  decisions: { id: 'nav.decisions', defaultMessage: 'Decisions' },
+  declarations: { id: 'nav.declarations', defaultMessage: 'Declarations of interest' },
   workflows: { id: 'nav.workflows', defaultMessage: 'Workflows' },
   doa: { id: 'nav.doa', defaultMessage: 'Delegation of authority' },
   queues: { id: 'nav.queues', defaultMessage: 'Queues' },
@@ -98,6 +115,7 @@ export const ADMIN_PERMISSIONS = [
   'tenant.settings.manage',
   'audit.read',
   'memo.types.manage',
+  'forum.types.manage',
   'workflow.tasks.reassign',
   'workflow.definitions.manage',
   'workflow.definitions.approve',
@@ -132,6 +150,45 @@ export const navigation: NavItem[] = [
     icon: Activity,
     group: 'work',
     audience: 'everyone',
+    enabled: true,
+  },
+  {
+    id: 'forums',
+    to: '/committees',
+    label: messages.forums,
+    icon: UsersRound,
+    group: 'work',
+    audience: 'signedIn',
+    enabled: true,
+  },
+  {
+    // The decision register (Phase 4 E08 T6): members and officers in office, and oversight (design E08 §1.3).
+    id: 'decisions',
+    to: '/decisions',
+    label: messages.decisions,
+    icon: Gavel,
+    group: 'work',
+    audience: { seatOrAnyOf: ['forum.read', 'forums.manage'] },
+    enabled: true,
+  },
+  {
+    // The register across committees (Phase 4 E04 T8): oversight access; secretaries and chairs reach it from a meeting.
+    id: 'declarations',
+    to: '/declarations',
+    label: messages.declarations,
+    icon: ScrollText,
+    group: 'work',
+    audience: { anyOf: ['forum.read', 'forums.manage'] },
+    enabled: true,
+  },
+  {
+    // Committee analytics (Phase 4 E08 T7): members and officers in office, and oversight (design E08 §2.3).
+    id: 'analytics',
+    to: '/analytics/committees',
+    label: messages.analytics,
+    icon: ChartNoAxesColumn,
+    group: 'work',
+    audience: { seatOrAnyOf: ['forum.read', 'forums.manage'] },
     enabled: true,
   },
   { id: 'org', to: '/org', label: messages.org, icon: Network, group: 'work', audience: 'signedIn', enabled: true },
@@ -271,6 +328,15 @@ export const navigation: NavItem[] = [
     enabled: true,
   },
   {
+    id: 'forumTypes',
+    to: '/admin/committee-types',
+    label: messages.forumTypes,
+    icon: Landmark,
+    group: 'administration',
+    audience: { anyOf: ['forum.types.manage', 'forum.types.approve'] },
+    enabled: true,
+  },
+  {
     id: 'distributionLists',
     to: '/admin/distribution-lists',
     label: messages.distributionLists,
@@ -320,6 +386,12 @@ export const navigation: NavItem[] = [
 function visibleTo(viewer: Viewer, audience: Audience): boolean {
   if (audience === 'everyone') return true
   if (audience === 'signedIn') return viewer.signedIn
+  if ('seatOrAnyOf' in audience) {
+    return (
+      viewer.signedIn &&
+      (viewer.committeeSeat === true || audience.seatOrAnyOf.some((p) => viewer.permissions.includes(p)))
+    )
+  }
   if ('anyOf' in audience) return viewer.signedIn && audience.anyOf.some((p) => viewer.permissions.includes(p))
   return viewer.signedIn && viewer.permissions.includes(audience.permission)
 }

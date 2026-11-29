@@ -118,17 +118,20 @@ class InstanceStore(
             .where(WORKFLOW_INSTANCE.ID.eq(instanceId))
             .fetchOne { SubjectRef(it.value1()!!, it.value2()!!) }
 
-    fun instanceOfSubject(
+    /** The item's newest run: its instance, its number and whether it ended; null if it was never started. */
+    fun latestRun(
         subjectType: String,
         subjectId: UUID,
-    ): UUID? =
+    ): Triple<UUID, Int, Boolean>? =
         tenantDsl
             .current()
-            .select(WORKFLOW_INSTANCE.ID)
+            .select(WORKFLOW_INSTANCE.ID, WORKFLOW_INSTANCE.RUN, WORKFLOW_INSTANCE.STATUS)
             .from(WORKFLOW_INSTANCE)
             .where(WORKFLOW_INSTANCE.SUBJECT_TYPE.eq(subjectType))
             .and(WORKFLOW_INSTANCE.SUBJECT_ID.eq(subjectId))
-            .fetchOne(WORKFLOW_INSTANCE.ID)
+            .orderBy(WORKFLOW_INSTANCE.RUN.desc())
+            .limit(1)
+            .fetchOne { Triple(it.value1()!!, it.value2()!!, InstanceStatus.valueOf(it.value3()!!).terminal) }
 
     /** The instance and its current round; [lock] takes the row `FOR UPDATE` (actions), reads go without. */
     fun load(
@@ -158,7 +161,7 @@ class InstanceStore(
                 .fetch()
                 .groupBy { it.stepId }
         val definition = definitions.get(instance.definitionVersionId)
-        val engineSteps = steps.map { step(it, tasks[it.id].orEmpty(), definition) }
+        val engineSteps = steps.map { step(it, tasks[it.id].orEmpty(), definition, json) }
         val state =
             InstanceState(
                 initiator = instance.initiatorId,
@@ -261,6 +264,8 @@ class InstanceStore(
         state: InstanceState,
         now: OffsetDateTime,
         doaVersionId: UUID? = null,
+        /** The item's run: 1, or the next after its last ended (a subject type that runs again). */
+        run: Int = 1,
     ) {
         tenantDsl
             .current()
@@ -269,6 +274,7 @@ class InstanceStore(
             .set(WORKFLOW_INSTANCE.TENANT_ID, tenantDsl.tenant().value)
             .set(WORKFLOW_INSTANCE.SUBJECT_TYPE, subjectType)
             .set(WORKFLOW_INSTANCE.SUBJECT_ID, subjectId)
+            .set(WORKFLOW_INSTANCE.RUN, run)
             .set(WORKFLOW_INSTANCE.DEFINITION_VERSION_ID, definitionVersionId)
             .set(WORKFLOW_INSTANCE.DOA_VERSION_ID, doaVersionId)
             .set(WORKFLOW_INSTANCE.INITIATOR_ID, state.initiator)
@@ -298,11 +304,13 @@ data class Approval(
 )
 
 private val ROUTE = object : TypeReference<List<RouteEntry>>() {}
+private val RESOLUTION = object : TypeReference<Map<String, Any?>>() {}
 
 private fun step(
     step: WorkflowStepRecord,
     tasks: List<WorkflowTaskRecord>,
     definition: Definition,
+    json: JsonMapper,
 ): Step =
     Step(
         id = step.id,
@@ -316,6 +324,8 @@ private fun step(
         needed = step.needed,
         claimedBy = step.claimedBy,
         doaGroup = step.doaGroup,
+        // Read back as written: a waiting FORUM step keeps the forum it waits for (ADR-0058).
+        resolution = step.resolution?.let { json.readValue(it.data(), RESOLUTION) },
         tasks = tasks.map(::task),
     )
 
@@ -331,3 +341,9 @@ private fun task(task: WorkflowTaskRecord): Task =
         waiting = task.waiting == true,
         parentTaskId = task.parentTaskId,
     )
+
+/** The item's instance: its newest run when its subject type runs again (ADR-0068 amendment); null if never started. */
+internal fun InstanceStore.instanceOfSubject(
+    subjectType: String,
+    subjectId: UUID,
+): UUID? = latestRun(subjectType, subjectId)?.first

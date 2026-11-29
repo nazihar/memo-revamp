@@ -58,6 +58,17 @@ class BusinessCalendarIT : MemoIntegrationTest() {
         assertThat(eid.json().size()).isEqualTo(3)
         Audit.assertAudited(tenant.id, "workflow.calendar.day_set", tenant.id.toString())
         assertThat(post("$base/preview", session, preview).json()["due"].asString()).isEqualTo("${sunday.plusDays(3)}T09:00:00Z")
+        // Counting back (a meeting's paper deadline, design E03 §1.4): the holidays and the weekend are skipped.
+        val wednesday = sunday.plusDays(3)
+        transactions.inTenant(tenant.id) {
+            assertThat(workingDays.before(wednesday, 0)).isEqualTo(wednesday)
+            assertThat(workingDays.before(wednesday, 1)).isEqualTo(thursday)
+            assertThat(workingDays.before(wednesday, 2)).isEqualTo(thursday.minusDays(1))
+            // Many at once (analytics' papers deadlines, E08 T5): the calendar read once, the same days as one by one.
+            val asked = listOf(wednesday to 0, wednesday to 1, wednesday to 2, sunday to 1, thursday.plusWeeks(3) to 5, thursday to 3)
+            assertThat(workingDays.beforeEach(asked)).isEqualTo(asked.map { (day, n) -> workingDays.before(day, n) })
+            assertThat(workingDays.beforeEach(emptyList())).isEmpty()
+        }
 
         val listed = read("$base/days?from=${sunday.minusDays(14)}&to=${sunday.plusDays(14)}", session)
         assertThat(listed.json().size()).isEqualTo(3)
@@ -75,6 +86,8 @@ class BusinessCalendarIT : MemoIntegrationTest() {
     @Autowired lateinit var mfaSeeding: MfaSeeding
 
     @Autowired lateinit var clock: Clock
+
+    @Autowired lateinit var workingDays: WorkingDays
 
     /** A tenant administrator past MFA (they hold `workflow.calendar.manage`). */
     private fun adminSession(): Cookie = mvc.adminSession(tenant, accounts, transactions, mfaSeeding)

@@ -4,6 +4,316 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type AcceptRequest = {
+    targetDate?: string | null;
+};
+
+export type ActionAbilities = {
+    acceptRisk: boolean;
+    cancel: boolean;
+    changeDue: boolean;
+    changeOwner: boolean;
+    confidence: boolean;
+    decideDue: boolean;
+    discard: boolean;
+    edit: boolean;
+    holdBack: boolean;
+    issue: boolean;
+    linkMemo: boolean;
+    markDone: boolean;
+    overrideRag: boolean;
+    raiseMemo: boolean;
+    reopen: boolean;
+    requestDue: boolean;
+    start: boolean;
+    update: boolean;
+    updateOnBehalf: boolean;
+    verify: boolean;
+};
+
+export type ActionDoneRequest = {
+    fileIds?: Array<string>;
+    note?: string | null;
+};
+
+export type ActionDueRequest = {
+    newDate?: string | null;
+    reason?: string | null;
+};
+
+export type ActionEntriesResponse = {
+    actionId: string;
+    entries: Array<ActionEntryResponse>;
+};
+
+export type ActionEntryResponse = {
+    actor?: ActionPerson | null;
+    at: string;
+    confidence?: 'ON_TRACK' | 'AT_RISK' | 'OFF_TRACK';
+    corrects?: number | null;
+    details: {
+        [key: string]: unknown;
+    };
+    files: Array<EvidenceFile>;
+    how?: 'PHONE' | 'EMAIL' | 'IN_PERSON' | 'MEETING';
+    kind: string;
+    onBehalfOf?: ActionPerson | null;
+    seq: number;
+    text?: string | null;
+};
+
+export type ActionFieldsRequest = {
+    classificationId?: string | null;
+    context?: string | null;
+    contributors?: Array<string>;
+    description?: string | null;
+    dueDate?: string | null;
+    owner?: OwnerInput | null;
+    priority?: 'NORMAL' | 'HIGH';
+    reason?: string | null;
+    sourceNote?: string | null;
+    title?: string | null;
+};
+
+export type ActionMemoResponse = {
+    kind: 'RAISED' | 'LINKED';
+    linkedAt: string;
+    memoId: string;
+    readable: boolean;
+    reference?: string | null;
+    status?: string | null;
+    subject?: string | null;
+};
+
+export type ActionOwnerResponse = {
+    holder?: ActionPerson | null;
+    kind: 'PERSON' | 'POSITION';
+    person?: ActionPerson | null;
+    position?: ActionPosition | null;
+};
+
+export type ActionPerson = {
+    id: string;
+    name: string;
+};
+
+export type ActionPosition = {
+    id: string;
+    title: string;
+};
+
+export type ActionRagKey = {
+    amberWorkingDays: number;
+    staleWorkingDays?: number | null;
+};
+
+export type ActionRagOverride = {
+    by?: ActionPerson | null;
+    rag: 'NONE' | 'GREY' | 'BLUE' | 'RED' | 'AMBER' | 'GREEN';
+    reason: string;
+    until?: string | null;
+};
+
+export type ActionRagResponse = {
+    colour: 'NONE' | 'GREY' | 'BLUE' | 'RED' | 'AMBER' | 'GREEN';
+    override?: ActionRagOverride | null;
+    word: 'DRAFT' | 'CLOSED' | 'CANCELLED' | 'TO_VERIFY' | 'OVERRIDE_RED' | 'OVERRIDE_AMBER' | 'OVERRIDE_GREEN' | 'OVERDUE' | 'OFF_TRACK' | 'DUE_SOON' | 'AT_RISK' | 'NO_RECENT_UPDATE' | 'ON_TRACK';
+};
+
+export type ActionReportAbilities = {
+    closeAgreed: boolean;
+};
+
+export type ActionReportCorrectionResponse = {
+    approvedAt?: string | null;
+    label: string;
+};
+
+export type ActionReportResponse = {
+    builtAt: string;
+    can: ActionReportAbilities;
+    committee: string;
+    forumId: string;
+    heldBack?: number | null;
+    itemId: string;
+    key: ActionRagKey;
+    meetingId: string;
+    meetingLabel?: string | null;
+    more: number;
+    previousMeetingLabel?: string | null;
+    reportId: string;
+    revision: number;
+    revisions: Array<number>;
+    sections: Array<ActionReportSectionResponse>;
+    since?: string | null;
+    summary: string;
+};
+
+export type ActionReportRowResponse = {
+    actionId: string;
+    canClose: boolean;
+    cancelKind?: 'NO_LONGER_NEEDED' | 'SUPERSEDED' | 'RISK_ACCEPTED' | 'DISCARDED' | 'DUPLICATE';
+    cancelReason?: string | null;
+    closedAt?: string | null;
+    confidence?: 'ON_TRACK' | 'AT_RISK' | 'OFF_TRACK';
+    doneAt?: string | null;
+    dueDate?: string | null;
+    dueRevisions: number;
+    holder?: string | null;
+    latestUpdate?: string | null;
+    latestUpdateAt?: string | null;
+    memos: Array<ReportMemoResponse>;
+    originalDueDate?: string | null;
+    owner: string;
+    rag: ActionRagResponse;
+    reference: string;
+    sourceLabel: string;
+    status: 'DRAFT' | 'OPEN' | 'IN_PROGRESS' | 'DONE_PENDING' | 'CLOSED' | 'CANCELLED';
+    title: string;
+};
+
+export type ActionReportSectionResponse = {
+    corrections: Array<ActionReportCorrectionResponse>;
+    count: number;
+    rows: Array<ActionReportRowResponse>;
+    section: 'TO_CLOSE' | 'OVERDUE' | 'OPEN' | 'CLOSED' | 'CANCELLED' | 'CORRECTIONS' | 'HELD_BACK' | 'MORE';
+};
+
+export type ActionResponse = {
+    can: ActionAbilities;
+    cancelKind?: 'NO_LONGER_NEEDED' | 'SUPERSEDED' | 'RISK_ACCEPTED' | 'DISCARDED' | 'DUPLICATE';
+    cancelReason?: string | null;
+    classificationId: string;
+    closedAt?: string | null;
+    committee: string;
+    confidence?: 'ON_TRACK' | 'AT_RISK' | 'OFF_TRACK';
+    context?: string | null;
+    contributors: Array<ActionPerson>;
+    createdAt: string;
+    description?: string | null;
+    dueChange: 'SECRETARY_AGREES' | 'CHAIR_AGREES' | 'OWNER_WITH_REASON';
+    dueDate?: string | null;
+    dueRevisions: number;
+    evidenceRequired: boolean;
+    forumId: string;
+    id: string;
+    issuedAt?: string | null;
+    lastUpdateAt?: string | null;
+    memos: Array<ActionMemoResponse>;
+    originalDueDate?: string | null;
+    overdueWorkingDays?: number | null;
+    owner?: ActionOwnerResponse | null;
+    pendingRequest?: DueRequestResponse | null;
+    priority: 'NORMAL' | 'HIGH';
+    rag: ActionRagResponse;
+    reference?: string | null;
+    reopenCount: number;
+    source: ActionSourceResponse;
+    status: 'DRAFT' | 'OPEN' | 'IN_PROGRESS' | 'DONE_PENDING' | 'CLOSED' | 'CANCELLED';
+    stepName?: string | null;
+    supersededBy?: string | null;
+    title: string;
+    version: number;
+    viewerRecused: boolean;
+    warnings: Array<ActionWarning>;
+};
+
+export type ActionSourceResponse = {
+    conditionIndex?: number | null;
+    decisionId?: string | null;
+    itemId?: string | null;
+    itemNumber?: string | null;
+    itemTitle?: string | null;
+    kind: 'DECISION' | 'ITEM' | 'MEETING' | 'DIRECT';
+    label: string;
+    meetingId?: string | null;
+    note?: string | null;
+};
+
+export type ActionStartedRequest = {
+    how?: 'PHONE' | 'EMAIL' | 'IN_PERSON' | 'MEETING';
+    onBehalfOf?: string | null;
+};
+
+export type ActionSummary = {
+    committee: string;
+    conditionIndex?: number | null;
+    confidence?: 'ON_TRACK' | 'AT_RISK' | 'OFF_TRACK';
+    decisionId?: string | null;
+    dueDate?: string | null;
+    dueRevisions: number;
+    forumId: string;
+    id: string;
+    itemId?: string | null;
+    lastUpdateAt?: string | null;
+    meetingId?: string | null;
+    originalDueDate?: string | null;
+    owner?: ActionOwnerResponse | null;
+    priority: 'NORMAL' | 'HIGH';
+    rag: ActionRagResponse;
+    reference?: string | null;
+    sourceKind: 'DECISION' | 'ITEM' | 'MEETING' | 'DIRECT';
+    sourceLabel: string;
+    status: 'DRAFT' | 'OPEN' | 'IN_PROGRESS' | 'DONE_PENDING' | 'CLOSED' | 'CANCELLED';
+    stepName?: string | null;
+    title: string;
+    version: number;
+};
+
+export type ActionTotals = {
+    all: number;
+    amber: number;
+    closed: number;
+    drafts: number;
+    green: number;
+    red: number;
+    toVerify: number;
+};
+
+export type ActionUpdateRequest = {
+    confidence?: 'ON_TRACK' | 'AT_RISK' | 'OFF_TRACK';
+    corrects?: number | null;
+    fileIds?: Array<string>;
+    how?: 'PHONE' | 'EMAIL' | 'IN_PERSON' | 'MEETING';
+    onBehalfOf?: string | null;
+    text?: string | null;
+};
+
+export type ActionWarning = {
+    code: string;
+    userId: string;
+};
+
+export type ActionsDetail = {
+    owners: Array<OwnerOverdueResponse>;
+    summary: ActionsSummary;
+};
+
+export type ActionsPolicy = {
+    amberWorkingDays: number;
+    defaultDue: 'NEXT_MEETING' | 'WORKING_DAYS';
+    defaultDueWorkingDays: number;
+    definitionKey: string;
+    dueChange: 'SECRETARY_AGREES' | 'CHAIR_AGREES' | 'OWNER_WITH_REASON';
+    evidenceRequired: boolean;
+    staleWorkingDays: number;
+    updateRequestWorkingDays: number;
+    verifiedBy: 'SECRETARY' | 'CHAIR';
+};
+
+export type ActionsSummary = {
+    closed: number;
+    closedByAgreedDate: number;
+    closedByAgreedPercent?: number | null;
+    closedByOriginalDate: number;
+    closedByOriginalPercent?: number | null;
+    overdue: number;
+    overdue1To30: number;
+    overdue31To90: number;
+    overdueOver90: number;
+    overdueRevised: number;
+};
+
 export type ActiveRequest = {
     active: boolean;
 };
@@ -58,10 +368,167 @@ export type AgeBucket = {
     count: number;
 };
 
+export type AgendaDraftResponse = {
+    canAgree: boolean;
+    canEdit: boolean;
+    chairAgreement?: ChairAgreementResponse | null;
+    chairAgreementRequired: boolean;
+    chairComments: Array<ChairCommentResponse>;
+    changes: 'ANY' | 'TABLED_ONLY' | 'NONE';
+    copied?: CopyReportResponse | null;
+    currentRevision: number;
+    deadlinePassed: boolean;
+    dirty: boolean;
+    endsAt: string;
+    lateMode: 'ALLOW' | 'BLOCK' | 'CHAIR_APPROVAL';
+    meetingId: string;
+    origin?: 'TEMPLATE' | 'MEETING';
+    overrun: boolean;
+    paperDeadline?: string | null;
+    plannedEndsAt: string;
+    revisions: Array<RevisionResponse>;
+    sections: Array<AgendaSectionResponse>;
+    sourceMeetingId?: string | null;
+    started: boolean;
+    startsAt: string;
+    state: 'DRAFT' | 'PUBLISHED';
+    template?: AgendaPolicy | null;
+    timeZone: string;
+    totalMinutes: number;
+    traySize: number;
+    version: number;
+};
+
+export type AgendaItemChangeRequest = {
+    attendees?: Array<string>;
+    classificationId?: string | null;
+    description?: string | null;
+    minutes?: number | null;
+    presenters?: Array<Presenter>;
+    purpose?: 'DECISION' | 'DISCUSSION' | 'INFORMATION';
+    resolutionSought?: string | null;
+    restrictedTo?: Array<string> | null;
+    title?: string | null;
+    titleHidden?: boolean;
+};
+
+export type AgendaItemRequest = {
+    kind?: 'SUBMISSION' | 'STANDING' | 'ITEM' | 'BREAK';
+    minutes?: number | null;
+    parentId?: string | null;
+    position?: number | null;
+    purpose?: 'DECISION' | 'DISCUSSION' | 'INFORMATION';
+    sectionId?: string | null;
+    standingKind?: 'APOLOGIES' | 'DECLARATIONS' | 'PREVIOUS_MINUTES' | 'MATTERS_ARISING' | 'AOB';
+    submissionId?: string | null;
+    title?: string | null;
+};
+
+export type AgendaItemResponse = {
+    attendees: Array<PersonResponse>;
+    classificationId: string;
+    decides?: boolean;
+    declarations?: Array<DeclarationLineResponse>;
+    description?: string | null;
+    id: string;
+    kind: 'SUBMISSION' | 'STANDING' | 'ITEM' | 'BREAK';
+    late: 'NONE' | 'LATE' | 'AWAITING_CHAIR' | 'CHAIR_AGREED' | 'TABLED';
+    localStartsAt?: string | null;
+    memoId?: string | null;
+    memoReference?: string | null;
+    minutes?: number | null;
+    myDeclaration?: DeclarationResponse | null;
+    number?: string | null;
+    outOfPack: Array<PackFileResponse>;
+    papers: Array<AgendaPaperResponse>;
+    presenters: Array<PresenterResponse>;
+    purpose?: 'DECISION' | 'DISCUSSION' | 'INFORMATION';
+    recused?: boolean;
+    resolutionSought?: string | null;
+    restrictedTo?: Array<PersonResponse> | null;
+    standingKind?: 'APOLOGIES' | 'DECLARATIONS' | 'PREVIOUS_MINUTES' | 'MATTERS_ARISING' | 'AOB';
+    startsAt?: string | null;
+    subItems: Array<AgendaItemResponse>;
+    submissionId?: string | null;
+    title: string;
+    titleHidden: boolean;
+};
+
+export type AgendaMoveRequest = {
+    itemId?: string | null;
+    sectionId?: string | null;
+    toParentId?: string | null;
+    toPosition?: number;
+    toSectionId?: string | null;
+};
+
+export type AgendaPaperChangeRequest = {
+    classificationId?: string | null;
+    restrictedTo?: Array<string> | null;
+    title?: string | null;
+};
+
+export type AgendaPaperRequest = {
+    classificationId?: string | null;
+    fileId?: string;
+    restrictedTo?: Array<string> | null;
+    title?: string | null;
+};
+
+export type AgendaPaperResponse = {
+    classificationId: string;
+    fileId: string;
+    fileName?: string | null;
+    id: string;
+    late: 'NONE' | 'LATE' | 'AWAITING_CHAIR' | 'CHAIR_AGREED' | 'TABLED';
+    mediaType?: string | null;
+    pages?: number | null;
+    restrictedTo?: Array<PersonResponse> | null;
+    sizeBytes?: number | null;
+    source: 'MEMO_DOCUMENT' | 'MEMO_ATTACHMENT' | 'MEMO_RECORD' | 'UPLOAD';
+    title: string;
+};
+
+export type AgendaPolicy = {
+    chairAgreement?: boolean;
+    sections?: Array<AgendaTemplateSection>;
+};
+
+export type AgendaSectionResponse = {
+    id: string;
+    items: Array<AgendaItemResponse>;
+    kind: 'STANDARD' | 'CONSENT';
+    membersOnly: boolean;
+    minutes: number;
+    receivesSubmissions: boolean;
+    title: string;
+};
+
+export type AgendaTemplateItem = {
+    minutes?: number | null;
+    purpose?: 'DECISION' | 'DISCUSSION' | 'INFORMATION';
+    standingKind?: 'APOLOGIES' | 'DECLARATIONS' | 'PREVIOUS_MINUTES' | 'MATTERS_ARISING' | 'AOB';
+    title: string;
+};
+
+export type AgendaTemplateSection = {
+    items?: Array<AgendaTemplateItem>;
+    kind?: 'STANDARD' | 'CONSENT';
+    membersOnly?: boolean;
+    receivesSubmissions?: boolean;
+    title: string;
+};
+
 export type AllowedApprovers = {
     people?: Array<string>;
     positions?: Array<string>;
     roles?: Array<string>;
+};
+
+export type AnalyticsSummaryResponse = {
+    committees: Array<CommitteeSummaryResponse>;
+    from: string;
+    to: string;
 };
 
 export type AppliedResponse = {
@@ -78,6 +545,16 @@ export type ApprovalsDashboard = {
     throughput: Array<WeekThroughput>;
     to: string;
     unit?: Named | null;
+};
+
+export type ArrivalsRequest = {
+    at?: string | null;
+    mode?: 'IN_PERSON' | 'REMOTE';
+    userIds?: Array<string>;
+};
+
+export type AskForUpdatesResponse = {
+    asked: number;
 };
 
 export type AssignRequest = {
@@ -111,6 +588,94 @@ export type AttachmentView = {
     version?: number | null;
     versionId?: string | null;
     versionNumber?: number | null;
+};
+
+export type AttendanceCountsResponse = {
+    absent: number;
+    apologies: number;
+    expected: number;
+    inPerson: number;
+    left: number;
+    remote: number;
+    total: number;
+};
+
+export type AttendanceDetail = {
+    members: Array<MemberAttendanceResponse>;
+    membersOmitted: boolean;
+    ownRowOnly: boolean;
+    summary: AttendanceSummary;
+};
+
+export type AttendanceEventRequest = {
+    at?: string | null;
+    itemId?: string | null;
+    kind?: 'APOLOGIES' | 'ABSENT' | 'ARRIVED' | 'MODE_CHANGED' | 'LEFT' | 'STEPPED_OUT' | 'STEPPED_BACK' | 'VOIDED';
+    mode?: 'IN_PERSON' | 'REMOTE';
+    note?: string | null;
+    reason?: string | null;
+    userId?: string;
+};
+
+export type AttendanceEventResponse = {
+    at: string;
+    correction: boolean;
+    id: string;
+    itemId?: string | null;
+    kind: 'APOLOGIES' | 'ABSENT' | 'ARRIVED' | 'MODE_CHANGED' | 'LEFT' | 'STEPPED_OUT' | 'STEPPED_BACK' | 'VOIDED';
+    mode?: 'IN_PERSON' | 'REMOTE';
+    note?: string | null;
+    reason?: string | null;
+    recordedAt: string;
+    recordedBy?: AttendancePersonRef | null;
+    source: 'RECORDED' | 'RSVP';
+    userId: string;
+    voided: boolean;
+    voidsEventId?: string | null;
+};
+
+export type AttendancePersonRef = {
+    name: string;
+    userId: string;
+};
+
+export type AttendancePersonResponse = {
+    arrivedDuringItem?: string | null;
+    capacity: 'MEMBER' | 'ALTERNATE' | 'GUEST' | 'ATTENDEE';
+    counted: boolean;
+    firstArrivedAt?: string | null;
+    joinedLate: boolean;
+    lastLeftAt?: string | null;
+    leftDuringItem?: string | null;
+    leftEarly: boolean;
+    mode?: 'IN_PERSON' | 'REMOTE';
+    name: string;
+    role?: 'CHAIR' | 'VICE_CHAIR' | 'SECRETARY' | 'MEMBER' | 'STANDING_INVITEE' | 'OBSERVER';
+    standingInFor?: AttendancePersonRef | null;
+    state: 'EXPECTED' | 'PRESENT' | 'LEFT' | 'APOLOGIES' | 'ABSENT';
+    steppedOutOf?: string | null;
+    userId: string;
+    version?: number | null;
+};
+
+export type AttendanceResponse = {
+    canRecord: boolean;
+    correcting: boolean;
+    counts: AttendanceCountsResponse;
+    events?: Array<AttendanceEventResponse> | null;
+    itemInProgress?: ItemProgressResponse | null;
+    meetingId: string;
+    mine?: AttendancePersonResponse | null;
+    people?: Array<AttendancePersonResponse> | null;
+    quorum?: LiveQuorumResponse | null;
+    status: 'DRAFT' | 'SCHEDULED' | 'IN_PROGRESS' | 'HELD' | 'MINUTES_APPROVED' | 'CLOSED' | 'CANCELLED';
+};
+
+export type AttendanceSummary = {
+    attended: number;
+    expected: number;
+    heldMeetings: number;
+    ratePercent?: number | null;
 };
 
 /**
@@ -162,6 +727,12 @@ export type AuditPage = {
     nextCursor?: number | null;
 };
 
+export type AwaitingChairResponse = {
+    itemId: string;
+    paperId?: string | null;
+    title: string;
+};
+
 export type BoxItem = {
     holders: Array<Named>;
     id: string;
@@ -170,6 +741,7 @@ export type BoxItem = {
     status: 'DRAFT' | 'IN_REVIEW' | 'RETURNED' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN' | 'DISCARDED' | 'CANCELLED' | 'CLOSED';
     subject: string;
     updatedAt: string;
+    withForum?: string | null;
 };
 
 export type BoxPage = {
@@ -265,6 +837,17 @@ export type CalendarWeekRequest = {
     };
 };
 
+export type CancelActionRequest = {
+    how?: 'PHONE' | 'EMAIL' | 'IN_PERSON' | 'MEETING';
+    kind?: 'NO_LONGER_NEEDED' | 'SUPERSEDED' | 'RISK_ACCEPTED' | 'DISCARDED' | 'DUPLICATE';
+    reason?: string | null;
+    supersededBy?: string | null;
+};
+
+export type CancelMeetingRequest = {
+    reason?: string | null;
+};
+
 export type CancelRequest = {
     reason?: string | null;
 };
@@ -286,12 +869,60 @@ export type CatalogueRole = {
 
 export type CatalogueSubjectType = {
     attributes: Array<CatalogueAttribute>;
+    slots: Array<string>;
     type: string;
+};
+
+export type ChairAgreementRequest = {
+    note?: string | null;
+    onBehalf?: boolean;
+};
+
+export type ChairAgreementResponse = {
+    at: string;
+    by?: PersonResponse | null;
+    note?: string | null;
+    onBehalfBy?: PersonResponse | null;
+};
+
+export type ChairCommentRequest = {
+    text?: string | null;
+};
+
+export type ChairCommentResponse = {
+    at: string;
+    by?: PersonResponse | null;
+    id: string;
+    text: string;
 };
 
 export type ChangePasswordRequest = {
     currentPassword: string;
     newPassword: string;
+};
+
+export type ChangeRoleRequest = {
+    from?: string | null;
+    role?: 'CHAIR' | 'VICE_CHAIR' | 'SECRETARY' | 'MEMBER' | 'STANDING_INVITEE' | 'OBSERVER';
+    voting?: boolean | null;
+};
+
+export type ChangedItemResponse = {
+    access: 'FULL' | 'TITLE' | 'HIDDEN';
+    flags: Array<'ADDED' | 'REMOVED' | 'MOVED' | 'RETITLED' | 'TIME_CHANGED' | 'PAPER_ADDED' | 'PAPER_REPLACED' | 'PAPER_REMOVED' | 'LATE' | 'TABLED'>;
+    id: string;
+    number?: string | null;
+    papers: Array<ChangedPaperResponse>;
+    previousNumber?: string | null;
+    removed: boolean;
+    title?: string | null;
+};
+
+export type ChangedPaperResponse = {
+    flags: Array<'ADDED' | 'REPLACED' | 'REMOVED' | 'LATE' | 'TABLED'>;
+    id: string;
+    removed: boolean;
+    title: string;
 };
 
 export type ClassificationLevel = {
@@ -330,11 +961,36 @@ export type ClearanceRequest = {
     levelId: string;
 };
 
+export type CloneRequest = {
+    code?: string;
+    key?: string;
+    name?: string;
+    shortName?: string;
+    startsOn?: string | null;
+    withMembers?: boolean;
+};
+
+export type CloseAgreedRequest = {
+    actionIds?: Array<string>;
+    remark?: string | null;
+};
+
 export type CloseRequest = {
     /**
      * First day it no longer exists
      */
     validTo: string;
+};
+
+export type CloseResult = {
+    actionId: string;
+    closed: boolean;
+    reason?: string | null;
+    reference?: string | null;
+};
+
+export type CloseResultsResponse = {
+    results: Array<CloseResult>;
 };
 
 export type CoauthorsRequest = {
@@ -348,9 +1004,48 @@ export type CodeRequest = {
     code: string;
 };
 
+export type CommitteeDetailResponse = {
+    access: 'FULL' | 'MEMBER';
+    actions: ActionsDetail;
+    attendance: AttendanceDetail;
+    code: string;
+    deferrals: DeferralDetail;
+    forumId: string;
+    from: string;
+    name: string;
+    papers: PapersDetail;
+    shortName: string;
+    timeToDecision: TimingDetail;
+    to: string;
+};
+
+export type CommitteeRagKey = {
+    amberWorkingDays: number;
+    forumId: string;
+    staleWorkingDays?: number | null;
+};
+
+export type CommitteeSummaryResponse = {
+    access: 'FULL' | 'MEMBER';
+    actions: ActionsSummary;
+    attendance: AttendanceSummary;
+    code: string;
+    deferrals: DeferralSummary;
+    forumId: string;
+    name: string;
+    papers: PapersSummary;
+    shortName: string;
+    timeToDecision: TimingSummary;
+};
+
 export type ComponentHealth = {
     name: string;
     status: 'UP' | 'DOWN' | 'DISABLED';
+};
+
+export type ConsentDecisionRequest = {
+    decidedAt?: string | null;
+    returnMinutesToDraft?: boolean;
 };
 
 export type CopiesRequest = {
@@ -370,6 +1065,11 @@ export type CopyRecipient = {
     sendWhen?: 'AT_SUBMIT' | 'AFTER_APPROVAL';
 };
 
+export type CopyReportResponse = {
+    dropped: Array<PersonResponse>;
+    skipped: Array<string>;
+};
+
 export type CopyView = {
     addedAt: string;
     addedBy: Named;
@@ -381,6 +1081,13 @@ export type CopyView = {
     sentAt?: string | null;
 };
 
+export type CoverSheetRequest = {
+    presenterId?: string | null;
+    purpose?: 'DECISION' | 'DISCUSSION' | 'INFORMATION';
+    resolutionSought?: string | null;
+    targetDate?: string | null;
+};
+
 export type CreateDefinitionRequest = {
     body?: {
         [key: string]: unknown;
@@ -389,6 +1096,12 @@ export type CreateDefinitionRequest = {
     fragment?: boolean;
     key?: string;
     name?: string;
+};
+
+export type CreateForumTypeRequest = {
+    code?: string;
+    name?: string;
+    preset?: 'BOARD' | 'BOARD_COMMITTEE' | 'BOARD_AUDIT_COMMITTEE' | 'MANAGEMENT_COMMITTEE';
 };
 
 export type CreateOrgUnitRequest = {
@@ -410,6 +1123,296 @@ export type CycleTime = {
     medianDays: number;
     p90Days: number;
     type: Named;
+};
+
+export type DecideDueRequest = {
+    decision?: 'AGREE' | 'DECLINE';
+    note?: string | null;
+};
+
+export type DecisionDissentResponse = {
+    person: DecisionPerson;
+    reason?: string | null;
+};
+
+export type DecisionEntryResponse = {
+    abstentions: Array<DecisionPerson>;
+    conditions: Array<string>;
+    consentBatchId?: string | null;
+    correction: boolean;
+    decidedAt: string;
+    deferTo?: DeferTarget | null;
+    dissent: Array<DecisionDissentResponse>;
+    outcome: 'APPROVED' | 'APPROVED_WITH_CONDITIONS' | 'REJECTED' | 'DEFERRED' | 'RETURNED' | 'REFERRED' | 'NOTED' | 'WITHDRAWN';
+    outcomeLabel: string;
+    ratificationRequired: boolean;
+    ratifiesDecisionId?: string | null;
+    reason?: string | null;
+    recordedAt: string;
+    recordedBy: DecisionPerson;
+    referReason?: string | null;
+    referToForumId?: string | null;
+    resolution: boolean;
+    seq: number;
+    snapshotId: string;
+    text?: string | null;
+    tookNoPart: Array<DecisionPerson>;
+    validUntil?: string | null;
+    vote: DecisionVoteResponse;
+};
+
+export type DecisionExportRequest = {
+    flags?: Array<'WITH_CONDITIONS' | 'WITH_DISSENT' | 'TO_BE_RATIFIED' | 'CORRECTED' | 'VALIDITY_PASSED'> | null;
+    format: 'XLSX' | 'PDF';
+    forumIds?: Array<string> | null;
+    forumTypeIds?: Array<string> | null;
+    from?: string | null;
+    memoTypeIds?: Array<string> | null;
+    outcomes?: Array<'APPROVED' | 'APPROVED_WITH_CONDITIONS' | 'REJECTED' | 'DEFERRED' | 'RETURNED' | 'REFERRED' | 'NOTED' | 'WITHDRAWN'> | null;
+    resolutionsOnly?: boolean | null;
+    sort?: 'RELEVANCE' | 'NEWEST' | 'OLDEST' | 'NUMBER';
+    states?: Array<'RECORDED' | 'NUMBERED' | 'RELEASED' | 'FINAL' | 'VOID'> | null;
+    text?: string | null;
+    to?: string | null;
+};
+
+export type DecisionFacetsView = {
+    forums: Array<ForumCountView>;
+    outcomes: Array<OutcomeCountView>;
+    years: Array<YearCountView>;
+};
+
+export type DecisionHistoryResponse = {
+    decisionId: string;
+    entries: Array<DecisionEntryResponse>;
+    itemId: string;
+};
+
+export type DecisionOverrideRequest = {
+    reason?: string | null;
+};
+
+export type DecisionPerson = {
+    id: string;
+    name: string;
+};
+
+export type DecisionRequest = {
+    abstentions?: Array<string>;
+    conditions?: Array<string>;
+    decidedAt?: string | null;
+    deferTo?: DeferTarget | null;
+    dissent?: Array<Dissent>;
+    outcome: 'APPROVED' | 'APPROVED_WITH_CONDITIONS' | 'REJECTED' | 'DEFERRED' | 'RETURNED' | 'REFERRED' | 'NOTED' | 'WITHDRAWN';
+    override?: DecisionOverrideRequest | null;
+    ratifiesDecisionId?: string | null;
+    reason?: string | null;
+    recheckQuorum?: boolean;
+    referReason?: string | null;
+    referToForumId?: string | null;
+    returnMinutesToDraft?: boolean;
+    text?: string | null;
+    validUntil?: string | null;
+    voteMode?: 'CONSENSUS' | 'VOTE';
+    votesAbstain?: number | null;
+    votesAgainst?: number | null;
+    votesFor?: number | null;
+};
+
+export type DecisionResponse = {
+    abstentions?: Array<DecisionPerson> | null;
+    conditions: Array<string>;
+    consentBatchId?: string | null;
+    decidedAt: string;
+    deferTo?: DeferTarget | null;
+    dissent?: Array<DecisionDissentResponse> | null;
+    drifted?: boolean | null;
+    id: string;
+    itemId: string;
+    itemNumber?: string | null;
+    outcome: 'APPROVED' | 'APPROVED_WITH_CONDITIONS' | 'REJECTED' | 'DEFERRED' | 'RETURNED' | 'REFERRED' | 'NOTED' | 'WITHDRAWN';
+    outcomeLabel: string;
+    ratificationRequired: boolean;
+    ratifiesDecisionId?: string | null;
+    recordedAt?: string | null;
+    recordedBy?: DecisionPerson | null;
+    referReason?: string | null;
+    referToForumId?: string | null;
+    resolution: boolean;
+    resolutionId?: string | null;
+    resolutionNumber?: string | null;
+    seq: number;
+    snapshotId?: string | null;
+    state: 'RECORDED' | 'NUMBERED' | 'RELEASED' | 'FINAL';
+    text?: string | null;
+    toBeRatified: boolean;
+    tookNoPart?: Array<DecisionPerson> | null;
+    validUntil?: string | null;
+    version: number;
+    viewerRecused: boolean;
+    vote?: DecisionVoteResponse | null;
+};
+
+export type DecisionRowView = {
+    conditions?: Array<string> | null;
+    corrected?: boolean | null;
+    decidedAt?: string | null;
+    decisionId: string;
+    finalAt?: string | null;
+    forumId: string;
+    forumName: string;
+    hasDissent?: boolean | null;
+    itemId: string;
+    itemNumber?: string | null;
+    level: 'FULL' | 'LINE';
+    meetingDate: string;
+    meetingId: string;
+    meetingLabel?: string | null;
+    memoId?: string | null;
+    memoNumber?: string | null;
+    memoTypeId?: string | null;
+    memoTypeName?: string | null;
+    outcomeKind?: string | null;
+    outcomeLabel?: string | null;
+    ratificationRequired?: boolean | null;
+    ratifiedByDecisionId?: string | null;
+    reason?: 'RECUSED' | 'RESTRICTED';
+    resolution?: boolean | null;
+    resolutionId?: string | null;
+    resolutionNumber?: string | null;
+    resolutionState?: string | null;
+    state: string;
+    submissionId?: string | null;
+    text?: string | null;
+    title?: string | null;
+    validUntil?: string | null;
+    voteMode?: string | null;
+};
+
+export type DecisionSearchRequest = {
+    cursor?: string | null;
+    flags?: Array<'WITH_CONDITIONS' | 'WITH_DISSENT' | 'TO_BE_RATIFIED' | 'CORRECTED' | 'VALIDITY_PASSED'> | null;
+    forumIds?: Array<string> | null;
+    forumTypeIds?: Array<string> | null;
+    from?: string | null;
+    limit?: number | null;
+    memoTypeIds?: Array<string> | null;
+    outcomes?: Array<'APPROVED' | 'APPROVED_WITH_CONDITIONS' | 'REJECTED' | 'DEFERRED' | 'RETURNED' | 'REFERRED' | 'NOTED' | 'WITHDRAWN'> | null;
+    resolutionsOnly?: boolean | null;
+    sort?: 'RELEVANCE' | 'NEWEST' | 'OLDEST' | 'NUMBER';
+    states?: Array<'RECORDED' | 'NUMBERED' | 'RELEASED' | 'FINAL' | 'VOID'> | null;
+    text?: string | null;
+    to?: string | null;
+};
+
+export type DecisionSearchView = {
+    capped: boolean;
+    facets: DecisionFacetsView;
+    nextCursor?: string | null;
+    rows: Array<DecisionRowView>;
+    total: number;
+};
+
+export type DecisionVoteResponse = {
+    mode: 'CONSENSUS' | 'VOTE';
+    votesAbstain?: number | null;
+    votesAgainst?: number | null;
+    votesFor?: number | null;
+};
+
+export type DeclarationLineResponse = {
+    id: string;
+    intent: 'LEAVE' | 'ASK_CHAIR';
+    state: 'RECUSED' | 'AWAITING_RULING' | 'TAKING_PART' | 'WITHDRAWN';
+    user: PersonResponse;
+};
+
+export type DeclarationRegisterResponse = {
+    items: Array<DeclarationRegisterRowResponse>;
+    nextCursor?: string | null;
+};
+
+export type DeclarationRegisterRowResponse = {
+    atMeeting: boolean;
+    committee: string;
+    correction: boolean;
+    declaredAt: string;
+    forumId: string;
+    how: 'IN_APP' | 'SYSTEM' | 'AT_MEETING' | 'IN_PERSON' | 'EMAIL' | 'PHONE';
+    howNote?: string | null;
+    id: string;
+    intent: 'LEAVE' | 'ASK_CHAIR';
+    itemId: string;
+    itemNumber?: string | null;
+    itemTitle?: string | null;
+    meetingDate: string;
+    meetingId: string;
+    meetingLabel?: string | null;
+    meetingStatus: 'DRAFT' | 'SCHEDULED' | 'IN_PROGRESS' | 'HELD' | 'MINUTES_APPROVED' | 'CLOSED' | 'CANCELLED';
+    nature?: string | null;
+    recordedBy?: PersonResponse | null;
+    ruling?: RulingResponse | null;
+    source: 'SELF' | 'ON_BEHALF' | 'MEMO' | 'EARLIER_MEETING' | 'REGISTER';
+    state: 'RECUSED' | 'AWAITING_RULING' | 'TAKING_PART' | 'WITHDRAWN';
+    user: PersonResponse;
+};
+
+export type DeclarationReminderResponse = {
+    reminded: Array<PersonResponse>;
+    revision: number;
+};
+
+export type DeclarationRequest = {
+    how?: 'IN_APP' | 'SYSTEM' | 'AT_MEETING' | 'IN_PERSON' | 'EMAIL' | 'PHONE';
+    howNote?: string | null;
+    intent?: 'LEAVE' | 'ASK_CHAIR';
+    nature?: string | null;
+    onBehalfOf?: string | null;
+    reason?: string | null;
+};
+
+export type DeclarationResponse = {
+    atMeeting: boolean;
+    correction: boolean;
+    declaredAt: string;
+    how: 'IN_APP' | 'SYSTEM' | 'AT_MEETING' | 'IN_PERSON' | 'EMAIL' | 'PHONE';
+    howNote?: string | null;
+    id: string;
+    intent: 'LEAVE' | 'ASK_CHAIR';
+    itemId: string;
+    itemNumber?: string | null;
+    itemTitle?: string | null;
+    meetingId: string;
+    nature: string;
+    recordedBy?: PersonResponse | null;
+    revision?: number | null;
+    ruling?: RulingResponse | null;
+    source: 'SELF' | 'ON_BEHALF' | 'MEMO' | 'EARLIER_MEETING' | 'REGISTER';
+    state: 'RECUSED' | 'AWAITING_RULING' | 'TAKING_PART' | 'WITHDRAWN';
+    user: PersonResponse;
+    version: number;
+};
+
+export type DeclarationReviewRequest = {
+    revision?: number;
+};
+
+export type DeferTarget = {
+    date?: string | null;
+    meetingId?: string | null;
+    next?: boolean;
+};
+
+export type DeferralDetail = {
+    byQuarter: Array<QuarterDeferralResponse>;
+    overall: DeferralSummary;
+};
+
+export type DeferralSummary = {
+    decisions: number;
+    deferred: number;
+    deferredPercent?: number | null;
+    deferredTwice: number;
 };
 
 export type DefinitionChoice = {
@@ -468,6 +1471,26 @@ export type DirectoryUser = {
      * Primary position today
      */
     position?: DirectoryPositionSummary | null;
+};
+
+export type DiscardActionRequest = {
+    reason?: string | null;
+};
+
+export type DiscussionResponse = {
+    canAsk: boolean;
+    mine: boolean;
+    requestedBy: Array<PersonResponse>;
+};
+
+export type Dissent = {
+    reason?: string | null;
+    userId?: string;
+};
+
+export type DissolveRequest = {
+    dissolvedOn?: string | null;
+    reason?: string;
 };
 
 export type DistributionListRequest = {
@@ -588,6 +1611,14 @@ export type DuePreviewResponse = {
     due?: string | null;
 };
 
+export type DueRequestResponse = {
+    id: string;
+    newDate: string;
+    reason: string;
+    requestedAt: string;
+    requestedBy: ActionPerson;
+};
+
 export type EditSessionView = {
     id: string;
     reason?: string | null;
@@ -597,6 +1628,25 @@ export type EditSessionView = {
 
 export type EditingStatus = {
     enabled: boolean;
+};
+
+export type EndMemberRequest = {
+    endedOn?: string | null;
+    note?: string | null;
+    reason?: 'RESIGNED' | 'TERM_COMPLETED' | 'REMOVED' | 'RENEWED' | 'ROLE_CHANGED' | 'WITHDRAWN' | 'OTHER';
+};
+
+export type EscalationTarget = {
+    code?: string;
+    key?: string;
+    name?: string;
+};
+
+export type EvidenceFile = {
+    id: string;
+    mediaType: string;
+    name: string;
+    sizeBytes: number;
 };
 
 export type FacetView = {
@@ -670,6 +1720,140 @@ export type FixityTotals = {
     verifyProblems: number;
 };
 
+export type ForumActionsResponse = {
+    can: TrackerAbilities;
+    committee: string;
+    forumId: string;
+    items: Array<ActionSummary>;
+    key: ActionRagKey;
+    matching: number;
+    nextCursor?: string | null;
+    totals: ActionTotals;
+};
+
+export type ForumCountView = {
+    count: number;
+    forumId: string;
+    name: string;
+};
+
+export type ForumPolicyResponse = {
+    defaultClassificationId?: string | null;
+    description?: string | null;
+    memberAttributes: Array<MemberAttribute>;
+    memoResumes: 'AT_MEETING_END' | 'ON_MINUTES_APPROVAL';
+    outcomes: Array<Outcome>;
+    quorum: QuorumRule;
+    quorumBasis: number;
+    quorumNeeded: number;
+    quorumOverride: 'NEVER' | 'WITH_REASON';
+    submissionPolicy: SubmissionPolicy;
+    termPolicy: TermPolicy;
+    typeId: string;
+    typeName: string;
+    version: number;
+};
+
+export type ForumRequest = {
+    classificationId?: string | null;
+    code?: string;
+    key?: string;
+    name?: string;
+    parentId?: string | null;
+    shortName?: string;
+    typeId?: string;
+};
+
+export type ForumResponse = {
+    canManage: boolean;
+    canManageMembers: boolean;
+    chair?: PersonRef | null;
+    classificationId?: string | null;
+    code: string;
+    codeLocked: boolean;
+    dissolvedOn?: string | null;
+    dissolvedReason?: string | null;
+    id: string;
+    key: string;
+    memberCount: number;
+    myRole?: 'CHAIR' | 'VICE_CHAIR' | 'SECRETARY' | 'MEMBER' | 'STANDING_INVITEE' | 'OBSERVER';
+    name: string;
+    parentId?: string | null;
+    parentName?: string | null;
+    secretaries: Array<PersonRef>;
+    shortName: string;
+    status: 'ACTIVE' | 'DISSOLVED';
+    termWarnings: number;
+    typeId: string;
+    typeName: string;
+    version: number;
+};
+
+export type ForumRetention = {
+    from?: string;
+    years?: number;
+};
+
+export type ForumTypePresetResponse = {
+    key: 'BOARD' | 'BOARD_COMMITTEE' | 'BOARD_AUDIT_COMMITTEE' | 'MANAGEMENT_COMMITTEE';
+    name: string;
+    settings: ForumTypeSettingsRequest;
+};
+
+export type ForumTypeResponse = {
+    active: boolean;
+    code: string;
+    id: string;
+    name: string;
+    openState?: 'DRAFT' | 'IN_REVIEW' | 'PUBLISHED' | 'RETIRED';
+    openSubmittedBy?: PersonRef | null;
+    openVersion?: number | null;
+    publishedVersion?: number | null;
+};
+
+export type ForumTypeSettingsRequest = {
+    actions?: ActionsPolicy;
+    agenda?: AgendaPolicy;
+    defaultClassificationId?: string | null;
+    description?: string | null;
+    meetings?: MeetingPolicy;
+    memberAttributes?: Array<MemberAttribute>;
+    minutes?: MinutesPolicy;
+    name?: string;
+    outcomes?: Array<Outcome>;
+    quorum?: QuorumRule;
+    retention?: ForumRetention | null;
+    submissionPolicy?: SubmissionPolicy;
+    termPolicy?: TermPolicy;
+};
+
+export type ForumTypeVersionResponse = {
+    actions: ActionsPolicy;
+    agenda: AgendaPolicy;
+    createdAt: string;
+    createdBy?: PersonRef | null;
+    defaultClassificationId?: string | null;
+    description?: string | null;
+    meetings: MeetingPolicy;
+    memberAttributes: Array<MemberAttribute>;
+    minutes: MinutesPolicy;
+    name: string;
+    number: number;
+    outcomes: Array<Outcome>;
+    publishedAt?: string | null;
+    quorum: QuorumRule;
+    retention?: ForumRetention | null;
+    reviewRemark?: string | null;
+    reviewedAt?: string | null;
+    reviewedBy?: PersonRef | null;
+    revision: number;
+    state: 'DRAFT' | 'IN_REVIEW' | 'PUBLISHED' | 'RETIRED';
+    submissionPolicy: SubmissionPolicy;
+    submittedAt?: string | null;
+    submittedBy?: PersonRef | null;
+    termPolicy: TermPolicy;
+};
+
 export type FoundInView = {
     kind: 'DETAILS' | 'NUMBER' | 'NOTE' | 'DOCUMENT' | 'ATTACHMENT';
     name?: string | null;
@@ -695,6 +1879,11 @@ export type GrantRequest = {
     scopeUnitId?: string | null;
 };
 
+export type GuestRequest = {
+    note?: string | null;
+    userId?: string;
+};
+
 export type HandOnRequest = {
     remark?: string | null;
     to: string;
@@ -716,7 +1905,7 @@ export type HistoryAction = {
         [key: string]: unknown;
     };
     documentNumber?: number | null;
-    kind: 'SUBMIT' | 'APPROVE' | 'RETURN' | 'REJECT' | 'WITHDRAW' | 'RESUBMIT' | 'REASSIGN' | 'RECOMMEND' | 'ROUTE' | 'NOTIFY' | 'ESCALATE_TO_FORUM' | 'SEND_BACK' | 'FORWARD' | 'DELEGATE' | 'ASK' | 'ANSWER' | 'REFER' | 'OPINION' | 'RECALL' | 'CANCEL' | 'MIGRATE' | 'CARRY' | 'CLAIM' | 'RELEASE' | 'RECUSE' | 'ESCALATE';
+    kind: 'SUBMIT' | 'APPROVE' | 'RETURN' | 'REJECT' | 'WITHDRAW' | 'RESUBMIT' | 'REASSIGN' | 'RECOMMEND' | 'ROUTE' | 'NOTIFY' | 'ESCALATE_TO_FORUM' | 'SEND_BACK' | 'FORWARD' | 'DELEGATE' | 'ASK' | 'ANSWER' | 'REFER' | 'OPINION' | 'RECALL' | 'CANCEL' | 'MIGRATE' | 'CARRY' | 'CLAIM' | 'RELEASE' | 'RECUSE' | 'FORUM_DECIDED' | 'FORUM_DECLINED' | 'ESCALATE';
     occurredAt: string;
     remark?: string | null;
     seq: number;
@@ -990,6 +2179,10 @@ export type IntakeRegistrationRequest = {
     files: Array<IntakePathRequest>;
 };
 
+export type IntentRequest = {
+    intent?: 'LEAVE' | 'ASK_CHAIR';
+};
+
 export type InterestRequest = {
     reason?: string | null;
     userId?: string;
@@ -1009,6 +2202,15 @@ export type InvitationAcceptance = {
     token: string;
 };
 
+export type InvitationDeliveryResponse = {
+    attempts: number;
+    failedAt?: string | null;
+    lastAttemptAt?: string | null;
+    sentAt?: string | null;
+    smtpCode?: number | null;
+    state: 'PENDING' | 'SENT' | 'FAILED';
+};
+
 export type InvitationLookup = {
     /**
      * From the emailed link (its fragment)
@@ -1016,10 +2218,101 @@ export type InvitationLookup = {
     token: string;
 };
 
+export type InvitationsResponse = {
+    canResend: boolean;
+    cancelled: boolean;
+    created: boolean;
+    dueAt?: string | null;
+    meetingId: string;
+    pending: boolean;
+    people: Array<InviteeResponse>;
+    reconciledAt?: string | null;
+    sequence?: number | null;
+};
+
 export type InviteUserRequest = {
     displayName: string;
     email: string;
     tenantAdmin: boolean;
+};
+
+export type InviteeResponse = {
+    delivery?: InvitationDeliveryResponse | null;
+    emailOff: boolean;
+    firstSentAt?: string | null;
+    guest: boolean;
+    invitable: boolean;
+    lastKind?: 'INVITATION' | 'UPDATE' | 'RESEND' | 'UNINVITE' | 'CANCEL';
+    lastSentAt?: string | null;
+    lastSequence?: number | null;
+    name: string;
+    reply?: ReplyResponse | null;
+    resendFrom?: string | null;
+    state: 'NOT_INVITED' | 'INVITED' | 'UNINVITED' | 'CANCELLED';
+    userId: string;
+};
+
+export type IssueResult = {
+    actionId: string;
+    issued: boolean;
+    reason?: string | null;
+    reference?: string | null;
+};
+
+export type IssueResultsResponse = {
+    results: Array<IssueResult>;
+};
+
+export type ItemChangeResponse = {
+    flags: Array<'ADDED' | 'REMOVED' | 'MOVED' | 'RETITLED' | 'TIME_CHANGED' | 'PAPER_ADDED' | 'PAPER_REPLACED' | 'PAPER_REMOVED' | 'LATE' | 'TABLED'>;
+    itemId: string;
+    number?: string | null;
+    previousNumber?: string | null;
+    removed: boolean;
+    title: string;
+};
+
+export type ItemForecastResponse = {
+    declared?: number | null;
+    itemId: string;
+    number?: string | null;
+    quorum: QuorumNumbersResponse;
+    viewerRecused: boolean;
+};
+
+export type ItemLink = {
+    at?: string | null;
+    counts?: {
+        [key: string]: number;
+    } | null;
+    kind?: string;
+    label?: string;
+    meetingId?: string;
+    meetingLabel?: string | null;
+    meetingStartsAt?: string | null;
+    meetingTimeZone?: string | null;
+    state?: string | null;
+};
+
+export type ItemNoteRequest = {
+    text?: string | null;
+};
+
+export type ItemNoteResponse = {
+    itemId: string;
+    savedAt?: string | null;
+    savedBy?: DecisionPerson | null;
+    seq: number;
+    text: string;
+};
+
+export type ItemProgressRequest = {
+    itemId?: string;
+};
+
+export type ItemProgressResponse = {
+    itemId: string;
+    startedAt: string;
 };
 
 export type JsonNode = {
@@ -1050,6 +2343,34 @@ export type JsonNode = {
      */
     textual?: boolean;
     valueNode?: boolean;
+};
+
+export type LateDecisionRequest = {
+    agree?: boolean;
+    note?: string | null;
+    onBehalf?: boolean;
+};
+
+export type LateRequestDecisionRequest = {
+    agree: boolean;
+    itemId: string;
+    paperId?: string | null;
+};
+
+export type LateRequestResponse = {
+    itemId: string;
+    itemTitle?: string | null;
+    number?: string | null;
+    paperId?: string | null;
+    paperTitle?: string | null;
+    purpose?: 'DECISION' | 'DISCUSSION' | 'INFORMATION';
+};
+
+export type LateRequestsResponse = {
+    meetingId: string;
+    paperDeadline?: string | null;
+    requests: Array<LateRequestResponse>;
+    version: number;
 };
 
 export type LegacyApprovalView = {
@@ -1144,6 +2465,10 @@ export type LegalEntityRequest = {
     validFrom?: string | null;
 };
 
+export type LinkMemoRequest = {
+    memoId: string;
+};
+
 export type LinkRequest = {
     kind?: 'REFERS_TO' | 'SUPERSEDES' | 'FOLLOWS_UP';
     targetReference: string;
@@ -1158,6 +2483,17 @@ export type ListMemberView = {
     id: string;
     kind: 'USER' | 'POSITION';
     name: string;
+};
+
+export type LiveQuorumResponse = {
+    at?: string | null;
+    basis: number;
+    itemId?: string | null;
+    needed: number;
+    present: number;
+    quorate: boolean;
+    seats?: Array<QuorumSeatResponse> | null;
+    unmet: Array<UnmetCondition>;
 };
 
 export type LoginRequest = {
@@ -1221,6 +2557,295 @@ export type Me = {
     tenantAdmin: boolean;
 };
 
+export type MeetingActionsResponse = {
+    actions: Array<ActionSummary>;
+    drafts: number;
+    meetingId: string;
+};
+
+export type MeetingDecisionsResponse = {
+    decisions: Array<DecisionResponse>;
+    meetingId: string;
+};
+
+export type MeetingDeclarationRegisterResponse = {
+    canRemind: boolean;
+    items: Array<RegisterItemResponse>;
+    latestRevision: number;
+    meetingId: string;
+    reviews: Array<ReviewStatusResponse>;
+};
+
+export type MeetingEditRequest = {
+    classificationId?: string | null;
+    joinDetails?: string | null;
+    joinUrl?: string | null;
+    kind?: 'ORDINARY' | 'SPECIAL';
+    location?: string | null;
+    mode?: 'IN_PERSON' | 'ONLINE' | 'HYBRID';
+    title?: string | null;
+};
+
+export type MeetingGuestResponse = {
+    addedAt: string;
+    name: string;
+    note?: string | null;
+    userId: string;
+};
+
+export type MeetingInvitationSummaryResponse = {
+    lastSentAt?: string | null;
+    pending: boolean;
+    sentAt?: string | null;
+    sequence: number;
+};
+
+export type MeetingMinutesSummary = {
+    myAction?: string | null;
+    state?: string;
+};
+
+export type MeetingPageResponse = {
+    items: Array<MeetingSummaryResponse>;
+    nextCursor?: string | null;
+};
+
+export type MeetingPapersResponse = {
+    attended: number;
+    date: string;
+    expected: number;
+    label?: string | null;
+    lateItems?: number | null;
+    latePapers?: number | null;
+    meetingId: string;
+    onTime?: boolean | null;
+};
+
+export type MeetingPolicy = {
+    invitationTitle?: 'NAME' | 'NEUTRAL';
+    meetingReminder?: boolean;
+    neutralTitle?: string;
+    quorumOverride?: 'NEVER' | 'WITH_REASON';
+    replyDeadlineWorkingDays?: number;
+    replyReminder?: boolean;
+};
+
+export type MeetingRequest = {
+    classificationId?: string | null;
+    endsAt?: string;
+    joinDetails?: string | null;
+    joinUrl?: string | null;
+    kind?: 'ORDINARY' | 'SPECIAL';
+    location?: string | null;
+    mode?: 'IN_PERSON' | 'ONLINE' | 'HYBRID';
+    startsAt?: string;
+    timeZone?: string | null;
+    title?: string | null;
+};
+
+export type MeetingResponse = {
+    canManage: boolean;
+    classificationId: string;
+    endsAt: string;
+    forumCode: string;
+    forumId: string;
+    forumName: string;
+    guests: Array<MeetingGuestResponse>;
+    id: string;
+    invitation?: MeetingInvitationSummaryResponse | null;
+    joinDetails?: string | null;
+    joinUrl?: string | null;
+    kind: 'ORDINARY' | 'SPECIAL';
+    label?: string | null;
+    localEndsAt: string;
+    localStartsAt: string;
+    location?: string | null;
+    mode: 'IN_PERSON' | 'ONLINE' | 'HYBRID';
+    number?: number | null;
+    relation: 'OFFICER' | 'MEMBER' | 'ALTERNATE' | 'GUEST' | 'ATTENDEE' | 'READER';
+    rsvp?: MeetingRsvpResponse | null;
+    startsAt: string;
+    status: 'DRAFT' | 'SCHEDULED' | 'IN_PROGRESS' | 'HELD' | 'MINUTES_APPROVED' | 'CLOSED' | 'CANCELLED';
+    statusReason?: string | null;
+    timeZone: string;
+    title?: string | null;
+    typeVersion: number;
+    version: number;
+};
+
+export type MeetingRsvpResponse = {
+    alternateAttends: boolean;
+    answer?: 'IN_PERSON' | 'REMOTE' | 'APOLOGIES';
+    canAnswer: boolean;
+    capacity: 'MEMBER' | 'ALTERNATE' | 'GUEST';
+    stale: boolean;
+};
+
+export type MeetingSummaryResponse = {
+    agendaRevision?: number | null;
+    changesSinceSeen?: number | null;
+    endsAt: string;
+    forumCode: string;
+    forumId: string;
+    forumName: string;
+    id: string;
+    joinUrl?: string | null;
+    kind: 'ORDINARY' | 'SPECIAL';
+    label?: string | null;
+    lastSeenRevision?: number | null;
+    localEndsAt: string;
+    localStartsAt: string;
+    location?: string | null;
+    minutes?: MeetingMinutesSummary | null;
+    mode: 'IN_PERSON' | 'ONLINE' | 'HYBRID';
+    relation: 'OFFICER' | 'MEMBER' | 'ALTERNATE' | 'GUEST' | 'ATTENDEE' | 'READER';
+    rsvp?: MeetingRsvpResponse | null;
+    startsAt: string;
+    status: 'DRAFT' | 'SCHEDULED' | 'IN_PROGRESS' | 'HELD' | 'MINUTES_APPROVED' | 'CLOSED' | 'CANCELLED';
+    timeZone: string;
+    title?: string | null;
+};
+
+export type MemberAgendaResponse = {
+    endsAt: string;
+    lastSeenRevision?: number | null;
+    latestRevision: number;
+    meetingId: string;
+    note?: string | null;
+    preview: boolean;
+    publishedAt?: string | null;
+    revision?: number | null;
+    sections: Array<MemberSectionResponse>;
+    startsAt: string;
+    status: 'DRAFT' | 'SCHEDULED' | 'IN_PROGRESS' | 'HELD' | 'MINUTES_APPROVED' | 'CLOSED' | 'CANCELLED';
+    timeZone: string;
+    whatChanged?: WhatChangedResponse | null;
+};
+
+export type MemberAttendanceResponse = {
+    absent: number;
+    apologies: number;
+    attended: number;
+    byAlternate: number;
+    expected: number;
+    inPerson: number;
+    joinedLate: number;
+    leftEarly: number;
+    meetings: Array<MemberMeetingResponse>;
+    name?: string | null;
+    ratePercent?: number | null;
+    remote: number;
+    role: 'CHAIR' | 'VICE_CHAIR' | 'SECRETARY' | 'MEMBER' | 'STANDING_INVITEE' | 'OBSERVER';
+    seatFrom: string;
+    seatTo: string;
+    userId: string;
+};
+
+export type MemberAttribute = {
+    key?: string;
+    label?: string;
+};
+
+export type MemberChangeResponse = {
+    beyondMaxTerms: boolean;
+    member: MemberResponse;
+};
+
+export type MemberEditRequest = {
+    alternateUserId?: string | null;
+    attributes?: Array<string>;
+    authority?: string | null;
+    termEndsOn?: string | null;
+    voting?: boolean;
+};
+
+export type MemberItemResponse = {
+    access: 'FULL' | 'TITLE' | 'HIDDEN';
+    changes: Array<'ADDED' | 'REMOVED' | 'MOVED' | 'RETITLED' | 'TIME_CHANGED' | 'PAPER_ADDED' | 'PAPER_REPLACED' | 'PAPER_REMOVED' | 'LATE' | 'TABLED'>;
+    declarations?: Array<DeclarationLineResponse>;
+    description?: string | null;
+    discussion?: DiscussionResponse | null;
+    id: string;
+    kind: 'SUBMISSION' | 'STANDING' | 'ITEM' | 'BREAK';
+    late: 'NONE' | 'LATE' | 'TABLED';
+    links?: Array<ItemLink>;
+    localStartsAt?: string | null;
+    minutes?: number | null;
+    myDeclaration?: DeclarationResponse | null;
+    number?: string | null;
+    papers: Array<MemberPaperResponse>;
+    presenters: Array<PresenterResponse>;
+    previousNumber?: string | null;
+    purpose?: 'DECISION' | 'DISCUSSION' | 'INFORMATION';
+    recused?: boolean;
+    resolutionSought?: string | null;
+    standingKind?: 'APOLOGIES' | 'DECLARATIONS' | 'PREVIOUS_MINUTES' | 'MATTERS_ARISING' | 'AOB';
+    startsAt?: string | null;
+    subItems: Array<MemberItemResponse>;
+    title?: string | null;
+};
+
+export type MemberMeetingResponse = {
+    attendance: 'IN_PERSON' | 'REMOTE' | 'APOLOGIES' | 'ABSENT';
+    byAlternate: boolean;
+    date: string;
+    joinedLate: boolean;
+    leftEarly: boolean;
+    meetingId: string;
+};
+
+export type MemberPaperResponse = {
+    changes: Array<'ADDED' | 'REPLACED' | 'REMOVED' | 'LATE' | 'TABLED'>;
+    id: string;
+    late: 'NONE' | 'LATE' | 'TABLED';
+    opened: boolean;
+    pages?: number | null;
+    ready: boolean;
+    title: string;
+};
+
+export type MemberRequest = {
+    alternateUserId?: string | null;
+    attributes?: Array<string>;
+    authority?: string | null;
+    positionId?: string | null;
+    role?: 'CHAIR' | 'VICE_CHAIR' | 'SECRETARY' | 'MEMBER' | 'STANDING_INVITEE' | 'OBSERVER';
+    startsOn?: string | null;
+    termEndsOn?: string | null;
+    userId?: string | null;
+    voting?: boolean | null;
+};
+
+export type MemberResponse = {
+    alternate?: PersonRef | null;
+    attributes: Array<string>;
+    authority?: string | null;
+    endNote?: string | null;
+    endReason?: 'RESIGNED' | 'TERM_COMPLETED' | 'REMOVED' | 'RENEWED' | 'ROLE_CHANGED' | 'WITHDRAWN' | 'OTHER';
+    endedOn?: string | null;
+    id: string;
+    kind: 'PERSON' | 'POSITION';
+    person?: PersonRef | null;
+    positionId?: string | null;
+    positionTitle?: string | null;
+    role: 'CHAIR' | 'VICE_CHAIR' | 'SECRETARY' | 'MEMBER' | 'STANDING_INVITEE' | 'OBSERVER';
+    startsOn: string;
+    state: 'UPCOMING' | 'IN_OFFICE' | 'TERM_ENDED' | 'ENDED';
+    termEndsInDays?: number | null;
+    termEndsOn?: string | null;
+    termNumber: number;
+    version: number;
+    voting: boolean;
+};
+
+export type MemberSectionResponse = {
+    id: string;
+    items: Array<MemberItemResponse>;
+    kind: 'STANDARD' | 'CONSENT';
+    membersOnly: boolean;
+    title?: string | null;
+};
+
 export type MemoDetailView = {
     display?: string | null;
     key: string;
@@ -1248,6 +2873,14 @@ export type MemoLinkView = {
     removable: boolean;
     status: 'DRAFT' | 'IN_REVIEW' | 'RETURNED' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN' | 'DISCARDED' | 'CANCELLED' | 'CLOSED';
     subject: string;
+};
+
+export type MemoOriginLabel = {
+    kind: 'RAISED_FROM' | 'LINKED_TO';
+    owner: string;
+    recordId?: string | null;
+    recordType: string;
+    reference: string;
 };
 
 export type MemoRequest = {
@@ -1320,6 +2953,12 @@ export type MemoTypeTemplateView = {
     template?: TemplateFileView | null;
 };
 
+export type MemoTypeTimingResponse = {
+    memoTypeId?: string | null;
+    memoTypeName?: string | null;
+    timing: TimingSummary;
+};
+
 export type MemoTypeVersionResponse = {
     allowedApprovers: AllowedApprovers;
     allowedNames: {
@@ -1361,6 +3000,7 @@ export type MemoView = {
     details: Array<MemoDetailView>;
     document?: DocumentView | null;
     dueAt?: string | null;
+    followsUp: Array<MemoOriginLabel>;
     holders: Array<Named>;
     id: string;
     initiator?: Named | null;
@@ -1372,7 +3012,7 @@ export type MemoView = {
     numberedWhen?: 'ON_SUBMIT' | 'ON_APPROVAL';
     origin: 'NATIVE' | 'IMPORTED';
     originUnit?: Named | null;
-    readingAs?: 'INITIATOR' | 'COAUTHOR' | 'APPROVER' | 'NOTIFIED' | 'COPY' | 'SHARED';
+    readingAs?: 'INITIATOR' | 'COAUTHOR' | 'APPROVER' | 'NOTIFIED' | 'COPY' | 'SHARED' | 'FORUM';
     reference?: string | null;
     rendition: 'NONE' | 'PENDING' | 'READY' | 'FAILED';
     round: number;
@@ -1385,6 +3025,7 @@ export type MemoView = {
     typeVersion?: number | null;
     updatedAt: string;
     version: number;
+    withForum?: string | null;
 };
 
 /**
@@ -1433,6 +3074,326 @@ export type MigrationResponse = {
     toVersion: number;
 };
 
+export type MinutesAnswersResponse = {
+    noComments: number;
+    notYet: number;
+    readers: number;
+    suggestions: number;
+};
+
+export type MinutesApprovalCheckResponse = {
+    approvalId: string;
+    matches: boolean;
+    problems: Array<MinutesCheckProblem>;
+};
+
+export type MinutesApprovalResponse = {
+    at: string;
+    by: MinutesPerson;
+    client?: {
+        [key: string]: string;
+    } | null;
+    docxSha256: string;
+    docxVersionId: string;
+    factors: Array<string>;
+    id: string;
+    kind: string;
+    recordHash: string;
+    role: 'CHAIR' | 'VICE_CHAIR';
+    stepUpAgeSeconds?: number | null;
+};
+
+export type MinutesCheckProblem = {
+    code: string;
+    detail: string;
+};
+
+export type MinutesCirculateRequest = {
+    commentsUntil?: string | null;
+    reason?: string | null;
+};
+
+export type MinutesCommentInput = {
+    itemId?: string | null;
+    kind: 'NO_COMMENTS' | 'SUGGESTION';
+    text?: string | null;
+};
+
+export type MinutesCommentRequestRequest = {
+    itemIds: Array<string>;
+    userIds: Array<string>;
+};
+
+export type MinutesCommentResponse = {
+    at: string;
+    by: MinutesPerson;
+    id: string;
+    itemId?: string | null;
+    itemNumber?: string | null;
+    kind: 'NO_COMMENTS' | 'SUGGESTION';
+    mine: boolean;
+    respondedAt?: string | null;
+    respondedBy?: MinutesPerson | null;
+    response?: 'ADOPTED' | 'NOT_ADOPTED';
+    responseNote?: string | null;
+    text?: string | null;
+};
+
+export type MinutesCommentResponseRequest = {
+    note?: string | null;
+    response: 'ADOPTED' | 'NOT_ADOPTED';
+};
+
+export type MinutesCommentsResponse = {
+    all: boolean;
+    comments: Array<MinutesCommentResponse>;
+};
+
+export type MinutesCopySetResponse = {
+    readers: Array<MinutesPerson>;
+    redacted: Array<MinutesRedactionResponse>;
+    setKey: string;
+};
+
+export type MinutesCorrectionDecisionRequest = {
+    decision: 'APPROVE' | 'DECLINE';
+    note?: string | null;
+};
+
+export type MinutesCorrectionInput = {
+    itemId?: string | null;
+    reason: string;
+    text: string;
+};
+
+export type MinutesCorrectionResponse = {
+    approvalId?: string | null;
+    decidedAt?: string | null;
+    decidedBy?: MinutesPerson | null;
+    id: string;
+    itemId?: string | null;
+    itemNumber?: string | null;
+    note?: string | null;
+    proposedAt: string;
+    proposedBy: MinutesPerson;
+    reason?: string | null;
+    recordVersion?: number | null;
+    state: 'PROPOSED' | 'APPROVED' | 'DECLINED';
+    text?: string | null;
+    withheld: boolean;
+};
+
+export type MinutesCorrectionsResponse = {
+    approver?: MinutesPerson | null;
+    corrections: Array<MinutesCorrectionResponse>;
+    mayDecide: boolean;
+    mayPropose: boolean;
+};
+
+export type MinutesDeadlineRequest = {
+    commentsUntil: string;
+};
+
+export type MinutesDraftRequest = {
+    replaceEdits?: boolean;
+};
+
+export type MinutesDraftResponse = {
+    fileId: string;
+    number: number;
+    savedAt: string;
+    savedBy?: MinutesPerson | null;
+    versionId: string;
+};
+
+export type MinutesItemRequest = {
+    restore?: boolean;
+};
+
+export type MinutesItemResponse = {
+    itemId: string;
+    number: string;
+};
+
+export type MinutesMeetingResponse = {
+    id: string;
+    label?: string | null;
+    startsAt: string;
+};
+
+export type MinutesPerson = {
+    id: string;
+    name: string;
+};
+
+export type MinutesPolicy = {
+    approval: 'AT_NEXT_MEETING' | 'BY_CIRCULATION';
+    circulationWorkingDays: number;
+    draftWorkingDays: number;
+    memoResumes: 'AT_MEETING_END' | 'ON_MINUTES_APPROVAL';
+    resolutionNumbering: ResolutionNumbering;
+    templateFileId?: string | null;
+};
+
+export type MinutesReasonRequest = {
+    reason?: string | null;
+};
+
+export type MinutesRecordCheckResponse = {
+    matches: boolean;
+    problems: Array<MinutesCheckProblem>;
+    version: number;
+};
+
+export type MinutesRecordFile = {
+    compliant: boolean;
+    full: boolean;
+    sha256: string;
+};
+
+export type MinutesRecordResponse = {
+    approvalId: string;
+    builtAt?: string | null;
+    createdAt: string;
+    current: boolean;
+    failed: boolean;
+    file?: MinutesRecordFile | null;
+    redacted: Array<MinutesRedactedItem>;
+    state: string;
+    version: number;
+};
+
+export type MinutesRedactedItem = {
+    itemNumber: string;
+    kind: 'RECUSED' | 'RESTRICTED' | 'HIDDEN';
+};
+
+export type MinutesRedactionResponse = {
+    itemId: string;
+    kind: 'RECUSED' | 'RESTRICTED' | 'HIDDEN';
+    number?: string | null;
+};
+
+export type MinutesResponse = {
+    agreed: boolean;
+    answered: boolean;
+    answers?: MinutesAnswersResponse | null;
+    approval: 'AT_NEXT_MEETING' | 'BY_CIRCULATION';
+    approvedAt?: string | null;
+    approvingMeeting?: MinutesMeetingResponse | null;
+    circulatedAt?: string | null;
+    commentsUntil?: string | null;
+    confirmer?: MinutesPerson | null;
+    copies: Array<MinutesCopySetResponse>;
+    correctedAt?: string | null;
+    draft?: MinutesDraftResponse | null;
+    editFileId?: string | null;
+    forumId: string;
+    heldAt?: string | null;
+    items: Array<MinutesItemResponse>;
+    lastReview?: MinutesReviewNoteResponse | null;
+    linkedMeeting?: MinutesMeetingResponse | null;
+    mayCirculate: boolean;
+    mayComment: boolean;
+    mayConfirm: boolean;
+    mayEdit: boolean;
+    mayEndCirculation: boolean;
+    mayGenerate: boolean;
+    mayProposeCorrection: boolean;
+    mayReadCopy: boolean;
+    mayRetryRecord: boolean;
+    mayReview: boolean;
+    maySendForReview: boolean;
+    mayWithdraw: boolean;
+    meetingId: string;
+    myAction?: string | null;
+    reviewer?: MinutesPerson | null;
+    state: 'DRAFT' | 'CHAIR_REVIEW' | 'CIRCULATED' | 'AWAITING_CHAIR' | 'APPROVED';
+    structure: MinutesStructureResponse;
+    undecided: Array<MinutesItemResponse>;
+    version: number;
+    viewerAccess: 'MANAGER' | 'REVIEWER' | 'READER' | 'LINKED';
+    viewerRecused: boolean;
+    work?: MinutesWorkResponse | null;
+};
+
+export type MinutesReviewNoteResponse = {
+    at: string;
+    by: MinutesPerson;
+    comment?: string | null;
+    decision: 'AGREE' | 'RETURN';
+    how?: 'EMAIL' | 'PHONE' | 'IN_PERSON' | 'OTHER';
+    onBehalfBy?: MinutesPerson | null;
+};
+
+export type MinutesReviewRequest = {
+    comment?: string | null;
+    decision: 'AGREE' | 'RETURN';
+    how?: 'EMAIL' | 'PHONE' | 'IN_PERSON' | 'OTHER';
+};
+
+export type MinutesStructureResponse = {
+    checkedAt?: string | null;
+    checkedVersionId?: string | null;
+    comments: number;
+    ok?: boolean | null;
+    pending: boolean;
+    problems: Array<StructureProblemResponse>;
+    trackedChanges: number;
+};
+
+export type MinutesTemplateFileView = {
+    fileId: string;
+    name: string;
+    sizeBytes: number;
+    uploadedAt: string;
+    versionId: string;
+};
+
+export type MinutesTemplatePreviewView = {
+    fileId: string;
+    versionId: string;
+};
+
+export type MinutesTemplateProblemView = {
+    code: 'MALFORMED_TAG' | 'UNSUPPORTED_TAG' | 'UNKNOWN_TAG' | 'UNBALANCED_SECTION' | 'LOOP_WITHOUT_ROW' | 'UNKNOWN_ROW_FIELD' | 'TAG_IN_LOOP_ROW' | 'TOO_MANY_TAGS' | 'BLOCK_PLACEMENT' | 'DEPRECATED_TAG';
+    excerpt: string;
+    note?: string | null;
+    paragraph: number;
+    part: string;
+    suggestion?: string | null;
+    tag?: string | null;
+};
+
+export type MinutesTemplateRefusalView = {
+    rule: string;
+    where: string;
+};
+
+export type MinutesTemplateTagHelp = {
+    kind: string;
+    label: string;
+    tag: string;
+};
+
+export type MinutesTemplateView = {
+    available: Array<MinutesTemplateTagHelp>;
+    owner: string;
+    problems: Array<MinutesTemplateProblemView>;
+    refusals: Array<MinutesTemplateRefusalView>;
+    tags: Array<string>;
+    template?: MinutesTemplateFileView | null;
+    warnings: Array<MinutesTemplateProblemView>;
+};
+
+export type MinutesWorkResponse = {
+    error?: string | null;
+    itemId?: string | null;
+    kind: 'ALL' | 'ITEM';
+    requestedAt?: string | null;
+    state: 'PENDING' | 'FAILED';
+};
+
 export type MoveOrgUnitRequest = {
     parentId: string;
 };
@@ -1442,9 +3403,47 @@ export type MyAccess = {
     permissions: Array<MyPermission>;
 };
 
+export type MyActionCounts = {
+    contributing: number;
+    mine: number;
+    toVerify: number;
+};
+
+export type MyActionsResponse = {
+    counts: MyActionCounts;
+    items: Array<ActionSummary>;
+    keys: Array<CommitteeRagKey>;
+    nextCursor?: string | null;
+    tab: 'MINE' | 'TO_VERIFY' | 'CONTRIBUTING';
+};
+
 export type MyClearance = {
     name: string;
     rank: number;
+};
+
+export type MyDeclarationsResponse = {
+    declarations: Array<DeclarationResponse>;
+    latestRevision: number;
+    meetingId: string;
+    reviewedRevision?: number | null;
+    toReview: Array<ReviewItemResponse>;
+};
+
+export type MyForumResponse = {
+    attributes: Array<string>;
+    canOpen: boolean;
+    code: string;
+    endedOn?: string | null;
+    forumId: string;
+    name: string;
+    role: 'CHAIR' | 'VICE_CHAIR' | 'SECRETARY' | 'MEMBER' | 'STANDING_INVITEE' | 'OBSERVER';
+    startsOn: string;
+    state: 'UPCOMING' | 'IN_OFFICE' | 'TERM_ENDED' | 'ENDED';
+    status: 'ACTIVE' | 'DISSOLVED';
+    termEndsOn?: string | null;
+    termNumber: number;
+    voting: boolean;
 };
 
 export type MyPermission = {
@@ -1457,6 +3456,33 @@ export type MyPermission = {
      * Held for the whole organisation
      */
     tenantWide: boolean;
+};
+
+export type MyRsvpRequest = {
+    alternateAttends?: boolean;
+    answer?: 'IN_PERSON' | 'REMOTE' | 'APOLOGIES';
+    note?: string | null;
+};
+
+export type MyRsvpResponse = {
+    alternate?: ReplyPersonResponse | null;
+    alternateAttends: boolean;
+    alternateStandingIn: boolean;
+    answer?: 'IN_PERSON' | 'REMOTE' | 'APOLOGIES';
+    answeredAt?: string | null;
+    canAnswer: boolean;
+    capacity: 'MEMBER' | 'ALTERNATE' | 'GUEST';
+    forEndsAt?: string | null;
+    forStartsAt?: string | null;
+    how?: 'IN_APP' | 'EMAIL' | 'PHONE' | 'IN_PERSON' | 'OTHER';
+    meetingId: string;
+    note?: string | null;
+    offered: Array<'IN_PERSON' | 'REMOTE' | 'APOLOGIES'>;
+    recordedBy?: ReplyPersonResponse | null;
+    replyBy?: string | null;
+    stale: boolean;
+    standingInFor?: ReplyPersonResponse | null;
+    version?: number | null;
 };
 
 export type MySession = {
@@ -1472,6 +3498,11 @@ export type MySession = {
 };
 
 export type Named = {
+    id: string;
+    name: string;
+};
+
+export type NamedView = {
     id: string;
     name: string;
 };
@@ -1498,12 +3529,17 @@ export type NoteEntryView = {
     author: Named;
     body: JsonNode;
     canCorrect: boolean;
+    committee?: string | null;
+    committeeOutcome?: string | null;
     correctedBy: Array<string>;
     correctsId?: string | null;
     createdAt: string;
     id: string;
     kind: 'REMARK' | 'COMMENT' | 'CORRECTION';
+    meetingLabel?: string | null;
     readableMemos: Array<string>;
+    resolution?: string | null;
+    resolutionId?: string | null;
     round: number;
     text: string;
 };
@@ -1678,6 +3714,10 @@ export type OrgPositionDetail = {
      * Newest first, cancelled ones included
      */
     reportingLines: Array<OrgReportingLine>;
+    /**
+     * The organisation's date today, in its time zone: the default for new dates and what "current" means
+     */
+    today: string;
     unit: OrgUnit;
 };
 
@@ -1729,6 +3769,10 @@ export type OrgUnitDetail = {
      * Ancestors, root first
      */
     path: Array<OrgUnit>;
+    /**
+     * The organisation's date today, in its time zone: the default for new dates and what "current" means
+     */
+    today: string;
     unit: OrgUnit;
 };
 
@@ -1749,6 +3793,62 @@ export type OriginalTotals = {
     registered: FilesAndBytes;
     stored: FilesAndBytes;
     unreferenced: FilesAndBytes;
+};
+
+export type Outcome = {
+    kind?: 'APPROVED' | 'APPROVED_WITH_CONDITIONS' | 'REJECTED' | 'DEFERRED' | 'RETURNED' | 'REFERRED' | 'NOTED' | 'WITHDRAWN';
+    label?: string;
+    resolution?: boolean;
+};
+
+export type OutcomeCountView = {
+    count: number;
+    outcome: string;
+};
+
+export type OwnerChangeRequest = {
+    owner?: OwnerInput | null;
+    reason?: string | null;
+};
+
+export type OwnerInput = {
+    kind?: 'PERSON' | 'POSITION';
+    positionId?: string | null;
+    userId?: string | null;
+};
+
+export type OwnerOverdueResponse = {
+    days1To30: number;
+    days31To90: number;
+    holderName?: string | null;
+    holderUserId?: string | null;
+    over90: number;
+    overdue: number;
+    ownerName?: string | null;
+    ownerPositionId?: string | null;
+    ownerUserId?: string | null;
+    revised: number;
+};
+
+export type PackFileResponse = {
+    classificationId: string;
+    fileId: string;
+    source: 'MEMO_DOCUMENT' | 'MEMO_ATTACHMENT' | 'MEMO_RECORD' | 'UPLOAD';
+    title: string;
+};
+
+export type PapersDetail = {
+    meetings: Array<MeetingPapersResponse>;
+    summary: PapersSummary;
+};
+
+export type PapersSummary = {
+    lateItems?: number | null;
+    latePapers?: number | null;
+    meetings: number;
+    onTime: number;
+    onTimePercent?: number | null;
+    withDeadline: number;
 };
 
 export type PasswordResetCompletion = {
@@ -1798,6 +3898,16 @@ export type PersonPending = {
     overdue: number;
     pending: number;
     person: Named;
+};
+
+export type PersonRef = {
+    id: string;
+    name: string;
+};
+
+export type PersonResponse = {
+    id: string;
+    name: string;
 };
 
 /**
@@ -1925,6 +4035,16 @@ export type PreferenceView = {
     mandatory: boolean;
 };
 
+export type Presenter = {
+    name?: string | null;
+    userId?: string | null;
+};
+
+export type PresenterResponse = {
+    name: string;
+    userId?: string | null;
+};
+
 export type ProblemDetail = {
     detail?: string;
     instance?: string;
@@ -1934,6 +4054,43 @@ export type ProblemDetail = {
     status?: number;
     title?: string;
     type?: string;
+};
+
+export type PublishAgendaRequest = {
+    note?: string | null;
+    notify?: boolean;
+};
+
+export type PublishPreviewResponse = {
+    awaitingChair: Array<AwaitingChairResponse>;
+    chairAgreementMissing: boolean;
+    changes: Array<ItemChangeResponse>;
+    meetingId: string;
+    meetingNotScheduled: boolean;
+    noteRequired: boolean;
+    nothingToPublish: boolean;
+    revision: number;
+    started: boolean;
+    unreadablePapers: Array<string>;
+    version: number;
+};
+
+export type PublishedRevisionResponse = {
+    note?: string | null;
+    notified?: boolean | null;
+    number: number;
+    publishedAt: string;
+    publishedBy?: PersonResponse | null;
+};
+
+export type QuarterDeferralResponse = {
+    deferrals: DeferralSummary;
+    quarter: string;
+};
+
+export type QuarterTimingResponse = {
+    quarter: string;
+    timing: TimingSummary;
 };
 
 export type QueueMemberRequest = {
@@ -1963,9 +4120,157 @@ export type QueueResponse = {
     version: number;
 };
 
+export type QuorumChangeResponse = {
+    at: string;
+    causeEventId?: string | null;
+    id: string;
+    itemId?: string | null;
+    kind: 'REACHED' | 'LOST' | 'RESTORED';
+    level: 'MEETING' | 'ITEM';
+    needed: number;
+    present: number;
+    unmet: Array<UnmetCondition>;
+};
+
+export type QuorumComposition = {
+    atLeast?: number | null;
+    attribute?: string;
+    majority?: boolean;
+};
+
+export type QuorumForecastResponse = {
+    items: Array<ItemForecastResponse>;
+    meeting: QuorumNumbersResponse;
+    meetingId: string;
+};
+
+export type QuorumNumbersResponse = {
+    basis: number;
+    needed: number;
+    present: number;
+    quorate: boolean;
+    unmet: Array<UnmetCondition>;
+};
+
+export type QuorumPreviewRequest = {
+    attributes?: Array<string>;
+    members?: Array<QuorumSampleMember>;
+    rule?: QuorumRule;
+};
+
+export type QuorumResult = {
+    basis?: number;
+    needed?: number;
+    present?: number;
+    quorate?: boolean;
+    unmet?: Array<UnmetCondition>;
+};
+
+export type QuorumRule = {
+    alternatesCount?: boolean;
+    basis?: 'IN_OFFICE' | 'SEATS';
+    composition?: Array<QuorumComposition>;
+    counts?: 'VOTING' | 'ALL';
+    minimum?: number;
+    recusedCount?: boolean;
+    remoteCounts?: boolean;
+    required?: Array<Array<'CHAIR' | 'VICE_CHAIR' | 'SECRETARY' | 'MEMBER' | 'STANDING_INVITEE' | 'OBSERVER'>>;
+    seats?: number | null;
+    threshold?: QuorumThreshold;
+};
+
+export type QuorumSampleMember = {
+    attributes?: Array<string>;
+    byAlternate?: boolean;
+    present?: boolean;
+    recused?: boolean;
+    remote?: boolean;
+    role?: 'CHAIR' | 'VICE_CHAIR' | 'SECRETARY' | 'MEMBER' | 'STANDING_INVITEE' | 'OBSERVER';
+    voting?: boolean | null;
+};
+
+export type QuorumSeatResponse = {
+    byAlternate: boolean;
+    filledBy?: AttendancePersonRef | null;
+    holder: AttendancePersonRef;
+    memberId: string;
+    recused: boolean;
+    remote: boolean;
+    role: 'CHAIR' | 'VICE_CHAIR' | 'SECRETARY' | 'MEMBER' | 'STANDING_INVITEE' | 'OBSERVER';
+    steppedOut: boolean;
+    voting: boolean;
+};
+
+export type QuorumSnapshotResponse = {
+    at: string;
+    drifted: boolean;
+    id: string;
+    inputsSha256: string;
+    itemId?: string | null;
+    meetingId: string;
+    override?: SnapshotOverrideResponse | null;
+    quorum: QuorumNumbersResponse;
+    ratificationRequired: boolean;
+    rule: QuorumRule;
+    seats?: Array<SnapshotSeatResponse> | null;
+    takenAt: string;
+    takenBy?: AttendancePersonRef | null;
+    typeVersion: number;
+};
+
+export type QuorumThreshold = {
+    count?: number | null;
+    denominator?: number | null;
+    kind?: 'MAJORITY' | 'FRACTION' | 'COUNT';
+    numerator?: number | null;
+};
+
+export type QuorumWarningResponse = {
+    available: number;
+    basis: number;
+    declared: number;
+    needed: number;
+    recusedCount: boolean;
+    unmet: Array<UnmetCondition>;
+};
+
+export type RagOverrideRequest = {
+    rag?: 'NONE' | 'GREY' | 'BLUE' | 'RED' | 'AMBER' | 'GREEN';
+    reason?: string | null;
+    until?: string | null;
+};
+
+export type RaiseActionRequest = {
+    classificationId?: string | null;
+    conditionIndex?: number | null;
+    context?: string | null;
+    contributors?: Array<string>;
+    decisionId?: string | null;
+    description?: string | null;
+    dueDate?: string | null;
+    itemId?: string | null;
+    owner?: OwnerInput | null;
+    priority?: 'NORMAL' | 'HIGH';
+    source: 'DECISION' | 'ITEM' | 'MEETING' | 'DIRECT';
+    title?: string | null;
+};
+
+export type RaiseMemoRequest = {
+    classificationId?: string | null;
+    confirmLowerLevel?: boolean;
+    subject?: string | null;
+    typeId: string;
+};
+
 export type RaiseScope = {
     roles?: Array<string>;
     units?: Array<ScopeUnit>;
+};
+
+export type RaisedMemoResponse = {
+    action: ActionResponse;
+    memoId: string;
+    templateFilled: boolean;
 };
 
 export type ReassignRequest = {
@@ -2005,6 +4310,14 @@ export type RecordAuditView = {
     validator: string;
 };
 
+export type RecordRsvpRequest = {
+    alternateAttends?: boolean;
+    answer?: 'IN_PERSON' | 'REMOTE' | 'APOLOGIES';
+    how?: 'IN_APP' | 'EMAIL' | 'PHONE' | 'IN_PERSON' | 'OTHER';
+    howNote?: string | null;
+    note?: string | null;
+};
+
 export type RecordVersionView = {
     audit?: RecordAuditView | null;
     classification?: string | null;
@@ -2021,6 +4334,12 @@ export type RecordVersionView = {
     versionId?: string | null;
 };
 
+export type RecordedAttendanceResponse = {
+    event: AttendanceEventResponse;
+    person: AttendancePersonResponse;
+    quorum: LiveQuorumResponse;
+};
+
 export type RecoveryCodes = {
     /**
      * Shown once; the previous codes stop working
@@ -2033,8 +4352,23 @@ export type ReferRequest = {
     to: Array<string>;
 };
 
+export type ReferSubmissionRequest = {
+    forumId: string;
+    reason?: string | null;
+};
+
 export type RegenerateRequest = {
     reason: string;
+};
+
+export type RegisterCommitteeView = {
+    dissolved: boolean;
+    id: string;
+    member: boolean;
+    name: string;
+    officer: boolean;
+    shortName: string;
+    typeId: string;
 };
 
 export type RegisterEntry = {
@@ -2044,6 +4378,27 @@ export type RegisterEntry = {
     status: 'DRAFT' | 'IN_REVIEW' | 'RETURNED' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN' | 'DISCARDED' | 'CANCELLED' | 'CLOSED';
     subject?: string | null;
     void: boolean;
+};
+
+export type RegisterItemResponse = {
+    alsoReadsMemo: Array<PersonResponse>;
+    declarations: Array<DeclarationResponse>;
+    itemId: string;
+    number?: string | null;
+    quorumWarning?: QuorumWarningResponse | null;
+    recused: boolean;
+    title?: string | null;
+};
+
+export type RegisterScopeView = {
+    canCheckNumbers: boolean;
+    canExport: boolean;
+    committeeTypes: Array<NamedView>;
+    committees: Array<RegisterCommitteeView>;
+    flags: Array<'WITH_CONDITIONS' | 'WITH_DISSENT' | 'TO_BE_RATIFIED' | 'CORRECTED' | 'VALIDITY_PASSED'>;
+    memoTypes: Array<NamedView>;
+    outcomes: Array<'APPROVED' | 'APPROVED_WITH_CONDITIONS' | 'REJECTED' | 'DEFERRED' | 'RETURNED' | 'REFERRED' | 'NOTED' | 'WITHDRAWN'>;
+    states: Array<'RECORDED' | 'NUMBERED' | 'RELEASED' | 'FINAL' | 'VOID'>;
 };
 
 export type RemarkRequest = {
@@ -2064,6 +4419,75 @@ export type RenditionView = {
     current?: RecordVersionView | null;
     state: 'NONE' | 'PENDING' | 'READY' | 'FAILED';
     versions: Array<RecordVersionView>;
+};
+
+export type RenewRequest = {
+    authority?: string | null;
+    termEndsOn?: string | null;
+};
+
+export type ReopenActionRequest = {
+    dueDate?: string | null;
+    reason?: string | null;
+};
+
+export type RepliesResponse = {
+    canRecord: boolean;
+    counts: ReplyCountsResponse;
+    meetingId: string;
+    members: ReplyCountsResponse;
+    people?: Array<ReplyResponse> | null;
+};
+
+export type ReplyCountsResponse = {
+    apologies: number;
+    inPerson: number;
+    noAnswer: number;
+    remote: number;
+    stale: number;
+    total: number;
+};
+
+export type ReplyPersonResponse = {
+    name: string;
+    userId: string;
+};
+
+export type ReplyResponse = {
+    alternate?: ReplyPersonResponse | null;
+    alternateAttends: boolean;
+    answer?: 'IN_PERSON' | 'REMOTE' | 'APOLOGIES';
+    answeredAt?: string | null;
+    capacity: 'MEMBER' | 'ALTERNATE' | 'GUEST';
+    how?: 'IN_APP' | 'EMAIL' | 'PHONE' | 'IN_PERSON' | 'OTHER';
+    howNote?: string | null;
+    name: string;
+    note?: string | null;
+    recordedBy?: ReplyPersonResponse | null;
+    stale: boolean;
+    standingInFor?: ReplyPersonResponse | null;
+    userId: string;
+    version?: number | null;
+};
+
+export type ReportHoldRequest = {
+    meetingId?: string | null;
+    reason?: string | null;
+};
+
+export type ReportHoldResponse = {
+    actionId: string;
+    meetingId: string;
+    meetingLabel?: string | null;
+    meetingStartsAt: string;
+};
+
+export type ReportMemoResponse = {
+    kind: 'RAISED' | 'LINKED';
+    memoId: string;
+    reference?: string | null;
+    status: string;
+    subject: string;
 };
 
 export type ReportTotals = {
@@ -2088,13 +4512,174 @@ export type ReportingLineRequest = {
     validTo?: string | null;
 };
 
+export type RescheduleRequest = {
+    endsAt?: string;
+    reason?: string | null;
+    startsAt?: string;
+    timeZone?: string | null;
+};
+
+export type ResendInvitationsRequest = {
+    userIds?: Array<string> | null;
+};
+
+export type ResolutionCheckResponse = {
+    complete: boolean;
+    duplicates: Array<number>;
+    firstNumber: number;
+    forumId: string;
+    inForce: number;
+    lastNumber: number;
+    missing: Array<number>;
+    missingCount: number;
+    outOfRange: Array<number>;
+    period: string;
+    void: number;
+};
+
+export type ResolutionCounterRequest = {
+    next: number;
+};
+
+export type ResolutionEntryResponse = {
+    id: string;
+    itemNumber?: string | null;
+    itemTitle?: string | null;
+    meetingDate?: string | null;
+    meetingId: string;
+    meetingLabel?: string | null;
+    memo?: ResolutionMemo | null;
+    number: string;
+    numberedAt: string;
+    outcome?: 'APPROVED' | 'APPROVED_WITH_CONDITIONS' | 'REJECTED' | 'DEFERRED' | 'RETURNED' | 'REFERRED' | 'NOTED' | 'WITHDRAWN';
+    outcomeLabel?: string | null;
+    restricted: boolean;
+    sequence: number;
+    state: 'IN_FORCE' | 'VOID';
+    voidReason?: string | null;
+    voidedAt?: string | null;
+};
+
+export type ResolutionExtractResponse = {
+    certificationHash: string;
+    compliant?: boolean | null;
+    error?: string | null;
+    id: string;
+    issuedAt: string;
+    issuedBy: MinutesPerson;
+    minutesApproved: boolean;
+    minutesApprovedAt?: string | null;
+    pages?: number | null;
+    resolutionId: string;
+    sha256?: string | null;
+    state: string;
+};
+
+export type ResolutionMemo = {
+    id: string;
+    reference?: string | null;
+};
+
+export type ResolutionNumberPart = {
+    digits?: number | null;
+    kind: 'TEXT' | 'COMMITTEE_CODE' | 'YEAR' | 'FINANCIAL_YEAR' | 'MEETING_NUMBER' | 'SEQUENCE';
+    style?: 'LONG' | 'SHORT';
+    text?: string | null;
+};
+
+export type ResolutionNumbering = {
+    fyStartMonth: number;
+    parts: Array<ResolutionNumberPart>;
+    reset: 'NEVER' | 'YEARLY' | 'FINANCIAL_YEAR';
+};
+
+export type ResolutionNumberingPreview = {
+    problems: Array<FieldProblem>;
+    samples: Array<string>;
+};
+
+export type ResolutionNumberingPreviewRequest = {
+    committeeCode?: string | null;
+    meetingNumber?: number | null;
+    numbering: ResolutionNumbering;
+};
+
+export type ResolutionRegisterResponse = {
+    entries: Array<ResolutionEntryResponse>;
+    forumId: string;
+    next?: string | null;
+    period?: string | null;
+    periods: Array<string>;
+};
+
+export type ResolutionResponse = {
+    conditions: Array<string>;
+    decisionId: string;
+    forumId: string;
+    forumName: string;
+    full: boolean;
+    id: string;
+    itemNumber?: string | null;
+    itemTitle?: string | null;
+    mayIssueExtract: boolean;
+    meetingDate: string;
+    meetingId: string;
+    meetingLabel?: string | null;
+    memo?: ResolutionMemo | null;
+    minutesApprovedAt?: string | null;
+    number: string;
+    numberedAt: string;
+    outcome: 'APPROVED' | 'APPROVED_WITH_CONDITIONS' | 'REJECTED' | 'DEFERRED' | 'RETURNED' | 'REFERRED' | 'NOTED' | 'WITHDRAWN';
+    outcomeLabel: string;
+    releasedAt?: string | null;
+    state: 'IN_FORCE' | 'VOID';
+    text?: string | null;
+    validUntil?: string | null;
+    viewerRecused: boolean;
+    voidReason?: string | null;
+    voidedAt?: string | null;
+};
+
 export type Retention = {
     from: 'APPROVAL' | 'CLOSURE';
     years: number;
 };
 
+export type ReviewItemResponse = {
+    itemId: string;
+    number?: string | null;
+    title: string;
+};
+
+export type ReviewRemarkRequest = {
+    remark?: string | null;
+};
+
 export type ReviewRequest = {
     remark?: string | null;
+};
+
+export type ReviewStatusResponse = {
+    officer: boolean;
+    remindedRevision?: number | null;
+    reviewedRevision?: number | null;
+    toReview: number;
+    user: PersonResponse;
+};
+
+export type RevisionChangesResponse = {
+    items: Array<ChangedItemResponse>;
+    note?: string | null;
+    number: number;
+    publishedAt: string;
+};
+
+export type RevisionResponse = {
+    note?: string | null;
+    notified: boolean;
+    number: number;
+    publishedAt: string;
+    publishedBy?: PersonResponse | null;
 };
 
 export type Role = {
@@ -2169,6 +4754,22 @@ export type RowTotals = {
         [key: string]: number;
     };
     skipped: number;
+};
+
+export type RulingRequest = {
+    how?: 'IN_APP' | 'SYSTEM' | 'AT_MEETING' | 'IN_PERSON' | 'EMAIL' | 'PHONE';
+    note?: string | null;
+    onBehalf?: boolean;
+    outcome?: 'LEAVE' | 'TAKE_PART';
+};
+
+export type RulingResponse = {
+    at: string;
+    by?: PersonResponse | null;
+    how: 'IN_APP' | 'SYSTEM' | 'AT_MEETING' | 'IN_PERSON' | 'EMAIL' | 'PHONE';
+    note?: string | null;
+    onBehalfBy?: PersonResponse | null;
+    outcome: 'LEAVE' | 'TAKE_PART';
 };
 
 export type SavedSearchRequest = {
@@ -2249,6 +4850,14 @@ export type SearchResultView = {
     updatedAt: string;
 };
 
+export type SectionRequest = {
+    kind?: 'STANDARD' | 'CONSENT';
+    membersOnly?: boolean;
+    position?: number | null;
+    receivesSubmissions?: boolean;
+    title?: string | null;
+};
+
 export type SecuritySettingLimit = {
     default: number;
     field: string;
@@ -2288,6 +4897,10 @@ export type SecuritySettingsView = {
     version: number;
 };
 
+export type SeenRequest = {
+    revision?: number;
+};
+
 export type SendBackRequest = {
     remark?: string | null;
     targetStepId: string;
@@ -2308,6 +4921,10 @@ export type Session = {
      */
     organisation: string;
     state: 'ANONYMOUS' | 'MFA_REQUIRED' | 'MFA_ENROLMENT_REQUIRED' | 'AUTHENTICATED';
+    /**
+     * The organisation's date today, in its time zone: the default for new dates and the earliest a date may be. Present once AUTHENTICATED
+     */
+    today?: string | null;
     /**
      * Present unless ANONYMOUS
      */
@@ -2376,6 +4993,24 @@ export type SimulationResponse = {
     steps: Array<SimulatedStepResponse>;
 };
 
+export type SnapshotOverrideResponse = {
+    by: AttendancePersonRef;
+    reason?: string | null;
+};
+
+export type SnapshotSeatResponse = {
+    attributes: Array<string>;
+    byAlternate: boolean;
+    filledBy?: AttendancePersonRef | null;
+    holder: AttendancePersonRef;
+    memberId: string;
+    recused: boolean;
+    remote: boolean;
+    role: 'CHAIR' | 'VICE_CHAIR' | 'SECRETARY' | 'MEMBER' | 'STANDING_INVITEE' | 'OBSERVER';
+    steppedOut: boolean;
+    voting: boolean;
+};
+
 export type SnippetPart = {
     match: boolean;
     text: string;
@@ -2414,12 +5049,63 @@ export type StampView = {
     stepUpRequired: boolean;
 };
 
+export type StartAgendaRequest = {
+    from?: 'TEMPLATE' | 'MEETING';
+    meetingId?: string | null;
+};
+
 /**
  * A TOTP or recovery code for users with MFA; the current password otherwise.
  */
 export type StepUpRequest = {
     code?: string | null;
     password?: string | null;
+};
+
+export type StructureProblemResponse = {
+    itemId?: string | null;
+    number?: string | null;
+    problem: 'MISSING' | 'DUPLICATED' | 'NESTED' | 'UNLOCKED' | 'UNKNOWN';
+    tag?: string | null;
+};
+
+export type SubmissionPolicy = {
+    deadlineWorkingDays?: number;
+    lateMode?: 'ALLOW' | 'BLOCK' | 'CHAIR_APPROVAL';
+    triageWorkingDays?: number;
+};
+
+export type SubmissionResponse = {
+    decidedAt?: string | null;
+    forumId: string;
+    forumName: string;
+    id: string;
+    meetingDate?: string | null;
+    meetingId?: string | null;
+    memo?: SubmittedMemo | null;
+    outcome?: 'APPROVED' | 'APPROVED_WITH_CONDITIONS' | 'NOTED' | 'REJECTED' | 'RETURNED';
+    presenter?: PersonRef | null;
+    previousId?: string | null;
+    purpose: 'DECISION' | 'DISCUSSION' | 'INFORMATION';
+    reason?: string | null;
+    remindedAt?: string | null;
+    resolutionSought?: string | null;
+    status: 'QUEUED' | 'ACCEPTED' | 'DEFERRED' | 'DECIDED' | 'RETURNED' | 'DECLINED' | 'WITHDRAWN' | 'REFERRED';
+    subjectId: string;
+    subjectType: string;
+    submittedAt: string;
+    submittedBy: PersonRef;
+    targetDate?: string | null;
+    triagedAt?: string | null;
+    triagedBy?: PersonRef | null;
+    version: number;
+    waits: boolean;
+};
+
+export type SubmittedMemo = {
+    id: string;
+    reference?: string | null;
+    subject: string;
 };
 
 export type SubstitutionRequest = {
@@ -2441,6 +5127,15 @@ export type SubstitutionResponse = {
 
 export type SuggestRequest = {
     q: string;
+};
+
+export type SuggestedDueResponse = {
+    basis: 'NEXT_MEETING' | 'WORKING_DAYS';
+    date?: string | null;
+    defaultDue: 'NEXT_MEETING' | 'WORKING_DAYS';
+    forumId: string;
+    meetingId?: string | null;
+    workingDays?: number | null;
 };
 
 export type SuggestionView = {
@@ -2494,7 +5189,7 @@ export type TemplatePreviewView = {
 };
 
 export type TemplateProblemView = {
-    code: 'MALFORMED_TAG' | 'UNSUPPORTED_TAG' | 'UNKNOWN_TAG' | 'UNBALANCED_SECTION' | 'LOOP_WITHOUT_ROW' | 'UNKNOWN_ROW_FIELD' | 'TAG_IN_LOOP_ROW' | 'TOO_MANY_TAGS';
+    code: 'MALFORMED_TAG' | 'UNSUPPORTED_TAG' | 'UNKNOWN_TAG' | 'UNBALANCED_SECTION' | 'LOOP_WITHOUT_ROW' | 'UNKNOWN_ROW_FIELD' | 'TAG_IN_LOOP_ROW' | 'TOO_MANY_TAGS' | 'BLOCK_PLACEMENT' | 'DEPRECATED_TAG';
     excerpt: string;
     paragraph: number;
     part: string;
@@ -2544,9 +5239,15 @@ export type Term = {
      */
     other: string;
     /**
-     * unit, position or memo
+     * unit, position, memo or forum
      */
     term: string;
+};
+
+export type TermPolicy = {
+    maxTerms?: number | null;
+    reminderDays?: Array<number>;
+    termMonths?: number | null;
 };
 
 /**
@@ -2564,6 +5265,52 @@ export type Terms = {
 export type TermsUpdate = {
     locale: string;
     terms: Array<Term>;
+};
+
+export type TimingDetail = {
+    byMemoType: Array<MemoTypeTimingResponse>;
+    byQuarter: Array<QuarterTimingResponse>;
+    overall: TimingSummary;
+};
+
+export type TimingSummary = {
+    decisions: number;
+    enough: boolean;
+    medianDays?: number | null;
+    medianWorkingDays?: number | null;
+    p90Days?: number | null;
+    p90WorkingDays?: number | null;
+};
+
+export type ToBeRatifiedResponse = {
+    decidedAt: string;
+    decisionId: string;
+    itemId: string;
+    itemNumber?: string | null;
+    meetingId: string;
+    meetingLabel?: string | null;
+    outcomeLabel: string;
+};
+
+export type TrackerAbilities = {
+    askForUpdates: boolean;
+    askedToday: boolean;
+    export: boolean;
+    raise: boolean;
+};
+
+export type TriageRequest = {
+    reason?: string | null;
+    targetDate?: string | null;
+};
+
+export type UnmetCondition = {
+    actual?: number;
+    attribute?: string | null;
+    kind?: 'COUNT' | 'ROLE' | 'COMPOSITION';
+    majority?: boolean;
+    needed?: number;
+    roles?: Array<'CHAIR' | 'VICE_CHAIR' | 'SECRETARY' | 'MEMBER' | 'STANDING_INVITEE' | 'OBSERVER'>;
 };
 
 export type UnreadCount = {
@@ -2589,6 +5336,11 @@ export type ValidateRequest = {
 export type ValidationResponse = {
     problems: Array<FieldProblem>;
     valid: boolean;
+};
+
+export type VerifyActionRequest = {
+    decision?: 'CLOSE' | 'SEND_BACK';
+    remark?: string | null;
 };
 
 export type VersionComparison = {
@@ -2641,6 +5393,10 @@ export type VersionText = {
     versionId: string;
 };
 
+export type VoidAttendanceRequest = {
+    reason?: string | null;
+};
+
 export type WatchSettings = {
     autoWatch?: boolean;
     email?: 'DIGEST' | 'IMMEDIATE' | 'OFF';
@@ -2670,6 +5426,16 @@ export type WeekThroughput = {
     week: string;
 };
 
+export type WhatChangedResponse = {
+    count: number;
+    revisions: Array<RevisionChangesResponse>;
+    since: number;
+};
+
+export type WithdrawDeclarationRequest = {
+    reason?: string | null;
+};
+
 export type WorkflowView = {
     currentAssignees: Array<string>;
     instanceId: string;
@@ -2682,6 +5448,439 @@ export type WorkflowView = {
     subjectType: string;
     version: number;
 };
+
+export type YearCountView = {
+    count: number;
+    year: number;
+};
+
+export type GetActionData = {
+    body?: never;
+    path: {
+        actionId: string;
+    };
+    query?: never;
+    url: '/api/v1/actions/{actionId}';
+};
+
+export type GetActionResponses = {
+    /**
+     * OK
+     */
+    200: ActionResponse;
+};
+
+export type GetActionResponse = GetActionResponses[keyof GetActionResponses];
+
+export type EditActionData = {
+    body: ActionFieldsRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        actionId: string;
+    };
+    query?: never;
+    url: '/api/v1/actions/{actionId}';
+};
+
+export type EditActionResponses = {
+    /**
+     * OK
+     */
+    200: ActionResponse;
+};
+
+export type EditActionResponse = EditActionResponses[keyof EditActionResponses];
+
+export type CancelActionData = {
+    body: CancelActionRequest;
+    headers: {
+        'If-Match'?: string;
+        'Idempotency-Key': string;
+    };
+    path: {
+        actionId: string;
+    };
+    query?: never;
+    url: '/api/v1/actions/{actionId}/cancel';
+};
+
+export type CancelActionResponses = {
+    /**
+     * OK
+     */
+    200: ActionResponse;
+};
+
+export type CancelActionResponse = CancelActionResponses[keyof CancelActionResponses];
+
+export type DiscardActionData = {
+    body?: DiscardActionRequest;
+    headers: {
+        'If-Match'?: string;
+        'Idempotency-Key': string;
+    };
+    path: {
+        actionId: string;
+    };
+    query?: never;
+    url: '/api/v1/actions/{actionId}/discard';
+};
+
+export type DiscardActionResponses = {
+    /**
+     * OK
+     */
+    200: ActionResponse;
+};
+
+export type DiscardActionResponse = DiscardActionResponses[keyof DiscardActionResponses];
+
+export type MarkActionDoneData = {
+    body: ActionDoneRequest;
+    headers: {
+        'If-Match'?: string;
+        'Idempotency-Key': string;
+    };
+    path: {
+        actionId: string;
+    };
+    query?: never;
+    url: '/api/v1/actions/{actionId}/done';
+};
+
+export type MarkActionDoneResponses = {
+    /**
+     * OK
+     */
+    200: ActionResponse;
+};
+
+export type MarkActionDoneResponse = MarkActionDoneResponses[keyof MarkActionDoneResponses];
+
+export type ChangeActionDueData = {
+    body: ActionDueRequest;
+    headers: {
+        'If-Match'?: string;
+        'Idempotency-Key': string;
+    };
+    path: {
+        actionId: string;
+    };
+    query?: never;
+    url: '/api/v1/actions/{actionId}/due';
+};
+
+export type ChangeActionDueResponses = {
+    /**
+     * OK
+     */
+    200: ActionResponse;
+};
+
+export type ChangeActionDueResponse = ChangeActionDueResponses[keyof ChangeActionDueResponses];
+
+export type RequestActionDueData = {
+    body: ActionDueRequest;
+    headers: {
+        'If-Match'?: string;
+        'Idempotency-Key': string;
+    };
+    path: {
+        actionId: string;
+    };
+    query?: never;
+    url: '/api/v1/actions/{actionId}/due-requests';
+};
+
+export type RequestActionDueResponses = {
+    /**
+     * OK
+     */
+    200: ActionResponse;
+};
+
+export type RequestActionDueResponse = RequestActionDueResponses[keyof RequestActionDueResponses];
+
+export type DecideActionDueData = {
+    body: DecideDueRequest;
+    headers: {
+        'If-Match'?: string;
+        'Idempotency-Key': string;
+    };
+    path: {
+        actionId: string;
+        requestId: string;
+    };
+    query?: never;
+    url: '/api/v1/actions/{actionId}/due-requests/{requestId}/decide';
+};
+
+export type DecideActionDueResponses = {
+    /**
+     * OK
+     */
+    200: ActionResponse;
+};
+
+export type DecideActionDueResponse = DecideActionDueResponses[keyof DecideActionDueResponses];
+
+export type GetActionEntriesData = {
+    body?: never;
+    path: {
+        actionId: string;
+    };
+    query?: never;
+    url: '/api/v1/actions/{actionId}/entries';
+};
+
+export type GetActionEntriesResponses = {
+    /**
+     * OK
+     */
+    200: ActionEntriesResponse;
+};
+
+export type GetActionEntriesResponse = GetActionEntriesResponses[keyof GetActionEntriesResponses];
+
+export type IssueActionData = {
+    body?: never;
+    headers: {
+        'If-Match'?: string;
+        'Idempotency-Key': string;
+    };
+    path: {
+        actionId: string;
+    };
+    query?: never;
+    url: '/api/v1/actions/{actionId}/issue';
+};
+
+export type IssueActionResponses = {
+    /**
+     * OK
+     */
+    200: ActionResponse;
+};
+
+export type IssueActionResponse = IssueActionResponses[keyof IssueActionResponses];
+
+export type RaiseActionMemoData = {
+    body: RaiseMemoRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        actionId: string;
+    };
+    query?: never;
+    url: '/api/v1/actions/{actionId}/memos';
+};
+
+export type RaiseActionMemoResponses = {
+    /**
+     * OK
+     */
+    200: RaisedMemoResponse;
+};
+
+export type RaiseActionMemoResponse = RaiseActionMemoResponses[keyof RaiseActionMemoResponses];
+
+export type LinkActionMemoData = {
+    body: LinkMemoRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        actionId: string;
+    };
+    query?: never;
+    url: '/api/v1/actions/{actionId}/memos/link';
+};
+
+export type LinkActionMemoResponses = {
+    /**
+     * OK
+     */
+    200: ActionResponse;
+};
+
+export type LinkActionMemoResponse = LinkActionMemoResponses[keyof LinkActionMemoResponses];
+
+export type ChangeActionOwnerData = {
+    body: OwnerChangeRequest;
+    headers: {
+        'If-Match'?: string;
+        'Idempotency-Key': string;
+    };
+    path: {
+        actionId: string;
+    };
+    query?: never;
+    url: '/api/v1/actions/{actionId}/owner';
+};
+
+export type ChangeActionOwnerResponses = {
+    /**
+     * OK
+     */
+    200: ActionResponse;
+};
+
+export type ChangeActionOwnerResponse = ChangeActionOwnerResponses[keyof ChangeActionOwnerResponses];
+
+export type ClearActionRagData = {
+    body?: never;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        actionId: string;
+    };
+    query?: never;
+    url: '/api/v1/actions/{actionId}/rag';
+};
+
+export type ClearActionRagResponses = {
+    /**
+     * OK
+     */
+    200: ActionResponse;
+};
+
+export type ClearActionRagResponse = ClearActionRagResponses[keyof ClearActionRagResponses];
+
+export type OverrideActionRagData = {
+    body: RagOverrideRequest;
+    headers: {
+        'If-Match'?: string;
+        'Idempotency-Key': string;
+    };
+    path: {
+        actionId: string;
+    };
+    query?: never;
+    url: '/api/v1/actions/{actionId}/rag';
+};
+
+export type OverrideActionRagResponses = {
+    /**
+     * OK
+     */
+    200: ActionResponse;
+};
+
+export type OverrideActionRagResponse = OverrideActionRagResponses[keyof OverrideActionRagResponses];
+
+export type ReopenActionData = {
+    body: ReopenActionRequest;
+    headers: {
+        'If-Match'?: string;
+        'Idempotency-Key': string;
+    };
+    path: {
+        actionId: string;
+    };
+    query?: never;
+    url: '/api/v1/actions/{actionId}/reopen';
+};
+
+export type ReopenActionResponses = {
+    /**
+     * OK
+     */
+    200: ActionResponse;
+};
+
+export type ReopenActionResponse = ReopenActionResponses[keyof ReopenActionResponses];
+
+export type HoldActionFromReportData = {
+    body: ReportHoldRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        actionId: string;
+    };
+    query?: never;
+    url: '/api/v1/actions/{actionId}/report-hold';
+};
+
+export type HoldActionFromReportResponses = {
+    /**
+     * OK
+     */
+    200: ReportHoldResponse;
+};
+
+export type HoldActionFromReportResponse = HoldActionFromReportResponses[keyof HoldActionFromReportResponses];
+
+export type StartActionData = {
+    body?: ActionStartedRequest;
+    headers: {
+        'If-Match'?: string;
+        'Idempotency-Key': string;
+    };
+    path: {
+        actionId: string;
+    };
+    query?: never;
+    url: '/api/v1/actions/{actionId}/started';
+};
+
+export type StartActionResponses = {
+    /**
+     * OK
+     */
+    200: ActionResponse;
+};
+
+export type StartActionResponse = StartActionResponses[keyof StartActionResponses];
+
+export type PostActionUpdateData = {
+    body: ActionUpdateRequest;
+    headers: {
+        'If-Match'?: string;
+        'Idempotency-Key': string;
+    };
+    path: {
+        actionId: string;
+    };
+    query?: never;
+    url: '/api/v1/actions/{actionId}/updates';
+};
+
+export type PostActionUpdateResponses = {
+    /**
+     * OK
+     */
+    200: ActionResponse;
+};
+
+export type PostActionUpdateResponse = PostActionUpdateResponses[keyof PostActionUpdateResponses];
+
+export type VerifyActionData = {
+    body: VerifyActionRequest;
+    headers: {
+        'If-Match'?: string;
+        'Idempotency-Key': string;
+    };
+    path: {
+        actionId: string;
+    };
+    query?: never;
+    url: '/api/v1/actions/{actionId}/verify';
+};
+
+export type VerifyActionResponses = {
+    /**
+     * OK
+     */
+    200: ActionResponse;
+};
+
+export type VerifyActionResponse = VerifyActionResponses[keyof VerifyActionResponses];
 
 export type QueryAuditData = {
     body?: never;
@@ -2781,6 +5980,315 @@ export type UpdateBrandingErrors = {
 };
 
 export type UpdateBrandingError = UpdateBrandingErrors[keyof UpdateBrandingErrors];
+
+export type ListForumTypesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/forum-types';
+};
+
+export type ListForumTypesResponses = {
+    /**
+     * OK
+     */
+    200: Array<ForumTypeResponse>;
+};
+
+export type ListForumTypesResponse = ListForumTypesResponses[keyof ListForumTypesResponses];
+
+export type CreateForumTypeData = {
+    body: CreateForumTypeRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/forum-types';
+};
+
+export type CreateForumTypeResponses = {
+    /**
+     * OK
+     */
+    200: ForumTypeResponse;
+};
+
+export type CreateForumTypeResponse = CreateForumTypeResponses[keyof CreateForumTypeResponses];
+
+export type ListActionDefinitionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/forum-types/action-definitions';
+};
+
+export type ListActionDefinitionsResponses = {
+    /**
+     * OK
+     */
+    200: Array<DefinitionChoice>;
+};
+
+export type ListActionDefinitionsResponse = ListActionDefinitionsResponses[keyof ListActionDefinitionsResponses];
+
+export type ListForumTypePresetsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/forum-types/presets';
+};
+
+export type ListForumTypePresetsResponses = {
+    /**
+     * OK
+     */
+    200: Array<ForumTypePresetResponse>;
+};
+
+export type ListForumTypePresetsResponse = ListForumTypePresetsResponses[keyof ListForumTypePresetsResponses];
+
+export type PreviewResolutionNumberingData = {
+    body: ResolutionNumberingPreviewRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/forum-types/resolution-numbering/preview';
+};
+
+export type PreviewResolutionNumberingResponses = {
+    /**
+     * OK
+     */
+    200: ResolutionNumberingPreview;
+};
+
+export type PreviewResolutionNumberingResponse = PreviewResolutionNumberingResponses[keyof PreviewResolutionNumberingResponses];
+
+export type GetForumTypeData = {
+    body?: never;
+    path: {
+        typeId: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/forum-types/{typeId}';
+};
+
+export type GetForumTypeResponses = {
+    /**
+     * OK
+     */
+    200: ForumTypeResponse;
+};
+
+export type GetForumTypeResponse = GetForumTypeResponses[keyof GetForumTypeResponses];
+
+export type ActivateForumTypeData = {
+    body?: never;
+    path: {
+        typeId: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/forum-types/{typeId}/activate';
+};
+
+export type ActivateForumTypeResponses = {
+    /**
+     * OK
+     */
+    200: ForumTypeResponse;
+};
+
+export type ActivateForumTypeResponse = ActivateForumTypeResponses[keyof ActivateForumTypeResponses];
+
+export type DeactivateForumTypeData = {
+    body?: never;
+    path: {
+        typeId: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/forum-types/{typeId}/deactivate';
+};
+
+export type DeactivateForumTypeResponses = {
+    /**
+     * OK
+     */
+    200: ForumTypeResponse;
+};
+
+export type DeactivateForumTypeResponse = DeactivateForumTypeResponses[keyof DeactivateForumTypeResponses];
+
+export type ListForumTypeVersionsData = {
+    body?: never;
+    path: {
+        typeId: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/forum-types/{typeId}/versions';
+};
+
+export type ListForumTypeVersionsResponses = {
+    /**
+     * OK
+     */
+    200: Array<ForumTypeVersionResponse>;
+};
+
+export type ListForumTypeVersionsResponse = ListForumTypeVersionsResponses[keyof ListForumTypeVersionsResponses];
+
+export type CreateForumTypeDraftData = {
+    body?: never;
+    path: {
+        typeId: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/forum-types/{typeId}/versions';
+};
+
+export type CreateForumTypeDraftResponses = {
+    /**
+     * OK
+     */
+    200: ForumTypeVersionResponse;
+};
+
+export type CreateForumTypeDraftResponse = CreateForumTypeDraftResponses[keyof CreateForumTypeDraftResponses];
+
+export type GetForumTypeVersionData = {
+    body?: never;
+    path: {
+        typeId: string;
+        number: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/forum-types/{typeId}/versions/{number}';
+};
+
+export type GetForumTypeVersionResponses = {
+    /**
+     * OK
+     */
+    200: ForumTypeVersionResponse;
+};
+
+export type GetForumTypeVersionResponse = GetForumTypeVersionResponses[keyof GetForumTypeVersionResponses];
+
+export type ReplaceForumTypeDraftData = {
+    body: ForumTypeSettingsRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        typeId: string;
+        number: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/forum-types/{typeId}/versions/{number}';
+};
+
+export type ReplaceForumTypeDraftResponses = {
+    /**
+     * OK
+     */
+    200: ForumTypeVersionResponse;
+};
+
+export type ReplaceForumTypeDraftResponse = ReplaceForumTypeDraftResponses[keyof ReplaceForumTypeDraftResponses];
+
+export type ApproveForumTypeVersionData = {
+    body?: ReviewRemarkRequest;
+    path: {
+        typeId: string;
+        number: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/forum-types/{typeId}/versions/{number}/approve';
+};
+
+export type ApproveForumTypeVersionResponses = {
+    /**
+     * OK
+     */
+    200: ForumTypeVersionResponse;
+};
+
+export type ApproveForumTypeVersionResponse = ApproveForumTypeVersionResponses[keyof ApproveForumTypeVersionResponses];
+
+export type GetForumTypeMinutesTemplateData = {
+    body?: never;
+    path: {
+        typeId: string;
+        number: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/forum-types/{typeId}/versions/{number}/minutes-template';
+};
+
+export type GetForumTypeMinutesTemplateResponses = {
+    /**
+     * OK
+     */
+    200: MinutesTemplateView;
+};
+
+export type GetForumTypeMinutesTemplateResponse = GetForumTypeMinutesTemplateResponses[keyof GetForumTypeMinutesTemplateResponses];
+
+export type PreviewForumTypeMinutesTemplateData = {
+    body?: never;
+    path: {
+        typeId: string;
+        number: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/forum-types/{typeId}/versions/{number}/minutes-template/preview';
+};
+
+export type PreviewForumTypeMinutesTemplateResponses = {
+    /**
+     * OK
+     */
+    200: MinutesTemplatePreviewView;
+};
+
+export type PreviewForumTypeMinutesTemplateResponse = PreviewForumTypeMinutesTemplateResponses[keyof PreviewForumTypeMinutesTemplateResponses];
+
+export type SendBackForumTypeVersionData = {
+    body: ReviewRemarkRequest;
+    path: {
+        typeId: string;
+        number: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/forum-types/{typeId}/versions/{number}/send-back';
+};
+
+export type SendBackForumTypeVersionResponses = {
+    /**
+     * OK
+     */
+    200: ForumTypeVersionResponse;
+};
+
+export type SendBackForumTypeVersionResponse = SendBackForumTypeVersionResponses[keyof SendBackForumTypeVersionResponses];
+
+export type SubmitForumTypeVersionData = {
+    body?: never;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        typeId: string;
+        number: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/forum-types/{typeId}/versions/{number}/submit';
+};
+
+export type SubmitForumTypeVersionResponses = {
+    /**
+     * OK
+     */
+    200: ForumTypeVersionResponse;
+};
+
+export type SubmitForumTypeVersionResponse = SubmitForumTypeVersionResponses[keyof SubmitForumTypeVersionResponses];
 
 export type ListImportBatchesData = {
     body?: never;
@@ -4421,6 +7929,22 @@ export type SubmitDoaVersionResponses = {
 
 export type SubmitDoaVersionResponse = SubmitDoaVersionResponses[keyof SubmitDoaVersionResponses];
 
+export type ListEscalationTargetsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/workflow/escalation-targets';
+};
+
+export type ListEscalationTargetsResponses = {
+    /**
+     * OK
+     */
+    200: Array<EscalationTarget>;
+};
+
+export type ListEscalationTargetsResponse = ListEscalationTargetsResponses[keyof ListEscalationTargetsResponses];
+
 export type CancelWorkflowData = {
     body: CancelRequest;
     headers: {
@@ -4627,6 +8151,75 @@ export type ReleaseClaimedTaskResponses = {
 };
 
 export type ReleaseClaimedTaskResponse = ReleaseClaimedTaskResponses[keyof ReleaseClaimedTaskResponses];
+
+export type GetCommitteeAnalyticsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        from?: string;
+        to?: string;
+        forumIds?: Array<string>;
+    };
+    url: '/api/v1/analytics/committees';
+};
+
+export type GetCommitteeAnalyticsResponses = {
+    /**
+     * OK
+     */
+    200: AnalyticsSummaryResponse;
+};
+
+export type GetCommitteeAnalyticsResponse = GetCommitteeAnalyticsResponses[keyof GetCommitteeAnalyticsResponses];
+
+export type GetCommitteeAnalyticsDetailData = {
+    body?: never;
+    path: {
+        forumId: string;
+    };
+    query?: {
+        from?: string;
+        to?: string;
+    };
+    url: '/api/v1/analytics/committees/{forumId}';
+};
+
+export type GetCommitteeAnalyticsDetailResponses = {
+    /**
+     * OK
+     */
+    200: CommitteeDetailResponse;
+};
+
+export type GetCommitteeAnalyticsDetailResponse = GetCommitteeAnalyticsDetailResponses[keyof GetCommitteeAnalyticsDetailResponses];
+
+export type ExportCommitteeAttendanceData = {
+    body?: never;
+    path: {
+        forumId: string;
+    };
+    query?: {
+        from?: string;
+        to?: string;
+    };
+    url: '/api/v1/analytics/committees/{forumId}/attendance/export';
+};
+
+export type ExportCommitteeAttendanceErrors = {
+    /**
+     * Too many exports
+     */
+    429: unknown;
+};
+
+export type ExportCommitteeAttendanceResponses = {
+    /**
+     * The workbook
+     */
+    200: Blob | File;
+};
+
+export type ExportCommitteeAttendanceResponse = ExportCommitteeAttendanceResponses[keyof ExportCommitteeAttendanceResponses];
 
 export type GetCsrfTokenData = {
     body?: never;
@@ -5202,6 +8795,117 @@ export type ApprovalsDashboardResponses = {
 
 export type ApprovalsDashboardResponse = ApprovalsDashboardResponses[keyof ApprovalsDashboardResponses];
 
+export type ExportDecisionRegisterData = {
+    body: DecisionExportRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/decision-register/export';
+};
+
+export type ExportDecisionRegisterErrors = {
+    /**
+     * The filters, or more rows than the format holds (TOO_MANY_ROWS)
+     */
+    422: unknown;
+    /**
+     * Too many exports
+     */
+    429: unknown;
+};
+
+export type ExportDecisionRegisterResponses = {
+    /**
+     * The spreadsheet or the PDF
+     */
+    200: Blob | File;
+};
+
+export type ExportDecisionRegisterResponse = ExportDecisionRegisterResponses[keyof ExportDecisionRegisterResponses];
+
+export type GetDecisionRegisterScopeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/decision-register/scope';
+};
+
+export type GetDecisionRegisterScopeResponses = {
+    /**
+     * OK
+     */
+    200: RegisterScopeView;
+};
+
+export type GetDecisionRegisterScopeResponse = GetDecisionRegisterScopeResponses[keyof GetDecisionRegisterScopeResponses];
+
+export type SearchDecisionRegisterData = {
+    body: DecisionSearchRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/decision-register/search';
+};
+
+export type SearchDecisionRegisterResponses = {
+    /**
+     * OK
+     */
+    200: DecisionSearchView;
+};
+
+export type SearchDecisionRegisterResponse = SearchDecisionRegisterResponses[keyof SearchDecisionRegisterResponses];
+
+export type ListDeclarationsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        forumId?: string;
+        from?: string;
+        to?: string;
+        userId?: string;
+        state?: 'RECUSED' | 'AWAITING_RULING' | 'TAKING_PART' | 'WITHDRAWN';
+        cursor?: string;
+    };
+    url: '/api/v1/declarations';
+};
+
+export type ListDeclarationsResponses = {
+    /**
+     * OK
+     */
+    200: DeclarationRegisterResponse;
+};
+
+export type ListDeclarationsResponse = ListDeclarationsResponses[keyof ListDeclarationsResponses];
+
+export type ExportDeclarationsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        forumId?: string;
+        from?: string;
+        to?: string;
+        userId?: string;
+        state?: 'RECUSED' | 'AWAITING_RULING' | 'TAKING_PART' | 'WITHDRAWN';
+    };
+    url: '/api/v1/declarations/export';
+};
+
+export type ExportDeclarationsErrors = {
+    /**
+     * Too many exports
+     */
+    429: unknown;
+};
+
+export type ExportDeclarationsResponses = {
+    /**
+     * The workbook
+     */
+    200: Blob | File;
+};
+
+export type ExportDeclarationsResponse = ExportDeclarationsResponses[keyof ExportDeclarationsResponses];
+
 export type SearchDirectoryData = {
     body?: never;
     path?: never;
@@ -5509,6 +9213,746 @@ export type GetFileVersionPdfResponses = {
     200: unknown;
 };
 
+export type ListForumsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/forums';
+};
+
+export type ListForumsResponses = {
+    /**
+     * OK
+     */
+    200: Array<ForumResponse>;
+};
+
+export type ListForumsResponse = ListForumsResponses[keyof ListForumsResponses];
+
+export type CreateForumData = {
+    body: ForumRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/forums';
+};
+
+export type CreateForumResponses = {
+    /**
+     * OK
+     */
+    200: ForumResponse;
+};
+
+export type CreateForumResponse = CreateForumResponses[keyof CreateForumResponses];
+
+export type PreviewQuorumData = {
+    body: QuorumPreviewRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/forums/quorum-preview';
+};
+
+export type PreviewQuorumResponses = {
+    /**
+     * OK
+     */
+    200: QuorumResult;
+};
+
+export type PreviewQuorumResponse = PreviewQuorumResponses[keyof PreviewQuorumResponses];
+
+export type GetForumData = {
+    body?: never;
+    path: {
+        forumId: string;
+    };
+    query?: never;
+    url: '/api/v1/forums/{forumId}';
+};
+
+export type GetForumResponses = {
+    /**
+     * OK
+     */
+    200: ForumResponse;
+};
+
+export type GetForumResponse = GetForumResponses[keyof GetForumResponses];
+
+export type UpdateForumData = {
+    body: ForumRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        forumId: string;
+    };
+    query?: never;
+    url: '/api/v1/forums/{forumId}';
+};
+
+export type UpdateForumResponses = {
+    /**
+     * OK
+     */
+    200: ForumResponse;
+};
+
+export type UpdateForumResponse = UpdateForumResponses[keyof UpdateForumResponses];
+
+export type GetForumActionsData = {
+    body?: never;
+    path: {
+        forumId: string;
+    };
+    query?: {
+        status?: Array<'DRAFT' | 'OPEN' | 'IN_PROGRESS' | 'DONE_PENDING' | 'CLOSED' | 'CANCELLED'>;
+        rag?: 'NONE' | 'GREY' | 'BLUE' | 'RED' | 'AMBER' | 'GREEN';
+        owner?: string;
+        overdue?: boolean;
+        dueFrom?: string;
+        dueTo?: string;
+        meetingId?: string;
+        itemId?: string;
+        source?: 'DECISION' | 'ITEM' | 'MEETING' | 'DIRECT';
+        text?: string;
+        sort?: 'DUE' | 'UPDATED' | 'REFERENCE';
+        cursor?: string;
+        limit?: number;
+    };
+    url: '/api/v1/forums/{forumId}/actions';
+};
+
+export type GetForumActionsResponses = {
+    /**
+     * OK
+     */
+    200: ForumActionsResponse;
+};
+
+export type GetForumActionsResponse = GetForumActionsResponses[keyof GetForumActionsResponses];
+
+export type RaiseDirectActionData = {
+    body: ActionFieldsRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        forumId: string;
+    };
+    query?: never;
+    url: '/api/v1/forums/{forumId}/actions';
+};
+
+export type RaiseDirectActionResponses = {
+    /**
+     * OK
+     */
+    200: ActionResponse;
+};
+
+export type RaiseDirectActionResponse = RaiseDirectActionResponses[keyof RaiseDirectActionResponses];
+
+export type AskForActionUpdatesData = {
+    body?: never;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        forumId: string;
+    };
+    query?: never;
+    url: '/api/v1/forums/{forumId}/actions/ask-for-updates';
+};
+
+export type AskForActionUpdatesResponses = {
+    /**
+     * OK
+     */
+    200: AskForUpdatesResponse;
+};
+
+export type AskForActionUpdatesResponse = AskForActionUpdatesResponses[keyof AskForActionUpdatesResponses];
+
+export type ExportForumActionsData = {
+    body?: never;
+    path: {
+        forumId: string;
+    };
+    query?: {
+        status?: Array<'DRAFT' | 'OPEN' | 'IN_PROGRESS' | 'DONE_PENDING' | 'CLOSED' | 'CANCELLED'>;
+        rag?: 'NONE' | 'GREY' | 'BLUE' | 'RED' | 'AMBER' | 'GREEN';
+        owner?: string;
+        overdue?: boolean;
+        dueFrom?: string;
+        dueTo?: string;
+        meetingId?: string;
+        itemId?: string;
+        source?: 'DECISION' | 'ITEM' | 'MEETING' | 'DIRECT';
+        text?: string;
+        sort?: 'DUE' | 'UPDATED' | 'REFERENCE';
+    };
+    url: '/api/v1/forums/{forumId}/actions/export';
+};
+
+export type ExportForumActionsErrors = {
+    /**
+     * Too many exports
+     */
+    429: unknown;
+};
+
+export type ExportForumActionsResponses = {
+    /**
+     * The workbook
+     */
+    200: Blob | File;
+};
+
+export type ExportForumActionsResponse = ExportForumActionsResponses[keyof ExportForumActionsResponses];
+
+export type GetSuggestedActionDueData = {
+    body?: never;
+    path: {
+        forumId: string;
+    };
+    query?: never;
+    url: '/api/v1/forums/{forumId}/actions/suggested-due';
+};
+
+export type GetSuggestedActionDueResponses = {
+    /**
+     * OK
+     */
+    200: SuggestedDueResponse;
+};
+
+export type GetSuggestedActionDueResponse = GetSuggestedActionDueResponses[keyof GetSuggestedActionDueResponses];
+
+export type CloneForumData = {
+    body: CloneRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        forumId: string;
+    };
+    query?: never;
+    url: '/api/v1/forums/{forumId}/clone';
+};
+
+export type CloneForumResponses = {
+    /**
+     * OK
+     */
+    200: ForumResponse;
+};
+
+export type CloneForumResponse = CloneForumResponses[keyof CloneForumResponses];
+
+export type GetDecisionsToBeRatifiedData = {
+    body?: never;
+    path: {
+        forumId: string;
+    };
+    query?: never;
+    url: '/api/v1/forums/{forumId}/decisions/to-be-ratified';
+};
+
+export type GetDecisionsToBeRatifiedResponses = {
+    /**
+     * OK
+     */
+    200: Array<ToBeRatifiedResponse>;
+};
+
+export type GetDecisionsToBeRatifiedResponse = GetDecisionsToBeRatifiedResponses[keyof GetDecisionsToBeRatifiedResponses];
+
+export type DissolveForumData = {
+    body: DissolveRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        forumId: string;
+    };
+    query?: never;
+    url: '/api/v1/forums/{forumId}/dissolve';
+};
+
+export type DissolveForumResponses = {
+    /**
+     * OK
+     */
+    200: ForumResponse;
+};
+
+export type DissolveForumResponse = DissolveForumResponses[keyof DissolveForumResponses];
+
+export type ListForumMeetingsData = {
+    body?: never;
+    path: {
+        forumId: string;
+    };
+    query?: {
+        from?: string;
+        to?: string;
+        status?: Array<'DRAFT' | 'SCHEDULED' | 'IN_PROGRESS' | 'HELD' | 'MINUTES_APPROVED' | 'CLOSED' | 'CANCELLED'>;
+        cursor?: string;
+    };
+    url: '/api/v1/forums/{forumId}/meetings';
+};
+
+export type ListForumMeetingsResponses = {
+    /**
+     * OK
+     */
+    200: MeetingPageResponse;
+};
+
+export type ListForumMeetingsResponse = ListForumMeetingsResponses[keyof ListForumMeetingsResponses];
+
+export type CreateMeetingData = {
+    body: MeetingRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        forumId: string;
+    };
+    query?: never;
+    url: '/api/v1/forums/{forumId}/meetings';
+};
+
+export type CreateMeetingResponses = {
+    /**
+     * OK
+     */
+    200: MeetingResponse;
+};
+
+export type CreateMeetingResponse = CreateMeetingResponses[keyof CreateMeetingResponses];
+
+export type ListForumMembersData = {
+    body?: never;
+    path: {
+        forumId: string;
+    };
+    query?: {
+        on?: string;
+        history?: boolean;
+    };
+    url: '/api/v1/forums/{forumId}/members';
+};
+
+export type ListForumMembersResponses = {
+    /**
+     * OK
+     */
+    200: Array<MemberResponse>;
+};
+
+export type ListForumMembersResponse = ListForumMembersResponses[keyof ListForumMembersResponses];
+
+export type AddForumMemberData = {
+    body: MemberRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        forumId: string;
+    };
+    query?: never;
+    url: '/api/v1/forums/{forumId}/members';
+};
+
+export type AddForumMemberResponses = {
+    /**
+     * OK
+     */
+    200: MemberChangeResponse;
+};
+
+export type AddForumMemberResponse = AddForumMemberResponses[keyof AddForumMemberResponses];
+
+export type EditForumMemberData = {
+    body: MemberEditRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        forumId: string;
+        memberId: string;
+    };
+    query?: never;
+    url: '/api/v1/forums/{forumId}/members/{memberId}';
+};
+
+export type EditForumMemberResponses = {
+    /**
+     * OK
+     */
+    200: MemberChangeResponse;
+};
+
+export type EditForumMemberResponse = EditForumMemberResponses[keyof EditForumMemberResponses];
+
+export type ChangeForumMemberRoleData = {
+    body: ChangeRoleRequest;
+    path: {
+        forumId: string;
+        memberId: string;
+    };
+    query?: never;
+    url: '/api/v1/forums/{forumId}/members/{memberId}/change-role';
+};
+
+export type ChangeForumMemberRoleResponses = {
+    /**
+     * OK
+     */
+    200: MemberChangeResponse;
+};
+
+export type ChangeForumMemberRoleResponse = ChangeForumMemberRoleResponses[keyof ChangeForumMemberRoleResponses];
+
+export type EndForumMemberData = {
+    body: EndMemberRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        forumId: string;
+        memberId: string;
+    };
+    query?: never;
+    url: '/api/v1/forums/{forumId}/members/{memberId}/end';
+};
+
+export type EndForumMemberResponses = {
+    /**
+     * OK
+     */
+    200: MemberChangeResponse;
+};
+
+export type EndForumMemberResponse = EndForumMemberResponses[keyof EndForumMemberResponses];
+
+export type RenewForumMemberData = {
+    body?: RenewRequest;
+    path: {
+        forumId: string;
+        memberId: string;
+    };
+    query?: never;
+    url: '/api/v1/forums/{forumId}/members/{memberId}/renew';
+};
+
+export type RenewForumMemberResponses = {
+    /**
+     * OK
+     */
+    200: MemberChangeResponse;
+};
+
+export type RenewForumMemberResponse = RenewForumMemberResponses[keyof RenewForumMemberResponses];
+
+export type WithdrawForumMemberData = {
+    body?: never;
+    path: {
+        forumId: string;
+        memberId: string;
+    };
+    query?: never;
+    url: '/api/v1/forums/{forumId}/members/{memberId}/withdraw';
+};
+
+export type WithdrawForumMemberResponses = {
+    /**
+     * OK
+     */
+    200: MemberChangeResponse;
+};
+
+export type WithdrawForumMemberResponse = WithdrawForumMemberResponses[keyof WithdrawForumMemberResponses];
+
+export type GetForumPolicyData = {
+    body?: never;
+    path: {
+        forumId: string;
+    };
+    query?: {
+        on?: string;
+    };
+    url: '/api/v1/forums/{forumId}/policy';
+};
+
+export type GetForumPolicyResponses = {
+    /**
+     * OK
+     */
+    200: ForumPolicyResponse;
+};
+
+export type GetForumPolicyResponse = GetForumPolicyResponses[keyof GetForumPolicyResponses];
+
+export type StartResolutionCounterData = {
+    body: ResolutionCounterRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        forumId: string;
+        period: string;
+    };
+    query?: never;
+    url: '/api/v1/forums/{forumId}/resolution-counters/{period}';
+};
+
+export type StartResolutionCounterResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type GetResolutionRegisterData = {
+    body?: never;
+    path: {
+        forumId: string;
+    };
+    query?: {
+        period?: string;
+        state?: 'IN_FORCE' | 'VOID';
+        cursor?: string;
+        limit?: number;
+    };
+    url: '/api/v1/forums/{forumId}/resolutions';
+};
+
+export type GetResolutionRegisterResponses = {
+    /**
+     * OK
+     */
+    200: ResolutionRegisterResponse;
+};
+
+export type GetResolutionRegisterResponse = GetResolutionRegisterResponses[keyof GetResolutionRegisterResponses];
+
+export type CheckResolutionRegisterData = {
+    body?: never;
+    path: {
+        forumId: string;
+    };
+    query?: {
+        period?: string;
+    };
+    url: '/api/v1/forums/{forumId}/resolutions/check';
+};
+
+export type CheckResolutionRegisterResponses = {
+    /**
+     * OK
+     */
+    200: ResolutionCheckResponse;
+};
+
+export type CheckResolutionRegisterResponse = CheckResolutionRegisterResponses[keyof CheckResolutionRegisterResponses];
+
+export type ListForumSubmissionsData = {
+    body?: never;
+    path: {
+        forumId: string;
+    };
+    query?: {
+        status?: Array<'QUEUED' | 'ACCEPTED' | 'DEFERRED' | 'DECIDED' | 'RETURNED' | 'DECLINED' | 'WITHDRAWN' | 'REFERRED'>;
+    };
+    url: '/api/v1/forums/{forumId}/submissions';
+};
+
+export type ListForumSubmissionsResponses = {
+    /**
+     * OK
+     */
+    200: Array<SubmissionResponse>;
+};
+
+export type ListForumSubmissionsResponse = ListForumSubmissionsResponses[keyof ListForumSubmissionsResponses];
+
+export type ListReadySubmissionsData = {
+    body?: never;
+    path: {
+        forumId: string;
+    };
+    query?: {
+        on?: string;
+    };
+    url: '/api/v1/forums/{forumId}/submissions/ready';
+};
+
+export type ListReadySubmissionsResponses = {
+    /**
+     * OK
+     */
+    200: Array<SubmissionResponse>;
+};
+
+export type ListReadySubmissionsResponse = ListReadySubmissionsResponses[keyof ListReadySubmissionsResponses];
+
+export type GetForumSubmissionData = {
+    body?: never;
+    path: {
+        forumId: string;
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/forums/{forumId}/submissions/{id}';
+};
+
+export type GetForumSubmissionResponses = {
+    /**
+     * OK
+     */
+    200: SubmissionResponse;
+};
+
+export type GetForumSubmissionResponse = GetForumSubmissionResponses[keyof GetForumSubmissionResponses];
+
+export type EditForumSubmissionData = {
+    body: CoverSheetRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        forumId: string;
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/forums/{forumId}/submissions/{id}';
+};
+
+export type EditForumSubmissionResponses = {
+    /**
+     * OK
+     */
+    200: SubmissionResponse;
+};
+
+export type EditForumSubmissionResponse = EditForumSubmissionResponses[keyof EditForumSubmissionResponses];
+
+export type AcceptForumSubmissionData = {
+    body?: AcceptRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        forumId: string;
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/forums/{forumId}/submissions/{id}/accept';
+};
+
+export type AcceptForumSubmissionResponses = {
+    /**
+     * OK
+     */
+    200: SubmissionResponse;
+};
+
+export type AcceptForumSubmissionResponse = AcceptForumSubmissionResponses[keyof AcceptForumSubmissionResponses];
+
+export type DeclineForumSubmissionData = {
+    body: TriageRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        forumId: string;
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/forums/{forumId}/submissions/{id}/decline';
+};
+
+export type DeclineForumSubmissionResponses = {
+    /**
+     * OK
+     */
+    200: SubmissionResponse;
+};
+
+export type DeclineForumSubmissionResponse = DeclineForumSubmissionResponses[keyof DeclineForumSubmissionResponses];
+
+export type DeferForumSubmissionData = {
+    body: TriageRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        forumId: string;
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/forums/{forumId}/submissions/{id}/defer';
+};
+
+export type DeferForumSubmissionResponses = {
+    /**
+     * OK
+     */
+    200: SubmissionResponse;
+};
+
+export type DeferForumSubmissionResponse = DeferForumSubmissionResponses[keyof DeferForumSubmissionResponses];
+
+export type ReferForumSubmissionData = {
+    body: ReferSubmissionRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        forumId: string;
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/forums/{forumId}/submissions/{id}/refer';
+};
+
+export type ReferForumSubmissionResponses = {
+    /**
+     * OK
+     */
+    200: SubmissionResponse;
+};
+
+export type ReferForumSubmissionResponse = ReferForumSubmissionResponses[keyof ReferForumSubmissionResponses];
+
+export type ReturnForumSubmissionData = {
+    body: TriageRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        forumId: string;
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/forums/{forumId}/submissions/{id}/return';
+};
+
+export type ReturnForumSubmissionResponses = {
+    /**
+     * OK
+     */
+    200: SubmissionResponse;
+};
+
+export type ReturnForumSubmissionResponse = ReturnForumSubmissionResponses[keyof ReturnForumSubmissionResponses];
+
 export type GetHealthData = {
     body?: never;
     path?: never;
@@ -5642,6 +10086,61 @@ export type GetMyAccessResponses = {
 };
 
 export type GetMyAccessResponse = GetMyAccessResponses[keyof GetMyAccessResponses];
+
+export type GetMyActionsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        tab?: 'MINE' | 'TO_VERIFY' | 'CONTRIBUTING';
+        forumId?: string;
+        cursor?: string;
+        limit?: number;
+    };
+    url: '/api/v1/me/actions';
+};
+
+export type GetMyActionsResponses = {
+    /**
+     * OK
+     */
+    200: MyActionsResponse;
+};
+
+export type GetMyActionsResponse = GetMyActionsResponses[keyof GetMyActionsResponses];
+
+export type ListMyForumsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/forums';
+};
+
+export type ListMyForumsResponses = {
+    /**
+     * OK
+     */
+    200: Array<MyForumResponse>;
+};
+
+export type ListMyForumsResponse = ListMyForumsResponses[keyof ListMyForumsResponses];
+
+export type ListMyMeetingsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        from?: string;
+    };
+    url: '/api/v1/me/meetings';
+};
+
+export type ListMyMeetingsResponses = {
+    /**
+     * OK
+     */
+    200: Array<MeetingSummaryResponse>;
+};
+
+export type ListMyMeetingsResponse = ListMyMeetingsResponses[keyof ListMyMeetingsResponses];
 
 export type GetMyNotificationPreferencesData = {
     body?: never;
@@ -5860,6 +10359,1975 @@ export type SaveWatchSettingsResponses = {
 };
 
 export type SaveWatchSettingsResponse = SaveWatchSettingsResponses[keyof SaveWatchSettingsResponses];
+
+export type GetMeetingData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}';
+};
+
+export type GetMeetingResponses = {
+    /**
+     * OK
+     */
+    200: MeetingResponse;
+};
+
+export type GetMeetingResponse = GetMeetingResponses[keyof GetMeetingResponses];
+
+export type UpdateMeetingData = {
+    body: MeetingEditRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}';
+};
+
+export type UpdateMeetingResponses = {
+    /**
+     * OK
+     */
+    200: MeetingResponse;
+};
+
+export type UpdateMeetingResponse = UpdateMeetingResponses[keyof UpdateMeetingResponses];
+
+export type GetActionReportData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: {
+        revision?: number;
+    };
+    url: '/api/v1/meetings/{meetingId}/action-report';
+};
+
+export type GetActionReportResponses = {
+    /**
+     * OK
+     */
+    200: ActionReportResponse;
+};
+
+export type GetActionReportResponse = GetActionReportResponses[keyof GetActionReportResponses];
+
+export type GetActionReportPdfData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: {
+        revision?: number;
+    };
+    url: '/api/v1/meetings/{meetingId}/action-report/pdf';
+};
+
+export type GetActionReportPdfResponses = {
+    /**
+     * OK
+     */
+    200: string;
+};
+
+export type GetActionReportPdfResponse = GetActionReportPdfResponses[keyof GetActionReportPdfResponses];
+
+export type GetMeetingActionsData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/actions';
+};
+
+export type GetMeetingActionsResponses = {
+    /**
+     * OK
+     */
+    200: MeetingActionsResponse;
+};
+
+export type GetMeetingActionsResponse = GetMeetingActionsResponses[keyof GetMeetingActionsResponses];
+
+export type RaiseMeetingActionData = {
+    body: RaiseActionRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/actions';
+};
+
+export type RaiseMeetingActionResponses = {
+    /**
+     * OK
+     */
+    200: ActionResponse;
+};
+
+export type RaiseMeetingActionResponse = RaiseMeetingActionResponses[keyof RaiseMeetingActionResponses];
+
+export type CloseAgreedActionsData = {
+    body: CloseAgreedRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/actions/close-agreed';
+};
+
+export type CloseAgreedActionsResponses = {
+    /**
+     * OK
+     */
+    200: CloseResultsResponse;
+};
+
+export type CloseAgreedActionsResponse = CloseAgreedActionsResponses[keyof CloseAgreedActionsResponses];
+
+export type IssueMeetingActionsData = {
+    body?: never;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/actions/issue';
+};
+
+export type IssueMeetingActionsResponses = {
+    /**
+     * OK
+     */
+    200: IssueResultsResponse;
+};
+
+export type IssueMeetingActionsResponse = IssueMeetingActionsResponses[keyof IssueMeetingActionsResponses];
+
+export type GetMeetingAgendaData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: {
+        revision?: number;
+    };
+    url: '/api/v1/meetings/{meetingId}/agenda';
+};
+
+export type GetMeetingAgendaResponses = {
+    /**
+     * OK
+     */
+    200: MemberAgendaResponse;
+};
+
+export type GetMeetingAgendaResponse = GetMeetingAgendaResponses[keyof GetMeetingAgendaResponses];
+
+export type StartAgendaData = {
+    body: StartAgendaRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agenda';
+};
+
+export type StartAgendaResponses = {
+    /**
+     * OK
+     */
+    200: AgendaDraftResponse;
+};
+
+export type StartAgendaResponse = StartAgendaResponses[keyof StartAgendaResponses];
+
+export type AgreeAgendaData = {
+    body: ChairAgreementRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agenda/chair-agreement';
+};
+
+export type AgreeAgendaResponses = {
+    /**
+     * OK
+     */
+    200: AgendaDraftResponse;
+};
+
+export type AgreeAgendaResponse = AgreeAgendaResponses[keyof AgreeAgendaResponses];
+
+export type CommentOnAgendaData = {
+    body: ChairCommentRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agenda/chair-comments';
+};
+
+export type CommentOnAgendaResponses = {
+    /**
+     * OK
+     */
+    200: AgendaDraftResponse;
+};
+
+export type CommentOnAgendaResponse = CommentOnAgendaResponses[keyof CommentOnAgendaResponses];
+
+export type GetAgendaDraftData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agenda/draft';
+};
+
+export type GetAgendaDraftResponses = {
+    /**
+     * OK
+     */
+    200: AgendaDraftResponse;
+};
+
+export type GetAgendaDraftResponse = GetAgendaDraftResponses[keyof GetAgendaDraftResponses];
+
+export type AddAgendaItemData = {
+    body: AgendaItemRequest;
+    headers: {
+        'If-Match'?: string;
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agenda/items';
+};
+
+export type AddAgendaItemResponses = {
+    /**
+     * OK
+     */
+    200: AgendaDraftResponse;
+};
+
+export type AddAgendaItemResponse = AddAgendaItemResponses[keyof AddAgendaItemResponses];
+
+export type UpdateAgendaItemData = {
+    body: AgendaItemChangeRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agenda/items/{itemId}';
+};
+
+export type UpdateAgendaItemResponses = {
+    /**
+     * OK
+     */
+    200: AgendaDraftResponse;
+};
+
+export type UpdateAgendaItemResponse = UpdateAgendaItemResponses[keyof UpdateAgendaItemResponses];
+
+export type AskToDiscussData = {
+    body?: never;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agenda/items/{itemId}/discussion-requests';
+};
+
+export type AskToDiscussResponses = {
+    /**
+     * OK
+     */
+    200: MemberAgendaResponse;
+};
+
+export type AskToDiscussResponse = AskToDiscussResponses[keyof AskToDiscussResponses];
+
+export type WithdrawDiscussionRequestData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agenda/items/{itemId}/discussion-requests/mine/withdraw';
+};
+
+export type WithdrawDiscussionRequestResponses = {
+    /**
+     * OK
+     */
+    200: MemberAgendaResponse;
+};
+
+export type WithdrawDiscussionRequestResponse = WithdrawDiscussionRequestResponses[keyof WithdrawDiscussionRequestResponses];
+
+export type DecideLateItemData = {
+    body: LateDecisionRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agenda/items/{itemId}/late-decision';
+};
+
+export type DecideLateItemResponses = {
+    /**
+     * OK
+     */
+    200: AgendaDraftResponse;
+};
+
+export type DecideLateItemResponse = DecideLateItemResponses[keyof DecideLateItemResponses];
+
+export type AddAgendaPaperData = {
+    body: AgendaPaperRequest;
+    headers: {
+        'If-Match'?: string;
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agenda/items/{itemId}/papers';
+};
+
+export type AddAgendaPaperResponses = {
+    /**
+     * OK
+     */
+    200: AgendaDraftResponse;
+};
+
+export type AddAgendaPaperResponse = AddAgendaPaperResponses[keyof AddAgendaPaperResponses];
+
+export type RemoveAgendaItemData = {
+    body?: never;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agenda/items/{itemId}/remove';
+};
+
+export type RemoveAgendaItemResponses = {
+    /**
+     * OK
+     */
+    200: AgendaDraftResponse;
+};
+
+export type RemoveAgendaItemResponse = RemoveAgendaItemResponses[keyof RemoveAgendaItemResponses];
+
+export type GetMyLateRequestsData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agenda/late-requests';
+};
+
+export type GetMyLateRequestsResponses = {
+    /**
+     * OK
+     */
+    200: LateRequestsResponse;
+};
+
+export type GetMyLateRequestsResponse = GetMyLateRequestsResponses[keyof GetMyLateRequestsResponses];
+
+export type DecideLateRequestData = {
+    body: LateRequestDecisionRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agenda/late-requests/decisions';
+};
+
+export type DecideLateRequestResponses = {
+    /**
+     * OK
+     */
+    200: LateRequestsResponse;
+};
+
+export type DecideLateRequestResponse = DecideLateRequestResponses[keyof DecideLateRequestResponses];
+
+export type MoveAgendaRowData = {
+    body: AgendaMoveRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agenda/moves';
+};
+
+export type MoveAgendaRowResponses = {
+    /**
+     * OK
+     */
+    200: AgendaDraftResponse;
+};
+
+export type MoveAgendaRowResponse = MoveAgendaRowResponses[keyof MoveAgendaRowResponses];
+
+export type UpdateAgendaPaperData = {
+    body: AgendaPaperChangeRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+        paperId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agenda/papers/{paperId}';
+};
+
+export type UpdateAgendaPaperResponses = {
+    /**
+     * OK
+     */
+    200: AgendaDraftResponse;
+};
+
+export type UpdateAgendaPaperResponse = UpdateAgendaPaperResponses[keyof UpdateAgendaPaperResponses];
+
+export type DecideLatePaperData = {
+    body: LateDecisionRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+        paperId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agenda/papers/{paperId}/late-decision';
+};
+
+export type DecideLatePaperResponses = {
+    /**
+     * OK
+     */
+    200: AgendaDraftResponse;
+};
+
+export type DecideLatePaperResponse = DecideLatePaperResponses[keyof DecideLatePaperResponses];
+
+export type RemoveAgendaPaperData = {
+    body?: never;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+        paperId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agenda/papers/{paperId}/remove';
+};
+
+export type RemoveAgendaPaperResponses = {
+    /**
+     * OK
+     */
+    200: AgendaDraftResponse;
+};
+
+export type RemoveAgendaPaperResponse = RemoveAgendaPaperResponses[keyof RemoveAgendaPaperResponses];
+
+export type PreviewAgendaAsData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query: {
+        as: string;
+    };
+    url: '/api/v1/meetings/{meetingId}/agenda/preview';
+};
+
+export type PreviewAgendaAsResponses = {
+    /**
+     * OK
+     */
+    200: MemberAgendaResponse;
+};
+
+export type PreviewAgendaAsResponse = PreviewAgendaAsResponses[keyof PreviewAgendaAsResponses];
+
+export type PublishAgendaData = {
+    body: PublishAgendaRequest;
+    headers: {
+        'If-Match'?: string;
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agenda/publish';
+};
+
+export type PublishAgendaResponses = {
+    /**
+     * OK
+     */
+    200: AgendaDraftResponse;
+};
+
+export type PublishAgendaResponse = PublishAgendaResponses[keyof PublishAgendaResponses];
+
+export type PreviewAgendaPublicationData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agenda/publish-preview';
+};
+
+export type PreviewAgendaPublicationResponses = {
+    /**
+     * OK
+     */
+    200: PublishPreviewResponse;
+};
+
+export type PreviewAgendaPublicationResponse = PreviewAgendaPublicationResponses[keyof PreviewAgendaPublicationResponses];
+
+export type ListAgendaRevisionsData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agenda/revisions';
+};
+
+export type ListAgendaRevisionsResponses = {
+    /**
+     * OK
+     */
+    200: Array<PublishedRevisionResponse>;
+};
+
+export type ListAgendaRevisionsResponse = ListAgendaRevisionsResponses[keyof ListAgendaRevisionsResponses];
+
+export type AddAgendaSectionData = {
+    body: SectionRequest;
+    headers: {
+        'If-Match'?: string;
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agenda/sections';
+};
+
+export type AddAgendaSectionResponses = {
+    /**
+     * OK
+     */
+    200: AgendaDraftResponse;
+};
+
+export type AddAgendaSectionResponse = AddAgendaSectionResponses[keyof AddAgendaSectionResponses];
+
+export type UpdateAgendaSectionData = {
+    body: SectionRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+        sectionId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agenda/sections/{sectionId}';
+};
+
+export type UpdateAgendaSectionResponses = {
+    /**
+     * OK
+     */
+    200: AgendaDraftResponse;
+};
+
+export type UpdateAgendaSectionResponse = UpdateAgendaSectionResponses[keyof UpdateAgendaSectionResponses];
+
+export type RemoveAgendaSectionData = {
+    body?: never;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+        sectionId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agenda/sections/{sectionId}/remove';
+};
+
+export type RemoveAgendaSectionResponses = {
+    /**
+     * OK
+     */
+    200: AgendaDraftResponse;
+};
+
+export type RemoveAgendaSectionResponse = RemoveAgendaSectionResponses[keyof RemoveAgendaSectionResponses];
+
+export type GetMeetingAttendanceData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/attendance';
+};
+
+export type GetMeetingAttendanceResponses = {
+    /**
+     * OK
+     */
+    200: AttendanceResponse;
+};
+
+export type GetMeetingAttendanceResponse = GetMeetingAttendanceResponses[keyof GetMeetingAttendanceResponses];
+
+export type RecordMeetingArrivalsData = {
+    body: ArrivalsRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/attendance/arrivals';
+};
+
+export type RecordMeetingArrivalsResponses = {
+    /**
+     * OK
+     */
+    200: AttendanceResponse;
+};
+
+export type RecordMeetingArrivalsResponse = RecordMeetingArrivalsResponses[keyof RecordMeetingArrivalsResponses];
+
+export type RecordMeetingAttendanceData = {
+    body: AttendanceEventRequest;
+    headers: {
+        'Idempotency-Key': string;
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/attendance/events';
+};
+
+export type RecordMeetingAttendanceResponses = {
+    /**
+     * OK
+     */
+    200: RecordedAttendanceResponse;
+};
+
+export type RecordMeetingAttendanceResponse = RecordMeetingAttendanceResponses[keyof RecordMeetingAttendanceResponses];
+
+export type VoidMeetingAttendanceData = {
+    body: VoidAttendanceRequest;
+    headers: {
+        'Idempotency-Key': string;
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+        eventId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/attendance/events/{eventId}/void';
+};
+
+export type VoidMeetingAttendanceResponses = {
+    /**
+     * OK
+     */
+    200: RecordedAttendanceResponse;
+};
+
+export type VoidMeetingAttendanceResponse = VoidMeetingAttendanceResponses[keyof VoidMeetingAttendanceResponses];
+
+export type GetMeetingCalendarFileData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/calendar.ics';
+};
+
+export type GetMeetingCalendarFileResponses = {
+    /**
+     * OK
+     */
+    200: string;
+};
+
+export type GetMeetingCalendarFileResponse = GetMeetingCalendarFileResponses[keyof GetMeetingCalendarFileResponses];
+
+export type CancelMeetingData = {
+    body: CancelMeetingRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/cancel';
+};
+
+export type CancelMeetingResponses = {
+    /**
+     * OK
+     */
+    200: MeetingResponse;
+};
+
+export type CancelMeetingResponse = CancelMeetingResponses[keyof CancelMeetingResponses];
+
+export type GetMeetingDecisionsData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/decisions';
+};
+
+export type GetMeetingDecisionsResponses = {
+    /**
+     * OK
+     */
+    200: MeetingDecisionsResponse;
+};
+
+export type GetMeetingDecisionsResponse = GetMeetingDecisionsResponses[keyof GetMeetingDecisionsResponses];
+
+export type GetMeetingDeclarationRegisterData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/declarations';
+};
+
+export type GetMeetingDeclarationRegisterResponses = {
+    /**
+     * OK
+     */
+    200: MeetingDeclarationRegisterResponse;
+};
+
+export type GetMeetingDeclarationRegisterResponse = GetMeetingDeclarationRegisterResponses[keyof GetMeetingDeclarationRegisterResponses];
+
+export type GetMyDeclarationsData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/declarations/mine';
+};
+
+export type GetMyDeclarationsResponses = {
+    /**
+     * OK
+     */
+    200: MyDeclarationsResponse;
+};
+
+export type GetMyDeclarationsResponse = GetMyDeclarationsResponses[keyof GetMyDeclarationsResponses];
+
+export type RemindDeclarationsData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/declarations/remind';
+};
+
+export type RemindDeclarationsResponses = {
+    /**
+     * OK
+     */
+    200: DeclarationReminderResponse;
+};
+
+export type RemindDeclarationsResponse = RemindDeclarationsResponses[keyof RemindDeclarationsResponses];
+
+export type ConfirmDeclarationReviewData = {
+    body: DeclarationReviewRequest;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/declarations/review';
+};
+
+export type ConfirmDeclarationReviewResponses = {
+    /**
+     * OK
+     */
+    200: MyDeclarationsResponse;
+};
+
+export type ConfirmDeclarationReviewResponse = ConfirmDeclarationReviewResponses[keyof ConfirmDeclarationReviewResponses];
+
+export type ChangeDeclarationIntentData = {
+    body: IntentRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+        declarationId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/declarations/{declarationId}/intent';
+};
+
+export type ChangeDeclarationIntentResponses = {
+    /**
+     * OK
+     */
+    200: DeclarationResponse;
+};
+
+export type ChangeDeclarationIntentResponse = ChangeDeclarationIntentResponses[keyof ChangeDeclarationIntentResponses];
+
+export type RuleOnDeclarationData = {
+    body: RulingRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+        declarationId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/declarations/{declarationId}/ruling';
+};
+
+export type RuleOnDeclarationResponses = {
+    /**
+     * OK
+     */
+    200: DeclarationResponse;
+};
+
+export type RuleOnDeclarationResponse = RuleOnDeclarationResponses[keyof RuleOnDeclarationResponses];
+
+export type WithdrawDeclarationData = {
+    body: WithdrawDeclarationRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+        declarationId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/declarations/{declarationId}/withdraw';
+};
+
+export type WithdrawDeclarationResponses = {
+    /**
+     * OK
+     */
+    200: DeclarationResponse;
+};
+
+export type WithdrawDeclarationResponse = WithdrawDeclarationResponses[keyof WithdrawDeclarationResponses];
+
+export type EndMeetingData = {
+    body?: never;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/end';
+};
+
+export type EndMeetingResponses = {
+    /**
+     * OK
+     */
+    200: MeetingResponse;
+};
+
+export type EndMeetingResponse = EndMeetingResponses[keyof EndMeetingResponses];
+
+export type AddMeetingGuestData = {
+    body: GuestRequest;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/guests';
+};
+
+export type AddMeetingGuestResponses = {
+    /**
+     * OK
+     */
+    200: MeetingResponse;
+};
+
+export type AddMeetingGuestResponse = AddMeetingGuestResponses[keyof AddMeetingGuestResponses];
+
+export type RemoveMeetingGuestData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        userId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/guests/{userId}/remove';
+};
+
+export type RemoveMeetingGuestResponses = {
+    /**
+     * OK
+     */
+    200: MeetingResponse;
+};
+
+export type RemoveMeetingGuestResponse = RemoveMeetingGuestResponses[keyof RemoveMeetingGuestResponses];
+
+export type GetMeetingInvitationsData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/invitations';
+};
+
+export type GetMeetingInvitationsResponses = {
+    /**
+     * OK
+     */
+    200: InvitationsResponse;
+};
+
+export type GetMeetingInvitationsResponse = GetMeetingInvitationsResponses[keyof GetMeetingInvitationsResponses];
+
+export type ResendMeetingInvitationsData = {
+    body?: ResendInvitationsRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/invitations/resend';
+};
+
+export type ResendMeetingInvitationsResponses = {
+    /**
+     * OK
+     */
+    200: InvitationsResponse;
+};
+
+export type ResendMeetingInvitationsResponse = ResendMeetingInvitationsResponses[keyof ResendMeetingInvitationsResponses];
+
+export type RecordItemDecisionData = {
+    body: DecisionRequest;
+    headers: {
+        'Idempotency-Key': string;
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/items/{itemId}/decision';
+};
+
+export type RecordItemDecisionResponses = {
+    /**
+     * OK
+     */
+    200: DecisionResponse;
+};
+
+export type RecordItemDecisionResponse = RecordItemDecisionResponses[keyof RecordItemDecisionResponses];
+
+export type GetItemDecisionHistoryData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/items/{itemId}/decision/entries';
+};
+
+export type GetItemDecisionHistoryResponses = {
+    /**
+     * OK
+     */
+    200: DecisionHistoryResponse;
+};
+
+export type GetItemDecisionHistoryResponse = GetItemDecisionHistoryResponses[keyof GetItemDecisionHistoryResponses];
+
+export type DeclareInterestData = {
+    body: DeclarationRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/items/{itemId}/declarations';
+};
+
+export type DeclareInterestResponses = {
+    /**
+     * OK
+     */
+    200: DeclarationResponse;
+};
+
+export type DeclareInterestResponse = DeclareInterestResponses[keyof DeclareInterestResponses];
+
+export type GetItemNotesData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/items/{itemId}/notes';
+};
+
+export type GetItemNotesResponses = {
+    /**
+     * OK
+     */
+    200: ItemNoteResponse;
+};
+
+export type GetItemNotesResponse = GetItemNotesResponses[keyof GetItemNotesResponses];
+
+export type SaveItemNotesData = {
+    body: ItemNoteRequest;
+    headers: {
+        'Idempotency-Key': string;
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/items/{itemId}/notes';
+};
+
+export type SaveItemNotesResponses = {
+    /**
+     * OK
+     */
+    200: ItemNoteResponse;
+};
+
+export type SaveItemNotesResponse = SaveItemNotesResponses[keyof SaveItemNotesResponses];
+
+export type GetMinutesData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/minutes';
+};
+
+export type GetMinutesResponses = {
+    /**
+     * OK
+     */
+    200: MinutesResponse;
+};
+
+export type GetMinutesResponse = GetMinutesResponses[keyof GetMinutesResponses];
+
+export type ListMinutesApprovalsData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/minutes/approvals';
+};
+
+export type ListMinutesApprovalsResponses = {
+    /**
+     * OK
+     */
+    200: Array<MinutesApprovalResponse>;
+};
+
+export type ListMinutesApprovalsResponse = ListMinutesApprovalsResponses[keyof ListMinutesApprovalsResponses];
+
+export type CheckMinutesApprovalData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        approvalId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/minutes/approvals/{approvalId}/check';
+};
+
+export type CheckMinutesApprovalResponses = {
+    /**
+     * OK
+     */
+    200: MinutesApprovalCheckResponse;
+};
+
+export type CheckMinutesApprovalResponse = CheckMinutesApprovalResponses[keyof CheckMinutesApprovalResponses];
+
+export type CirculateMinutesData = {
+    body?: MinutesCirculateRequest;
+    headers: {
+        'Idempotency-Key': string;
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/minutes/circulate';
+};
+
+export type CirculateMinutesResponses = {
+    /**
+     * OK
+     */
+    200: MinutesResponse;
+};
+
+export type CirculateMinutesResponse = CirculateMinutesResponses[keyof CirculateMinutesResponses];
+
+export type AskForMinutesCommentsData = {
+    body: MinutesCommentRequestRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/minutes/comment-requests';
+};
+
+export type AskForMinutesCommentsResponses = {
+    /**
+     * OK
+     */
+    200: MinutesResponse;
+};
+
+export type AskForMinutesCommentsResponse = AskForMinutesCommentsResponses[keyof AskForMinutesCommentsResponses];
+
+export type ListMinutesCommentsData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/minutes/comments';
+};
+
+export type ListMinutesCommentsResponses = {
+    /**
+     * OK
+     */
+    200: MinutesCommentsResponse;
+};
+
+export type ListMinutesCommentsResponse = ListMinutesCommentsResponses[keyof ListMinutesCommentsResponses];
+
+export type CommentOnMinutesData = {
+    body: MinutesCommentInput;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/minutes/comments';
+};
+
+export type CommentOnMinutesResponses = {
+    /**
+     * OK
+     */
+    200: MinutesCommentResponse;
+};
+
+export type CommentOnMinutesResponse = CommentOnMinutesResponses[keyof CommentOnMinutesResponses];
+
+export type ChangeMinutesDeadlineData = {
+    body: MinutesDeadlineRequest;
+    headers: {
+        'Idempotency-Key': string;
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/minutes/comments-until';
+};
+
+export type ChangeMinutesDeadlineResponses = {
+    /**
+     * OK
+     */
+    200: MinutesResponse;
+};
+
+export type ChangeMinutesDeadlineResponse = ChangeMinutesDeadlineResponses[keyof ChangeMinutesDeadlineResponses];
+
+export type RespondToMinutesCommentData = {
+    body: MinutesCommentResponseRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+        commentId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/minutes/comments/{commentId}/response';
+};
+
+export type RespondToMinutesCommentResponses = {
+    /**
+     * OK
+     */
+    200: MinutesCommentResponse;
+};
+
+export type RespondToMinutesCommentResponse = RespondToMinutesCommentResponses[keyof RespondToMinutesCommentResponses];
+
+export type ConfirmMinutesData = {
+    body?: never;
+    headers: {
+        'Idempotency-Key': string;
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/minutes/confirm';
+};
+
+export type ConfirmMinutesResponses = {
+    /**
+     * OK
+     */
+    200: MinutesResponse;
+};
+
+export type ConfirmMinutesResponse = ConfirmMinutesResponses[keyof ConfirmMinutesResponses];
+
+export type ListMinutesCorrectionsData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/minutes/corrections';
+};
+
+export type ListMinutesCorrectionsResponses = {
+    /**
+     * OK
+     */
+    200: MinutesCorrectionsResponse;
+};
+
+export type ListMinutesCorrectionsResponse = ListMinutesCorrectionsResponses[keyof ListMinutesCorrectionsResponses];
+
+export type ProposeMinutesCorrectionData = {
+    body: MinutesCorrectionInput;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/minutes/corrections';
+};
+
+export type ProposeMinutesCorrectionResponses = {
+    /**
+     * OK
+     */
+    200: MinutesCorrectionResponse;
+};
+
+export type ProposeMinutesCorrectionResponse = ProposeMinutesCorrectionResponses[keyof ProposeMinutesCorrectionResponses];
+
+export type DecideMinutesCorrectionData = {
+    body: MinutesCorrectionDecisionRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+        correctionId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/minutes/corrections/{correctionId}/decide';
+};
+
+export type DecideMinutesCorrectionResponses = {
+    /**
+     * OK
+     */
+    200: MinutesCorrectionResponse;
+};
+
+export type DecideMinutesCorrectionResponse = DecideMinutesCorrectionResponses[keyof DecideMinutesCorrectionResponses];
+
+export type GetMinutesDocumentData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/minutes/document';
+};
+
+export type GetMinutesDocumentResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type MakeMinutesDraftData = {
+    body?: MinutesDraftRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/minutes/draft';
+};
+
+export type MakeMinutesDraftResponses = {
+    /**
+     * OK
+     */
+    200: MinutesResponse;
+};
+
+export type MakeMinutesDraftResponse = MakeMinutesDraftResponses[keyof MakeMinutesDraftResponses];
+
+export type EndMinutesCirculationData = {
+    body: MinutesReasonRequest;
+    headers: {
+        'Idempotency-Key': string;
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/minutes/end-circulation';
+};
+
+export type EndMinutesCirculationResponses = {
+    /**
+     * OK
+     */
+    200: MinutesResponse;
+};
+
+export type EndMinutesCirculationResponse = EndMinutesCirculationResponses[keyof EndMinutesCirculationResponses];
+
+export type RegenerateMinutesItemData = {
+    body?: MinutesItemRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/minutes/items/{itemId}/regenerate';
+};
+
+export type RegenerateMinutesItemResponses = {
+    /**
+     * OK
+     */
+    200: MinutesResponse;
+};
+
+export type RegenerateMinutesItemResponse = RegenerateMinutesItemResponses[keyof RegenerateMinutesItemResponses];
+
+export type PreviewMinutesCopyData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query: {
+        as: string;
+    };
+    url: '/api/v1/meetings/{meetingId}/minutes/preview';
+};
+
+export type PreviewMinutesCopyResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type GetMinutesRecordData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: {
+        version?: number;
+    };
+    url: '/api/v1/meetings/{meetingId}/minutes/record';
+};
+
+export type GetMinutesRecordResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type RetryMinutesRecordData = {
+    body?: never;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/minutes/record/retry';
+};
+
+export type RetryMinutesRecordResponses = {
+    /**
+     * OK
+     */
+    200: Array<MinutesRecordResponse>;
+};
+
+export type RetryMinutesRecordResponse = RetryMinutesRecordResponses[keyof RetryMinutesRecordResponses];
+
+export type ListMinutesRecordsData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/minutes/records';
+};
+
+export type ListMinutesRecordsResponses = {
+    /**
+     * OK
+     */
+    200: Array<MinutesRecordResponse>;
+};
+
+export type ListMinutesRecordsResponse = ListMinutesRecordsResponses[keyof ListMinutesRecordsResponses];
+
+export type CheckMinutesRecordData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        version: number;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/minutes/records/{version}/check';
+};
+
+export type CheckMinutesRecordResponses = {
+    /**
+     * OK
+     */
+    200: MinutesRecordCheckResponse;
+};
+
+export type CheckMinutesRecordResponse = CheckMinutesRecordResponses[keyof CheckMinutesRecordResponses];
+
+export type ReviewMinutesData = {
+    body: MinutesReviewRequest;
+    headers: {
+        'Idempotency-Key': string;
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/minutes/review';
+};
+
+export type ReviewMinutesResponses = {
+    /**
+     * OK
+     */
+    200: MinutesResponse;
+};
+
+export type ReviewMinutesResponse = ReviewMinutesResponses[keyof ReviewMinutesResponses];
+
+export type SendMinutesForReviewData = {
+    body?: never;
+    headers: {
+        'Idempotency-Key': string;
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/minutes/send-for-review';
+};
+
+export type SendMinutesForReviewResponses = {
+    /**
+     * OK
+     */
+    200: MinutesResponse;
+};
+
+export type SendMinutesForReviewResponse = SendMinutesForReviewResponses[keyof SendMinutesForReviewResponses];
+
+export type WithdrawMinutesData = {
+    body: MinutesReasonRequest;
+    headers: {
+        'Idempotency-Key': string;
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/minutes/withdraw';
+};
+
+export type WithdrawMinutesResponses = {
+    /**
+     * OK
+     */
+    200: MinutesResponse;
+};
+
+export type WithdrawMinutesResponse = WithdrawMinutesResponses[keyof WithdrawMinutesResponses];
+
+export type GetMeetingPaperContentData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        paperId: string;
+    };
+    query?: {
+        revision?: number;
+        kind?: 'ORIGINAL' | 'PDF';
+    };
+    url: '/api/v1/meetings/{meetingId}/papers/{paperId}/content';
+};
+
+export type GetMeetingPaperContentResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type SetMeetingItemInProgressData = {
+    body: ItemProgressRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/progress';
+};
+
+export type SetMeetingItemInProgressResponses = {
+    /**
+     * OK
+     */
+    200: ItemProgressResponse;
+};
+
+export type SetMeetingItemInProgressResponse = SetMeetingItemInProgressResponses[keyof SetMeetingItemInProgressResponses];
+
+export type GetMeetingQuorumData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: {
+        at?: string;
+        itemId?: string;
+    };
+    url: '/api/v1/meetings/{meetingId}/quorum';
+};
+
+export type GetMeetingQuorumResponses = {
+    /**
+     * OK
+     */
+    200: LiveQuorumResponse;
+};
+
+export type GetMeetingQuorumResponse = GetMeetingQuorumResponses[keyof GetMeetingQuorumResponses];
+
+export type GetMeetingQuorumChangesData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/quorum/changes';
+};
+
+export type GetMeetingQuorumChangesResponses = {
+    /**
+     * OK
+     */
+    200: Array<QuorumChangeResponse>;
+};
+
+export type GetMeetingQuorumChangesResponse = GetMeetingQuorumChangesResponses[keyof GetMeetingQuorumChangesResponses];
+
+export type GetMeetingQuorumForecastData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/quorum/forecast';
+};
+
+export type GetMeetingQuorumForecastResponses = {
+    /**
+     * OK
+     */
+    200: QuorumForecastResponse;
+};
+
+export type GetMeetingQuorumForecastResponse = GetMeetingQuorumForecastResponses[keyof GetMeetingQuorumForecastResponses];
+
+export type GetMeetingQuorumSnapshotData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        snapshotId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/quorum/snapshots/{snapshotId}';
+};
+
+export type GetMeetingQuorumSnapshotResponses = {
+    /**
+     * OK
+     */
+    200: QuorumSnapshotResponse;
+};
+
+export type GetMeetingQuorumSnapshotResponse = GetMeetingQuorumSnapshotResponses[keyof GetMeetingQuorumSnapshotResponses];
+
+export type RescheduleMeetingData = {
+    body: RescheduleRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/reschedule';
+};
+
+export type RescheduleMeetingResponses = {
+    /**
+     * OK
+     */
+    200: MeetingResponse;
+};
+
+export type RescheduleMeetingResponse = RescheduleMeetingResponses[keyof RescheduleMeetingResponses];
+
+export type GetMyMeetingRsvpData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/rsvp/mine';
+};
+
+export type GetMyMeetingRsvpResponses = {
+    /**
+     * OK
+     */
+    200: MyRsvpResponse;
+};
+
+export type GetMyMeetingRsvpResponse = GetMyMeetingRsvpResponses[keyof GetMyMeetingRsvpResponses];
+
+export type AnswerMeetingRsvpData = {
+    body: MyRsvpRequest;
+    headers: {
+        'Idempotency-Key': string;
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/rsvp/mine';
+};
+
+export type AnswerMeetingRsvpResponses = {
+    /**
+     * OK
+     */
+    200: MyRsvpResponse;
+};
+
+export type AnswerMeetingRsvpResponse = AnswerMeetingRsvpResponses[keyof AnswerMeetingRsvpResponses];
+
+export type GetMeetingRsvpsData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/rsvps';
+};
+
+export type GetMeetingRsvpsResponses = {
+    /**
+     * OK
+     */
+    200: RepliesResponse;
+};
+
+export type GetMeetingRsvpsResponse = GetMeetingRsvpsResponses[keyof GetMeetingRsvpsResponses];
+
+export type RecordMeetingRsvpData = {
+    body: RecordRsvpRequest;
+    headers: {
+        'Idempotency-Key': string;
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+        userId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/rsvps/{userId}';
+};
+
+export type RecordMeetingRsvpResponses = {
+    /**
+     * OK
+     */
+    200: ReplyResponse;
+};
+
+export type RecordMeetingRsvpResponse = RecordMeetingRsvpResponses[keyof RecordMeetingRsvpResponses];
+
+export type ScheduleMeetingData = {
+    body?: never;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/schedule';
+};
+
+export type ScheduleMeetingResponses = {
+    /**
+     * OK
+     */
+    200: MeetingResponse;
+};
+
+export type ScheduleMeetingResponse = ScheduleMeetingResponses[keyof ScheduleMeetingResponses];
+
+export type DecideConsentSectionData = {
+    body: ConsentDecisionRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+        sectionId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/sections/{sectionId}/decision';
+};
+
+export type DecideConsentSectionResponses = {
+    /**
+     * OK
+     */
+    200: MeetingDecisionsResponse;
+};
+
+export type DecideConsentSectionResponse = DecideConsentSectionResponses[keyof DecideConsentSectionResponses];
+
+export type MarkAgendaSeenData = {
+    body: SeenRequest;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/seen';
+};
+
+export type MarkAgendaSeenResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type StartMeetingData = {
+    body?: never;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/start';
+};
+
+export type StartMeetingResponses = {
+    /**
+     * OK
+     */
+    200: MeetingResponse;
+};
+
+export type StartMeetingResponse = StartMeetingResponses[keyof StartMeetingResponses];
 
 export type ListMemoTypesData = {
     body?: never;
@@ -6764,6 +13232,24 @@ export type WithdrawMemoResponses = {
 
 export type WithdrawMemoResponse = WithdrawMemoResponses[keyof WithdrawMemoResponses];
 
+export type ListMemoForumSubmissionsData = {
+    body?: never;
+    path: {
+        memoId: string;
+    };
+    query?: never;
+    url: '/api/v1/memos/{memoId}/forum-submissions';
+};
+
+export type ListMemoForumSubmissionsResponses = {
+    /**
+     * OK
+     */
+    200: Array<SubmissionResponse>;
+};
+
+export type ListMemoForumSubmissionsResponse = ListMemoForumSubmissionsResponses[keyof ListMemoForumSubmissionsResponses];
+
 export type UpdateAssignmentData = {
     body: PeriodRequest;
     headers?: {
@@ -7663,6 +14149,80 @@ export type SuspendPlatformTenantResponses = {
 };
 
 export type SuspendPlatformTenantResponse = SuspendPlatformTenantResponses[keyof SuspendPlatformTenantResponses];
+
+export type GetResolutionData = {
+    body?: never;
+    path: {
+        resolutionId: string;
+    };
+    query?: never;
+    url: '/api/v1/resolutions/{resolutionId}';
+};
+
+export type GetResolutionResponses = {
+    /**
+     * OK
+     */
+    200: ResolutionResponse;
+};
+
+export type GetResolutionResponse = GetResolutionResponses[keyof GetResolutionResponses];
+
+export type ListResolutionExtractsData = {
+    body?: never;
+    path: {
+        resolutionId: string;
+    };
+    query?: never;
+    url: '/api/v1/resolutions/{resolutionId}/extracts';
+};
+
+export type ListResolutionExtractsResponses = {
+    /**
+     * OK
+     */
+    200: Array<ResolutionExtractResponse>;
+};
+
+export type ListResolutionExtractsResponse = ListResolutionExtractsResponses[keyof ListResolutionExtractsResponses];
+
+export type IssueResolutionExtractData = {
+    body?: never;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        resolutionId: string;
+    };
+    query?: never;
+    url: '/api/v1/resolutions/{resolutionId}/extracts';
+};
+
+export type IssueResolutionExtractResponses = {
+    /**
+     * OK
+     */
+    200: ResolutionExtractResponse;
+};
+
+export type IssueResolutionExtractResponse = IssueResolutionExtractResponses[keyof IssueResolutionExtractResponses];
+
+export type GetResolutionExtractData = {
+    body?: never;
+    path: {
+        resolutionId: string;
+        extractId: string;
+    };
+    query?: never;
+    url: '/api/v1/resolutions/{resolutionId}/extracts/{extractId}/content';
+};
+
+export type GetResolutionExtractResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
 
 export type ListSavedSearchesData = {
     body?: never;

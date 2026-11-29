@@ -71,6 +71,8 @@ dependencies {
     implementation(libs.poi.ooxml)
     // Legacy import metadata as CSV (ADR-0055): the strict RFC 4180 profile, UTF-8 only.
     implementation(libs.commons.csv)
+    // Meeting invitations (ADR-0063): iCalendar written and validated by ical4j, with its tzurl.org updater switched off.
+    implementation(libs.ical4j)
     // Workflow definitions: JSON Schema validation (ADR-0038) and CEL conditions without macros (ADR-0039).
     implementation(libs.json.schema.validator)
     implementation(libs.cel)
@@ -101,6 +103,8 @@ dependencies {
     testImplementation(libs.jqwik)
     // Fuzz targets (TESTING_STRATEGY §3.6): regression inputs in the PR stage, time-boxed fuzzing in the nightly.
     testImplementation(libs.jazzer.junit)
+    // A second, independent iCalendar parser for the invitation tests only (ADR-0063); never on the runtime classpath.
+    testImplementation(libs.biweekly)
     testImplementation(libs.jooq.codegen)
     testImplementation(libs.jooq.meta)
 }
@@ -124,7 +128,19 @@ fun registerUpdateTask(
 }
 
 registerUpdateTask("updateContract", "*OpenApiContractTest", "contracts.update", "/contracts/openapi.json")
+registerUpdateTask(
+    "updateModuleMetadata",
+    "*ModuleMetadataIT",
+    "modules.update",
+    "the precomputed Spring Modulith module metadata",
+)
 registerUpdateTask("updateJooq", "*JooqCodegenTest", "jooq.update", "backend/src/main/jooq from the migrated schema")
+registerUpdateTask(
+    "updateMinutesTemplates",
+    "*MinutesDefaultTemplateTest",
+    "minutes.templates.update",
+    "the built-in minutes templates (backend/src/main/resources/forum)",
+)
 registerUpdateTask(
     "updateBreachedPasswords",
     "*BreachedPasswordFilterTest",
@@ -137,8 +153,15 @@ registerUpdateTask(
 tasks.withType<Test>().configureEach {
     // Gradle's default of 512 MiB became too tight with E04's suite: master CI ran out of heap on a tree that had passed.
     // 1 GiB became too tight in Phase 3 E02 (CI ran out of heap in ArchUnit's import, with the cached Spring contexts):
-    // the runner has 16 GB, and each test context holds its own pools and caches.
-    maxHeapSize = "2g"
+    // the runner has 16 GB, and each test context holds its own pools and caches. 2 GiB became too tight in Phase 4 E06
+    // (about 3,800 tests; CI ran out of heap on #218), so 3 GiB, with a heap dump kept for the next time.
+    maxHeapSize = "3g"
+    jvmArgs("-XX:+HeapDumpOnOutOfMemoryError", "-XX:HeapDumpPath=build/test-heap")
+    // Tests run in UTC on every machine, as on CI. On a developer machine in Asia/Dhaka, the JVM's zone also set the
+    // database session's zone (pgjdbc), so a fixture's `current_date` or `LocalDate.now()` was a day ahead of a test
+    // tenant's today (UTC without `default.timezone`) from 18:00 to 24:00 UTC (ActionReportIT, DecisionRegisterIT, #247).
+    // Tests about a zone set it explicitly (a tenant's `default.timezone`, a pinned clock); none rely on the machine's.
+    systemProperty("user.timezone", "UTC")
     val repoRoot = rootProject.layout.projectDirectory
     // Tests read the committed contract and the same deploy scripts (DB roles, bucket bootstrap) that real installs use.
     systemProperty("repo.root", repoRoot.asFile.absolutePath)
@@ -154,9 +177,41 @@ tasks.withType<Test>().configureEach {
 pitest {
     pitestVersion = libs.versions.pitest.core
     junit5PluginVersion = libs.versions.pitest.junit5
-    // The workflow engine (Phase 2) and the numbering formats (Phase 3 E01, ADR-0044): pure code where a surviving mutant is a bug.
-    targetClasses.set(listOf("com.memo.workflow.engine.*", "com.memo.memo.internal.NumberFormats*"))
-    targetTests.set(listOf("com.memo.workflow.engine.*", "com.memo.memo.internal.NumberFormatTest"))
+    // The workflow engine (Phase 2), the numbering formats (Phase 3 E01, ADR-0044) and the quorum (ADR-0057, ADR-0064: the
+    // evaluator, the presence builder and a snapshot's canonical inputs, Phase 4 E05 T5): pure code where a surviving mutant
+    // is a bug.
+    targetClasses.set(
+        listOf(
+            "com.memo.workflow.engine.*",
+            "com.memo.memo.internal.NumberFormats*",
+            "com.memo.forum.Quorum",
+            "com.memo.forum.Quorum$*",
+            "com.memo.meeting.internal.quorum.PresenceBuilder*",
+            "com.memo.meeting.QuorumSnapshotInputs*",
+            // Resolution numbering and the way back to the memo (ADR-0065, Phase 4 E06 T4): the order numbers are given in, the
+            // register check and the release mapping.
+            "com.memo.minutes.internal.ResolutionOrder*",
+            "com.memo.minutes.internal.ResolutionChecks*",
+            "com.memo.minutes.internal.ReleaseMapping*",
+            "com.memo.minutes.internal.ReleaseCommand*",
+            // The analytics measures' definitions (ADR-0070, Phase 4 E08 T4): one definition for screen, export and tests.
+            "com.memo.analytics.measures.*",
+        ),
+    )
+    targetTests.set(
+        listOf(
+            "com.memo.workflow.engine.*",
+            "com.memo.memo.internal.NumberFormatTest",
+            "com.memo.forum.QuorumTest",
+            "com.memo.forum.QuorumProperties",
+            "com.memo.meeting.internal.quorum.PresenceBuilderProperties",
+            "com.memo.meeting.internal.quorum.ItemQuorumProperties",
+            "com.memo.minutes.internal.ReleaseMappingTest",
+            "com.memo.minutes.internal.ResolutionChecksTest",
+            "com.memo.minutes.internal.AgendaOrderProperties",
+            "com.memo.analytics.measures.*",
+        ),
+    )
     threads.set(4)
     outputFormats.set(listOf("HTML", "XML"))
     timestampedReports.set(false)

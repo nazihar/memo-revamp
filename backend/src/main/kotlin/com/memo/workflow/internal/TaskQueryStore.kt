@@ -8,7 +8,9 @@ import com.memo.jooq.tables.references.WORKFLOW_TASK
 import com.memo.workflow.ActionEntry
 import com.memo.workflow.ActionKind
 import com.memo.workflow.BlockedReason
+import com.memo.workflow.InstanceStatus
 import com.memo.workflow.SubjectRef
+import com.memo.workflow.SubjectRun
 import com.memo.workflow.TaskItem
 import com.memo.workflow.TaskRole
 import com.memo.workflow.engine.StepKind
@@ -107,6 +109,38 @@ class TaskQueryStore(
             .fetchOne(0, OffsetDateTime::class.java)
             ?.toInstant()
 
+    /**
+     * Each of [subjectIds]' newest run: its instance, status and [dueOf], in one query (the instance by the subject index,
+     * the due time by the task index); subjects never started are absent.
+     */
+    fun runs(
+        subjectType: String,
+        subjectIds: Collection<UUID>,
+    ): Map<UUID, SubjectRun> {
+        if (subjectIds.isEmpty()) return emptyMap()
+        val i = WORKFLOW_INSTANCE
+        val t = WORKFLOW_TASK
+        val due =
+            DSL
+                .field(
+                    DSL
+                        .select(DSL.min(t.DUE_AT))
+                        .from(t)
+                        .where(t.TENANT_ID.eq(i.TENANT_ID), t.INSTANCE_ID.eq(i.ID), t.STATE.eq(OPEN), t.KIND.eq(DECIDE)),
+                ).`as`("due")
+        return tenantDsl
+            .current()
+            .selectDistinct(i.SUBJECT_ID, i.ID, i.STATUS, due)
+            .on(i.SUBJECT_ID)
+            .from(i)
+            .where(i.SUBJECT_TYPE.eq(subjectType), i.SUBJECT_ID.`in`(subjectIds))
+            .orderBy(i.SUBJECT_ID, i.RUN.desc())
+            .fetch { r ->
+                checkNotNull(r.value1()) to
+                    SubjectRun(checkNotNull(r.value2()), InstanceStatus.valueOf(checkNotNull(r.value3())), r.value4()?.toInstant())
+            }.toMap()
+    }
+
     fun holders(
         subjectType: String,
         subjectIds: Collection<UUID>,
@@ -117,8 +151,33 @@ class TaskQueryStore(
             .select(WORKFLOW_INSTANCE.SUBJECT_ID, WORKFLOW_INSTANCE.CURRENT_ASSIGNEES)
             .from(WORKFLOW_INSTANCE)
             .where(WORKFLOW_INSTANCE.SUBJECT_TYPE.eq(subjectType), WORKFLOW_INSTANCE.SUBJECT_ID.`in`(subjectIds))
+            // The newest run last, so an item that ran again shows its current holders.
+            .orderBy(WORKFLOW_INSTANCE.RUN)
             .fetch()
             .associate { it.value1()!! to it.value2().orEmpty().filterNotNull() }
+    }
+
+    /** The forum key each of [subjectIds] waits on (ADR-0058): its instance's active step is a waiting FORUM step. */
+    fun waitingForums(
+        subjectType: String,
+        subjectIds: Collection<UUID>,
+    ): Map<UUID, String> {
+        if (subjectIds.isEmpty()) return emptyMap()
+        val forum = DSL.field("{0} ->> {1}", String::class.java, WORKFLOW_STEP.RESOLUTION, DSL.inline("forum"))
+        return tenantDsl
+            .current()
+            .select(WORKFLOW_INSTANCE.SUBJECT_ID, forum)
+            .from(WORKFLOW_INSTANCE)
+            .join(WORKFLOW_STEP)
+            .on(WORKFLOW_STEP.ID.eq(WORKFLOW_INSTANCE.CURRENT_STEP_ID))
+            .where(
+                WORKFLOW_INSTANCE.SUBJECT_TYPE.eq(subjectType),
+                WORKFLOW_INSTANCE.SUBJECT_ID.`in`(subjectIds),
+                WORKFLOW_STEP.TYPE.eq(StepKind.FORUM.name),
+                WORKFLOW_STEP.STATE.eq("ACTIVE"),
+            ).fetch()
+            .mapNotNull { r -> r.value2()?.let { r.value1()!! to it } }
+            .toMap()
     }
 
     /**

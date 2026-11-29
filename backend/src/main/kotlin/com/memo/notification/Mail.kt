@@ -14,6 +14,7 @@ import tools.jackson.databind.json.JsonMapper
 import java.time.Clock
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
+import java.util.UUID
 
 /**
  * Transactional email templates (ADR-0030). Subject and body per language live in `notification/messages*.properties`;
@@ -29,6 +30,34 @@ import java.time.ZoneOffset
  *   organisation, reference, link (never the memo's subject or a remark, design E01 §12)
  * - WATCH_UPDATE: name, organisation, reference, link (a followed memo changed; the user asked for updates at once)
  * - WATCH_DIGEST: name, organisation, count (followed memos with news), link (the Watching tab)
+ * - FORUM_MEMBERSHIP_CHANGED: name, organisation, committee, link
+ * - FORUM_TERM_ENDING: name, organisation, committee, member, link
+ * - FORUM_SUBMISSION_RECEIVED, FORUM_SUBMISSION_TRIAGED, FORUM_SUBMISSION_WAITING: name, organisation, committee, status, link
+ * - MEETING_CANCELLED: name, organisation, committee, date, link
+ * - MEETING_LATE_PAPER, MEETING_AGENDA_PUBLISHED, MEETING_AGENDA_CHANGED, MEETING_ITEM_WITHDRAWN,
+ *   MEETING_DISCUSSION_REQUESTED: name, organisation, committee, date, link (never an item's title)
+ * - MEETING_AGENDA_DUE, MEETING_NOT_HELD: name, organisation, committee, date, link
+ * - MEETING_DECLARATION_RECORDED, MEETING_DECLARATION_MADE, MEETING_RULING_NEEDED, MEETING_DECLARATION_RULED,
+ *   MEETING_DECLARATIONS_DUE: name, organisation, committee, date, link (never an item's title or a declaration's nature)
+ * - MEETING_INVITATION, MEETING_UNINVITED: name, organisation, committee, date, link (with the iCalendar file)
+ * - MEETING_UPDATED: name, organisation, committee, date, changes (what changed, in words), link (with the file)
+ * - MEETING_RSVP_RECORDED: name, organisation, committee, date, link (never the answer's note)
+ * - MEETING_ALTERNATE_ASKED, MEETING_ALTERNATE_RELEASED: name, organisation, committee, date, member, link
+ * - MEETING_REPLY_REMINDER, MEETING_QUORUM_AT_RISK: name, organisation, committee, date, link
+ * - MEETING_REMINDER: name, organisation, committee, date, reply and declarations (sentences, empty when they do not
+ *   apply), link (never an item or a paper)
+ * - MINUTES_REVIEW_REQUESTED, MINUTES_RETURNED, MINUTES_CONFIRMATION_REQUESTED, MINUTES_APPROVED, MINUTES_CORRECTION_PROPOSED:
+ *   name, organisation, committee, date (the meeting's), link (never an item or a word of the minutes, design E06 §2)
+ * - MINUTES_CIRCULATED, MINUTES_COMMENTS_REQUESTED, MINUTES_COMMENTS_CLOSING: as above, and until (the comment deadline)
+ * - ACTION_ASSIGNED: name, organisation, committee, reference, date (the due date), link (never the action's title or text)
+ * - ACTION_OWNER_CHANGED: name, organisation, committee, reference, date (the due date), link (to the previous and the new owner)
+ * - ACTION_RISK_ACCEPTED: name, organisation, committee, reference, link (to the chair, recorded on their behalf)
+ * - ACTION_ESCALATED: name, organisation, committee, reference, date (the due date), holder (the name, and the owner
+ *   position's title), days (working days overdue), link (to the holder's supervisor or the definition's target)
+ * - ACTION_SENT_BACK: name, organisation, committee, reference, date, link (to the holder; never the verifier's remark)
+ * - ACTIONS_DIGEST: name, organisation, lines (the references by kind, in the recipient's language), link (My actions)
+ * - ACTION_UPDATE_REQUESTED: name, organisation, committee, reference, date (the due date), link (to the holder, before the
+ *   committee's next papers; never the action's title or text)
  */
 enum class MailTemplate {
     INVITATION,
@@ -52,7 +81,58 @@ enum class MailTemplate {
     TASK_OVERDUE,
     WATCH_UPDATE,
     WATCH_DIGEST,
+    FORUM_MEMBERSHIP_CHANGED,
+    FORUM_TERM_ENDING,
+    FORUM_SUBMISSION_RECEIVED,
+    FORUM_SUBMISSION_TRIAGED,
+    FORUM_SUBMISSION_WAITING,
+    MEETING_CANCELLED,
+    MEETING_LATE_PAPER,
+    MEETING_AGENDA_PUBLISHED,
+    MEETING_AGENDA_CHANGED,
+    MEETING_ITEM_WITHDRAWN,
+    MEETING_DISCUSSION_REQUESTED,
+    MEETING_AGENDA_DUE,
+    MEETING_NOT_HELD,
+    MEETING_DECLARATION_RECORDED,
+    MEETING_DECLARATION_MADE,
+    MEETING_RULING_NEEDED,
+    MEETING_DECLARATION_RULED,
+    MEETING_DECLARATIONS_DUE,
+    MEETING_INVITATION,
+    MEETING_UPDATED,
+    MEETING_UNINVITED,
+    MEETING_RSVP_RECORDED,
+    MEETING_ALTERNATE_ASKED,
+    MEETING_ALTERNATE_RELEASED,
+    MEETING_REPLY_REMINDER,
+    MEETING_REMINDER,
+    MEETING_QUORUM_AT_RISK,
+    MINUTES_REVIEW_REQUESTED,
+    MINUTES_RETURNED,
+    MINUTES_CIRCULATED,
+    MINUTES_COMMENTS_REQUESTED,
+    MINUTES_COMMENTS_CLOSING,
+    MINUTES_CONFIRMATION_REQUESTED,
+    MINUTES_APPROVED,
+    MINUTES_CORRECTION_PROPOSED,
+    ACTION_ASSIGNED,
+    ACTION_OWNER_CHANGED,
+    ACTION_RISK_ACCEPTED,
+    ACTION_ESCALATED,
+    ACTION_SENT_BACK,
+    ACTIONS_DIGEST,
+    ACTION_UPDATE_REQUESTED,
 }
+
+/** One email for [Mail.enqueueAll]: as [Mail.enqueue]'s arguments. */
+data class MailMessage(
+    val template: MailTemplate,
+    val to: String,
+    val params: Map<String, String>,
+    val locale: String? = null,
+    val calendar: CalendarPart? = null,
+)
 
 /**
  * Queues an email in the caller's tenant transaction and schedules its delivery in the same commit (db-scheduler joins
@@ -69,15 +149,26 @@ class Mail(
     @param:Qualifier("mailSendTask") private val sendTask: OneTimeTask<MailSend>,
     private val scheduler: ObjectProvider<SchedulerClient>,
 ) {
-    /** [locale] is the recipient's BCP 47 tag; null uses the tenant's default language. */
+    /**
+     * False only while a test delivers the outbox itself (`MailDelivery.send`): test contexts share the scheduler table, so
+     * a delivery scheduled here could run in another context.
+     */
+    @Volatile internal var jobs: Boolean = true
+
+    /**
+     * [locale] is the recipient's BCP 47 tag; null uses the tenant's default language. A [calendar] part is sent as iMIP
+     * (ADR-0063), encrypted at rest like the parameters. Returns the outbox id, by which [MailStatuses] reports delivery.
+     */
     fun enqueue(
         template: MailTemplate,
         to: String,
         params: Map<String, String>,
         locale: String? = null,
-    ) {
+        calendar: CalendarPart? = null,
+    ): UUID {
         val id = ids.next()
         val tenant = tenantDsl.tenant()
+        val calendarEnc = calendar?.let { keys.encrypt(it.ics, calendarAad(tenant.toString(), id.toString())) }
         tenantDsl
             .current()
             .insertInto(NOTIFICATION_MAIL_OUTBOX)
@@ -87,16 +178,79 @@ class Mail(
             .set(NOTIFICATION_MAIL_OUTBOX.TO_ADDRESS, to)
             .set(NOTIFICATION_MAIL_OUTBOX.LOCALE, locale)
             .set(NOTIFICATION_MAIL_OUTBOX.PARAMS_ENC, keys.encrypt(json.writeValueAsBytes(params), aad(tenant.toString(), id.toString())))
+            .set(NOTIFICATION_MAIL_OUTBOX.CALENDAR_ENC, calendarEnc)
+            .set(NOTIFICATION_MAIL_OUTBOX.CALENDAR_METHOD, calendar?.method?.name)
             .set(NOTIFICATION_MAIL_OUTBOX.STATUS, "PENDING")
             .set(NOTIFICATION_MAIL_OUTBOX.CREATED_AT, OffsetDateTime.now(clock).withOffsetSameInstant(ZoneOffset.UTC))
             .execute()
-        scheduler.ifAvailable?.scheduleIfNotExists(sendTask.schedulableInstance(id.toString(), MailSend(tenant.value, id)))
+        if (jobs) scheduler.ifAvailable?.scheduleIfNotExists(sendTask.schedulableInstance(id.toString(), MailSend(tenant.value, id)))
+        return id
+    }
+
+    /**
+     * [messages] queued as [enqueue] queues each one, in the caller's transaction, but written [CHUNK] rows a statement and
+     * their deliveries scheduled a chunk at a time (a daily digest to thousands of people); the outbox ids, in order.
+     */
+    fun enqueueAll(messages: List<MailMessage>): List<UUID> {
+        if (messages.isEmpty()) return emptyList()
+        val tenant = tenantDsl.tenant()
+        val now = OffsetDateTime.now(clock).withOffsetSameInstant(ZoneOffset.UTC)
+        val queued = messages.map { ids.next() to it }
+        val o = NOTIFICATION_MAIL_OUTBOX
+        queued.chunked(CHUNK).forEach { chunk ->
+            val insert =
+                tenantDsl
+                    .current()
+                    .insertInto(
+                        o,
+                        o.ID,
+                        o.TENANT_ID,
+                        o.TEMPLATE,
+                        o.TO_ADDRESS,
+                        o.LOCALE,
+                        o.PARAMS_ENC,
+                        o.CALENDAR_ENC,
+                        o.CALENDAR_METHOD,
+                        o.STATUS,
+                        o.CREATED_AT,
+                    )
+            chunk
+                .fold(insert) { step, (id, m) ->
+                    val key = id.toString()
+                    step.values(
+                        id,
+                        tenant.value,
+                        m.template.name,
+                        m.to,
+                        m.locale,
+                        keys.encrypt(json.writeValueAsBytes(m.params), aad(tenant.toString(), key)),
+                        m.calendar?.let { keys.encrypt(it.ics, calendarAad(tenant.toString(), key)) },
+                        m.calendar?.method?.name,
+                        "PENDING",
+                        now,
+                    )
+                }.execute()
+            if (jobs) {
+                val deliveries = chunk.map { (id, _) -> sendTask.schedulableInstance(id.toString(), MailSend(tenant.value, id)) }
+                scheduler.ifAvailable?.scheduleBatch(deliveries)
+            }
+        }
+        return queued.map { it.first }
     }
 
     companion object {
+        /** Rows a statement in [enqueueAll]. */
+        const val CHUNK = 500
+
         internal fun aad(
             tenant: String,
             id: String,
         ) = "notification.mail:$tenant:$id"
+
+        /** The calendar part's own binding, so it can never be swapped with the row's parameters. */
+        internal fun calendarAad(
+            tenant: String,
+            id: String,
+        ) = "notification.mail.calendar:$tenant:$id"
     }
 }

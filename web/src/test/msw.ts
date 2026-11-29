@@ -2,8 +2,15 @@ import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import type {
   Health,
+  LateRequestsResponse,
   MyAccess,
+  MyActionsResponse,
+  MeetingActionsResponse,
+  MeetingSummaryResponse,
+  MyForumResponse,
   Session,
+  SubmissionResponse,
+  SuggestedDueResponse,
   Branding,
   PlatformSession,
   Term,
@@ -98,6 +105,53 @@ export const watchStatusHandler = (body: WatchStatus = { watching: false }) =>
 export const watchSettingsHandler = (body: WatchSettings = { autoWatch: true, email: 'DIGEST' }) =>
   http.get(`${API_ORIGIN}/api/v1/me/watch-settings`, () => HttpResponse.json<WatchSettings>(body))
 
+/** The committees the user sits on (Phase 4 E01): none, unless a test says so; the home page asks for them. */
+export const myForumsHandler = (body: MyForumResponse[] = []) =>
+  http.get(`${API_ORIGIN}/api/v1/me/forums`, () => HttpResponse.json<MyForumResponse[]>(body))
+
+/** A memo's committee papers (Phase 4 E02): none, unless a test says so; the memo page asks for them. */
+export const memoPapersHandler = (body: SubmissionResponse[] = []) =>
+  http.get(`${API_ORIGIN}/api/v1/memos/:memoId/forum-submissions`, () => HttpResponse.json<SubmissionResponse[]>(body))
+/** The user's meetings (Phase 4 E03): none, unless a test says so; the home page and My committees ask for them. */
+export const myMeetingsHandler = (body: MeetingSummaryResponse[] = []) =>
+  http.get(`${API_ORIGIN}/api/v1/me/meetings`, () => HttpResponse.json<MeetingSummaryResponse[]>(body))
+
+/** The late papers the viewer decides on a meeting (Phase 4 E04): none, unless a test says so; the meeting page asks. */
+export const lateRequestsHandler = (requests: LateRequestsResponse['requests'] = [], version = 7) =>
+  http.get(`${API_ORIGIN}/api/v1/meetings/:meetingId/agenda/late-requests`, ({ params }) =>
+    HttpResponse.json<LateRequestsResponse>({ meetingId: String(params.meetingId), requests, version }),
+  )
+
+/** "My actions" (Phase 4 E07 T11): none, unless a test says so; the inbox asks for the counts of its tab. */
+export const myActionsHandler = (body: Partial<MyActionsResponse> = {}) =>
+  http.get(`${API_ORIGIN}/api/v1/me/actions`, ({ request }) =>
+    HttpResponse.json<MyActionsResponse>({
+      tab: (new URL(request.url).searchParams.get('tab') ?? 'MINE') as MyActionsResponse['tab'],
+      items: [],
+      counts: { mine: 0, toVerify: 0, contributing: 0 },
+      nextCursor: null,
+      keys: [],
+      ...body,
+    }),
+  )
+
+/** A meeting's actions (Phase 4 E07 T10): none, unless a test says so; the meeting page and the decision panel ask. */
+export const meetingActionsHandler = (body: Partial<MeetingActionsResponse> = {}) =>
+  http.get(`${API_ORIGIN}/api/v1/meetings/:meetingId/actions`, ({ params }) =>
+    HttpResponse.json<MeetingActionsResponse>({ meetingId: String(params.meetingId), actions: [], drafts: 0, ...body }),
+  )
+
+/** The committee type's suggested due date (E07 follow-up): by the next meeting, with no date, unless a test says so. */
+export const suggestedDueHandler = (body: Partial<SuggestedDueResponse> = {}) =>
+  http.get(`${API_ORIGIN}/api/v1/forums/:forumId/actions/suggested-due`, ({ params }) =>
+    HttpResponse.json<SuggestedDueResponse>({
+      forumId: String(params.forumId),
+      defaultDue: 'NEXT_MEETING',
+      basis: 'NEXT_MEETING',
+      ...body,
+    }),
+  )
+
 export const server = setupServer(
   healthHandler(),
   sessionHandler(),
@@ -110,4 +164,11 @@ export const server = setupServer(
   noTeamHandler(),
   watchStatusHandler(),
   watchSettingsHandler(),
+  myForumsHandler(),
+  memoPapersHandler(),
+  myMeetingsHandler(),
+  lateRequestsHandler(),
+  myActionsHandler(),
+  meetingActionsHandler(),
+  suggestedDueHandler(),
 )

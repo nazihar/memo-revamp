@@ -189,7 +189,9 @@ export const actionLabels = defineMessages({
   RECOMMEND: { id: 'memo.history.action.recommend', defaultMessage: 'Recommended' },
   ROUTE: { id: 'memo.history.action.route', defaultMessage: 'Routed by the workflow' },
   NOTIFY: { id: 'memo.history.action.notify', defaultMessage: 'Notification sent' },
-  ESCALATE_TO_FORUM: { id: 'memo.history.action.escalateToForum', defaultMessage: 'Escalated to a forum' },
+  ESCALATE_TO_FORUM: { id: 'memo.history.action.escalateToForum', defaultMessage: 'Sent to a committee' },
+  FORUM_DECIDED: { id: 'memo.history.action.forumDecided', defaultMessage: 'Decided by the committee' },
+  FORUM_DECLINED: { id: 'memo.history.action.forumDeclined', defaultMessage: 'Declined by the committee' },
   SEND_BACK: { id: 'memo.history.action.sendBack', defaultMessage: 'Sent back to an earlier step' },
   FORWARD: { id: 'memo.history.action.forward', defaultMessage: 'Forwarded' },
   DELEGATE: { id: 'memo.history.action.delegate', defaultMessage: 'Delegated' },
@@ -214,6 +216,7 @@ export const mmv = defineMessages<{
   updatedAt: { time: string }
   referenceRound: { reference: string; round: number }
   referenceHolders: { reference: string; names: string }
+  referenceWithForum: { reference: string; committee: string }
   from: { name: string }
   documentVersion: { number: number; name: string }
   routeUp: { name: string }
@@ -247,6 +250,7 @@ export const mmv = defineMessages<{
   updatedAt: { id: 'memo.updatedAt', defaultMessage: 'Changed {time}' },
   referenceRound: { id: 'memo.referenceRound', defaultMessage: '{reference} · Round {round}' },
   referenceHolders: { id: 'memo.referenceHolders', defaultMessage: '{reference} · With {names}' },
+  referenceWithForum: { id: 'memo.referenceWithForum', defaultMessage: '{reference} · With the {committee}' },
   from: { id: 'memo.from', defaultMessage: 'From {name}' },
   documentVersion: { id: 'memo.document.version', defaultMessage: 'Version {number} · {name}' },
   routeUp: { id: 'memo.route.up', defaultMessage: 'Move {name} up' },

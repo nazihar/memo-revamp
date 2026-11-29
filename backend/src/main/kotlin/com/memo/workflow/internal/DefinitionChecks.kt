@@ -2,7 +2,10 @@ package com.memo.workflow.internal
 
 import com.memo.common.authz.RoleHolders
 import com.memo.org.OrgDirectory
+import com.memo.workflow.AttributeType
+import com.memo.workflow.EscalationTargets
 import com.memo.workflow.WorkflowSubject
+import com.memo.workflow.definition.BoundSubject
 import com.memo.workflow.definition.Definition
 import com.memo.workflow.definition.DefinitionCompiler
 import com.memo.workflow.definition.DefinitionJson
@@ -26,11 +29,28 @@ class DefinitionChecks(
     private val roles: RoleHolders,
     private val queues: Queues,
     private val subjects: List<WorkflowSubject>,
+    private val forums: List<EscalationTargets>,
 ) {
-    /** The attributes every subject offers now, in this tenant (a memo type's fields among them, ADR-0043). */
-    private fun catalogue() = subjects.flatMap { it.attributes.entries }.associate { it.key to it.value }
+    /**
+     * The attributes every subject offers now, in this tenant (a memo type's fields among them, ADR-0043). When two subject
+     * types offer one name with different types, the type [body] declares counts if any of them offers it.
+     */
+    private fun catalogue(body: JsonNode?): Map<String, AttributeType> {
+        val declared = body?.get("attributes")?.associate { it.path("name").asString() to it.path("type").asString() }.orEmpty()
+        return subjects
+            .flatMap { it.attributes.entries }
+            .groupBy({ it.key }, { it.value })
+            .mapValues { (name, types) -> types.firstOrNull { it.json == declared[name] } ?: types.first() }
+    }
 
-    fun validate(body: JsonNode): Validation = DefinitionValidator(catalogue(), References(), ::fragment).validate(body)
+    fun validate(body: JsonNode): Validation =
+        DefinitionValidator(catalogue(body), References(), subjects = ::bound, fragments = ::fragment).validate(body)
+
+    /** A subject type as a definition bound to it is checked (ADR-0068): its attributes, slots and own rules. */
+    private fun bound(type: String): BoundSubject? =
+        subjects.singleOrNull { it.type == type }?.let { subject ->
+            BoundSubject(subject.attributes, subject.slots, subject::checkDefinition)
+        }
 
     /** What the runtime will read once [definition] is published: its fragments inlined, printed as schema-2 JSON. */
     fun compile(definition: Definition): JsonNode = DefinitionJson.print(DefinitionCompiler.inline(definition, ::fragment))
@@ -54,5 +74,7 @@ class DefinitionChecks(
         override fun unitExists(id: UUID) = directory.unitExists(id)
 
         override fun queueExists(key: String) = queues.find(key) != null
+
+        override fun forumExists(key: String) = forums.isEmpty() || forums.any { key in it.active(setOf(key)) }
     }
 }

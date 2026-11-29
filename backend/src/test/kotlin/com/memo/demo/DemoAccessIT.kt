@@ -55,6 +55,10 @@ import java.util.UUID
  * and the synthetic legacy sample is imported once as a completed batch with a balanced report.
  */
 class DemoAccessIT : FilesIntegrationTest() {
+    @Autowired lateinit var committees: DemoForumSeeder
+
+    @Autowired lateinit var forumDirectory: com.memo.forum.ForumDirectory
+
     @Autowired lateinit var registry: TenantRegistry
 
     @Autowired lateinit var settings: TenantSettings
@@ -144,6 +148,9 @@ class DemoAccessIT : FilesIntegrationTest() {
 
         // Unit reader: the author sits in Retail Credit, under the Credit Division.
         assertThat(asUser(id(DemoAccessSeeder.AUDITOR)) { memos.get(memo).subject }).isEqualTo(DemoAccessSeeder.SUBJECT)
+
+        // Phase 4 E08 T8: the auditor is the committees' oversight (forum.read), so the register and analytics show it.
+        assertThat(asUser(id(DemoAccessSeeder.AUDITOR)) { policy.allows(com.memo.common.authz.Permission.FORUM_READ) }).isTrue()
 
         val admin = id(DemoAccessSeeder.ADMIN)
         // E06: the demo admin holds memo.import (a privileged permission no built-in role carries).
@@ -241,7 +248,7 @@ class DemoAccessIT : FilesIntegrationTest() {
         val password = aPassword()
         DemoTenantSeeder(registry, settings, transactions, environment, accounts, password, mfaSeeding, "", grants, orgSeeding, operators)
             .seed()
-        DemoWorkflowSeeder(accounts, workflowSeeding, memoSeeding, transactions).seed()
+        DemoWorkflowSeeder(accounts, workflowSeeding, memoSeeding, transactions, committees, forumDirectory).seed()
         // As at start-up: the demo memos first (DemoMemosIT expects them, whichever test runs first).
         DemoMemoSeeder(accounts, lifecycle, memoSeeding, transactions, uploads, password).seed()
         val seeder = DemoAccessSeeder(accounts, clock, transactions, grants, memoSeeding, accessSeeding, templateSeeding, password)

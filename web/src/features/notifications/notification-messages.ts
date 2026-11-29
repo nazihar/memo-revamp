@@ -10,7 +10,6 @@ export const nm = defineMessages({
     id: 'notifications.empty',
     defaultMessage: 'Nothing new. Notifications about your account and work appear here.',
   },
-  bellMore: { id: 'notifications.bellMore', defaultMessage: '9+' },
 
   prefsTitle: { id: 'notifications.prefs.title', defaultMessage: 'Notification settings' },
   prefsLead: {
@@ -43,6 +42,7 @@ export const nm = defineMessages({
   categoryADMINISTRATION: { id: 'notifications.category.administration', defaultMessage: 'Access and administration' },
   categoryWORKFLOW: { id: 'notifications.category.workflow', defaultMessage: 'Memo approvals' },
   categoryWATCHING: { id: 'notifications.category.watching', defaultMessage: 'Memos you follow' },
+  categoryCALENDAR: { id: 'notifications.category.calendar', defaultMessage: 'Meeting invitations' },
 
   mailTitle: { id: 'mail.title', defaultMessage: 'Email delivery' },
   mailLead: {
@@ -84,16 +84,11 @@ export const nm = defineMessages({
 
 /** Messages with values (typed, so a missing value is a compile error). */
 export const nmv = defineMessages<{
-  bell: { count: number }
   unreadItem: { text: string }
   prefCell: { category: string; channel: string }
   testFailed: { detail: string }
   mailInvalid: { detail: string }
 }>({
-  bell: {
-    id: 'notifications.bell',
-    defaultMessage: '{count, plural, =0 {Notifications} one {Notifications, # unread} other {Notifications, # unread}}',
-  },
   unreadItem: { id: 'notifications.unreadItem', defaultMessage: 'Unread: {text}' },
   prefCell: { id: 'notifications.prefs.cell', defaultMessage: '{category}: {channel}' },
   testFailed: { id: 'mail.testFailed', defaultMessage: 'The mail server did not accept the test email ({detail}).' },
@@ -117,52 +112,414 @@ const kindsWithValues = defineMessages<{
   taskOverdue: { reference: string }
   editNotSaved: { name: string }
   memoWatched: { reference: string; count: number; reason: string }
+  forumMembershipChanged: { committee: string }
+  forumTermEnding: { committee: string; member: string }
+  forumSubmissionReceived: { committee: string }
+  forumSubmissionTriaged: { committee: string }
+  forumSubmissionWaiting: { committee: string }
+  meetingCancelled: { committee: string; date: string }
+  meetingLatePaper: { committee: string; date: string }
+  meetingAgendaPublished: { committee: string; date: string }
+  meetingAgendaChanged: { committee: string; date: string }
+  meetingItemWithdrawn: { committee: string; date: string }
+  meetingChairCommented: { committee: string; date: string }
+  meetingDiscussionRequested: { committee: string; date: string }
+  meetingAgendaDue: { committee: string; date: string }
+  meetingNotHeld: { committee: string; date: string }
+  meetingDeclarationRecorded: { committee: string; date: string; item: string; change: string }
+  meetingDeclarationMade: { committee: string; date: string; item: string; change: string }
+  meetingRulingNeeded: { committee: string; date: string; item: string }
+  meetingDeclarationRuled: { committee: string; date: string; item: string; outcome: string }
+  meetingDeclarationsDue: { committee: string; date: string }
+  meetingInvitation: { committee: string; date: string }
+  meetingUpdated: { committee: string; date: string }
+  meetingUninvited: { committee: string; date: string }
+  meetingRsvpRecorded: { committee: string; date: string; answer: string; how: string }
+  meetingRsvpChanged: { committee: string; date: string; member: string; answer: string }
+  meetingAlternateAsked: { committee: string; date: string; member: string }
+  meetingAlternateReleased: { committee: string; date: string; member: string }
+  meetingQuorumLost: { committee: string; date: string; present: string; needed: string }
+  meetingQuorumRestored: { committee: string; date: string; present: string; needed: string }
+  meetingQuorumOverridden: { committee: string; date: string; present: string; needed: string }
+  meetingReplyReminder: { committee: string; date: string }
+  meetingReminder: { committee: string; date: string; unanswered: string; toReview: number }
+  meetingQuorumAtRisk: { committee: string; date: string }
+  minutesReviewRequested: { committee: string; date: string }
+  minutesReturned: { committee: string; date: string }
+  minutesAgreed: { committee: string; date: string }
+  minutesCirculated: { committee: string; date: string; until: string }
+  minutesCommentsRequested: { committee: string; date: string; until: string }
+  minutesCommentsClosing: { committee: string; date: string; until: string }
+  minutesConfirmationRequested: { committee: string; date: string }
+  minutesApproved: { committee: string; date: string }
+  minutesCorrectionProposed: { committee: string; date: string }
+  minutesCommentAdded: { committee: string; date: string; kind: string }
+  minutesDraftOverdue: { committee: string; date: string }
+  minutesDraftReady: { committee: string; date: string }
+  minutesRecordFailed: { committee: string; date: string }
+  decisionsReleaseFailed: { committee: string; date: string; count: number }
+  actionAssigned: { committee: string; reference: string; date: string }
+  actionSourceCorrected: { committee: string; reference: string }
+  actionMemoDecided: { committee: string; reference: string; outcome: string }
+  actionOwnerChanged: { committee: string; reference: string }
+  actionRiskAccepted: { committee: string; reference: string }
+  actionCancelled: { committee: string; reference: string }
+  actionReopened: { committee: string; reference: string; date: string }
+  actionDueRequested: { committee: string; reference: string; date: string }
+  actionDueDecided: { committee: string; reference: string; date: string; decision: string }
+  actionDueChanged: { committee: string; reference: string; date: string }
+  actionDueSoon: { committee: string; reference: string; date: string }
+  actionOverdue: { committee: string; reference: string; date: string; stage: string }
+  actionToVerify: { committee: string; reference: string }
+  actionClosed: { committee: string; reference: string }
+  actionNotRunning: { committee: string; reference: string }
+  actionEscalated: { committee: string; reference: string; date: string; holder: string }
+  actionSentBack: { committee: string; reference: string; date: string }
+  actionUpdateRequested: { committee: string; reference: string; deadline: string; when: string }
 }>({
-  signInAlert: { id: 'notifications.kind.signInAlert', defaultMessage: 'New sign-in to your account from {device}' },
-  roleGranted: { id: 'notifications.kind.roleGranted', defaultMessage: 'You were given the role {role}' },
+  signInAlert: { id: 'notificationKinds.signInAlert', defaultMessage: 'New sign-in to your account from {device}' },
+  roleGranted: { id: 'notificationKinds.roleGranted', defaultMessage: 'You were given the role {role}' },
   taskAssigned: {
-    id: 'notifications.kind.taskAssigned',
+    id: 'notificationKinds.taskAssigned',
     defaultMessage: 'Memo {reference} is waiting for your approval',
   },
-  memoReturned: { id: 'notifications.kind.memoReturned', defaultMessage: 'Memo {reference} was returned to you' },
-  memoRejected: { id: 'notifications.kind.memoRejected', defaultMessage: 'Memo {reference} was rejected' },
-  memoApproved: { id: 'notifications.kind.memoApproved', defaultMessage: 'Memo {reference} was approved' },
+  memoReturned: { id: 'notificationKinds.memoReturned', defaultMessage: 'Memo {reference} was returned to you' },
+  memoRejected: { id: 'notificationKinds.memoRejected', defaultMessage: 'Memo {reference} was rejected' },
+  memoApproved: { id: 'notificationKinds.memoApproved', defaultMessage: 'Memo {reference} was approved' },
   taskReassigned: {
-    id: 'notifications.kind.taskReassigned',
+    id: 'notificationKinds.taskReassigned',
     defaultMessage: 'The approval of memo {reference} was reassigned',
   },
-  taskBlocked: { id: 'notifications.kind.taskBlocked', defaultMessage: 'Memo {reference} is waiting for reassignment' },
-  memoWithdrawn: { id: 'notifications.kind.memoWithdrawn', defaultMessage: 'Memo {reference} was withdrawn' },
-  memoUpdate: { id: 'notifications.kind.memoUpdate', defaultMessage: 'There is news about memo {reference}' },
+  taskBlocked: { id: 'notificationKinds.taskBlocked', defaultMessage: 'Memo {reference} is waiting for reassignment' },
+  memoWithdrawn: { id: 'notificationKinds.memoWithdrawn', defaultMessage: 'Memo {reference} was withdrawn' },
+  memoUpdate: { id: 'notificationKinds.memoUpdate', defaultMessage: 'There is news about memo {reference}' },
   memoCopied: {
-    id: 'notifications.kind.memoCopied',
+    id: 'notificationKinds.memoCopied',
     defaultMessage: 'Memo {reference} was copied to you for information',
   },
   memoMentioned: {
-    id: 'notifications.kind.memoMentioned',
+    id: 'notificationKinds.memoMentioned',
     defaultMessage: 'You were mentioned in a note on memo {reference}',
   },
   taskReminder: {
-    id: 'notifications.kind.taskReminder',
+    id: 'notificationKinds.taskReminder',
     defaultMessage: 'Reminder: memo {reference} is waiting for your decision',
   },
-  taskOverdue: { id: 'notifications.kind.taskOverdue', defaultMessage: 'Memo {reference} is overdue' },
+  taskOverdue: { id: 'notificationKinds.taskOverdue', defaultMessage: 'Memo {reference} is overdue' },
   editNotSaved: {
-    id: 'notifications.kind.editNotSaved',
+    id: 'notificationKinds.editNotSaved',
     defaultMessage: 'Your changes to {name} in the browser editor could not be saved',
   },
   memoWatched: {
-    id: 'notifications.kind.memoWatched',
+    id: 'notificationKinds.memoWatched',
     defaultMessage:
       '{count, plural, one {News} other {# updates}} on memo {reference}: {reason, select, INITIATED {you started it} ACTED {you acted on it} MENTIONED {you were mentioned on it} other {you follow it}}',
+  },
+  forumMembershipChanged: {
+    id: 'notificationKinds.forumMembershipChanged',
+    defaultMessage: 'The membership of {committee} changed',
+  },
+  forumTermEnding: {
+    id: 'notificationKinds.forumTermEnding',
+    defaultMessage: 'The term of {member} on {committee} ends soon',
+  },
+  forumSubmissionReceived: {
+    id: 'notificationKinds.forumSubmissionReceived',
+    defaultMessage: 'A paper is waiting for {committee}',
+  },
+  forumSubmissionTriaged: {
+    id: 'notificationKinds.forumSubmissionTriaged',
+    defaultMessage: 'News from {committee} on your paper',
+  },
+  forumSubmissionWaiting: {
+    id: 'notificationKinds.forumSubmissionWaiting',
+    defaultMessage: 'A paper for {committee} is still waiting for triage',
+  },
+  meetingCancelled: {
+    id: 'notificationKinds.meetingCancelled',
+    defaultMessage: 'The meeting of {committee} on {date} was cancelled',
+  },
+  meetingLatePaper: {
+    id: 'notificationKinds.meetingLatePaper',
+    defaultMessage: 'A late paper for {committee} on {date} needs your agreement',
+  },
+  meetingAgendaPublished: {
+    id: 'notificationKinds.meetingAgendaPublished',
+    defaultMessage: 'The agenda for {committee} on {date} was published',
+  },
+  meetingAgendaChanged: {
+    id: 'notificationKinds.meetingAgendaChanged',
+    defaultMessage: 'The agenda for {committee} on {date} has changed',
+  },
+  meetingItemWithdrawn: {
+    id: 'notificationKinds.meetingItemWithdrawn',
+    defaultMessage: 'A paper left the published agenda for {committee} on {date}: publish a new revision',
+  },
+  meetingChairCommented: {
+    id: 'notificationKinds.meetingChairCommented',
+    defaultMessage: 'The chair commented on the agenda for {committee} on {date}',
+  },
+  meetingDiscussionRequested: {
+    id: 'notificationKinds.meetingDiscussionRequested',
+    defaultMessage: 'A member asked to discuss a consent item of {committee} on {date}',
+  },
+  meetingAgendaDue: {
+    id: 'notificationKinds.meetingAgendaDue',
+    defaultMessage: 'Papers for {committee} on {date} were due and the agenda is not published',
+  },
+  meetingNotHeld: {
+    id: 'notificationKinds.meetingNotHeld',
+    defaultMessage: 'The meeting of {committee} on {date} is not marked as held',
+  },
+  meetingDeclarationRecorded: {
+    id: 'notificationKinds.meetingDeclarationRecorded',
+    defaultMessage:
+      '{change, select, WITHDRAWN {Your declaration of interest in item {item} of {committee} on {date} was withdrawn} other {A declaration of interest in item {item} of {committee} on {date} was recorded for you}}',
+  },
+  meetingDeclarationMade: {
+    id: 'notificationKinds.meetingDeclarationMade',
+    defaultMessage:
+      '{change, select, WITHDRAWN {A declaration of interest in item {item} of {committee} on {date} was withdrawn} other {An interest was declared in item {item} of {committee} on {date}}}',
+  },
+  meetingRulingNeeded: {
+    id: 'notificationKinds.meetingRulingNeeded',
+    defaultMessage: 'A declaration of interest in item {item} of {committee} on {date} needs your ruling',
+  },
+  meetingDeclarationRuled: {
+    id: 'notificationKinds.meetingDeclarationRuled',
+    defaultMessage:
+      '{outcome, select, TAKE_PART {The chair ruled that you may take part in item {item} of {committee} on {date}} other {The chair ruled that you leave the room for item {item} of {committee} on {date}}}',
+  },
+  meetingDeclarationsDue: {
+    id: 'notificationKinds.meetingDeclarationsDue',
+    defaultMessage: 'Please declare any interests in the agenda for {committee} on {date}',
+  },
+  meetingInvitation: {
+    id: 'notificationKinds.meetingInvitation',
+    defaultMessage: 'You are invited to the meeting of {committee} on {date}: tell us whether you will attend',
+  },
+  meetingUpdated: {
+    id: 'notificationKinds.meetingUpdated',
+    defaultMessage: 'The meeting of {committee} on {date} has changed',
+  },
+  meetingUninvited: {
+    id: 'notificationKinds.meetingUninvited',
+    defaultMessage: 'You are no longer invited to the meeting of {committee} on {date}',
+  },
+  meetingRsvpRecorded: {
+    id: 'notificationKinds.meetingRsvpRecorded',
+    defaultMessage:
+      'The secretary recorded your answer for {committee} on {date}: {answer, select, IN_PERSON {Yes, in person} REMOTE {Yes, online} other {No, apologies}} ({how, select, EMAIL {by email} PHONE {by phone} IN_PERSON {in person} other {otherwise}})',
+  },
+  meetingRsvpChanged: {
+    id: 'notificationKinds.meetingRsvpChanged',
+    defaultMessage:
+      '{member} answered for {committee} on {date}: {answer, select, IN_PERSON {Yes, in person} REMOTE {Yes, online} other {No, apologies}}',
+  },
+  meetingAlternateAsked: {
+    id: 'notificationKinds.meetingAlternateAsked',
+    defaultMessage: '{member} asked you to attend {committee} on {date} in their place',
+  },
+  meetingAlternateReleased: {
+    id: 'notificationKinds.meetingAlternateReleased',
+    defaultMessage: '{member} no longer needs you to attend {committee} on {date} in their place',
+  },
+  meetingQuorumLost: {
+    id: 'notificationKinds.meetingQuorumLost',
+    defaultMessage: 'The meeting of {committee} on {date} lost its quorum: {present} of {needed} present',
+  },
+  meetingQuorumRestored: {
+    id: 'notificationKinds.meetingQuorumRestored',
+    defaultMessage: 'The meeting of {committee} on {date} is quorate again: {present} of {needed} present',
+  },
+  meetingQuorumOverridden: {
+    id: 'notificationKinds.meetingQuorumOverridden',
+    defaultMessage:
+      'A decision at the meeting of {committee} on {date} was recorded without a quorum ({present} of {needed} present), to be ratified at a quorate meeting',
+  },
+  meetingReplyReminder: {
+    id: 'notificationKinds.meetingReplyReminder',
+    defaultMessage: 'Replies for {committee} on {date} are due today: please tell us whether you will attend',
+  },
+  meetingReminder: {
+    id: 'notificationKinds.meetingReminder',
+    defaultMessage:
+      '{committee} meets on {date}{unanswered, select, true {. Please tell us whether you will attend} other {}}{toReview, plural, =0 {} one {. You still have # item to review for declarations} other {. You still have # items to review for declarations}}',
+  },
+  meetingQuorumAtRisk: {
+    id: 'notificationKinds.meetingQuorumAtRisk',
+    defaultMessage:
+      'From the replies so far, the meeting of {committee} on {date} or some of its items may not be quorate',
+  },
+  minutesReviewRequested: {
+    id: 'notificationKinds.minutesReviewRequested',
+    defaultMessage: 'The draft minutes of {committee} on {date} are ready for your review',
+  },
+  minutesReturned: {
+    id: 'notificationKinds.minutesReturned',
+    defaultMessage: 'The draft minutes of {committee} on {date} were sent back with comments',
+  },
+  minutesAgreed: {
+    id: 'notificationKinds.minutesAgreed',
+    defaultMessage:
+      'The chair agreed the draft minutes of {committee} on {date}: accept their suggested changes, then circulate them',
+  },
+  minutesCirculated: {
+    id: 'notificationKinds.minutesCirculated',
+    defaultMessage: 'The draft minutes of {committee} on {date} are circulated: please send any comments by {until}',
+  },
+  minutesCommentsRequested: {
+    id: 'notificationKinds.minutesCommentsRequested',
+    defaultMessage: 'Your comments on the draft minutes of {committee} on {date} are asked for, by {until}',
+  },
+  minutesCommentsClosing: {
+    id: 'notificationKinds.minutesCommentsClosing',
+    defaultMessage: 'Comments on the draft minutes of {committee} on {date} close today, {until}',
+  },
+  minutesConfirmationRequested: {
+    id: 'notificationKinds.minutesConfirmationRequested',
+    defaultMessage: 'The minutes of {committee} on {date} are ready for your approval',
+  },
+  minutesApproved: {
+    id: 'notificationKinds.minutesApproved',
+    defaultMessage: 'The minutes of {committee} on {date} have been approved',
+  },
+  minutesCorrectionProposed: {
+    id: 'notificationKinds.minutesCorrectionProposed',
+    defaultMessage: 'A correction to the approved minutes of {committee} on {date} awaits your approval',
+  },
+  minutesCommentAdded: {
+    id: 'notificationKinds.minutesCommentAdded',
+    defaultMessage:
+      '{kind, select, NO_COMMENTS {A reader has no comments on the draft minutes of {committee} on {date}} other {A correction to the draft minutes of {committee} on {date} was suggested}}',
+  },
+  minutesDraftOverdue: {
+    id: 'notificationKinds.minutesDraftOverdue',
+    defaultMessage: 'The minutes of {committee} on {date} are not circulated yet',
+  },
+  minutesDraftReady: {
+    id: 'notificationKinds.minutesDraftReady',
+    defaultMessage: 'The draft minutes of {committee} on {date} are ready',
+  },
+  minutesRecordFailed: {
+    id: 'notificationKinds.minutesRecordFailed',
+    defaultMessage:
+      'The record of the approved minutes of {committee} on {date} could not be made: open the minutes to make it again',
+  },
+  decisionsReleaseFailed: {
+    id: 'notificationKinds.decisionsReleaseFailed',
+    defaultMessage:
+      '{count, plural, one {A decision of {committee} on {date} was not sent to its memo} other {# decisions of {committee} on {date} were not sent to their memos}}: open the meeting to try again',
+  },
+  actionAssigned: {
+    id: 'notificationKinds.actionAssigned',
+    defaultMessage: '{committee} has given you an action, due {date} ({reference})',
+  },
+  actionSourceCorrected: {
+    id: 'notificationKinds.actionSourceCorrected',
+    defaultMessage: 'The decision that action {reference} of {committee} came from was corrected',
+  },
+  actionMemoDecided: {
+    id: 'notificationKinds.actionMemoDecided',
+    defaultMessage:
+      '{outcome, select, APPROVED {The follow-up memo of action {reference} ({committee}) was approved. You can now mark the action as done.} REJECTED {The follow-up memo of action {reference} ({committee}) was rejected} WITHDRAWN {The follow-up memo of action {reference} ({committee}) was withdrawn} other {The follow-up memo of action {reference} ({committee}) was stopped}}',
+  },
+  actionOwnerChanged: {
+    id: 'notificationKinds.actionOwnerChanged',
+    defaultMessage: 'The owner of action {reference} of {committee} changed',
+  },
+  actionRiskAccepted: {
+    id: 'notificationKinds.actionRiskAccepted',
+    defaultMessage: 'Action {reference} of {committee} was cancelled with the risk accepted on your behalf',
+  },
+  actionCancelled: {
+    id: 'notificationKinds.actionCancelled',
+    defaultMessage: 'Action {reference} of {committee} was cancelled',
+  },
+  actionReopened: {
+    id: 'notificationKinds.actionReopened',
+    defaultMessage: 'Action {reference} of {committee} was reopened, due {date}',
+  },
+  actionDueRequested: {
+    id: 'notificationKinds.actionDueRequested',
+    defaultMessage: 'The owner of action {reference} of {committee} asks for a new date: {date}',
+  },
+  actionDueDecided: {
+    id: 'notificationKinds.actionDueDecided',
+    defaultMessage:
+      'Your request to move action {reference} of {committee} to {date} was {decision, select, AGREED {agreed} other {declined}}',
+  },
+  actionDueChanged: {
+    id: 'notificationKinds.actionDueChanged',
+    defaultMessage: 'Action {reference} of {committee} is now due {date}',
+  },
+  actionDueSoon: {
+    id: 'notificationKinds.actionDueSoon',
+    defaultMessage: 'Action {reference} of {committee} is due soon, on {date}',
+  },
+  actionOverdue: {
+    id: 'notificationKinds.actionOverdue',
+    defaultMessage:
+      'Action {reference} of {committee}, due {date}, {stage, select, ESCALATED {is overdue and was escalated} REMINDER {is still overdue} other {is overdue}}',
+  },
+  actionToVerify: {
+    id: 'notificationKinds.actionToVerify',
+    defaultMessage: 'Action {reference} of {committee} was marked as done: please verify it',
+  },
+  actionClosed: {
+    id: 'notificationKinds.actionClosed',
+    defaultMessage: 'Action {reference} of {committee} was verified and closed',
+  },
+  actionNotRunning: {
+    id: 'notificationKinds.actionNotRunning',
+    defaultMessage: 'Action {reference} of {committee} has no running workflow: check it',
+  },
+  actionEscalated: {
+    id: 'notificationKinds.actionEscalated',
+    defaultMessage: 'Action {reference} of {committee}, held by {holder}, is overdue since {date}',
+  },
+  actionUpdateRequested: {
+    id: 'notificationKinds.actionUpdateRequested',
+    defaultMessage:
+      "Please post an update on action {reference} of {committee} {when, select, DEADLINE {before {deadline}, when the committee's papers are published} other {before the committee's next papers}}",
+  },
+  actionSentBack: {
+    id: 'notificationKinds.actionSentBack',
+    defaultMessage: 'Action {reference} of {committee}, due {date}, was sent back to you',
   },
 })
 
 const kinds = defineMessages({
-  passwordChanged: { id: 'notifications.kind.passwordChanged', defaultMessage: 'Your password was changed' },
-  mfaReset: { id: 'notifications.kind.mfaReset', defaultMessage: 'An administrator reset your two-step sign-in' },
-  unknown: { id: 'notifications.kind.unknown', defaultMessage: 'Something changed in your account' },
+  passwordChanged: { id: 'notificationKinds.passwordChanged', defaultMessage: 'Your password was changed' },
+  mfaReset: { id: 'notificationKinds.mfaReset', defaultMessage: 'An administrator reset your two-step sign-in' },
+  unknown: { id: 'notificationKinds.unknown', defaultMessage: 'Something changed in your account' },
 })
+
+/** The values of the meeting kinds: the committee and the meeting's date (never an item's title, ADR-0030). */
+function meetingValues(params: Record<string, string>): { committee: string; date: string } {
+  return { committee: params.committee ?? '', date: params.date ?? '' }
+}
+
+/** The values of the action kinds: the committee and the reference (never the action's title or text, design E07 §2.3). */
+function actionValues(params: Record<string, string>): { committee: string; reference: string } {
+  return { committee: params.committee ?? '', reference: params.reference ?? '' }
+}
+
+/** The values of the declaration kinds: the meeting and the item's number (never its title or the nature, ADR-0062). */
+function declarationValues(params: Record<string, string>): {
+  committee: string
+  date: string
+  item: string
+  change: string
+  outcome: string
+} {
+  return {
+    ...meetingValues(params),
+    item: params.item ?? '',
+    change: params.change ?? '',
+    outcome: params.outcome ?? '',
+  }
+}
 
 /** The text of a notification of [kind] (ADR-0030); unknown kinds (a newer server) fall back to a generic text. */
 export function notificationText(intl: IntlShape, kind: string, params: Record<string, string>): string {
@@ -204,6 +561,209 @@ export function notificationText(intl: IntlShape, kind: string, params: Record<s
         count: Number(params.count ?? '1'),
         reason: params.reason ?? 'MANUAL',
       })
+    case 'FORUM_MEMBERSHIP_CHANGED':
+      return intl.formatMessage(kindsWithValues.forumMembershipChanged, { committee: params.committee ?? '' })
+    case 'FORUM_TERM_ENDING':
+      return intl.formatMessage(kindsWithValues.forumTermEnding, {
+        committee: params.committee ?? '',
+        member: params.member ?? '',
+      })
+    case 'FORUM_SUBMISSION_RECEIVED':
+      return intl.formatMessage(kindsWithValues.forumSubmissionReceived, { committee: params.committee ?? '' })
+    case 'FORUM_SUBMISSION_TRIAGED':
+      return intl.formatMessage(kindsWithValues.forumSubmissionTriaged, { committee: params.committee ?? '' })
+    case 'FORUM_SUBMISSION_WAITING':
+      return intl.formatMessage(kindsWithValues.forumSubmissionWaiting, { committee: params.committee ?? '' })
+    case 'MEETING_CANCELLED':
+      return intl.formatMessage(kindsWithValues.meetingCancelled, {
+        committee: params.committee ?? '',
+        date: params.date ?? '',
+      })
+    case 'MEETING_LATE_PAPER':
+      return intl.formatMessage(kindsWithValues.meetingLatePaper, meetingValues(params))
+    case 'MEETING_AGENDA_PUBLISHED':
+      return intl.formatMessage(kindsWithValues.meetingAgendaPublished, meetingValues(params))
+    case 'MEETING_AGENDA_CHANGED':
+      return intl.formatMessage(kindsWithValues.meetingAgendaChanged, meetingValues(params))
+    case 'MEETING_ITEM_WITHDRAWN':
+      return intl.formatMessage(kindsWithValues.meetingItemWithdrawn, meetingValues(params))
+    case 'MEETING_CHAIR_COMMENTED':
+      return intl.formatMessage(kindsWithValues.meetingChairCommented, meetingValues(params))
+    case 'MEETING_DISCUSSION_REQUESTED':
+      return intl.formatMessage(kindsWithValues.meetingDiscussionRequested, meetingValues(params))
+    case 'MEETING_AGENDA_DUE':
+      return intl.formatMessage(kindsWithValues.meetingAgendaDue, meetingValues(params))
+    case 'MEETING_NOT_HELD':
+      return intl.formatMessage(kindsWithValues.meetingNotHeld, meetingValues(params))
+    case 'MEETING_DECLARATION_RECORDED':
+      return intl.formatMessage(kindsWithValues.meetingDeclarationRecorded, declarationValues(params))
+    case 'MEETING_DECLARATION_MADE':
+      return intl.formatMessage(kindsWithValues.meetingDeclarationMade, declarationValues(params))
+    case 'MEETING_RULING_NEEDED':
+      return intl.formatMessage(kindsWithValues.meetingRulingNeeded, declarationValues(params))
+    case 'MEETING_DECLARATION_RULED':
+      return intl.formatMessage(kindsWithValues.meetingDeclarationRuled, declarationValues(params))
+    case 'MEETING_DECLARATIONS_DUE':
+      return intl.formatMessage(kindsWithValues.meetingDeclarationsDue, meetingValues(params))
+    case 'MEETING_INVITATION':
+      return intl.formatMessage(kindsWithValues.meetingInvitation, meetingValues(params))
+    case 'MEETING_UPDATED':
+      return intl.formatMessage(kindsWithValues.meetingUpdated, meetingValues(params))
+    case 'MEETING_UNINVITED':
+      return intl.formatMessage(kindsWithValues.meetingUninvited, meetingValues(params))
+    case 'MEETING_RSVP_RECORDED':
+      return intl.formatMessage(kindsWithValues.meetingRsvpRecorded, {
+        ...meetingValues(params),
+        answer: params.answer ?? '',
+        how: params.how ?? '',
+      })
+    case 'MEETING_RSVP_CHANGED':
+      return intl.formatMessage(kindsWithValues.meetingRsvpChanged, {
+        ...meetingValues(params),
+        member: params.member ?? '',
+        answer: params.answer ?? '',
+      })
+    case 'MEETING_ALTERNATE_ASKED':
+      return intl.formatMessage(kindsWithValues.meetingAlternateAsked, {
+        ...meetingValues(params),
+        member: params.member ?? '',
+      })
+    case 'MEETING_ALTERNATE_RELEASED':
+      return intl.formatMessage(kindsWithValues.meetingAlternateReleased, {
+        ...meetingValues(params),
+        member: params.member ?? '',
+      })
+    case 'MEETING_QUORUM_LOST':
+    case 'MEETING_QUORUM_RESTORED':
+      return intl.formatMessage(
+        kind === 'MEETING_QUORUM_LOST' ? kindsWithValues.meetingQuorumLost : kindsWithValues.meetingQuorumRestored,
+        { ...meetingValues(params), present: params.present ?? '', needed: params.needed ?? '' },
+      )
+    case 'MEETING_QUORUM_OVERRIDDEN':
+      return intl.formatMessage(kindsWithValues.meetingQuorumOverridden, {
+        ...meetingValues(params),
+        present: params.present ?? '',
+        needed: params.needed ?? '',
+      })
+    case 'MEETING_REPLY_REMINDER':
+      return intl.formatMessage(kindsWithValues.meetingReplyReminder, meetingValues(params))
+    case 'MEETING_REMINDER':
+      return intl.formatMessage(kindsWithValues.meetingReminder, {
+        ...meetingValues(params),
+        unanswered: params.unanswered === 'true' ? 'true' : 'false',
+        toReview: Number(params.toReview ?? '0') || 0,
+      })
+    case 'MEETING_QUORUM_AT_RISK':
+      return intl.formatMessage(kindsWithValues.meetingQuorumAtRisk, meetingValues(params))
+    case 'MINUTES_REVIEW_REQUESTED':
+      return intl.formatMessage(kindsWithValues.minutesReviewRequested, meetingValues(params))
+    case 'MINUTES_RETURNED':
+      return intl.formatMessage(kindsWithValues.minutesReturned, meetingValues(params))
+    case 'MINUTES_AGREED':
+      return intl.formatMessage(kindsWithValues.minutesAgreed, meetingValues(params))
+    case 'MINUTES_CIRCULATED':
+      return intl.formatMessage(kindsWithValues.minutesCirculated, {
+        ...meetingValues(params),
+        until: params.until ?? '',
+      })
+    case 'MINUTES_COMMENTS_REQUESTED':
+      return intl.formatMessage(kindsWithValues.minutesCommentsRequested, {
+        ...meetingValues(params),
+        until: params.until ?? '',
+      })
+    case 'MINUTES_COMMENTS_CLOSING':
+      return intl.formatMessage(kindsWithValues.minutesCommentsClosing, {
+        ...meetingValues(params),
+        until: params.until ?? '',
+      })
+    case 'MINUTES_CONFIRMATION_REQUESTED':
+      return intl.formatMessage(kindsWithValues.minutesConfirmationRequested, meetingValues(params))
+    case 'MINUTES_APPROVED':
+      return intl.formatMessage(kindsWithValues.minutesApproved, meetingValues(params))
+    case 'MINUTES_CORRECTION_PROPOSED':
+      return intl.formatMessage(kindsWithValues.minutesCorrectionProposed, meetingValues(params))
+    case 'MINUTES_COMMENT_ADDED':
+      return intl.formatMessage(kindsWithValues.minutesCommentAdded, {
+        ...meetingValues(params),
+        kind: params.kind ?? '',
+      })
+    case 'MINUTES_DRAFT_OVERDUE':
+      return intl.formatMessage(kindsWithValues.minutesDraftOverdue, meetingValues(params))
+    case 'MINUTES_DRAFT_READY':
+      return intl.formatMessage(kindsWithValues.minutesDraftReady, meetingValues(params))
+    case 'MINUTES_RECORD_FAILED':
+      return intl.formatMessage(kindsWithValues.minutesRecordFailed, meetingValues(params))
+    case 'DECISIONS_RELEASE_FAILED':
+      return intl.formatMessage(kindsWithValues.decisionsReleaseFailed, {
+        ...meetingValues(params),
+        count: Number(params.count ?? '1') || 1,
+      })
+    case 'ACTION_ASSIGNED':
+      return intl.formatMessage(kindsWithValues.actionAssigned, {
+        committee: params.committee ?? '',
+        reference: params.reference ?? '',
+        date: params.date ?? '',
+      })
+    case 'ACTION_SOURCE_CORRECTED':
+      return intl.formatMessage(kindsWithValues.actionSourceCorrected, {
+        committee: params.committee ?? '',
+        reference: params.reference ?? '',
+      })
+    case 'ACTION_MEMO_DECIDED':
+      return intl.formatMessage(kindsWithValues.actionMemoDecided, {
+        committee: params.committee ?? '',
+        reference: params.reference ?? '',
+        outcome: params.outcome ?? 'other',
+      })
+    case 'ACTION_OWNER_CHANGED':
+      return intl.formatMessage(kindsWithValues.actionOwnerChanged, actionValues(params))
+    case 'ACTION_RISK_ACCEPTED':
+      return intl.formatMessage(kindsWithValues.actionRiskAccepted, actionValues(params))
+    case 'ACTION_CANCELLED':
+      return intl.formatMessage(kindsWithValues.actionCancelled, actionValues(params))
+    case 'ACTION_REOPENED':
+      return intl.formatMessage(kindsWithValues.actionReopened, { ...actionValues(params), date: params.date ?? '' })
+    case 'ACTION_DUE_REQUESTED':
+      return intl.formatMessage(kindsWithValues.actionDueRequested, {
+        ...actionValues(params),
+        date: params.date ?? '',
+      })
+    case 'ACTION_DUE_DECIDED':
+      return intl.formatMessage(kindsWithValues.actionDueDecided, {
+        ...actionValues(params),
+        date: params.date ?? '',
+        decision: params.decision ?? '',
+      })
+    case 'ACTION_DUE_CHANGED':
+      return intl.formatMessage(kindsWithValues.actionDueChanged, { ...actionValues(params), date: params.date ?? '' })
+    case 'ACTION_DUE_SOON':
+      return intl.formatMessage(kindsWithValues.actionDueSoon, { ...actionValues(params), date: params.date ?? '' })
+    case 'ACTION_OVERDUE':
+      return intl.formatMessage(kindsWithValues.actionOverdue, {
+        ...actionValues(params),
+        date: params.date ?? '',
+        stage: params.stage ?? '',
+      })
+    case 'ACTION_TO_VERIFY':
+      return intl.formatMessage(kindsWithValues.actionToVerify, actionValues(params))
+    case 'ACTION_CLOSED':
+      return intl.formatMessage(kindsWithValues.actionClosed, actionValues(params))
+    case 'ACTION_NOT_RUNNING':
+      return intl.formatMessage(kindsWithValues.actionNotRunning, actionValues(params))
+    case 'ACTION_ESCALATED':
+      return intl.formatMessage(kindsWithValues.actionEscalated, {
+        ...actionValues(params),
+        date: params.date ?? '',
+        holder: params.holder ?? '',
+      })
+    case 'ACTION_SENT_BACK':
+      return intl.formatMessage(kindsWithValues.actionSentBack, { ...actionValues(params), date: params.date ?? '' })
+    case 'ACTION_UPDATE_REQUESTED':
+      return intl.formatMessage(kindsWithValues.actionUpdateRequested, {
+        ...actionValues(params),
+        deadline: params.deadline ?? '',
+        when: params.when ?? '',
+      })
     case 'PASSWORD_CHANGED':
       return intl.formatMessage(kinds.passwordChanged)
     case 'MFA_RESET':
@@ -218,6 +778,7 @@ const categoryMessages: Record<string, MessageDescriptor | undefined> = {
   ADMINISTRATION: nm.categoryADMINISTRATION,
   WORKFLOW: nm.categoryWORKFLOW,
   WATCHING: nm.categoryWATCHING,
+  CALENDAR: nm.categoryCALENDAR,
 }
 
 export function categoryLabel(intl: IntlShape, category: string): string {
@@ -247,6 +808,90 @@ const mailTemplates = defineMessages({
   TASK_OVERDUE: { id: 'mail.template.taskOverdue', defaultMessage: 'Memo overdue' },
   WATCH_UPDATE: { id: 'mail.template.watchUpdate', defaultMessage: 'News on a memo you follow' },
   WATCH_DIGEST: { id: 'mail.template.watchDigest', defaultMessage: 'Daily summary of followed memos' },
+  FORUM_MEMBERSHIP_CHANGED: {
+    id: 'mail.template.forumMembershipChanged',
+    defaultMessage: 'Committee membership changed',
+  },
+  FORUM_TERM_ENDING: { id: 'mail.template.forumTermEnding', defaultMessage: 'Term of office ending' },
+  FORUM_SUBMISSION_RECEIVED: {
+    id: 'mail.template.forumSubmissionReceived',
+    defaultMessage: 'Paper sent to a committee',
+  },
+  FORUM_SUBMISSION_TRIAGED: { id: 'mail.template.forumSubmissionTriaged', defaultMessage: 'Committee news on a paper' },
+  FORUM_SUBMISSION_WAITING: { id: 'mail.template.forumSubmissionWaiting', defaultMessage: 'Paper waiting for triage' },
+  MEETING_CANCELLED: { id: 'mail.template.meetingCancelled', defaultMessage: 'Meeting cancelled' },
+  MEETING_LATE_PAPER: { id: 'mail.template.meetingLatePaper', defaultMessage: 'Late paper for the chair' },
+  MEETING_AGENDA_PUBLISHED: { id: 'mail.template.meetingAgendaPublished', defaultMessage: 'Meeting agenda published' },
+  MEETING_AGENDA_CHANGED: { id: 'mail.template.meetingAgendaChanged', defaultMessage: 'Meeting agenda changed' },
+  MEETING_ITEM_WITHDRAWN: { id: 'mail.template.meetingItemWithdrawn', defaultMessage: 'Item left a published agenda' },
+  MEETING_DISCUSSION_REQUESTED: {
+    id: 'mail.template.meetingDiscussionRequested',
+    defaultMessage: 'Consent item to discuss',
+  },
+  MEETING_AGENDA_DUE: { id: 'mail.template.meetingAgendaDue', defaultMessage: 'Agenda not published by the deadline' },
+  MEETING_NOT_HELD: { id: 'mail.template.meetingNotHeld', defaultMessage: 'Meeting not marked as held' },
+  MEETING_DECLARATION_RECORDED: {
+    id: 'mail.template.meetingDeclarationRecorded',
+    defaultMessage: 'Declaration of interest recorded for you',
+  },
+  MEETING_DECLARATION_MADE: {
+    id: 'mail.template.meetingDeclarationMade',
+    defaultMessage: 'Declaration of interest made',
+  },
+  MEETING_RULING_NEEDED: { id: 'mail.template.meetingRulingNeeded', defaultMessage: 'Ruling on a declaration needed' },
+  MEETING_DECLARATION_RULED: {
+    id: 'mail.template.meetingDeclarationRuled',
+    defaultMessage: 'Ruling on your declaration',
+  },
+  MEETING_DECLARATIONS_DUE: {
+    id: 'mail.template.meetingDeclarationsDue',
+    defaultMessage: 'Declarations of interest due',
+  },
+  MEETING_INVITATION: { id: 'mail.template.meetingInvitation', defaultMessage: 'Meeting invitation' },
+  MEETING_UPDATED: { id: 'mail.template.meetingUpdated', defaultMessage: 'Meeting update' },
+  MEETING_UNINVITED: { id: 'mail.template.meetingUninvited', defaultMessage: 'Meeting invitation withdrawn' },
+  MEETING_RSVP_RECORDED: { id: 'mail.template.meetingRsvpRecorded', defaultMessage: 'Answer recorded for you' },
+  MEETING_ALTERNATE_ASKED: {
+    id: 'mail.template.meetingAlternateAsked',
+    defaultMessage: "Asked to attend in a member's place",
+  },
+  MEETING_ALTERNATE_RELEASED: {
+    id: 'mail.template.meetingAlternateReleased',
+    defaultMessage: "No longer needed in a member's place",
+  },
+  MEETING_REPLY_REMINDER: { id: 'mail.template.meetingReplyReminder', defaultMessage: 'Meeting reply reminder' },
+  MEETING_REMINDER: { id: 'mail.template.meetingReminder', defaultMessage: 'Meeting reminder' },
+  MEETING_QUORUM_AT_RISK: { id: 'mail.template.meetingQuorumAtRisk', defaultMessage: 'Meeting quorum at risk' },
+  MINUTES_REVIEW_REQUESTED: { id: 'mail.template.minutesReviewRequested', defaultMessage: 'Draft minutes to review' },
+  MINUTES_RETURNED: { id: 'mail.template.minutesReturned', defaultMessage: 'Draft minutes sent back' },
+  MINUTES_CIRCULATED: { id: 'mail.template.minutesCirculated', defaultMessage: 'Draft minutes for comments' },
+  MINUTES_COMMENTS_REQUESTED: {
+    id: 'mail.template.minutesCommentsRequested',
+    defaultMessage: 'Comments on draft minutes asked for',
+  },
+  MINUTES_COMMENTS_CLOSING: {
+    id: 'mail.template.minutesCommentsClosing',
+    defaultMessage: 'Comments on draft minutes close today',
+  },
+  MINUTES_CONFIRMATION_REQUESTED: {
+    id: 'mail.template.minutesConfirmationRequested',
+    defaultMessage: 'Minutes to approve',
+  },
+  MINUTES_APPROVED: { id: 'mail.template.minutesApproved', defaultMessage: 'Minutes approved' },
+  MINUTES_CORRECTION_PROPOSED: {
+    id: 'mail.template.minutesCorrectionProposed',
+    defaultMessage: 'Correction to minutes to approve',
+  },
+  ACTION_ASSIGNED: { id: 'mail.template.actionAssigned', defaultMessage: 'Committee action assigned' },
+  ACTION_OWNER_CHANGED: { id: 'mail.template.actionOwnerChanged', defaultMessage: 'Committee action owner changed' },
+  ACTION_RISK_ACCEPTED: { id: 'mail.template.actionRiskAccepted', defaultMessage: 'Committee action risk accepted' },
+  ACTION_ESCALATED: { id: 'mail.template.actionEscalated', defaultMessage: 'Committee action escalated' },
+  ACTION_SENT_BACK: { id: 'mail.template.actionSentBack', defaultMessage: 'Committee action sent back' },
+  ACTIONS_DIGEST: { id: 'mail.template.actionsDigest', defaultMessage: 'Daily digest of committee actions' },
+  ACTION_UPDATE_REQUESTED: {
+    id: 'mail.template.actionUpdateRequested',
+    defaultMessage: 'Committee action update asked for',
+  },
 })
 
 const templateMessages: Record<string, MessageDescriptor | undefined> = mailTemplates

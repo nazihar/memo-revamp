@@ -1,0 +1,601 @@
+# E07 Action items — log
+
+## 2026-11-21
+- **Plan written** under the delegated gate. Phase 4 Q1 sends only the E01, E02/E03 and E06 screens to the owner, so E07's flows AJ–AR are recorded as delegated, and the web tasks wait only for their backend tasks.
+  - **Research:**
+    - R1: no new library or service. Spring Boot 4.2.0 GA came out on 19 November; the repository is on 4.1.1, and the upgrade stays a dependency PR of its own.
+    - R7, from:
+      - CGI's 2024 minuting guidance, read in full;
+      - the Manchester and Loughborough committee handbooks;
+      - published NHS and public-body action logs, with their RAG keys;
+      - ICSI's Guidance Note on board meetings;
+      - Basel 2015 ¶46, ¶60, ¶66, ¶69 and ¶167;
+      - EBA/GL/2021/05 ¶151 and ¶224;
+      - RBI's 2025 RRB governance directions, re-read: agenda item 1, "Minutes and Action Taken Report";
+      - ACCA's summary of IIA Standard 15.2;
+      - eight portals (BoardPro, Diligent, BoardEffect, OnBoard, iBabs, Board Intelligence, Convene, Boardvantage) and Admincontrol, with users' criticism (review sites as snippets);
+      - NN/g and W3C WAI on older users and notifications.
+  - **Decisions:** ADR-0067 (action items) and ADR-0068 (engine additions, amending ADR-0038 and ADR-0041).
+  - **The other documents:** design, threat model, tasks T1–T12, test plan, flows AJ–AR.
+- **Choices that came from the research:**
+  - **One accountable owner, a person or a position, shown by title first.** CGI says executives are usually named by title, and the logs name one responsible officer. Up to five contributors.
+  - **Owners outside the committee but inside the organisation.** Board Intelligence and Loughborough support outside owners, but a bank's governance system has no external accounts.
+  - **Red is always "past its date". Amber's window and the "no recent update" rule are per committee type.** Published logs define amber differently.
+  - **Every colour has a word and an icon, and the key is printed.** WCAG 1.4.1 requires it, and older users' colour perception declines.
+  - **Closure is proposed by the owner and verified by someone else, with evidence when the committee type requires it.** This follows the NHS logs and IIA 15.2. The meeting can agree closures in one step (Belfast).
+  - **"Risk accepted" is the chair's cancellation.** IIA Australia treats closing an outstanding action as accepting the risk.
+  - **Revised dates keep the original date and every revision with its reason.** The NHS logs do this, and IIA 15.2 asks for missed and revised dates.
+  - **A frozen action taken report under "Matters arising", one per published revision, with the sections that need the meeting first.** This follows ICSI, RBI's agenda item 1 and CGI's "actions schedule … in the board pack". It answers RBI's "compliance crowding".
+  - **The secretary can hold an action back from the report, with a reason.** BoardPro users could not curate.
+  - **One digest email a day; escalations at once; no action text in any email.** BoardPro sends one email per action; NN/g advises combining notifications.
+- **Changes from the overview, recorded in ADR-0067, to report to the owner:**
+  - **The RAG rule is per committee type** (tenant configuration with maker-checker), not one tenant rule.
+  - **The whole action runs on the workflow engine** (the owner's step due on the action's date, then verification), not only its closure. Reminders, substitutes, holder changes and escalation are then the engine's. This needs four general engine additions (ADR-0068): assignees named by the subject, due times set by the subject with re-planning, subject-bound definitions with their own checks, and the initiator taking part.
+- **Found while reading the code:**
+  - ADR-0041's due time is a duration from the task's creation, and nothing can move a running task's due time.
+  - Assignees cannot come from the subject, and SOD-1 would keep the issuing secretary off every step.
+  - Hence ADR-0068.
+  - Memo creation has no published API for other modules; T6 publishes `MemoDrafts`.
+  - Memo links join memos only; the action keeps its own `action_memo` link, and the memo shows its origin through a port.
+  - `PaperSurfaceRegistry` already holds E07's placeholder with three paths. T3 replaces it and adds the tracker's `/api/v1/forums/{forumId}/actions`.
+  - The meeting sweep is internal to the meeting module. E07 runs its own daily task (digest, update requests, safety net) with the same fan-out pattern.
+- **What E07 needs from E06's remaining tasks** (design §11):
+  - T3: `DecisionRecorded` for corrections too, and `Decisions.find` and `entry`;
+  - T5: the minutes template's action loops through a port;
+  - T6: an item-links port that accepts several implementations.
+  - E07 starts with non-decision sources and adds DECISION when E06 T3 merges.
+- **Migrations:**
+  - E07 takes `forum/V8` and `actions/V1`–`V4`, and no meeting, memo, workflow or notification migration.
+  - `master`: `forum/V7`, `meeting/V9`. Open #203 holds `meeting/V10`. E06 plans `minutes/V1`–`V4`.
+- **Uncertain until T1:** whether a slot that resolves to several people behaves exactly as a role pool, and whether any workflow CHECK constraint lists assignee kinds. Either would mean a small change in T1, not a design change.
+- **No real-world input is needed.**
+
+## 2026-11-21 — T1: the engine additions (ADR-0068)
+- **Built**, all additive, behind `WorkflowSubject` (defaults: none):
+  - **Slots:** assignee kind `subject` with `slot`; `WorkflowSubject.slots` and `slot(subjectId, slot): List<SlotHolder>` (`Person`, `Position`). Positions resolve to their holders and are recorded as `positionIds`, so a holder change re-resolves the step as for a `position` assignee. Slots work as an escalation's `to`, as notify recipients and as parallel assignees.
+  - **Due times from the subject:** `sla.from: "subject"` (exactly one of `due` and `from`), `WorkflowSubject.dueAt(subjectId, nodeId)`, and the published `Workflows.redue(subjectType, subjectId)`. A step that activates again (send-back, holder change) reads the due time again.
+  - **Bound definitions:** the top-level `subject` key; `WRONG_SUBJECT` at start, migration and simulation; `WorkflowSubject.checkDefinition(SubjectDefinition)` at submit and publish; validator problems `SUBJECT_REQUIRED`, `UNKNOWN_SLOT`, `UNKNOWN_SUBJECT`, and `WRONG_SUBJECT` for a fragment of another type; the builder catalogue lists each subject's `slots` beside its attributes; memo types are offered only definitions not bound to another type.
+  - **The initiator's part:** `WorkflowSubject.initiatorTakesPart` lifts SOD-1. SOD-2 and SOD-4 still apply.
+  - `WorkflowTaskCreated.nodeId`.
+- **The plan's open points:**
+  - A slot of several people is a pool exactly as a role is: one decision needed, with claim and release. Confirmed by `SubjectSlotsTest` and `SubjectSlotIT`.
+  - No workflow CHECK constraint lists assignee kinds, so there is **no migration** (no `workflow/V17`).
+- **Choices made while building** (recorded in design §2.2 "As built"):
+  - The subject checks a published read model, `SubjectDefinition`, because the definition classes are internal to the module. `DefinitionProblem` moved to `com.memo.workflow`.
+  - "5 working days before" a subject's due time counts working days. Steps with `sla.due` keep ADR-0041's plain subtraction.
+  - Past reminders and escalations are skipped and a past due time fires at once, at activation as on `redue`, for subject due times only.
+  - The initiator's part also covers routes, reassignment, forward and delegate, escalation targets, and the initiator as a substitute (SOD-3's initiator half).
+  - The initiator's part is the subject's switch, as in ADR-0068 and tasks.md, not a key on the definition.
+- **Tests:** `SubjectDefinitionValidatorTest`, `StoredDefinitionGoldenTest` (a Phase 2/3 body prints back unchanged), the round-trip property extended to bound definitions, `SubjectSlotsTest` (engine), `SubjectSlotIT`, `SubjectDueIT` (on `MutableClock`), and `BuilderCatalogueIT`; the test subject `TestSlotSubject` (`test.slots`) in `testsupport`.
+- **Results (local):** the whole `com.memo.workflow.*` package (property tests included), the memo route suites (`MemoSubmitIT`, `MemoApprovalsIT`, `ExtendedRouteIT`, `MemoTypeAdminIT`, `MemoTypeVersionsIT`), `ForumSubmissionsIT`, `ForumRemindersIT`, `ArchitectureRulesTest`, `ModularityTest`, `ModuleMetadataIT`, `AuditActionCoverageTest`, `OpenApiContractTest`, `JooqCodegenTest` and `MigrationDmlRlsTest` green, except `DefinitionSimulationIT`'s rate-limit test. That test needs 31 simulations within about 2 seconds, because the bucket refills one token every 2 seconds, and they took 9–32 seconds on the loaded dev machine. It is unrelated to this change; CI decides. PIT on the engine: 88% killed, test strength 92%. ktlint, detekt and SpotBugs clean. Web typecheck green after `pnpm generate:api`.
+- **Left for later tasks:** a published re-resolve for a changed owner (T4 uses `Workflows.reassign`, or adds it); the builder's subject picker and slot assignees in the web builder.
+
+## 2026-11-21 — T2: the committee type's actions policy and the built-in definition
+- **Built:**
+  - **`forum/V8__actions_policy.sql`:** `forum_type_version.actions jsonb` (an object of at most 4 KiB; null reads as the defaults). Expand only, no data change. `forum/V8` was free on `master` and on every open branch.
+  - **`ForumTypePolicy.actions`** (`ActionsPolicy`, design §1.13): `amberWorkingDays` 10 (1–60), `staleWorkingDays` 20 (5–120, 0 off), `dueChange` SECRETARY_AGREES / CHAIR_AGREES / OWNER_WITH_REASON, `verifiedBy` SECRETARY / CHAIR, `evidenceRequired` false, `defaultDue` NEXT_MEETING / WORKING_DAYS with `defaultDueWorkingDays` 20 (1–120), `updateRequestWorkingDays` 5 (1–20, 0 off), `definitionKey` `action-item`.
+    - It goes through the type's request, response, store, audit summary and presets, with checks under `actions/…` at save, submit and publish.
+    - `UNKNOWN_DEFINITION` unless the key is a published definition bound to `action-item`.
+    - The second administrator's review is the type version's, as for every policy.
+  - **`ForumPolicies.current(forumId)`:** the type's published version, whatever version the meetings pinned.
+  - **Presets:** Board and Board committee use the defaults. A new **Board audit committee** preset is a board committee with `evidenceRequired`. Management committees have amber 5, OWNER_WITH_REASON and WORKING_DAYS 10.
+  - **`GET /api/v1/admin/forum-types/action-definitions`** (`forum.types.manage` or `.approve`; matrix `p4-e07-type-actions.yaml`, leak-suite registry): the definitions the Actions tab may offer.
+  - **A definition a committee type names is not retired** (`ForumTypeDefinitionUsage`, `IN_USE`). The default name counts, and so do drafts and versions in review.
+  - **The built-in `action-item` definition** is the body of design §1.8. The subject declares it (`WorkflowSubject.seededDefinitions`, new and defaulting to none). `SubjectDefinitionSeeds` stores it in every tenant as a published version 1 with its compiled body: at tenant creation and at start-up, beside `sequential-approval`. It is stored only after the engine's and the subject's checks pass.
+  - **`WorkflowDefinitions.bound(subjectType)`:** the published definitions bound to one subject type.
+  - **The `action-item` subject** (`com.memo.actions.subject.ActionItemSubject`, the actions module's first class): slots `owner`, `verifier`, `chair` and `secretaries`; `initiatorTakesPart`; the seed; and `checkDefinition` with §1.8's rules (`ACTION_START_WITH_OWNER`, `ACTION_NOT_REJECTED`, `ACTION_VERIFIED` on every way to the end, `ACTION_OWNER_KEEPS`).
+  - **Web:** the type editor carries `actions` as loaded, and the Changes tab lists its eight lines (en/ar). The preset has its label. The fixtures that build a type version have the field. The Actions tab itself is T10.
+- **Choices made while building** (design §1.13 "As built"):
+  - **0 means off, not null.** The API leaves nulls out, so a null "off" would come back as the default on the next save.
+  - **The seeded definition is not marked built in.** `built_in` refuses new versions, and the design wants the tenant to change it in the builder. The retirement guard protects it instead.
+  - **The seed is not audited**, like `sequential-approval` and the General memo type at tenant creation.
+  - **No new audit action:** the policy is in the type version's audit details (`forum.type.version.*` carries `actions=ActionsPolicy(…)`), asserted in `ForumTypeActionsPolicyIT`.
+  - **The subject is the minimum** a bound definition needs to validate and seed, as the brief asked. Who each slot names, `dueAt`, the attributes, `ineligible`, the snapshot and the lock are T3's. Until then no action exists, so no instance can start.
+  - **What is not in the policy:** the reopen window (90 days) and "risk accepted" for the chair alone are fixed rules (§1.10). Reminders and escalation are the definition's, edited in the builder.
+  - `MemoPerformanceIT` now picks `sequential-approval`'s version by key: every tenant has two definitions now. The retire refusal reads "A memo type or a committee type still uses this definition."
+- **Tests:**
+  - `ActionsPolicyChecksTest`: ranges at their edges, 0 as off, every choice round-tripping, missing fields as defaults, presets.
+  - `ActionDefinitionRulesTest`: the seed passes the validator with the subject's slots and rules, and each rule refuses its case, including a branch around verification and a way back to the owner.
+  - `ForumTypeActionsPolicyIT`: presets and null; the checks at save; `UNKNOWN_DEFINITION` for an unknown key and for `sequential-approval`; amber 0 refused at submit with 422 at `actions/amberWorkingDays`; maker-checker with audit; `current` following publication while version 1 stays pinned; another bound definition listed and chosen; retirement refused.
+  - `ActionDefinitionSeedIT`: in every tenant, valid, not offered to memo types, idempotent, changed as version 2 by a second administrator, and a REJECT refused by the subject's rule.
+- **Results (local, after merging `master` and T1):** 2,703 tests in 91 classes green, with none skipped. They covered:
+  - `com.memo.forum.*` and `com.memo.workflow.*`, property tests and `DefinitionSimulationIT` included;
+  - `com.memo.actions.*` and `com.memo.demo.*` (`DemoTenantSeedIT`, `DemoWorkflowsIT`, `DemoForumsIT` and the rest);
+  - `ArchitectureRulesTest`, `ModularityTest`, `ModuleMetadataIT`, `AuditActionCoverageTest`, `AuthorizationMatrixTest`, `OpenApiContractTest`, `JooqCodegenTest` and `MigrationDmlRlsTest`;
+  - `PaperLeakIT`, `RecusalLeakIT`, `MemoTypeAdminIT`, `MemoTypeVersionsIT` and `MemoPerformanceIT`.
+  - ktlint, detekt and SpotBugs are clean.
+  - On the web: typecheck, lint, Prettier and `i18n:verify` pass. Core is 13.5 KiB in Arabic, unchanged by T2, whose labels are in `forumAdmin`. The forum-type, forums and agenda-template tests are green.
+- **Left for later tasks:**
+  - T3: the rest of the subject.
+  - T10: the Actions tab, with the definition picker from `action-definitions` and "Open in the builder".
+  - T12: whether the demo's BAC moves to the audit preset.
+
+## 2026-11-21 — T3: actions raised, issued and seen
+- **Built:**
+  - **`actions/V1__actions.sql`**, the module's first migration (its folder is picked up like every module's, ADR-0007): `actions_counter`, `actions_item`, `actions_contributor`, `actions_entry`. RLS enabled and forced on each, `tenant_id` first in every index, composite foreign keys, no DELETE or TRUNCATE for the app role, the timeline insert-only, column grants on the action, and triggers that refuse changing the committee, source or creation, re-setting the reference, number, issue or original date, a version that does not move by one, a counter that does not move by one, and a contributor's row changing other than being ended once.
+  - **Raising** (`ActionRaising`): drafts from a decision (one of its conditions, counted from 0, filling a missing title and context), an item, the meeting (`POST /meetings/{id}/actions`) and directly on a committee with a source note (`POST /forums/{fid}/actions`); the raise window (IN_PROGRESS, HELD, MINUTES_APPROVED; 409 `WRONG_STATE`); 403 `RECUSED` for a recused secretary, 403 for someone who does not raise actions, 404 for an unseen meeting or item. Editing a draft (`PATCH /actions/{id}`, If-Match) and discarding it (`POST /actions/{id}/discard`: CANCELLED, DISCARDED, never numbered).
+  - **Issuing** one (`POST /actions/{id}/issue`) or all of a meeting's drafts the actor may issue (`POST /meetings/{id}/actions/issue`, one transaction per draft, per-draft results, replayed by the key): owner and due date required, the people checked again, `BRC A{n}/{yyyy}` from the counter per committee and year (gapless, under the counter row's lock), `amberFrom` from the type's `amberWorkingDays`, `Workflows.start` on the definition the committee type names today, and `ACTION_ASSIGNED` to the holder of the owner's task (in app and email: committee, reference, date; never the title).
+  - **People** (`ActionPeople`): a person or position owner, active and cleared (`OWNER_NOT_CLEARED`); up to five contributors, cleared (`NOT_CLEARED`), not recused (`RECUSED_NAMED`), not the owner or the position's holder (`SAME_PERSON`); a recused owner is allowed and the secretary warned (`OWNER_RECUSED`).
+  - **Sources** (`DecisionSource`, over E06's published `Decisions.find/ofItem/entry`): an item with a decision raises from its decision; the entry's `seq` is kept. `DecisionRecorded` for a correction leaves a `SOURCE_CORRECTED` entry on each issued action, audited, and tells the secretaries not recused in the app (`ACTION_SOURCE_CORRECTED`). `AgendaPublished` refreshes the copied item columns and label numbers of the meeting's actions.
+  - **The subject** (`ActionItemSubject`): the slots (`owner`; `verifier` by `verifiedBy`, never the owner, holder, a contributor or anyone recused, falling back on the chair or the secretaries, then `forums.manage`; `chair`; `secretaries`), `dueAt` (the end of the due date in the tenant's zone), the attributes, `interested` (the recused but the owner), `ineligible` (inactive, not cleared), `summaries`, `snapshot`, `lock`, and T2's `checkDefinition`. `ActionWorkflowListener` keeps the holder, step name and status in the engine's transaction (DONE_PENDING on a later step, IN_PROGRESS when sent back to the owner's, CLOSED or CANCELLED when the instance ends).
+  - **`ActionAccess`** (design §1.14) and `ActionAccessArchTest`; `GET /actions/{id}`, `GET /meetings/{id}/actions`, `GET /me/actions` (MINE, with its count from the same predicate).
+  - **The leak suite:** `PaperSurfaceRegistry`'s E07 placeholder replaced by the ACTIONS surface and the officer endpoints (recusal columns or officer probes); probes in `RecusalLeakIT` (canary actions of the recused items; d1's own action without the hidden title) and `PaperLeakIT` (an action per planted item, its title the item's canary). The tracker's placeholder stays for T8.
+  - **Audit:** `actions.action.drafted`, `.edited`, `.discarded`, `.issued`, `.source_corrected` (ids, dates, hashes of the text). Matrix `p4-e07-actions.yaml`. `ActionChanged` (ISSUED, CLOSED, CANCELLED) published for E08.
+  - **Notifications:** `ACTION_ASSIGNED` (email template en/ar) and `ACTION_SOURCE_CORRECTED` (in app); the web texts in the `notificationKinds` part and the template label in `admin`, so the Arabic core is unchanged.
+- **Choices made while building** (design §1.14 "As built in T3"):
+  - **Tables are named `actions_*`**, not `action_*`: `RlsMetaTest` requires the module's identifier as the prefix.
+  - The reader clause also leaves out members-only items and items above the reader's clearance.
+  - `AgendaItemRef` gained `classificationId` and `membersOnly` (meeting, additive).
+  - `action_contributor` has a surrogate id with one current row per person; `actions_item` carries `decision_seq` and `owner_step`.
+  - CEL reads the attributes as `item.*`; `committeeType` is the type's name.
+- **After merging E06 T5 (#223):** the actions module implements its `MinutesItemActions` port (`ActionMinutes`): the issued actions of the meeting that are not cancelled, in reference order, each with its item, reference, title, owner (the position's title or the person's name) and due date ("12 March 2027"); drafts are not listed. The minutes decide who reads each item's lines. `ActionsRaiseIT` checks it.
+- **After merging E06 T4 (#218):** the source label carries the decision's resolution number ("— Resolution BRC/2026/014") from `Resolutions.inForce`, and `ResolutionChanged` relabels the decision's actions when a number is given or voided; `ActionsRaiseIT` checks it on a correction after the meeting is held. The leak-suite registry and probes keep both E06 T4's RESOLUTIONS and E07 T3's ACTIONS.
+- **Tests:** `ActionRulesTest`, `ActionsRaiseIT` (the acceptance criteria: a draft for officers only, `BRC A1/{yyyy}`, the position holder's task due at the end of the date, the email without the title; the recused director's 404 and empty lists, a recused owner allowed with the warning, a recused secretary 403 `RECUSED`; every source and window, discard, edit with a stale version, the bulk issue replayed by its key, concurrent issues numbered without a gap, a correction of the decision, the item columns refreshed), `ActionSubjectIT` (slots, due time, attributes, eligibility, summaries; holder, step and status following the engine to CLOSED; an edit racing an issue, three rounds), `ActionsCrossTenantIT`, `ActionAccessArchTest`, the leak-suite probes, matrix `p4-e07-actions.yaml`.
+- **Results (local, after merging `master`):** 3,084 tests in `com.memo.actions.*`, `com.memo.workflow.*`, `com.memo.meeting.*` (`PaperLeakIT`, `RecusalLeakIT`), `com.memo.minutes.*`, `com.memo.forum.*`, `com.memo.authz.*` (`AuthorizationMatrixTest`, `EndpointCoverageTest`), `com.memo.notification.*`, `MigrationDmlRlsTest`, `RlsMetaTest`, `ArchitectureRulesTest`, `ModularityTest`, `ModuleMetadataIT`, `AuditActionCoverageTest`, `OpenApiContractTest` and `JooqCodegenTest`: all green but `DefinitionSimulationIT`'s rate-limit test, the timing test T1 already reported (31 simulations within 2 seconds on a loaded machine; unrelated). ktlint, detekt and SpotBugs clean. Web: typecheck, lint, Prettier, `i18n:verify` (Arabic core 13.5 KiB, unchanged) and the notification texts' tests pass.
+
+## 2026-11-22 — T4: progress, dates, RAG, owners, cancelling and reopening
+- **Built:**
+  - **`actions/V2__progress.sql`:** `actions_due_request` (decided once under a trigger; one pending per action) and `actions_digest` (for T5). RLS enabled and forced, `tenant_id` first, no DELETE or TRUNCATE, column grants only for the decision. No data change.
+  - **Red, amber and green, one definition read twice** (`RagRule.CASES`, an ordered list of words and tests). Each test has a Kotlin reading (`holds`, the action's page) and a SQL one (`condition`, `RagRule.field` and `RagRule.shows`, for the meeting's actions, "My actions" and T8's tracker).
+    - The rule, first match winning: draft; closed or cancelled (grey); done, to be verified (blue); an override in force (until its day, or the next update); red when past `dueDate` or OFF_TRACK; amber when on or after `amberFrom` (`amberWorkingDays`), AT_RISK, or on or after `staleFrom` (`staleWorkingDays`); green otherwise.
+    - Overdue is derived and never stored. The colour always comes with its word.
+  - **Progress:**
+    - Updates (`POST /actions/{id}/updates`) come from the owner, a contributor, or a secretary writing for the owner with `how`. They carry the owner's confidence, `action.evidence` files (a new file purpose, up to 10, through the whole pipeline) and corrections as new entries. They move OPEN to IN_PROGRESS, reset `staleFrom`, and clear an override that has no date.
+    - "I have started" (`…/started`).
+    - The timeline (`GET /actions/{id}/entries`).
+  - **Dates:**
+    - Requests and decisions follow the committee type's `dueChange` (`…/due-requests`, `…/due-requests/{rid}/decide`). The decider is a secretary not recused (SECRETARY_AGREES) or the chair, else the vice-chair (CHAIR_AGREES).
+    - Direct changes (`…/due`) are made by a secretary or `forums.manage`, or by the owner under OWNER_WITH_REASON, when the secretaries are told. One pending request at a time, withdrawn by a direct change or a cancellation.
+    - Each change keeps the original date, counts the revision, moves `amberFrom` and calls `Workflows.redue`, so the owner's reminders, due notice and escalation follow the date.
+  - **Overrides** (`POST/DELETE …/rag`) by a secretary or the chair not recused, with a reason and an optional end date.
+  - **Owners and edits:**
+    - A new owner (`…/owner`, a person or a position) gets the open task through the new `WorkflowResolutions.reresolve`, and both people are told (in the app and by email).
+    - Edits after issue are `PATCH /actions/{id}` with a reason: title, description, context, priority, the level only up, and contributors. A contributor added during verification leaves the verifier pool.
+  - **Cancelling** (`…/cancel`) as NO_LONGER_NEEDED, SUPERSEDED (by an action of the same committee), DUPLICATE or RISK_ACCEPTED. "Risk accepted" is the chair's, or a secretary's for the chair with `how`, and the chair is told at once by email. The instance is cancelled and the owner and contributors told.
+  - **Reopening** (`…/reopen`) within 90 days on a new instance, the action's next run. A discarded draft is never reopened.
+  - **The engine (ADR-0068 amendment):**
+    - `WorkflowSubject.runsAgain` with `workflow/V17__subject_runs.sql`: an instance per run, one running at a time, reads following the newest run. Memo types do not run again.
+    - `WorkflowResolutions.reresolve`: the active steps resolve again from the subject (`SUBJECT_CHANGED`).
+    - `WorkingDays.after`.
+  - Audit actions:
+    - `actions.update.posted`, `actions.started`;
+    - `actions.due_request.made`, `.agreed`, `.declined`, `.withdrawn`; `actions.due.changed`;
+    - `actions.rag.overridden`, `.cleared`;
+    - `actions.action.owner_changed`, `.contributor_added`, `.contributor_removed`, `.cancelled`, `.reopened`;
+    - `actions.action.edited` with the reason's hash.
+  - Seven notification kinds (en/ar in `notificationKinds`, two email templates). Matrix rows in `p4-e07-actions.yaml` with recusal columns. The leak suite has the timeline (`PaperLeakIT`, `RecusalActionsFixture`) and the evidence through the generic files endpoints (`RecusalActionsFixture`: 403/404 to recused viewers, the content a canary).
+- **Choices made while building** (design §1.14 "As built in T4"; ADR-0068 amendment):
+  - **A deviation from the brief's "migration: actions/V2": `workflow/V17` too.** The engine kept one instance per item (`UNIQUE (tenant_id, subject_type, subject_id)`, design E01 invariant 1), so "reopen with a new instance" needed instances numbered as runs. It is expand only. Only subjects that declare `runsAgain` (action items) use it.
+  - **Owner changes resolve the slot again rather than calling `Workflows.reassign`**, so a position owner keeps following its holder and a substitute still acts for them.
+  - **`staleFrom` is set at issue.** Otherwise an action never updated would never show "No recent update".
+  - The deciders, the update on behalf, the override and cancelling follow the matrix's roles. They belong to the committee's secretaries or chair, not to `forums.manage` alone. Raising, re-owning, re-dating directly, editing and reopening keep `forums.manage`.
+  - New stable codes:
+    - 409: `OWNER_CHANGES` (a request under OWNER_WITH_REASON), `NO_OVERRIDE`;
+    - 403: `ASK_FOR_IT` (the owner changing the date when the committee agrees dates);
+    - 422: `SAME_DATE`, `SAME_OWNER`, `NOT_EDITABLE`, `CONFIDENCE`, `CORRECTS`, `ON_BEHALF_OF`.
+  - The requester is told of the answer once (`ACTION_DUE_DECIDED`), not again as a date change.
+- **Tests:**
+  - `RagRuleTest`;
+  - **`RagRuleProperties`:** 4,000 random cases over random weekends and holidays, the Kotlin rule against PostgreSQL's reading of the same SQL, words and colour filter alike;
+  - `WorkingDaysAfterProperties`;
+  - `ActionProgressIT`, `DueChangeIT` (T4's acceptance criterion with the timers moved), `OwnerChangeIT`, `CancelReopenIT` (the risk-accepted criterion), and `ActionStateMachineTest` (every allowed and forbidden transition of design §1.4, recused officers 403 `RECUSED`);
+  - the leak suites and the matrix.
+- **Results (local, after merging `master` and the updated T3 branch):**
+  - The final run is green: 2,650 tests over `com.memo.actions.*`, `com.memo.minutes.*`, `PaperLeakIT`, `RecusalLeakIT`, `ModularityTest`, `ModuleMetadataIT`, `ArchitectureRulesTest`, `AuditActionCoverageTest`, `AuthorizationMatrixTest`, `EndpointCoverageTest`, `OpenApiContractTest`, `JooqCodegenTest`, `MigrationDmlRlsTest` and `RlsMetaTest`.
+  - An earlier run of 2,965 tests also covered all of `com.memo.workflow.*` (the engine's property tests included), `com.memo.files.*`, `com.memo.notification.*` and the memo route suites. It was green but for `DefinitionSimulationIT`'s rate-limit timing test, the flake T1 and T3 reported.
+  - ktlint, detekt and SpotBugs are clean.
+  - On the web: typecheck, lint, Prettier, `i18n:verify` (the Arabic core is unchanged; the texts are in `notificationKinds`) and the notification texts' tests pass.
+- **Left for later tasks:** T5 reacts to the timers, marks actions done (it withdraws a pending request with the cause `DONE`) and verifies them, and sends the digest that `actions_digest` keys. T8 builds the tracker on `RagRule.shows`. T10 and T11 build the screens on the abilities in `ActionResponse.can`.
+
+## 2026-11-22 — T5: reminders, escalation, closure and the daily digest
+- **Built:**
+  - **No migration:** the digest keys on T4's `actions_digest`. The notification module gains code only.
+  - **The timers' reactions** (`ActionTimerListener`, in the timer's transaction, for the action's current run):
+    - 5 working days before the date the holder gets `ACTION_DUE_SOON`;
+    - at its end the holder and the committee's secretaries not recused get `ACTION_OVERDUE`;
+    - each reminder after tells the holder again;
+    - at the escalation the secretaries hear it was escalated. The engine's `WorkflowEscalated` gives the holder's supervisor by the reporting line (or the definition's target, the chair on verification) `ACTION_ESCALATED` by email at once, with the holder and the days overdue;
+    - the verification step's timers remind the verifiers (`ACTION_TO_VERIFY`).
+    - Reminders and overdue notices are in the app at once, and their emails wait for the digest. Nothing fires once an action is closed or cancelled (its timers are the closed tasks').
+  - **Closure** (`ActionClosure`):
+    - "Mark as done" (`POST /actions/{id}/done`) by whoever holds the owner's task, with what was done and evidence (`EVIDENCE_REQUIRED` when the committee type says so). It withdraws a pending date request and runs RECOMMEND. The engine's verify task makes the action DONE_PENDING and tells the pool.
+    - "Verify" (`POST /actions/{id}/verify`): CLOSE, or SEND_BACK with a remark, by a member of the pool. Never the owner or a contributor (403 `NOT_VERIFIER`), never the recused; the shared step is claimed first (409 `CLAIMED`). The owner and contributors hear it was closed; the holder hears at once by email that it was sent back, without the remark.
+    - "Close the actions the committee agreed" (`POST /meetings/{id}/actions/close-agreed`): one transaction per action, the remark "Agreed at {meeting}, item {n}", per-action results replayed by the key.
+  - **"My actions"** has TO_VERIFY and CONTRIBUTING tabs beside MINE, each with its count from its own predicate. `can.markDone` and `can.verify` are on the action.
+  - **The `actions-daily` task:** an hourly fan-out per tenant, acting from 09:00 in the tenant's zone on its working days.
+    - (a) **The digest:** one `ACTIONS_DIGEST` email per person and day with their references by kind since their last digest (the day's in-app action notices, read through the new published `NotificationLog`), in their language, at most 5,000 people a run.
+    - (c) **The safety net**, on the day's first run:
+      - an issued action without a workflow is reported to the secretaries once (`ACTION_NOT_RUNNING`);
+      - an action whose workflow ended or moved to a newer run without it takes the engine's state;
+      - an owner's step due at another time than the action's date is planned again (`Workflows.redue`).
+    - (b), the update requests, is T7's.
+  - **Audit:** `actions.done`, `actions.sent_back`, `actions.closed` (with `closeAgreedAt`), `actions.digest.sent`, `actions.action.not_running`, `actions.action.reconciled`, `actions.timers.replanned`.
+  - **Notification kinds** (en/ar):
+    - in the app only: `ACTION_DUE_SOON`, `ACTION_OVERDUE` (with `stage`), `ACTION_TO_VERIFY`, `ACTION_CLOSED`, `ACTION_NOT_RUNNING`;
+    - in the app and by email: `ACTION_ESCALATED` and `ACTION_SENT_BACK`;
+    - email only: `ACTIONS_DIGEST` (`NotificationKind.inApp`).
+    - Three email templates; the web texts are in `notificationKinds` and the template labels in `admin`, so the Arabic core is unchanged.
+  - Matrix rows in `p4-e07-actions.yaml`. Leak suite: `done` and `verify` in the recusal columns, close-agreed as an officer probe, and the TO_VERIFY and CONTRIBUTING tabs in `RecusalActionsFixture`'s probe.
+- **Choices made while building** (design §1.14 "As built in T5"):
+  - **The digest reads the in-app items** of the kinds whose emails wait (no queue table of its own). So a person who switched off in-app workflow items gets no digest. A person's window runs from their last digest day's 09:00 (at most 14 days back) to today's 09:00. The tenant's day is keyed by two nil-person rows of `actions_digest`: `STARTED` (the safety net runs once) and `COMPLETE` (the later hourly runs read nothing).
+  - **The supervisor is told, not given access.** The escalation's link opens the action for someone with a seat on the committee and the inbox for others.
+  - **The verifier slot's CHAIR mode now falls back to the vice-chair** when the chair is excluded (for example the chair owns the action), as §1.9 says. T3 stopped at the chair.
+  - **Evidence is asked for on the "done" call itself** when the committee requires it. Files posted with earlier updates do not count.
+  - New stable codes: 403 `NOT_VERIFIER` and `NOT_HOLDER`; 409 `CLAIMED` and `COMMITTEE` (close-agreed for another committee's action); 422 `EVIDENCE_REQUIRED`.
+  - **Not built here:** `ACTIONS_NOT_SENT` (drafts at the meeting's end, design §2.1), `ACTION_MEMO_DECIDED` (T6) and `ACTION_UPDATE_REQUESTED` (T7).
+- **Tests:**
+  - **`ActionWorkflowIT`** on a hand-moved clock with the built-in definition: the reminder before, the overdue notice to the holder and the secretaries, the reminder after, the escalation to the supervisor by the reporting line by email at once (no title), none without a supervisor (the secretaries still told), the verifier's reminders and the chair's escalation, nothing after closing or cancelling, a substitute reminded and marking it done, and the colour red past the date.
+  - **`ActionClosureIT`:** T5's acceptance criteria (the owner who is a secretary is left out of the pool, the other secretary closes it, the owner is told; sending back without a remark is 422), evidence required, the pending request withdrawn, a recused secretary left out, CHAIR mode with the vice-chair, the "My actions" tabs and counts, close-agreed with per-action results and its replay.
+  - **`ActionsDigestIT`:** one digest per person the next working morning with the references only, none on a holiday or before 09:00, none twice; the safety net's three cases, once.
+  - `ActionAccessArchTest`, the leak suites (`RecusalLeakIT` with the new probes, `PaperLeakIT`), the matrix and `MailTemplatesTest`; the web notification texts' tests.
+- **Results (local):**
+  - 2,862 tests over `com.memo.actions.*`, `com.memo.workflow.*` (the engine's property tests included), `com.memo.notification.*`, `PaperLeakIT`, `RecusalLeakIT`, `ArchitectureRulesTest`, `ModularityTest`, `ModuleMetadataIT`, `AuditActionCoverageTest`, `AuthorizationMatrixTest`, `EndpointCoverageTest`, `OpenApiContractTest`, `MailTemplatesTest`, `JooqCodegenTest`, `RlsMetaTest`, `MigrationDmlRlsTest` and `MemoReminderIT`: all green.
+  - After detekt's fixes, 2,609 tests over `com.memo.actions.*`, `com.memo.notification.*`, the leak suites, the matrix, endpoint, audit, architecture, modularity and contract tests: all green.
+  - ktlint, detekt and SpotBugs are clean.
+  - On the web: typecheck, lint, Prettier, `i18n:verify` (the Arabic core is unchanged at 13.5 KiB; the texts are in `notificationKinds` and `admin`) and the notification texts' tests pass.
+
+## 2026-11-22 — T6: follow-up memos
+- **Built:**
+  - **The memo module's published additions** (no dependency on actions):
+    - `MemoDrafts.create(fields, origin)`: the service behind `POST /memos`, in the caller's transaction, with the origin's line on the note sheet. `MemoDrafts.fillTemplate(memoId)` fills the template after the caller's commit, under the same condition as `POST /memos`. The memo's refusals come back as `MemoDraftRejectedException`.
+    - The `MemoOrigins` port, with `NoMemoOrigins` as the default. The memo view shows its labels as `followsUp`.
+    - `MemoBrief.status`, and `MemoReaders.statuses` for the verifier and secretaries.
+    - The "Raised from action" line on the note sheet, through E06 T4's system entry (a comment marked `RAISED_FROM_ACTION`, never corrected). No memo migration.
+  - **`actions/V3__memos.sql`:** `actions_memo`, insert only, RLS forced. It needs T4's `actions/V2` first, so T4 merges before T6.
+  - **Raising** (`POST /actions/{id}/memos`): by the owner or a contributor with `memo.create`, while the action is open. The draft is of the chosen type, at the action's level (a lower one needs the person's confirmation), with the action's title as the subject by default and the type's template filled. Its note sheet says "Raised from action BRC A1/2026 (Board Risk Committee)". The action lists it and the memo names the action.
+  - **Linking** (`POST /actions/{id}/memos/link`): a memo the person reads, by the owner, a contributor or a secretary not recused, until the action is verified. Once per memo and at most ten per action.
+  - **The memo's state on the action**, by the memo's rule: number, subject and status for those who read the memo; for anyone else only that there is a memo, with its status for the secretaries and the verifier.
+  - **A memo decided** (approved, rejected, withdrawn or cancelled): an entry MEMO_DECIDED on every action it follows up, and `ACTION_MEMO_DECIDED` in the app to the holder of an open action. The action does not change.
+  - **Audit:** `actions.memo.raised`, `.linked` and `.decided`, with ids and the outcome only. Matrix rows with recusal columns, and the leak-suite registry (both endpoints 404 to a recused person who is not involved).
+  - **Web:** the note sheet's label for a system line, and the notification text (en/ar), both outside core. The "Raise a memo" dialog and "Raised from action" on the memo page are T11's.
+- **Choices made while building** (design §1.11 "As built in T6"):
+  - **The note sheet line uses E06 T4's system entry** (merged meanwhile), not a note kind of its own. A first draft added `memo/V21` with a `SYSTEM` kind; merging master made it unnecessary.
+  - **The port answers a list for the signed-in reader** (`labels(memoId)`), not one label for a given viewer. That way it carries linked memos too.
+  - **A linked memo names its action only to those who see the action**; a raised one names it to all its readers, without a link, as its note sheet already does.
+  - Linking is allowed while the action is done and awaiting verification, so a secretary can add a memo before verifying. Raising is not.
+  - No If-Match on the two endpoints: the action's row does not change.
+- **Tests:** `FollowUpMemoIT`, which runs in the files context for the template fill, on direct actions issued through the services. It covers the acceptance criterion (the template filled, the note line never corrected, both directions, approved → entry and notice, the action still open), the outcome shown to the verifier (the chair, when the only secretary owns the action) but not to a member, rejected and withdrawn, the level confirmation, the memo's own 422, linking (once, readable only, not discarded, the ten-memo cap, shown only to action viewers), who may and when, the idempotent replay, and another tenant together with the app role's insert-only rights. Also `ActionAccessArchTest` (the new store and its readers), matrix rows and the leak-suite registry.
+- **Results (local, after merging `origin/phase4/e07-t3` and `master`, E06 T5 included):**
+  - Before the last merge: 2,919 tests in 139 classes green (10 skipped, none of them new). They covered `com.memo.actions.*`, `com.memo.memo.*` (create, templates, notes, final record and the rest, unchanged), `com.memo.meeting.*` (`PaperLeakIT`, `RecusalLeakIT` with the new recusal columns), `com.memo.notification.*`, `SeparationOfDutiesIT`, `ArchitectureRulesTest`, `ModularityTest`, `ModuleMetadataIT`, `AuditActionCoverageTest`, `AuthorizationMatrixTest`, `EndpointCoverageTest`, `OpenApiContractTest`, `JooqCodegenTest`, `MigrationDmlRlsTest` and `RlsMetaTest`.
+  - After it: the same suites without `com.memo.memo.*` and `com.memo.notification.*`, plus `com.memo.minutes.*`, all green.
+  - ktlint, detekt and SpotBugs are clean.
+  - Web: typecheck, lint, Prettier and `i18n:verify` pass; the Arabic core is 13.5 KiB, unchanged. The memo and notification tests are green.
+- **Merge order:** T4 (`actions/V2`) before T6 (`actions/V3`).
+- **After merging T4 (#227) from `master`:**
+  - Merged with T4's abilities, notification kinds, messages and matrix rows; `actions/V3` now follows master's `V2`.
+  - 2,762 tests in 77 classes ran: `com.memo.actions.*`, `com.memo.memo.*`, both leak suites, `ArchitectureRulesTest`, `ModularityTest`, `ModuleMetadataIT`, `AuditActionCoverageTest`, `AuthorizationMatrixTest`, `EndpointCoverageTest`, `OpenApiContractTest`, `MailTemplatesTest`, `JooqCodegenTest`, `MigrationDmlRlsTest` and `RlsMetaTest`.
+  - All green but `NumberingConcurrencyIT` (no free JDBC connection) and one `MemoPerformanceIT` budget (495 ms against 300). Both are load effects of the hour-long run on the dev machine, and both pass when run alone.
+  - ktlint, detekt and SpotBugs are clean; web typecheck, lint, Prettier and `i18n` pass.
+- **After merging T5 (#231) from `master`:**
+  - Both sides kept in `ActionAccessArchTest` (the digest store, closure and timers beside the memo links and readers), `ar.json` (in key order) and this log; everything generated was regenerated.
+  - 2,627 tests in 30 classes green: `com.memo.actions.*` with `FollowUpMemoIT`, both leak suites, `ArchitectureRulesTest`, `ModularityTest`, `ModuleMetadataIT`, `AuditActionCoverageTest`, `AuthorizationMatrixTest`, `EndpointCoverageTest`, `OpenApiContractTest`, `MailTemplatesTest`, `JooqCodegenTest`, `MigrationDmlRlsTest` and `RlsMetaTest`.
+  - ktlint, detekt and SpotBugs are clean. Web typecheck, lint, Prettier and `i18n` pass, and the notification, memo, memo-type and action tests pass. Two of them timed out while Gradle ran beside them, and passed when run again on their own.
+- **After merging T8 (#232) from `master`:**
+  - Both sides kept in `ActionAccessArchTest` (`ActionTrackerReads` beside `ActionMemoStore`), `PaperSurfaceRegistry` and this log.
+  - The same suites as after T5 are green (`BUILD SUCCESSFUL`); ktlint, detekt and SpotBugs are clean. Web typecheck, lint, Prettier and `i18n` pass. The `memo-types` and `memo-documents` tests timed out while Gradle ran beside them, and passed when run on their own.
+- **After merging E06 T6 (#229) from `master`:** only the generated client conflicted, and it was regenerated. 2,737 tests in 32 classes are green (the same suites as after T5). ktlint, detekt and SpotBugs are clean; the web checks and tests pass.
+- **After merging E06 T7 (#234) from `master`:** `PaperSurfaceRegistry`'s notes were merged by hand and the generated client was regenerated. 2,755 tests in 32 classes are green. ktlint, detekt and SpotBugs are clean. The web checks pass; one memo inbox test timed out under load and passed when run again on its own.
+- **After merging E08 T4 (#236) from `master`:** only the generated client conflicted, and it was regenerated. 2,773 tests in 32 classes are green; static analysis is clean; the web checks and tests pass.
+
+## 2026-11-22 — T8: the tracker and its export
+- **Built:**
+  - **`GET /forums/{fid}/actions`, the committee's tracker** (flow AN): its issued actions and its direct drafts (secretaries and `forums.manage`), by the one rule (`ActionAccess.seen`).
+    - Filters: status (any of several), colour, overdue, owner (a person, a position or the task's holder), due from and to, meeting, item, source and text. The text matches the title and the description by `websearch_to_tsquery` (English stems and `simple`) or the reference.
+    - Sorts by due date, latest update or reference, with keyset pages of 50. A cursor that is not one, or of another sort, is 422 `cursor INVALID`.
+    - **Totals per colour** (red, amber, green, to verify, closed, drafts) come from `RagRule.shows` in one aggregate on the same predicate. They take every filter but the colour ones, and `matching` counts the rows under all of them. So a list and its counts cannot disagree, and nothing the viewer may not see is counted.
+    - The answer carries the key's numbers from the committee type and what the viewer may do (raise, export).
+    - Who has a tracker: officers, members in office, `forum.read`, and anyone involved in one of its issued actions (their own rows). Everyone else gets 404.
+  - **`GET /forums/{fid}/actions/export`** for the secretaries, the chair, `forums.manage` and `forum.read`, as E04 T4's declarations export: one SXSSF sheet with its temporary data encrypted, string cells through `SheetCells`, at most 5,000 rows.
+    - The right and the filter are checked before `ACTION_EXPORT_PER_USER` (10 an hour) is counted.
+    - It is audited as `actions.tracker.exported` with the filter (the text as its hash), the sort, the count and whether the rows were cut.
+  - **E08's ask:** the published `ActionStats`, with `overdue` (by committee and owner, ageing bands 1–30, 31–90 and over 90 days, and the revised count) and `closedOnTime` (by the original and by the agreed date). Each is on the same rule in one query.
+  - `ActionSummary` gained the owner's confidence and the latest update.
+  - Matrix rows for both endpoints, with recusal columns: the tracker answers 200 to every recused viewer; the export is 403 to a recused member and 200 to a recused officer.
+  - **The leak suites:** the E07 placeholder is gone, replaced by the TRACKER surface.
+    - `RecusalActionsFixture.trackerProbe`: no row, count, filter result or workbook line of a recused item; d1 has their own action only.
+    - `PaperLeakIT`: rows and totals by the item rule; only `forum.read` exports, and its workbook holds no canary.
+- **Choices made while building** (design §1.14 "As built in T8"):
+  - **The tracker lists direct drafts, not a meeting's**: those stay on the meeting's page and its "Send the drafts".
+  - **`dueFrom`/`dueTo`, both included**, instead of the sketch's `dueAfter`/`dueBefore`. The text filter also finds a reference.
+  - **The totals ignore the colour filters**, so the acceptance criterion holds: filtered "Overdue", the rows are the 3 overdue actions, and the totals still read "Red 3, Amber 2, Green 7, To verify 2". `overdue` is the design's derived state (§1.4), so an action overridden to amber is not red but is still overdue.
+  - **`ActionStats` takes no viewer parameter**: it counts for the signed-in person, because `ActionAccess`'s viewer is built from the security context. E08 asked for `overdue(viewer, …)`; a caller can then never count for someone else.
+  - The reads are a new `ActionTrackerReads`, which `ActionAccessArchTest` now allows beside `ActionAccess`. Every query in it is on `ActionAccess.seen`.
+  - **No index and no migration:** `EXPLAIN` of the page and the totals, with and without text, over 3,000 other actions of the tenant, uses `actions_item_forum_idx` (`ActionTrackerIT`).
+- **Tests:**
+  - `ActionTrackerIT`: the acceptance criterion; each colour's rows equal to its total; an override; the recused director's rows and totals; keyset pages in every sort; bad cursors; every filter and its checks; drafts; who has a tracker; `ActionStats`; and the plan check.
+  - `TrackerExportIT`: the workbook in the screen's order; the `=` title written `'=…`; the audit with the count and the text's hash; 403 and 404; ten an hour, with a refused request spending nothing.
+  - The leak suites' TRACKER probes and the matrix rows.
+- **Results (local):**
+  - Before merging `master`: 2,584 tests over `com.memo.actions.*`, `PaperLeakIT`, `RecusalLeakIT`, `ArchitectureRulesTest`, `ModularityTest`, `ModuleMetadataIT`, `AuditActionCoverageTest`, `AuthorizationMatrixTest`, `EndpointCoverageTest`, `OpenApiContractTest` and the rate-limit tests: all green.
+  - After merging `master` (#222 and #227 merged; a fast-forward) and formatting: `ActionTrackerIT`, `TrackerExportIT`, `ActionAccessArchTest`, both leak suites, the matrix (2,496 cases), `EndpointCoverageTest`, `OpenApiContractTest`, `ArchitectureRulesTest`, `ModularityTest` and `AuditActionCoverageTest` were run again: all green.
+  - After merging `master` again (T5, #231): both sides kept in `ActionAccessArchTest` (the digest's store and the tracker's reads), `p4-e07-actions.yaml` and the docs; the contract, the web client and the module metadata regenerated, not merged by hand. Run again: all of `com.memo.actions.*` (T5's suites included), both leak suites, the matrix, `EndpointCoverageTest`, `OpenApiContractTest`, `ArchitectureRulesTest`, `ModularityTest`, `ModuleMetadataIT`, `AuditActionCoverageTest`, ktlint, detekt and SpotBugs; web typecheck and lint. All green (2,609 tests).
+  - ktlint, detekt and SpotBugs are clean.
+  - Web: typecheck, lint and Prettier on the generated client pass.
+- **Left for later tasks:** T9 measures the tracker (with and without text) and the export at the design's volumes. T10 builds the screen on `ForumActionsResponse`. E08 T4 reads `ActionStats`.
+
+## 2026-11-22 — T7: the action taken report under matters arising
+- **Built:**
+  - **`actions/V4__reports.sql`:** `actions_report`, `actions_report_row`, `actions_report_hold` and `actions_update_ask`, all insert only. **T6 (#230) holds `actions/V3`, so T6 merges before T7** (Flyway applies V3 before V4).
+  - **The report** (`ActionReports`), built in the publishing transaction of every revision with a MATTERS_ARISING item, once per revision and frozen: (1) proposed to close, (2) overdue, (3) open by due date, (4) closed and (5) cancelled since the previous meeting's start, (6) corrections to earlier minutes (empty until E06 T8). At most 500 rows shown; the latest-due open actions are left out first and counted. Audited `actions.report.built` with the rows per section and the content's SHA-256.
+  - **Held back** (`POST /actions/{id}/report-hold`): a secretary or `forums.manage` not recused, with a reason, for the next meeting (or one named still to come); absent from that meeting's later reports, counted for officers. Timeline `HELD_BACK`; audit `actions.report.held` (the reason's hash).
+  - **Reading** (`GET /meetings/{id}/action-report`, `?revision=`, and `…/pdf`): officers, members today and `forum.read` holders who see the MATTERS_ARISING item's line; 404 to guests, attendees, outsiders and former members. Each reader's rows and counts by `ActionAccess.reportRows` (the one rule on the row's copied columns, or involvement). The PDF through `ReportPages`, on demand. Every open audited `actions.report.opened` (SCREEN or PDF).
+  - **The item link:** through E06 T6's `ItemLinks` port (#229). T7 carried the port word for word while #229 was open and dropped its copy when #229 merged; `ActionReportLinks` links the MATTERS_ARISING item to the report with the reader's counts.
+  - **Section 6** through the `ReportCorrections` port (empty while no module provides it; E06 T8's `MinutesCorrections.since` is to back it).
+  - **Update requests** (`ActionUpdateRequests`): the `actions-daily` task's part (b) on the day's first run, from `updateRequestWorkingDays` before the next meeting's agenda deadline (`AgendaDeadlines.of`, published by meeting) to the deadline, once per meeting and action; "Ask owners for an update" (`POST /forums/{fid}/actions/ask-for-updates`), at once, once a day per committee (409 `ALREADY_ASKED`), for the actions the asker sees by the rule. `ACTION_UPDATE_REQUESTED` in the app and by email (en/ar), the reference and dates only. Audit `actions.update_requests.sent`.
+  - Matrix rows in `p4-e07-actions.yaml`; leak suites: the ACTION_REPORT surface (screen and PDF text) in `RecusalLeakIT` (`RecusalActionsFixture.actionReportProbe`) and `PaperLeakIT`, report-hold with recusal columns, ask-for-updates as an officer probe. The E07 tracker placeholder now watches `/forums/{forumId}/actions/export` only (ask-for-updates sits under the old prefix).
+- **Choices made while building** (design §1.12 "As built in T7"):
+  - The report is built for an empty committee too: the frozen record says nothing was open.
+  - Held-back and left-out actions are stored as rows without a snapshot, so their counts follow the same rule as the rows and reveal nothing to a recused reader.
+  - With no previous meeting, every closed or cancelled action is listed (sections 4 and 5).
+  - The daily window runs from the request day to the deadline, so a missed run catches up; the button asks whatever was asked before.
+  - **Not built here:** follow-up memos in the snapshot (T6's `actions_memo`; joined when T6 and T7 meet), and the adapter from E06 T8's `MinutesCorrections` to `ReportCorrections`.
+- **Tests:** `ActionReportIT` (T7's acceptance criteria: the sections in order with 2 to close, 3 overdue, 9 open, 4 closed and 1 cancelled since the last meeting; the item's link; a later revision's own report with the first unchanged; none without a MATTERS_ARISING item; held back and counted for officers only; a recused member's rows, PDF and link without the item's; who reads it; the 500-row cap), `UpdateRequestsIT` (asked within the window before the deadline, once per meeting, only those with no update since the last meeting, by email without the title; the button once a day, a recused secretary's without the item's), `ActionsCrossTenantIT` (the report tables), the leak suites (ACTION_REPORT in `RecusalLeakIT` and `PaperLeakIT`, screen and PDF text), `ActionAccessArchTest`, the matrix, `MailTemplatesTest`; the web notification texts' tests.
+- **Results (local, after merging `master` with T5, T8 and E06 T6):** 3,226 tests over `com.memo.actions.*`, `com.memo.meeting.*` (both leak suites), `com.memo.minutes.*`, `ReportPagesTest`, `ArchitectureRulesTest`, `ModularityTest`, `ModuleMetadataIT`, `AuditActionCoverageTest`, `AuthorizationMatrixTest`, `EndpointCoverageTest`, `OpenApiContractTest`, `MailTemplatesTest`, `JooqCodegenTest`, `MigrationDmlRlsTest` and `RlsMetaTest`: all green (10 volume tests skipped as usual). An earlier run's one `RecusalMailIT` failure was a Mailpit read timeout under load; it passed in the final run. ktlint, detekt and SpotBugs are clean. On the web: typecheck, lint, Prettier, `i18n:verify` (the Arabic core unchanged; the texts in `notificationKinds` and `mail.template`) and the notification texts' tests pass.
+- **After review (2026-11-23):**
+  - **A date-boundary defect in the test, not the report.** `ActionReportIT` set due dates with the database's `current_date`, which follows the session's zone. pgjdbc sends the JVM's default zone, Asia/Dhaka on the dev machine, while a test tenant without `default.timezone` has UTC's day. From 18:00 to 24:00 UTC the database was a day ahead, so "due yesterday" was the tenant's today and an overdue action counted as open. The report code only ever uses the tenant's day (`OrgDirectory.today()`); no `current_date`, zone-less `LocalDate.now()` or UTC date is in the report, its sections, the candidates or the rule's conditions. The test now gives the tenant its meetings' zone (Asia/Dhaka, as #247 does for analytics) and passes dates computed from the tenant's today.
+  - The sections moved into `ReportSections.of(rows, today)`, with overdue as the colour rule's own past-due test. `ReportSectionsDayBoundaryTest` pins the clock at 23:30 and 00:30 in Dhaka, at 18:30 and 23:30 UTC, and for a tenant without a zone.
+  - **Section 6 is wired:** E06 T8's `MinutesCorrections` is on master, and `ActionReportCorrections` provides `ReportCorrections` from it.
+
+## 2026-11-22 — T11: the web, the owner's and members' side (flows AK, AL, AO, AP, AR)
+- **Built** (`web/src/features/actions/`; no backend change):
+  - **"My actions" in the inbox** (flow AK): a tab beside My tasks, "My actions (5)" (to do and to verify), with To do, To verify and I'm involved, each counted by the server's own predicate. Rows come in the server's order (by due date, so the overdue first). Each row shows its colour as a word with an icon, the reference and title, the committee, and the due date with where it started ("due Nov 28, 2026 (originally Nov 14, 2026, revised once)"). The key is below the list. Each list has its own empty state. The address keeps the list (`/inbox?tab=actions&list=verify`); `/inbox?tab=actions` is the digest's link (T5).
+  - **The action page** `/actions/{id}` (flow AL), which every in-app item already links to (T4–T7): the reference and committee, the colour in words with who set it by hand, the owner ("Head of Treasury (A. Karim)", "…, acting for …"), the people also involved, the due date with its original date and revisions, a pending request ("New date requested: …; until it is agreed the action stays due …"), the source, what the committee asked and where the action stands. The buttons are exactly those the server's `can` grants: "Post an update" ("What has happened?", "How is it going?" for the owner, files), "I have started", "Ask for a new date" (or "Change the date" under OWNER_WITH_REASON), "Raise a memo", "Link an existing memo", "Mark as done" ("What was done", evidence) and "Verify" (close, or send back with a remark). Then the follow-up memos, and the timeline (`GET /actions/{id}/entries`) in words with its evidence files.
+  - **Follow-up memos** (flow AP): "Raise a memo from BRC A9/2026" uses the memo's own type chooser (`MemoTypeChooser`), the action's title as the subject and the action's level ("Confidential (from the action) [Change]"). A lower level needs a ticked confirmation (`confirmLowerLevel`). The new draft memo opens next. "Link an existing memo" searches the memos the person can read (the search suggestions, which apply the memo's read rule), with a 44 px "Link" per result. On the memo page, "Raised from action BRC A9/2026 (Board Risk Committee)" (`followsUp`, T6) links to the action only when the server gives its id. A memo the viewer cannot read shows as "A follow-up memo (you do not have access)". Once a follow-up memo is approved, the owner is told they can mark the action as done.
+  - **The action taken report** (flow AO): on the next meeting's agenda, the "Matters arising" item shows "Action taken report (as published on 28 November)", the reader's counts in their language ("2 proposed to close · 3 overdue · 9 open · 4 closed since the last meeting") and "Open the report". The report page `/meetings/{id}/action-report` shows sections 1–6 in order, each reader's rows (reference linking to the action, title, colour in words, owner and holder, due date or when it was done, closed or cancelled with "risk accepted", the latest update), "and n more open actions" and, for officers, the held-back line. A chooser opens an earlier agenda revision's report, which never changes. "Print" opens the reader's rows as the server's PDF.
+  - **Flow AR:** the notification texts and their links were built in T4–T7. This task makes both links work: `/actions/{id}` and `/inbox?tab=actions`.
+  - **Strings:** en and real Arabic, in two new catalogue parts. `actions` (279 messages; Arabic 5.4 KiB gzip) loads with `/inbox`, `/actions` and `/meetings/$/action-report`. `actionLinks` (12 messages) loads with `/meetings` and `/memos`, so the meeting and memo pages do not load all of `actions`. The Arabic core is unchanged at 13.6 KiB.
+  - **Shared files, kept small:** the route tree (two routes), the inbox's tab and parameters, one line each on `MemoPage` (the origins) and `AgendaView` (the report link on a MATTERS_ARISING item), the catalogue registration, and a default "no actions" mock in `test/msw.ts`. The meeting tests that list the parts of `/meetings/m1` exactly now include `actionLinks`.
+- **Decisions under the delegated gate:**
+  - **A person with no actions sees no new tab** (principle 6, "a director with no actions sees nothing new"). The tab appears once they have one, or when the tab is opened by its address. The count on the tab is what waits for them (to do and to verify), not the actions they help with.
+  - **The lists are toggle buttons** (`aria-pressed`) inside the inbox's tab panel, not a second tab list.
+  - **The action page offers the owner's, contributor's and verifier's actions only.** The officer's actions (edit, owner, override, agree a date, cancel, reopen, on-behalf updates, hold back) are T10's (flows AM and AN). "Verify" is here because the To verify list opens this page; T10 adds closing at the meeting.
+  - **After each change**, the page says what happened in a live region (`role=status`) and focus moves there. A dialog's field problem goes to its field, which takes focus. A refusal is shown in words above the dialog's buttons (`role=alert`). A lost race (412 or `WRONG_STATE`) reloads the action. Every change sends the action's version as `If-Match` and one idempotency key per dialog.
+  - **The colour is never alone:** a word, an icon (▲ ● ✓ ◐ ⨯) and the token colour, and the key on every list and on the report.
+  - **The agenda's counts are read back from the link's fixed English words** (`ReportWords.summary`, the reader's own counts) and shown in the reader's language. Any other label is shown as it is. A structured counts field on `ItemLink` would be cleaner. The meeting module's `ItemLink` is also being changed by E06 T11 (#243), so T11 did not touch it.
+- **Deviations from the drawings:**
+  - **"Required by this committee" before marking as done:** `ActionResponse` does not carry the committee type's `evidenceRequired`. The page shows the server's 422 `EVIDENCE_REQUIRED` at the evidence field instead.
+  - **The key's numbers** ("due within 10 working days"): `/me/actions` and the report do not carry the type's `amberWorkingDays`, so the key reads "Due soon, at risk, or no recent update". `RagKey` takes the number when an answer gives it (the tracker's does, for T10).
+  - **"Overdue by 3 working days"** in the page's header: not in the API. The page says "Overdue" with the due date.
+  - **The report's rows show no follow-up memos** ("Memo MEMO/2026/0412 approved"): T7's snapshot has none yet (design §1.12 "As built in T7").
+- **Tests:**
+  - `actions.test.tsx` (30 tests):
+    - My actions: the tab beside My tasks with its counts, the rows' words and dates, the list in the address, the empty states, no tab for a person with no actions, and the parts per path.
+    - The owner's page: its facts, buttons and timeline.
+    - Posting an update: the required field with focus; "How is it going?"; a file with purpose `action.evidence` and the action as owner; the live region with focus; `If-Match` and the key.
+    - Asking for a new date: 409 `PENDING_REQUEST` in words, then success, with the same key on retry.
+    - Mark as done: 422 `EVIDENCE_REQUIRED` at the field, then done with evidence.
+    - 403 `NOT_HOLDER` and 409 `WRONG_STATE` (which reloads the action).
+    - A contributor (no confidence, no Mark as done), a member (nothing to do), the recused owner (ADR-0062: the item's number only, no link, why), 404 as "not there", and the verifier's send-back needing a remark.
+    - Raising a memo (the type chooser, the title, a lower level only when confirmed, then the new memo), linking one found by search (`ALREADY_LINKED` in words), and unreadable and approved memos.
+    - Arabic right to left with axe on the action page and on My actions.
+    - Every refusal code of design §3 in words, and the field problems.
+  - `report.test.tsx` (9 tests): the report's sections in order, its rows, held back, more and Print; an earlier revision by its address; 404; Arabic with axe; the Matters arising link with its counts in words, and none for a reader the report is not for; reading the counts back; "Raised from action" linked or in words on the memo page.
+  - axe runs in the main paths of both files.
+  - The upload control is mocked in these tests: jsdom's fetch cannot send a file to a relative address.
+  - **Playwright:** `e2e/smoke/committee-actions.spec.ts`. The secretary raises and issues a direct BRC action for Demo Director through the API. The director finds it under My actions, posts an update "At risk", and reads it on the timeline. Focus and axe are checked on each page. It needs the stack, so it was not run locally; CI runs it.
+- **Results (local, after merging T6 #230 and `master`):**
+  - `pnpm typecheck`, `lint`, `format:check`, `i18n` (verify and sizes) and `build` pass.
+  - `pnpm test`: 496 of 499 green on the first run. The three that failed (`forum-types`, `meetings`, `doa`) waited past their timeouts while 75 files ran at once; run again on their own, all 29 of their tests pass.
+  - The backend was not changed. The contract and the client were regenerated after the merges, and were unchanged.
+
+## 2026-11-23 — T10: the web, the secretary's side (flows AJ, AM, AN, AQ)
+- **Built** (`web/src/features/actions/officer/`, `web/src/features/forum-types/ActionsTab.tsx`; no backend change):
+  - **Raising from the decision panel** (flow AJ1): under each item, "Actions from this item (1 draft)" lists the item's actions: the colour or "Draft" in words, the reference, what is to be done, the owner and the date. A draft has "Edit", a sent action "Open". "Add an action" raises from the decision when there is one, else from the item. Each condition of a decision has "Make this an action", which opens the form with the condition as the title and as what the owner is told. Shown while the meeting runs, is held or has its minutes approved, to its secretaries and `forums.manage` (`canManage`), never on an item they declared an interest in.
+  - **The action form** (flow AJ2), a modal dialog:
+    - what is to be done, details, and what the owner is told ("They will not see the item's papers or the discussion"); the source note for a direct action;
+    - the owner: "A person" or "A position", then the directory's picker; a position shows who holds it now;
+    - up to five people also involved, each with "Remove {name}", announced as they come and go;
+    - the due date: "By the next meeting (date)" when one is planned, else "On a date" with "In two weeks", "In a month" and "In three months";
+    - priority and level.
+    - "Save as draft". Once the meeting is held (and always for a direct action) also "Save and send to the owner", which raises and then issues, with its own key and If-Match. A refused send leaves the saved draft and keeps the form open on it, with the field's problem and "Saved as a draft, but not sent: …".
+    - Editing a sent action changes only what may change, with a reason.
+    - The server's warnings (`OWNER_RECUSED`, `NOT_CLEARED`) are said in words with the person's name, in the form and on the action page.
+  - **The meeting page** (flow AJ3), for the officers from the start of the meeting: "Actions from this meeting" with "n actions sent to their owners" and "n draft actions not sent", every action of the meeting with its source, and "Add an action for the meeting". After the meeting is held, "Send the n drafts to their owners" gives the results per draft in words ("1 sent. 1 draft was not sent: …: Choose who owns the action.").
+  - **"Mark as held"** (E03's End dialog, also from the committee page's menu) gains "Send the n draft actions to their owners now", ticked by default. The drafts go once the meeting is held, and the toast says how many were sent, or that some were not.
+  - **The officers' buttons on the action page** (flow AN), each only when the server's `can` allows it:
+    - "Send to the owner", "Edit", "Discard the draft";
+    - "Answer the date request" (agree or decline, with a note);
+    - "Record an update for the owner" (how they heard, how it is going);
+    - "Change the owner" (a person or a position, with a reason);
+    - "Set the colour" (red, amber or green, a reason, until a date) and "Take away the colour set by hand";
+    - "Keep out of the next report";
+    - "Cancel the action": no longer needed, replaced by another action of the committee, a duplicate, or risk accepted by the chair (recorded for the chair, with how they said so, when the viewer is not the chair);
+    - "Reopen".
+    - T11's "Change the date" serves the secretary too, with the officer's sentence. A recused officer gets none of them: the server's `can` is false (ADR-0062).
+  - **Verification** (flow AM1): T11's Verify dialog now shows who marked the action done and when, what they wrote, the evidence files and the follow-up memos with their status, before "Close" or "Send back".
+  - **Closing at the meeting** (flow AM2): on the action taken report of a meeting that runs, is held or has its minutes approved, its officers tick the actions proposed to close and press "Close the actions the committee agreed (n)", with an optional remark (the server's default names the meeting and item). The results come back per action in words, for example "you are its owner or involved in it, so another officer closes it" for `NOT_VERIFIER`.
+  - **The committee's tracker** (flow AN): a new "Actions" tab on the committee page (`?tab=actions`) for its officers, members, `forum.read` and `forums.manage`.
+    - "New action" (a direct draft) and "Export" when the server's `can` allows them; "Ask owners for an update".
+    - Filters: status (open by default), colour (overdue, red, amber, green, to verify), owner (a person or a position), meeting, words, and the sort.
+    - The totals per colour in words with their icons, each a toggle for its colour.
+    - The rows in one table, which becomes a card per action on a phone with the status first; "Show more".
+    - The key, with this committee type's numbers (amber and "no recent update").
+    - Members get the rows without the buttons. Someone without a tracker (404) is told there is nothing for them.
+  - **The committee type's Actions tab** (flow AQ): amber within n working days; the "no recent update" rule (a tick, 0 when off); who agrees a new date; who verifies; evidence on "Mark as done"; the default due date; asking owners for an update before the papers (a tick, 0 when off); and the workflow (the definitions bound to action items, with "Open in the builder").
+    - "Start from an example" copies a preset's actions settings into the draft.
+    - It is edited on a draft and read-only in review and once published, so a second administrator reviews it like the rest of the type. T2's changes view words it.
+  - **Strings:** en and real Arabic in two new catalogue parts.
+    - `actionsOfficer` (Arabic 5.6 KiB gzip) loads with `/meetings`, `/committees` and `/actions`.
+    - `forumActions` (1.1 KiB) loads with `/admin/committee-types`.
+    - The `actions` part now also loads with `/meetings` and `/committees`, whose lists and tracker use its words (colours, statuses, owners, dates).
+    - The Arabic core is unchanged at 13.6 KiB.
+  - **Shared files, kept small:**
+    - `DecisionText` takes an optional `conditionAction`; `DecisionsPanel` renders the item's actions; `MeetingPage` the meeting's.
+    - `MeetingDialogs`' End step has the drafts line; `useChange` also takes the toast text as a function.
+    - `ForumPage` and `forum-tabs` have the new tab; `ForumTypePage` the Actions tab.
+    - T11's `ActionPage`, `ActionDialogs` and `ActionReportPage` have the officer parts.
+    - `test/msw.ts` has a default "no actions" answer for a meeting.
+    - The meeting tests that list the parts of `/meetings/m1` exactly now include `actions` and `actionsOfficer`.
+- **Decisions under the delegated gate:**
+  - **The tracker is a tab of the committee page,** like the resolution register, not a page of its own.
+  - **After each change** the list or page says what happened in a live region (`role=status`), and focus moves there. A dialog's field problem goes to its field, which takes focus. A refusal is said above the dialog's buttons (`role=alert`). A lost race reloads the action. Each dialog has one idempotency key, so a retry acts once; sending after saving uses a key of its own.
+  - **The colour is never alone:** the badge's word and icon on every row, the totals in words with their icons, and the key under the tracker.
+  - **"Keep out of the next report"** is offered to whoever may edit a sent open action (`can.edit`: the secretaries and `forums.manage` not recused, the same people the server lets hold back), because `ActionAbilities` has no flag of its own. "Ask owners for an update" goes to those who may raise on the tracker (`can.raise`: the same people). The server decides, and its refusals come back in words.
+  - **Closing at the meeting** is offered to the report's officers (the report gives `heldBack` to officers only). The server verifies each action and says which ones the viewer may not close.
+  - **The level** offers the source's level by default when raising, since the client does not know the item's level, and only the action's level or higher when editing. A lower one is the server's 422 `CLASSIFICATION`, in words.
+- **Deviations from the drawings:**
+  - **The committee type's default due date is not a quick pick.** `defaultDue` WORKING_DAYS needs the business calendar, which the client does not have. The server stores and checks the policy but does not apply it: no endpoint suggests a date, and issuing needs one. The form offers the next meeting and three calendar quick picks instead. A suggested date on the meeting's or the committee's action answer would let a later task add it.
+  - **"Now held by S. Chowdhury"** reads the directory's line for the position ("Credit Risk · S. Chowdhury").
+  - **The due date is a date field,** as on T11's dialogs, so a typed date follows the browser's form rather than the tenant's. `DUE_IN_PAST` says "Please enter a date on or after today, for example 12/03/2027".
+  - **Warnings come after saving:** the server works them out when the draft is saved. So the form shows them when the draft is opened again, and the action page shows them to the secretaries.
+  - **Closing at the meeting is on the report page,** which the Matters arising item links to, not on the agenda item itself.
+- **Tests** (`officer.test.tsx`, 23 tests, vitest and Testing Library, with axe in the main paths):
+  - **Flow AJ:**
+    - A condition made an action: prefilled, a position owner with its holder, due by the next meeting, sent at once with If-Match and its own key, the result announced with focus, 44 px buttons.
+    - During the meeting only "Save as draft": the title asked for at its field, `DUE_IN_PAST` and 403 `RECUSED` in words with one key for every try, and an edited draft's `OWNER_RECUSED` warning by name.
+    - The meeting's drafts sent, one not sent and why.
+    - "Mark as held" with the drafts line ticked, ending then issuing.
+    - A recused secretary with no buttons on their item (ADR-0062); a member with no officer lists.
+  - **Flow AN:**
+    - The officer buttons exactly as `can` allows.
+    - Changing the owner: missing fields, the picker, If-Match.
+    - Cancelling with the risk accepted, recorded for the chair (`how` required), then Reopen offered.
+    - Setting the colour, 409 `NO_MEETING` on holding back, and agreeing a date request.
+    - An update recorded for the owner.
+    - A recused secretary or a member with no officer buttons.
+    - The tracker's rows, colours in words, totals as toggles and the key's numbers, with the filters sent to the server.
+    - Asking twice (409 `ALREADY_ASKED`) and an export over the limit (429), in words.
+    - "New action" from the tracker with a source note, a quick-pick date and a person involved.
+    - Members without the buttons, and 404 as "nothing for you".
+    - Arabic, right to left, with axe.
+  - **Flow AM:** the verifier's dialog with what was done, the evidence and the memo; closing the actions the committee agreed, with one refused as `NOT_VERIFIER` and an empty choice refused at the first box; not offered to members.
+  - **Flow AQ:** a draft's rules changed, a range problem at its field, a preset copied, the changes view, the save with If-Match and the actions body. Maker-checker: the version in review is read-only for the approver, with Approve and no preset.
+  - The catalogue parts per path, and every officer refusal and field problem of design §3 in words.
+  - **Playwright:** a second test in `e2e/smoke/committee-actions.spec.ts`. The company secretary raises a direct BRC action for Demo Director from the tracker's "New action" and sends it. It is on the tracker with its colour in words, and its page has the officers' buttons. axe runs on both pages. It needs the stack, so it was not run locally; CI runs it.
+- **Results (local, after merging #244 and `master`):**
+  - `pnpm typecheck`, `lint`, `format:check`, `i18n` (verify and sizes) and `build` pass.
+  - `pnpm test`: 541 of 541 green in one run of 78 files.
+  - The backend was not changed. The contract and the client were regenerated after the merges.
+
+## 2026-11-22 — T9: volumes, plans and performance budgets
+- **Built:**
+  - **`ActionsVolume`** (test side), written over `MeetingVolume` at `ACTIONS_VOLUME` meetings (3,600 at the design's volume) in a tenant of its own, as the schema owner, one stage at a time: each stage commits and analyses what it wrote before the next joins or checks keys against it (the lesson of #225); then everything is vacuumed. `MeetingVolume` gained an opt-in "Matters arising" item on every agenda (MeetingVolumeIT and InvitationVolumeIT leave it off).
+    - 29,162 actions (9 per held meeting: seven from items of "For decision", "Consent items" and "In camera" with their columns copied, one from the meeting, one direct; about 970 per committee), one in ten owned through a position, 16,226 contributors.
+    - 3,414 open, each with a running workflow copied from two actions issued through the services (the owner's step; verification by the secretaries), ids renewed and due times and timers moved with the action's date. The director holds 202 open actions (a quarter through their position) and contributes to 50; the secretary has 386 to verify.
+    - 154,522 timeline entries, 3,451 date requests, 30,120 digest keys of the last 60 days, and 22,541 action notices of 5,000 people for the next digest.
+    - 3,240 action taken reports with 219,240 rows; the focal meeting's report is built at 284 rows with 2 held back.
+    - 988 follow-up memo links (`actions_memo`; T6, #230, merged into the base before the last run), the memos themselves not written.
+  - **`ActionsVolumeIT`** (gated on `ACTIONS_VOLUME`; weekly in `load`, job `actions-volume`): every §8 budget through the services the endpoints and the job call, with 2x headroom; p95s by `Latency` (#241: the best of three rounds of 20 calls). Writes and the report build run rolled back, so each call makes the same change; the daily task once a round, rolled back. Every statement of "My actions" (each tab with its counts), the tracker (all, overdue, with text, by a secretary and a member) and its export, an action with its timeline, the report (built, read, PDF) and the daily task (each kind of statement once) is `EXPLAIN ANALYZE`d: no sequential scan of an action table (nor of the meeting volume's large tables).
+  - `MeetingVolumeSupport` (shared): the meeting count can come from the subclass's variable; the plan check is its own function; measured reads use `Latency`.
+- **What the plans and budgets found, and the fixes:**
+  - The daily task scanned `actions_item` twice (the safety net's open actions; the committees with actions under way) and `actions_digest` once (each person's last digest), and took 40 s at a fifth of the volume: about 17,000 statements a run in the safety net alone (`viewOf` and `dueOf` per open action).
+  - **`actions/V5__daily_indexes.sql`** (V3 is #230 and V4 #238, so V5): `actions_item_open_idx (tenant_id, created_at, id) INCLUDE (forum_id, status, reference) WHERE status IN (OPEN, IN_PROGRESS, DONE_PENDING)` and `actions_digest_day_idx (tenant_id, day, user_id)`. Expand only.
+  - **The safety net** reads the open actions 500 at a time by keyset (`ActionStore.openAfter`) and each batch's workflows in one query through the new published **`WorkflowRuns.of`** (each subject's newest run, its status and its current step's due time); only the actions out of step are then read and locked one by one, as before.
+  - **The digest** reads a person's last digest within the 14-day lookback only (an earlier one changes nothing), writes the digest keys 1,000 a statement (`ActionDigestStore.recordAll`), reads the recipients 1,000 a query (`RecipientLookup.recipients`, a default method; `identity` answers it in one query per 1,000), and the organisation once a run.
+  - The run went from 31,900 statements to 16,900; what remains per person is the notification module's preference read and the outbox insert.
+- **Measured at 3,600 meetings** (dev machine: Windows, PostgreSQL in Docker, shared with other sessions' containers; p95, the best of three rounds; budget in brackets; two quiet runs, the second after the last refactor, as "first / second"):
+  - "My actions": to do (director, 202) 36 / 41 ms, contributing (50) 38 / 44 ms, to verify (secretary, 386) 40 / 46 ms [150].
+  - Tracker of the first committee (974 actions): secretary 49 / 62 ms, member 41 / 47 ms, overdue 44 / 60 ms [200]; with text 101 / 112 ms and 94 / 136 ms [300]; export with the workbook 123 / 159 ms [3,000].
+  - An action with its 100-entry timeline: 68 / 79 ms [120].
+  - Report: build (284 rows) 91 / 106 ms [400]; read by a member 88 / 114 ms and by the secretary 96 / 92 ms [150]; PDF 1,901 / 1,153 ms [2,000].
+  - **Daily task** (5,000 digests, 3,414 open actions checked, about 660 owners asked for updates, 16,900 statements): 27.6 / 31.9 s [30 s], at the budget on this machine and well inside the CI limit (60 s); what remains is a round trip per person in the notification module (the preference read and the outbox insert), which the Linux runner's local database makes cheaper.
+  - Writes: raise a draft 45 / 41 ms [150]; issue one 127 / 115 ms [300]; post an update 32 / 30 ms, mark as done 130 / 99 ms, verify 86 / 65 ms [250]; issue a meeting's 30 drafts 3.6 / 2.8 s [3 s] (72 statements an issue: the workflow start, its timers, the notice, the audit).
+  - Under load from other sessions the same machine measured the daily task at 60–160 s and the PDF at up to 7 s in earlier runs; the numbers above are from a quiet run, as are the CI runner's.
+- **Tests:**
+  - `ActionsVolumeIT` at 3,600 meetings: green (7 tests). `MeetingVolumeIT` at 3,600 after the shared-support change: green. (At 1,800 its agenda draft's plan scans the small attendee table and the forum list has fewer than a page, as before this task; it is meant for 3,600.) `MeetingVolumeIT` and `ActionsVolumeIT` cannot run in one database: the meeting volume's ids are global keys; they run in separate `load` jobs.
+  - After merging `master` (E08 T2 and T4, #241): 493 tests over `com.memo.actions.*` (`ActionsDigestIT` and the safety net's cases included), `com.memo.workflow.*`, `com.memo.identity.*`, `com.memo.notification.*`, `com.memo.analytics.*`, `PaperLeakIT`, `RecusalLeakIT`, `ArchitectureRulesTest`, `ModularityTest`, `ModuleMetadataIT`, `JooqCodegenTest`, `OpenApiContractTest`, `RlsMetaTest`, `MigrationDmlRlsTest` and `AuditActionCoverageTest`: all green (8 volume tests skipped), but `MeetingVolumeIT` run at 600 meetings in the same run, below its page of 50 (run again at 3,600 above).
+  - After detekt's findings (the batch read moved to its own published `WorkflowRuns`, the recipients query into `identity`'s `AccountRecipients`, the safety net's loop split, the generator's stages split): ktlint, detekt and SpotBugs clean; 487 tests over the same packages and suites run again, green but two known, unrelated failures: `DefinitionSimulationIT`'s rate-limit timing (the flake T1 reported; green when run again) and three `AnalyticsIT` tests (E08 T4), which fail the same way when run alone between 18:00 and 24:00 UTC (the day in Dhaka is ahead of the day the period ends on); this task touches no analytics, meeting or attendance code. `ActionsVolumeIT` at 3,600 run again: green (the second numbers above).
+  - **After merging the updated T7 branch (with T6, #230) and `master` (E06 T8, E08 T3):** the volume adds 988 follow-up memo links. `ActionsVolumeIT` at 3,600: green, with every p95 within its CI limit (daily task 30.6 s, a meeting's 30 drafts 4.0 s on this machine; the rest as above). 469 tests over `com.memo.actions.*`, `com.memo.workflow.*`, `com.memo.identity.*`, `com.memo.notification.*`, both leak suites, the architecture, modularity, metadata, contract, jOOQ, RLS and audit-coverage tests: green but `DefinitionSimulationIT`'s known timing flake and `ActionReportIT`'s first test, which fails the same way without this task's changes while the day in Dhaka (the test database's) is ahead of the tenant's UTC day (18:00–24:00 UTC: an overdue row dated `current_date - 1` reads as open); it is T7's test and is reported with this PR. ktlint, detekt and SpotBugs clean.
+## 2026-11-23 — Follow-up: the API gaps T7, T10 and T11 worked around
+- **Why:** T7 left follow-up memos out of the report, and T10 and T11 worked around fields the API did not give (their "Deviations from the drawings"). This closes them, backend and web together, on top of T10 (#250), which carries T11 (#245), T7 (#238) and E06 T10 (#244).
+- **Built** (design §1.12 and §1.13 "As built in the E07 follow-up"):
+  1. **The report link's counts.** `ItemLink.counts` (meeting module, additive and separate from E06 T11's `meetingLabel`/`meetingStartsAt` in #243, so that merge stays trivial): the reader's own counts per section. The web words them in the reader's language. `reportCounts`, which read the counts back from the English `ReportWords.summary`, is gone.
+  2. **`evidenceRequired`** on `ActionResponse` (the type's policy today). "Mark as done" says "Evidence is required by this committee: attach at least one file." and asks for a file at the field before sending.
+  3. **`amberWorkingDays`** (and `staleWorkingDays`): `MyActionsResponse.keys`, one per committee of the page's rows, and `ActionReportResponse.key`. The key states the number on the report, and on My actions when every committee listed agrees; otherwise it is said in words.
+  4. **Overdue by n working days:** `ActionResponse.overdueWorkingDays`, on the tenant's business calendar (`WorkingDays.since` from the due date; the colour rule's past-due test, so an override does not hide it). The page says "Overdue by 3 working days", and only "Overdue" when no working day has passed yet.
+  5. **`defaultDue` applied:** `GET /forums/{fid}/actions/suggested-due` (`ActionSuggestedDue`, secretaries and `forums.manage`): the next meeting's date for NEXT_MEETING, else `defaultDueWorkingDays` on the business calendar. The form offers a WORKING_DAYS date as its first quick pick ("In 10 working days (the committee's usual)") and starts on "On a date" for such a type. It suggests only: issuing still needs a date.
+  6. **`can` flags, by the endpoints' own rules:** `ActionAbilities.holdBack` (a secretary or `forums.manage` not recused, issued, a meeting to come not yet holding it); `TrackerAbilities.askForUpdates` and `askedToday` (once a day per committee); `ActionReportResponse.can.closeAgreed` with each row's `canClose` (the verifier's rule, set-based in `ActionAccess.verifiable`, while the meeting runs, is held or minuted). The web uses them instead of `can.edit`, `can.raise` and `heldBack != null`. After asking, the tracker's button gives way to "Owners were asked for an update today."
+  7. **Follow-up memos on the report, per reader, at read time.** The frozen snapshot is unchanged. `ActionReportReads` joins each row's `actions_memo` links live through `ActionMemoViews.readableOf`, which uses the memo module's `MemoReaders.readable` (the read rule the action page's `memoViews` uses). Each reader gets only the memos they may read, with number, subject and status now; the others are left out entirely. The screen lists them under "Follow-up memos, as they stand now", each opening the memo. The PDF draws the same per-reader lines.
+- **Decisions under the delegated gate:**
+  - **An unreadable follow-up memo is absent from the report**, not shown as "a memo you do not have access to" as on the action page. The report is a meeting paper read by the whole committee, and the action page's status line exists for the verifier, who has the action page.
+  - **The memo lines are live, not as at publication**, and the screen says so. Freezing them would mean freezing a number into a record that readers who may not read the memo also open.
+  - **The key's numbers are today's policy**, as the tracker's (design §1.13: actions follow the committee's current rules).
+  - **The suggested due date is an endpoint of its own** rather than a field on the meeting's or tracker's answers, because the form opens from the decision panel, the meeting page and the tracker.
+- **Tests:**
+  - **`ActionReadingAidsIT`** (8 tests):
+    - `evidenceRequired` before and after a policy change;
+    - `overdueWorkingDays` on the tenant's calendar (Asia/Dhaka, #247), kept under an override, null when due today and when done;
+    - the keys on My actions and the report;
+    - the link's counts for a secretary and a recused member;
+    - each reader's memos on screen and in the PDF: the owner's numbered canary memo shows to the owner only; the secretary, a member and `forum.read` get neither its number nor its subject in the JSON or the PDF; the snapshot holds no memo;
+    - closing at the meeting: not while scheduled, then the secretary only, never the owner or a member, and nothing once closed;
+    - holding back: no meeting to come, then offered, not to members or the owner, not on a draft, not once held;
+    - asking: once a day, and `askedToday`;
+    - the suggested date: NEXT_MEETING without and with a meeting, WORKING_DAYS 10, 403 to a member, 404 for an unknown committee.
+  - **`PaperLeakIT`**: a numbered follow-up memo that only its initiator (the other secretary) reads, linked to the actions d1 and d3 see on the next meeting's report. Its subject and number are canaries for every probed person on every surface. The ACTION_REPORT probe checks that the row is there without the memo. A positive check confirms the initiator reads both in the JSON and the PDF. The probe's PDF text now has its whitespace normalised, so a wrapped phrase cannot slip past.
+  - **The registries:** `PaperSurfaceRegistry` (ACTION_REPORT's note, and the suggested date as an officers' endpoint), `RecusalActionsFixture`'s officer probe for it, and the matrix row in `p4-e07-actions.yaml`.
+  - **Web:**
+    - `actions.test.tsx`: evidence asked for before sending, "Overdue by 3 working days", nothing with 0, the key's number with one committee;
+    - `report.test.tsx`: the memos on a row, the key's number, the link's words from `counts` with a label that disagrees, and `countsLine` in en and ar;
+    - `officer.test.tsx`: `holdBack` false, the suggested quick pick first and sent, "asked today", only the rows `canClose` allows.
+- **Results (local):**
+  - Backend: 2,860 tests in 32 classes green: all of `com.memo.actions.*` with `ActionReadingAidsIT`, `PaperLeakIT`, `RecusalLeakIT`, the previous-minutes link tests, `ArchitectureRulesTest`, `ModularityTest`, `ModuleMetadataIT`, `OpenApiContractTest`, `AuthorizationMatrixTest`, `EndpointCoverageTest` and `AuditActionCoverageTest`. ktlint, detekt and SpotBugs are clean.
+  - The contract (`contracts/openapi.json`) and the web client were regenerated.
+  - Web: `pnpm typecheck`, `lint`, `format:check`, `i18n` (verify and sizes: Arabic `actions` 5.5 KiB, `actionsOfficer` 5.6 KiB gzip, core unchanged) and `build` pass; `pnpm test` 548 of 548 green in 78 files.
+- **Merge order:** after #245, #238, #244 and #250 (this branch is on #250). With E06 T11 (#243), `ItemLink` and the contract gain fields side by side (`counts` here, `meetingLabel`, `meetingStartsAt` and `meetingTimeZone` there).
+
+## 2026-11-24 — T12: close (demo seed, journeys, keyboard pass, runbook, ASVS)
+- **Built on** E06 T12 (#253: the held BRC "Risk review, third quarter" and MCC "Monthly credit review" with their decisions, MCC/…/001 with two conditions, the demo tenant on Asia/Dhaka), with `master` (#243, #254) merged.
+- **The demo seed** (`DemoActionsSeeder`, called by `DemoMeetingSeeder` after E06's seed, through the new published facade `ActionSeeding`: the same services as the API, as the people who would act; it fills gaps by each action's title on its committee):
+  - **MCC A1/…** from the first condition of MCC/…/001 ("Register the charge over Meghna Foods' stock and receivables before the first drawing"), owned by the **position** Head of Credit Risk. Its holder, the staff member Laila Arjumand, is now a demo account (`DemoTenant.USERS`; her seat is the one the staff seating already gave her, so no seat moves), because an issued action's owner must be active. She raised a **follow-up General memo** from it ("Meghna Foods: charge registered, first drawing may proceed"), routed to Demo Director, who **approved** it. Separation of duties: the initiator is not on the route, and neither are the head of credit (who declared an interest in the Meghna item) nor the head of finance (who dissented). She then marked the action done with the registration certificate as **evidence** (through the upload pipeline), and the company secretary **closed** it.
+  - **BRC A1/…** raised under "Any other business" at the held BRC review, Demo Director's: updated, **done and waiting for verification**. That item has no decision, so the action's source is the item. T3 raises an action from an item that has a decision from its decision, which keeps the chain to the resolution.
+  - **BRC A2/…** from the Rupsha Steel item, owned by Head of Credit Risk, due two days after that meeting: **overdue and escalated** to the holder's supervisor, the Chief Risk Officer. Demo Director stepped out for the item, so never sees the action; it names BRC/…/001 as its source.
+  - **BRC A3/…** direct (the chair's instruction: the contingency funding plan), Demo Head of Finance's: a later date **asked for and agreed** by the secretary ("revised once").
+  - **BRC A4/…** direct (an independent validation of the liquidity stress model): **cancelled with the risk accepted** by the chair, Demo Board Member.
+  - **The quarterly risk review** (BRC's next meeting) gets revision 3: a late paper (the cyber insurance summary) on "Matters arising and actions", agreed by the chair in the app, then published. Its **action taken report** lists BRC A1 to close, BRC A2 overdue, BRC A3 open and BRC A4 cancelled since the last meeting.
+  - The director's review of the quarterly review's declarations stays the one of revision 2: the seeder confirms it only once (`DeclarationSeeding.reviewed`, new), so a second run adds nothing.
+- **Two seeder-only paths**, so that an action agreed weeks ago looks as it would had the app been running:
+  - `ActionIssuing.issue(…, asOf)`: the issue's checks (the date not in the past, the counter's year) as on the meeting's day; the draft's date is written as it stands. Used for BRC A2 only.
+  - `WorkflowTimerSeeding.catchUp(subjectType, subjectId, escalate)` (new, published; `TimerCatchUp` inside the workflow module): fires the instance's pending timers already due, then an escalation of each task whose due time has fired and that has none, as the timer task would (the engine's own `fire`, so the actions module tells the secretaries and the supervisor). `schedule` skips timers already past for a subject's due time (ADR-0068), so without it the seeded action would be overdue but never escalated.
+  - The facade finds what it made through `ActionStore.titled` (an extension beside `openAfter`), and is listed with the writers in `ActionAccessArchTest`.
+- **Journeys** (run locally on the E2E stack with ONLYOFFICE; see "Results"):
+  - **`action-items.spec`** (new):
+    1. On an MCC meeting under way (prepared through the API, an item approved with a condition), the secretary makes the condition an action for Demo Director on the decision panel (a draft during the meeting) and sends it by marking the meeting as held. The director posts an update and marks it done; the secretary verifies and closes it.
+    2. A new date asked for by the owner of a BRC action and agreed by the secretary, read back as "originally …, revised once".
+    3. The demo's BRC actions on the tracker in words (overdue, done to be verified, "(rev. 1)", cancelled), and the quarterly review's report with its sections in order.
+    - axe on every page and dialog on the way.
+  - **`committee-cycle.spec`** (new; the exit journey's file): the **E07 leg**, "resolution → action → follow-up memo → verified", through the screens. The condition is made an action and sent at "Mark as held"; the resolution is numbered; the director raises a General memo from the action (the memo page links back) and marks the action done; the secretary's verification shows the memo (that it exists and is a draft: the director's draft is not the secretary's to read) and closes it. The E02–E06 legs stay in `committee-escalation.spec`; E08 T8 joins them into one test and adds the register's leg (said in the file).
+  - The management committee preset lets the owner change the date (`OWNER_WITH_REASON`), so the date request and its agreement run on a BRC action. A fresh demo tenant's MCC has that preset; dev's (stored before E07 T2) has the default.
+  - The journeys wait for the resolution's number after "Mark as held". The `minutes-release` job numbers it, and the actions raised from it then take the number into their source, a new version; acting before it lands met "Someone changed this action meanwhile" (correct, and now waited for).
+- **`CommitteeCycleIT`** (new, on E06's `ReleaseFixture`): a credit memo escalated to the BRC, placed, approved with a condition and numbered at "held"; an action raised from the condition through the API and issued; a follow-up memo raised by its owner; the action done and verified. Then forward (the memo → its submission with the meeting and the outcome → the item's submission → the decision with its number → the meeting's actions → the action's decision, condition and memo) and back (the follow-up memo's "Raised from action" → the action's meeting and item → the item's memo, which is the source memo), each read by the people who may. Every step's audit entry is there and the tenant's chain verifies.
+- **The keyboard pass** over the tracker and the action page (overview §5) is recorded in `ux-review.md`, with the screen-reader checklist for a person. **Three defects found and fixed:**
+  1. `ActionAbilities.update` and `.start` counted a secretary in, but the endpoints take a secretary only when writing for the owner, so "Post an update" and "I have started" on a secretary's page answered 403. They are now the owner's (and a contributor's, for updates); the secretary keeps "Record an update for the owner" (`updateOnBehalf`). No contract change.
+  2. After "Raise a memo", following "Raised from action …" back within the query's five seconds showed the action without its memo. The dialog now stores the answer's action and refreshes the timeline before opening the memo (found by `committee-cycle.spec`).
+  3. In Arabic, quoted English text (what the owner is told, the timeline's updates, the report's reasons and latest updates) took the page's direction, so its full stop and quotation marks landed at the wrong ends (seen in the new baselines): they now take `dir="auto"`, or `<bdi>` inside a sentence, as E06 T12 did for comments.
+- **Visual baselines:** `visual/actions.spec.ts`, the owner's action page (Demo Director on BRC A1, done and waiting for verification), light/dark × LTR/RTL and a phone, from the seed's answers captured on the stack (`action-owner.json`, keyed by path; any other call answers 404), rendered in the Playwright image.
+- **Runbook** `docs/runbooks/action-items.md`: who does what, the definition and its checks, reminders and the digest, escalation, re-dating, risk accepted, the report and held-back rows, evidence, follow-up memos, what operations check, the demo data. **ASVS rows** for E07 (V8 twice, V2, V1, V5, V14, V16) in `docs/security/asvs-checklist.md`.
+- **Carried for the owner:** the screen-reader pass (NVDA, VoiceOver) over the tracker and the action page, with the checklist in `ux-review.md`; the journeys and the seed on dev after deploying (dev's MCC type is on the default dates rule, and dev keeps its earlier meetings: re-run the journeys after the seed).
+- **Results (local, after merging `master` and `phase4/e06-t12` with its `Decisions.ofItem` fix):**
+  - Backend: 2,794 tests over the demo ITs (`com.memo.demo.*`, `DemoMeetingsIT` with the E07 data and a second run adding nothing), `CommitteeCycleIT`, every `*ArchTest` (`ActionAccessArchTest`, `MinutesAccessArchTest` and the others), `ArchitectureRulesTest`, `ModularityTest`, `AuthorizationMatrixTest`, `OpenApiContractTest`, `ActionClosureIT`, `ActionProgressIT` and `SubjectDueIT`: green. Before the last merge, all of `com.memo.actions.*` with both leak suites and `AuditActionCoverageTest`: green. ktlint and detekt are clean (detekt asked for the timers' catch-up in a class of its own, `TimerCatchUp`, behind the published `WorkflowTimerSeeding`, and the General type's lookup on `MemoTemplateSeeding`).
+  - Journeys on the local stack (ONLYOFFICE on; none of the E07 journeys needs it): `action-items.spec` (3), `committee-cycle.spec` and `committee-actions.spec` (2) pass, also with `--repeat-each=2`, where one run's action page took over 5 s to load under a parallel Gradle build (the journeys now wait 20 s for it).
+  - `committee-escalation.spec` (E06's leg, not changed here) stops on this stack at "Mark as held…": the menu item is never reached, on its own and beside a build; reported with #253's e2e fixes, which are under way.
+  - Web: `typecheck`, `lint`, `format:check`, `i18n` and `build` pass. `pnpm test`: 570 of 583 in the full run beside a Gradle build; the 13 others (12 files, other features and `officer.test`) waited past their find timeouts and pass when run on their own (144 of 144).
+- **Found, not fixed (reported):** an owner whose action waits for verification is still offered "Post an update" and "Ask for a new date" (the server allows both until the action is verified). Tika's container does not start on the Windows stack (E06's note), so text extraction was off locally; nothing in E07 depends on it.
+
+## 2026-11-28 — T1 follow-up: position steps follow holder changes that take effect on a date
+- **The defect** (found by the officer-access fix, #260, E02 log 2026-11-28): the engine re-resolved a position step to the new holder only when an assignment was *edited* (`StaffChangeListener` on `OrgChanged`, against the holder on the day of the edit). An assignment that starts or ends on a recorded date (a holder change recorded for next Monday, a term ending) announces nothing on that day. So the task stayed with the former holder, or with nobody, until something edited the assignment. That affected every subject: memo approvals, an action's owner's task and `holder_user_id`, and every step resolved from a position (`position`, `supervisor`, `unitHead`, route entries naming a position, DoA groups, slots naming a position).
+- **Shown first by a test** on a build without a dated run: `DatedHolderChangesIT` "a holder change recorded for tomorrow …". In Asia/Dhaka, the administrator ends the holder's term tonight and starts the successor tomorrow. The pinned `MutableClock` moves to 00:00:30 Dhaka, still the same UTC day. The open task was still the former holder's (`[bob]`, expected `[dave]`).
+- **The fix** (ADR-0068 amendment, 2026-11-28):
+  - `DatedHolderChanges.daily` runs in the per-tenant task `workflow-position-holders`, fanned out every 15 minutes by `workflow-position-holders-sweep` (property `memo.workflow.holder-sweep`, off in integration tests). It runs once per tenant day, at the first run after midnight in `default.timezone`. The day is kept in `workflow/V18` `workflow_holder_sync`: RLS enabled and forced, one row per tenant, locked while planning.
+  - It reads only the active steps whose recorded resolution names a position with an assignment starting or ending since the last run: `OrgHolderChanges.between`, a new published org service, so workflow reads org through its API only. A first run, or one after more than 31 days, checks every active position step.
+  - A step moves only if its recorded people differ from the holders that day. A slot is compared against the people it names now. Each step moves in its own transaction after the check is made again, so a second run or a second node does nothing.
+  - It moves through `Reresolve` (`HOLDER_CHANGED`) with the organisation read as on the run's day (`WorkflowRunner.staffChange(…, on)`, `OrgResolvers.resolver(on)`). It is recorded by the workflow actor and audited `workflow.task.reassigned` (cause `HOLDER_CHANGED`) by the system actor `workflow-position-holders`.
+  - The substitute acts for the new holder. A vacant position leaves the step to its fallback or to an administrator (`UNRESOLVED`). A named route entry keeps its person.
+  - **Claims:** a re-resolved pool keeps the claim of a member still in it (`StaffChanges.keepClaim`, for edits too). The new step's `claimed_by` is now written on insert.
+  - **Actions:** an owner's task left with nobody clears `holder_user_id` (`ActionTracking.track(vacant = true)`). Before, a task without an assignee left the former holder there.
+- **Tests:**
+  - `DatedHolderChangesIT` (new), with five cases:
+    - the change for tomorrow: inbox, the former holder refused, the reason, the audit entry and actor, and a second run the same day doing nothing;
+    - a term ending with nobody after it: `UNRESOLVED` without a fallback, the fallback with one, then both to the successor when their term starts;
+    - a pool keeping a remaining member's claim, with the former holder out;
+    - a 40-day gap;
+    - cross-tenant RLS on `workflow_holder_sync`.
+  - `OwnerPositionDatesIT` (new): an action owned by a position, whose task and holder move to the successor and then wait with no holder.
+  - Also run: the workflow, memo and actions packages, `ArchitectureRulesTest`, `ModularityTest`, `ModuleMetadataIT` (regenerated), `JooqCodegenTest` (regenerated), both leak suites, ktlint, detekt and SpotBugs. Results are in the PR.
+- **Docs:** the ADR-0068 amendment, and the "Staff changes" section of `docs/runbooks/workflow-approvers-and-authority.md` (dates, background work, troubleshooting).
+- **CI follow-up (#264, run 46151099626, after merging `master`):** the e2e smoke `committee-escalation.spec` timed out at "Mark as held…".
+  - **Not the workflow change.** The trace shows every API call answered within milliseconds, and the meeting was in progress.
+  - **The cause was a web race.** `DecisionForm` showed "The decision is recorded." *before* it refreshed the decisions and moved focus to the decision's heading. The journey (or a quick keyboard user) acted on the toast by opening the meeting's ⋯ menu. The menu opened, then the late focus move closed it, and the menu item detached from the DOM.
+  - **The same race is on `master`.** It is the step the E07 T12 entry above saw stop locally. Locally, without the fix, it failed 1 run in 4 the same way ("element was detached from the DOM").
+  - **The fix:** the form now refreshes, moves focus, and only then shows the toast. With it, `committee-escalation.spec` passed 6 of 6 serially. `meeting-decisions.spec` and `action-items.spec` pass.
+  - **Not fixed here:** locally, near midnight, `committee-cycle.spec` failed in its scheduling helper (`cycle.ts:146`, `getByLabel(/^Ends on/)` matches both the checkbox and the date when the meeting ends the next day). It is a test helper issue that shows only when the run crosses the end of the day.

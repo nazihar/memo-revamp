@@ -1,8 +1,12 @@
+import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Activity, ShieldCheck, Users } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { Activity, ShieldCheck, Users, UsersRound } from 'lucide-react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { defineMessages, useIntl, type NoMessageValues } from 'react-intl'
+import { listMyForumsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { useSession } from '@/features/auth/session'
+import { upcoming, useMyMeetings } from '@/features/meetings/mine'
+import { useTerms, type TermValues } from '@/features/terms/terms'
 import { PageHeader } from '@/components/page/PageHeader'
 
 const messages = defineMessages<{
@@ -14,6 +18,7 @@ const messages = defineMessages<{
   usersText: NoMessageValues
   status: NoMessageValues
   statusText: NoMessageValues
+  forums: TermValues
 }>({
   title: { id: 'home.title', defaultMessage: 'Welcome, {name}' },
   lead: {
@@ -26,20 +31,50 @@ const messages = defineMessages<{
   usersText: { id: 'home.users.text', defaultMessage: 'Invite people and manage their accounts.' },
   status: { id: 'home.status', defaultMessage: 'Platform status' },
   statusText: { id: 'home.status.text', defaultMessage: 'Whether every part of the platform is working.' },
+  forums: { id: 'home.forums', defaultMessage: 'My {forums}' },
 })
+
+// The card, its replies and their messages load only for someone with a meeting to show: they are not in the first page's
+// script of everyone else (NFR P5).
+const MyMeetingsCard = lazy(() => import('@/features/meetings/MyMeetings').then((m) => ({ default: m.MyMeetingsCard })))
+
+/** "My meetings" on the home page (flow N3), once the person has a meeting to come or under way. */
+function MeetingsSlot() {
+  const mine = useMyMeetings()
+  if (!upcoming(mine.data ?? []).length) return null
+  return (
+    <Suspense fallback={null}>
+      <MyMeetingsCard />
+    </Suspense>
+  )
+}
 
 /** Landing page after sign-in; the work queues of later phases replace the shortcuts. */
 export function HomePage() {
   const intl = useIntl()
   const session = useSession()
   const user = session.data?.user
+  const terms = useTerms()
+  const mine = useQuery({ ...listMyForumsOptions(), enabled: session.data?.state === 'AUTHENTICATED' })
+  // Flow L1: the card shows while the user sits on a committee, or will.
+  const sitting = (mine.data ?? []).filter((m) => m.state === 'IN_OFFICE' || m.state === 'UPCOMING')
   return (
     <section className="max-w-3xl">
       <PageHeader
         title={intl.formatMessage(messages.title, { name: user?.displayName ?? '' })}
         description={intl.formatMessage(messages.lead)}
       />
+      <MeetingsSlot />
       <ul className="grid gap-3 sm:grid-cols-2">
+        {sitting.length ? (
+          <Shortcut
+            to="/me/committees"
+            icon={<UsersRound aria-hidden="true" />}
+            title={intl.formatMessage(messages.forums, terms)}
+          >
+            {intl.formatList(sitting.map((m) => m.name))}
+          </Shortcut>
+        ) : null}
         <Shortcut
           to="/me/security"
           icon={<ShieldCheck aria-hidden="true" />}

@@ -323,3 +323,62 @@
 - **Phase demo script** `docs/plan/phase-3-memo-efile/demo.md` (new): E01–E05 in short, E06 in full (the seeded batch, imported memos, a live mini-import, a correction, what does not happen).
 - **Known local-only flake, `MailDeliveryIT`:** it failed in the full local runs of T6 and T8 and passes alone. It fails only in a full local suite under Docker load, when the Mailpit container stalls past the 10-second SMTP timeout; it has never failed in CI. Production timeouts are not changed for it. Likewise the web suite's `admin.test.tsx` ("shows the allowed range…") timed out once while the volume test ran beside it, and passes alone.
 - **Checks:** full `:backend:check --continue` locally: 2,617 tests, no failure (`MailDeliveryIT` passed this time), SpotBugs clean; ktlint (`when` bracing, a chain) and detekt (a long test method, `ReturnCount` in the demo seeder, and `TooManyFunctions` in `ImportBatchStore`, so the seeder looks its batch up itself) fixed, then ktlint, detekt, SpotBugs and the touched tests (`DemoAccessIT`, `DryRunIT`, `ImportVolumeIT` at 80 memos, `ModularityTest`, `ArchitectureRulesTest`) green again. Custom Semgrep rules: no finding. Web: `pnpm typecheck`, `pnpm lint`, `pnpm format:check` clean; `pnpm test` 250 passed (one screen test timed out under the volume run once, see above). `actionlint` on the workflows: clean.
+
+## 2026-11-17 — After the merge
+
+The owner merged #84–#141 in order. The first runs on `master` found what the PR stage could not.
+
+### Weekly `load`, run by hand on `master` (run 44027544488)
+All three jobs passed. `ImportVolumeIT` at 10,000 memos and 30,000 originals of 50 KB (1,430 MB) on a standard CI runner, against the laptop's T10 numbers:
+
+| Stage | CI runner | Laptop (T10) | Budget |
+|---|---|---|---|
+| Intake, 8 holders | 319 s (5,647 originals/min) | 445 s | — |
+| Dry run (proposals / confirmed) | 30 s / 13 s | 83 s / 60 s | < 5 min |
+| Import | 420 s (1,429 memos/min, 4,289 originals/min) | 34.6 min | < 2 h |
+| Verification | 56 s (32,206 originals/min) | 332 s | — |
+| Report | 5.3 s | 8 s | — |
+| Purge (30,001 staged versions) | 67 s | 379 s | — |
+
+- Peak heap was 1,036 MB; the database ended at 441 MB.
+- The 50,000-row metadata-only workbook dry-runs in 169 s with proposals and 49 s once confirmed.
+
+### The first nightly run on `master` (run 44027540396)
+- **Jazzer** passed, including `ImportSheetFuzzTest`.
+- **`ImportedMemoIT` failed with `RateLimitedException`.**
+  - System uploads were keyed `"anonymous"`, one bucket of 30 a minute shared by every tenant. That affects final records and the import report.
+  - Fixed in #145: system uploads count against no limit, and anonymous and operator uploads stay limited. ADR-0025 is amended.
+- **Lighthouse failed:** the first page's script was 264 KB gzip, over NFR P5. The route validators of the dashboard and the import batch page pulled their message files into the entry, among other growth. Fixed in #144; it is now about 242 KB.
+- **The browser jobs were skipped**, so the journey's `.doc` part has not run yet. It is to check on the next nightly run.
+
+### The nightly runs after #144 and #145
+- **Runs 44059501898 and 44063279857** failed the same tests in two jobs:
+  - **Firefox + WebKit smoke.** A step-up moves the session to a new id, and the harness signed each role in once per run, so after a role's first step-up its later tests landed on Sign in. Phase 3 made the run long enough (about 31 minutes) to pass the 5-minute step-up window. Each project and worker slot now keeps its own session per role and saves it back after any sign-in or step-up call (#150).
+  - **A legacy `.doc` was refused** (`TYPE_NOT_ALLOWED`, `application/msword`). Tika's magic names Word from the stream name when an OLE2 directory sits early in the file. Such a file is now reported as the OLE2 container it is, so legacy purposes ask the Tika server and other purposes refuse it (#150). Real legacy files with that layout would have been refused too.
+  - **Helm on kind:** the migrate job was OOM-killed at 1Gi; its limit is 1536Mi (#149).
+- **Run 44093738739** failed in the backend build: with 1,000 tries, `PageRendererProperties` met a ligature, which the text stripper gives back as "fl". The test was at fault (#152).
+- **Run 44113229080 on 8a6c68c is green in every job**, including the Firefox + WebKit smoke, the documents run with the journey's `.doc` part, and Helm on kind.
+- **Found on the way:** every start built Spring Modulith's module model (an ArchUnit import) only to learn the module order. The order is now precomputed (#151), and the dev backend dropped from 1.044 GiB to about 645 MiB at a similar uptime.
+
+### Found on the way
+- **#145's e2e run hit a start-up race.** The spool's clean-up of crash leftovers was an application runner, with no fixed order against the demo seeder's runner. It deleted a spool still in use, and the demo memo seeder died before the access seeder ran. The clean-up now runs when the `Spool` bean is made (#145).
+- **`DryRunIT`'s write check was flaky.** It now compares `files_rendition` by row count only, because the rendition worker updates its rows at any moment (#145).
+- **Dev had no Tika since E02.** The playbook's `memo_env_keys` lacked `MEMO_TIKA_URL`. Fixed and applied to dev (#143).
+  - The demo batch on dev is COMPLETED and verified.
+  - Its `.doc` and `.xls` rows were refused `SCAN_UNAVAILABLE` at seeding and stay rejected, because seeders only fill gaps.
+
+## 2026-11-22 — The search volume stall: the cause
+- **Symptom:** `SearchPerformanceIT > initializationError` (statement timeout, 8 minutes) during `SearchVolume`'s load, only in a full suite. It failed at least four times in two days, in the `search_memo`, `memo_participant` or `search_note` insert, always with `Where: SELECT 1 FROM ONLY memo.memo x WHERE tenant_id = $1 AND id = $2 FOR KEY SHARE OF x`, the foreign-key check on `memo`. The plans on record looked normal, because the slow plan was the foreign-key check's own.
+- **Cause:** the whole volume was one transaction. In a full suite, earlier tests leave enough changes on `memo` that autovacuum analyses it while the load is still uncommitted. ANALYZE counts no uncommitted rows, so `memo` read as 0 rows over thousands of pages (the stall dump of run 44933379438: `memo` 40 live, 54 MB, analysed 9 s into the load). On those statistics the check's plan is an index scan of `memo_tenant_origin_unit_idx` on `tenant_id` alone, with `id` as a filter. Each of the 200,000 to 300,000 checks then walked the tenant's 100,000 rows. Alone, nothing triggers that ANALYZE, so the class passes.
+- **Reproduced locally:** `SearchPerformanceIT` alone with a thread that analyses the tables every 5 s during the load. Statistics `memo reltuples 0 relpages 3031`, the plan above, and the same timeout at `SearchVolume.memos` as CI run 44926221737. Without the thread, the load takes 58 s.
+- **Fix (`SearchVolume`):** each stage (memos; search rows and initiators; notes; chunks; copies) commits, and the tables it wrote are analysed before the next stage joins them or checks foreign keys against them. Committed rows are counted by every later ANALYZE, autovacuum's too. After the load, `VACUUM (ANALYZE)` of the five tables merges the GIN pending lists and leaves autovacuum nothing to do during the timing. What is measured is unchanged: the same rows, indexes and queries. The statement timeouts stay (8 minutes; 60 for the weekly V1 run).
+- **Timings:**
+
+  | Run | Load | Result |
+  |---|---|---|
+  | before, alone | 58 s | passes |
+  | before, alone, ANALYZE every 5 s during the load | over 8 min | statement timeout in the foreign-key check, as on CI |
+  | after, alone, ANALYZE every 5 s during the load | 72 s | load passes |
+
+  The rest of the measurements on the dev machine ran beside other agents' suites (CPU at 96 % of 14 threads), so search p95 is not comparable there. The unchanged code also missed the 600 ms budget in that state (unit head "loan" 697 ms). The budgets are judged on CI.
+- **In a larger part of the suite** (`com.memo.search.*` and `com.memo.memo.*`, 197 tests, same machine state): the volume loads in 97 s, and every functional test passes. The 7 failures are latency budgets of performance classes the change does not touch as well (`MemoPerformanceIT`, `NumberingPerformanceIT`, `NotesAccessPerformanceIT`, `DocumentsPerformanceIT`) and `SearchPerformanceIT`'s, all from the busy machine.

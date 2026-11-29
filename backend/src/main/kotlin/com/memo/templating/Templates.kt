@@ -75,6 +75,11 @@ data class TemplateTag(
     val location: TemplateLocation,
     val row: TableRow?,
     val excerpt: String,
+    /**
+     * Whether the tag is the whole text of its paragraph and that paragraph is directly in the document's body: not in a
+     * table, a text box, a content control, a header, a footer or a note. A block's start and end must be (ADR-0066).
+     */
+    val standalone: Boolean = false,
 )
 
 enum class TemplateProblemCode {
@@ -99,6 +104,16 @@ enum class TemplateProblemCode {
     /** A `{{tag}}` inside a repeated row: only `[fields]` may be there. */
     TAG_IN_LOOP_ROW,
     TOO_MANY_TAGS,
+
+    /**
+     * A repeated block (ADR-0066) placed where it cannot repeat: its `{{?name}}` or `{{/name}}` is not alone in a paragraph
+     * of the body (it is in a table, a text box, a content control, a header or footer, or shares its paragraph), the
+     * block is used twice, or it is inside another block.
+     */
+    BLOCK_PLACEMENT,
+
+    /** A tag that still works but is no longer recommended ([TagVocabulary.deprecated]): a warning, never a problem. */
+    DEPRECATED_TAG,
 }
 
 /** Something to fix before a template can be used, with where it is and the text around it. */
@@ -110,6 +125,8 @@ data class TemplateProblem(
     val tag: String? = null,
     /** The closest known tag, when there is one. */
     val suggestion: String? = null,
+    /** Why, for a warning ([TemplateProblemCode.DEPRECATED_TAG]). */
+    val note: String? = null,
 ) {
     companion object {
         const val EXCERPT_CHARS = 80
@@ -126,18 +143,65 @@ data class TemplateScan(
 /**
  * The tags a kind of document offers: value tags, the subset that may open a block, and loops with their row fields.
  * Names are ASCII, dotted (`memo.number`, `meta.amount`).
+ *
+ * [blocks] are repeated blocks (ADR-0066): `{{?items}}…{{/items}}` repeats once per element; inside it the block's own
+ * vocabulary applies (its values and the document's [values], its own sections and loops), one level deep, and its tags
+ * are unknown outside it. [aliases] are names admins commonly type for a tag (`item.discussion` for `item.notes`): never
+ * tags themselves, they only lead an unknown tag's suggestion to the real one.
  */
 data class TagVocabulary(
     val values: Set<String>,
     val sections: Set<String>,
     val loops: Map<String, Set<String>>,
+    val blocks: Map<String, TagVocabulary> = emptyMap(),
+    val aliases: Map<String, String> = emptyMap(),
+    /**
+     * Tags still filled but no longer recommended, with why (E06 T7): using one is not a problem
+     * ([DocxTemplates.check]) but a warning ([DocxTemplates.warnings], [TemplateProblemCode.DEPRECATED_TAG]).
+     */
+    val deprecated: Map<String, String> = emptyMap(),
 )
 
-/** Pre-formatted text for every value tag, and the rows of each loop (field name to text). */
+/**
+ * Pre-formatted text for every value tag, the rows of each loop (field name to text), and the elements of each block
+ * (ADR-0066): a `{{?name}}…{{/name}}` section whose name is a block repeats once per element, with the value tags,
+ * sections and table-row loops inside it resolved against the element. Blocks are one level deep: an element's own
+ * [blocks] are not used.
+ */
 data class TemplateData(
     val values: Map<String, String>,
     val rows: Map<String, List<Map<String, String>>> = emptyMap(),
+    val blocks: Map<String, List<TemplateData>> = emptyMap(),
+    /** On a block element: wrap the element's rendered block in this content control. Ignored elsewhere. */
+    val control: ControlMark? = null,
+    /**
+     * Row-level content controls (ADR-0066, E06 T7): for a loop of [rows], the tag of each of its rows (same order; null
+     * for none). Each rendered row of such a loop is wrapped in a row-level `w:sdt` with that tag, unlocked, so a reader's
+     * copy can drop the rows of items it redacts ([DocxControls.dropRows]). Tags as [ControlMark.tag]. Top level only.
+     */
+    val rowTags: Map<String, List<String?>> = emptyMap(),
 )
+
+/**
+ * A block-level rich-text content control (`w:sdt`) around one block element (ADR-0066): its [tag] (`memo-item:<id>`),
+ * its [title] as Word and ONLYOFFICE show it, and the lock `sdtLocked` (the control cannot be deleted; its content can
+ * be edited). Tags are 1 to [MAX_TAG] letters, digits and `:._-`.
+ */
+data class ControlMark(
+    val tag: String,
+    val title: String,
+) {
+    init {
+        require(TAG.matches(tag)) { "a control tag is 1 to $MAX_TAG letters, digits and :._-" }
+        require(title.length <= MAX_TITLE) { "a control title is at most $MAX_TITLE characters" }
+    }
+
+    companion object {
+        const val MAX_TAG = 64
+        const val MAX_TITLE = 64
+        private val TAG = Regex("^[A-Za-z0-9:._-]{1,$MAX_TAG}$")
+    }
+}
 
 /** Reads templates: what they contain and whether they fit a [TagVocabulary]. No Spring or database needed. */
 interface DocxTemplates {
@@ -153,6 +217,19 @@ interface DocxTemplates {
         scan: TemplateScan,
         vocabulary: TagVocabulary,
     ): List<TemplateProblem>
+
+    /** The tags of [scan] that [vocabulary] marks deprecated, once per place, in document order: warnings, not problems. */
+    fun warnings(
+        scan: TemplateScan,
+        vocabulary: TagVocabulary,
+    ): List<TemplateProblem> =
+        scan.tags
+            .filter { it.kind == TagKind.VALUE || it.kind == TagKind.SECTION_START }
+            .mapNotNull { tag ->
+                vocabulary.deprecated[tag.name]?.let { why ->
+                    TemplateProblem(TemplateProblemCode.DEPRECATED_TAG, tag.location, tag.excerpt, tag.name, note = why)
+                }
+            }
 }
 
 /** Why a fill did not produce a document. */
@@ -178,7 +255,9 @@ class TemplateFillException(
 
 /**
  * Fills a checked template (ADR-0048) with pre-formatted text: values go in as text runs, never as markup or tags.
- * Bounded per node, with a time limit; throws [TemplateFillException].
+ * Block elements with a [ControlMark] come out wrapped in their locked content control (ADR-0066); such a block's
+ * `{{?name}}` and `{{/name}}` must each be in a paragraph of the body, not in a table. Bounded per node, with a time
+ * limit; throws [TemplateFillException].
  */
 interface TemplateFiller {
     fun fill(

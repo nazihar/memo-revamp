@@ -43,6 +43,30 @@ enum class RateLimit(
 
     // Searches of one person (design E05 §3): the 31st in a minute is refused.
     SEARCH_PER_USER(30, Duration.ofMinutes(1)),
+
+    // Changes to a meeting's draft agenda by one person (design E03, threat model D1): a flood of moves cannot slow the
+    // builder for others; a secretary dragging items around stays far below it.
+    AGENDA_WRITE_PER_USER(120, Duration.ofMinutes(1)),
+
+    // Resending a meeting's invitations (design E05 §1.3, threat model D1): besides once per person per 10 minutes, a
+    // meeting's invitations are resent at most 6 times an hour, by all its secretaries together.
+    MEETING_RESEND_PER_MEETING(6, Duration.ofHours(1)),
+
+    // Exports of the register of declarations by one person (design E04 §3, threat model): each holds up to 20,000 rows.
+    DECLARATION_EXPORT_PER_USER(5, Duration.ofHours(1)),
+
+    // Exports of a committee's action tracker by one person (design E07 §3, threat model): each holds up to 5,000 rows.
+    ACTION_EXPORT_PER_USER(10, Duration.ofHours(1)),
+
+    // Searches of the decision register by one person (design E08 §3): the 31st in a minute is refused. Its own bucket, so
+    // an auditor working through the register does not use up their memo searches.
+    DECISION_SEARCH_PER_USER(30, Duration.ofMinutes(1)),
+
+    // Attendance exports of a committee for the annual report by one person (design E08 §2.4, threat model).
+    ANALYTICS_EXPORT_PER_USER(5, Duration.ofHours(1)),
+
+    // Exports of the decision register by one person (design E08 §1.5, threat model D2): each holds up to 20,000 rows.
+    REGISTER_EXPORT_PER_USER(5, Duration.ofHours(1)),
     ;
 
     internal val configuration: BucketConfiguration by lazy {

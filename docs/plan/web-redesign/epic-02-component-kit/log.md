@@ -367,8 +367,35 @@
   - **Heights:**
     - `min-h-11` is gone from the bulk bar's buttons, the Inbox tabs, the team filters, the memo type cards, the choice rows and the health rows.
     - The resolution link in the note sheet (a plain link, not a kit control) is `touch:min-h-11`.
-- **Forms are not converted yet.** T4 (`ui/form-dialog`, FormPage on TanStack Form) is not merged. The area's hand-rolled forms stay as they were, and their buttons still sit inside the dialog body: Save search, step-up, the org FormDialog, Email delivery and the memo dialogs. They move in the second pass.
-- **Kit files:** unchanged.
+- **Forms (second pass, after T4 merged in #283):**
+  - **On `useAppForm` and `FormDialog`:**
+    - Save search and Rename (`search/SaveSearchDialog` `NameDialog`; the name's own "Enter a name." is its validator, and the server's refusal shows at the field through `problemMessage`);
+    - the two reassign dialogs (Inbox Team, Open tasks), with the directory picker through `CustomField`;
+    - Share (its fields carry the API's names, `userId`, `reason` and `expiresAt`, so the server's field errors land under them);
+    - the final record's "Make version n";
+    - the legacy correction (the date fields are a `DateField`, the text fields a `TextField`; choosing the detail fills in its value through a field listener) and the reclassification (the next level up is chosen once the levels arrive).
+  - **Step-up:**
+    - It is a `FormDialog` in its own lazy file, `auth/StepUpDialog.tsx`, loaded at the first step-up, so the first route does not carry TanStack Form.
+    - `StepUpProvider` now only holds the open state.
+    - A wrong code shows "That did not match. Try again." under the field.
+    - The Confirm button is no longer disabled while the field is empty; it says "Required.".
+  - **`FormDialog` without `form`** (fields in the dialog's own state, as the README allows):
+    - **The decision dialog** (`ActionDialog`; it keeps its own field errors and `destructive` for Reject and Discard).
+    - **Edit:** `MemoFields` and `MetadataFields` are shared with the create page, a page form for E05.
+    - **Write a note:** the note editor is not a form field.
+    - In Write a note, "Share and mention" is the dialog's action now, instead of two buttons inside the body; editing the note clears it, so Post comes back. An empty note says "Write the note first." and a long one "The note is longer than 4,000 characters." in the "Not done" alert. Both have Arabic; until now the button was disabled for both.
+    - These dialogs still send refusals that are not field errors to the page's `onProblem` toasts, as before; the decision dialogs on the engine are E05's.
+  - **Email delivery** is a `FormPage`. Mail server, Port and Sender address are required. The save's refusal is the "Not done" alert; it used to be a toast. The page gains the kit's Discard button and the unsaved-changes guard. Test and "Use the platform's server" are `actions`.
+  - The org dialogs came from T4 on `form`; the merge took T4's `OrgDialogs.tsx`, which already had this task's date and checkbox changes (`DateField`, `CheckboxField`).
+  - **Left as `Dialog`:**
+    - Copy to: a list editor, no fields.
+    - The distribution list editor: its destructive "Switch off" sits at the start of the footer, which `FormDialog` has no place for; E07's admin kit.
+    - The previews and read-only dialogs.
+  - **Page forms left for their screen epics** (E05, E06): the create page, the links form, My security's password, the sign-in pages and the search filters.
+- **Kit change (`ui/form.tsx`):** a submit now clears the server's field errors of the last try.
+  - TanStack keeps an `onServer` error until the field changes, so a field without validators that the server had refused blocked every later submit. The legacy correction's value is such a field: its second try, with the step-up, never ran.
+  - T4's notes already said they clear "on the next submit".
+  - New `form-dialog.test` case.
 - **Tests:**
   - **Unit tests:** dashboard, inbox, search, notifications, memo (create, access, documents, imported, memo) and org choose by clicking the trigger and then the option, as T3 said.
   - **The checkbox has a hidden input.** Base UI's checkbox renders a hidden `<input>` inside the wrapping label, so `getByLabelText` finds two elements. Tests use `getByRole('checkbox', { name })`, and `aria-disabled` instead of `toBeDisabled()` in jsdom.
@@ -390,6 +417,12 @@
     - They run against a preview whose `/api` goes nowhere (`MEMO_API_ORIGIN=http://127.0.0.1:9`).
     - With the local backend live behind the preview, every page's `networkidle` waited forever, and 80 failed in the same way on pages this task did not touch.
 - **Bundle:** the entry script and its modulepreloads come to 210.0 KB gzip (209.9 after T2; budget 250).
+- **Checks after the forms pass:**
+  - lint, typecheck, Prettier, `pnpm i18n` and both builds: clean.
+  - Vitest: 351 tests in 43 files pass (the area, plus access, imports, minutes, resolutions, forum types, platform, admin and `components`), at three workers.
+  - Journeys against the local stack, at two workers (e2e build on port 4293): 26 of 29 pass. The same three fail on the stack's data as before: dashboard, inbox-team's Team tab and the attachment search.
+  - `visual` and `pseudo` with `--ignore-snapshots`: 101 passed. Smoke `patterns` and `primitives`: 27 passed; three Kit variants timed out under load and passed when rerun with one worker.
+  - **Bundle:** the entry script and its modulepreloads come to **188.7 KB** gzip (209.5 after T4). The step-up dialog moved into its own chunk, and with it Base UI's Dialog and the form layer left the first route.
 - **For T7:**
   - The global search box's suggestion rows (`search/SearchBox`, `min-h-10`) are the shell's (E03).
   - The breadcrumbs on Organisation still come from `ui/misc`.

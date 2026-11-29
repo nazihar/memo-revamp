@@ -17,30 +17,23 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react'
+import { PREFERENCE_KEYS, readPreference, removePreference, writePreference } from '@/lib/preferences'
 import { useMediaQuery, SHELL_DRAWER_QUERY } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
 import { Sheet } from './dialog'
 
 const SidebarTooltip = lazy(() => import('./sidebar-tooltip'))
 
-/** Where the person's choice is kept (E03 research Q5): `collapsed`, or nothing for the full sidebar. */
-export const SIDEBAR_STORAGE_KEY = 'memo.sidebar'
+/** Where the person's choice is kept (E03 research Q5): `collapsed`, or nothing for the full sidebar (lib/preferences). */
+export const SIDEBAR_STORAGE_KEY = PREFERENCE_KEYS.sidebar
 
 function readExpanded(): boolean {
-  try {
-    return localStorage.getItem(SIDEBAR_STORAGE_KEY) !== 'collapsed'
-  } catch {
-    return true
-  }
+  return readPreference(SIDEBAR_STORAGE_KEY) !== 'collapsed'
 }
 
 function storeExpanded(expanded: boolean) {
-  try {
-    if (expanded) localStorage.removeItem(SIDEBAR_STORAGE_KEY)
-    else localStorage.setItem(SIDEBAR_STORAGE_KEY, 'collapsed')
-  } catch {
-    // Storage refused (private mode, quota): the choice lasts for this page only.
-  }
+  if (expanded) removePreference(SIDEBAR_STORAGE_KEY)
+  else writePreference(SIDEBAR_STORAGE_KEY, 'collapsed')
 }
 
 interface SidebarContextProps {

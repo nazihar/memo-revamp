@@ -1,40 +1,75 @@
 /*
- * Design tokens v2: Direction A "Ledger" (Phase 1a E01 design §1, approved by the owner 2026-10-18).
- * Every text pair meets WCAG AA (4.5:1); axe verifies rendered contrast in light and dark on every e2e visit.
+ * Design tokens v3: the redesign's neutral palette (ADR-0072; docs/design/web-ui/canvas/project/Rules.dc.html §2–4,
+ * the boards' full set in docs/design/web-ui/tools/tokens.css), under shadcn's names, light (:root) and dark (.dark on
+ * <html>; the var() aliases below resolve there).
+ * Every text pair meets WCAG AA (4.5:1); axe verifies rendered contrast in light and dark on every e2e visit. Three
+ * things differ from the Rules for that reason (redesign E01 log, "T2 and T3"): the light --muted-foreground and --ring,
+ * and red text, which takes --status-danger-fg (index.css) because --destructive is a fill under white text.
  * Status colours are never the only signal: badges always show a text label and an icon.
  */
 :root {
   --font-system:
-    'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', 'Noto Sans', 'Noto Sans Arabic',
+    'Geist Variable', 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', 'Noto Sans', 'Noto Sans Arabic',
     sans-serif;
-  --radius: 0.5rem;
+  --font-code: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  /* Card 10px (rounded-lg); index.css derives the Rules' other radii from it. */
+  --radius: 0.625rem;
 
-  --background: #f6f7f9;
-  --foreground: #1b2333;
+  /* The boards' extensions beyond shadcn, kept under the boards' names. */
+  --hover: #f0f0f0;
+  --active: #ebebeb;
+  --chip: #e5e5e5;
+  --border-strong: #d4d4d4;
+  --text-1: #262626;
+  --text-2: #404040;
+  --text-3: #525252;
+  --info-bg: #eff6ff;
+  --info-fg: #1d4ed8;
+
+  --background: #ffffff;
+  --foreground: #0a0a0a;
   --card: #ffffff;
-  --card-foreground: #1b2333;
-  --muted: #eef0f3;
-  --muted-foreground: #5a6475;
-  /* A tenant colour (E07 branding) replaces the primary; set at start-up from /api/v1/branding. */
-  --primary: var(--brand-light, #1f4e8c);
-  --primary-foreground: #ffffff;
-  --accent: #e8eef7;
-  --accent-foreground: #163a69;
-  --border: #dde1e7;
-  --input: #c7cdd6;
-  --ring: #2f6bc0;
-  --destructive: #b42318;
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --muted: #f5f5f5;
+  /* Rules: #737373, which gives 4.35:1 on --muted and 4.16:1 on --accent; #6d6d6d is the nearest grey at 4.5:1 on both. */
+  --muted-foreground: #6d6d6d;
+  /* A tenant colour (E07 branding) replaces the primary only at 4.5:1 with --primary-foreground (BrandingApplier). */
+  --primary: var(--brand-light, #171717);
+  --primary-foreground: #fafafa;
+  --secondary: var(--muted);
+  --secondary-foreground: #171717;
+  /* Hover and selected surfaces (bg-accent) take the boards' --hover. */
+  --accent: var(--hover);
+  --accent-foreground: var(--foreground);
+  --border: #e5e5e5;
+  --input: #e5e5e5;
+  /* Rules: #a3a3a3 (2.5:1 on the page); #8a8a8a is the nearest grey at 3:1 on the page, --muted and --hover (WCAG 1.4.11). */
+  --ring: #8a8a8a;
+  /* A fill (reject button, overdue badge, unread dot), always under white text. Red text uses --status-danger-fg. */
+  --destructive: #dc2626;
   --destructive-foreground: #ffffff;
 
+  /* Sidebar, round headers, row hover (the boards' --subtle). */
+  --sidebar: #fafafa;
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--hover);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
   /* Status pairs (badge background / text). */
-  --status-ok-bg: #e6f3ea;
-  --status-ok-fg: #1e6b3a;
-  --status-warn-bg: #fdf1dc;
-  --status-warn-fg: #7a4b00;
-  --status-danger-bg: #fbe7e7;
-  --status-danger-fg: #9b1c1c;
-  --status-neutral-bg: #eef0f3;
-  --status-neutral-fg: #4b5563;
+  --status-ok-bg: #f0fdf4;
+  --status-ok-fg: #166534;
+  --status-warn-bg: #fffbeb;
+  --status-warn-fg: #92400e;
+  --status-danger-bg: #fef2f2;
+  --status-danger-fg: #b91c1c;
+  --status-neutral-bg: #f5f5f5;
+  --status-neutral-fg: #171717;
 
   /* Phase 0 names used by the health page; mapped onto the status pairs. */
   --status-up: var(--status-ok-fg);
@@ -42,37 +77,62 @@
   --status-down: var(--status-danger-fg);
   --status-disabled: var(--status-neutral-fg);
 
-  /* Chart series (E05 T7): categorical slots 1 and 2, validated for colour-vision deficiency and 3:1 on the card. */
-  --chart-1: #2a78d6;
-  --chart-2: #c4561f;
+  /*
+   * Chart series (Rules §3): a fixed order, never cycled, 3:1 or more on the card; text is never in a series colour.
+   * --critical is a status (overdue), never a series. --chart-1 and --chart-2 stay as aliases until their last use goes.
+   */
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --critical: #d03b3b;
+  --chart-1: var(--series-1);
+  --chart-2: var(--series-2);
+}
+
+/* Arabic pages: IBM Plex Sans Arabic first. It is loaded with Arabic glyphs only, so Latin text still renders in Geist. */
+:lang(ar) {
+  --font-system:
+    'IBM Plex Sans Arabic', 'Geist Variable', system-ui, -apple-system, 'Segoe UI', 'Noto Sans Arabic', 'Noto Sans',
+    sans-serif;
 }
 
 .dark {
-  --background: #10151d;
-  --foreground: #e8ecf2;
-  --card: #171e29;
-  --card-foreground: #e8ecf2;
-  --muted: #1f2734;
-  --muted-foreground: #a3adbd;
-  --primary: var(--brand-dark, #8db2ea);
-  --primary-foreground: #0d1726;
-  --accent: #1e2b40;
-  --accent-foreground: #c9daf4;
-  --border: #2a3341;
-  --input: #3a4556;
-  --ring: #8db2ea;
-  --destructive: #f28b82;
-  --destructive-foreground: #1b0a08;
+  --hover: #1c1c1f;
+  --active: #27272a;
+  --chip: #2e2e33;
+  --border-strong: #3f3f46;
+  --text-1: #f4f4f5;
+  --text-2: #e4e4e7;
+  --text-3: #a1a1aa;
+  --info-bg: #151f2c;
+  --info-fg: #60a5fa;
 
-  --status-ok-bg: #12301f;
-  --status-ok-fg: #8fd6a8;
-  --status-warn-bg: #3a2a0c;
-  --status-warn-fg: #f2c46b;
-  --status-danger-bg: #3b1515;
-  --status-danger-fg: #f5a3a3;
-  --status-neutral-bg: #252e3b;
-  --status-neutral-fg: #c3cbd7;
+  --background: #09090b;
+  --foreground: #fafafa;
+  /* Palette A: the card is one step above the page. */
+  --card: #121214;
+  --muted: #232327;
+  --muted-foreground: #a1a1aa;
+  --primary: var(--brand-dark, #fafafa);
+  --primary-foreground: #09090b;
+  --secondary-foreground: #fafafa;
+  --border: #27272a;
+  --input: #27272a;
+  --ring: #a1a1aa;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
 
-  --chart-1: #3987e5;
-  --chart-2: #d95926;
+  --sidebar: #121214;
+
+  --status-ok-bg: #112319;
+  --status-ok-fg: #4ade80;
+  --status-warn-bg: #261f0e;
+  --status-warn-fg: #fbbf24;
+  --status-danger-bg: #261517;
+  --status-danger-fg: #f87171;
+  --status-neutral-bg: #232327;
+  --status-neutral-fg: #f4f4f5;
+
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --critical: #d03b3b;
 }

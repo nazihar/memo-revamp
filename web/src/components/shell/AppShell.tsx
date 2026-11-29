@@ -13,7 +13,7 @@ import { LocaleMenu } from './LocaleMenu'
 import { ThemeMenu } from './ThemeMenu'
 
 const messages = defineMessages({
-  appName: { id: 'app.name', defaultMessage: 'Memo & Meeting Management' },
+  appName: { id: 'app.name', defaultMessage: 'Memo & Meetings' },
   productName: { id: 'app.product', defaultMessage: 'memo' },
   skipToContent: { id: 'shell.skipToContent', defaultMessage: 'Skip to main content' },
   navigation: { id: 'shell.navigation', defaultMessage: 'Main navigation' },

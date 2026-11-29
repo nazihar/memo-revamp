@@ -31,15 +31,17 @@
 - **Tenant branding** (`features/admin/BrandingApplier.tsx`):
   - It sets `--brand-light` and `--brand-dark` through CSSOM, as today. `--primary` in each theme is `var(--brand-…, <neutral>)`.
   - New: the applier sets a brand colour only when `contrast(brand, primary-foreground) ≥ 4.5` in that theme (`lib/contrast.ts`). Otherwise it leaves `--primary` neutral; the logo still shows.
-  - The Branding page already checks this before saving, so the runtime check only guards stored values from before the rule.
+  - The Branding page and the server (`branding/Branding.kt`) still check a colour against the Ledger values (`#ffffff` and `#0d1726` for the text, `#f6f7f9` and `#10151d` for the page) when it is saved. The runtime check guards stored values and the small gap between the two (a light colour at 4.5:1 on white can be 4.35:1 on `#fafafa`); aligning the save-time check with the new palette is a backend change, left for E02 or T5 (log, "T2 and T3").
+- **Red text:** `--destructive` is a fill under white text. `text-destructive` takes `--status-danger-fg` through Tailwind's `--text-color-*` namespace (index.css), because `#dc2626` as text falls below 4.5:1 on the dark card and on its own light tint.
+- **Values changed for contrast:** the light `--muted-foreground` (`#6d6d6d`, Rules `#737373`) and `--ring` (`#8a8a8a`, Rules `#a3a3a3`); see the log.
 
 ## 3. Fonts
 - `index.css` imports:
   - `@fontsource-variable/geist/wght.css`;
   - `@fontsource-variable/geist-mono/wght.css`;
-  - `@fontsource/ibm-plex-sans-arabic/{400,500,600}.css`.
+  - `@fontsource/ibm-plex-sans-arabic/arabic-{400,500,600}.css` (the Arabic subset only).
 - `--font-sans`: `'Geist Variable', 'IBM Plex Sans Arabic', system-ui, …`. `--font-mono`: `'Geist Mono Variable', ui-monospace, …`.
-- `:lang(ar)` puts Plex Sans Arabic first, so Latin text inside Arabic pages still uses Geist (the browser falls back per glyph).
+- `:lang(ar)` puts Plex Sans Arabic first. Only its Arabic glyphs are loaded, so Latin words and digits inside Arabic pages still use Geist (the browser falls back per glyph); with the full Plex files they would render in Plex's own Latin.
 - `@fontsource/ibm-plex-sans` is removed once no import uses it (T3).
 
 ## 4. Density

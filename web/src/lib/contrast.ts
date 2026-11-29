@@ -25,3 +25,14 @@ export const BRAND_CHECKS = {
     { against: '#10151d', minimum: 3 },
   ],
 } as const
+
+/** Text on the primary colour in each theme (`--primary-foreground` in tokens.css, ADR-0072). */
+export const PRIMARY_TEXT = { light: '#fafafa', dark: '#09090b' } as const
+
+/**
+ * Whether a tenant colour may replace `--primary` in a theme: only when the button text on it keeps 4.5:1 (ADR-0072).
+ * Colours saved before the redesign were checked against the old palette, so the applier checks again at run time.
+ */
+export function brandFitsPrimary(colour: string, theme: keyof typeof PRIMARY_TEXT): boolean {
+  return isColour(colour) && contrast(colour, PRIMARY_TEXT[theme]) >= 4.5
+}

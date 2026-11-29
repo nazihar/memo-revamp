@@ -3,6 +3,7 @@ import { chooseOption } from '../choose'
 import { expect, test } from '../fixtures'
 import { pdf } from '../legacy'
 import { checkPageA11y, creditProposalToCommittee, dayFromNow } from '../meetings'
+import { chooseLanguage } from '../preferences'
 import { pageAs } from '../roles'
 
 /**
@@ -201,12 +202,10 @@ test.describe('as the company secretary', () => {
     await page.setViewportSize({ width: 1280, height: 720 })
 
     // The builder in Arabic, right to left.
-    await page.getByRole('button', { name: /Change language/ }).click()
-    await page.getByRole('menuitemradio', { name: 'العربية' }).click()
+    await chooseLanguage(page, 'العربية')
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
     await checkPageA11y(page)
-    await page.getByRole('button', { name: /تغيير اللغة|Change language/ }).click()
-    await page.getByRole('menuitemradio', { name: 'English' }).click()
+    await chooseLanguage(page, 'English')
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
   })
 })

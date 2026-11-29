@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect, test } from '../fixtures'
 import { checkPageA11y, committeeId, dayFromNow, MeetingApi } from '../meetings'
+import { chooseLanguage } from '../preferences'
 import { pageAs } from '../roles'
 
 /**
@@ -32,14 +33,12 @@ async function smallTargets(region: Locator): Promise<string[]> {
 }
 
 async function toArabic(page: Page) {
-  await page.getByRole('button', { name: /Change language/ }).click()
-  await page.getByRole('menuitemradio', { name: 'العربية' }).click()
+  await chooseLanguage(page, 'العربية')
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
 }
 
 async function toEnglish(page: Page) {
-  await page.getByRole('button', { name: /تغيير اللغة|Change language/ }).click()
-  await page.getByRole('menuitemradio', { name: 'English' }).click()
+  await chooseLanguage(page, 'English')
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
 }
 

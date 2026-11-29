@@ -696,7 +696,7 @@
   "account.trigger": [
     {
       "type": 0,
-      "value": "Account: "
+      "value": "Account menu, "
     },
     {
       "type": 1,
@@ -52708,10 +52708,46 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "notifications.bellMore": [
+  "notifications.bellFailed": [
     {
       "type": 0,
-      "value": "9+SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Your notifications could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notifications.bellLoading": [
+    {
+      "type": 0,
+      "value": "Loading your notifications…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notifications.bellMeta": [
+    {
+      "type": 1,
+      "value": "category"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notifications.bellRetry": [
+    {
+      "type": 0,
+      "value": "Try againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notifications.bellSeeAll": [
+    {
+      "type": 0,
+      "value": "See all notificationsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "notifications.category.administration": [

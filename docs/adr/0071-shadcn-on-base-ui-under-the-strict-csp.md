@@ -28,10 +28,18 @@ Chosen option: **1**, chosen by the owner on 2026-11-29. Base UI locks scrolling
 - **Fallback:** a modal surface that fails the confirmation below stays on our native `<dialog>` with shadcn's look and props. ADR-0021 still applies to it.
 - Radix stays only until E02's sweep removes its last use.
 
+### Amendment after the T1 spike (2026-11-29)
+The spike (`docs/plan/web-redesign/epic-01-foundations/research.md §R1`, "T1 spike results") confirmed the decision for every modal surface: Dialog, AlertDialog, Sheet and Drawer pass the CSP fixture and axe in light and dark, English and Arabic, with focus contained and returned. Base UI hides the page behind a modal with `aria-hidden` on the containers outside the popup; axe treats that as "needs review" while a modal is open, so there is no `aria-hidden-focus` violation. **No modal needs the native `<dialog>` fallback.** Two shadcn components fail and are replaced, not by `<dialog>`:
+- **Input OTP** (`input-otp` 1.5.0) appends a `<style>` element that the CSP blocks. **Fallback:** Base UI's `OTPField` with shadcn's look (`components/ui/base/otp-field.tsx`); `input-otp` is not a dependency.
+- **Combobox with its search field on the page** (shadcn's default) fails axe `aria-hidden-focus`: while the list is open, Base UI hides the rest of the page but leaves it tabbable. **Fallback:** the search field inside the popup (shadcn's "Combobox in Popup"), which passes. Revisit when Base UI changes how it hides the page for a typeable combobox.
+- Also recorded: Base UI's Tooltip is visual only (no `role="tooltip"`, no `aria-describedby`), so tooltips never carry information the trigger's name lacks; Base UI's focus guards return focus on the next animation frame.
+
+The status stays **proposed** until these two replacements are part of E02's kit; the rest of the decision stands.
+
 ### Consequences
 - Good: one primitive library; the CSP unchanged; Select, Combobox, Drawer and Toast from shadcn instead of our own.
 - Bad: two primitive libraries side by side during E02; Base UI's modal background behaviour must be proven, not assumed.
-- Follow-ups: the T1 spike's results amend this ADR, and the status moves to accepted. `web/src/components/README.md` changes its modal rule.
+- Follow-ups: the T1 spike's results amend this ADR (see the amendment above), and the status moves to accepted once E02 builds the two replacements. `web/src/components/README.md` changes its modal rule.
 
 ### Confirmation
 - The e2e CSP-violation fixture is green on a patterns page that opens every Base UI surface: dialog, alert dialog, sheet, drawer, select, combobox, popover, menu, tooltip, toast and OTP field.

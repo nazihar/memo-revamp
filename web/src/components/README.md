@@ -13,8 +13,16 @@ with synthetic data. Design: `docs/plan/phase-1a-minimum-core/epic-01-app-frame/
 - **Forms:** TanStack Form + `ui/field` (`Field` wires label, hint and error); `page/FormPage` for `FormGrid`, `FormActions`,
   `UnsavedBanner` and `UnsavedChangesGuard`; map server Problem Details with `page/problem-details` `applyFieldErrors`.
 - **Trees:** `page/TreePanel` (WAI-ARIA tree keyboard pattern).
-- **Modals:** `ui/dialog` (`Dialog`, `AlertDialog`, `Sheet`) on the native `<dialog>` element (ADR-0021). Never use Radix
-  modal primitives or anything that injects `<style>`: the CSP blocks it and the e2e CSP fixture fails.
+- **Modals and popups:** the redesign's components are shadcn on Base UI (ADR-0071), from the shadcn CLI
+  (`web/components.json`) into `ui/base/` until E02 moves them into `ui/`. The app root renders
+  `<CSPProvider disableStyleElements>`, so Base UI renders no `<style>`; the rules it would inject are at the end of
+  `styles/index.css`. Base UI hides the page behind a modal and traps focus; its tooltips are visual only (never put
+  information in one that the trigger's name lacks). Use Base UI's OTP field (`ui/base/otp-field`), not shadcn's
+  `input-otp`, and a Combobox with its search field in the popup: both others fail the CSP or axe (ADR-0071).
+  Never use Radix modal primitives or anything that injects `<style>`: the CSP blocks it and the e2e CSP fixture fails.
+  Until E02 replaces them, screens still use `ui/dialog` (`Dialog`, `AlertDialog`, `Sheet`) on the native
+  `<dialog>` element (ADR-0021). The patterns gallery's Primitives section opens every Base UI surface (e2e
+  `primitives.spec`).
 - **Feedback:** `useToast()` for short confirmations; errors belong on the fields or in `ErrorState`.
 - **Rules:** every string through react-intl (with Arabic in `ar.json`); logical CSS properties only (RTL); status always as
   text + icon (`Badge`); controls 40 px, icon buttons 44 px.

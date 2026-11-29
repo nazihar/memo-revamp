@@ -274,14 +274,3 @@
     display: none;
   }
 }
-
-/*
- * shadcn colour names the Base UI components use that the Ledger tokens lack. Each falls back to the nearest Ledger
- * token until the neutral tokens (E01 T2) define it; drop this block once they do.
- */
-@theme inline {
-  --color-popover: var(--popover, var(--card));
-  --color-popover-foreground: var(--popover-foreground, var(--card-foreground));
-  --color-secondary: var(--secondary, var(--muted));
-  --color-secondary-foreground: var(--secondary-foreground, var(--foreground));
-}

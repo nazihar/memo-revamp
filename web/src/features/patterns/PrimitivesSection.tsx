@@ -1,4 +1,5 @@
-import { ar, enUS } from 'react-day-picker/locale'
+import { ar } from 'react-day-picker/locale/ar'
+import { enUS } from 'react-day-picker/locale/en-US'
 import { useId, useMemo, useState } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import {

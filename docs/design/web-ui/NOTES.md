@@ -186,3 +186,22 @@ Committees and meetings arrived in the app after this design started (master, 20
 - The story the samples tell: CR/2026/0142 is a large credit; after the Chief Risk Officer the workflow sends it to the Management Credit Committee, which decides it at MCC 12/2026 on Wednesday 18 November (approved with conditions, MCC/2026/031) before the Managing Director approves.
 - New links go to the boards of the Committees page still to design: Committees, Decisions, Declarations, CommitteeAnalytics, CommitteeTypes, MyCommittees, MyMeetings, Meeting, Paper, Action, Minutes (each with its phone board).
 - API: nothing new for these changes.
+
+## Committee pages
+
+On the Committees canvas page. Wording, rules and vocabularies are the app's (`features/forums`, `meetings/MeetingsTab`, `resolutions/ResolutionsTab`, `actions/officer/Tracker`).
+
+- Committees: name, code, type, chair, members (with "1 term ends soon or has ended" when it applies), status. Farhana sees the committees she sits on; the `viewer` tweak's admin (`forums.manage`) sees every committee and New committee. Empty: "There is nothing to show yet. A committee appears here when you sit on it."
+- A committee's page (the Management Credit Committee): the name and code with its status, the type, classification and reporting line, the secretaries; "Decisions of this committee"; Add member for the secretary and administrators; Clone, Edit and Dissolve for administrators. Tabs in the app's order, shown as the app does: Members, Meetings, Actions, History and Policy for everyone on it; Submissions and Resolutions for officers.
+  - Members: on a date, with "Quorum today: 3 of 5 voting members" and the rule in words; person or position seats ("Now: …"), role, vote, alternate, term with "Ends in 27 days". A secretary has no menu on the chair, a secretary or their own row.
+  - Meetings: Upcoming, Past, Cancelled; drafts and the row menus only for officers; Schedule a meeting for officers.
+  - Submissions: Waiting, Accepted, Deferred, Closed with counts; purpose, the memo or "Restricted", sender, waiting time, flags (Waiting too long, For information only, Sent again), status; a Triage menu per open paper.
+  - Resolutions: the register in number order, void numbers with their reason, "Check the register", and "Set the starting resolution number…" for administrators.
+  - Actions: filters, totals that filter by colour, "Ask owners for an update", the colour in words with an icon on every row, and the key.
+  - History: every term of office with its state; Policy: the type's policy to read.
+- A paper: its committee, status and memo; the cover sheet as details; the timeline with "Next: …" for open papers; the triage buttons for the secretary. The `status` tweak shows queued, accepted, deferred, decided and returned.
+- My committees: one card per membership, in office, standing invitee, or ended ("You no longer sit on it, so only your own membership is shown."), with the next meeting.
+- Dialogs: Add member and Edit membership (side sheets), Renew term, Change role, End membership, Withdraw; New committee, Edit, Clone, Dissolve; Set the starting resolution number; and the triage dialogs: Accept (with the late-paper note), Defer, Return, Decline, Refer, Cover sheet. The `error` tweak shows field errors and the refusal inside the dialog.
+- On purpose unlike the app: required fields carry the star like every other board (the app marks the optional ones only); back links say "Back to Committees".
+- Still to design on this page: meetings (a meeting, the agenda builder, minutes and the minutes editor, My meetings), outcomes (a resolution, the decisions register, an action, the action report, declarations of interest), committee analytics and committee types. The links to them already point at their boards.
+- API: nothing new.

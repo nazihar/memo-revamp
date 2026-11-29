@@ -1,9 +1,10 @@
 import { Download } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import type { ImportBatchView, ImportSourceView } from '@/api/generated/types.gen'
 import { FileUpload } from '@/components/page/FileUpload'
 import { Button } from '@/components/ui/button'
+import { RadioField } from '@/features/admin/RadioField'
 import { bytesText } from './format'
 import { im, imv } from './messages'
 
@@ -21,7 +22,6 @@ type Table = ImportSourceView['table']
  */
 export function MetadataStep({ batch, onChanged }: { batch: ImportBatchView; onChanged: () => void }) {
   const intl = useIntl()
-  const groupId = useId()
   const editable = batch.allowedActions.includes('ATTACH_SOURCE')
   const [kind, setKind] = useState<'XLSX' | 'CSV'>(batch.sourceKind ?? 'XLSX')
   const tables: { table: Table; label: string }[] =
@@ -49,24 +49,15 @@ export function MetadataStep({ batch, onChanged }: { batch: ImportBatchView; onC
         </Button>
       </div>
       {editable ? (
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-sm font-medium">{intl.formatMessage(im.sourceKind)}</legend>
-          {(['XLSX', 'CSV'] as const).map((value) => (
-            <label key={value} className="flex min-h-8 items-center gap-2 text-sm">
-              <input
-                type="radio"
-                name={groupId}
-                value={value}
-                checked={kind === value}
-                className="size-4 accent-primary"
-                onChange={() => {
-                  setKind(value)
-                }}
-              />
-              {intl.formatMessage(value === 'XLSX' ? im.kindWorkbook : im.kindCsv)}
-            </label>
-          ))}
-        </fieldset>
+        <RadioField<'XLSX' | 'CSV'>
+          label={intl.formatMessage(im.sourceKind)}
+          value={kind}
+          onValueChange={setKind}
+          options={[
+            { value: 'XLSX', label: intl.formatMessage(im.kindWorkbook) },
+            { value: 'CSV', label: intl.formatMessage(im.kindCsv) },
+          ]}
+        />
       ) : null}
       {batch.sources.length === 0 && !editable ? (
         <p className="text-sm text-muted-foreground">{intl.formatMessage(im.sourcesNone)}</p>

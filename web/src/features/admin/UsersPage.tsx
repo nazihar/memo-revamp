@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { MoreHorizontal, UserPlus } from 'lucide-react'
+import { UserPlus } from 'lucide-react'
 import { useRef, useState, type SyntheticEvent } from 'react'
 import { defineMessages, useIntl, type NoMessageValues } from 'react-intl'
 import { listUsersInfiniteOptions, listUsersQueryKey } from '@/api/generated/@tanstack/react-query.gen'
@@ -21,10 +21,12 @@ import { useShowMore } from '@/components/page/use-show-more'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Badge, type Tone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { AlertDialog, Dialog } from '@/components/ui/dialog'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { AlertDialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input } from '@/components/ui/form-controls'
+import { required, useAppForm } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
+import { Input } from '@/components/ui/input'
+import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
 import { SimpleSelect } from '@/components/ui/select'
 import { useToast } from '@/components/ui/toast-context'
 import { newIdempotencyKey } from '@/lib/idempotency'
@@ -86,7 +88,6 @@ const m = defineMessages<{
   send: NoMessageValues
   sent: { email: string }
   taken: NoMessageValues
-  required: NoMessageValues
 }>({
   title: { id: 'users.title', defaultMessage: 'Users' },
   lead: { id: 'users.lead', defaultMessage: 'Everyone who can sign in to your organisation.' },
@@ -153,7 +154,6 @@ const m = defineMessages<{
   send: { id: 'users.send', defaultMessage: 'Send invitation' },
   sent: { id: 'users.sent', defaultMessage: 'Invitation sent to {email}.' },
   taken: { id: 'users.taken', defaultMessage: 'An account with this email already exists.' },
-  required: { id: 'users.required', defaultMessage: 'Required.' },
 })
 
 const statusTone: Record<Status, Tone> = { INVITED: 'warn', ACTIVE: 'ok', LOCKED: 'danger', DEACTIVATED: 'neutral' }
@@ -304,7 +304,13 @@ export function UsersPage() {
           }}
         />
       ) : null}
-      <InviteDialog open={inviting} onOpenChange={setInviting} />
+      {inviting ? (
+        <InviteDialog
+          onClose={() => {
+            setInviting(false)
+          }}
+        />
+      ) : null}
     </section>
   )
 }
@@ -321,25 +327,19 @@ function RowActions({ user, onAction }: { user: AdminUser; onAction: (action: Ac
   ]
   if (actions.length === 0) return null
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={intl.formatMessage(m.actionsFor, { name: user.displayName })}>
-          <MoreHorizontal aria-hidden="true" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {actions.map((action) => (
-          <DropdownMenuItem
-            key={action}
-            onSelect={() => {
-              onAction(action)
-            }}
-          >
-            {intl.formatMessage(m[action])}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    // The row's ⋯ menu: a menu on desktop, a bottom sheet on phones (redesign E02 T6b).
+    <ResponsiveMenu label={intl.formatMessage(m.actionsFor, { name: user.displayName })}>
+      {actions.map((action) => (
+        <ResponsiveMenuItem
+          key={action}
+          onSelect={() => {
+            onAction(action)
+          }}
+        >
+          {intl.formatMessage(m[action])}
+        </ResponsiveMenuItem>
+      ))}
+    </ResponsiveMenu>
   )
 }
 
@@ -426,112 +426,51 @@ function ConfirmAction({ user, action, onClose }: { user: AdminUser; action: Act
   )
 }
 
-function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+function InviteDialog({ onClose }: { onClose: () => void }) {
   const intl = useIntl()
   const toast = useToast()
   const queryClient = useQueryClient()
   const withStepUp = useWithStepUp()
-  const [email, setEmail] = useState('')
-  const [name, setName] = useState('')
-  const [admin, setAdmin] = useState(false)
-  const [errors, setErrors] = useState<{ email?: string; displayName?: string }>({})
+  const form = useAppForm({ defaultValues: { email: '', displayName: '', tenantAdmin: false } })
   // One key per invitation: a double click or a retry after a lost response creates the user once.
-  const [key, setKey] = useState(() => newIdempotencyKey())
-  const [busy, setBusy] = useState(false)
-
-  const close = () => {
-    setEmail('')
-    setName('')
-    setAdmin(false)
-    setErrors({})
-    setKey(newIdempotencyKey())
-    onOpenChange(false)
-  }
-
-  const submit = async (e: SyntheticEvent) => {
-    e.preventDefault()
-    const missing = {
-      ...(email.trim() ? {} : { email: intl.formatMessage(m.required) }),
-      ...(name.trim() ? {} : { displayName: intl.formatMessage(m.required) }),
-    }
-    setErrors(missing)
-    if (Object.keys(missing).length > 0) return
-    setBusy(true)
-    try {
-      await withStepUp(() =>
-        inviteUser({
-          body: { email: email.trim(), displayName: name.trim(), tenantAdmin: admin },
-          headers: { 'Idempotency-Key': key },
-          throwOnError: true,
-        }),
-      )
-      toast.show(intl.formatMessage(m.sent, { email: email.trim() }))
-      await queryClient.invalidateQueries({ queryKey: listUsersQueryKey() })
-      close()
-    } catch (err) {
-      const taken = isProblem(err) && err.errors?.some((f) => f.field === 'email')
-      if (taken) setErrors({ email: intl.formatMessage(m.taken) })
-      else toast.show(intl.formatMessage(m.failed), 'error')
-    } finally {
-      setBusy(false)
-    }
-  }
+  const [key] = useState(() => newIdempotencyKey())
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) close()
-      }}
+    <FormDialog
+      form={form}
       title={intl.formatMessage(m.inviteTitle)}
       description={intl.formatMessage(m.inviteLead)}
+      submitLabel={intl.formatMessage(m.send)}
+      cancelLabel={intl.formatMessage(m.cancel)}
+      problemMessage={(err) =>
+        isProblem(err) && err.errors?.some((f) => f.field === 'email')
+          ? { fields: { email: intl.formatMessage(m.taken) } }
+          : intl.formatMessage(m.failed)
+      }
+      onSubmit={async (value) => {
+        const email = value.email.trim()
+        await withStepUp(() =>
+          inviteUser({
+            body: { email, displayName: value.displayName.trim(), tenantAdmin: value.tenantAdmin },
+            headers: { 'Idempotency-Key': key },
+            throwOnError: true,
+          }),
+        )
+        toast.show(intl.formatMessage(m.sent, { email }))
+        await queryClient.invalidateQueries({ queryKey: listUsersQueryKey() })
+        onClose()
+      }}
+      onClose={onClose}
     >
-      <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
-        <Field label={intl.formatMessage(m.email)} required error={errors.email}>
-          {(p) => (
-            <Input
-              {...p}
-              name="email"
-              type="email"
-              autoComplete="off"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value)
-              }}
-            />
-          )}
-        </Field>
-        <Field label={intl.formatMessage(m.name)} required error={errors.displayName}>
-          {(p) => (
-            <Input
-              {...p}
-              name="displayName"
-              autoComplete="off"
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value)
-              }}
-            />
-          )}
-        </Field>
-        <label className="flex items-center gap-2 text-sm">
-          <Checkbox
-            checked={admin}
-            onChange={(e) => {
-              setAdmin(e.target.checked)
-            }}
-          />
-          {intl.formatMessage(m.makeAdmin)}
-        </label>
-        <div className="flex justify-end gap-2">
-          <Button variant="outline" onClick={close}>
-            {intl.formatMessage(m.cancel)}
-          </Button>
-          <Button type="submit" disabled={busy}>
-            {intl.formatMessage(m.send)}
-          </Button>
-        </div>
-      </form>
-    </Dialog>
+      <form.AppField name="email" validators={{ onDynamic: required }}>
+        {(field) => <field.TextField label={intl.formatMessage(m.email)} required type="email" autoComplete="off" />}
+      </form.AppField>
+      <form.AppField name="displayName" validators={{ onDynamic: required }}>
+        {(field) => <field.TextField label={intl.formatMessage(m.name)} required autoComplete="off" />}
+      </form.AppField>
+      <form.AppField name="tenantAdmin">
+        {(field) => <field.CheckboxField label={intl.formatMessage(m.makeAdmin)} />}
+      </form.AppField>
+    </FormDialog>
   )
 }

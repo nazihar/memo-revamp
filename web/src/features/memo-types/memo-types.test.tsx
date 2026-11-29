@@ -149,6 +149,39 @@ describe('memo types (Phase 3 E01 T6)', () => {
     await expectNoA11yViolations(container)
   }, 20_000)
 
+  it('a new memo type is checked in its dialog, and a taken code is refused under its field (redesign E02 T6b)', async () => {
+    const user = userEvent.setup()
+    server.use(
+      ...handlers([published]),
+      http.post(`${API_ORIGIN}/api/v1/admin/memo-types`, () =>
+        HttpResponse.json(
+          {
+            type: 'urn:memo:problem:validation',
+            status: 400,
+            errors: [{ field: 'code', code: 'TAKEN', message: 'This code is taken.' }],
+          },
+          { status: 400 },
+        ),
+      ),
+    )
+    const { container } = renderRoute('/admin/memo-types')
+
+    await user.click(await screen.findByRole('button', { name: 'New memo type' }, { timeout: 5000 }))
+    const dialog = await screen.findByRole('dialog', { name: 'New memo type' })
+    await user.click(within(dialog).getByRole('button', { name: 'Create draft' }))
+    expect(within(dialog).getAllByText('Required.')).toHaveLength(2)
+    expect(within(dialog).getByRole('textbox', { name: /Name/ })).toHaveFocus()
+    expect(within(dialog).getByRole('button', { name: 'Create draft' })).toBeEnabled()
+
+    await user.type(within(dialog).getByRole('textbox', { name: /Name/ }), 'Leave request')
+    await user.type(within(dialog).getByRole('textbox', { name: /Code/ }), 'lr')
+    expect(within(dialog).getByRole('textbox', { name: /Code/ })).toHaveValue('LR')
+    await user.click(within(dialog).getByRole('button', { name: 'Create draft' }))
+    expect(await within(dialog).findByText('This code is taken.')).toBeInTheDocument()
+    expect(within(dialog).getByRole('textbox', { name: /Code/ })).toHaveFocus()
+    await expectNoA11yViolations(container)
+  }, 20_000)
+
   it('the numbering tab shows the server’s sample', async () => {
     const user = userEvent.setup()
     server.use(...handlers([draft, published]))
@@ -222,5 +255,38 @@ describe('memo types (Phase 3 E01 T6)', () => {
     expect(screen.getByText('Not visible to you')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Set a starting number' })).toBeInTheDocument()
     await expectNoA11yViolations(container)
+  }, 20_000)
+  it('a starting number the server refuses shows in the dialog’s Not done alert (redesign E02 T6b)', async () => {
+    server.use(
+      ...handlers([published], ['memo.types.approve']),
+      http.get(`${API_ORIGIN}/api/v1/admin/memo-numbering`, () =>
+        HttpResponse.json<NumberSeriesView[]>([
+          {
+            series: 'credit',
+            types: [{ id: 't1', name: 'Credit proposal' }],
+            counters: [{ period: 'ALL', scope: '', lastNumber: 2, startedByAdmin: false }],
+          },
+        ]),
+      ),
+      http.post(`${API_ORIGIN}/api/v1/admin/memo-numbering/credit/start`, () =>
+        HttpResponse.json(
+          { type: 'urn:memo:problem:conflict', status: 409, reason: 'ALREADY_STARTED' },
+          { status: 409 },
+        ),
+      ),
+    )
+    const user = userEvent.setup()
+    renderRoute('/admin/memo-numbering')
+    await user.click(await screen.findByRole('button', { name: 'Set a starting number' }, { timeout: 5000 }))
+    const dialog = await screen.findByRole('dialog', { name: 'Set a starting number' })
+    await user.click(within(dialog).getByRole('button', { name: 'Set' }))
+    expect(within(dialog).getAllByText('Required.')).toHaveLength(2)
+    await user.type(within(dialog).getByRole('textbox', { name: /^Period/ }), '2026')
+    await user.type(within(dialog).getByRole('textbox', { name: /^First number/ }), '100')
+    await user.click(within(dialog).getByRole('button', { name: 'Set' }))
+    const alert = await within(dialog).findByRole('alert')
+    expect(alert).toHaveTextContent('Not done')
+    expect(alert).toHaveTextContent('This counter has given numbers already')
+    expect(within(dialog).getByRole('textbox', { name: /^Period/ })).toHaveValue('2026')
   }, 20_000)
 })

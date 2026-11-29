@@ -122,9 +122,11 @@ describe('workflow definitions', () => {
     expect(within(dialog).getByText('Say what needs to change.')).toBeInTheDocument()
     await user.type(within(dialog).getByRole('textbox', { name: /Remark/ }), 'Name the steps')
     await user.click(within(dialog).getByRole('button', { name: 'Send back' }))
+    // The refusal is said inside the dialog, which stays open with the remark (redesign E02 T6b, Rules §6).
     expect(
-      await screen.findByText('Someone other than the person who submitted it has to review it.'),
+      await within(dialog).findByText('Someone other than the person who submitted it has to review it.'),
     ).toBeInTheDocument()
+    expect(within(dialog).getByRole('textbox', { name: /Remark/ })).toHaveValue('Name the steps')
   })
 
   it('lets an author check an unsaved draft and shows each problem with its pointer', async () => {
@@ -172,7 +174,8 @@ describe('workflow definitions', () => {
     renderRoute('/admin/workflows/purchase?version=2')
 
     await user.click(await screen.findByRole('tab', { name: 'Steps' }, { timeout: 5000 }))
-    await user.selectOptions(screen.getByLabelText('Add a step at the start'), 'Approval')
+    await user.click(screen.getByRole('combobox', { name: 'Add a step at the start' }))
+    await user.click(await screen.findByRole('option', { name: 'Approval' }))
     await user.click(screen.getByRole('button', { name: 'Add' }))
     const list = screen.getByRole('list', { name: 'Steps, in the order they are written' })
     expect(within(list).getAllByRole('listitem')).toHaveLength(2)

@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Play } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useIntl } from 'react-intl'
@@ -14,16 +14,17 @@ import type {
   ImportRowView,
   ListImportProblemsData,
 } from '@/api/generated/types.gen'
+import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
+import { useShowMore } from '@/components/page/use-show-more'
 import { Button } from '@/components/ui/button'
+import { ComboboxSelect } from '@/components/ui/combobox'
 import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/form-controls'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/misc'
-import { useLocale } from '@/i18n/LocaleProvider'
-import { directionOf } from '@/i18n/locales'
+import { Input } from '@/components/ui/input'
+import { SimpleSelect } from '@/components/ui/select'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { problemText } from './codes'
 import { levelLabels, resultLabels, sheetLabels } from './format'
 import { im, imv } from './messages'
-import { TableScroll } from '@/components/page/TableScroll'
 
 type Level = ImportProblemView['level']
 type Sheet = NonNullable<ImportProblemView['sheet']>
@@ -31,7 +32,6 @@ type Result = ImportRowView['result']
 const LEVELS: Level[] = ['BATCH', 'ERROR', 'WARNING', 'FILE', 'INFO']
 const SHEETS: Sheet[] = ['MEMOS', 'FILES', 'APPROVALS', 'ORIGINALS', 'BATCH']
 const RESULTS: Result[] = ['READY', 'REJECTED', 'PENDING', 'IMPORTED', 'SKIPPED', 'FAILED', 'NOT_STARTED']
-const PAGE = 100
 
 /**
  * Step 4, Dry run (ux-review M2): run it, follow it while it runs (the page polls the batch), then read its totals and
@@ -51,8 +51,6 @@ export function DryRunStep({
   const queryClient = useQueryClient()
   const [busy, setBusy] = useState(false)
   const running = batch.state === 'DRY_RUN'
-  // Radix Tabs set their own `dir` (ltr unless told), which would turn the tables left to right in Arabic.
-  const dir = directionOf(useLocale().locale)
   const counts = useQuery({
     ...listImportProblemsOptions({ path: { id: batch.id }, query: { limit: 1 } }),
     enabled: Boolean(batch.dryRunAt) && !running,
@@ -118,15 +116,15 @@ export function DryRunStep({
               })}
             </p>
           </div>
-          <Tabs dir={dir} defaultValue="problems">
+          <Tabs defaultValue="problems">
             <TabsList aria-label={intl.formatMessage(im.stepDryRun)}>
               <TabsTrigger value="problems">{intl.formatMessage(im.problems)}</TabsTrigger>
               <TabsTrigger value="rows">{intl.formatMessage(im.rows)}</TabsTrigger>
             </TabsList>
-            <TabsContent value="problems" className="pt-4">
+            <TabsContent value="problems" className="pt-1">
               <ProblemList batchId={batch.id} />
             </TabsContent>
-            <TabsContent value="rows" className="pt-4">
+            <TabsContent value="rows" className="pt-1">
               <RowList batchId={batch.id} />
             </TabsContent>
           </Tabs>
@@ -136,7 +134,7 @@ export function DryRunStep({
   )
 }
 
-/** The problems with their filters (level, code, sheet, row) and counts; 100 a page. */
+/** The problems with their filters (level, code, sheet, row) and counts, in batches with Show more. */
 export function ProblemList({ batchId }: { batchId: string }) {
   const intl = useIntl()
   const [level, setLevel] = useState<Level | ''>('')
@@ -144,87 +142,112 @@ export function ProblemList({ batchId }: { batchId: string }) {
   const [sheet, setSheet] = useState<Sheet | ''>('')
   const [row, setRow] = useState('')
   const rowNumber = /^\d+$/.test(row.trim()) ? Number(row.trim()) : undefined
-  const query: { path: { id: string }; query: NonNullable<ListImportProblemsData['query']> } = {
-    path: { id: batchId },
-    query: {
-      limit: PAGE,
-      ...(level ? { level: [level] } : {}),
-      ...(code ? { code: [code] } : {}),
-      ...(sheet ? { sheet } : {}),
-      ...(rowNumber !== undefined ? { row: rowNumber } : {}),
-    },
+  const filters: Omit<NonNullable<ListImportProblemsData['query']>, 'limit'> = {
+    ...(level ? { level: [level] } : {}),
+    ...(code ? { code: [code] } : {}),
+    ...(sheet ? { sheet } : {}),
+    ...(rowNumber !== undefined ? { row: rowNumber } : {}),
   }
-  const problems = useInfiniteQuery({
-    ...listImportProblemsInfiniteOptions(query),
-    initialPageParam: query,
-    getNextPageParam: (last) => (last.next ? { ...query, query: { ...query.query, cursor: last.next } } : undefined),
-  })
-  const first = problems.data?.pages[0]
-  const items = problems.data?.pages.flatMap((p) => p.problems) ?? []
+  const problems = useShowMore(
+    (limit) => listImportProblemsInfiniteOptions({ path: { id: batchId }, query: { limit, ...filters } }),
+    (page) => ({ items: page.problems, next: page.next }),
+  )
+  const first = problems.query.data?.pages[0]
   const byLevel = first?.byLevel ?? {}
   const byCode = first?.byCode ?? {}
+  const any = intl.formatMessage(im.any)
+
+  const columns: DataTableColumn<ImportProblemView>[] = [
+    {
+      id: 'level',
+      header: intl.formatMessage(im.colLevel),
+      cell: ({ row: r }) => intl.formatMessage(levelLabels[r.original.level]),
+    },
+    {
+      id: 'sheet',
+      header: intl.formatMessage(im.colSheet),
+      cell: ({ row: r }) => (r.original.sheet ? intl.formatMessage(sheetLabels[r.original.sheet]) : ''),
+    },
+    {
+      id: 'row',
+      header: intl.formatMessage(im.colRow),
+      cell: ({ row: r }) => (
+        <span className="tabular-nums">
+          {r.original.rowNumber != null ? intl.formatNumber(r.original.rowNumber) : ''}
+        </span>
+      ),
+    },
+    {
+      id: 'column',
+      header: intl.formatMessage(im.colColumn),
+      cell: ({ row: r }) =>
+        r.original.column ? (
+          <bdi dir="ltr" className="font-mono text-xs">
+            {r.original.column}
+          </bdi>
+        ) : null,
+    },
+    {
+      id: 'problem',
+      phone: 'title',
+      header: intl.formatMessage(im.colProblem),
+      cell: ({ row: r }) => problemText(intl, r.original),
+    },
+  ]
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end gap-3" data-testid="problem-filters">
         <Field label={intl.formatMessage(im.level)} className="w-44">
           {(p) => (
-            <Select
+            <SimpleSelect<Level | ''>
               {...p}
               value={level}
-              onChange={(e) => {
-                setLevel(e.target.value as Level | '')
-              }}
-            >
-              <option value="">{intl.formatMessage(im.any)}</option>
-              {LEVELS.map((l) => (
-                <option key={l} value={l}>
-                  {intl.formatMessage(imv.levelCount, {
+              onValueChange={setLevel}
+              options={[
+                { value: '', label: any },
+                ...LEVELS.map((l) => ({
+                  value: l,
+                  label: intl.formatMessage(imv.levelCount, {
                     level: intl.formatMessage(levelLabels[l]),
                     count: byLevel[l] ?? 0,
-                  })}
-                </option>
-              ))}
-            </Select>
+                  }),
+                })),
+              ]}
+            />
           )}
         </Field>
         <Field label={intl.formatMessage(im.code)} className="w-64">
           {(p) => (
-            <Select
+            // The codes found, which can be many: a Combobox (redesign E02 T6b, design §5).
+            <ComboboxSelect
               {...p}
-              dir="ltr"
               value={code}
-              onChange={(e) => {
-                setCode(e.target.value)
+              onValueChange={(next) => {
+                setCode(next ?? '')
               }}
-            >
-              <option value="">{intl.formatMessage(im.any)}</option>
-              {Object.entries(byCode)
-                .sort(([a], [b]) => a.localeCompare(b))
-                .map(([c, n]) => (
-                  <option key={c} value={c}>
-                    {intl.formatMessage(imv.levelCount, { level: c, count: n })}
-                  </option>
-                ))}
-            </Select>
+              options={[
+                { value: '', label: any },
+                ...Object.entries(byCode)
+                  .sort(([a], [b]) => a.localeCompare(b))
+                  .map(([c, n]) => ({ value: c, label: intl.formatMessage(imv.levelCount, { level: c, count: n }) })),
+              ]}
+              searchLabel={intl.formatMessage(im.searchCodes)}
+              emptyText={intl.formatMessage(im.noCodes)}
+            />
           )}
         </Field>
         <Field label={intl.formatMessage(im.sheet)} className="w-40">
           {(p) => (
-            <Select
+            <SimpleSelect<Sheet | ''>
               {...p}
               value={sheet}
-              onChange={(e) => {
-                setSheet(e.target.value as Sheet | '')
-              }}
-            >
-              <option value="">{intl.formatMessage(im.any)}</option>
-              {SHEETS.map((s) => (
-                <option key={s} value={s}>
-                  {intl.formatMessage(sheetLabels[s])}
-                </option>
-              ))}
-            </Select>
+              onValueChange={setSheet}
+              options={[
+                { value: '', label: any },
+                ...SHEETS.map((s) => ({ value: s, label: intl.formatMessage(sheetLabels[s]) })),
+              ]}
+            />
           )}
         </Field>
         <Field label={intl.formatMessage(im.row)} className="w-28">
@@ -240,48 +263,15 @@ export function ProblemList({ batchId }: { batchId: string }) {
           )}
         </Field>
       </div>
-      <TableScroll>
-        <table className="w-full text-sm" data-testid="problem-table">
-          <caption className="sr-only">{intl.formatMessage(im.problemsCaption)}</caption>
-          <thead>
-            <tr>
-              {[im.colLevel, im.colSheet, im.colRow, im.colColumn, im.colProblem].map((h) => (
-                <th key={h.id} scope="col" className="py-2 pe-3 text-start font-medium">
-                  {intl.formatMessage(h)}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((problem) => (
-              <tr key={problem.id} className="border-t align-top">
-                <td className="py-2 pe-3">{intl.formatMessage(levelLabels[problem.level])}</td>
-                <td className="py-2 pe-3">{problem.sheet ? intl.formatMessage(sheetLabels[problem.sheet]) : ''}</td>
-                <td className="py-2 pe-3 tabular-nums">
-                  {problem.rowNumber != null ? intl.formatNumber(problem.rowNumber) : ''}
-                </td>
-                <td className="py-2 pe-3 font-mono text-xs">
-                  <bdi dir="ltr">{problem.column ?? ''}</bdi>
-                </td>
-                <td className="py-2">{problemText(intl, problem)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </TableScroll>
-      {!problems.isPending && items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{intl.formatMessage(im.noProblems)}</p>
-      ) : null}
-      {problems.hasNextPage ? (
-        <Button
-          variant="outline"
-          className="self-center"
-          disabled={problems.isFetchingNextPage}
-          onClick={() => void problems.fetchNextPage()}
-        >
-          {intl.formatMessage(im.loadMore)}
-        </Button>
-      ) : null}
+      <div data-testid="problem-table">
+        <DataTable
+          caption={intl.formatMessage(im.problemsCaption)}
+          columns={columns}
+          getRowId={(p) => p.id}
+          {...problems.table}
+          empty={intl.formatMessage(im.noProblems)}
+        />
+      </div>
     </div>
   )
 }
@@ -290,81 +280,84 @@ export function ProblemList({ batchId }: { batchId: string }) {
 function RowList({ batchId }: { batchId: string }) {
   const intl = useIntl()
   const [result, setResult] = useState<Result | ''>('')
-  const query = { path: { id: batchId }, query: { limit: PAGE, ...(result ? { result: [result] } : {}) } }
-  const rows = useInfiniteQuery({
-    ...listImportRowsInfiniteOptions(query),
-    initialPageParam: query,
-    getNextPageParam: (last) => (last.next ? { ...query, query: { ...query.query, cursor: last.next } } : undefined),
-  })
-  const items = rows.data?.pages.flatMap((p) => p.rows) ?? []
+  const rows = useShowMore(
+    (limit) =>
+      listImportRowsInfiniteOptions({
+        path: { id: batchId },
+        query: { limit, ...(result ? { result: [result] } : {}) },
+      }),
+    (page) => ({ items: page.rows, next: page.next }),
+  )
+
+  const columns: DataTableColumn<ImportRowView>[] = [
+    {
+      id: 'row',
+      header: intl.formatMessage(im.colRow),
+      cell: ({ row: r }) => <span className="tabular-nums">{intl.formatNumber(r.original.rowNumber)}</span>,
+    },
+    {
+      id: 'legacyNumber',
+      header: intl.formatMessage(im.colLegacyNumber),
+      cell: ({ row: r }) =>
+        r.original.legacyNumber ? (
+          <bdi dir="ltr" className="font-mono text-xs">
+            {r.original.legacyNumber}
+          </bdi>
+        ) : null,
+    },
+    {
+      id: 'result',
+      phone: 'badge',
+      header: intl.formatMessage(im.colResult),
+      cell: ({ row: r }) => intl.formatMessage(resultLabels[r.original.result]),
+    },
+    {
+      id: 'codes',
+      header: intl.formatMessage(im.colCodes),
+      cell: ({ row: r }) =>
+        r.original.codes.length ? (
+          <bdi dir="ltr" className="font-mono text-xs">
+            {r.original.codes.join(', ')}
+          </bdi>
+        ) : null,
+    },
+    {
+      id: 'subject',
+      phone: 'title',
+      header: intl.formatMessage(im.colSubject),
+      cell: ({ row: r }) =>
+        r.original.restricted ? (
+          <span className="text-muted-foreground">{intl.formatMessage(im.restricted)}</span>
+        ) : (
+          r.original.subject
+        ),
+    },
+  ]
+
   return (
     <div className="flex flex-col gap-3">
       <Field label={intl.formatMessage(im.result)} className="w-44">
         {(p) => (
-          <Select
+          <SimpleSelect<Result | ''>
             {...p}
             value={result}
-            onChange={(e) => {
-              setResult(e.target.value as Result | '')
-            }}
-          >
-            <option value="">{intl.formatMessage(im.any)}</option>
-            {RESULTS.map((r) => (
-              <option key={r} value={r}>
-                {intl.formatMessage(resultLabels[r])}
-              </option>
-            ))}
-          </Select>
+            onValueChange={setResult}
+            options={[
+              { value: '', label: intl.formatMessage(im.any) },
+              ...RESULTS.map((r) => ({ value: r, label: intl.formatMessage(resultLabels[r]) })),
+            ]}
+          />
         )}
       </Field>
-      <TableScroll>
-        <table className="w-full text-sm" data-testid="row-table">
-          <caption className="sr-only">{intl.formatMessage(im.rowsCaption)}</caption>
-          <thead>
-            <tr>
-              {[im.colRow, im.colLegacyNumber, im.colResult, im.colCodes, im.colSubject].map((h) => (
-                <th key={h.id} scope="col" className="py-2 pe-3 text-start font-medium">
-                  {intl.formatMessage(h)}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((row) => (
-              <tr key={row.rowId} className="border-t align-top">
-                <td className="py-2 pe-3 tabular-nums">{intl.formatNumber(row.rowNumber)}</td>
-                <td className="py-2 pe-3 font-mono text-xs">
-                  <bdi dir="ltr">{row.legacyNumber ?? ''}</bdi>
-                </td>
-                <td className="py-2 pe-3">{intl.formatMessage(resultLabels[row.result])}</td>
-                <td className="py-2 pe-3 font-mono text-xs">
-                  <bdi dir="ltr">{row.codes.join(', ')}</bdi>
-                </td>
-                <td className="py-2">
-                  {row.restricted ? (
-                    <span className="text-muted-foreground">{intl.formatMessage(im.restricted)}</span>
-                  ) : (
-                    row.subject
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </TableScroll>
-      {!rows.isPending && items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{intl.formatMessage(im.noRows)}</p>
-      ) : null}
-      {rows.hasNextPage ? (
-        <Button
-          variant="outline"
-          className="self-center"
-          disabled={rows.isFetchingNextPage}
-          onClick={() => void rows.fetchNextPage()}
-        >
-          {intl.formatMessage(im.loadMore)}
-        </Button>
-      ) : null}
+      <div data-testid="row-table">
+        <DataTable
+          caption={intl.formatMessage(im.rowsCaption)}
+          columns={columns}
+          getRowId={(r) => r.rowId}
+          {...rows.table}
+          empty={intl.formatMessage(im.noRows)}
+        />
+      </div>
     </div>
   )
 }

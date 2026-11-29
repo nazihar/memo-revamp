@@ -4,7 +4,10 @@ import { useIntl } from 'react-intl'
 import type { DoaMember, DoaRule, DoaRuleGroup } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input, Select } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { Input } from '@/components/ui/input'
+import { RadioField } from '@/features/admin/RadioField'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { dm, dmv } from './doa-messages'
 import { useDoaNames, type DoaNames } from './doa-names'
@@ -207,46 +210,45 @@ function RuleBody({
         </Field>
         <Field label={intl.formatMessage(dm.memoType)}>
           {(p) => (
-            <Select
+            // The organisation's memo types, a growing list: a Combobox (redesign E02 T6b, design §5).
+            <ComboboxSelect
               {...p}
               value={rule.memoTypeId ?? ''}
-              onChange={(e) => {
-                onChange({ ...rule, memoTypeId: e.target.value || null })
+              onValueChange={(next) => {
+                onChange({ ...rule, memoTypeId: next === '' ? null : next })
               }}
-            >
-              <option value="">{intl.formatMessage(dm.anyMemoType)}</option>
-              {names.types.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </Select>
+              options={[
+                { value: '', label: intl.formatMessage(dm.anyMemoType) },
+                ...names.types.map((t) => ({ value: t.id, label: t.name })),
+              ]}
+              searchLabel={intl.formatMessage(dm.searchMemoTypes)}
+              emptyText={intl.formatMessage(dm.noMemoTypes)}
+            />
           )}
         </Field>
         <Field label={intl.formatMessage(dm.unit)}>
           {(p) => (
-            <Select
+            <ComboboxSelect
               {...p}
               value={rule.unitId ?? ''}
-              onChange={(e) => {
-                onChange({ ...rule, unitId: e.target.value || null })
+              onValueChange={(next) => {
+                onChange({ ...rule, unitId: next === '' ? null : next })
               }}
-            >
-              <option value="">{intl.formatMessage(dm.anyUnit)}</option>
-              {names.units.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.name}
-                </option>
-              ))}
-            </Select>
+              options={[
+                { value: '', label: intl.formatMessage(dm.anyUnit) },
+                ...names.units.map((u) => ({ value: u.id, label: u.name })),
+              ]}
+              searchLabel={intl.formatMessage(dm.searchUnits)}
+              emptyText={intl.formatMessage(dm.noUnits)}
+            />
           )}
         </Field>
         {rule.unitId ? (
           <label className="flex items-center gap-2 self-end text-sm">
             <Checkbox
               checked={rule.includeSubtree ?? true}
-              onChange={(e) => {
-                onChange({ ...rule, includeSubtree: e.target.checked })
+              onCheckedChange={(checked) => {
+                onChange({ ...rule, includeSubtree: checked })
               }}
             />
             {intl.formatMessage(dm.subtree)}
@@ -396,20 +398,17 @@ function GroupEditor({
         </ul>
       )}
       <div className="flex flex-wrap items-end gap-2">
-        <Field label={intl.formatMessage(dm.memberKind)}>
-          {(p) => (
-            <Select
-              {...p}
-              value={kind}
-              onChange={(e) => {
-                setKind(e.target.value as 'position' | 'role')
-              }}
-            >
-              <option value="position">{intl.formatMessage(dm.position)}</option>
-              <option value="role">{intl.formatMessage(dm.role)}</option>
-            </Select>
-          )}
-        </Field>
+        <RadioField<'position' | 'role'>
+          label={intl.formatMessage(dm.memberKind)}
+          value={kind}
+          onValueChange={setKind}
+          options={[
+            { value: 'position', label: intl.formatMessage(dm.position) },
+            { value: 'role', label: intl.formatMessage(dm.role) },
+          ]}
+          inline
+          className="pb-2"
+        />
         {kind === 'position' ? (
           <div className="flex min-w-56 flex-1 flex-col gap-1.5">
             <label htmlFor={`${ids}-position`} className="text-sm font-medium">
@@ -420,20 +419,16 @@ function GroupEditor({
         ) : (
           <Field label={intl.formatMessage(dm.role)} hint={intl.formatMessage(dm.roleHint)} className="min-w-56 flex-1">
             {(p) => (
-              <Select
+              <ComboboxSelect
                 {...p}
-                value={role}
-                onChange={(e) => {
-                  setRole(e.target.value)
+                value={role || null}
+                onValueChange={(next) => {
+                  setRole(next ?? '')
                 }}
-              >
-                <option value="" />
-                {names.roles.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name}
-                  </option>
-                ))}
-              </Select>
+                options={names.roles.map((r) => ({ value: r.id, label: r.name }))}
+                searchLabel={intl.formatMessage(dm.searchRoles)}
+                emptyText={intl.formatMessage(dm.noRoles)}
+              />
             )}
           </Field>
         )}

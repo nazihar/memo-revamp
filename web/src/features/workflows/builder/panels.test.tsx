@@ -1,5 +1,5 @@
-import { screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { screen } from '@testing-library/react'
+import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
@@ -47,6 +47,12 @@ const start: DefinitionBody = {
   ],
 }
 
+/** Opens the Select or Combobox the label [name] names and chooses [option] (redesign E02 T6b). */
+async function choose(user: UserEvent, name: string, option: string | RegExp) {
+  await user.click(screen.getByRole('combobox', { name }))
+  await user.click(await screen.findByRole('option', { name: option }))
+}
+
 /** The panel of one step over a live body, as the page holds it; the latest body is exposed for assertions. */
 function Harness({ id, onBody }: { id: string; onBody: (body: DefinitionBody) => void }) {
   const [body, setBody] = useState(start)
@@ -86,29 +92,30 @@ describe('step panels: who and what', () => {
     )
     const director = () => body.steps.find((s) => s.id === 'director')
 
-    const kind = screen.getByLabelText('Goes to')
-    await user.selectOptions(kind, 'People with a role')
-    await screen.findByRole('option', { name: 'Credit officer' })
-    await user.selectOptions(screen.getByLabelText('Role'), 'Credit officer')
-    await user.selectOptions(screen.getByLabelText('Unit'), 'Credit Division')
+    await choose(user, 'Goes to', 'People with a role')
+    await choose(user, 'Role', 'Credit officer')
+    await choose(user, 'Unit', 'Credit Division')
     expect(director()?.assignee).toEqual({ kind: 'role', roleId: 'r1', unit: 'crd' })
 
-    await user.selectOptions(kind, 'A queue (whoever takes it first)')
-    await user.selectOptions(screen.getByLabelText('Queue'), 'Credit desk')
+    await choose(user, 'Goes to', 'A queue (whoever takes it first)')
+    await choose(user, 'Queue', 'Credit desk')
     expect(director()?.assignee).toEqual({ kind: 'queue', queue: 'credit-desk' })
 
-    await user.selectOptions(kind, 'The initiator’s supervisor')
-    await user.selectOptions(screen.getByLabelText('Levels up the reporting line'), '2')
+    await choose(user, 'Goes to', 'The initiator’s supervisor')
+    await choose(user, 'Levels up the reporting line', '2')
     expect(director()?.assignee).toEqual({ kind: 'supervisor', levels: 2 })
 
-    await user.selectOptions(kind, 'The holder of a position')
+    await choose(user, 'Goes to', 'The holder of a position')
     await typeInPicker(user, screen.getByRole('combobox', { name: 'Position' }), 'He')
     await user.click(await screen.findByRole('option', { name: /Head of Credit/ }))
     expect(director()?.assignee).toEqual({ kind: 'position', positionId: 'p1' })
+    await expectNoA11yViolations(container)
 
     // The initiator is only for notices: an approval never offers it.
-    expect(within(kind).queryByRole('option', { name: 'The initiator' })).toBeNull()
-    await expectNoA11yViolations(container)
+    await user.click(screen.getByRole('combobox', { name: 'Goes to' }))
+    expect(await screen.findByRole('option', { name: 'A person' })).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: 'The initiator' })).toBeNull()
+    await user.keyboard('{Escape}')
   })
 
   it('sets the actions, which need a remark, and the forward limit', async () => {
@@ -124,10 +131,10 @@ describe('step panels: who and what', () => {
       />,
     )
     const director = () => body.steps.find((s) => s.id === 'director')
-    expect(screen.getByRole('checkbox', { name: 'Approve' })).toBeDisabled()
+    expect(screen.getByRole('checkbox', { name: 'Approve' })).toHaveAttribute('aria-disabled', 'true')
     await user.click(screen.getByRole('checkbox', { name: 'Forward' }))
     await user.click(screen.getByRole('checkbox', { name: 'Reject needs a remark' }))
-    await user.selectOptions(screen.getByLabelText('Forwarding is allowed to'), 'The holder’s unit and below')
+    await user.click(screen.getByRole('radio', { name: 'The holder’s unit and below' }))
     expect(director()).toMatchObject({
       actions: ['APPROVE', 'RETURN', 'REJECT', 'FORWARD'],
       remarks: ['REJECT'],
@@ -152,7 +159,7 @@ describe('step panels: who and what', () => {
     const committee = () => body.steps.find((s) => s.id === 'committee')
     await user.click(screen.getByRole('button', { name: 'Add someone' }))
     await user.click(screen.getByRole('button', { name: 'Add someone' }))
-    await user.selectOptions(screen.getByLabelText('Decided when'), 'A number of them have approved')
+    await user.click(screen.getByRole('radio', { name: 'A number of them have approved' }))
     expect(committee()).toMatchObject({ mode: 'n-of-m', n: 2, assignees: [{ kind: 'person' }, { kind: 'person' }] })
     await user.click(screen.getByRole('button', { name: 'Remove person or group 2' }))
     expect(committee()?.assignees).toHaveLength(1)

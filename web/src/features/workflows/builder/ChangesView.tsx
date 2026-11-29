@@ -4,8 +4,8 @@ import { defineMessages, useIntl } from 'react-intl'
 import { getWorkflowDefinitionVersionOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
+import { ComboboxSelect } from '@/components/ui/combobox'
 import { Field } from '@/components/ui/field'
-import { Select } from '@/components/ui/form-controls'
 import { bm } from './builder-messages'
 import { DefinitionDiagram } from './DefinitionDiagram'
 import { asDefinition, type DefinitionBody } from './definition'
@@ -15,6 +15,8 @@ import { diff, isEmpty, type Change, type StepChange } from './diff'
 
 const vm = defineMessages({
   compareWith: { id: 'builder.changes.compareWith', defaultMessage: 'Compared with' },
+  searchVersions: { id: 'builder.changes.searchVersions', defaultMessage: 'Search versions' },
+  noVersions: { id: 'builder.changes.noVersions', defaultMessage: 'No versions found.' },
   same: { id: 'builder.changes.same', defaultMessage: 'Nothing changed between these versions.' },
   workflow: { id: 'builder.changes.workflow', defaultMessage: 'The workflow as a whole' },
   list: { id: 'builder.changes.list', defaultMessage: 'Changes, step by step' },
@@ -138,22 +140,20 @@ export function ChangesView({
     <div className="flex flex-col gap-3">
       <Field label={intl.formatMessage(vm.compareWith)}>
         {(p) => (
-          <Select
+          // A workflow's versions grow with every publish: a Combobox (redesign E02 T6b, design §5).
+          <ComboboxSelect
             {...p}
             className="w-48"
             value={String(other)}
-            onChange={(e) => {
-              setOther(Number(e.target.value))
+            onValueChange={(next) => {
+              if (next !== null) setOther(Number(next))
             }}
-          >
-            {versions
+            options={versions
               .filter((n) => n !== number)
-              .map((n) => (
-                <option key={n} value={n}>
-                  {intl.formatMessage(vmv.version, { number: n })}
-                </option>
-              ))}
-          </Select>
+              .map((n) => ({ value: String(n), label: intl.formatMessage(vmv.version, { number: n }) }))}
+            searchLabel={intl.formatMessage(vm.searchVersions)}
+            emptyText={intl.formatMessage(vm.noVersions)}
+          />
         )}
       </Field>
       {query.isPending ? (

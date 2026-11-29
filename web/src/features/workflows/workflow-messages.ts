@@ -30,7 +30,6 @@ export const wm = defineMessages({
   fragmentField: { id: 'workflows.field.fragment', defaultMessage: 'Meant to be used inside other workflows' },
   create: { id: 'workflows.create.submit', defaultMessage: 'Create draft' },
   cancel: { id: 'workflows.cancel', defaultMessage: 'Cancel' },
-  required: { id: 'workflows.required', defaultMessage: 'Required.' },
   keyTaken: { id: 'workflows.keyTaken', defaultMessage: 'A workflow with this key exists.' },
 
   versions: { id: 'workflows.versions', defaultMessage: 'Versions' },

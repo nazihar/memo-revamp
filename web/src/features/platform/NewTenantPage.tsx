@@ -1,27 +1,16 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useState, type SyntheticEvent } from 'react'
 import { useIntl } from 'react-intl'
 import { listPlatformTenantsQueryKey } from '@/api/generated/@tanstack/react-query.gen'
 import { createPlatformTenant } from '@/api/generated/sdk.gen'
-import type { Problem } from '@/api/http'
-import { FormActions, FormGrid } from '@/components/page/FormPage'
+import { FormGrid, FormPage } from '@/components/page/FormPage'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Button } from '@/components/ui/button'
-import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/form-controls'
+import { defaultRefusal, required, useAppForm } from '@/components/ui/form'
+import { Input } from '@/components/ui/input'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { pm } from './platform-messages'
-
-interface Form {
-  name: string
-  slug: string
-  locale: string
-  timeZone: string
-  adminName: string
-  adminEmail: string
-}
 
 const LOCALES = ['en', 'ar'] as const
 
@@ -44,101 +33,93 @@ export function NewTenantPage() {
   const queryClient = useQueryClient()
   const toast = useToast()
   const withStepUp = useWithStepUp()
-  const [form, setForm] = useState<Form>({
-    name: '',
-    slug: '',
-    locale: 'en',
-    timeZone: localZone(),
-    adminName: '',
-    adminEmail: '',
+  const form = useAppForm({
+    defaultValues: {
+      name: '',
+      slug: '',
+      locale: 'en',
+      timeZone: localZone(),
+      adminName: '',
+      adminEmail: '',
+    },
   })
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [busy, setBusy] = useState(false)
-  const set = (key: keyof Form) => (e: { target: { value: string } }) => {
-    setForm((f) => ({ ...f, [key]: e.target.value }))
-  }
-  const slugFormatError = form.slug !== '' && !SLUG.test(form.slug) ? intl.formatMessage(pm.slugHint) : undefined
+  const slugRule = ({ value }: { value: string }) =>
+    required({ value }) ?? (SLUG.test(value) ? undefined : intl.formatMessage(pm.slugHint))
 
-  const submit = async (e: SyntheticEvent) => {
-    e.preventDefault()
-    setBusy(true)
-    setErrors({})
-    try {
-      const { data } = await withStepUp(() => createPlatformTenant({ body: form, throwOnError: true }))
-      await queryClient.invalidateQueries({ queryKey: listPlatformTenantsQueryKey() })
-      toast.show(intl.formatMessage(pm.created))
-      await navigate({ to: '/platform/tenants/$tenantId', params: { tenantId: data.id } })
-    } catch (err) {
-      const problems = (err as Problem).errors ?? []
-      setErrors(Object.fromEntries(problems.map((p) => [p.field, p.message])))
-      toast.show(intl.formatMessage(pm.invalidForm), 'error')
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const complete = [form.name, form.slug, form.adminName, form.adminEmail, form.timeZone].every((v) => v.trim() !== '')
   return (
     <section aria-labelledby="new-tenant-title" className="flex flex-col gap-4">
       <PageHeader
         title={<span id="new-tenant-title">{intl.formatMessage(pm.newTitle)}</span>}
         description={intl.formatMessage(pm.newLead)}
       />
-      <form noValidate className="flex max-w-2xl flex-col gap-4" onSubmit={(e) => void submit(e)}>
-        <FormGrid>
-          <Field label={intl.formatMessage(pm.name)} required error={errors.name}>
-            {(p) => <Input {...p} value={form.name} onChange={set('name')} autoComplete="organization" />}
-          </Field>
-          <Field
-            label={intl.formatMessage(pm.slug)}
-            required
-            hint={intl.formatMessage(pm.slugHint)}
-            error={errors.slug ?? slugFormatError}
-          >
-            {(p) => (
-              <Input
-                {...p}
-                value={form.slug}
-                onChange={(e) => {
-                  setForm((f) => ({ ...f, slug: e.target.value.toLowerCase() }))
-                }}
-                autoComplete="off"
-                spellCheck={false}
-              />
-            )}
-          </Field>
-          <Field label={intl.formatMessage(pm.locale)} required error={errors.locale}>
-            {(p) => (
-              <Select {...p} value={form.locale} onChange={set('locale')}>
-                {LOCALES.map((code) => (
-                  <option key={code} value={code}>
-                    {nativeName(code)}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-          <Field label={intl.formatMessage(pm.timeZone)} required error={errors.timeZone}>
-            {(p) => <Input {...p} value={form.timeZone} onChange={set('timeZone')} autoComplete="off" />}
-          </Field>
-          <Field label={intl.formatMessage(pm.adminName)} required error={errors.adminName}>
-            {(p) => <Input {...p} value={form.adminName} onChange={set('adminName')} autoComplete="off" />}
-          </Field>
-          <Field label={intl.formatMessage(pm.adminEmail)} required error={errors.adminEmail}>
-            {(p) => (
-              <Input {...p} type="email" value={form.adminEmail} onChange={set('adminEmail')} autoComplete="off" />
-            )}
-          </Field>
-        </FormGrid>
-        <FormActions>
+      <FormPage
+        form={form}
+        className="flex max-w-2xl flex-col gap-4"
+        submitLabel={intl.formatMessage(pm.create)}
+        // Cancel goes back; the page leaves for the new organisation once it is made, so no unsaved-changes guard.
+        discard={false}
+        guard={false}
+        actions={
           <Button variant="outline" asChild>
             <Link to="/platform">{intl.formatMessage(pm.cancel)}</Link>
           </Button>
-          <Button type="submit" disabled={busy || !complete || slugFormatError !== undefined}>
-            {intl.formatMessage(pm.create)}
-          </Button>
-        </FormActions>
-      </form>
+        }
+        problemMessage={(err) => {
+          const refusal = defaultRefusal(intl, err)
+          return typeof refusal === 'string' ? refusal : { ...refusal, message: intl.formatMessage(pm.invalidForm) }
+        }}
+        onSubmit={async (value) => {
+          const { data } = await withStepUp(() => createPlatformTenant({ body: value, throwOnError: true }))
+          await queryClient.invalidateQueries({ queryKey: listPlatformTenantsQueryKey() })
+          toast.show(intl.formatMessage(pm.created))
+          await navigate({ to: '/platform/tenants/$tenantId', params: { tenantId: data.id } })
+        }}
+      >
+        <FormGrid>
+          <form.AppField name="name" validators={{ onDynamic: required }}>
+            {(field) => <field.TextField label={intl.formatMessage(pm.name)} required autoComplete="organization" />}
+          </form.AppField>
+          <form.AppField name="slug" validators={{ onDynamic: slugRule }}>
+            {(field) => (
+              <field.CustomField label={intl.formatMessage(pm.slug)} required hint={intl.formatMessage(pm.slugHint)}>
+                {(p) => (
+                  <Input
+                    {...p}
+                    name={field.name}
+                    value={field.state.value}
+                    onChange={(e) => {
+                      field.handleChange(e.target.value.toLowerCase())
+                    }}
+                    onBlur={field.handleBlur}
+                    autoComplete="off"
+                    spellCheck={false}
+                  />
+                )}
+              </field.CustomField>
+            )}
+          </form.AppField>
+          <form.AppField name="locale" validators={{ onDynamic: required }}>
+            {(field) => (
+              <field.SelectField
+                label={intl.formatMessage(pm.locale)}
+                required
+                options={LOCALES.map((code) => ({ value: code, label: nativeName(code) }))}
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="timeZone" validators={{ onDynamic: required }}>
+            {(field) => <field.TextField label={intl.formatMessage(pm.timeZone)} required autoComplete="off" />}
+          </form.AppField>
+          <form.AppField name="adminName" validators={{ onDynamic: required }}>
+            {(field) => <field.TextField label={intl.formatMessage(pm.adminName)} required autoComplete="off" />}
+          </form.AppField>
+          <form.AppField name="adminEmail" validators={{ onDynamic: required }}>
+            {(field) => (
+              <field.TextField label={intl.formatMessage(pm.adminEmail)} required type="email" autoComplete="off" />
+            )}
+          </form.AppField>
+        </FormGrid>
+      </FormPage>
     </section>
   )
 }

@@ -104,7 +104,8 @@ describe('the review’s Changes view', () => {
     ).toBeInTheDocument()
     await expectNoA11yViolations(container)
 
-    await user.selectOptions(screen.getByLabelText('Compared with'), 'Version 3')
+    await user.click(screen.getByRole('combobox', { name: 'Compared with' }))
+    await user.click(await screen.findByRole('option', { name: 'Version 3' }))
     expect(await screen.findByText('2 steps added. 1 step changed.')).toBeInTheDocument()
   })
 })

@@ -15,6 +15,12 @@ export const am = defineMessages({
   grantTitle: { id: 'access.grantTitle', defaultMessage: 'Give a role' },
   role: { id: 'access.role', defaultMessage: 'Role' },
   scope: { id: 'access.scope', defaultMessage: 'Where' },
+  searchRoles: { id: 'access.search.roles', defaultMessage: 'Search roles' },
+  noRolesFound: { id: 'access.search.roles.none', defaultMessage: 'No roles found.' },
+  searchUnits: { id: 'access.search.units', defaultMessage: 'Search units' },
+  noUnitsFound: { id: 'access.search.units.none', defaultMessage: 'No units found.' },
+  searchLevels: { id: 'access.search.levels', defaultMessage: 'Search classifications' },
+  noLevelsFound: { id: 'access.search.levels.none', defaultMessage: 'No classifications found.' },
   scopeHint: {
     id: 'access.scope.hint',
     defaultMessage: 'Limit to one unit and the units below it, where the role allows.',

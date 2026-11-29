@@ -150,6 +150,8 @@ function RoleDialog({ role, onClose }: { role?: Role; onClose: () => void }) {
     <FormDialog
       form={form}
       title={intl.formatMessage(role ? am.editRole : am.newRole)}
+      // A long list of permissions: a side sheet (Rules §11; redesign E02 T6b).
+      side
       submitLabel={intl.formatMessage(am.save)}
       saved={intl.formatMessage(am.saved)}
       problemMessage={(error) => accessProblemMessage(intl, error)}

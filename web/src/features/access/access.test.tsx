@@ -125,11 +125,14 @@ describe('user access', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Give a role' }, { timeout: 5000 }))
     const dialog = await screen.findByRole('dialog', { name: 'Give a role' })
-    const where = within(dialog).getByLabelText('Where')
+    const where = within(dialog).getByRole('combobox', { name: 'Where' })
     expect(where).toBeDisabled()
-    await user.selectOptions(within(dialog).getByLabelText(/^Role/), 'Org directory administrator')
+    // Role and Where are Comboboxes (redesign E02 T6b): open the trigger, then choose the option.
+    await user.click(within(dialog).getByRole('combobox', { name: /^Role/ }))
+    await user.click(await screen.findByRole('option', { name: 'Org directory administrator' }))
     expect(where).toBeEnabled()
-    await user.selectOptions(where, 'North Region')
+    await user.click(where)
+    await user.click(await screen.findByRole('option', { name: 'North Region' }))
     await user.click(within(dialog).getByRole('button', { name: 'Give a role' }))
 
     const stepUp = await screen.findByRole('dialog', { name: 'Confirm it is you' })

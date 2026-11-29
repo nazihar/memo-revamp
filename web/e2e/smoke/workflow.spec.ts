@@ -126,7 +126,11 @@ test.describe('as a tenant admin', () => {
     const day = next.toISOString().slice(0, 10)
     const note = `E2E holiday ${String(Date.now())}`
     await page.getByRole('button', { name: 'Next month' }).click()
-    await page.getByLabel('First day').fill(day)
+    // A date picker (redesign E02 T6b): it takes a typed ISO day, read on Enter, and shows it day month year.
+    const first = page.getByLabel('First day')
+    await first.fill(day)
+    await first.press('Enter')
+    await expect(first).not.toHaveValue(day)
     await page.getByLabel('Note', { exact: true }).fill(note)
     await page.getByRole('button', { name: 'Add', exact: true }).click()
     const line = page.getByRole('listitem').filter({ hasText: note })

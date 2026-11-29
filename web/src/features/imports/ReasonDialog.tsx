@@ -1,12 +1,12 @@
-import { useState } from 'react'
 import { useIntl } from 'react-intl'
-import { Button } from '@/components/ui/button'
-import { Dialog } from '@/components/ui/dialog'
-import { Field } from '@/components/ui/field'
-import { Textarea } from '@/components/ui/form-controls'
+import { required as requiredRule, useAppForm } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { im } from './messages'
 
-/** A confirmation that asks for a reason (closing needs one, abandoning may have one). */
+/**
+ * A confirmation that asks for a reason (closing needs one, abandoning may have one), on the kit's FormDialog
+ * (redesign E02 T6b). [onConfirm] gets the trimmed reason and finishes itself (it closes the dialog).
+ */
 export function ReasonDialog({
   title,
   text,
@@ -23,58 +23,31 @@ export function ReasonDialog({
   onConfirm: (reason: string) => Promise<void>
 }) {
   const intl = useIntl()
-  const [reason, setReason] = useState('')
-  const [error, setError] = useState<string>()
-  const [busy, setBusy] = useState(false)
-  const submit = async () => {
-    if (required && !reason.trim()) {
-      setError(intl.formatMessage(im.required))
-      return
-    }
-    setBusy(true)
-    try {
-      await onConfirm(reason.trim())
-    } finally {
-      setBusy(false)
-    }
-  }
+  const form = useAppForm({ defaultValues: { reason: '' } })
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
+    <FormDialog
+      form={form}
       title={title}
       description={text}
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose}>
-            {intl.formatMessage(im.cancel)}
-          </Button>
-          <Button variant="destructive" disabled={busy} onClick={() => void submit()}>
-            {confirm}
-          </Button>
-        </>
-      }
+      submitLabel={confirm}
+      cancelLabel={intl.formatMessage(im.cancel)}
+      destructive
+      onSubmit={async (value) => {
+        await onConfirm(value.reason.trim())
+      }}
+      onClose={onClose}
     >
-      <Field
-        label={intl.formatMessage(im.reason)}
-        required={required}
-        optionalLabel={intl.formatMessage(im.optional)}
-        error={error}
-      >
-        {(p) => (
-          <Textarea
-            {...p}
+      <form.AppField name="reason" validators={required ? { onDynamic: requiredRule } : {}}>
+        {(field) => (
+          <field.TextareaField
+            label={intl.formatMessage(im.reason)}
+            required={required}
+            optionalLabel={intl.formatMessage(im.optional)}
             rows={3}
             maxLength={500}
-            value={reason}
-            onChange={(e) => {
-              setReason(e.target.value)
-            }}
           />
         )}
-      </Field>
-    </Dialog>
+      </form.AppField>
+    </FormDialog>
   )
 }

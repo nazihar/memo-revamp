@@ -6,7 +6,8 @@ import {
   listImportOriginalsInfiniteOptions,
   listImportOriginalsInfiniteQueryKey,
 } from '@/api/generated/@tanstack/react-query.gen'
-import type { ImportBatchView } from '@/api/generated/types.gen'
+import type { ImportBatchView, IntakeEntryView } from '@/api/generated/types.gen'
+import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { Button } from '@/components/ui/button'
 import { answerText, refusalText } from './codes'
 import { PARALLEL, selectFolder } from './folder'
@@ -14,7 +15,6 @@ import { bytesText } from './format'
 import { beginIntake, useIntakeSession, type IntakeSession } from './intake-session'
 import { im, imv } from './messages'
 import { ProgressBar } from './ProgressBar'
-import { TableScroll } from '@/components/page/TableScroll'
 
 const REFUSED_PAGE = 100
 const REFUSED_SHOWN = 10
@@ -277,6 +277,23 @@ function RefusedList({
   })
   const entries = refused.data?.pages.flatMap((p) => p.files) ?? []
   const shown = all ? entries : entries.slice(0, REFUSED_SHOWN)
+  const columns: DataTableColumn<IntakeEntryView>[] = [
+    {
+      id: 'path',
+      phone: 'title',
+      header: intl.formatMessage(im.colPath),
+      cell: ({ row }) => (
+        <bdi dir="ltr" className="font-mono text-xs">
+          {row.original.path}
+        </bdi>
+      ),
+    },
+    {
+      id: 'reason',
+      header: intl.formatMessage(im.colReason),
+      cell: ({ row }) => refusalText(intl, row.original.refusal),
+    },
+  ]
   return (
     <section aria-labelledby={`refused-${batchId}`} className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-3">
@@ -294,36 +311,25 @@ function RefusedList({
           </Button>
         ) : null}
       </div>
-      <TableScroll>
-        <table className="w-full text-sm">
-          <caption className="sr-only">{intl.formatMessage(im.refusedCaption)}</caption>
-          <thead>
-            <tr className="text-start text-muted-foreground">
-              <th scope="col" className="py-1 pe-3 text-start font-medium">
-                {intl.formatMessage(im.colPath)}
-              </th>
-              <th scope="col" className="py-1 text-start font-medium">
-                {intl.formatMessage(im.colReason)}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map((entry) => (
-              <tr key={entry.intakeId} className="border-t">
-                <td className="py-1 pe-3 font-mono text-xs">
-                  <bdi dir="ltr">{entry.path}</bdi>
-                </td>
-                <td className="py-1">{refusalText(intl, entry.refusal)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </TableScroll>
-      {all && refused.hasNextPage ? (
-        <Button variant="outline" disabled={refused.isFetchingNextPage} onClick={() => void refused.fetchNextPage()}>
-          {intl.formatMessage(im.loadMore)}
-        </Button>
-      ) : null}
+      <DataTable
+        caption={intl.formatMessage(im.refusedCaption)}
+        columns={columns}
+        getRowId={(entry) => entry.intakeId}
+        rows={shown}
+        state={refused.isPending ? 'loading' : refused.isError && !refused.data ? 'error' : 'ready'}
+        error={{ onRetry: () => void refused.refetch() }}
+        // The first ten, then every refused file in batches once the reader asks for them all.
+        {...(all
+          ? {
+              more: {
+                hasMore: refused.hasNextPage,
+                loading: refused.isFetchingNextPage,
+                failed: refused.isFetchNextPageError,
+                onShowMore: () => void refused.fetchNextPage(),
+              },
+            }
+          : {})}
+      />
     </section>
   )
 }

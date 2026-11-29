@@ -9,7 +9,7 @@ import { PageHeader } from '@/components/page/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/input'
 import { pm, statusMessage } from './platform-messages'
 
 /** `/platform` (design E07 §7): every organisation's registry entry, by address, with search. */

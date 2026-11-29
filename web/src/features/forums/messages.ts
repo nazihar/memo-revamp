@@ -390,7 +390,7 @@ export const fmt = defineMessages<Record<TermMessage, TermValues>>({
     id: 'forums.empty',
     defaultMessage: 'There is nothing to show yet. A {forum} appears here when you sit on it.',
   },
-  back: { id: 'forums.back', defaultMessage: 'All {forums}' },
+  back: { id: 'forums.back', defaultMessage: 'Back to {Forums}' },
   search: { id: 'forums.search', defaultMessage: 'Search {forums}' },
   searchEmpty: { id: 'forums.searchEmpty', defaultMessage: 'No {forums} found.' },
   tabs: { id: 'forums.tabs', defaultMessage: 'Parts of the {forum} page' },

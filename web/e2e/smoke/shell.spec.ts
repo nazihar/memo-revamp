@@ -92,3 +92,59 @@ for (const viewport of [
     })
   })
 }
+
+/** Administration as section entries and the Dashboard's audience (E03 T2, design §4): these need the demo's people. */
+const group = (page: Page, name: string) =>
+  nav(page)
+    .locator('[data-slot="sidebar-group"]')
+    .filter({ has: page.getByRole('heading', { name, exact: true }) })
+    .getByRole('link')
+
+test.describe('as an organisation administrator', () => {
+  test.use({ role: 'tenantAdmin', viewport: { width: 1280, height: 800 } })
+
+  test('Administration shows one entry per section, the section’s entry current on its pages', async ({
+    app,
+    page,
+  }) => {
+    await app.visit('/admin/roles')
+    await expect(page.getByRole('heading', { level: 1, name: 'Roles' })).toBeVisible()
+    await expect(group(page, 'Administration')).toHaveText([
+      'Overview',
+      'Users',
+      'Memo types',
+      'Committee types',
+      'Workflows',
+      'Open tasks',
+      'Security',
+      'Audit',
+    ])
+    await expect(nav(page).getByRole('link', { name: 'Users', exact: true })).toHaveAttribute('aria-current', 'page')
+    await expect(nav(page).locator('[aria-current="page"]')).toHaveCount(1)
+    await app.checkA11y()
+  })
+})
+
+test.describe('as an auditor', () => {
+  test.use({ role: 'auditor', viewport: { width: 1280, height: 800 } })
+
+  test('Administration shows Overview and Audit', async ({ app, page }) => {
+    await app.visit('/admin/audit')
+    await expect(page.getByRole('heading', { level: 1, name: 'Audit' })).toBeVisible()
+    await expect(group(page, 'Administration')).toHaveText(['Overview', 'Audit'])
+    await expect(nav(page).getByRole('link', { name: 'Audit', exact: true })).toHaveAttribute('aria-current', 'page')
+  })
+})
+
+test.describe('as a user with no unit', () => {
+  test.use({ role: 'user', viewport: { width: 1280, height: 800 } })
+
+  test('Dashboard is not in the menu, and its address still opens on Me', async ({ app, page }) => {
+    await app.visit('/')
+    await expect(nav(page).getByRole('link', { name: 'Inbox', exact: true })).toBeVisible()
+    await expect(nav(page).getByRole('link', { name: 'Dashboard' })).toHaveCount(0)
+    await app.visit('/dashboards/approvals')
+    await expect(page.getByRole('heading', { level: 1, name: 'Approvals dashboard' })).toBeVisible()
+    await expect(page.getByText(/^Showing: Me, /)).toBeVisible()
+  })
+})

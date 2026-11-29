@@ -1,5 +1,6 @@
 import { Link, useRouterState } from '@tanstack/react-router'
 import { X } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { useTenantBranding } from '@/app/branding'
 import { currentEntry, groupLabels, navigationGroups, type Viewer } from '@/app/navigation'
@@ -11,6 +12,7 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuLabel,
@@ -47,9 +49,10 @@ function TenantIdentity() {
 
 /**
  * The application's sidebar (E03 design §3.2): the organisation, then the menu's groups for [viewer], one entry marked
- * as the current page. In the drawer a link closes it.
+ * as the current page, [badges] at the end of their entries (by entry id: the Inbox's count, E04). In the drawer a link
+ * closes it.
  */
-export function AppSidebar({ viewer }: { viewer: Viewer }) {
+export function AppSidebar({ viewer, badges }: { viewer: Viewer; badges?: Partial<Record<string, ReactNode>> }) {
   const intl = useIntl()
   const terms = useTerms()
   const { isMobile, setOpenMobile } = useSidebar()
@@ -87,6 +90,7 @@ export function AppSidebar({ viewer }: { viewer: Viewer }) {
               {items.map((item) => {
                 const label = intl.formatMessage(item.label, terms)
                 const isCurrent = item === current
+                const badge = badges?.[item.id]
                 return (
                   <SidebarMenuItem key={item.id}>
                     <SidebarMenuButton
@@ -103,6 +107,7 @@ export function AppSidebar({ viewer }: { viewer: Viewer }) {
                     >
                       <item.icon aria-hidden="true" />
                       <SidebarMenuLabel>{label}</SidebarMenuLabel>
+                      {badge != null ? <SidebarMenuBadge className="ms-auto">{badge}</SidebarMenuBadge> : null}
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 )

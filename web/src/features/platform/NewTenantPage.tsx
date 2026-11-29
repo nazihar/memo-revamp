@@ -3,6 +3,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useIntl } from 'react-intl'
 import { listPlatformTenantsQueryKey } from '@/api/generated/@tanstack/react-query.gen'
 import { createPlatformTenant } from '@/api/generated/sdk.gen'
+import { BackLink } from '@/components/page/BackLink'
 import { FormGrid, FormPage } from '@/components/page/FormPage'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Button } from '@/components/ui/button'
@@ -48,6 +49,9 @@ export function NewTenantPage() {
 
   return (
     <section aria-labelledby="new-tenant-title" className="flex flex-col gap-4">
+      <BackLink to="/platform" className="mb-0 self-start">
+        {intl.formatMessage(pm.back)}
+      </BackLink>
       <PageHeader
         title={<span id="new-tenant-title">{intl.formatMessage(pm.newTitle)}</span>}
         description={intl.formatMessage(pm.newLead)}

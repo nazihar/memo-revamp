@@ -3,7 +3,7 @@
 A redesign of the web app: every route of the organisation app (user and administration pages) and of the operator console, desktop and phone side by side, in light and dark. Committees and meetings, added to the app after this design started, appear on the existing screens (sidebar, account menu, Home, the Inbox's My actions, the memo page, the workflow builder, notifications, settings, terms, the administration overview); their own pages (committees, meetings, minutes, resolutions, decisions, declarations, actions, committee analytics and committee types) are designed on the Committees canvas page. It is a **design**, not code. The app is built from it with shadcn/ui components (see "Building from this design" below).
 
 - Live canvas: a private claude.ai Design artifact, `https://claude.ai/artifact/VRTQYT81opA8eMovd2rDo6`. It needs to be shared before others can open it.
-- Snapshot in this folder: 2026-11-29, canvas version 127.
+- Snapshot in this folder: 2026-11-29, canvas version 128.
 
 ## What is here
 
@@ -128,7 +128,11 @@ If someone changed a board on the canvas since this snapshot, read it from the c
 
 ## Building from this design
 
-- Use shadcn/ui components in `web/src/components/ui` for every control. Add missing ones with `npx shadcn@latest add <name>`. The boards are hand-written HTML only because the canvas cannot run React; do not copy their inline styles.
-- Validation is done by the form (TanStack Form), never by the browser: `noValidate` on forms, our own messages under the field, focus moves to the first error, and the submit button stays enabled.
-- Wording on the boards comes from the app's message catalogues where they exist. Copy the boards introduced is marked on the boards themselves (for example "New, not in the app yet" on Page states) and in `NOTES.md`.
-- `NOTES.md` lists the API changes the design needs (items 1–11) and the behaviour the boards assume.
+- The guide is the **Design rules** page on the canvas (`Rules`): principles, colour tokens, type, spacing, layout and breakpoints, components (with the shadcn component for each pattern), words, dates and numbers, accessibility (WCAG 2.2 AA), admin patterns (section 9), the operator console (section 10), and committees, meetings and minutes (section 11). The Build note beside the Screens page sums up the component rules below.
+- Use shadcn/ui components in `web/src/components/ui` for every control. Add missing ones with `npx shadcn@latest add <name>`, and never hand-build a control on Radix or Base UI primitives when shadcn has it. The boards are hand-written HTML only because the canvas cannot run React; do not copy their inline styles.
+- Choosing from a list: shadcn Select for a fixed list of up to about 10 options; shadcn Combobox (Popover + Command, type to filter; a Drawer on phones) for longer lists or lists that grow with the organisation's data; the people, position and unit picker is a Combobox that searches the directory as you type.
+- Validation is done by the form (TanStack Form), never by the browser: `noValidate` on forms, our own messages under the field, focus moves to the first error, and the submit button stays enabled. Refusals from the server show inside the dialog or form, above its buttons.
+- Wording on the boards comes from the app's message catalogues where they exist. Copy the boards introduced is marked on the boards themselves (for example "New, not in the app yet") and in `NOTES.md`, which also lists, page by page, what each board follows and where it differs from the app on purpose.
+- Each board's tweaks (`viewer`, `state`, `dialog`, `error` and so on) show its roles, states, dialogs and errors; the canvas notes beside each group of boards say which tweaks exist.
+- `NOTES.md` lists the API changes the design needs (items 1–13 for this version; the committee pages need nothing new) and two for a later version (14–15, for improvements already designed), and the behaviour the boards assume.
+- `IMPROVEMENTS.md` is the backlog of ideas (1–60) with their status; those not designed are for later versions.

@@ -33,6 +33,14 @@ Operator console (/api/v1/platform)
 12. Organisations list — hasAdmin on each row (today only the single view has it), and status and hasAdmin filters, for the Administrator column and the All / Active / Suspended / No administrator tabs.
 13. Platform audit — the organisation’s name with each entry that concerns one, so the Object column can name it and link to it.
 
+
+Committee pages (/api/v1/forums, meetings, resolutions, decisions, declarations, actions, analytics, admin/forum-types)
+Nothing new: the boards show what the app reads today. Each page’s note in NOTES.md says which feature it follows.
+
+For a later version (improvements designed on the canvas, not needed for this version)
+14. My committee work — one summary for Home’s “Your committee work” (IMPROVEMENTS 58): for each committee the person runs, papers waiting for triage, changes not published on the next agenda, suggestions on draft minutes to answer, invitations not delivered, actions to verify, late papers waiting for the chair, draft actions not sent.
+15. Impact of a committee type draft — for “Who this affects” (IMPROVEMENTS 33, 56): the committees using the type, their next meetings and new papers deadlines, whether each stays quorate under the new rule, and the open actions affected; and the count of committees on the list of types.
+
 ## Behaviour notes
 
 • Team tab appears only for people who oversee a unit (as today); everyone else sees five tabs.

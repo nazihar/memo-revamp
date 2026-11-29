@@ -190,8 +190,10 @@ test.describe('declarations of interest', () => {
     await expect(loanBlock).toContainText('“My brother-in-law is a director of Delta Textiles.”')
     await officers.getByRole('button', { name: 'Record a declaration…' }).press('Enter')
     const record = secretary.getByRole('dialog', { name: 'Record a declaration of interest' })
-    await chooseOption(record.getByRole('combobox', { name: 'Member' }), { containing: 'Demo Head of Credit' })
-    await chooseOption(record.getByRole('combobox', { name: 'Item' }), { containing: LIMITS })
+    await chooseOption(record.getByRole('combobox', { name: 'Member', exact: true }), {
+      containing: 'Demo Head of Credit',
+    })
+    await chooseOption(record.getByRole('combobox', { name: 'Item', exact: true }), { containing: LIMITS })
     await record.getByRole('textbox', { name: 'Their interest' }).fill('Holds shares in a bank in the limit review.')
     await record.getByRole('radio', { name: 'By email' }).press('Space')
     await record.getByRole('textbox', { name: /^Note/ }).fill(`email of ${day}`)

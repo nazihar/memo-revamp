@@ -29,6 +29,6 @@ export async function chooseOption(
   await page.getByRole('option', name).first().click()
   // The list leaves after its exit transition, and the page behind it is hidden until then (an axe check would fail). A
   // Select keeps its list in the page, hidden, so wait for no visible list rather than none at all.
-  await expect(trigger).not.toHaveAttribute('aria-expanded', 'true')
+  await expect(trigger.first()).not.toHaveAttribute('aria-expanded', 'true')
   await expect(page.getByRole('listbox')).toHaveCount(0)
 }

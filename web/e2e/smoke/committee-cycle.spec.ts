@@ -285,7 +285,7 @@ test.describe('the committee cycle', () => {
     // 15. Export: the committee's register as a spreadsheet.
     const register = page.getByRole('search', { name: 'Decisions' })
     await register.getByRole('searchbox', { name: 'Words, a resolution number or a memo number' }).fill('')
-    await chooseOption(register.getByRole('combobox', { name: 'Committee' }), committee)
+    await chooseOption(register.getByRole('combobox', { name: 'Committee', exact: true }), committee)
     await register.getByRole('button', { name: 'Search' }).click()
     await expect(
       page.getByRole('heading', { level: 2, name: /^Showing (more than )?[\d,]+ decisions?$/ }),

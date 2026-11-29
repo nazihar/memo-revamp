@@ -115,7 +115,10 @@ test.describe('the decision register, as the company secretary', () => {
     await app.checkA11y()
 
     const register = page.getByRole('search', { name: 'Decisions' })
-    await chooseOption(register.getByRole('combobox', { name: 'Committee' }), 'Management Credit Committee')
+    await chooseOption(
+      register.getByRole('combobox', { name: 'Committee', exact: true }),
+      'Management Credit Committee',
+    )
     await register.getByRole('button', { name: 'Search' }).click()
     await expect(page.getByRole('heading', { level: 2, name: COUNT })).toBeFocused()
     await expect(

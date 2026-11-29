@@ -12,6 +12,7 @@ export const gm = defineMessages({
       'Declarations of interest in the committees you oversee, newest first. A row’s details say how it was made and decided.',
   },
   filters: { id: 'declarations.register.filters', defaultMessage: 'Filters' },
+  search: { id: 'declarations.register.search', defaultMessage: 'Search' },
   committee: { id: 'declarations.register.committee', defaultMessage: 'Committee' },
   allCommittees: { id: 'declarations.register.allCommittees', defaultMessage: 'All' },
   from: { id: 'declarations.register.from', defaultMessage: 'From' },

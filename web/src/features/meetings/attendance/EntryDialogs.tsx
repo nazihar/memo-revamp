@@ -1,14 +1,13 @@
-import { useId, useRef, useState, type Ref } from 'react'
+import { useSelector } from '@tanstack/react-form'
+import { useRef } from 'react'
 import { useIntl } from 'react-intl'
 import type { MeetingResponse } from '@/api/generated/types.gen'
 import { Checkbox } from '@/components/ui/checkbox'
-import { ComboboxSelect } from '@/components/ui/combobox'
-import { Field } from '@/components/ui/field'
+import { useAppForm, type AppForm } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { Textarea } from '@/components/ui/textarea'
-import { FormDialog } from '@/components/ui/form-dialog'
+import { NoteField, RadioField } from '@/features/meetings/declarations/fields'
 import { instantOf, joinLocal, splitLocal } from '@/features/meetings/time'
 import { am, amv } from './messages'
 import type { Entry } from './writes'
@@ -74,81 +73,103 @@ function defaultTime(m: MeetingResponse): string {
   return m.status === 'IN_PROGRESS' ? localTime(Date.now(), m.timeZone) : splitLocal(m.localStartsAt).time
 }
 
+/** The values of both dialogs (the kit's form, redesign E02 T6c): the entry, and for a correction which one is wrong. */
+interface EntryValues {
+  kind: Kind
+  mode: Mode | ''
+  time: string
+  itemId: string
+  reason: string
+  /** CorrectDialog: the wrong entry, and whether to record the right one now. */
+  eventId: string
+  again: boolean
+}
+
+const draftOf = (v: Pick<EntryValues, 'kind' | 'mode' | 'time' | 'itemId'>): Draft => ({
+  kind: v.kind,
+  mode: v.mode || undefined,
+  time: v.time,
+  itemId: v.itemId,
+})
+
 /** The kind, the way of attending, the time and the item of one entry. */
 function EntryFields({
   meeting: m,
   kinds,
   items,
-  draft,
-  onChange,
-  timeError,
-  timeRef,
+  form,
 }: {
   meeting: MeetingResponse
   kinds: Kind[]
   items: readonly AgendaItem[]
-  draft: Draft
-  onChange: (draft: Draft) => void
-  timeError: string | undefined
-  timeRef: Ref<HTMLInputElement>
+  form: AppForm<EntryValues>
 }) {
   const intl = useIntl()
-  const set = (next: Partial<Draft>) => {
-    onChange({ ...draft, ...next })
-  }
-  const withMode = draft.kind === 'ARRIVED' || draft.kind === 'MODE_CHANGED'
+  const kind = useSelector(form.store, (s) => s.values.kind)
+  const withMode = kind === 'ARRIVED' || kind === 'MODE_CHANGED'
   const modes = modesFor(m.mode)
   return (
     <>
       {kinds.length > 1 ? (
-        <Choice
-          legend={intl.formatMessage(am.entryKind)}
-          name="entry-kind"
-          options={kinds.map((k) => ({ value: k, label: intl.formatMessage(KIND_LABEL[k]) }))}
-          value={draft.kind}
-          onChange={(kind) => {
-            set({ kind, mode: draft.mode ?? modes[0] })
-          }}
-        />
+        <form.AppField name="kind">
+          {() => (
+            <RadioField
+              legend={intl.formatMessage(am.entryKind)}
+              name="entry-kind"
+              options={kinds.map((k) => ({ value: k, label: intl.formatMessage(KIND_LABEL[k]) }))}
+            />
+          )}
+        </form.AppField>
       ) : null}
       {withMode ? (
-        <Choice
-          legend={intl.formatMessage(am.entryMode)}
-          name="entry-mode"
-          options={modes.map((mode) => ({ value: mode, label: intl.formatMessage(MODE_LABEL[mode]) }))}
-          value={draft.mode}
-          onChange={(mode) => {
-            set({ mode })
-          }}
-        />
+        <form.AppField name="mode">
+          {() => (
+            <RadioField
+              legend={intl.formatMessage(am.entryMode)}
+              name="entry-mode"
+              options={modes.map((mode) => ({ value: mode, label: intl.formatMessage(MODE_LABEL[mode]) }))}
+            />
+          )}
+        </form.AppField>
       ) : null}
-      {TIMED.includes(draft.kind) ? (
+      {TIMED.includes(kind) ? (
         <>
-          <Field label={intl.formatMessage(am.entryTime)} hint={intl.formatMessage(am.entryTimeHint)} error={timeError}>
-            {(p) => (
-              <Input
-                {...p}
-                ref={timeRef}
-                type="time"
-                className="w-40"
-                value={draft.time}
-                onChange={(e) => {
-                  set({ time: e.target.value })
-                }}
-              />
+          <form.AppField
+            name="time"
+            validators={{
+              onDynamic: ({ value, fieldApi }) =>
+                entryOf(m, draftOf({ ...fieldApi.form.state.values, time: value }))
+                  ? undefined
+                  : intl.formatMessage(am.entryTimeRequired),
+            }}
+          >
+            {(field) => (
+              // The kit has no time field yet: the native one, in the kit's Field (T7).
+              <field.CustomField label={intl.formatMessage(am.entryTime)} hint={intl.formatMessage(am.entryTimeHint)}>
+                {(p) => (
+                  <Input
+                    {...p}
+                    type="time"
+                    className="w-40"
+                    value={field.state.value}
+                    onBlur={() => {
+                      field.handleBlur()
+                    }}
+                    onChange={(e) => {
+                      field.handleChange(e.target.value)
+                    }}
+                  />
+                )}
+              </field.CustomField>
             )}
-          </Field>
+          </form.AppField>
           {items.length ? (
-            <Field label={intl.formatMessage(am.entryItem)}>
-              {(p) => (
+            <form.AppField name="itemId">
+              {(field) => (
                 // The agenda's items, a list that can be long: a Combobox (redesign E02 T6c). None chosen is the item
                 // in progress at that time (the server's default), shown as the placeholder; Clear goes back to it.
-                <ComboboxSelect
-                  {...p}
-                  value={draft.itemId === '' ? null : draft.itemId}
-                  onValueChange={(next) => {
-                    set({ itemId: next ?? '' })
-                  }}
+                <field.ComboboxField
+                  label={intl.formatMessage(am.entryItem)}
                   options={items.map((i) => ({ value: i.id, label: itemTitle(intl, i) }))}
                   placeholder={intl.formatMessage(am.entryItemThen)}
                   searchLabel={intl.formatMessage(am.searchItems)}
@@ -156,12 +177,22 @@ function EntryFields({
                   clearable
                 />
               )}
-            </Field>
+            </form.AppField>
           ) : null}
         </>
       ) : null}
     </>
   )
+}
+
+/** The reason: required with [required], at most 500 characters. */
+function reasonCheck(intl: ReturnType<typeof useIntl>, required: () => boolean) {
+  return ({ value }: { value: string }) =>
+    required() && !value.trim()
+      ? intl.formatMessage(am.REASON_REQUIRED)
+      : value.trim().length > MAX_REASON
+        ? intl.formatMessage(am.LENGTH)
+        : undefined
 }
 
 /**
@@ -188,76 +219,47 @@ export function EntryDialog({
   onClose: () => void
 }) {
   const intl = useIntl()
-  const first = kinds[0] ?? 'ARRIVED'
-  const [draft, setDraft] = useState<Draft>({
-    kind: first,
-    mode: modesFor(m.mode)[0],
-    time: defaultTime(m),
-    itemId: '',
+  const form = useAppForm<EntryValues>({
+    defaultValues: {
+      kind: kinds[0] ?? 'ARRIVED',
+      mode: modesFor(m.mode)[0] ?? '',
+      time: defaultTime(m),
+      itemId: '',
+      reason: '',
+      eventId: '',
+      again: false,
+    },
   })
-  const [reason, setReason] = useState('')
-  const [errors, setErrors] = useState<{ time?: string; reason?: string }>({})
-  const timeRef = useRef<HTMLInputElement>(null)
-  const reasonRef = useRef<HTMLTextAreaElement>(null)
-
-  const submit = async (): Promise<string | undefined> => {
-    const entry = entryOf(m, draft)
-    const text = reason.trim()
-    const missing = {
-      ...(entry ? {} : { time: intl.formatMessage(am.entryTimeRequired) }),
-      ...(correcting && !text ? { reason: intl.formatMessage(am.REASON_REQUIRED) } : {}),
-      ...(text.length > MAX_REASON ? { reason: intl.formatMessage(am.LENGTH) } : {}),
-    }
-    setErrors(missing)
-    if (missing.time) timeRef.current?.focus()
-    else if (missing.reason) reasonRef.current?.focus()
-    if (!entry || missing.time || missing.reason) return undefined
-    try {
-      await record(person, { ...entry, ...(text ? { reason: text } : {}) })
-      onDone()
-      onClose()
-      return undefined
-    } catch (problem) {
-      return attendanceRefusal(intl, problem, person.name)
-    }
-  }
 
   return (
     <FormDialog
       side
       large
+      form={form}
       title={intl.formatMessage(correcting ? amv.correctionTitle : amv.laterTitle, { name: person.name })}
       description={intl.formatMessage(correcting ? am.correctionHint : am.laterHint)}
       submitLabel={intl.formatMessage(am.entrySubmit)}
       cancelLabel={intl.formatMessage(am.cancel)}
-      onSubmit={submit}
+      onSubmit={async (value) => {
+        const entry = entryOf(m, draftOf(value))
+        if (!entry) return { fields: { time: intl.formatMessage(am.entryTimeRequired) } }
+        const text = value.reason.trim()
+        try {
+          await record(person, { ...entry, ...(text ? { reason: text } : {}) })
+          onDone()
+          onClose()
+          return undefined
+        } catch (problem) {
+          return attendanceRefusal(intl, problem, person.name)
+        }
+      }}
       onClose={onClose}
     >
-      <EntryFields
-        meeting={m}
-        kinds={kinds}
-        items={items}
-        draft={draft}
-        onChange={setDraft}
-        timeError={errors.time}
-        timeRef={timeRef}
-      />
+      <EntryFields meeting={m} kinds={kinds} items={items} form={form} />
       {correcting ? (
-        <Field label={intl.formatMessage(am.correctionReason)} error={errors.reason} required>
-          {(p) => (
-            <Textarea
-              {...p}
-              ref={reasonRef}
-              dir="auto"
-              rows={2}
-              className="field-sizing-content min-h-16 text-base"
-              value={reason}
-              onChange={(e) => {
-                setReason(e.target.value)
-              }}
-            />
-          )}
-        </Field>
+        <form.AppField name="reason" validators={{ onDynamic: reasonCheck(intl, () => true) }}>
+          {() => <NoteField label={intl.formatMessage(am.correctionReason)} required />}
+        </form.AppField>
       ) : null}
     </FormDialog>
   )
@@ -292,165 +294,98 @@ export function CorrectDialog({
 }) {
   const intl = useIntl()
   const ctx = { items, timeZone: m.timeZone }
-  const [eventId, setEventId] = useState(events[0]?.id ?? '')
-  const chosen = events.find((e) => e.id === eventId)
-  const [reason, setReason] = useState('')
-  const [again, setAgain] = useState(false)
-  const draftOf = (e: AttendanceEvent | undefined): Draft => ({
+  /** The right entry a correction starts from: the wrong one's kind, way, time and item. */
+  const rightOf = (e: AttendanceEvent | undefined): Pick<EntryValues, 'kind' | 'mode' | 'time' | 'itemId'> => ({
     kind: e && RIGHT_KINDS.includes(e.kind) ? e.kind : 'ARRIVED',
-    mode: e?.mode ?? modesFor(m.mode)[0],
+    mode: e?.mode ?? modesFor(m.mode)[0] ?? '',
     time: e ? localTime(e.at, m.timeZone) : defaultTime(m),
     itemId: e?.itemId ?? '',
   })
-  const [draft, setDraft] = useState<Draft>(() => draftOf(events[0]))
-  const [errors, setErrors] = useState<{ reason?: string; time?: string }>({})
+  const form = useAppForm<EntryValues>({
+    defaultValues: { ...rightOf(events[0]), reason: '', eventId: events[0]?.id ?? '', again: false },
+  })
+  const again = useSelector(form.store, (s) => s.values.again)
   // Once the wrong entry is voided, a retry records only the right one, at the version the void answered.
-  const [voided, setVoided] = useState<{ eventId: string; version: number | null | undefined }>()
-  const reasonRef = useRef<HTMLTextAreaElement>(null)
-  const timeRef = useRef<HTMLInputElement>(null)
-
-  const submit = async (): Promise<string | undefined> => {
-    const text = reason.trim()
-    const entry = again ? entryOf(m, draft) : undefined
-    const missing = {
-      ...(!text ? { reason: intl.formatMessage(am.REASON_REQUIRED) } : {}),
-      ...(text.length > MAX_REASON ? { reason: intl.formatMessage(am.LENGTH) } : {}),
-      ...(again && !entry ? { time: intl.formatMessage(am.entryTimeRequired) } : {}),
-    }
-    setErrors(missing)
-    if (missing.reason) reasonRef.current?.focus()
-    else if (missing.time) timeRef.current?.focus()
-    if (missing.reason || missing.time || !chosen) return undefined
-    let version = voided?.eventId === chosen.id ? voided.version : undefined
-    if (voided?.eventId !== chosen.id) {
-      try {
-        version = (await voidEntry(person, chosen.id, text)).person.version
-        setVoided({ eventId: chosen.id, version })
-      } catch (problem) {
-        return attendanceRefusal(intl, problem, person.name)
-      }
-    }
-    if (entry) {
-      try {
-        await record(person, { ...entry, ...(correcting ? { reason: text } : {}) }, version)
-      } catch (problem) {
-        return intl.formatMessage(amv.voidedNotRecorded, { problem: attendanceRefusal(intl, problem, person.name) })
-      }
-    }
-    onDone()
-    onClose()
-    return undefined
-  }
+  const voided = useRef<{ eventId: string; version: number | null | undefined }>(undefined)
 
   return (
     <FormDialog
       side
       large
+      form={form}
       title={intl.formatMessage(amv.correctTitle, { name: person.name })}
       description={intl.formatMessage(am.correctHint)}
       submitLabel={intl.formatMessage(am.correctSubmit)}
       cancelLabel={intl.formatMessage(am.cancel)}
-      onSubmit={submit}
+      onSubmit={async (value) => {
+        const chosen = events.find((e) => e.id === value.eventId)
+        const text = value.reason.trim()
+        const entry = value.again ? entryOf(m, draftOf(value)) : undefined
+        if (value.again && !entry) return { fields: { time: intl.formatMessage(am.entryTimeRequired) } }
+        if (!chosen) return undefined
+        let version = voided.current?.eventId === chosen.id ? voided.current.version : undefined
+        if (voided.current?.eventId !== chosen.id) {
+          try {
+            version = (await voidEntry(person, chosen.id, text)).person.version
+            voided.current = { eventId: chosen.id, version }
+          } catch (problem) {
+            return attendanceRefusal(intl, problem, person.name)
+          }
+        }
+        if (entry) {
+          try {
+            await record(person, { ...entry, ...(correcting ? { reason: text } : {}) }, version)
+          } catch (problem) {
+            return intl.formatMessage(amv.voidedNotRecorded, { problem: attendanceRefusal(intl, problem, person.name) })
+          }
+        }
+        onDone()
+        onClose()
+        return undefined
+      }}
       onClose={onClose}
     >
-      <Field label={intl.formatMessage(am.correctEntry)}>
-        {(p) => (
+      <form.AppField name="eventId">
+        {(field) => (
           // The person's entries, a list that grows through the meeting: a Combobox (redesign E02 T6c).
-          <ComboboxSelect
-            {...p}
-            value={eventId === '' ? null : eventId}
-            onValueChange={(next) => {
-              if (next === null) return
-              setEventId(next)
-              setDraft(draftOf(events.find((x) => x.id === next)))
-            }}
+          <field.ComboboxField
+            label={intl.formatMessage(am.correctEntry)}
             options={events.map((e) => ({ value: e.id, label: eventWords(intl, e, ctx) }))}
             searchLabel={intl.formatMessage(am.searchEntries)}
             emptyText={intl.formatMessage(am.noEntries)}
-          />
-        )}
-      </Field>
-      <Field
-        label={intl.formatMessage(am.correctWhat)}
-        hint={intl.formatMessage(amv.correctWhatHint, { name: person.name })}
-        error={errors.reason}
-        required
-      >
-        {(p) => (
-          <Textarea
-            {...p}
-            ref={reasonRef}
-            dir="auto"
-            rows={2}
-            className="field-sizing-content min-h-16 text-base"
-            value={reason}
-            onChange={(e) => {
-              setReason(e.target.value)
+            onChoose={(option) => {
+              const right = rightOf(events.find((x) => x.id === option?.value))
+              form.setFieldValue('kind', right.kind)
+              form.setFieldValue('mode', right.mode)
+              form.setFieldValue('time', right.time)
+              form.setFieldValue('itemId', right.itemId)
             }}
           />
         )}
-      </Field>
-      <Label className="cursor-pointer gap-3 text-base font-normal">
-        <Checkbox
-          checked={again}
-          onCheckedChange={(checked) => {
-            setAgain(checked)
-          }}
-        />
-        {intl.formatMessage(am.correctAgain)}
-      </Label>
-      {again ? (
-        <EntryFields
-          meeting={m}
-          kinds={RIGHT_KINDS}
-          items={items}
-          draft={draft}
-          onChange={setDraft}
-          timeError={errors.time}
-          timeRef={timeRef}
-        />
-      ) : null}
-    </FormDialog>
-  )
-}
-
-/** A radio group with a legend (the kit's RadioGroup: one Tab stop, arrows move between the choices). */
-function Choice<T extends string>({
-  legend,
-  name,
-  options,
-  value,
-  onChange,
-}: {
-  legend: string
-  name: string
-  options: { value: T; label: string }[]
-  value: T | undefined
-  onChange: (value: T) => void
-}) {
-  const legendId = useId()
-  return (
-    <div className="flex flex-col gap-1">
-      <div id={legendId} className="mb-1 text-sm font-medium">
-        {legend}
-      </div>
-      <RadioGroup
-        aria-labelledby={legendId}
-        name={name}
-        value={value ?? null}
-        onValueChange={(next) => {
-          const chosen = options.find((o) => o.value === String(next))
-          if (chosen) onChange(chosen.value)
-        }}
-        className="flex flex-wrap gap-x-4 gap-y-3"
-      >
-        {options.map((o) => (
-          <Label key={o.value} className="cursor-pointer text-base font-normal">
-            <RadioGroupItem value={o.value} />
-            {o.label}
+      </form.AppField>
+      <form.AppField name="reason" validators={{ onDynamic: reasonCheck(intl, () => true) }}>
+        {() => (
+          <NoteField
+            label={intl.formatMessage(am.correctWhat)}
+            hint={intl.formatMessage(amv.correctWhatHint, { name: person.name })}
+            required
+          />
+        )}
+      </form.AppField>
+      <form.AppField name="again">
+        {(field) => (
+          <Label className="cursor-pointer gap-3 text-base font-normal">
+            <Checkbox
+              checked={field.state.value}
+              onCheckedChange={(checked) => {
+                field.handleChange(checked)
+              }}
+            />
+            {intl.formatMessage(am.correctAgain)}
           </Label>
-        ))}
-      </RadioGroup>
-    </div>
+        )}
+      </form.AppField>
+      {again ? <EntryFields meeting={m} kinds={RIGHT_KINDS} items={items} form={form} /> : null}
+    </FormDialog>
   )
 }

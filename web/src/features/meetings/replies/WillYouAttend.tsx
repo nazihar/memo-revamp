@@ -1,3 +1,4 @@
+import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
 import { CalendarPlus, Check, TriangleAlert } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type RefObject } from 'react'
@@ -6,8 +7,9 @@ import { getMyMeetingRsvpOptions } from '@/api/generated/@tanstack/react-query.g
 import type { MeetingResponse, MeetingSummaryResponse, MyRsvpResponse } from '@/api/generated/types.gen'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
-import { Field } from '@/components/ui/field'
-import { Textarea } from '@/components/ui/textarea'
+import { useAppForm, useFormSubmit } from '@/components/ui/form'
+import { NoteField } from '@/features/meetings/declarations/fields'
+import { atMost } from '@/features/meetings/declarations/validators'
 import { ApologiesDialog, MAX_NOTE } from './ApologiesDialog'
 import { rm, rmv } from './messages'
 import { useAnswer } from './useAnswer'
@@ -312,7 +314,10 @@ function Answered({ mine, resultRef }: { mine: MyRsvpResponse; resultRef: RefObj
   )
 }
 
-/** "A note for the secretary (optional)", saved with the answer as it is. */
+/**
+ * "A note for the secretary (optional)", saved with the answer as it is: the kit's form (redesign E02 T6c), with the
+ * length rule and a refusal said under the note.
+ */
 function NoteForm({
   mine,
   onSave,
@@ -321,48 +326,33 @@ function NoteForm({
   onSave: (note: string | null) => Promise<string | undefined>
 }) {
   const intl = useIntl()
-  const [note, setNote] = useState(mine.note ?? '')
-  const [error, setError] = useState<string>()
-  const [busy, setBusy] = useState(false)
+  const form = useAppForm({ defaultValues: { note: mine.note ?? '' } })
+  const { ref, submit, busy } = useFormSubmit(form)
+  const note = useSelector(form.store, (st) => st.values.note)
   const changed = note.trim() !== (mine.note ?? '')
   return (
     <form
+      ref={ref}
       noValidate
       className="flex flex-col gap-2"
       onSubmit={(e) => {
         e.preventDefault()
-        const text = note.trim()
-        if (text.length > MAX_NOTE) {
-          setError(intl.formatMessage(rm.noteHint))
-          return
-        }
-        setError(undefined)
-        setBusy(true)
-        void onSave(text || null).then((refused) => {
-          setBusy(false)
-          if (refused) setError(refused)
+        void submit(async (value) => {
+          const refused = await onSave(value.note.trim() || null)
+          return refused ? { fields: { note: refused } } : undefined
         })
       }}
     >
-      <Field
-        label={intl.formatMessage(rm.noteLabel)}
-        optionalLabel={intl.formatMessage(rm.optional)}
-        hint={error ? undefined : intl.formatMessage(rm.noteHint)}
-        error={error}
-      >
-        {(p) => (
-          <Textarea
-            {...p}
-            dir="auto"
-            rows={2}
-            className="field-sizing-content min-h-16 text-base"
-            value={note}
-            onChange={(e) => {
-              setNote(e.target.value)
-            }}
+      <form.AppField name="note" validators={{ onDynamic: atMost(MAX_NOTE, intl.formatMessage(rm.noteHint)) }}>
+        {(field) => (
+          <NoteField
+            label={intl.formatMessage(rm.noteLabel)}
+            optionalLabel={intl.formatMessage(rm.optional)}
+            // The hint is the rule; once broken it is the error instead, said once.
+            hint={field.state.meta.errors.length ? undefined : intl.formatMessage(rm.noteHint)}
           />
         )}
-      </Field>
+      </form.AppField>
       {changed ? (
         <div>
           <Button type="submit" variant="outline" size="room" disabled={busy}>

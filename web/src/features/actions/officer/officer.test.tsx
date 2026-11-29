@@ -510,11 +510,14 @@ describe('Raising actions from decisions and the meeting (Phase 4 E07 T10, flow 
     await user.click(within(form).getByRole('button', { name: 'Save as draft' }))
     expect(await within(form).findByText(/^Please enter a date on or after today, for example/)).toBeInTheDocument()
     await user.click(within(form).getByRole('button', { name: 'Save as draft' }))
+    // In the kit's "Not done" alert above the buttons (redesign E02 T6c).
     expect(
-      await within(form).findByText(
-        'You declared an interest in this item, so you cannot raise or change its actions. Another secretary can.',
-      ),
-    ).toHaveAttribute('role', 'alert')
+      (
+        await within(form).findByText(
+          'You declared an interest in this item, so you cannot raise or change its actions. Another secretary can.',
+        )
+      ).closest('[role="alert"]'),
+    ).toHaveTextContent(/^Not done/)
     // The same key on every try: a retry acts once.
     expect(new Set(sent.map((s) => s.key)).size).toBe(1)
     await user.click(within(form).getByRole('button', { name: 'Cancel' }))
@@ -808,10 +811,12 @@ describe('The officers’ buttons on the action page (flow AN)', () => {
     await user.type(within(dialog).getByRole('textbox', { name: 'Why' }), 'Discussed in camera.')
     await user.click(within(dialog).getByRole('button', { name: 'Keep it out' }))
     expect(
-      await within(dialog).findByText(
-        'The committee has no next meeting yet, so there is no report to keep it out of.',
-      ),
-    ).toHaveAttribute('role', 'alert')
+      (
+        await within(dialog).findByText(
+          'The committee has no next meeting yet, so there is no report to keep it out of.',
+        )
+      ).closest('[role="alert"]'),
+    ).toHaveTextContent(/^Not done/)
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
 
     await user.click(screen.getByRole('button', { name: 'Answer the date request' }))

@@ -7,8 +7,7 @@ import { commentOnMinutes } from '@/api/generated/sdk.gen'
 import type { MinutesCommentResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { ComboboxSelect } from '@/components/ui/combobox'
-import { Field } from '@/components/ui/field'
-import { Textarea } from '@/components/ui/textarea'
+import { useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { CopyViewer } from './CopyViewer'
 import { useMinutesWrite } from './data'
@@ -224,23 +223,16 @@ function SuggestDialog({
 }) {
   const intl = useIntl()
   const write = useMinutesWrite()
-  const [itemId, setItemId] = useState('')
-  const [text, setText] = useState('')
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const textRef = useRef<HTMLTextAreaElement>(null)
+  const form = useAppForm({ defaultValues: { itemId: '', text: '' } })
   return (
     <FormDialog
       large
+      form={form}
       title={intl.formatMessage(mn.suggestCorrection)}
       description={intl.formatMessage(mn.suggestionHint)}
       submitLabel={intl.formatMessage(mn.sendSuggestion)}
       onClose={onClose}
-      onSubmit={async () => {
-        if (!text.trim()) {
-          setErrors({ text: intl.formatMessage(mn.writeSuggestion) })
-          textRef.current?.focus()
-          return undefined
-        }
+      onSubmit={async ({ itemId, text }) => {
         try {
           const body = { kind: 'SUGGESTION' as const, text: text.trim(), ...(itemId ? { itemId } : {}) }
           await write(body, (key) =>
@@ -256,45 +248,41 @@ function SuggestDialog({
         } catch (problem) {
           const fields = fieldProblems(intl, problem)
           if (fields.itemId) fields.itemId = intl.formatMessage(mn.itemUnknown)
-          setErrors(fields)
-          return Object.keys(fields).length ? undefined : refusal(intl, problem)
+          return Object.keys(fields).length ? { fields } : refusal(intl, problem)
         }
       }}
     >
-      <Field label={intl.formatMessage(mn.whichPart)} error={errors.itemId}>
-        {(p) => (
-          // The meeting's items, as many as the agenda has: a Combobox (redesign E02 design §5).
-          <ComboboxSelect
-            {...p}
-            value={itemId}
-            onValueChange={(next) => {
-              setItemId(next ?? '')
-            }}
-            options={[
-              { value: '', label: intl.formatMessage(mn.inGeneral) },
-              ...items.map((i) => ({ value: i.itemId, label: itemName(intl, i) })),
-            ]}
-            searchLabel={intl.formatMessage(mn.searchItems)}
-            emptyText={intl.formatMessage(mn.noItemsFound)}
-          />
+      <form.AppField name="itemId">
+        {(field) => (
+          <field.CustomField label={intl.formatMessage(mn.whichPart)}>
+            {(p) => (
+              // The meeting's items, as many as the agenda has: a Combobox (redesign E02 design §5). "The minutes in
+              // general" is the '' option, so it shows as chosen (ComboboxField reads '' as nothing chosen).
+              <ComboboxSelect
+                {...p}
+                value={field.state.value}
+                onValueChange={(next) => {
+                  field.handleChange(next ?? '')
+                }}
+                options={[
+                  { value: '', label: intl.formatMessage(mn.inGeneral) },
+                  ...items.map((i) => ({ value: i.itemId, label: itemName(intl, i) })),
+                ]}
+                searchLabel={intl.formatMessage(mn.searchItems)}
+                emptyText={intl.formatMessage(mn.noItemsFound)}
+              />
+            )}
+          </field.CustomField>
         )}
-      </Field>
-      <Field label={intl.formatMessage(mn.suggestion)} required error={errors.text}>
-        {(p) => (
-          <Textarea
-            {...p}
-            ref={textRef}
-            name="text"
-            rows={5}
-            maxLength={MAX_SUGGESTION}
-            className="text-base"
-            value={text}
-            onChange={(e) => {
-              setText(e.target.value)
-            }}
-          />
+      </form.AppField>
+      <form.AppField
+        name="text"
+        validators={{ onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(mn.writeSuggestion)) }}
+      >
+        {(field) => (
+          <field.TextareaField label={intl.formatMessage(mn.suggestion)} required rows={5} maxLength={MAX_SUGGESTION} />
         )}
-      </Field>
+      </form.AppField>
     </FormDialog>
   )
 }

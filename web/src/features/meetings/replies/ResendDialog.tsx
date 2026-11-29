@@ -1,14 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useId, useRef, useState } from 'react'
+import { useRef } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import { getMeetingInvitationsQueryKey } from '@/api/generated/@tanstack/react-query.gen'
 import { resendMeetingInvitations } from '@/api/generated/sdk.gen'
 import type { InvitationsResponse, InviteeResponse } from '@/api/generated/types.gen'
 import { isProblem, PROBLEM } from '@/api/http'
-import { Label } from '@/components/ui/label'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { useToast } from '@/components/ui/toast-context'
+import { useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
+import { useToast } from '@/components/ui/toast-context'
+import { RadioField } from '@/features/meetings/declarations/fields'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { rm, rmv } from './messages'
 
@@ -62,16 +62,17 @@ export function ResendDialog({
   const queryClient = useQueryClient()
   const pending = notReplied(people)
   const everyone = holding(people)
-  const [who, setWho] = useState<Who>(only ? 'only' : pending.length ? 'notReplied' : 'everyone')
-  const whoLegend = useId()
+  const form = useAppForm<{ who: Who }>({
+    defaultValues: { who: only ? 'only' : pending.length ? 'notReplied' : 'everyone' },
+  })
   const sent = useRef<{ key: string; request: string } | null>(null)
   const panelKey = getMeetingInvitationsQueryKey({ path: { meetingId } })
 
-  const targets = (): string[] =>
+  const targets = (who: Who): string[] =>
     who === 'only' && only ? [only.userId] : (who === 'notReplied' ? pending : everyone).map((p) => p.userId)
 
-  const submit = async (): Promise<string | undefined> => {
-    const userIds = targets()
+  const submit = async ({ who }: { who: Who }): Promise<string | undefined> => {
+    const userIds = targets(who)
     if (!userIds.length) return intl.formatMessage(rm.resendNobody)
     const body = who === 'everyone' ? {} : { userIds }
     const request = JSON.stringify(body)
@@ -123,33 +124,23 @@ export function ResendDialog({
   return (
     <FormDialog
       title={only ? intl.formatMessage(rmv.resendTitle, { name: only.name }) : intl.formatMessage(rm.resendSubmit)}
+      form={form}
       submitLabel={intl.formatMessage(rm.resendSubmit)}
       cancelLabel={intl.formatMessage(rm.cancel)}
       onSubmit={submit}
       onClose={onClose}
     >
-      <div className="flex flex-col gap-1">
-        <div id={whoLegend} className="mb-1 text-sm font-medium">
-          {intl.formatMessage(rm.resendWho)}
-        </div>
-        <RadioGroup
-          aria-labelledby={whoLegend}
-          name="resend-who"
-          value={who}
-          onValueChange={(next) => {
-            const chosen = choices.find((c) => c.value === String(next))
-            if (chosen) setWho(chosen.value)
-          }}
-          className="gap-3"
-        >
-          {choices.map((c) => (
-            <Label key={c.value} className="cursor-pointer gap-3 text-base font-normal">
-              <RadioGroupItem value={c.value} disabled={c.count === 0} />
-              {c.label}
-            </Label>
-          ))}
-        </RadioGroup>
-      </div>
+      <form.AppField name="who">
+        {() => (
+          <RadioField
+            legend={intl.formatMessage(rm.resendWho)}
+            name="resend-who"
+            listClassName="flex-col flex-nowrap gap-3"
+            itemClassName="gap-3"
+            options={choices.map((c) => ({ value: c.value, label: c.label, disabled: c.count === 0 }))}
+          />
+        )}
+      </form.AppField>
     </FormDialog>
   )
 }

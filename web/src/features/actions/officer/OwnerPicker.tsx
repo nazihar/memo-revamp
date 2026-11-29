@@ -30,7 +30,13 @@ export function OwnerPicker({
   const errorId = useId()
   const legendId = useId()
   return (
-    <fieldset data-field={name} className="flex flex-col gap-2" aria-describedby={hintId}>
+    <fieldset
+      data-field={name}
+      data-slot="field"
+      data-invalid={error ? '' : undefined}
+      className="flex flex-col gap-2"
+      aria-describedby={hintId}
+    >
       <legend id={legendId} className="mb-1 text-sm font-medium">
         {intl.formatMessage(ao.owner)}
       </legend>
@@ -112,7 +118,13 @@ export function ContributorsField({
     setReset((n) => n + 1)
   }
   return (
-    <fieldset data-field="contributors" className="flex flex-col gap-2" aria-describedby={hintId}>
+    <fieldset
+      data-field="contributors"
+      data-slot="field"
+      data-invalid={error ? '' : undefined}
+      className="flex flex-col gap-2"
+      aria-describedby={hintId}
+    >
       <legend className="mb-1 text-sm font-medium">
         {intl.formatMessage(ao.contributors)}
         <span className="ms-1 font-normal text-muted-foreground">{intl.formatMessage(ao.optional)}</span>

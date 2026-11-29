@@ -1,11 +1,9 @@
-import { useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 import type { MyRsvpResponse } from '@/api/generated/types.gen'
-import { Field } from '@/components/ui/field'
-import { Label } from '@/components/ui/label'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { Textarea } from '@/components/ui/textarea'
+import { useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
+import { NoteField, RadioField } from '@/features/meetings/declarations/fields'
+import { atMost } from '@/features/meetings/declarations/validators'
 import { rm, rmv } from './messages'
 
 export const MAX_NOTE = 300
@@ -26,74 +24,50 @@ export function ApologiesDialog({
 }) {
   const intl = useIntl()
   const alternate = mine.capacity === 'MEMBER' ? mine.alternate : null
-  const [withAlternate, setWithAlternate] = useState(
-    alternate ? mine.answer !== 'APOLOGIES' || mine.alternateAttends : false,
-  )
-  const [note, setNote] = useState(mine.note ?? '')
-  const [noteError, setNoteError] = useState<string>()
-  const noteRef = useRef<HTMLTextAreaElement>(null)
-
-  const submit = () => {
-    const text = note.trim()
-    if (text.length > MAX_NOTE) {
-      setNoteError(intl.formatMessage(rm.noteHint))
-      noteRef.current?.focus()
-      return Promise.resolve(undefined)
-    }
-    setNoteError(undefined)
-    return onSend(alternate != null && withAlternate, text || null)
-  }
+  const form = useAppForm<{ alternate: 'yes' | 'no'; note: string }>({
+    defaultValues: {
+      alternate: (alternate ? mine.answer !== 'APOLOGIES' || mine.alternateAttends : false) ? 'yes' : 'no',
+      note: mine.note ?? '',
+    },
+  })
 
   return (
     <FormDialog
       large
+      form={form}
       title={intl.formatMessage(rm.APOLOGIES)}
       description={alternate ? intl.formatMessage(rmv.yourAlternate, { name: alternate.name }) : undefined}
       submitLabel={intl.formatMessage(rm.sendApologies)}
       cancelLabel={intl.formatMessage(rm.cancel)}
-      onSubmit={submit}
+      onSubmit={(value) => onSend(alternate != null && value.alternate === 'yes', value.note.trim() || null)}
       onClose={onClose}
     >
       {alternate ? (
-        <RadioGroup
-          aria-label={intl.formatMessage(rmv.yourAlternate, { name: alternate.name })}
-          name="alternate"
-          value={withAlternate ? 'yes' : 'no'}
-          onValueChange={(next) => {
-            setWithAlternate(String(next) === 'yes')
-          }}
-          className="gap-2"
-        >
-          {[true, false].map((value) => (
-            <Label key={String(value)} className="cursor-pointer gap-3 rounded-md p-1 text-base font-normal">
-              <RadioGroupItem value={value ? 'yes' : 'no'} />
-              {value
-                ? intl.formatMessage(rmv.alternateChoice, { name: alternate.name })
-                : intl.formatMessage(rm.nobodyAttends)}
-            </Label>
-          ))}
-        </RadioGroup>
+        <form.AppField name="alternate">
+          {() => (
+            <RadioField
+              ariaLabel={intl.formatMessage(rmv.yourAlternate, { name: alternate.name })}
+              name="alternate"
+              listClassName="flex-col flex-nowrap gap-2"
+              itemClassName="gap-3 rounded-md p-1"
+              options={[
+                { value: 'yes', label: intl.formatMessage(rmv.alternateChoice, { name: alternate.name }) },
+                { value: 'no', label: intl.formatMessage(rm.nobodyAttends) },
+              ]}
+            />
+          )}
+        </form.AppField>
       ) : null}
-      <Field
-        label={intl.formatMessage(rm.noteLabel)}
-        optionalLabel={intl.formatMessage(rm.optional)}
-        hint={noteError ? undefined : intl.formatMessage(rm.noteHint)}
-        error={noteError}
-      >
-        {(p) => (
-          <Textarea
-            {...p}
-            ref={noteRef}
-            dir="auto"
-            rows={2}
-            className="field-sizing-content min-h-16 text-base"
-            value={note}
-            onChange={(e) => {
-              setNote(e.target.value)
-            }}
+      <form.AppField name="note" validators={{ onDynamic: atMost(MAX_NOTE, intl.formatMessage(rm.noteHint)) }}>
+        {(field) => (
+          <NoteField
+            label={intl.formatMessage(rm.noteLabel)}
+            optionalLabel={intl.formatMessage(rm.optional)}
+            // The hint is the rule; once broken it is the error instead, said once.
+            hint={field.state.meta.errors.length ? undefined : intl.formatMessage(rm.noteHint)}
           />
         )}
-      </Field>
+      </form.AppField>
     </FormDialog>
   )
 }

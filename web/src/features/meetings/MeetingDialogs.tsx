@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import { getMeetingOptions } from '@/api/generated/@tanstack/react-query.gen'
 import {
@@ -16,20 +16,18 @@ import type { MeetingGuestResponse, MeetingResponse } from '@/api/generated/type
 import { isProblem } from '@/api/http'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Dialog } from '@/components/ui/dialog'
-import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { useAppForm, type Refusal } from '@/components/ui/form'
 import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
-import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/toast-context'
 import { FormDialog } from '@/components/ui/form-dialog'
-import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
+import { PeoplePicker } from '@/features/org/PeoplePicker'
 import { sendHeldDrafts } from '@/features/actions/officer/issue'
 import { HeldDraftsLine } from '@/features/actions/officer/MeetingActions'
 import { HeldConsequences } from '@/features/decisions/HeldConsequences'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
-import { missingTimes, placeBody, placeOf, timesBody, timesOf } from './form'
-import { ClassificationField, KindField, PlaceFields, TimesFields, TitleField } from './MeetingFields'
+import { meetingValues, onMeetingFields, placeBody, timesBody } from './form'
+import { ClassificationField, KindField, PlaceFields, ReasonField, TimesFields, TitleField } from './MeetingFields'
 import { mm, mmv } from './messages'
 import {
   actionsFor,
@@ -155,13 +153,20 @@ function ActionDialog({
   }
 }
 
-/** Runs [change]; on success refreshes the meetings, says [done] and closes; on a refusal returns it in words. */
-function useChange(onClose: () => void, setErrors?: (errors: Record<string, string>) => void) {
+/**
+ * Runs [change]; on success refreshes the meetings, says [done] and closes; on a refusal returns it: in words, or (in a
+ * form, [otherDay] given) the field problems under the form's fields.
+ */
+function useChange(onClose: () => void) {
   const intl = useIntl()
   const terms = useTerms()
   const toast = useToast()
   const queryClient = useQueryClient()
-  return async (change: () => Promise<unknown>, done: string | (() => string)): Promise<string | undefined> => {
+  return async (
+    change: () => Promise<unknown>,
+    done: string | (() => string),
+    form?: { otherDay: boolean },
+  ): Promise<Refusal | undefined> => {
     try {
       await change()
       await refreshMeetings(queryClient)
@@ -170,9 +175,10 @@ function useChange(onClose: () => void, setErrors?: (errors: Record<string, stri
       return undefined
     } catch (problem) {
       if (isProblem(problem) && (problem.status === 412 || problem.status === 409)) await refreshMeetings(queryClient)
-      const fields = meetingFieldProblems(intl, terms, problem)
-      setErrors?.(fields)
-      return setErrors && Object.keys(fields).length ? undefined : meetingRefusal(intl, terms, problem)
+      const fields = form ? meetingFieldProblems(intl, terms, problem) : {}
+      return form && Object.keys(fields).length
+        ? { fields: onMeetingFields(fields, form.otherDay) }
+        : meetingRefusal(intl, terms, problem)
     }
   }
 }
@@ -180,41 +186,39 @@ function useChange(onClose: () => void, setErrors?: (errors: Record<string, stri
 /** The meeting's settings (flow N): kind, title, how and where, the link and the classification (If-Match). */
 function EditDialog({ meeting, onClose }: { meeting: MeetingResponse; onClose: () => void }) {
   const intl = useIntl()
-  const [kind, setKind] = useState(meeting.kind)
-  const [title, setTitle] = useState(meeting.title ?? '')
-  const [place, setPlace] = useState(placeOf(meeting))
-  const [classificationId, setClassificationId] = useState(meeting.classificationId)
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const change = useChange(onClose, setErrors)
+  const form = useAppForm({ defaultValues: meetingValues(meeting) })
+  const change = useChange(onClose)
   return (
     <FormDialog
+      form={form}
       side
       title={intl.formatMessage(mmv.editTitle, { name: meetingName(meeting) })}
       submitLabel={intl.formatMessage(mm.save)}
       cancelLabel={intl.formatMessage(mm.dismiss)}
-      onSubmit={() =>
+      onSubmit={(values) =>
         change(
           () =>
             updateMeeting({
               path: { meetingId: meeting.id },
               headers: ifMatch(meeting),
               body: {
-                kind,
-                title: title.trim() || null,
-                ...placeBody(place),
-                classificationId,
+                kind: values.kind,
+                title: values.title.trim() || null,
+                ...placeBody(values),
+                classificationId: values.classificationId,
               },
               throwOnError: true,
             }),
           intl.formatMessage(mm.saved),
+          values,
         )
       }
       onClose={onClose}
     >
-      <KindField value={kind} onChange={setKind} />
-      <TitleField value={title} onChange={setTitle} error={errors.title} />
-      <PlaceFields value={place} onChange={setPlace} errors={errors} />
-      <ClassificationField value={classificationId} onChange={setClassificationId} error={errors.classificationId} />
+      <KindField form={form} />
+      <TitleField form={form} />
+      <PlaceFields form={form} />
+      <ClassificationField form={form} />
     </FormDialog>
   )
 }
@@ -226,48 +230,34 @@ function EditDialog({ meeting, onClose }: { meeting: MeetingResponse; onClose: (
 function RescheduleDialog({ meeting, onClose }: { meeting: MeetingResponse; onClose: () => void }) {
   const intl = useIntl()
   const draft = meeting.status === 'DRAFT'
-  const [times, setTimes] = useState(timesOf(meeting))
-  const [reason, setReason] = useState('')
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const change = useChange(onClose, setErrors)
+  const form = useAppForm({ defaultValues: meetingValues(meeting) })
+  const change = useChange(onClose)
   const name = meetingName(meeting)
-  const submit = () => {
-    const missing = {
-      ...missingTimes(intl.formatMessage(mm.required), times),
-      ...(!draft && !reason.trim() ? { reason: intl.formatMessage(mm.REASON_REQUIRED) } : {}),
-    }
-    setErrors(missing)
-    if (Object.keys(missing).length) return Promise.resolve(undefined)
-    return change(
-      () =>
-        rescheduleMeeting({
-          path: { meetingId: meeting.id },
-          headers: ifMatch(meeting),
-          body: { ...timesBody(times), ...(reason.trim() ? { reason: reason.trim() } : {}) },
-          throwOnError: true,
-        }),
-      intl.formatMessage(draft ? mm.saved : mm.rescheduled),
-    )
-  }
   return (
     <FormDialog
+      form={form}
       side
       title={intl.formatMessage(draft ? mmv.changeTimesTitle : mmv.rescheduleTitle, { name })}
       description={draft ? undefined : intl.formatMessage(mm.rescheduleExplain)}
       submitLabel={intl.formatMessage(draft ? mm.save : mm.rescheduleSubmit)}
       cancelLabel={intl.formatMessage(mm.dismiss)}
-      onSubmit={submit}
+      onSubmit={(values) =>
+        change(
+          () =>
+            rescheduleMeeting({
+              path: { meetingId: meeting.id },
+              headers: ifMatch(meeting),
+              body: { ...timesBody(values), ...(values.reason.trim() ? { reason: values.reason.trim() } : {}) },
+              throwOnError: true,
+            }),
+          intl.formatMessage(draft ? mm.saved : mm.rescheduled),
+          values,
+        )
+      }
       onClose={onClose}
     >
-      <TimesFields value={times} onChange={setTimes} errors={errors} />
-      {draft ? null : (
-        <ReasonField
-          value={reason}
-          onChange={setReason}
-          hint={intl.formatMessage(mm.rescheduleReasonHint)}
-          error={errors.reason}
-        />
-      )}
+      <TimesFields form={form} />
+      {draft ? null : <ReasonField form={form} hint={intl.formatMessage(mm.rescheduleReasonHint)} needed />}
     </FormDialog>
   )
 }
@@ -279,72 +269,34 @@ function RescheduleDialog({ meeting, onClose }: { meeting: MeetingResponse; onCl
 function CancelDialog({ meeting, onClose }: { meeting: MeetingResponse; onClose: () => void }) {
   const intl = useIntl()
   const draft = meeting.status === 'DRAFT'
-  const [reason, setReason] = useState('')
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const change = useChange(onClose, setErrors)
+  const form = useAppForm({ defaultValues: meetingValues(meeting) })
+  const change = useChange(onClose)
   const name = meetingName(meeting)
-  const submit = () => {
-    if (!reason.trim()) {
-      setErrors({ reason: intl.formatMessage(mm.REASON_REQUIRED) })
-      return Promise.resolve(undefined)
-    }
-    return change(
-      () =>
-        cancelMeeting({
-          path: { meetingId: meeting.id },
-          headers: ifMatch(meeting),
-          body: { reason: reason.trim() },
-          throwOnError: true,
-        }),
-      intl.formatMessage(draft ? mm.discarded : mm.cancelled),
-    )
-  }
   return (
     <FormDialog
+      form={form}
       title={intl.formatMessage(draft ? mmv.discardTitle : mmv.cancelTitle, { name })}
       description={intl.formatMessage(draft ? mm.discardExplain : mm.cancelExplain)}
       submitLabel={intl.formatMessage(draft ? mm.discardSubmit : mm.cancelSubmit)}
       cancelLabel={intl.formatMessage(mm.keep)}
       destructive
-      onSubmit={submit}
+      onSubmit={(values) =>
+        change(
+          () =>
+            cancelMeeting({
+              path: { meetingId: meeting.id },
+              headers: ifMatch(meeting),
+              body: { reason: values.reason.trim() },
+              throwOnError: true,
+            }),
+          intl.formatMessage(draft ? mm.discarded : mm.cancelled),
+          values,
+        )
+      }
       onClose={onClose}
     >
-      <ReasonField
-        value={reason}
-        onChange={setReason}
-        hint={intl.formatMessage(mm.cancelReasonHint)}
-        error={errors.reason}
-      />
+      <ReasonField form={form} hint={intl.formatMessage(mm.cancelReasonHint)} needed />
     </FormDialog>
-  )
-}
-
-function ReasonField({
-  value,
-  onChange,
-  hint,
-  error,
-}: {
-  value: string
-  onChange: (reason: string) => void
-  hint: string
-  error?: string
-}) {
-  const intl = useIntl()
-  return (
-    <Field label={intl.formatMessage(mm.reason)} hint={hint} required error={error}>
-      {(p) => (
-        <Textarea
-          {...p}
-          rows={2}
-          maxLength={500}
-          value={value}
-          onChange={(e) => {
-            onChange(e.target.value)
-          }}
-        />
-      )}
-    </Field>
   )
 }
 
@@ -426,70 +378,61 @@ function StepDialog({
 /** Add a guest for the whole meeting, with their role at it ("Chief Financial Officer"). */
 export function AddGuestDialog({ meeting, onClose }: { meeting: MeetingResponse; onClose: () => void }) {
   const intl = useIntl()
-  const personId = useId()
-  const [person, setPerson] = useState<Picked>()
-  const [note, setNote] = useState('')
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const change = useChange(onClose, setErrors)
-  const submit = () => {
-    if (!person) {
-      setErrors({ userId: intl.formatMessage(mm.unknownPerson) })
-      return Promise.resolve(undefined)
-    }
-    return change(
-      () =>
-        addMeetingGuest({
-          path: { meetingId: meeting.id },
-          body: { userId: person.id, ...(note.trim() ? { note: note.trim() } : {}) },
-          throwOnError: true,
-        }),
-      intl.formatMessage(mm.guestAdded),
-    )
-  }
+  const form = useAppForm({ defaultValues: meetingValues(meeting) })
+  const change = useChange(onClose)
   return (
     <FormDialog
+      form={form}
       title={intl.formatMessage(mmv.addGuestTitle, { name: meetingName(meeting) })}
       description={intl.formatMessage(mm.guestsHint)}
       submitLabel={intl.formatMessage(mm.addGuest)}
       cancelLabel={intl.formatMessage(mm.dismiss)}
-      onSubmit={submit}
+      onSubmit={(values) =>
+        change(
+          () =>
+            addMeetingGuest({
+              path: { meetingId: meeting.id },
+              body: { userId: values.person?.id ?? '', ...(values.note.trim() ? { note: values.note.trim() } : {}) },
+              throwOnError: true,
+            }),
+          intl.formatMessage(mm.guestAdded),
+          values,
+        )
+      }
       onClose={onClose}
     >
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={personId} className="text-sm font-medium">
-          {intl.formatMessage(mm.guestPerson)}
-        </label>
-        <PeoplePicker
-          id={personId}
-          kind="user"
-          value={person}
-          onChange={setPerson}
-          invalid={Boolean(errors.userId)}
-          describedBy={errors.userId ? `${personId}-error` : undefined}
-        />
-        {errors.userId ? (
-          <p id={`${personId}-error`} className="text-xs font-medium text-destructive">
-            {errors.userId}
-          </p>
-        ) : null}
-      </div>
-      <Field
-        label={intl.formatMessage(mm.guestNote)}
-        hint={intl.formatMessage(mm.guestNoteHint)}
-        optionalLabel={intl.formatMessage(mm.optional)}
-        error={errors.note}
+      <form.AppField
+        name="person"
+        validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(mm.unknownPerson)) }}
       >
-        {(p) => (
-          <Input
-            {...p}
+        {(field) => (
+          <field.CustomField label={intl.formatMessage(mm.guestPerson)}>
+            {(p) => (
+              <PeoplePicker
+                id={p.id}
+                kind="user"
+                value={field.state.value}
+                onChange={(next) => {
+                  field.handleChange(next)
+                  field.handleBlur()
+                }}
+                invalid={p['aria-invalid']}
+                describedBy={p['aria-describedby']}
+              />
+            )}
+          </field.CustomField>
+        )}
+      </form.AppField>
+      <form.AppField name="note">
+        {(field) => (
+          <field.TextField
+            label={intl.formatMessage(mm.guestNote)}
+            hint={intl.formatMessage(mm.guestNoteHint)}
+            optionalLabel={intl.formatMessage(mm.optional)}
             maxLength={200}
-            value={note}
-            onChange={(e) => {
-              setNote(e.target.value)
-            }}
           />
         )}
-      </Field>
+      </form.AppField>
     </FormDialog>
   )
 }

@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import { useId, useRef, useState } from 'react'
+import { useId } from 'react'
 import { useIntl } from 'react-intl'
 import {
   askForMinutesComments,
@@ -14,13 +14,9 @@ import {
 } from '@/api/generated/sdk.gen'
 import type { MinutesCopySetResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
-import { Field } from '@/components/ui/field'
-import { Checkbox } from '@/components/ui/checkbox'
-import { DatePicker } from '@/components/ui/date-picker'
-import { Input } from '@/components/ui/input'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { Textarea } from '@/components/ui/textarea'
+import { useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { useMinutesWrite } from './data'
 import { mn, mnv } from './messages'
@@ -30,6 +26,7 @@ const MAX_NOTE = 1_000
 
 /** How a chair agreed outside the app (flow AE1). */
 const HOW = ['EMAIL', 'PHONE', 'IN_PERSON', 'OTHER'] as const
+type How = (typeof HOW)[number]
 
 /** Each dialog says what happened when it worked ([onDone] with the words), or shows the refusal in words. */
 interface StepProps {
@@ -43,6 +40,12 @@ function tomorrow(): string {
   const d = new Date()
   d.setDate(d.getDate() + 1)
   return `${String(d.getFullYear())}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** A refused write: the server's field errors under their fields (the rest in the "Not done" alert), else in words. */
+function refused(intl: ReturnType<typeof useIntl>, problem: unknown): Refusal {
+  const fields = fieldProblems(intl, problem)
+  return Object.keys(fields).length ? { fields } : refusal(intl, problem)
 }
 
 /** "Make the draft" over an existing one: "All your edits will be replaced" (flow AD3). */
@@ -168,27 +171,23 @@ export function SendDialog({ page, onDone, onClose, onNoReviewer }: StepProps & 
 export function CirculateDialog({ page, noReviewer, onDone, onClose }: StepProps & { noReviewer: boolean }) {
   const intl = useIntl()
   const write = useMinutesWrite()
-  const [until, setUntil] = useState('')
-  const [reason, setReason] = useState('')
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const reasonRef = useRef<HTMLTextAreaElement>(null)
+  const form = useAppForm({ defaultValues: { commentsUntil: '', reason: '' } })
   return (
     <FormDialog
       large
+      form={form}
       title={intl.formatMessage(noReviewer ? mn.noReviewerTitle : mn.circulateTitle)}
       description={intl.formatMessage(noReviewer ? mn.noReviewer : mn.circulateLead)}
       submitLabel={intl.formatMessage(mn.circulate)}
       cancelLabel={intl.formatMessage(mn.cancel)}
       onClose={onClose}
-      onSubmit={async () => {
-        if (noReviewer && !reason.trim()) {
-          setErrors({ reason: intl.formatMessage(mn.reasonRequired) })
-          reasonRef.current?.focus()
-          return undefined
-        }
+      onSubmit={async ({ commentsUntil, reason }) => {
         try {
           const headers = ifMatch(page)
-          const body = { ...(until ? { commentsUntil: until } : {}), ...(noReviewer ? { reason: reason.trim() } : {}) }
+          const body = {
+            ...(commentsUntil ? { commentsUntil } : {}),
+            ...(noReviewer ? { reason: reason.trim() } : {}),
+          }
           await write(['circulate', body, headers], (key) =>
             circulateMinutes({
               path: { meetingId: page.meetingId },
@@ -200,37 +199,31 @@ export function CirculateDialog({ page, noReviewer, onDone, onClose }: StepProps
           onDone(intl.formatMessage(mn.circulated))
           return undefined
         } catch (problem) {
-          const fields = fieldProblems(intl, problem)
-          setErrors(fields)
-          return Object.keys(fields).length ? undefined : refusal(intl, problem)
+          return refused(intl, problem)
         }
       }}
     >
-      <Field
-        label={intl.formatMessage(mn.deadline)}
-        hint={intl.formatMessage(mn.deadlineHint)}
-        optionalLabel={intl.formatMessage(mn.optional)}
-        error={errors.commentsUntil}
-      >
-        {(p) => <DatePicker {...p} min={tomorrow()} value={until} onChange={setUntil} />}
-      </Field>
+      <form.AppField name="commentsUntil">
+        {(field) => (
+          <field.DateField
+            label={intl.formatMessage(mn.deadline)}
+            hint={intl.formatMessage(mn.deadlineHint)}
+            optionalLabel={intl.formatMessage(mn.optional)}
+            min={tomorrow()}
+          />
+        )}
+      </form.AppField>
       {noReviewer ? (
-        <Field label={intl.formatMessage(mn.whyNoReview)} required error={errors.reason}>
-          {(p) => (
-            <Textarea
-              {...p}
-              ref={reasonRef}
-              name="reason"
-              rows={3}
-              maxLength={MAX_NOTE}
-              className="text-base"
-              value={reason}
-              onChange={(e) => {
-                setReason(e.target.value)
-              }}
-            />
+        <form.AppField
+          name="reason"
+          validators={{
+            onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(mn.reasonRequired)),
+          }}
+        >
+          {(field) => (
+            <field.TextareaField label={intl.formatMessage(mn.whyNoReview)} required rows={3} maxLength={MAX_NOTE} />
           )}
-        </Field>
+        </form.AppField>
       ) : null}
     </FormDialog>
   )
@@ -241,20 +234,20 @@ export function OnBehalfDialog({ page, onDone, onClose }: StepProps) {
   const intl = useIntl()
   const write = useMinutesWrite()
   const groupId = useId()
-  const [how, setHow] = useState<(typeof HOW)[number]>('EMAIL')
-  const [note, setNote] = useState('')
+  const form = useAppForm<{ how: How; comment: string }>({ defaultValues: { how: 'EMAIL', comment: '' } })
   return (
     <FormDialog
       large
+      form={form}
       title={intl.formatMessage(mn.recordAgreementTitle)}
       description={page.reviewer ? intl.formatMessage(mnv.withReviewer, { name: page.reviewer.name }) : undefined}
       submitLabel={intl.formatMessage(mn.record)}
       cancelLabel={intl.formatMessage(mn.cancel)}
       onClose={onClose}
-      onSubmit={async () => {
+      onSubmit={async ({ how, comment }) => {
         try {
           const headers = ifMatch(page)
-          const body = { decision: 'AGREE' as const, how, ...(note.trim() ? { comment: note.trim() } : {}) }
+          const body = { decision: 'AGREE' as const, how, ...(comment.trim() ? { comment: comment.trim() } : {}) }
           await write(['behalf', body, headers], (key) =>
             reviewMinutes({
               path: { meetingId: page.meetingId },
@@ -266,47 +259,45 @@ export function OnBehalfDialog({ page, onDone, onClose }: StepProps) {
           onDone(intl.formatMessage(mn.agreementRecorded))
           return undefined
         } catch (problem) {
-          return refusal(intl, problem)
+          return refused(intl, problem)
         }
       }}
     >
-      <fieldset className="flex flex-col gap-2" aria-labelledby={groupId}>
-        <legend id={groupId} className="text-sm font-medium">
-          {intl.formatMessage(mn.howAgreed)}
-        </legend>
-        <RadioGroup
-          aria-labelledby={groupId}
-          value={how}
-          onValueChange={(value) => {
-            const next = HOW.find((h) => h === value)
-            if (next) setHow(next)
-          }}
-        >
-          {HOW.map((h) => (
-            <label key={h} className="flex items-center gap-3 py-1 text-base">
-              <RadioGroupItem value={h} />
-              {intl.formatMessage(mn[h])}
-            </label>
-          ))}
-        </RadioGroup>
-      </fieldset>
-      <Field
-        label={intl.formatMessage(mn.agreementNote)}
-        hint={intl.formatMessage(mn.agreementNoteHint)}
-        optionalLabel={intl.formatMessage(mn.optional)}
-      >
-        {(p) => (
-          <Input
-            {...p}
+      {/* A radio set is named by its legend, so it is a plain form field, not a labelled `Field`. */}
+      <form.Field name="how">
+        {(field) => (
+          <fieldset className="flex flex-col gap-2" aria-labelledby={groupId}>
+            <legend id={groupId} className="text-sm font-medium">
+              {intl.formatMessage(mn.howAgreed)}
+            </legend>
+            <RadioGroup
+              aria-labelledby={groupId}
+              value={field.state.value}
+              onValueChange={(value) => {
+                const next = HOW.find((h) => h === value)
+                if (next) field.handleChange(next)
+              }}
+            >
+              {HOW.map((h) => (
+                <label key={h} className="flex items-center gap-3 py-1 text-base">
+                  <RadioGroupItem value={h} />
+                  {intl.formatMessage(mn[h])}
+                </label>
+              ))}
+            </RadioGroup>
+          </fieldset>
+        )}
+      </form.Field>
+      <form.AppField name="comment">
+        {(field) => (
+          <field.TextField
+            label={intl.formatMessage(mn.agreementNote)}
+            hint={intl.formatMessage(mn.agreementNoteHint)}
+            optionalLabel={intl.formatMessage(mn.optional)}
             maxLength={MAX_NOTE}
-            className="text-base"
-            value={note}
-            onChange={(e) => {
-              setNote(e.target.value)
-            }}
           />
         )}
-      </Field>
+      </form.AppField>
     </FormDialog>
   )
 }
@@ -315,25 +306,19 @@ export function OnBehalfDialog({ page, onDone, onClose }: StepProps) {
 export function ReasonDialog({ page, kind, onDone, onClose }: StepProps & { kind: 'withdraw' | 'end' }) {
   const intl = useIntl()
   const write = useMinutesWrite()
-  const [reason, setReason] = useState('')
-  const [error, setError] = useState<string>()
-  const ref = useRef<HTMLTextAreaElement>(null)
   const withdraw = kind === 'withdraw'
+  const form = useAppForm({ defaultValues: { reason: '' } })
   return (
     <FormDialog
       large
+      form={form}
       destructive={withdraw}
       title={intl.formatMessage(withdraw ? mn.withdrawTitle : mn.endTitle)}
       description={intl.formatMessage(withdraw ? mn.withdrawLead : mn.endLead)}
       submitLabel={intl.formatMessage(withdraw ? mn.withdrawConfirm : mn.endConfirm)}
       cancelLabel={intl.formatMessage(mn.cancel)}
       onClose={onClose}
-      onSubmit={async () => {
-        if (!reason.trim()) {
-          setError(intl.formatMessage(mn.reasonRequired))
-          ref.current?.focus()
-          return undefined
-        }
+      onSubmit={async ({ reason }) => {
         try {
           const headers = ifMatch(page)
           const body = { reason: reason.trim() }
@@ -349,31 +334,18 @@ export function ReasonDialog({ page, kind, onDone, onClose }: StepProps & { kind
           onDone(intl.formatMessage(withdraw ? mn.withdrawn : mn.ended))
           return undefined
         } catch (problem) {
-          const fields = fieldProblems(intl, problem)
-          if (fields.reason) {
-            setError(fields.reason)
-            return undefined
-          }
-          return refusal(intl, problem)
+          return refused(intl, problem)
         }
       }}
     >
-      <Field label={intl.formatMessage(mn.reason)} required error={error}>
-        {(p) => (
-          <Textarea
-            {...p}
-            ref={ref}
-            name="reason"
-            rows={3}
-            maxLength={MAX_NOTE}
-            className="text-base"
-            value={reason}
-            onChange={(e) => {
-              setReason(e.target.value)
-            }}
-          />
+      <form.AppField
+        name="reason"
+        validators={{ onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(mn.reasonRequired)) }}
+      >
+        {(field) => (
+          <field.TextareaField label={intl.formatMessage(mn.reason)} required rows={3} maxLength={MAX_NOTE} />
         )}
-      </Field>
+      </form.AppField>
     </FormDialog>
   )
 }
@@ -382,23 +354,19 @@ export function ReasonDialog({ page, kind, onDone, onClose }: StepProps & { kind
 export function DeadlineDialog({ page, onDone, onClose }: StepProps) {
   const intl = useIntl()
   const write = useMinutesWrite()
-  const [until, setUntil] = useState(page.commentsUntil?.slice(0, 10) ?? '')
-  const [error, setError] = useState<string>()
+  const form = useAppForm({ defaultValues: { commentsUntil: page.commentsUntil?.slice(0, 10) ?? '' } })
   return (
     <FormDialog
       large
+      form={form}
       title={intl.formatMessage(mn.changeDeadlineTitle)}
       submitLabel={intl.formatMessage(mn.save)}
       cancelLabel={intl.formatMessage(mn.cancel)}
       onClose={onClose}
-      onSubmit={async () => {
-        if (!until) {
-          setError(intl.formatMessage(mn.dateRange))
-          return undefined
-        }
+      onSubmit={async ({ commentsUntil }) => {
         try {
           const headers = ifMatch(page)
-          const body = { commentsUntil: until }
+          const body = { commentsUntil }
           await write(['deadline', body, headers], (key) =>
             changeMinutesDeadline({
               path: { meetingId: page.meetingId },
@@ -410,18 +378,16 @@ export function DeadlineDialog({ page, onDone, onClose }: StepProps) {
           onDone(intl.formatMessage(mn.deadlineChanged))
           return undefined
         } catch (problem) {
-          const fields = fieldProblems(intl, problem)
-          if (fields.commentsUntil) {
-            setError(fields.commentsUntil)
-            return undefined
-          }
-          return refusal(intl, problem)
+          return refused(intl, problem)
         }
       }}
     >
-      <Field label={intl.formatMessage(mn.deadline)} required error={error}>
-        {(p) => <DatePicker {...p} min={tomorrow()} value={until} onChange={setUntil} />}
-      </Field>
+      <form.AppField
+        name="commentsUntil"
+        validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(mn.dateRange)) }}
+      >
+        {(field) => <field.DateField label={intl.formatMessage(mn.deadline)} required min={tomorrow()} />}
+      </form.AppField>
     </FormDialog>
   )
 }
@@ -430,30 +396,24 @@ export function DeadlineDialog({ page, onDone, onClose }: StepProps) {
 export function AskDialog({ page, items, onDone, onClose }: StepProps & { items: MinutesItem[] }) {
   const intl = useIntl()
   const write = useMinutesWrite()
-  const pickerId = useId()
-  const itemsId = useId()
-  const [picked, setPicked] = useState<Picked>()
-  const [people, setPeople] = useState<Picked[]>([])
-  const [chosen, setChosen] = useState<Set<string>>(new Set())
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const form = useAppForm({
+    defaultValues: { picked: undefined as Picked | undefined, userIds: [] as Picked[], itemIds: [] as string[] },
+  })
   return (
     <FormDialog
       side
       large
+      form={form}
       title={intl.formatMessage(mn.askTitle)}
       description={intl.formatMessage(mn.askLead)}
       submitLabel={intl.formatMessage(mn.askSend)}
       cancelLabel={intl.formatMessage(mn.cancel)}
       onClose={onClose}
-      onSubmit={async () => {
-        const missing: Record<string, string> = {}
-        if (!people.length) missing.userIds = intl.formatMessage(mn.askNobody)
-        if (!chosen.size) missing.itemIds = intl.formatMessage(mn.askNoItem)
-        setErrors(missing)
-        if (Object.keys(missing).length) return undefined
+      onSubmit={async ({ userIds, itemIds }) => {
         try {
+          const chosen = new Set(itemIds)
           const body = {
-            userIds: people.map((p) => p.id),
+            userIds: userIds.map((p) => p.id),
             itemIds: items.filter((i) => chosen.has(i.itemId)).map((i) => i.itemId),
           }
           await write(['ask', body], (key) =>
@@ -467,86 +427,84 @@ export function AskDialog({ page, items, onDone, onClose }: StepProps & { items:
           onDone(intl.formatMessage(mn.asked))
           return undefined
         } catch (problem) {
-          const fields = fieldProblems(intl, problem)
-          setErrors(fields)
-          return Object.keys(fields).length ? undefined : refusal(intl, problem)
+          return refused(intl, problem)
         }
       }}
     >
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={pickerId} className="text-sm font-medium">
-          {intl.formatMessage(mn.askPerson)}
-        </label>
-        <div className="flex flex-wrap items-start gap-2">
-          <div className="min-w-0 flex-1">
-            <PeoplePicker
-              id={pickerId}
-              kind="user"
-              value={picked}
-              onChange={setPicked}
-              invalid={Boolean(errors.userIds)}
-              describedBy={errors.userIds ? `${pickerId}-error` : undefined}
-            />
-          </div>
-          <Button
-            variant="outline"
-            disabled={!picked}
-            onClick={() => {
-              const person = picked
-              if (person && !people.some((p) => p.id === person.id)) setPeople([...people, person])
-              setPicked(undefined)
-            }}
-          >
-            {intl.formatMessage(mn.askAdd)}
-          </Button>
-        </div>
-        {errors.userIds ? (
-          <p id={`${pickerId}-error`} className="text-xs font-medium text-destructive">
-            {errors.userIds}
-          </p>
-        ) : null}
-        {people.length ? (
-          <ul aria-label={intl.formatMessage(mn.askPeopleList)} className="flex flex-wrap gap-2">
-            {people.map((p) => (
-              <li key={p.id} className="flex items-center gap-1 rounded-full border ps-3">
-                {p.label}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={intl.formatMessage(mnv.removePerson, { name: p.label })}
-                  onClick={() => {
-                    setPeople(people.filter((q) => q.id !== p.id))
-                  }}
-                >
-                  <X aria-hidden="true" />
-                </Button>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
-      <fieldset className="flex flex-col gap-1" aria-describedby={errors.itemIds ? `${itemsId}-error` : undefined}>
-        <legend className="text-sm font-medium">{intl.formatMessage(mn.askItems)}</legend>
-        {items.map((i) => (
-          <label key={i.itemId} className="flex items-center gap-3 py-1 text-base">
-            <Checkbox
-              checked={chosen.has(i.itemId)}
-              onCheckedChange={(checked) => {
-                const next = new Set(chosen)
-                if (checked) next.add(i.itemId)
-                else next.delete(i.itemId)
-                setChosen(next)
-              }}
-            />
-            {itemName(intl, i)}
-          </label>
-        ))}
-        {errors.itemIds ? (
-          <p id={`${itemsId}-error`} className="text-xs font-medium text-destructive">
-            {errors.itemIds}
-          </p>
-        ) : null}
-      </fieldset>
+      <form.AppField
+        name="userIds"
+        validators={{ onDynamic: ({ value }) => (value.length ? undefined : intl.formatMessage(mn.askNobody)) }}
+      >
+        {(people) => (
+          <people.CustomField label={intl.formatMessage(mn.askPerson)}>
+            {(p) => (
+              <form.Field name="picked">
+                {(picked) => (
+                  <>
+                    <div className="flex flex-wrap items-start gap-2">
+                      <div className="min-w-0 flex-1">
+                        <PeoplePicker
+                          id={p.id}
+                          kind="user"
+                          value={picked.state.value}
+                          onChange={(next) => {
+                            picked.handleChange(next)
+                          }}
+                          invalid={p['aria-invalid']}
+                          describedBy={p['aria-describedby']}
+                        />
+                      </div>
+                      <Button
+                        variant="outline"
+                        disabled={!picked.state.value}
+                        onClick={() => {
+                          const person = picked.state.value
+                          if (person && !people.state.value.some((q) => q.id === person.id)) {
+                            people.handleChange([...people.state.value, person])
+                          }
+                          picked.handleChange(undefined)
+                        }}
+                      >
+                        {intl.formatMessage(mn.askAdd)}
+                      </Button>
+                    </div>
+                    {people.state.value.length ? (
+                      <ul aria-label={intl.formatMessage(mn.askPeopleList)} className="flex flex-wrap gap-2">
+                        {people.state.value.map((q) => (
+                          <li key={q.id} className="flex items-center gap-1 rounded-full border ps-3">
+                            {q.label}
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              aria-label={intl.formatMessage(mnv.removePerson, { name: q.label })}
+                              onClick={() => {
+                                people.handleChange(people.state.value.filter((r) => r.id !== q.id))
+                              }}
+                            >
+                              <X aria-hidden="true" />
+                            </Button>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </>
+                )}
+              </form.Field>
+            )}
+          </people.CustomField>
+        )}
+      </form.AppField>
+      <form.AppField
+        name="itemIds"
+        validators={{ onDynamic: ({ value }) => (value.length ? undefined : intl.formatMessage(mn.askNoItem)) }}
+      >
+        {(field) => (
+          <field.CheckboxGroupField
+            legend={intl.formatMessage(mn.askItems)}
+            options={items.map((i) => ({ value: i.itemId, label: itemName(intl, i) }))}
+          />
+        )}
+      </form.AppField>
     </FormDialog>
   )
 }
@@ -563,39 +521,44 @@ export function CopyForDialog({
 }) {
   const intl = useIntl()
   const groupId = useId()
-  const [chosen, setChosen] = useState(copies[0]?.setKey ?? '')
+  const form = useAppForm({ defaultValues: { setKey: copies[0]?.setKey ?? '' } })
   return (
     <FormDialog
       large
+      form={form}
       title={intl.formatMessage(mn.seeCopyFor)}
       submitLabel={intl.formatMessage(mn.showCopy)}
       cancelLabel={intl.formatMessage(mn.cancel)}
       onClose={onClose}
-      onSubmit={() => {
-        const copy = copies.find((c) => c.setKey === chosen)
+      onSubmit={({ setKey }) => {
+        const copy = copies.find((c) => c.setKey === setKey)
         if (copy) onShow(copy)
         return Promise.resolve(undefined)
       }}
     >
-      <fieldset className="flex flex-col gap-1" aria-labelledby={groupId}>
-        <legend id={groupId} className="text-sm font-medium">
-          {intl.formatMessage(mn.copyChoose)}
-        </legend>
-        <RadioGroup
-          aria-labelledby={groupId}
-          value={chosen}
-          onValueChange={(value) => {
-            setChosen(String(value))
-          }}
-        >
-          {copies.map((c) => (
-            <label key={c.setKey} className="flex items-center gap-3 py-1 text-base">
-              <RadioGroupItem value={c.setKey} />
-              {copyLabel(intl, c)}
-            </label>
-          ))}
-        </RadioGroup>
-      </fieldset>
+      <form.Field name="setKey">
+        {(field) => (
+          <fieldset className="flex flex-col gap-1" aria-labelledby={groupId}>
+            <legend id={groupId} className="text-sm font-medium">
+              {intl.formatMessage(mn.copyChoose)}
+            </legend>
+            <RadioGroup
+              aria-labelledby={groupId}
+              value={field.state.value}
+              onValueChange={(value) => {
+                field.handleChange(String(value))
+              }}
+            >
+              {copies.map((c) => (
+                <label key={c.setKey} className="flex items-center gap-3 py-1 text-base">
+                  <RadioGroupItem value={c.setKey} />
+                  {copyLabel(intl, c)}
+                </label>
+              ))}
+            </RadioGroup>
+          </fieldset>
+        )}
+      </form.Field>
     </FormDialog>
   )
 }

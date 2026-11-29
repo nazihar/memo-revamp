@@ -1,12 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import { previewAgendaPublicationOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { publishAgenda } from '@/api/generated/sdk.gen'
 import type { ItemChangeResponse, PublishPreviewResponse } from '@/api/generated/types.gen'
 import { ErrorState, LoadingState } from '@/components/page/States'
-import { Field } from '@/components/ui/field'
-import { Textarea } from '@/components/ui/textarea'
+import { useAppForm, type Refusal } from '@/components/ui/form'
 import { useToast } from '@/components/ui/toast-context'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { refreshMeetings } from '@/features/meetings/shared'
@@ -59,23 +57,16 @@ export function PublishDialog({ onClose }: { onClose: () => void }) {
   const queryClient = useQueryClient()
   const { meeting, draft, change, announce } = useAgenda()
   const preview = useQuery(previewAgendaPublicationOptions({ path: { meetingId: meeting.id } }))
-  const [note, setNote] = useState('')
-  const [notify, setNotify] = useState(true)
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const form = useAppForm({ defaultValues: { note: '', notify: true } })
   const papers = allItems(draft).flatMap((i) => i.papers)
   const paperTitle = (id: string) => papers.find((p) => p.id === id)?.title ?? id
   const p = preview.data
   const revision = p?.revision ?? draft.currentRevision + 1
 
-  const submit = async () => {
+  const submit = async ({ note, notify }: { note: string; notify: boolean }): Promise<Refusal | undefined> => {
     if (!p) return undefined
     const stops = blockers(intl, p, paperTitle)
     if (stops.length) return stops.join(' ')
-    if (p.noteRequired && !note.trim()) {
-      setErrors({ note: intl.formatMessage(ap.noteRequired) })
-      return undefined
-    }
-    setErrors({})
     const out = await change((headers) =>
       publishAgenda({
         path: { meetingId: meeting.id },
@@ -93,13 +84,13 @@ export function PublishDialog({ onClose }: { onClose: () => void }) {
       return undefined
     }
     void preview.refetch()
-    setErrors(out.fields)
-    return Object.keys(out.fields).length ? undefined : out.refusal
+    return Object.keys(out.fields).length ? { fields: out.fields } : out.refusal
   }
 
   const stops = p ? blockers(intl, p, paperTitle) : []
   return (
     <FormDialog
+      form={form}
       title={intl.formatMessage(apv.publishTitle, { revision })}
       description={intl.formatMessage(revision === 1 ? ap.publishFirstLead : ap.publishLead)}
       submitLabel={intl.formatMessage(ap.publish)}
@@ -134,32 +125,37 @@ export function PublishDialog({ onClose }: { onClose: () => void }) {
               </ul>
             </section>
           ) : null}
-          <Field
-            label={intl.formatMessage(ap.note)}
-            required={p.noteRequired}
-            optionalLabel={intl.formatMessage(ap.optional)}
-            hint={intl.formatMessage(ap.noteHint)}
-            error={errors.note}
+          <form.AppField
+            name="note"
+            validators={{
+              onDynamic: ({ value }) =>
+                p.noteRequired && !value.trim() ? intl.formatMessage(ap.noteRequired) : undefined,
+            }}
           >
-            {(f) => (
-              <Textarea
-                {...f}
+            {(field) => (
+              <field.TextareaField
+                label={intl.formatMessage(ap.note)}
+                required={p.noteRequired}
+                optionalLabel={intl.formatMessage(ap.optional)}
+                hint={intl.formatMessage(ap.noteHint)}
                 dir="auto"
                 rows={2}
                 maxLength={500}
-                value={note}
-                onChange={(e) => {
-                  setNote(e.target.value)
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="notify">
+            {(field) => (
+              <CheckField
+                label={intl.formatMessage(ap.notify)}
+                hint={intl.formatMessage(ap.notifyHint)}
+                checked={field.state.value}
+                onChange={(next) => {
+                  field.handleChange(next)
                 }}
               />
             )}
-          </Field>
-          <CheckField
-            label={intl.formatMessage(ap.notify)}
-            hint={intl.formatMessage(ap.notifyHint)}
-            checked={notify}
-            onChange={setNotify}
-          />
+          </form.AppField>
           {p.awaitingChair.length ? (
             <p className="text-sm">
               {intl.formatMessage(apv.awaitingLeftOut, {

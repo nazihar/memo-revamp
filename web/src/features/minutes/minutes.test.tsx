@@ -598,6 +598,9 @@ describe('Circulation (flow AF)', () => {
     expect(suggest).toHaveAccessibleDescription('The secretary and the chair will see this; other members will not.')
     await user.click(within(suggest).getByRole('button', { name: 'Send' }))
     expect(within(suggest).getByText('Write your suggestion.')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(within(suggest).getByRole('textbox', { name: /Your suggestion/ })).toHaveFocus()
+    })
     await user.click(within(suggest).getByRole('combobox', { name: 'Which part?' }))
     await user.click(await within(suggest).findByRole('option', { name: 'Item 5 — Term loan, Delta Textiles' }))
     await user.type(within(suggest).getByRole('textbox', { name: /Your suggestion/ }), 'Name the valuer')

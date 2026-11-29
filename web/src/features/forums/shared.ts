@@ -2,6 +2,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import type { IntlShape } from 'react-intl'
 import type { ForumPolicyResponse, ForumResponse, MemberResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
+import type { Refusal } from '@/components/ui/form'
 import type { TermValues } from '@/features/terms/terms'
 import { orgToday } from '@/lib/org-today'
 import { fm, fmt } from './messages'
@@ -117,6 +118,15 @@ export function refusalMessage(intl: IntlShape, terms: TermValues, problem: unkn
   if (termReason) return intl.formatMessage(fmt[termReason], terms)
   if (problem.status === 412 || problem.status === 409) return intl.formatMessage(fm.conflict)
   return intl.formatMessage(fm.failed)
+}
+
+/**
+ * A refused committee change for the kit's forms (redesign E02 T6c): the server's field errors under their fields (one the
+ * form lacks goes to the "Not done" alert), otherwise one sentence.
+ */
+export function forumRefusal(intl: IntlShape, terms: TermValues, problem: unknown): Refusal {
+  const fields = fieldProblems(intl, terms, problem)
+  return Object.keys(fields).length ? { fields } : refusalMessage(intl, terms, problem)
 }
 
 /** A workflow key suggested from a name: "Board Risk Committee" → "board-risk-committee". */

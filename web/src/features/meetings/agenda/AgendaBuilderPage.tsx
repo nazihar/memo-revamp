@@ -213,6 +213,7 @@ function StartChooser() {
         <p>{intl.formatMessage(ap.notStartedYet)}</p>
       ) : (
         <form
+          noValidate
           className="flex flex-col gap-4"
           onSubmit={(e) => {
             e.preventDefault()

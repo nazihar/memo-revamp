@@ -1,29 +1,24 @@
+import { useSelector } from '@tanstack/react-form'
 import { useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import { changeForumMemberRole, endForumMember, renewForumMember, withdrawForumMember } from '@/api/generated/sdk.gen'
 import type { ForumPolicyResponse, ForumResponse, MemberResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { AlertDialog } from '@/components/ui/dialog'
-import { Field } from '@/components/ui/field'
-import { Checkbox } from '@/components/ui/checkbox'
-import { DatePicker } from '@/components/ui/date-picker'
-import { Input } from '@/components/ui/input'
+import { useAppForm, type Refusal } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { SimpleSelect } from '@/components/ui/select'
-import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/toast-context'
 import { useTerms } from '@/features/terms/terms'
-import { FormDialog } from '@/components/ui/form-dialog'
 import { fm, fmv } from './messages'
 import {
   ADMIN_ROLES,
   END_REASONS,
   ROLES,
   addDays,
-  fieldProblems,
   formatDay,
+  forumRefusal,
   memberName,
   refreshForums,
   refusalMessage,
@@ -41,17 +36,16 @@ interface Props {
   onClose: () => void
 }
 
-/** Runs a member change, reloads the committee, and turns a refusal into words for the form. */
+/**
+ * Runs a member change, reloads the committee, and turns a refusal into the form's: the server's field errors under
+ * their fields (redesign E02 T6c), otherwise a sentence in the "Not done" alert.
+ */
 function useChange() {
   const intl = useIntl()
   const terms = useTerms()
   const toast = useToast()
   const queryClient = useQueryClient()
-  return async (
-    call: () => Promise<unknown>,
-    onFields: (fields: Record<string, string>) => void,
-    onDone: () => void,
-  ): Promise<string | undefined> => {
+  return async (call: () => Promise<unknown>, onDone: () => void): Promise<Refusal | undefined> => {
     try {
       await call()
       await refreshForums(queryClient)
@@ -60,9 +54,7 @@ function useChange() {
       return undefined
     } catch (problem) {
       if (isProblem(problem) && problem.status === 412) await refreshForums(queryClient)
-      const fields = fieldProblems(intl, terms, problem)
-      onFields(fields)
-      return Object.keys(fields).length ? undefined : refusalMessage(intl, terms, problem)
+      return forumRefusal(intl, terms, problem)
     }
   }
 }
@@ -79,30 +71,27 @@ export function RenewDialog({ forum, member, policy, onClose }: Props & { policy
   const months = policy?.termPolicy.termMonths ?? undefined
   const max = policy?.termPolicy.maxTerms ?? undefined
   const next = member.termNumber + 1
-  const [ends, setEnds] = useState(months ? termEnd(start, months) : '')
-  const [authority, setAuthority] = useState('')
-  const [errors, setErrors] = useState<Record<string, string>>({})
-
-  const submit = () =>
-    change(
-      async () => {
-        const renewed = await renewForumMember({
-          path: { forumId: forum.id, memberId: member.id },
-          body: { ...(ends ? { termEndsOn: ends } : {}), ...(authority.trim() ? { authority: authority.trim() } : {}) },
-          throwOnError: true,
-        })
-        if (renewed.data.beyondMaxTerms && max) toast.show(intl.formatMessage(fmv.renewedBeyond, { max }))
-      },
-      setErrors,
-      onClose,
-    )
+  const form = useAppForm({ defaultValues: { termEndsOn: months ? termEnd(start, months) : '', authority: '' } })
 
   return (
     <FormDialog
+      form={form}
       title={intl.formatMessage(fmv.renewTitle, { name: memberName(intl, member) })}
       description={intl.formatMessage(fmv.renewLead, { n: next, date: formatDay(intl, start) })}
       submitLabel={intl.formatMessage(fm.renewSubmit)}
-      onSubmit={submit}
+      onSubmit={({ termEndsOn, authority }) =>
+        change(async () => {
+          const renewed = await renewForumMember({
+            path: { forumId: forum.id, memberId: member.id },
+            body: {
+              ...(termEndsOn ? { termEndsOn } : {}),
+              ...(authority.trim() ? { authority: authority.trim() } : {}),
+            },
+            throwOnError: true,
+          })
+          if (renewed.data.beyondMaxTerms && max) toast.show(intl.formatMessage(fmv.renewedBeyond, { max }))
+        }, onClose)
+      }
       onClose={onClose}
     >
       {max && next > max ? (
@@ -113,30 +102,24 @@ export function RenewDialog({ forum, member, policy, onClose }: Props & { policy
           {intl.formatMessage(fmv.renewBeyond, { n: next, max })}
         </p>
       ) : null}
-      <Field
-        label={intl.formatMessage(fm.renewEnds)}
-        hint={months ? intl.formatMessage(fmv.termFromType, { months }) : intl.formatMessage(fm.termEndsOpenHint)}
-        error={errors.termEndsOn}
-      >
-        {(p) => <DatePicker {...p} value={ends} onChange={setEnds} />}
-      </Field>
-      <Field
-        label={intl.formatMessage(fm.authority)}
-        hint={intl.formatMessage(fm.authorityHint)}
-        optionalLabel={intl.formatMessage(fm.optional)}
-        error={errors.authority}
-      >
-        {(p) => (
-          <Input
-            {...p}
-            maxLength={500}
-            value={authority}
-            onChange={(e) => {
-              setAuthority(e.target.value)
-            }}
+      <form.AppField name="termEndsOn">
+        {(field) => (
+          <field.DateField
+            label={intl.formatMessage(fm.renewEnds)}
+            hint={months ? intl.formatMessage(fmv.termFromType, { months }) : intl.formatMessage(fm.termEndsOpenHint)}
           />
         )}
-      </Field>
+      </form.AppField>
+      <form.AppField name="authority">
+        {(field) => (
+          <field.TextField
+            label={intl.formatMessage(fm.authority)}
+            hint={intl.formatMessage(fm.authorityHint)}
+            optionalLabel={intl.formatMessage(fm.optional)}
+            maxLength={500}
+          />
+        )}
+      </form.AppField>
     </FormDialog>
   )
 }
@@ -148,67 +131,55 @@ export function ChangeRoleDialog({ forum, member, onClose }: Props) {
   const limited = secretaryOnly(forum)
   const roles = ROLES.filter((r) => r !== member.role && (!limited || !ADMIN_ROLES.includes(r)))
   const earliest = addDays(member.startsOn, 1)
-  const [role, setRole] = useState<Role>(roles[0] ?? 'MEMBER')
-  const [from, setFrom] = useState(today() < earliest ? earliest : today())
-  const [voting, setVoting] = useState(votesByDefault(roles[0] ?? 'MEMBER'))
-  const [errors, setErrors] = useState<Record<string, string>>({})
-
-  const submit = () =>
-    change(
-      () =>
-        changeForumMemberRole({
-          path: { forumId: forum.id, memberId: member.id },
-          body: { role, voting, ...(from ? { from } : {}) },
-          throwOnError: true,
-        }),
-      setErrors,
-      onClose,
-    )
+  const first: Role = roles[0] ?? 'MEMBER'
+  const form = useAppForm({
+    defaultValues: { role: first, from: today() < earliest ? earliest : today(), voting: votesByDefault(first) },
+  })
 
   return (
     <FormDialog
+      form={form}
       title={intl.formatMessage(fmv.changeRoleTitle, { name: memberName(intl, member) })}
       description={intl.formatMessage(fm.changeRoleLead)}
       submitLabel={intl.formatMessage(fm.changeRoleSubmit)}
-      onSubmit={submit}
+      onSubmit={({ role, from, voting }) =>
+        change(
+          () =>
+            changeForumMemberRole({
+              path: { forumId: forum.id, memberId: member.id },
+              body: { role, voting, ...(from ? { from } : {}) },
+              throwOnError: true,
+            }),
+          onClose,
+        )
+      }
       onClose={onClose}
     >
-      <Field
-        label={intl.formatMessage(fm.newRole)}
-        hint={limited ? intl.formatMessage(fm.secretaryHint) : undefined}
-        error={errors.role}
+      <form.AppField
+        name="role"
+        listeners={{
+          onChange: ({ value }) => {
+            form.setFieldValue('voting', votesByDefault(value))
+          },
+        }}
       >
-        {(p) => (
-          <SimpleSelect<Role>
-            {...p}
+        {(field) => (
+          <field.SelectField<Role>
+            label={intl.formatMessage(fm.newRole)}
+            hint={limited ? intl.formatMessage(fm.secretaryHint) : undefined}
             className="w-64"
-            value={role}
-            onValueChange={(next) => {
-              setRole(next)
-              setVoting(votesByDefault(next))
-            }}
             options={roles.map((r) => ({ value: r, label: intl.formatMessage(fm[r]) }))}
           />
         )}
-      </Field>
-      <Field label={intl.formatMessage(fm.newRoleFrom)} error={errors.from}>
-        {(p) => <DatePicker {...p} min={earliest} value={from} onChange={setFrom} />}
-      </Field>
-      <div className="flex flex-col gap-1.5">
-        <Label>
-          <Checkbox
-            aria-describedby="change-role-votes-hint"
-            checked={voting}
-            onCheckedChange={(checked) => {
-              setVoting(checked)
-            }}
-          />
-          {intl.formatMessage(fm.votes)}
-        </Label>
-        <p id="change-role-votes-hint" className="text-xs text-muted-foreground">
-          {intl.formatMessage(fm.votesHint)}
-        </p>
-      </div>
+      </form.AppField>
+      <form.AppField name="from">
+        {(field) => <field.DateField label={intl.formatMessage(fm.newRoleFrom)} min={earliest} />}
+      </form.AppField>
+      <form.AppField name="voting">
+        {(field) => (
+          <field.CheckboxField label={intl.formatMessage(fm.votes)} hint={intl.formatMessage(fm.votesHint)} />
+        )}
+      </form.AppField>
     </FormDialog>
   )
 }
@@ -217,81 +188,88 @@ export function ChangeRoleDialog({ forum, member, onClose }: Props) {
 export function EndDialog({ forum, member, onClose }: Props) {
   const intl = useIntl()
   const change = useChange()
-  const [on, setOn] = useState(today() < member.startsOn ? member.startsOn : today())
-  const [reason, setReason] = useState<EndReason>('RESIGNED')
-  const [note, setNote] = useState('')
-  const [errors, setErrors] = useState<Record<string, string>>({})
-
-  const submit = () => {
-    if (reason === 'OTHER' && !note.trim()) {
-      setErrors({ note: intl.formatMessage(fm.required) })
-      return Promise.resolve(undefined)
-    }
-    setErrors({})
-    return change(
-      () =>
-        endForumMember({
-          path: { forumId: forum.id, memberId: member.id },
-          headers: { 'If-Match': `"${String(member.version)}"` },
-          body: { reason, ...(on ? { endedOn: on } : {}), ...(note.trim() ? { note: note.trim() } : {}) },
-          throwOnError: true,
-        }),
-      setErrors,
-      onClose,
-    )
-  }
+  const form = useAppForm<{ endedOn: string; reason: EndReason; note: string }>({
+    defaultValues: {
+      endedOn: today() < member.startsOn ? member.startsOn : today(),
+      reason: 'RESIGNED',
+      note: '',
+    },
+  })
+  const reason = useSelector(form.store, (s) => s.values.reason)
 
   return (
     <FormDialog
+      form={form}
       title={intl.formatMessage(fmv.endTitle, { name: memberName(intl, member) })}
       description={intl.formatMessage(fm.endLead)}
       submitLabel={intl.formatMessage(fm.endSubmit)}
       destructive
-      onSubmit={submit}
+      onSubmit={(v) =>
+        change(
+          () =>
+            endForumMember({
+              path: { forumId: forum.id, memberId: member.id },
+              headers: { 'If-Match': `"${String(member.version)}"` },
+              body: {
+                reason: v.reason,
+                ...(v.endedOn ? { endedOn: v.endedOn } : {}),
+                ...(v.note.trim() ? { note: v.note.trim() } : {}),
+              },
+              throwOnError: true,
+            }),
+          onClose,
+        )
+      }
       onClose={onClose}
     >
-      <Field label={intl.formatMessage(fm.lastDay)} error={errors.endedOn}>
-        {(p) => <DatePicker {...p} min={member.startsOn} value={on} onChange={setOn} />}
-      </Field>
-      <div className="flex flex-col gap-1">
-        <p id="end-reason-label" className="mb-1 text-sm font-medium">
-          {intl.formatMessage(fm.reason)}
-        </p>
-        <RadioGroup
-          aria-labelledby="end-reason-label"
-          value={reason}
-          onValueChange={(value) => {
-            setReason(String(value) as EndReason)
-          }}
-          className="gap-3"
-        >
-          {END_REASONS.map((r) => (
-            <Label key={r} className="font-normal">
-              <RadioGroupItem value={r} />
-              {intl.formatMessage(fm[r])}
-            </Label>
-          ))}
-        </RadioGroup>
-      </div>
-      <Field
-        label={intl.formatMessage(fm.note)}
-        hint={intl.formatMessage(fm.noteHint)}
-        required={reason === 'OTHER'}
-        optionalLabel={intl.formatMessage(fm.optional)}
-        error={errors.note}
+      <form.AppField name="endedOn">
+        {(field) => <field.DateField label={intl.formatMessage(fm.lastDay)} min={member.startsOn} />}
+      </form.AppField>
+      <form.AppField name="reason">
+        {(field) => (
+          <div className="flex flex-col gap-1">
+            <p id="end-reason-label" className="mb-1 text-sm font-medium">
+              {intl.formatMessage(fm.reason)}
+            </p>
+            <RadioGroup
+              aria-labelledby="end-reason-label"
+              value={field.state.value}
+              onValueChange={(value) => {
+                field.handleChange(String(value) as EndReason)
+              }}
+              className="gap-3"
+            >
+              {END_REASONS.map((r) => (
+                <Label key={r} className="font-normal">
+                  <RadioGroupItem value={r} />
+                  {intl.formatMessage(fm[r])}
+                </Label>
+              ))}
+            </RadioGroup>
+          </div>
+        )}
+      </form.AppField>
+      <form.AppField
+        name="note"
+        validators={{
+          // "Other" needs words (flow K4); with the other reasons the note may stay empty.
+          onDynamic: ({ value, fieldApi }) =>
+            fieldApi.form.getFieldValue('reason') === 'OTHER' && !value.trim()
+              ? intl.formatMessage(fm.required)
+              : undefined,
+        }}
       >
-        {(p) => (
-          <Textarea
-            {...p}
+        {(field) => (
+          <field.TextareaField
+            label={intl.formatMessage(fm.note)}
+            hint={intl.formatMessage(fm.noteHint)}
+            required={reason === 'OTHER'}
+            optionalLabel={intl.formatMessage(fm.optional)}
             rows={3}
             maxLength={500}
-            value={note}
-            onChange={(e) => {
-              setNote(e.target.value)
-            }}
           />
         )}
-      </Field>
+      </form.AppField>
     </FormDialog>
   )
 }

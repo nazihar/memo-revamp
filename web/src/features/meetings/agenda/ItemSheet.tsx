@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { FileText, X } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
+import { useSelector } from '@tanstack/react-form'
 import { getAgendaDraftQueryKey, getFileOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { addAgendaPaper, removeAgendaPaper, updateAgendaItem, updateAgendaPaper } from '@/api/generated/sdk.gen'
 import type { AgendaItemChangeRequest } from '@/api/generated/types.gen'
@@ -19,6 +20,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { mm } from '../messages'
+import { formatFormError, useAppForm, type AppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { newIdempotencyKey } from '@/lib/idempotency'
@@ -745,22 +747,25 @@ function PaperRow({ paper, item, onRefusal }: { paper: Paper; item: Item; onRefu
   )
 }
 
-function PaperDialog({
+function PaperDialog<TValues>({
+  form,
   title,
   description,
   onSubmit,
   onClose,
   children,
 }: {
+  form: AppForm<TValues>
   title: string
   description?: string
-  onSubmit: () => Promise<string | undefined>
+  onSubmit: (values: TValues) => Promise<Refusal | undefined>
   onClose: () => void
   children: ReactNode
 }) {
   const intl = useIntl()
   return (
     <FormDialog
+      form={form}
       title={title}
       description={description}
       submitLabel={intl.formatMessage(ap.save)}
@@ -773,10 +778,14 @@ function PaperDialog({
   )
 }
 
+/** Saves the paper; a refusal comes back with the server's field problems under the form's fields ([names] maps them). */
 function useSavePaper(paper: Paper, onClose: () => void) {
   const { meeting, change, announce } = useAgenda()
   const intl = useIntl()
-  return async (overrides: Parameters<typeof paperChange>[1], setErrors: (e: Record<string, string>) => void) => {
+  return async (
+    overrides: Parameters<typeof paperChange>[1],
+    names: Record<string, string> = {},
+  ): Promise<Refusal | undefined> => {
     const out = await change((headers) =>
       updateAgendaPaper({
         path: { meetingId: meeting.id, paperId: paper.id },
@@ -790,41 +799,28 @@ function useSavePaper(paper: Paper, onClose: () => void) {
       onClose()
       return undefined
     }
-    setErrors(out.fields)
-    return Object.keys(out.fields).length ? undefined : out.refusal
+    const fields = Object.fromEntries(Object.entries(out.fields).map(([k, v]) => [names[k] ?? k, v]))
+    return Object.keys(fields).length ? { fields } : out.refusal
   }
 }
 
 function RenamePaperDialog({ paper, onClose }: { paper: Paper; onClose: () => void }) {
   const intl = useIntl()
   const save = useSavePaper(paper, onClose)
-  const [title, setTitle] = useState(paper.title)
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const form = useAppForm({ defaultValues: { title: paper.title } })
   return (
     <PaperDialog
+      form={form}
       title={intl.formatMessage(apv.renamePaperTitle, { title: paper.title })}
       onClose={onClose}
-      onSubmit={() => {
-        if (!title.trim()) {
-          setErrors({ title: intl.formatMessage(ap.required) })
-          return Promise.resolve(undefined)
-        }
-        return save({ title: title.trim() }, setErrors)
-      }}
+      onSubmit={({ title }) => save({ title: title.trim() })}
     >
-      <Field label={intl.formatMessage(ap.paperTitle)} required error={errors.title}>
-        {(p) => (
-          <Input
-            {...p}
-            dir="auto"
-            maxLength={300}
-            value={title}
-            onChange={(e) => {
-              setTitle(e.target.value)
-            }}
-          />
-        )}
-      </Field>
+      <form.AppField
+        name="title"
+        validators={{ onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(ap.required)) }}
+      >
+        {(field) => <field.TextField label={intl.formatMessage(ap.paperTitle)} required dir="auto" maxLength={300} />}
+      </form.AppField>
     </PaperDialog>
   )
 }
@@ -833,46 +829,65 @@ function PaperAccessDialog({ paper, item, onClose }: { paper: Paper; item: Item;
   const intl = useIntl()
   const save = useSavePaper(paper, onClose)
   const levels = useLevels(item.classificationId)
-  const [only, setOnly] = useState(Boolean(paper.restrictedTo))
-  const [chosen, setChosen] = useState<string[]>(paper.restrictedTo?.map((p) => p.id) ?? [])
-  const [level, setLevel] = useState(paper.classificationId)
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const form = useAppForm({
+    defaultValues: {
+      only: Boolean(paper.restrictedTo),
+      restrictedTo: paper.restrictedTo?.map((p) => p.id) ?? [],
+      classificationId: paper.classificationId,
+    },
+  })
+  const only = useSelector(form.store, (s) => s.values.only)
   return (
     <PaperDialog
+      form={form}
       title={intl.formatMessage(apv.paperAccessTitle, { title: paper.title })}
       description={intl.formatMessage(ap.paperAccessLead)}
       onClose={onClose}
-      onSubmit={() => {
-        if (only && !chosen.length) {
-          setErrors({ restrictedTo: intl.formatMessage(ap.restrictionEmpty) })
-          return Promise.resolve(undefined)
-        }
-        return save({ restrictedTo: only ? chosen : null, classificationId: level }, setErrors)
-      }}
+      onSubmit={(values) =>
+        save({ restrictedTo: values.only ? values.restrictedTo : null, classificationId: values.classificationId })
+      }
     >
-      <Restriction
-        name="paper-access"
-        only={only}
-        chosen={chosen}
-        onOnly={setOnly}
-        onChosen={setChosen}
-        error={errors.restrictedTo}
-        everyoneLabel={intl.formatMessage(ap.everyoneWhoSeesItem)}
-      />
-      <Field label={intl.formatMessage(ap.classification)} error={errors.classificationId}>
-        {(p) => (
-          <ComboboxSelect
-            {...p}
-            value={level || null}
-            onValueChange={(next) => {
-              if (next !== null) setLevel(next)
+      <form.AppField
+        name="restrictedTo"
+        validators={{
+          onDynamic: ({ value, fieldApi }) =>
+            fieldApi.form.getFieldValue('only') && !value.length ? intl.formatMessage(ap.restrictionEmpty) : undefined,
+        }}
+      >
+        {(field) => (
+          <Restriction
+            name="paper-access"
+            only={only}
+            chosen={field.state.value}
+            onOnly={(next) => {
+              form.setFieldValue('only', next)
             }}
-            options={levels.map((l) => ({ value: l.id, label: l.name }))}
-            searchLabel={intl.formatMessage(mm.searchClassifications)}
-            emptyText={intl.formatMessage(mm.noClassifications)}
+            onChosen={(ids) => {
+              field.handleChange(ids)
+            }}
+            error={formatFormError(intl, field.state.meta.errors[0])}
+            everyoneLabel={intl.formatMessage(ap.everyoneWhoSeesItem)}
           />
         )}
-      </Field>
+      </form.AppField>
+      <form.AppField name="classificationId">
+        {(field) => (
+          <field.CustomField label={intl.formatMessage(ap.classification)}>
+            {(p) => (
+              <ComboboxSelect
+                {...p}
+                value={field.state.value || null}
+                onValueChange={(next) => {
+                  if (next !== null) field.handleChange(next)
+                }}
+                options={levels.map((l) => ({ value: l.id, label: l.name }))}
+                searchLabel={intl.formatMessage(mm.searchClassifications)}
+                emptyText={intl.formatMessage(mm.noClassifications)}
+              />
+            )}
+          </field.CustomField>
+        )}
+      </form.AppField>
     </PaperDialog>
   )
 }

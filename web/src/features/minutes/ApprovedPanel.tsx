@@ -23,10 +23,9 @@ import type {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ComboboxSelect } from '@/components/ui/combobox'
-import { Field } from '@/components/ui/field'
-import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
+import { useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { CopyViewer, type CopySource } from './CopyViewer'
 import { POLL_MS, useMinutesWrite } from './data'
@@ -506,32 +505,29 @@ function DeclineDialog({
   onClose: () => void
 }) {
   const intl = useIntl()
-  const [note, setNote] = useState('')
+  const form = useAppForm({ defaultValues: { note: '' } })
   return (
     <FormDialog
       large
       destructive
+      form={form}
       title={intl.formatMessage(mn.declineTitle)}
       description={intl.formatMessage(mn.approveStepUp)}
       submitLabel={intl.formatMessage(mn.declineConfirm)}
       cancelLabel={intl.formatMessage(mn.cancel)}
       onClose={onClose}
-      onSubmit={() => onSubmit(note.trim() || undefined)}
+      onSubmit={({ note }) => onSubmit(note.trim() || undefined)}
     >
-      <Field label={intl.formatMessage(mn.declineNote)} optionalLabel={intl.formatMessage(mn.optional)}>
-        {(p) => (
-          <Textarea
-            {...p}
+      <form.AppField name="note">
+        {(field) => (
+          <field.TextareaField
+            label={intl.formatMessage(mn.declineNote)}
+            optionalLabel={intl.formatMessage(mn.optional)}
             rows={3}
             maxLength={MAX_NOTE}
-            className="text-base"
-            value={note}
-            onChange={(e) => {
-              setNote(e.target.value)
-            }}
           />
         )}
-      </Field>
+      </form.AppField>
     </FormDialog>
   )
 }
@@ -550,25 +546,18 @@ function ProposeDialog({
 }) {
   const intl = useIntl()
   const write = useMinutesWrite()
-  const [itemId, setItemId] = useState('')
-  const [text, setText] = useState('')
-  const [reason, setReason] = useState('')
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const form = useAppForm({ defaultValues: { itemId: '', text: '', reason: '' } })
   return (
     <FormDialog
       large
       side
+      form={form}
       title={intl.formatMessage(mn.proposeCorrection)}
       description={intl.formatMessage(mn.proposeLead)}
       submitLabel={intl.formatMessage(mn.propose)}
       cancelLabel={intl.formatMessage(mn.cancel)}
       onClose={onClose}
-      onSubmit={async () => {
-        const missing: Record<string, string> = {}
-        if (!text.trim()) missing.text = intl.formatMessage(mn.correctionRequired)
-        if (!reason.trim()) missing.reason = intl.formatMessage(mn.reasonRequired)
-        setErrors(missing)
-        if (Object.keys(missing).length) return undefined
+      onSubmit={async ({ itemId, text, reason }) => {
         try {
           const body = { text: text.trim(), reason: reason.trim(), ...(itemId ? { itemId } : {}) }
           await write(body, (key) =>
@@ -583,59 +572,56 @@ function ProposeDialog({
           return undefined
         } catch (problem) {
           const fields = fieldProblems(intl, problem)
-          setErrors(fields)
-          return Object.keys(fields).length ? undefined : refusal(intl, problem)
+          return Object.keys(fields).length ? { fields } : refusal(intl, problem)
         }
       }}
     >
-      <Field label={intl.formatMessage(mn.whichPart)}>
-        {(p) => (
-          // The meeting's items, as many as the agenda has: a Combobox (redesign E02 design §5).
-          <ComboboxSelect
-            {...p}
-            value={itemId}
-            onValueChange={(next) => {
-              setItemId(next ?? '')
-            }}
-            options={[
-              { value: '', label: intl.formatMessage(mn.inGeneral) },
-              ...items.map((i) => ({ value: i.itemId, label: itemName(intl, i) })),
-            ]}
-            searchLabel={intl.formatMessage(mn.searchItems)}
-            emptyText={intl.formatMessage(mn.noItemsFound)}
-          />
+      <form.AppField name="itemId">
+        {(field) => (
+          <field.CustomField label={intl.formatMessage(mn.whichPart)}>
+            {(p) => (
+              // The meeting's items, as many as the agenda has: a Combobox (redesign E02 design §5). "The minutes in
+              // general" is the '' option, so it shows as chosen (ComboboxField reads '' as nothing chosen).
+              <ComboboxSelect
+                {...p}
+                value={field.state.value}
+                onValueChange={(next) => {
+                  field.handleChange(next ?? '')
+                }}
+                options={[
+                  { value: '', label: intl.formatMessage(mn.inGeneral) },
+                  ...items.map((i) => ({ value: i.itemId, label: itemName(intl, i) })),
+                ]}
+                searchLabel={intl.formatMessage(mn.searchItems)}
+                emptyText={intl.formatMessage(mn.noItemsFound)}
+              />
+            )}
+          </field.CustomField>
         )}
-      </Field>
-      <Field label={intl.formatMessage(mn.correctionText)} required error={errors.text}>
-        {(p) => (
-          <Textarea
-            {...p}
-            name="text"
-            rows={5}
-            maxLength={MAX_TEXT}
-            className="text-base"
-            value={text}
-            onChange={(e) => {
-              setText(e.target.value)
-            }}
-          />
+      </form.AppField>
+      <form.AppField
+        name="text"
+        validators={{
+          onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(mn.correctionRequired)),
+        }}
+      >
+        {(field) => (
+          <field.TextareaField label={intl.formatMessage(mn.correctionText)} required rows={5} maxLength={MAX_TEXT} />
         )}
-      </Field>
-      <Field label={intl.formatMessage(mn.correctionReason)} required error={errors.reason}>
-        {(p) => (
-          <Textarea
-            {...p}
-            name="reason"
+      </form.AppField>
+      <form.AppField
+        name="reason"
+        validators={{ onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(mn.reasonRequired)) }}
+      >
+        {(field) => (
+          <field.TextareaField
+            label={intl.formatMessage(mn.correctionReason)}
+            required
             rows={2}
             maxLength={MAX_REASON}
-            className="text-base"
-            value={reason}
-            onChange={(e) => {
-              setReason(e.target.value)
-            }}
           />
         )}
-      </Field>
+      </form.AppField>
     </FormDialog>
   )
 }

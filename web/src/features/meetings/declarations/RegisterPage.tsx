@@ -1,3 +1,4 @@
+import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
 import { FileSpreadsheet } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -12,13 +13,10 @@ import type { DeclarationRegisterRowResponse, ListDeclarationsData } from '@/api
 import { isProblem, problemType, PROBLEM } from '@/api/http'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { useShowMore } from '@/components/page/use-show-more'
-import { FormGrid } from '@/components/page/FormPage'
+import { FormGrid, FormPage } from '@/components/page/FormPage'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Button } from '@/components/ui/button'
-import { ComboboxSelect } from '@/components/ui/combobox'
-import { DatePicker } from '@/components/ui/date-picker'
-import { Field } from '@/components/ui/field'
-import { SimpleSelect } from '@/components/ui/select'
+import { useAppForm } from '@/components/ui/form'
 import { useToast } from '@/components/ui/toast-context'
 import { holds, useMyAccess } from '@/features/access/access'
 import { om, omv } from './officer-messages'
@@ -44,26 +42,27 @@ const dayOf = (locale: string, day: string) =>
  * reads why). Filters by committee, dates, member and state; 50 rows a batch with Show more (keyset); each row's
  * details say how it was made and decided; "Export to Excel" downloads the rows under the filters (rate-limited and
  * audited by the server). Titles and interests the reader may not see read "Restricted item" and "(restricted item)".
+ * The filters are a FormPage (redesign E02 T6c): they apply with Search, as in the decision register.
  */
 export function RegisterPage({ forumId: initialForum }: { forumId?: string | undefined }) {
   const intl = useIntl()
   const toast = useToast()
   const access = useMyAccess()
   const forums = useQuery(listForumsOptions())
-  const [forumId, setForumId] = useState(initialForum ?? '')
-  const [from, setFrom] = useState('')
-  const [to, setTo] = useState('')
-  const [userId, setUserId] = useState('')
-  const [state, setState] = useState<State | ''>('')
+  const start = { forumId: initialForum ?? '', from: '', to: '', userId: '', state: '' as State | '' }
+  const form = useAppForm({ defaultValues: start })
+  // The filters the list shows: the form's, once searched.
+  const [applied, setApplied] = useState(start)
+  const chosenForum = useSelector(form.store, (s) => s.values.forumId)
   const [exporting, setExporting] = useState(false)
   const members = useQuery({
-    ...listForumMembersOptions({ path: { forumId }, query: { history: true } }),
-    enabled: forumId !== '',
+    ...listForumMembersOptions({ path: { forumId: chosenForum }, query: { history: true } }),
+    enabled: chosenForum !== '',
   })
 
   const overseer = holds(access.data, 'forum.read') || holds(access.data, 'forums.manage')
   const committees = (forums.data ?? [])
-    .filter((f) => overseer || (f.myRole !== undefined && OFFICER_SEATS.has(f.myRole)) || f.id === forumId)
+    .filter((f) => overseer || (f.myRole !== undefined && OFFICER_SEATS.has(f.myRole)) || f.id === chosenForum)
     .sort((a, b) => a.name.localeCompare(b.name, intl.locale))
   const people = useMemo(() => {
     const map = new Map<string, string>()
@@ -71,6 +70,7 @@ export function RegisterPage({ forumId: initialForum }: { forumId?: string | und
     return [...map.entries()].sort((a, b) => a[1].localeCompare(b[1], intl.locale))
   }, [members.data, intl.locale])
 
+  const { forumId, from, to, userId, state } = applied
   const query: Query = {
     ...(forumId ? { forumId } : {}),
     ...(DAY.test(from) ? { from } : {}),
@@ -172,69 +172,68 @@ export function RegisterPage({ forumId: initialForum }: { forumId?: string | und
         }
       />
       <p className="text-sm text-muted-foreground">{intl.formatMessage(gm.exportHint)}</p>
-      <form
-        aria-label={intl.formatMessage(gm.filters)}
-        onSubmit={(e) => {
-          e.preventDefault()
-        }}
-      >
-        <FormGrid>
-          <Field label={intl.formatMessage(gm.committee)}>
-            {(p) => (
-              // The organisation's committees, a list that grows: a Combobox (redesign E02 T6c). None chosen is all of
-              // them; Clear goes back to that.
-              <ComboboxSelect
-                {...p}
-                value={forumId === '' ? null : forumId}
-                onValueChange={(next) => {
-                  setForumId(next ?? '')
-                  setUserId('')
-                }}
-                options={committees.map((f) => ({ value: f.id, label: f.name }))}
-                placeholder={intl.formatMessage(gm.allCommittees)}
-                searchLabel={intl.formatMessage(gm.searchCommittees)}
-                emptyText={intl.formatMessage(gm.noCommittees)}
-                clearable
-              />
-            )}
-          </Field>
-          <Field label={intl.formatMessage(gm.from)}>
-            {(p) => <DatePicker {...p} value={from} onChange={setFrom} />}
-          </Field>
-          <Field label={intl.formatMessage(gm.to)}>{(p) => <DatePicker {...p} value={to} onChange={setTo} />}</Field>
-          <Field label={intl.formatMessage(gm.member)} hint={forumId ? undefined : intl.formatMessage(gm.memberHint)}>
-            {(p) => (
-              // The committee's members: a Combobox. None chosen is any member.
-              <ComboboxSelect
-                {...p}
-                disabled={!forumId}
-                value={userId === '' ? null : userId}
-                onValueChange={(next) => {
-                  setUserId(next ?? '')
-                }}
-                options={people.map(([id, name]) => ({ value: id, label: name }))}
-                placeholder={intl.formatMessage(gm.anyMember)}
-                searchLabel={intl.formatMessage(gm.searchMembers)}
-                emptyText={intl.formatMessage(gm.noMembers)}
-                clearable
-              />
-            )}
-          </Field>
-          <Field label={intl.formatMessage(gm.state)}>
-            {(p) => (
-              <SimpleSelect<State | ''>
-                {...p}
-                value={state}
-                onValueChange={setState}
-                options={[
-                  { value: '', label: intl.formatMessage(gm.anyState) },
-                  ...STATES.map((s) => ({ value: s, label: stateWords(intl, s) })),
-                ]}
-              />
-            )}
-          </Field>
-        </FormGrid>
-      </form>
+      <div role="search" aria-label={intl.formatMessage(gm.filters)}>
+        <FormPage
+          form={form}
+          submitLabel={intl.formatMessage(gm.search)}
+          discard={false}
+          guard={false}
+          onSubmit={async (value) => {
+            setApplied(value)
+            return Promise.resolve(undefined)
+          }}
+        >
+          <FormGrid>
+            <form.AppField name="forumId">
+              {(field) => (
+                // The organisation's committees, a list that grows: a Combobox (redesign E02 T6c). None chosen is all
+                // of them; Clear goes back to that. Another committee has other members, so the member goes.
+                <field.ComboboxField
+                  label={intl.formatMessage(gm.committee)}
+                  options={committees.map((f) => ({ value: f.id, label: f.name }))}
+                  placeholder={intl.formatMessage(gm.allCommittees)}
+                  searchLabel={intl.formatMessage(gm.searchCommittees)}
+                  emptyText={intl.formatMessage(gm.noCommittees)}
+                  clearable
+                  onChoose={() => {
+                    form.setFieldValue('userId', '')
+                  }}
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="from">
+              {(field) => <field.DateField label={intl.formatMessage(gm.from)} />}
+            </form.AppField>
+            <form.AppField name="to">{(field) => <field.DateField label={intl.formatMessage(gm.to)} />}</form.AppField>
+            <form.AppField name="userId">
+              {(field) => (
+                // The committee's members: a Combobox. None chosen is any member.
+                <field.ComboboxField
+                  label={intl.formatMessage(gm.member)}
+                  hint={chosenForum ? undefined : intl.formatMessage(gm.memberHint)}
+                  disabled={!chosenForum}
+                  options={people.map(([id, name]) => ({ value: id, label: name }))}
+                  placeholder={intl.formatMessage(gm.anyMember)}
+                  searchLabel={intl.formatMessage(gm.searchMembers)}
+                  emptyText={intl.formatMessage(gm.noMembers)}
+                  clearable
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="state">
+              {(field) => (
+                <field.SelectField<State | ''>
+                  label={intl.formatMessage(gm.state)}
+                  options={[
+                    { value: '', label: intl.formatMessage(gm.anyState) },
+                    ...STATES.map((s) => ({ value: s, label: stateWords(intl, s) })),
+                  ]}
+                />
+              )}
+            </form.AppField>
+          </FormGrid>
+        </FormPage>
+      </div>
       {refused === 403 ? (
         <p role="alert" className="rounded-md border p-4 text-lg">
           {intl.formatMessage(gm.forbidden)}

@@ -21426,6 +21426,12 @@
       "value": "(restricted item)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "declarations.register.search": [
+    {
+      "type": 0,
+      "value": "SearchSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "declarations.register.searchCommittees": [
     {
       "type": 0,

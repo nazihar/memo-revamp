@@ -16,7 +16,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { useAppForm, type Refusal } from '@/components/ui/form'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { FormDialog } from '@/components/ui/form-dialog'
@@ -233,22 +233,14 @@ function StartNumberDialog({ forumId, period, onClose }: { forumId: string; peri
   const toast = useToast()
   const queryClient = useQueryClient()
   const withStepUp = useWithStepUp()
-  const [value, setValue] = useState(period)
-  const [next, setNext] = useState('')
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const submit = async (): Promise<string | undefined> => {
-    const n = Number(next)
-    if (!Number.isInteger(n) || n < 1) {
-      setErrors({ next: intl.formatMessage(rsm.RANGE) })
-      return undefined
-    }
-    setErrors({})
+  const form = useAppForm({ defaultValues: { period, next: '' } })
+  const submit = async ({ period: value, next }: { period: string; next: string }): Promise<Refusal | undefined> => {
     const key = newIdempotencyKey()
     try {
       await withStepUp(() =>
         startResolutionCounter({
           path: { forumId, period: value.trim() },
-          body: { next: n },
+          body: { next: Number(next) },
           headers: { 'Idempotency-Key': key },
           throwOnError: true,
         }),
@@ -264,20 +256,15 @@ function StartNumberDialog({ forumId, period, onClose }: { forumId: string; peri
       if (!isProblem(problem)) return intl.formatMessage(rsm.failed)
       const code = problem.reason ?? problem.errors?.[0]?.code
       if (code === 'ALREADY_STARTED') return intl.formatMessage(rsm.ALREADY_STARTED)
-      if (code === 'FORMAT') {
-        setErrors({ period: intl.formatMessage(rsm.FORMAT) })
-        return undefined
-      }
-      if (code === 'RANGE') {
-        setErrors({ next: intl.formatMessage(rsm.RANGE) })
-        return undefined
-      }
+      if (code === 'FORMAT') return { fields: { period: intl.formatMessage(rsm.FORMAT) } }
+      if (code === 'RANGE') return { fields: { next: intl.formatMessage(rsm.RANGE) } }
       return intl.formatMessage(rsm.failed)
     }
   }
   return (
     <FormDialog
       large
+      form={form}
       title={intl.formatMessage(rsm.startTitle)}
       description={intl.formatMessage(rsm.startLead)}
       submitLabel={intl.formatMessage(rsm.startSubmit)}
@@ -285,35 +272,29 @@ function StartNumberDialog({ forumId, period, onClose }: { forumId: string; peri
       onSubmit={submit}
       onClose={onClose}
     >
-      <Field
-        label={intl.formatMessage(rsm.startPeriod)}
-        hint={intl.formatMessage(rsm.startPeriodHint)}
-        error={errors.period}
-        required
-      >
-        {(p) => (
-          <Input
-            {...p}
+      <form.AppField name="period">
+        {(field) => (
+          <field.TextField
+            label={intl.formatMessage(rsm.startPeriod)}
+            hint={intl.formatMessage(rsm.startPeriodHint)}
+            required
             dir="ltr"
-            value={value}
-            onChange={(e) => {
-              setValue(e.target.value)
-            }}
           />
         )}
-      </Field>
-      <Field label={intl.formatMessage(rsm.startNext)} error={errors.next} required className="w-48">
-        {(p) => (
-          <Input
-            {...p}
-            inputMode="numeric"
-            value={next}
-            onChange={(e) => {
-              setNext(e.target.value)
-            }}
-          />
+      </form.AppField>
+      <form.AppField
+        name="next"
+        validators={{
+          onDynamic: ({ value }) => {
+            const n = Number(value)
+            return value.trim() && Number.isInteger(n) && n >= 1 ? undefined : intl.formatMessage(rsm.RANGE)
+          },
+        }}
+      >
+        {(field) => (
+          <field.TextField label={intl.formatMessage(rsm.startNext)} required inputMode="numeric" className="w-48" />
         )}
-      </Field>
+      </form.AppField>
     </FormDialog>
   )
 }

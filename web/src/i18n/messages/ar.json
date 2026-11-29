@@ -2117,6 +2117,7 @@
   "declarations.register.noMembers": "لم يُعثر على أعضاء.",
   "declarations.register.notFound": "لا يمكنك قراءة إفصاحات تلك اللجنة. اختر لجنة أخرى.",
   "declarations.register.restrictedInterest": "(بند مقيّد)",
+  "declarations.register.search": "بحث",
   "declarations.register.searchCommittees": "البحث في اللجان",
   "declarations.register.searchMembers": "البحث في الأعضاء",
   "declarations.register.state": "الحالة",

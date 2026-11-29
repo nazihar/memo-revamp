@@ -248,8 +248,11 @@ describe('the register of declarations (Phase 4 E04 T8, flow U)', () => {
     await user.click(screen.getByRole('option', { name: 'Demo Director' }))
     await user.click(screen.getByRole('combobox', { name: 'State' }))
     await user.click(await screen.findByRole('option', { name: 'Waiting for a decision' }))
-    await user.type(screen.getByLabelText('From'), '2026-01-01{Enter}')
-    await user.type(screen.getByLabelText('To'), '2026-12-31{Enter}')
+    await user.type(screen.getByLabelText('From'), '2026-01-01')
+    await user.type(screen.getByLabelText('To'), '2026-12-31')
+    // The filters are a FormPage (redesign E02 T6c): they apply with Search, as in the decision register.
+    expect(Object.fromEntries(state.reads.at(-1) ?? [])).toEqual({ forumId: 'f1' })
+    await user.click(screen.getByRole('button', { name: 'Search' }))
     await waitFor(() => {
       expect(Object.fromEntries(state.reads.at(-1) ?? [])).toEqual({
         forumId: 'f1',

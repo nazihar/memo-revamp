@@ -1,29 +1,27 @@
+import { useSelector } from '@tanstack/react-form'
 import { useQueryClient } from '@tanstack/react-query'
-import { useId, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { addForumMember, editForumMember } from '@/api/generated/sdk.gen'
 import type { ForumPolicyResponse, ForumResponse, MemberResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
-import { Field } from '@/components/ui/field'
-import { Checkbox } from '@/components/ui/checkbox'
 import { DatePicker } from '@/components/ui/date-picker'
-import { Input } from '@/components/ui/input'
+import type { FieldControlProps } from '@/components/ui/field'
+import { required, useAppForm } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { SimpleSelect } from '@/components/ui/select'
 import { useToast } from '@/components/ui/toast-context'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
-import { FormDialog } from '@/components/ui/form-dialog'
 import { fm, fmv } from './messages'
 import {
   ADMIN_ROLES,
   ROLES,
-  fieldProblems,
+  forumRefusal,
   memberName,
   refreshForums,
-  refusalMessage,
   secretaryOnly,
   termEnd,
   today,
@@ -31,56 +29,45 @@ import {
   type Role,
 } from './shared'
 
-/** A labelled people or position picker: the picker is a combobox, so it gets its label through `id`. */
-export function PickerField({
-  label,
-  hint,
-  error,
-  optional,
+/**
+ * The directory picker inside a form field (`field.CustomField`, redesign E02 T6c): the field's label names it through
+ * `id`, and its hint and error describe it.
+ */
+export function FieldPicker({
+  control,
   kind,
   value,
   onChange,
 }: {
-  label: string
-  hint?: string
-  error?: string
-  optional?: boolean
+  control: FieldControlProps
   kind: 'user' | 'position'
   value?: Picked
   onChange: (picked: Picked | undefined) => void
 }) {
-  const intl = useIntl()
-  const id = useId()
-  const hintId = hint ? `${id}-hint` : undefined
-  const errorId = error ? `${id}-error` : undefined
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-        {optional ? (
-          <span className="font-normal text-muted-foreground"> {intl.formatMessage(fm.optional)}</span>
-        ) : null}
-      </label>
-      <PeoplePicker
-        id={id}
-        kind={kind}
-        value={value}
-        onChange={onChange}
-        invalid={Boolean(error)}
-        describedBy={[hintId, errorId].filter(Boolean).join(' ') || undefined}
-      />
-      {hint ? (
-        <p id={hintId} className="text-xs text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
-      {error ? (
-        <p id={errorId} className="text-xs font-medium text-destructive">
-          {error}
-        </p>
-      ) : null}
-    </div>
+    <PeoplePicker
+      id={control.id}
+      describedBy={control['aria-describedby']}
+      invalid={Boolean(control['aria-invalid'])}
+      kind={kind}
+      value={value}
+      onChange={onChange}
+    />
   )
+}
+
+interface MemberValues {
+  kind: 'PERSON' | 'POSITION'
+  /** Named as the server names them, so its field errors land under them. */
+  userId?: Picked
+  positionId?: Picked
+  role: Role
+  voting: boolean
+  attributes: string[]
+  alternateUserId?: Picked
+  startsOn: string
+  termEndsOn: string
+  authority: string
 }
 
 /**
@@ -110,42 +97,30 @@ export function MemberSheet({
   const typeAttributes = (policy?.memberAttributes ?? []).flatMap((a) =>
     a.key ? [{ key: a.key, label: a.label ?? a.key }] : [],
   )
-  const [kind, setKind] = useState<'PERSON' | 'POSITION'>('PERSON')
-  const [person, setPerson] = useState<Picked>()
-  const [position, setPosition] = useState<Picked>()
-  const [role, setRole] = useState<Role>(member?.role ?? 'MEMBER')
-  const [voting, setVoting] = useState(member?.voting ?? true)
-  const [attributes, setAttributes] = useState<string[]>(member?.attributes ?? [])
-  const [alternate, setAlternate] = useState<Picked | undefined>(
-    member?.alternate ? { id: member.alternate.id, label: member.alternate.name } : undefined,
-  )
-  const [startsOn, setStartsOn] = useState(today())
-  const [termEndsOn, setTermEndsOn] = useState(
-    member ? (member.termEndsOn ?? '') : months ? termEnd(today(), months) : '',
-  )
-  const [endTyped, setEndTyped] = useState(Boolean(member))
-  const [authority, setAuthority] = useState(member?.authority ?? '')
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const form = useAppForm<MemberValues>({
+    defaultValues: {
+      kind: 'PERSON',
+      role: member?.role ?? 'MEMBER',
+      voting: member?.voting ?? true,
+      attributes: member?.attributes ?? [],
+      alternateUserId: member?.alternate ? { id: member.alternate.id, label: member.alternate.name } : undefined,
+      startsOn: today(),
+      termEndsOn: member ? (member.termEndsOn ?? '') : months ? termEnd(today(), months) : '',
+      authority: member?.authority ?? '',
+    },
+  })
+  const kind = useSelector(form.store, (s) => s.values.kind)
+  // The planned end follows the start from the type's term until the person sets it.
+  const endTyped = useRef(Boolean(member))
   const [idempotencyKey] = useState(newIdempotencyKey)
 
-  const changeStart = (day: string) => {
-    setStartsOn(day)
-    if (!endTyped && months && day) setTermEndsOn(termEnd(day, months))
-  }
-
-  const submit = async () => {
-    const found: Record<string, string> = {}
-    if (!member && kind === 'PERSON' && !person) found.userId = intl.formatMessage(fm.pickPerson)
-    if (!member && kind === 'POSITION' && !position) found.positionId = intl.formatMessage(fm.pickPosition)
-    if (!member && !startsOn) found.startsOn = intl.formatMessage(fm.required)
-    setErrors(found)
-    if (Object.keys(found).length) return undefined
+  const submit = async (v: MemberValues) => {
     const common = {
-      voting,
-      attributes,
-      ...(alternate ? { alternateUserId: alternate.id } : {}),
-      ...(termEndsOn ? { termEndsOn } : {}),
-      ...(authority.trim() ? { authority: authority.trim() } : {}),
+      voting: v.voting,
+      attributes: v.attributes,
+      ...(v.alternateUserId ? { alternateUserId: v.alternateUserId.id } : {}),
+      ...(v.termEndsOn ? { termEndsOn: v.termEndsOn } : {}),
+      ...(v.authority.trim() ? { authority: v.authority.trim() } : {}),
     }
     try {
       if (member) {
@@ -160,9 +135,9 @@ export function MemberSheet({
           path: { forumId: forum.id },
           headers: { 'Idempotency-Key': idempotencyKey },
           body: {
-            ...(kind === 'PERSON' ? { userId: person?.id } : { positionId: position?.id }),
-            role,
-            startsOn,
+            ...(v.kind === 'PERSON' ? { userId: v.userId?.id } : { positionId: v.positionId?.id }),
+            role: v.role,
+            startsOn: v.startsOn,
             ...common,
           },
           throwOnError: true,
@@ -174,14 +149,13 @@ export function MemberSheet({
       return undefined
     } catch (problem) {
       if (isProblem(problem) && problem.status === 412) await refreshForums(queryClient)
-      const fields = fieldProblems(intl, terms, problem)
-      setErrors(fields)
-      return Object.keys(fields).length ? undefined : refusalMessage(intl, terms, problem)
+      return forumRefusal(intl, terms, problem)
     }
   }
 
   return (
     <FormDialog
+      form={form}
       side
       title={
         member
@@ -194,152 +168,189 @@ export function MemberSheet({
     >
       {member ? null : (
         <>
-          <div className="flex flex-col gap-2">
-            <p id="member-kind-label" className="mb-1 text-sm font-medium">
-              {intl.formatMessage(fm.who)}
-            </p>
-            <RadioGroup
-              aria-labelledby="member-kind-label"
-              value={kind}
-              onValueChange={(value) => {
-                setKind(value === 'POSITION' ? 'POSITION' : 'PERSON')
-              }}
-              className="gap-3"
-            >
-              {(['PERSON', 'POSITION'] as const).map((k) => (
-                <Label key={k} className="font-normal">
-                  <RadioGroupItem value={k} />
-                  {intl.formatMessage(k === 'PERSON' ? fm.whoPerson : fm.whoPosition)}
-                </Label>
-              ))}
-            </RadioGroup>
-          </div>
+          <form.AppField name="kind">
+            {(field) => (
+              <div className="flex flex-col gap-2">
+                <p id="member-kind-label" className="mb-1 text-sm font-medium">
+                  {intl.formatMessage(fm.who)}
+                </p>
+                <RadioGroup
+                  aria-labelledby="member-kind-label"
+                  value={field.state.value}
+                  onValueChange={(value) => {
+                    field.handleChange(value === 'POSITION' ? 'POSITION' : 'PERSON')
+                  }}
+                  className="gap-3"
+                >
+                  {(['PERSON', 'POSITION'] as const).map((k) => (
+                    <Label key={k} className="font-normal">
+                      <RadioGroupItem value={k} />
+                      {intl.formatMessage(k === 'PERSON' ? fm.whoPerson : fm.whoPosition)}
+                    </Label>
+                  ))}
+                </RadioGroup>
+              </div>
+            )}
+          </form.AppField>
           {kind === 'PERSON' ? (
-            <PickerField
-              label={intl.formatMessage(fm.person)}
-              kind="user"
-              value={person}
-              onChange={setPerson}
-              error={errors.userId}
-            />
+            <form.AppField
+              name="userId"
+              validators={{
+                onDynamic: ({ value, fieldApi }) =>
+                  fieldApi.form.getFieldValue('kind') === 'PERSON' && !value
+                    ? intl.formatMessage(fm.pickPerson)
+                    : undefined,
+              }}
+            >
+              {(field) => (
+                <field.CustomField label={intl.formatMessage(fm.person)}>
+                  {(p) => (
+                    <FieldPicker
+                      control={p}
+                      kind="user"
+                      value={field.state.value}
+                      onChange={(next) => {
+                        field.handleChange(next)
+                        field.handleBlur()
+                      }}
+                    />
+                  )}
+                </field.CustomField>
+              )}
+            </form.AppField>
           ) : (
-            <PickerField
-              label={intl.formatMessage(fm.position)}
-              hint={intl.formatMessage(fm.positionHint)}
-              kind="position"
-              value={position}
-              onChange={setPosition}
-              error={errors.positionId}
-            />
+            <form.AppField
+              name="positionId"
+              validators={{
+                onDynamic: ({ value, fieldApi }) =>
+                  fieldApi.form.getFieldValue('kind') === 'POSITION' && !value
+                    ? intl.formatMessage(fm.pickPosition)
+                    : undefined,
+              }}
+            >
+              {(field) => (
+                <field.CustomField label={intl.formatMessage(fm.position)} hint={intl.formatMessage(fm.positionHint)}>
+                  {(p) => (
+                    <FieldPicker
+                      control={p}
+                      kind="position"
+                      value={field.state.value}
+                      onChange={(next) => {
+                        field.handleChange(next)
+                        field.handleBlur()
+                      }}
+                    />
+                  )}
+                </field.CustomField>
+              )}
+            </form.AppField>
           )}
-          <Field
-            label={intl.formatMessage(fm.role)}
-            hint={limited ? intl.formatMessage(fm.secretaryHint) : undefined}
-            error={errors.role}
+          <form.AppField
+            name="role"
+            listeners={{
+              onChange: ({ value }) => {
+                form.setFieldValue('voting', votesByDefault(value))
+              },
+            }}
           >
-            {(p) => (
-              <SimpleSelect<Role>
-                {...p}
+            {(field) => (
+              <field.SelectField<Role>
+                label={intl.formatMessage(fm.role)}
+                hint={limited ? intl.formatMessage(fm.secretaryHint) : undefined}
                 className="w-64"
-                value={role}
-                onValueChange={(next) => {
-                  setRole(next)
-                  setVoting(votesByDefault(next))
-                }}
                 options={roles.map((r) => ({ value: r, label: intl.formatMessage(fm[r]) }))}
               />
             )}
-          </Field>
+          </form.AppField>
         </>
       )}
-      <div className="flex flex-col gap-1.5">
-        <Label>
-          <Checkbox
-            aria-describedby="member-votes-hint"
-            checked={voting}
-            onCheckedChange={(checked) => {
-              setVoting(checked)
-            }}
-          />
-          {intl.formatMessage(fm.votes)}
-        </Label>
-        <p id="member-votes-hint" className="text-xs text-muted-foreground">
-          {intl.formatMessage(fm.votesHint)}
-        </p>
-      </div>
-      {typeAttributes.length ? (
-        <fieldset className="flex flex-col gap-1" aria-describedby="member-attributes-hint">
-          <legend className="mb-1 text-sm font-medium">{intl.formatMessage(fm.attributes)}</legend>
-          {typeAttributes.map((a) => (
-            <Label key={a.key} className="py-1 font-normal">
-              <Checkbox
-                checked={attributes.includes(a.key)}
-                onCheckedChange={(checked) => {
-                  setAttributes(checked ? [...attributes, a.key] : attributes.filter((k) => k !== a.key))
-                }}
-              />
-              {a.label}
-            </Label>
-          ))}
-          <p id="member-attributes-hint" className="text-xs text-muted-foreground">
-            {intl.formatMessage(fm.attributesHint)}
-          </p>
-          {errors.attributes ? <p className="text-xs font-medium text-destructive">{errors.attributes}</p> : null}
-        </fieldset>
-      ) : null}
-      <PickerField
-        label={intl.formatMessage(fm.alternate)}
-        hint={intl.formatMessage(fm.alternateHint)}
-        optional
-        kind="user"
-        value={alternate}
-        onChange={setAlternate}
-        error={errors.alternateUserId}
-      />
-      <div className="flex flex-wrap gap-4">
-        {member ? null : (
-          <Field label={intl.formatMessage(fm.from)} required error={errors.startsOn}>
-            {(p) => <DatePicker {...p} value={startsOn} onChange={changeStart} />}
-          </Field>
+      <form.AppField name="voting">
+        {(field) => (
+          <field.CheckboxField label={intl.formatMessage(fm.votes)} hint={intl.formatMessage(fm.votesHint)} />
         )}
-        <Field
-          label={intl.formatMessage(fm.termEnds)}
-          hint={
-            months && !member
-              ? intl.formatMessage(fmv.termFromType, { months })
-              : intl.formatMessage(fm.termEndsOpenHint)
-          }
-          error={errors.termEndsOn}
-        >
-          {(p) => (
-            <DatePicker
-              {...p}
-              value={termEndsOn}
-              onChange={(next) => {
-                setEndTyped(true)
-                setTermEndsOn(next)
-              }}
+      </form.AppField>
+      {typeAttributes.length ? (
+        <form.AppField name="attributes">
+          {(field) => (
+            <field.CheckboxGroupField
+              legend={intl.formatMessage(fm.attributes)}
+              hint={intl.formatMessage(fm.attributesHint)}
+              options={typeAttributes.map((a) => ({ value: a.key, label: a.label }))}
             />
           )}
-        </Field>
-      </div>
-      <Field
-        label={intl.formatMessage(fm.authority)}
-        hint={intl.formatMessage(fm.authorityHint)}
-        optionalLabel={intl.formatMessage(fm.optional)}
-        error={errors.authority}
-      >
-        {(p) => (
-          <Input
-            {...p}
-            maxLength={500}
-            value={authority}
-            onChange={(e) => {
-              setAuthority(e.target.value)
+        </form.AppField>
+      ) : null}
+      <form.AppField name="alternateUserId">
+        {(field) => (
+          <field.CustomField
+            label={intl.formatMessage(fm.alternate)}
+            hint={intl.formatMessage(fm.alternateHint)}
+            optionalLabel={intl.formatMessage(fm.optional)}
+          >
+            {(p) => (
+              <FieldPicker
+                control={p}
+                kind="user"
+                value={field.state.value}
+                onChange={(next) => {
+                  field.handleChange(next)
+                  field.handleBlur()
+                }}
+              />
+            )}
+          </field.CustomField>
+        )}
+      </form.AppField>
+      <div className="flex flex-wrap gap-4">
+        {member ? null : (
+          <form.AppField
+            name="startsOn"
+            validators={{ onDynamic: required }}
+            listeners={{
+              onChange: ({ value }) => {
+                if (!endTyped.current && months && value)
+                  form.setFieldValue('termEndsOn', termEnd(value, months), { dontUpdateMeta: true })
+              },
             }}
+          >
+            {(field) => <field.DateField label={intl.formatMessage(fm.from)} required />}
+          </form.AppField>
+        )}
+        <form.AppField name="termEndsOn">
+          {(field) => (
+            <field.CustomField
+              label={intl.formatMessage(fm.termEnds)}
+              hint={
+                months && !member
+                  ? intl.formatMessage(fmv.termFromType, { months })
+                  : intl.formatMessage(fm.termEndsOpenHint)
+              }
+            >
+              {(p) => (
+                <DatePicker
+                  {...p}
+                  value={field.state.value}
+                  onChange={(next) => {
+                    endTyped.current = true
+                    field.handleChange(next)
+                    field.handleBlur()
+                  }}
+                />
+              )}
+            </field.CustomField>
+          )}
+        </form.AppField>
+      </div>
+      <form.AppField name="authority">
+        {(field) => (
+          <field.TextField
+            label={intl.formatMessage(fm.authority)}
+            hint={intl.formatMessage(fm.authorityHint)}
+            optionalLabel={intl.formatMessage(fm.optional)}
+            maxLength={500}
           />
         )}
-      </Field>
+      </form.AppField>
     </FormDialog>
   )
 }

@@ -256,6 +256,45 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
     expect(keys[0]).toMatch(/^[0-9a-f-]{36}$/)
   }, 20_000)
 
+  it('says what is missing under each field, then puts a taken code under Code (redesign E02 T6c)', async () => {
+    const user = userEvent.setup()
+    server.use(
+      ...handlers(),
+      http.post(`${API}/forums`, () =>
+        HttpResponse.json(
+          { status: 422, title: 'Invalid', errors: [{ field: 'code', code: 'CODE_TAKEN', message: 'taken' }] },
+          { status: 422, headers: { 'Content-Type': 'application/problem+json' } },
+        ),
+      ),
+    )
+    renderRoute('/committees')
+
+    await user.click(await screen.findByRole('button', { name: 'New committee' }, { timeout: 5000 }))
+    const dialog = await screen.findByRole('dialog', { name: 'New committee' })
+    await user.click(within(dialog).getByRole('button', { name: 'Create' }))
+    expect(within(dialog).getAllByText('Required.')).toHaveLength(5)
+    await vi.waitFor(() => {
+      expect(within(dialog).getByRole('combobox', { name: /Type/ })).toHaveFocus()
+    })
+    expect(within(dialog).getByRole('button', { name: 'Create' })).toBeEnabled()
+
+    await user.click(within(dialog).getByRole('combobox', { name: /Type/ }))
+    await user.click(await screen.findByRole('option', { name: 'Board committee' }))
+    await user.type(within(dialog).getByRole('textbox', { name: /^Name/ }), 'Board Audit Committee')
+    await user.type(within(dialog).getByRole('textbox', { name: /Short name/ }), 'Audit')
+    await user.type(within(dialog).getByRole('textbox', { name: /^Code/ }), 'bac')
+    expect(within(dialog).queryByText('Required.')).not.toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Create' }))
+
+    const code = within(dialog).getByRole('textbox', { name: /^Code/ })
+    await vi.waitFor(() => {
+      expect(code).toHaveAttribute('aria-invalid', 'true')
+    })
+    expect(code).toHaveAccessibleDescription(/has this code/)
+    expect(code).toHaveValue('BAC')
+    expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument()
+  }, 20_000)
+
   it('shows the members on a chosen date with the quorum that day and the rule in words', async () => {
     const user = userEvent.setup()
     const seen: Seen = { memberQueries: [], policyQueries: [] }

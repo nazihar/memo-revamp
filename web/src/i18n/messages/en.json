@@ -2117,6 +2117,7 @@
   "declarations.register.noMembers": "No members found.",
   "declarations.register.notFound": "You cannot read the declarations of that committee. Choose another one.",
   "declarations.register.restrictedInterest": "(restricted item)",
+  "declarations.register.search": "Search",
   "declarations.register.searchCommittees": "Search committees",
   "declarations.register.searchMembers": "Search members",
   "declarations.register.state": "State",

@@ -15,8 +15,8 @@ import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Dialog } from '@/components/ui/dialog'
-import { Field } from '@/components/ui/field'
+import { required, useAppForm } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
@@ -132,45 +132,13 @@ function NewTypeDialog({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const presets = useQuery(listForumTypePresetsOptions())
-  const [name, setName] = useState('')
-  const [code, setCode] = useState('')
-  const [preset, setPreset] = useState<Preset | ''>('')
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [busy, setBusy] = useState(false)
+  const form = useAppForm<{ name: string; code: string; preset: Preset | '' }>({
+    defaultValues: { name: '', code: '', preset: '' },
+  })
 
   const known: Record<string, string> = {
     'code:FORMAT': intl.formatMessage(ft.codeFormat),
     'code:CODE_TAKEN': intl.formatMessage(ftt.codeTaken, terms),
-  }
-
-  const create = async () => {
-    const missing: Record<string, string> = {}
-    if (!name.trim()) missing.name = intl.formatMessage(ft.required)
-    if (!code.trim()) missing.code = intl.formatMessage(ft.required)
-    setErrors(missing)
-    if (Object.keys(missing).length) return
-    setBusy(true)
-    try {
-      const created = await createForumType({
-        body: { name: name.trim(), code: code.trim(), ...(preset ? { preset } : {}) },
-        throwOnError: true,
-      })
-      await queryClient.invalidateQueries({ queryKey: listForumTypesQueryKey() })
-      await navigate({
-        to: '/admin/committee-types/$typeId',
-        params: { typeId: created.data.id },
-        search: { version: 1 },
-      })
-    } catch (problem) {
-      const found = isProblem(problem) ? problem.errors : undefined
-      if (found?.length) {
-        setErrors(Object.fromEntries(found.map((e) => [e.field, known[`${e.field}:${e.code ?? ''}`] ?? e.message])))
-      } else {
-        setErrors({ name: intl.formatMessage(ft.failed) })
-      }
-    } finally {
-      setBusy(false)
-    }
   }
 
   const choices: { value: Preset | ''; label: string }[] = [
@@ -182,75 +150,87 @@ function NewTypeDialog({ onClose }: { onClose: () => void }) {
   ]
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
+    <FormDialog
+      form={form}
       title={intl.formatMessage(ftt.add, terms)}
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose}>
-            {intl.formatMessage(ft.cancel)}
-          </Button>
-          <Button disabled={busy} onClick={() => void create()}>
-            {intl.formatMessage(ft.create)}
-          </Button>
-        </>
-      }
+      submitLabel={intl.formatMessage(ft.create)}
+      cancelLabel={intl.formatMessage(ft.cancel)}
+      onSubmit={async ({ name, code, preset }) => {
+        try {
+          const created = await createForumType({
+            body: { name: name.trim(), code: code.trim(), ...(preset ? { preset } : {}) },
+            throwOnError: true,
+          })
+          await queryClient.invalidateQueries({ queryKey: listForumTypesQueryKey() })
+          await navigate({
+            to: '/admin/committee-types/$typeId',
+            params: { typeId: created.data.id },
+            search: { version: 1 },
+          })
+          return undefined
+        } catch (problem) {
+          // The server's field errors under their fields (redesign E02 T6c), anything else in the "Not done" alert.
+          const found = isProblem(problem) ? problem.errors : undefined
+          if (found?.length) {
+            return {
+              fields: Object.fromEntries(found.map((e) => [e.field, known[`${e.field}:${e.code ?? ''}`] ?? e.message])),
+            }
+          }
+          return intl.formatMessage(ft.failed)
+        }
+      }}
+      onClose={onClose}
     >
-      <div className="flex flex-col gap-4">
-        <Field label={intl.formatMessage(ft.name)} required error={errors.name}>
-          {(p) => (
-            <Input
-              {...p}
-              maxLength={200}
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value)
+      <form.AppField name="name" validators={{ onDynamic: required }}>
+        {(field) => <field.TextField label={intl.formatMessage(ft.name)} required maxLength={200} />}
+      </form.AppField>
+      <form.AppField name="code" validators={{ onDynamic: required }}>
+        {(field) => (
+          <field.CustomField label={intl.formatMessage(ft.code)} hint={intl.formatMessage(ft.codeHint)} required>
+            {(p) => (
+              <Input
+                {...p}
+                maxLength={10}
+                dir="ltr"
+                className="w-40 uppercase"
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={(e) => {
+                  field.handleChange(e.target.value.toUpperCase())
+                }}
+              />
+            )}
+          </field.CustomField>
+        )}
+      </form.AppField>
+      <form.AppField name="preset">
+        {(field) => (
+          <div className="flex flex-col gap-1">
+            <p id="start-from-label" className="mb-1 text-sm font-medium">
+              {intl.formatMessage(ft.startFrom)}
+            </p>
+            <RadioGroup
+              aria-labelledby="start-from-label"
+              aria-describedby="start-from-hint"
+              value={field.state.value || BLANK}
+              onValueChange={(value) => {
+                field.handleChange(choices.find((c) => c.value !== '' && c.value === value)?.value ?? '')
               }}
-            />
-          )}
-        </Field>
-        <Field label={intl.formatMessage(ft.code)} hint={intl.formatMessage(ft.codeHint)} required error={errors.code}>
-          {(p) => (
-            <Input
-              {...p}
-              maxLength={10}
-              dir="ltr"
-              className="w-40 uppercase"
-              value={code}
-              onChange={(e) => {
-                setCode(e.target.value.toUpperCase())
-              }}
-            />
-          )}
-        </Field>
-        <div className="flex flex-col gap-1">
-          <p id="start-from-label" className="mb-1 text-sm font-medium">
-            {intl.formatMessage(ft.startFrom)}
-          </p>
-          <RadioGroup
-            aria-labelledby="start-from-label"
-            aria-describedby="start-from-hint"
-            value={preset || BLANK}
-            onValueChange={(value) => {
-              setPreset(choices.find((c) => c.value !== '' && c.value === value)?.value ?? '')
-            }}
-            className="gap-3 py-1"
-          >
-            {choices.map((c) => (
-              <Label key={c.value || BLANK} className="font-normal">
-                <RadioGroupItem value={c.value || BLANK} />
-                {c.label}
-              </Label>
-            ))}
-          </RadioGroup>
-          <p id="start-from-hint" className="text-xs text-muted-foreground">
-            {intl.formatMessage(ft.startFromHint)}
-          </p>
-        </div>
-      </div>
-    </Dialog>
+              className="gap-3 py-1"
+            >
+              {choices.map((c) => (
+                <Label key={c.value || BLANK} className="font-normal">
+                  <RadioGroupItem value={c.value || BLANK} />
+                  {c.label}
+                </Label>
+              ))}
+            </RadioGroup>
+            <p id="start-from-hint" className="text-xs text-muted-foreground">
+              {intl.formatMessage(ft.startFromHint)}
+            </p>
+          </div>
+        )}
+      </form.AppField>
+    </FormDialog>
   )
 }

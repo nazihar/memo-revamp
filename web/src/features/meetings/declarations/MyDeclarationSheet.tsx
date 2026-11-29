@@ -5,10 +5,10 @@ import type { DeclarationResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
-import { Field } from '@/components/ui/field'
-import { Textarea } from '@/components/ui/textarea'
+import { useAppForm } from '@/components/ui/form'
 import { useToast } from '@/components/ui/toast-context'
 import { FormDialog } from '@/components/ui/form-dialog'
+import { NoteField } from './fields'
 import { dm, dmv } from './messages'
 import { fieldCode, isOpen, refusal } from './words'
 
@@ -195,76 +195,55 @@ function WithdrawDialog({
 }) {
   const intl = useIntl()
   const toast = useToast()
-  const [reason, setReason] = useState('')
-  const [reasonError, setReasonError] = useState<string>()
-  const reasonRef = useRef<HTMLTextAreaElement>(null)
-
-  const refuseReason = (message: string) => {
-    setReasonError(message)
-    reasonRef.current?.focus()
-  }
-
-  const submit = async (): Promise<string | undefined> => {
-    const text = reason.trim()
-    if (!text) {
-      refuseReason(intl.formatMessage(dm.reasonRequired))
-      return undefined
-    }
-    if (text.length > MAX_REASON) {
-      refuseReason(intl.formatMessage(dm.reasonLength))
-      return undefined
-    }
-    setReasonError(undefined)
-    try {
-      await withdrawDeclaration({
-        path: { meetingId: d.meetingId, declarationId: d.id },
-        headers: { 'If-Match': `"${String(d.version)}"` },
-        body: { reason: text },
-        throwOnError: true,
-      })
-      toast.show(intl.formatMessage(dm.withdrawn), 'success')
-      await refresh()
-      onDone()
-      return undefined
-    } catch (refused) {
-      const code = fieldCode(refused, 'reason')
-      if (code) {
-        refuseReason(intl.formatMessage(code === 'LENGTH' ? dm.reasonLength : dm.reasonRequired))
-        return undefined
-      }
-      if (isProblem(refused) && (refused.status === 409 || refused.status === 412 || refused.status === 404)) {
-        await refresh()
-      }
-      return refusal(intl, refused)
-    }
-  }
+  const form = useAppForm({ defaultValues: { reason: '' } })
 
   return (
     <FormDialog
       large
       destructive
+      form={form}
       title={intl.formatMessage(dmv.withdrawTitle, { item: name })}
       description={intl.formatMessage(dm.withdrawExplain)}
       submitLabel={intl.formatMessage(dm.withdrawSubmit)}
       cancelLabel={intl.formatMessage(dm.cancel)}
-      onSubmit={submit}
+      onSubmit={async (value) => {
+        try {
+          await withdrawDeclaration({
+            path: { meetingId: d.meetingId, declarationId: d.id },
+            headers: { 'If-Match': `"${String(d.version)}"` },
+            body: { reason: value.reason.trim() },
+            throwOnError: true,
+          })
+          toast.show(intl.formatMessage(dm.withdrawn), 'success')
+          await refresh()
+          onDone()
+          return undefined
+        } catch (refused) {
+          const code = fieldCode(refused, 'reason')
+          if (code) {
+            return { fields: { reason: intl.formatMessage(code === 'LENGTH' ? dm.reasonLength : dm.reasonRequired) } }
+          }
+          if (isProblem(refused) && (refused.status === 409 || refused.status === 412 || refused.status === 404)) {
+            await refresh()
+          }
+          return refusal(intl, refused)
+        }
+      }}
       onClose={onClose}
     >
-      <Field label={intl.formatMessage(dm.reasonLabel)} required error={reasonError}>
-        {(p) => (
-          <Textarea
-            {...p}
-            ref={reasonRef}
-            dir="auto"
-            rows={3}
-            className="field-sizing-content min-h-20 text-base"
-            value={reason}
-            onChange={(e) => {
-              setReason(e.target.value)
-            }}
-          />
-        )}
-      </Field>
+      <form.AppField
+        name="reason"
+        validators={{
+          onDynamic: ({ value }) =>
+            !value.trim()
+              ? intl.formatMessage(dm.reasonRequired)
+              : value.trim().length > MAX_REASON
+                ? intl.formatMessage(dm.reasonLength)
+                : undefined,
+        }}
+      >
+        {() => <NoteField label={intl.formatMessage(dm.reasonLabel)} required rows={3} />}
+      </form.AppField>
     </FormDialog>
   )
 }

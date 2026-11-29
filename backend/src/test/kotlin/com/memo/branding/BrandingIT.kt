@@ -90,6 +90,10 @@ class BrandingIT : FilesIntegrationTest() {
         assertThat(yellow).hasStatus(HttpStatus.BAD_REQUEST)
         assertThat(yellow.response.contentAsString).contains("LOW_CONTRAST", "1.07:1")
         assertThat(put(tenant, session, """{"colourLight":"red"}""").response.contentAsString).contains("INVALID")
+        // ADR-0072: 4.54:1 on white, which the old palette allowed, but 4.35:1 under the button text (#fafafa).
+        val grey = put(tenant, session, """{"colourLight":"#767676"}""")
+        assertThat(grey).hasStatus(HttpStatus.BAD_REQUEST)
+        assertThat(grey.response.contentAsString).contains("LOW_CONTRAST", "4.35:1 against #fafafa")
 
         assertThat(put(tenant, session, """{"colourLight":"#1F4E8C","colourDark":"#8db2ea"}""")).hasStatus(HttpStatus.OK)
         val public =

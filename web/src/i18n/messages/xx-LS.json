@@ -6491,6 +6491,12 @@
       "value": ":1)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.branding.contrast.button": [
+    {
+      "type": 0,
+      "value": "Text on buttonsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.branding.contrast.low": [
     {
       "type": 0,
@@ -6501,6 +6507,18 @@
     {
       "type": 0,
       "value": "ReadableSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.branding.contrast.page": [
+    {
+      "type": 0,
+      "value": "On the pageSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.branding.contrast.panel": [
+    {
+      "type": 0,
+      "value": "On panelsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.branding.dark": [

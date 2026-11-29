@@ -68,7 +68,7 @@ function NavigationList({ viewer, onNavigate }: { viewer: Viewer; onNavigate?: (
                   to={item.to}
                   onClick={onNavigate}
                   activeOptions={{ exact: item.to === '/' }}
-                  className="flex min-h-10 items-center gap-2.5 rounded-md px-2.5 text-sm hover:bg-accent hover:text-accent-foreground data-[status=active]:bg-accent data-[status=active]:font-semibold data-[status=active]:text-accent-foreground"
+                  className="flex min-h-10 items-center gap-2.5 rounded-md px-2.5 text-sm touch:min-h-11 hover:bg-accent hover:text-accent-foreground data-[status=active]:bg-accent data-[status=active]:font-semibold data-[status=active]:text-accent-foreground"
                 >
                   <item.icon aria-hidden="true" className="size-4 shrink-0" />
                   {intl.formatMessage(item.label, terms)}

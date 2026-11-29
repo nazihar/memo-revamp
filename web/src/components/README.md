@@ -25,4 +25,11 @@ with synthetic data. Design: `docs/plan/phase-1a-minimum-core/epic-01-app-frame/
   `primitives.spec`).
 - **Feedback:** `useToast()` for short confirmations; errors belong on the fields or in `ErrorState`.
 - **Rules:** every string through react-intl (with Arabic in `ar.json`); logical CSS properties only (RTL); status always as
-  text + icon (`Badge`); controls 40 px, icon buttons 44 px.
+  text + icon (`Badge`).
+- **Density (ADR-0072, Rules §4):** `Button` sizes `default` 32 px, `sm` 28 px (tables, footers, row menus), `lg` 36 px
+  (Approve/Return/Reject and dialog buttons; a `Dialog` footer gives its buttons `lg`), `icon` 32 px, `icon-sm` 28 px,
+  `room` 44 px with 16 px text (the main actions on the meeting, minutes and attendance pages, Rules §11). Inputs,
+  selects and textareas 32 px; tabs 36 px; checkboxes a 16 px box inside a label or 24 px of space. On phones and touch
+  screens the `touch:` variant (index.css: below 640 px or a coarse pointer) makes every button, tab and menu item at
+  least 44 × 44 px and inputs 40 px with 16 px text; a new tappable element says `touch:min-h-11` in its own classes.
+  Don't set heights on a page (`min-h-10`, `min-h-11`): pick the size.

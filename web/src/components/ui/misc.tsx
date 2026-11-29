@@ -7,7 +7,10 @@ import { cn } from '@/lib/utils'
 // Tabs: Radix positions nothing and injects no styles (CSP-safe, ADR-0021). Arrow keys move between tabs.
 export const Tabs = TabsPrimitive.Root
 
-/** The tabs wrap onto a second line rather than widen the page at 320 px (400 % zoom, WCAG 1.4.10). */
+/**
+ * The tabs wrap onto a second line rather than widen the page at 320 px (400 % zoom, WCAG 1.4.10). The list is 36 px
+ * tall on desktop, 44 px on phones and touch screens (Rules §4).
+ */
 export function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.List>) {
   return <TabsPrimitive.List className={cn('flex flex-wrap gap-1 border-b', className)} {...props} />
 }
@@ -16,7 +19,7 @@ export function TabsTrigger({ className, ...props }: React.ComponentProps<typeof
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        '-mb-px min-h-10 border-b-2 border-transparent px-3 text-sm text-muted-foreground hover:text-foreground',
+        '-mb-px min-h-9 border-b-2 touch:min-h-11 border-transparent px-3 text-sm text-muted-foreground hover:text-foreground',
         'data-[state=active]:border-primary data-[state=active]:font-semibold data-[state=active]:text-accent-foreground',
         className,
       )}

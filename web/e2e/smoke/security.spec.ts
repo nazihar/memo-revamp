@@ -37,7 +37,7 @@ test('only preference keys are kept in Web Storage; no tokens', async ({ app, pa
     local: Object.keys(localStorage),
     session: Object.keys(sessionStorage),
   }))
-  expect(storage.local.filter((k) => !['memo.theme', 'memo.locale'].includes(k))).toEqual([])
+  expect(storage.local.filter((k) => !['memo.theme', 'memo.locale', 'memo.sidebar'].includes(k))).toEqual([])
   expect(storage.session).toEqual([])
 })
 

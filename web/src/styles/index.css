@@ -28,6 +28,11 @@
   }
 }
 
+/* The shell's 860 px (Rules §5): below it the sidebar is a drawer (`max-shell:`); from it, a column (`shell:`). */
+@theme {
+  --breakpoint-shell: 53.75rem;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

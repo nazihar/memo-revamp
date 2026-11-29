@@ -190,7 +190,7 @@ test.describe('small screens', () => {
 
   test('navigation opens in a sheet from the menu button', async ({ app, page }) => {
     await app.visit('/patterns')
-    await page.getByRole('button', { name: 'Open menu' }).click()
+    await page.getByRole('button', { name: 'Open navigation' }).click()
     const sheet = page.getByRole('dialog', { name: 'Main navigation' })
     await expect(sheet).toBeVisible()
     await app.checkA11y()

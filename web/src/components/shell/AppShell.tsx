@@ -1,180 +1,158 @@
-import { Link, useMatches } from '@tanstack/react-router'
-import { Menu } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
-import { defineMessages, useIntl, type MessageDescriptor } from 'react-intl'
-import { useTenantBranding } from '@/app/branding'
-import { ANONYMOUS, groupLabels, navigationGroups, type Viewer } from '@/app/navigation'
+import { useMatches } from '@tanstack/react-router'
+import { Menu, PanelLeft } from 'lucide-react'
+import { useEffect, type ReactNode } from 'react'
+import { useIntl, type MessageDescriptor } from 'react-intl'
+import { ANONYMOUS, type Viewer } from '@/app/navigation'
+import { BackLink } from '@/components/page/BackLink'
 import { Button } from '@/components/ui/button'
-import { Sheet } from '@/components/ui/dialog'
-import { Breadcrumbs, type Crumb } from '@/components/ui/breadcrumbs'
+import { SidebarInset, SidebarProvider, useSidebar } from '@/components/ui/sidebar'
 import { ToastProvider } from '@/components/ui/toast'
 import { useTerms } from '@/features/terms/terms'
-import { LocaleMenu } from './LocaleMenu'
-import { ThemeMenu } from './ThemeMenu'
+import { AppSidebar } from './AppSidebar'
+import { shellMessages, SIDEBAR_ID } from './shell-messages'
 
-const messages = defineMessages({
-  appName: { id: 'app.name', defaultMessage: 'Memo & Meetings' },
-  productName: { id: 'app.product', defaultMessage: 'memo' },
-  skipToContent: { id: 'shell.skipToContent', defaultMessage: 'Skip to main content' },
-  navigation: { id: 'shell.navigation', defaultMessage: 'Main navigation' },
-  openMenu: { id: 'shell.openMenu', defaultMessage: 'Open menu' },
-})
+const messages = shellMessages
 
 declare module '@tanstack/react-router' {
   interface StaticDataRouteOption {
-    /** Breadcrumb label of the route (E01 design §2). */
+    /** The page's name: the tab's title ("{page} · Memo & Meetings"), with the organisation's terms (E03 design §3.4). */
     crumb?: MessageDescriptor
+    /** A deeper page's way back, shown above its title as "Back to {label}" (Rules §5); leave it out when the page has its own. */
+    back?: { to: string; label: MessageDescriptor }
   }
 }
 
-function TenantIdentity() {
-  const intl = useIntl()
-  const branding = useTenantBranding()
-  const name = branding.name ?? intl.formatMessage(messages.appName)
-  return (
-    <div className="flex items-center gap-2.5 px-2 pb-4 pt-1">
-      {branding.logoUrl ? (
-        <img src={branding.logoUrl} alt="" className="size-9 rounded-md object-contain" />
-      ) : (
-        <span
-          aria-hidden="true"
-          className="flex size-9 shrink-0 items-center justify-center rounded-md bg-accent text-sm font-semibold text-accent-foreground"
-        >
-          {name.slice(0, 1)}
-        </span>
-      )}
-      <div className="flex min-w-0 flex-col">
-        <span className="truncate text-sm font-semibold">{name}</span>
-        <span className="text-xs text-muted-foreground">{intl.formatMessage(messages.productName)}</span>
-      </div>
-    </div>
-  )
-}
-
-function NavigationList({ viewer, onNavigate }: { viewer: Viewer; onNavigate?: () => void }) {
+/** The tab's title from the deepest route that names its page. */
+function usePageTitle() {
   const intl = useIntl()
   const terms = useTerms()
-  return (
-    <div className="flex flex-col gap-4">
-      {navigationGroups(viewer).map(({ group, items }) => (
-        <div key={group} className="flex flex-col gap-0.5">
-          <h2 className="px-2.5 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            {intl.formatMessage(groupLabels[group])}
-          </h2>
-          <ul className="flex flex-col gap-0.5">
-            {items.map((item) => (
-              <li key={item.id}>
-                <Link
-                  to={item.to}
-                  onClick={onNavigate}
-                  activeOptions={{ exact: item.to === '/' }}
-                  className="flex min-h-10 items-center gap-2.5 rounded-md px-2.5 text-sm touch:min-h-11 hover:bg-accent hover:text-accent-foreground data-[status=active]:bg-accent data-[status=active]:font-semibold data-[status=active]:text-accent-foreground"
-                >
-                  <item.icon aria-hidden="true" className="size-4 shrink-0" />
-                  {intl.formatMessage(item.label, terms)}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
-  )
+  const crumb = useMatches({
+    select: (matches) => matches.findLast((m) => m.staticData.crumb !== undefined)?.staticData.crumb,
+  })
+  const app = intl.formatMessage(shellMessages.appName)
+  const title = crumb ? intl.formatMessage(messages.title, { page: intl.formatMessage(crumb, terms), app }) : app
+  useEffect(() => {
+    document.title = title
+  }, [title])
 }
 
-function useCrumbs(): Crumb[] {
+/** "Back to …" for the deepest route that declares one. */
+function RouteBackLink() {
   const intl = useIntl()
   const terms = useTerms()
-  return useMatches()
-    .flatMap((m) => (m.staticData.crumb ? [{ crumb: m.staticData.crumb, pathname: m.pathname }] : []))
-    .map(({ crumb, pathname }, i, all) => ({
-      label: intl.formatMessage(crumb, terms),
-      href: i < all.length - 1 ? pathname : undefined,
-    }))
+  const back = useMatches({
+    select: (matches) => matches.findLast((m) => m.staticData.back !== undefined)?.staticData.back,
+  })
+  if (!back) return null
+  return (
+    <BackLink to={back.to}>
+      {intl.formatMessage(messages.back, { page: intl.formatMessage(back.label, terms) })}
+    </BackLink>
+  )
 }
 
 /**
- * Application frame, Direction A (E01 design §2): grouped sidebar on the inline-start side (an off-canvas Sheet below
- * 1024px), top bar with breadcrumbs and global menus, main landmark. Logical properties only, so it mirrors under RTL.
+ * The first button of the top bar: on wide screens it collapses or expands the sidebar (the choice is remembered); below
+ * 860 px it opens the drawer.
+ */
+function NavigationToggle() {
+  const intl = useIntl()
+  const { isMobile, state, openMobile, toggleSidebar } = useSidebar()
+  if (isMobile) {
+    return (
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={intl.formatMessage(messages.openNavigation)}
+        aria-haspopup="dialog"
+        aria-expanded={openMobile}
+        onClick={toggleSidebar}
+      >
+        <Menu aria-hidden="true" />
+      </Button>
+    )
+  }
+  return (
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      aria-label={intl.formatMessage(messages.toggleNavigation)}
+      aria-expanded={state === 'expanded'}
+      aria-controls={SIDEBAR_ID}
+      onClick={toggleSidebar}
+    >
+      <PanelLeft aria-hidden="true" className="rtl:rotate-180" />
+    </Button>
+  )
+}
+
+function Divider() {
+  return <span aria-hidden="true" className="mx-1 h-4 w-px shrink-0 bg-chip" />
+}
+
+/**
+ * The application frame (E03 design §3): the sidebar on the start side (240 px, 56 collapsed, a drawer below 860 px),
+ * the 48 px top bar, and the page in `main`. The top bar's parts come from the route (`routes/_shell.tsx`), so each
+ * changes on its own. Logical properties only, so it mirrors in right-to-left languages.
  */
 export function AppShell({
   children,
   viewer = ANONYMOUS,
-  account,
-  notifications,
   search,
+  menus,
+  notifications,
+  account,
+  notices,
 }: {
   children: ReactNode
   /** Which menu entries to show (the server enforces access regardless). */
   viewer?: Viewer
-  /** The account control of the top bar (E03): a menu when signed in, a sign-in link otherwise. */
-  account?: ReactNode
-  /** The notifications entry of the top bar (E06): the bell, for signed-in users. */
-  notifications?: ReactNode
-  /** The search box of the top bar (Phase 3 E05): for signed-in users; its own row on phones. */
+  /** The search button (signed in): 280 px, filling the bar below 860 px. */
   search?: ReactNode
+  /** Menus before the bell: language and theme, until the account menu takes them (E03 T4), and for anonymous visitors. */
+  menus?: ReactNode
+  /** The bell (signed in). */
+  notifications?: ReactNode
+  /** The account menu, or "Sign in" for anonymous visitors. */
+  account?: ReactNode
+  /** Bars above the page, such as the offline notice (E03 T6). */
+  notices?: ReactNode
 }) {
   const intl = useIntl()
-  const [menuOpen, setMenuOpen] = useState(false)
-  const crumbs = useCrumbs()
-  const navLabel = intl.formatMessage(messages.navigation)
+  usePageTitle()
   return (
     <ToastProvider>
-      <div className="flex min-h-dvh bg-background">
+      <SidebarProvider className="bg-background">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground"
         >
           {intl.formatMessage(messages.skipToContent)}
         </a>
-
-        <nav aria-label={navLabel} className="hidden w-58 shrink-0 flex-col border-e bg-card px-3 py-4 lg:flex">
-          <TenantIdentity />
-          <NavigationList viewer={viewer} />
-        </nav>
-
-        <Sheet open={menuOpen} onOpenChange={setMenuOpen} label={navLabel}>
-          <nav aria-label={navLabel} className="flex flex-col px-3 py-4">
-            <TenantIdentity />
-            <NavigationList
-              viewer={viewer}
-              onNavigate={() => {
-                setMenuOpen(false)
-              }}
-            />
-          </nav>
-        </Sheet>
-
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-10 flex min-h-14 flex-wrap items-center gap-2 border-b bg-card px-4 py-1.5 lg:px-6">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="lg:hidden"
-              aria-label={intl.formatMessage(messages.openMenu)}
-              aria-haspopup="dialog"
-              onClick={() => {
-                setMenuOpen(true)
-              }}
-            >
-              <Menu aria-hidden="true" />
-            </Button>
-            <Breadcrumbs items={crumbs} className="min-w-0 flex-1" />
-            {search ? (
-              <div className="order-last w-full pb-1.5 md:order-none md:w-72 md:pb-0 xl:w-96">{search}</div>
-            ) : null}
-            <div className="ms-auto flex items-center gap-1">
-              <LocaleMenu />
-              <ThemeMenu />
+        <AppSidebar viewer={viewer} />
+        <SidebarInset>
+          <header className="sticky top-0 z-10 flex h-12 shrink-0 items-center gap-2 border-b bg-background px-4 max-sm:px-2">
+            <NavigationToggle />
+            <Divider />
+            {search ? <div className="min-w-0 flex-1 shell:max-w-70">{search}</div> : null}
+            <div className="ms-auto flex shrink-0 items-center gap-1">
+              {menus}
               {notifications}
-              {account}
+              {account ? (
+                <>
+                  {notifications ? <Divider /> : null}
+                  {account}
+                </>
+              ) : null}
             </div>
           </header>
-          <main id="main" tabIndex={-1} className="flex-1 px-4 py-6 focus:outline-none lg:px-6">
+          <main id="main" tabIndex={-1} className="flex-1 px-4 pt-5 pb-8 focus:outline-none sm:px-6">
+            {notices}
+            <RouteBackLink />
             {children}
           </main>
-        </div>
-      </div>
+        </SidebarInset>
+      </SidebarProvider>
     </ToastProvider>
   )
 }

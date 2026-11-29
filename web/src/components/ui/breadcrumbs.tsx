@@ -1,5 +1,5 @@
-// The breadcrumb trail: the shell's top bar (until E03 T1 replaces it with back links) and the Organisation unit path.
-// Moved out of the old `misc.tsx` when its Radix tabs went (redesign E02 T7).
+// The breadcrumb trail, now only the Organisation unit path (the shell's trail went in redesign E03 T1). Moved out of
+// the old `misc.tsx` when its Radix tabs went (redesign E02 T7).
 import { ChevronRight } from 'lucide-react'
 import { useIntl } from 'react-intl'
 

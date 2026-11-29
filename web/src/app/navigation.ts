@@ -383,7 +383,8 @@ export const navigation: NavItem[] = [
   },
 ]
 
-function visibleTo(viewer: Viewer, audience: Audience): boolean {
+/** Whether [viewer] may see an entry for [audience] (the menu only; the server decides every call). */
+export function visibleTo(viewer: Viewer, audience: Audience): boolean {
   if (audience === 'everyone') return true
   if (audience === 'signedIn') return viewer.signedIn
   if ('seatOrAnyOf' in audience) {
@@ -415,4 +416,19 @@ export function navigationGroups(
       items: items.filter((i) => i.enabled && i.group === group && visibleTo(viewer, i.audience)),
     }))
     .filter((g) => g.items.length > 0)
+}
+
+/**
+ * The entry of the page at [pathname] among [items]: the one whose address is the longest prefix of it, so a memo type's
+ * editor marks Memo types and the overview (`/admin`) is current only on itself and pages under it no entry claims.
+ * Home (`/`) is current only on itself.
+ */
+export function currentEntry(items: NavItem[], pathname: string): NavItem | undefined {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
+  let best: NavItem | undefined
+  for (const item of items) {
+    const matches = item.to === '/' ? path === '/' : path === item.to || path.startsWith(item.to + '/')
+    if (matches && (!best || item.to.length > best.to.length)) best = item
+  }
+  return best
 }

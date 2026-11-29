@@ -3,7 +3,7 @@ import { cleanup, configure } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest'
 import { client } from '@/api/generated/client.gen'
 import { configureHttp } from '@/api/http'
-import { PHONE_QUERY } from '@/lib/use-media-query'
+import { PHONE_QUERY, SHELL_DRAWER_QUERY } from '@/lib/use-media-query'
 import { rememberOrgToday } from '@/lib/org-today'
 import './prosemirror'
 import { API_ORIGIN, server } from './msw'
@@ -16,14 +16,21 @@ configure({ asyncUtilTimeout: 5_000 })
 
 /**
  * jsdom has no matchMedia; tests can flip `prefersDark` to simulate the OS theme and `phone` a window below 640 px
- * (`usePhone`, lib/use-media-query), set before rendering.
+ * (`usePhone`, lib/use-media-query), or `narrow` one below 860 px where the sidebar is a drawer (a phone is narrow too),
+ * set before rendering.
  */
-export const media = { prefersDark: false, phone: false }
+export const media = { prefersDark: false, phone: false, narrow: false }
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' })
   vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: query.includes('dark') ? media.prefersDark : query === PHONE_QUERY ? media.phone : false,
+    matches: query.includes('dark')
+      ? media.prefersDark
+      : query === PHONE_QUERY
+        ? media.phone
+        : query === SHELL_DRAWER_QUERY
+          ? media.phone || media.narrow
+          : false,
     media: query,
     onchange: null,
     addEventListener: () => undefined,
@@ -41,6 +48,7 @@ beforeEach(() => {
   rememberOrgToday(undefined)
   media.prefersDark = false
   media.phone = false
+  media.narrow = false
   document.documentElement.className = ''
   document.documentElement.lang = 'en'
   document.documentElement.dir = 'ltr'

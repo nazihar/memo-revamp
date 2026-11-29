@@ -3,6 +3,8 @@ import { createFileRoute, Outlet, useRouterState } from '@tanstack/react-router'
 import { lazy, Suspense } from 'react'
 import { listMyForumsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { AppShell } from '@/components/shell/AppShell'
+import { LocaleMenu } from '@/components/shell/LocaleMenu'
+import { ThemeMenu } from '@/components/shell/ThemeMenu'
 import { BrandingApplier } from '@/features/admin/BrandingApplier'
 import { AccountMenu } from '@/features/auth/AccountMenu'
 import { useMyAccess } from '@/features/access/access'
@@ -33,13 +35,17 @@ function ShellLayout() {
   return (
     <AppShell
       viewer={viewerOf(session.data, access.data, forums.data)}
+      menus={
+        <>
+          <LocaleMenu />
+          <ThemeMenu />
+        </>
+      }
       account={<AccountMenu />}
       notifications={<NotificationBell />}
       search={
         session.data?.state === 'AUTHENTICATED' ? (
-          <Suspense
-            fallback={<div aria-hidden="true" className="min-h-10 w-full rounded-md border border-input bg-card" />}
-          >
+          <Suspense fallback={<div aria-hidden="true" className="h-8 w-full rounded-md border border-input bg-card" />}>
             <SearchBox />
           </Suspense>
         ) : undefined

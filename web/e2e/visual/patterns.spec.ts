@@ -34,7 +34,7 @@ test.describe('phone', () => {
 
   test('navigation sheet', async ({ app, page }) => {
     await app.visit('/patterns')
-    await page.getByRole('button', { name: 'Open menu' }).click()
+    await page.getByRole('button', { name: 'Open navigation' }).click()
     await expect(page).toHaveScreenshot('sheet-phone.png')
   })
 })

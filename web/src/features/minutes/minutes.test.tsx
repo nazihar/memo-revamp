@@ -598,10 +598,8 @@ describe('Circulation (flow AF)', () => {
     expect(suggest).toHaveAccessibleDescription('The secretary and the chair will see this; other members will not.')
     await user.click(within(suggest).getByRole('button', { name: 'Send' }))
     expect(within(suggest).getByText('Write your suggestion.')).toBeInTheDocument()
-    await user.selectOptions(
-      within(suggest).getByRole('combobox', { name: 'Which part?' }),
-      'Item 5 — Term loan, Delta Textiles',
-    )
+    await user.click(within(suggest).getByRole('combobox', { name: 'Which part?' }))
+    await user.click(await within(suggest).findByRole('option', { name: 'Item 5 — Term loan, Delta Textiles' }))
     await user.type(within(suggest).getByRole('textbox', { name: /Your suggestion/ }), 'Name the valuer')
     await user.click(within(suggest).getByRole('button', { name: 'Send' }))
     await waitFor(() => {
@@ -852,7 +850,8 @@ describe('Approval (flow AG)', () => {
     await user.click(within(propose).getByRole('button', { name: 'Send to the chair' }))
     expect(within(propose).getByText('Write the correction.')).toBeInTheDocument()
     expect(within(propose).getByText('Say why.')).toBeInTheDocument()
-    await user.selectOptions(within(propose).getByRole('combobox', { name: 'Which part?' }), 'Item 6 — Restricted item')
+    await user.click(within(propose).getByRole('combobox', { name: 'Which part?' }))
+    await user.click(await within(propose).findByRole('option', { name: 'Item 6 — Restricted item' }))
     await user.type(within(propose).getByRole('textbox', { name: /The correction/ }), 'The vote was 5 to 1')
     await user.type(within(propose).getByRole('textbox', { name: /Why it is needed/ }), 'Miscounted')
     await user.click(within(propose).getByRole('button', { name: 'Send to the chair' }))

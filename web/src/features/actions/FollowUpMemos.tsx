@@ -15,7 +15,10 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input, Select } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { useMyAccess } from '@/features/access/access'
 import { statusLabels } from '@/features/memo/memo-messages'
 import { MemoTypeChooser } from '@/features/memo/MemoTypeChooser'
@@ -94,7 +97,7 @@ export function MemoLine({ memo: m }: { memo: ActionMemoResponse }) {
       <Link
         to="/memos/$memoId"
         params={{ memoId: m.memoId }}
-        className="inline-flex min-h-11 items-center gap-2 font-medium underline-offset-4 hover:underline"
+        className="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline"
       >
         <FileText aria-hidden="true" className="size-4 shrink-0" />
         {name}
@@ -187,10 +190,10 @@ export function RaiseMemoDialog({ action, onClose }: { action: ActionResponse; o
       description={intl.formatMessage(am.raiseLead)}
       footer={
         <>
-          <Button type="button" variant="outline" className="min-h-11" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={onClose}>
             {intl.formatMessage(am.cancel)}
           </Button>
-          <Button type="submit" form={formId} className="min-h-11" disabled={busy || !types.data?.length}>
+          <Button type="submit" form={formId} disabled={busy || !types.data?.length}>
             {intl.formatMessage(am.raiseSend)}
           </Button>
         </>
@@ -219,23 +222,21 @@ export function RaiseMemoDialog({ action, onClose }: { action: ActionResponse; o
         {changing ? (
           <Field label={intl.formatMessage(am.raiseLevel)} error={errors.classificationId}>
             {(p) => (
-              <Select
+              // The organisation's classification levels: a Combobox (redesign E02 T6c, design §5).
+              <ComboboxSelect
                 {...p}
-                name="classificationId"
                 value={level}
-                onChange={(e) => {
-                  setLevel(e.target.value)
+                onValueChange={(next) => {
+                  if (next === null) return
+                  setLevel(next)
                   setConfirmLower(false)
                 }}
-              >
-                {(levels.data ?? [])
+                options={(levels.data ?? [])
                   .filter((l) => l.rank <= clearance || l.id === action.classificationId)
-                  .map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {l.name}
-                    </option>
-                  ))}
-              </Select>
+                  .map((l) => ({ value: l.id, label: l.name }))}
+                searchLabel={intl.formatMessage(am.raiseLevelSearch)}
+                emptyText={intl.formatMessage(am.raiseLevelNone)}
+              />
             )}
           </Field>
         ) : (
@@ -246,7 +247,6 @@ export function RaiseMemoDialog({ action, onClose }: { action: ActionResponse; o
               <Button
                 type="button"
                 variant="outline"
-                className="min-h-11"
                 onClick={() => {
                   setChanging(true)
                 }}
@@ -257,12 +257,12 @@ export function RaiseMemoDialog({ action, onClose }: { action: ActionResponse; o
           </div>
         )}
         {lower ? (
-          <label className="flex min-h-11 items-center gap-3">
+          <Label className="gap-3 font-normal">
             <Checkbox
               name="confirmLowerLevel"
               checked={confirmLower}
-              onChange={(e) => {
-                setConfirmLower(e.target.checked)
+              onCheckedChange={(checked) => {
+                setConfirmLower(checked)
               }}
             />
             <span>
@@ -271,7 +271,7 @@ export function RaiseMemoDialog({ action, onClose }: { action: ActionResponse; o
                 action: actionLevel.name,
               })}
             </span>
-          </label>
+          </Label>
         ) : null}
         {refusal ? (
           <p role="alert" className="text-sm font-medium text-destructive">
@@ -356,8 +356,9 @@ export function LinkMemoDialog({
         if (!open) onClose()
       }}
       title={intl.formatMessage(am.linkTitle)}
+      size="list"
       footer={
-        <Button type="button" variant="outline" className="min-h-11" onClick={onClose}>
+        <Button type="button" variant="outline" onClick={onClose}>
           {intl.formatMessage(am.cancel)}
         </Button>
       }
@@ -398,7 +399,7 @@ export function LinkMemoDialog({
                     <Button
                       type="button"
                       variant="outline"
-                      className="min-h-11"
+                      size="sm"
                       disabled={busy !== undefined}
                       aria-label={intl.formatMessage(am.linkChoose, { name })}
                       onClick={() => void link(r.memoId)}

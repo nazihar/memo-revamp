@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ChevronDown, Ellipsis, UserCheck } from 'lucide-react'
+import { ChevronDown, UserCheck } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import {
@@ -14,11 +14,11 @@ import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
 import { FormDialog } from '@/features/forums/FormDialog'
 import { meetingName } from '@/features/meetings/shared'
 import { CorrectDialog, EntryDialog } from './EntryDialogs'
@@ -211,7 +211,7 @@ export function AttendancePanel({ meeting: m }: { meeting: MeetingResponse }) {
         <div>
           <Button
             size="room"
-            className="h-auto min-h-12 whitespace-normal"
+            className="h-auto whitespace-normal"
             disabled={busy}
             onClick={() => {
               setOpened({ kind: 'bulk', groups })
@@ -330,7 +330,7 @@ function NowItem({
       {canChange && items.length ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" className="min-h-11" disabled={busy}>
+            <Button variant="outline" size="room" disabled={busy}>
               {intl.formatMessage(am.nowChange)}
               <ChevronDown aria-hidden="true" />
             </Button>
@@ -344,7 +344,7 @@ function NowItem({
               }}
             >
               {items.map((i) => (
-                <DropdownMenuRadioItem key={i.id} value={i.id} className="min-h-11">
+                <DropdownMenuRadioItem key={i.id} value={i.id}>
                   {itemTitle(intl, i)}
                 </DropdownMenuRadioItem>
               ))}
@@ -640,25 +640,13 @@ function Row({ person: p, ...props }: { person: Person } & RowProps) {
         <div className="flex flex-wrap justify-end gap-2">
           {quickButtons}
           {menu.length ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  disabled={busy}
-                  aria-label={intl.formatMessage(amv.moreFor, { name })}
-                >
-                  <Ellipsis aria-hidden="true" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {menu.map((item) => (
-                  <DropdownMenuItem key={item.key} className="min-h-11" onSelect={item.select}>
-                    {item.label}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <ResponsiveMenu size="icon" disabled={busy} label={intl.formatMessage(amv.moreFor, { name })}>
+              {menu.map((item) => (
+                <ResponsiveMenuItem key={item.key} onSelect={item.select}>
+                  {item.label}
+                </ResponsiveMenuItem>
+              ))}
+            </ResponsiveMenu>
           ) : null}
         </div>
       </td>
@@ -716,7 +704,8 @@ function History({ events, people, ctx }: { events: AttendanceEvent[]; people: P
       <div>
         <Button
           variant="ghost"
-          className="h-auto min-h-11 max-w-full whitespace-normal py-2 text-start"
+          size="room"
+          className="h-auto max-w-full whitespace-normal py-2 text-start"
           aria-expanded={open}
           aria-controls={open ? listId : undefined}
           onClick={() => {

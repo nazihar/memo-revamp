@@ -6,7 +6,7 @@ import { isProblem } from '@/api/http'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Textarea } from '@/components/ui/form-controls'
+import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/toast-context'
 import { FormDialog } from '@/features/forums/FormDialog'
 import { dm, dmv } from './messages'
@@ -102,6 +102,40 @@ export function MyDeclarationSheet({
         }}
         title={intl.formatMessage(dmv.mineTitle, { item: name })}
         side="end"
+        footer={
+          // Close first, then the actions: on phones the footer stacks with the last button on top (redesign E02 T2).
+          <>
+            <Button variant="outline" size="room" onClick={onClose}>
+              {intl.formatMessage(dm.close)}
+            </Button>
+            {live ? (
+              <>
+                <Button
+                  ref={withdrawButton}
+                  variant="outline"
+                  size="room"
+                  className="h-auto whitespace-normal text-destructive"
+                  disabled={busy}
+                  onClick={() => {
+                    setProblem(undefined)
+                    setWithdrawing(true)
+                  }}
+                >
+                  {intl.formatMessage(dm.withdrawOpen)}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="room"
+                  className="h-auto whitespace-normal"
+                  disabled={busy}
+                  onClick={() => void changeIntent()}
+                >
+                  {intl.formatMessage(next === 'ASK_CHAIR' ? dm.askInstead : dm.leaveInstead)}
+                </Button>
+              </>
+            ) : null}
+          </>
+        }
       >
         <div className="flex flex-col gap-4 text-base">
           <p>{origin(intl, d, timeZone)}</p>
@@ -127,35 +161,6 @@ export function MyDeclarationSheet({
               {problem}
             </p>
           ) : null}
-          <div className="flex flex-wrap gap-2 border-t pt-4">
-            {live ? (
-              <>
-                <Button
-                  variant="outline"
-                  className="h-auto min-h-11 whitespace-normal text-base"
-                  disabled={busy}
-                  onClick={() => void changeIntent()}
-                >
-                  {intl.formatMessage(next === 'ASK_CHAIR' ? dm.askInstead : dm.leaveInstead)}
-                </Button>
-                <Button
-                  ref={withdrawButton}
-                  variant="outline"
-                  className="h-auto min-h-11 whitespace-normal text-base text-destructive"
-                  disabled={busy}
-                  onClick={() => {
-                    setProblem(undefined)
-                    setWithdrawing(true)
-                  }}
-                >
-                  {intl.formatMessage(dm.withdrawOpen)}
-                </Button>
-              </>
-            ) : null}
-            <Button variant="outline" className="ms-auto min-h-11 text-base" onClick={onClose}>
-              {intl.formatMessage(dm.close)}
-            </Button>
-          </div>
         </div>
       </Dialog>
       {withdrawing ? (

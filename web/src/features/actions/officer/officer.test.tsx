@@ -447,9 +447,10 @@ describe('Raising actions from decisions and the meeting (Phase 4 E07 T10, flow 
     expect(within(form).getByText('Now: Credit Risk · S. Chowdhury')).toBeInTheDocument()
     // By the next meeting is the first choice, with its date.
     expect(within(form).getByRole('radio', { name: 'By the next meeting (March 12, 2099)' })).toBeChecked()
-    // Every button is a 44 px target.
+    // Every button takes the kit's size, with no page-level height of its own: 44 px on phones and touch screens.
     for (const b of within(form).getAllByRole('button')) {
-      if (b.getAttribute('aria-label') !== 'Close') expect(b.className).toMatch(/(^|\s)(min-h-11|size-11)(\s|$)/)
+      expect(b.className).toMatch(/(^|\s)touch:(min-h-11|size-11)(\s|$)/)
+      expect(b.className).not.toMatch(/(^|\s)min-h-11(\s|$)/)
     }
     await expectNoA11yViolations(container)
     await user.click(within(form).getByRole('button', { name: 'Save and send to the owner' }))
@@ -609,7 +610,9 @@ describe('Raising actions from decisions and the meeting (Phase 4 E07 T10, flow 
       name: 'Send the 2 draft actions to their owners now',
     })
     expect(tick).toBeChecked()
-    expect(tick.closest('label')?.className).toMatch(/(^|\s)min-h-11(\s|$)/)
+    // The kit's checkbox (redesign E02), its label the target.
+    expect(tick).toHaveAttribute('data-slot', 'checkbox')
+    expect(tick.closest('label')).not.toBeNull()
     await user.click(within(dialog).getByRole('button', { name: /held/i }))
     expect(await screen.findByText('The meeting is held. 2 actions were sent to their owners.')).toBeInTheDocument()
     expect(sent.map((s) => s.path)).toEqual(['/meetings/m1/end', '/meetings/m1/actions/issue'])
@@ -1007,7 +1010,8 @@ describe('The committee’s action tracker (flow AN)', () => {
       'aria-pressed',
       'true',
     )
-    await user.selectOptions(within(region).getByRole('combobox', { name: 'Colour' }), 'OVERDUE')
+    await user.click(within(region).getByRole('combobox', { name: 'Colour' }))
+    await user.click(await screen.findByRole('option', { name: 'Overdue' }))
     await waitFor(() => {
       expect(asked.at(-1)?.get('overdue')).toBe('true')
     })
@@ -1375,8 +1379,8 @@ describe('The committee type’s Actions tab (flow AQ)', () => {
     expect(amber).toHaveValue(10)
     expect(screen.getByRole('checkbox', { name: 'Use the “no recent update” rule' })).toBeChecked()
     expect(screen.getByRole('radio', { name: 'The secretary’s agreement' })).toBeChecked()
-    expect(screen.getByRole('combobox', { name: /Reminders and escalation follow the workflow/ })).toHaveValue(
-      'action-item',
+    expect(screen.getByRole('combobox', { name: /Reminders and escalation follow the workflow/ })).toHaveTextContent(
+      'Action items (built in)',
     )
     expect(screen.getByRole('link', { name: 'Open in the builder' })).toHaveAttribute(
       'href',
@@ -1390,7 +1394,8 @@ describe('The committee type’s Actions tab (flow AQ)', () => {
     await user.type(amber, '5')
     await user.click(screen.getByRole('checkbox', { name: 'Use the “no recent update” rule' }))
     await user.click(screen.getByRole('radio', { name: 'The chair' }))
-    await user.selectOptions(screen.getByRole('combobox', { name: /Start from an example/ }), 'BOARD_AUDIT_COMMITTEE')
+    await user.click(screen.getByRole('combobox', { name: /Start from an example/ }))
+    await user.click(await screen.findByRole('option', { name: 'Board audit committee' }))
     await user.click(screen.getByRole('button', { name: 'Use these values' }))
     expect(screen.getByText('The example’s values are in the draft. Save to keep them.')).toBeInTheDocument()
     expect(

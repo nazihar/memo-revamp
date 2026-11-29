@@ -168,7 +168,7 @@ describe('The resolution register (Phase 4 E06 T10, flow AC1)', () => {
     ).toBeInTheDocument()
     const table = screen.getByRole('table', { name: 'Board Risk Committee — Resolutions' })
     const [, ...rows] = within(table).getAllByRole('row')
-    expect(rows.map((r) => within(r).getByRole('rowheader').textContent)).toEqual([
+    expect(rows.map((r) => within(r).getAllByRole('cell')[0]?.textContent)).toEqual([
       'BRC/2026/016',
       'BRC/2026/015',
       'BRC/2026/014',

@@ -10,8 +10,13 @@ import {
 import { cloneForum, createForum, dissolveForum, updateForum } from '@/api/generated/sdk.gen'
 import type { ForumRequest, ForumResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
+import { Checkbox } from '@/components/ui/checkbox'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { DatePicker } from '@/components/ui/date-picker'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input, Select, Textarea } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/toast-context'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
@@ -135,8 +140,11 @@ function PlacementFields({
   errors: Record<string, string>
 }) {
   const intl = useIntl()
+  const terms = useTerms()
   const forums = useQuery(listForumsOptions())
   const levels = useQuery(listClassificationLevelsOptions())
+  // The organisation's committees and classification levels, growing lists: Comboboxes (redesign E02 T3, design §5).
+  // "No one" and "As the type says" stay the first choice of each, as on the native selects.
   return (
     <>
       <Field
@@ -145,40 +153,41 @@ function PlacementFields({
         error={errors.parentId}
       >
         {(p) => (
-          <Select
+          <ComboboxSelect
             {...p}
             value={parentId}
-            onChange={(e) => {
-              onParent(e.target.value)
+            onValueChange={(next) => {
+              onParent(next ?? '')
             }}
-          >
-            <option value="">{intl.formatMessage(fm.reportsToNone)}</option>
-            {(forums.data ?? [])
-              .filter((f) => f.id !== self && f.status === 'ACTIVE')
-              .map((f) => (
-                <option key={f.id} value={f.id}>
-                  {intl.formatMessage(fmv.nameWithCode, { name: f.name, code: f.code })}
-                </option>
-              ))}
-          </Select>
+            options={[
+              { value: '', label: intl.formatMessage(fm.reportsToNone) },
+              ...(forums.data ?? [])
+                .filter((f) => f.id !== self && f.status === 'ACTIVE')
+                .map((f) => ({
+                  value: f.id,
+                  label: intl.formatMessage(fmv.nameWithCode, { name: f.name, code: f.code }),
+                })),
+            ]}
+            searchLabel={intl.formatMessage(fmt.search, terms)}
+            emptyText={intl.formatMessage(fmt.searchEmpty, terms)}
+          />
         )}
       </Field>
       <Field label={intl.formatMessage(fm.classification)} error={errors.classificationId}>
         {(p) => (
-          <Select
+          <ComboboxSelect
             {...p}
             value={classificationId}
-            onChange={(e) => {
-              onClassification(e.target.value)
+            onValueChange={(next) => {
+              onClassification(next ?? '')
             }}
-          >
-            <option value="">{intl.formatMessage(fm.classificationDefault)}</option>
-            {(levels.data ?? []).map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.name}
-              </option>
-            ))}
-          </Select>
+            options={[
+              { value: '', label: intl.formatMessage(fm.classificationDefault) },
+              ...(levels.data ?? []).map((l) => ({ value: l.id, label: l.name })),
+            ]}
+            searchLabel={intl.formatMessage(fm.searchClassifications)}
+            emptyText={intl.formatMessage(fm.noClassifications)}
+          />
         )}
       </Field>
     </>
@@ -235,20 +244,17 @@ export function NewForumDialog({ onClose }: { onClose: () => void }) {
     >
       <Field label={intl.formatMessage(fm.type)} required error={errors.typeId}>
         {(p) => (
-          <Select
+          <ComboboxSelect
             {...p}
-            value={typeId}
-            onChange={(e) => {
-              setTypeId(e.target.value)
+            value={typeId === '' ? null : typeId}
+            onValueChange={(next) => {
+              setTypeId(next ?? '')
             }}
-          >
-            <option value="">{intl.formatMessage(fm.chooseType)}</option>
-            {usable.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </Select>
+            options={usable.map((t) => ({ value: t.id, label: t.name }))}
+            placeholder={intl.formatMessage(fm.chooseType)}
+            searchLabel={intl.formatMessage(fm.searchTypes)}
+            emptyText={intl.formatMessage(fm.noTypes)}
+          />
         )}
       </Field>
       <NameFields value={names} onChange={setNames} errors={errors} withKey />
@@ -383,29 +389,18 @@ export function CloneForumDialog({ forum, onClose }: { forum: ForumResponse; onC
       onClose={onClose}
     >
       <NameFields value={names} onChange={setNames} errors={errors} withKey />
-      <label className="flex min-h-11 items-center gap-3 text-sm">
+      <Label className="font-normal">
         <Checkbox
-          className="size-5"
           checked={withMembers}
-          onChange={(e) => {
-            setWithMembers(e.target.checked)
+          onCheckedChange={(checked) => {
+            setWithMembers(checked)
           }}
         />
         {intl.formatMessage(fm.copyMembers)}
-      </label>
+      </Label>
       {withMembers ? (
         <Field label={intl.formatMessage(fm.copyFrom)} hint={intl.formatMessage(fm.copyHint)}>
-          {(p) => (
-            <Input
-              {...p}
-              type="date"
-              className="w-48"
-              value={startsOn}
-              onChange={(e) => {
-                setStartsOn(e.target.value)
-              }}
-            />
-          )}
+          {(p) => <DatePicker {...p} value={startsOn} onChange={setStartsOn} />}
         </Field>
       ) : null}
     </FormDialog>
@@ -457,17 +452,7 @@ export function DissolveForumDialog({ forum, onClose }: { forum: ForumResponse; 
       onClose={onClose}
     >
       <Field label={intl.formatMessage(fm.dissolvedOn)}>
-        {(p) => (
-          <Input
-            {...p}
-            type="date"
-            className="w-48"
-            value={on}
-            onChange={(e) => {
-              setOn(e.target.value)
-            }}
-          />
-        )}
+        {(p) => <DatePicker {...p} value={on} onChange={setOn} />}
       </Field>
       <Field label={intl.formatMessage(fm.dissolveReason)} required error={errors.reason}>
         {(p) => (

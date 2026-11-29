@@ -6,8 +6,9 @@ import { listMinutesCommentsOptions } from '@/api/generated/@tanstack/react-quer
 import { commentOnMinutes } from '@/api/generated/sdk.gen'
 import type { MinutesCommentResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
+import { ComboboxSelect } from '@/components/ui/combobox'
 import { Field } from '@/components/ui/field'
-import { Select, Textarea } from '@/components/ui/form-controls'
+import { Textarea } from '@/components/ui/textarea'
 import { FormDialog } from '@/features/forums/FormDialog'
 import { CopyViewer } from './CopyViewer'
 import { useMinutesWrite } from './data'
@@ -262,21 +263,20 @@ function SuggestDialog({
     >
       <Field label={intl.formatMessage(mn.whichPart)} error={errors.itemId}>
         {(p) => (
-          <Select
+          // The meeting's items, as many as the agenda has: a Combobox (redesign E02 design §5).
+          <ComboboxSelect
             {...p}
-            className="min-h-11 text-base"
             value={itemId}
-            onChange={(e) => {
-              setItemId(e.target.value)
+            onValueChange={(next) => {
+              setItemId(next ?? '')
             }}
-          >
-            <option value="">{intl.formatMessage(mn.inGeneral)}</option>
-            {items.map((i) => (
-              <option key={i.itemId} value={i.itemId}>
-                {itemName(intl, i)}
-              </option>
-            ))}
-          </Select>
+            options={[
+              { value: '', label: intl.formatMessage(mn.inGeneral) },
+              ...items.map((i) => ({ value: i.itemId, label: itemName(intl, i) })),
+            ]}
+            searchLabel={intl.formatMessage(mn.searchItems)}
+            emptyText={intl.formatMessage(mn.noItemsFound)}
+          />
         )}
       </Field>
       <Field label={intl.formatMessage(mn.suggestion)} required error={errors.text}>

@@ -1,5 +1,4 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Ellipsis } from 'lucide-react'
 import { useId, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { getMeetingOptions } from '@/api/generated/@tanstack/react-query.gen'
@@ -16,11 +15,11 @@ import {
 import type { MeetingGuestResponse, MeetingResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { ErrorState, LoadingState } from '@/components/page/States'
-import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Field } from '@/components/ui/field'
-import { Input, Textarea } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/input'
+import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
+import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/toast-context'
 import { FormDialog } from '@/features/forums/FormDialog'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
@@ -85,25 +84,19 @@ export function MeetingMenu({
   }
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="icon" aria-label={intl.formatMessage(mmv.actionsFor, { name })}>
-            <Ellipsis aria-hidden="true" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          {actions.map((action) => (
-            <DropdownMenuItem
-              key={action}
-              onSelect={() => {
-                setOpen(action)
-              }}
-            >
-              {intl.formatMessage(actionLabel(action, status))}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <ResponsiveMenu size={meeting ? 'icon' : 'icon-sm'} label={intl.formatMessage(mmv.actionsFor, { name })}>
+        {actions.map((action) => (
+          <ResponsiveMenuItem
+            key={action}
+            destructive={action === 'cancel'}
+            onSelect={() => {
+              setOpen(action)
+            }}
+          >
+            {intl.formatMessage(actionLabel(action, status))}
+          </ResponsiveMenuItem>
+        ))}
+      </ResponsiveMenu>
       {open ? (
         meeting ? (
           <ActionDialog action={open} meeting={meeting} onClose={close} />

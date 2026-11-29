@@ -4,8 +4,11 @@ import { useIntl } from 'react-intl'
 import { recordMeetingRsvp } from '@/api/generated/sdk.gen'
 import type { MeetingResponse, RecordRsvpRequest, ReplyResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Textarea } from '@/components/ui/form-controls'
+import { Label } from '@/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/toast-context'
 import { FormDialog } from '@/features/forums/FormDialog'
 import { useTerms } from '@/features/terms/terms'
@@ -52,8 +55,8 @@ export function RecordDialog({
   const [howNote, setHowNote] = useState('')
   const [errors, setErrors] = useState<{ answer?: string; how?: string; howNote?: string }>({})
   const sent = useRef<{ key: string; request: string } | null>(null)
-  const answerRef = useRef<HTMLFieldSetElement>(null)
-  const howRef = useRef<HTMLFieldSetElement>(null)
+  const answerRef = useRef<HTMLDivElement>(null)
+  const howRef = useRef<HTMLDivElement>(null)
   const member = reply.capacity === 'MEMBER'
 
   const submit = async (): Promise<string | undefined> => {
@@ -64,8 +67,8 @@ export function RecordDialog({
       ...(note.length > MAX_HOW_NOTE ? { howNote: intl.formatMessage(rm.LENGTH) } : {}),
     }
     setErrors(missing)
-    if (missing.answer) answerRef.current?.querySelector('input')?.focus()
-    else if (missing.how) howRef.current?.querySelector('input')?.focus()
+    if (missing.answer) answerRef.current?.querySelector<HTMLElement>('[role="radio"]')?.focus()
+    else if (missing.how) howRef.current?.querySelector<HTMLElement>('[role="radio"]')?.focus()
     if (!answer || !how || missing.howNote) return undefined
     const body: RecordRsvpRequest = {
       answer,
@@ -127,16 +130,15 @@ export function RecordDialog({
         onChange={setAnswer}
       />
       {member && answer === 'APOLOGIES' ? (
-        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base">
+        <Label className="cursor-pointer gap-3 text-base font-normal">
           <Checkbox
-            className="size-5"
             checked={alternate}
-            onChange={(e) => {
-              setAlternate(e.target.checked)
+            onCheckedChange={(checked) => {
+              setAlternate(checked)
             }}
           />
           {intl.formatMessage(rm.recordAlternate)}
-        </label>
+        </Label>
       ) : null}
       <Choice
         ref={howRef}
@@ -170,7 +172,7 @@ export function RecordDialog({
   )
 }
 
-/** A radio group with a legend and its error, 44 px per choice. */
+/** A radio group with a legend and its error (the kit's RadioGroup: one Tab stop, arrows between the choices). */
 function Choice<T extends string>({
   ref,
   legend,
@@ -180,7 +182,7 @@ function Choice<T extends string>({
   value,
   onChange,
 }: {
-  ref: Ref<HTMLFieldSetElement>
+  ref: Ref<HTMLDivElement>
   legend: string
   name: string
   error: string | undefined
@@ -189,32 +191,36 @@ function Choice<T extends string>({
   onChange: (value: T) => void
 }) {
   const errorId = `${name}-error`
+  const legendId = `${name}-legend`
   return (
-    <fieldset ref={ref} className="flex flex-col gap-1" aria-describedby={error ? errorId : undefined}>
-      <legend className="mb-1 text-sm font-medium">{legend}</legend>
-      <div className="flex flex-wrap gap-x-4">
-        {options.map((o) => (
-          <label key={o.value} className="flex min-h-11 cursor-pointer items-center gap-2 text-base">
-            <input
-              type="radio"
-              name={name}
-              value={o.value}
-              className="size-5 shrink-0 accent-primary"
-              checked={value === o.value}
-              aria-invalid={error ? true : undefined}
-              onChange={() => {
-                onChange(o.value)
-              }}
-            />
-            {o.label}
-          </label>
-        ))}
+    <div ref={ref} className="flex flex-col gap-1">
+      <div id={legendId} className="mb-1 text-sm font-medium">
+        {legend}
       </div>
+      <RadioGroup
+        aria-labelledby={legendId}
+        aria-describedby={error ? errorId : undefined}
+        aria-invalid={error ? true : undefined}
+        name={name}
+        value={value ?? null}
+        onValueChange={(next) => {
+          const chosen = options.find((o) => o.value === String(next))
+          if (chosen) onChange(chosen.value)
+        }}
+        className="flex flex-wrap gap-x-4 gap-y-3"
+      >
+        {options.map((o) => (
+          <Label key={o.value} className="cursor-pointer text-base font-normal">
+            <RadioGroupItem value={o.value} aria-invalid={error ? true : undefined} />
+            {o.label}
+          </Label>
+        ))}
+      </RadioGroup>
       {error ? (
         <p id={errorId} className="text-xs font-medium text-destructive">
           {error}
         </p>
       ) : null}
-    </fieldset>
+    </div>
   )
 }

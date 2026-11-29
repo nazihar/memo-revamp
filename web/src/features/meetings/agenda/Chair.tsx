@@ -1,11 +1,12 @@
 import { CircleCheck, Clock } from 'lucide-react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { agreeAgenda, commentOnAgenda, decideLateItem, decideLatePaper } from '@/api/generated/sdk.gen'
 import { Button } from '@/components/ui/button'
 import { AlertDialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Textarea } from '@/components/ui/form-controls'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Textarea } from '@/components/ui/textarea'
 import { FormDialog } from '@/features/forums/FormDialog'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { waitingForChair, type Waiting } from './draft'
@@ -392,6 +393,7 @@ function RecordAnswerDialog({
 }) {
   const intl = useIntl()
   const [agree, setAgree] = useState(true)
+  const answerId = useId()
   const [note, setNote] = useState('')
   const [error, setError] = useState<string>()
   return (
@@ -411,26 +413,28 @@ function RecordAnswerDialog({
         return refused
       }}
     >
-      <fieldset className="flex flex-col gap-1">
-        <legend className="mb-1 text-sm font-medium">{intl.formatMessage(ap.chairAnswer)}</legend>
-        {[true, false].map((value) => (
-          <label key={String(value)} className="flex min-h-11 items-start gap-2 text-sm">
-            <input
-              type="radio"
-              name="answer"
-              className="mt-1 size-4 accent-primary"
-              checked={agree === value}
-              onChange={() => {
-                setAgree(value)
-              }}
-            />
-            <span className="flex flex-col">
-              <span className="font-medium">{intl.formatMessage(value ? ap.agreeInclude : ap.notThisMeeting)}</span>
-              {!value ? <span className="text-muted-foreground">{declineText}</span> : null}
-            </span>
-          </label>
-        ))}
-      </fieldset>
+      <div className="flex flex-col gap-2">
+        <p id={answerId} className="text-sm font-medium">
+          {intl.formatMessage(ap.chairAnswer)}
+        </p>
+        <RadioGroup
+          aria-labelledby={answerId}
+          value={agree ? 'agree' : 'decline'}
+          onValueChange={(next) => {
+            setAgree(next === 'agree')
+          }}
+        >
+          {[true, false].map((value) => (
+            <label key={String(value)} className="flex items-start gap-2 py-1 text-sm">
+              <RadioGroupItem value={value ? 'agree' : 'decline'} className="mt-0.5" />
+              <span className="flex flex-col">
+                <span className="font-medium">{intl.formatMessage(value ? ap.agreeInclude : ap.notThisMeeting)}</span>
+                {!value ? <span className="text-muted-foreground">{declineText}</span> : null}
+              </span>
+            </label>
+          ))}
+        </RadioGroup>
+      </div>
       <Field
         label={intl.formatMessage(ap.howGivenField)}
         hint={intl.formatMessage(ap.howGivenHint)}

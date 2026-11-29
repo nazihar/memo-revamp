@@ -6,7 +6,7 @@ import { getItemNotesOptions, getItemNotesQueryKey } from '@/api/generated/@tans
 import { saveItemNotes } from '@/api/generated/sdk.gen'
 import type { ItemNoteResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
-import { Textarea } from '@/components/ui/form-controls'
+import { Textarea } from '@/components/ui/textarea'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { dm, dmv } from './messages'
 

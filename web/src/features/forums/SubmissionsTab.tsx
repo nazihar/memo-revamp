@@ -124,7 +124,6 @@ export function SubmissionsTab({ forum, policy }: { forum: ForumResponse; policy
               key={f}
               variant={filter === f ? 'default' : 'outline'}
               aria-pressed={filter === f}
-              className="min-h-11"
               onClick={() => {
                 setFilter(f)
               }}
@@ -233,7 +232,7 @@ function RowActions({
   )
   if (actions.length === 0) {
     return (
-      <Button variant="outline" className="min-h-11" asChild>
+      <Button variant="outline" size="sm" asChild>
         {open}
       </Button>
     )
@@ -251,7 +250,7 @@ function RowActions({
       <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
-          className="min-h-11"
+          size="sm"
           aria-label={intl.formatMessage(smv.triageFor, { memo: paperName(intl, submission) })}
         >
           {intl.formatMessage(sm.triage)}
@@ -262,7 +261,7 @@ function RowActions({
         {actions.map((action) => (
           <DropdownMenuItem
             key={action}
-            className={cn('min-h-11', action === 'decline' && 'text-destructive')}
+            className={cn(action === 'decline' && 'text-destructive')}
             onSelect={() => {
               onAction(action)
             }}
@@ -270,9 +269,7 @@ function RowActions({
             {labels[action]}
           </DropdownMenuItem>
         ))}
-        <DropdownMenuItem asChild className="min-h-11">
-          {open}
-        </DropdownMenuItem>
+        <DropdownMenuItem asChild>{open}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )

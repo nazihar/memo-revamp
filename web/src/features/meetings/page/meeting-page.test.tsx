@@ -630,15 +630,21 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
     server.use(...handlers(calls))
     renderRoute('/meetings/m1')
 
+    // The revisions are a Combobox (redesign E02 T6c): open it, then choose.
     const picker = await screen.findByRole('combobox', { name: 'Revision of the agenda' })
     await waitFor(() => {
+      expect(picker).toHaveTextContent('Revision 2, December 10, 2026 (the latest)')
+    })
+    await user.click(picker)
+    const listbox = await screen.findByRole('listbox')
+    await waitFor(() => {
       expect(
-        within(picker)
+        within(listbox)
           .getAllByRole('option')
           .map((o) => o.textContent),
       ).toEqual(['Revision 2, December 10, 2026 (the latest)', 'Revision 1, December 4, 2026'])
     })
-    await user.selectOptions(picker, '1')
+    await user.click(within(listbox).getByRole('option', { name: 'Revision 1, December 4, 2026' }))
     expect(
       await screen.findByText('You are reading revision 1 of December 4, 2026, an earlier version of the agenda.'),
     ).toBeInTheDocument()
@@ -647,7 +653,9 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
     expect(itemNamed('5 Term loan, Delta Textiles')).not.toHaveTextContent('Changed:')
     await user.click(screen.getByRole('button', { name: 'Paper: CR/HO-CR/2026-27/0042 · 9 pages' }))
     await screen.findByRole('dialog', { name: 'Paper: CR/HO-CR/2026-27/0042' })
-    expect(pdf.urls).toEqual(['/api/v1/meetings/m1/papers/p1/content?revision=1&kind=PDF'])
+    await waitFor(() => {
+      expect(pdf.urls).toEqual(['/api/v1/meetings/m1/papers/p1/content?revision=1&kind=PDF'])
+    })
     await user.keyboard('{Escape}')
 
     await user.click(screen.getByRole('button', { name: 'Read the latest revision' }))

@@ -4,7 +4,7 @@ import { isProblem } from '@/api/http'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Textarea } from '@/components/ui/form-controls'
+import { Textarea } from '@/components/ui/textarea'
 import { FormDialog } from '@/features/forums/FormDialog'
 import { useTerms } from '@/features/terms/terms'
 import { am, amt, amv } from './messages'
@@ -111,7 +111,7 @@ export function QuorumOverrideDialog({
         }}
         title={intl.formatMessage(am.overrideTitle)}
         footer={
-          <Button variant="outline" className="min-h-11 text-base" onClick={onClose}>
+          <Button variant="outline" size="room" onClick={onClose}>
             {intl.formatMessage(am.close)}
           </Button>
         }

@@ -5,16 +5,16 @@ import { useEffect, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { listForumMeetingsInfiniteOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { ForumPolicyResponse, ForumResponse, MeetingSummaryResponse } from '@/api/generated/types.gen'
-import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
+import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
+import { EmptyState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/misc'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { MeetingMenu } from './MeetingDialogs'
 import { mm, mmv } from './messages'
 import { ScheduleSheet } from './ScheduleSheet'
 import { DONE, meetingName, OPEN, type MeetingStatus } from './shared'
 import { StatusBadge } from './StatusBadge'
 import { cityOf, whenIn, yourTimes } from './time'
-import { TableScroll } from '@/components/page/TableScroll'
 
 type List = 'upcoming' | 'past' | 'cancelled'
 
@@ -44,7 +44,7 @@ export function MeetingsTab({ forum, policy }: { forum: ForumResponse; policy?: 
         }}
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <TabsList aria-label={intl.formatMessage(mm.lists)}>
+          <TabsList look="segmented" aria-label={intl.formatMessage(mm.lists)}>
             <TabsTrigger value="upcoming">{intl.formatMessage(mm.upcoming)}</TabsTrigger>
             <TabsTrigger value="past">{intl.formatMessage(mm.past)}</TabsTrigger>
             <TabsTrigger value="cancelled">{intl.formatMessage(mm.cancelledList)}</TabsTrigger>
@@ -129,59 +129,83 @@ function MeetingList({
     if (latestFirst && hasNextPage && !isFetchingNextPage) void fetchNextPage()
   }, [latestFirst, hasNextPage, isFetchingNextPage, fetchNextPage])
 
-  if (meetings.isPending) return <LoadingState rows={3} />
-  if (meetings.isError) return <ErrorState onRetry={() => void meetings.refetch()} />
-  const rows = meetings.data.pages.flatMap((p) => p.items)
+  const rows = meetings.data ? meetings.data.pages.flatMap((p) => p.items) : []
   if (latestFirst) rows.reverse()
   const more = !latestFirst && meetings.hasNextPage
+  const officer = forum.canManageMembers
+  const columns: DataTableColumn<MeetingSummaryResponse>[] = [
+    {
+      id: 'date',
+      phone: 'meta',
+      header: intl.formatMessage(mm.colDate),
+      cell: ({ row }) => <When meeting={row.original} />,
+    },
+    {
+      id: 'meeting',
+      phone: 'title',
+      header: intl.formatMessage(mm.colMeeting),
+      cell: ({ row }) => <Name meeting={row.original} />,
+    },
+    {
+      id: 'mode',
+      header: intl.formatMessage(mm.colMode),
+      cell: ({ row }) => intl.formatMessage(mm[row.original.mode]),
+    },
+    {
+      id: 'status',
+      phone: 'badge',
+      header: intl.formatMessage(mm.colStatus),
+      cell: ({ row }) => <StatusBadge meeting={row.original} officer={officer} />,
+    },
+    ...(officer
+      ? [
+          {
+            id: 'actions',
+            phone: 'actions',
+            header: () => <span className="sr-only">{intl.formatMessage(mm.colActions)}</span>,
+            cell: ({ row }) => (
+              <div className="text-end">
+                <MeetingMenu
+                  meetingId={row.original.id}
+                  name={meetingName(row.original)}
+                  status={row.original.status}
+                />
+              </div>
+            ),
+          } satisfies DataTableColumn<MeetingSummaryResponse>,
+        ]
+      : []),
+  ]
   return (
     <div className="flex flex-col gap-3">
-      {rows.length === 0 ? (
-        <EmptyState title={empty} />
-      ) : (
-        <TableScroll>
-          <table className="w-full min-w-[40rem] border-collapse text-sm">
-            <caption className="sr-only">{intl.formatMessage(mmv.caption, { name: forum.name })}</caption>
-            <thead>
-              <tr className="border-b text-start text-muted-foreground">
-                <th scope="col" className="py-2 pe-3 text-start font-medium">
-                  {intl.formatMessage(mm.colDate)}
-                </th>
-                <th scope="col" className="py-2 pe-3 text-start font-medium">
-                  {intl.formatMessage(mm.colMeeting)}
-                </th>
-                <th scope="col" className="py-2 pe-3 text-start font-medium">
-                  {intl.formatMessage(mm.colMode)}
-                </th>
-                <th scope="col" className="py-2 pe-3 text-start font-medium">
-                  {intl.formatMessage(mm.colStatus)}
-                </th>
-                {forum.canManageMembers ? (
-                  <th scope="col" className="py-2 text-end font-medium">
-                    <span className="sr-only">{intl.formatMessage(mm.colActions)}</span>
-                  </th>
-                ) : null}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((m) => (
-                <MeetingRow key={m.id} meeting={m} officer={forum.canManageMembers} />
-              ))}
-            </tbody>
-          </table>
-        </TableScroll>
-      )}
-      {more || (earlier && !meetings.hasNextPage) ? (
+      <DataTable
+        caption={intl.formatMessage(mmv.caption, { name: forum.name })}
+        columns={columns}
+        rows={rows}
+        getRowId={(row) => row.id}
+        state={meetings.isPending ? 'loading' : meetings.isError ? 'error' : 'ready'}
+        error={{ onRetry: () => void meetings.refetch() }}
+        empty={<EmptyState title={empty} />}
+        more={
+          more
+            ? {
+                hasMore: true,
+                loading: meetings.isFetchingNextPage,
+                failed: meetings.isFetchNextPageError,
+                onShowMore: () => void meetings.fetchNextPage(),
+              }
+            : undefined
+        }
+      />
+      {earlier && !meetings.isPending && !meetings.isError && !meetings.hasNextPage ? (
         <div>
           <Button
             variant="outline"
-            disabled={meetings.isFetchingNextPage}
             onClick={() => {
-              if (more) void meetings.fetchNextPage()
-              else earlier?.()
+              earlier()
             }}
           >
-            {intl.formatMessage(more ? mm.showMore : mm.showEarlier)}
+            {intl.formatMessage(mm.showEarlier)}
           </Button>
         </div>
       ) : null}
@@ -189,42 +213,37 @@ function MeetingList({
   )
 }
 
-function MeetingRow({ meeting: m, officer }: { meeting: MeetingSummaryResponse; officer: boolean }) {
+/** The date and times in the meeting's zone, and the viewer's when they differ. */
+function When({ meeting: m }: { meeting: MeetingSummaryResponse }) {
   const intl = useIntl()
   const { date, times } = whenIn(intl, m, m.timeZone)
   const mine = yourTimes(intl, m)
-  const name = meetingName(m)
   return (
-    <tr className="border-b align-top">
-      <td className="py-3 pe-3">
-        <span className="block font-medium">{date}</span>
-        <span className="block">{intl.formatMessage(mmv.zoneTimes, { times, city: cityOf(m.timeZone) })}</span>
-        {mine ? (
-          <span className="block text-muted-foreground">{intl.formatMessage(mmv.yourTimes, { times: mine })}</span>
-        ) : null}
-      </td>
-      <td className="py-3 pe-3">
-        <Link
-          to="/meetings/$meetingId"
-          params={{ meetingId: m.id }}
-          className="inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
-        >
-          {name}
-        </Link>
-        {m.label && m.title ? <span className="block">{m.title}</span> : null}
-        {m.kind === 'SPECIAL' ? (
-          <span className="block text-muted-foreground">{intl.formatMessage(mm.special)}</span>
-        ) : null}
-      </td>
-      <td className="py-3 pe-3">{intl.formatMessage(mm[m.mode])}</td>
-      <td className="py-3 pe-3">
-        <StatusBadge meeting={m} officer={officer} />
-      </td>
-      {officer ? (
-        <td className="py-3 text-end">
-          <MeetingMenu meetingId={m.id} name={name} status={m.status} />
-        </td>
+    <>
+      <span className="block font-medium">{date}</span>
+      <span className="block">{intl.formatMessage(mmv.zoneTimes, { times, city: cityOf(m.timeZone) })}</span>
+      {mine ? (
+        <span className="block text-muted-foreground">{intl.formatMessage(mmv.yourTimes, { times: mine })}</span>
       ) : null}
-    </tr>
+    </>
+  )
+}
+
+function Name({ meeting: m }: { meeting: MeetingSummaryResponse }) {
+  const intl = useIntl()
+  return (
+    <>
+      <Link
+        to="/meetings/$meetingId"
+        params={{ meetingId: m.id }}
+        className="inline-flex items-center font-medium underline-offset-4 hover:underline touch:min-h-11"
+      >
+        {meetingName(m)}
+      </Link>
+      {m.label && m.title ? <span className="block">{m.title}</span> : null}
+      {m.kind === 'SPECIAL' ? (
+        <span className="block text-muted-foreground">{intl.formatMessage(mm.special)}</span>
+      ) : null}
+    </>
   )
 }

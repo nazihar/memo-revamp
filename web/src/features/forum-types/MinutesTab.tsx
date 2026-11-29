@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowDown, ArrowUp, Copy, Plus, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useIntl } from 'react-intl'
 import {
   getForumTypeMinutesTemplateOptions,
@@ -19,7 +19,11 @@ import { FileUpload } from '@/components/page/FileUpload'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/form-controls'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { SimpleSelect } from '@/components/ui/select'
 import { useToast } from '@/components/ui/toast-context'
 import { FilePreviewDialog } from '@/features/memo/FilePreviewDialog'
 import { useTerms } from '@/features/terms/terms'
@@ -75,28 +79,29 @@ export function MinutesTab({
 }) {
   const intl = useIntl()
   const terms = useTerms()
+  const id = useId()
   const set = (next: Partial<MinutesPolicy>) => onChange?.({ ...minutes, ...next })
+  // The kit's radios are not form elements, so the disabled fieldset does not reach them: each says so.
+  const off = !onChange
   return (
     <div className="flex max-w-3xl flex-col gap-6">
       <fieldset disabled={!onChange} className="flex flex-col gap-5">
         <legend className="sr-only">{intl.formatMessage(fmm.tab)}</legend>
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-base font-semibold">{intl.formatMessage(fmm.approval)}</legend>
+          <legend id={`${id}-approval`} className="text-base font-semibold">
+            {intl.formatMessage(fmm.approval)}
+          </legend>
           <p className="text-xs text-muted-foreground">{intl.formatMessage(fmmt.approvalLead, terms)}</p>
-          <Radio
-            name="minutes-approval"
-            checked={minutes.approval === 'AT_NEXT_MEETING'}
-            label={intl.formatMessage(fmm.atNextMeeting)}
-            onChange={() => {
-              set({ approval: 'AT_NEXT_MEETING' })
-            }}
-          />
-          <Radio
-            name="minutes-approval"
-            checked={minutes.approval === 'BY_CIRCULATION'}
-            label={intl.formatMessage(fmm.byCirculation)}
-            onChange={() => {
-              set({ approval: 'BY_CIRCULATION' })
+          <Choices
+            labelledBy={`${id}-approval`}
+            disabled={off}
+            value={minutes.approval}
+            choices={[
+              { value: 'AT_NEXT_MEETING', label: intl.formatMessage(fmm.atNextMeeting) },
+              { value: 'BY_CIRCULATION', label: intl.formatMessage(fmm.byCirculation) },
+            ]}
+            onChange={(approval) => {
+              set({ approval })
             }}
           />
           <div className="grid gap-4 sm:grid-cols-2">
@@ -110,7 +115,6 @@ export function MinutesTab({
                   {...p}
                   min={1}
                   max={20}
-                  className="min-h-11"
                   value={minutes.circulationWorkingDays}
                   onChange={(v) => {
                     set({ circulationWorkingDays: v ?? 0 })
@@ -128,7 +132,6 @@ export function MinutesTab({
                   {...p}
                   min={1}
                   max={30}
-                  className="min-h-11"
                   value={minutes.draftWorkingDays}
                   onChange={(v) => {
                     set({ draftWorkingDays: v ?? 0 })
@@ -139,21 +142,19 @@ export function MinutesTab({
           </div>
         </fieldset>
         <fieldset className="flex flex-col gap-1 border-t pt-4">
-          <legend className="text-base font-semibold">{intl.formatMessage(fmm.memoResumes)}</legend>
-          <Radio
-            name="minutes-memo"
-            checked={minutes.memoResumes === 'AT_MEETING_END'}
-            label={intl.formatMessage(fmm.atMeetingEnd)}
-            onChange={() => {
-              set({ memoResumes: 'AT_MEETING_END' })
-            }}
-          />
-          <Radio
-            name="minutes-memo"
-            checked={minutes.memoResumes === 'ON_MINUTES_APPROVAL'}
-            label={intl.formatMessage(fmm.onApproval)}
-            onChange={() => {
-              set({ memoResumes: 'ON_MINUTES_APPROVAL' })
+          <legend id={`${id}-memo`} className="text-base font-semibold">
+            {intl.formatMessage(fmm.memoResumes)}
+          </legend>
+          <Choices
+            labelledBy={`${id}-memo`}
+            disabled={off}
+            value={minutes.memoResumes}
+            choices={[
+              { value: 'AT_MEETING_END', label: intl.formatMessage(fmm.atMeetingEnd) },
+              { value: 'ON_MINUTES_APPROVAL', label: intl.formatMessage(fmm.onApproval) },
+            ]}
+            onChange={(memoResumes) => {
+              set({ memoResumes })
             }}
           />
           <p className="text-xs text-muted-foreground">{intl.formatMessage(fmmt.memoResumesLead, terms)}</p>
@@ -181,28 +182,38 @@ export function MinutesTab({
   )
 }
 
-function Radio({
-  name,
-  checked,
-  label,
+/** Radios in the kit's RadioGroup, named by the fieldset's legend ([labelledBy]). */
+function Choices<T extends string>({
+  labelledBy,
+  disabled,
+  value,
+  choices,
   onChange,
 }: {
-  name: string
-  checked: boolean
-  label: string
-  onChange: () => void
+  labelledBy: string
+  disabled: boolean
+  value: T
+  choices: readonly { value: T; label: string }[]
+  onChange: (value: T) => void
 }) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
-      <input
-        type="radio"
-        name={name}
-        className="size-5 shrink-0 accent-primary"
-        checked={checked}
-        onChange={onChange}
-      />
-      {label}
-    </label>
+    <RadioGroup
+      aria-labelledby={labelledBy}
+      disabled={disabled}
+      value={value}
+      onValueChange={(next) => {
+        const chosen = choices.find((c) => c.value === next)
+        if (chosen) onChange(chosen.value)
+      }}
+      className="gap-3 py-1"
+    >
+      {choices.map((c) => (
+        <Label key={c.value} className="font-normal">
+          <RadioGroupItem value={c.value} />
+          {c.label}
+        </Label>
+      ))}
+    </RadioGroup>
   )
 }
 
@@ -217,6 +228,8 @@ function Numbering({
   onChange?: (numbering: ResolutionNumbering) => void
 }) {
   const intl = useIntl()
+  const id = useId()
+  const off = !onChange
   const [sample, setSample] = useState<{ samples: string[]; problems: string[] }>()
   const set = (next: Partial<ResolutionNumbering>) => onChange?.({ ...numbering, ...next })
   const parts = numbering.parts
@@ -268,7 +281,7 @@ function Numbering({
                 <Input
                   aria-label={name}
                   dir="ltr"
-                  className="min-h-11 w-32"
+                  className="w-32"
                   maxLength={20}
                   value={part.text ?? ''}
                   onChange={(e) => {
@@ -277,37 +290,41 @@ function Numbering({
                 />
               ) : null}
               {part.kind === 'YEAR' ? (
-                <Select
+                <SimpleSelect
                   aria-label={intl.formatMessage(fmm.digits)}
-                  className="min-h-11 w-24"
+                  className="w-24"
+                  disabled={off}
                   value={String(part.digits ?? 4)}
-                  onChange={(e) => {
-                    setPart(i, { ...part, digits: Number(e.target.value) })
+                  onValueChange={(next) => {
+                    setPart(i, { ...part, digits: Number(next) })
                   }}
-                >
-                  <option value="4">{YEAR_SAMPLE.long}</option>
-                  <option value="2">{YEAR_SAMPLE.short}</option>
-                </Select>
+                  options={[
+                    { value: '4', label: YEAR_SAMPLE.long },
+                    { value: '2', label: YEAR_SAMPLE.short },
+                  ]}
+                />
               ) : null}
               {part.kind === 'FINANCIAL_YEAR' ? (
-                <Select
+                <SimpleSelect<'LONG' | 'SHORT'>
                   aria-label={name}
-                  className="min-h-11 w-28"
+                  className="w-28"
+                  disabled={off}
                   value={part.style ?? 'LONG'}
-                  onChange={(e) => {
-                    setPart(i, { ...part, style: e.target.value as 'LONG' | 'SHORT' })
+                  onValueChange={(style) => {
+                    setPart(i, { ...part, style })
                   }}
-                >
-                  <option value="LONG">{intl.formatMessage(fmm.styleLong)}</option>
-                  <option value="SHORT">{intl.formatMessage(fmm.styleShort)}</option>
-                </Select>
+                  options={[
+                    { value: 'LONG', label: intl.formatMessage(fmm.styleLong) },
+                    { value: 'SHORT', label: intl.formatMessage(fmm.styleShort) },
+                  ]}
+                />
               ) : null}
               {part.kind === 'SEQUENCE' ? (
                 <label className="flex items-center gap-2 text-sm">
                   {intl.formatMessage(fmm.digits)}
                   <Input
                     inputMode="numeric"
-                    className="min-h-11 w-20"
+                    className="w-20"
                     value={String(part.digits ?? 3)}
                     onChange={(e) => {
                       setPart(i, { ...part, digits: Number.parseInt(e.target.value, 10) || 1 })
@@ -361,7 +378,6 @@ function Numbering({
             <Button
               key={kind}
               variant="outline"
-              className="min-h-11"
               aria-label={intl.formatMessage(fmmv.add, { name: intl.formatMessage(PART_LABELS[kind]) })}
               onClick={() => {
                 const part: ResolutionNumberPart =
@@ -384,42 +400,40 @@ function Numbering({
         </div>
       ) : null}
       <fieldset className="flex flex-col gap-1">
-        <legend className="text-sm font-medium">{intl.formatMessage(fmm.reset)}</legend>
-        {(
-          [
-            ['YEARLY', fmm.resetYearly],
-            ['FINANCIAL_YEAR', fmm.resetFinancial],
-            ['NEVER', fmm.resetNever],
-          ] as const
-        ).map(([reset, label]) => (
-          <Radio
-            key={reset}
-            name="resolution-reset"
-            checked={numbering.reset === reset}
-            label={intl.formatMessage(label)}
-            onChange={() => {
-              set({ reset })
-            }}
-          />
-        ))}
+        <legend id={`${id}-reset`} className="text-sm font-medium">
+          {intl.formatMessage(fmm.reset)}
+        </legend>
+        <Choices
+          labelledBy={`${id}-reset`}
+          disabled={off}
+          value={numbering.reset}
+          choices={[
+            { value: 'YEARLY', label: intl.formatMessage(fmm.resetYearly) },
+            { value: 'FINANCIAL_YEAR', label: intl.formatMessage(fmm.resetFinancial) },
+            { value: 'NEVER', label: intl.formatMessage(fmm.resetNever) },
+          ]}
+          onChange={(reset) => {
+            set({ reset })
+          }}
+        />
       </fieldset>
       {numbering.reset === 'FINANCIAL_YEAR' || parts.some((p) => p.kind === 'FINANCIAL_YEAR') ? (
         <Field label={intl.formatMessage(fmm.fyStart)} className="w-56">
           {(p) => (
-            <Select
+            <ComboboxSelect
               {...p}
-              className="min-h-11"
+              disabled={off}
               value={String(numbering.fyStartMonth)}
-              onChange={(e) => {
-                set({ fyStartMonth: Number(e.target.value) })
+              onValueChange={(next) => {
+                if (next !== null) set({ fyStartMonth: Number(next) })
               }}
-            >
-              {MONTHS.map((month) => (
-                <option key={month} value={month}>
-                  {intl.formatDate(new Date(Date.UTC(2026, month - 1, 1)), { month: 'long', timeZone: 'UTC' })}
-                </option>
-              ))}
-            </Select>
+              options={MONTHS.map((month) => ({
+                value: String(month),
+                label: intl.formatDate(new Date(Date.UTC(2026, month - 1, 1)), { month: 'long', timeZone: 'UTC' }),
+              }))}
+              searchLabel={intl.formatMessage(fmm.searchMonths)}
+              emptyText={intl.formatMessage(fmm.noMonths)}
+            />
           )}
         </Field>
       ) : null}
@@ -515,12 +529,7 @@ function Template({
             : intl.formatMessage(fmm.builtIn)}
         </span>
         {draft ? (
-          <Button
-            variant="outline"
-            className="min-h-11"
-            disabled={busy || problems.length > 0}
-            onClick={() => void showPreview()}
-          >
+          <Button variant="outline" disabled={busy || problems.length > 0} onClick={() => void showPreview()}>
             {intl.formatMessage(fmm.preview)}
           </Button>
         ) : null}
@@ -580,7 +589,7 @@ function Template({
         </div>
       ) : null}
       <details className="text-sm">
-        <summary className="flex min-h-11 cursor-pointer items-center font-medium">
+        <summary className="flex cursor-pointer items-center py-1 font-medium touch:min-h-11">
           {intl.formatMessage(fmm.tags)}
         </summary>
         <ul className="mt-2 grid gap-1 sm:grid-cols-2">

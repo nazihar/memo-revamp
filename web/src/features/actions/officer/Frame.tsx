@@ -2,20 +2,30 @@ import { useEffect, useId, useRef, type ReactNode, type SyntheticEvent } from 'r
 import { useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
+import { Label } from '@/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { cn } from '@/lib/utils'
 import { ao } from './messages'
+
+/**
+ * The controls a field's problem can move focus to: native fields and buttons (not the kit's hidden inputs beside its
+ * radios and checkboxes, which are `aria-hidden`), and the kit's radio that takes the Tab stop.
+ */
+const CONTROLS =
+  'input:not([type="hidden"]):not([aria-hidden="true"]), textarea, select, button, [role="radio"][tabindex="0"]'
 
 /** The control a field's problem moves focus to: the element marked `data-field`, or the first control inside it. */
 function controlOf(form: HTMLFormElement, field: string): HTMLElement | null {
   const marked = form.querySelector<HTMLElement>(`[data-field="${CSS.escape(field)}"]`)
   if (!marked) return null
   if (marked.matches('input, textarea, select')) return marked
-  return marked.querySelector<HTMLElement>('input:not([type="hidden"]), textarea, select, button')
+  return marked.querySelector<HTMLElement>(CONTROLS)
 }
 
 /**
- * An officer's dialog: the form, its refusal (role alert) and the buttons (44 px). A field with a problem takes focus,
- * which then reads its problem; [actions] replaces the one submit button when a form offers two ("Save as draft", "Save
- * and send").
+ * An officer's dialog: the form, its refusal (role alert) and the buttons (the dialog footer's size). A field with a
+ * problem takes focus, which then reads its problem; [actions] replaces the one submit button when a form offers two
+ * ("Save as draft", "Save and send"). [long] forms are a side sheet on desktop and a tall bottom sheet on phones.
  */
 export function OfficerFrame({
   title,
@@ -27,7 +37,7 @@ export function OfficerFrame({
   onClose,
   onSubmit,
   actions,
-  wide,
+  long,
   destructive,
   children,
 }: {
@@ -40,7 +50,7 @@ export function OfficerFrame({
   onClose: () => void
   onSubmit: (e: SyntheticEvent) => void
   actions?: (formId: string) => ReactNode
-  wide?: boolean
+  long?: boolean
   destructive?: boolean
   children: ReactNode
 }) {
@@ -59,22 +69,16 @@ export function OfficerFrame({
       }}
       title={title}
       description={description}
-      size={wide ? 'list' : 'form'}
+      {...(long ? { side: 'end' as const } : {})}
       footer={
         <>
-          <Button type="button" variant="outline" className="min-h-11" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={onClose}>
             {intl.formatMessage(ao.cancel)}
           </Button>
           {actions ? (
             actions(formId)
           ) : (
-            <Button
-              type="submit"
-              form={formId}
-              className="min-h-11"
-              variant={destructive ? 'destructive' : 'default'}
-              disabled={busy}
-            >
+            <Button type="submit" form={formId} variant={destructive ? 'destructive' : 'default'} disabled={busy}>
               {submit}
             </Button>
           )}
@@ -93,28 +97,64 @@ export function OfficerFrame({
   )
 }
 
-/** A radio choice with a 44 px target. */
-export function Choice({
-  name,
-  checked,
-  onSelect,
+/**
+ * A set of radio choices (the kit's RadioGroup, redesign E02 T6c) under a visible label that names the group:
+ * [before] sits between the label and the choices, [after] under them (a hint or a problem). The wrapper carries
+ * [field] (`data-field`), so a problem there moves focus to the chosen radio, or the first.
+ */
+export function ChoiceGroup<V extends string>({
+  label,
+  labelClassName,
+  field,
+  describedBy,
+  value,
+  onValueChange,
+  className,
+  before,
+  after,
   children,
 }: {
-  name: string
-  checked: boolean
-  onSelect: () => void
+  label: ReactNode
+  labelClassName?: string
+  field?: string
+  describedBy?: string
+  value: V | undefined
+  onValueChange: (value: V) => void
+  /** The choices' layout (a column by default). */
+  className?: string
+  before?: ReactNode
+  after?: ReactNode
   children: ReactNode
 }) {
+  const labelId = useId()
   return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3 has-[:checked]:border-primary">
-      <input
-        type="radio"
-        name={name}
-        className="size-5 shrink-0 accent-primary"
-        checked={checked}
-        onChange={onSelect}
-      />
+    <div data-field={field} className="flex flex-col gap-2">
+      <div id={labelId} className={labelClassName ?? 'mb-1 text-sm font-medium'}>
+        {label}
+      </div>
+      {before}
+      <RadioGroup
+        aria-labelledby={labelId}
+        aria-describedby={describedBy}
+        value={value ?? null}
+        onValueChange={(next) => {
+          onValueChange(String(next) as V)
+        }}
+        className={cn('flex flex-col gap-2', className)}
+      >
+        {children}
+      </RadioGroup>
+      {after}
+    </div>
+  )
+}
+
+/** One choice in a [ChoiceGroup]: a bordered box that is the radio's label. */
+export function Choice({ value, children }: { value: string; children: ReactNode }) {
+  return (
+    <Label className="cursor-pointer gap-3 rounded-md border px-3 py-2 font-normal has-[[data-checked]]:border-primary">
+      <RadioGroupItem value={value} />
       <span>{children}</span>
-    </label>
+    </Label>
   )
 }

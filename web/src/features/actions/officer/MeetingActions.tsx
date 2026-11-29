@@ -8,7 +8,7 @@ import { issueMeetingActions } from '@/api/generated/sdk.gen'
 import type { ActionResponse, ActionSummary, DecisionResponse, MeetingResponse } from '@/api/generated/types.gen'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { RagBadge } from '../RagBadge'
@@ -75,7 +75,7 @@ function ActionRow({
       {a.status === 'DRAFT' && onEdit ? (
         <Button
           variant="outline"
-          className="min-h-11"
+          size="room"
           aria-label={intl.formatMessage(ao.editNamed, { title: a.title })}
           onClick={() => {
             onEdit(a)
@@ -84,7 +84,7 @@ function ActionRow({
           {intl.formatMessage(ao.edit)}
         </Button>
       ) : (
-        <Button asChild variant="outline" className="min-h-11">
+        <Button asChild variant="outline" size="room">
           <Link
             to="/actions/$actionId"
             params={{ actionId: a.id }}
@@ -134,7 +134,8 @@ export function MakeActionButton({ index, onPress }: { index: number; onPress: (
   return (
     <Button
       variant="outline"
-      className="ms-2 min-h-11 align-middle"
+      size="room"
+      className="ms-2 align-middle"
       aria-label={intl.formatMessage(ao.makeActionNamed, { number: index + 1 })}
       onClick={onPress}
     >
@@ -226,7 +227,7 @@ export function ItemActions({
         <div>
           <Button
             variant="outline"
-            className="min-h-11"
+            size="room"
             onClick={() => {
               form.raise(from())
             }}
@@ -309,14 +310,14 @@ export function MeetingActions({ meeting: m }: { meeting: MeetingResponse }) {
       )}
       <div className="flex flex-wrap gap-2">
         {canSend ? (
-          <Button className="min-h-11" disabled={sending} onClick={() => void send()}>
+          <Button size="room" disabled={sending} onClick={() => void send()}>
             {intl.formatMessage(ao.sendDrafts, { count: drafts })}
           </Button>
         ) : null}
         {raising ? (
           <Button
             variant="outline"
-            className="min-h-11"
+            size="room"
             onClick={() => {
               form.raise({ kind: 'MEETING', meeting: m })
             }}
@@ -355,13 +356,12 @@ export function HeldDraftsLine({
   }, [drafts])
   if (!drafts) return null
   return (
-    <label htmlFor={id} className="mt-2 flex min-h-11 cursor-pointer items-center gap-3 text-base">
+    <label htmlFor={id} className="mt-2 flex cursor-pointer items-center gap-3 text-base">
       <Checkbox
         id={id}
-        className="size-5"
         checked={send}
-        onChange={(e) => {
-          onChange(e.target.checked, drafts)
+        onCheckedChange={(checked) => {
+          onChange(checked, drafts)
         }}
       />
       {intl.formatMessage(ao.heldSend, { count: drafts })}

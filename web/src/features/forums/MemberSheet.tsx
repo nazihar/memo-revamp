@@ -5,7 +5,12 @@ import { addForumMember, editForumMember } from '@/api/generated/sdk.gen'
 import type { ForumPolicyResponse, ForumResponse, MemberResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input, Select } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
+import { DatePicker } from '@/components/ui/date-picker'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { SimpleSelect } from '@/components/ui/select'
 import { useToast } from '@/components/ui/toast-context'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { useTerms } from '@/features/terms/terms'
@@ -189,23 +194,26 @@ export function MemberSheet({
     >
       {member ? null : (
         <>
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1 text-sm font-medium">{intl.formatMessage(fm.who)}</legend>
-            {(['PERSON', 'POSITION'] as const).map((k) => (
-              <label key={k} className="flex min-h-11 items-center gap-3 text-sm">
-                <input
-                  type="radio"
-                  name="member-kind"
-                  className="size-5 accent-primary"
-                  checked={kind === k}
-                  onChange={() => {
-                    setKind(k)
-                  }}
-                />
-                {intl.formatMessage(k === 'PERSON' ? fm.whoPerson : fm.whoPosition)}
-              </label>
-            ))}
-          </fieldset>
+          <div className="flex flex-col gap-2">
+            <p id="member-kind-label" className="mb-1 text-sm font-medium">
+              {intl.formatMessage(fm.who)}
+            </p>
+            <RadioGroup
+              aria-labelledby="member-kind-label"
+              value={kind}
+              onValueChange={(value) => {
+                setKind(value === 'POSITION' ? 'POSITION' : 'PERSON')
+              }}
+              className="gap-3"
+            >
+              {(['PERSON', 'POSITION'] as const).map((k) => (
+                <Label key={k} className="font-normal">
+                  <RadioGroupItem value={k} />
+                  {intl.formatMessage(k === 'PERSON' ? fm.whoPerson : fm.whoPosition)}
+                </Label>
+              ))}
+            </RadioGroup>
+          </div>
           {kind === 'PERSON' ? (
             <PickerField
               label={intl.formatMessage(fm.person)}
@@ -230,38 +238,31 @@ export function MemberSheet({
             error={errors.role}
           >
             {(p) => (
-              <Select
+              <SimpleSelect<Role>
                 {...p}
                 className="w-64"
                 value={role}
-                onChange={(e) => {
-                  const next = e.target.value as Role
+                onValueChange={(next) => {
                   setRole(next)
                   setVoting(votesByDefault(next))
                 }}
-              >
-                {roles.map((r) => (
-                  <option key={r} value={r}>
-                    {intl.formatMessage(fm[r])}
-                  </option>
-                ))}
-              </Select>
+                options={roles.map((r) => ({ value: r, label: intl.formatMessage(fm[r]) }))}
+              />
             )}
           </Field>
         </>
       )}
       <div className="flex flex-col gap-1.5">
-        <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
+        <Label>
           <Checkbox
-            className="size-5"
             aria-describedby="member-votes-hint"
             checked={voting}
-            onChange={(e) => {
-              setVoting(e.target.checked)
+            onCheckedChange={(checked) => {
+              setVoting(checked)
             }}
           />
           {intl.formatMessage(fm.votes)}
-        </label>
+        </Label>
         <p id="member-votes-hint" className="text-xs text-muted-foreground">
           {intl.formatMessage(fm.votesHint)}
         </p>
@@ -270,16 +271,15 @@ export function MemberSheet({
         <fieldset className="flex flex-col gap-1" aria-describedby="member-attributes-hint">
           <legend className="mb-1 text-sm font-medium">{intl.formatMessage(fm.attributes)}</legend>
           {typeAttributes.map((a) => (
-            <label key={a.key} className="flex min-h-11 items-center gap-3 text-sm">
+            <Label key={a.key} className="py-1 font-normal">
               <Checkbox
-                className="size-5"
                 checked={attributes.includes(a.key)}
-                onChange={(e) => {
-                  setAttributes(e.target.checked ? [...attributes, a.key] : attributes.filter((k) => k !== a.key))
+                onCheckedChange={(checked) => {
+                  setAttributes(checked ? [...attributes, a.key] : attributes.filter((k) => k !== a.key))
                 }}
               />
               {a.label}
-            </label>
+            </Label>
           ))}
           <p id="member-attributes-hint" className="text-xs text-muted-foreground">
             {intl.formatMessage(fm.attributesHint)}
@@ -299,17 +299,7 @@ export function MemberSheet({
       <div className="flex flex-wrap gap-4">
         {member ? null : (
           <Field label={intl.formatMessage(fm.from)} required error={errors.startsOn}>
-            {(p) => (
-              <Input
-                {...p}
-                type="date"
-                className="w-48"
-                value={startsOn}
-                onChange={(e) => {
-                  changeStart(e.target.value)
-                }}
-              />
-            )}
+            {(p) => <DatePicker {...p} value={startsOn} onChange={changeStart} />}
           </Field>
         )}
         <Field
@@ -322,14 +312,12 @@ export function MemberSheet({
           error={errors.termEndsOn}
         >
           {(p) => (
-            <Input
+            <DatePicker
               {...p}
-              type="date"
-              className="w-48"
               value={termEndsOn}
-              onChange={(e) => {
+              onChange={(next) => {
                 setEndTyped(true)
-                setTermEndsOn(e.target.value)
+                setTermEndsOn(next)
               }}
             />
           )}

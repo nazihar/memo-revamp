@@ -5,7 +5,7 @@ import { decideConsentSection } from '@/api/generated/sdk.gen'
 import type { DecisionResponse, MeetingResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/input'
 import { useToast } from '@/components/ui/toast-context'
 import { FormDialog } from '@/features/forums/FormDialog'
 import { instantOf, joinLocal } from '@/features/meetings/time'
@@ -131,7 +131,6 @@ export function ConsentDialog({
             <Input
               {...p}
               type="time"
-              className="min-h-11"
               value={time}
               onChange={(e) => {
                 setTime(e.target.value)

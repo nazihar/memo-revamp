@@ -156,7 +156,6 @@ function TimingFigure({ data }: { data: Detail }) {
           <div className="flex flex-wrap items-center gap-3">
             <Button
               variant={working ? 'default' : 'outline'}
-              className="min-h-11"
               aria-pressed={working}
               aria-describedby="timing-working-hint"
               onClick={() => {

@@ -417,7 +417,7 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
     expect(sent).toHaveLength(0)
 
     await user.type(text, 'Draft plan shared with Treasury Ops.')
-    const how = within(dialog).getByRole('group', { name: 'How is it going?' })
+    const how = within(dialog).getByRole('radiogroup', { name: 'How is it going?' })
     expect(
       within(how)
         .getAllByRole('radio')
@@ -765,7 +765,8 @@ describe('follow-up memos (Phase 4 E07 T11, flow AP)', () => {
     expect(within(dialog).getByText('Confidential (from the action)')).toBeInTheDocument()
 
     await user.click(within(dialog).getByRole('button', { name: 'Change' }))
-    await user.selectOptions(within(dialog).getByRole('combobox', { name: 'Level' }), 'Internal')
+    await user.click(within(dialog).getByRole('combobox', { name: 'Level' }))
+    await user.click(await screen.findByRole('option', { name: 'Internal' }))
     await user.click(within(dialog).getByRole('button', { name: 'Create the draft memo' }))
     expect(within(dialog).getByRole('combobox', { name: 'Level' })).toHaveAccessibleDescription(
       'This level is lower than the action’s. Tick the confirmation to use it.',

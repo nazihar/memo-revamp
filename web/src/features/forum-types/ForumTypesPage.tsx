@@ -17,12 +17,16 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { PERMISSION, holds, useMyAccess } from '@/features/access/access'
 import { useTerms } from '@/features/terms/terms'
 import { ft, ftt, ftv } from './messages'
 
 type Preset = ForumTypePresetResponse['key']
+/** The radio value of "A blank type" (no preset). */
+const BLANK = 'blank'
 
 /**
  * `/admin/committee-types` (flow J1, ADR-0056): every committee type with its code, published version, the version
@@ -222,26 +226,30 @@ function NewTypeDialog({ onClose }: { onClose: () => void }) {
             />
           )}
         </Field>
-        <fieldset className="flex flex-col gap-1" aria-describedby="start-from-hint">
-          <legend className="mb-1 text-sm font-medium">{intl.formatMessage(ft.startFrom)}</legend>
-          {choices.map((c) => (
-            <label key={c.value || 'blank'} className="flex min-h-10 items-center gap-3 text-sm">
-              <input
-                type="radio"
-                name="forum-type-preset"
-                className="size-5 accent-primary"
-                checked={preset === c.value}
-                onChange={() => {
-                  setPreset(c.value)
-                }}
-              />
-              {c.label}
-            </label>
-          ))}
+        <div className="flex flex-col gap-1">
+          <p id="start-from-label" className="mb-1 text-sm font-medium">
+            {intl.formatMessage(ft.startFrom)}
+          </p>
+          <RadioGroup
+            aria-labelledby="start-from-label"
+            aria-describedby="start-from-hint"
+            value={preset || BLANK}
+            onValueChange={(value) => {
+              setPreset(choices.find((c) => c.value !== '' && c.value === value)?.value ?? '')
+            }}
+            className="gap-3 py-1"
+          >
+            {choices.map((c) => (
+              <Label key={c.value || BLANK} className="font-normal">
+                <RadioGroupItem value={c.value || BLANK} />
+                {c.label}
+              </Label>
+            ))}
+          </RadioGroup>
           <p id="start-from-hint" className="text-xs text-muted-foreground">
             {intl.formatMessage(ft.startFromHint)}
           </p>
-        </fieldset>
+        </div>
       </div>
     </Dialog>
   )

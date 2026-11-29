@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
+import { chooseOption } from '../choose'
 import { assertNoA11yViolations, expect, test } from '../fixtures'
 import { pdf } from '../legacy'
 import { committeeId, dayFromNow, MeetingApi, type Draft } from '../meetings'
@@ -45,13 +46,6 @@ async function smallTargets(page: Page): Promise<string[]> {
     }
   }
   return small
-}
-
-/** The visible text of the option of [select] containing [text] (agenda numbers come from the server). */
-async function optionLabel(select: Locator, text: string): Promise<string> {
-  const label = await select.locator('option', { hasText: text }).first().textContent()
-  if (!label) throw new Error(`no option ${text}`)
-  return label.trim()
 }
 
 async function toArabic(page: Page) {
@@ -196,10 +190,8 @@ test.describe('declarations of interest', () => {
     await expect(loanBlock).toContainText('“My brother-in-law is a director of Delta Textiles.”')
     await officers.getByRole('button', { name: 'Record a declaration…' }).press('Enter')
     const record = secretary.getByRole('dialog', { name: 'Record a declaration of interest' })
-    const member = record.getByRole('combobox', { name: 'Member' })
-    await member.selectOption({ label: await optionLabel(member, 'Demo Head of Credit') })
-    const itemSelect = record.getByRole('combobox', { name: 'Item' })
-    await itemSelect.selectOption({ label: await optionLabel(itemSelect, LIMITS) })
+    await chooseOption(record.getByRole('combobox', { name: 'Member' }), { containing: 'Demo Head of Credit' })
+    await chooseOption(record.getByRole('combobox', { name: 'Item' }), { containing: LIMITS })
     await record.getByRole('textbox', { name: 'Their interest' }).fill('Holds shares in a bank in the limit review.')
     await record.getByRole('radio', { name: 'By email' }).press('Space')
     await record.getByRole('textbox', { name: /^Note/ }).fill(`email of ${day}`)

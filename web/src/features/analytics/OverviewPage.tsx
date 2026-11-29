@@ -7,8 +7,8 @@ import type { CommitteeSummaryResponse } from '@/api/generated/types.gen'
 import { PageHeader } from '@/components/page/PageHeader'
 import { EmptyState } from '@/components/page/States'
 import { TableScroll } from '@/components/page/TableScroll'
+import { ComboboxSelect } from '@/components/ui/combobox'
 import { Field } from '@/components/ui/field'
-import { Select } from '@/components/ui/form-controls'
 import { Figure } from '@/features/dashboard/Figure'
 import { useTerms, type TermValues } from '@/features/terms/terms'
 import { periodOf, type OverviewSearch, type PeriodSearch } from './analytics-params'
@@ -47,21 +47,20 @@ export function OverviewPage({ search }: { search: OverviewSearch }) {
         {summary.data && summary.data.committees.length > 1 ? (
           <Field label={intl.formatMessage(amt.committee, terms)} className="min-w-60">
             {(p) => (
-              <Select
+              // The organisation's committees, a growing list: a Combobox (redesign E02 design §5).
+              <ComboboxSelect
                 {...p}
-                className="min-h-11"
                 value={search.committee ?? ''}
-                onChange={(e) => {
-                  go({ ...periodOf(search), ...(e.target.value ? { committee: e.target.value } : {}) })
+                onValueChange={(next) => {
+                  go({ ...periodOf(search), ...(next ? { committee: next } : {}) })
                 }}
-              >
-                <option value="">{intl.formatMessage(amt.allCommittees, terms)}</option>
-                {summary.data.committees.map((c) => (
-                  <option key={c.forumId} value={c.forumId}>
-                    {c.name}
-                  </option>
-                ))}
-              </Select>
+                options={[
+                  { value: '', label: intl.formatMessage(amt.allCommittees, terms) },
+                  ...summary.data.committees.map((c) => ({ value: c.forumId, label: c.name })),
+                ]}
+                searchLabel={intl.formatMessage(amt.searchCommittees, terms)}
+                emptyText={intl.formatMessage(amt.noCommittees, terms)}
+              />
             )}
           </Field>
         ) : null}

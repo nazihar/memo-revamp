@@ -11,12 +11,14 @@ import type { ActionResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Input, Textarea } from '@/components/ui/form-controls'
+import { DatePicker } from '@/components/ui/date-picker'
+import { Textarea } from '@/components/ui/textarea'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { EvidenceFiles, type Attached } from './Evidence'
 import { am } from './messages'
 import { DoneSummary } from './officer/DoneSummary'
+import { Choice, ChoiceGroup } from './officer/Frame'
 import { ao } from './officer/messages'
 import { actionRefusal, fieldProblems, staleRefusal } from './problems'
 import { confidenceWord, day, type Confidence } from './words'
@@ -127,7 +129,14 @@ function Frame({
   const form = useRef<HTMLFormElement>(null)
   const first = Object.keys(errors)[0]
   useEffect(() => {
-    if (first) form.current?.querySelector<HTMLElement>(`[name="${CSS.escape(first)}"]`)?.focus()
+    // A field is found by its name, or (a date picker or a set of radios, which have none) by the data-field around it.
+    const name = first ? CSS.escape(first) : undefined
+    if (name)
+      form.current
+        ?.querySelector<HTMLElement>(
+          `[name="${name}"]:not([aria-hidden="true"]), [data-field="${name}"] input:not([aria-hidden="true"]), [data-field="${name}"] [role="radio"][tabindex="0"]`,
+        )
+        ?.focus()
   }, [first, errors])
   return (
     <Dialog
@@ -139,10 +148,10 @@ function Frame({
       description={description}
       footer={
         <>
-          <Button type="button" variant="outline" className="min-h-11" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={onClose}>
             {intl.formatMessage(am.cancel)}
           </Button>
-          <Button type="submit" form={formId} className="min-h-11" disabled={busy}>
+          <Button type="submit" form={formId} disabled={busy}>
             {submit}
           </Button>
         </>
@@ -157,26 +166,6 @@ function Frame({
         ) : null}
       </form>
     </Dialog>
-  )
-}
-
-/** A radio choice with a 44 px target. */
-function Choice({
-  name,
-  checked,
-  onSelect,
-  children,
-}: {
-  name: string
-  checked: boolean
-  onSelect: () => void
-  children: ReactNode
-}) {
-  return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3 has-[:checked]:border-primary">
-      <input type="radio" name={name} className="size-5 accent-primary" checked={checked} onChange={onSelect} />
-      <span>{children}</span>
-    </label>
   )
 }
 
@@ -232,25 +221,29 @@ function UpdateDialog({ action, onClose, onDone, onStale }: DialogProps) {
         )}
       </Field>
       {action.can.confidence ? (
-        <fieldset className="flex flex-col gap-2" aria-describedby="action-confidence-hint">
-          <legend className="mb-1 text-sm font-medium">{s.intl.formatMessage(am.updateHow)}</legend>
+        <ChoiceGroup
+          label={s.intl.formatMessage(am.updateHow)}
+          field="confidence"
+          describedBy="action-confidence-hint"
+          value={confidence}
+          onValueChange={setConfidence}
+          after={
+            <>
+              <p id="action-confidence-hint" className="text-xs text-muted-foreground">
+                {s.intl.formatMessage(am.updateHowHint)}
+              </p>
+              {s.errors.confidence ? (
+                <p className="text-xs font-medium text-destructive">{s.errors.confidence}</p>
+              ) : null}
+            </>
+          }
+        >
           {CONFIDENCES.map((c) => (
-            <Choice
-              key={c}
-              name="confidence"
-              checked={confidence === c}
-              onSelect={() => {
-                setConfidence(c)
-              }}
-            >
+            <Choice key={c} value={c}>
               {confidenceWord(s.intl, c)}
             </Choice>
           ))}
-          <p id="action-confidence-hint" className="text-xs text-muted-foreground">
-            {s.intl.formatMessage(am.updateHowHint)}
-          </p>
-          {s.errors.confidence ? <p className="text-xs font-medium text-destructive">{s.errors.confidence}</p> : null}
-        </fieldset>
+        </ChoiceGroup>
       ) : null}
       <EvidenceFiles
         actionId={action.id}
@@ -312,16 +305,9 @@ function DueDialog({ action, onClose, onDone, onStale, direct }: DialogProps & {
     >
       <Field label={s.intl.formatMessage(am.dueNew)} required error={s.errors.newDate}>
         {(p) => (
-          <Input
-            {...p}
-            name="newDate"
-            type="date"
-            className="w-fit text-base"
-            value={newDate}
-            onChange={(e) => {
-              setNewDate(e.target.value)
-            }}
-          />
+          <div data-field="newDate">
+            <DatePicker {...p} className="w-fit" value={newDate} onChange={setNewDate} />
+          </div>
         )}
       </Field>
       <Field label={s.intl.formatMessage(am.dueWhy)} required error={s.errors.reason}>
@@ -443,27 +429,10 @@ function VerifyDialog({ action, onClose, onDone, onStale }: DialogProps) {
       onSubmit={submit}
     >
       <DoneSummary action={action} />
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">{s.intl.formatMessage(am.verifyChoice)}</legend>
-        <Choice
-          name="decision"
-          checked={decision === 'CLOSE'}
-          onSelect={() => {
-            setDecision('CLOSE')
-          }}
-        >
-          {s.intl.formatMessage(am.verifyClose)}
-        </Choice>
-        <Choice
-          name="decision"
-          checked={decision === 'SEND_BACK'}
-          onSelect={() => {
-            setDecision('SEND_BACK')
-          }}
-        >
-          {s.intl.formatMessage(am.verifySendBack)}
-        </Choice>
-      </fieldset>
+      <ChoiceGroup label={s.intl.formatMessage(am.verifyChoice)} value={decision} onValueChange={setDecision}>
+        <Choice value="CLOSE">{s.intl.formatMessage(am.verifyClose)}</Choice>
+        <Choice value="SEND_BACK">{s.intl.formatMessage(am.verifySendBack)}</Choice>
+      </ChoiceGroup>
       <Field
         label={s.intl.formatMessage(am.verifyRemark)}
         hint={s.intl.formatMessage(am.verifyRemarkHint)}

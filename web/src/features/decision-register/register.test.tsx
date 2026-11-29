@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router'
-import userEvent from '@testing-library/user-event'
+import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type {
@@ -31,6 +31,12 @@ import { parseRegisterSearch, searchBody } from './register-params'
 const API = `${API_ORIGIN}/api/v1`
 const BRC = '01900000-0000-7000-8000-00000000b0c1'
 const MCC = '01900000-0000-7000-8000-00000000b0c2'
+
+/** Chooses [option] in the Select or Combobox named [name] (redesign E02 T3): its trigger, then the option. */
+async function choose(user: UserEvent, name: string, option: string) {
+  await user.click(screen.getByRole('combobox', { name }))
+  await user.click(await screen.findByRole('option', { name: option }))
+}
 
 const scope: RegisterScopeView = {
   committees: [
@@ -311,16 +317,16 @@ describe('the decision register (Phase 4 E08 T6, flow AS)', () => {
     const { router } = renderRoute('/decisions')
     await count('Showing 3 decisions')
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Committee' }), 'Board Risk Committee')
+    await choose(user, 'Committee', 'Board Risk Committee')
     await user.type(screen.getByLabelText('From'), '2026-01-01')
     await user.type(screen.getByLabelText('To'), '2026-12-31')
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Outcome' }), 'Approved with conditions')
+    await choose(user, 'Outcome', 'Approved with conditions')
     await user.click(screen.getByRole('checkbox', { name: 'Resolutions only' }))
     await user.click(screen.getByRole('button', { name: 'More filters' }))
     expect(screen.getByRole('button', { name: 'More filters' })).toHaveAttribute('aria-expanded', 'true')
     await user.click(screen.getByRole('checkbox', { name: 'With dissent' }))
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Memo type' }), 'Credit proposal')
-    await user.selectOptions(screen.getByRole('combobox', { name: 'State' }), 'Minutes approved')
+    await choose(user, 'Memo type', 'Credit proposal')
+    await choose(user, 'State', 'Minutes approved')
     // Nothing is searched until Search.
     expect(bodies).toHaveLength(1)
     await user.click(screen.getByRole('button', { name: 'Search' }))
@@ -365,9 +371,9 @@ describe('the decision register (Phase 4 E08 T6, flow AS)', () => {
       ),
     ).toBeInTheDocument()
     // Number order is offered once one committee is chosen.
-    expect(
-      within(screen.getByRole('combobox', { name: 'Order' })).getByRole('option', { name: 'Number order' }),
-    ).toBeInTheDocument()
+    await user.click(screen.getByRole('combobox', { name: 'Order' }))
+    expect(await screen.findByRole('option', { name: 'Number order' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
 
     await user.click(within(chips).getByRole('button', { name: 'Remove filter Outcome: Approved with conditions' }))
     await count('Showing 3 decisions')
@@ -435,7 +441,7 @@ describe('the decision register (Phase 4 E08 T6, flow AS)', () => {
     // The restricted line is found by its number.
     expect(within(await results()).getByRole('article')).toHaveTextContent('Resolution BRC/2026/014')
     // With words, the order may be the best match.
-    expect(screen.getByRole('combobox', { name: 'Order' })).toHaveValue('relevance')
+    expect(screen.getByRole('combobox', { name: 'Order' })).toHaveTextContent('Best match')
 
     await user.click(screen.getByRole('button', { name: 'Check the numbers' }))
     expect(
@@ -520,7 +526,7 @@ describe('the decision register (Phase 4 E08 T6, flow AS)', () => {
 
     next = problem(422, [{ field: 'forumIds', code: 'FORUM_OUT_OF_SCOPE' }])
     await user.clear(screen.getByRole('searchbox', { name: /Words/ }))
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Committee' }), 'Management Credit Committee')
+    await choose(user, 'Committee', 'Management Credit Committee')
     await user.click(screen.getByRole('button', { name: 'Search' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'This committee is not in your register. Choose one from the list, or reset the filters.',

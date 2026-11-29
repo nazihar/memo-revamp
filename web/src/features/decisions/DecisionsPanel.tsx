@@ -199,7 +199,7 @@ function ItemList({
               type="button"
               aria-current={i.id === current ? 'true' : undefined}
               className={cn(
-                'flex min-h-11 w-full items-start gap-2 rounded-md border px-3 py-2 text-start text-base',
+                'flex w-full items-start gap-2 rounded-md border px-3 py-2.5 text-start text-base',
                 i.id === current ? 'border-primary bg-primary/5' : 'hover:bg-accent',
               )}
               onClick={() => {
@@ -350,7 +350,7 @@ function ItemPanel({
               ) : null}
               <Button
                 variant="outline"
-                className="min-h-11 text-base"
+                size="room"
                 aria-expanded={history}
                 onClick={() => {
                   setHistory(!history)

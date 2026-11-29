@@ -19,7 +19,7 @@ import type {
 import { isProblem } from '@/api/http'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
-import { Select } from '@/components/ui/form-controls'
+import { ComboboxSelect } from '@/components/ui/combobox'
 import { useToast } from '@/components/ui/toast-context'
 import { FormDialog } from '@/features/forums/FormDialog'
 import { DecisionsProvider } from '@/features/decisions/MemberDecisions'
@@ -224,7 +224,8 @@ export function MeetingAgenda({ meetingId, relation }: { meetingId: string; rela
             {revision != null ? (
               <Button
                 variant="outline"
-                className="min-h-11 print:hidden"
+                size="room"
+                className="print:hidden"
                 onClick={() => {
                   window.print()
                 }}
@@ -283,7 +284,7 @@ export function MeetingAgenda({ meetingId, relation }: { meetingId: string; rela
                       </span>
                       <Button
                         variant="outline"
-                        className="min-h-11"
+                        size="room"
                         onClick={() => {
                           setShowChanges(true)
                         }}
@@ -298,7 +299,7 @@ export function MeetingAgenda({ meetingId, relation }: { meetingId: string; rela
                   <p>{intl.formatMessage(pmv.readingEarlier, { number: revision, date: published ?? '' })}</p>
                   <Button
                     variant="outline"
-                    className="min-h-11"
+                    size="room"
                     onClick={() => {
                       void navigate({ search: keepTab(search), replace: true })
                     }}
@@ -386,26 +387,27 @@ function RevisionPicker({
       <label htmlFor={id} className="text-lg font-medium">
         {intl.formatMessage(pm.revision)}
       </label>
-      <Select
+      {/* The agenda's published revisions, a list that grows: a Combobox (redesign E02 T6c). */}
+      <ComboboxSelect
         id={id}
-        className="min-h-11 w-auto max-w-full text-base"
-        value={value}
-        onChange={(e) => {
-          onChange(Number(e.target.value))
+        className="w-auto max-w-full text-base"
+        value={String(value)}
+        onValueChange={(next) => {
+          if (next !== null) onChange(Number(next))
         }}
-      >
-        {listed.map((r) => {
+        options={listed.map((r) => {
           const date = r.publishedAt ? intl.formatDate(r.publishedAt, longDate) : ''
-          return (
-            <option key={r.number} value={r.number}>
-              {intl.formatMessage(r.number === latest ? pmv.revisionLatest : pmv.revisionOption, {
-                number: r.number,
-                date,
-              })}
-            </option>
-          )
+          return {
+            value: String(r.number),
+            label: intl.formatMessage(r.number === latest ? pmv.revisionLatest : pmv.revisionOption, {
+              number: r.number,
+              date,
+            }),
+          }
         })}
-      </Select>
+        searchLabel={intl.formatMessage(pm.searchRevisions)}
+        emptyText={intl.formatMessage(pm.noRevisions)}
+      />
     </div>
   )
 }

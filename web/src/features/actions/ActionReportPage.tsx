@@ -12,7 +12,7 @@ import type {
 import type { Problem } from '@/api/http'
 import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
-import { Select } from '@/components/ui/form-controls'
+import { ComboboxSelect } from '@/components/ui/combobox'
 import { statusLabels } from '@/features/memo/memo-messages'
 import { useTerms } from '@/features/terms/terms'
 import { am } from './messages'
@@ -76,7 +76,7 @@ export function ActionReportPage({
               ? intl.formatMessage(am.reportOf, { committee: r.committee, meeting: r.meetingLabel })
               : intl.formatMessage(am.reportOfCommittee, { committee: r.committee })}
           </h1>
-          <Button asChild variant="outline" className="min-h-11 text-base print:hidden">
+          <Button asChild variant="outline" className="print:hidden">
             <a href={pdf} target="_blank" rel="noopener" aria-describedby="report-print-hint">
               <Printer aria-hidden="true" />
               {intl.formatMessage(am.reportPrint)}
@@ -104,23 +104,25 @@ export function ActionReportPage({
             <label htmlFor={revisionId} className="font-medium">
               {intl.formatMessage(am.reportRevision)}
             </label>
-            <Select
+            {/* The agenda's revisions, a growing list: a Combobox (redesign E02 T6c, design §5). */}
+            <ComboboxSelect
               id={revisionId}
               className="w-auto"
               value={String(r.revision)}
-              onChange={(e) => {
-                const n = Number(e.target.value)
+              onValueChange={(next) => {
+                if (next === null) return
+                const n = Number(next)
                 onRevision(n === latest ? undefined : n)
               }}
-            >
-              {[...r.revisions]
+              options={[...r.revisions]
                 .sort((x, y) => y - x)
-                .map((n) => (
-                  <option key={n} value={n}>
-                    {intl.formatMessage(n === latest ? am.reportRevisionLatest : am.reportRevisionN, { n })}
-                  </option>
-                ))}
-            </Select>
+                .map((n) => ({
+                  value: String(n),
+                  label: intl.formatMessage(n === latest ? am.reportRevisionLatest : am.reportRevisionN, { n }),
+                }))}
+              searchLabel={intl.formatMessage(am.reportRevisionSearch)}
+              emptyText={intl.formatMessage(am.reportRevisionNone)}
+            />
           </div>
         ) : null}
       </header>
@@ -142,7 +144,7 @@ export function ActionReportPage({
         <Link
           to="/meetings/$meetingId"
           params={{ meetingId }}
-          className="inline-flex min-h-11 items-center text-primary underline underline-offset-4"
+          className="inline-flex items-center text-primary underline underline-offset-4"
         >
           {intl.formatMessage(am.reportBack)}
         </Link>
@@ -275,7 +277,7 @@ function RowMemos({ memos }: { memos: ReportMemoResponse[] }) {
               <Link
                 to="/memos/$memoId"
                 params={{ memoId: m.memoId }}
-                className="inline-flex min-h-11 items-center underline underline-offset-4"
+                className="inline-flex items-center underline underline-offset-4"
               >
                 {words}
               </Link>

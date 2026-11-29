@@ -1,9 +1,16 @@
 import { useQuery } from '@tanstack/react-query'
+import { useId } from 'react'
 import { useIntl } from 'react-intl'
 import { listClassificationLevelsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { MeetingResponse } from '@/api/generated/types.gen'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input, Select, Textarea } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { DatePicker } from '@/components/ui/date-picker'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Textarea } from '@/components/ui/textarea'
 import { useTerms } from '@/features/terms/terms'
 import { mm, mmt, mmv } from './messages'
 import { timesBody, type PlaceValue, type TimesValue } from './form'
@@ -35,13 +42,12 @@ export function TimesFields({
       <div className="flex flex-wrap gap-4">
         <Field label={intl.formatMessage(mm.date)} required error={errors.date}>
           {(p) => (
-            <Input
+            <DatePicker
               {...p}
-              type="date"
               className="w-44"
               value={value.date}
-              onChange={(e) => {
-                set({ date: e.target.value })
+              onChange={(date) => {
+                set({ date })
               }}
             />
           )}
@@ -73,26 +79,24 @@ export function TimesFields({
           )}
         </Field>
       </div>
-      <label className="flex min-h-11 items-center gap-3 text-sm">
+      <Label className="font-normal">
         <Checkbox
-          className="size-5"
           checked={value.otherDay}
-          onChange={(e) => {
-            set({ otherDay: e.target.checked, endDate: e.target.checked ? value.endDate || value.date : '' })
+          onCheckedChange={(checked) => {
+            set({ otherDay: checked, endDate: checked ? value.endDate || value.date : '' })
           }}
         />
         {intl.formatMessage(mm.otherDay)}
-      </label>
+      </Label>
       {value.otherDay ? (
         <Field label={intl.formatMessage(mm.endDate)} required error={errors.endDate ?? errors.endsAt}>
           {(p) => (
-            <Input
+            <DatePicker
               {...p}
-              type="date"
               className="w-44"
               value={value.endDate}
-              onChange={(e) => {
-                set({ endDate: e.target.value })
+              onChange={(endDate) => {
+                set({ endDate })
               }}
             />
           )}
@@ -134,30 +138,32 @@ export function PlaceFields({
   errors: Record<string, string>
 }) {
   const intl = useIntl()
+  const legendId = useId()
   const set = (patch: Partial<PlaceValue>) => {
     onChange({ ...value, ...patch })
   }
   return (
     <>
-      <fieldset className="flex flex-col gap-1">
-        <legend className="mb-1 text-sm font-medium">{intl.formatMessage(mm.howLegend)}</legend>
-        <div className="flex flex-wrap gap-x-6">
+      <div className="flex flex-col gap-2">
+        <p id={legendId} className="text-sm font-medium">
+          {intl.formatMessage(mm.howLegend)}
+        </p>
+        <RadioGroup
+          aria-labelledby={legendId}
+          value={value.mode}
+          onValueChange={(next) => {
+            set({ mode: String(next) as PlaceValue['mode'] })
+          }}
+          className="flex flex-wrap gap-x-6 gap-y-3"
+        >
           {MODES.map((mode) => (
-            <label key={mode} className="flex min-h-11 items-center gap-3 text-sm">
-              <input
-                type="radio"
-                name="meeting-mode"
-                className="size-5 accent-primary"
-                checked={value.mode === mode}
-                onChange={() => {
-                  set({ mode })
-                }}
-              />
+            <Label key={mode} className="font-normal">
+              <RadioGroupItem value={mode} />
               {intl.formatMessage(mode === 'HYBRID' ? mm.hybridChoice : mm[mode])}
-            </label>
+            </Label>
           ))}
-        </div>
-      </fieldset>
+        </RadioGroup>
+      </div>
       {value.mode !== 'ONLINE' ? (
         <Field
           label={intl.formatMessage(mm.location)}
@@ -233,26 +239,28 @@ export function KindField({
   onChange: (kind: MeetingResponse['kind']) => void
 }) {
   const intl = useIntl()
+  const legendId = useId()
   return (
-    <fieldset className="flex flex-col gap-1">
-      <legend className="mb-1 text-sm font-medium">{intl.formatMessage(mm.kindLegend)}</legend>
-      <div className="flex flex-wrap gap-x-6">
+    <div className="flex flex-col gap-2">
+      <p id={legendId} className="text-sm font-medium">
+        {intl.formatMessage(mm.kindLegend)}
+      </p>
+      <RadioGroup
+        aria-labelledby={legendId}
+        value={value}
+        onValueChange={(next) => {
+          onChange(String(next) as MeetingResponse['kind'])
+        }}
+        className="flex flex-wrap gap-x-6 gap-y-3"
+      >
         {(['ORDINARY', 'SPECIAL'] as const).map((kind) => (
-          <label key={kind} className="flex min-h-11 items-center gap-3 text-sm">
-            <input
-              type="radio"
-              name="meeting-kind"
-              className="size-5 accent-primary"
-              checked={value === kind}
-              onChange={() => {
-                onChange(kind)
-              }}
-            />
+          <Label key={kind} className="font-normal">
+            <RadioGroupItem value={kind} />
             {intl.formatMessage(mm[kind])}
-          </label>
+          </Label>
         ))}
-      </div>
-    </fieldset>
+      </RadioGroup>
+    </div>
   )
 }
 
@@ -319,30 +327,33 @@ export function ClassificationField({
       error={error}
     >
       {(p) => (
-        <Select
+        // The organisation's own levels: a Combobox (redesign E02 T3, design §5).
+        <ComboboxSelect
           {...p}
           className="w-72"
           value={value}
-          onChange={(e) => {
-            onChange(e.target.value)
+          onValueChange={(next) => {
+            onChange(next ?? '')
           }}
-        >
-          {withDefault ? (
-            <option value="">
-              {floor
-                ? intl.formatMessage(mmv.withDetail, {
-                    label: intl.formatMessage(mmt.committeeLevel, terms),
-                    detail: floor.name,
-                  })
-                : intl.formatMessage(mmt.committeeLevel, terms)}
-            </option>
-          ) : null}
-          {choices.map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.name}
-            </option>
-          ))}
-        </Select>
+          options={[
+            ...(withDefault
+              ? [
+                  {
+                    value: '',
+                    label: floor
+                      ? intl.formatMessage(mmv.withDetail, {
+                          label: intl.formatMessage(mmt.committeeLevel, terms),
+                          detail: floor.name,
+                        })
+                      : intl.formatMessage(mmt.committeeLevel, terms),
+                  },
+                ]
+              : []),
+            ...choices.map((l) => ({ value: l.id, label: l.name })),
+          ]}
+          searchLabel={intl.formatMessage(mm.searchClassifications)}
+          emptyText={intl.formatMessage(mm.noClassifications)}
+        />
       )}
     </Field>
   )

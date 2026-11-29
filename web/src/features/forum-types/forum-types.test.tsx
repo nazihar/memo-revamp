@@ -342,9 +342,9 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
     expect(deadline).toHaveAccessibleDescription(/From 0 \(the day of the meeting\) to 30/)
     await user.clear(deadline)
     await user.type(deadline, '3')
-    const late = within(papers).getByRole('combobox', { name: /Late papers/ })
-    expect(late).toHaveDisplayValue('Allowed only if the chair agrees')
-    await user.selectOptions(late, 'Held for the next meeting')
+    const late = within(papers).getByRole('radiogroup', { name: /Late papers/ })
+    expect(within(late).getByRole('radio', { name: 'Allowed only if the chair agrees' })).toBeChecked()
+    await user.click(within(late).getByRole('radio', { name: 'Held for the next meeting' }))
     const triage = within(papers).getByRole('spinbutton', { name: /Remind the secretaries after/ })
     await user.clear(triage)
     await user.type(triage, '7')
@@ -434,9 +434,10 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
     await user.click(await screen.findByRole('tab', { name: 'Meetings' }, { timeout: 5000 }))
     const neutral = screen.getByRole('radio', { name: 'A neutral title' })
     expect(neutral).toBeChecked()
-    expect(neutral).toBeDisabled()
+    // The kit's radios are not form elements: they say they are disabled (and refuse a click).
+    expect(neutral).toHaveAttribute('aria-disabled', 'true')
     expect(screen.getByRole('textbox', { name: /Neutral title/ })).toHaveValue('Board committee meeting')
-    expect(screen.getByRole('radio', { name: 'Never allowed' })).toBeDisabled()
+    expect(screen.getByRole('radio', { name: 'Never allowed' })).toHaveAttribute('aria-disabled', 'true')
 
     await user.click(screen.getByRole('tab', { name: 'Quorum' }))
     expect(

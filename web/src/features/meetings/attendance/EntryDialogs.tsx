@@ -1,8 +1,13 @@
-import { useRef, useState, type Ref } from 'react'
+import { useId, useRef, useState, type Ref } from 'react'
 import { useIntl } from 'react-intl'
 import type { MeetingResponse } from '@/api/generated/types.gen'
+import { Checkbox } from '@/components/ui/checkbox'
+import { ComboboxSelect } from '@/components/ui/combobox'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input, Select, Textarea } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Textarea } from '@/components/ui/textarea'
 import { FormDialog } from '@/features/forums/FormDialog'
 import { instantOf, joinLocal, splitLocal } from '@/features/meetings/time'
 import { am, amv } from './messages'
@@ -125,7 +130,7 @@ function EntryFields({
                 {...p}
                 ref={timeRef}
                 type="time"
-                className="min-h-11 w-40"
+                className="w-40"
                 value={draft.time}
                 onChange={(e) => {
                   set({ time: e.target.value })
@@ -136,21 +141,20 @@ function EntryFields({
           {items.length ? (
             <Field label={intl.formatMessage(am.entryItem)}>
               {(p) => (
-                <Select
+                // The agenda's items, a list that can be long: a Combobox (redesign E02 T6c). None chosen is the item
+                // in progress at that time (the server's default), shown as the placeholder; Clear goes back to it.
+                <ComboboxSelect
                   {...p}
-                  className="min-h-11"
-                  value={draft.itemId}
-                  onChange={(e) => {
-                    set({ itemId: e.target.value })
+                  value={draft.itemId === '' ? null : draft.itemId}
+                  onValueChange={(next) => {
+                    set({ itemId: next ?? '' })
                   }}
-                >
-                  <option value="">{intl.formatMessage(am.entryItemThen)}</option>
-                  {items.map((i) => (
-                    <option key={i.id} value={i.id}>
-                      {itemTitle(intl, i)}
-                    </option>
-                  ))}
-                </Select>
+                  options={items.map((i) => ({ value: i.id, label: itemTitle(intl, i) }))}
+                  placeholder={intl.formatMessage(am.entryItemThen)}
+                  searchLabel={intl.formatMessage(am.searchItems)}
+                  emptyText={intl.formatMessage(am.noItemsFound)}
+                  clearable
+                />
               )}
             </Field>
           ) : null}
@@ -351,21 +355,19 @@ export function CorrectDialog({
     >
       <Field label={intl.formatMessage(am.correctEntry)}>
         {(p) => (
-          <Select
+          // The person's entries, a list that grows through the meeting: a Combobox (redesign E02 T6c).
+          <ComboboxSelect
             {...p}
-            className="min-h-11"
-            value={eventId}
-            onChange={(e) => {
-              setEventId(e.target.value)
-              setDraft(draftOf(events.find((x) => x.id === e.target.value)))
+            value={eventId === '' ? null : eventId}
+            onValueChange={(next) => {
+              if (next === null) return
+              setEventId(next)
+              setDraft(draftOf(events.find((x) => x.id === next)))
             }}
-          >
-            {events.map((e) => (
-              <option key={e.id} value={e.id}>
-                {eventWords(intl, e, ctx)}
-              </option>
-            ))}
-          </Select>
+            options={events.map((e) => ({ value: e.id, label: eventWords(intl, e, ctx) }))}
+            searchLabel={intl.formatMessage(am.searchEntries)}
+            emptyText={intl.formatMessage(am.noEntries)}
+          />
         )}
       </Field>
       <Field
@@ -388,16 +390,15 @@ export function CorrectDialog({
           />
         )}
       </Field>
-      <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base">
+      <Label className="cursor-pointer gap-3 text-base font-normal">
         <Checkbox
-          className="size-5"
           checked={again}
-          onChange={(e) => {
-            setAgain(e.target.checked)
+          onCheckedChange={(checked) => {
+            setAgain(checked)
           }}
         />
         {intl.formatMessage(am.correctAgain)}
-      </label>
+      </Label>
       {again ? (
         <EntryFields
           meeting={m}
@@ -413,7 +414,7 @@ export function CorrectDialog({
   )
 }
 
-/** A radio group with a legend, 44 px per choice. */
+/** A radio group with a legend (the kit's RadioGroup: one Tab stop, arrows move between the choices). */
 function Choice<T extends string>({
   legend,
   name,
@@ -427,26 +428,29 @@ function Choice<T extends string>({
   value: T | undefined
   onChange: (value: T) => void
 }) {
+  const legendId = useId()
   return (
-    <fieldset className="flex flex-col gap-1">
-      <legend className="mb-1 text-sm font-medium">{legend}</legend>
-      <div className="flex flex-wrap gap-x-4">
-        {options.map((o) => (
-          <label key={o.value} className="flex min-h-11 cursor-pointer items-center gap-2 text-base">
-            <input
-              type="radio"
-              name={name}
-              value={o.value}
-              className="size-5 shrink-0 accent-primary"
-              checked={value === o.value}
-              onChange={() => {
-                onChange(o.value)
-              }}
-            />
-            {o.label}
-          </label>
-        ))}
+    <div className="flex flex-col gap-1">
+      <div id={legendId} className="mb-1 text-sm font-medium">
+        {legend}
       </div>
-    </fieldset>
+      <RadioGroup
+        aria-labelledby={legendId}
+        name={name}
+        value={value ?? null}
+        onValueChange={(next) => {
+          const chosen = options.find((o) => o.value === String(next))
+          if (chosen) onChange(chosen.value)
+        }}
+        className="flex flex-wrap gap-x-4 gap-y-3"
+      >
+        {options.map((o) => (
+          <Label key={o.value} className="cursor-pointer text-base font-normal">
+            <RadioGroupItem value={o.value} />
+            {o.label}
+          </Label>
+        ))}
+      </RadioGroup>
+    </div>
   )
 }

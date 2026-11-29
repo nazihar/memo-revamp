@@ -16,12 +16,14 @@ import {
 } from '@/api/generated/sdk.gen'
 import type { ActionResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { DatePicker } from '@/components/ui/date-picker'
 import { Field } from '@/components/ui/field'
-import { Input, Select, Textarea } from '@/components/ui/form-controls'
+import { Textarea } from '@/components/ui/textarea'
 import { useTerms } from '@/features/terms/terms'
 import { confidenceWord, day, ownerWords, type CancelKind, type Confidence, type How } from '../words'
 import { ActionForm, Warnings } from './ActionForm'
-import { Choice, OfficerFrame } from './Frame'
+import { Choice, ChoiceGroup, OfficerFrame } from './Frame'
 import { ao } from './messages'
 import { ownerChoice, ownerInput, type OwnerChoice } from './owner'
 import { OwnerPicker } from './OwnerPicker'
@@ -114,7 +116,6 @@ export function OfficerActions({
             <Button
               key={b.key}
               variant={b.key === 'issue' ? 'default' : 'outline'}
-              className="min-h-11 text-base"
               disabled={Boolean(busy) || (b.key === 'clear' && clearing)}
               onClick={() => {
                 if (b.key === 'clear') void clear()
@@ -235,17 +236,9 @@ function DateField({
       {...(hint ? { hint } : {})}
     >
       {(p) => (
-        <Input
-          {...p}
-          data-field={name}
-          type="date"
-          min={todayIso()}
-          className="min-h-11 w-fit text-base"
-          value={value}
-          onChange={(e) => {
-            onChange(e.target.value)
-          }}
-        />
+        <div data-field={name}>
+          <DatePicker {...p} min={todayIso()} className="w-fit" value={value} onChange={onChange} />
+        </div>
       )}
     </Field>
   )
@@ -357,27 +350,16 @@ function DecideDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
           reason: request.reason,
         })}
       </p>
-      <fieldset data-field="decision" className="flex flex-col gap-2">
-        <legend className="sr-only">{s.intl.formatMessage(ao.decideTitle)}</legend>
-        <Choice
-          name="due-decision"
-          checked={decision === 'AGREE'}
-          onSelect={() => {
-            setDecision('AGREE')
-          }}
-        >
-          {s.intl.formatMessage(ao.decideAgree)}
-        </Choice>
-        <Choice
-          name="due-decision"
-          checked={decision === 'DECLINE'}
-          onSelect={() => {
-            setDecision('DECLINE')
-          }}
-        >
-          {s.intl.formatMessage(ao.decideDecline)}
-        </Choice>
-      </fieldset>
+      <ChoiceGroup
+        label={s.intl.formatMessage(ao.decideTitle)}
+        labelClassName="sr-only"
+        field="decision"
+        value={decision}
+        onValueChange={setDecision}
+      >
+        <Choice value="AGREE">{s.intl.formatMessage(ao.decideAgree)}</Choice>
+        <Choice value="DECLINE">{s.intl.formatMessage(ao.decideDecline)}</Choice>
+      </ChoiceGroup>
       <ReasonField
         label={s.intl.formatMessage(ao.decideNote)}
         name="note"
@@ -473,22 +455,19 @@ function ColourDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
       onClose={onClose}
       onSubmit={submit}
     >
-      <fieldset data-field="rag" className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">{s.intl.formatMessage(ao.colourChoice)}</legend>
+      <ChoiceGroup
+        label={s.intl.formatMessage(ao.colourChoice)}
+        field="rag"
+        value={rag}
+        onValueChange={setRag}
+        after={s.errors.rag ? <p className="text-xs font-medium text-destructive">{s.errors.rag}</p> : null}
+      >
         {(['RED', 'AMBER', 'GREEN'] as const).map((c) => (
-          <Choice
-            key={c}
-            name="rag"
-            checked={rag === c}
-            onSelect={() => {
-              setRag(c)
-            }}
-          >
+          <Choice key={c} value={c}>
             {s.intl.formatMessage(ao[`colour${c}`])}
           </Choice>
         ))}
-        {s.errors.rag ? <p className="text-xs font-medium text-destructive">{s.errors.rag}</p> : null}
-      </fieldset>
+      </ChoiceGroup>
       <ReasonField
         label={s.intl.formatMessage(ao.reason)}
         value={reason}
@@ -573,62 +552,57 @@ function CancelDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
       onClose={onClose}
       onSubmit={submit}
     >
-      <fieldset data-field="kind" className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">{s.intl.formatMessage(ao.cancelWhy)}</legend>
+      <ChoiceGroup
+        label={s.intl.formatMessage(ao.cancelWhy)}
+        field="kind"
+        value={kind}
+        onValueChange={setKind}
+        after={s.errors.kind ? <p className="text-xs font-medium text-destructive">{s.errors.kind}</p> : null}
+      >
         {KINDS.map((k) => (
-          <Choice
-            key={k}
-            name="cancel-kind"
-            checked={kind === k}
-            onSelect={() => {
-              setKind(k)
-            }}
-          >
+          <Choice key={k} value={k}>
             {s.intl.formatMessage(ao[`cancel${k}`])}
           </Choice>
         ))}
-        {s.errors.kind ? <p className="text-xs font-medium text-destructive">{s.errors.kind}</p> : null}
-      </fieldset>
+      </ChoiceGroup>
       {kind === 'SUPERSEDED' ? (
         <Field label={s.intl.formatMessage(ao.cancelReplacedBy)} required error={s.errors.supersededBy}>
           {(p) => (
-            <Select
-              {...p}
-              data-field="supersededBy"
-              className="min-h-11"
-              value={replacedBy}
-              onChange={(e) => {
-                setReplacedBy(e.target.value)
-              }}
-            >
-              <option value="">{s.intl.formatMessage(ao.cancelChoose)}</option>
-              {choices.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {s.intl.formatMessage(ao.cancelOption, { reference: x.reference ?? '', title: x.title })}
-                </option>
-              ))}
-            </Select>
+            // The committee's actions, a growing list: a Combobox (redesign E02 T6c, design §5).
+            <div data-field="supersededBy">
+              <ComboboxSelect
+                {...p}
+                value={replacedBy === '' ? null : replacedBy}
+                onValueChange={(next) => {
+                  setReplacedBy(next ?? '')
+                }}
+                placeholder={s.intl.formatMessage(ao.cancelChoose)}
+                options={choices.map((x) => ({
+                  value: x.id,
+                  label: s.intl.formatMessage(ao.cancelOption, { reference: x.reference ?? '', title: x.title }),
+                }))}
+                searchLabel={s.intl.formatMessage(ao.cancelSearch)}
+                emptyText={s.intl.formatMessage(ao.cancelNone)}
+              />
+            </div>
           )}
         </Field>
       ) : null}
       {forChair ? (
-        <fieldset data-field="how" className="flex flex-col gap-2">
-          <legend className="mb-1 text-sm font-medium">{s.intl.formatMessage(ao.cancelHowChair)}</legend>
-          <p className="text-sm text-muted-foreground">{s.intl.formatMessage(ao.cancelRiskForChair)}</p>
+        <ChoiceGroup
+          label={s.intl.formatMessage(ao.cancelHowChair)}
+          field="how"
+          value={how}
+          onValueChange={setHow}
+          before={<p className="text-sm text-muted-foreground">{s.intl.formatMessage(ao.cancelRiskForChair)}</p>}
+          after={s.errors.how ? <p className="text-xs font-medium text-destructive">{s.errors.how}</p> : null}
+        >
           {HOWS.map((h) => (
-            <Choice
-              key={h}
-              name="cancel-how"
-              checked={how === h}
-              onSelect={() => {
-                setHow(h)
-              }}
-            >
+            <Choice key={h} value={h}>
               {s.intl.formatMessage(ao[`behalfHow${h}`])}
             </Choice>
           ))}
-          {s.errors.how ? <p className="text-xs font-medium text-destructive">{s.errors.how}</p> : null}
-        </fieldset>
+        </ChoiceGroup>
       ) : null}
       <ReasonField
         label={s.intl.formatMessage(ao.cancelReason)}
@@ -791,40 +765,36 @@ function BehalfDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
           />
         )}
       </Field>
-      <fieldset data-field="how" className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">{s.intl.formatMessage(ao.behalfHow)}</legend>
+      <ChoiceGroup
+        label={s.intl.formatMessage(ao.behalfHow)}
+        field="how"
+        value={how}
+        onValueChange={setHow}
+        after={s.errors.how ? <p className="text-xs font-medium text-destructive">{s.errors.how}</p> : null}
+      >
         {HOWS.map((h) => (
-          <Choice
-            key={h}
-            name="behalf-how"
-            checked={how === h}
-            onSelect={() => {
-              setHow(h)
-            }}
-          >
+          <Choice key={h} value={h}>
             {s.intl.formatMessage(ao[`behalfHow${h}`])}
           </Choice>
         ))}
-        {s.errors.how ? <p className="text-xs font-medium text-destructive">{s.errors.how}</p> : null}
-      </fieldset>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">
-          {s.intl.formatMessage(ao.behalfConfidence)}
-          <span className="ms-1 font-normal text-muted-foreground">{s.intl.formatMessage(ao.optional)}</span>
-        </legend>
+      </ChoiceGroup>
+      <ChoiceGroup
+        label={
+          <>
+            {s.intl.formatMessage(ao.behalfConfidence)}
+            <span className="ms-1 font-normal text-muted-foreground">{s.intl.formatMessage(ao.optional)}</span>
+          </>
+        }
+        field="confidence"
+        value={confidence}
+        onValueChange={setConfidence}
+      >
         {CONFIDENCES.map((c) => (
-          <Choice
-            key={c}
-            name="behalf-confidence"
-            checked={confidence === c}
-            onSelect={() => {
-              setConfidence(c)
-            }}
-          >
+          <Choice key={c} value={c}>
             {confidenceWord(s.intl, c)}
           </Choice>
         ))}
-      </fieldset>
+      </ChoiceGroup>
     </OfficerFrame>
   )
 }

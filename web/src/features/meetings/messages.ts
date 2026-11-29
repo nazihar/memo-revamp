@@ -22,7 +22,6 @@ export const mm = defineMessages({
   emptyUpcoming: { id: 'meetings.empty.upcoming', defaultMessage: 'No meetings are planned.' },
   emptyPast: { id: 'meetings.empty.past', defaultMessage: 'No meetings were held in this period.' },
   emptyCancelled: { id: 'meetings.empty.cancelled', defaultMessage: 'No meetings have been cancelled.' },
-  showMore: { id: 'meetings.showMore', defaultMessage: 'Show more meetings' },
   showEarlier: { id: 'meetings.showEarlier', defaultMessage: 'Show earlier meetings' },
   // How and what kind
   IN_PERSON: { id: 'meetings.mode.inPerson', defaultMessage: 'In person' },
@@ -98,6 +97,7 @@ export const mm = defineMessages({
   orgZone: { id: 'meetings.zone.organisation', defaultMessage: 'Your organisation’s time zone' },
   zoneSearching: { id: 'meetings.zone.type', defaultMessage: 'Type a city, for example Dhaka or London.' },
   zoneNone: { id: 'meetings.zone.none', defaultMessage: 'No time zone found for that city.' },
+  searchZones: { id: 'meetings.zone.search', defaultMessage: 'Search time zones' },
   howLegend: { id: 'meetings.form.how', defaultMessage: 'How' },
   location: { id: 'meetings.form.location', defaultMessage: 'Where' },
   locationHint: {
@@ -213,6 +213,9 @@ export const mm = defineMessages({
   myEmpty: { id: 'meetings.mine.empty', defaultMessage: 'No meetings coming up.' },
   myAll: { id: 'meetings.mine.all', defaultMessage: 'All my meetings' },
   asGuest: { id: 'meetings.mine.asGuest', defaultMessage: 'You attend as a guest.' },
+  // The kit's pickers (redesign E02 T6c)
+  searchClassifications: { id: 'meetings.searchClassifications', defaultMessage: 'Search classifications' },
+  noClassifications: { id: 'meetings.noClassifications', defaultMessage: 'No classifications found.' },
 })
 
 /** Messages with values. */

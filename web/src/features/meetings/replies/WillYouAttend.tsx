@@ -7,7 +7,7 @@ import type { MeetingResponse, MeetingSummaryResponse, MyRsvpResponse } from '@/
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Textarea } from '@/components/ui/form-controls'
+import { Textarea } from '@/components/ui/textarea'
 import { ApologiesDialog, MAX_NOTE } from './ApologiesDialog'
 import { rm, rmv } from './messages'
 import { useAnswer } from './useAnswer'
@@ -24,7 +24,7 @@ export function CalendarLink({ meeting: m }: { meeting: Pick<MeetingSummaryRespo
   return (
     <div className="flex flex-col gap-1 print:hidden">
       <div>
-        <Button asChild variant="outline" className="min-h-11 text-base">
+        <Button asChild variant="outline" size="room">
           <a href={`/api/v1/meetings/${m.id}/calendar.ics`} download aria-describedby={hintId}>
             <CalendarPlus aria-hidden="true" />
             {intl.formatMessage(rm.addToCalendar)}
@@ -197,7 +197,7 @@ function Question({ meeting: m, mine, titleId }: { meeting: MeetingResponse; min
             <div>
               <Button
                 variant="ghost"
-                className="min-h-11 text-base"
+                size="room"
                 onClick={() => {
                   setChanging(false)
                   setFocus('result')
@@ -223,7 +223,7 @@ function Question({ meeting: m, mine, titleId }: { meeting: MeetingResponse; min
           <div>
             <Button
               variant="outline"
-              className="min-h-11 text-base"
+              size="room"
               onClick={() => {
                 setDone(undefined)
                 setChanging(true)
@@ -365,7 +365,7 @@ function NoteForm({
       </Field>
       {changed ? (
         <div>
-          <Button type="submit" variant="outline" className="min-h-11 text-base" disabled={busy}>
+          <Button type="submit" variant="outline" size="room" disabled={busy}>
             {intl.formatMessage(rm.saveNote)}
           </Button>
         </div>

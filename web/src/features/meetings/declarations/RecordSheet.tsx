@@ -3,8 +3,12 @@ import { useIntl } from 'react-intl'
 import { declareInterest } from '@/api/generated/sdk.gen'
 import type { DeclarationRequest } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
+import { ComboboxSelect } from '@/components/ui/combobox'
 import { Field } from '@/components/ui/field'
-import { Input, Select, Textarea } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { RadioGroup as KitRadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/toast-context'
 import { FormDialog } from '@/features/forums/FormDialog'
 import { newIdempotencyKey } from '@/lib/idempotency'
@@ -24,7 +28,10 @@ export interface Choice {
 
 type Errors = Partial<Record<'onBehalfOf' | 'item' | 'nature' | 'how' | 'howNote' | 'reason', string>>
 
-/** Radio buttons in a fieldset, 44 px each, with the group's error said once (flows T2, T3). */
+/**
+ * Radio buttons under a legend, with the group's error said once (flows T2, T3): the kit's RadioGroup (one Tab stop;
+ * the arrows move between the choices).
+ */
 export function RadioGroup<T extends string>({
   legend,
   name,
@@ -41,33 +48,53 @@ export function RadioGroup<T extends string>({
   onChange: (value: T) => void
 }) {
   const errorId = useId()
+  const legendId = useId()
   return (
-    <fieldset aria-describedby={error ? errorId : undefined} className="flex flex-col gap-1">
-      <legend className="mb-1 text-sm font-medium">{legend}</legend>
-      <div className="flex flex-wrap gap-x-4">
-        {options.map((o) => (
-          <label key={o.value} className="flex min-h-11 cursor-pointer items-center gap-2 text-base">
-            <input
-              type="radio"
-              name={name}
-              value={o.value}
-              className="size-5 shrink-0 accent-primary"
-              checked={value === o.value}
-              onChange={() => {
-                onChange(o.value)
-              }}
-            />
-            {o.label}
-          </label>
-        ))}
+    <div className="flex flex-col gap-1">
+      <div id={legendId} className="mb-1 text-sm font-medium">
+        {legend}
       </div>
+      <KitRadioGroup
+        aria-labelledby={legendId}
+        aria-describedby={error ? errorId : undefined}
+        aria-invalid={error ? true : undefined}
+        data-radio-group={name}
+        name={name}
+        value={value ?? null}
+        onValueChange={(next) => {
+          const chosen = options.find((o) => o.value === String(next))
+          if (chosen) onChange(chosen.value)
+        }}
+        className="flex flex-wrap gap-x-4 gap-y-3"
+      >
+        {options.map((o) => (
+          <Label key={o.value} className="cursor-pointer text-base font-normal">
+            <RadioGroupItem value={o.value} />
+            {o.label}
+          </Label>
+        ))}
+      </KitRadioGroup>
       {error ? (
         <p id={errorId} className="text-sm text-destructive">
           {error}
         </p>
       ) : null}
-    </fieldset>
+    </div>
   )
+}
+
+/** Puts focus on the chosen radio of the group [name] (a `RadioGroup` above), or on its first. */
+function focusRadio(name: string) {
+  const group = document.querySelector<HTMLElement>(`[data-radio-group="${name}"]`)
+  const radio =
+    group?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]') ??
+    group?.querySelector<HTMLElement>('[role="radio"]')
+  radio?.focus()
+}
+
+/** Puts focus on the trigger of the picker inside [wrapper] (a Combobox takes no ref of its own). */
+function focusPicker(wrapper: HTMLElement | null) {
+  wrapper?.querySelector<HTMLElement>('[role="combobox"]')?.focus()
 }
 
 /**
@@ -106,8 +133,8 @@ export function RecordSheet({
   const [errors, setErrors] = useState<Errors>({})
   const sent = useRef<{ key: string; body: string } | null>(null)
   const refs = {
-    onBehalfOf: useRef<HTMLSelectElement>(null),
-    item: useRef<HTMLSelectElement>(null),
+    onBehalfOf: useRef<HTMLDivElement>(null),
+    item: useRef<HTMLDivElement>(null),
     nature: useRef<HTMLTextAreaElement>(null),
     howNote: useRef<HTMLInputElement>(null),
     reason: useRef<HTMLTextAreaElement>(null),
@@ -117,7 +144,8 @@ export function RecordSheet({
   const refuse = (found: Errors) => {
     setErrors(found)
     const first = (['onBehalfOf', 'item', 'nature', 'how', 'howNote', 'reason'] as const).find((k) => found[k])
-    if (first === 'how') document.querySelector<HTMLInputElement>('input[name="record-how"]')?.focus()
+    if (first === 'how') focusRadio('record-how')
+    else if (first === 'onBehalfOf' || first === 'item') focusPicker(refs[first].current)
     else if (first) refs[first].current?.focus()
   }
 
@@ -209,42 +237,38 @@ export function RecordSheet({
       ) : null}
       <Field label={intl.formatMessage(om.member)} required error={errors.onBehalfOf}>
         {(p) => (
-          <Select
-            {...p}
-            ref={refs.onBehalfOf}
-            className="min-h-11 text-base"
-            value={person}
-            onChange={(e) => {
-              setPerson(e.target.value)
-            }}
-          >
-            <option value="">{intl.formatMessage(om.chooseMember)}</option>
-            {people.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </Select>
+          // The meeting's people, a list that can be long: a Combobox (redesign E02 T6c).
+          <div ref={refs.onBehalfOf} className="contents">
+            <ComboboxSelect
+              {...p}
+              value={person === '' ? null : person}
+              onValueChange={(next) => {
+                setPerson(next ?? '')
+              }}
+              options={people.map((x) => ({ value: x.id, label: x.name }))}
+              placeholder={intl.formatMessage(om.chooseMember)}
+              searchLabel={intl.formatMessage(om.searchMembers)}
+              emptyText={intl.formatMessage(om.noMembers)}
+            />
+          </div>
         )}
       </Field>
       <Field label={intl.formatMessage(om.item)} required error={errors.item}>
         {(p) => (
-          <Select
-            {...p}
-            ref={refs.item}
-            className="min-h-11 text-base"
-            value={item}
-            onChange={(e) => {
-              setItem(e.target.value)
-            }}
-          >
-            <option value="">{intl.formatMessage(om.chooseItem)}</option>
-            {items.map((i) => (
-              <option key={i.id} value={i.id}>
-                {i.name}
-              </option>
-            ))}
-          </Select>
+          // The agenda's items: a Combobox (redesign E02 T6c).
+          <div ref={refs.item} className="contents">
+            <ComboboxSelect
+              {...p}
+              value={item === '' ? null : item}
+              onValueChange={(next) => {
+                setItem(next ?? '')
+              }}
+              options={items.map((i) => ({ value: i.id, label: i.name }))}
+              placeholder={intl.formatMessage(om.chooseItem)}
+              searchLabel={intl.formatMessage(om.searchItems)}
+              emptyText={intl.formatMessage(om.noItems)}
+            />
+          </div>
         )}
       </Field>
       <Field label={intl.formatMessage(om.theirInterest)} required error={errors.nature}>
@@ -281,7 +305,7 @@ export function RecordSheet({
             {...p}
             ref={refs.howNote}
             dir="auto"
-            className="min-h-11 text-base"
+            className="text-base"
             value={note}
             onChange={(e) => {
               setNote(e.target.value)

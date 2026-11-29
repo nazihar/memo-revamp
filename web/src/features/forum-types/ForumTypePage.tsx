@@ -28,8 +28,9 @@ import { ErrorState, LoadingState } from '@/components/page/States'
 import { Badge, type Tone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Select, Textarea } from '@/components/ui/form-controls'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/misc'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { Textarea } from '@/components/ui/textarea'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useToast } from '@/components/ui/toast-context'
 import { PERMISSION, holds, useMyAccess } from '@/features/access/access'
 import { useWithStepUp } from '@/features/auth/step-up-context'
@@ -164,22 +165,22 @@ export function ForumTypePage({ typeId, version }: { typeId: string; version?: n
       <div className="flex flex-wrap items-end gap-4">
         <Field label={intl.formatMessage(ft.versionLabel)} className="w-56">
           {(p) => (
-            <Select
+            <ComboboxSelect
               {...p}
-              value={String(selected ?? '')}
-              onChange={(e) => {
-                void open(Number(e.target.value))
+              value={selected == null ? null : String(selected)}
+              onValueChange={(next) => {
+                if (next !== null) void open(Number(next))
               }}
-            >
-              {list.map((v) => (
-                <option key={v.number} value={v.number}>
-                  {intl.formatMessage(ftv.version, {
-                    number: v.number,
-                    state: intl.formatMessage(stateLabels[v.state]),
-                  })}
-                </option>
-              ))}
-            </Select>
+              options={list.map((v) => ({
+                value: String(v.number),
+                label: intl.formatMessage(ftv.version, {
+                  number: v.number,
+                  state: intl.formatMessage(stateLabels[v.state]),
+                }),
+              }))}
+              searchLabel={intl.formatMessage(ft.searchVersions)}
+              emptyText={intl.formatMessage(ft.noVersions)}
+            />
           )}
         </Field>
         {published ? (

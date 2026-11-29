@@ -15,7 +15,11 @@ import {
 import type { MinutesCopySetResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input, Textarea } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
+import { DatePicker } from '@/components/ui/date-picker'
+import { Input } from '@/components/ui/input'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Textarea } from '@/components/ui/textarea'
 import { FormDialog } from '@/features/forums/FormDialog'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { useMinutesWrite } from './data'
@@ -23,6 +27,9 @@ import { mn, mnv } from './messages'
 import { fieldProblems, ifMatch, itemName, reasonOf, copyLabel, refusal, type Minutes, type MinutesItem } from './words'
 
 const MAX_NOTE = 1_000
+
+/** How a chair agreed outside the app (flow AE1). */
+const HOW = ['EMAIL', 'PHONE', 'IN_PERSON', 'OTHER'] as const
 
 /** Each dialog says what happened when it worked ([onDone] with the words), or shows the refusal in words. */
 interface StepProps {
@@ -205,19 +212,7 @@ export function CirculateDialog({ page, noReviewer, onDone, onClose }: StepProps
         optionalLabel={intl.formatMessage(mn.optional)}
         error={errors.commentsUntil}
       >
-        {(p) => (
-          <Input
-            {...p}
-            type="date"
-            name="commentsUntil"
-            min={tomorrow()}
-            className="min-h-11 text-base"
-            value={until}
-            onChange={(e) => {
-              setUntil(e.target.value)
-            }}
-          />
-        )}
+        {(p) => <DatePicker {...p} min={tomorrow()} value={until} onChange={setUntil} />}
       </Field>
       {noReviewer ? (
         <Field label={intl.formatMessage(mn.whyNoReview)} required error={errors.reason}>
@@ -246,7 +241,7 @@ export function OnBehalfDialog({ page, onDone, onClose }: StepProps) {
   const intl = useIntl()
   const write = useMinutesWrite()
   const groupId = useId()
-  const [how, setHow] = useState<'EMAIL' | 'PHONE' | 'IN_PERSON' | 'OTHER'>('EMAIL')
+  const [how, setHow] = useState<(typeof HOW)[number]>('EMAIL')
   const [note, setNote] = useState('')
   return (
     <FormDialog
@@ -279,20 +274,21 @@ export function OnBehalfDialog({ page, onDone, onClose }: StepProps) {
         <legend id={groupId} className="text-sm font-medium">
           {intl.formatMessage(mn.howAgreed)}
         </legend>
-        {(['EMAIL', 'PHONE', 'IN_PERSON', 'OTHER'] as const).map((h) => (
-          <label key={h} className="flex min-h-11 items-center gap-3 text-base">
-            <input
-              type="radio"
-              name="how"
-              className="size-5 accent-primary"
-              checked={how === h}
-              onChange={() => {
-                setHow(h)
-              }}
-            />
-            {intl.formatMessage(mn[h])}
-          </label>
-        ))}
+        <RadioGroup
+          aria-labelledby={groupId}
+          value={how}
+          onValueChange={(value) => {
+            const next = HOW.find((h) => h === value)
+            if (next) setHow(next)
+          }}
+        >
+          {HOW.map((h) => (
+            <label key={h} className="flex items-center gap-3 py-1 text-base">
+              <RadioGroupItem value={h} />
+              {intl.formatMessage(mn[h])}
+            </label>
+          ))}
+        </RadioGroup>
       </fieldset>
       <Field
         label={intl.formatMessage(mn.agreementNote)}
@@ -303,7 +299,7 @@ export function OnBehalfDialog({ page, onDone, onClose }: StepProps) {
           <Input
             {...p}
             maxLength={MAX_NOTE}
-            className="min-h-11 text-base"
+            className="text-base"
             value={note}
             onChange={(e) => {
               setNote(e.target.value)
@@ -424,19 +420,7 @@ export function DeadlineDialog({ page, onDone, onClose }: StepProps) {
       }}
     >
       <Field label={intl.formatMessage(mn.deadline)} required error={error}>
-        {(p) => (
-          <Input
-            {...p}
-            type="date"
-            name="commentsUntil"
-            min={tomorrow()}
-            className="min-h-11 text-base"
-            value={until}
-            onChange={(e) => {
-              setUntil(e.target.value)
-            }}
-          />
-        )}
+        {(p) => <DatePicker {...p} min={tomorrow()} value={until} onChange={setUntil} />}
       </Field>
     </FormDialog>
   )
@@ -506,7 +490,6 @@ export function AskDialog({ page, items, onDone, onClose }: StepProps & { items:
           </div>
           <Button
             variant="outline"
-            className="min-h-11"
             disabled={!picked}
             onClick={() => {
               const person = picked
@@ -545,12 +528,12 @@ export function AskDialog({ page, items, onDone, onClose }: StepProps & { items:
       <fieldset className="flex flex-col gap-1" aria-describedby={errors.itemIds ? `${itemsId}-error` : undefined}>
         <legend className="text-sm font-medium">{intl.formatMessage(mn.askItems)}</legend>
         {items.map((i) => (
-          <label key={i.itemId} className="flex min-h-11 items-center gap-3 text-base">
+          <label key={i.itemId} className="flex items-center gap-3 py-1 text-base">
             <Checkbox
               checked={chosen.has(i.itemId)}
-              onChange={(e) => {
+              onCheckedChange={(checked) => {
                 const next = new Set(chosen)
-                if (e.target.checked) next.add(i.itemId)
+                if (checked) next.add(i.itemId)
                 else next.delete(i.itemId)
                 setChosen(next)
               }}
@@ -598,20 +581,20 @@ export function CopyForDialog({
         <legend id={groupId} className="text-sm font-medium">
           {intl.formatMessage(mn.copyChoose)}
         </legend>
-        {copies.map((c) => (
-          <label key={c.setKey} className="flex min-h-11 items-center gap-3 text-base">
-            <input
-              type="radio"
-              name="copy"
-              className="size-5 shrink-0 accent-primary"
-              checked={chosen === c.setKey}
-              onChange={() => {
-                setChosen(c.setKey)
-              }}
-            />
-            {copyLabel(intl, c)}
-          </label>
-        ))}
+        <RadioGroup
+          aria-labelledby={groupId}
+          value={chosen}
+          onValueChange={(value) => {
+            setChosen(String(value))
+          }}
+        >
+          {copies.map((c) => (
+            <label key={c.setKey} className="flex items-center gap-3 py-1 text-base">
+              <RadioGroupItem value={c.setKey} />
+              {copyLabel(intl, c)}
+            </label>
+          ))}
+        </RadioGroup>
       </fieldset>
     </FormDialog>
   )

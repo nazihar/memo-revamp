@@ -207,6 +207,8 @@ export const mn = defineMessages({
   noCommentsSent: { id: 'minutes.noComments.sent', defaultMessage: 'You told the secretary you have no comments.' },
   laterSuggestion: { id: 'minutes.noComments.later', defaultMessage: 'You can still suggest a correction.' },
   whichPart: { id: 'minutes.suggest.part', defaultMessage: 'Which part?' },
+  searchItems: { id: 'minutes.suggest.searchItems', defaultMessage: 'Search items' },
+  noItemsFound: { id: 'minutes.suggest.noItems', defaultMessage: 'No items found.' },
   suggestion: { id: 'minutes.suggest.text', defaultMessage: 'Your suggestion' },
   suggestionHint: {
     id: 'minutes.suggest.hint',

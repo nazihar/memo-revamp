@@ -9,11 +9,14 @@ import { isProblem } from '@/api/http'
 import { editAction, issueAction, raiseDirectAction, raiseMeetingAction } from '@/api/generated/sdk.gen'
 import type { ActionPerson, ActionResponse, ActionWarning, MeetingResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { DatePicker } from '@/components/ui/date-picker'
 import { Field } from '@/components/ui/field'
-import { Input, Select, Textarea } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { day, ownerWords } from '../words'
-import { Choice, OfficerFrame } from './Frame'
+import { Choice, ChoiceGroup, OfficerFrame } from './Frame'
 import { ao } from './messages'
 import { ownerChoice, ownerInput, type OwnerChoice } from './owner'
 import { ContributorsField, OwnerPicker } from './OwnerPicker'
@@ -108,7 +111,7 @@ export function ActionForm({
   const [level, setLevel] = useState(action?.classificationId ?? '')
   const [reason, setReason] = useState('')
   const [sendKey] = useState(() => newIdempotencyKey())
-  const ids = { due: useId() }
+  const ids = { due: useId(), dueDate: useId() }
 
   // "By the next meeting" is the first choice when one is planned, unless a date was chosen or the committee type counts
   // working days instead (WORKING_DAYS), whose date is then the first quick pick.
@@ -237,7 +240,7 @@ export function ActionForm({
 
   return (
     <OfficerFrame
-      wide
+      long
       title={formTitle}
       busy={s.busy}
       errors={s.errors}
@@ -246,22 +249,16 @@ export function ActionForm({
       onSubmit={submit}
       actions={(formId) =>
         issued ? (
-          <Button type="submit" form={formId} className="min-h-11" disabled={s.busy}>
+          <Button type="submit" form={formId} disabled={s.busy}>
             {intl.formatMessage(ao.save)}
           </Button>
         ) : (
           <>
-            <Button
-              type="submit"
-              form={formId}
-              variant={canSend ? 'outline' : 'default'}
-              className="min-h-11"
-              disabled={s.busy}
-            >
+            <Button type="submit" form={formId} variant={canSend ? 'outline' : 'default'} disabled={s.busy}>
               {intl.formatMessage(ao.saveDraft)}
             </Button>
             {canSend ? (
-              <Button type="button" className="min-h-11" disabled={s.busy} onClick={() => void save(true)}>
+              <Button type="button" disabled={s.busy} onClick={() => void save(true)}>
                 {intl.formatMessage(ao.saveSend)}
               </Button>
             ) : null}
@@ -280,7 +277,7 @@ export function ActionForm({
             data-field="title"
             maxLength={TITLE_MAX}
             value={title}
-            className="min-h-11 text-base"
+            className="text-base"
             onChange={(e) => {
               setTitle(e.target.value)
             }}
@@ -339,7 +336,7 @@ export function ActionForm({
               data-field="sourceNote"
               maxLength={NOTE_MAX}
               value={sourceNote}
-              className="min-h-11 text-base"
+              className="text-base"
               onChange={(e) => {
                 setSourceNote(e.target.value)
               }}
@@ -354,124 +351,109 @@ export function ActionForm({
       )}
       <ContributorsField value={contributors} onChange={setContributors} error={s.errors.contributors} />
       {issued ? null : (
-        <fieldset data-field="dueDate" className="flex flex-col gap-2" aria-describedby={ids.due}>
-          <legend className="mb-1 text-sm font-medium">{intl.formatMessage(ao.due)}</legend>
+        <ChoiceGroup
+          label={intl.formatMessage(ao.due)}
+          field="dueDate"
+          describedBy={ids.due}
+          value={mode}
+          onValueChange={setDueMode}
+          after={
+            <>
+              {mode === 'date' ? (
+                <div className="flex flex-col gap-2 ps-2">
+                  <label htmlFor={ids.dueDate} className="text-sm font-medium">
+                    {intl.formatMessage(ao.dueDate)}
+                  </label>
+                  <DatePicker
+                    id={ids.dueDate}
+                    min={todayIso()}
+                    className="w-fit"
+                    value={dueDate}
+                    aria-invalid={s.errors.dueDate ? true : undefined}
+                    aria-describedby={ids.due}
+                    onChange={setDueDate}
+                  />
+                  <div role="group" aria-label={intl.formatMessage(ao.dueQuick)} className="flex flex-wrap gap-2">
+                    {byWorkingDays ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => {
+                          setDueDate(byWorkingDays.date)
+                        }}
+                      >
+                        {intl.formatMessage(ao.dueSuggested, { ...s.terms, days: byWorkingDays.days })}
+                      </Button>
+                    ) : null}
+                    {(
+                      [
+                        [ao.in2Weeks, { days: 14 }],
+                        [ao.in1Month, { months: 1 }],
+                        [ao.in3Months, { months: 3 }],
+                      ] as const
+                    ).map(([label, offset]) => (
+                      <Button
+                        key={label.id}
+                        type="button"
+                        variant="outline"
+                        onClick={() => {
+                          setDueDate(later(offset))
+                        }}
+                      >
+                        {intl.formatMessage(label)}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+              <p id={ids.due} className="text-xs text-muted-foreground">
+                {due ? intl.formatMessage(ao.dueChosen, { date: day(intl, due) }) : intl.formatMessage(ao.dueHint)}
+              </p>
+              {s.errors.dueDate ? <p className="text-xs font-medium text-destructive">{s.errors.dueDate}</p> : null}
+            </>
+          }
+        >
           {next ? (
-            <Choice
-              name="action-due"
-              checked={mode === 'next'}
-              onSelect={() => {
-                setDueMode('next')
-              }}
-            >
-              {intl.formatMessage(ao.dueNextMeeting, { date: day(intl, next.date) })}
-            </Choice>
+            <Choice value="next">{intl.formatMessage(ao.dueNextMeeting, { date: day(intl, next.date) })}</Choice>
           ) : null}
-          <Choice
-            name="action-due"
-            checked={mode === 'date'}
-            onSelect={() => {
-              setDueMode('date')
-            }}
-          >
-            {intl.formatMessage(ao.dueOnDate)}
-          </Choice>
-          {mode === 'date' ? (
-            <div className="flex flex-col gap-2 ps-2">
-              <label className="flex flex-col gap-1 text-sm font-medium">
-                {intl.formatMessage(ao.dueDate)}
-                <Input
-                  type="date"
-                  min={todayIso()}
-                  className="min-h-11 w-fit text-base"
-                  value={dueDate}
-                  aria-invalid={s.errors.dueDate ? true : undefined}
-                  aria-describedby={ids.due}
-                  onChange={(e) => {
-                    setDueDate(e.target.value)
-                  }}
-                />
-              </label>
-              <div role="group" aria-label={intl.formatMessage(ao.dueQuick)} className="flex flex-wrap gap-2">
-                {byWorkingDays ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="min-h-11"
-                    onClick={() => {
-                      setDueDate(byWorkingDays.date)
-                    }}
-                  >
-                    {intl.formatMessage(ao.dueSuggested, { ...s.terms, days: byWorkingDays.days })}
-                  </Button>
-                ) : null}
-                {(
-                  [
-                    [ao.in2Weeks, { days: 14 }],
-                    [ao.in1Month, { months: 1 }],
-                    [ao.in3Months, { months: 3 }],
-                  ] as const
-                ).map(([label, offset]) => (
-                  <Button
-                    key={label.id}
-                    type="button"
-                    variant="outline"
-                    className="min-h-11"
-                    onClick={() => {
-                      setDueDate(later(offset))
-                    }}
-                  >
-                    {intl.formatMessage(label)}
-                  </Button>
-                ))}
-              </div>
-            </div>
-          ) : null}
-          <p id={ids.due} className="text-xs text-muted-foreground">
-            {due ? intl.formatMessage(ao.dueChosen, { date: day(intl, due) }) : intl.formatMessage(ao.dueHint)}
-          </p>
-          {s.errors.dueDate ? <p className="text-xs font-medium text-destructive">{s.errors.dueDate}</p> : null}
-        </fieldset>
+          <Choice value="date">{intl.formatMessage(ao.dueOnDate)}</Choice>
+        </ChoiceGroup>
       )}
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">{intl.formatMessage(ao.priority)}</legend>
-        <div className="flex flex-wrap gap-2">
-          {(['NORMAL', 'HIGH'] as const).map((p) => (
-            <Choice
-              key={p}
-              name="action-priority"
-              checked={priority === p}
-              onSelect={() => {
-                setPriority(p)
-              }}
-            >
-              {intl.formatMessage(ao[`priority${p}`])}
-            </Choice>
-          ))}
-        </div>
-      </fieldset>
+      <ChoiceGroup
+        label={intl.formatMessage(ao.priority)}
+        value={priority}
+        onValueChange={setPriority}
+        className="flex-row flex-wrap"
+      >
+        {(['NORMAL', 'HIGH'] as const).map((p) => (
+          <Choice key={p} value={p}>
+            {intl.formatMessage(ao[`priority${p}`])}
+          </Choice>
+        ))}
+      </ChoiceGroup>
       <Field
         label={intl.formatMessage(ao.level)}
         hint={intl.formatMessage(ao.levelHint)}
         error={s.errors.classificationId}
       >
         {(p) => (
-          <Select
-            {...p}
-            data-field="classificationId"
-            className="min-h-11 w-fit"
-            value={level}
-            onChange={(e) => {
-              setLevel(e.target.value)
-            }}
-          >
-            {current ? null : <option value="">{intl.formatMessage(ao.levelSource)}</option>}
-            {levelChoices.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.name}
-              </option>
-            ))}
-          </Select>
+          // The organisation's classification levels: a Combobox (redesign E02 T6c, design §5).
+          <div data-field="classificationId">
+            <ComboboxSelect
+              {...p}
+              className="w-fit"
+              value={level}
+              onValueChange={(next) => {
+                if (next !== null) setLevel(next)
+              }}
+              options={[
+                ...(current ? [] : [{ value: '', label: intl.formatMessage(ao.levelSource) }]),
+                ...levelChoices.map((l) => ({ value: l.id, label: l.name })),
+              ]}
+              searchLabel={intl.formatMessage(ao.levelSearch)}
+              emptyText={intl.formatMessage(ao.levelNone)}
+            />
+          </div>
         )}
       </Field>
       {issued ? (

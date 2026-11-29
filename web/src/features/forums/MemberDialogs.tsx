@@ -6,7 +6,13 @@ import type { ForumPolicyResponse, ForumResponse, MemberResponse } from '@/api/g
 import { isProblem } from '@/api/http'
 import { AlertDialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input, Select, Textarea } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
+import { DatePicker } from '@/components/ui/date-picker'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { SimpleSelect } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/toast-context'
 import { useTerms } from '@/features/terms/terms'
 import { FormDialog } from './FormDialog'
@@ -112,17 +118,7 @@ export function RenewDialog({ forum, member, policy, onClose }: Props & { policy
         hint={months ? intl.formatMessage(fmv.termFromType, { months }) : intl.formatMessage(fm.termEndsOpenHint)}
         error={errors.termEndsOn}
       >
-        {(p) => (
-          <Input
-            {...p}
-            type="date"
-            className="w-48"
-            value={ends}
-            onChange={(e) => {
-              setEnds(e.target.value)
-            }}
-          />
-        )}
+        {(p) => <DatePicker {...p} value={ends} onChange={setEnds} />}
       </Field>
       <Field
         label={intl.formatMessage(fm.authority)}
@@ -183,50 +179,32 @@ export function ChangeRoleDialog({ forum, member, onClose }: Props) {
         error={errors.role}
       >
         {(p) => (
-          <Select
+          <SimpleSelect<Role>
             {...p}
             className="w-64"
             value={role}
-            onChange={(e) => {
-              const next = e.target.value as Role
+            onValueChange={(next) => {
               setRole(next)
               setVoting(votesByDefault(next))
             }}
-          >
-            {roles.map((r) => (
-              <option key={r} value={r}>
-                {intl.formatMessage(fm[r])}
-              </option>
-            ))}
-          </Select>
+            options={roles.map((r) => ({ value: r, label: intl.formatMessage(fm[r]) }))}
+          />
         )}
       </Field>
       <Field label={intl.formatMessage(fm.newRoleFrom)} error={errors.from}>
-        {(p) => (
-          <Input
-            {...p}
-            type="date"
-            className="w-48"
-            min={earliest}
-            value={from}
-            onChange={(e) => {
-              setFrom(e.target.value)
-            }}
-          />
-        )}
+        {(p) => <DatePicker {...p} min={earliest} value={from} onChange={setFrom} />}
       </Field>
       <div className="flex flex-col gap-1.5">
-        <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
+        <Label>
           <Checkbox
-            className="size-5"
             aria-describedby="change-role-votes-hint"
             checked={voting}
-            onChange={(e) => {
-              setVoting(e.target.checked)
+            onCheckedChange={(checked) => {
+              setVoting(checked)
             }}
           />
           {intl.formatMessage(fm.votes)}
-        </label>
+        </Label>
         <p id="change-role-votes-hint" className="text-xs text-muted-foreground">
           {intl.formatMessage(fm.votesHint)}
         </p>
@@ -273,36 +251,28 @@ export function EndDialog({ forum, member, onClose }: Props) {
       onClose={onClose}
     >
       <Field label={intl.formatMessage(fm.lastDay)} error={errors.endedOn}>
-        {(p) => (
-          <Input
-            {...p}
-            type="date"
-            className="w-48"
-            min={member.startsOn}
-            value={on}
-            onChange={(e) => {
-              setOn(e.target.value)
-            }}
-          />
-        )}
+        {(p) => <DatePicker {...p} min={member.startsOn} value={on} onChange={setOn} />}
       </Field>
-      <fieldset className="flex flex-col gap-1">
-        <legend className="mb-1 text-sm font-medium">{intl.formatMessage(fm.reason)}</legend>
-        {END_REASONS.map((r) => (
-          <label key={r} className="flex min-h-11 items-center gap-3 text-sm">
-            <input
-              type="radio"
-              name="end-reason"
-              className="size-5 accent-primary"
-              checked={reason === r}
-              onChange={() => {
-                setReason(r)
-              }}
-            />
-            {intl.formatMessage(fm[r])}
-          </label>
-        ))}
-      </fieldset>
+      <div className="flex flex-col gap-1">
+        <p id="end-reason-label" className="mb-1 text-sm font-medium">
+          {intl.formatMessage(fm.reason)}
+        </p>
+        <RadioGroup
+          aria-labelledby="end-reason-label"
+          value={reason}
+          onValueChange={(value) => {
+            setReason(String(value) as EndReason)
+          }}
+          className="gap-3"
+        >
+          {END_REASONS.map((r) => (
+            <Label key={r} className="font-normal">
+              <RadioGroupItem value={r} />
+              {intl.formatMessage(fm[r])}
+            </Label>
+          ))}
+        </RadioGroup>
+      </div>
       <Field
         label={intl.formatMessage(fm.note)}
         hint={intl.formatMessage(fm.noteHint)}

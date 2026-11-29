@@ -2,7 +2,8 @@ import { Plus, Trash2 } from 'lucide-react'
 import { useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Select } from '@/components/ui/form-controls'
+import { Label } from '@/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { ft, ftv } from './messages'
 import { NumberInput } from './NumberInput'
 import { LATE_MODES, MAX_REMINDERS, type Papers, type TypeSettings } from './settings'
@@ -142,24 +143,32 @@ export function TermsTab({
             />
           )}
         </Field>
-        <Field label={intl.formatMessage(ft.lateMode)} hint={intl.formatMessage(ft.lateHint)}>
-          {(p) => (
-            <Select
-              {...p}
-              className="w-auto max-w-full"
-              value={papers.lateMode}
-              onChange={(e) => {
-                setPapers({ lateMode: LATE_MODES.find((m) => m === e.target.value) ?? 'CHAIR_APPROVAL' })
-              }}
-            >
-              {LATE_MODES.map((m) => (
-                <option key={m} value={m}>
-                  {intl.formatMessage(ft[m])}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
+        {/* Three choices that stay in view: radios (redesign E02 T3, design §5). */}
+        <div className="flex flex-col gap-1.5">
+          <p id="late-mode-label" className="text-sm font-medium">
+            {intl.formatMessage(ft.lateMode)}
+          </p>
+          <RadioGroup
+            aria-labelledby="late-mode-label"
+            aria-describedby="late-mode-hint"
+            disabled={!onChange}
+            value={papers.lateMode}
+            onValueChange={(value) => {
+              setPapers({ lateMode: LATE_MODES.find((m) => m === value) ?? 'CHAIR_APPROVAL' })
+            }}
+            className="gap-3 py-1"
+          >
+            {LATE_MODES.map((m) => (
+              <Label key={m} className="font-normal">
+                <RadioGroupItem value={m} />
+                {intl.formatMessage(ft[m])}
+              </Label>
+            ))}
+          </RadioGroup>
+          <p id="late-mode-hint" className="text-xs text-muted-foreground">
+            {intl.formatMessage(ft.lateHint)}
+          </p>
+        </div>
         <Field
           label={intl.formatMessage(ft.triage)}
           hint={intl.formatMessage(ft.triageHint)}

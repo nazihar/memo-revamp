@@ -39,8 +39,6 @@ type Open =
   | { kind: 'fill'; item: MinutesItem; restore: boolean }
   | { kind: 'copy'; copy: MinutesCopySetResponse }
 
-const big = 'min-h-11 text-base'
-
 /**
  * The minutes page for the committee's secretaries (flows AD, AE on the chair's behalf, AF4, AG): per stage what is
  * ready, what is wrong and what to do next. While the draft is being made or a saved version checked, a live region says
@@ -153,7 +151,7 @@ export function SecretaryPanel({
           <p>{intl.formatMessage(mn.noDraft)}</p>
           {page.mayGenerate ? (
             <div>
-              <Button className={big} disabled={busy} onClick={() => void makeDraft()}>
+              <Button size="room" disabled={busy} onClick={() => void makeDraft()}>
                 {intl.formatMessage(mn.makeDraft)}
               </Button>
             </div>
@@ -199,7 +197,7 @@ export function SecretaryPanel({
 
       <div className="flex flex-wrap gap-2">
         {page.mayEdit && page.editFileId ? (
-          <Button asChild variant={page.state === 'DRAFT' ? 'default' : 'outline'} className={big}>
+          <Button asChild variant={page.state === 'DRAFT' ? 'default' : 'outline'} size="room">
             <Link to="/meetings/$meetingId/minutes/edit" params={{ meetingId: page.meetingId }}>
               {intl.formatMessage(mn.openEditor)}
             </Link>
@@ -208,7 +206,7 @@ export function SecretaryPanel({
         {page.copies.length ? (
           <Button
             variant="outline"
-            className={big}
+            size="room"
             onClick={() => {
               setOpen({ kind: 'copies' })
             }}
@@ -219,7 +217,7 @@ export function SecretaryPanel({
         {page.mayReadCopy && page.state !== 'APPROVED' ? (
           <Button
             variant="outline"
-            className={big}
+            size="room"
             onClick={() => {
               setOpen({ kind: 'own' })
             }}
@@ -229,7 +227,7 @@ export function SecretaryPanel({
         ) : null}
         {page.maySendForReview ? (
           <Button
-            className={big}
+            size="room"
             disabled={pending}
             aria-describedby={pending ? statusId : undefined}
             onClick={() => {
@@ -241,7 +239,7 @@ export function SecretaryPanel({
         ) : null}
         {page.mayCirculate ? (
           <Button
-            className={big}
+            size="room"
             disabled={pending}
             aria-describedby={pending ? statusId : undefined}
             onClick={() => {
@@ -254,7 +252,7 @@ export function SecretaryPanel({
         {page.mayReview && page.viewerAccess === 'MANAGER' && page.state === 'CHAIR_REVIEW' ? (
           <Button
             variant="outline"
-            className={big}
+            size="room"
             onClick={() => {
               setOpen({ kind: 'behalf' })
             }}
@@ -265,7 +263,7 @@ export function SecretaryPanel({
         {page.state === 'CIRCULATED' && !page.viewerRecused ? (
           <Button
             variant="outline"
-            className={big}
+            size="room"
             onClick={() => {
               setOpen({ kind: 'ask' })
             }}
@@ -276,7 +274,7 @@ export function SecretaryPanel({
         {page.mayEndCirculation ? (
           <Button
             variant="outline"
-            className={big}
+            size="room"
             onClick={() => {
               setOpen({ kind: 'end' })
             }}
@@ -287,7 +285,7 @@ export function SecretaryPanel({
         {page.mayWithdraw ? (
           <Button
             variant="outline"
-            className={big}
+            size="room"
             onClick={() => {
               setOpen({ kind: 'withdraw' })
             }}
@@ -415,7 +413,7 @@ function StageLine({ page, timeZone, onDeadline }: { page: Minutes; timeZone?: s
       ))}
       {page.state === 'CIRCULATED' && !page.viewerRecused ? (
         <div>
-          <Button variant="outline" className={big} onClick={onDeadline}>
+          <Button variant="outline" size="room" onClick={onDeadline}>
             {intl.formatMessage(mn.changeDeadline)}
           </Button>
         </div>
@@ -483,7 +481,7 @@ function StructureBanner({
             {p.problem === 'MISSING' && p.itemId && canFix ? (
               <Button
                 variant="outline"
-                className={big}
+                size="room"
                 onClick={() => {
                   onRestore(items.get(p.itemId ?? '') ?? { itemId: p.itemId ?? '', number: p.number ?? '?' })
                 }}
@@ -540,7 +538,7 @@ function FillItems({
             <span>{itemName(intl, item)}</span>
             <Button
               variant="outline"
-              className={big}
+              size="room"
               aria-label={intl.formatMessage(mnv.fillAgainNamed, { number: item.number })}
               onClick={() => {
                 onFill(item)
@@ -552,7 +550,7 @@ function FillItems({
         ))}
       </ul>
       <div>
-        <Button variant="outline" className={big} onClick={onRemake}>
+        <Button variant="outline" size="room" onClick={onRemake}>
           {intl.formatMessage(mn.remakeAll)}
         </Button>
       </div>

@@ -28,7 +28,7 @@ export function ActionReportLinks({ links }: { links: ItemLink[] | undefined }) 
           </p>
           <p>{countsLine(intl, l)}</p>
           <div className="print:hidden">
-            <Button asChild variant="outline" className="min-h-11 text-base">
+            <Button asChild variant="outline" size="room">
               <Link to="/meetings/$meetingId/action-report" params={{ meetingId: l.meetingId ?? '' }}>
                 {intl.formatMessage(al.reportOpen)}
               </Link>
@@ -63,7 +63,7 @@ export function MemoOrigins({ labels }: { labels: MemoOriginLabel[] | undefined 
               <Link
                 to="/actions/$actionId"
                 params={{ actionId: o.recordId }}
-                className="inline-flex min-h-11 items-center underline underline-offset-4"
+                className="inline-flex items-center underline underline-offset-4"
               >
                 {words}
               </Link>

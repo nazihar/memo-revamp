@@ -457,6 +457,13 @@ export const ap = defineMessages({
   },
   fileUnknown: { id: 'agendaBuilder.problem.fileUnknown', defaultMessage: 'The file was not found.' },
   tooManyPapers: { id: 'agendaBuilder.problem.tooManyPapers', defaultMessage: 'An item has at most 20 papers.' },
+  // The kit's pickers (redesign E02 T6c)
+  searchMeetings: { id: 'agendaBuilder.searchMeetings', defaultMessage: 'Search meetings' },
+  noMeetingsFound: { id: 'agendaBuilder.noMeetingsFound', defaultMessage: 'No meetings found.' },
+  searchSections: { id: 'agendaBuilder.searchSections', defaultMessage: 'Search sections' },
+  noSectionsFound: { id: 'agendaBuilder.noSectionsFound', defaultMessage: 'No sections found.' },
+  searchPeople: { id: 'agendaBuilder.searchPeople', defaultMessage: 'Search people' },
+  noPeopleFound: { id: 'agendaBuilder.noPeopleFound', defaultMessage: 'Nobody found.' },
 })
 
 /** Messages with values. */

@@ -55,7 +55,7 @@ test.describe('as an action’s owner', () => {
     await page.getByRole('button', { name: 'Post an update' }).click()
     const dialog = page.getByRole('dialog', { name: 'Post an update' })
     await dialog.getByRole('textbox', { name: /What has happened\?/ }).fill('Draft plan shared with Treasury Ops.')
-    await dialog.getByRole('group', { name: 'How is it going?' }).getByRole('radio', { name: 'At risk' }).check()
+    await dialog.getByRole('radiogroup', { name: 'How is it going?' }).getByRole('radio', { name: 'At risk' }).check()
     await dialog.getByRole('button', { name: 'Post the update' }).click()
 
     await expect(page.getByRole('status').filter({ hasText: 'Your update was posted.' })).toBeFocused()

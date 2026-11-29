@@ -11,15 +11,19 @@ import {
   returnForumSubmission,
 } from '@/api/generated/sdk.gen'
 import type { SubmissionPolicy } from '@/api/generated/types.gen'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { DatePicker } from '@/components/ui/date-picker'
 import { Field } from '@/components/ui/field'
-import { Input, Select, Textarea } from '@/components/ui/form-controls'
+import { Label } from '@/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/toast-context'
 import { usePlaceOnAgenda } from '@/features/meetings/agenda/PlaceOnAgenda'
 import { useTerms } from '@/features/terms/terms'
 import type { Picked } from '@/features/org/PeoplePicker'
 import { FormDialog } from './FormDialog'
 import { PickerField } from './MemberSheet'
-import { fm, fmv } from './messages'
+import { fm, fmt, fmv } from './messages'
 import type { Submission } from './papers'
 import { pm } from './papers-messages'
 import { today } from './shared'
@@ -220,23 +224,28 @@ export function TriageDialog({
     >
       {action === 'cover' ? (
         <>
-          <Field label={intl.formatMessage(sm.purpose)} required>
-            {(p) => (
-              <Select
-                {...p}
-                value={purpose}
-                onChange={(e) => {
-                  setPurpose(e.target.value as Purpose)
-                }}
-              >
-                {PURPOSES.map((x) => (
-                  <option key={x} value={x}>
-                    {intl.formatMessage(pm[x])}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
+          {/* Three choices that stay in view: radios (redesign E02 T3, design §5). */}
+          <div className="flex flex-col gap-1.5">
+            <p id="cover-purpose-label" className="text-sm font-medium">
+              {intl.formatMessage(sm.purpose)}
+            </p>
+            <RadioGroup
+              aria-labelledby="cover-purpose-label"
+              aria-required
+              value={purpose}
+              onValueChange={(value) => {
+                setPurpose(String(value) as Purpose)
+              }}
+              className="gap-3"
+            >
+              {PURPOSES.map((x) => (
+                <Label key={x} className="font-normal">
+                  <RadioGroupItem value={x} />
+                  {intl.formatMessage(pm[x])}
+                </Label>
+              ))}
+            </RadioGroup>
+          </div>
           <Field
             label={intl.formatMessage(sm.resolutionSought)}
             hint={intl.formatMessage(smt.resolutionHint, terms)}
@@ -268,20 +277,20 @@ export function TriageDialog({
       {action === 'refer' ? (
         <Field label={intl.formatMessage(smt.referTo, terms)} required error={errors.forumId}>
           {(p) => (
-            <Select
+            <ComboboxSelect
               {...p}
-              value={forumId}
-              onChange={(e) => {
-                setForumId(e.target.value)
+              value={forumId === '' ? null : forumId}
+              onValueChange={(next) => {
+                setForumId(next ?? '')
               }}
-            >
-              <option value="">{intl.formatMessage(sm.choose)}</option>
-              {others.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {intl.formatMessage(fmv.nameWithCode, { name: f.name, code: f.code })}
-                </option>
-              ))}
-            </Select>
+              options={others.map((f) => ({
+                value: f.id,
+                label: intl.formatMessage(fmv.nameWithCode, { name: f.name, code: f.code }),
+              }))}
+              placeholder={intl.formatMessage(sm.choose)}
+              searchLabel={intl.formatMessage(fmt.search, terms)}
+              emptyText={intl.formatMessage(fmt.searchEmpty, terms)}
+            />
           )}
         </Field>
       ) : null}
@@ -300,18 +309,7 @@ export function TriageDialog({
           }
           error={errors.targetDate}
         >
-          {(p) => (
-            <Input
-              {...p}
-              type="date"
-              min={today()}
-              className="w-48"
-              value={targetDate}
-              onChange={(e) => {
-                setTargetDate(e.target.value)
-              }}
-            />
-          )}
+          {(p) => <DatePicker {...p} min={today()} value={targetDate} onChange={setTargetDate} />}
         </Field>
       ) : null}
       {needsReason ? (

@@ -18,6 +18,10 @@ export const gm = defineMessages({
   to: { id: 'declarations.register.to', defaultMessage: 'To' },
   member: { id: 'declarations.register.member', defaultMessage: 'Member' },
   anyMember: { id: 'declarations.register.anyMember', defaultMessage: 'Any' },
+  searchCommittees: { id: 'declarations.register.searchCommittees', defaultMessage: 'Search committees' },
+  noCommittees: { id: 'declarations.register.noCommittees', defaultMessage: 'No committees found.' },
+  searchMembers: { id: 'declarations.register.searchMembers', defaultMessage: 'Search members' },
+  noMembers: { id: 'declarations.register.noMembers', defaultMessage: 'No members found.' },
   memberHint: {
     id: 'declarations.register.memberHint',
     defaultMessage: 'Choose a committee to pick one of its members.',

@@ -523,7 +523,8 @@ describe('Recording decisions (Phase 4 E06 T10, flow AA)', () => {
       await within(p).findByText(/^Corrected .+ by K\. Secretary: Condition wording agreed with the chair$/),
     ).toBeInTheDocument()
     await user.click(within(p).getByRole('button', { name: 'Correct' }))
-    expect(within(p).getByRole('radio', { name: 'Approved' })).toBeDisabled()
+    // Base UI keeps a disabled radio in the group focusable and says so with aria-disabled.
+    expect(within(p).getByRole('radio', { name: 'Approved' })).toHaveAttribute('aria-disabled', 'true')
     expect(within(p).getByText(/^The memo has already moved on with this outcome\./)).toBeInTheDocument()
     expect(within(p).getByLabelText(/^When was this item taken\?/)).toHaveValue('11:00')
 

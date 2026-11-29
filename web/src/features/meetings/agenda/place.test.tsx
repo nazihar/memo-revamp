@@ -123,6 +123,12 @@ function open(onClose = vi.fn()) {
   return onClose
 }
 
+/** Chooses [option] in the 'Place on the agenda of' Combobox. */
+async function choose(user: ReturnType<typeof userEvent.setup>, option: string | RegExp) {
+  await user.click(await screen.findByRole('combobox', { name: /Place on the agenda of/ }))
+  await user.click(await screen.findByRole('option', { name: option }))
+}
+
 describe('Accept and place (Phase 4 E03 T7, flow O6)', () => {
   it('accepts a queued paper and places it on the chosen meeting’s agenda in one step', async () => {
     const user = userEvent.setup()
@@ -130,10 +136,16 @@ describe('Accept and place (Phase 4 E03 T7, flow O6)', () => {
     const onClose = open()
 
     const field = await screen.findByRole('combobox', { name: /Place on the agenda of/ })
-    // The coming meetings, the next one first.
-    expect(screen.getByRole('option', { name: 'Next meeting: Jan 14, 2027' })).toBeInTheDocument()
     expect(screen.getByLabelText(/Target meeting date/)).toBeInTheDocument()
-    await user.selectOptions(field, 'm1')
+    // The coming meetings, the next one first.
+    await user.click(field)
+    const options = await screen.findAllByRole('option')
+    expect(options.map((o) => o.textContent)).toEqual([
+      'Not now: keep it in Ready for an agenda',
+      'Next meeting: Jan 14, 2027',
+      expect.stringMatching(/Feb 10, 2027/),
+    ])
+    await user.click(screen.getByRole('option', { name: 'Next meeting: Jan 14, 2027' }))
     expect(await screen.findByRole('button', { name: 'Accept and place' })).toBeInTheDocument()
     expect(screen.queryByLabelText(/Target meeting date/)).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Accept and place' }))
@@ -151,7 +163,7 @@ describe('Accept and place (Phase 4 E03 T7, flow O6)', () => {
     const calls = setup(draft({ deadlinePassed: true, lateMode: 'BLOCK' }))
     const onClose = open()
 
-    await user.selectOptions(await screen.findByRole('combobox', { name: /Place on the agenda of/ }), 'm1')
+    await choose(user, 'Next meeting: Jan 14, 2027')
     expect(
       await screen.findByText(/Late papers are not accepted for this committee: papers were due on Jan 7, 2027/),
     ).toBeInTheDocument()
@@ -165,7 +177,7 @@ describe('Accept and place (Phase 4 E03 T7, flow O6)', () => {
     const user = userEvent.setup()
     setup(draft({ deadlinePassed: true, lateMode: 'CHAIR_APPROVAL' }))
     open()
-    await user.selectOptions(await screen.findByRole('combobox', { name: /Place on the agenda of/ }), 'm1')
+    await choose(user, 'Next meeting: Jan 14, 2027')
     expect(await screen.findByText(/This goes to the chair for agreement first/)).toBeInTheDocument()
   })
 
@@ -173,7 +185,7 @@ describe('Accept and place (Phase 4 E03 T7, flow O6)', () => {
     const user = userEvent.setup()
     const calls = setup(draft({ started: false }))
     open()
-    await user.selectOptions(await screen.findByRole('combobox', { name: /Place on the agenda of/ }), 'm2')
+    await choose(user, /Feb 10, 2027/)
     expect(await screen.findByText(/has not been started yet/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Accept' }))
     await waitFor(() => {

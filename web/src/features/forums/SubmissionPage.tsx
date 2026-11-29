@@ -103,7 +103,6 @@ export function SubmissionPage({ forumId, submissionId }: { forumId: string; sub
             <Button
               key={action}
               variant={action === 'accept' ? 'default' : 'outline'}
-              className="min-h-11"
               onClick={() => {
                 setOpen(action)
               }}

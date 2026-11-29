@@ -89,7 +89,8 @@ export function PreviousMinutesLinks({ links }: { links: ItemLink[] | undefined 
             <Button
               asChild
               variant="outline"
-              className="h-auto min-h-11 max-w-full justify-start whitespace-normal py-2 text-start text-base"
+              size="room"
+              className="h-auto max-w-full justify-start whitespace-normal py-2 text-start"
             >
               <Link to="/meetings/$meetingId/minutes" params={{ meetingId: l.meetingId ?? '' }}>
                 <FileText aria-hidden="true" />

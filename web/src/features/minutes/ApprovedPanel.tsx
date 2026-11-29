@@ -22,8 +22,9 @@ import type {
 } from '@/api/generated/types.gen'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { ComboboxSelect } from '@/components/ui/combobox'
 import { Field } from '@/components/ui/field'
-import { Select, Textarea } from '@/components/ui/form-controls'
+import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { FormDialog } from '@/features/forums/FormDialog'
@@ -45,7 +46,6 @@ import {
 const MAX_TEXT = 4_000
 const MAX_REASON = 500
 const MAX_NOTE = 1_000
-const big = 'min-h-11 text-base'
 
 /**
  * The approved minutes (flow AG4): "Read the minutes" (the reader's own copy of the current record version), the
@@ -92,7 +92,7 @@ export function ApprovedPanel({
     <div className="flex flex-col gap-5 text-lg">
       <div className="flex flex-wrap items-center gap-3">
         <Button
-          className={big}
+          size="room"
           onClick={() => {
             setReading({ kind: 'own' })
           }}
@@ -137,7 +137,7 @@ export function ApprovedPanel({
                     </span>
                     <Button
                       variant="outline"
-                      className={big}
+                      size="room"
                       onClick={() => {
                         setReading({ kind: 'record', version: r.version })
                       }}
@@ -193,7 +193,7 @@ function RetryRecord({ meetingId }: { meetingId: string }) {
   return (
     <div className="flex flex-col gap-2">
       <div>
-        <Button className={big} disabled={busy} onClick={() => void retry()}>
+        <Button size="room" disabled={busy} onClick={() => void retry()}>
           {intl.formatMessage(mn.retryRecord)}
         </Button>
       </div>
@@ -259,7 +259,7 @@ function RecordLine({
         ))}
       </ul>
       <div>
-        <Button variant="outline" className={big} disabled={busy} onClick={() => void check()}>
+        <Button variant="outline" size="room" disabled={busy} onClick={() => void check()}>
           {intl.formatMessage(mn.check)}
         </Button>
       </div>
@@ -349,7 +349,7 @@ function Corrections({ page, items, timeZone }: { page: Minutes; items: MinutesI
         <div>
           <Button
             variant="outline"
-            className={big}
+            size="room"
             onClick={() => {
               setProposing(true)
             }}
@@ -457,7 +457,7 @@ function Correction({
         <div className="flex flex-wrap justify-end gap-2">
           <Button
             variant="outline"
-            className={big}
+            size="room"
             disabled={busy}
             onClick={() => {
               setDeclining(true)
@@ -466,7 +466,7 @@ function Correction({
             {intl.formatMessage(mn.declineCorrection)}
           </Button>
           <Button
-            className={big}
+            size="room"
             disabled={busy}
             onClick={() => {
               setBusy(true)
@@ -590,21 +590,20 @@ function ProposeDialog({
     >
       <Field label={intl.formatMessage(mn.whichPart)}>
         {(p) => (
-          <Select
+          // The meeting's items, as many as the agenda has: a Combobox (redesign E02 design §5).
+          <ComboboxSelect
             {...p}
-            className="min-h-11 text-base"
             value={itemId}
-            onChange={(e) => {
-              setItemId(e.target.value)
+            onValueChange={(next) => {
+              setItemId(next ?? '')
             }}
-          >
-            <option value="">{intl.formatMessage(mn.inGeneral)}</option>
-            {items.map((i) => (
-              <option key={i.itemId} value={i.itemId}>
-                {itemName(intl, i)}
-              </option>
-            ))}
-          </Select>
+            options={[
+              { value: '', label: intl.formatMessage(mn.inGeneral) },
+              ...items.map((i) => ({ value: i.itemId, label: itemName(intl, i) })),
+            ]}
+            searchLabel={intl.formatMessage(mn.searchItems)}
+            emptyText={intl.formatMessage(mn.noItemsFound)}
+          />
         )}
       </Field>
       <Field label={intl.formatMessage(mn.correctionText)} required error={errors.text}>

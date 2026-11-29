@@ -1,5 +1,5 @@
-import { Coffee, EllipsisVertical, Lock, Plus, TriangleAlert } from 'lucide-react'
-import { useState } from 'react'
+import { Coffee, Lock, Plus, TriangleAlert } from 'lucide-react'
+import { useId, useState } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import {
   addAgendaItem,
@@ -12,15 +12,13 @@ import type { AgendaItemRequest, AgendaMoveRequest } from '@/api/generated/types
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { AlertDialog } from '@/components/ui/dialog'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
 import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/form-controls'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { SimpleSelect } from '@/components/ui/select'
 import { om } from '@/features/meetings/declarations/officer-messages'
 import { quorumWords } from '@/features/meetings/declarations/officers'
 import { CheckField } from './CheckField'
@@ -134,7 +132,7 @@ function SectionBlock({
   const first = section.items.find((i) => i.localStartsAt)?.localStartsAt
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-1">
-      <div className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 border-b pb-1">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b pb-1">
         <h2 id={headingId} dir="auto" className="text-base font-semibold">
           {section.title}
         </h2>
@@ -195,17 +193,17 @@ function ItemRow({
     >
       {(handle) => (
         <>
-          <div className="flex min-h-11 items-start gap-2 py-1">
+          <div className="flex items-start gap-2 py-1">
             {/* A recused row has no handle; its place is kept so the numbers stay in line. */}
-            {handle ?? (editable ? <span aria-hidden="true" className="size-11 shrink-0" /> : null)}
-            <span className="mt-2.5 w-10 shrink-0 font-medium tabular-nums">
+            {handle ?? (editable ? <span aria-hidden="true" className="size-8 shrink-0 touch:size-11" /> : null)}
+            <span className="mt-1.5 w-10 touch:mt-2.5 shrink-0 font-medium tabular-nums">
               {isBreak ? (
                 <Coffee aria-hidden="true" className="size-4" />
               ) : (
                 (item.number ?? intl.formatMessage(ap.noNumber))
               )}
             </span>
-            <div className="mt-2 flex min-w-0 flex-1 flex-col gap-0.5">
+            <div className="mt-1 flex min-w-0 flex-1 flex-col gap-0.5 touch:mt-2">
               <p className="flex flex-wrap items-baseline gap-x-3">
                 <span dir="auto" className="font-medium">
                   {title}
@@ -224,7 +222,7 @@ function ItemRow({
                 </p>
               ) : null}
             </div>
-            <span className="mt-2.5 flex shrink-0 gap-3 text-sm tabular-nums text-muted-foreground">
+            <span className="mt-1.5 flex shrink-0 gap-3 text-sm touch:mt-2.5 tabular-nums text-muted-foreground">
               {item.localStartsAt ? <span>{localTime(intl.locale, item.localStartsAt)}</span> : null}
               {item.minutes ? <span>{duration(intl.locale, item.minutes)}</span> : null}
             </span>
@@ -318,116 +316,109 @@ function ItemMenu({
   const label = intl.formatMessage(apv.itemActions, { title: item.title })
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button id={menuId(item.id)} variant="ghost" size="icon" aria-label={label}>
-            <EllipsisVertical aria-hidden="true" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-64">
-          {editable ? (
-            <DropdownMenuItem
+      <ResponsiveMenu id={menuId(item.id)} size="icon" label={label} className="min-w-64">
+        {editable ? (
+          <ResponsiveMenuItem
+            onSelect={() => {
+              openSheet(item.id, 'details')
+            }}
+          >
+            {intl.formatMessage(ap.edit)}
+          </ResponsiveMenuItem>
+        ) : null}
+        {!isBreak ? (
+          <ResponsiveMenuItem
+            onSelect={() => {
+              openSheet(item.id, 'papers')
+            }}
+          >
+            {intl.formatMessage(ap.papersAction)}
+          </ResponsiveMenuItem>
+        ) : null}
+        {editable && !isBreak ? (
+          <ResponsiveMenuItem
+            onSelect={() => {
+              openSheet(item.id, 'access')
+            }}
+          >
+            {intl.formatMessage(ap.whoCanSee)}
+          </ResponsiveMenuItem>
+        ) : null}
+        {editable ? (
+          <>
+            <ResponsiveMenuSeparator />
+            <ResponsiveMenuItem
+              disabled={!body('up')}
               onSelect={() => {
-                openSheet(item.id, 'details')
+                command('up')
               }}
             >
-              {intl.formatMessage(ap.edit)}
-            </DropdownMenuItem>
-          ) : null}
-          {!isBreak ? (
-            <DropdownMenuItem
+              {intl.formatMessage(ap.moveUp)}
+            </ResponsiveMenuItem>
+            <ResponsiveMenuItem
+              disabled={!body('down')}
               onSelect={() => {
-                openSheet(item.id, 'papers')
+                command('down')
               }}
             >
-              {intl.formatMessage(ap.papersAction)}
-            </DropdownMenuItem>
-          ) : null}
-          {editable && !isBreak ? (
-            <DropdownMenuItem
+              {intl.formatMessage(ap.moveDown)}
+            </ResponsiveMenuItem>
+            {!parent ? (
+              <ResponsiveMenuItem
+                disabled={draft.sections.length < 2}
+                onSelect={() => {
+                  setDialog('section')
+                }}
+              >
+                {intl.formatMessage(ap.moveToSection)}
+              </ResponsiveMenuItem>
+            ) : null}
+            {!parent ? (
+              <ResponsiveMenuItem
+                disabled={!body('indent')}
+                onSelect={() => {
+                  command('indent')
+                }}
+              >
+                {intl.formatMessage(ap.indent)}
+              </ResponsiveMenuItem>
+            ) : (
+              <ResponsiveMenuItem
+                onSelect={() => {
+                  command('outdent')
+                }}
+              >
+                {intl.formatMessage(ap.outdent)}
+              </ResponsiveMenuItem>
+            )}
+            <ResponsiveMenuItem
               onSelect={() => {
-                openSheet(item.id, 'access')
+                setDialog('position')
               }}
             >
-              {intl.formatMessage(ap.whoCanSee)}
-            </DropdownMenuItem>
-          ) : null}
-          {editable ? (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                disabled={!body('up')}
+              {intl.formatMessage(ap.moveToPosition)}
+            </ResponsiveMenuItem>
+            {!parent && !isBreak ? (
+              <ResponsiveMenuItem
                 onSelect={() => {
-                  command('up')
+                  onAddSubItem(item.id)
                 }}
               >
-                {intl.formatMessage(ap.moveUp)}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                disabled={!body('down')}
-                onSelect={() => {
-                  command('down')
-                }}
-              >
-                {intl.formatMessage(ap.moveDown)}
-              </DropdownMenuItem>
-              {!parent ? (
-                <DropdownMenuItem
-                  disabled={draft.sections.length < 2}
-                  onSelect={() => {
-                    setDialog('section')
-                  }}
-                >
-                  {intl.formatMessage(ap.moveToSection)}
-                </DropdownMenuItem>
-              ) : null}
-              {!parent ? (
-                <DropdownMenuItem
-                  disabled={!body('indent')}
-                  onSelect={() => {
-                    command('indent')
-                  }}
-                >
-                  {intl.formatMessage(ap.indent)}
-                </DropdownMenuItem>
-              ) : (
-                <DropdownMenuItem
-                  onSelect={() => {
-                    command('outdent')
-                  }}
-                >
-                  {intl.formatMessage(ap.outdent)}
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem
-                onSelect={() => {
-                  setDialog('position')
-                }}
-              >
-                {intl.formatMessage(ap.moveToPosition)}
-              </DropdownMenuItem>
-              {!parent && !isBreak ? (
-                <DropdownMenuItem
-                  onSelect={() => {
-                    onAddSubItem(item.id)
-                  }}
-                >
-                  {intl.formatMessage(ap.addSubItem)}
-                </DropdownMenuItem>
-              ) : null}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                className="text-destructive"
-                onSelect={() => {
-                  setDialog('remove')
-                }}
-              >
-                {intl.formatMessage(ap.remove)}
-              </DropdownMenuItem>
-            </>
-          ) : null}
-        </DropdownMenuContent>
-      </DropdownMenu>
+                {intl.formatMessage(ap.addSubItem)}
+              </ResponsiveMenuItem>
+            ) : null}
+            <ResponsiveMenuSeparator />
+            <ResponsiveMenuItem
+              destructive
+              onSelect={() => {
+                setDialog('remove')
+              }}
+            >
+              {intl.formatMessage(ap.remove)}
+            </ResponsiveMenuItem>
+          </>
+        ) : null}
+      </ResponsiveMenu>
       {dialog === 'section' ? (
         <MoveToSectionDialog
           item={item}
@@ -473,6 +464,7 @@ function MoveToSectionDialog({
   const others = draft.sections.filter((s) => s.id !== at?.section.id)
   const [sectionId, setSectionId] = useState(others[0]?.id ?? '')
   const [where, setWhere] = useState<'end' | 'start'>('end')
+  const whereId = useId()
   return (
     <FormDialog
       cancelLabel={intl.formatMessage(ap.cancel)}
@@ -494,38 +486,38 @@ function MoveToSectionDialog({
     >
       <Field label={intl.formatMessage(ap.section)} required>
         {(p) => (
-          <Select
+          // The agenda's own sections, as many as the officer adds: a Combobox (redesign E02 T3, design §5).
+          <ComboboxSelect
             {...p}
-            value={sectionId}
-            onChange={(e) => {
-              setSectionId(e.target.value)
+            value={sectionId || null}
+            onValueChange={(next) => {
+              setSectionId(next ?? '')
             }}
-          >
-            {others.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.title}
-              </option>
-            ))}
-          </Select>
+            options={others.map((s) => ({ value: s.id, label: s.title }))}
+            searchLabel={intl.formatMessage(ap.searchSections)}
+            emptyText={intl.formatMessage(ap.noSectionsFound)}
+          />
         )}
       </Field>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">{intl.formatMessage(ap.where)}</legend>
-        {(['end', 'start'] as const).map((w) => (
-          <label key={w} className="flex min-h-11 items-center gap-2 text-sm">
-            <input
-              type="radio"
-              name="where"
-              className="size-4 accent-primary"
-              checked={where === w}
-              onChange={() => {
-                setWhere(w)
-              }}
-            />
-            {intl.formatMessage(w === 'end' ? ap.atEnd : ap.atStart)}
-          </label>
-        ))}
-      </fieldset>
+      <div className="flex flex-col gap-2">
+        <p id={whereId} className="text-sm font-medium">
+          {intl.formatMessage(ap.where)}
+        </p>
+        <RadioGroup
+          aria-labelledby={whereId}
+          value={where}
+          onValueChange={(next) => {
+            setWhere(String(next) === 'start' ? 'start' : 'end')
+          }}
+        >
+          {(['end', 'start'] as const).map((w) => (
+            <Label key={w} className="font-normal">
+              <RadioGroupItem value={w} />
+              {intl.formatMessage(w === 'end' ? ap.atEnd : ap.atStart)}
+            </Label>
+          ))}
+        </RadioGroup>
+      </div>
     </FormDialog>
   )
 }
@@ -655,89 +647,79 @@ function SectionMenu({
   }
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={intl.formatMessage(apv.sectionActions, { title: section.title })}
-          >
-            <EllipsisVertical aria-hidden="true" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-64">
-          <DropdownMenuItem
-            onSelect={() => {
-              setDialog('edit')
-            }}
-          >
-            {intl.formatMessage(ap.renameSection)}
-          </DropdownMenuItem>
-          <DropdownMenuItem
+      <ResponsiveMenu
+        size="icon"
+        label={intl.formatMessage(apv.sectionActions, { title: section.title })}
+        className="min-w-64"
+      >
+        <ResponsiveMenuItem
+          onSelect={() => {
+            setDialog('edit')
+          }}
+        >
+          {intl.formatMessage(ap.renameSection)}
+        </ResponsiveMenuItem>
+        <ResponsiveMenuItem
+          onSelect={() =>
+            void toggle(
+              { kind: section.kind === 'CONSENT' ? 'STANDARD' : 'CONSENT' },
+              intl.formatMessage(section.kind === 'CONSENT' ? apv.consentOff : apv.consentOn, {
+                title: section.title,
+              }),
+            )
+          }
+        >
+          {intl.formatMessage(section.kind === 'CONSENT' ? ap.consentOffAction : ap.consentOnAction)}
+        </ResponsiveMenuItem>
+        <ResponsiveMenuItem
+          onSelect={() =>
+            void toggle(
+              { membersOnly: !section.membersOnly },
+              intl.formatMessage(section.membersOnly ? apv.membersOnlyOff : apv.membersOnlyOn, {
+                title: section.title,
+              }),
+            )
+          }
+        >
+          {intl.formatMessage(section.membersOnly ? ap.membersOnlyOffAction : ap.membersOnlyOnAction)}
+        </ResponsiveMenuItem>
+        {!section.receivesSubmissions ? (
+          <ResponsiveMenuItem
             onSelect={() =>
-              void toggle(
-                { kind: section.kind === 'CONSENT' ? 'STANDARD' : 'CONSENT' },
-                intl.formatMessage(section.kind === 'CONSENT' ? apv.consentOff : apv.consentOn, {
-                  title: section.title,
-                }),
-              )
+              void toggle({ receivesSubmissions: true }, intl.formatMessage(apv.landsHereOn, { title: section.title }))
             }
           >
-            {intl.formatMessage(section.kind === 'CONSENT' ? ap.consentOffAction : ap.consentOnAction)}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onSelect={() =>
-              void toggle(
-                { membersOnly: !section.membersOnly },
-                intl.formatMessage(section.membersOnly ? apv.membersOnlyOff : apv.membersOnlyOn, {
-                  title: section.title,
-                }),
-              )
-            }
-          >
-            {intl.formatMessage(section.membersOnly ? ap.membersOnlyOffAction : ap.membersOnlyOnAction)}
-          </DropdownMenuItem>
-          {!section.receivesSubmissions ? (
-            <DropdownMenuItem
-              onSelect={() =>
-                void toggle(
-                  { receivesSubmissions: true },
-                  intl.formatMessage(apv.landsHereOn, { title: section.title }),
-                )
-              }
-            >
-              {intl.formatMessage(ap.landsHereAction)}
-            </DropdownMenuItem>
-          ) : null}
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            disabled={index === 0}
-            onSelect={() => {
-              move(true)
-            }}
-          >
-            {intl.formatMessage(ap.moveSectionUp)}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            disabled={index === count - 1}
-            onSelect={() => {
-              move(false)
-            }}
-          >
-            {intl.formatMessage(ap.moveSectionDown)}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            className="text-destructive"
-            disabled={section.items.length > 0}
-            onSelect={() => {
-              setDialog('remove')
-            }}
-          >
-            {intl.formatMessage(ap.removeSection)}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+            {intl.formatMessage(ap.landsHereAction)}
+          </ResponsiveMenuItem>
+        ) : null}
+        <ResponsiveMenuSeparator />
+        <ResponsiveMenuItem
+          disabled={index === 0}
+          onSelect={() => {
+            move(true)
+          }}
+        >
+          {intl.formatMessage(ap.moveSectionUp)}
+        </ResponsiveMenuItem>
+        <ResponsiveMenuItem
+          disabled={index === count - 1}
+          onSelect={() => {
+            move(false)
+          }}
+        >
+          {intl.formatMessage(ap.moveSectionDown)}
+        </ResponsiveMenuItem>
+        <ResponsiveMenuSeparator />
+        <ResponsiveMenuItem
+          destructive
+          disabled={section.items.length > 0}
+          onSelect={() => {
+            setDialog('remove')
+          }}
+        >
+          {intl.formatMessage(ap.removeSection)}
+        </ResponsiveMenuItem>
+      </ResponsiveMenu>
       {dialog === 'edit' ? (
         <SectionDialog
           section={section}
@@ -880,6 +862,8 @@ function AddItemDialog({
   const [title, setTitle] = useState('')
   const [section, setSection] = useState(sectionId ?? receiving?.id ?? draft.sections[0]?.id ?? '')
   const [purpose, setPurpose] = useState<Purpose>('INFORMATION')
+  const kindId = useId()
+  const purposeId = useId()
   const [minutes, setMinutes] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
   const kinds: AddKind[] = parent ? ['ITEM'] : ['ITEM', 'BREAK', 'STANDING']
@@ -943,40 +927,40 @@ function AddItemDialog({
       onSubmit={submit}
     >
       {kinds.length > 1 ? (
-        <fieldset className="flex flex-col gap-1">
-          <legend className="mb-1 text-sm font-medium">{intl.formatMessage(ap.whatToAdd)}</legend>
-          {kinds.map((k) => (
-            <label key={k} className="flex min-h-11 items-center gap-2 text-sm">
-              <input
-                type="radio"
-                name="kind"
-                className="size-4 accent-primary"
-                checked={kind === k}
-                onChange={() => {
-                  setKind(k)
-                }}
-              />
-              {intl.formatMessage(ap[`kind${k}`])}
-            </label>
-          ))}
-        </fieldset>
+        <div className="flex flex-col gap-2">
+          <p id={kindId} className="text-sm font-medium">
+            {intl.formatMessage(ap.whatToAdd)}
+          </p>
+          <RadioGroup
+            aria-labelledby={kindId}
+            value={kind}
+            onValueChange={(next) => {
+              const k = kinds.find((x) => x === next)
+              if (k) setKind(k)
+            }}
+          >
+            {kinds.map((k) => (
+              <Label key={k} className="font-normal">
+                <RadioGroupItem value={k} />
+                {intl.formatMessage(ap[`kind${k}`])}
+              </Label>
+            ))}
+          </RadioGroup>
+        </div>
       ) : null}
       {kind === 'STANDING' ? (
         <Field label={intl.formatMessage(ap.standingKind)} required error={errors.standingKind}>
           {(p) => (
-            <Select
+            <SimpleSelect
               {...p}
               value={standingKind}
-              onChange={(e) => {
-                setStandingKind(e.target.value as typeof standingKind)
-              }}
-            >
-              {STANDING_KINDS.map((k) => (
-                <option key={k} value={k} disabled={used.has(k)}>
-                  {intl.formatMessage(standingLabels[k])}
-                </option>
-              ))}
-            </Select>
+              onValueChange={setStandingKind}
+              options={STANDING_KINDS.map((k) => ({
+                value: k,
+                label: intl.formatMessage(standingLabels[k]),
+                disabled: used.has(k),
+              }))}
+            />
           )}
         </Field>
       ) : null}
@@ -1004,40 +988,43 @@ function AddItemDialog({
       {!parent ? (
         <Field label={intl.formatMessage(ap.section)} required error={errors.sectionId}>
           {(p) => (
-            <Select
+            <ComboboxSelect
               {...p}
-              value={section}
-              onChange={(e) => {
-                setSection(e.target.value)
+              value={section || null}
+              onValueChange={(next) => {
+                setSection(next ?? '')
               }}
-            >
-              {draft.sections.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.title}
-                </option>
-              ))}
-            </Select>
+              options={draft.sections.map((s) => ({ value: s.id, label: s.title }))}
+              searchLabel={intl.formatMessage(ap.searchSections)}
+              emptyText={intl.formatMessage(ap.noSectionsFound)}
+            />
           )}
         </Field>
       ) : null}
       {kind !== 'BREAK' ? (
-        <Field label={intl.formatMessage(ap.purpose)} required>
-          {(p) => (
-            <Select
-              {...p}
-              value={purpose}
-              onChange={(e) => {
-                setPurpose(e.target.value as Purpose)
-              }}
-            >
-              {PURPOSES.map((x) => (
-                <option key={x} value={x}>
-                  {intl.formatMessage(purposeLabels[x])}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
+        // Three fixed choices that stay in view: radios (redesign E02 T3, design §5).
+        <div className="flex flex-col gap-2">
+          <p id={purposeId} className="text-sm font-medium">
+            {intl.formatMessage(ap.purpose)}
+          </p>
+          <RadioGroup
+            aria-labelledby={purposeId}
+            aria-required
+            value={purpose}
+            onValueChange={(next) => {
+              const x = PURPOSES.find((y) => y === next)
+              if (x) setPurpose(x)
+            }}
+            className="flex flex-wrap gap-x-6 gap-y-3"
+          >
+            {PURPOSES.map((x) => (
+              <Label key={x} className="font-normal">
+                <RadioGroupItem value={x} />
+                {intl.formatMessage(purposeLabels[x])}
+              </Label>
+            ))}
+          </RadioGroup>
+        </div>
       ) : null}
       {!parent ? (
         <Field

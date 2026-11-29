@@ -1,12 +1,16 @@
 import { Check, Plus, Trash2, X } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useId, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { previewQuorum } from '@/api/generated/sdk.gen'
 import type { QuorumResult } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Select } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { Label } from '@/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { SimpleSelect } from '@/components/ui/select'
 import { ft, ftv } from './messages'
 import { NumberInput } from './NumberInput'
 import { quorumNotes, quorumSentence, rolesText, whoText } from './quorum-words'
@@ -197,18 +201,17 @@ function Tester({
       </div>
       {rule.required.map((roles, i) =>
         roles.length ? (
-          <label key={roles.join('-')} className="flex min-h-10 items-center gap-3 text-sm">
+          <Label key={roles.join('-')} className="py-1 font-normal">
             <Checkbox
-              className="size-5"
               checked={tester.rolesPresent[i] ?? true}
-              onChange={(e) => {
+              onCheckedChange={(checked) => {
                 const rolesPresent = rule.required.map((_, j) => tester.rolesPresent[j] ?? true)
-                rolesPresent[i] = e.target.checked
+                rolesPresent[i] = checked
                 onChange({ rolesPresent })
               }}
             />
             {intl.formatMessage(ftv.rolePresent, { roles: capitalise(rolesText(intl, roles), intl.locale) })}
-          </label>
+          </Label>
         ) : null,
       )}
       {attributes.map((attribute) => (
@@ -288,23 +291,45 @@ function roleLabel(role: Role) {
   return role in roleLabels ? roleLabels[role as keyof typeof roleLabels] : ft.MEMBER
 }
 
-/** One row of the builder: a label column and the controls (stacked on a phone). */
+/**
+ * One row of the builder: a label column and the controls (stacked on a phone). With [choice], the row's radios are one
+ * kit RadioGroup named by the legend (the number fields beside some radios sit inside it).
+ */
 function Row({
   legend,
   hint,
   error,
+  choice,
   children,
 }: {
   legend: string
   hint?: string
   error?: string
+  choice?: { value: string; onValueChange: (value: string) => void; disabled: boolean }
   children: ReactNode
 }) {
+  const id = useId()
   return (
     <fieldset className="grid gap-2 border-b pb-4 sm:grid-cols-[10rem_minmax(0,1fr)]">
-      <legend className="float-start pt-2 text-sm font-medium sm:w-40">{legend}</legend>
+      <legend id={id} className="float-start pt-2 text-sm font-medium sm:w-40">
+        {legend}
+      </legend>
       <div className="flex flex-col gap-2 sm:col-start-2">
-        {children}
+        {choice ? (
+          <RadioGroup
+            aria-labelledby={id}
+            disabled={choice.disabled}
+            value={choice.value}
+            onValueChange={(value) => {
+              choice.onValueChange(String(value))
+            }}
+            className="gap-3 py-1"
+          >
+            {children}
+          </RadioGroup>
+        ) : (
+          children
+        )}
         {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
         {error ? <p className="text-xs font-medium text-destructive">{error}</p> : null}
       </div>
@@ -312,22 +337,13 @@ function Row({
   )
 }
 
-function Radio({
-  name,
-  checked,
-  onSelect,
-  children,
-}: {
-  name: string
-  checked: boolean
-  onSelect: () => void
-  children: ReactNode
-}) {
+/** One radio of a [Row]'s choice. */
+function Radio({ value, children }: { value: string; children: ReactNode }) {
   return (
-    <label className="flex min-h-10 flex-wrap items-center gap-3 text-sm">
-      <input type="radio" name={name} className="size-5 accent-primary" checked={checked} onChange={onSelect} />
+    <Label className="flex-wrap font-normal">
+      <RadioGroupItem value={value} />
       {children}
-    </label>
+    </Label>
   )
 }
 
@@ -362,50 +378,41 @@ function Builder({
     set({ composition })
   }
   const keys = attributes.map((a) => a.key)
+  // The kit's radios, checkboxes and selects do not read the disabled fieldset: each is told.
+  const off = !onChange
 
   return (
     <fieldset disabled={!onChange} className="flex min-w-0 flex-col gap-4">
       <legend className="sr-only">{intl.formatMessage(ft.quorumBuilder)}</legend>
-      <Row legend={intl.formatMessage(ft.whoCounts)} hint={intl.formatMessage(ft.countsHint)}>
-        <Radio
-          name="quorum-counts"
-          checked={rule.counts === 'VOTING'}
-          onSelect={() => {
-            set({ counts: 'VOTING' })
-          }}
-        >
-          {intl.formatMessage(ft.countsVoting)}
-        </Radio>
-        <Radio
-          name="quorum-counts"
-          checked={rule.counts === 'ALL'}
-          onSelect={() => {
-            set({ counts: 'ALL' })
-          }}
-        >
-          {intl.formatMessage(ft.countsAll)}
-        </Radio>
+      <Row
+        legend={intl.formatMessage(ft.whoCounts)}
+        hint={intl.formatMessage(ft.countsHint)}
+        choice={{
+          value: rule.counts,
+          disabled: off,
+          onValueChange: (value) => {
+            set({ counts: value === 'ALL' ? 'ALL' : 'VOTING' })
+          },
+        }}
+      >
+        <Radio value="VOTING">{intl.formatMessage(ft.countsVoting)}</Radio>
+        <Radio value="ALL">{intl.formatMessage(ft.countsAll)}</Radio>
       </Row>
-      <Row legend={intl.formatMessage(ft.outOf)} error={errors['quorum.seats']}>
-        <Radio
-          name="quorum-basis"
-          checked={rule.basis === 'IN_OFFICE'}
-          onSelect={() => {
-            set({ basis: 'IN_OFFICE', seats: null })
-          }}
-        >
-          {intl.formatMessage(ft.basisInOffice)}
-        </Radio>
+      <Row
+        legend={intl.formatMessage(ft.outOf)}
+        error={errors['quorum.seats']}
+        choice={{
+          value: rule.basis,
+          disabled: off,
+          onValueChange: (value) => {
+            if (value === 'SEATS') set({ basis: 'SEATS', seats: rule.seats ?? 9 })
+            else set({ basis: 'IN_OFFICE', seats: null })
+          },
+        }}
+      >
+        <Radio value="IN_OFFICE">{intl.formatMessage(ft.basisInOffice)}</Radio>
         <div className="flex flex-wrap items-center gap-3">
-          <Radio
-            name="quorum-basis"
-            checked={rule.basis === 'SEATS'}
-            onSelect={() => {
-              set({ basis: 'SEATS', seats: rule.seats ?? 9 })
-            }}
-          >
-            {intl.formatMessage(ft.basisSeats)}
-          </Radio>
+          <Radio value="SEATS">{intl.formatMessage(ft.basisSeats)}</Radio>
           {rule.basis === 'SEATS' ? (
             <NumberInput
               aria-label={intl.formatMessage(ft.seats)}
@@ -423,26 +430,17 @@ function Builder({
       <Row
         legend={intl.formatMessage(ft.howMany)}
         error={errors['quorum.threshold'] ?? errors['quorum.threshold.count']}
+        choice={{
+          value: t.kind,
+          disabled: off,
+          onValueChange: (value) => {
+            threshold(value === 'FRACTION' ? 'FRACTION' : value === 'COUNT' ? 'COUNT' : 'MAJORITY')
+          },
+        }}
       >
-        <Radio
-          name="quorum-threshold"
-          checked={t.kind === 'MAJORITY'}
-          onSelect={() => {
-            threshold('MAJORITY')
-          }}
-        >
-          {intl.formatMessage(ft.thresholdMajority)}
-        </Radio>
+        <Radio value="MAJORITY">{intl.formatMessage(ft.thresholdMajority)}</Radio>
         <div className="flex flex-wrap items-center gap-3">
-          <Radio
-            name="quorum-threshold"
-            checked={t.kind === 'FRACTION'}
-            onSelect={() => {
-              threshold('FRACTION')
-            }}
-          >
-            {intl.formatMessage(ft.thresholdFraction)}
-          </Radio>
+          <Radio value="FRACTION">{intl.formatMessage(ft.thresholdFraction)}</Radio>
           {t.kind === 'FRACTION' ? (
             <span className="flex flex-wrap items-center gap-2 text-sm">
               <NumberInput
@@ -471,15 +469,7 @@ function Builder({
           ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Radio
-            name="quorum-threshold"
-            checked={t.kind === 'COUNT'}
-            onSelect={() => {
-              threshold('COUNT')
-            }}
-          >
-            {intl.formatMessage(ft.thresholdCount)}
-          </Radio>
+          <Radio value="COUNT">{intl.formatMessage(ft.thresholdCount)}</Radio>
           {t.kind === 'COUNT' ? (
             <NumberInput
               aria-label={intl.formatMessage(ft.fixedNumber)}
@@ -541,22 +531,18 @@ function Builder({
                   )
                 })}
                 {left.length ? (
-                  <Select
+                  // Nothing stays chosen: choosing a role adds it to the requirement.
+                  <SimpleSelect<Role>
                     className="w-auto"
                     aria-label={intl.formatMessage(ftv.requirementAddRole, { n })}
-                    value=""
-                    onChange={(e) => {
-                      const value = e.target.value
-                      if (value) setRequired(rule.required.map((r, j) => (j === i ? [...r, value as Role] : r)))
+                    disabled={off}
+                    value={null}
+                    placeholder={intl.formatMessage(ft.addRole)}
+                    onValueChange={(value) => {
+                      setRequired(rule.required.map((r, j) => (j === i ? [...r, value] : r)))
                     }}
-                  >
-                    <option value="">{intl.formatMessage(ft.addRole)}</option>
-                    {left.map((r) => (
-                      <option key={r} value={r}>
-                        {intl.formatMessage(roleLabel(r))}
-                      </option>
-                    ))}
-                  </Select>
+                    options={left.map((r) => ({ value: r, label: intl.formatMessage(roleLabel(r)) }))}
+                  />
                 ) : null}
                 <span className="text-sm text-muted-foreground">{intl.formatMessage(ft.anyOne)}</span>
                 <Button
@@ -604,18 +590,20 @@ function Builder({
           return (
             <div key={String(i)} className="flex flex-col gap-1">
               <div className="flex flex-wrap items-center gap-2 text-sm">
-                <Select
+                <SimpleSelect<'atLeast' | 'majority'>
                   className="w-auto"
                   aria-label={intl.formatMessage(ftv.conditionHowMany, { n })}
+                  disabled={off}
                   value={c.majority ? 'majority' : 'atLeast'}
-                  onChange={(e) => {
-                    const majority = e.target.value === 'majority'
+                  onValueChange={(value) => {
+                    const majority = value === 'majority'
                     change({ majority, atLeast: majority ? null : (c.atLeast ?? 2) })
                   }}
-                >
-                  <option value="atLeast">{intl.formatMessage(ft.atLeast)}</option>
-                  <option value="majority">{intl.formatMessage(ft.aMajority)}</option>
-                </Select>
+                  options={[
+                    { value: 'atLeast', label: intl.formatMessage(ft.atLeast) },
+                    { value: 'majority', label: intl.formatMessage(ft.aMajority) },
+                  ]}
+                />
                 {c.majority ? null : (
                   <NumberInput
                     className="w-20"
@@ -629,22 +617,22 @@ function Builder({
                   />
                 )}
                 <span>{intl.formatMessage(ft.mustBe)}</span>
-                <Select
+                <ComboboxSelect
                   className="w-auto"
                   aria-label={intl.formatMessage(ftv.conditionAttribute, { n })}
                   aria-invalid={errors[`${at}.attribute`] ? true : undefined}
+                  disabled={off}
                   value={c.attribute}
-                  onChange={(e) => {
-                    change({ attribute: e.target.value })
+                  onValueChange={(next) => {
+                    if (next !== null) change({ attribute: next })
                   }}
-                >
-                  {keys.includes(c.attribute) ? null : <option value={c.attribute}>{c.attribute}</option>}
-                  {attributes.map((a) => (
-                    <option key={a.key} value={a.key}>
-                      {a.label || a.key}
-                    </option>
-                  ))}
-                </Select>
+                  options={[
+                    ...(keys.includes(c.attribute) ? [] : [{ value: c.attribute, label: c.attribute }]),
+                    ...attributes.map((a) => ({ value: a.key, label: a.label || a.key })),
+                  ]}
+                  searchLabel={intl.formatMessage(ft.searchAttributes)}
+                  emptyText={intl.formatMessage(ft.noAttributes)}
+                />
                 <Button
                   variant="ghost"
                   size="icon"
@@ -684,16 +672,16 @@ function Builder({
             ['recusedCount', ft.recusedCount],
           ] as const
         ).map(([flag, label]) => (
-          <label key={flag} className="flex min-h-10 items-center gap-3 text-sm">
+          <Label key={flag} className="py-1 font-normal">
             <Checkbox
-              className="size-5"
+              disabled={off}
               checked={rule[flag]}
-              onChange={(e) => {
-                set({ [flag]: e.target.checked })
+              onCheckedChange={(checked) => {
+                set({ [flag]: checked })
               }}
             />
             {intl.formatMessage(label)}
-          </label>
+          </Label>
         ))}
       </Row>
     </fieldset>

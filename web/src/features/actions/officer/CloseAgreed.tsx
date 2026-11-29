@@ -5,7 +5,8 @@ import { closeAgreedActions } from '@/api/generated/sdk.gen'
 import type { ActionReportResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Textarea } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Textarea } from '@/components/ui/textarea'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { ao } from './messages'
@@ -33,7 +34,7 @@ export function CloseAgreed({ report }: { report: ActionReportResponse }) {
   const [error, setError] = useState<string>()
   const [said, setSaid] = useState({ text: '', times: 0 })
   const saidRef = useRef<HTMLParagraphElement>(null)
-  const firstBox = useRef<HTMLInputElement>(null)
+  const firstBox = useRef<HTMLElement>(null)
   useEffect(() => {
     if (said.times > 0) saidRef.current?.focus()
   }, [said])
@@ -94,14 +95,13 @@ export function CloseAgreed({ report }: { report: ActionReportResponse }) {
             {intl.formatMessage(ao.closeAgreedHint)}
           </p>
           {rows.map((r, i) => (
-            <label key={r.actionId} className="flex min-h-11 cursor-pointer items-center gap-3">
+            <label key={r.actionId} className="flex cursor-pointer items-center gap-3 py-1">
               <Checkbox
                 ref={i === 0 ? firstBox : undefined}
-                className="size-5"
                 checked={chosen.includes(r.actionId)}
                 aria-label={intl.formatMessage(ao.closeAgreedRow, { reference: r.reference })}
-                onChange={(e) => {
-                  setChosen((c) => (e.target.checked ? [...c, r.actionId] : c.filter((x) => x !== r.actionId)))
+                onCheckedChange={(checked) => {
+                  setChosen((c) => (checked ? [...c, r.actionId] : c.filter((x) => x !== r.actionId)))
                 }}
               />
               <span>
@@ -131,7 +131,7 @@ export function CloseAgreed({ report }: { report: ActionReportResponse }) {
           )}
         </Field>
         <div>
-          <Button type="submit" className="min-h-11 text-base" disabled={busy}>
+          <Button type="submit" disabled={busy}>
             {intl.formatMessage(ao.closeAgreed, { count: chosen.length })}
           </Button>
         </div>

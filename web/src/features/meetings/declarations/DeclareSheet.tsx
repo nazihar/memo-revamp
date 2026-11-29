@@ -1,10 +1,12 @@
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { declareInterest } from '@/api/generated/sdk.gen'
 import type { DeclarationResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { Field } from '@/components/ui/field'
-import { Textarea } from '@/components/ui/form-controls'
+import { Label } from '@/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/toast-context'
 import { FormDialog } from '@/features/forums/FormDialog'
 import { newIdempotencyKey } from '@/lib/idempotency'
@@ -40,6 +42,7 @@ export function DeclareSheet({
   const toast = useToast()
   const [nature, setNature] = useState('')
   const [intent, setIntent] = useState<Intent>('LEAVE')
+  const intentLegend = useId()
   const [natureError, setNatureError] = useState<string>()
   const natureRef = useRef<HTMLTextAreaElement>(null)
   const sent = useRef<{ key: string; body: string } | null>(null)
@@ -116,37 +119,40 @@ export function DeclareSheet({
           />
         )}
       </Field>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">{intl.formatMessage(dm.intentLegend)}</legend>
-        {(['LEAVE', 'ASK_CHAIR'] as const).map((value) => (
-          <label key={value} className="flex min-h-11 cursor-pointer items-start gap-3 rounded-md p-1 text-base">
-            <input
-              type="radio"
-              name="intent"
-              value={value}
-              className="mt-1.5 size-5 shrink-0 accent-primary"
-              checked={intent === value}
-              onChange={() => {
-                setIntent(value)
-              }}
-            />
-            <span className="flex flex-col">
-              <span className="font-medium">
-                {value === 'LEAVE' ? (
-                  <>
-                    {intl.formatMessage(dm.leave)} {intl.formatMessage(dm.recommended)}
-                  </>
-                ) : (
-                  intl.formatMessage(dm.askChair)
-                )}
+      <div className="flex flex-col gap-2">
+        <div id={intentLegend} className="mb-1 text-sm font-medium">
+          {intl.formatMessage(dm.intentLegend)}
+        </div>
+        <RadioGroup
+          aria-labelledby={intentLegend}
+          name="intent"
+          value={intent}
+          onValueChange={(next) => {
+            setIntent(String(next) === 'ASK_CHAIR' ? 'ASK_CHAIR' : 'LEAVE')
+          }}
+          className="gap-2"
+        >
+          {(['LEAVE', 'ASK_CHAIR'] as const).map((value) => (
+            <Label key={value} className="cursor-pointer items-start gap-3 rounded-md p-1 text-base font-normal">
+              <RadioGroupItem value={value} className="mt-1" />
+              <span className="flex flex-col">
+                <span className="font-medium">
+                  {value === 'LEAVE' ? (
+                    <>
+                      {intl.formatMessage(dm.leave)} {intl.formatMessage(dm.recommended)}
+                    </>
+                  ) : (
+                    intl.formatMessage(dm.askChair)
+                  )}
+                </span>
+                <span className="text-muted-foreground">
+                  {intl.formatMessage(value === 'LEAVE' ? dm.leaveHint : dm.askChairHint)}
+                </span>
               </span>
-              <span className="text-muted-foreground">
-                {intl.formatMessage(value === 'LEAVE' ? dm.leaveHint : dm.askChairHint)}
-              </span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
+            </Label>
+          ))}
+        </RadioGroup>
+      </div>
     </FormDialog>
   )
 }

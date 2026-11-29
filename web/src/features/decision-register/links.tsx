@@ -44,7 +44,7 @@ export function CommitteeDecisionsLink({ forum }: { forum: ForumResponse }) {
     holds(access.data, PERMISSION.forumsManage)
   if (!sees) return null
   return (
-    <Button variant="outline" className="min-h-11" asChild>
+    <Button variant="outline" asChild>
       <Link to="/decisions" search={{ committee: forum.id }}>
         <ScrollText aria-hidden="true" />
         {intl.formatMessage(lm.ofCommittee, terms)}
@@ -80,7 +80,7 @@ export function InTheRegisterLink({
       hash={hashOf(resolutionNumber)}
       className={
         className ??
-        'inline-flex min-h-11 items-center gap-1.5 text-primary underline underline-offset-4 hover:decoration-2'
+        'inline-flex min-h-8 items-center gap-1.5 text-primary underline touch:min-h-11 underline-offset-4 hover:decoration-2'
       }
     >
       <ScrollText aria-hidden="true" className="size-4 shrink-0" />

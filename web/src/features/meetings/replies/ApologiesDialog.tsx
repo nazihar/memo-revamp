@@ -2,7 +2,9 @@ import { useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 import type { MyRsvpResponse } from '@/api/generated/types.gen'
 import { Field } from '@/components/ui/field'
-import { Textarea } from '@/components/ui/form-controls'
+import { Label } from '@/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Textarea } from '@/components/ui/textarea'
 import { FormDialog } from '@/features/forums/FormDialog'
 import { rm, rmv } from './messages'
 
@@ -53,28 +55,24 @@ export function ApologiesDialog({
       onClose={onClose}
     >
       {alternate ? (
-        <fieldset className="flex flex-col gap-2">
-          <legend className="sr-only">{intl.formatMessage(rmv.yourAlternate, { name: alternate.name })}</legend>
+        <RadioGroup
+          aria-label={intl.formatMessage(rmv.yourAlternate, { name: alternate.name })}
+          name="alternate"
+          value={withAlternate ? 'yes' : 'no'}
+          onValueChange={(next) => {
+            setWithAlternate(String(next) === 'yes')
+          }}
+          className="gap-2"
+        >
           {[true, false].map((value) => (
-            <label
-              key={String(value)}
-              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md p-1 text-base"
-            >
-              <input
-                type="radio"
-                name="alternate"
-                className="size-5 shrink-0 accent-primary"
-                checked={withAlternate === value}
-                onChange={() => {
-                  setWithAlternate(value)
-                }}
-              />
+            <Label key={String(value)} className="cursor-pointer gap-3 rounded-md p-1 text-base font-normal">
+              <RadioGroupItem value={value ? 'yes' : 'no'} />
               {value
                 ? intl.formatMessage(rmv.alternateChoice, { name: alternate.name })
                 : intl.formatMessage(rm.nobodyAttends)}
-            </label>
+            </Label>
           ))}
-        </fieldset>
+        </RadioGroup>
       ) : null}
       <Field
         label={intl.formatMessage(rm.noteLabel)}

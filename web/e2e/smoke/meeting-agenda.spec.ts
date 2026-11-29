@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { chooseOption } from '../choose'
 import { expect, test } from '../fixtures'
 import { pdf } from '../legacy'
 import { checkPageA11y, creditProposalToCommittee, dayFromNow } from '../meetings'
@@ -117,14 +118,14 @@ test.describe('as the company secretary', () => {
     await page.getByRole('button', { name: 'Add item' }).click()
     const adding = page.getByRole('dialog', { name: 'Add item' })
     await adding.getByRole('textbox', { name: /^Title on the agenda/ }).fill(noting)
-    await adding.getByRole('combobox', { name: /^Section/ }).selectOption({ label: 'For noting' })
+    await chooseOption(adding.getByRole('combobox', { name: /^Section/ }), 'For noting')
     await adding.getByRole('button', { name: 'Add' }).press('Enter')
     await expect(menu(page, noting)).toBeVisible()
 
     // With the keyboard: to For decision, then a sub-item of the credit paper above it.
     await command(page, noting, 'Move to section…')
     const moving = page.getByRole('dialog', { name: `Move ${noting} to another section` })
-    await moving.getByRole('combobox', { name: /^Section/ }).selectOption({ label: 'For decision' })
+    await chooseOption(moving.getByRole('combobox', { name: /^Section/ }), 'For decision')
     await moving.getByRole('radio', { name: 'At the end' }).check()
     await moving.getByRole('button', { name: 'Move' }).press('Enter')
     await expect(said(page)).toContainText(`, ${noting}, moved to position 2 in For decision.`)

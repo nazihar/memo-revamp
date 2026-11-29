@@ -110,6 +110,10 @@ export const am = defineMessages({
   entryTimeRequired: { id: 'meetingAttendance.entry.timeRequired', defaultMessage: 'Give the time.' },
   entryItem: { id: 'meetingAttendance.entry.item', defaultMessage: 'During item' },
   entryItemThen: { id: 'meetingAttendance.entry.itemThen', defaultMessage: 'The item in progress then' },
+  searchItems: { id: 'meetingAttendance.searchItems', defaultMessage: 'Search items' },
+  noItemsFound: { id: 'meetingAttendance.noItemsFound', defaultMessage: 'No items found.' },
+  searchEntries: { id: 'meetingAttendance.searchEntries', defaultMessage: 'Search entries' },
+  noEntries: { id: 'meetingAttendance.noEntries', defaultMessage: 'No entries found.' },
   entrySubmit: { id: 'meetingAttendance.entry.submit', defaultMessage: 'Record' },
   laterHint: {
     id: 'meetingAttendance.later.hint',

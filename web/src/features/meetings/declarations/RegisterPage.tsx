@@ -15,8 +15,10 @@ import { useShowMore } from '@/components/page/use-show-more'
 import { FormGrid } from '@/components/page/FormPage'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Button } from '@/components/ui/button'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { DatePicker } from '@/components/ui/date-picker'
 import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/form-controls'
+import { SimpleSelect } from '@/components/ui/select'
 import { useToast } from '@/components/ui/toast-context'
 import { holds, useMyAccess } from '@/features/access/access'
 import { om, omv } from './officer-messages'
@@ -163,7 +165,7 @@ export function RegisterPage({ forumId: initialForum }: { forumId?: string | und
         title={<span id="declarations-register-title">{intl.formatMessage(gm.title)}</span>}
         description={intl.formatMessage(gm.lead)}
         actions={
-          <Button className="min-h-11" disabled={exporting || refused === 403} onClick={() => void download()}>
+          <Button disabled={exporting || refused === 403} onClick={() => void download()}>
             <FileSpreadsheet aria-hidden="true" />
             {intl.formatMessage(gm.export)}
           </Button>
@@ -179,87 +181,56 @@ export function RegisterPage({ forumId: initialForum }: { forumId?: string | und
         <FormGrid>
           <Field label={intl.formatMessage(gm.committee)}>
             {(p) => (
-              <Select
+              // The organisation's committees, a list that grows: a Combobox (redesign E02 T6c). None chosen is all of
+              // them; Clear goes back to that.
+              <ComboboxSelect
                 {...p}
-                className="min-h-11"
-                value={forumId}
-                onChange={(e) => {
-                  setForumId(e.target.value)
+                value={forumId === '' ? null : forumId}
+                onValueChange={(next) => {
+                  setForumId(next ?? '')
                   setUserId('')
                 }}
-              >
-                <option value="">{intl.formatMessage(gm.allCommittees)}</option>
-                {committees.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.name}
-                  </option>
-                ))}
-              </Select>
+                options={committees.map((f) => ({ value: f.id, label: f.name }))}
+                placeholder={intl.formatMessage(gm.allCommittees)}
+                searchLabel={intl.formatMessage(gm.searchCommittees)}
+                emptyText={intl.formatMessage(gm.noCommittees)}
+                clearable
+              />
             )}
           </Field>
           <Field label={intl.formatMessage(gm.from)}>
-            {(p) => (
-              <Input
-                {...p}
-                type="date"
-                className="min-h-11"
-                value={from}
-                onChange={(e) => {
-                  setFrom(e.target.value)
-                }}
-              />
-            )}
+            {(p) => <DatePicker {...p} value={from} onChange={setFrom} />}
           </Field>
-          <Field label={intl.formatMessage(gm.to)}>
-            {(p) => (
-              <Input
-                {...p}
-                type="date"
-                className="min-h-11"
-                value={to}
-                onChange={(e) => {
-                  setTo(e.target.value)
-                }}
-              />
-            )}
-          </Field>
+          <Field label={intl.formatMessage(gm.to)}>{(p) => <DatePicker {...p} value={to} onChange={setTo} />}</Field>
           <Field label={intl.formatMessage(gm.member)} hint={forumId ? undefined : intl.formatMessage(gm.memberHint)}>
             {(p) => (
-              <Select
+              // The committee's members: a Combobox. None chosen is any member.
+              <ComboboxSelect
                 {...p}
-                className="min-h-11"
                 disabled={!forumId}
-                value={userId}
-                onChange={(e) => {
-                  setUserId(e.target.value)
+                value={userId === '' ? null : userId}
+                onValueChange={(next) => {
+                  setUserId(next ?? '')
                 }}
-              >
-                <option value="">{intl.formatMessage(gm.anyMember)}</option>
-                {people.map(([id, name]) => (
-                  <option key={id} value={id}>
-                    {name}
-                  </option>
-                ))}
-              </Select>
+                options={people.map(([id, name]) => ({ value: id, label: name }))}
+                placeholder={intl.formatMessage(gm.anyMember)}
+                searchLabel={intl.formatMessage(gm.searchMembers)}
+                emptyText={intl.formatMessage(gm.noMembers)}
+                clearable
+              />
             )}
           </Field>
           <Field label={intl.formatMessage(gm.state)}>
             {(p) => (
-              <Select
+              <SimpleSelect<State | ''>
                 {...p}
-                className="min-h-11"
                 value={state}
-                onChange={(e) => {
-                  setState(STATES.find((s) => s === e.target.value) ?? '')
-                }}
-              >
-                <option value="">{intl.formatMessage(gm.anyState)}</option>
-                {STATES.map((s) => (
-                  <option key={s} value={s}>
-                    {stateWords(intl, s)}
-                  </option>
-                ))}
-              </Select>
+                onValueChange={setState}
+                options={[
+                  { value: '', label: intl.formatMessage(gm.anyState) },
+                  ...STATES.map((s) => ({ value: s, label: stateWords(intl, s) })),
+                ]}
+              />
             )}
           </Field>
         </FormGrid>
@@ -291,7 +262,7 @@ function Details({ row: r }: { row: DeclarationRegisterRowResponse }) {
   return (
     <details>
       <summary
-        className="inline-flex min-h-11 cursor-pointer items-center text-primary"
+        className="inline-flex cursor-pointer items-center text-primary touch:min-h-11"
         aria-label={intl.formatMessage(gmv.details, {
           member: r.user.name,
           item: itemLabel(intl, r.itemNumber, r.itemTitle),

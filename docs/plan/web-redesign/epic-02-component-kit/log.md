@@ -276,3 +276,88 @@
   - *Minutes approval:* a toast's title was an `h2` (Base UI's), so "The record" matched two headings; it is a `p` now, and no toast renders a heading (unit test).
   - *The workflow builder:* not reproduced against the local stack in four runs (CI's step was "No problems found." after closing a step). Locally the journey failed earlier, in `e2e/picker.ts`: the search field of the picker chosen a moment before can still be leaving when the next picker opens, so the helper now fills the expanded one.
   - *Against the local stack* (`pnpm dev`, the full profile): the three journeys pass (the builder in four runs). The whole smoke suite: 78 passed and 8 failed (action items, authority ×2, the committee cycle, the dashboard, the team inbox, the legacy import, attachment search). The same 8 fail with `master`'s build against the same stack, so they come from that stack's long-lived demo data, not from this branch; CI's fresh stack passed them.
+
+## 2026-11-30 — T6a (sweep: memos and everyday pages)
+- **Area:** `features/` memo, inbox, search, dashboard, notifications, me, auth, org, health, home, and their journeys. Following T3's classification (design §5). No page in the area uses a native `<select>`, `type="date"`, a native checkbox, radio or switch, `form-controls`' `Select` or `Checkbox`, or hand-made tabs any more.
+- **Selects:**
+  - **`SimpleSelect`** for the fixed lists:
+    - the dashboard's Period;
+    - the team's Status;
+    - the Inbox and search Sort;
+    - the legacy Detail;
+    - "When to send to {name}" per copy row.
+  - **`ComboboxSelect`** for the organisation's data, each with a search label and an empty text ("Search units", "No units found." and so on, with Arabic):
+    - dashboard Scope and Team;
+    - "Send back to";
+    - Who may approve's Role;
+    - the two compared versions;
+    - the legacy New classification;
+    - the copy dialog's distribution list (chooses and adds; value stays empty);
+    - an attachment's classification;
+    - Memo type (the chooser's list form and the edit dialog);
+    - Classification;
+    - a CHOICE field with more than five choices (`clearable`, "Choose…" as the placeholder);
+    - Currency.
+  - **Radios** (2–4 choices kept in view) through a small `features/memo/ChoiceRadios.tsx` (a label that names the kit's `RadioGroup`, `inline` for a form row):
+    - "Add a" in Who may approve and in distribution lists;
+    - "How it relates" (memo links);
+    - the route editor's Add, "The group decides when" and "Member is";
+    - Email delivery's Encryption.
+- **Other controls:**
+  - **Dates on `DatePicker`:**
+    - share Until;
+    - the DATE field;
+    - search From and To;
+    - the legacy correction's date fields;
+    - the assignment dialog's From (left by T3).
+  - **Kit checkboxes, radios and the switch:**
+    - the inbox row and "Select all shown" checkboxes (`indeterminate`);
+    - search facets and the Origin radios;
+    - notification preferences;
+    - the follow switch and the email radios in Following;
+    - MULTI_CHOICE and short CHOICE fields;
+    - the memo type cards (`RadioGroup`; the card border follows `data-checked`);
+    - "I have saved my recovery codes";
+    - "Head of the unit".
+  - **Tabs:**
+    - The Inbox's tabs are the kit's underline Tabs with `activateOnFocus={false}`: each tab is an address, so the arrows move focus and Enter or Space opens the tab, rather than loading every list they pass.
+    - Open tasks' Blocked / Overdue / Open buttons (`aria-pressed`) are segmented Tabs around the table.
+  - **Menus and dialogs:**
+    - The note's ⋯ menu (a hand-made popup) is `ResponsiveMenu`.
+    - The delegation-of-authority preview and the distribution list dialog take `size="list"`.
+    - The other dialogs already had their size from T2.
+  - **Lists:**
+    - Signed-in devices (My security) is a `DataTable` with phone roles. Device is the title, Sign out the actions, and the button is `sm`.
+    - The notifications list's "Show older" and the search results' "Load more" now read **"Show more"** (Rules §7; Arabic "عرض المزيد"), as the Inbox already did.
+    - Those lists, the Inbox cards and saved searches stay as they are. Their move to `DataTable` is the screen restructure in E04 and E06; their endpoints are cursor lists, so `useShowMore` fits them then.
+  - **Heights:**
+    - `min-h-11` is gone from the bulk bar's buttons, the Inbox tabs, the team filters, the memo type cards, the choice rows and the health rows.
+    - The resolution link in the note sheet (a plain link, not a kit control) is `touch:min-h-11`.
+- **Forms are not converted yet.** T4 (`ui/form-dialog`, FormPage on TanStack Form) is not merged. The area's hand-rolled forms stay as they were, and their buttons still sit inside the dialog body: Save search, step-up, the org FormDialog, Email delivery and the memo dialogs. They move in the second pass.
+- **Kit files:** unchanged.
+- **Tests:**
+  - **Unit tests:** dashboard, inbox, search, notifications, memo (create, access, documents, imported, memo) and org choose by clicking the trigger and then the option, as T3 said.
+  - **The checkbox has a hidden input.** Base UI's checkbox renders a hidden `<input>` inside the wrapping label, so `getByLabelText` finds two elements. Tests use `getByRole('checkbox', { name })`, and `aria-disabled` instead of `toBeDisabled()` in jsdom.
+  - **E2E helpers and specs:**
+    - `e2e/memo-type.ts` opens the Memo type combobox.
+    - `dashboard.spec` and `attachments.spec` choose by clicking.
+    - `access-and-copies.spec` reads the Select's text with `toContainText`: Base UI's Select icon keeps a "▼" text node, which `toHaveText` sees; it is `aria-hidden`.
+    - `auth.spec` and `platform.spec` tick the recovery-codes checkbox by role. `platform.spec` is T6b's file, but the admin enrols on this area's `EnrolMfaPage`.
+- **Checks:**
+  - lint (no warnings), typecheck, Prettier, `pnpm i18n` and the build: clean.
+  - **Vitest:** the area's files pass (136 tests in 20 files). A full run on the loaded machine timed out on first renders in 7 files, and each passes when rerun with two workers.
+  - **Journeys against the local stack** (`pnpm dev`, full profile; the e2e build on port 4291), 16 specs, 29 tests: 26 pass. The 8 that failed at first passed when rerun with two workers.
+    - The first run at full parallelism lost 7 of them to "second step of user@demo.example failed": workers signed the same demo user in during one TOTP step. The eighth, `memo.spec`, ran out of its 30 s on the loaded machine.
+    - Three fail on this stack's data, as the E02 T2 log found on `master` too, so they are left to CI's fresh stack:
+      - `dashboard`: the head of credit's Scope offers only "Me";
+      - `inbox-team`: no Team tab for the head of credit;
+      - `search`: the attachment's words.
+  - **`visual` and `pseudo`** with `--ignore-snapshots`: 101 passed.
+    - They run against a preview whose `/api` goes nowhere (`MEMO_API_ORIGIN=http://127.0.0.1:9`).
+    - With the local backend live behind the preview, every page's `networkidle` waited forever, and 80 failed in the same way on pages this task did not touch.
+- **Bundle:** the entry script and its modulepreloads come to 210.0 KB gzip (209.9 after T2; budget 250).
+- **For T7:**
+  - The global search box's suggestion rows (`search/SearchBox`, `min-h-10`) are the shell's (E03).
+  - The breadcrumbs on Organisation still come from `ui/misc`.
+  - The kit Select's icon keeps Base UI's "▼" text node inside the chevron.
+  - Base UI's hidden checkbox input makes `getByLabel` match twice.

@@ -6,7 +6,11 @@ import { getBuilderCatalogueOptions, listEscalationTargetsOptions } from '@/api/
 import type { FieldProblem } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input, Select } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { Input } from '@/components/ui/input'
+import { Switch } from '@/components/ui/switch'
+import { RadioField } from '@/features/admin/RadioField'
 import { useTerms, type TermValues } from '@/features/terms/terms'
 import { AssigneeEditor } from './AssigneeEditor'
 import { HUMAN_STEPS, type AssigneeJson, type StepJson } from './definition'
@@ -44,6 +48,8 @@ const dm = defineMessages({
     defaultMessage: 'Goes to the approvers the initiator chooses, one after the other.',
   },
   choose: { id: 'builder.choose', defaultMessage: 'Choose…' },
+  searchFragments: { id: 'builder.subworkflow.search', defaultMessage: 'Search workflows' },
+  noFragments: { id: 'builder.subworkflow.none', defaultMessage: 'No workflows found.' },
   addRecipient: { id: 'builder.notify.add', defaultMessage: 'Add someone to tell' },
   message: { id: 'builder.notify.message', defaultMessage: 'Message' },
   messageHint: {
@@ -56,12 +62,16 @@ const dm = defineMessages({
 const dmt = defineMessages<{
   forum: TermValues
   forumHint: TermValues
+  searchForums: TermValues
+  noForums: TermValues
   unknownForum: TermValues
   wait: TermValues
   waitOn: TermValues
   waitOff: TermValues
 }>({
   forum: { id: 'builder.forum.pick', defaultMessage: '{Forum}' },
+  searchForums: { id: 'builder.forum.pick.search', defaultMessage: 'Search {forums}' },
+  noForums: { id: 'builder.forum.pick.none', defaultMessage: 'No {forums} found.' },
   forumHint: {
     id: 'builder.forum.pick.hint',
     defaultMessage: 'Only active {forums} are listed.',
@@ -141,8 +151,8 @@ function ActionsEditor({ step, onCommand }: { step: StepJson; onCommand: (comman
                 <Checkbox
                   checked={on}
                   disabled={action === positive}
-                  onChange={(e) => {
-                    setActions(e.target.checked ? [...offered, action] : offered.filter((a) => a !== action))
+                  onCheckedChange={(checked) => {
+                    setActions(checked ? [...offered, action] : offered.filter((a) => a !== action))
                   }}
                 />
                 {name}
@@ -152,8 +162,8 @@ function ActionsEditor({ step, onCommand }: { step: StepJson; onCommand: (comman
                   <Checkbox
                     aria-label={intl.formatMessage(dmv.remarkFor, { action: name })}
                     checked={remarks.includes(action)}
-                    onChange={(e) => {
-                      const next = e.target.checked ? [...remarks, action] : remarks.filter((r) => r !== action)
+                    onCheckedChange={(checked) => {
+                      const next = checked ? [...remarks, action] : remarks.filter((r) => r !== action)
                       onCommand({
                         kind: 'set',
                         id: step.id,
@@ -169,23 +179,21 @@ function ActionsEditor({ step, onCommand }: { step: StepJson; onCommand: (comman
         })}
       </ul>
       {offered.includes('FORWARD') ? (
-        <Field label={intl.formatMessage(dm.forward)}>
-          {(p) => (
-            <Select
-              {...p}
-              value={step.forward?.within ?? ''}
-              onChange={(e) => {
-                const within = e.target.value as 'unit' | 'legalEntity' | 'anyone' | ''
-                onCommand({ kind: 'set', id: step.id, patch: { forward: within ? { within } : undefined } })
-              }}
-            >
-              <option value="">{intl.formatMessage(dm.forwardNoLimit)}</option>
-              <option value="unit">{intl.formatMessage(dm.forwardUnit)}</option>
-              <option value="legalEntity">{intl.formatMessage(dm.forwardLegalEntity)}</option>
-              <option value="anyone">{intl.formatMessage(dm.forwardAnyone)}</option>
-            </Select>
-          )}
-        </Field>
+        // Four choices that stay in view: a RadioGroup (redesign E02 T6b, design §5).
+        <RadioField<'unit' | 'legalEntity' | 'anyone' | ''>
+          className="mt-1"
+          label={intl.formatMessage(dm.forward)}
+          value={step.forward?.within ?? ''}
+          onValueChange={(within) => {
+            onCommand({ kind: 'set', id: step.id, patch: { forward: within ? { within } : undefined } })
+          }}
+          options={[
+            { value: '', label: intl.formatMessage(dm.forwardNoLimit) },
+            { value: 'unit', label: intl.formatMessage(dm.forwardUnit) },
+            { value: 'legalEntity', label: intl.formatMessage(dm.forwardLegalEntity) },
+            { value: 'anyone', label: intl.formatMessage(dm.forwardAnyone) },
+          ]}
+        />
       ) : null}
     </fieldset>
   )
@@ -214,31 +222,21 @@ function ParallelEditor({
   ]
   return (
     <div className="flex flex-col gap-2">
-      <Field label={intl.formatMessage(dm.mode)}>
-        {(p) => (
-          <Select
-            {...p}
-            value={step.mode ?? 'all'}
-            onChange={(e) => {
-              const mode = e.target.value as NonNullable<StepJson['mode']>
-              onCommand({
-                kind: 'set',
-                id: step.id,
-                patch: {
-                  mode,
-                  n: mode === 'n-of-m' ? (step.n ?? Math.min(2, Math.max(assignees.length, 1))) : undefined,
-                },
-              })
-            }}
-          >
-            {modes.map(([mode, label]) => (
-              <option key={mode} value={mode}>
-                {intl.formatMessage(label)}
-              </option>
-            ))}
-          </Select>
-        )}
-      </Field>
+      <RadioField<NonNullable<StepJson['mode']>>
+        label={intl.formatMessage(dm.mode)}
+        value={step.mode ?? 'all'}
+        onValueChange={(mode) => {
+          onCommand({
+            kind: 'set',
+            id: step.id,
+            patch: {
+              mode,
+              n: mode === 'n-of-m' ? (step.n ?? Math.min(2, Math.max(assignees.length, 1))) : undefined,
+            },
+          })
+        }}
+        options={modes.map(([mode, label]) => ({ value: mode, label: intl.formatMessage(label) }))}
+      />
       {step.mode === 'n-of-m' ? (
         <Field label={intl.formatMessage(dm.n)}>
           {(p) => (
@@ -420,20 +418,18 @@ export function StepDetails({
       {step.type === 'subworkflow' ? (
         <Field label={intl.formatMessage(dm.fragment)}>
           {(p) => (
-            <Select
+            // The organisation's workflow fragments, a growing list: a Combobox.
+            <ComboboxSelect
               {...p}
-              value={step.definition ?? ''}
-              onChange={(e) => {
-                onCommand({ kind: 'set', id: step.id, patch: { definition: e.target.value } })
+              value={step.definition === undefined || step.definition === '' ? null : step.definition}
+              onValueChange={(definition) => {
+                if (definition !== null) onCommand({ kind: 'set', id: step.id, patch: { definition } })
               }}
-            >
-              <option value="">{intl.formatMessage(dm.choose)}</option>
-              {(catalogue.data?.fragments ?? []).map((f) => (
-                <option key={f.key} value={f.key}>
-                  {f.name}
-                </option>
-              ))}
-            </Select>
+              options={(catalogue.data?.fragments ?? []).map((f) => ({ value: f.key, label: f.name }))}
+              placeholder={intl.formatMessage(dm.choose)}
+              searchLabel={intl.formatMessage(dm.searchFragments)}
+              emptyText={intl.formatMessage(dm.noFragments)}
+            />
           )}
         </Field>
       ) : null}
@@ -477,21 +473,24 @@ function ForumPicker({
       error={unknown ? intl.formatMessage(dmt.unknownForum, terms) : undefined}
     >
       {(p) => (
-        <Select
+        // The organisation's committees: a Combobox (redesign E02 T6b, design §5).
+        <ComboboxSelect
           {...p}
-          value={value}
-          onChange={(e) => {
-            onCommand({ kind: 'set', id: step.id, patch: { forum: e.target.value } })
+          value={value === '' ? null : value}
+          onValueChange={(forum) => {
+            if (forum !== null) onCommand({ kind: 'set', id: step.id, patch: { forum } })
           }}
-        >
-          <option value="">{intl.formatMessage(dm.choose)}</option>
-          {listed ? null : <option value={value}>{intl.formatMessage(dmv.forumUnknownKey, { key: value })}</option>}
-          {list.map((t) => (
-            <option key={t.key} value={t.key}>
-              {intl.formatMessage(dmv.forumOption, { name: t.name, code: t.code })}
-            </option>
-          ))}
-        </Select>
+          options={[
+            ...(listed ? [] : [{ value, label: intl.formatMessage(dmv.forumUnknownKey, { key: value }) }]),
+            ...list.map((t) => ({
+              value: t.key,
+              label: intl.formatMessage(dmv.forumOption, { name: t.name, code: t.code }),
+            })),
+          ]}
+          placeholder={intl.formatMessage(dm.choose)}
+          searchLabel={intl.formatMessage(dmt.searchForums, terms)}
+          emptyText={intl.formatMessage(dmt.noForums, terms)}
+        />
       )}
     </Field>
   )
@@ -508,14 +507,12 @@ function WaitSwitch({ step, onCommand }: { step: StepJson; onCommand: (command: 
   const on = step.wait === true
   return (
     <div className="flex flex-col gap-1">
-      <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
-        <Checkbox
-          role="switch"
-          className="size-5"
+      <label className="flex items-center gap-3 text-sm font-medium">
+        <Switch
           checked={on}
           aria-describedby={id}
-          onChange={(e) => {
-            onCommand({ kind: 'set', id: step.id, patch: { wait: e.target.checked } })
+          onCheckedChange={(wait) => {
+            onCommand({ kind: 'set', id: step.id, patch: { wait } })
           }}
         />
         {intl.formatMessage(dmt.wait, terms)}

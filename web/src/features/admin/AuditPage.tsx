@@ -9,14 +9,15 @@ import { FormGrid } from '@/components/page/FormPage'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/form-controls'
+import { DatePicker } from '@/components/ui/date-picker'
+import { Input } from '@/components/ui/input'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { am } from './admin-messages'
 
 const DAY = 24 * 60 * 60 * 1000
 
-/** `yyyy-mm-dd` of [date] in local time, for date inputs. */
+/** `yyyy-mm-dd` of [date] in local time, for the date pickers. */
 function day(date: Date): string {
   const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
   return local.toISOString().slice(0, 10)
@@ -158,29 +159,9 @@ export function AuditPage() {
       <p className="text-sm text-muted-foreground">{intl.formatMessage(am.exportHint)}</p>
       <FormGrid>
         <Field label={intl.formatMessage(am.from)}>
-          {(p) => (
-            <Input
-              {...p}
-              type="date"
-              value={from}
-              onChange={(e) => {
-                setFrom(e.target.value)
-              }}
-            />
-          )}
+          {(p) => <DatePicker {...p} value={from} onChange={setFrom} />}
         </Field>
-        <Field label={intl.formatMessage(am.to)}>
-          {(p) => (
-            <Input
-              {...p}
-              type="date"
-              value={to}
-              onChange={(e) => {
-                setTo(e.target.value)
-              }}
-            />
-          )}
-        </Field>
+        <Field label={intl.formatMessage(am.to)}>{(p) => <DatePicker {...p} value={to} onChange={setTo} />}</Field>
         <Field label={intl.formatMessage(am.action)}>
           {(p) => (
             <Input

@@ -1,4 +1,5 @@
 import { fireEvent, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { installReactFlowStubs } from '@/test/react-flow'
 import { expectNoA11yViolations, renderWithProviders } from '@/test/render'
@@ -94,7 +95,9 @@ describe('the builder views (read-only)', () => {
     expect(within(panel).getByText('No step "nowhere".')).toBeInTheDocument()
     fireEvent.change(within(panel).getByLabelText('Name'), { target: { value: 'Managing director' } })
     expect(onCommand).toHaveBeenCalledWith({ kind: 'set', id: 'director', patch: { name: 'Managing director' } })
-    fireEvent.change(within(panel).getByLabelText('Leads to'), { target: { value: 'tell' } })
+    const user = userEvent.setup()
+    await user.click(within(panel).getByRole('combobox', { name: 'Leads to' }))
+    await user.click(await screen.findByRole('option', { name: 'Tell the author' }))
     expect(onCommand).toHaveBeenCalledWith({ kind: 'connect', from: { kind: 'next', step: 'director' }, to: 'tell' })
   })
 

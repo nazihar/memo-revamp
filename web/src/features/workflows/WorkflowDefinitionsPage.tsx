@@ -14,9 +14,8 @@ import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Dialog } from '@/components/ui/dialog'
-import { Field } from '@/components/ui/field'
-import { Checkbox, Input, Textarea } from '@/components/ui/form-controls'
+import { required, useAppForm } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { holds, PERMISSION, useMyAccess } from '@/features/access/access'
 import { stateLabels, wm, wmv } from './workflow-messages'
 
@@ -113,114 +112,63 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
   const intl = useIntl()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const [key, setKey] = useState('')
-  const [name, setName] = useState('')
-  const [description, setDescription] = useState('')
-  const [fragment, setFragment] = useState(false)
-  const [errors, setErrors] = useState<{ key?: string; name?: string; form?: string }>({})
-  const [busy, setBusy] = useState(false)
-
-  const create = async () => {
-    const next = {
-      key: KEY.test(key.trim()) ? undefined : intl.formatMessage(key.trim() ? wm.keyHint : wm.required),
-      name: name.trim() ? undefined : intl.formatMessage(wm.required),
-    }
-    setErrors(next)
-    if (next.key || next.name) return
-    setBusy(true)
-    try {
-      await createWorkflowDefinition({
-        body: {
-          key: key.trim(),
-          name: name.trim(),
-          description: description.trim() || undefined,
-          fragment,
-          body: STARTER,
-        },
-        throwOnError: true,
-      })
-      await queryClient.invalidateQueries({ queryKey: listWorkflowDefinitionsQueryKey() })
-      await navigate({ to: '/admin/workflows/$key', params: { key: key.trim() } })
-    } catch (problem) {
-      const reason = isProblem(problem) ? problem.reason : undefined
-      setErrors({ form: intl.formatMessage(reason === 'KEY_TAKEN' ? wm.keyTaken : wm.failed) })
-    } finally {
-      setBusy(false)
-    }
-  }
+  const form = useAppForm({ defaultValues: { key: '', name: '', description: '', fragment: false } })
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
+    <FormDialog
+      form={form}
       title={intl.formatMessage(wm.createTitle)}
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose}>
-            {intl.formatMessage(wm.cancel)}
-          </Button>
-          <Button disabled={busy} onClick={() => void create()}>
-            {intl.formatMessage(wm.create)}
-          </Button>
-        </>
+      submitLabel={intl.formatMessage(wm.create)}
+      cancelLabel={intl.formatMessage(wm.cancel)}
+      problemMessage={(problem) =>
+        isProblem(problem) && problem.reason === 'KEY_TAKEN'
+          ? { fields: { key: intl.formatMessage(wm.keyTaken) } }
+          : intl.formatMessage(wm.failed)
       }
+      onSubmit={async (value) => {
+        const key = value.key.trim()
+        await createWorkflowDefinition({
+          body: {
+            key,
+            name: value.name.trim(),
+            description: value.description.trim() || undefined,
+            fragment: value.fragment,
+            body: STARTER,
+          },
+          throwOnError: true,
+        })
+        await queryClient.invalidateQueries({ queryKey: listWorkflowDefinitionsQueryKey() })
+        await navigate({ to: '/admin/workflows/$key', params: { key } })
+      }}
+      onClose={onClose}
     >
-      <div className="flex flex-col gap-4">
-        {errors.form ? (
-          <p role="alert" className="text-sm text-destructive">
-            {errors.form}
-          </p>
-        ) : null}
-        <Field label={intl.formatMessage(wm.name)} required error={errors.name}>
-          {(p) => (
-            <Input
-              {...p}
-              maxLength={200}
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value)
-              }}
-            />
-          )}
-        </Field>
-        <Field label={intl.formatMessage(wm.key)} hint={intl.formatMessage(wm.keyHint)} required error={errors.key}>
-          {(p) => (
-            <Input
-              {...p}
-              dir="ltr"
-              maxLength={100}
-              value={key}
-              onChange={(e) => {
-                setKey(e.target.value)
-              }}
-            />
-          )}
-        </Field>
-        <Field label={intl.formatMessage(wm.description)}>
-          {(p) => (
-            <Textarea
-              {...p}
-              rows={3}
-              maxLength={2000}
-              value={description}
-              onChange={(e) => {
-                setDescription(e.target.value)
-              }}
-            />
-          )}
-        </Field>
-        <label className="flex items-center gap-2 text-sm">
-          <Checkbox
-            checked={fragment}
-            onChange={(e) => {
-              setFragment(e.target.checked)
-            }}
+      <form.AppField name="name" validators={{ onDynamic: required }}>
+        {(field) => <field.TextField label={intl.formatMessage(wm.name)} required maxLength={200} autoComplete="off" />}
+      </form.AppField>
+      <form.AppField
+        name="key"
+        validators={{
+          onDynamic: ({ value }) =>
+            required({ value }) ?? (KEY.test(value.trim()) ? undefined : intl.formatMessage(wm.keyHint)),
+        }}
+      >
+        {(field) => (
+          <field.TextField
+            label={intl.formatMessage(wm.key)}
+            hint={intl.formatMessage(wm.keyHint)}
+            required
+            dir="ltr"
+            maxLength={100}
+            autoComplete="off"
           />
-          {intl.formatMessage(wm.fragmentField)}
-        </label>
-      </div>
-    </Dialog>
+        )}
+      </form.AppField>
+      <form.AppField name="description">
+        {(field) => <field.TextareaField label={intl.formatMessage(wm.description)} rows={3} maxLength={2000} />}
+      </form.AppField>
+      <form.AppField name="fragment">
+        {(field) => <field.CheckboxField label={intl.formatMessage(wm.fragmentField)} />}
+      </form.AppField>
+    </FormDialog>
   )
 }

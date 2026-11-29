@@ -18,11 +18,11 @@ import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
+import { ComboboxSelect } from '@/components/ui/combobox'
 import { AlertDialog } from '@/components/ui/dialog'
 import { required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { Field } from '@/components/ui/field'
-import { Select } from '@/components/ui/form-controls'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { accessProblemMessage, am, catalogueLabel } from './access-messages'
@@ -195,49 +195,32 @@ function GrantDialog({ userId, onClose }: { userId: string; onClose: () => void 
     >
       <form.AppField name="roleId" validators={{ onDynamic: required }}>
         {(field) => (
-          <field.CustomField label={intl.formatMessage(am.role)} required>
-            {(p) => (
-              <Select
-                {...p}
-                name={field.name}
-                value={field.state.value}
-                onChange={(e) => {
-                  field.handleChange(e.target.value)
-                }}
-              >
-                <option value="" />
-                {choices.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.builtIn ? catalogueLabel(intl, r.builtIn, r.name) : r.name}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </field.CustomField>
+          // The organisation's roles, a growing list: a Combobox (redesign E02 T6b, design §5).
+          <field.ComboboxField
+            label={intl.formatMessage(am.role)}
+            required
+            options={choices.map((r) => ({
+              value: r.id,
+              label: r.builtIn ? catalogueLabel(intl, r.builtIn, r.name) : r.name,
+            }))}
+            searchLabel={intl.formatMessage(am.searchRoles)}
+            emptyText={intl.formatMessage(am.noRolesFound)}
+          />
         )}
       </form.AppField>
       <form.AppField name="scope">
         {(field) => (
-          <field.CustomField label={intl.formatMessage(am.scope)} hint={intl.formatMessage(am.scopeHint)}>
-            {(p) => (
-              <Select
-                {...p}
-                name={field.name}
-                value={field.state.value}
-                disabled={!scopable}
-                onChange={(e) => {
-                  field.handleChange(e.target.value)
-                }}
-              >
-                <option value="">{intl.formatMessage(am.wholeOrganisation)}</option>
-                {(units.data ?? []).map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.name}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </field.CustomField>
+          <field.ComboboxField
+            label={intl.formatMessage(am.scope)}
+            hint={intl.formatMessage(am.scopeHint)}
+            disabled={!scopable}
+            options={[
+              { value: '', label: intl.formatMessage(am.wholeOrganisation) },
+              ...(units.data ?? []).map((u) => ({ value: u.id, label: u.name })),
+            ]}
+            searchLabel={intl.formatMessage(am.searchUnits)}
+            emptyText={intl.formatMessage(am.noUnitsFound)}
+          />
         )}
       </form.AppField>
     </FormDialog>
@@ -304,19 +287,16 @@ function ClearanceForm({ userId, current }: { userId: string; current: string })
       <div className="flex flex-wrap items-end gap-3">
         <Field label={intl.formatMessage(am.clearance)} className="min-w-60">
           {(p) => (
-            <Select
+            <ComboboxSelect
               {...p}
               value={level}
-              onChange={(e) => {
-                setLevel(e.target.value)
+              onValueChange={(next) => {
+                if (next !== null) setLevel(next)
               }}
-            >
-              {(levels.data ?? []).map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.name}
-                </option>
-              ))}
-            </Select>
+              options={(levels.data ?? []).map((l) => ({ value: l.id, label: l.name }))}
+              searchLabel={intl.formatMessage(am.searchLevels)}
+              emptyText={intl.formatMessage(am.noLevelsFound)}
+            />
           )}
         </Field>
         <Button disabled={busy || level === current} onClick={() => void save()}>

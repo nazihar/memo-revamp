@@ -5,7 +5,10 @@ import { previewNumbering } from '@/api/generated/sdk.gen'
 import type { NumberPart, Numbering } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/form-controls'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { Input } from '@/components/ui/input'
+import { SimpleSelect } from '@/components/ui/select'
+import { RadioField } from '@/features/admin/RadioField'
 import { tm, tmv } from './messages'
 
 const KINDS: NumberPart['kind'][] = ['TYPE_CODE', 'UNIT_CODE', 'YEAR', 'FINANCIAL_YEAR', 'SEQUENCE']
@@ -43,6 +46,7 @@ export function NumberingTab({
   errors: Record<string, string>
 }) {
   const intl = useIntl()
+  const readOnly = !onChange
   const [sample, setSample] = useState<{ samples: string[]; problems: string[] }>()
   const set = (next: Partial<Numbering>) => onChange?.({ ...numbering, ...next })
   const parts = numbering.parts
@@ -99,30 +103,34 @@ export function NumberingTab({
                   />
                 ) : null}
                 {part.kind === 'YEAR' ? (
-                  <Select
+                  <SimpleSelect
                     aria-label={intl.formatMessage(tm.digits)}
                     className="w-24"
+                    disabled={readOnly}
                     value={String(part.digits ?? 4)}
-                    onChange={(e) => {
-                      setPart(i, { ...part, digits: Number(e.target.value) })
+                    onValueChange={(digits) => {
+                      setPart(i, { ...part, digits: Number(digits) })
                     }}
-                  >
-                    <option value="4">{YEAR_SAMPLE.long}</option>
-                    <option value="2">{YEAR_SAMPLE.short}</option>
-                  </Select>
+                    options={[
+                      { value: '4', label: YEAR_SAMPLE.long },
+                      { value: '2', label: YEAR_SAMPLE.short },
+                    ]}
+                  />
                 ) : null}
                 {part.kind === 'FINANCIAL_YEAR' ? (
-                  <Select
+                  <SimpleSelect<'LONG' | 'SHORT'>
                     aria-label={name}
                     className="w-28"
+                    disabled={readOnly}
                     value={part.style ?? 'LONG'}
-                    onChange={(e) => {
-                      setPart(i, { ...part, style: e.target.value as 'LONG' | 'SHORT' })
+                    onValueChange={(style) => {
+                      setPart(i, { ...part, style })
                     }}
-                  >
-                    <option value="LONG">{intl.formatMessage(tm.styleLong)}</option>
-                    <option value="SHORT">{intl.formatMessage(tm.styleShort)}</option>
-                  </Select>
+                    options={[
+                      { value: 'LONG', label: intl.formatMessage(tm.styleLong) },
+                      { value: 'SHORT', label: intl.formatMessage(tm.styleShort) },
+                    ]}
+                  />
                 ) : null}
                 {part.kind === 'SEQUENCE' ? (
                   <label className="flex items-center gap-2 text-sm">
@@ -222,66 +230,64 @@ export function NumberingTab({
             />
           )}
         </Field>
-        <Field label={intl.formatMessage(tm.reset)} error={errors['numbering/reset']}>
-          {(p) => (
-            <Select
-              {...p}
-              value={numbering.reset}
-              onChange={(e) => {
-                set({ reset: e.target.value as Numbering['reset'] })
-              }}
-            >
-              <option value="NEVER">{intl.formatMessage(tm.resetNever)}</option>
-              <option value="YEARLY">{intl.formatMessage(tm.resetYearly)}</option>
-              <option value="FINANCIAL_YEAR">{intl.formatMessage(tm.resetFinancial)}</option>
-            </Select>
-          )}
-        </Field>
+        <RadioField<Numbering['reset']>
+          label={intl.formatMessage(tm.reset)}
+          error={errors['numbering/reset']}
+          disabled={readOnly}
+          value={numbering.reset}
+          onValueChange={(reset) => {
+            set({ reset })
+          }}
+          options={[
+            { value: 'NEVER', label: intl.formatMessage(tm.resetNever) },
+            { value: 'YEARLY', label: intl.formatMessage(tm.resetYearly) },
+            { value: 'FINANCIAL_YEAR', label: intl.formatMessage(tm.resetFinancial) },
+          ]}
+        />
         <Field label={intl.formatMessage(tm.fyStart)}>
           {(p) => (
-            <Select
+            // Twelve months: a Combobox, so a month can be typed (redesign E02 T6b, design §5).
+            <ComboboxSelect
               {...p}
+              disabled={readOnly}
               value={String(numbering.fyStartMonth)}
-              onChange={(e) => {
-                set({ fyStartMonth: Number(e.target.value) })
+              onValueChange={(month) => {
+                if (month !== null) set({ fyStartMonth: Number(month) })
               }}
-            >
-              {MONTHS.map((month) => (
-                <option key={month} value={month}>
-                  {intl.formatDate(new Date(Date.UTC(2026, month - 1, 1)), { month: 'long', timeZone: 'UTC' })}
-                </option>
-              ))}
-            </Select>
+              options={MONTHS.map((month) => ({
+                value: String(month),
+                label: intl.formatDate(new Date(Date.UTC(2026, month - 1, 1)), { month: 'long', timeZone: 'UTC' }),
+              }))}
+              searchLabel={intl.formatMessage(tm.searchMonths)}
+              emptyText={intl.formatMessage(tm.noMonths)}
+            />
           )}
         </Field>
-        <Field label={intl.formatMessage(tm.countPer)} error={errors['numbering/countPer']}>
-          {(p) => (
-            <Select
-              {...p}
-              value={numbering.countPer}
-              onChange={(e) => {
-                set({ countPer: e.target.value as Numbering['countPer'] })
-              }}
-            >
-              <option value="SERIES">{intl.formatMessage(tm.countSeries)}</option>
-              <option value="UNIT">{intl.formatMessage(tm.countUnit)}</option>
-            </Select>
-          )}
-        </Field>
-        <Field label={intl.formatMessage(tm.moment)}>
-          {(p) => (
-            <Select
-              {...p}
-              value={numbering.moment}
-              onChange={(e) => {
-                set({ moment: e.target.value as Numbering['moment'] })
-              }}
-            >
-              <option value="ON_SUBMIT">{intl.formatMessage(tm.onSubmit)}</option>
-              <option value="ON_APPROVAL">{intl.formatMessage(tm.onApproval)}</option>
-            </Select>
-          )}
-        </Field>
+        <RadioField<Numbering['countPer']>
+          label={intl.formatMessage(tm.countPer)}
+          error={errors['numbering/countPer']}
+          disabled={readOnly}
+          value={numbering.countPer}
+          onValueChange={(countPer) => {
+            set({ countPer })
+          }}
+          options={[
+            { value: 'SERIES', label: intl.formatMessage(tm.countSeries) },
+            { value: 'UNIT', label: intl.formatMessage(tm.countUnit) },
+          ]}
+        />
+        <RadioField<Numbering['moment']>
+          label={intl.formatMessage(tm.moment)}
+          disabled={readOnly}
+          value={numbering.moment}
+          onValueChange={(moment) => {
+            set({ moment })
+          }}
+          options={[
+            { value: 'ON_SUBMIT', label: intl.formatMessage(tm.onSubmit) },
+            { value: 'ON_APPROVAL', label: intl.formatMessage(tm.onApproval) },
+          ]}
+        />
       </div>
 
       <section aria-labelledby="sample-title" aria-live="polite" className="rounded-md border bg-muted/30 p-3">

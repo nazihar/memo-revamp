@@ -23,7 +23,10 @@ import { ErrorState, LoadingState } from '@/components/page/States'
 import { Badge, type Tone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Input, Select, Textarea } from '@/components/ui/form-controls'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { DatePicker } from '@/components/ui/date-picker'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
@@ -244,17 +247,7 @@ function VersionPanel({ number, onRefusal }: { number: number; onRefusal: (probl
           label={intl.formatMessage(dm.effectiveFrom)}
           hint={draft ? intl.formatMessage(dm.effectiveHint) : undefined}
         >
-          {(p) => (
-            <Input
-              {...p}
-              type="date"
-              value={effectiveFrom}
-              readOnly={!draft}
-              onChange={(e) => {
-                setEffective(e.target.value)
-              }}
-            />
-          )}
+          {(p) => <DatePicker {...p} value={effectiveFrom} disabled={!draft} onChange={setEffective} />}
         </Field>
       </div>
       <h3 className="text-base font-semibold">{intl.formatMessage(dm.rules)}</h3>
@@ -347,20 +340,20 @@ function Simulator({ versions }: { versions: DoaVersionResponse[] }) {
         </Field>
         <Field label={intl.formatMessage(dm.memoType)}>
           {(p) => (
-            <Select
+            // The organisation's memo types, a growing list: a Combobox (redesign E02 T6b, design §5).
+            <ComboboxSelect
               {...p}
               value={memoType}
-              onChange={(e) => {
-                setMemoType(e.target.value)
+              onValueChange={(next) => {
+                setMemoType(next ?? '')
               }}
-            >
-              <option value="">{intl.formatMessage(dm.anyMemoType)}</option>
-              {names.types.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </Select>
+              options={[
+                { value: '', label: intl.formatMessage(dm.anyMemoType) },
+                ...names.types.map((t) => ({ value: t.id, label: t.name })),
+              ]}
+              searchLabel={intl.formatMessage(dm.searchMemoTypes)}
+              emptyText={intl.formatMessage(dm.noMemoTypes)}
+            />
           )}
         </Field>
         <Field label={intl.formatMessage(dm.classificationRank)}>
@@ -378,20 +371,23 @@ function Simulator({ versions }: { versions: DoaVersionResponse[] }) {
         </Field>
         <Field label={intl.formatMessage(dm.version)}>
           {(p) => (
-            <Select
+            // Versions grow with every revision: a Combobox (redesign E02 T6b, design §5).
+            <ComboboxSelect
               {...p}
               value={version}
-              onChange={(e) => {
-                setVersion(e.target.value)
+              onValueChange={(next) => {
+                setVersion(next ?? '')
               }}
-            >
-              <option value="">{intl.formatMessage(dm.inForce)}</option>
-              {versions.map((v) => (
-                <option key={v.number} value={v.number}>
-                  {intl.formatMessage(dmv.version, { number: v.number })}
-                </option>
-              ))}
-            </Select>
+              options={[
+                { value: '', label: intl.formatMessage(dm.inForce) },
+                ...versions.map((v) => ({
+                  value: String(v.number),
+                  label: intl.formatMessage(dmv.version, { number: v.number }),
+                })),
+              ]}
+              searchLabel={intl.formatMessage(dm.searchVersions)}
+              emptyText={intl.formatMessage(dm.noVersions)}
+            />
           )}
         </Field>
       </div>

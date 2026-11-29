@@ -5,7 +5,7 @@ import type { MigrationItem, MigrationResponse } from '@/api/generated/types.gen
 import { isProblem } from '@/api/http'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { newIdempotencyKey } from '@/lib/idempotency'
@@ -82,9 +82,9 @@ export function DefinitionMigration({ definitionKey }: { definitionKey: string }
           <Checkbox
             aria-label={intl.formatMessage(wmv.selectMemo, { reference: label })}
             checked={selected.has(item.instanceId)}
-            onChange={(e) => {
+            onCheckedChange={(checked) => {
               const next = new Set(selected)
-              if (e.target.checked && next.size < MAX_BATCH) next.add(item.instanceId)
+              if (checked && next.size < MAX_BATCH) next.add(item.instanceId)
               else next.delete(item.instanceId)
               setSelected(next)
             }}

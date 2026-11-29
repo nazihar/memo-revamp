@@ -10,12 +10,13 @@ import {
 import { updateTenantPreferences, updateTerms } from '@/api/generated/sdk.gen'
 import type { Terms, TenantPreferencesView } from '@/api/generated/types.gen'
 import { problemType, PROBLEM, type Problem } from '@/api/http'
-import { FormActions, FormGrid } from '@/components/page/FormPage'
+import { FormGrid, FormPage } from '@/components/page/FormPage'
 import { PageHeader } from '@/components/page/PageHeader'
 import { ErrorState, LoadingState } from '@/components/page/States'
-import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/form-controls'
+import { defaultRefusal, required, useAppForm } from '@/components/ui/form'
+import { Input } from '@/components/ui/input'
+import { SimpleSelect } from '@/components/ui/select'
 import { useToast } from '@/components/ui/toast-context'
 import { TERMS, type TermKey } from '@/features/terms/terms'
 import { am, amv } from './admin-messages'
@@ -36,6 +37,11 @@ const termLabels = {
 
 function nativeName(code: string): string {
   return new Intl.DisplayNames([code], { type: 'language' }).of(code) ?? code
+}
+
+/** Each language by its own name: a fixed list, so a Select (redesign E02 T6b, design §5). */
+function languageOptions() {
+  return LANGUAGES.map((code) => ({ value: code, label: nativeName(code) }))
 }
 
 /** `/admin/language` (design E07 §7): default language and time zone, and the organisation's own terms per language. */
@@ -65,19 +71,7 @@ export function LanguagePage() {
         <div className="max-w-xs">
           <Field label={intl.formatMessage(am.termsLanguage)}>
             {(p) => (
-              <Select
-                {...p}
-                value={language}
-                onChange={(e) => {
-                  setLanguage(e.target.value as Language)
-                }}
-              >
-                {LANGUAGES.map((code) => (
-                  <option key={code} value={code}>
-                    {nativeName(code)}
-                  </option>
-                ))}
-              </Select>
+              <SimpleSelect<Language> {...p} value={language} onValueChange={setLanguage} options={languageOptions()} />
             )}
           </Field>
         </div>
@@ -97,68 +91,38 @@ function PreferencesForm({ view }: { view: TenantPreferencesView }) {
   const intl = useIntl()
   const toast = useToast()
   const queryClient = useQueryClient()
-  const [locale, setLocale] = useState(view.preferences.locale)
-  const [timeZone, setTimeZone] = useState(view.preferences.timeZone)
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const save = async () => {
-    setErrors({})
-    try {
-      await updateTenantPreferences({
-        headers: { 'If-Match': `"${String(view.version)}"` },
-        body: { locale, timeZone: timeZone.trim() },
-        throwOnError: true,
-      })
-      toast.show(intl.formatMessage(am.saved))
-    } catch (err) {
-      setErrors(Object.fromEntries(((err as Problem).errors ?? []).map((p) => [p.field, p.message])))
-      toast.show(intl.formatMessage(problemType(err) === PROBLEM.conflict ? am.stale : am.invalid), 'error')
-    } finally {
-      await queryClient.invalidateQueries({ queryKey: getTenantPreferencesQueryKey() })
-    }
-  }
+  const form = useAppForm({ defaultValues: { locale: view.preferences.locale, timeZone: view.preferences.timeZone } })
+  const refresh = () => queryClient.invalidateQueries({ queryKey: getTenantPreferencesQueryKey() })
   return (
-    <form
-      noValidate
+    <FormPage
+      form={form}
       className="flex max-w-2xl flex-col gap-4"
-      onSubmit={(e) => {
-        e.preventDefault()
-        void save()
+      submitLabel={intl.formatMessage(am.save)}
+      problemMessage={(err) => {
+        void refresh()
+        return problemType(err) === PROBLEM.conflict ? intl.formatMessage(am.stale) : defaultRefusal(intl, err)
+      }}
+      onSubmit={async (value) => {
+        await updateTenantPreferences({
+          headers: { 'If-Match': `"${String(view.version)}"` },
+          body: { locale: value.locale, timeZone: value.timeZone.trim() },
+          throwOnError: true,
+        })
+        toast.show(intl.formatMessage(am.saved))
+        await refresh()
       }}
     >
       <FormGrid>
-        <Field label={intl.formatMessage(am.defaultLanguage)} required error={errors.locale}>
-          {(p) => (
-            <Select
-              {...p}
-              value={locale}
-              onChange={(e) => {
-                setLocale(e.target.value)
-              }}
-            >
-              {LANGUAGES.map((code) => (
-                <option key={code} value={code}>
-                  {nativeName(code)}
-                </option>
-              ))}
-            </Select>
+        <form.AppField name="locale" validators={{ onDynamic: required }}>
+          {(field) => (
+            <field.SelectField label={intl.formatMessage(am.defaultLanguage)} required options={languageOptions()} />
           )}
-        </Field>
-        <Field label={intl.formatMessage(am.timeZone)} required error={errors.timeZone}>
-          {(p) => (
-            <Input
-              {...p}
-              value={timeZone}
-              onChange={(e) => {
-                setTimeZone(e.target.value)
-              }}
-            />
-          )}
-        </Field>
+        </form.AppField>
+        <form.AppField name="timeZone" validators={{ onDynamic: required }}>
+          {(field) => <field.TextField label={intl.formatMessage(am.timeZone)} required />}
+        </form.AppField>
       </FormGrid>
-      <FormActions>
-        <Button type="submit">{intl.formatMessage(am.save)}</Button>
-      </FormActions>
-    </form>
+    </FormPage>
   )
 }
 
@@ -173,61 +137,58 @@ function TermsForm({ language, view }: { language: Language; view: Terms }) {
   const toast = useToast()
   const queryClient = useQueryClient()
   const gendered = GENDERED.includes(language)
-  const [rows, setRows] = useState<Record<TermKey, Row>>(
-    () =>
-      Object.fromEntries(
-        TERMS.map((term) => {
-          const saved = view.terms.find((t) => t.term === term)
-          return [term, { one: saved?.one ?? '', other: saved?.other ?? '', gender: saved?.gender ?? 'masculine' }]
-        }),
-      ) as Record<TermKey, Row>,
-  )
+  const form = useAppForm({
+    defaultValues: Object.fromEntries(
+      TERMS.map((term) => {
+        const saved = view.terms.find((t) => t.term === term)
+        return [term, { one: saved?.one ?? '', other: saved?.other ?? '', gender: saved?.gender ?? 'masculine' }]
+      }),
+    ) as Record<TermKey, Row>,
+  })
+  // A refusal names terms[i].one for the i-th filled row. The table's cells have no visible labels to put a message
+  // under, so it shows beside the term's name, with the "Not done" alert above the buttons.
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const filled = TERMS.filter((t) => rows[t].one.trim() !== '' || rows[t].other.trim() !== '')
-  const set = (term: TermKey, key: keyof Row) => (e: { target: { value: string } }) => {
-    setRows((r) => ({ ...r, [term]: { ...r[term], [key]: e.target.value } }))
-  }
-  const save = async () => {
-    setErrors({})
-    try {
-      await updateTerms({
-        headers: { 'If-Match': `"${String(view.version)}"` },
-        body: {
-          locale: language,
-          terms: filled.map((term) => ({
-            term,
-            one: rows[term].one.trim(),
-            other: rows[term].other.trim(),
-            gender: gendered ? rows[term].gender : undefined,
-          })),
-        },
-        throwOnError: true,
-      })
-      toast.show(intl.formatMessage(am.saved))
-    } catch (err) {
-      // Field names are terms[i].one for the i-th filled row: map them back to the term.
-      const problems = (err as Problem).errors ?? []
-      setErrors(
-        Object.fromEntries(
-          problems.map((p) => {
-            const index = /terms\[(\d+)]/.exec(p.field)?.[1]
-            const term = index === undefined ? undefined : filled[Number(index)]
-            return [term ?? p.field, p.message]
-          }),
-        ),
-      )
-      toast.show(intl.formatMessage(problemType(err) === PROBLEM.conflict ? am.stale : am.invalid), 'error')
-    } finally {
-      await queryClient.invalidateQueries({ queryKey: getTermsQueryKey({ query: { locale: language } }) })
-    }
-  }
+  const refresh = () => queryClient.invalidateQueries({ queryKey: getTermsQueryKey({ query: { locale: language } }) })
   return (
-    <form
-      noValidate
+    <FormPage
+      form={form}
       className="flex flex-col gap-4"
-      onSubmit={(e) => {
-        e.preventDefault()
-        void save()
+      submitLabel={intl.formatMessage(am.saveTerms)}
+      onSubmit={async (rows) => {
+        setErrors({})
+        const filled = TERMS.filter((t) => rows[t].one.trim() !== '' || rows[t].other.trim() !== '')
+        try {
+          await updateTerms({
+            headers: { 'If-Match': `"${String(view.version)}"` },
+            body: {
+              locale: language,
+              terms: filled.map((term) => ({
+                term,
+                one: rows[term].one.trim(),
+                other: rows[term].other.trim(),
+                gender: gendered ? rows[term].gender : undefined,
+              })),
+            },
+            throwOnError: true,
+          })
+        } catch (err) {
+          void refresh()
+          if (problemType(err) === PROBLEM.conflict) return intl.formatMessage(am.stale)
+          const problems = (err as Problem).errors ?? []
+          if (problems.length === 0) return defaultRefusal(intl, err)
+          setErrors(
+            Object.fromEntries(
+              problems.map((p) => {
+                const index = /terms\[(\d+)]/.exec(p.field)?.[1]
+                const term = index === undefined ? undefined : filled[Number(index)]
+                return [term ?? p.field, p.message]
+              }),
+            ),
+          )
+          return intl.formatMessage(am.invalid)
+        }
+        toast.show(intl.formatMessage(am.saved))
+        await refresh()
       }}
     >
       <TableScroll>
@@ -254,6 +215,7 @@ function TermsForm({ language, view }: { language: Language; view: Terms }) {
           <tbody>
             {TERMS.map((term) => {
               const label = intl.formatMessage(termLabels[term])
+              const cell = (column: string) => intl.formatMessage(amv.termCell, { term: label, column })
               return (
                 <tr key={term} className="border-t align-top">
                   <th scope="row" className="py-2 pe-3 text-start font-medium">
@@ -264,41 +226,40 @@ function TermsForm({ language, view }: { language: Language; view: Terms }) {
                       </p>
                     ) : null}
                   </th>
-                  <td className="py-2 pe-3">
-                    <Input
-                      aria-label={intl.formatMessage(amv.termCell, {
-                        term: label,
-                        column: intl.formatMessage(am.colOne),
-                      })}
-                      value={rows[term].one}
-                      maxLength={40}
-                      onChange={set(term, 'one')}
-                    />
-                  </td>
-                  <td className="py-2 pe-3">
-                    <Input
-                      aria-label={intl.formatMessage(amv.termCell, {
-                        term: label,
-                        column: intl.formatMessage(am.colOther),
-                      })}
-                      value={rows[term].other}
-                      maxLength={40}
-                      onChange={set(term, 'other')}
-                    />
-                  </td>
+                  {(['one', 'other'] as const).map((key) => (
+                    <td key={key} className="py-2 pe-3">
+                      <form.Field name={`${term}.${key}`}>
+                        {(field) => (
+                          <Input
+                            aria-label={cell(intl.formatMessage(key === 'one' ? am.colOne : am.colOther))}
+                            name={field.name}
+                            value={field.state.value}
+                            maxLength={40}
+                            onChange={(e) => {
+                              field.handleChange(e.target.value)
+                            }}
+                          />
+                        )}
+                      </form.Field>
+                    </td>
+                  ))}
                   {gendered ? (
                     <td className="py-2">
-                      <Select
-                        aria-label={intl.formatMessage(amv.termCell, {
-                          term: label,
-                          column: intl.formatMessage(am.colGender),
-                        })}
-                        value={rows[term].gender}
-                        onChange={set(term, 'gender')}
-                      >
-                        <option value="masculine">{intl.formatMessage(am.masculine)}</option>
-                        <option value="feminine">{intl.formatMessage(am.feminine)}</option>
-                      </Select>
+                      <form.Field name={`${term}.gender`}>
+                        {(field) => (
+                          <SimpleSelect
+                            aria-label={cell(intl.formatMessage(am.colGender))}
+                            value={field.state.value}
+                            onValueChange={(value) => {
+                              field.handleChange(value)
+                            }}
+                            options={[
+                              { value: 'masculine', label: intl.formatMessage(am.masculine) },
+                              { value: 'feminine', label: intl.formatMessage(am.feminine) },
+                            ]}
+                          />
+                        )}
+                      </form.Field>
                     </td>
                   ) : null}
                 </tr>
@@ -307,9 +268,6 @@ function TermsForm({ language, view }: { language: Language; view: Terms }) {
           </tbody>
         </table>
       </TableScroll>
-      <FormActions>
-        <Button type="submit">{intl.formatMessage(am.saveTerms)}</Button>
-      </FormActions>
-    </form>
+    </FormPage>
   )
 }

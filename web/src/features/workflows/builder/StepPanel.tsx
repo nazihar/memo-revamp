@@ -5,7 +5,9 @@ import type { FieldProblem } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { AlertDialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/form-controls'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { Input } from '@/components/ui/input'
+import { SimpleSelect } from '@/components/ui/select'
 import { bm, bmv, stepTypeLabels } from './builder-messages'
 import { ConditionEditor } from './ConditionEditor'
 import { END, type DefinitionBody, type StepJson, type StepType } from './definition'
@@ -41,24 +43,22 @@ function TargetSelect({
   return (
     <Field label={label}>
       {(p) => (
-        <Select
+        // The definition's steps, as many as it has: a Combobox (redesign E02 T6b, design §5).
+        <ComboboxSelect
           {...p}
-          value={value ?? ''}
-          onChange={(e) => {
-            onChange(e.target.value)
+          value={value ?? null}
+          onValueChange={(target) => {
+            if (target !== null) onChange(target)
           }}
-        >
-          {value === undefined ? <option value="">{intl.formatMessage(bm.nowhere)}</option> : null}
-          {known ? null : <option value={value}>{intl.formatMessage(bmv.unknown, { id: value })}</option>}
-          {body.steps
-            .filter((s) => s.id !== self)
-            .map((s) => (
-              <option key={s.id} value={s.id}>
-                {stepName(s)}
-              </option>
-            ))}
-          <option value={END}>{intl.formatMessage(bm.end)}</option>
-        </Select>
+          options={[
+            ...(known ? [] : [{ value, label: intl.formatMessage(bmv.unknown, { id: value }) }]),
+            ...body.steps.filter((s) => s.id !== self).map((s) => ({ value: s.id, label: stepName(s) })),
+            { value: END, label: intl.formatMessage(bm.end) },
+          ]}
+          placeholder={intl.formatMessage(bm.nowhere)}
+          searchLabel={intl.formatMessage(bm.searchSteps)}
+          emptyText={intl.formatMessage(bm.noSteps)}
+        />
       )}
     </Field>
   )
@@ -83,19 +83,13 @@ export function AddStep({
       <legend className="sr-only">{label}</legend>
       <Field label={label}>
         {(p) => (
-          <Select
+          <SimpleSelect<StepType>
             {...p}
+            className="w-56"
             value={type}
-            onChange={(e) => {
-              setType(e.target.value as StepType)
-            }}
-          >
-            {PALETTE.map((t) => (
-              <option key={t} value={t}>
-                {intl.formatMessage(stepTypeLabels[t])}
-              </option>
-            ))}
-          </Select>
+            onValueChange={setType}
+            options={PALETTE.map((t) => ({ value: t, label: intl.formatMessage(stepTypeLabels[t]) }))}
+          />
         )}
       </Field>
       <Button

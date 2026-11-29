@@ -95,9 +95,9 @@ describe('step panels: when and where', () => {
     const { latest, container } = render('size')
     const branch = () => latest.body.steps.find((s) => s.id === 'size')
 
-    const attribute = (await screen.findAllByLabelText('Attribute'))[0] as HTMLSelectElement
-    expect(attribute.value).toBe('classificationRank')
-    expect(screen.getAllByLabelText('Comparison')[0]).toHaveDisplayValue('is at least')
+    const attribute = (await screen.findAllByRole('combobox', { name: 'Attribute' }))[0]
+    expect(attribute).toHaveTextContent('Classification rank')
+    expect(screen.getAllByRole('combobox', { name: 'Comparison' })[0]).toHaveTextContent('is at least')
     const value = screen.getAllByLabelText('Value')[0] as HTMLInputElement
     await user.clear(value)
     await user.type(value, '3')
@@ -105,7 +105,7 @@ describe('step panels: when and where', () => {
     expect(latest.body.attributes).toEqual([{ name: 'classificationRank', type: 'int' }])
 
     await user.click(screen.getByRole('button', { name: 'Add a comparison' }))
-    await user.selectOptions(screen.getByLabelText('Holds when'), 'any of these is true')
+    await user.click(screen.getByRole('radio', { name: 'any of these is true' }))
     expect(branch()?.branches?.[0]?.when).toBe('item.classificationRank >= 3 || item.classificationRank == 0')
 
     // The second condition is not one the simple form can read: it stays CEL, untouched.
@@ -125,7 +125,8 @@ describe('step panels: when and where', () => {
 
     await user.click(screen.getByRole('checkbox', { name: 'This step has a deadline' }))
     expect(sla()).toEqual({ due: 'P1D' })
-    await user.selectOptions(screen.getAllByLabelText('Unit')[0]!, 'hours')
+    await user.click(screen.getAllByRole('combobox', { name: 'Unit' })[0]!)
+    await user.click(await screen.findByRole('option', { name: 'hours' }))
     expect(sla()?.due).toBe('PT1H')
     await user.click(screen.getByRole('checkbox', { name: 'Count working time only (the business calendar)' }))
     expect(sla()?.workingTime).toBe(false)
@@ -133,7 +134,7 @@ describe('step panels: when and where', () => {
     expect(sla()?.remind).toEqual({ before: 'PT4H' })
     await user.click(screen.getByRole('button', { name: 'Add a reminder' }))
     expect(sla()?.remind).toEqual({ before: 'PT4H', after: ['P1D'] })
-    await user.selectOptions(screen.getByLabelText('When it is late'), 'Move the task to someone')
+    await user.click(screen.getByRole('radio', { name: 'Move the task to someone' }))
     expect(sla()?.escalate).toEqual({ after: 'P1D', action: 'reassign' })
     expect(screen.getByRole('group', { name: 'Move it to' })).toBeInTheDocument()
     await user.click(screen.getByRole('checkbox', { name: 'This step has a deadline' }))

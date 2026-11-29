@@ -6,7 +6,7 @@ import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { useShowMore } from '@/components/page/use-show-more'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/input'
 import { pm } from './platform-messages'
 
 /** `/platform/audit` (ADR-0031): the platform chain, newest first, filtered by action prefix. */

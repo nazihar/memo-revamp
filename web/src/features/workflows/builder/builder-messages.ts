@@ -31,6 +31,8 @@ export const bm = defineMessages({
   waitsNo: { id: 'builder.forum.waits.no', defaultMessage: 'No: sent for information, the route continues' },
   otherwise: { id: 'builder.otherwise', defaultMessage: 'Otherwise' },
   nowhere: { id: 'builder.nowhere', defaultMessage: 'Nowhere yet' },
+  searchSteps: { id: 'builder.searchSteps', defaultMessage: 'Search steps' },
+  noSteps: { id: 'builder.noSteps', defaultMessage: 'No steps found.' },
   initiator: { id: 'builder.assignee.initiator', defaultMessage: 'The initiator' },
   initiatorsUnit: { id: 'builder.assignee.initiatorsUnit', defaultMessage: 'the initiator’s unit' },
   routeChosen: { id: 'builder.route', defaultMessage: 'The approvers the initiator chooses' },

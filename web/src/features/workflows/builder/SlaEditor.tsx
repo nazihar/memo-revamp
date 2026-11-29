@@ -3,7 +3,10 @@ import { useId } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Checkbox, Input, Select } from '@/components/ui/form-controls'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
+import { SimpleSelect } from '@/components/ui/select'
+import { RadioField } from '@/features/admin/RadioField'
 import { AssigneeEditor } from './AssigneeEditor'
 import type { SlaJson, StepJson } from './definition'
 import type { Labels } from './describe'
@@ -101,18 +104,19 @@ function DurationInput({ label, value, onChange }: { label: string; value: strin
       <label htmlFor={`${id}-unit`} className="sr-only">
         {intl.formatMessage(sm.unit)}
       </label>
-      <Select
+      <SimpleSelect<Unit>
         id={`${id}-unit`}
         className="w-32"
         value={parts.unit}
-        onChange={(e) => {
-          onChange(join(parts.amount, e.target.value as Unit))
+        onValueChange={(unit) => {
+          onChange(join(parts.amount, unit))
         }}
-      >
-        <option value="D">{intl.formatMessage(sm.unitDays)}</option>
-        <option value="H">{intl.formatMessage(sm.unitHours)}</option>
-        <option value="M">{intl.formatMessage(sm.unitMinutes)}</option>
-      </Select>
+        options={[
+          { value: 'D', label: intl.formatMessage(sm.unitDays) },
+          { value: 'H', label: intl.formatMessage(sm.unitHours) },
+          { value: 'M', label: intl.formatMessage(sm.unitMinutes) },
+        ]}
+      />
     </fieldset>
   )
 }
@@ -150,8 +154,8 @@ export function SlaEditor({
       <label className="flex min-h-6 items-center gap-2 text-sm">
         <Checkbox
           checked={sla !== undefined}
-          onChange={(e) => {
-            set(e.target.checked ? { due: 'P1D' } : undefined)
+          onCheckedChange={(checked) => {
+            set(checked ? { due: 'P1D' } : undefined)
           }}
         />
         {intl.formatMessage(sm.has)}
@@ -168,8 +172,8 @@ export function SlaEditor({
           <label className="flex min-h-6 items-center gap-2 text-sm">
             <Checkbox
               checked={sla.workingTime !== false}
-              onChange={(e) => {
-                set({ ...sla, workingTime: e.target.checked ? undefined : false })
+              onCheckedChange={(checked) => {
+                set({ ...sla, workingTime: checked ? undefined : false })
               }}
             />
             {intl.formatMessage(sm.workingTime)}
@@ -177,8 +181,8 @@ export function SlaEditor({
           <label className="flex min-h-6 items-center gap-2 text-sm">
             <Checkbox
               checked={sla.remind?.before !== undefined}
-              onChange={(e) => {
-                remind(e.target.checked ? 'PT4H' : undefined, after)
+              onCheckedChange={(checked) => {
+                remind(checked ? 'PT4H' : undefined, after)
               }}
             />
             {intl.formatMessage(sm.remindBefore)}
@@ -232,26 +236,23 @@ export function SlaEditor({
               {intl.formatMessage(sm.addReminder)}
             </Button>
           </div>
-          <Field label={intl.formatMessage(sm.escalation)}>
-            {(p) => (
-              <Select
-                {...p}
-                value={sla.escalate?.action ?? ''}
-                onChange={(e) => {
-                  const action = e.target.value as '' | 'notify' | 'reassign' | 'nextLevel'
-                  set({
-                    ...sla,
-                    escalate: action ? { after: sla.escalate?.after ?? 'P1D', action } : undefined,
-                  })
-                }}
-              >
-                <option value="">{intl.formatMessage(sm.escalateNone)}</option>
-                <option value="notify">{intl.formatMessage(sm.escalateNotify)}</option>
-                <option value="reassign">{intl.formatMessage(sm.escalateReassign)}</option>
-                <option value="nextLevel">{intl.formatMessage(sm.escalateNextLevel)}</option>
-              </Select>
-            )}
-          </Field>
+          {/* Four choices that stay in view: a RadioGroup (redesign E02 T6b, design §5). */}
+          <RadioField<'' | 'notify' | 'reassign' | 'nextLevel'>
+            label={intl.formatMessage(sm.escalation)}
+            value={sla.escalate?.action ?? ''}
+            onValueChange={(action) => {
+              set({
+                ...sla,
+                escalate: action ? { after: sla.escalate?.after ?? 'P1D', action } : undefined,
+              })
+            }}
+            options={[
+              { value: '', label: intl.formatMessage(sm.escalateNone) },
+              { value: 'notify', label: intl.formatMessage(sm.escalateNotify) },
+              { value: 'reassign', label: intl.formatMessage(sm.escalateReassign) },
+              { value: 'nextLevel', label: intl.formatMessage(sm.escalateNextLevel) },
+            ]}
+          />
           {sla.escalate ? (
             <DurationInput
               label={intl.formatMessage(sm.escalateAfter)}

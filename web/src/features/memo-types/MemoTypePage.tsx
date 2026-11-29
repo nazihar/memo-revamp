@@ -27,8 +27,9 @@ import { ErrorState, LoadingState } from '@/components/page/States'
 import { Badge, type Tone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Select, Textarea } from '@/components/ui/form-controls'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/misc'
+import { ComboboxSelect } from '@/components/ui/combobox'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/toast-context'
 import { PERMISSION, holds, useMyAccess } from '@/features/access/access'
 import { useWithStepUp } from '@/features/auth/step-up-context'
@@ -147,22 +148,23 @@ export function MemoTypePage({ typeId, version }: { typeId: string; version?: nu
       <div className="max-w-xs">
         <Field label={intl.formatMessage(tm.versionLabel)}>
           {(p) => (
-            <Select
+            // A type's versions grow with every change: a Combobox (redesign E02 T6b, design §5).
+            <ComboboxSelect
               {...p}
-              value={String(selected ?? '')}
-              onChange={(e) => {
-                void open(Number(e.target.value))
+              value={selected == null ? null : String(selected)}
+              onValueChange={(next) => {
+                if (next !== null) void open(Number(next))
               }}
-            >
-              {list.map((v) => (
-                <option key={v.number} value={v.number}>
-                  {intl.formatMessage(tmv.version, {
-                    number: v.number,
-                    state: intl.formatMessage(stateLabels[v.state]),
-                  })}
-                </option>
-              ))}
-            </Select>
+              options={list.map((v) => ({
+                value: String(v.number),
+                label: intl.formatMessage(tmv.version, {
+                  number: v.number,
+                  state: intl.formatMessage(stateLabels[v.state]),
+                }),
+              }))}
+              searchLabel={intl.formatMessage(tm.searchVersions)}
+              emptyText={intl.formatMessage(tm.noVersions)}
+            />
           )}
         </Field>
       </div>
@@ -301,7 +303,7 @@ function VersionEditor({
           <TabsTrigger value="numbering">{intl.formatMessage(tm.tabNumbering)}</TabsTrigger>
           <TabsTrigger value="changes">{intl.formatMessage(tm.tabChanges)}</TabsTrigger>
         </TabsList>
-        <TabsContent value="settings" className="pt-4">
+        <TabsContent value="settings" className="pt-1">
           <SettingsTab
             settings={settings}
             onChange={change}
@@ -314,7 +316,7 @@ function VersionEditor({
             <TemplateBlock typeId={typeId} number={v.number} revision={v.revision} draft={draft} />
           </div>
         </TabsContent>
-        <TabsContent value="form" className="pt-4">
+        <TabsContent value="form" className="pt-1">
           <FieldsTab
             fields={settings.fields}
             onChange={
@@ -327,7 +329,7 @@ function VersionEditor({
             errors={problems}
           />
         </TabsContent>
-        <TabsContent value="numbering" className="pt-4">
+        <TabsContent value="numbering" className="pt-1">
           <NumberingTab
             numbering={settings.numbering}
             code={settings.code}
@@ -341,7 +343,7 @@ function VersionEditor({
             errors={problems}
           />
         </TabsContent>
-        <TabsContent value="changes" className="pt-4">
+        <TabsContent value="changes" className="pt-1">
           <ChangesTab before={before} after={settings} />
         </TabsContent>
       </Tabs>

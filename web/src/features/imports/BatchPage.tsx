@@ -126,7 +126,7 @@ export function BatchPage({ batchId, step }: { batchId: string; step?: StepId })
                 {done ? <Check aria-hidden="true" className="size-4" /> : null}
               </>
             )
-            const box = 'inline-flex min-h-10 items-center gap-2 rounded-md border px-3 text-sm'
+            const box = 'inline-flex min-h-8 items-center gap-2 rounded-md border px-3 text-sm touch:min-h-11'
             return (
               <li key={id}>
                 {id === current ? (

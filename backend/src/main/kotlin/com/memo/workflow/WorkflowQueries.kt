@@ -3,14 +3,64 @@ package com.memo.workflow
 import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
 import com.memo.common.web.Cursors
+import com.memo.workflow.calendar.BusinessCalendar
+import com.memo.workflow.internal.Calendars
+import com.memo.workflow.internal.DueWindow
 import com.memo.workflow.internal.InstanceStore
 import com.memo.workflow.internal.TaskDescriptions
 import com.memo.workflow.internal.TaskQueryStore
 import com.memo.workflow.internal.WorkflowRunner
 import com.memo.workflow.internal.instanceOfSubject
 import org.springframework.stereotype.Service
+import java.time.Duration
 import java.time.Instant
 import java.util.UUID
+
+/** What a task asks its holder to do, in the decision dialog's word (redesign E04 design §9.2, NOTES 2). */
+enum class TaskAction {
+    APPROVE,
+    RECOMMEND,
+    GIVE_OPINION,
+    ANSWER,
+    ;
+
+    companion object {
+        /** From the task's role and its step: a decision on a review step is a recommendation (as `MyTask.positive`). */
+        fun of(
+            role: TaskRole,
+            review: Boolean,
+        ): TaskAction =
+            when (role) {
+                TaskRole.DECIDE -> if (review) RECOMMEND else APPROVE
+                TaskRole.OPINION -> GIVE_OPINION
+                TaskRole.CLARIFY -> ANSWER
+            }
+    }
+}
+
+/** My tasks' orders (redesign E04 design §9.2): due first (those without a due time last), newest first, oldest first. */
+enum class TaskSort { DUE, NEWEST, OLDEST }
+
+/** My tasks' due filter: past due; due before the end of the next working day; due later; no due time. */
+enum class DueFilter { OVERDUE, SOON, LATER, NONE }
+
+/** What My tasks asks for: the subjects' filter (built by their module), the due filter and the order. */
+data class TaskQuery(
+    val subject: SubjectFilter? = null,
+    val due: DueFilter? = null,
+    val sort: TaskSort = TaskSort.DUE,
+)
+
+/**
+ * A page of My tasks: [total] counts every task the query matches, on the first page only (null on later ones);
+ * [dueSoonBefore] is when "due soon" ends, the end of the next working day (redesign E04 design §9.2).
+ */
+data class MyTaskPage(
+    val items: List<TaskItem>,
+    val nextCursor: String?,
+    val total: Int?,
+    val dueSoonBefore: Instant,
+)
 
 /** An open task as inboxes and the administrators' list show it; the subject's module adds the title. */
 data class TaskItem(
@@ -34,6 +84,8 @@ data class TaskItem(
     val claimedBy: UUID? = null,
     /** When the decision is due, from its step's SLA (design E05 §4.2); null without one. */
     val dueAt: Instant? = null,
+    /** What the holder is asked to do: approve, recommend (a review step), give an opinion or answer. */
+    val action: TaskAction = TaskAction.of(role, review = false),
 )
 
 /** A page of tasks, newest first; [nextCursor] fetches the next one (null at the end). */
@@ -74,6 +126,7 @@ class WorkflowQueries(
     private val instances: InstanceStore,
     private val tasks: TaskQueryStore,
     private val descriptions: TaskDescriptions,
+    private val calendars: Calendars,
 ) {
     /** Where the subject's instance is now; null if the subject was never submitted. */
     fun viewOf(
@@ -97,6 +150,53 @@ class WorkflowQueries(
         return page(limit, byDue) {
             tasks.open(assignees = listOf(user), blockedOnly = false, after = cursor?.let(Cursors::decode), limit = it, byDue = byDue)
         }
+    }
+
+    /**
+     * The signed-in user's open tasks under [query] at [now] (redesign E04 design §9.2): the page, its total on the first
+     * page (one count with the same predicates, skipped when the first page holds them all) and when "due soon" ends.
+     */
+    fun myTasks(
+        query: TaskQuery,
+        cursor: String?,
+        limit: Int,
+        now: Instant,
+    ): MyTaskPage {
+        val soon = dueSoonBefore(now)
+        val user =
+            (ActorContext.current().actor as? Actor.User)?.userId
+                ?: return MyTaskPage(emptyList(), null, if (cursor == null) 0 else null, soon)
+        val window = query.due?.let { DueWindow(it, now, soon) }
+        val page =
+            page(limit, sort = query.sort) {
+                tasks.open(listOf(user), false, cursor?.let(Cursors::decode), it, sort = query.sort, subject = query.subject, due = window)
+            }
+        val total =
+            when {
+                cursor != null -> null
+                page.nextCursor == null -> page.items.size
+                else -> tasks.countMine(user, query.subject, window)
+            }
+        return MyTaskPage(page.items, page.nextCursor, total, soon)
+    }
+
+    /** Who handed each of [taskIds] to its holder (NOTES 4); absent for tasks the engine made alone. */
+    fun handedBy(taskIds: Collection<UUID>): Map<UUID, UUID> = tasks.handedBy(taskIds)
+
+    /**
+     * When "due soon" ends at [now] (redesign E04 design §9.2): the end of the next working day on the tenant's business
+     * calendar, so "due tomorrow" on the last working day of the week is the next week's first day. A day later when the
+     * calendar has no working day ahead.
+     */
+    fun dueSoonBefore(now: Instant): Instant {
+        val calendar = calendars.calendar()
+        val today = now.atZone(calendar.zone).toLocalDate()
+        val next =
+            generateSequence(today.plusDays(1)) { it.plusDays(1) }
+                .take(BusinessCalendar.MAX_DAYS)
+                .firstOrNull(calendar::isWorkingDay)
+                ?: return now.plus(Duration.ofDays(1))
+        return next.atTime(calendar.periods(next).maxOf { it.end }).atZone(calendar.zone).toInstant()
     }
 
     /** Every open task of the tenant, or only the blocked ones (or those overdue at [overdueAt]), optionally of one assignee. */
@@ -136,12 +236,13 @@ class WorkflowQueries(
     internal fun page(
         limit: Int,
         byDue: Boolean = false,
+        sort: TaskSort = if (byDue) TaskSort.DUE else TaskSort.NEWEST,
         fetch: (Int) -> List<TaskItem>,
     ): TaskPage {
         val size = limit.coerceIn(1, MAX_LIMIT)
         val rows = fetch(size + 1)
         val items = rows.take(size)
-        val position = { task: TaskItem -> if (byDue) task.dueAt ?: TaskQueryStore.NO_DUE else task.createdAt }
+        val position = { task: TaskItem -> if (sort == TaskSort.DUE) task.dueAt ?: TaskQueryStore.NO_DUE else task.createdAt }
         return TaskPage(items, if (rows.size > size) items.last().let { Cursors.encode(position(it), it.taskId) } else null)
     }
 

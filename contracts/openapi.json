@@ -6683,6 +6683,10 @@
               "type" : "null"
             } ]
           },
+          "action" : {
+            "enum" : [ "APPROVE", "RECOMMEND", "GIVE_OPINION", "ANSWER" ],
+            "type" : "string"
+          },
           "assignedAt" : {
             "format" : "date-time",
             "type" : "string"
@@ -6701,6 +6705,13 @@
           "dueAt" : {
             "format" : "date-time",
             "type" : [ "string", "null" ]
+          },
+          "from" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Named"
+            }, {
+              "type" : "null"
+            } ]
           },
           "kind" : {
             "enum" : [ "DECIDE", "OPINION", "CLARIFY" ],
@@ -6722,9 +6733,12 @@
           "taskId" : {
             "format" : "uuid",
             "type" : "string"
+          },
+          "watching" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "assignedAt", "kind", "memo", "round", "shared", "taskId" ],
+        "required" : [ "action", "assignedAt", "kind", "memo", "round", "shared", "taskId", "watching" ],
         "type" : "object"
       },
       "InboxMemo" : {
@@ -6741,6 +6755,13 @@
           },
           "subject" : {
             "type" : [ "string", "null" ]
+          },
+          "type" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Named"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
         "required" : [ "id", "restricted" ],
@@ -6748,6 +6769,10 @@
       },
       "InboxPage" : {
         "properties" : {
+          "dueSoonBefore" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
           "items" : {
             "items" : {
               "$ref" : "#/components/schemas/InboxItem"
@@ -6756,9 +6781,51 @@
           },
           "nextCursor" : {
             "type" : [ "string", "null" ]
+          },
+          "total" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
           }
         },
         "required" : [ "items" ],
+        "type" : "object"
+      },
+      "InboxQuery" : {
+        "properties" : {
+          "cursor" : {
+            "type" : [ "string", "null" ]
+          },
+          "due" : {
+            "enum" : [ "OVERDUE", "SOON", "LATER", "NONE" ],
+            "type" : [ "string", "null" ]
+          },
+          "limit" : {
+            "description" : "1 to 100, 50 by default",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : [ "integer", "null" ]
+          },
+          "q" : {
+            "description" : "Words in the subject, or the start of the reference, case-insensitive; 1 to 200 characters, blank is none",
+            "maxLength" : 200,
+            "type" : [ "string", "null" ]
+          },
+          "sort" : {
+            "description" : "DUE by default",
+            "enum" : [ "DUE", "NEWEST", "OLDEST" ],
+            "type" : [ "string", "null" ]
+          },
+          "types" : {
+            "description" : "Memo types (ids), any of them",
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "maxItems" : 10,
+            "type" : [ "array", "null" ]
+          }
+        },
         "type" : "object"
       },
       "IntakeEntryView" : {
@@ -25294,6 +25361,34 @@
           }
         },
         "summary" : "My open tasks: newest first, or with sort=due by due time (overdue first, those without a due time last)",
+        "tags" : [ "memo" ]
+      }
+    },
+    "/api/v1/inbox/tasks/query" : {
+      "post" : {
+        "operationId" : "queryMyTasks",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/InboxQuery"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InboxPage"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My open tasks filtered by words (subject or reference), memo types and due, in due, newest or oldest order; the total on the first page, and when due soon ends",
         "tags" : [ "memo" ]
       }
     },

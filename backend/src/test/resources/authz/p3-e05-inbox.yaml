@@ -5,11 +5,13 @@ endpoints:
   - { endpoint: "GET /api/v1/memos/{id}/watch", rule: signedIn }
   - { endpoint: "PUT /api/v1/memos/{id}/watch", rule: signedIn }
   - { endpoint: "DELETE /api/v1/memos/{id}/watch", rule: signedIn }
+  # Watching is the caller's own readable watches; its status and first-page total (redesign E04 T1) ride along.
   - { endpoint: "GET /api/v1/inbox/watching", rule: signedIn }
   - { endpoint: "POST /api/v1/inbox/bulk", rule: signedIn, body: { action: "WATCH", ids: ["{random}"] } }
   - { endpoint: "GET /api/v1/me/watch-settings", rule: signedIn }
   - { endpoint: "PUT /api/v1/me/watch-settings", rule: signedIn, body: { autoWatch: true, email: "DIGEST" } }
-  # The team view needs a head seat or inbox.team.read (granted on purpose): no matrix subject has either.
+  # The team view needs a head seat or inbox.team.read (granted on purpose): no matrix subject has either. Its first-page
+  # total and overdue (redesign E04 T1) are counted in the same scope, so the outcomes do not change.
   - endpoint: "GET /api/v1/inbox/team"
     rule: signedIn
     expect: { user: 403, tenantAdmin: 403, tenantAdminStale: 403 }

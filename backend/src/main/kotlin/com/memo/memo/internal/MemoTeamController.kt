@@ -31,7 +31,9 @@ class MemoTeamController(
     @SignedIn
     @Operation(
         operationId = "listTeamTasks",
-        summary = "Open tasks of the people in the units I oversee, by due time (heads and holders of inbox.team.read)",
+        summary =
+            "Open tasks of the people in the units I oversee, by due time, with the totals on the first page " +
+                "(heads and holders of inbox.team.read)",
     )
     fun team(
         @RequestParam(required = false) unit: UUID?,

@@ -51364,6 +51364,214 @@
       "value": "]"
     }
   ],
+  "home.committees.failed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.dot": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "first"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "second"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.due.inDays": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ḓŭŭḗḗ īƞ "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ḓȧȧẏ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ḓŭŭḗḗ īƞ "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ḓȧȧẏş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.due.on": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓŭŭḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.due.overdueDays": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ǿṽḗḗřḓŭŭḗḗ "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ḓȧȧẏ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ǿṽḗḗřḓŭŭḗḗ "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ḓȧȧẏş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.due.overdueSince": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿṽḗḗřḓŭŭḗḗ şīƞƈḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.due.today": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓŭŭḗḗ ŧǿǿḓȧȧẏ, "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.due.tomorrow": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓŭŭḗḗ ŧǿǿḿǿǿřřǿǿẇ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "home.forums": [
     {
       "type": 0,
@@ -51382,84 +51590,206 @@
       "value": "]"
     }
   ],
-  "home.lead": [
+  "home.greeting": [
     {
       "type": 0,
       "value": "["
     },
     {
-      "type": 0,
-      "value": "Ḿḗḗḿǿǿş, ḿḗḗḗḗŧīƞɠş ȧȧƞḓ ȧȧƥƥřǿǿṽȧȧŀş ȧȧřřīṽḗḗ ħḗḗřḗḗ īƞ ŧħḗḗ ƈǿǿḿīƞɠ řḗḗŀḗḗȧȧşḗḗş."
+      "type": 5,
+      "value": "part",
+      "options": {
+        "morning": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ɠǿǿǿǿḓ ḿǿǿřƞīƞɠ, "
+            },
+            {
+              "type": 1,
+              "value": "name"
+            }
+          ]
+        },
+        "afternoon": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ɠǿǿǿǿḓ ȧȧƒŧḗḗřƞǿǿǿǿƞ, "
+            },
+            {
+              "type": 1,
+              "value": "name"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ɠǿǿǿǿḓ ḗḗṽḗḗƞīƞɠ, "
+            },
+            {
+              "type": 1,
+              "value": "name"
+            }
+          ]
+        }
+      }
     },
     {
       "type": 0,
       "value": "]"
     }
   ],
-  "home.security": [
+  "home.loading": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ḿẏ şḗḗƈŭŭřīŧẏ"
+      "value": "Ŀǿǿȧȧḓīƞɠ…"
     },
     {
       "type": 0,
       "value": "]"
     }
   ],
-  "home.security.text": [
+  "home.meetings.failed": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ƥȧȧşşẇǿǿřḓ, ŧẇǿǿ-şŧḗḗƥ şīɠƞ-īƞ ȧȧƞḓ şīɠƞḗḗḓ-īƞ ḓḗḗṽīƈḗḗş."
+      "value": "Ẏǿǿŭŭř ḿḗḗḗḗŧīƞɠş ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ."
     },
     {
       "type": 0,
       "value": "]"
     }
   ],
-  "home.status": [
+  "home.notes.empty": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ƥŀȧȧŧƒǿǿřḿ şŧȧȧŧŭŭş"
+      "value": "Ẏǿǿŭŭ ħȧȧṽḗḗ ƞǿǿ ƞǿǿŧīƒīƈȧȧŧīǿǿƞş."
     },
     {
       "type": 0,
       "value": "]"
     }
   ],
-  "home.status.text": [
+  "home.notes.failed": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ẇħḗḗŧħḗḗř ḗḗṽḗḗřẏ ƥȧȧřŧ ǿǿƒ ŧħḗḗ ƥŀȧȧŧƒǿǿřḿ īş ẇǿǿřķīƞɠ."
+      "value": "Ẏǿǿŭŭř ƞǿǿŧīƒīƈȧȧŧīǿǿƞş ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ."
     },
     {
       "type": 0,
       "value": "]"
     }
   ],
-  "home.title": [
+  "home.notes.seeAll": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ẇḗḗŀƈǿǿḿḗḗ, "
+      "value": "Şḗḗḗḗ ȧȧŀŀ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.notes.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧīƒīƈȧȧŧīǿǿƞş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.saved.all": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧŀŀ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.saved.empty": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ şȧȧṽḗḗḓ şḗḗȧȧřƈħḗḗş ẏḗḗŧ. Şȧȧṽḗḗ ǿǿƞḗḗ ǿǿƞ ŧħḗḗ Şḗḗȧȧřƈħ ƥȧȧɠḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.saved.failed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř şȧȧṽḗḗḓ şḗḗȧȧřƈħḗḗş ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.saved.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şȧȧṽḗḗḓ şḗḗȧȧřƈħḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.tasks.actingFor": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧƈŧīƞɠ ƒǿǿř "
     },
     {
       "type": 1,
@@ -51470,28 +51800,481 @@
       "value": "]"
     }
   ],
-  "home.users": [
+  "home.tasks.action.answer": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ŭşḗḗřş"
+      "value": "Ȧƞşẇḗḗř"
     },
     {
       "type": 0,
       "value": "]"
     }
   ],
-  "home.users.text": [
+  "home.tasks.action.decide": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Īƞṽīŧḗḗ ƥḗḗǿǿƥŀḗḗ ȧȧƞḓ ḿȧȧƞȧȧɠḗḗ ŧħḗḗīř ȧȧƈƈǿǿŭŭƞŧş."
+      "value": "Ḓḗḗƈīḓḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.tasks.action.opinion": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ɠīṽḗḗ ǿǿƥīƞīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.tasks.claimedBy": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈŀȧȧīḿḗḗḓ ƀẏ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.tasks.claimedByYou": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈŀȧȧīḿḗḗḓ ƀẏ ẏǿǿŭŭ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.tasks.empty": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧħīƞɠ īş ẇȧȧīŧīƞɠ ƒǿǿř ẏǿǿŭŭř ḓḗḗƈīşīǿǿƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.tasks.failed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř ŧȧȧşķş ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.tasks.more": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿǿǿřḗḗ ȧȧřḗḗ ẇȧȧīŧīƞɠ īƞ ẏǿǿŭŭř Īƞƀǿǿẋ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.tasks.noMore": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧħīƞɠ ḗḗŀşḗḗ īƞ ẏǿǿŭŭř Īƞƀǿǿẋ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.tasks.openInbox": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƥḗḗƞ Īƞƀǿǿẋ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.tasks.shared": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şħȧȧřḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.tasks.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞḗḗḗḗḓş ẏǿǿŭŭř ḓḗḗƈīşīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.unit.alsoSee": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ȧȧŀşǿǿ şḗḗḗḗ "
+    },
+    {
+      "type": 8,
+      "value": "units",
+      "children": []
+    },
+    {
+      "type": 0,
+      "value": " īƞ ŧħḗḗ ḓȧȧşħƀǿǿȧȧřḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.unit.bucket0": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "0–2 ḓȧȧẏş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.unit.bucket10": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿṽḗḗř 10 ḓȧȧẏş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.unit.bucket3": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "3–5 ḓȧȧẏş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.unit.bucket6": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "6–10 ḓȧȧẏş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.unit.byAge": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇȧȧīŧīƞɠ ƀẏ ẇǿǿřķīƞɠ ḓȧȧẏş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.unit.dashboard": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓȧȧşħƀǿǿȧȧřḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.unit.failed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř ŭŭƞīŧ’ş ƒīɠŭŭřḗḗş ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.unit.line": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "waiting"
+    },
+    {
+      "type": 0,
+      "value": " ẇȧȧīŧīƞɠ · "
+    },
+    {
+      "type": 1,
+      "value": "overdue"
+    },
+    {
+      "type": 0,
+      "value": " ǿǿṽḗḗřḓŭŭḗḗ · "
+    },
+    {
+      "type": 1,
+      "value": "old"
+    },
+    {
+      "type": 0,
+      "value": " ǿǿṽḗḗř 10 ḓȧȧẏş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.unit.mostOverdue": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿǿǿşŧ ǿǿṽḗḗřḓŭŭḗḗ: "
+    },
+    {
+      "type": 1,
+      "value": "person"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "overdue"
+    },
+    {
+      "type": 0,
+      "value": " ǿǿṽḗḗřḓŭŭḗḗ ǿǿƒ "
+    },
+    {
+      "type": 1,
+      "value": "pending"
+    },
+    {
+      "type": 0,
+      "value": " ẇȧȧīŧīƞɠ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.unit.nobodyOverdue": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿƀǿǿḓẏ īş ǿǿṽḗḗřḓŭŭḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.unit.openDashboard": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƥḗḗƞ ŧħḗḗ ḓȧȧşħƀǿǿȧȧřḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.unit.overTen": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿṽḗḗř 10 ḓȧȧẏş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.unit.overdue": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿṽḗḗřḓŭŭḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.unit.phoneTitle": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř ŭŭƞīŧ · "
+    },
+    {
+      "type": 1,
+      "value": "unit"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.unit.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř ŭŭƞīŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.unit.waiting": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇȧȧīŧīƞɠ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.unit.waitingNow": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇȧȧīŧīƞɠ ƞǿǿẇ"
     },
     {
       "type": 0,
@@ -71819,6 +72602,34 @@
     {
       "type": 0,
       "value": " ȧȧş ȧȧ ɠŭŭḗḗşŧ?"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "meetings.home.agendaNotYet": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧɠḗḗƞḓȧȧ ƞǿǿŧ ƥŭŭƀŀīşħḗḗḓ ẏḗḗŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "meetings.home.notYet": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧ ẏḗḗŧ"
     },
     {
       "type": 0,

@@ -222,7 +222,7 @@ describe('the Meetings tab (Phase 4 E03 T6, flow N1)', () => {
     expect(seen.listQueries[0]?.getAll('status')).toEqual(['DRAFT', 'SCHEDULED', 'IN_PROGRESS'])
     expect(screen.getByRole('button', { name: 'Schedule a meeting' })).toBeInTheDocument()
     expect(partsForPath('/committees/f1')).toContain('meetings')
-    expect(partsForPath('/')).toEqual(['meetings', 'meetingReplies'])
+    expect(partsForPath('/')).toEqual(['meetings', 'meetingReplies', 'home'])
     await expectNoA11yViolations(container)
 
     await user.click(screen.getByRole('tab', { name: 'Cancelled' }))
@@ -634,14 +634,17 @@ describe('my meetings (flow N3)', () => {
     renderRoute('/')
 
     const card = await screen.findByRole('region', { name: 'My meetings' }, { timeout: 5000 })
+    // One row each (redesign E04 T10): the committee and the meeting's number, when and how, then Open meeting.
     const items = within(card).getAllByRole('article')
     expect(items).toHaveLength(2)
-    expect(items[0]).toHaveAccessibleName('Board Risk Committee — BRC 3/2026 · Hybrid')
-    expect(plain(items[0]!)).toMatch(/Kiritimati time ?\(.+ your time\)/)
-    expect(items[1]).toHaveAccessibleName('Management Credit Committee — MCC 7/2026 · Online')
+    expect(items[0]).toHaveAccessibleName('Board Risk Committee — BRC 3/2026')
+    expect(plain(items[0]!)).toMatch(/Kiritimati time ?· Hybrid.* ?\(.+ your time\)/)
+    expect(items[1]).toHaveAccessibleName('Management Credit Committee — MCC 7/2026')
+    expect(items[1]).toHaveTextContent('Online')
     expect(items[1]).not.toHaveTextContent('your time')
+    const rows = within(card).getAllByRole('listitem')
     expect(
-      within(items[0]!).getByRole('link', {
+      within(rows[0]!).getByRole('link', {
         name: /^Open the meeting Board Risk Committee — BRC 3\/2026 on /,
       }),
     ).toHaveAttribute('href', '/meetings/a')

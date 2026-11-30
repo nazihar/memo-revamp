@@ -29248,6 +29248,174 @@
       "value": "The platform could not be reached.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "home.committees.failed": [
+    {
+      "type": 0,
+      "value": "Your "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.dot": [
+    {
+      "type": 1,
+      "value": "first"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "second"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.due.inDays": [
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Due in "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Due in "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.due.on": [
+    {
+      "type": 0,
+      "value": "Due "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.due.overdueDays": [
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Overdue "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Overdue "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.due.overdueSince": [
+    {
+      "type": 0,
+      "value": "Overdue since "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.due.today": [
+    {
+      "type": 0,
+      "value": "Due today, "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.due.tomorrow": [
+    {
+      "type": 0,
+      "value": "Due tomorrowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "home.forums": [
     {
       "type": 0,
@@ -29262,40 +29430,118 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.lead": [
+  "home.greeting": [
+    {
+      "type": 5,
+      "value": "part",
+      "options": {
+        "morning": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Good morning, "
+            },
+            {
+              "type": 1,
+              "value": "name"
+            }
+          ]
+        },
+        "afternoon": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Good afternoon, "
+            },
+            {
+              "type": 1,
+              "value": "name"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Good evening, "
+            },
+            {
+              "type": 1,
+              "value": "name"
+            }
+          ]
+        }
+      }
+    },
     {
       "type": 0,
-      "value": "Memos, meetings and approvals arrive here in the coming releases.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.security": [
+  "home.loading": [
     {
       "type": 0,
-      "value": "My securitySSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Loading…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.security.text": [
+  "home.meetings.failed": [
     {
       "type": 0,
-      "value": "Password, two-step sign-in and signed-in devices.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Your meetings could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.status": [
+  "home.notes.empty": [
     {
       "type": 0,
-      "value": "Platform statusSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "You have no notifications.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.status.text": [
+  "home.notes.failed": [
     {
       "type": 0,
-      "value": "Whether every part of the platform is working.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Your notifications could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.title": [
+  "home.notes.seeAll": [
     {
       "type": 0,
-      "value": "Welcome, "
+      "value": "See allSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.notes.title": [
+    {
+      "type": 0,
+      "value": "NotificationsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.saved.all": [
+    {
+      "type": 0,
+      "value": "AllSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.saved.empty": [
+    {
+      "type": 0,
+      "value": "No saved searches yet. Save one on the Search page.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.saved.failed": [
+    {
+      "type": 0,
+      "value": "Your saved searches could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.saved.title": [
+    {
+      "type": 0,
+      "value": "Saved searchesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.tasks.actingFor": [
+    {
+      "type": 0,
+      "value": "Acting for "
     },
     {
       "type": 1,
@@ -29306,16 +29552,253 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.users": [
+  "home.tasks.action.answer": [
     {
       "type": 0,
-      "value": "UsersSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "AnswerSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.users.text": [
+  "home.tasks.action.decide": [
     {
       "type": 0,
-      "value": "Invite people and manage their accounts.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "DecideSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.tasks.action.opinion": [
+    {
+      "type": 0,
+      "value": "Give opinionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.tasks.claimedBy": [
+    {
+      "type": 0,
+      "value": "Claimed by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.tasks.claimedByYou": [
+    {
+      "type": 0,
+      "value": "Claimed by youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.tasks.empty": [
+    {
+      "type": 0,
+      "value": "Nothing is waiting for your decision.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.tasks.failed": [
+    {
+      "type": 0,
+      "value": "Your tasks could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.tasks.more": [
+    {
+      "type": 0,
+      "value": "More are waiting in your Inbox.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.tasks.noMore": [
+    {
+      "type": 0,
+      "value": "Nothing else in your Inbox.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.tasks.openInbox": [
+    {
+      "type": 0,
+      "value": "Open InboxSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.tasks.shared": [
+    {
+      "type": 0,
+      "value": "SharedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.tasks.title": [
+    {
+      "type": 0,
+      "value": "Needs your decisionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.unit.alsoSee": [
+    {
+      "type": 0,
+      "value": "You also see "
+    },
+    {
+      "type": 8,
+      "value": "units",
+      "children": []
+    },
+    {
+      "type": 0,
+      "value": " in the dashboard.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.unit.bucket0": [
+    {
+      "type": 0,
+      "value": "0–2 daysSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.unit.bucket10": [
+    {
+      "type": 0,
+      "value": "Over 10 daysSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.unit.bucket3": [
+    {
+      "type": 0,
+      "value": "3–5 daysSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.unit.bucket6": [
+    {
+      "type": 0,
+      "value": "6–10 daysSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.unit.byAge": [
+    {
+      "type": 0,
+      "value": "Waiting by working daysSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.unit.dashboard": [
+    {
+      "type": 0,
+      "value": "DashboardSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.unit.failed": [
+    {
+      "type": 0,
+      "value": "Your unit’s figures could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.unit.line": [
+    {
+      "type": 1,
+      "value": "waiting"
+    },
+    {
+      "type": 0,
+      "value": " waiting · "
+    },
+    {
+      "type": 1,
+      "value": "overdue"
+    },
+    {
+      "type": 0,
+      "value": " overdue · "
+    },
+    {
+      "type": 1,
+      "value": "old"
+    },
+    {
+      "type": 0,
+      "value": " over 10 daysSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.unit.mostOverdue": [
+    {
+      "type": 0,
+      "value": "Most overdue: "
+    },
+    {
+      "type": 1,
+      "value": "person"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "overdue"
+    },
+    {
+      "type": 0,
+      "value": " overdue of "
+    },
+    {
+      "type": 1,
+      "value": "pending"
+    },
+    {
+      "type": 0,
+      "value": " waitingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.unit.nobodyOverdue": [
+    {
+      "type": 0,
+      "value": "Nobody is overdue.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.unit.openDashboard": [
+    {
+      "type": 0,
+      "value": "Open the dashboardSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.unit.overTen": [
+    {
+      "type": 0,
+      "value": "Over 10 daysSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.unit.overdue": [
+    {
+      "type": 0,
+      "value": "OverdueSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.unit.phoneTitle": [
+    {
+      "type": 0,
+      "value": "Your unit · "
+    },
+    {
+      "type": 1,
+      "value": "unit"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.unit.title": [
+    {
+      "type": 0,
+      "value": "Your unitSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.unit.waiting": [
+    {
+      "type": 0,
+      "value": "WaitingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.unit.waitingNow": [
+    {
+      "type": 0,
+      "value": "Waiting nowSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "imports.abandon": [
@@ -40819,6 +41302,18 @@
     {
       "type": 0,
       "value": " as a guest?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetings.home.agendaNotYet": [
+    {
+      "type": 0,
+      "value": "Agenda not published yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetings.home.notYet": [
+    {
+      "type": 0,
+      "value": "Not yetSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.how": [

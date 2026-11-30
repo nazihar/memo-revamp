@@ -1,0 +1,493 @@
+import { useQuery } from '@tanstack/react-query'
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import { describe, expect, it, vi } from 'vitest'
+import { getMemoOptions } from '@/api/generated/@tanstack/react-query.gen'
+import type { HistoryRound, Me, MemoView } from '@/api/generated/types.gen'
+import { ToastProvider } from '@/components/ui/toast'
+import { StepUpProvider } from '@/features/auth/StepUpProvider'
+import { API_ORIGIN, server, sessionHandler, signedInSession } from '@/test/msw'
+import { typeInPicker } from '@/test/picker'
+import { expectNoA11yViolations, renderWithProviders } from '@/test/render'
+import { DecisionDialog } from './DecisionDialog'
+import type { DecisionKind } from './decision-kinds'
+
+const API = `${API_ORIGIN}/api/v1`
+const ME = signedInSession().user?.id ?? ''
+
+const memo: MemoView = {
+  origin: 'NATIVE',
+  followsUp: [],
+  id: 'm1',
+  reference: 'M-2026-00042',
+  subject: 'Budget transfer to the treasury',
+  type: { id: 't1', name: 'General memo' },
+  classification: { id: 'c1', rank: 0, name: 'Public' },
+  status: 'IN_REVIEW',
+  initiator: { id: 'u1', name: 'Alice Author' },
+  document: {
+    fileId: 'f1',
+    fileVersion: 1,
+    versionId: 'v1',
+    number: 2,
+    name: 'budget.docx',
+    sizeBytes: 1200,
+    sha256: 'a'.repeat(64),
+    uploadedAt: '2026-11-10T08:00:00Z',
+  },
+  route: [],
+  round: 2,
+  holders: [{ id: 'u2', name: 'Bob Approver' }],
+  myTask: { id: 'k1', role: 'DECIDE', waiting: false, shared: false },
+  sendBackTargets: [
+    { stepId: 's1', name: 'Department review', holder: { id: 'u2', name: 'Bob Approver' } },
+    { stepId: 's2', name: 'Finance review', holder: { id: 'u3', name: 'Carol Approver' } },
+  ],
+  allowedActions: ['APPROVE', 'RETURN', 'REJECT'],
+  createdAt: '2026-11-09T08:00:00Z',
+  updatedAt: '2026-11-10T08:00:00Z',
+  version: 4,
+  interests: [],
+  details: [],
+  staleDetails: [],
+  links: [],
+  linkedFrom: [],
+  canLink: true,
+  coauthors: [],
+  rendition: 'NONE',
+}
+
+const history: HistoryRound[] = [
+  {
+    round: 2,
+    current: true,
+    actions: [
+      {
+        seq: 4,
+        kind: 'ASK',
+        actor: { id: 'u2', name: 'Farhana Rahman' },
+        remark: 'Is the October valuation from the panel valuer?',
+        occurredAt: '2026-11-17T09:12:00Z',
+        to: [{ id: ME, name: 'Nadia Karim' }],
+        details: {},
+      },
+      {
+        seq: 5,
+        kind: 'REFER',
+        actor: { id: 'u2', name: 'Farhana Rahman' },
+        remark: 'Is 1.4× cover enough?',
+        occurredAt: '2026-11-17T09:20:00Z',
+        to: [{ id: ME, name: 'Nadia Karim' }],
+        details: {},
+      },
+    ],
+  },
+]
+
+/** What the dialog sent: the address, the body and the `Idempotency-Key`. */
+interface Sent {
+  path: string
+  body: unknown
+  key: string
+}
+
+/** Every decision endpoint answers with the memo; [answer] may refuse a call instead. */
+function decisionHandlers(sent: Sent[], answer?: (n: number) => Response | undefined) {
+  const record = async ({ request }: { request: Request }) => {
+    const text = await request.text()
+    sent.push({
+      path: new URL(request.url).pathname.replace('/api/v1', ''),
+      body: text ? (JSON.parse(text) as unknown) : undefined,
+      key: request.headers.get('Idempotency-Key') ?? '',
+    })
+    return answer?.(sent.length) ?? HttpResponse.json<MemoView>({ ...memo, version: 5, myTask: null })
+  }
+  return [http.post(`${API}/tasks/k1/:action`, record), http.post(`${API}/memos/m1/:action`, record)]
+}
+
+const directory = http.get(`${API}/directory/search`, ({ request }) => {
+  const q = new URL(request.url).searchParams.get('q') ?? ''
+  const person = q.startsWith('Car')
+    ? { id: 'u3', displayName: 'Carol Approver', email: 'carol@bank.example' }
+    : { id: 'u4', displayName: 'Dina Director', email: 'dina@bank.example' }
+  return HttpResponse.json({ users: [{ person }], positions: [], units: [] })
+})
+
+/** The page's read of the memo, so a reload after a conflict has someone to fetch it for. */
+function MemoReader() {
+  useQuery(getMemoOptions({ path: { id: 'm1' } }))
+  return null
+}
+
+function open(kind: DecisionKind, view: MemoView = memo) {
+  const onDone = vi.fn()
+  const onClose = vi.fn()
+  const result = renderWithProviders(
+    <ToastProvider>
+      <StepUpProvider>
+        <MemoReader />
+        <DecisionDialog memo={view} kind={kind} onClose={onClose} onDone={onDone} />
+      </StepUpProvider>
+    </ToastProvider>,
+  )
+  return { ...result, onDone, onClose }
+}
+
+function baseHandlers(sent: Sent[], answer?: (n: number) => Response | undefined) {
+  return [
+    sessionHandler(signedInSession()),
+    http.get(`${API}/memos/m1`, () => HttpResponse.json<MemoView>(memo)),
+    http.get(`${API}/memos/m1/history`, () => HttpResponse.json<HistoryRound[]>(history)),
+    http.get(`${API}/me`, () =>
+      HttpResponse.json<Me>({
+        id: ME,
+        email: 'nadia@bank.example',
+        displayName: 'Nadia Karim',
+        mfaEnrolled: true,
+        tenantAdmin: false,
+      }),
+    ),
+    directory,
+    ...decisionHandlers(sent, answer),
+  ]
+}
+
+describe('decision dialogs', () => {
+  it('needs a remark to return: the error is under the field, the focus goes there, the button stays enabled', async () => {
+    const user = userEvent.setup()
+    const sent: Sent[] = []
+    server.use(...baseHandlers(sent))
+    const { onDone, container } = open('return')
+
+    const dialog = await screen.findByRole('dialog', { name: /^Return .?M-2026-00042.? to its author[?]$/ })
+    expect(within(dialog).getByText('Say what needs to change. They can resubmit it.')).toBeInTheDocument()
+    expect(within(dialog).getByText('Goes on the note sheet with your name and position.')).toBeInTheDocument()
+    const remark = await within(dialog).findByRole('textbox', { name: 'Remark' })
+    await user.click(within(dialog).getByRole('button', { name: 'Return' }))
+
+    expect(await within(dialog).findByText('A remark is required.')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(remark).toHaveFocus()
+    })
+    expect(remark).toHaveAttribute('aria-invalid', 'true')
+    expect(within(dialog).getByRole('button', { name: 'Return' })).toBeEnabled()
+    expect(sent).toEqual([])
+    await expectNoA11yViolations(container)
+
+    await user.type(remark, 'Please add annex B')
+    await user.click(within(dialog).getByRole('button', { name: 'Return' }))
+    await waitFor(() => {
+      expect(onDone).toHaveBeenCalledTimes(1)
+    })
+    // A note-sheet remark goes as the note (ADR-0049).
+    expect(sent).toHaveLength(1)
+    expect(sent[0]?.path).toBe('/tasks/k1/return')
+    expect(sent[0]?.body).toMatchObject({ remarkBody: { type: 'doc' } })
+    expect(sent[0]?.key).toMatch(/^[0-9a-f-]{36}$/)
+    expect(await screen.findByText('Done.')).toBeInTheDocument()
+  }, 20_000)
+
+  it('on a conflict says the memo changed, reloads it and keeps the text', async () => {
+    const user = userEvent.setup()
+    const sent: Sent[] = []
+    let reads = 0
+    server.use(
+      http.get(`${API}/memos/m1`, () => {
+        reads += 1
+        return HttpResponse.json<MemoView>(memo)
+      }),
+      ...baseHandlers(sent, (n) =>
+        n === 1 ? HttpResponse.json({ type: 'urn:memo:problem:conflict', status: 409 }, { status: 409 }) : undefined,
+      ),
+    )
+    const { onDone } = open('sendBack')
+
+    const dialog = await screen.findByRole('dialog', { name: /^Send .?M-2026-00042.? back[?]$/ })
+    // The first step done this round is chosen to start with.
+    expect(within(dialog).getByRole('combobox', { name: /Send back to/ })).toHaveTextContent(
+      'Department review (Bob Approver)',
+    )
+    const remark = within(dialog).getByRole('textbox', { name: 'Remark' })
+    await user.type(remark, 'Recheck the figures')
+    await waitFor(() => {
+      expect(reads).toBe(1)
+    })
+    await user.click(within(dialog).getByRole('button', { name: 'Send back' }))
+
+    const alert = await within(dialog).findByRole('alert')
+    expect(alert).toHaveTextContent('Not done')
+    expect(alert).toHaveTextContent('This memo changed meanwhile. It has been reloaded; check it and try again.')
+    await waitFor(() => {
+      expect(reads).toBe(2)
+    })
+    expect(remark).toHaveValue('Recheck the figures')
+    expect(onDone).not.toHaveBeenCalled()
+
+    // The retry goes with the same key; the server rolled the refused one back.
+    await user.click(within(dialog).getByRole('button', { name: 'Send back' }))
+    await waitFor(() => {
+      expect(onDone).toHaveBeenCalledTimes(1)
+    })
+    expect(sent.map((s) => s.body)).toEqual([
+      { targetStepId: 's1', remark: 'Recheck the figures' },
+      { targetStepId: 's1', remark: 'Recheck the figures' },
+    ])
+    expect(sent[1]?.key).toBe(sent[0]?.key)
+  }, 20_000)
+
+  it('approves through step-up with the same key', async () => {
+    const user = userEvent.setup()
+    const sent: Sent[] = []
+    server.use(
+      ...baseHandlers(sent, (n) =>
+        n === 1
+          ? HttpResponse.json({ type: 'urn:memo:problem:step-up-required', status: 401 }, { status: 401 })
+          : undefined,
+      ),
+      http.post(`${API}/auth/step-up`, () => HttpResponse.json({ state: 'AUTHENTICATED' })),
+    )
+    const { onDone } = open('approve')
+
+    const dialog = await screen.findByRole('dialog', { name: /^Approve .?M-2026-00042.?[?]$/ })
+    expect(
+      within(dialog).getByText('You approve document version 2. You may be asked to confirm it is you.'),
+    ).toBeInTheDocument()
+    expect(await within(dialog).findByRole('textbox', { name: 'Remark (optional)' })).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Approve' }))
+
+    const stepUp = await screen.findByRole('dialog', { name: 'Confirm it is you' })
+    await user.type(await within(stepUp).findByRole('textbox', { name: /Code/ }), '123456')
+    await user.click(within(stepUp).getByRole('button', { name: 'Confirm' }))
+    await waitFor(() => {
+      expect(onDone).toHaveBeenCalledTimes(1)
+    })
+    expect(sent.map((s) => s.path)).toEqual(['/tasks/k1/approve', '/tasks/k1/approve'])
+    expect(sent[1]?.key).toBe(sent[0]?.key)
+    // No remark: nothing but the decision.
+    expect(sent[1]?.body).toEqual({})
+  }, 20_000)
+
+  it('says so when the step-up is cancelled, and sends nothing more', async () => {
+    const user = userEvent.setup()
+    const sent: Sent[] = []
+    server.use(
+      ...baseHandlers(sent, () =>
+        HttpResponse.json({ type: 'urn:memo:problem:step-up-required', status: 401 }, { status: 401 }),
+      ),
+    )
+    const { onDone } = open('approve')
+    const dialog = await screen.findByRole('dialog', { name: /^Approve / })
+    await user.click(within(dialog).getByRole('button', { name: 'Approve' }))
+    const stepUp = await screen.findByRole('dialog', { name: 'Confirm it is you' })
+    await user.click(within(stepUp).getByRole('button', { name: 'Cancel' }))
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'You did not confirm it is you, so nothing was sent.',
+    )
+    expect(sent).toHaveLength(1)
+    expect(onDone).not.toHaveBeenCalled()
+  }, 20_000)
+
+  it('asks whom to forward to and focuses the first mistake, then forwards', async () => {
+    const user = userEvent.setup()
+    const sent: Sent[] = []
+    server.use(...baseHandlers(sent))
+    const { onDone } = open('forward')
+
+    const dialog = await screen.findByRole('dialog', { name: /^Forward .?M-2026-00042.?[?]$/ })
+    await user.click(within(dialog).getByRole('button', { name: 'Forward' }))
+    expect(await within(dialog).findByText('Choose a person.')).toBeInTheDocument()
+    expect(within(dialog).getByText('A remark is required.')).toBeInTheDocument()
+    const person = within(dialog).getByRole('combobox', { name: /Person/ })
+    await waitFor(() => {
+      expect(person).toHaveFocus()
+    })
+
+    await typeInPicker(user, person, 'Carol')
+    await user.click(await screen.findByRole('option', { name: /Carol Approver/ }))
+    await waitFor(() => {
+      expect(within(dialog).queryByText('Choose a person.')).toBeNull()
+    })
+    await user.type(within(dialog).getByRole('textbox', { name: 'Remark' }), 'Carol holds the budget')
+    await user.click(within(dialog).getByRole('button', { name: 'Forward' }))
+    await waitFor(() => {
+      expect(onDone).toHaveBeenCalledTimes(1)
+    })
+    expect(calls(sent)).toEqual([{ path: '/tasks/k1/forward', body: { to: 'u3', remark: 'Carol holds the budget' } }])
+  }, 20_000)
+
+  it('asks for opinions of up to ten people, counting them', async () => {
+    const user = userEvent.setup()
+    const sent: Sent[] = []
+    server.use(...baseHandlers(sent))
+    open('refer')
+
+    const dialog = await screen.findByRole('dialog', { name: /^Ask for opinions on / })
+    expect(within(dialog).getByText('0 of 10 chosen.')).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Ask for opinions' }))
+    expect(await within(dialog).findByText('Choose at least one person.')).toBeInTheDocument()
+
+    await typeInPicker(user, within(dialog).getByRole('combobox', { name: /People/ }), 'Dina')
+    await user.click(await screen.findByRole('option', { name: /Dina Director/ }))
+    expect(await within(dialog).findByText('1 of 10 chosen.')).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Remove Dina Director' })).toBeInTheDocument()
+    await user.type(within(dialog).getByRole('textbox', { name: 'Remark' }), 'Is the collateral enough?')
+    await user.click(within(dialog).getByRole('button', { name: 'Ask for opinions' }))
+    await waitFor(() => {
+      expect(sent).toHaveLength(1)
+    })
+    expect(sent[0]?.body).toEqual({ to: ['u4'], remark: 'Is the collateral enough?' })
+  }, 20_000)
+
+  it('quotes the question an answer replies to and needs the answer', async () => {
+    const user = userEvent.setup()
+    const sent: Sent[] = []
+    server.use(...baseHandlers(sent))
+    open('answer', { ...memo, myTask: { id: 'k1', role: 'CLARIFY', waiting: false, shared: false } })
+
+    const dialog = await screen.findByRole('dialog', { name: /^Answer the question on / })
+    expect(await within(dialog).findByText('Is the October valuation from the panel valuer?')).toBeInTheDocument()
+    expect(within(dialog).getByText(/^Farhana Rahman asked · /)).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Answer' }))
+    expect(await within(dialog).findByText('Write your answer.')).toBeInTheDocument()
+    await user.type(within(dialog).getByRole('textbox', { name: 'Your answer' }), 'Yes, the panel valuer.')
+    await user.click(within(dialog).getByRole('button', { name: 'Answer' }))
+    await waitFor(() => {
+      expect(sent).toHaveLength(1)
+    })
+    expect(sent[0]).toMatchObject({ path: '/tasks/k1/answer', body: { remark: 'Yes, the panel valuer.' } })
+  }, 20_000)
+
+  it('quotes the request an opinion is given on', async () => {
+    server.use(...baseHandlers([]))
+    open('opinion', { ...memo, myTask: { id: 'k1', role: 'OPINION', waiting: false, shared: false } })
+    const dialog = await screen.findByRole('dialog', { name: /^Your opinion on / })
+    expect(await within(dialog).findByText('Is 1.4× cover enough?')).toBeInTheDocument()
+    expect(within(dialog).getByText(/^Farhana Rahman asked for opinions · /)).toBeInTheDocument()
+  })
+
+  it('puts a refusal in "Not done" and a field’s problem under its field, keeping the dialog open', async () => {
+    const user = userEvent.setup()
+    const sent: Sent[] = []
+    server.use(
+      ...baseHandlers(sent, (n) =>
+        n === 1
+          ? HttpResponse.json(
+              { status: 409, reason: 'DOCUMENT_BEING_EDITED', type: 'urn:memo:problem:document-being-edited' },
+              { status: 409 },
+            )
+          : HttpResponse.json(
+              { status: 422, errors: [{ field: 'remark', code: 'too-long', message: 'The remark is too long.' }] },
+              { status: 422 },
+            ),
+      ),
+    )
+    const { onDone } = open('recuse')
+    const dialog = await screen.findByRole('dialog', { name: /^Stand aside from / })
+    // Standing aside needs a reason, said before anything is sent.
+    await user.click(within(dialog).getByRole('button', { name: 'Declare an interest' }))
+    expect(await within(dialog).findByText('A remark is required.')).toBeInTheDocument()
+    expect(sent).toEqual([])
+    await user.type(within(dialog).getByRole('textbox', { name: 'Remark' }), 'I am the guarantor')
+    await user.click(within(dialog).getByRole('button', { name: 'Declare an interest' }))
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'The document is open in the editor. Close it and wait for the save, then submit.',
+    )
+
+    await user.click(within(dialog).getByRole('button', { name: 'Declare an interest' }))
+    expect(await within(dialog).findByText('The remark is too long.')).toBeInTheDocument()
+    expect(within(dialog).getByRole('textbox', { name: 'Remark' })).toHaveAttribute('aria-invalid', 'true')
+    expect(within(dialog).queryByRole('alert')).toBeNull()
+    expect(sent.map((s) => s.body)).toEqual([{ remark: 'I am the guarantor' }, { remark: 'I am the guarantor' }])
+    expect(onDone).not.toHaveBeenCalled()
+  }, 20_000)
+
+  it('discards a draft with "Keep it" beside the red button', async () => {
+    const user = userEvent.setup()
+    const sent: Sent[] = []
+    server.use(...baseHandlers(sent))
+    const { onClose, onDone } = open('discard', { ...memo, status: 'DRAFT', reference: null, myTask: null })
+    const dialog = await screen.findByRole('dialog', { name: 'Discard this draft?' })
+    expect(within(dialog).queryByRole('textbox')).toBeNull()
+    await user.click(within(dialog).getByRole('button', { name: 'Keep it' }))
+    expect(onClose).toHaveBeenCalled()
+    await user.click(within(dialog).getByRole('button', { name: 'Discard draft' }))
+    await waitFor(() => {
+      expect(onDone).toHaveBeenCalledTimes(1)
+    })
+    expect(calls(sent)).toEqual([{ path: '/memos/m1/discard', body: undefined }])
+  })
+
+  // Every kind of design §7 sends what it sent before T8: its address, and its remark as the body.
+  const plain: [DecisionKind, string, string, string][] = [
+    ['ask', 'Ask a question', '/tasks/k1/ask', 'Remark'],
+    ['delegate', 'Delegate', '/tasks/k1/delegate', 'Remark (optional)'],
+    ['opinion', 'Give your opinion', '/tasks/k1/opinion', 'Your opinion'],
+    ['recall', 'Recall', '/memos/m1/recall', 'Remark (optional)'],
+    ['close', 'Close', '/memos/m1/close', 'Closing remark (optional)'],
+  ]
+  it.each(plain)(
+    '%s sends its plain remark',
+    async (kind, button, path, label) => {
+      const user = userEvent.setup()
+      const sent: Sent[] = []
+      server.use(...baseHandlers(sent))
+      const { onDone } = open(kind)
+      const dialog = await screen.findByRole('dialog')
+      if (kind === 'ask' || kind === 'delegate') {
+        await typeInPicker(user, within(dialog).getByRole('combobox', { name: /Person/ }), 'Dina')
+        await user.click(await screen.findByRole('option', { name: /Dina Director/ }))
+      }
+      await user.type(within(dialog).getByRole('textbox', { name: label }), 'A remark')
+      await user.click(submitButton(dialog, button))
+      await waitFor(() => {
+        expect(onDone).toHaveBeenCalledTimes(1)
+      })
+      const person = kind === 'ask' || kind === 'delegate' ? { to: 'u4' } : {}
+      expect(calls(sent)).toEqual([{ path, body: { ...person, remark: 'A remark' } }])
+    },
+    20_000,
+  )
+
+  const rich: [DecisionKind, string, string, string][] = [
+    ['recommend', 'Recommend', '/tasks/k1/approve', 'Remark (optional)'],
+    ['reject', 'Reject', '/tasks/k1/reject', 'Remark'],
+    ['submit', 'Submit', '/memos/m1/submit', 'Covering note (optional)'],
+    ['resubmit', 'Resubmit', '/memos/m1/resubmit', 'Covering note (optional)'],
+    ['withdraw', 'Withdraw', '/memos/m1/withdraw', 'Reason (optional)'],
+  ]
+  it.each(rich)(
+    '%s sends its remark as a note, or nothing when it is left empty',
+    async (kind, button, path, label) => {
+      const user = userEvent.setup()
+      const sent: Sent[] = []
+      server.use(...baseHandlers(sent))
+      const { onDone } = open(kind)
+      const dialog = await screen.findByRole('dialog')
+      expect(await within(dialog).findByRole('textbox', { name: label })).toBeInTheDocument()
+      if (kind === 'reject') await user.type(within(dialog).getByRole('textbox', { name: label }), 'Out of policy')
+      await user.click(submitButton(dialog, button))
+      await waitFor(() => {
+        expect(onDone).toHaveBeenCalledTimes(1)
+      })
+      expect(sent).toHaveLength(1)
+      expect(sent[0]?.path).toBe(path)
+      if (kind === 'reject') expect(sent[0]?.body).toMatchObject({ remarkBody: { type: 'doc' } })
+      else expect(sent[0]?.body).toEqual({})
+    },
+    20_000,
+  )
+})
+
+/** The dialog's own button: Close is also the name of the dialog's close button. */
+function submitButton(dialog: HTMLElement, name: string): HTMLElement {
+  const buttons = within(dialog).getAllByRole('button', { name })
+  const last = buttons[buttons.length - 1]
+  if (!last) throw new Error(`no ${name} button`)
+  return last
+}
+
+/** The calls without their keys, which are random. */
+function calls(sent: Sent[]): { path: string; body: unknown }[] {
+  return sent.map((s) => ({ path: s.path, body: s.body }))
+}

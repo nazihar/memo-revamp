@@ -45515,6 +45515,199 @@
       "value": "VoidSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.decide.answer.required": [
+    {
+      "type": 0,
+      "value": "Write your answer.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.asked": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " asked · "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.askedOpinions": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " asked for opinions · "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.closingRemark.optional": [
+    {
+      "type": 0,
+      "value": "Closing remark (optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.conflict": [
+    {
+      "type": 0,
+      "value": "This memo changed meanwhile. It has been reloaded; check it and try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.coveringNote.optional": [
+    {
+      "type": 0,
+      "value": "Covering note (optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.discard.keep": [
+    {
+      "type": 0,
+      "value": "Keep itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.opinion.required": [
+    {
+      "type": 0,
+      "value": "Write your opinion.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.placeholder.answer": [
+    {
+      "type": 0,
+      "value": "Your answer…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.placeholder.ask": [
+    {
+      "type": 0,
+      "value": "Your question…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.placeholder.delegate": [
+    {
+      "type": 0,
+      "value": "Anything they should know…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.placeholder.forward": [
+    {
+      "type": 0,
+      "value": "Why you are handing it on…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.placeholder.opinion": [
+    {
+      "type": 0,
+      "value": "Your opinion…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.placeholder.recuse": [
+    {
+      "type": 0,
+      "value": "Your interest in this memo…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.placeholder.refer": [
+    {
+      "type": 0,
+      "value": "What you want their view on…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.placeholder.sendBack": [
+    {
+      "type": 0,
+      "value": "Why it needs another look…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.reason.optional": [
+    {
+      "type": 0,
+      "value": "Reason (optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.refer.chosen": [
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " chosen.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.remark.count": [
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " / "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.remark.hint": [
+    {
+      "type": 0,
+      "value": "Goes on the note sheet with your name and position.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.remark.tooLong": [
+    {
+      "type": 0,
+      "value": "At most "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.stepUpCancelled": [
+    {
+      "type": 0,
+      "value": "You did not confirm it is you, so nothing was sent.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoTypes.active": [
     {
       "type": 0,

@@ -23,7 +23,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/components/ui/toast-context'
 import { newIdempotencyKey } from '@/lib/idempotency'
-import { ActionDialog, type MemoActionKind } from './ActionDialog'
+import { DecisionDialog, type DecisionKind } from './decide/DecisionDialog'
 import { DoaPreviewDialog } from './DoaPreviewDialog'
 import { dueLabel, isOverdue } from './due'
 import { EditMemoDialog } from './EditMemoDialog'
@@ -54,7 +54,7 @@ const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.doc
 const MAX_BYTES = 25 * 1024 * 1024
 
 /** Which dialog each allowed action opens; EDIT, UPLOAD_DOCUMENT and EDIT_ROUTE are handled on the page itself. */
-const DIALOG_ACTIONS: Partial<Record<MemoView['allowedActions'][number], MemoActionKind>> = {
+const DIALOG_ACTIONS: Partial<Record<MemoView['allowedActions'][number], DecisionKind>> = {
   APPROVE: 'approve',
   RETURN: 'return',
   REJECT: 'reject',
@@ -76,10 +76,10 @@ const DIALOG_ACTIONS: Partial<Record<MemoView['allowedActions'][number], MemoAct
 }
 
 /** The main action of the bar; the others are outlined. */
-const PRIMARY = new Set<MemoActionKind>(['approve', 'recommend', 'submit', 'resubmit', 'answer', 'opinion'])
+const PRIMARY = new Set<DecisionKind>(['approve', 'recommend', 'submit', 'resubmit', 'answer', 'opinion'])
 
 /** After these the task is no longer the person's, so the page goes back to their tasks. */
-const LEAVES_TASK = new Set<MemoActionKind>([
+const LEAVES_TASK = new Set<DecisionKind>([
   'approve',
   'recommend',
   'return',
@@ -101,7 +101,7 @@ export function MemoPage({ memoId }: { memoId: string }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const memo = useQuery(getMemoOptions({ path: { id: memoId } }))
-  const [dialog, setDialog] = useState<MemoActionKind>()
+  const [dialog, setDialog] = useState<DecisionKind>()
   const [editing, setEditing] = useState(false)
   const [previewing, setPreviewing] = useState(false)
   const [claiming, setClaiming] = useState(false)
@@ -456,23 +456,17 @@ export function MemoPage({ memoId }: { memoId: string }) {
         </div>
       ) : null}
       {dialog ? (
-        <ActionDialog
+        <DecisionDialog
           memo={view}
           kind={dialog}
           onClose={() => {
             setDialog(undefined)
           }}
-          onDone={(next) => {
+          onDone={() => {
             setDialog(undefined)
-            toast.show(intl.formatMessage(mm.done), 'success')
-            void replace(next)
             if (LEAVES_TASK.has(dialog)) {
               void navigate({ to: '/inbox', search: { tab: 'tasks' } })
             }
-          }}
-          onProblem={(p) => {
-            setDialog(undefined)
-            void onProblem(p)
           }}
         />
       ) : null}

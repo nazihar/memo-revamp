@@ -1,0 +1,249 @@
+import { useQuery } from '@tanstack/react-query'
+import { useRouter } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
+import { useIntl } from 'react-intl'
+import { getForumOptions } from '@/api/generated/@tanstack/react-query.gen'
+import type { MemoView } from '@/api/generated/types.gen'
+import { BackLink } from '@/components/page/BackLink'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
+import { pmv } from '@/features/forums/papers-messages'
+import { useTerms } from '@/features/terms/terms'
+import { usePhone } from '@/lib/use-media-query'
+import { FollowToggle } from '../FollowToggle'
+import { useWatch } from '../watch'
+import { unnumberedNote } from '../memo-details'
+import { referenceOf } from '../memo-fields'
+import { mmv, statusLabels } from '../memo-messages'
+import { statusTone } from '../memo-status'
+import { backTargetOf, type MemoFrom } from './memo-search'
+import { pm } from './page-messages'
+
+/** What the header's page actions do; each shows only when the memo allows it and the page passes its handler. */
+export interface MemoHeaderActions {
+  /** EDIT: Edit details. */
+  onEdit?: () => void
+  /** CLOSE: Close memo (the initiator of an approved memo). */
+  onClose?: () => void
+  /** CLAIM and RELEASE of a shared task, in More options. */
+  onClaim?: (release: boolean) => void
+  /** RECLASSIFY (imported memos), in More options. */
+  onReclassify?: () => void
+  /** A claim or release is on its way. */
+  busy?: boolean
+}
+
+/**
+ * "‹ Back to …" from the address's `from` (design §4.1): the Inbox tab it came from, Search (back through the history,
+ * so the search's words stay in its fragment), Home, Notifications or the committee.
+ */
+export function MemoBackLink({ from }: { from: MemoFrom | undefined }) {
+  const intl = useIntl()
+  const terms = useTerms()
+  const router = useRouter()
+  const target = backTargetOf(from)
+  const forumId = target.kind === 'committee' ? target.forumId : ''
+  const forum = useQuery({ ...getForumOptions({ path: { forumId } }), enabled: forumId !== '' })
+  switch (target.kind) {
+    case 'search':
+      return (
+        <BackLink
+          to="/search"
+          onClick={(event) => {
+            if (router.history.canGoBack()) {
+              event.preventDefault()
+              router.history.back()
+            }
+          }}
+        >
+          {intl.formatMessage(pm.backSearch)}
+        </BackLink>
+      )
+    case 'home':
+      return <BackLink to="/">{intl.formatMessage(pm.backHome)}</BackLink>
+    case 'notifications':
+      return <BackLink to="/notifications">{intl.formatMessage(pm.backNotifications)}</BackLink>
+    case 'committee':
+      return (
+        <BackLink to={`/committees/${target.forumId}`}>
+          {forum.data
+            ? intl.formatMessage(pm.backCommittee, { committee: forum.data.name })
+            : intl.formatMessage(pm.backCommittees, terms)}
+        </BackLink>
+      )
+    case 'inbox':
+      return (
+        <BackLink to="/inbox" {...(target.tab ? { search: { tab: target.tab } } : {})}>
+          {intl.formatMessage(pm.backInbox)}
+        </BackLink>
+      )
+  }
+}
+
+/** Between the reference line's parts, as the boards write it. */
+const SEP = ' · '
+
+/** The reference line (§4.1): reference, type, round, classification, and the committee holding it. */
+function ReferenceLine({ view }: { view: MemoView }) {
+  const intl = useIntl()
+  const showRound = view.round >= 2 || view.status === 'IN_REVIEW'
+  const parts: ReactNode[] = [
+    <span key="ref" className="font-mono">
+      {unnumberedNote(intl, view) ?? referenceOf(intl, view.reference)}
+    </span>,
+    view.type.name,
+    ...(showRound ? [intl.formatMessage(pm.round, { round: view.round })] : []),
+    view.classification.name,
+    ...(view.withForum ? [intl.formatMessage(pmv.withForum, { committee: view.withForum })] : []),
+  ]
+  const from = view.initiator?.name ?? view.legacy?.initiator.name
+  return (
+    <p className="text-sm text-muted-foreground max-sm:order-first">
+      {parts.map((part, i) => (
+        <span key={i}>
+          {i > 0 ? SEP : null}
+          {part}
+        </span>
+      ))}
+      {/* Phones say who it is from here (§4.5); wider screens show it with the people. */}
+      {from ? (
+        <span className="sm:hidden">
+          {SEP}
+          {intl.formatMessage(mmv.from, { name: from })}
+        </span>
+      ) : null}
+    </p>
+  )
+}
+
+/**
+ * The memo's header (redesign E05 design §4.1): the back link, the queue slot (T13), the subject with its status, the
+ * reference line, and the page actions: Watch, Edit details, Close memo and More options (Claim, Release, Raise
+ * classification; Watch on phones). [compact] leaves out the back link and the page actions, for E04's reading pane.
+ */
+export function MemoHeader({
+  view,
+  from,
+  queue,
+  compact = false,
+  actions = {},
+}: {
+  view: MemoView
+  from?: MemoFrom | undefined
+  /** T13: "{n} of {m} in My tasks" with previous and next. */
+  queue?: ReactNode
+  compact?: boolean
+  actions?: MemoHeaderActions
+}) {
+  const intl = useIntl()
+  const allowed = new Set(view.allowedActions)
+  const badge = <Badge tone={statusTone[view.status]}>{intl.formatMessage(statusLabels[view.status])}</Badge>
+  return (
+    <header className="mb-5 flex flex-col gap-1">
+      {compact ? null : (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <MemoBackLink from={from} />
+          {queue}
+        </div>
+      )}
+      <div className="flex flex-wrap items-start gap-3">
+        <div className="flex min-w-0 flex-[1_1_20rem] flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 id="memo-title" className="text-[1.375rem] leading-tight font-semibold">
+              {view.subject}
+            </h1>
+            {badge}
+          </div>
+          <ReferenceLine view={view} />
+        </div>
+        {compact ? null : <PageActions view={view} allowed={allowed} actions={actions} />}
+      </div>
+    </header>
+  )
+}
+
+function PageActions({
+  view,
+  allowed,
+  actions,
+}: {
+  view: MemoView
+  allowed: Set<MemoView['allowedActions'][number]>
+  actions: MemoHeaderActions
+}) {
+  const intl = useIntl()
+  const phone = usePhone()
+  const watch = useWatch(view.id)
+  const { onEdit, onClose, onClaim, onReclassify, busy } = actions
+  const claim = onClaim !== undefined && allowed.has('CLAIM')
+  const release = onClaim !== undefined && allowed.has('RELEASE')
+  const reclassify = onReclassify !== undefined && allowed.has('RECLASSIFY')
+  const watchItem = phone && watch.status !== undefined
+  const more = claim || release || reclassify || watchItem
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <FollowToggle memoId={view.id} className="inline-flex flex-wrap items-center gap-2 max-sm:hidden" />
+      {onEdit && allowed.has('EDIT') ? (
+        <Button variant="outline" onClick={onEdit}>
+          {intl.formatMessage(pm.editDetails)}
+        </Button>
+      ) : null}
+      {onClose && allowed.has('CLOSE') ? (
+        <Button variant="outline" onClick={onClose}>
+          {intl.formatMessage(pm.closeMemo)}
+        </Button>
+      ) : null}
+      {more ? (
+        <ResponsiveMenu
+          size="icon"
+          label={intl.formatMessage(pm.moreOptions, { reference: referenceOf(intl, view.reference) })}
+        >
+          {watchItem ? (
+            <ResponsiveMenuItem disabled={watch.busy} onSelect={() => void watch.toggle()}>
+              {intl.formatMessage(watch.status?.watching ? pm.watching : pm.watch)}
+            </ResponsiveMenuItem>
+          ) : null}
+          {claim ? (
+            <ResponsiveMenuItem
+              disabled={busy}
+              onSelect={() => {
+                onClaim(false)
+              }}
+            >
+              <MenuLine label={intl.formatMessage(pm.claim)} hint={intl.formatMessage(pm.claimHint)} />
+            </ResponsiveMenuItem>
+          ) : null}
+          {release ? (
+            <ResponsiveMenuItem
+              disabled={busy}
+              onSelect={() => {
+                onClaim(true)
+              }}
+            >
+              <MenuLine label={intl.formatMessage(pm.release)} hint={intl.formatMessage(pm.releaseHint)} />
+            </ResponsiveMenuItem>
+          ) : null}
+          {reclassify ? (
+            <ResponsiveMenuItem
+              onSelect={() => {
+                onReclassify()
+              }}
+            >
+              {intl.formatMessage(pm.reclassify)}
+            </ResponsiveMenuItem>
+          ) : null}
+        </ResponsiveMenu>
+      ) : null}
+    </div>
+  )
+}
+
+/** A menu item with its one-line hint under it (the `Memo` board's hand-on items). */
+function MenuLine({ label, hint }: { label: string; hint: string }) {
+  return (
+    <span className="flex flex-col items-start py-0.5 text-start">
+      <span>{label}</span> <span className="text-xs font-normal text-muted-foreground">{hint}</span>
+    </span>
+  )
+}

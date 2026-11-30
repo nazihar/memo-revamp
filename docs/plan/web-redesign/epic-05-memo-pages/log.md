@@ -35,6 +35,21 @@
   - Shared files and how to merge them: `design.md §18`.
 - **Kept although the boards leave it out** (`design.md §15`): Claim and Release, shared and blocked tasks, Raise classification, the stale-fields note, earlier final record versions, the DoA preview on resubmit, the note sheet's autosave and mentions, and Linked from.
 
+## 2026-11-30 — T7 The page frame
+- **Built** (`web/src/features/memo/page/`):
+  - `memo-page-state.ts`: `pageModel(view, me)`, design §3's table as a pure function (reader, outcome tone, lead cards, first card of the right column, tabs, phone layout), tested row by row;
+  - `memo-search.ts`: the route's `tab` and `from` (fixed words or `committee:{id}`, anything else dropped);
+  - `MemoHeader` with `MemoBackLink` ("Back to Inbox" to the tab it came from, Search back through the history, Home, Notifications, the committee by name), the reference line (Geist Mono reference, type, round, classification, the committee holding it; "From …" on phones), Watch, Edit details, Close memo and More options (Claim and Release with their hints, Raise classification, Watch on phones), hidden when empty; `compact` for E04's pane;
+  - `MemoTabs`: the five tabs in the address (`activateOnFocus={false}`, only the chosen part mounted), pills on phones in review, rows with "Back to the memo" on phones once returned or ended;
+  - `MemoAside` (the right column's order) and `MemoReadPage` with one named slot per later task (T11–T17), each holding today's part as it was; `DocumentPart`, `StateCard` and `RouteCard` are today's document, holders-and-toolbar and route sections, kept until T12, T11 and T18 replace them;
+  - `MemoPage` only chooses the page (read, draft — still the read page until T18 — or imported) and owns the decision dialogs and Edit details; `PageSkeleton`, and `pageStateFor` with `MissingState` for 403 and 404;
+  - `features/memo/index.ts` exports `useMemoView` and `MemoHeader`; the `memoPage` catalogue part (routes `/memos`; E04 T13 adds `/inbox` when its pane mounts the header).
+- **D15 fixed in the app:** `FollowToggle` is one Watch / Watching toggle with `aria-pressed` and the reason as its description; the unused `follow.follow`, `follow.unfollow`, `follow.following` and `follow.followingBecause` ids are gone.
+- **The route** drops `staticData.back`; the page draws its one way back. The imported memo gets the same back link above its own page until T19.
+- **Outside the task's files:** `components/page/BackLink.tsx` (optional `search` and `onClick`, additive), `features/search/SearchPage.tsx` (results open the memo with `from=search`), `i18n/locales.ts` and `catalogue-parts.ts` (the part's loader and name).
+- **Journeys updated** where parts moved into tabs or More options: `memo`, `notes`, `attachments`, `search`, `authority` (Claim and Release), `workflow` (the note sheet's history), `committee-cycle` and `committee-escalation` (the note sheet's resolution line); component tests in `memo`, `memo-create`, `memo-documents`, `memo-committees` and `search` likewise. New: `page/memo-page-state.test.ts`, `page/page.test.tsx`, `e2e/smoke/memo-page.spec.ts`.
+- **Left for later:** the History tab says the history is on the note sheet until T17's `MemoHistory`; the decisions' toolbar stays (named "Actions", so `e2e/cycle.ts` is unchanged) until T11; the memo visual baselines change and are re-rendered at T20.
+
 ## 2026-11-30 — T8, the decision dialogs on TanStack Form
 - **Built** `features/memo/decide/`:
   - `DecisionDialog` (`memo`, `kind`, `onClose`, `onDone(next)`) on the kit's `FormDialog form` (`useAppForm`), for the 18 kinds of design §7. Errors go under the fields with the focus on the first; the button is never disabled for a mistake. The server's refusals go in "Not done": the document being edited, a conflict (409 or 412: "This memo changed meanwhile…", with the memo refetched and the text kept), `doa-missing`, route and document problems, and a cancelled step-up. A remark, person or step problem goes under its field.
@@ -62,6 +77,6 @@
   - Reading: the Version Combobox (from `GET /files/{id}`; an earlier version shows as its PDF rendition, because the editor opens only the current one), Compare versions (`CompareVersions`) and Download for the version shown. Phones add "Editing the document needs a computer." (`DocumentPhone`).
   - The failed state: "The editor could not be opened." and "Your document is safe…", with Try again (reopens the editor) and Download.
   - No co-editor avatars (X13, not now). New strings in `document-messages.ts` (`memoPage.document.*`); the kept ones stay `editor.*`.
-- **Outside T9's files:** `components/page/BackLink.tsx` takes an optional `onClick` (the page waits for the save first). `memo.test.tsx` loses the document page's two tests and helpers, now in `memo-documents.test.tsx` (its "offers editing" test of the memo page stays), and its unused `InboxPage` import (the same line as #298). `decide.test.tsx`'s cancelled step-up test also checks the remark is kept.
+- **Outside T9's files:** `memo.test.tsx` loses the document page's two tests and helpers, now in `memo-documents.test.tsx` (its "offers editing" test of the memo page stays). The page uses T7's `BackLink` `onClick` to wait for the save first. `decide.test.tsx`'s cancelled step-up test also checks the remark is kept.
 - **Journeys:** `document-editing` presses Done instead of the old Back button and checks the version line and the note; it runs where a document server is (nightly, dev).
 - **Left for later:** visual baselines that show the step-up dialog or the document page change (T20).

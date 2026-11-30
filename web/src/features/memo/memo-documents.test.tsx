@@ -107,7 +107,8 @@ describe('memo attachments, comparison and co-authors (Phase 3 E02 T7)', () => {
         return HttpResponse.json<AttachmentView>({ ...attachments[0]!, version: 1 })
       }),
     )
-    const { container } = renderRoute('/memos/m1')
+    // The attachments are their own tab, opened from the address (redesign E05 §4.3).
+    const { container } = renderRoute('/memos/m1?tab=attachments')
 
     const section = (await screen.findByRole('heading', { name: 'Attachments' }, { timeout: 5000 })).closest('section')!
     expect(await within(section).findByText('quotation.pdf')).toBeInTheDocument()

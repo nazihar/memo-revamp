@@ -182,8 +182,8 @@ test.describe('the committee cycle', () => {
     const number = await resolutionNumber(page, subject)
     expect(number).toMatch(/^MCC\/\d{4}\/\d{3}$/)
 
-    // 9. The memo moves on with its number.
-    await initiator.goto(memoUrl)
+    // 9. The memo moves on with its number (the note sheet is its own tab, redesign E05 §4.3).
+    await initiator.goto(`${memoUrl}?tab=notes`)
     await expect(
       committeePanel(initiator).getByText(` — Approved with conditions — ${number}`, { exact: false }),
     ).toBeVisible()

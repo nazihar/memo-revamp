@@ -134,6 +134,7 @@
   - `docs/security/asvs-checklist.md`: V7.4 (the `session-ended` 401 from the cookie's presence only, `HostCookieSerializer`'s id-shape check, the opaque cover and the cleared cache) and V3.7 (`next` stays on the app's origin).
   - `design.md §10`: the bell's "9+" line now says it shows a dot.
 - **Checks:** lint (no warnings), typecheck, Prettier. Vitest: `components/shell`, `components/ui` and `app` (165 tests). E2E against the local stack (`pnpm dev --core`, the e2e build on port 4339, one worker): `shell` (29, with T9's 16), `auth`, `health`, `security`, `notifications`, `search`, `platform`, `patterns`, `access`, `admin-console` and `org` 66 passed, 1 skipped. The journeys the stack's old demo data fails (dashboard, team inbox, attachment search, authority, legacy import, action items, committee cycle) are left to CI's fresh stack. Every process started for the run was stopped, the stack is down and the lock released.
+- **CI on #291 (web unit):** `notices.test`'s "on the operator console it leads to the console’s sign-in" failed once (T6's test): the mocked operator was still signed in, so the console's sign-in page sent them on to `/platform` before the check saw `/platform/login`. The test now ends the session on the server too (the session read answers `ANONYMOUS`), as it is in life.
 - **E03 is done.** Every task's acceptance criteria are met (T1–T8 in their entries, T9 above).
 
 ### Carried to the screen epics

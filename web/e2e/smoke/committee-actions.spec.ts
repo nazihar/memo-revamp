@@ -6,8 +6,8 @@ import { pickInDirectory } from '../picker'
 /**
  * The owner's side of a committee action (Phase 4 E07 T11, flows AK and AL): the company secretary raises a direct
  * action of the Board Risk Committee for Demo Director and issues it (through the API: the secretary's screens are T10's).
- * The director finds it under My actions in the inbox, with its colour in words, opens it, says how it is going with an
- * update, and reads the update on the timeline. axe finds nothing serious on either page.
+ * The director finds it under My actions in the inbox (a table since redesign E04 T9), with its colour in words, opens
+ * it, says how it is going with an update, and reads the update on the timeline. axe finds nothing serious on either page.
  */
 interface Action {
   id: string
@@ -41,12 +41,17 @@ test.describe('as an action’s owner', () => {
     const reference = issued.reference ?? ''
     expect(reference).toMatch(/^BRC A\d+\/\d{4}$/)
 
+    // My actions (redesign E04 T9): To do is the pressed pill; the row has the colour in words and the action's link.
     await app.visit('/inbox?tab=actions')
-    const row = page.getByRole('link').filter({ hasText: title })
+    await expect(
+      page
+        .getByRole('group', { name: 'Which actions' })
+        .getByRole('button', { name: /^To do \(\d+\)$/, pressed: true }),
+    ).toBeVisible()
+    const row = page.getByRole('table', { name: 'My actions' }).getByRole('row').filter({ hasText: title })
     await expect(row).toBeVisible()
-    await expect(row).toContainText(reference)
-    await expect(row).toContainText(/On track|Due soon|No recent update/)
-    await row.click()
+    await expect(row.locator('[data-rag]')).toHaveText(/On track|Due soon|No recent update/)
+    await row.getByRole('link', { name: `${reference} ${title}` }).click()
 
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
     await expect(page.getByText(`${reference} · Board Risk Committee`)).toBeVisible()

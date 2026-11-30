@@ -1998,6 +1998,18 @@
       "value": "by phoneSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "actions.inbox.colAction": [
+    {
+      "type": 0,
+      "value": "ActionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "actions.inbox.colStatus": [
+    {
+      "type": 0,
+      "value": "StatusSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "actions.inbox.emptyInvolved": [
     {
       "type": 0,
@@ -2078,25 +2090,28 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "actions.inbox.rowTitle": [
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "actions.inbox.tab": [
     {
       "type": 0,
       "value": "My actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actions.inbox.tabCount": [
-    {
-      "type": 0,
-      "value": "My actions ("
-    },
-    {
-      "type": 2,
-      "value": "count",
-      "style": null
-    },
-    {
-      "type": 0,
-      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actions.inbox.verify": [
@@ -2244,12 +2259,6 @@
     {
       "type": 0,
       "value": "Link an existing memoSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actions.loadMore": [
-    {
-      "type": 0,
-      "value": "Show moreSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actions.memos.approvedNext": [

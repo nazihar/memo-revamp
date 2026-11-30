@@ -117,7 +117,7 @@ describe('memo view', () => {
 
     // The history by round is on the note sheet, its own tab (redesign E05 §4.3).
     await userEvent.setup().click(screen.getByRole('tab', { name: 'Note sheet' }))
-    expect(await screen.findByText('Earlier round: its approvals no longer count.')).toBeInTheDocument()
+    expect(await screen.findByText('Earlier round: its approvals no longer count')).toBeInTheDocument()
     expect(screen.getByText('Annex B is missing')).toBeInTheDocument()
   })
 

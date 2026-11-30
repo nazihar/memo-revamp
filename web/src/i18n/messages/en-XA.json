@@ -78650,28 +78650,6 @@
       "value": "]"
     }
   ],
-  "memo.notes.current": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Řǿǿŭŭƞḓ "
-    },
-    {
-      "type": 1,
-      "value": "round"
-    },
-    {
-      "type": 0,
-      "value": " (ƈŭŭřřḗḗƞŧ)"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "memo.notes.dialog.addFile": [
     {
       "type": 0,
@@ -78827,20 +78805,6 @@
     {
       "type": 0,
       "value": "Ƥǿǿşŧ ƞǿǿŧḗḗ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "memo.notes.dialog.reason": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Řḗḗȧȧşǿǿƞ"
     },
     {
       "type": 0,
@@ -82927,6 +82891,350 @@
     {
       "type": 1,
       "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.notes.check.checking": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈħḗḗƈķīƞɠ…"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.notes.check.failed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƈħḗḗƈķ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ řŭŭƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.notes.check.failed.rest": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧħīƞɠ ẇȧȧş ƈħȧȧƞɠḗḗḓ. Ŧřẏ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.notes.correct.empty": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇřīŧḗḗ ŧħḗḗ ƈǿǿřřḗḗƈŧḗḗḓ ƞǿǿŧḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.notes.correct.final": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧḗḗş ƈȧȧƞƞǿǿŧ ƀḗḗ ḗḗḓīŧḗḗḓ. Ŧħḗḗ ƈǿǿřřḗḗƈŧīǿǿƞ ȧȧƥƥḗḗȧȧřş ŭŭƞḓḗḗř ŧħḗḗ ǿǿřīɠīƞȧȧŀ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.notes.correct.hint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥǿǿşŧ ȧȧ ƈǿǿřřḗḗƈŧīǿǿƞ ŭŭƞḓḗḗř ẏǿǿŭŭř ƞǿǿŧḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.notes.correct.noteHint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ǿǿřīɠīƞȧȧŀ şŧȧȧẏş, ḿȧȧřķḗḗḓ “Ƈǿǿřřḗḗƈŧḗḗḓ ↓”."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.notes.correct.reason": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗȧȧşǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.notes.correct.reason.empty": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ɠīṽḗḗ ȧȧ řḗḗȧȧşǿǿƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.notes.correct.reason.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗȧȧşǿǿƞ:"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.notes.correct.reason.placeholder": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħȧȧŧ ẇȧȧş ẇřǿǿƞɠ…"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.notes.correct.yours": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř ƞǿǿŧḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.notes.ended": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞḗḗẇḗḗşŧ ƒīřşŧ. Řḗḗȧȧḓ-ǿǿƞŀẏ: ƞǿǿŧħīƞɠ ƈȧȧƞ ƀḗḗ ȧȧḓḓḗḗḓ ŧǿǿ ȧȧ ƒīƞīşħḗḗḓ ḿḗḗḿǿǿ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.notes.failed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƞǿǿŧḗḗ şħḗḗḗḗŧ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.notes.failed.rest": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ řḗḗşŧ ǿǿƒ ŧħḗḗ ḿḗḗḿǿǿ īş ƒīƞḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.notes.live": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞḗḗẇḗḗşŧ ƒīřşŧ. Ḗƞŧřīḗḗş ƈȧȧƞƞǿǿŧ ƀḗḗ ḗḗḓīŧḗḗḓ; ȧȧ ƈǿǿřřḗḗƈŧīǿǿƞ īş ȧȧḓḓḗḗḓ ȧȧş ȧȧ ƞḗḗẇ ƞǿǿŧḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.notes.round": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řǿǿŭŭƞḓ "
+    },
+    {
+      "type": 1,
+      "value": "round"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.notes.round.current": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈŭŭřřḗḗƞŧ řǿǿŭŭƞḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.notes.round.earlier": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḗȧȧřŀīḗḗř řǿǿŭŭƞḓ: īŧş ȧȧƥƥřǿǿṽȧȧŀş ƞǿǿ ŀǿǿƞɠḗḗř ƈǿǿŭŭƞŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.notes.round.final": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƒīƞȧȧŀ řǿǿŭŭƞḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.notes.round.only": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ǿǿƞŀẏ řǿǿŭŭƞḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.notes.round.returnedToYou": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗŧŭŭřƞḗḗḓ ŧǿǿ ẏǿǿŭŭ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.notes.share.reason": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗȧȧşǿǿƞ ƒǿǿř şħȧȧřīƞɠ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.notes.stamp.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "decision"
+    },
+    {
+      "type": 0,
+      "value": " · ȧȧŭŭŧħḗḗƞŧīƈȧȧŧḗḗḓ"
     },
     {
       "type": 0,

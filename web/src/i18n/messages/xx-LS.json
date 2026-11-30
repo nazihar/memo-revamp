@@ -44374,20 +44374,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.notes.current": [
-    {
-      "type": 0,
-      "value": "Round "
-    },
-    {
-      "type": 1,
-      "value": "round"
-    },
-    {
-      "type": 0,
-      "value": " (current)SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.notes.dialog.addFile": [
     {
       "type": 0,
@@ -44475,12 +44461,6 @@
     {
       "type": 0,
       "value": "Post noteSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.notes.dialog.reason": [
-    {
-      "type": 0,
-      "value": "ReasonSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.notes.dialog.removeFile": [
@@ -46783,6 +46763,162 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.notes.check.checking": [
+    {
+      "type": 0,
+      "value": "Checking…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.notes.check.failed": [
+    {
+      "type": 0,
+      "value": "The check could not be run.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.notes.check.failed.rest": [
+    {
+      "type": 0,
+      "value": "Nothing was changed. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.notes.correct.empty": [
+    {
+      "type": 0,
+      "value": "Write the corrected note.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.notes.correct.final": [
+    {
+      "type": 0,
+      "value": "Notes cannot be edited. The correction appears under the original.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.notes.correct.hint": [
+    {
+      "type": 0,
+      "value": "Post a correction under your noteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.notes.correct.noteHint": [
+    {
+      "type": 0,
+      "value": "The original stays, marked “Corrected ↓”.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.notes.correct.reason": [
+    {
+      "type": 0,
+      "value": "ReasonSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.notes.correct.reason.empty": [
+    {
+      "type": 0,
+      "value": "Give a reason.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.notes.correct.reason.lead": [
+    {
+      "type": 0,
+      "value": "Reason:SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.notes.correct.reason.placeholder": [
+    {
+      "type": 0,
+      "value": "What was wrong…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.notes.correct.yours": [
+    {
+      "type": 0,
+      "value": "Your noteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.notes.ended": [
+    {
+      "type": 0,
+      "value": "Newest first. Read-only: nothing can be added to a finished memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.notes.failed": [
+    {
+      "type": 0,
+      "value": "The note sheet could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.notes.failed.rest": [
+    {
+      "type": 0,
+      "value": "The rest of the memo is fine.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.notes.live": [
+    {
+      "type": 0,
+      "value": "Newest first. Entries cannot be edited; a correction is added as a new note.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.notes.round": [
+    {
+      "type": 0,
+      "value": "Round "
+    },
+    {
+      "type": 1,
+      "value": "round"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.notes.round.current": [
+    {
+      "type": 0,
+      "value": "Current roundSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.notes.round.earlier": [
+    {
+      "type": 0,
+      "value": "Earlier round: its approvals no longer countSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.notes.round.final": [
+    {
+      "type": 0,
+      "value": "Final roundSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.notes.round.only": [
+    {
+      "type": 0,
+      "value": "The only roundSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.notes.round.returnedToYou": [
+    {
+      "type": 0,
+      "value": "Returned to youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.notes.share.reason": [
+    {
+      "type": 0,
+      "value": "Reason for sharingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.notes.stamp.title": [
+    {
+      "type": 1,
+      "value": "decision"
+    },
+    {
+      "type": 0,
+      "value": " · authenticatedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.parts": [

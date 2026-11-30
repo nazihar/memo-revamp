@@ -6,13 +6,15 @@ import { pageAs } from '../roles'
 /**
  * Search (Phase 3 E05 test plan T8, ADR-0054): a note's words find the memo for its initiator, through the box in the
  * top bar, and a person who may not read the memo finds nothing; the search is saved and reopened from the Saved
- * searches page. An attachment's words find it once its text is extracted, which needs the text extractor (Tika): it
+ * searches page. The top bar's search button opens the search palette (redesign E03 T3) with ⌘K, Ctrl K or "/"; on a
+ * phone it is an icon that goes to the Search page. An attachment's words find it once its text is extracted, which needs the text extractor (Tika): it
  * runs with the documents stack (nightly and on dev), so that test skips itself on the PR stack, as the editing journey
  * does. Each run writes a new memo with words of its own.
  */
-/** Searches from the top-bar box: the words go in the page's address fragment, never in a request's URL. */
+/** Searches from the search palette: the words go in the page's address fragment, never in a request's URL. */
 async function searchFor(page: Page, words: string) {
-  const box = page.getByRole('combobox', { name: 'Search memos' })
+  await page.getByRole('button', { name: /^Search memos/ }).click()
+  const box = page.getByRole('dialog', { name: 'Search memos' }).getByRole('combobox', { name: 'Search memos' })
   await box.fill(words)
   await box.press('Enter')
   await expect(page).toHaveURL((url) => url.pathname === '/search' && url.hash.startsWith('#q='))
@@ -105,5 +107,62 @@ test.describe('as the initiator', () => {
       await expect(page.getByRole('link', { name: subject })).toBeVisible({ timeout: 3000 })
     }).toPass({ timeout: 120_000, intervals: [3000] })
     await expect(page.getByText('Found in: attachment “rent-schedule.txt”')).toBeVisible()
+  })
+})
+
+/** The palette and the shortcuts (redesign E03 T3, research Q2). */
+test.describe('the search palette', () => {
+  test.use({ role: 'user', viewport: { width: 1280, height: 800 } })
+
+  test('⌘K, Ctrl K and "/" open it with focus in the field; Escape closes it; Enter searches', async ({
+    app,
+    page,
+  }) => {
+    await app.visit('/search/saved')
+    const button = page.getByRole('button', { name: /^Search memos/ })
+    await expect(button).toBeVisible()
+    expect(Math.round((await button.boundingBox())?.width ?? 0)).toBe(280)
+    const dialog = page.getByRole('dialog', { name: 'Search memos' })
+    const field = dialog.getByRole('combobox', { name: 'Search memos' })
+
+    for (const keys of ['Control+k', 'Meta+k', '/']) {
+      await page.getByRole('heading', { level: 1 }).click()
+      await page.keyboard.press(keys)
+      await expect(dialog).toBeVisible()
+      await expect(field).toBeFocused()
+      if (keys === '/') await app.checkA11y()
+      await page.keyboard.press('Escape')
+      await expect(dialog).toBeHidden()
+      await expect(button).toBeFocused()
+    }
+
+    await button.click()
+    await expect(dialog.getByRole('option', { name: 'All saved searches' })).toBeVisible()
+    await field.fill('lease schedule')
+    await field.press('Enter')
+    await expect(page).toHaveURL((url) => url.pathname === '/search' && url.hash === '#q=lease%20schedule')
+    await expect(dialog).toBeHidden()
+  })
+
+  test('fills the top bar at 800 px', async ({ app, page }) => {
+    await page.setViewportSize({ width: 800, height: 800 })
+    await app.visit('/search/saved')
+    const button = page.getByRole('button', { name: /^Search memos/ })
+    await expect(button).toBeVisible()
+    // Between the navigation button and the bell: well over the 280 px it has on wide screens.
+    expect((await button.boundingBox())?.width ?? 0).toBeGreaterThan(400)
+  })
+
+  test('is a search icon on a phone that opens the Search page', async ({ app, page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await app.visit('/search/saved')
+    await expect(page.getByRole('button', { name: /^Search memos/ })).toHaveCount(0)
+    const icon = page.getByRole('banner').getByRole('link', { name: 'Search memos' })
+    const box = await icon.boundingBox()
+    expect(Math.round(box?.width ?? 0)).toBeGreaterThanOrEqual(44)
+    expect(Math.round(box?.height ?? 0)).toBeGreaterThanOrEqual(44)
+    await icon.click()
+    await expect(page).toHaveURL((url) => url.pathname === '/search')
+    await expect(page.getByRole('dialog', { name: 'Search memos' })).toHaveCount(0)
   })
 })

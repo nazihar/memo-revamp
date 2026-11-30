@@ -58155,6 +58155,12 @@
       "value": "All saved searchesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "searchBox.button": [
+    {
+      "type": 0,
+      "value": "Search memos…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "searchBox.group.memos": [
     {
       "type": 0,
@@ -58241,6 +58247,34 @@
     {
       "type": 0,
       "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "searchBox.shortcut": [
+    {
+      "type": 5,
+      "value": "apple",
+      "options": {
+        "true": {
+          "value": [
+            {
+              "type": 0,
+              "value": "⌘K"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ctrl K"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "security.codes.done": [

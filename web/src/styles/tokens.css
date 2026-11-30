@@ -50,6 +50,11 @@
   /* A fill (reject button, overdue badge, unread dot), always under white text. Red text uses --status-danger-fg. */
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
+  /*
+   * Its hover: a darker red, 6.5:1 under white (the fill is 4.8:1). shadcn's bg-destructive/90 lightens it on the light
+   * page to 4.3:1 (WCAG 1.4.3; redesign E02 T7).
+   */
+  --destructive-hover: #b91c1c;
 
   /* Sidebar, round headers, row hover (the boards' --subtle). */
   --sidebar: #fafafa;
@@ -124,6 +129,7 @@
   --ring: #a1a1aa;
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
+  --destructive-hover: #b91c1c;
 
   --sidebar: #121214;
 

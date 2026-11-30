@@ -54634,6 +54634,18 @@
       "value": "NormalSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "patterns.choosing.starts": [
+    {
+      "type": 0,
+      "value": "Starts atSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.choosing.starts.hint": [
+    {
+      "type": 0,
+      "value": "On a 24-hour clock, such as 14:30.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "patterns.choosing.unit": [
     {
       "type": 0,
@@ -55064,6 +55076,12 @@
     {
       "type": 0,
       "value": "Send apologiesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.kit.radio.hint": [
+    {
+      "type": 0,
+      "value": "The secretary sees your answer.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "patterns.kit.radio.inPerson": [
@@ -58697,6 +58715,18 @@
     {
       "type": 0,
       "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "timeInput.notATime": [
+    {
+      "type": 0,
+      "value": "Not a time. Type it like 14:30.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "timeInput.placeholder": [
+    {
+      "type": 0,
+      "value": "hh:mmSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "toast.region": [

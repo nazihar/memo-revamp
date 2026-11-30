@@ -2,7 +2,7 @@ import { CircleAlert, Inbox } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { defineMessages, useIntl, type NoMessageValues } from 'react-intl'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/misc'
+import { Skeleton } from '@/components/ui/skeleton'
 
 const messages = defineMessages<{
   loading: NoMessageValues

@@ -58,11 +58,7 @@ export function TenantsPage() {
       <PageHeader
         title={<span id="tenants-title">{intl.formatMessage(pm.tenantsTitle)}</span>}
         description={intl.formatMessage(pm.tenantsLead)}
-        actions={
-          <Button asChild>
-            <Link to="/platform/tenants/new">{intl.formatMessage(pm.newTenant)}</Link>
-          </Button>
-        }
+        actions={<Button render={<Link to="/platform/tenants/new" />}>{intl.formatMessage(pm.newTenant)}</Button>}
       />
       <div className="max-w-sm">
         <Field label={intl.formatMessage(pm.tenantsSearch)}>

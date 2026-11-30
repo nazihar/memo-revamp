@@ -7,8 +7,6 @@ import { isProblem } from '@/api/http'
 import { AlertDialog } from '@/components/ui/dialog'
 import { useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
-import { Label } from '@/components/ui/label'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { useToast } from '@/components/ui/toast-context'
 import { useTerms } from '@/features/terms/terms'
 import { fm, fmv } from './messages'
@@ -227,26 +225,11 @@ export function EndDialog({ forum, member, onClose }: Props) {
       </form.AppField>
       <form.AppField name="reason">
         {(field) => (
-          <div className="flex flex-col gap-1">
-            <p id="end-reason-label" className="mb-1 text-sm font-medium">
-              {intl.formatMessage(fm.reason)}
-            </p>
-            <RadioGroup
-              aria-labelledby="end-reason-label"
-              value={field.state.value}
-              onValueChange={(value) => {
-                field.handleChange(String(value) as EndReason)
-              }}
-              className="gap-3"
-            >
-              {END_REASONS.map((r) => (
-                <Label key={r} className="font-normal">
-                  <RadioGroupItem value={r} />
-                  {intl.formatMessage(fm[r])}
-                </Label>
-              ))}
-            </RadioGroup>
-          </div>
+          <field.RadioField
+            label={intl.formatMessage(fm.reason)}
+            listClassName="gap-3"
+            options={END_REASONS.map((r) => ({ value: r, label: intl.formatMessage(fm[r]) }))}
+          />
         )}
       </form.AppField>
       <form.AppField

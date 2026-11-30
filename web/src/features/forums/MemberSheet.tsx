@@ -9,8 +9,6 @@ import { DatePicker } from '@/components/ui/date-picker'
 import type { FieldControlProps } from '@/components/ui/field'
 import { required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
-import { Label } from '@/components/ui/label'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { useToast } from '@/components/ui/toast-context'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { useTerms } from '@/features/terms/terms'
@@ -170,26 +168,14 @@ export function MemberSheet({
         <>
           <form.AppField name="kind">
             {(field) => (
-              <div className="flex flex-col gap-2">
-                <p id="member-kind-label" className="mb-1 text-sm font-medium">
-                  {intl.formatMessage(fm.who)}
-                </p>
-                <RadioGroup
-                  aria-labelledby="member-kind-label"
-                  value={field.state.value}
-                  onValueChange={(value) => {
-                    field.handleChange(value === 'POSITION' ? 'POSITION' : 'PERSON')
-                  }}
-                  className="gap-3"
-                >
-                  {(['PERSON', 'POSITION'] as const).map((k) => (
-                    <Label key={k} className="font-normal">
-                      <RadioGroupItem value={k} />
-                      {intl.formatMessage(k === 'PERSON' ? fm.whoPerson : fm.whoPosition)}
-                    </Label>
-                  ))}
-                </RadioGroup>
-              </div>
+              <field.RadioField
+                label={intl.formatMessage(fm.who)}
+                listClassName="gap-3"
+                options={(['PERSON', 'POSITION'] as const).map((k) => ({
+                  value: k,
+                  label: intl.formatMessage(k === 'PERSON' ? fm.whoPerson : fm.whoPosition),
+                }))}
+              />
             )}
           </form.AppField>
           {kind === 'PERSON' ? (

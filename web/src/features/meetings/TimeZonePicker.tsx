@@ -57,6 +57,8 @@ export function TimeZonePicker({
       }}
       options={matches}
       searchLabel={intl.formatMessage(mm.searchZones)}
+      // Zone names ("Asia/Dhaka") read left to right on an Arabic page; each value keeps its own direction.
+      dir="auto"
       search={{
         inputValue: query,
         onInputValueChange: setQuery,

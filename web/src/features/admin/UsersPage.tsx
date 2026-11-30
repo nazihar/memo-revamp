@@ -254,7 +254,7 @@ export function UsersPage() {
           </Button>
         }
       />
-      <form role="search" onSubmit={apply} className="mb-4 flex flex-wrap items-end gap-3">
+      <form role="search" noValidate onSubmit={apply} className="mb-4 flex flex-wrap items-end gap-3">
         <Field label={intl.formatMessage(m.search)} className="min-w-60 flex-1">
           {(p) => (
             <Input

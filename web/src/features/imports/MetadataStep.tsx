@@ -4,7 +4,7 @@ import { useIntl } from 'react-intl'
 import type { ImportBatchView, ImportSourceView } from '@/api/generated/types.gen'
 import { FileUpload } from '@/components/page/FileUpload'
 import { Button } from '@/components/ui/button'
-import { RadioField } from '@/features/admin/RadioField'
+import { RadioField } from '@/components/ui/radio-field'
 import { bytesText } from './format'
 import { im, imv } from './messages'
 
@@ -41,11 +41,9 @@ export function MetadataStep({ batch, onChanged }: { batch: ImportBatchView; onC
       </h2>
       <div className="flex flex-wrap items-center gap-3">
         <p className="text-sm">{intl.formatMessage(im.metadataLead)}</p>
-        <Button variant="outline" asChild>
-          <a href="/api/v1/admin/imports/template" download>
-            <Download aria-hidden="true" />
-            {intl.formatMessage(im.template)}
-          </a>
+        <Button variant="outline" render={<a href="/api/v1/admin/imports/template" download />}>
+          <Download aria-hidden="true" />
+          {intl.formatMessage(im.template)}
         </Button>
       </div>
       {editable ? (

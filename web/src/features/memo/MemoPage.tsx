@@ -233,19 +233,26 @@ export function MemoPage({ memoId }: { memoId: string }) {
                 <span className="text-sm">
                   {intl.formatMessage(mmv.documentVersion, { number: document.number, name: document.name })}
                 </span>
-                <Button variant="outline" asChild>
-                  <a href={`/api/v1/files/${document.fileId}/versions/${document.versionId}/content`} download>
-                    <Download aria-hidden="true" />
-                    {intl.formatMessage(mm.download)}
-                  </a>
+                <Button
+                  variant="outline"
+                  render={
+                    <a href={`/api/v1/files/${document.fileId}/versions/${document.versionId}/content`} download />
+                  }
+                >
+                  <Download aria-hidden="true" />
+                  {intl.formatMessage(mm.download)}
                 </Button>
                 {/* Phones read only (design E02): the editor's mobile editing is out of scope. */}
                 {allowed.has('EDIT_DOCUMENT') ? (
-                  <Button variant="outline" className="max-sm:hidden" asChild>
-                    <Link to="/memos/$memoId/document" params={{ memoId: view.id }} search={{ mode: 'edit' }}>
-                      <FilePenLine aria-hidden="true" />
-                      {intl.formatMessage(mm.editInBrowser)}
-                    </Link>
+                  <Button
+                    variant="outline"
+                    className="max-sm:hidden"
+                    render={
+                      <Link to="/memos/$memoId/document" params={{ memoId: view.id }} search={{ mode: 'edit' }} />
+                    }
+                  >
+                    <FilePenLine aria-hidden="true" />
+                    {intl.formatMessage(mm.editInBrowser)}
                   </Button>
                 ) : null}
                 {document.number > 1 ? (
@@ -260,11 +267,15 @@ export function MemoPage({ memoId }: { memoId: string }) {
                   </Button>
                 ) : null}
                 {allowed.has('VIEW_DOCUMENT') ? (
-                  <Button variant="outline" className={allowed.has('EDIT_DOCUMENT') ? 'sm:hidden' : undefined} asChild>
-                    <Link to="/memos/$memoId/document" params={{ memoId: view.id }} search={{ mode: 'view' }}>
-                      <FileText aria-hidden="true" />
-                      {intl.formatMessage(mm.openInBrowser)}
-                    </Link>
+                  <Button
+                    variant="outline"
+                    className={allowed.has('EDIT_DOCUMENT') ? 'sm:hidden' : undefined}
+                    render={
+                      <Link to="/memos/$memoId/document" params={{ memoId: view.id }} search={{ mode: 'view' }} />
+                    }
+                  >
+                    <FileText aria-hidden="true" />
+                    {intl.formatMessage(mm.openInBrowser)}
                   </Button>
                 ) : null}
               </div>

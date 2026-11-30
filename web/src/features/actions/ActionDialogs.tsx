@@ -14,7 +14,6 @@ import { useTerms } from '@/features/terms/terms'
 import { EvidenceFiles, type Attached } from './Evidence'
 import { am } from './messages'
 import { DoneSummary } from './officer/DoneSummary'
-import { Choice, ChoiceGroup } from './officer/Frame'
 import { problemOf, useActionSend } from './officer/send'
 import { ao } from './officer/messages'
 import { actionRefusal, fieldProblems } from './problems'
@@ -122,26 +121,12 @@ function UpdateDialog({ action, onClose, onDone, onStale }: DialogProps) {
       {action.can.confidence ? (
         <form.AppField name="confidence">
           {(field) => (
-            <ChoiceGroup
+            <field.RadioField
+              look="boxed"
               label={intl.formatMessage(am.updateHow)}
-              describedBy="action-confidence-hint"
-              value={field.state.value || undefined}
-              onValueChange={(next) => {
-                field.handleChange(next)
-              }}
-              error={problemOf(intl, field.state.meta.errors)}
-              after={
-                <p id="action-confidence-hint" className="text-xs text-muted-foreground">
-                  {intl.formatMessage(am.updateHowHint)}
-                </p>
-              }
-            >
-              {CONFIDENCES.map((c) => (
-                <Choice key={c} value={c}>
-                  {confidenceWord(intl, c)}
-                </Choice>
-              ))}
-            </ChoiceGroup>
+              hint={intl.formatMessage(am.updateHowHint)}
+              options={CONFIDENCES.map((c) => ({ value: c, label: confidenceWord(intl, c) }))}
+            />
           )}
         </form.AppField>
       ) : null}
@@ -302,16 +287,14 @@ function VerifyDialog({ action, onClose, onDone, onStale }: DialogProps) {
       <DoneSummary action={action} />
       <form.AppField name="decision">
         {(field) => (
-          <ChoiceGroup
+          <field.RadioField
+            look="boxed"
             label={intl.formatMessage(am.verifyChoice)}
-            value={field.state.value}
-            onValueChange={(next) => {
-              field.handleChange(next)
-            }}
-          >
-            <Choice value="CLOSE">{intl.formatMessage(am.verifyClose)}</Choice>
-            <Choice value="SEND_BACK">{intl.formatMessage(am.verifySendBack)}</Choice>
-          </ChoiceGroup>
+            options={[
+              { value: 'CLOSE', label: intl.formatMessage(am.verifyClose) },
+              { value: 'SEND_BACK', label: intl.formatMessage(am.verifySendBack) },
+            ]}
+          />
         )}
       </form.AppField>
       <form.AppField

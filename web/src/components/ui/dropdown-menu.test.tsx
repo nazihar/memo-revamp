@@ -19,15 +19,13 @@ import {
 import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from './responsive-menu'
 
 describe('DropdownMenu (Base UI, the Radix API kept)', () => {
-  it('asChild makes the child the trigger; arrows move, Enter chooses (onSelect), focus goes back', async () => {
+  it('`render` makes the element the trigger; arrows move, Enter chooses (onSelect), focus goes back', async () => {
     const user = userEvent.setup()
     const claim = vi.fn()
     const release = vi.fn()
     const { container } = renderWithProviders(
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="outline">More actions</Button>
-        </DropdownMenuTrigger>
+        <DropdownMenuTrigger render={<Button variant="outline" />}>More actions</DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Task</DropdownMenuLabel>
           <DropdownMenuItem onSelect={claim}>Claim</DropdownMenuItem>
@@ -100,9 +98,7 @@ describe('DropdownMenu (Base UI, the Radix API kept)', () => {
     const user = userEvent.setup()
     renderWithProviders(
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button>More actions</Button>
-        </DropdownMenuTrigger>
+        <DropdownMenuTrigger render={<Button />}>More actions</DropdownMenuTrigger>
         <DropdownMenuContent>
           <DropdownMenuItem
             onSelect={(event) => {
@@ -125,9 +121,7 @@ describe('DropdownMenu (Base UI, the Radix API kept)', () => {
       const [theme, setTheme] = useState('light')
       return (
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button>Theme: {theme}</Button>
-          </DropdownMenuTrigger>
+          <DropdownMenuTrigger render={<Button />}>Theme: {theme}</DropdownMenuTrigger>
           <DropdownMenuContent>
             <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
               <DropdownMenuRadioItem value="light">Light</DropdownMenuRadioItem>
@@ -147,17 +141,13 @@ describe('DropdownMenu (Base UI, the Radix API kept)', () => {
     expect(screen.getByRole('button', { name: 'Theme: dark' })).toBeInTheDocument()
   })
 
-  it('an item with asChild is the link it wraps', async () => {
+  it('an item with `render` is the link it draws on', async () => {
     const user = userEvent.setup()
     renderWithProviders(
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button>More actions</Button>
-        </DropdownMenuTrigger>
+        <DropdownMenuTrigger render={<Button />}>More actions</DropdownMenuTrigger>
         <DropdownMenuContent>
-          <DropdownMenuItem asChild>
-            <a href="#paper">Open the paper</a>
-          </DropdownMenuItem>
+          <DropdownMenuItem render={<a href="#paper" />}>Open the paper</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>,
     )
@@ -311,9 +301,7 @@ describe('DropdownMenu: where focus goes as it closes', () => {
     }, [moved])
     const menu = shown ? (
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button>Actions for the paper</Button>
-        </DropdownMenuTrigger>
+        <DropdownMenuTrigger render={<Button />}>Actions for the paper</DropdownMenuTrigger>
         <DropdownMenuContent>
           <DropdownMenuItem
             onSelect={() => {

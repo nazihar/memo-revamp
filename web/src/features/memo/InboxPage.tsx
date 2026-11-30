@@ -64,11 +64,9 @@ export function InboxPage({ search }: { search: InboxSearch }) {
         title={<span id="inbox-title">{intl.formatMessage(mm.inboxTitle)}</span>}
         description={intl.formatMessage(mm.inboxLead)}
         actions={
-          <Button asChild>
-            <Link to="/memos/new">
-              <FilePlus2 aria-hidden="true" />
-              {intl.formatMessage(mm.newMemo)}
-            </Link>
+          <Button render={<Link to="/memos/new" />}>
+            <FilePlus2 aria-hidden="true" />
+            {intl.formatMessage(mm.newMemo)}
           </Button>
         }
       />

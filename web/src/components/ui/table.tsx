@@ -36,7 +36,9 @@ export function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
     <tr
       data-slot="table-row"
       className={cn(
-        'border-b border-border/70 transition-colors hover:bg-hover aria-selected:bg-active data-[state=selected]:bg-active',
+        // A selected row is a lighter --hover tint, not --active: muted text on --active is 4.3:1 (WCAG 1.4.3 wants
+        // 4.5); on --hover at 60 % it is 4.8:1 in light and 6.9:1 in dark (redesign E02 T7).
+        'border-b border-border/70 transition-colors hover:bg-hover aria-selected:bg-hover/60 data-[state=selected]:bg-hover/60',
         className,
       )}
       {...props}
@@ -62,6 +64,18 @@ export function TableCell({ className, ...props }: React.ComponentProps<'td'>) {
     <td
       data-slot="table-cell"
       className={cn('px-3 py-2 align-middle [&:has([role=checkbox])]:pe-0', className)}
+      {...props}
+    />
+  )
+}
+
+/** A cell that names its row (`<th scope="row">`), with a plain cell's look. */
+export function TableRowHead({ className, ...props }: React.ComponentProps<'th'>) {
+  return (
+    <th
+      data-slot="table-row-head"
+      scope="row"
+      className={cn('px-3 py-2 text-start align-middle font-medium', className)}
       {...props}
     />
   )

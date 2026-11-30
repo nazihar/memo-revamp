@@ -2,7 +2,7 @@ import { useIntl } from 'react-intl'
 import type { MyRsvpResponse } from '@/api/generated/types.gen'
 import { useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
-import { NoteField, RadioField } from '@/features/meetings/declarations/fields'
+import { NoteField } from '@/features/meetings/declarations/fields'
 import { atMost } from '@/features/meetings/declarations/validators'
 import { rm, rmv } from './messages'
 
@@ -44,11 +44,11 @@ export function ApologiesDialog({
     >
       {alternate ? (
         <form.AppField name="alternate">
-          {() => (
-            <RadioField
-              ariaLabel={intl.formatMessage(rmv.yourAlternate, { name: alternate.name })}
-              name="alternate"
-              listClassName="flex-col flex-nowrap gap-2"
+          {(field) => (
+            <field.RadioField
+              size="room"
+              aria-label={intl.formatMessage(rmv.yourAlternate, { name: alternate.name })}
+              listClassName="gap-2"
               itemClassName="gap-3 rounded-md p-1"
               options={[
                 { value: 'yes', label: intl.formatMessage(rmv.alternateChoice, { name: alternate.name }) },

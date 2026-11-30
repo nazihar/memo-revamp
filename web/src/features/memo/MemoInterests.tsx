@@ -6,7 +6,7 @@ import type { MemoView } from '@/api/generated/types.gen'
 import { isProblem, type Problem } from '@/api/http'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Textarea } from '@/components/ui/form-controls'
+import { Textarea } from '@/components/ui/textarea'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { mm, mmv } from './memo-messages'
 

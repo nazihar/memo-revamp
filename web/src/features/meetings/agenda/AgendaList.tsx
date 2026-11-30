@@ -1,5 +1,5 @@
 import { Coffee, Lock, Plus, TriangleAlert } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import { useSelector } from '@tanstack/react-form'
 import {
@@ -15,8 +15,6 @@ import { Button } from '@/components/ui/button'
 import { AlertDialog } from '@/components/ui/dialog'
 import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
 import { required, useAppForm, type Refusal } from '@/components/ui/form'
-import { Label } from '@/components/ui/label'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { om } from '@/features/meetings/declarations/officer-messages'
 import { quorumWords } from '@/features/meetings/declarations/officers'
 import { CheckField } from './CheckField'
@@ -461,7 +459,6 @@ function MoveToSectionDialog({
   const at = locate(draft, item.id)
   const others = draft.sections.filter((s) => s.id !== at?.section.id)
   const form = useAppForm({ defaultValues: { sectionId: others[0]?.id ?? '', where: 'end' } })
-  const whereId = useId()
   return (
     <FormDialog
       form={form}
@@ -496,25 +493,13 @@ function MoveToSectionDialog({
       </form.AppField>
       <form.AppField name="where">
         {(field) => (
-          <div className="flex flex-col gap-2">
-            <p id={whereId} className="text-sm font-medium">
-              {intl.formatMessage(ap.where)}
-            </p>
-            <RadioGroup
-              aria-labelledby={whereId}
-              value={field.state.value}
-              onValueChange={(next) => {
-                field.handleChange(String(next) === 'start' ? 'start' : 'end')
-              }}
-            >
-              {(['end', 'start'] as const).map((w) => (
-                <Label key={w} className="font-normal">
-                  <RadioGroupItem value={w} />
-                  {intl.formatMessage(w === 'end' ? ap.atEnd : ap.atStart)}
-                </Label>
-              ))}
-            </RadioGroup>
-          </div>
+          <field.RadioField
+            label={intl.formatMessage(ap.where)}
+            options={(['end', 'start'] as const).map((w) => ({
+              value: w,
+              label: intl.formatMessage(w === 'end' ? ap.atEnd : ap.atStart),
+            }))}
+          />
         )}
       </form.AppField>
     </FormDialog>
@@ -880,8 +865,6 @@ function AddItemDialog({
     },
   })
   const kind = useSelector(form.store, (s) => s.values.kind)
-  const kindId = useId()
-  const purposeId = useId()
   const kinds: AddKind[] = parent ? ['ITEM'] : ['ITEM', 'BREAK', 'STANDING']
   const used = new Set(
     draft.sections.flatMap((s) => s.items.flatMap((i) => [i, ...i.subItems])).map((i) => i.standingKind),
@@ -940,26 +923,10 @@ function AddItemDialog({
       {kinds.length > 1 ? (
         <form.AppField name="kind">
           {(field) => (
-            <div className="flex flex-col gap-2">
-              <p id={kindId} className="text-sm font-medium">
-                {intl.formatMessage(ap.whatToAdd)}
-              </p>
-              <RadioGroup
-                aria-labelledby={kindId}
-                value={field.state.value}
-                onValueChange={(next) => {
-                  const k = kinds.find((x) => x === next)
-                  if (k) field.handleChange(k)
-                }}
-              >
-                {kinds.map((k) => (
-                  <Label key={k} className="font-normal">
-                    <RadioGroupItem value={k} />
-                    {intl.formatMessage(ap[`kind${k}`])}
-                  </Label>
-                ))}
-              </RadioGroup>
-            </div>
+            <field.RadioField
+              label={intl.formatMessage(ap.whatToAdd)}
+              options={kinds.map((k) => ({ value: k, label: intl.formatMessage(ap[`kind${k}`]) }))}
+            />
           )}
         </form.AppField>
       ) : null}
@@ -1015,28 +982,13 @@ function AddItemDialog({
         // Three fixed choices that stay in view: radios (redesign E02 T3, design §5).
         <form.AppField name="purpose">
           {(field) => (
-            <div className="flex flex-col gap-2">
-              <p id={purposeId} className="text-sm font-medium">
-                {intl.formatMessage(ap.purpose)}
-              </p>
-              <RadioGroup
-                aria-labelledby={purposeId}
-                aria-required
-                value={field.state.value}
-                onValueChange={(next) => {
-                  const x = PURPOSES.find((y) => y === next)
-                  if (x) field.handleChange(x)
-                }}
-                className="flex flex-wrap gap-x-6 gap-y-3"
-              >
-                {PURPOSES.map((x) => (
-                  <Label key={x} className="font-normal">
-                    <RadioGroupItem value={x} />
-                    {intl.formatMessage(purposeLabels[x])}
-                  </Label>
-                ))}
-              </RadioGroup>
-            </div>
+            <field.RadioField
+              label={intl.formatMessage(ap.purpose)}
+              required
+              inline
+              listClassName="gap-x-6 gap-y-3"
+              options={PURPOSES.map((x) => ({ value: x, label: intl.formatMessage(purposeLabels[x]) }))}
+            />
           )}
         </form.AppField>
       ) : null}

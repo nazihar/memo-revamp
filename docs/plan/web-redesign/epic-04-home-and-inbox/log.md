@@ -1,6 +1,7 @@
 # E04 Home and the Inbox — log
 
 ## 2026-11-30 — Plan
+
 - **State of the dependencies:**
   - E03 is built up to T8 (#284–#290); its close, T9, runs in parallel.
   - E05 (memo pages) is being planned at the same time in another worktree.
@@ -42,7 +43,8 @@
   - the Dashboard's own changes (E06);
   - remembering the Inbox's tab, sort and filters (IMPROVEMENTS 24, an idea).
 
-## 2026-11-30 — T1 (Watching and Team: status and totals)
+## 2026-11-30 — T1 (Watching and Team: status and totals), #292
+
 - **Watching** (`MemoWatches`, `MemoWatchStore`): `WatchingItem.status` (`MemoStatus`, required) from the list's own join on `memo`; `WatchingPage.total` on the first page only (no cursor), counted by `MemoWatchStore.watching` over the rows' own join and read rule, so a memo the person may no longer read leaves the rows and the total.
 - **Team** (`MemoTeam`, `WorkflowTeamQueries.countOpenOf`, `TaskQueryStore.countOpen`): `TeamPage.total` and `.overdue` on the first page only. One statement, `count(*)` and `count(*) filter (where due_at < now)`, under the rows' filters (the seated people after `unit` and `person`, `due_at < now` for `status=overdue`), so `overdue` equals `total` for `overdue`. A unit outside the scope is still a 403 before anything is counted. `OpenTaskCount` is the workflow module's new public type.
 - **Contract:** the three fields and the team operation's summary; the client regenerated. `WatchingItem.status` is required, so the two Watching fixtures (`inbox.test.tsx`, `e2e/visual/inbox.spec.ts`) gained a status; nothing on screen reads it until T7.
@@ -55,3 +57,22 @@
     - Watching's count, the statement as jOOQ renders it: `memo_watch_user_idx` (index only, 5,500 rows), `memo` by its key per row, the read rule's `EXISTS` as one hashed subplan over `memo_participant_active_idx` (5,000 rows); 23.7 ms, 21,597 buffers hit. A hand-written form of the same count (the `EXISTS` without the read rule's `OR`) let the planner turn it into a semi-join, misjudge the reader's rows as 1 and nest the loops the wrong way (4.4 s); the real statement is not planned that way, and the test now explains the rendered one.
     - Team's count: `workflow_task_open_idx` with the 500 ids as `= ANY`, 9,700 rows; 3.1 ms, 255 buffers hit.
   - `SearchAndTeamLoadSimulation`: approvers read `GET /inbox/watching` each round (p95 budget 150 ms) and the team view checks `total`; run by hand at T14.
+
+## 2026-11-30 — T5 (the Inbox frame), #295
+
+- **The page moved** from `features/memo/InboxPage.tsx` to `features/inbox/InboxPage.tsx`; the route passes it the search and the fragment. The header ("Inbox", the lead, New memo) is as before; its strings moved from `memo.inbox.*` (core) to `inbox.*` (the `inbox` part), which takes the Arabic core from 14.8 to 14.7 KiB. No new prefix was needed in `catalogue-parts.json`: every new id starts with `inbox`.
+- **The tabs:** `Tabs` with `look="segmented"`, `"pills"` on phones (`usePhone`), `activateOnFocus={false}`, in the board's order. `tabs.tsx` maps each tab to its label, its audience (everyone; people with actions or who open it by its address; people with a team view) and its content, a lazy chunk. Each tab gets `TabProps` (`search`, `hash`, `go`).
+  - **Count slots:** `InboxPage`'s `counts` map. A count is part of the tab's name ("My actions, 5", `inbox.tab.count`) with the number in a chip hidden from screen readers, and shows only above 0. My actions' is the same figure as before (to do plus to verify); My tasks' is T11's one line.
+  - **Interim entries,** each replaced by its task: My tasks is the old list moved as it was to `TaskList.tsx` (T6 deletes it), still on `GET /inbox/tasks`, newest first when `sort` is absent; Watching is `WatchingList` (T7); Team is `TeamTab.tsx`, an adapter around `TeamList` (T8 builds the table there); My actions is `ActionsTab.tsx`, an adapter around `MyActions` (T9 restyles `MyActions`).
+- **The address** (`inbox-params.ts`): every parameter of design §4.1, parsed per tab (another tab's are dropped): `tab`; My tasks' `sort` (`due`, `newest`, `oldest`; the old `assigned` reads as `newest`), `type` (ids, comma-separated, at most 10, no repeats), `due`, `task`; Sent's `status` (`RETURNED`, `IN_REVIEW`); Team's `status`, `unit`, `person`; My actions' `list`. Ids keep the `/^[\w-]{1,64}$/` rule. The words: `wordsOf(hash)` and `wordsHash(q)` for `#q=` (at most 200 characters); a `q` in the query string is dropped. Helpers for the tabs: `inboxSearch(tab, params)`, `tabOf`, `typesOf`, `typeParam`, `sentStatusOf`, `teamStatusOf`, `DEFAULT_TASK_SORT` (`due`, for T6).
+- **Drafts, Sent and Closed** (`BoxTab.tsx`) on `DataTable` with `useShowMore` (50 rows, 25 on phones): Memo (the subject link; "{ref} · Round {n}"), Status, With (Sent only: the holders, or "With the {committee}"), Updated ("16 Nov, 14:20"). On phones a card: the subject, the status badge, then the reference, the holders and the relative time. No selection. The empties in the board's words, with New memo for Drafts and Sent. Sent's status filter stays T11's. `when.ts` holds the two time formats (short and relative), for the tab tasks too.
+- **Preferences:** `PREFERENCE_KEYS.readingPane` (`memo.readingPane`) and `.nextTask` (`memo.nextTask`). The three allowed-key lists (`AppShell.test.tsx`, `search.test.tsx`, `e2e/smoke/security.spec.ts`) name the five keys. The Semgrep rule `memo-web-storage-only-preferences` lists no keys: it only requires writes through `lib/preferences.ts`, so it needed no change.
+- **Tests moved:** `memo.test.tsx`'s inbox test is in `inbox.test.tsx`. Tests outside the task's files that read the old page: `actions.test.tsx` (the tab is named "My actions, 5", was "My actions (5)") and `memo-committees.test.tsx` (Sent's With column says "With the {committee}"), one assertion each.
+- **Bundle** (production build, gzip level 9, `dist/index.html`'s scripts and modulepreloads with `theme-init.js`; master built the same way at 3a649720 in a scratch worktree): first route **191.4 KB**, master **190.9 KB**; budget 250. The difference is the bundler splitting Base UI's `visuallyHidden` into its own preloaded chunk; the Inbox and its tabs are lazy chunks of the route.
+- **Checks:**
+  - Lint (no warnings), typecheck, `pnpm i18n`: clean.
+  - Vitest: `inbox.test.tsx` 23 (new: the frame's tabs, order, audiences, counts in names, pills on phones, the Dashboard's two links, Team by its address without a team view; Sent's table, columns, Show more by cursor with 50 rows; phone cards with 25; the empties; the address parser, the types, the fragment, the preference keys). `actions`, `memo`, `shell`, `search`, `dashboard` and `app` suites pass; under load from other worktrees seven route tests timed out on their first render and passed when rerun.
+  - Semgrep: `memo-web-storage-only-preferences` unchanged; no Web Storage write was added outside `lib/preferences.ts`.
+  - E2E against the e2e build on port 4295 and the local stack (core plus ClamAV for the upload), one worker: the new `inbox.spec.ts` 3/3 (tabs at 1280 and 390 px, Sent's table and cards, the reload, light, dark and Arabic, axe and the CSP fixture on each step); `security`, `shell`, `search` (the attachment test skipped without the documents stack), `committee-actions` and `inbox-team`'s bulk test pass. `inbox-team`'s Team test fails on this stack because the demo head of credit has no team view in its long-lived data (a known failure on `master`); CI's fresh stack runs it.
+  - Visual: `e2e/visual/inbox.spec.ts` and `memo.spec.ts`'s inbox shots change on purpose (segmented tabs, the box tables); T14 re-renders them.
+- **For T6–T14:** each tab changes its own entry in `tabs.tsx` and reads `TabProps`; My tasks' count goes in `InboxPage`'s `counts` (T11). T6 replaces `TaskList.tsx` and makes `DEFAULT_TASK_SORT` the order when `sort` is absent; T7 replaces `WatchingList`; T8 builds the table in `TeamTab.tsx` with `person` from the address; T11 adds Sent's All / Returned / In review to `BoxTab.tsx` from `sentStatusOf`. When T4's `BulkBar` moves to `components/page`, `TaskList.tsx`'s import follows it until T6 removes the file.

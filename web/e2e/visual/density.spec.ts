@@ -63,14 +63,15 @@ test.describe('phone', () => {
       await overlays.getByRole('button', { name: open, exact: true, includeHidden: true }).click()
       const sheet = page.getByRole('dialog', { name: title })
       await expect(sheet).toBeVisible()
-      expect(await smallTargets(page, 44)).toEqual([])
+      // Polled: a sheet still sliding up has fractional offsets, so a 44 px button can read 43.99.
+      await expect.poll(() => smallTargets(page, 44)).toEqual([])
       await page.keyboard.press('Escape')
       await expect(sheet).toBeHidden()
     }
     await overlays.getByRole('button', { name: 'Actions for Managing Director', includeHidden: true }).click()
     const actions = page.getByRole('dialog', { name: 'Actions for Managing Director' })
     await expect(actions).toBeVisible()
-    expect(await smallTargets(page, 44)).toEqual([])
+    await expect.poll(() => smallTargets(page, 44)).toEqual([])
   })
 
   test('inputs are 40 px with 16 px text', async ({ app, page }) => {

@@ -61,15 +61,13 @@ the gallery's Primitives, Kit, Overlays and Choosing sections open every surface
 | The frame                              | `sidebar`, `sidebar-tooltip`                                             | The shell's (E03 T1); see Frame below                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Other                                  | `popover`, `calendar`                                                    | The parts the pickers are built from                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
+**`AlertDialog` without Cancel:** `cancelLabel` is optional. Without it the dialog is a notice with one way forward:
+the action alone, with the focus, on desktop and in the phone sheet; the page decides in `onOpenChange` whether Escape
+closes it ("You were signed out" does not; see Frame).
+
 ## Page parts (`page/`)
 
-- **Frame:** routes render inside `AppShell` (redesign E03): the sidebar (`ui/sidebar`, shadcn's, adapted: 240 px, 56 px
-  collapsed and remembered in `memo.sidebar`, a drawer below 860 px, the `shell:` breakpoint), the 48 px top bar whose
-  parts (`search`, `menus`, `notifications`, `account`) come from `routes/_shell.tsx`, and `main` with a `notices` slot.
-  Add a screen to the menu in `src/app/navigation.ts` (`enabled: true` when its epic ships). Give its route a name with
-  `staticData: { crumb: messages.x }`: it titles the tab ("{page} · Memo & Meetings"); there are no breadcrumbs. A
-  deeper page without a way back of its own declares `staticData.back: { to, label }` and the shell shows "Back to
-  {label}" above it; a page that draws its own uses `page/BackLink`.
+- **Frame:** routes render inside `AppShell`; see Frame below.
 - **Page header:** `PageHeader` (one h1, description, actions).
 - **Lists:** `DataTable` with `DataTableColumn<T>` columns, server-side sorting, optional selection (`rowLabel`) and the
   `state` prop for loading and errors. A cursor list adds **Show more** through `useShowMore(options, page)`, 50 rows a
@@ -87,6 +85,62 @@ the gallery's Primitives, Kit, Overlays and Choosing sections open every surface
   be seen), `NotFoundState`, `NoAccessState`. For a failed read, `pageStateFor(query.error, { onRetry, missing })`
   picks the state from the status and carries the reference. An unknown address and an Administration page the viewer
   may not see get their state from the root and the shell (`app/page-access.ts`); pages need not check.
+
+## Frame (redesign E03)
+
+Every page of the organisation app renders inside `components/shell/AppShell`, which `routes/_shell.tsx` fills; the
+operator console has its own frame (`features/platform/PlatformFrame`, below). Logical properties throughout, so it
+mirrors in Arabic. The decisions are in `docs/plan/web-redesign/epic-03-shell-and-states/` (design and log).
+
+- **Sidebar** (`ui/sidebar`, shadcn's, adapted; `shell/AppSidebar`): 240 px, or 56 px with icons only after "Toggle
+  navigation" (`aria-expanded`; the choice kept in `memo.sidebar` through `lib/preferences.ts`), the names kept for
+  screen readers and as tooltips. Below 860 px (the `shell:` / `max-shell:` breakpoint, `SHELL_DRAWER_QUERY`) it is a
+  drawer from the start side behind "Open navigation"; there is then no `navigation` landmark until it opens. The
+  header is the organisation's logo or initial and name (`app/branding.ts`). The entries come from
+  `navigationGroups(viewer)` in `app/navigation.ts`: Administration shows one entry per section, its first page the
+  viewer may open; exactly one entry is current (`currentEntry`, the longest match), with `aria-current="page"`. A new
+  screen gets its entry there (`enabled: true` when its epic ships; `audience` for who may open it, `menuAudience`
+  when the menu shows fewer people). `AppShell`'s `badges` (by entry id) puts a count inside an entry's link, so it is
+  part of the link's name: give it words for screen readers, not a bare number.
+- **Top bar** (48 px, sticky, no breadcrumbs), its slots set by `routes/_shell.tsx`:
+  - `search`: `features/search/SearchButton` ("Search memos… ⌘K", Ctrl K off Apple; 280 px, the bar's width from 640
+    to 859 px, a search icon linking to the Search page on phones). ⌘K, Ctrl K and "/" open `SearchPalette` (a lazy
+    chunk: the kit's `Dialog` with Base UI Autocomplete), except while typing in a field or under a modal.
+  - `menus`: language and theme, for anonymous visitors only (the status page, the gallery).
+  - `notifications`: `features/notifications/NotificationBell`, a dot while anything is unread and the count in its
+    name ("Notifications, 4 unread"; polled every 60 s). On desktop it opens `BellPanel` (lazy): the five latest, Mark
+    all as read, See all notifications, Notification settings. On phones it is a link to the Notifications page.
+  - `account`: `features/auth/AccountMenu`, the initials (with the name and email from 1024 px), and a menu of My
+    security, My committees, My meetings, Notification settings, Language (a submenu), Theme and Sign out; "Sign in"
+    for anonymous visitors.
+- **`main`:** 20 px top, 32 bottom, 24 px sides (16 on phones); first the `notices` slot, then the route's back link,
+  then the page.
+- **The page's name and way back:** `staticData: { crumb: messages.x }` titles the tab ("{page} · Memo & Meetings",
+  with the organisation's terms). A page deeper than its menu entry declares `staticData: { back: { to, label } }` and
+  the shell shows "Back to {label}" above it; a page that needs its own (a label from data, a choice by role) draws
+  `page/BackLink`. Each page has exactly one.
+- **Page states from the frame:** an unknown address gets `NotFoundState` inside the frame (the root route's
+  `notFoundComponent`; on the console, its own). An Administration page whose entry the viewer may not see gets
+  `NoAccessState` from `shell/PageAccessGate` (`app/page-access.ts`), and the page, with its requests, is not
+  rendered. Pages under Work keep their own refusals (`pageStateFor`). The server checks every call regardless.
+- **Signed out** (`shell/SignedOutDialog`, `shell/signed-out.ts`): when the API answers 401
+  `urn:memo:problem:session-ended` (the browser still sent a session cookie, no session stood behind it), `main.tsx`
+  raises one flag however many requests fail, and the frame shows "You were signed out" once: an `AlertDialog` without
+  Cancel over an opaque cover, which Escape does not close. "Sign in again" clears the query cache and goes to
+  `/login?next={path and search}` (`next` only when it starts with one "/") or `/platform/login`. Any other 401 goes
+  straight to sign-in. Mounted in `routes/_shell.tsx` and `PlatformFrame`.
+- **Offline** (`shell/OfflineBar`, `api/connection.ts`): "You are offline." in the `notices` slot (and in
+  `PlatformFrame`), a `role="status"` that appears with its text, while the browser is offline or a request got no
+  answer (`api/http.ts` reports it). While it shows and the tab is visible it asks `GET /api/v1/health` every 15 s;
+  that answer or the browser's `online` hides it, and only the reads that failed run again. Nothing on the page is
+  disabled.
+- **The operator console** (`features/platform/PlatformFrame`): a dark bar in both themes (its tokens below),
+  "Memo & Meetings · Platform administration", Organisations and Platform audit, the operator's name and email,
+  language, theme and Sign out; from 640 to 1023 px the links in a row under it, on phones a ⋯ sheet. Pages are full
+  width.
+- **Tests:** `components/shell/*.test.tsx` and `app/navigation.test.ts` for the parts; `e2e/smoke/shell.spec.ts` for
+  the frame in a browser (390, 800, 1280 and 1440 px in light, dark and Arabic, the keyboard order and 400 % zoom).
+  Unit tests choose the window with `media.narrow` and `media.phone` (`test/setup.ts`).
 
 ## How to write a form
 
@@ -183,14 +237,18 @@ function NewUnitDialog({ onClose }: { onClose: () => void }) {
 
 ## Tokens, fonts and density (ADR-0072)
 
-## Tokens, fonts and density (ADR-0072)
-
 - **Colours** only through the tokens in `styles/tokens.css` (the shadcn names plus `--hover`, `--chip`, `--text-1..3`,
   `--info-*`, `--series-*`), never a hex value in a component. `text-destructive` is the status red for text,
   `bg-destructive` the fill and `bg-destructive-hover` its hover (a darker red: 6.5:1 under white, where shadcn's
   `bg-destructive/90` was 4.3:1). A selected table row is `bg-hover/60` (muted text stays above 4.5:1). Status is always
   text + icon (`Badge`). A tenant colour replaces `--primary` only at 4.5:1
   with its text (`lib/contrast`, `BrandingApplier`).
+- **The operator bar's tokens** (`--bar-bg`, `--bar-fg`, `--bar-muted`, `--bar-line`, `--bar-hover`,
+  `--bar-ring`) are defined once on `:root`, the same in light and dark, and only the console's bar uses them. Inside
+  an element with the `.platform-bar` class the kit's `--foreground`, `--muted-foreground`, `--accent`, `--border`,
+  `--input` and `--ring` map to them (and `color-scheme` is dark), so ghost and outline buttons and menu triggers sit
+  on the bar unchanged. The scope ends at the element: a menu or sheet opened from the bar is portalled to `body` and
+  keeps the page's tokens. Use the class for nothing else, and check 4.5:1 on `--bar-bg` for anything new on it.
 - **Fonts:** Geist for Latin, Geist Mono (`font-mono`) for references, hashes and codes, IBM Plex Sans Arabic under
   `:lang(ar)`; all served from the app's origin.
 - **Sizes:** `Button` `default` 32 px, `sm` 28 (tables, footers, row menus), `lg` 36 (Approve/Return/Reject, dialogs),

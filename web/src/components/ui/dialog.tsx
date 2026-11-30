@@ -287,7 +287,9 @@ export function Dialog({
 
 /**
  * Confirmation for consequential actions. Cancel has the initial focus, so Enter never confirms a destructive action by
- * accident; on phones the action is still drawn first, above Cancel.
+ * accident; on phones the action is still drawn first, above Cancel. Without [cancelLabel] it is a notice with one way
+ * forward ("You were signed out", redesign E03 T6): the action alone, with the focus; the page decides whether Escape
+ * closes it (its onOpenChange).
  */
 export function AlertDialog({
   open,
@@ -304,26 +306,31 @@ export function AlertDialog({
   title: ReactNode
   description: ReactNode
   confirmLabel: ReactNode
-  cancelLabel: ReactNode
+  /** Leave it out for a notice with one way forward: the action alone, focused. */
+  cancelLabel?: ReactNode
   destructive?: boolean
   onConfirm: () => void
 }) {
   const phone = usePhoneSheets()
   const { finalFocus, change, attach } = useModal(open, onOpenChange)
+  // The initial focus: Cancel, or the action when there is no Cancel.
   const cancel = useRef<HTMLButtonElement>(null)
   const buttons = (
     <>
+      {cancelLabel === undefined ? null : (
+        <Button
+          ref={cancel}
+          variant="outline"
+          size="lg"
+          onClick={() => {
+            change(false)
+          }}
+        >
+          {cancelLabel}
+        </Button>
+      )}
       <Button
-        ref={cancel}
-        variant="outline"
-        size="lg"
-        onClick={() => {
-          change(false)
-        }}
-      >
-        {cancelLabel}
-      </Button>
-      <Button
+        {...(cancelLabel === undefined ? { ref: cancel } : {})}
         variant={destructive ? 'destructive' : 'default'}
         size="lg"
         onClick={() => {

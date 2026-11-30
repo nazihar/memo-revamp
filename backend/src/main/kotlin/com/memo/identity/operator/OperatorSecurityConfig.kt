@@ -6,6 +6,7 @@ import com.memo.common.context.ActorScope
 import com.memo.common.web.AuthenticatedOperator
 import com.memo.common.web.ProblemAccessDeniedHandler
 import com.memo.common.web.ProblemAuthenticationEntryPoint
+import com.memo.common.web.SessionCookieNames
 import com.memo.tenancy.PlatformHost
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
@@ -41,6 +42,7 @@ class OperatorSecurityConfig {
         jsonMapper: JsonMapper,
         contextRepository: SecurityContextRepository,
         csrfTokenRepository: CsrfTokenRepository,
+        sessionCookies: SessionCookieNames,
     ): SecurityFilterChain {
         http
             .securityMatcher("${PlatformHost.API_PREFIX}/**")
@@ -57,7 +59,8 @@ class OperatorSecurityConfig {
                 it.csrfTokenRepository(csrfTokenRepository)
             }.addFilterBefore(OperatorActorFilter(), AuthorizationFilter::class.java)
             .exceptionHandling {
-                it.authenticationEntryPoint(ProblemAuthenticationEntryPoint(jsonMapper))
+                // A dead `MEMO_OPERATOR` cookie gets `session-ended` (NOTES 9).
+                it.authenticationEntryPoint(ProblemAuthenticationEntryPoint(jsonMapper, sessionCookies.operator))
                 it.accessDeniedHandler(ProblemAccessDeniedHandler(jsonMapper))
             }.headers { headers ->
                 headers.contentSecurityPolicy { it.policyDirectives("default-src 'none'; frame-ancestors 'none'") }

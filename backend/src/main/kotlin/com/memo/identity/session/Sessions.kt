@@ -5,6 +5,7 @@ import com.github.kagkarlsson.scheduler.task.schedule.Schedules
 import com.memo.common.context.ActorContext
 import com.memo.common.jobs.Jobs
 import com.memo.common.tenant.TenantContext
+import com.memo.common.web.SessionCookieNames
 import com.memo.identity.operator.OperatorAuthentication
 import com.memo.identity.operator.OperatorSessionStore
 import com.memo.tenancy.PlatformHost
@@ -229,6 +230,10 @@ class SessionConfig {
         setSameSite(sameSite)
         setCookiePath("/")
     }
+
+    /** For the security chains' 401 (`common.web`), which tells a dead session cookie from none (NOTES 9). */
+    @Bean
+    fun sessionCookieNames(): SessionCookieNames = SessionCookieNames(tenant = COOKIE_NAME, operator = OPERATOR_COOKIE_NAME)
 
     @Bean
     fun memoSessionRepositoryCustomizer(): SessionRepositoryCustomizer<JdbcIndexedSessionRepository> =

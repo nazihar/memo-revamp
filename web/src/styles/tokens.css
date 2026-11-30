@@ -143,3 +143,31 @@
   --series-2: #d95926;
   --critical: #d03b3b;
 }
+
+/*
+ * The operator console's bar (Rules §10, redesign E03 T7): dark in both themes, so an operator never takes the console
+ * for an organisation. Defined once on :root and deliberately not under .dark. Contrast on --bar-bg: --bar-fg 16.97:1,
+ * --bar-muted 6.91:1; on --bar-hover, 13.62:1 and 5.55:1; the current page's 2 px underline (--bar-fg) and the focus
+ * outline (--bar-ring) 16.97:1 and 6.91:1 (3:1 for UI). --bar-line (1.52:1) only separates: the bar's edge and dividers.
+ */
+:root {
+  --bar-bg: #18181b;
+  --bar-fg: #fafafa;
+  --bar-muted: #a1a1aa;
+  --bar-line: rgb(255 255 255 / 0.14);
+  --bar-hover: rgb(255 255 255 / 0.08);
+  --bar-ring: #a1a1aa;
+}
+
+/* Inside the bar the kit's ghost and outline buttons (language, theme, Sign out) take the bar's colours. */
+.platform-bar {
+  color-scheme: dark;
+  --foreground: var(--bar-fg);
+  --muted-foreground: var(--bar-muted);
+  --accent: var(--bar-hover);
+  --accent-foreground: var(--bar-fg);
+  --card: transparent;
+  --input: var(--bar-line);
+  --border: var(--bar-line);
+  --ring: var(--bar-ring);
+}

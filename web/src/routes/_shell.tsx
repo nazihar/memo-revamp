@@ -4,6 +4,8 @@ import { lazy, Suspense } from 'react'
 import { listMyForumsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { AppShell } from '@/components/shell/AppShell'
 import { LocaleMenu } from '@/components/shell/LocaleMenu'
+import { OfflineBar } from '@/components/shell/OfflineBar'
+import { SignedOutDialog } from '@/components/shell/SignedOutDialog'
 import { ThemeMenu } from '@/components/shell/ThemeMenu'
 import { BrandingApplier } from '@/features/admin/BrandingApplier'
 import { AccountMenu } from '@/features/auth/AccountMenu'
@@ -42,6 +44,7 @@ function ShellLayout() {
         </>
       }
       account={<AccountMenu />}
+      notices={<OfflineBar />}
       notifications={<NotificationBell />}
       search={
         session.data?.state === 'AUTHENTICATED' ? (
@@ -52,6 +55,7 @@ function ShellLayout() {
       }
     >
       <BrandingApplier />
+      <SignedOutDialog />
       <CatalogueGate parts={partsForPath(pathname)}>
         <Outlet />
       </CatalogueGate>

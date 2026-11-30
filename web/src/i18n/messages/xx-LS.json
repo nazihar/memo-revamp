@@ -55768,6 +55768,46 @@
       "value": "All organisationsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "platform.bar.current": [
+    {
+      "type": 0,
+      "value": ", currentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.bar.menu": [
+    {
+      "type": 0,
+      "value": "Pages, language and themeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.bar.operator": [
+    {
+      "type": 0,
+      "value": "Operator · "
+    },
+    {
+      "type": 1,
+      "value": "email"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.bar.signOut": [
+    {
+      "type": 0,
+      "value": "Sign out, "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "platform.cancel": [
     {
       "type": 0,
@@ -56070,12 +56110,6 @@
     {
       "type": 0,
       "value": "The platform console is not available at this address.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "platform.product": [
-    {
-      "type": 0,
-      "value": "memoSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.signOut": [
@@ -58237,10 +58271,40 @@
       "value": "Main navigationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "shell.offline.text": [
+    {
+      "type": 0,
+      "value": "You can keep reading. Nothing you send is saved until the connection is back; this page checks again by itself.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "shell.offline.title": [
+    {
+      "type": 0,
+      "value": "You are offline.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "shell.openNavigation": [
     {
       "type": 0,
       "value": "Open navigationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "shell.signedOut.signIn": [
+    {
+      "type": 0,
+      "value": "Sign in againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "shell.signedOut.text": [
+    {
+      "type": 0,
+      "value": "Your session ended. Sign in again to carry on; you come back to this page.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "shell.signedOut.title": [
+    {
+      "type": 0,
+      "value": "You were signed outSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "shell.skipToContent": [

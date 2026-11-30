@@ -1,3 +1,4 @@
+import { reportNetworkFailure } from './connection'
 import { client } from './generated/client.gen'
 
 /**
@@ -5,6 +6,7 @@ import { client } from './generated/client.gen'
  * - CSRF: every mutating request carries `X-XSRF-TOKEN` with the `XSRF-TOKEN` cookie value; when the cookie is missing
  *   (first visit, or after sign-in or sign-out, which rotate it) it is fetched from `/api/v1/auth/csrf` first.
  * - Errors are RFC 9457 problems; SDK calls pass `throwOnError: true` and the problem body is the thrown value.
+ * - Connection: a request that gets no answer is reported to `api/connection` (the offline bar, redesign E03 T6).
  */
 export const CSRF_COOKIE = 'XSRF-TOKEN'
 export const CSRF_HEADER = 'X-XSRF-TOKEN'
@@ -19,6 +21,8 @@ export const PROBLEM = {
   validation: 'urn:memo:problem:validation',
   conflict: 'urn:memo:problem:conflict',
   tenantSuspended: 'urn:memo:problem:tenant-suspended',
+  /** 401: the session cookie came, but its session ended (timed out, signed out elsewhere); `reason` SESSION_ENDED. */
+  sessionEnded: 'urn:memo:problem:session-ended',
 } as const
 
 export interface Problem {
@@ -47,6 +51,20 @@ export function readCookie(name: string): string | undefined {
     ?.slice(name.length + 1)
 }
 
+function aborted(error: unknown): boolean {
+  return error instanceof DOMException && error.name === 'AbortError'
+}
+
+/** `fetch`, telling the connection state when the API gave no answer (a cancelled request says nothing). */
+async function send(input: Request | string, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(input, init)
+  } catch (error) {
+    if (!aborted(error)) reportNetworkFailure()
+    throw error
+  }
+}
+
 let pending: Promise<void> | undefined
 
 /** The operator console (ADR-0031) lives under `/platform` on its own host, with its own CSRF endpoint. */
@@ -62,7 +80,7 @@ function csrfPath(): string {
 export async function csrfToken(): Promise<string> {
   const existing = readCookie(CSRF_COOKIE)
   if (existing) return decodeURIComponent(existing)
-  pending ??= fetch(csrfPath(), { credentials: 'same-origin' })
+  pending ??= send(csrfPath(), { credentials: 'same-origin' })
     .then(() => undefined)
     .finally(() => {
       pending = undefined
@@ -78,15 +96,15 @@ export async function csrfToken(): Promise<string> {
  */
 export async function csrfFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const request = new Request(input, init)
-  if (!MUTATING.has(request.method.toUpperCase())) return fetch(request)
+  if (!MUTATING.has(request.method.toUpperCase())) return send(request)
   const retry = request.clone()
   const sent = await csrfToken()
   request.headers.set(CSRF_HEADER, sent)
-  const response = await fetch(request)
+  const response = await send(request)
   const current = readCookie(CSRF_COOKIE)
   if (response.status !== 403 || !current || decodeURIComponent(current) === sent) return response
   retry.headers.set(CSRF_HEADER, decodeURIComponent(current))
-  return fetch(retry)
+  return send(retry)
 }
 
 let configured = false

@@ -4,8 +4,9 @@ import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@ta
 import { createRouter, RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { getSessionQueryKey } from './api/generated/@tanstack/react-query.gen'
-import { configureHttp, csrfToken, isProblem, PROBLEM } from './api/http'
+import { getPlatformSessionQueryKey, getSessionQueryKey } from './api/generated/@tanstack/react-query.gen'
+import { configureHttp, csrfToken, isPlatformPath, isProblem } from './api/http'
+import { signalSessionEnded, unauthorizedAction } from './components/shell/signed-out'
 import { LocaleProvider } from './i18n/LocaleProvider'
 import { routeTree } from './routeTree.gen'
 import { ThemeProvider } from './theme/ThemeProvider'
@@ -13,14 +14,22 @@ import { ThemeProvider } from './theme/ThemeProvider'
 configureHttp()
 
 /**
- * A 401 outside the sign-in steps means the session ended (idle or absolute timeout, revoked elsewhere): drop the cached
- * session and go to sign-in, back to this page afterwards. Wrong credentials and step-up prompts are handled in place.
+ * A 401 `session-ended` (the session behind the cookie ended mid-task: idle or absolute timeout, signed out elsewhere)
+ * shows "You were signed out" once, over the page (redesign E03 T6, `SignedOutDialog`). Any other 401 drops the cached
+ * session and goes to sign-in, back to this page afterwards; on the operator console, to the console's sign-in. Wrong
+ * credentials and step-up prompts are handled in place.
  */
 function onApiError(error: unknown) {
-  if (!isProblem(error) || error.status !== 401) return
-  if (error.type === PROBLEM.stepUpRequired || error.type === PROBLEM.invalidCredentials) return
-  void queryClient.invalidateQueries({ queryKey: getSessionQueryKey() })
-  void router.navigate({ to: '/login', search: { next: window.location.pathname } })
+  const action = unauthorizedAction(error)
+  if (action === 'sessionEnded') {
+    signalSessionEnded()
+  } else if (action === 'signIn' && isPlatformPath()) {
+    void queryClient.invalidateQueries({ queryKey: getPlatformSessionQueryKey() })
+    void router.navigate({ to: '/platform/login' })
+  } else if (action === 'signIn') {
+    void queryClient.invalidateQueries({ queryKey: getSessionQueryKey() })
+    void router.navigate({ to: '/login', search: { next: window.location.pathname } })
+  }
 }
 
 const queryClient = new QueryClient({

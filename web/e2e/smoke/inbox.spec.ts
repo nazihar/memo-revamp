@@ -156,7 +156,7 @@ test.describe('Watching', () => {
     await expect(page.getByRole('tab', { name: 'Watching', selected: true })).toBeVisible()
     const table = page.getByRole('table', { name: 'Watching' })
     for (const column of ['Memo', 'Status', 'Why you watch it', 'Watching since']) {
-      await expect(table.getByRole('columnheader', { name: column })).toBeVisible()
+      await expect(table.getByRole('columnheader', { name: column, exact: true })).toBeVisible()
     }
     const rowOf = (subject: string) => table.getByRole('row').filter({ has: page.getByRole('link', { name: subject }) })
     for (const subject of [one, two]) {

@@ -16,6 +16,7 @@ import com.memo.jooq.keys.MEMO_ATTACHMENT__MEMO_ATTACHMENT_TENANT_ID_MEMO_ID_FKE
 import com.memo.jooq.keys.MEMO_COPY_DELIVERY__MEMO_COPY_DELIVERY_TENANT_ID_MEMO_ID_FKEY
 import com.memo.jooq.keys.MEMO_COPY__MEMO_COPY_TENANT_ID_MEMO_ID_FKEY
 import com.memo.jooq.keys.MEMO_INTEREST__MEMO_INTEREST_TENANT_ID_MEMO_ID_FKEY
+import com.memo.jooq.keys.MEMO_LAST_SEEN__MEMO_LAST_SEEN_TENANT_ID_MEMO_ID_FKEY
 import com.memo.jooq.keys.MEMO_LEGACY__MEMO_LEGACY_TENANT_ID_MEMO_ID_FKEY
 import com.memo.jooq.keys.MEMO_LINK__MEMO_LINK_TENANT_ID_MEMO_ID_FKEY
 import com.memo.jooq.keys.MEMO_LINK__MEMO_LINK_TENANT_ID_TARGET_MEMO_ID_FKEY
@@ -42,6 +43,7 @@ import com.memo.jooq.tables.MemoAttachment.MemoAttachmentPath
 import com.memo.jooq.tables.MemoCopy.MemoCopyPath
 import com.memo.jooq.tables.MemoCopyDelivery.MemoCopyDeliveryPath
 import com.memo.jooq.tables.MemoInterest.MemoInterestPath
+import com.memo.jooq.tables.MemoLastSeen.MemoLastSeenPath
 import com.memo.jooq.tables.MemoLegacy.MemoLegacyPath
 import com.memo.jooq.tables.MemoLink.MemoLinkPath
 import com.memo.jooq.tables.MemoNote.MemoNotePath
@@ -264,6 +266,11 @@ open class Memo(
      */
     val ORIGIN: TableField<MemoRecord, String?> = createField(DSL.name("origin"), SQLDataType.CLOB.nullable(false).defaultValue(DSL.field(DSL.raw("'NATIVE'::text"), SQLDataType.CLOB)), this, "")
 
+    /**
+     * The column <code>memo.memo.news_at</code>.
+     */
+    val NEWS_AT: TableField<MemoRecord, OffsetDateTime?> = createField(DSL.name("news_at"), SQLDataType.TIMESTAMPWITHTIMEZONE(6), this, "")
+
     private constructor(alias: Name, aliased: Table<MemoRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<MemoRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<MemoRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)
@@ -393,6 +400,22 @@ open class Memo(
 
     val memoInterest: MemoInterestPath
         get(): MemoInterestPath = memoInterest()
+
+    private lateinit var _memoLastSeen: MemoLastSeenPath
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>memo.memo_last_seen</code> table
+     */
+    fun memoLastSeen(): MemoLastSeenPath {
+        if (!this::_memoLastSeen.isInitialized)
+            _memoLastSeen = MemoLastSeenPath(this, null, MEMO_LAST_SEEN__MEMO_LAST_SEEN_TENANT_ID_MEMO_ID_FKEY.inverseKey)
+
+        return _memoLastSeen;
+    }
+
+    val memoLastSeen: MemoLastSeenPath
+        get(): MemoLastSeenPath = memoLastSeen()
 
     private lateinit var _memoLegacy: MemoLegacyPath
 

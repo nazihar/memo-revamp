@@ -42,7 +42,7 @@
   - the Dashboard's own changes (E06);
   - remembering the Inbox's tab, sort and filters (IMPROVEMENTS 24, an idea).
 
-## 2026-11-30 — T5 (the Inbox frame)
+## 2026-11-30 — T5 (the Inbox frame), #295
 - **The page moved** from `features/memo/InboxPage.tsx` to `features/inbox/InboxPage.tsx`; the route passes it the search and the fragment. The header ("Inbox", the lead, New memo) is as before; its strings moved from `memo.inbox.*` (core) to `inbox.*` (the `inbox` part), which takes the Arabic core from 14.8 to 14.7 KiB. No new prefix was needed in `catalogue-parts.json`: every new id starts with `inbox`.
 - **The tabs:** `Tabs` with `look="segmented"`, `"pills"` on phones (`usePhone`), `activateOnFocus={false}`, in the board's order. `tabs.tsx` maps each tab to its label, its audience (everyone; people with actions or who open it by its address; people with a team view) and its content, a lazy chunk. Each tab gets `TabProps` (`search`, `hash`, `go`).
   - **Count slots:** `InboxPage`'s `counts` map. A count is part of the tab's name ("My actions, 5", `inbox.tab.count`) with the number in a chip hidden from screen readers, and shows only above 0. My actions' is the same figure as before (to do plus to verify); My tasks' is T11's one line.

@@ -33598,7 +33598,7 @@
             },
             {
               "type": 0,
-              "value": " unfollowed"
+              "value": " no longer watched"
             }
           ]
         },
@@ -33609,7 +33609,7 @@
             },
             {
               "type": 0,
-              "value": " unfollowed"
+              "value": " no longer watched"
             }
           ]
         }
@@ -33764,12 +33764,6 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.bulk.unwatch": [
-    {
-      "type": 0,
-      "value": "UnfollowSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.bulk.watch": [
@@ -34237,10 +34231,52 @@
       "value": "InboxSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "inbox.watching.col.memo": [
+    {
+      "type": 0,
+      "value": "MemoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.watching.col.reason": [
+    {
+      "type": 0,
+      "value": "Why you watch itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.watching.col.since": [
+    {
+      "type": 0,
+      "value": "Watching sinceSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.watching.col.status": [
+    {
+      "type": 0,
+      "value": "StatusSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "inbox.watching.empty": [
     {
       "type": 0,
-      "value": "You follow no memos. Open a memo and choose Follow to get its news here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "You watch no memos.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.watching.empty.text": [
+    {
+      "type": 0,
+      "value": "Open a memo and choose Watch to get its news here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.watching.note": [
+    {
+      "type": 0,
+      "value": "Newest first · news from these memos reaches you in NotificationsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.watching.noun": [
+    {
+      "type": 0,
+      "value": "watched memosSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.watching.reason.acted": [
@@ -34258,7 +34294,7 @@
   "inbox.watching.reason.manual": [
     {
       "type": 0,
-      "value": "You follow thisSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "You watch itSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.watching.reason.mentioned": [
@@ -34270,15 +34306,27 @@
   "inbox.watching.since": [
     {
       "type": 0,
-      "value": "Following since "
+      "value": "since "
     },
     {
       "type": 1,
-      "value": "time"
+      "value": "date"
     },
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.watching.stop": [
+    {
+      "type": 0,
+      "value": "Stop watchingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.watching.stopped": [
+    {
+      "type": 0,
+      "value": "You no longer watch this memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "invitation.accept": [

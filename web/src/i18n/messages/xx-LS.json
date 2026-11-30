@@ -46039,6 +46039,186 @@
       "value": "You did not confirm it is you, so nothing was sent.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.document.compare": [
+    {
+      "type": 0,
+      "value": "Compare versionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.done": [
+    {
+      "type": 0,
+      "value": "DoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.download": [
+    {
+      "type": 0,
+      "value": "DownloadSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.failedHint": [
+    {
+      "type": 0,
+      "value": "Your document is safe. Try again, or download it and upload a new version from the memo page.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.line.editing": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " · version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " · your changes become version "
+    },
+    {
+      "type": 1,
+      "value": "next"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.line.reading": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " · version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.noVersions": [
+    {
+      "type": 0,
+      "value": "No versions found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.note": [
+    {
+      "type": 0,
+      "value": "Changes save on their own. Closing saves them as version "
+    },
+    {
+      "type": 1,
+      "value": "next"
+    },
+    {
+      "type": 0,
+      "value": ". The memo cannot be submitted while the document is open here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.olderNone": [
+    {
+      "type": 0,
+      "value": "This version cannot be shown here. Download it to open it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.olderPending": [
+    {
+      "type": 0,
+      "value": "This version is still being prepared for reading. Try again in a moment, or download it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.option": [
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.option.current": [
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " (current)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.pending": [
+    {
+      "type": 0,
+      "value": "Saving…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.phoneReadOnly": [
+    {
+      "type": 0,
+      "value": "Editing the document needs a computer.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.saved": [
+    {
+      "type": 0,
+      "value": "All changes savedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.searchVersions": [
+    {
+      "type": 0,
+      "value": "Search versionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.tryAgain": [
+    {
+      "type": 0,
+      "value": "Try againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.version": [
+    {
+      "type": 0,
+      "value": "VersionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.editDetails": [
     {
       "type": 0,
@@ -59637,6 +59817,12 @@
     {
       "type": 0,
       "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "stepUp.checking": [
+    {
+      "type": 0,
+      "value": "Checking…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "stepUp.code": [

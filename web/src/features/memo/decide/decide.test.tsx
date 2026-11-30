@@ -268,7 +268,7 @@ describe('decision dialogs', () => {
     expect(sent[1]?.body).toEqual({})
   }, 20_000)
 
-  it('says so when the step-up is cancelled, and sends nothing more', async () => {
+  it('says so when the step-up is cancelled, keeps what was typed, and sends nothing more', async () => {
     const user = userEvent.setup()
     const sent: Sent[] = []
     server.use(
@@ -278,11 +278,16 @@ describe('decision dialogs', () => {
     )
     const { onDone } = open('approve')
     const dialog = await screen.findByRole('dialog', { name: /^Approve / })
+    await user.type(await within(dialog).findByRole('textbox', { name: 'Remark (optional)' }), 'Agreed with the cover')
     await user.click(within(dialog).getByRole('button', { name: 'Approve' }))
     const stepUp = await screen.findByRole('dialog', { name: 'Confirm it is you' })
     await user.click(within(stepUp).getByRole('button', { name: 'Cancel' }))
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
       'You did not confirm it is you, so nothing was sent.',
+    )
+    // Cancel returns to the dialog that asked, with what was typed (redesign E05 T9).
+    expect(within(dialog).getByRole('textbox', { name: 'Remark (optional)' })).toHaveTextContent(
+      'Agreed with the cover',
     )
     expect(sent).toHaveLength(1)
     expect(onDone).not.toHaveBeenCalled()

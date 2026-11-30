@@ -1,7 +1,7 @@
 // From the shadcn CLI (shadcn@4.23.1 add dropdown-menu, style base-nova, Base UI); ours to edit (ADR-0071, redesign
 // E02 T2). The exports and props are the ones our pages used with the Radix menu before it, so they did not change:
-// - `asChild` on the trigger and on an item is kept (Radix's way): the one child element becomes the trigger or the
-//   item, through Base UI's `render`. New code passes `render={<Button … />}` directly; T7 can drop `asChild`.
+// - The trigger and an item draw on the element given as Base UI's `render` (`render={<Button … />}`, a link);
+//   Radix's `asChild` went in E02 T7.
 // - An item's `onSelect` runs when it is chosen (click, Enter or Space), as Radix's did; `event.preventDefault()` in it
 //   keeps the menu open.
 // - Menus are modal, Base UI's default (the Radix menus were not, for the CSP): while one is open the page does not
@@ -10,44 +10,28 @@
 // - A radio item closes the menu when chosen, as Radix's did (Base UI keeps it open by default).
 // Keyboard: Enter, Space or ArrowDown opens, arrows move, Escape closes and focus goes back to the trigger.
 import { Menu as MenuPrimitive } from '@base-ui/react/menu'
-import { Children, createContext, isValidElement, useContext, useRef, type ComponentProps, type ReactNode } from 'react'
+import { createContext, isValidElement, useContext, useRef, type ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
 import { ModalLayer } from './modal-layer'
 
 /** Where an item's handler moved focus, for the menu to put it back there once it has closed (DropdownMenuContent). */
 const FocusAsked = createContext<(element: HTMLElement) => void>(() => undefined)
 
-/** The element `asChild` passes to Base UI's `render`, or the `render` given. */
-function renderOf(asChild: boolean | undefined, children: ReactNode, render: unknown) {
-  if (!asChild) return { render, children }
-  const child: unknown = Children.only(children)
-  if (!isValidElement(child)) throw new Error('asChild takes one element')
-  return { render: child, children: undefined }
-}
-
 export function DropdownMenu(props: MenuPrimitive.Root.Props) {
   return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />
 }
 
-export function DropdownMenuTrigger({
-  asChild,
-  children,
-  render,
-  ...props
-}: MenuPrimitive.Trigger.Props & { asChild?: boolean }) {
-  const parts = renderOf(asChild, children, render)
+export function DropdownMenuTrigger({ render, ...props }: MenuPrimitive.Trigger.Props) {
   // Base UI knows its trigger by `id`; one set on the element given (the agenda builder's row menus, which focus moves
   // back to by id) must reach Base UI too, or the element's id replaces Base UI's and the menu no longer opens.
-  const own = isValidElement<{ id?: string }>(parts.render) ? parts.render.props.id : undefined
+  const own = isValidElement<{ id?: string }>(render) ? render.props.id : undefined
   return (
     <MenuPrimitive.Trigger
       data-slot="dropdown-menu-trigger"
-      render={parts.render as MenuPrimitive.Trigger.Props['render']}
+      render={render}
       {...(own === undefined ? {} : { id: own })}
       {...props}
-    >
-      {parts.children}
-    </MenuPrimitive.Trigger>
+    />
   )
 }
 
@@ -154,9 +138,6 @@ const item = [
 ]
 
 export function DropdownMenuItem({
-  asChild,
-  children,
-  render,
   className,
   variant = 'default',
   onSelect,
@@ -164,19 +145,16 @@ export function DropdownMenuItem({
   ...props
 }: Omit<MenuPrimitive.Item.Props, 'className'> & {
   className?: string
-  asChild?: boolean
   /** Radix's name for choosing the item; runs after `onClick`. */
   onSelect?: (event: Event) => void
   /** `destructive`: the item that ends something, last and in red (Rules §9). */
   variant?: 'default' | 'destructive'
 }) {
-  const parts = renderOf(asChild, children, render)
   const ask = useContext(FocusAsked)
   return (
     <MenuPrimitive.Item
       data-slot="dropdown-menu-item"
       data-variant={variant}
-      render={parts.render as MenuPrimitive.Item.Props['render']}
       className={cn(item, className)}
       onClick={(event) => {
         onClick?.(event)
@@ -189,9 +167,7 @@ export function DropdownMenuItem({
         if (event.nativeEvent.defaultPrevented) event.preventBaseUIHandler()
       }}
       {...props}
-    >
-      {parts.children}
-    </MenuPrimitive.Item>
+    />
   )
 }
 

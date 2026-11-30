@@ -9,7 +9,7 @@ import { AuthHeading, FormAlert } from './AuthLayout'
 import { pathForState, refreshSession, useSession } from './session'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/input'
 import { InputOTP } from '@/components/ui/input-otp'
 
 const messages = defineMessages({

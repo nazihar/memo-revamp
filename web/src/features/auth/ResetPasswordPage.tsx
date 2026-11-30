@@ -8,7 +8,7 @@ import { takeLinkToken } from './link-token'
 import { passwordProblemMessage } from './password-messages'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/input'
 
 const messages = defineMessages({
   requestTitle: { id: 'reset.request.title', defaultMessage: 'Reset your password' },
@@ -135,8 +135,8 @@ function NewPassword({ token }: { token: string }) {
     return (
       <>
         <AuthHeading title={intl.formatMessage(messages.doneTitle)} lead={intl.formatMessage(messages.doneLead)} />
-        <Button asChild className="w-full">
-          <Link to="/login">{intl.formatMessage(messages.signIn)}</Link>
+        <Button className="w-full" render={<Link to="/login" />}>
+          {intl.formatMessage(messages.signIn)}
         </Button>
       </>
     )

@@ -10,7 +10,7 @@ import { passwordProblemMessage } from './password-messages'
 import { pathForState, refreshSession } from './session'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/input'
 
 const messages = defineMessages<{
   title: { organisation: string }
@@ -92,8 +92,8 @@ export function InvitationPage() {
           title={intl.formatMessage(messages.invalidTitle)}
           lead={intl.formatMessage(messages.invalidLead)}
         />
-        <Button asChild variant="outline" className="w-full">
-          <Link to="/login">{intl.formatMessage(messages.signIn)}</Link>
+        <Button variant="outline" className="w-full" render={<Link to="/login" />}>
+          {intl.formatMessage(messages.signIn)}
         </Button>
       </>
     )

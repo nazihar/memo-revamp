@@ -21,4 +21,11 @@ export type DataTableFeatures = typeof dataTableFeatures
  */
 export type PhoneRole = 'title' | 'meta' | 'badge' | 'actions' | 'hidden'
 
-export type DataTableColumn<T extends RowData> = ColumnDef<DataTableFeatures, T> & { phone?: PhoneRole }
+export type DataTableColumn<T extends RowData> = ColumnDef<DataTableFeatures, T> & {
+  phone?: PhoneRole
+  /**
+   * The column that names each row (a person in an attendance list): its cells are row headers (`<th scope="row">`),
+   * so a screen reader says the row's name with each of its cells, and tests find the row by it (`rowheader`).
+   */
+  rowHeader?: boolean
+}

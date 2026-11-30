@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
-import { ChoiceRadios } from './ChoiceRadios'
+import { RadioField } from '@/components/ui/radio-field'
 
 const m = defineMessages({
   title: { id: 'memoTypes.allowed', defaultMessage: 'Who may approve' },
@@ -90,7 +90,7 @@ export function AllowedApproversEditor({
         </ul>
       )}
       <div className="flex flex-wrap items-end gap-2">
-        <ChoiceRadios<Kind>
+        <RadioField<Kind>
           label={intl.formatMessage(m.kind)}
           inline
           value={kind}

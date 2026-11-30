@@ -96154,6 +96154,34 @@
       "value": "]"
     }
   ],
+  "patterns.choosing.starts": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şŧȧȧřŧş ȧȧŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.choosing.starts.hint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƞ ȧȧ 24-ħǿǿŭŭř ƈŀǿǿƈķ, şŭŭƈħ ȧȧş 14:30."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "patterns.choosing.unit": [
     {
       "type": 0,
@@ -97156,6 +97184,20 @@
     {
       "type": 0,
       "value": "Şḗḗƞḓ ȧȧƥǿǿŀǿǿɠīḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.kit.radio.hint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ şḗḗƈřḗḗŧȧȧřẏ şḗḗḗḗş ẏǿǿŭŭř ȧȧƞşẇḗḗř."
     },
     {
       "type": 0,
@@ -104301,6 +104343,34 @@
     {
       "type": 0,
       "value": ")"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "timeInput.notATime": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧ ȧȧ ŧīḿḗḗ. Ŧẏƥḗḗ īŧ ŀīķḗḗ 14:30."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "timeInput.placeholder": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "ħħ:ḿḿ"
     },
     {
       "type": 0,

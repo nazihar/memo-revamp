@@ -72,7 +72,7 @@ test.describe('as the initiator', () => {
     await act(page, memoUrl, 'Resubmit')
     // The history by round is on the note sheet, its own tab (redesign E05 §4.3).
     await page.getByRole('tab', { name: 'Note sheet' }).click()
-    await expect(page.getByText('Earlier round: its approvals no longer count.')).toBeVisible()
+    await expect(page.getByText('Earlier round: its approvals no longer count')).toBeVisible()
 
     await act(head, memoUrl, 'Approve')
     const director = await pageAs(browser, 'director')

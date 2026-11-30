@@ -1,7 +1,7 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { HistoryAction, NoteEntryView, StampView } from '@/api/generated/types.gen'
 import { API_ORIGIN, server } from '@/test/msw'
 import { renderWithProviders } from '@/test/render'
@@ -112,7 +112,7 @@ describe('note rendering', () => {
 })
 
 describe('note sheet', () => {
-  it('puts a decision and its remark in one stamp, repeats nothing, and lists rounds newest first', () => {
+  it('puts a decision and its remark in one stamp, repeats nothing, and lists rounds and entries newest first', () => {
     const remark = note({ id: 'n2', kind: 'REMARK', actionKind: 'APPROVE', round: 2, createdAt: stamp.decidedAt })
     const event: HistoryAction & { round: number } = {
       seq: 9,
@@ -137,7 +137,7 @@ describe('note sheet', () => {
     expect(second).toHaveLength(1)
     expect(second[0]).toMatchObject({ kind: 'stamp', remark: { id: 'n2' } })
     const [, first] = rounds[1] ?? [0, []]
-    expect(first.map((i) => i.kind)).toEqual(['event', 'note'])
+    expect(first.map((i) => i.kind)).toEqual(['note', 'event'])
   })
 
   it('on a draft, with no workflow round yet, the notes are in the current round', async () => {
@@ -147,7 +147,8 @@ describe('note sheet', () => {
       http.get(`${API_ORIGIN}/api/v1/memos/m1/history`, () => HttpResponse.json([])),
     )
     renderWithProviders(<NoteSheet memoId="m1" onChanged={() => undefined} />)
-    expect(await screen.findByRole('heading', { name: 'Round 1 (current)' })).toBeInTheDocument()
+    const round = await screen.findByRole('region', { name: 'Round 1' })
+    expect(within(round).getByText('Current round')).toBeInTheDocument()
     expect(screen.queryByText(/Earlier round/)).not.toBeInTheDocument()
   })
 
@@ -171,9 +172,268 @@ describe('note sheet', () => {
     expect(within(box).getByText('Document v2 · 3f9a1c07')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Write a note' })).not.toBeInTheDocument()
 
+    expect(within(box).getByText('Approved · authenticated')).toBeInTheDocument()
+
+    // Check runs as the dialog opens and says what it found.
     await user.click(within(box).getByRole('button', { name: 'Check' }))
     const dialog = await screen.findByRole('dialog', { name: 'Check the authenticated approvals' })
-    await user.click(within(dialog).getByRole('button', { name: 'Check' }))
-    expect(await within(dialog).findByText(/match what was approved/)).toBeInTheDocument()
+    expect(await within(dialog).findByText(/match what was approved/)).toHaveAttribute('role', 'status')
+  })
+})
+
+/** The three reads of the sheet, for memo m1. */
+function sheetReads({
+  entries = [note()],
+  canWrite = true,
+  stamps = [],
+  history = [{ round: 1, current: true, actions: [] }],
+}: {
+  entries?: NoteEntryView[]
+  canWrite?: boolean
+  stamps?: StampView[]
+  history?: { round: number; current: boolean; actions: HistoryAction[] }[]
+} = {}) {
+  server.use(
+    http.get(`${API_ORIGIN}/api/v1/memos/m1/notes`, () => HttpResponse.json({ entries, canWrite })),
+    http.get(`${API_ORIGIN}/api/v1/memos/m1/approvals`, () => HttpResponse.json(stamps)),
+    http.get(`${API_ORIGIN}/api/v1/memos/m1/history`, () => HttpResponse.json(history)),
+    http.get(`${API_ORIGIN}/api/v1/memos/m1/notes/draft`, () => new HttpResponse(null, { status: 204 })),
+  )
+}
+
+const text = (t: string): NoteDoc => ({
+  type: 'doc',
+  content: [{ type: 'paragraph', content: [{ type: 'text', text: t }] }],
+})
+
+describe('note sheet (redesign E05 T16)', () => {
+  it('over two rounds, the earlier round says its approvals no longer count', async () => {
+    sheetReads({
+      entries: [note({ id: 'n1', round: 1 }), note({ id: 'n2', round: 2, createdAt: '2026-11-12T09:00:00Z' })],
+      history: [
+        { round: 1, current: false, actions: [] },
+        { round: 2, current: true, actions: [] },
+      ],
+    })
+    renderWithProviders(<NoteSheet memoId="m1" onChanged={() => undefined} />)
+    const second = await screen.findByRole('region', { name: 'Round 2' })
+    const first = screen.getByRole('region', { name: 'Round 1' })
+    expect(within(second).getByText('Current round')).toBeInTheDocument()
+    expect(within(first).getByText('Earlier round: its approvals no longer count')).toBeInTheDocument()
+    // Rounds newest first.
+    expect(second.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(
+      screen.getByText('Newest first. Entries cannot be edited; a correction is added as a new note.'),
+    ).toBeInTheDocument()
+  })
+
+  it('on a finished memo the sheet is read-only, and its last round is the final one', async () => {
+    sheetReads({
+      history: [
+        { round: 1, current: false, actions: [] },
+        { round: 2, current: true, actions: [] },
+      ],
+      entries: [note({ id: 'n1', round: 1 }), note({ id: 'n2', round: 2 })],
+    })
+    renderWithProviders(<NoteSheet memoId="m1" stage="ended" onChanged={() => undefined} />)
+    expect(
+      await screen.findByText('Newest first. Read-only: nothing can be added to a finished memo.'),
+    ).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Round 2' })).getByText('Final round')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Write a note' })).not.toBeInTheDocument()
+  })
+
+  it('a returned memo’s round says it is back with the reader', async () => {
+    sheetReads()
+    renderWithProviders(<NoteSheet memoId="m1" stage="returnedToYou" onChanged={() => undefined} />)
+    const round = await screen.findByRole('region', { name: 'Round 1' })
+    expect(within(round).getByText('Returned to you')).toBeInTheDocument()
+  })
+
+  it('puts a correction straight under the note it corrects, which is marked Corrected', async () => {
+    const original = note({ id: 'n1', correctedBy: ['n3'], createdAt: '2026-11-09T10:00:00Z' })
+    const later = note({ id: 'n2', body: text('Later note') as never, createdAt: '2026-11-09T12:00:00Z' })
+    const correction = note({
+      id: 'n3',
+      kind: 'CORRECTION',
+      correctsId: 'n1',
+      body: text('Corrected words') as never,
+      createdAt: '2026-11-09T11:00:00Z',
+    })
+    const [[, items] = [0, []]] = roundsOf([original, later, correction], [], [])
+    expect(items.map((i) => (i.kind === 'note' ? i.note.id : ''))).toEqual(['n2', 'n1', 'n3'])
+
+    sheetReads({ entries: [original, later, correction] })
+    renderWithProviders(<NoteSheet memoId="m1" onChanged={() => undefined} />)
+    const mark = await screen.findByRole('link', { name: 'Corrected ↓' })
+    expect(mark).toHaveAttribute('href', '#note-n3')
+    expect(screen.getByText('Correction of an earlier note')).toBeInTheDocument()
+  })
+
+  it('says when the sheet could not be loaded, and that the rest of the memo is fine', async () => {
+    sheetReads()
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/memos/m1/notes`, () =>
+        HttpResponse.json({ status: 500, title: 'Error', correlationId: 'c0ffee12' }, { status: 500 }),
+      ),
+    )
+    renderWithProviders(<NoteSheet memoId="m1" onChanged={() => undefined} />)
+    const alert = await screen.findByRole('alert', {}, { timeout: 5000 })
+    expect(alert).toHaveTextContent('The note sheet could not be loaded.')
+    expect(alert).toHaveTextContent('The rest of the memo is fine.')
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toBeInTheDocument()
+  })
+})
+
+describe('write a note (redesign E05 T16)', () => {
+  it('validates with the kit: an empty note is refused under the field', async () => {
+    const user = userEvent.setup()
+    sheetReads()
+    renderWithProviders(<NoteSheet memoId="m1" onChanged={() => undefined} />)
+    await user.click(await screen.findByRole('button', { name: 'Write a note' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Write a note' })
+    const editor = await within(dialog).findByRole('textbox', { name: 'Note' })
+    await user.click(within(dialog).getByRole('button', { name: 'Post note' }))
+    expect(await within(dialog).findByText('Write the note first.')).toBeInTheDocument()
+    expect(editor).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('starts from the saved draft, which posts unchanged', async () => {
+    const user = userEvent.setup()
+    let posted: unknown
+    sheetReads()
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/memos/m1/notes/draft`, () =>
+        HttpResponse.json({ body: text('Kept from before'), version: 4, updatedAt: '2026-11-09T09:30:00Z' }),
+      ),
+      http.post(`${API_ORIGIN}/api/v1/memos/m1/notes`, async ({ request }) => {
+        posted = await request.json()
+        return HttpResponse.json(note({ id: 'n9' }))
+      }),
+    )
+    renderWithProviders(<NoteSheet memoId="m1" onChanged={() => undefined} />)
+    await user.click(await screen.findByRole('button', { name: 'Write a note' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Write a note' })
+    expect(await within(dialog).findByText('Kept from before')).toBeInTheDocument()
+    expect(within(dialog).getByText(/^Draft saved .* only you can see it$/)).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Post note' }))
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+    expect(posted).toMatchObject({ body: text('Kept from before'), correctsId: null })
+  })
+
+  it('saves the draft a few seconds after a change', async () => {
+    const user = userEvent.setup()
+    const saved: unknown[] = []
+    sheetReads()
+    server.use(
+      http.put(`${API_ORIGIN}/api/v1/memos/m1/notes/draft`, async ({ request }) => {
+        saved.push(await request.json())
+        return HttpResponse.json({ body: text('Draft words'), version: 1, updatedAt: '2026-11-09T09:30:00Z' })
+      }),
+    )
+    renderWithProviders(<NoteSheet memoId="m1" onChanged={() => undefined} />)
+    await user.click(await screen.findByRole('button', { name: 'Write a note' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Write a note' })
+    await user.type(await within(dialog).findByRole('textbox', { name: 'Note' }), 'Draft words')
+    await waitFor(
+      () => {
+        expect(saved).toHaveLength(1)
+      },
+      { timeout: 6000 },
+    )
+    expect(saved[0]).toMatchObject({ body: text('Draft words') })
+    expect(await within(dialog).findByText(/^Draft saved .* only you can see it$/)).toBeInTheDocument()
+  }, 15_000)
+
+  it('Share and mention: someone mentioned cannot see the memo, so it is shared with a reason and the note posted', async () => {
+    const user = userEvent.setup()
+    const shares: unknown[] = []
+    let posts = 0
+    sheetReads()
+    server.use(
+      http.post(`${API_ORIGIN}/api/v1/memos/m1/notes`, () => {
+        posts += 1
+        if (posts === 1) {
+          return HttpResponse.json(
+            {
+              status: 400,
+              title: 'Bad request',
+              errors: [
+                { field: 'mentions.u7', code: 'MENTION_NO_ACCESS', message: 'Demo Auditor cannot see this memo.' },
+              ],
+            },
+            { status: 400 },
+          )
+        }
+        return HttpResponse.json(note({ id: 'n9' }))
+      }),
+      http.post(`${API_ORIGIN}/api/v1/memos/m1/shares`, async ({ request }) => {
+        shares.push(await request.json())
+        return HttpResponse.json({})
+      }),
+    )
+    renderWithProviders(<NoteSheet memoId="m1" onChanged={() => undefined} />)
+    await user.click(await screen.findByRole('button', { name: 'Write a note' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Write a note' })
+    await user.type(await within(dialog).findByRole('textbox', { name: 'Note' }), 'Please look')
+    await user.click(within(dialog).getByRole('button', { name: 'Post note' }))
+    expect(
+      await within(dialog).findByText('Demo Auditor cannot see this memo. Share it with them?'),
+    ).toBeInTheDocument()
+
+    // The reason is required, through the kit.
+    await user.click(within(dialog).getByRole('button', { name: 'Share and mention' }))
+    expect(await within(dialog).findByRole('textbox', { name: /Reason for sharing/ })).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    )
+    expect(shares).toHaveLength(0)
+
+    await user.type(within(dialog).getByRole('textbox', { name: /Reason for sharing/ }), 'Audit review')
+    await user.click(within(dialog).getByRole('button', { name: 'Share and mention' }))
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+    expect(shares).toEqual([{ userId: 'u7', reason: 'Audit review' }])
+    expect(posts).toBe(2)
+  })
+
+  it('Correct posts a correction under an own note, with its reason', async () => {
+    const user = userEvent.setup()
+    let posted: { body: NoteDoc; correctsId: string } | undefined
+    const own = note({ id: 'n1', canCorrect: true, body: text('Cover of 1.2×') as never, text: 'Cover of 1.2×' })
+    sheetReads({ entries: [own] })
+    server.use(
+      http.post(`${API_ORIGIN}/api/v1/memos/m1/notes`, async ({ request }) => {
+        posted = (await request.json()) as typeof posted
+        return HttpResponse.json(note({ id: 'n2', kind: 'CORRECTION', correctsId: 'n1' }))
+      }),
+    )
+    const changed = vi.fn()
+    renderWithProviders(<NoteSheet memoId="m1" onChanged={changed} />)
+    await user.click(await screen.findByRole('button', { name: 'More actions for this note' }))
+    await user.click(await screen.findByRole('menuitem', { name: /Correct/ }))
+    const dialog = await screen.findByRole('dialog', { name: /^Correction of your note of / })
+    expect(
+      within(dialog).getByText('Notes cannot be edited. The correction appears under the original.'),
+    ).toBeInTheDocument()
+    expect(within(dialog).getByText('Your note')).toBeInTheDocument()
+
+    // The corrected note starts from the original; the reason is required.
+    const editor = await within(dialog).findByRole('textbox', { name: 'Note' })
+    expect(editor).toHaveTextContent('Cover of 1.2×')
+    await user.click(within(dialog).getByRole('button', { name: 'Post note' }))
+    expect(await within(dialog).findByText('Give a reason.')).toBeInTheDocument()
+    expect(posted).toBeUndefined()
+
+    await user.type(within(dialog).getByRole('textbox', { name: /^Reason/ }), 'Wrong report')
+    await user.click(within(dialog).getByRole('button', { name: 'Post note' }))
+    await waitFor(() => {
+      expect(changed).toHaveBeenCalled()
+    })
+    expect(posted?.correctsId).toBe('n1')
+    expect(plainText(posted?.body ?? { type: 'doc', content: [] })).toContain('Reason: Wrong report')
   })
 })

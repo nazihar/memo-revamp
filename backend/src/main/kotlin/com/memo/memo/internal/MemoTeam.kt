@@ -89,6 +89,10 @@ data class TeamPage(
     val nextCursor: String?,
     /** The units the viewer oversees, for the unit picker. */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val units: List<Named>,
+    /** How many tasks the unit, status and person filters match; on the first page only. */
+    val total: Int? = null,
+    /** How many of those are overdue now; on the first page only. */
+    val overdue: Int? = null,
 )
 
 /**
@@ -118,13 +122,18 @@ class MemoTeam(
         if (scope.isEmpty()) throw ForbiddenException(Permission.INBOX_TEAM_READ)
         val seated = scopes.seated(scopes.narrowed(scope, filter.unit, Permission.INBOX_TEAM_READ))
         val people = filter.person?.let { person -> setOf(person).filter { it in seated } } ?: seated.keys
-        val overdueAt = clock.instant().takeIf { filter.overdueOnly }
+        val now = clock.instant()
+        val overdueAt = now.takeIf { filter.overdueOnly }
         val page = team.openTasksOf(people, cursor, limit, byDue = true, overdueAt = overdueAt)
         val unitNames = units.units(scope)
+        // The totals come with the first page only (redesign E04 design §9.1), under the rows' own filters.
+        val counts = if (cursor == null) team.countOpenOf(people, overdueAt, now) else null
         return TeamPage(
             views(page.items, seated, viewer),
             page.nextCursor,
             unitNames.values.map { Named(it.id, it.name) }.sortedBy { it.name },
+            counts?.total,
+            counts?.overdue,
         )
     }
 

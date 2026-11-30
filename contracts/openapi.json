@@ -15999,6 +15999,14 @@
           "nextCursor" : {
             "type" : [ "string", "null" ]
           },
+          "overdue" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "total" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
           "units" : {
             "items" : {
               "$ref" : "#/components/schemas/Named"
@@ -16669,11 +16677,15 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "status" : {
+            "enum" : [ "DRAFT", "IN_REVIEW", "RETURNED", "APPROVED", "REJECTED", "WITHDRAWN", "DISCARDED", "CANCELLED", "CLOSED" ],
+            "type" : "string"
+          },
           "subject" : {
             "type" : "string"
           }
         },
-        "required" : [ "memoId", "reason", "since", "subject" ],
+        "required" : [ "memoId", "reason", "since", "status", "subject" ],
         "type" : "object"
       },
       "WatchingPage" : {
@@ -16686,6 +16698,10 @@
           },
           "nextCursor" : {
             "type" : [ "string", "null" ]
+          },
+          "total" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
           }
         },
         "required" : [ "items" ],
@@ -25529,7 +25545,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Open tasks of the people in the units I oversee, by due time (heads and holders of inbox.team.read)",
+        "summary" : "Open tasks of the people in the units I oversee, by due time, with the totals on the first page (heads and holders of inbox.team.read)",
         "tags" : [ "memo" ]
       }
     },

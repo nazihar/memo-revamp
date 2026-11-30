@@ -29,3 +29,9 @@ export type DataTableColumn<T extends RowData> = ColumnDef<DataTableFeatures, T>
    */
   rowHeader?: boolean
 }
+
+/**
+ * A row's background (redesign E04 T4): `selected` is the checked rows' tint (`--hover` at 60 %, 4.8:1 under muted
+ * text), for a row the page marks as its current one; `muted` is a quieter row (`--muted` at half).
+ */
+export type RowState = 'selected' | 'muted'

@@ -7,8 +7,14 @@ import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantDsl
 import com.memo.common.tenant.TenantTransactions
 import com.memo.identity.UserAccounts
+import com.memo.jooq.tables.references.MEMO_WATCH
 import com.memo.memo.internal.MemoBox
 import com.memo.memo.internal.MemoInbox
+import com.memo.memo.internal.MemoReadable
+import com.memo.memo.internal.MemoTeam
+import com.memo.memo.internal.MemoWatches
+import com.memo.memo.internal.TeamFilter
+import com.memo.org.OrgSeeding
 import com.memo.tenancy.TenantRegistry
 import com.memo.tenancy.TenantSettings
 import com.memo.testsupport.IntegrationTest
@@ -22,12 +28,15 @@ import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.springframework.beans.factory.annotation.Autowired
+import java.time.LocalDate
 import java.util.UUID
+import com.memo.jooq.tables.references.MEMO_ as MEMO
 
 /**
  * Inbox and sent box at the design's volume (design E01 §10): 10,000 memos in review with one open task each, 300 of
  * them for the reader, 500 sent by the reader. Budgets have 2x headroom for shared CI runners; the measured p95 values
- * are printed for the log. E05 extends the generator with timers.
+ * are printed for the log. E05 extends the generator with timers. Redesign E04 T1 adds Watching at 5,000 watches and Team
+ * for a unit of 500 people, each seeded on first use.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class MemoPerformanceIT : IntegrationTest() {
@@ -42,6 +51,14 @@ class MemoPerformanceIT : IntegrationTest() {
     @Autowired lateinit var accounts: UserAccounts
 
     @Autowired lateinit var inbox: MemoInbox
+
+    @Autowired lateinit var watches: MemoWatches
+
+    @Autowired lateinit var team: MemoTeam
+
+    @Autowired lateinit var org: OrgSeeding
+
+    @Autowired lateinit var readable: MemoReadable
 
     private lateinit var tenant: TestTenant
     private lateinit var reader: UUID
@@ -136,7 +153,139 @@ class MemoPerformanceIT : IntegrationTest() {
         assertThat(p95).isLessThan(SENT_BUDGET_MS * 2)
     }
 
+    @Test
+    fun `the first Watching page with its total answers within budget at 5,000 watches`() {
+        val watched = watchVolume
+        val first = asReader { watches.watching(null, PAGE) }
+        assertThat(first.items).hasSize(PAGE)
+        assertThat(first.total).isEqualTo(watched)
+        assertThat(asReader { watches.watching(first.nextCursor, PAGE) }.total).isNull()
+        // The count MemoWatchStore.watching sends with the first page, with the read rule as MemoReadable renders it.
+        val count =
+            asReader {
+                val dsl = tenantDsl.current()
+                dsl.renderInlined(
+                    dsl
+                        .selectCount()
+                        .from(MEMO_WATCH)
+                        .join(MEMO)
+                        .on(MEMO.ID.eq(MEMO_WATCH.MEMO_ID))
+                        .where(MEMO_WATCH.USER_ID.eq(reader), readable.condition(reader)),
+                )
+            }
+        println("MemoPerformanceIT watching total plan:\n${explainAnalyze(count)}")
+
+        val p95 = p95 { asReader { watches.watching(null, PAGE) } }
+        println("MemoPerformanceIT watching first page with total p95: $p95 ms")
+        assertThat(p95).isLessThan(WATCHING_BUDGET_MS * 2)
+    }
+
+    @Test
+    fun `the first Team page with its totals answers within budget for a unit of 500 people`() {
+        val head = teamVolume
+        val first = asUser(head) { team.tasks(TeamFilter(), null, PAGE) }
+        assertThat(first.items).hasSize(PAGE)
+        val people = asUser(head) { tenantDsl.current().fetch("select user_id from org_assignment").map { it.get(0, UUID::class.java) } }
+        assertThat(people).hasSize(TEAM)
+        val counts =
+            "select count(*), count(*) filter (where due_at < now()) from workflow_task " +
+                "where state = 'OPEN' and assignee_id in (${people.joinToString(",") { "'$it'" }})"
+        val row = asUser(head) { tenantDsl.current().fetchSingle(counts) }
+        val expected = row.get(0, Int::class.java) to row.get(1, Int::class.java)
+        assertThat(expected.first).isGreaterThanOrEqualTo(MEMOS - MINE)
+        assertThat(first.total to first.overdue).isEqualTo(expected)
+        assertThat(asUser(head) { team.tasks(TeamFilter(), first.nextCursor, PAGE) }.total).isNull()
+        println("MemoPerformanceIT team totals plan:\n${explainAnalyze(counts)}")
+
+        val p95 = p95 { asUser(head) { team.tasks(TeamFilter(), null, PAGE) } }
+        println("MemoPerformanceIT team first page with totals p95: $p95 ms")
+        assertThat(p95).isLessThan(TEAM_BUDGET_MS * 2)
+    }
+
+    /**
+     * Watching (redesign E04 T1): the reader watches memos 1 to 5,500 and may read the first 5,000 (by a copy where they
+     * neither started nor hold it), so the total counts only those.
+     */
+    private val watchVolume: Int by lazy {
+        transactions.inTenant(tenant.id) {
+            val dsl = tenantDsl.current()
+            val t = tenant.id.value
+            dsl.execute(
+                """
+                insert into memo_participant (tenant_id, memo_id, user_id, kind, created_at)
+                select '$t', md5('m' || i)::uuid, '$reader', 'COPY', now() from generate_series(1, $WATCHED) i
+                on conflict do nothing
+                """,
+            )
+            dsl.execute(
+                """
+                insert into memo_watch (tenant_id, memo_id, user_id, reason, created_at)
+                select '$t', md5('m' || i)::uuid, '$reader', 'MANUAL', now() - (i || ' seconds')::interval
+                from generate_series(1, ${WATCHED + UNREADABLE_WATCHES}) i
+                """,
+            )
+            dsl.execute("analyze memo_participant, memo_watch")
+        }
+        WATCHED
+    }
+
+    /**
+     * Team (redesign E04 T1): a unit of 500 seated people, its head and 499 officers. The officers are the volume's other
+     * assignees, 97 of whom hold about 100 open tasks each. Returns the head.
+     */
+    private val teamVolume: UUID by lazy {
+        val head = accounts.anActiveUser(transactions, tenant, aPassword()).id.value
+        val entity = UUID.randomUUID()
+        val unit = UUID.randomUUID()
+        val position = UUID.randomUUID()
+        val since = LocalDate.now().minusYears(1)
+        ActorContext.call(ActorScope(Actor.User(head), null)) {
+            TenantContext.call(tenant.id) {
+                transactions.inTenant(tenant.id) {
+                    org.legalEntity(entity, "Bank", since)
+                    org.unit(unit, entity, null, "OPS", "Operations", since)
+                    org.position(position, unit, "Head of Operations", true, since)
+                    org.assignment(position, head, since)
+                    val dsl = tenantDsl.current()
+                    val t = tenant.id.value
+                    dsl.execute(
+                        """
+                        insert into org_position (id, tenant_id, unit_id, title, head, valid_from, created_at, updated_at)
+                        select md5('p' || n)::uuid, '$t', '$unit', 'Officer ' || n, false, '$since', now(), now()
+                        from generate_series(1, ${TEAM - 1}) n
+                        """,
+                    )
+                    dsl.execute(
+                        """
+                        insert into org_assignment (id, tenant_id, user_id, position_id, valid_from, created_at, updated_at)
+                        select md5('o' || n)::uuid, '$t', md5('a' || (n - 1))::uuid, md5('p' || n)::uuid, '$since', now(), now()
+                        from generate_series(1, ${TEAM - 1}) n
+                        """,
+                    )
+                    dsl.execute("analyze org_position, org_assignment")
+                }
+            }
+        }
+        head
+    }
+
+    private fun explainAnalyze(sql: String): String =
+        asReader {
+            tenantDsl
+                .current()
+                .fetch("explain (analyze, buffers) ${sql.trimIndent()}")
+                .joinToString("\n") { it.get(0, String::class.java) }
+        }
+
     private fun p95(call: () -> Unit): Long = Latency.p95(WARM_UP, RUNS, call = call)
+
+    private fun <T> asUser(
+        user: UUID,
+        block: () -> T,
+    ): T =
+        ActorContext.call(ActorScope(Actor.User(user), null)) {
+            TenantContext.call(tenant.id) { transactions.readInTenant(tenant.id, block) }
+        }
 
     private fun <T> asReader(block: () -> T): T =
         ActorContext.call(ActorScope(Actor.User(reader), null)) {
@@ -156,5 +305,10 @@ class MemoPerformanceIT : IntegrationTest() {
         const val RUNS = 20
         const val INBOX_BUDGET_MS = 150L
         const val SENT_BUDGET_MS = 150L
+        const val WATCHED = 5_000
+        const val UNREADABLE_WATCHES = 500
+        const val TEAM = 500
+        const val WATCHING_BUDGET_MS = 150L
+        const val TEAM_BUDGET_MS = 300L
     }
 }

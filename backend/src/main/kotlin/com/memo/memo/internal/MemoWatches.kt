@@ -27,11 +27,15 @@ data class WatchingItem(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val subject: String,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val reason: WatchReason,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val since: Instant,
+    /** Where the memo is now (redesign E04 NOTES 8). */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val status: MemoStatus,
 )
 
 data class WatchingPage(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val items: List<WatchingItem>,
     val nextCursor: String?,
+    /** How many memos the person watches and may still read; on the first page only. */
+    val total: Int? = null,
 )
 
 /**
@@ -72,14 +76,20 @@ class MemoWatches(
     ): WatchingPage {
         val user = currentUser()
         val size = limit.coerceIn(1, MAX_PAGE)
-        val rows = store.watching(user, readable.condition(user), cursor?.let(Cursors::decode), size + 1)
+        // The total comes with the first page only (redesign E04 design §9.1), under the rows' read rule.
+        val page = store.watching(user, readable.condition(user), cursor?.let(Cursors::decode), size + 1, counted = cursor == null)
+        val rows = page.rows
         val shown = rows.take(size)
         val summaries = lists.summaries(shown.map { it.memoId })
         val items =
             shown.mapNotNull { row ->
-                summaries[row.memoId]?.let { WatchingItem(row.memoId, it.reference, it.title, row.reason, row.createdAt) }
+                summaries[row.memoId]?.let { WatchingItem(row.memoId, it.reference, it.title, row.reason, row.createdAt, row.status) }
             }
-        return WatchingPage(items, shown.lastOrNull()?.takeIf { rows.size > size }?.let { Cursors.encode(it.createdAt, it.memoId) })
+        return WatchingPage(
+            items,
+            shown.lastOrNull()?.takeIf { rows.size > size }?.let { Cursors.encode(it.createdAt, it.memoId) },
+            page.total,
+        )
     }
 
     fun settings(): WatchSettings = store.settings(currentUser())

@@ -24,6 +24,7 @@ const KitSection = lazy(() => import('./KitSection').then((x) => ({ default: x.K
 const ChoosingSection = lazy(() => import('./ChoosingSection').then((x) => ({ default: x.ChoosingSection })))
 const PageStatesSection = lazy(() => import('./PageStatesSection').then((x) => ({ default: x.PageStatesSection })))
 const OverlaysSection = lazy(() => import('./OverlaysSection').then((x) => ({ default: x.OverlaysSection })))
+const ListsSection = lazy(() => import('./ListsSection').then((x) => ({ default: x.ListsSection })))
 
 const m = defineMessages({
   title: { id: 'patterns.title', defaultMessage: 'Patterns' },
@@ -465,6 +466,8 @@ export function PatternsPage() {
       <TreeSection />
       <DialogSection />
       <Suspense fallback={null}>
+        {/* The list kit (redesign E04 T4), after the templates so the visual spec's indexes stay. */}
+        <ListsSection />
         <PageStatesSection />
       </Suspense>
       {/* After the others, so the visual spec's section indexes (0, 2, 4) still address the same sections. */}

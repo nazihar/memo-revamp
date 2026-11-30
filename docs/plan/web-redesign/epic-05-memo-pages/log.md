@@ -79,3 +79,20 @@
 - **Tests:** `MemoNewsTest` (every `ActionKind` on one side of the rule, unread, the transitions), `MemoNewsPropertyTest` (jqwik: for any history of changes and visits by four people, unread exactly when the next visit lists a change; one's own change never unread), `MemoVisitIT` (the four groups of the test plan, with approval and closing), `MemoLastSeenCrossTenantIT`, `MemoVisitPerformanceIT`; `RlsMetaTest` picks the table up.
 - **Performance** (`MemoVisitPerformanceIT`, 1,000,000 rows over 100,000 memos, a busy memo with 200 actions, 200 notes, 30 attachments and 20 versions, half in the window; budget 100 ms): p95 38 ms locally. `EXPLAIN`: the upsert takes the conflict path on `memo_last_seen_pkey` (a repeat filtered by `visit_id IS DISTINCT FROM`, no tuple written); the notes probe is an index scan on `memo_note_tenant_memo_idx` (`tenant_id, memo_id, created_at` range, 7 buffers). The actions, attachments and versions are read by the memo's instance, memo and file through their existing indexes.
 - **Left for later:** T2 reads `news_at` and `memo_last_seen` in the summaries query. T14 draws the card (with `closedAt`) and the New tags.
+
+## 2026-11-30 — T9, step-up and the document page
+- **Step-up** (`features/auth/StepUpDialog.tsx`, the `StepUp` board):
+  - While the server checks, the code boxes (or the password) lock and Confirm reads "Checking…"; the field gets the focus back when the check is over.
+  - A wrong code stays in the boxes with "That did not match. Try again." under them (centred, as the board draws the field).
+  - Too many attempts is now the "Not done" alert inside the dialog ("Too many attempts. Wait a minute and try again."), not a field error; Confirm stays pressable and asks again.
+  - The 30-minute window and the backend rules are unchanged (Phase 2 decision). T8's contract holds: Cancel returns to the dialog that asked with what was typed (now tested in `decide.test.tsx`), and Confirm carries on with the same `Idempotency-Key`.
+  - New string `stepUp.checking` in the core catalogue (the dialog opens on every page).
+- **The document page** (`features/memo/DocumentEditorPage.tsx`, the `Document` board):
+  - `page/BackLink` "Back to the memo", then a slim header: "Editing {ref}" / "Reading {ref}" and "{file} · version {n} · your changes become version {n+1}" or "{file} · version {n} of {count}".
+  - Editing: the save status ("All changes saved", "Saving…" while ONLYOFFICE's `onDocumentStateChange` says changes are on their way, "Saving your changes as a new version…" when closing), "Done", and the note "Changes save on their own. Closing saves them as version {n+1}…". Done and Back both close the editor and wait for the save before going back.
+  - Reading: the Version Combobox (from `GET /files/{id}`; an earlier version shows as its PDF rendition, because the editor opens only the current one), Compare versions (`CompareVersions`) and Download for the version shown. Phones add "Editing the document needs a computer." (`DocumentPhone`).
+  - The failed state: "The editor could not be opened." and "Your document is safe…", with Try again (reopens the editor) and Download.
+  - No co-editor avatars (X13, not now). New strings in `document-messages.ts` (`memoPage.document.*`); the kept ones stay `editor.*`.
+- **Outside T9's files:** `memo.test.tsx` loses the document page's two tests and helpers, now in `memo-documents.test.tsx` (its "offers editing" test of the memo page stays). The page uses T7's `BackLink` `onClick` to wait for the save first. `decide.test.tsx`'s cancelled step-up test also checks the remark is kept.
+- **Journeys:** `document-editing` presses Done instead of the old Back button and checks the version line and the note; it runs where a document server is (nightly, dev).
+- **Left for later:** visual baselines that show the step-up dialog or the document page change (T20).

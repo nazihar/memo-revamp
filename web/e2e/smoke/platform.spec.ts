@@ -84,7 +84,9 @@ test('an operator creates an organisation; its first admin joins, manages sessio
   await enterCode(admin, key, 'Code from the app', 'Turn on two-step sign-in')
   await admin.getByRole('checkbox', { name: 'I have saved my recovery codes' }).check()
   await admin.getByRole('button', { name: 'Continue' }).click()
-  await expect(admin.getByRole('heading', { level: 1, name: `Welcome, ${adminName}` })).toBeVisible()
+  await expect(
+    admin.getByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), Amina$/ }),
+  ).toBeVisible()
 
   // A second device signs in; the first one sees it and ends it.
   const other = await freshPage(browser, tenantOrigin)
@@ -93,7 +95,9 @@ test('an operator creates an organisation; its first admin joins, manages sessio
   await other.getByLabel('Password').fill(password)
   await other.getByRole('button', { name: 'Sign in' }).click()
   await enterCode(other, key, 'Code', 'Continue')
-  await expect(other.getByRole('heading', { level: 1, name: `Welcome, ${adminName}` })).toBeVisible()
+  await expect(
+    other.getByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), Amina$/ }),
+  ).toBeVisible()
 
   await admin.goto('/me/security')
   const devices = admin.getByRole('table', { name: /Signed-in devices/ })

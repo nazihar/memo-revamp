@@ -4534,7 +4534,7 @@ export const listMyTasksInfiniteOptions = (options?: Options<ListMyTasksData>) =
 export const listTeamTasksQueryKey = (options?: Options<ListTeamTasksData>) => createQueryKey('listTeamTasks', options);
 
 /**
- * Open tasks of the people in the units I oversee, by due time (heads and holders of inbox.team.read)
+ * Open tasks of the people in the units I oversee, by due time, with the totals on the first page (heads and holders of inbox.team.read)
  */
 export const listTeamTasksOptions = (options?: Options<ListTeamTasksData>) => queryOptions<ListTeamTasksResponse, DefaultError, ListTeamTasksResponse, ReturnType<typeof listTeamTasksQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -4552,7 +4552,7 @@ export const listTeamTasksOptions = (options?: Options<ListTeamTasksData>) => qu
 export const listTeamTasksInfiniteQueryKey = (options?: Options<ListTeamTasksData>): QueryKey<Options<ListTeamTasksData>> => createQueryKey('listTeamTasks', options, true);
 
 /**
- * Open tasks of the people in the units I oversee, by due time (heads and holders of inbox.team.read)
+ * Open tasks of the people in the units I oversee, by due time, with the totals on the first page (heads and holders of inbox.team.read)
  */
 export const listTeamTasksInfiniteOptions = (options?: Options<ListTeamTasksData>) => {
     const opts = infiniteQueryOptions<ListTeamTasksResponse, DefaultError, InfiniteData<ListTeamTasksResponse>, QueryKey<Options<ListTeamTasksData>>, string | Pick<QueryKey<Options<ListTeamTasksData>>[0], 'body' | 'headers' | 'path' | 'query'>>(

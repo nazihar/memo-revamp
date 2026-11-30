@@ -5211,6 +5211,8 @@ export type TaskRef = {
 export type TeamPage = {
     items: Array<TeamTask>;
     nextCursor?: string | null;
+    overdue?: number | null;
+    total?: number | null;
     units: Array<Named>;
 };
 
@@ -5466,12 +5468,14 @@ export type WatchingItem = {
     reason: 'MANUAL' | 'INITIATED' | 'ACTED' | 'MENTIONED';
     reference?: string | null;
     since: string;
+    status: 'DRAFT' | 'IN_REVIEW' | 'RETURNED' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN' | 'DISCARDED' | 'CANCELLED' | 'CLOSED';
     subject: string;
 };
 
 export type WatchingPage = {
     items: Array<WatchingItem>;
     nextCursor?: string | null;
+    total?: number | null;
 };
 
 export type WeekThroughput = {

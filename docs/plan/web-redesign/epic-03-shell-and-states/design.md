@@ -148,7 +148,7 @@ Wiring (T5):
 - The status page and the gallery still render in the frame for anonymous visitors, with "Sign in" in place of the account menu and the language and theme menus in the top bar.
 - The Developer group (Patterns) in development and e2e builds.
 - `Breadcrumbs` stays in the kit for the Organisation page's unit path (`OrgPage`), which is content, not navigation.
-- The 60 s unread poll and the badge count's "9+".
+- The 60 s unread poll. (The plan kept the count badge's "9+"; T4 follows the board instead: a dot while anything is unread, the count in the bell's name.)
 - The search box's "/" shortcut, recent words for this session only, and the fragment for search words.
 
 ## 11. Performance budget

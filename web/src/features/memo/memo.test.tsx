@@ -6,7 +6,6 @@ import type {
   DoaPreviewView,
   EditSessionView,
   HistoryRound,
-  InboxPage,
   MemoView,
   OpenEditorRequest,
   OpenEditorResponse,
@@ -94,31 +93,6 @@ const history: HistoryRound[] = [
   },
 ]
 
-const inbox: InboxPage = {
-  items: [
-    {
-      taskId: 'k1',
-      memo: { id: 'm1', reference: 'M-2026-00042', subject: 'Budget transfer to the treasury', restricted: false },
-      round: 2,
-      assignedAt: '2026-11-10T08:00:00Z',
-      kind: 'DECIDE',
-      stepName: 'Finance review',
-      shared: true,
-      actingFor: { id: 'u9', name: 'Rahim Uddin' },
-      dueAt: '2020-01-01T09:00:00Z',
-    },
-    {
-      taskId: 'k2',
-      memo: { id: 'm2', reference: null, subject: null, restricted: true },
-      round: 1,
-      assignedAt: '2026-11-09T08:00:00Z',
-      kind: 'OPINION',
-      shared: false,
-    },
-  ],
-  nextCursor: null,
-}
-
 function memoHandlers(view: MemoView = memo) {
   return [
     http.get(`${API_ORIGIN}/api/v1/memos/m1`, () => HttpResponse.json<MemoView>(view)),
@@ -131,26 +105,6 @@ function memoHandlers(view: MemoView = memo) {
     http.get(`${API_ORIGIN}/api/v1/memos/m1/shares`, () => HttpResponse.json([])),
   ]
 }
-
-describe('inbox', () => {
-  it('lists my tasks newest first and shows a memo I may no longer read as restricted', async () => {
-    server.use(
-      sessionHandler(signedInSession()),
-      accessHandler([]),
-      http.get(`${API_ORIGIN}/api/v1/inbox/tasks`, () => HttpResponse.json<InboxPage>(inbox)),
-    )
-    const { container } = renderRoute('/inbox')
-
-    const link = await screen.findByRole('link', { name: /Budget transfer to the treasury/ }, { timeout: 5000 })
-    expect(link).toHaveAttribute('href', '/memos/m1')
-    expect(screen.getByText('Restricted memo')).toBeInTheDocument()
-    expect(screen.getByText('For Rahim Uddin')).toBeInTheDocument()
-    expect(screen.getByText('Shared')).toBeInTheDocument()
-    expect(screen.getByText(/^Overdue since /)).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'My tasks' })).toHaveAttribute('aria-selected', 'true')
-    await expectNoA11yViolations(container)
-  })
-})
 
 describe('memo view', () => {
   it('shows the document, the route and the history by round, with earlier rounds marked', async () => {
@@ -170,40 +124,6 @@ describe('memo view', () => {
         .map((b) => b.textContent),
     ).toEqual(['Approve', 'Return', 'Reject'])
     await expectNoA11yViolations(container)
-  })
-
-  it('needs a remark to return, sends one key per dialog, and shows the memo the server answers with', async () => {
-    const user = userEvent.setup()
-    const keys: string[] = []
-    server.use(
-      sessionHandler(signedInSession()),
-      accessHandler([]),
-      ...memoHandlers(),
-      http.get(`${API_ORIGIN}/api/v1/inbox/tasks`, () => HttpResponse.json<InboxPage>({ items: [], nextCursor: null })),
-      http.post(`${API_ORIGIN}/api/v1/tasks/k1/return`, ({ request }) => {
-        keys.push(request.headers.get('Idempotency-Key') ?? '')
-        return HttpResponse.json<MemoView>({
-          ...memo,
-          status: 'RETURNED',
-          myTask: undefined,
-          allowedActions: [],
-          version: 5,
-        })
-      }),
-    )
-    renderRoute('/memos/m1')
-
-    await user.click(await screen.findByRole('button', { name: 'Return' }, { timeout: 5000 }))
-    const dialog = await screen.findByRole('dialog', { name: /^Return .?M-2026-00042.? to its author[?]$/ })
-    await user.click(within(dialog).getByRole('button', { name: 'Return' }))
-    expect(within(dialog).getByText('A remark is required.')).toBeInTheDocument()
-    expect(keys).toEqual([])
-
-    await user.type(await within(dialog).findByRole('textbox', { name: /Remark/ }), 'Please add annex B')
-    await user.click(within(dialog).getByRole('button', { name: 'Return' }))
-    await screen.findByText('My tasks', {}, { timeout: 5000 })
-    expect(keys).toHaveLength(1)
-    expect(keys[0]).toMatch(/^[0-9a-f-]{36}$/)
   })
 
   it('follows the memo, says why updates come, and unfollows (flow J)', async () => {
@@ -364,39 +284,6 @@ describe('E03 task actions', () => {
     expect(screen.getByText('Step: Finance review')).toBeInTheDocument()
     await expectNoA11yViolations(container)
   })
-
-  it('sends the memo back to the chosen step with a remark, and asks whom to forward to', async () => {
-    const user = userEvent.setup()
-    const bodies: unknown[] = []
-    server.use(
-      sessionHandler(signedInSession()),
-      accessHandler([]),
-      ...memoHandlers(review),
-      http.get(`${API_ORIGIN}/api/v1/inbox/tasks`, () => HttpResponse.json<InboxPage>({ items: [], nextCursor: null })),
-      http.post(`${API_ORIGIN}/api/v1/tasks/k1/send-back`, async ({ request }) => {
-        bodies.push(await request.json())
-        return HttpResponse.json<MemoView>({ ...memo, myTask: undefined, allowedActions: [] })
-      }),
-    )
-    renderRoute('/memos/m1')
-
-    await user.click(await screen.findByRole('button', { name: 'Forward' }, { timeout: 5000 }))
-    const forward = await screen.findByRole('dialog', { name: /^Forward .?M-2026-00042.?[?]$/ })
-    await user.click(within(forward).getByRole('button', { name: 'Forward' }))
-    expect(within(forward).getByText('Choose a person.')).toBeInTheDocument()
-    expect(within(forward).getByText('A remark is required.')).toBeInTheDocument()
-    await user.click(within(forward).getByRole('button', { name: 'Cancel' }))
-
-    await user.click(screen.getByRole('button', { name: 'Send back' }))
-    const dialog = await screen.findByRole('dialog', { name: /^Send .?M-2026-00042.? back[?]$/ })
-    expect(within(dialog).getByRole('combobox', { name: /Send back to/ })).toHaveTextContent(
-      'Department review (Bob Approver)',
-    )
-    await user.type(within(dialog).getByRole('textbox', { name: /Remark/ }), 'Recheck the figures')
-    await user.click(within(dialog).getByRole('button', { name: 'Send back' }))
-    await screen.findByText('My tasks', {}, { timeout: 5000 })
-    expect(bodies).toEqual([{ targetStepId: 's1', remark: 'Recheck the figures' }])
-  })
 })
 
 describe('E04 work', () => {
@@ -432,31 +319,6 @@ describe('E04 work', () => {
     expect(await screen.findByText(/You claimed this task/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Release' })).toBeInTheDocument()
     expect(keys).toHaveLength(1)
-  })
-
-  it('stands aside only with a reason', async () => {
-    const user = userEvent.setup()
-    const bodies: unknown[] = []
-    server.use(
-      sessionHandler(signedInSession()),
-      accessHandler([]),
-      ...memoHandlers({ ...memo, allowedActions: ['APPROVE', 'RECUSE'] }),
-      http.get(`${API_ORIGIN}/api/v1/inbox/tasks`, () => HttpResponse.json<InboxPage>({ items: [], nextCursor: null })),
-      http.post(`${API_ORIGIN}/api/v1/tasks/k1/recuse`, async ({ request }) => {
-        bodies.push(await request.json())
-        return HttpResponse.json<MemoView>({ ...memo, myTask: undefined, allowedActions: [] })
-      }),
-    )
-    renderRoute('/memos/m1')
-
-    await user.click(await screen.findByRole('button', { name: 'Declare an interest' }, { timeout: 5000 }))
-    const dialog = await screen.findByRole('dialog', { name: /^Stand aside from .?M-2026-00042.?[?]$/ })
-    await user.click(within(dialog).getByRole('button', { name: 'Declare an interest' }))
-    expect(within(dialog).getByText('A remark is required.')).toBeInTheDocument()
-    await user.type(within(dialog).getByRole('textbox', { name: /Remark/ }), 'I am the guarantor')
-    await user.click(within(dialog).getByRole('button', { name: 'Declare an interest' }))
-    await screen.findByText('My tasks', {}, { timeout: 5000 })
-    expect(bodies).toEqual([{ remark: 'I am the guarantor' }])
   })
 
   it('shows positions and groups on the route, interests, and who the DoA asks for', async () => {

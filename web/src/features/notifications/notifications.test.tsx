@@ -1,10 +1,11 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import type { MailSettingsView, NotificationPage, PreferenceView } from '@/api/generated/types.gen'
 import { accessHandler, API_ORIGIN, server, sessionHandler, signedInSession, unreadHandler } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
+import { media } from '@/test/setup'
 
 const page: NotificationPage = {
   items: [
@@ -34,14 +35,124 @@ const preferences: PreferenceView[] = [
   { category: 'ADMINISTRATION', channel: 'EMAIL', enabled: true, mandatory: false },
 ]
 
+/** Five notifications, the first two unread; the first leads to a memo. */
+const latest: NotificationPage = {
+  items: [
+    { ...page.items[0]!, link: '/memos/m1' },
+    { ...page.items[0]!, id: 'n3', params: { role: 'Viewer' } },
+    page.items[1]!,
+    { ...page.items[1]!, id: 'n4', params: { device: 'Safari on macOS' } },
+    { ...page.items[1]!, id: 'n5', params: { device: 'Edge on Windows' } },
+  ],
+}
+
 describe('notification bell', () => {
-  it('names the unread count for screen readers and caps the badge at 9+', async () => {
-    server.use(sessionHandler(signedInSession()), unreadHandler(12))
+  /** The bell's list, the read marks and the "read all" calls it makes. */
+  function bellHandlers(unread: number) {
+    const calls = { limits: [] as (string | null)[], read: [] as string[], readAll: 0 }
+    let count = unread
+    server.use(
+      sessionHandler(signedInSession()),
+      http.get(`${API_ORIGIN}/api/v1/me/notifications/unread-count`, () => HttpResponse.json({ count })),
+      http.get(`${API_ORIGIN}/api/v1/me/notifications`, ({ request }) => {
+        calls.limits.push(new URL(request.url).searchParams.get('limit'))
+        return HttpResponse.json<NotificationPage>(
+          count === 0 ? { items: latest.items.map((item) => ({ ...item, read: true })) } : latest,
+        )
+      }),
+      http.post(`${API_ORIGIN}/api/v1/me/notifications/read-all`, () => {
+        calls.readAll += 1
+        count = 0
+        return new HttpResponse(null, { status: 204 })
+      }),
+      http.post(`${API_ORIGIN}/api/v1/me/notifications/:id/read`, ({ params }) => {
+        calls.read.push(String(params.id))
+        count = Math.max(0, count - 1)
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    return calls
+  }
+
+  it('has a dot and names the count; on desktop it opens the five latest with Mark all, See all and settings', async () => {
+    const user = userEvent.setup()
+    const calls = bellHandlers(12)
+    const { container } = renderRoute('/')
+
+    const bell = await screen.findByRole('button', { name: 'Notifications, 12 unread' }, { timeout: 10_000 })
+    expect(bell).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(bell.querySelector('[data-slot="unread-dot"]')).not.toBeNull()
+    await user.click(bell)
+
+    const panel = await screen.findByRole('dialog', { name: 'Notifications' })
+    const items = await within(panel).findAllByRole('listitem')
+    expect(items).toHaveLength(5)
+    expect(calls.limits).toEqual(['5'])
+    expect(within(panel).getByRole('link', { name: /^Unread: You were given the role Auditor/ })).toHaveAttribute(
+      'href',
+      '/memos/m1',
+    )
+    expect(within(panel).getByRole('button', { name: /^New sign-in to your account from Firefox/ })).toBeVisible()
+    expect(within(panel).getByRole('link', { name: 'See all notifications' })).toHaveAttribute('href', '/notifications')
+    expect(within(panel).getByRole('link', { name: 'Notification settings' })).toHaveAttribute(
+      'href',
+      '/me/notifications',
+    )
+    await expectNoA11yViolations(container)
+
+    await user.click(within(panel).getByRole('button', { name: 'Mark all as read' }))
+    await waitFor(() => {
+      expect(within(panel).getByRole('button', { name: 'Mark all as read' })).toBeDisabled()
+    })
+    expect(calls.readAll).toBe(1)
+    // The bell the panel opened from (its stand-in, drawn until the panel's code had loaded, is gone).
+    const opened = await screen.findByRole('button', { name: 'Notifications', expanded: true })
+    expect(opened.querySelector('[data-slot="unread-dot"]')).toBeNull()
+
+    await user.keyboard('{Escape}')
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Notifications' })).not.toBeInTheDocument()
+    })
+    expect(opened).toHaveFocus()
+  })
+
+  it('marks a notification read when it is opened, and goes to its page', async () => {
+    const user = userEvent.setup()
+    const calls = bellHandlers(2)
+    const { router } = renderRoute('/')
+
+    await user.click(await screen.findByRole('button', { name: 'Notifications, 2 unread' }, { timeout: 5000 }))
+    const panel = await screen.findByRole('dialog', { name: 'Notifications' })
+    await user.click(await within(panel).findByRole('link', { name: /^Unread: You were given the role Auditor/ }))
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/memos/m1')
+    })
+    expect(calls.read).toEqual(['n1'])
+    expect(screen.queryByRole('dialog', { name: 'Notifications' })).not.toBeInTheDocument()
+  })
+
+  it('has no dot and Mark all as read is off with nothing unread', async () => {
+    const user = userEvent.setup()
+    bellHandlers(0)
     renderRoute('/')
 
-    const bell = await screen.findByRole('link', { name: 'Notifications, 12 unread' }, { timeout: 5000 })
+    const bell = await screen.findByRole('button', { name: 'Notifications' }, { timeout: 5000 })
+    expect(bell.querySelector('[data-slot="unread-dot"]')).toBeNull()
+    await user.click(bell)
+    const panel = await screen.findByRole('dialog', { name: 'Notifications' })
+    expect(await within(panel).findAllByRole('listitem')).toHaveLength(5)
+    expect(within(panel).getByRole('button', { name: 'Mark all as read' })).toBeDisabled()
+  })
+
+  it('is a link to the Notifications page on phones', async () => {
+    media.phone = true
+    server.use(sessionHandler(signedInSession()), unreadHandler(3))
+    renderRoute('/')
+
+    const bell = await screen.findByRole('link', { name: 'Notifications, 3 unread' }, { timeout: 5000 })
     expect(bell).toHaveAttribute('href', '/notifications')
-    expect(within(bell).getByText('9+')).toBeInTheDocument()
+    expect(bell.querySelector('[data-slot="unread-dot"]')).not.toBeNull()
   })
 })
 

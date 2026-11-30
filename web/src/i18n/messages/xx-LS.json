@@ -696,7 +696,7 @@
   "account.trigger": [
     {
       "type": 0,
-      "value": "Account: "
+      "value": "Account menu, "
     },
     {
       "type": 1,
@@ -11293,6 +11293,20 @@
     {
       "type": 0,
       "value": " detailSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.link.backToOverview": [
+    {
+      "type": 0,
+      "value": "Back to "
+    },
+    {
+      "type": 1,
+      "value": "Forum"
+    },
+    {
+      "type": 0,
+      "value": " analyticsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "analytics.link.decisions": [
@@ -23442,11 +23456,11 @@
   "forumTypes.back": [
     {
       "type": 0,
-      "value": "All "
+      "value": "Back to "
     },
     {
       "type": 1,
-      "value": "forum"
+      "value": "Forum"
     },
     {
       "type": 0,
@@ -26140,11 +26154,11 @@
   "forums.back": [
     {
       "type": 0,
-      "value": "All "
+      "value": "Back to "
     },
     {
       "type": 1,
-      "value": "forums"
+      "value": "Forums"
     },
     {
       "type": 0,
@@ -28150,11 +28164,11 @@
   "forums.sub.back": [
     {
       "type": 0,
-      "value": "All papers of the "
+      "value": "Back to "
     },
     {
       "type": 1,
-      "value": "forum"
+      "value": "name"
     },
     {
       "type": 0,
@@ -45620,7 +45634,7 @@
   "memoTypes.back": [
     {
       "type": 0,
-      "value": "All memo typesSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Back to Memo typesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.cancel": [
@@ -52708,10 +52722,46 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "notifications.bellMore": [
+  "notifications.bellFailed": [
     {
       "type": 0,
-      "value": "9+SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Your notifications could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notifications.bellLoading": [
+    {
+      "type": 0,
+      "value": "Loading your notifications…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notifications.bellMeta": [
+    {
+      "type": 1,
+      "value": "category"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notifications.bellRetry": [
+    {
+      "type": 0,
+      "value": "Try againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notifications.bellSeeAll": [
+    {
+      "type": 0,
+      "value": "See all notificationsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "notifications.category.administration": [
@@ -55783,7 +55833,7 @@
   "platform.back": [
     {
       "type": 0,
-      "value": "All organisationsSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Back to OrganisationsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.cancel": [

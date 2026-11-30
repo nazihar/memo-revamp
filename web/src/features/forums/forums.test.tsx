@@ -354,8 +354,12 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ tab: 'history' })
     })
-    await user.click(screen.getByRole('button', { name: /Change language/ }))
-    await user.click(await screen.findByRole('menuitemradio', { name: 'العربية' }))
+    await user.click(screen.getByRole('button', { name: /^Account menu/ }))
+    // Language is a submenu of the account menu (redesign E03 T4): Enter opens it, Enter chooses.
+    ;(await screen.findByRole('menuitem', { name: /^Language/ })).focus()
+    await user.keyboard('{Enter}')
+    ;(await screen.findByRole('menuitemradio', { name: 'العربية' })).focus()
+    await user.keyboard('{Enter}')
     await waitFor(() => {
       expect(document.documentElement).toHaveAttribute('dir', 'rtl')
     })

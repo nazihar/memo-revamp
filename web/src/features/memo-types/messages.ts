@@ -53,7 +53,7 @@ export const tm = defineMessages({
     id: 'memoTypes.reason.alreadyStarted',
     defaultMessage: 'This counter has given numbers already; its first number cannot be set.',
   },
-  back: { id: 'memoTypes.back', defaultMessage: 'All memo types' },
+  back: { id: 'memoTypes.back', defaultMessage: 'Back to Memo types' },
   versionLabel: { id: 'memoTypes.version.label', defaultMessage: 'Version' },
   searchVersions: { id: 'memoTypes.version.search', defaultMessage: 'Search versions' },
   noVersions: { id: 'memoTypes.version.none', defaultMessage: 'No versions found.' },

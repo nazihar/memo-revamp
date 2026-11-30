@@ -1604,7 +1604,7 @@
     },
     {
       "type": 0,
-      "value": "∀ɔɔonuʇ: "
+      "value": "∀ɔɔonuʇ ɯǝun, "
     },
     {
       "type": 1,
@@ -20245,6 +20245,28 @@
     {
       "type": 0,
       "value": " pǝʇɐıʅ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "analytics.link.backToOverview": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑɐɔʞ ʇo "
+    },
+    {
+      "type": 1,
+      "value": "Forum"
+    },
+    {
+      "type": 0,
+      "value": " ɐuɐʅʎʇıɔs"
     },
     {
       "type": 0,
@@ -41178,11 +41200,11 @@
     },
     {
       "type": 0,
-      "value": "∀ʅʅ "
+      "value": "Ԑɐɔʞ ʇo "
     },
     {
       "type": 1,
-      "value": "forum"
+      "value": "Forum"
     },
     {
       "type": 0,
@@ -46100,11 +46122,11 @@
     },
     {
       "type": 0,
-      "value": "∀ʅʅ "
+      "value": "Ԑɐɔʞ ʇo "
     },
     {
       "type": 1,
-      "value": "forums"
+      "value": "Forums"
     },
     {
       "type": 0,
@@ -49494,11 +49516,11 @@
     },
     {
       "type": 0,
-      "value": "∀ʅʅ dɐdǝɹs oɟ ʇɥǝ "
+      "value": "Ԑɐɔʞ ʇo "
     },
     {
       "type": 1,
-      "value": "forum"
+      "value": "name"
     },
     {
       "type": 0,
@@ -80988,7 +81010,7 @@
     },
     {
       "type": 0,
-      "value": "∀ʅʅ ɯǝɯo ʇʎdǝs"
+      "value": "Ԑɐɔʞ ʇo Wǝɯo ʇʎdǝs"
     },
     {
       "type": 0,
@@ -92644,14 +92666,78 @@
       "value": "‬"
     }
   ],
-  "notifications.bellMore": [
+  "notifications.bellFailed": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "9+"
+      "value": "⅄onɹ uoʇıɟıɔɐʇıous ɔonʅp uoʇ qǝ ʅoɐpǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "notifications.bellLoading": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅂oɐpıuƃ ʎonɹ uoʇıɟıɔɐʇıous…"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "notifications.bellMeta": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "category"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "notifications.bellRetry": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɹʎ ɐƃɐıu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "notifications.bellSeeAll": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝǝ ɐʅʅ uoʇıɟıɔɐʇıous"
     },
     {
       "type": 0,
@@ -98731,7 +98817,7 @@
     },
     {
       "type": 0,
-      "value": "∀ʅʅ oɹƃɐuısɐʇıous"
+      "value": "Ԑɐɔʞ ʇo Oɹƃɐuısɐʇıous"
     },
     {
       "type": 0,

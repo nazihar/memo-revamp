@@ -8,7 +8,8 @@ import { ThemeMenu } from '@/components/shell/ThemeMenu'
 import { BrandingApplier } from '@/features/admin/BrandingApplier'
 import { AccountMenu } from '@/features/auth/AccountMenu'
 import { useMyAccess } from '@/features/access/access'
-import { useSession, viewerOf } from '@/features/auth/session'
+import { DASHBOARD_READ, useSession, viewerOf } from '@/features/auth/session'
+import { useTeamAccess } from '@/features/inbox/team-access'
 import { NotificationBell } from '@/features/notifications/NotificationBell'
 import { partsForPath } from '@/i18n/catalogue-parts'
 import { CatalogueGate } from '@/i18n/CatalogueGate'
@@ -31,15 +32,22 @@ function ShellLayout() {
   const access = useMyAccess(signedIn)
   // The committees the user sits on decide the analytics entry (the home page reads the same list, from the cache).
   const forums = useQuery({ ...listMyForumsOptions(), enabled: signedIn, staleTime: 5 * 60_000 })
+  // A team view gives the Dashboard entry; asked only when no dashboard grant gives it already (cached as the inbox's).
+  const team = useTeamAccess(
+    signedIn && access.isSuccess && !access.data.permissions.some((p) => p.key === DASHBOARD_READ),
+  )
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   return (
     <AppShell
-      viewer={viewerOf(session.data, access.data, forums.data)}
+      viewer={viewerOf(session.data, access.data, forums.data, team.visible)}
+      // Language and theme are in the account menu for signed-in people; anonymous visitors keep the two menus (E03 T4).
       menus={
-        <>
-          <LocaleMenu />
-          <ThemeMenu />
-        </>
+        session.data && !signedIn ? (
+          <>
+            <LocaleMenu />
+            <ThemeMenu />
+          </>
+        ) : undefined
       }
       account={<AccountMenu />}
       notifications={<NotificationBell />}

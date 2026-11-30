@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { chooseOption } from '../choose'
 import { expect, test } from '../fixtures'
+import { chooseLanguage } from '../preferences'
 
 /**
  * Committee analytics (Phase 4 E08 T7, flows AU–AW; test plan `meeting-analytics.spec`), against the demo stack with
@@ -17,14 +18,12 @@ import { expect, test } from '../fixtures'
  * The numbers depend on the seed, so the journey checks the structure, not the figures (the component tests check them).
  */
 async function toArabic(page: Page) {
-  await page.getByRole('button', { name: /Change language/ }).click()
-  await page.getByRole('menuitemradio', { name: 'العربية' }).click()
+  await chooseLanguage(page, 'العربية')
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
 }
 
 async function toEnglish(page: Page) {
-  await page.getByRole('button', { name: /تغيير اللغة|Change language/ }).click()
-  await page.getByRole('menuitemradio', { name: 'English' }).click()
+  await chooseLanguage(page, 'English')
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
 }
 

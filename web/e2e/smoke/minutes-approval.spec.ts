@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from '../auth'
 import { expect, test } from '../fixtures'
 import { checkPageA11y, committeeId, MeetingApi, type Draft } from '../meetings'
+import { chooseLanguage } from '../preferences'
 import { pageAs } from '../roles'
 
 /**
@@ -170,13 +171,11 @@ test.describe('drafting, reviewing, circulating and approving the minutes', () =
     const approve = chair.getByRole('region', { name: /^Approve the minutes of / })
     await expect(approve).toContainText('When you approve, the minutes are locked and kept as the permanent record.')
     await checkPageA11y(chair)
-    await chair.getByRole('button', { name: /Change language/ }).click()
-    await chair.getByRole('menuitemradio', { name: 'العربية' }).click()
+    await chooseLanguage(chair, 'العربية')
     await expect(chair.locator('html')).toHaveAttribute('dir', 'rtl')
     await expect(chair.getByRole('button', { name: 'اعتماد المحضر' })).toBeVisible()
     await checkPageA11y(chair)
-    await chair.getByRole('button', { name: /تغيير اللغة|Change language/ }).click()
-    await chair.getByRole('menuitemradio', { name: 'English' }).click()
+    await chooseLanguage(chair, 'English')
     await press(approve.getByRole('button', { name: 'Approve the minutes' }))
     await confirmIfAsked(chair, demoSecret('MEMO_DEMO_TOTP_SECRET'), chair.getByText(/^Approved on /))
     await expect(chair.getByText(/^Approved on /)).toBeVisible()

@@ -11,10 +11,10 @@ import { useToast } from '@/components/ui/toast-context'
 import { MemoOrigins } from '@/features/actions/ActionLinks'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { usePhone } from '@/lib/use-media-query'
+import { PeopleWithAccess } from '../aside/PeopleWithAccess'
 import type { DecisionKind } from '../decide/decision-kinds'
 import { DoaPreviewDialog } from '../DoaPreviewDialog'
 import { FinalRecord } from '../FinalRecord'
-import { MemoAccess } from '../MemoAccess'
 import { MemoAttachments } from '../MemoAttachments'
 import { MemoCoauthors } from '../MemoCoauthors'
 import { MemoCommittees } from '../MemoCommittees'
@@ -24,7 +24,7 @@ import { MemoLinks } from '../MemoLinks'
 import { mm } from '../memo-messages'
 import { NoteSheet } from '../notes/NoteSheet'
 import { DocumentPart } from './DocumentPart'
-import { MemoAside, RouteCard, Section, StateCard } from './MemoAside'
+import { MemoAside, RouteCard, StateCard } from './MemoAside'
 import { MemoHeader } from './MemoHeader'
 import { tabOf, type MemoTab, type PageModel } from './memo-page-state'
 import type { MemoSearch } from './memo-search'
@@ -175,18 +175,15 @@ export function MemoReadPage({
   // Right column: committees (T11 restyles `MemoCommittees`).
   const committees: ReactNode = <MemoCommittees memoId={view.id} />
   // Right column: people with access (T15, `aside/PeopleWithAccess`).
-  const access: ReactNode = <MemoAccess memo={view} onProblem={api.onProblem} />
-  // Right column: co-authors (T15).
+  const access: ReactNode = <PeopleWithAccess memo={view} me={api.me} onProblem={api.onProblem} />
+  // Right column: co-authors (T15), while a draft or when it has any.
   const coauthors: ReactNode = (
     <MemoCoauthors memo={view} me={api.me} onChanged={api.replace} onProblem={api.onProblem} />
   )
-  // Right column: declared interests (T15).
-  const interests: ReactNode =
-    allowed.has('EDIT') || view.interests.length > 0 ? (
-      <Section title={intl.formatMessage(mm.interests)} lead={intl.formatMessage(mm.interestsLead)}>
-        <MemoInterests memo={view} editable={allowed.has('EDIT')} onChanged={api.replace} onProblem={api.onProblem} />
-      </Section>
-    ) : null
+  // Right column: declared interests (T15), while editable or when it has any.
+  const interests: ReactNode = (
+    <MemoInterests memo={view} editable={allowed.has('EDIT')} onChanged={api.replace} onProblem={api.onProblem} />
+  )
   // Phones: the decision bar (T11, `aside/DecisionBar`).
   const phoneBar: ReactNode = null
   // ────────────────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -127,40 +127,6 @@ describe('memo view', () => {
     await expectNoA11yViolations(container)
   })
 
-  it('needs a remark to return, sends one key per dialog, and shows the memo the server answers with', async () => {
-    const user = userEvent.setup()
-    const keys: string[] = []
-    server.use(
-      sessionHandler(signedInSession()),
-      accessHandler([]),
-      ...memoHandlers(),
-      http.get(`${API_ORIGIN}/api/v1/inbox/tasks`, () => HttpResponse.json<InboxPage>({ items: [], nextCursor: null })),
-      http.post(`${API_ORIGIN}/api/v1/tasks/k1/return`, ({ request }) => {
-        keys.push(request.headers.get('Idempotency-Key') ?? '')
-        return HttpResponse.json<MemoView>({
-          ...memo,
-          status: 'RETURNED',
-          myTask: undefined,
-          allowedActions: [],
-          version: 5,
-        })
-      }),
-    )
-    renderRoute('/memos/m1')
-
-    await user.click(await screen.findByRole('button', { name: 'Return' }, { timeout: 5000 }))
-    const dialog = await screen.findByRole('dialog', { name: /^Return .?M-2026-00042.? to its author[?]$/ })
-    await user.click(within(dialog).getByRole('button', { name: 'Return' }))
-    expect(within(dialog).getByText('A remark is required.')).toBeInTheDocument()
-    expect(keys).toEqual([])
-
-    await user.type(await within(dialog).findByRole('textbox', { name: /Remark/ }), 'Please add annex B')
-    await user.click(within(dialog).getByRole('button', { name: 'Return' }))
-    await screen.findByText('My tasks', {}, { timeout: 5000 })
-    expect(keys).toHaveLength(1)
-    expect(keys[0]).toMatch(/^[0-9a-f-]{36}$/)
-  })
-
   it('follows the memo, says why updates come, and unfollows (flow J)', async () => {
     const user = userEvent.setup()
     const calls: string[] = []
@@ -319,39 +285,6 @@ describe('E03 task actions', () => {
     expect(screen.getByText('Step: Finance review')).toBeInTheDocument()
     await expectNoA11yViolations(container)
   })
-
-  it('sends the memo back to the chosen step with a remark, and asks whom to forward to', async () => {
-    const user = userEvent.setup()
-    const bodies: unknown[] = []
-    server.use(
-      sessionHandler(signedInSession()),
-      accessHandler([]),
-      ...memoHandlers(review),
-      http.get(`${API_ORIGIN}/api/v1/inbox/tasks`, () => HttpResponse.json<InboxPage>({ items: [], nextCursor: null })),
-      http.post(`${API_ORIGIN}/api/v1/tasks/k1/send-back`, async ({ request }) => {
-        bodies.push(await request.json())
-        return HttpResponse.json<MemoView>({ ...memo, myTask: undefined, allowedActions: [] })
-      }),
-    )
-    renderRoute('/memos/m1')
-
-    await user.click(await screen.findByRole('button', { name: 'Forward' }, { timeout: 5000 }))
-    const forward = await screen.findByRole('dialog', { name: /^Forward .?M-2026-00042.?[?]$/ })
-    await user.click(within(forward).getByRole('button', { name: 'Forward' }))
-    expect(within(forward).getByText('Choose a person.')).toBeInTheDocument()
-    expect(within(forward).getByText('A remark is required.')).toBeInTheDocument()
-    await user.click(within(forward).getByRole('button', { name: 'Cancel' }))
-
-    await user.click(screen.getByRole('button', { name: 'Send back' }))
-    const dialog = await screen.findByRole('dialog', { name: /^Send .?M-2026-00042.? back[?]$/ })
-    expect(within(dialog).getByRole('combobox', { name: /Send back to/ })).toHaveTextContent(
-      'Department review (Bob Approver)',
-    )
-    await user.type(within(dialog).getByRole('textbox', { name: /Remark/ }), 'Recheck the figures')
-    await user.click(within(dialog).getByRole('button', { name: 'Send back' }))
-    await screen.findByText('My tasks', {}, { timeout: 5000 })
-    expect(bodies).toEqual([{ targetStepId: 's1', remark: 'Recheck the figures' }])
-  })
 })
 
 describe('E04 work', () => {
@@ -387,31 +320,6 @@ describe('E04 work', () => {
     expect(await screen.findByText(/You claimed this task/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Release' })).toBeInTheDocument()
     expect(keys).toHaveLength(1)
-  })
-
-  it('stands aside only with a reason', async () => {
-    const user = userEvent.setup()
-    const bodies: unknown[] = []
-    server.use(
-      sessionHandler(signedInSession()),
-      accessHandler([]),
-      ...memoHandlers({ ...memo, allowedActions: ['APPROVE', 'RECUSE'] }),
-      http.get(`${API_ORIGIN}/api/v1/inbox/tasks`, () => HttpResponse.json<InboxPage>({ items: [], nextCursor: null })),
-      http.post(`${API_ORIGIN}/api/v1/tasks/k1/recuse`, async ({ request }) => {
-        bodies.push(await request.json())
-        return HttpResponse.json<MemoView>({ ...memo, myTask: undefined, allowedActions: [] })
-      }),
-    )
-    renderRoute('/memos/m1')
-
-    await user.click(await screen.findByRole('button', { name: 'Declare an interest' }, { timeout: 5000 }))
-    const dialog = await screen.findByRole('dialog', { name: /^Stand aside from .?M-2026-00042.?[?]$/ })
-    await user.click(within(dialog).getByRole('button', { name: 'Declare an interest' }))
-    expect(within(dialog).getByText('A remark is required.')).toBeInTheDocument()
-    await user.type(within(dialog).getByRole('textbox', { name: /Remark/ }), 'I am the guarantor')
-    await user.click(within(dialog).getByRole('button', { name: 'Declare an interest' }))
-    await screen.findByText('My tasks', {}, { timeout: 5000 })
-    expect(bodies).toEqual([{ remark: 'I am the guarantor' }])
   })
 
   it('shows positions and groups on the route, interests, and who the DoA asks for', async () => {

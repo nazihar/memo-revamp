@@ -333,7 +333,7 @@ describe('memo view details and links (Phase 3 E01 T7)', () => {
     const toolbar = await screen.findByRole('toolbar', { name: 'Actions' }, { timeout: 5000 })
     await user.click(within(toolbar).getByRole('button', { name: 'Close' }))
     const dialog = await screen.findByRole('dialog', { name: /^Close .?CP\/0010.?[?]$/ })
-    await user.type(within(dialog).getByRole('textbox', { name: /Remark/ }), 'Disbursed')
+    await user.type(within(dialog).getByRole('textbox', { name: 'Closing remark (optional)' }), 'Disbursed')
     await user.click(within(dialog).getAllByRole('button', { name: 'Close' }).at(-1)!)
     await screen.findByText('Done.')
     expect(closed).toEqual([{ remark: 'Disbursed' }])

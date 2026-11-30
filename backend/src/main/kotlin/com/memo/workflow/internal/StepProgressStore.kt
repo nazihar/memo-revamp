@@ -540,9 +540,10 @@ private class ProgressLines(
         raw: Raw,
     ): List<UUID> {
         val tasks = raw.step?.decisions.orEmpty()
+        val carried = raw.action?.takeIf { it.kind == ActionKind.CARRY }
         return when {
             tasks.isNotEmpty() -> tasks.filter { it.state !in HANDED_ON }.mapNotNull { it.assignee }.distinct()
-            raw.action?.kind == ActionKind.CARRY -> listOf(raw.action.actor)
+            carried != null -> listOf(carried.actor)
             else -> planned(slot)
         }
     }
@@ -550,15 +551,16 @@ private class ProgressLines(
     private fun planned(slot: Slot): List<UUID> {
         val entry = slot.routeIndex?.let { head.route.getOrNull(it) }
         val node = slot.node
+        val group = slot.doaGroup
         val assignees =
             when {
                 entry != null -> {
                     (listOf(entry) + entry.group?.members.orEmpty()).mapNotNull(::assignee)
                 }
 
-                slot.doaGroup != null -> {
+                group != null -> {
                     sources.doaGroups
-                        .getOrNull(slot.doaGroup)
+                        .getOrNull(group)
                         ?.members
                         .orEmpty()
                 }

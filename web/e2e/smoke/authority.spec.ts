@@ -57,7 +57,7 @@ test.describe('as the initiator', () => {
 
     const head = await pageAs(browser, 'headCredit')
     await head.goto(memoUrl)
-    await expect(head.getByText(/Others can act on this too/)).toBeVisible()
+    await expect(head.getByRole('status').filter({ hasText: /Others can act on this too/ })).toBeVisible()
     await moreOption(head, 'Claim')
     await expect(head.getByText(/You claimed this task/)).toBeVisible()
 
@@ -66,7 +66,7 @@ test.describe('as the initiator', () => {
     await expect(director.getByText('Claimed by Demo Head of Credit')).toBeVisible()
 
     await moreOption(head, 'Release')
-    await expect(head.getByText(/Others can act on this too/)).toBeVisible()
+    await expect(head.getByRole('status').filter({ hasText: /Others can act on this too/ })).toBeVisible()
     await act(head, memoUrl, 'Recommend')
 
     // The authority: the managing director's seat first, then the chief financial officer's.

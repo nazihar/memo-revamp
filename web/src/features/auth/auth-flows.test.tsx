@@ -39,7 +39,9 @@ describe('sign-in', () => {
     await user.type(screen.getByLabelText('Password'), 'violet harbour lantern sixteen')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Welcome, Nadia Karim' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), Nadia$/ }),
+    ).toBeInTheDocument()
     expect(csrfHeaders).toEqual(['test-csrf-token'])
   })
 

@@ -8,6 +8,9 @@ import com.memo.testsupport.Audit
 import com.memo.testsupport.MailOutbox
 import com.memo.testsupport.MemoIntegrationTest
 import com.memo.testsupport.Person
+import com.memo.testsupport.aPassword
+import com.memo.testsupport.aTestTenant
+import com.memo.testsupport.anActiveUser
 import com.memo.testsupport.sendJson
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -19,8 +22,8 @@ import java.util.UUID
 /**
  * Following memos (design E05 §4, flow J; test plan E05 T4): by hand for readers only (audited), automatically for the
  * initiator, those who act and those mentioned (unless turned off); news to followers but never to the actor, in the app
- * after a quiet spell and by email at once or in the digest; watches dropped once the person may not read the memo; and
- * the inbox by due time.
+ * after a quiet spell and by email at once or in the digest; watches dropped once the person may not read the memo; the
+ * Watching list's status and total (redesign E04 T1); and the inbox by due time.
  */
 class MemoWatchIT : MemoIntegrationTest() {
     @Autowired lateinit var delivery: MemoWatchDelivery
@@ -108,6 +111,44 @@ class MemoWatchIT : MemoIntegrationTest() {
     }
 
     @Test
+    fun `the Watching list gives each memo's status and, on the first page only, the total of readable watches`() {
+        val alice = person()
+        val bob = person()
+        val dave = person()
+        val drafts = (1..5).map { aDraft(alice) }
+        val inReview = (1..2).map { submitted(alice, bob) }
+        (drafts + inReview).forEach { memo ->
+            post("/api/v1/memos/$memo/shares", alice.session, """{"userId":"${dave.id}","reason":"For the file"}""")
+            assertThat(put("/api/v1/memos/$memo/watch", dave.session, "{}", null)).hasStatusOk()
+        }
+        // Dave may no longer read one of them: it leaves the rows and the total.
+        val lost = drafts.first()
+        write("update memo_participant set revoked_at = now() where memo_id = '$lost' and user_id = '${dave.id}'")
+        // Another tenant's watch and share under Dave's id never count.
+        inOtherTenant {
+            val theirs = aDraft(person())
+            write(
+                "insert into memo_participant (tenant_id, memo_id, user_id, kind, created_at) " +
+                    "values ('${tenant.id.value}', '$theirs', '${dave.id}', 'SHARED', now())",
+            )
+            write(
+                "insert into memo_watch (tenant_id, memo_id, user_id, reason, created_at) " +
+                    "values ('${tenant.id.value}', '$theirs', '${dave.id}', 'MANUAL', now())",
+            )
+        }
+
+        val first = read("/api/v1/inbox/watching?limit=4", dave.session).json()
+        assertThat(first["total"].asInt()).isEqualTo(6)
+        val second = read("/api/v1/inbox/watching?limit=4&cursor=${first["nextCursor"].asString()}", dave.session).json()
+        assertThat(second.absent("total")).isTrue()
+        val rows = listOf(first, second).flatMap { page -> (0 until page["items"].size()).map { page["items"][it] } }
+        val statuses = rows.associate { it["memoId"].asString() to it["status"].asString() }
+        assertThat(statuses).hasSize(6).doesNotContainKey(lost)
+        assertThat(statuses.filterKeys { it in inReview }.values).containsOnly("IN_REVIEW").hasSize(2)
+        assertThat(statuses.filterKeys { it in drafts }.values).containsOnly("DRAFT").hasSize(4)
+    }
+
+    @Test
     fun `the inbox by due time puts overdue first and tasks without a due time last`() {
         val alice = person()
         val bob = person()
@@ -155,6 +196,19 @@ class MemoWatchIT : MemoIntegrationTest() {
 
     /** As if the news were older than the quiet spell. */
     private fun quietSpellOver() = write("update memo_watch_event set created_at = created_at - interval '10 minutes'")
+
+    /** Runs [block] with `tenant` and `admin` those of a fresh second tenant, then switches back. */
+    private fun inOtherTenant(block: () -> Unit) {
+        val (home, homeAdmin) = tenant to admin
+        tenant = registry.aTestTenant(transactions, settings, "other", mfaRequired = false)
+        admin = accounts.anActiveUser(transactions, tenant, aPassword(), tenantAdmin = true)
+        try {
+            block()
+        } finally {
+            tenant = home
+            admin = homeAdmin
+        }
+    }
 
     /** A committed change as the application role (AppRoleJdbc rolls back). */
     private fun write(sql: String) {

@@ -60,7 +60,9 @@ test.describe('as a tenant admin', () => {
     await expect(inviteePage.getByRole('list', { name: 'Recovery codes' }).getByRole('listitem')).toHaveCount(10)
     await inviteePage.getByRole('checkbox', { name: 'I have saved my recovery codes' }).check()
     await inviteePage.getByRole('button', { name: 'Continue' }).click()
-    await expect(inviteePage.getByRole('heading', { level: 1, name: `Welcome, ${name}` })).toBeVisible()
+    await expect(
+      inviteePage.getByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), Leila$/ }),
+    ).toBeVisible()
 
     await inviteePage.goto('/me/security')
     await expect(inviteePage.getByText('This device')).toBeVisible()
@@ -90,7 +92,9 @@ test.describe('as a user', () => {
   test('sees the home page and no administration', async ({ app, page }) => {
     await app.visit('/')
 
-    await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Demo User' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), Demo$/ }),
+    ).toBeVisible()
     await expect(page.getByRole('link', { name: 'Users' })).toHaveCount(0)
     await page.getByRole('button', { name: 'Account menu, Demo User' }).click()
     await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeVisible()

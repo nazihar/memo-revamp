@@ -88,6 +88,11 @@
     "routes": ["/search"],
     "prefixes": ["search"]
   },
+  "home": {
+    "$comment": "Home (redesign E04 T10): its cards’ words, split from core, whose Arabic part was near its limit. The meetings card on Home takes its words from the meetings and meetingReplies parts.",
+    "routes": ["/"],
+    "prefixes": ["home"]
+  },
   "inbox": {
     "routes": ["/inbox"],
     "prefixes": ["inbox"]

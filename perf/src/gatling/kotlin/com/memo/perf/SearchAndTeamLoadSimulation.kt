@@ -19,13 +19,14 @@ import java.time.Duration
 
 /**
  * Weekly load (Phase 3 E05 T8, test plan "Load"): on synthetic volume V2 (`memo.volume.v2`: 10,000 memos in review,
- * everyone seated in one division under a head), the approvers read their inbox by due time, search and open their
- * dashboard, while the division's head reads the team view, the unit dashboard and searches the whole division.
+ * everyone seated in one division under a head), the approvers read their inbox by due time and their Watching list,
+ * search and open their dashboard, while the division's head reads the team view (with its totals), the unit dashboard
+ * and searches the whole division.
  *
  * Budgets (p95): search 300 ms for each reader profile (a participant; a unit reader, whose candidates are capped at
- * 2,000), inbox by due 150 ms, team view 300 ms, dashboard 800 ms; under 1 % errors. Search is POST with a JSON body
- * (the words never travel in a URL) and is limited to 30 a minute per person: each person searches about once in three
- * seconds.
+ * 2,000), inbox by due 150 ms, Watching 150 ms, team view 300 ms, dashboard 800 ms; under 1 % errors. Search is POST with
+ * a JSON body (the words never travel in a URL) and is limited to 30 a minute per person: each person searches about once
+ * in three seconds.
  *
  * `-DbaseUrl`, `-DtenantHost` (`volume.localhost` by default), the volume users' password in `MEMO_DEMO_PASSWORD` and
  * the head's TOTP secret in `MEMO_DEMO_TOTP_SECRET` (both never on the command line), as for [InboxLoadSimulation].
@@ -96,6 +97,8 @@ class SearchAndTeamLoadSimulation : Simulation() {
                 exec(
                     read(INBOX_BY_DUE, "/api/v1/inbox/tasks?limit=25&sort=due")
                         .check(status().shouldBe(OK), jsonPath("\$.items[24].dueAt").exists()),
+                ).exec(
+                    read(WATCHING, "/api/v1/inbox/watching?limit=25").check(status().shouldBe(OK), jsonPath("\$.total").exists()),
                 ).exec(search(SEARCH_PARTICIPANT))
                     .exec(read(DASHBOARD_ME, "/api/v1/dashboards/approvals?scope=me").check(status().shouldBe(OK)))
                     .pause(Duration.ofMillis(PAUSE_MS)),
@@ -119,8 +122,11 @@ class SearchAndTeamLoadSimulation : Simulation() {
                     .check(status().shouldBe(OK), jsonPath("\$.units[0].id").saveAs("unit")),
             ).repeat(rounds, "round")
             .on(
-                exec(read(TEAM, "/api/v1/inbox/team?limit=25").check(status().shouldBe(OK), jsonPath("\$.items[24]").exists()))
-                    .exec(read(DASHBOARD_UNIT, "/api/v1/dashboards/approvals?scope=unit:#{unit}").check(status().shouldBe(OK)))
+                exec(
+                    // The first page carries the totals (redesign E04 §9.1), counted with the rows.
+                    read(TEAM, "/api/v1/inbox/team?limit=25")
+                        .check(status().shouldBe(OK), jsonPath("\$.items[24]").exists(), jsonPath("\$.total").exists()),
+                ).exec(read(DASHBOARD_UNIT, "/api/v1/dashboards/approvals?scope=unit:#{unit}").check(status().shouldBe(OK)))
                     .exec(search(SEARCH_UNIT_READER))
                     .pause(Duration.ofMillis(PAUSE_MS)),
             )
@@ -135,6 +141,7 @@ class SearchAndTeamLoadSimulation : Simulation() {
                 details(SEARCH_PARTICIPANT).responseTime().percentile(P95).lt(SEARCH_BUDGET_MS),
                 details(SEARCH_UNIT_READER).responseTime().percentile(P95).lt(SEARCH_BUDGET_MS),
                 details(INBOX_BY_DUE).responseTime().percentile(P95).lt(INBOX_BUDGET_MS),
+                details(WATCHING).responseTime().percentile(P95).lt(WATCHING_BUDGET_MS),
                 details(TEAM).responseTime().percentile(P95).lt(TEAM_BUDGET_MS),
                 details(DASHBOARD_ME).responseTime().percentile(P95).lt(DASHBOARD_BUDGET_MS),
                 details(DASHBOARD_UNIT).responseTime().percentile(P95).lt(DASHBOARD_BUDGET_MS),
@@ -147,6 +154,7 @@ class SearchAndTeamLoadSimulation : Simulation() {
         const val SEARCH_UNIT_READER = "POST /search (unit reader)"
         const val INBOX_BY_DUE = "GET /inbox/tasks?sort=due"
         const val TEAM = "GET /inbox/team"
+        const val WATCHING = "GET /inbox/watching"
         const val DASHBOARD_ME = "GET /dashboards/approvals (me)"
         const val DASHBOARD_UNIT = "GET /dashboards/approvals (unit)"
         const val SESSION_COOKIE = "MEMO_SESSION"
@@ -158,7 +166,7 @@ class SearchAndTeamLoadSimulation : Simulation() {
         const val RAMP_SECONDS = 165L
         const val HEAD_DELAY_SECONDS = 120L
 
-        // Three requests and a pause of 3 s a round: about 18 searches a minute per person, under the limit of 30.
+        // Four requests and a pause of 3 s a round: about 18 searches a minute per person, under the limit of 30.
         const val ROUNDS = 80
         const val PAUSE_MS = 3000L
         const val OK = 200
@@ -167,6 +175,7 @@ class SearchAndTeamLoadSimulation : Simulation() {
         const val SEARCH_BUDGET_MS = 300
         const val INBOX_BUDGET_MS = 150
         const val TEAM_BUDGET_MS = 300
+        const val WATCHING_BUDGET_MS = 150
         const val DASHBOARD_BUDGET_MS = 800
         const val MAX_ERROR_PERCENT = 1.0
     }

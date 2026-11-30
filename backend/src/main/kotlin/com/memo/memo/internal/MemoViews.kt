@@ -233,6 +233,11 @@ data class MemoView(
      * Risk Committee", with the record's id only for readers who may open it.
      */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val followsUp: List<MemoOriginLabel> = emptyList(),
+    /**
+     * Where each step of the route stands (X4, design E05 §6): the current round's steps for a live memo, the last
+     * round's for an ended one, and the planned route for a draft or a discarded memo; empty for an imported memo.
+     */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val progress: List<StepProgressView> = emptyList(),
 )
 
 /** Builds [MemoView]s: names from identity, the document from files. Inside a tenant transaction. */
@@ -257,6 +262,7 @@ class MemoViews(
     private val renditions: MemoRenditionQueries,
     private val legacyViews: LegacyMemoViews,
     private val origins: ObjectProvider<MemoOrigins>,
+    private val progress: MemoProgress,
 ) {
     // The memo as its reader sees it, field by field (it is long because the view is).
     @Suppress("LongMethod")
@@ -320,6 +326,7 @@ class MemoViews(
             legacy = legacyViews.of(memo),
             withForum = workflow?.let { forumWaits.waitingOn(MemoWorkflowSubject.TYPE, listOf(memo.id))[memo.id]?.name },
             followsUp = origins.getIfAvailable { NoMemoOrigins }.labels(memo.id),
+            progress = progress.of(memo, route, holdersToday),
         )
     }
 

@@ -5131,6 +5131,10 @@
           "code" : {
             "type" : "string"
           },
+          "id" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
           "key" : {
             "type" : "string"
           },
@@ -9510,6 +9514,12 @@
               "type" : "null"
             } ]
           },
+          "progress" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StepProgressView"
+            },
+            "type" : "array"
+          },
           "readingAs" : {
             "enum" : [ "INITIATOR", "COAUTHOR", "APPROVER", "NOTIFIED", "COPY", "SHARED", "FORUM" ],
             "type" : [ "string", "null" ]
@@ -9569,7 +9579,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "allowedActions", "canLink", "classification", "coauthors", "createdAt", "details", "followsUp", "holders", "id", "interests", "linkedFrom", "links", "origin", "rendition", "round", "route", "sendBackTargets", "staleDetails", "status", "subject", "type", "updatedAt", "version" ],
+        "required" : [ "allowedActions", "canLink", "classification", "coauthors", "createdAt", "details", "followsUp", "holders", "id", "interests", "linkedFrom", "links", "origin", "progress", "rendition", "round", "route", "sendBackTargets", "staleDetails", "status", "subject", "type", "updatedAt", "version" ],
         "type" : "object"
       },
       "MfaEnrolment" : {
@@ -15497,6 +15507,97 @@
             "type" : [ "string", "null" ]
           }
         },
+        "type" : "object"
+      },
+      "StepForumView" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "waits" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "key", "name", "waits" ],
+        "type" : "object"
+      },
+      "StepProgressView" : {
+        "properties" : {
+          "actedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "actedBy" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Named"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "actingFor" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Named"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "dueAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "forum" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/StepForumView"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "mode" : {
+            "enum" : [ "ALL", "ANY" ],
+            "type" : [ "string", "null" ]
+          },
+          "of" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "ordinal" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "outcome" : {
+            "enum" : [ "APPROVED", "RECOMMENDED", "RETURNED", "REJECTED" ],
+            "type" : [ "string", "null" ]
+          },
+          "round" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "since" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "state" : {
+            "enum" : [ "DONE", "CURRENT", "UPCOMING", "RETURNED", "REJECTED", "STOPPED", "NOT_REACHED", "PLANNED" ],
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "who" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Named"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "of", "ordinal", "round", "state", "title", "who" ],
         "type" : "object"
       },
       "StepUpRequest" : {

@@ -10,6 +10,7 @@ import { media } from '@/test/setup'
 const memo: MemoView = {
   origin: 'NATIVE',
   followsUp: [],
+  progress: [],
   id: 'm1',
   reference: 'CR/2026/0142',
   subject: 'Working capital line for Karim Textiles',

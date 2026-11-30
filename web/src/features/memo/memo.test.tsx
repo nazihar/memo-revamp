@@ -94,31 +94,6 @@ const history: HistoryRound[] = [
   },
 ]
 
-const inbox: InboxPage = {
-  items: [
-    {
-      taskId: 'k1',
-      memo: { id: 'm1', reference: 'M-2026-00042', subject: 'Budget transfer to the treasury', restricted: false },
-      round: 2,
-      assignedAt: '2026-11-10T08:00:00Z',
-      kind: 'DECIDE',
-      stepName: 'Finance review',
-      shared: true,
-      actingFor: { id: 'u9', name: 'Rahim Uddin' },
-      dueAt: '2020-01-01T09:00:00Z',
-    },
-    {
-      taskId: 'k2',
-      memo: { id: 'm2', reference: null, subject: null, restricted: true },
-      round: 1,
-      assignedAt: '2026-11-09T08:00:00Z',
-      kind: 'OPINION',
-      shared: false,
-    },
-  ],
-  nextCursor: null,
-}
-
 function memoHandlers(view: MemoView = memo) {
   return [
     http.get(`${API_ORIGIN}/api/v1/memos/m1`, () => HttpResponse.json<MemoView>(view)),
@@ -131,26 +106,6 @@ function memoHandlers(view: MemoView = memo) {
     http.get(`${API_ORIGIN}/api/v1/memos/m1/shares`, () => HttpResponse.json([])),
   ]
 }
-
-describe('inbox', () => {
-  it('lists my tasks newest first and shows a memo I may no longer read as restricted', async () => {
-    server.use(
-      sessionHandler(signedInSession()),
-      accessHandler([]),
-      http.get(`${API_ORIGIN}/api/v1/inbox/tasks`, () => HttpResponse.json<InboxPage>(inbox)),
-    )
-    const { container } = renderRoute('/inbox')
-
-    const link = await screen.findByRole('link', { name: /Budget transfer to the treasury/ }, { timeout: 5000 })
-    expect(link).toHaveAttribute('href', '/memos/m1')
-    expect(screen.getByText('Restricted memo')).toBeInTheDocument()
-    expect(screen.getByText('For Rahim Uddin')).toBeInTheDocument()
-    expect(screen.getByText('Shared')).toBeInTheDocument()
-    expect(screen.getByText(/^Overdue since /)).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'My tasks' })).toHaveAttribute('aria-selected', 'true')
-    await expectNoA11yViolations(container)
-  })
-})
 
 describe('memo view', () => {
   it('shows the document, the route and the history by round, with earlier rounds marked', async () => {

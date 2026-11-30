@@ -153,14 +153,8 @@ describe('the memo and its committee (Phase 4 E02 T4, flow M2–M3)', () => {
       ),
     )
     renderRoute('/inbox?tab=sent')
-    // The number is isolated for right-to-left text (U+2068 … U+2069), so match the line by its parts.
-    expect(
-      await screen.findByText(
-        (text) => text.includes('CR/2026-27/0042') && text.endsWith(' · With the Management Credit Committee'),
-        {},
-        { timeout: 5000 },
-      ),
-    ).toBeInTheDocument()
+    // Sent's With column names the committee (redesign E04 T5).
+    expect(await screen.findByText('With the Management Credit Committee', {}, { timeout: 5000 })).toBeInTheDocument()
   }, 20_000)
 
   it('names the committee on the note sheet when it returned the memo', async () => {

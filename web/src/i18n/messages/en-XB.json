@@ -57629,6 +57629,178 @@
       "value": "‬"
     }
   ],
+  "inbox.box.col.memo": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wǝɯo"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "inbox.box.col.status": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sʇɐʇns"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "inbox.box.col.updated": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∩dpɐʇǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "inbox.box.col.with": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mıʇɥ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "inbox.box.empty.closed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ɔʅosǝp ɯǝɯos ʎǝʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "inbox.box.empty.closed.text": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ddɹoʌǝp, ɹǝɾǝɔʇǝp ɐup ʍıʇɥpɹɐʍu ɯǝɯos ʎon ʍɹoʇǝ ǝup nd ɥǝɹǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "inbox.box.empty.drafts": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on ɥɐʌǝ uo pɹɐɟʇs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "inbox.box.empty.drafts.text": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wǝɯos ʎon sʇɐɹʇ qnʇ ɥɐʌǝ uoʇ snqɯıʇʇǝp ʎǝʇ ɐddǝɐɹ ɥǝɹǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "inbox.box.empty.sent": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Nouǝ oɟ ʎonɹ ɯǝɯos ıs ıu ɹǝʌıǝʍ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "inbox.box.empty.sent.text": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wǝɯos ʎon snqɯıʇʇǝp ɐddǝɐɹ ɥǝɹǝ ʍɥıʅǝ ʇɥǝʎ ɯoʌǝ ʇɥɹonƃɥ ɐddɹoʌɐʅ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "inbox.box.nobody": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "—"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "inbox.box.withForum": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mıʇɥ ʇɥǝ "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "inbox.bulk.claim": [
     {
       "type": 0,
@@ -58225,6 +58397,20 @@
       "value": "‬"
     }
   ],
+  "inbox.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wǝɯos ʍɐıʇıuƃ ɟoɹ ʎon, ɐup ʇɥǝ ɯǝɯos ʎon ʍɹıʇǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "inbox.reassign.confirm": [
     {
       "type": 0,
@@ -58436,6 +58622,85 @@
     {
       "type": 0,
       "value": "ᗡnǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "inbox.tab.closed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅosǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "inbox.tab.count": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "tab"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "inbox.tab.drafts": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡɹɐɟʇs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "inbox.tab.sent": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝuʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "inbox.tab.tasks": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wʎ ʇɐsʞs"
     },
     {
       "type": 0,
@@ -58789,6 +59054,20 @@
       },
       "offset": 0,
       "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "inbox.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iuqox"
     },
     {
       "type": 0,
@@ -76255,48 +76534,6 @@
       "value": "‬"
     }
   ],
-  "memo.inbox.empty.closed": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "No ɔʅosǝp ɯǝɯos ʎǝʇ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.inbox.empty.drafts": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⅄on ɥɐʌǝ uo pɹɐɟʇs."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.inbox.empty.sent": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Nouǝ oɟ ʎonɹ ɯǝɯos ıs ıu ɹǝʌıǝʍ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "memo.inbox.empty.tasks": [
     {
       "type": 0,
@@ -76339,20 +76576,6 @@
       "value": "‬"
     }
   ],
-  "memo.inbox.lead": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Wǝɯos ʍɐıʇıuƃ ɟoɹ ʎon, ɐup ʇɥǝ ɯǝɯos ʎon ʍɹıʇǝ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "memo.inbox.shared": [
     {
       "type": 0,
@@ -76361,76 +76584,6 @@
     {
       "type": 0,
       "value": "Sɥɐɹǝp"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.inbox.tab.closed": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ↄʅosǝp"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.inbox.tab.drafts": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "ᗡɹɐɟʇs"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.inbox.tab.sent": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Sǝuʇ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.inbox.tab.tasks": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Wʎ ʇɐsʞs"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.inbox.title": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Iuqox"
     },
     {
       "type": 0,

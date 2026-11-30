@@ -3,17 +3,8 @@ import { defineMessages } from 'react-intl'
 /** Texts of the memo screens (design E01 §13, ux-review.md). */
 export const mm = defineMessages({
   unnumbered: { id: 'memo.unnumbered', defaultMessage: 'Unnumbered' },
-  inboxTitle: { id: 'memo.inbox.title', defaultMessage: 'Inbox' },
-  inboxLead: { id: 'memo.inbox.lead', defaultMessage: 'Memos waiting for you, and the memos you write.' },
-  tabTasks: { id: 'memo.inbox.tab.tasks', defaultMessage: 'My tasks' },
-  tabDrafts: { id: 'memo.inbox.tab.drafts', defaultMessage: 'Drafts' },
-  tabSent: { id: 'memo.inbox.tab.sent', defaultMessage: 'Sent' },
-  tabClosed: { id: 'memo.inbox.tab.closed', defaultMessage: 'Closed' },
   newMemo: { id: 'memo.new', defaultMessage: 'New memo' },
   emptyTasks: { id: 'memo.inbox.empty.tasks', defaultMessage: 'Nothing is waiting for you.' },
-  emptyDrafts: { id: 'memo.inbox.empty.drafts', defaultMessage: 'You have no drafts.' },
-  emptySent: { id: 'memo.inbox.empty.sent', defaultMessage: 'None of your memos is in review.' },
-  emptyClosed: { id: 'memo.inbox.empty.closed', defaultMessage: 'No closed memos yet.' },
   loadMore: { id: 'memo.loadMore', defaultMessage: 'Show more' },
   restricted: { id: 'memo.restricted', defaultMessage: 'Restricted memo' },
   restrictedHint: {

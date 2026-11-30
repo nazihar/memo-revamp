@@ -97,6 +97,11 @@
     "routes": ["/inbox"],
     "prefixes": ["inbox"]
   },
+  "listKit": {
+    "$comment": "The list kit's words (redesign E04 T4): FilterButton, SortButton, the bulk bar and DataTable's Select mode and selected count. The Arabic core had no room for them; a page that uses one of these parts adds its route here.",
+    "routes": ["/inbox", "/patterns"],
+    "prefixes": ["listKit"]
+  },
   "dashboard": {
     "routes": ["/dashboards"],
     "prefixes": ["dashboard"]

@@ -1,13 +1,14 @@
 import { defineMessages } from 'react-intl'
 import type { PlatformTenant } from '@/api/generated/types.gen'
 
-/** Operator console texts (design E07 §7). Operators see registry data only; no text here names tenant content. */
+/** Operator console texts (design E07 §7; the bar: redesign E03 T7). Operators see registry data only; no text here names tenant content. */
 export const pm = defineMessages({
-  product: { id: 'platform.product', defaultMessage: 'memo' },
   console: { id: 'platform.console', defaultMessage: 'Platform administration' },
   navTenants: { id: 'platform.nav.tenants', defaultMessage: 'Organisations' },
   navAudit: { id: 'platform.nav.audit', defaultMessage: 'Platform audit' },
   signOut: { id: 'platform.signOut', defaultMessage: 'Sign out' },
+  menu: { id: 'platform.bar.menu', defaultMessage: 'Pages, language and theme' },
+  menuCurrent: { id: 'platform.bar.current', defaultMessage: ', current' },
   notServed: {
     id: 'platform.notServed',
     defaultMessage: 'The platform console is not available at this address.',
@@ -135,8 +136,12 @@ export const pm = defineMessages({
 /** Texts with values. */
 export const pmv = defineMessages<{
   linkLead: { name: string; email: string }
+  operatorLine: { email: string }
+  signOutNamed: { name: string }
 }>({
   linkLead: { id: 'platform.link.lead', defaultMessage: 'Operator account for {name} ({email}).' },
+  operatorLine: { id: 'platform.bar.operator', defaultMessage: 'Operator · {email}' },
+  signOutNamed: { id: 'platform.bar.signOut', defaultMessage: 'Sign out, {name}' },
 })
 
 export function statusMessage(status: PlatformTenant['status']) {

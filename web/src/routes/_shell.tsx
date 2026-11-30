@@ -4,6 +4,8 @@ import { lazy, Suspense, useContext } from 'react'
 import { listMyForumsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { AppShell } from '@/components/shell/AppShell'
 import { LocaleMenu } from '@/components/shell/LocaleMenu'
+import { OfflineBar } from '@/components/shell/OfflineBar'
+import { SignedOutDialog } from '@/components/shell/SignedOutDialog'
 import { PageAccessGate } from '@/components/shell/PageAccessGate'
 import { ShellPage } from '@/components/shell/shell-page'
 import { ThemeMenu } from '@/components/shell/ThemeMenu'
@@ -54,6 +56,7 @@ function ShellLayout() {
         ) : undefined
       }
       account={<AccountMenu />}
+      notices={<OfflineBar />}
       notifications={<NotificationBell />}
       search={
         session.data?.state === 'AUTHENTICATED' ? (
@@ -66,6 +69,7 @@ function ShellLayout() {
       }
     >
       <BrandingApplier />
+      <SignedOutDialog />
       <CatalogueGate parts={partsForPath(pathname)}>
         {page ?? (
           <PageAccessGate>

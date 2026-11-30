@@ -99202,6 +99202,70 @@
       "value": "]"
     }
   ],
+  "platform.bar.current": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": ", ƈŭŭřřḗḗƞŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.bar.menu": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥȧȧɠḗḗş, ŀȧȧƞɠŭŭȧȧɠḗḗ ȧȧƞḓ ŧħḗḗḿḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.bar.operator": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƥḗḗřȧȧŧǿǿř · "
+    },
+    {
+      "type": 1,
+      "value": "email"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.bar.signOut": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞ ǿǿŭŭŧ, "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "platform.cancel": [
     {
       "type": 0,
@@ -99898,20 +99962,6 @@
     {
       "type": 0,
       "value": "Ŧħḗḗ ƥŀȧȧŧƒǿǿřḿ ƈǿǿƞşǿǿŀḗḗ īş ƞǿǿŧ ȧȧṽȧȧīŀȧȧƀŀḗḗ ȧȧŧ ŧħīş ȧȧḓḓřḗḗşş."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "platform.product": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "ḿḗḗḿǿǿ"
     },
     {
       "type": 0,
@@ -104043,6 +104093,34 @@
       "value": "]"
     }
   ],
+  "shell.offline.text": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ƈȧȧƞ ķḗḗḗḗƥ řḗḗȧȧḓīƞɠ. Ƞǿǿŧħīƞɠ ẏǿǿŭŭ şḗḗƞḓ īş şȧȧṽḗḗḓ ŭŭƞŧīŀ ŧħḗḗ ƈǿǿƞƞḗḗƈŧīǿǿƞ īş ƀȧȧƈķ; ŧħīş ƥȧȧɠḗḗ ƈħḗḗƈķş ȧȧɠȧȧīƞ ƀẏ īŧşḗḗŀƒ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "shell.offline.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ȧȧřḗḗ ǿǿƒƒŀīƞḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "shell.openNavigation": [
     {
       "type": 0,
@@ -104051,6 +104129,48 @@
     {
       "type": 0,
       "value": "Ǿƥḗḗƞ ƞȧȧṽīɠȧȧŧīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "shell.signedOut.signIn": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞ īƞ ȧȧɠȧȧīƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "shell.signedOut.text": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř şḗḗşşīǿǿƞ ḗḗƞḓḗḗḓ. Şīɠƞ īƞ ȧȧɠȧȧīƞ ŧǿǿ ƈȧȧřřẏ ǿǿƞ; ẏǿǿŭŭ ƈǿǿḿḗḗ ƀȧȧƈķ ŧǿǿ ŧħīş ƥȧȧɠḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "shell.signedOut.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ẇḗḗřḗḗ şīɠƞḗḗḓ ǿǿŭŭŧ"
     },
     {
       "type": 0,

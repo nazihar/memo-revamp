@@ -5,6 +5,7 @@ import com.github.kagkarlsson.scheduler.task.schedule.Schedules
 import com.memo.common.context.ActorContext
 import com.memo.common.jobs.Jobs
 import com.memo.common.tenant.TenantContext
+import com.memo.common.web.SessionCookieNames
 import com.memo.identity.operator.OperatorAuthentication
 import com.memo.identity.operator.OperatorSessionStore
 import com.memo.tenancy.PlatformHost
@@ -230,6 +231,10 @@ class SessionConfig {
         setCookiePath("/")
     }
 
+    /** For the security chains' 401 (`common.web`), which tells a dead session cookie from none (NOTES 9). */
+    @Bean
+    fun sessionCookieNames(): SessionCookieNames = SessionCookieNames(tenant = COOKIE_NAME, operator = OPERATOR_COOKIE_NAME)
+
     @Bean
     fun memoSessionRepositoryCustomizer(): SessionRepositoryCustomizer<JdbcIndexedSessionRepository> =
         SessionRepositoryCustomizer {
@@ -251,7 +256,12 @@ class SessionConfig {
     }
 }
 
-/** Picks the tenant or the operator cookie by request host (Spring Session runs before tenant resolution). */
+/**
+ * Picks the tenant or the operator cookie by request host (Spring Session runs before tenant resolution). Only values
+ * shaped like a session id reach the session repository: the cookie is Base64 of the id, so a made-up value can decode
+ * to any bytes, and one with a NUL made PostgreSQL refuse the lookup (a 500 instead of the 401, found by SessionEndedIT).
+ * Ids are [RandomSessionIds]' Base64url, or UUIDs from before it; anything else counts as no session.
+ */
 class HostCookieSerializer(
     private val platformHost: PlatformHost,
     private val tenant: CookieSerializer,
@@ -259,7 +269,12 @@ class HostCookieSerializer(
 ) : CookieSerializer {
     override fun writeCookieValue(cookieValue: CookieSerializer.CookieValue) = pick(cookieValue.request).writeCookieValue(cookieValue)
 
-    override fun readCookieValues(request: HttpServletRequest): List<String> = pick(request).readCookieValues(request)
+    override fun readCookieValues(request: HttpServletRequest): List<String> =
+        pick(request).readCookieValues(request).filter { SESSION_ID.matches(it) }
 
     private fun pick(request: HttpServletRequest): CookieSerializer = if (platformHost.matches(request.serverName)) operator else tenant
+
+    private companion object {
+        val SESSION_ID = Regex("[A-Za-z0-9_-]{1,128}")
+    }
 }

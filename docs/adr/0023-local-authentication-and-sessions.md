@@ -41,3 +41,9 @@ Chosen option: **1**.
 
 ### Confirmation
 - `LoginFlowIT`, `SessionManagementIT`, `PasswordPolicyTest`, `BreachedPasswordsTest`, `LockoutIT`, `CsrfIT`; RLS meta-test allow-list entries; ZAP authenticated scan (weekly).
+
+## Amendment — 2026-11-30 (a session that ended, redesign E03 T6)
+- **A dead session cookie gets its own 401.** A request that needs a session, carries the session cookie (`MEMO_SESSION`; `MEMO_OPERATOR` on the operator console's host, ADR-0031) and has no session behind it (idle or absolute timeout, signed out elsewhere, ended from My security or by an administrator, a suspended organisation's) is answered `401 urn:memo:problem:session-ended` with `reason: SESSION_ENDED` and title "Your session ended.". The web says "You were signed out" and brings the person back to the same page after sign-in (NOTES 9). Without the cookie the answer stays the plain 401; a partial session keeps `mfa-required`; public endpoints answer as before.
+- **The value is never looked up.** The security chains' entry point (`ProblemAuthenticationEntryPoint`) checks only that the cookie came with a non-blank value, so an expired, revoked or made-up id gets the same answer: no oracle for which session ids exist (E03 threat model, ASVS V7.4, V16.5). `common.web` learns the cookie names from the identity module's `SessionCookieNames` bean, so it does not depend on `identity`.
+- **Only id-shaped cookie values reach the session store.** The cookie is Base64 of the id, so a made-up value can decode to any bytes; one with a NUL made PostgreSQL refuse the lookup (a 500). `HostCookieSerializer` passes on only Base64url or UUID-shaped ids (`[A-Za-z0-9_-]{1,128}`); anything else counts as no session, and so gets `session-ended` like any other dead cookie.
+- Confirmation: `SessionEndedIT`.

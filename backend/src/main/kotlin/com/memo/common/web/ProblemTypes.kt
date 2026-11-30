@@ -20,6 +20,13 @@ object ProblemTypes {
     /** Every API request to a suspended organisation's host (ADR-0031); the web shows a full-page notice. */
     val TENANT_SUSPENDED: URI = URI.create("urn:memo:problem:tenant-suspended")
 
+    /**
+     * 401: the request carried the session cookie but no session stands behind it any more (NOTES 9, ADR-0023 amendment);
+     * `reason` is [SESSION_ENDED_REASON]. The web says "You were signed out" and brings the person back after sign-in.
+     */
+    val SESSION_ENDED: URI = URI.create("urn:memo:problem:session-ended")
+    const val SESSION_ENDED_REASON = "SESSION_ENDED"
+
     /** An upload was refused; `reason` says why (ADR-0029). */
     val FILE_REJECTED: URI = URI.create("urn:memo:problem:file-rejected")
 

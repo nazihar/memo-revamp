@@ -62,6 +62,7 @@ class SecurityConfig {
         jsonMapper: JsonMapper,
         contextRepository: SecurityContextRepository,
         csrfTokenRepository: CsrfTokenRepository,
+        sessionCookies: SessionCookieNames,
         @Value("\${memo.api-docs.enabled}") apiDocsEnabled: Boolean,
     ): SecurityFilterChain {
         http
@@ -81,7 +82,8 @@ class SecurityConfig {
                 it.csrfTokenRepository(csrfTokenRepository)
             }.addFilterBefore(UserActorFilter(), AuthorizationFilter::class.java)
             .exceptionHandling {
-                it.authenticationEntryPoint(ProblemAuthenticationEntryPoint(jsonMapper))
+                // A dead `MEMO_SESSION` cookie gets `session-ended` (NOTES 9).
+                it.authenticationEntryPoint(ProblemAuthenticationEntryPoint(jsonMapper, sessionCookies.tenant))
                 it.accessDeniedHandler(ProblemAccessDeniedHandler(jsonMapper))
             }.headers { headers ->
                 headers.contentSecurityPolicy { it.policyDirectives("default-src 'none'; frame-ancestors 'none'") }

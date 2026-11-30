@@ -78,8 +78,15 @@ the gallery's Primitives, Kit, Overlays and Choosing sections open every surface
   row opens the item through its own link. A hand-written `<table>` goes in `TableScroll`, so a wide table scrolls
   inside it at 320 px (WCAG 1.4.10).
 - **Forms:** `FormPage` (with `FormGrid`, `FormActions`, `UnsavedBanner`, `UnsavedChangesGuard`) for a page's form.
-- **States:** `EmptyState`, `LoadingState`, `ErrorState`. **Trees:** `TreePanel` (WAI-ARIA tree keyboard pattern).
+- **Trees:** `TreePanel` (WAI-ARIA tree keyboard pattern).
   **Files:** `FileUpload`.
+- **Page states** (`page/States`, redesign E03 T5; the gallery's "Page states"): `LoadingState` (`rows`, `rowHeight`:
+  the list's real row height) and `PageSkeleton`, both saying "Still loading…" after 10 s; `EmptyState` (one action,
+  or `onClearFilters`); `ErrorState` and, for one part of a page, `SectionError`, each with the reference
+  (`correlationId`) and "Try again"; `MissingState` for one object (the same words whether it does not exist or may not
+  be seen), `NotFoundState`, `NoAccessState`. For a failed read, `pageStateFor(query.error, { onRetry, missing })`
+  picks the state from the status and carries the reference. An unknown address and an Administration page the viewer
+  may not see get their state from the root and the shell (`app/page-access.ts`); pages need not check.
 
 ## How to write a form
 

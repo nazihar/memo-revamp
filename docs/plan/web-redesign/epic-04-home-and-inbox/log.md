@@ -1,6 +1,7 @@
 # E04 Home and the Inbox — log
 
 ## 2026-11-30 — Plan
+
 - **State of the dependencies:**
   - E03 is built up to T8 (#284–#290); its close, T9, runs in parallel.
   - E05 (memo pages) is being planned at the same time in another worktree.
@@ -42,7 +43,23 @@
   - the Dashboard's own changes (E06);
   - remembering the Inbox's tab, sort and filters (IMPROVEMENTS 24, an idea).
 
+## 2026-11-30 — T1 (Watching and Team: status and totals), #292
+
+- **Watching** (`MemoWatches`, `MemoWatchStore`): `WatchingItem.status` (`MemoStatus`, required) from the list's own join on `memo`; `WatchingPage.total` on the first page only (no cursor), counted by `MemoWatchStore.watching` over the rows' own join and read rule, so a memo the person may no longer read leaves the rows and the total.
+- **Team** (`MemoTeam`, `WorkflowTeamQueries.countOpenOf`, `TaskQueryStore.countOpen`): `TeamPage.total` and `.overdue` on the first page only. One statement, `count(*)` and `count(*) filter (where due_at < now)`, under the rows' filters (the seated people after `unit` and `person`, `due_at < now` for `status=overdue`), so `overdue` equals `total` for `overdue`. A unit outside the scope is still a 403 before anything is counted. `OpenTaskCount` is the workflow module's new public type.
+- **Contract:** the three fields and the team operation's summary; the client regenerated. `WatchingItem.status` is required, so the two Watching fixtures (`inbox.test.tsx`, `e2e/visual/inbox.spec.ts`) gained a status; nothing on screen reads it until T7.
+- **Tests:**
+  - `MemoWatchIT`: seven watched memos (five drafts, two in review), one share revoked: the first page (limit 4) has `total` 6, the second none; statuses `DRAFT` and `IN_REVIEW`; the revoked memo absent; a second tenant's share and watch under the same user id never counted.
+  - `TeamViewIT`: seven open tasks in the head's subtree, three overdue (five the officer's, two the head's): `total`/`overdue` 7/3, `status=overdue` 3/3, `unit=Loans` 5/2, `person` with `overdue` 2/2, a person outside 0/0; a second page has neither; `unit=Operations` 403; a task outside the subtree and a second tenant's task moved onto the officer's id never counted.
+  - `p3-e05-inbox.yaml`: outcomes unchanged; the comments say the fields ride along.
+  - `MemoPerformanceIT` (two methods, each seeding on first use): Watching at 5,000 readable watches (plus 500 unreadable) and Team for a unit of 500 seated people (the head and 499 officers, 97 of whom hold 9,700 open tasks). Locally, over three runs on a machine shared with other builds: **Watching first page with total p95 35–65 ms** (budget 150), **Team first page with totals p95 94–207 ms** (budget 300; the count itself is 3 ms, the rest is the existing page); the inbox and sent box tests moved with the load the same way (14–24 and 11–25 ms).
+  - `EXPLAIN (ANALYZE, BUFFERS)`, printed by the test:
+    - Watching's count, the statement as jOOQ renders it: `memo_watch_user_idx` (index only, 5,500 rows), `memo` by its key per row, the read rule's `EXISTS` as one hashed subplan over `memo_participant_active_idx` (5,000 rows); 23.7 ms, 21,597 buffers hit. A hand-written form of the same count (the `EXISTS` without the read rule's `OR`) let the planner turn it into a semi-join, misjudge the reader's rows as 1 and nest the loops the wrong way (4.4 s); the real statement is not planned that way, and the test now explains the rendered one.
+    - Team's count: `workflow_task_open_idx` with the 500 ids as `= ANY`, 9,700 rows; 3.1 ms, 255 buffers hit.
+  - `SearchAndTeamLoadSimulation`: approvers read `GET /inbox/watching` each round (p95 budget 150 ms) and the team view checks `total`; run by hand at T14.
+
 ## 2026-11-30 — T5 (the Inbox frame), #295
+
 - **The page moved** from `features/memo/InboxPage.tsx` to `features/inbox/InboxPage.tsx`; the route passes it the search and the fragment. The header ("Inbox", the lead, New memo) is as before; its strings moved from `memo.inbox.*` (core) to `inbox.*` (the `inbox` part), which takes the Arabic core from 14.8 to 14.7 KiB. No new prefix was needed in `catalogue-parts.json`: every new id starts with `inbox`.
 - **The tabs:** `Tabs` with `look="segmented"`, `"pills"` on phones (`usePhone`), `activateOnFocus={false}`, in the board's order. `tabs.tsx` maps each tab to its label, its audience (everyone; people with actions or who open it by its address; people with a team view) and its content, a lazy chunk. Each tab gets `TabProps` (`search`, `hash`, `go`).
   - **Count slots:** `InboxPage`'s `counts` map. A count is part of the tab's name ("My actions, 5", `inbox.tab.count`) with the number in a chip hidden from screen readers, and shows only above 0. My actions' is the same figure as before (to do plus to verify); My tasks' is T11's one line.

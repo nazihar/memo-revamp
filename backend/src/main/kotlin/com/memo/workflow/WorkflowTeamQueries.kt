@@ -17,6 +17,12 @@ data class DecidedInstance(
     val status: InstanceStatus,
 )
 
+/** How many open tasks a team holds, and how many of them are overdue (redesign E04 design §9.1). */
+data class OpenTaskCount(
+    val total: Int,
+    val overdue: Int,
+)
+
 /**
  * Questions about the work of several people (design E05 §5, §6): a team's open tasks, decided instances in a period,
  * ages in working days and who holds a task. Inside a tenant transaction; the caller has decided who may ask.
@@ -41,6 +47,16 @@ class WorkflowTeamQueries(
         } else {
             queries.page(limit, byDue) { tasks.open(assignees, false, cursor?.let(Cursors::decode), it, overdueAt, byDue) }
         }
+
+    /**
+     * How many open tasks [assignees] hold, under the same [overdueAt] filter as [openTasksOf], and how many are due before
+     * [now].
+     */
+    fun countOpenOf(
+        assignees: Collection<UUID>,
+        overdueAt: Instant?,
+        now: Instant,
+    ): OpenTaskCount = tasks.countOpen(assignees, overdueAt, now)
 
     /** Every open task of [assignees], at most [cap] (for counts). */
     fun allOpenTasksOf(

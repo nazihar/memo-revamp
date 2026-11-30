@@ -9,6 +9,7 @@ import com.memo.workflow.ActionEntry
 import com.memo.workflow.ActionKind
 import com.memo.workflow.BlockedReason
 import com.memo.workflow.InstanceStatus
+import com.memo.workflow.OpenTaskCount
 import com.memo.workflow.SubjectRef
 import com.memo.workflow.SubjectRun
 import com.memo.workflow.TaskItem
@@ -231,6 +232,32 @@ class TaskQueryStore(
             .from(WORKFLOW_TASK)
             .where(WORKFLOW_TASK.ID.eq(taskId), WORKFLOW_TASK.STATE.eq(OPEN))
             .fetchOne(WORKFLOW_TASK.ASSIGNEE_ID)
+
+    /**
+     * How many open tasks [assignees] hold (with [overdueAt], only those due before it, as [open] filters) and how many of
+     * them are due before [now]: one count over the inbox index (redesign E04 design §9.1).
+     */
+    fun countOpen(
+        assignees: Collection<UUID>,
+        overdueAt: Instant?,
+        now: Instant,
+    ): OpenTaskCount {
+        if (assignees.isEmpty()) return OpenTaskCount(0, 0)
+        val t = WORKFLOW_TASK
+        val row =
+            tenantDsl
+                .current()
+                .select(DSL.count(), DSL.count().filterWhere(t.DUE_AT.lt(now.atOffset(ZoneOffset.UTC))))
+                .from(t)
+                .where(
+                    listOfNotNull(
+                        t.STATE.eq(OPEN),
+                        t.ASSIGNEE_ID.`in`(assignees),
+                        overdueAt?.let { t.DUE_AT.lt(it.atOffset(ZoneOffset.UTC)) },
+                    ),
+                ).fetchSingle()
+        return OpenTaskCount(row.value1(), row.value2())
+    }
 
     /** The keyset position [after] in the order of [open]. */
     private fun after(

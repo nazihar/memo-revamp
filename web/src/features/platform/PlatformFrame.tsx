@@ -130,7 +130,8 @@ function PhoneMenu({ current }: { current: Section }) {
             setLocale(l)
           }}
         >
-          <span lang={l} dir={directionOf(l)}>
+          {/* The long pseudo-locale (xx-LS, development builds) is English stretched, not a language tag. */}
+          <span lang={l.startsWith('xx-') ? 'en' : l} dir={directionOf(l)}>
             {ENDONYMS[l]}
           </span>
           {ticked(locale === l)}

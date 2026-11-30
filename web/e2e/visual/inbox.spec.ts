@@ -67,6 +67,7 @@ const watching: WatchingPage = {
       subject: 'Office lease extension',
       reason: 'INITIATED',
       since: '2026-11-09T08:00:00Z',
+      status: 'IN_REVIEW',
     },
     {
       memoId: 'm31',
@@ -74,6 +75,7 @@ const watching: WatchingPage = {
       subject: 'Branch generator replacement',
       reason: 'ACTED',
       since: '2026-11-05T08:00:00Z',
+      status: 'RETURNED',
     },
     {
       memoId: 'm7',
@@ -81,6 +83,7 @@ const watching: WatchingPage = {
       subject: 'Branch rent review 2027',
       reason: 'MANUAL',
       since: '2026-11-01T08:00:00Z',
+      status: 'APPROVED',
     },
   ],
   nextCursor: null,

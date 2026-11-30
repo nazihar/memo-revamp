@@ -33307,6 +33307,54 @@
       "value": "Memos waiting for you, and the memos you write.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "inbox.list.actions": [
+    {
+      "type": 0,
+      "value": "ActionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.list.menu": [
+    {
+      "type": 0,
+      "value": "More actions for "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.list.selectAll": [
+    {
+      "type": 0,
+      "value": "Select all "
+    },
+    {
+      "type": 1,
+      "value": "noun"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.list.unread": [
+    {
+      "type": 0,
+      "value": "Unread: "
+    },
+    {
+      "type": 1,
+      "value": "subject"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "inbox.reassign.confirm": [
     {
       "type": 0,
@@ -34425,6 +34473,149 @@
     {
       "type": 0,
       "value": "Leave empty to clear a decision date the status does not need.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "listKit.bulk.clear": [
+    {
+      "type": 0,
+      "value": "Clear selectionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "listKit.bulk.label": [
+    {
+      "type": 0,
+      "value": "Bulk actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "listKit.bulk.selected": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " selected"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " selected"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "listKit.done": [
+    {
+      "type": 0,
+      "value": "DoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "listKit.filter.chosen": [
+    {
+      "type": 1,
+      "value": "label"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "values"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "listKit.filter.clear": [
+    {
+      "type": 0,
+      "value": "ClearSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "listKit.filter.more": [
+    {
+      "type": 1,
+      "value": "values"
+    },
+    {
+      "type": 0,
+      "value": " +"
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "listKit.select": [
+    {
+      "type": 0,
+      "value": "SelectSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "listKit.selectedOf": [
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 2,
+      "value": "total",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " selectedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "listKit.sort": [
+    {
+      "type": 0,
+      "value": "Sort: "
+    },
+    {
+      "type": 1,
+      "value": "order"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "listKit.sort.prefix": [
+    {
+      "type": 0,
+      "value": "Sort:SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "locale.label": [
@@ -45819,6 +46010,186 @@
       "value": "You did not confirm it is you, so nothing was sent.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.document.compare": [
+    {
+      "type": 0,
+      "value": "Compare versionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.done": [
+    {
+      "type": 0,
+      "value": "DoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.download": [
+    {
+      "type": 0,
+      "value": "DownloadSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.failedHint": [
+    {
+      "type": 0,
+      "value": "Your document is safe. Try again, or download it and upload a new version from the memo page.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.line.editing": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " · version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " · your changes become version "
+    },
+    {
+      "type": 1,
+      "value": "next"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.line.reading": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " · version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.noVersions": [
+    {
+      "type": 0,
+      "value": "No versions found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.note": [
+    {
+      "type": 0,
+      "value": "Changes save on their own. Closing saves them as version "
+    },
+    {
+      "type": 1,
+      "value": "next"
+    },
+    {
+      "type": 0,
+      "value": ". The memo cannot be submitted while the document is open here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.olderNone": [
+    {
+      "type": 0,
+      "value": "This version cannot be shown here. Download it to open it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.olderPending": [
+    {
+      "type": 0,
+      "value": "This version is still being prepared for reading. Try again in a moment, or download it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.option": [
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.option.current": [
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " (current)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.pending": [
+    {
+      "type": 0,
+      "value": "Saving…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.phoneReadOnly": [
+    {
+      "type": 0,
+      "value": "Editing the document needs a computer.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.saved": [
+    {
+      "type": 0,
+      "value": "All changes savedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.searchVersions": [
+    {
+      "type": 0,
+      "value": "Search versionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.tryAgain": [
+    {
+      "type": 0,
+      "value": "Try againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.document.version": [
+    {
+      "type": 0,
+      "value": "VersionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.editDetails": [
     {
       "type": 0,
@@ -55872,6 +56243,230 @@
       "value": "List pageSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "patterns.lists": [
+    {
+      "type": 0,
+      "value": "ListsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.caption": [
+    {
+      "type": 0,
+      "value": "TasksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.claim": [
+    {
+      "type": 0,
+      "value": "ClaimSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.col.actions": [
+    {
+      "type": 0,
+      "value": "ActionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.col.due": [
+    {
+      "type": 0,
+      "value": "DueSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.col.memo": [
+    {
+      "type": 0,
+      "value": "MemoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.col.type": [
+    {
+      "type": 0,
+      "value": "TypeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.done": [
+    {
+      "type": 1,
+      "value": "action"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " task"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " tasks"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.due": [
+    {
+      "type": 0,
+      "value": "DueSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.due.later": [
+    {
+      "type": 0,
+      "value": "LaterSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.due.none": [
+    {
+      "type": 0,
+      "value": "No due dateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.due.overdue": [
+    {
+      "type": 0,
+      "value": "OverdueSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.due.soon": [
+    {
+      "type": 0,
+      "value": "Due soonSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.lead": [
+    {
+      "type": 0,
+      "value": "Filters are dashed buttons that show their value; the sort names its order. Rows selected show the dark bulk bar; on phones, Select shows the checkboxes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.memoType": [
+    {
+      "type": 0,
+      "value": "Memo typeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.menu": [
+    {
+      "type": 0,
+      "value": "More actions for "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.noMatch": [
+    {
+      "type": 0,
+      "value": "No task matches.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.noMatch.hint": [
+    {
+      "type": 0,
+      "value": "Change the memo type or due to see more.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.note": [
+    {
+      "type": 0,
+      "value": "Due first · closed memos are mutedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.noun": [
+    {
+      "type": 0,
+      "value": "tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.release": [
+    {
+      "type": 0,
+      "value": "ReleaseSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.select": [
+    {
+      "type": 0,
+      "value": "Select "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.selectAll": [
+    {
+      "type": 0,
+      "value": "Select all "
+    },
+    {
+      "type": 1,
+      "value": "noun"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.sort.due": [
+    {
+      "type": 0,
+      "value": "Due firstSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.sort.newest": [
+    {
+      "type": 0,
+      "value": "Newest firstSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.sort.oldest": [
+    {
+      "type": 0,
+      "value": "Oldest firstSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.watch": [
+    {
+      "type": 0,
+      "value": "WatchSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "patterns.locked": [
     {
       "type": 0,
@@ -59349,6 +59944,12 @@
     {
       "type": 0,
       "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "stepUp.checking": [
+    {
+      "type": 0,
+      "value": "Checking…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "stepUp.code": [

@@ -9,6 +9,7 @@ import com.memo.org.OrgSeeding
 import com.memo.testsupport.MemoIntegrationTest
 import com.memo.testsupport.Person
 import com.memo.testsupport.aPassword
+import com.memo.testsupport.aTestTenant
 import com.memo.testsupport.anActiveUser
 import com.memo.testsupport.login
 import com.memo.testsupport.postJson
@@ -95,6 +96,44 @@ class TeamViewIT : MemoIntegrationTest() {
     }
 
     @Test
+    fun `the first page counts the tasks the filters match and the overdue ones, and later pages do not`() {
+        // Seven open tasks in the head's subtree, three of them overdue: five for the officer, two for the head.
+        val officers = (1..5).map { submitted(officer) }
+        val heads = (1..2).map { submitted(head) }
+        officers.take(2).forEach { due(it, officer, "now() - interval '1 day'") }
+        due(heads[0], head, "now() - interval '1 day'")
+        due(officers[2], officer, "now() + interval '2 days'")
+        // Outside the subtree, and another tenant's task under the officer's id: neither counts.
+        submitted(operator)
+        inOtherTenant {
+            val approver = person()
+            val task = task(submittedBy(person(), approver), approver)
+            asUser(admin) {
+                tenantDsl.current().execute(
+                    "update workflow_task set assignee_id = '${officer.id}', due_at = now() - interval '1 day' where id = '$task'",
+                )
+            }
+        }
+
+        fun counts(query: String) =
+            read("/api/v1/inbox/team$query", head.session).json().let { it["total"].asInt() to it["overdue"].asInt() }
+        assertThat(counts("")).isEqualTo(7 to 3)
+        assertThat(counts("?status=overdue")).isEqualTo(3 to 3)
+        assertThat(counts("?unit=$loans")).isEqualTo(5 to 2)
+        assertThat(counts("?person=${officer.id}&status=overdue")).isEqualTo(2 to 2)
+        assertThat(counts("?person=${operator.id}")).isEqualTo(0 to 0)
+
+        val first = read("/api/v1/inbox/team?limit=4", head.session).json()
+        assertThat(first["items"].size()).isEqualTo(4)
+        assertThat(first["total"].asInt()).isEqualTo(7)
+        val second = read("/api/v1/inbox/team?limit=4&cursor=${first["nextCursor"].asString()}", head.session).json()
+        assertThat(second["items"].size()).isEqualTo(3)
+        assertThat(second.absent("total")).isTrue()
+        assertThat(second.absent("overdue")).isTrue()
+        assertThat(read("/api/v1/inbox/team?unit=$ops", head.session)).hasStatus(HttpStatus.FORBIDDEN)
+    }
+
+    @Test
     fun `a holder of inbox team read sees their grant's scope only`() {
         val registry = person()
         asUser(admin) { access.grantCustom(registry.id, "Operations registry", setOf(Permission.INBOX_TEAM_READ), ops) }
@@ -170,12 +209,31 @@ class TeamViewIT : MemoIntegrationTest() {
     }
 
     /** A memo of Alice's, waiting for [approver]. */
-    private fun submitted(approver: Person): String {
-        val id = aDraft(alice)
-        uploadDocument(id, alice.session)
-        route(id, alice, approver)
-        assertThat(post("/api/v1/memos/$id/submit", alice.session)).hasStatusOk()
+    private fun submitted(approver: Person): String = submittedBy(alice, approver)
+
+    /** A memo of [initiator]'s, waiting for [approver]. */
+    private fun submittedBy(
+        initiator: Person,
+        approver: Person,
+    ): String {
+        val id = aDraft(initiator)
+        uploadDocument(id, initiator.session)
+        route(id, initiator, approver)
+        assertThat(post("/api/v1/memos/$id/submit", initiator.session)).hasStatusOk()
         return id
+    }
+
+    /** Runs [block] with `tenant` and `admin` those of a fresh second tenant, then switches back. */
+    private fun inOtherTenant(block: () -> Unit) {
+        val (home, homeAdmin) = tenant to admin
+        tenant = registry.aTestTenant(transactions, settings, "other", mfaRequired = false)
+        admin = accounts.anActiveUser(transactions, tenant, aPassword(), tenantAdmin = true)
+        try {
+            block()
+        } finally {
+            tenant = home
+            admin = homeAdmin
+        }
     }
 
     private fun task(

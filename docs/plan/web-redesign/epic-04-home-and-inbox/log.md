@@ -111,7 +111,7 @@
 - **Visual:** Home's screens change on purpose; `e2e/visual/home.spec.ts` is T14's.
 - **For T11:** fill `AtAGlance` and `YourMemos`; move `NeedsDecision` to `queryMyTasks` (the action words, the total, "none due this week", the amber due tone from `dueSoonBefore`, the queue on the subject links); append to `home.spec.ts`.
 
-## 2026-11-30 — T8 (Team)
+## 2026-11-30 — T8 (Team), #307
 - **`features/inbox/TeamTab.tsx`** builds the board's table on `InboxList` (`TeamList.tsx` is gone), on `GET /inbox/team` through `useShowMore` (50 rows, 25 on phones):
   - **Filters,** all three `FilterButton`s with their values in the address (`unit`, `status`, `person`, parsed by T5's `inbox-params.ts`; `person` moved out of local state): Unit (a `ComboboxSelect` over the units overseen, with "All the units I oversee"), Status (`RadioField`, Pending or Overdue; Pending is the default and shows no value), Person (the directory `PeoplePicker`). Each shows its value ("Unit: Retail Credit", "Status: Overdue", "Person: Demo User") and has Clear. The address keeps only the person's id: their name comes from the pick, else from their own rows, else "Person: Chosen person". The filtered empty is "No task matches." with "Change the unit, status or person to see more." and Clear filters (back to `?tab=team`).
   - **The line** above the table, "{total} tasks · {overdue} overdue · overdue first, then by due time", from the first page's `total` and `overdue` (T1), so it shows as soon as the first batch is in, not after every page.

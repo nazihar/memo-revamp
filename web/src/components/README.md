@@ -77,6 +77,21 @@ the gallery's Primitives, Kit, Overlays and Choosing sections open every surface
   role (`title`, `meta`, `badge`, `actions`, `hidden`). `rowHeader: true` makes a column's cells row headers. The whole
   row opens the item through its own link. A hand-written `<table>` goes in `TableScroll`, so a wide table scrolls
   inside it at 320 px (WCAG 1.4.10).
+- **The list kit** (redesign E04 T4; the gallery's "Lists" section), for lists with filters and bulk actions:
+  - `FilterButton` (`label`, `value`: the chosen words, `onClear`, the picker as children, or `(close) => …` for a
+    picker that closes once chosen): a dashed button, "Memo type: Credit proposal" once chosen (two values, then
+    "+2"), opening a Popover with the picker (checkboxes, a `RadioField`, a `ComboboxSelect`) and Clear at its foot.
+  - `SortButton` (`value`, `options` of `{ value, label }`, `onValueChange`): "Sort: Due first", a menu of radio items;
+    on phones it shows only the order.
+  - `BulkBar` (`count`, `onClear`, `status`) with `BulkBarAction` buttons: the dark bar, floating at the bottom of the
+    content from 640 px and a full-width bar at the bottom of the screen on phones, a toolbar named "Bulk actions";
+    `status` is the last action's outcome, said politely. Never a decision.
+  - `DataTable`'s `selectMode` (phones: checkboxes only after "Select", "Done" clears), `selectRowLabel` and
+    `selectAllLabel` (the checkboxes' names), `footer={{ total }}` ("{n} of {total} selected" while rows are selected,
+    else the note) and `rowState` (`selected` or `muted` backgrounds).
+  - Their words are the `listKit` catalogue part (`i18n/catalogue-parts.json`), loaded on `/inbox` and `/patterns`: a
+    page elsewhere that uses one of them adds its route there.
+  - The Inbox's tables wrap all of it in `features/inbox/InboxList` (with `SubjectCell` for the memo column).
 - **Forms:** `FormPage` (with `FormGrid`, `FormActions`, `UnsavedBanner`, `UnsavedChangesGuard`) for a page's form.
 - **Trees:** `TreePanel` (WAI-ARIA tree keyboard pattern).
   **Files:** `FileUpload`.

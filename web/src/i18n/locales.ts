@@ -81,6 +81,7 @@ const loaders: Record<CataloguePart, Record<string, () => Promise<Messages>>> = 
   patterns: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'patterns' }, import: 'default' }),
   search: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'search' }, import: 'default' }),
   inbox: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'inbox' }, import: 'default' }),
+  listKit: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'listKit' }, import: 'default' }),
   dashboard: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'dashboard' }, import: 'default' }),
   analytics: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'analytics' }, import: 'default' }),
   decisionRegister: import.meta.glob<Messages>('./messages/*.json', {

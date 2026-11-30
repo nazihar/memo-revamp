@@ -1,3 +1,4 @@
+import type { RowSelectionState } from '@tanstack/react-table'
 import { useCallback, useMemo, useState } from 'react'
 import type { IntlShape } from 'react-intl'
 import { inboxBulk } from '@/api/generated/sdk.gen'
@@ -43,7 +44,12 @@ export function useSelection(shown: readonly string[]) {
   const clear = useCallback(() => {
     setPicked(new Set())
   }, [])
-  return { selected, toggle, setAll, clear, has: (id: string) => picked.has(id) }
+  // The same selection as `DataTable`'s map by row id (InboxList, redesign E04 T4).
+  const map = useMemo<RowSelectionState>(() => Object.fromEntries(selected.map((id) => [id, true])), [selected])
+  const setMap = useCallback((next: RowSelectionState) => {
+    setPicked(new Set(Object.keys(next).filter((id) => next[id] === true)))
+  }, [])
+  return { selected, toggle, setAll, clear, has: (id: string) => picked.has(id), map, setMap }
 }
 
 /**

@@ -39,6 +39,7 @@ export type CataloguePart =
   | 'forumMinutes'
   | 'actionsOfficer'
   | 'forumActions'
+  | 'memoPage'
 
 const routes = Object.entries(definition)
   .filter(([name]) => !name.startsWith('$'))

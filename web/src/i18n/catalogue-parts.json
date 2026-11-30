@@ -153,5 +153,10 @@
     "$comment": "The committee type's Actions tab (Phase 4 E07 T10, flow AQ): red, amber and green, new dates, verification, evidence, the default due date, update requests and the workflow.",
     "routes": ["/admin/committee-types"],
     "prefixes": ["forumActions"]
+  },
+  "memoPage": {
+    "$comment": "The memo pages (redesign E05, research Q6): the read page’s frame, tabs and right column, the decision dialogs, next task, since you last looked, the draft and the imported memo. E04’s reading pane adds its route when it mounts these parts.",
+    "routes": ["/memos"],
+    "prefixes": ["memoPage"]
   }
 }

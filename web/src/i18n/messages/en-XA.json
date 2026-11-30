@@ -59522,34 +59522,98 @@
       "value": "]"
     }
   ],
-  "inbox.team.count": [
+  "inbox.team.col.due": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓŭŭḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "inbox.team.col.heldBy": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ħḗḗŀḓ ƀẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "inbox.team.col.memo": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿḗḗḿǿǿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "inbox.team.col.waiting": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇȧȧīŧīƞɠ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "inbox.team.due.inDays": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 6,
-      "value": "count",
+      "value": "days",
       "options": {
         "one": {
           "value": [
+            {
+              "type": 0,
+              "value": "Ḓŭŭḗḗ īƞ "
+            },
             {
               "type": 7
             },
             {
               "type": 0,
-              "value": " ŧȧȧşķ"
+              "value": " ḓȧȧẏ"
             }
           ]
         },
         "other": {
           "value": [
             {
+              "type": 0,
+              "value": "Ḓŭŭḗḗ īƞ "
+            },
+            {
               "type": 7
             },
             {
               "type": 0,
-              "value": " ŧȧȧşķş"
+              "value": " ḓȧȧẏş"
             }
           ]
         }
@@ -59559,34 +59623,119 @@
     },
     {
       "type": 0,
-      "value": " · "
+      "value": "]"
+    }
+  ],
+  "inbox.team.due.on": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓŭŭḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "inbox.team.due.overdueDays": [
+    {
+      "type": 0,
+      "value": "["
     },
     {
       "type": 6,
-      "value": "overdue",
+      "value": "days",
       "options": {
-        "=0": {
+        "one": {
           "value": [
             {
               "type": 0,
-              "value": "ƞǿǿƞḗḗ ǿǿṽḗḗřḓŭŭḗḗ"
+              "value": "Ǿṽḗḗřḓŭŭḗḗ "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ḓȧȧẏ"
             }
           ]
         },
         "other": {
           "value": [
             {
+              "type": 0,
+              "value": "Ǿṽḗḗřḓŭŭḗḗ "
+            },
+            {
               "type": 7
             },
             {
               "type": 0,
-              "value": " ǿǿṽḗḗřḓŭŭḗḗ"
+              "value": " ḓȧȧẏş"
             }
           ]
         }
       },
       "offset": 0,
       "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "inbox.team.due.overdueSince": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿṽḗḗřḓŭŭḗḗ şīƞƈḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "inbox.team.due.today": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓŭŭḗḗ ŧǿǿḓȧȧẏ, "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "inbox.team.due.tomorrow": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓŭŭḗḗ ŧǿǿḿǿǿřřǿǿẇ"
     },
     {
       "type": 0,
@@ -59601,6 +59750,20 @@
     {
       "type": 0,
       "value": "Ƞǿǿ ŧȧȧşķ ḿȧȧŧƈħḗḗş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "inbox.team.empty.text": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈħȧȧƞɠḗḗ ŧħḗḗ ŭŭƞīŧ, şŧȧȧŧŭŭş ǿǿř ƥḗḗřşǿǿƞ ŧǿǿ şḗḗḗḗ ḿǿǿřḗḗ."
     },
     {
       "type": 0,
@@ -59649,6 +59812,20 @@
       "value": "]"
     }
   ],
+  "inbox.team.filter.personChosen": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈħǿǿşḗḗƞ ƥḗḗřşǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "inbox.team.filter.search": [
     {
       "type": 0,
@@ -59677,14 +59854,14 @@
       "value": "]"
     }
   ],
-  "inbox.team.filter.team": [
+  "inbox.team.filter.unit": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ŧḗḗȧȧḿ"
+      "value": "Ŭƞīŧ"
     },
     {
       "type": 0,
@@ -59707,6 +59884,59 @@
     {
       "type": 1,
       "value": "step"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "inbox.team.line": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "total",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ŧȧȧşķ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ŧȧȧşķş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 2,
+      "value": "overdue",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " ǿǿṽḗḗřḓŭŭḗḗ · ǿǿṽḗḗřḓŭŭḗḗ ƒīřşŧ, ŧħḗḗƞ ƀẏ ḓŭŭḗḗ ŧīḿḗḗ"
     },
     {
       "type": 0,
@@ -59741,6 +59971,20 @@
       "value": "]"
     }
   ],
+  "inbox.team.noun": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "ŧḗḗȧȧḿ ŧȧȧşķş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "inbox.team.referenceUnit": [
     {
       "type": 0,
@@ -59757,6 +60001,38 @@
     {
       "type": 1,
       "value": "unit"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "inbox.team.restricted": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "unit"
+    },
+    {
+      "type": 0,
+      "value": " · ẏǿǿŭŭ ȧȧřḗḗ ƞǿǿŧ ƈŀḗḗȧȧřḗḗḓ ŧǿǿ řḗḗȧȧḓ īŧ; ẏǿǿŭŭ ƈȧȧƞ şŧīŀŀ řḗḗȧȧşşīɠƞ ŧħḗḗ ŧȧȧşķ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "inbox.team.restricted.noUnit": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ȧȧřḗḗ ƞǿǿŧ ƈŀḗḗȧȧřḗḗḓ ŧǿǿ řḗḗȧȧḓ īŧ; ẏǿǿŭŭ ƈȧȧƞ şŧīŀŀ řḗḗȧȧşşīɠƞ ŧħḗḗ ŧȧȧşķ."
     },
     {
       "type": 0,

@@ -11,11 +11,6 @@ export const im = defineMessages({
     id: 'inbox.watching.empty',
     defaultMessage: 'You follow no memos. Open a memo and choose Follow to get its news here.',
   },
-  emptyTeam: { id: 'inbox.team.empty', defaultMessage: 'No task matches.' },
-  noTeam: {
-    id: 'inbox.team.none',
-    defaultMessage: 'The team view is for unit heads and people given it. You do not oversee a unit.',
-  },
   sort: { id: 'inbox.sort', defaultMessage: 'Sort' },
   sortAssigned: { id: 'inbox.sort.assigned', defaultMessage: 'Assigned' },
   sortDue: { id: 'inbox.sort.due', defaultMessage: 'Due' },
@@ -26,7 +21,6 @@ export const im = defineMessages({
   release: { id: 'inbox.bulk.release', defaultMessage: 'Release' },
   watch: { id: 'inbox.bulk.watch', defaultMessage: 'Watch' },
   unwatch: { id: 'inbox.bulk.unwatch', defaultMessage: 'Unfollow' },
-  reassign: { id: 'inbox.bulk.reassign', defaultMessage: 'Reassign…' },
   failed: { id: 'inbox.bulk.failed', defaultMessage: 'That did not work. Try again.' },
   forbiddenAll: { id: 'inbox.bulk.forbidden', defaultMessage: 'You may not do this.' },
   itemCHANGED: { id: 'inbox.bulk.item.changed', defaultMessage: 'Not changed: it was decided or moved meanwhile' },
@@ -40,26 +34,6 @@ export const im = defineMessages({
   reasonACTED: { id: 'inbox.watching.reason.acted', defaultMessage: 'You acted on it' },
   reasonMENTIONED: { id: 'inbox.watching.reason.mentioned', defaultMessage: 'You were mentioned' },
 
-  filterTeam: { id: 'inbox.team.filter.team', defaultMessage: 'Team' },
-  filterAllTeams: { id: 'inbox.team.filter.allTeams', defaultMessage: 'All the units I oversee' },
-  searchTeams: { id: 'inbox.team.filter.search', defaultMessage: 'Search units' },
-  noTeams: { id: 'inbox.team.filter.none', defaultMessage: 'No units found.' },
-  filterStatus: { id: 'inbox.team.filter.status', defaultMessage: 'Status' },
-  statusPending: { id: 'inbox.team.status.pending', defaultMessage: 'Pending' },
-  statusOverdue: { id: 'inbox.team.status.overdue', defaultMessage: 'Overdue' },
-  filterPerson: { id: 'inbox.team.filter.person', defaultMessage: 'Person' },
-  noDue: { id: 'inbox.team.noDue', defaultMessage: 'No due time' },
-
-  reassignTitle: { id: 'inbox.reassign.title', defaultMessage: 'Reassign the selected tasks' },
-  reassignTo: { id: 'inbox.reassign.to', defaultMessage: 'New person' },
-  reassignReason: { id: 'inbox.reassign.reason', defaultMessage: 'Reason' },
-  reassignReasonHint: {
-    id: 'inbox.reassign.reasonHint',
-    defaultMessage: 'Both people are told, and the reason goes into the memo’s history.',
-  },
-  reassignPersonRequired: { id: 'inbox.reassign.personRequired', defaultMessage: 'Choose the new person.' },
-  reassignReasonRequired: { id: 'inbox.reassign.reasonRequired', defaultMessage: 'A reason is required.' },
-  reassignConfirm: { id: 'inbox.reassign.confirm', defaultMessage: 'Reassign' },
   cancel: { id: 'inbox.cancel', defaultMessage: 'Cancel' },
 })
 
@@ -77,11 +51,6 @@ export const imv = defineMessages<{
   countNOT_FOUND: { count: number }
   itemResult: { name: string; result: string }
   since: { time: string }
-  teamCount: { count: number; overdue: number }
-  holderStep: { name: string; step: string }
-  referenceUnit: { reference: string; unit: string }
-  waiting: { days: number }
-  reassignLead: { count: number }
 }>({
   selected: { id: 'inbox.bulk.selected', defaultMessage: '{count, plural, one {# selected} other {# selected}}' },
   selectItem: { id: 'inbox.select', defaultMessage: 'Select {name}' },
@@ -113,23 +82,6 @@ export const imv = defineMessages<{
   },
   itemResult: { id: 'inbox.bulk.itemResult', defaultMessage: '{name}: {result}' },
   since: { id: 'inbox.watching.since', defaultMessage: 'Following since {time}' },
-  teamCount: {
-    id: 'inbox.team.count',
-    defaultMessage:
-      '{count, plural, one {# task} other {# tasks}} · {overdue, plural, =0 {none overdue} other {# overdue}}',
-  },
-  holderStep: { id: 'inbox.team.holderStep', defaultMessage: '{name} · {step}' },
-  referenceUnit: { id: 'inbox.team.referenceUnit', defaultMessage: '{reference} · {unit}' },
-  waiting: {
-    id: 'inbox.team.waiting',
-    defaultMessage:
-      '{days, plural, =0 {Waiting since today} one {Waiting # working day} other {Waiting # working days}}',
-  },
-  reassignLead: {
-    id: 'inbox.reassign.lead',
-    defaultMessage:
-      '{count, plural, one {The task goes} other {The # tasks go}} to the person you choose. You confirm it is you before it is done.',
-  },
 })
 
 /** The Inbox's frame (redesign E04 T5, design §4.1): the header, the tabs and the Drafts, Sent and Closed tables. */

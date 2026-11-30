@@ -8,8 +8,9 @@ import { pickInDirectory } from '../picker'
 
 /**
  * The team view and bulk actions (Phase 3 E05 test plan T8, flow I): the head of credit starts a memo for Demo User, who
- * sits in Retail Credit under them; the head finds Demo User's task in the Team tab, by due time, and reassigns it to
- * the head of finance with a reason and a step-up; the head of finance then has it. Then a memo goes to the credit desk
+ * sits in Retail Credit under them; the head finds Demo User's task in the Team tab with the Person filter (kept in the
+ * address, redesign E04 T8) and reassigns it to the head of finance with a reason and a step-up; the head of finance
+ * then has it. Then a memo goes to the credit desk
  * (a queue of the head of credit and the director): the head claims and releases it in bulk from My tasks, with a
  * result for the selection. Decisions are never offered in bulk. Each run writes new memos.
  */
@@ -54,21 +55,37 @@ test.describe('as the head of credit', () => {
 
     await app.visit('/inbox?tab=team')
     await expect(page.getByRole('tab', { name: 'Team', selected: true })).toBeVisible()
-    const row = page.getByRole('listitem').filter({ has: page.getByRole('link', { name: subject }) })
+    // The server's counts, above the table (redesign E04 T8).
+    await expect(page.getByText(/^\d+ tasks? · \d+ overdue · overdue first, then by due time$/)).toBeVisible()
+    // Demo User's tasks only: the Person filter, kept in the address.
+    await page.getByRole('button', { name: 'Person', exact: true }).click()
+    const filter = page.getByRole('dialog', { name: 'Person' })
+    await pickInDirectory(filter.getByRole('combobox', { name: 'Person' }), 'Demo Us', /Demo User/)
+    await expect(page).toHaveURL(/[?&]person=[\w-]+/)
+    const person = page.getByRole('button', { name: 'Person: Demo User' })
+    await expect(person).toBeVisible()
+    const row = page
+      .getByRole('table', { name: 'Team' })
+      .getByRole('row')
+      .filter({ has: page.getByRole('link', { name: subject }) })
     await expect(row).toBeVisible()
     // The holder (a General memo's route step has no name or due time).
     await expect(row.getByText('Demo User', { exact: true })).toBeVisible()
     await app.checkA11y()
+    await page.reload()
+    await expect(person).toBeVisible()
+    await expect(row).toBeVisible()
 
     await row.getByRole('checkbox', { name: /^Select / }).check()
-    await page.getByRole('button', { name: 'Reassign…' }).click()
+    await page.getByRole('toolbar', { name: 'Bulk actions' }).getByRole('button', { name: 'Reassign…' }).click()
     const dialog = page.getByRole('dialog', { name: 'Reassign the selected tasks' })
     await pickInDirectory(dialog.getByRole('combobox', { name: 'New person' }), 'Head of Fin', /Demo Head of Finance/)
     await dialog.getByLabel('Reason').fill('Demo User is on leave this week')
     await dialog.getByRole('button', { name: 'Reassign' }).click()
     // Step-up is asked unless the head confirmed it was them in the last 30 minutes.
-    await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), page.getByText('1 reassigned'))
-    await expect(page.getByText('1 reassigned')).toBeVisible()
+    const done = page.getByRole('status').filter({ hasText: /^1 reassigned$/ })
+    await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), done)
+    await expect(done).toBeVisible()
     await expect(page.getByRole('link', { name: subject })).toHaveCount(0)
 
     const finance = await pageAs(browser, 'headFinance')

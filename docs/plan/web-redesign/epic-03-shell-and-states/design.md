@@ -65,8 +65,8 @@ A Tailwind breakpoint `shell` (53.75 rem = 860 px) carries the 860 px rule in CS
 - **Page title:** `document.title` = "{page} · Memo & Meetings" from the deepest route's `staticData.crumb`, with the organisation's terms (`useTerms`); "Memo & Meetings" alone where no route names the page.
 
 ## 4. Navigation (T2)
-`navigation` stays the flat list of pages with their audiences (the Administration overview, `adminItems`, and the no-access check of §6 read it). Two fields are added:
-- **`section`** on administration pages. The sidebar shows one entry per section: the first page in the section the viewer may see, under that page's name and icon, current on every page of the section. Sections and their order (the Admin boards' sidebar, D5):
+`navigation` stays the flat list of pages with their audiences, in its order (the Administration overview, `adminItems`, and the no-access check of §6 read it). Added beside it:
+- **Sections** (`adminSections`, a table of sections and their pages' ids in order, so `navigation`'s order and the overview stay as they are). The sidebar shows one entry per section: the first page in the section the viewer may see, under that page's name and icon, current on every page of the section. Sections and their order (the Admin boards' sidebar, D5):
 
   | Entry | Pages, in order |
   |---|---|
@@ -79,11 +79,12 @@ A Tailwind breakpoint `shell` (53.75 rem = 860 px) carries the 860 px rule in CS
   | Organisation-wide settings | Security, Email, Branding, Language and terms |
   | Records | Audit, Import |
 
-  Someone holding only `audit.read` sees Overview and Audit (Farhana's boards); an organisation administrator sees eight entries (the Admin boards, with Audit). The section links row on each admin page (Rules §9) is E07's; until then the Administration overview lists every page, as today.
-- **`match`** is computed, not declared: the current entry is the visible entry whose address is the longest prefix of the current one (a section counts all its pages), so Overview is no longer current on every admin page.
+  Someone holding only `audit.read` sees Overview and Audit (Farhana's boards): Memo numbering, which `audit.read` may open, has a narrower **`menuAudience`** (`memo.types.manage` or `memo.types.approve`), so it never stands for the Memos section on its own; auditors still reach it from the overview; an organisation administrator sees eight entries (the Admin boards, with Audit). The section links row on each admin page (Rules §9) is E07's; until then the Administration overview lists every page, as today.
+- **`match`** is computed, not declared: the current entry is the visible entry whose address is the longest prefix of the current one (a section's entry counts all its section's pages, and on a tie an entry's own address wins), so Overview is no longer current on every admin page.
+- **Badges:** `AppShell`'s `badges` slot (by entry id) puts a count at the end of an entry, inside its link so it is part of the name; E04 fills the Inbox's (NOTES 1).
 
 Audiences:
-- **Dashboard:** a new audience `unitScope`, true for someone who oversees a unit (`useTeamAccess()`) or holds `memo.dashboard.read` anywhere (NOTES "Home and Dashboard"). `Viewer` gains `unitScope`. The address still works for anyone and shows Me.
+- **Dashboard:** a new audience `unitScope`, true for someone who oversees a unit (`useTeamAccess()`) or holds `memo.dashboard.read` anywhere (NOTES "Home and Dashboard"). `Viewer` gains `unitScope`; `viewerOf` takes the team view's answer. The shell asks the team view (`features/inbox/team-access.ts`, the inbox's query, cached 5 min) only when `memo.dashboard.read` does not already give it. The address still works for anyone and shows Me.
 - **Committee entries:** Committees (signed in), Decisions and Committee analytics (`seatOrAnyOf`), Declarations of interest (`anyOf forum.read, forums.manage`), between Status and Organisation; Committee types under Administration after Memos. These match today's audiences; only the order and sections move.
 
 ## 5. The top bar's parts (T3, T4)
@@ -141,6 +142,7 @@ Wiring (T5):
 - Every route below a menu entry that has no back link of its own gets `staticData.back` ("Back to Users" on a user, "Back to Organisation" on a position, "Back to the memo" on its document, "Back to Import" on a batch, …).
 - The existing ones keep their place and take the Rules' wording where they differ ("All memo types" → "Back to Memo types", "All organisations" → "Back to Organisations").
 - The committee routes are done once E02 T6c has merged (their feature files are T6c's until then), and their own links ("All papers of the committee") follow the same rule.
+- As built (T8): `staticData.back` on a workflow ("Back to Workflows"), an import batch ("Back to Import") and a memo ("Back to Inbox", as the Memo board draws it; E05 may name where the reader came from). Reworded: memo type, committee type, committee ("Back to Committees"), a paper ("Back to {committee}" for officers; "Back to Committees" for anyone else, who may not open the committee), a committee's analytics ("Back to Committee analytics"), an organisation on the console ("Back to Organisations"); the new-organisation page gains it. Already in the Rules' words: the position, the memo's document, the meeting and its agenda, minutes, action report and resolution, the paper viewer, analytics attendance and a member. Left without one, as their boards draw them: an action (`/actions/…`) and a new memo, which sit under no menu entry.
 
 ## 10. What the boards leave out, kept
 - The status page and the gallery still render in the frame for anonymous visitors, with "Sign in" in place of the account menu and the language and theme menus in the top bar.
@@ -151,7 +153,7 @@ Wiring (T5):
 
 ## 11. Performance budget
 - First-route JS stays within NFR P5 (≤ 250 KB gzip; 209.5 KB after E02 T4, the entry script and its modulepreloads). The sidebar adds Base UI's `useRender` and `mergeProps` only; its collapsed tooltips, the search palette, the bell's popover and the account menu load when first wanted. Each task records the figure in the log.
-- No new request on a page load: the sidebar's organisation name comes from the session already read, the logo from the branding query the frame already makes, the Dashboard audience from the team-access query Home already makes (cached).
+- At most one new request on a page load: the sidebar's organisation name comes from the session already read, the logo from the branding query the frame already makes, the Dashboard audience from `/me/access` and, for people without `memo.dashboard.read`, the team view's one-row probe (the inbox's query; Home does not make it, so this is one small request per five minutes, answered 403 for most people).
 
 ## 12. Tests and guards
 - **Component tests:** the frame's landmarks and axe; the toggle collapses and expands, `aria-expanded`, the choice kept across a reload, names kept when collapsed; the drawer opens, a link closes it, Escape and focus back; one current entry; the back link; the page title. T2: sections, the audiences, the current entry. T3: the palette's keys. T4: the bell and the account menu. T5: each state. T6: the signed-out surface once for many 401s, `next`, the offline bar's show and hide.

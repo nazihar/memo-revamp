@@ -321,6 +321,7 @@ type TermMessage =
   | 'noScope'
   | 'notFound'
   | 'toOverview'
+  | 'backToOverview'
   | 'committee'
   | 'allCommittees'
   | 'searchCommittees'
@@ -343,6 +344,7 @@ export const amt = defineMessages<Record<TermMessage, TermValues>>({
       '{forumGender, select, other {This {forum} is not in your analytics. Choose one from the overview.}}',
   },
   toOverview: { id: 'analytics.toOverview', defaultMessage: 'All {forum} analytics' },
+  backToOverview: { id: 'analytics.link.backToOverview', defaultMessage: 'Back to {Forum} analytics' },
   committee: { id: 'analytics.committee', defaultMessage: '{Forum}' },
   allCommittees: { id: 'analytics.allCommittees', defaultMessage: 'All my {forums}' },
   searchCommittees: { id: 'analytics.searchCommittees', defaultMessage: 'Search {forums}' },

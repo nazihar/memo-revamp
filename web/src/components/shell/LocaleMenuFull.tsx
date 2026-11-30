@@ -5,19 +5,17 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useLocale } from '@/i18n/LocaleProvider'
-import { availableLocales, directionOf, isAppLocale } from '@/i18n/locales'
 import type { DeferredMenuProps } from './DeferredMenu'
 import { ENDONYMS, localeMessages as messages } from './locale-menu'
+import { LocaleMenuRadioItems } from './LocaleMenuItems'
 
 /** The language menu itself, loaded by [LocaleMenu] when first wanted. */
 export default function LocaleMenuFull({ defaultOpen }: DeferredMenuProps) {
   const intl = useIntl()
-  const { locale, setLocale } = useLocale()
+  const { locale } = useLocale()
   return (
     <DropdownMenu defaultOpen={defaultOpen}>
       <DropdownMenuTrigger
@@ -33,18 +31,7 @@ export default function LocaleMenuFull({ defaultOpen }: DeferredMenuProps) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>{intl.formatMessage(messages.label)}</DropdownMenuLabel>
-        <DropdownMenuRadioGroup
-          value={locale}
-          onValueChange={(value) => {
-            if (isAppLocale(value)) setLocale(value)
-          }}
-        >
-          {availableLocales().map((l) => (
-            <DropdownMenuRadioItem key={l} value={l} lang={l} dir={directionOf(l)}>
-              {ENDONYMS[l]}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
+        <LocaleMenuRadioItems />
       </DropdownMenuContent>
     </DropdownMenu>
   )

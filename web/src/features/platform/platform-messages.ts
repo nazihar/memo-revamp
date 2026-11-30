@@ -117,7 +117,7 @@ export const pm = defineMessages({
   stale: { id: 'platform.stale', defaultMessage: 'Someone changed this meanwhile. The page shows the current state.' },
   createdAt: { id: 'platform.tenant.createdAt', defaultMessage: 'Created' },
   statusChangedAt: { id: 'platform.tenant.statusChangedAt', defaultMessage: 'Status changed' },
-  back: { id: 'platform.back', defaultMessage: 'All organisations' },
+  back: { id: 'platform.back', defaultMessage: 'Back to Organisations' },
 
   auditTitle: { id: 'platform.audit.title', defaultMessage: 'Platform audit' },
   auditLead: {

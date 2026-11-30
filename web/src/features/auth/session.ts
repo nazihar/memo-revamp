@@ -74,12 +74,25 @@ export function holdsCommitteeSeat(forums: readonly MyForumResponse[] | undefine
   return (forums ?? []).some((f) => f.state === 'IN_OFFICE' && ANALYTICS_SEATS.has(f.role))
 }
 
-/** What the menus may show for [session], [access] and the user's committees (the server enforces access regardless). */
-export function viewerOf(session: Session | undefined, access?: MyAccess, forums?: readonly MyForumResponse[]): Viewer {
+/** The grant that gives the approvals dashboard over a unit (design E05 §6). */
+export const DASHBOARD_READ = 'memo.dashboard.read'
+
+/**
+ * What the menus may show for [session], [access], the user's committees and whether they have a team view
+ * ([teamView], `useTeamAccess`); the server enforces access regardless.
+ */
+export function viewerOf(
+  session: Session | undefined,
+  access?: MyAccess,
+  forums?: readonly MyForumResponse[],
+  teamView?: boolean,
+): Viewer {
   const signedIn = session?.state === 'AUTHENTICATED'
+  const permissions = signedIn ? (access?.permissions.map((p) => p.key) ?? []) : []
   return {
     signedIn,
-    permissions: signedIn ? (access?.permissions.map((p) => p.key) ?? []) : [],
+    permissions,
     committeeSeat: signedIn && holdsCommitteeSeat(forums),
+    unitScope: signedIn && (teamView === true || permissions.includes(DASHBOARD_READ)),
   }
 }

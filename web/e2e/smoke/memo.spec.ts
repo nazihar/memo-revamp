@@ -70,6 +70,8 @@ test.describe('as the initiator', () => {
     await upload(page, 'Upload a new version', 'Version 2 with the annex')
     await expect(page.getByText(/^Version 2 ·/)).toBeVisible()
     await act(page, memoUrl, 'Resubmit')
+    // The history by round is on the note sheet, its own tab (redesign E05 §4.3).
+    await page.getByRole('tab', { name: 'Note sheet' }).click()
     await expect(page.getByText('Earlier round: its approvals no longer count.')).toBeVisible()
 
     await act(head, memoUrl, 'Approve')

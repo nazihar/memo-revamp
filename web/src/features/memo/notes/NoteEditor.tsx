@@ -50,11 +50,14 @@ export default function NoteEditor({
   label,
   onChange,
   autoFocus = false,
+  control,
 }: {
   initial?: NoteDoc
   label: string
   onChange: (doc: NoteDoc) => void
   autoFocus?: boolean
+  /** A kit `Field`'s wiring (its hint and error, invalid, required) when the editor is a form's field (E05 T8). */
+  control?: { describedBy?: string; invalid?: boolean; required?: boolean }
 }) {
   const intl = useIntl()
   const listId = useId()
@@ -123,6 +126,10 @@ export default function NoteEditor({
         'aria-label': label,
         'aria-multiline': 'true',
         role: 'textbox',
+        // useEditor applies changed options on the next render, so an error found on submit reaches the editor.
+        ...(control?.describedBy ? { 'aria-describedby': control.describedBy } : {}),
+        ...(control?.invalid ? { 'aria-invalid': 'true' } : {}),
+        ...(control?.required ? { 'aria-required': 'true' } : {}),
         class:
           'ProseMirror min-h-28 rounded-md border px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-ring',
       },

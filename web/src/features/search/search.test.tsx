@@ -17,6 +17,9 @@ import { media } from '@/test/setup'
 import { forgetRecentSearches } from './recent-searches'
 import { hashOf, parseSearchParams, qOf } from './search-params'
 
+/** The preference keys Web Storage may hold (lib/preferences.ts), written out. */
+const ALLOWED_KEYS = ['memo.theme', 'memo.locale', 'memo.sidebar', 'memo.readingPane', 'memo.nextTask']
+
 const lease: SearchResultView = {
   memoId: 'm1',
   number: 'M-2026-00042',
@@ -154,7 +157,7 @@ describe('search page', () => {
     const { container, router } = renderRoute('/search#q=rent%20schedule')
 
     const link = await screen.findByRole('link', { name: 'M-2026-00042 · Office lease extension' }, { timeout: 5000 })
-    expect(link).toHaveAttribute('href', '/memos/m1')
+    expect(link).toHaveAttribute('href', '/memos/m1?from=search')
     expect(bodies).toEqual([sent('rent schedule')])
     expect(qOf(router.state.location.hash)).toBe('rent schedule')
     expect(screen.getByLabelText('Words to find')).toHaveValue('rent schedule')
@@ -624,9 +627,7 @@ describe('search palette', () => {
     expect(again.getByRole('group', { name: 'Recent' })).toBeInTheDocument()
     expect(await again.findByRole('option', { name: 'rent sch' })).toBeInTheDocument()
     expect(sessionStorage.length).toBe(0)
-    expect(Object.keys(localStorage).filter((k) => !['memo.theme', 'memo.locale', 'memo.sidebar'].includes(k))).toEqual(
-      [],
-    )
+    expect(Object.keys(localStorage).filter((k) => !ALLOWED_KEYS.includes(k))).toEqual([])
   })
 
   it('opens a suggested memo or a saved search chosen with the keyboard', async () => {

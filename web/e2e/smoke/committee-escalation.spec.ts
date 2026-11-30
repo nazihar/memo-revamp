@@ -201,7 +201,8 @@ test.describe('as the initiator', () => {
     }).toPass({ timeout: 60_000 })
 
     // The memo moved on with its number: the committee panel and the note sheet say so; the authority decides next.
-    await page.goto(memoUrl)
+    // The note sheet is its own tab (redesign E05 §4.3).
+    await page.goto(`${memoUrl}?tab=notes`)
     await expect(panel.getByText(` — Approved — ${number}`, { exact: false })).toBeVisible()
     await expect(page.getByText(`Resolution ${number}`, { exact: false }).first()).toBeVisible()
     await expect(page.getByText('With the Management Credit Committee', { exact: true })).toHaveCount(0)

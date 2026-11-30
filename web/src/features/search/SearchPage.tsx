@@ -732,6 +732,7 @@ function ResultRow({ item }: { item: SearchResultView }) {
           <Link
             to="/memos/$memoId"
             params={{ memoId: item.memoId }}
+            search={{ from: 'search' }}
             className="text-primary underline-offset-4 hover:underline"
           >
             {[item.number, item.subject].filter(Boolean).join(' · ')}

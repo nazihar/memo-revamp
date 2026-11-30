@@ -24,6 +24,8 @@ test.describe('as the initiator', () => {
     await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
     const memoUrl = page.url()
 
+    // The note sheet is its own tab (redesign E05 §4.3).
+    await page.getByRole('tab', { name: 'Note sheet' }).click()
     await page.getByRole('button', { name: 'Write a note' }).click()
     const dialog = page.getByRole('dialog', { name: 'Write a note' })
     const editor = dialog.getByRole('textbox', { name: 'Note' })
@@ -49,7 +51,7 @@ test.describe('as the initiator', () => {
 
     // The person mentioned now reads the memo and the note.
     const theirs = await pageAs(browser, 'headCredit')
-    await theirs.goto(memoUrl)
+    await theirs.goto(`${memoUrl}?tab=notes`)
     await expect(theirs.getByRole('heading', { level: 1, name: subject })).toBeVisible()
     await expect(
       theirs.getByRole('region', { name: /^Round 1/ }).getByText('Rent schedule', { exact: true }),

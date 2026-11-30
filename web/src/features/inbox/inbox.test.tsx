@@ -3,19 +3,34 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type {
+  BoxItem,
+  BoxPage,
   BulkRequest,
   BulkResponse,
   InboxItem,
   InboxPage,
+  MyActionsResponse,
   PreferenceView,
   TeamPage,
   TeamTask,
   WatchingPage,
   WatchSettings,
 } from '@/api/generated/types.gen'
+import { PREFERENCE_KEYS } from '@/lib/preferences'
 import { accessHandler, API_ORIGIN, server, sessionHandler, signedInSession } from '@/test/msw'
-import { expectNoA11yViolations, renderRoute } from '@/test/render'
 import { typeInPicker } from '@/test/picker'
+import { expectNoA11yViolations, renderRoute } from '@/test/render'
+import { media } from '@/test/setup'
+import {
+  inboxSearch,
+  parseInboxSearch,
+  sentStatusOf,
+  teamStatusOf,
+  typeParam,
+  typesOf,
+  wordsHash,
+  wordsOf,
+} from './inbox-params'
 
 const task = (over: Partial<InboxItem> = {}): InboxItem => ({
   taskId: 'k1',
@@ -121,7 +136,329 @@ beforeEach(() => {
   )
 })
 
+const box = (over: Partial<BoxItem> = {}): BoxItem => ({
+  id: 'm1',
+  reference: 'M-2026-00042',
+  subject: 'Office lease extension',
+  status: 'IN_REVIEW',
+  round: 2,
+  holders: [{ id: 'p1', name: 'Demo Head of Credit' }],
+  updatedAt: '2026-11-16T14:20:00Z',
+  ...over,
+})
+
+/** `GET /memos?box=…`, answering each box from [pages] by its cursor (none: the first page). */
+function boxHandler(pages: Record<string, BoxPage>) {
+  server.use(
+    http.get(`${API_ORIGIN}/api/v1/memos`, ({ request }) => {
+      const query = new URL(request.url).searchParams
+      const page = pages[`${query.get('box') ?? ''}:${query.get('cursor') ?? ''}`]
+      return HttpResponse.json<BoxPage>(page ?? { items: [], nextCursor: null })
+    }),
+  )
+}
+
+const actionCounts: MyActionsResponse = {
+  tab: 'MINE',
+  counts: { mine: 3, toVerify: 2, contributing: 1 },
+  keys: [],
+  items: [],
+  nextCursor: null,
+}
+
+describe('the frame', () => {
+  it('shows the tabs segmented in the board’s order, each an address, without Team or My actions by default', async () => {
+    const user = userEvent.setup()
+    boxHandler({})
+    const { container, router } = renderRoute('/inbox')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Inbox' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.getByText('Memos waiting for you, and the memos you write.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'New memo' })).toHaveAttribute('href', '/memos/new')
+    await screen.findByRole('link', { name: /Office lease extension/ })
+    const list = screen.getByRole('tablist', { name: 'Inbox' })
+    expect(list).toHaveAttribute('data-look', 'segmented')
+    expect(
+      within(list)
+        .getAllByRole('tab')
+        .map((t) => t.textContent),
+    ).toEqual(['My tasks', 'Drafts', 'Sent', 'Closed', 'Watching'])
+    expect(screen.getByRole('tab', { name: 'My tasks' })).toHaveAttribute('aria-selected', 'true')
+    await expectNoA11yViolations(container)
+
+    await user.click(screen.getByRole('tab', { name: 'Drafts' }))
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ tab: 'drafts' })
+    })
+    expect(await screen.findByText('You have no drafts.')).toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: 'My tasks' }))
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ tab: 'tasks' })
+    })
+  })
+
+  it('names a tab with its count, and adds Team last for people with a team view', async () => {
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/me/actions`, () => HttpResponse.json<MyActionsResponse>(actionCounts)),
+      teamHandler(),
+    )
+    renderRoute('/inbox')
+
+    // What waits for the person: to do and to verify, as before.
+    const actions = await screen.findByRole('tab', { name: 'My actions, 5' }, { timeout: 5000 })
+    expect(actions).toHaveTextContent('My actions5')
+    await screen.findByRole('tab', { name: 'Team' })
+    expect(screen.getAllByRole('tab').map((t) => t.getAttribute('aria-label') ?? t.textContent)).toEqual([
+      'My tasks',
+      'My actions, 5',
+      'Drafts',
+      'Sent',
+      'Closed',
+      'Watching',
+      'Team',
+    ])
+  })
+
+  it('shows the tabs as pills on phones', async () => {
+    media.phone = true
+    const { container } = renderRoute('/inbox')
+    await screen.findByRole('link', { name: /Office lease extension/ }, { timeout: 5000 })
+    expect(screen.getByRole('tablist', { name: 'Inbox' })).toHaveAttribute('data-look', 'pills')
+    await expectNoA11yViolations(container)
+  })
+
+  it('opens the Dashboard’s links as before', async () => {
+    const tasks = recordUrls('/api/v1/inbox/tasks')
+    const first = renderRoute('/inbox?tab=tasks&sort=due')
+    await screen.findByRole('link', { name: /Office lease extension/ }, { timeout: 5000 })
+    expect(first.router.state.location.search).toEqual({ tab: 'tasks', sort: 'due' })
+    expect(tasks.map((u) => u.searchParams.get('sort'))).toEqual(['due'])
+    first.unmount()
+
+    const teams = recordUrls('/api/v1/inbox/team')
+    server.use(teamHandler())
+    const second = renderRoute('/inbox?tab=team&unit=u1&status=overdue')
+    expect(await screen.findByRole('tab', { name: 'Team', selected: true }, { timeout: 5000 })).toBeInTheDocument()
+    expect(second.router.state.location.search).toEqual({ tab: 'team', unit: 'u1', status: 'overdue' })
+    await waitFor(() => {
+      const last = teams.at(-1)
+      expect([last?.searchParams.get('unit'), last?.searchParams.get('status')]).toEqual(['u1', 'overdue'])
+    })
+  })
+
+  it('says what the Team tab is for when it is opened by its address without a team view', async () => {
+    renderRoute('/inbox?tab=team')
+    expect(
+      await screen.findByText(
+        'The team view is for unit heads and people given it. You do not oversee a unit.',
+        {},
+        { timeout: 5000 },
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('tabpanel', { name: 'Team' })).toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: 'Team' })).not.toBeInTheDocument()
+  })
+})
+
+describe('drafts, sent and closed', () => {
+  it('shows Sent as a table with Memo, Status, With and Updated, and Show more by cursor', async () => {
+    const user = userEvent.setup()
+    const urls = recordUrls('/api/v1/memos')
+    boxHandler({
+      'sent:': {
+        items: [
+          box(),
+          box({
+            id: 'm2',
+            reference: 'CR/2026-27/0042',
+            subject: 'Term loan, Delta Textiles',
+            round: 1,
+            holders: [],
+            withForum: 'Management Credit Committee',
+          }),
+        ],
+        nextCursor: 'c2',
+      },
+      'sent:c2': {
+        items: [box({ id: 'm3', subject: 'Branch generator replacement', status: 'RETURNED', holders: [] })],
+        nextCursor: null,
+      },
+    })
+    const { container } = renderRoute('/inbox?tab=sent')
+
+    const table = await screen.findByRole('table', { name: 'Sent' }, { timeout: 5000 })
+    await within(table).findByRole('link', { name: 'Office lease extension' })
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((h) => h.textContent),
+    ).toEqual(['Memo', 'Status', 'With', 'Updated'])
+    const rows = within(table).getAllByRole('row').slice(1)
+    expect(within(rows[0]!).getByRole('link', { name: 'Office lease extension' })).toHaveAttribute('href', '/memos/m1')
+    expect(rows[0]).toHaveTextContent(/M-2026-00042.? · Round 2/)
+    expect(within(rows[0]!).getByText('In review')).toBeInTheDocument()
+    expect(within(rows[0]!).getByText('Demo Head of Credit')).toBeInTheDocument()
+    expect(within(rows[1]!).getByText('With the Management Credit Committee')).toBeInTheDocument()
+    // Nobody to choose: a list of memos to open, not to act on.
+    expect(within(table).queryByRole('checkbox')).not.toBeInTheDocument()
+    expect(urls.map((u) => [u.searchParams.get('box'), u.searchParams.get('limit')])).toEqual([['sent', '50']])
+    await expectNoA11yViolations(container)
+
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
+    expect(await within(table).findByRole('link', { name: 'Branch generator replacement' })).toBeInTheDocument()
+    expect(urls.at(-1)?.searchParams.get('cursor')).toBe('c2')
+    expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
+  })
+
+  it('shows each memo as a card on phones, 25 at a time', async () => {
+    media.phone = true
+    const urls = recordUrls('/api/v1/memos')
+    boxHandler({ 'sent:': { items: [box()], nextCursor: null } })
+    renderRoute('/inbox?tab=sent')
+
+    const cards = await screen.findByRole('list', { name: 'Sent' }, { timeout: 5000 })
+    const card = within(cards).getByRole('listitem')
+    expect(within(card).getByRole('link', { name: 'Office lease extension' })).toBeInTheDocument()
+    expect(within(card).getByText('In review')).toBeInTheDocument()
+    expect(within(card).getByText(/M-2026-00042/)).toBeInTheDocument()
+    expect(within(card).getByText('Demo Head of Credit')).toBeInTheDocument()
+    expect(within(card).queryByText(/Round/)).not.toBeInTheDocument()
+    expect(urls.map((u) => u.searchParams.get('limit'))).toEqual(['25'])
+  })
+
+  it('says what each box holds when it is empty, with New memo where it helps', async () => {
+    boxHandler({})
+    const drafts = renderRoute('/inbox?tab=drafts')
+    expect(await screen.findByText('You have no drafts.', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.getByText('Memos you start but have not submitted yet appear here.')).toBeInTheDocument()
+    expect(within(screen.getByRole('tabpanel')).getByRole('link', { name: 'New memo' })).toHaveAttribute(
+      'href',
+      '/memos/new',
+    )
+    drafts.unmount()
+
+    renderRoute('/inbox?tab=closed')
+    expect(await screen.findByText('No closed memos yet.', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.getByText('Approved, rejected and withdrawn memos you wrote end up here.')).toBeInTheDocument()
+    expect(within(screen.getByRole('tabpanel')).queryByRole('link', { name: 'New memo' })).not.toBeInTheDocument()
+  })
+})
+
+describe('the address', () => {
+  it('keeps each tab’s own parameters, well formed, and drops the rest', () => {
+    expect(parseInboxSearch({})).toEqual({})
+    expect(parseInboxSearch({ tab: 'nope', sort: 'due' })).toEqual({ sort: 'due' })
+    expect(parseInboxSearch({ tab: 'tasks', sort: 'oldest', due: 'soon', task: 'k1', unit: 'u1' })).toEqual({
+      tab: 'tasks',
+      sort: 'oldest',
+      due: 'soon',
+      task: 'k1',
+    })
+    // The old order by assignment is newest first.
+    expect(parseInboxSearch({ sort: 'assigned' })).toEqual({ sort: 'newest' })
+    expect(parseInboxSearch({ sort: 'later', due: 'tomorrow', task: 'not an id' })).toEqual({})
+    expect(parseInboxSearch({ tab: 'sent', status: 'RETURNED', sort: 'due' })).toEqual({
+      tab: 'sent',
+      status: 'RETURNED',
+    })
+    expect(parseInboxSearch({ tab: 'sent', status: 'overdue' })).toEqual({ tab: 'sent' })
+    expect(parseInboxSearch({ tab: 'team', status: 'overdue', unit: 'u1', person: 'p1', list: 'verify' })).toEqual({
+      tab: 'team',
+      status: 'overdue',
+      unit: 'u1',
+      person: 'p1',
+    })
+    expect(parseInboxSearch({ tab: 'team', status: 'RETURNED', unit: '../x' })).toEqual({ tab: 'team' })
+    expect(parseInboxSearch({ tab: 'actions', list: 'involved' })).toEqual({ tab: 'actions', list: 'involved' })
+    expect(parseInboxSearch({ tab: 'actions', list: 'mine' })).toEqual({ tab: 'actions' })
+    expect(parseInboxSearch({ tab: 'watching', sort: 'due' })).toEqual({ tab: 'watching' })
+  })
+
+  it('keeps memo types comma-separated, well formed, once each, at most ten', () => {
+    const ids = Array.from({ length: 12 }, (_, i) => `t${String(i)}`)
+    expect(parseInboxSearch({ type: 't1,t2,t1, t3,bad id' })).toEqual({ type: 't1,t2,t3' })
+    expect(parseInboxSearch({ type: ['t1', 't2'] })).toEqual({ type: 't1,t2' })
+    expect(parseInboxSearch({ type: 42 })).toEqual({ type: '42' })
+    expect(typesOf(parseInboxSearch({ type: ids.join(',') }))).toEqual(ids.slice(0, 10))
+    expect(typeParam(['t2', 't1'])).toBe('t2,t1')
+    expect(typeParam([])).toBeUndefined()
+  })
+
+  it('builds a tab’s address and reads its filters', () => {
+    expect(inboxSearch('tasks')).toEqual({ tab: 'tasks' })
+    expect(inboxSearch('team', { unit: 'u2', status: 'overdue', type: 't1' })).toEqual({
+      tab: 'team',
+      unit: 'u2',
+      status: 'overdue',
+    })
+    expect(teamStatusOf({ tab: 'team' })).toBe('pending')
+    expect(teamStatusOf({ tab: 'team', status: 'overdue' })).toBe('overdue')
+    expect(sentStatusOf({ tab: 'sent', status: 'IN_REVIEW' })).toBe('IN_REVIEW')
+    expect(sentStatusOf({ tab: 'team', status: 'overdue' })).toBeUndefined()
+  })
+
+  it('reads My tasks’ words from the fragment, never the query string', () => {
+    expect(parseInboxSearch({ q: 'Meghna' })).toEqual({})
+    expect(wordsOf('#q=Meghna%20bridge')).toBe('Meghna bridge')
+    expect(wordsOf('q=%20%20')).toBeUndefined()
+    expect(wordsOf('')).toBeUndefined()
+    expect(wordsOf(`q=${'a'.repeat(250)}`)).toHaveLength(200)
+    expect(wordsHash(' Meghna bridge ')).toBe('q=Meghna%20bridge')
+    expect(wordsHash('')).toBe('')
+  })
+
+  it('has the two Inbox preference keys beside the theme, the language and the sidebar', () => {
+    expect(Object.values(PREFERENCE_KEYS)).toEqual([
+      'memo.theme',
+      'memo.locale',
+      'memo.sidebar',
+      'memo.readingPane',
+      'memo.nextTask',
+    ])
+  })
+})
+
 describe('my tasks', () => {
+  it('lists my tasks newest first and shows a memo I may no longer read as restricted', async () => {
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/inbox/tasks`, () =>
+        HttpResponse.json<InboxPage>({
+          items: [
+            task({
+              memo: {
+                id: 'm1',
+                reference: 'M-2026-00042',
+                subject: 'Budget transfer to the treasury',
+                restricted: false,
+              },
+              round: 2,
+              stepName: 'Finance review',
+              shared: true,
+              actingFor: { id: 'u9', name: 'Rahim Uddin' },
+              dueAt: '2020-01-01T09:00:00Z',
+            }),
+            task({
+              taskId: 'k2',
+              memo: { id: 'm2', reference: null, subject: null, restricted: true },
+              kind: 'OPINION',
+            }),
+          ],
+          nextCursor: null,
+        }),
+      ),
+    )
+    const { container } = renderRoute('/inbox')
+
+    const link = await screen.findByRole('link', { name: /Budget transfer to the treasury/ }, { timeout: 5000 })
+    expect(link).toHaveAttribute('href', '/memos/m1')
+    expect(screen.getByText('Restricted memo')).toBeInTheDocument()
+    expect(screen.getByText('For Rahim Uddin')).toBeInTheDocument()
+    expect(screen.getByText('Shared')).toBeInTheDocument()
+    expect(screen.getByText(/^Overdue since /)).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'My tasks' })).toHaveAttribute('aria-selected', 'true')
+    await expectNoA11yViolations(container)
+  })
+
   it('claims in bulk with a result per item, and offers no decision', async () => {
     const user = userEvent.setup()
     const bodies = bulkHandler((body) => ({

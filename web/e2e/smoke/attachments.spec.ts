@@ -72,7 +72,8 @@ test.describe('as the initiator', () => {
     )
     await expect(coauthors.getByRole('listitem').filter({ hasText: 'Demo Head of Credit' })).toBeVisible()
 
-    // An attachment, previewed.
+    // An attachment, previewed; the attachments are their own tab (redesign E05 §4.3).
+    await page.getByRole('tab', { name: 'Attachments' }).click()
     const attachments = page.getByRole('region', { name: 'Attachments' })
     await attachments
       .getByLabel('Add an attachment')
@@ -91,7 +92,8 @@ test.describe('as the initiator', () => {
     ])
     await app.checkA11y()
 
-    // Comparing the two versions of the document.
+    // Comparing the two versions of the document, on the Overview.
+    await page.getByRole('tab', { name: 'Overview' }).click()
     await page.getByRole('button', { name: 'Compare versions' }).click()
     const compare = page.getByRole('dialog', { name: 'Compare versions' })
     await expect(
@@ -101,7 +103,7 @@ test.describe('as the initiator', () => {
 
     // The co-author sees the draft and may add to it, but not submit it.
     const coauthor = await pageAs(browser, 'headCredit')
-    await coauthor.goto(memoUrl)
+    await coauthor.goto(`${memoUrl}?tab=attachments`)
     await expect(coauthor.getByRole('heading', { level: 1, name: subject })).toBeVisible()
     await expect(coauthor.getByText(/You are a co-author/)).toBeVisible()
     const theirs = coauthor.getByRole('region', { name: 'Attachments' })

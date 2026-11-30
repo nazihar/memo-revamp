@@ -20,6 +20,12 @@ function toolbar(page: Page) {
   return page.getByRole('toolbar', { name: 'Actions' })
 }
 
+/** Claim or Release, in the header's More options (redesign E05 §4.1). */
+async function moreOption(page: Page, item: 'Claim' | 'Release') {
+  await page.getByRole('button', { name: /^More options for / }).click()
+  await page.getByRole('menuitem', { name: item === 'Claim' ? /^Claim/ : /^Release/ }).click()
+}
+
 /** Opens [button]'s dialog on the memo, confirms it (with a step-up if asked). */
 async function act(page: Page, memoUrl: string, button: string) {
   await page.goto(memoUrl)
@@ -51,16 +57,16 @@ test.describe('as the initiator', () => {
 
     const head = await pageAs(browser, 'headCredit')
     await head.goto(memoUrl)
-    await expect(head.getByText(/Others can act on this too/)).toBeVisible()
-    await toolbar(head).getByRole('button', { name: 'Claim' }).click()
+    await expect(head.getByRole('status').filter({ hasText: /Others can act on this too/ })).toBeVisible()
+    await moreOption(head, 'Claim')
     await expect(head.getByText(/You claimed this task/)).toBeVisible()
 
     const director = await pageAs(browser, 'director')
     await director.goto(memoUrl)
     await expect(director.getByText('Claimed by Demo Head of Credit')).toBeVisible()
 
-    await toolbar(head).getByRole('button', { name: 'Release' }).click()
-    await expect(head.getByText(/Others can act on this too/)).toBeVisible()
+    await moreOption(head, 'Release')
+    await expect(head.getByRole('status').filter({ hasText: /Others can act on this too/ })).toBeVisible()
     await act(head, memoUrl, 'Recommend')
 
     // The authority: the managing director's seat first, then the chief financial officer's.
@@ -70,6 +76,8 @@ test.describe('as the initiator', () => {
 
     await page.goto(memoUrl)
     await expect(status(page, 'Approved')).toBeVisible()
+    // The history by round is on the note sheet, its own tab (redesign E05 §4.3).
+    await page.getByRole('tab', { name: 'Note sheet' }).click()
     await expect(page.getByText('Took the task')).toBeVisible()
     await app.checkA11y()
   })

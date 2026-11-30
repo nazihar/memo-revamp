@@ -37,7 +37,9 @@ test('only preference keys are kept in Web Storage; no tokens', async ({ app, pa
     local: Object.keys(localStorage),
     session: Object.keys(sessionStorage),
   }))
-  expect(storage.local.filter((k) => !['memo.theme', 'memo.locale', 'memo.sidebar'].includes(k))).toEqual([])
+  // The preference keys of lib/preferences.ts, written out: a new key is added here on purpose.
+  const allowed = ['memo.theme', 'memo.locale', 'memo.sidebar', 'memo.readingPane', 'memo.nextTask']
+  expect(storage.local.filter((k) => !allowed.includes(k))).toEqual([])
   expect(storage.session).toEqual([])
 })
 

@@ -80,11 +80,9 @@ export function ImportsPage() {
         description={intl.formatMessage(im.lead)}
         actions={
           <>
-            <Button variant="outline" asChild>
-              <a href="/api/v1/admin/imports/template" download>
-                <Download aria-hidden="true" />
-                {intl.formatMessage(im.template)}
-              </a>
+            <Button variant="outline" render={<a href="/api/v1/admin/imports/template" download />}>
+              <Download aria-hidden="true" />
+              {intl.formatMessage(im.template)}
             </Button>
             <Button
               data-testid="imports-new"

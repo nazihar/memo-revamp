@@ -11,10 +11,10 @@ import { PageHeader } from '@/components/page/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/input'
 import { useToast } from '@/components/ui/toast-context'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
-import { ChoiceRadios } from './ChoiceRadios'
+import { RadioField } from '@/components/ui/radio-field'
 
 const m = defineMessages({
   title: { id: 'memo.lists.title', defaultMessage: 'Distribution lists' },
@@ -258,7 +258,7 @@ function ListDialog({ list, onClose }: { list?: DistributionListView; onClose: (
           </ul>
         )}
         <div className="flex flex-wrap items-end gap-2">
-          <ChoiceRadios<ListMemberView['kind']>
+          <RadioField<ListMemberView['kind']>
             label={intl.formatMessage(m.memberKind)}
             inline
             value={kind}

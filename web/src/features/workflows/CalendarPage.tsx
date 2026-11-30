@@ -23,8 +23,9 @@ import { Field } from '@/components/ui/field'
 import { Checkbox } from '@/components/ui/checkbox'
 import { DatePicker } from '@/components/ui/date-picker'
 import { Input } from '@/components/ui/input'
+import { TimeInput } from '@/components/ui/time-input'
 import { useToast } from '@/components/ui/toast-context'
-import { RadioField } from '@/features/admin/RadioField'
+import { RadioField } from '@/components/ui/radio-field'
 
 const m = defineMessages({
   title: { id: 'workflows.calendar.title', defaultMessage: 'Business calendar' },
@@ -199,25 +200,23 @@ function WeekEditor({ calendar }: { calendar: CalendarResponse }) {
               ) : null}
               {periods.map((period, i) => (
                 <span key={i} className="flex items-center gap-1">
-                  <Input
-                    type="time"
+                  <TimeInput
                     aria-label={intl.formatMessage(mv.periodFrom, { day: name })}
                     value={period[0] ?? ''}
-                    onChange={(e) => {
+                    onChange={(next) => {
                       setPeriods(
                         day,
-                        periods.map((p, j) => (j === i ? [e.target.value, p[1] ?? ''] : p)),
+                        periods.map((p, j) => (j === i ? [next, p[1] ?? ''] : p)),
                       )
                     }}
                   />
-                  <Input
-                    type="time"
+                  <TimeInput
                     aria-label={intl.formatMessage(mv.periodUntil, { day: name })}
                     value={period[1] ?? ''}
-                    onChange={(e) => {
+                    onChange={(next) => {
                       setPeriods(
                         day,
-                        periods.map((p, j) => (j === i ? [p[0] ?? '', e.target.value] : p)),
+                        periods.map((p, j) => (j === i ? [p[0] ?? '', next] : p)),
                       )
                     }}
                   />
@@ -400,24 +399,24 @@ function SpecialDays({ timeZone }: { timeZone: string }) {
           <div className="flex gap-2">
             <Field label={intl.formatMessage(m.from)}>
               {(p) => (
-                <Input
+                <TimeInput
                   {...p}
-                  type="time"
+
                   value={start}
-                  onChange={(e) => {
-                    setStart(e.target.value)
+                  onChange={(next) => {
+                    setStart(next)
                   }}
                 />
               )}
             </Field>
             <Field label={intl.formatMessage(m.until)}>
               {(p) => (
-                <Input
+                <TimeInput
                   {...p}
-                  type="time"
+
                   value={end}
-                  onChange={(e) => {
-                    setEnd(e.target.value)
+                  onChange={(next) => {
+                    setEnd(next)
                   }}
                 />
               )}

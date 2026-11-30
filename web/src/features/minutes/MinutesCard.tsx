@@ -47,10 +47,12 @@ export function MinutesCard({ meeting: m }: { meeting: MeetingResponse }) {
       </h2>
       <p className="text-lg">{line}</p>
       <div>
-        <Button asChild variant={page.myAction ? 'default' : 'outline'} size="room">
-          <Link to="/meetings/$meetingId/minutes" params={{ meetingId: m.id }}>
-            {intl.formatMessage(mn.openMinutes)}
-          </Link>
+        <Button
+          variant={page.myAction ? 'default' : 'outline'}
+          size="room"
+          render={<Link to="/meetings/$meetingId/minutes" params={{ meetingId: m.id }} />}
+        >
+          {intl.formatMessage(mn.openMinutes)}
         </Button>
       </div>
     </section>
@@ -87,17 +89,15 @@ export function PreviousMinutesLinks({ links }: { links: ItemLink[] | undefined 
         return (
           <li key={l.meetingId}>
             <Button
-              asChild
               variant="outline"
               size="room"
               className="h-auto max-w-full justify-start whitespace-normal py-2 text-start"
+              render={<Link to="/meetings/$meetingId/minutes" params={{ meetingId: l.meetingId ?? '' }} />}
             >
-              <Link to="/meetings/$meetingId/minutes" params={{ meetingId: l.meetingId ?? '' }}>
-                <FileText aria-hidden="true" />
-                {l.at
-                  ? intl.formatMessage(mnv.previousMinutesNoted, { meeting, date: day(intl, l.at) })
-                  : intl.formatMessage(mnv.previousMinutes, { meeting, stage: l.state ?? 'DRAFT' })}
-              </Link>
+              <FileText aria-hidden="true" />
+              {l.at
+                ? intl.formatMessage(mnv.previousMinutesNoted, { meeting, date: day(intl, l.at) })
+                : intl.formatMessage(mnv.previousMinutes, { meeting, stage: l.state ?? 'DRAFT' })}
             </Button>
           </li>
         )

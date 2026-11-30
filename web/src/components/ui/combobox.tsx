@@ -16,7 +16,7 @@
 // keyboard and list semantics and renders into our modal dialogs (ModalLayer) like the desktop popup.
 import { Combobox as ComboboxPrimitive } from '@base-ui/react/combobox'
 import { CheckIcon, ChevronDownIcon, SearchIcon, XIcon } from 'lucide-react'
-import { useContext, useId, useMemo, useState, type ReactNode } from 'react'
+import { useContext, useId, useMemo, useState, type ReactNode, type Ref } from 'react'
 import { useIntl } from 'react-intl'
 import { cn } from '@/lib/utils'
 import { Button } from './button'
@@ -210,6 +210,10 @@ export interface ComboboxSearch {
  *   answer and `search.status` says why it is empty.
  * - `selected` is the chosen option when `options` may not hold it (a search's earlier answer).
  * - `clearable` puts "Clear Farah Begum" at the top of the popup while something is chosen; it empties the choice.
+ * - `''` is a value like any other: an "All" option with the value `''` shows as chosen.
+ * - `dir` sets the values' text direction (`ltr` for codes and time zones on an Arabic page): the chosen value, the
+ *   options and the search field; the popup's layout still follows the page.
+ * - `ref` is the trigger's, so a page can put focus back on it.
  */
 function ComboboxSelect({
   id,
@@ -223,6 +227,8 @@ function ComboboxSelect({
   search,
   clearable = false,
   disabled,
+  dir,
+  ref,
   className,
   'aria-describedby': describedBy,
   'aria-invalid': invalid,
@@ -241,6 +247,8 @@ function ComboboxSelect({
   search?: ComboboxSearch
   clearable?: boolean
   disabled?: boolean
+  dir?: 'ltr' | 'rtl' | 'auto'
+  ref?: Ref<HTMLButtonElement>
   className?: string
   'aria-describedby'?: string
   'aria-invalid'?: boolean | 'true' | 'false'
@@ -279,6 +287,7 @@ function ComboboxSelect({
       disabled={disabled}
     >
       <ComboboxTrigger
+        ref={ref}
         id={triggerId}
         aria-describedby={describedBy}
         aria-invalid={invalid}
@@ -287,10 +296,14 @@ function ComboboxSelect({
         aria-labelledby={labelledBy}
         className={className}
       >
-        {current ? current.label : <span className="text-muted-foreground">{placeholder}</span>}
+        {current ? (
+          <span dir={dir}>{current.label}</span>
+        ) : (
+          <span className="text-muted-foreground">{placeholder}</span>
+        )}
       </ComboboxTrigger>
       <ComboboxContent>
-        <ComboboxInput aria-label={searchLabel} placeholder={searchLabel} />
+        <ComboboxInput aria-label={searchLabel} placeholder={searchLabel} dir={dir} />
         {clearable && current ? (
           // In the popup, not beside the field: the field keeps the size and look of any other.
           <div className="border-b p-1">
@@ -317,7 +330,9 @@ function ComboboxSelect({
           {(option: ComboboxOption) => (
             <ComboboxItem key={option.value} value={option} disabled={option.disabled}>
               <span className="flex min-w-0 flex-col">
-                <span className="truncate">{option.label}</span>
+                <span className="truncate" dir={dir}>
+                  {option.label}
+                </span>
                 {option.detail ? <span className="truncate text-xs text-muted-foreground">{option.detail}</span> : null}
               </span>
             </ComboboxItem>

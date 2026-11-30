@@ -253,11 +253,9 @@ function ExtractRow({
         </span>
       ) : null}
       {e.state === 'READY' ? (
-        <Button asChild variant="outline" className="mt-1 w-fit">
-          <a ref={openRef} href={url} download>
-            <FileDown aria-hidden="true" />
-            {intl.formatMessage(rsm.open)}
-          </a>
+        <Button variant="outline" className="mt-1 w-fit" render={<a ref={openRef} href={url} download />}>
+          <FileDown aria-hidden="true" />
+          {intl.formatMessage(rsm.open)}
         </Button>
       ) : e.state === 'FAILED' ? (
         <span role="alert">{intl.formatMessage(e.error === 'CHANGED' ? rsm.changedExtract : rsm.failedExtract)}</span>

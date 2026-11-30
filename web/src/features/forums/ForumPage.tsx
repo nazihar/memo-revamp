@@ -106,10 +106,10 @@ export function ForumPage({
             ) : null}
             {f.canManage ? (
               <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="icon" aria-label={intl.formatMessage(fm.more)}>
-                    <Ellipsis aria-hidden="true" />
-                  </Button>
+                <DropdownMenuTrigger
+                  render={<Button variant="outline" size="icon" aria-label={intl.formatMessage(fm.more)} />}
+                >
+                  <Ellipsis aria-hidden="true" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem

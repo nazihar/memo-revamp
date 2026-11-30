@@ -30,11 +30,9 @@ export function SavedSearchesPage() {
         title={<span id="saved-searches-title">{intl.formatMessage(sm.savedTitle)}</span>}
         description={intl.formatMessage(sm.savedLead)}
         actions={
-          <Button variant="outline" asChild>
-            <Link to="/search">
-              <Search aria-hidden="true" />
-              {intl.formatMessage(sm.title)}
-            </Link>
+          <Button variant="outline" render={<Link to="/search" />}>
+            <Search aria-hidden="true" />
+            {intl.formatMessage(sm.title)}
           </Button>
         }
       />

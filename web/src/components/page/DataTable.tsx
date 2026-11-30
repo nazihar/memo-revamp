@@ -14,7 +14,16 @@ import { defineMessages, useIntl, type NoMessageValues } from 'react-intl'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableRowHead,
+} from '@/components/ui/table'
 import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
 import { ErrorState } from './States'
@@ -351,11 +360,14 @@ export function DataTable<T extends RowData>({
               className={cn(SELECTED, OPENS)}
             >
               {selectable ? <TableCell>{selectRow(row)}</TableCell> : null}
-              {row.getAllCells().map((cell) => (
-                <TableCell key={cell.id} data-row-title={roleOf(cell.column) === 'title' ? '' : undefined}>
-                  {render(cell)}
-                </TableCell>
-              ))}
+              {row.getAllCells().map((cell) => {
+                const Cell = (cell.column.columnDef as DataTableColumn<T>).rowHeader ? TableRowHead : TableCell
+                return (
+                  <Cell key={cell.id} data-row-title={roleOf(cell.column) === 'title' ? '' : undefined}>
+                    {render(cell)}
+                  </Cell>
+                )
+              })}
             </TableRow>
           ))}
         </TableBody>

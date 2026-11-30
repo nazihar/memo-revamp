@@ -18,6 +18,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { DatePicker } from '@/components/ui/date-picker'
 import { Input } from '@/components/ui/input'
+import { TimeInput } from '@/components/ui/time-input'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/toast-context'
@@ -621,12 +622,11 @@ export function DecisionForm({
             className="max-w-xs"
           >
             {(p) => (
-              <Input
+              <TimeInput
                 {...p}
-                type="time"
                 value={draft.time}
-                onChange={(e) => {
-                  set({ time: e.target.value })
+                onChange={(next) => {
+                  set({ time: next })
                 }}
               />
             )}

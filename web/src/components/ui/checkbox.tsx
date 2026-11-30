@@ -2,8 +2,7 @@
 // 16 px box (Rules §4: 4 px corners) whose target is 24 px (WCAG 2.5.8) and 44 px on phones and touch screens, through
 // an invisible ::after; a label that wraps it (or a `Field`) is its name and a target too.
 //
-// API: Base UI's — `checked` / `defaultChecked` with `onCheckedChange(checked)`. The old native one in
-// `form-controls` (`onChange` with the event) stays for the pages until the sweep moves them.
+// API: Base UI's — `checked` / `defaultChecked` with `onCheckedChange(checked)`.
 import { Checkbox as CheckboxPrimitive } from '@base-ui/react/checkbox'
 import { CheckIcon, MinusIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'

@@ -190,16 +190,19 @@ function PartLink({ part }: { part: ImportReportPartView }) {
   const descriptor = partLabels[part.kind]
   const label = descriptor ? intl.formatMessage(descriptor) : part.name
   return (
-    <Button variant="outline" asChild>
-      <a
-        href={`/api/v1/files/${part.fileId}/versions/${part.versionId}/content`}
-        download
-        aria-label={intl.formatMessage(imv.download, { part: label })}
-        data-testid={`report-part-${part.kind}`}
-      >
-        <Download aria-hidden="true" />
-        {label}
-      </a>
+    <Button
+      variant="outline"
+      render={
+        <a
+          href={`/api/v1/files/${part.fileId}/versions/${part.versionId}/content`}
+          download
+          aria-label={intl.formatMessage(imv.download, { part: label })}
+          data-testid={`report-part-${part.kind}`}
+        />
+      }
+    >
+      <Download aria-hidden="true" />
+      {label}
     </Button>
   )
 }

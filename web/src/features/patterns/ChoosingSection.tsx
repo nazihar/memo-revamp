@@ -5,6 +5,7 @@ import { DatePicker } from '@/components/ui/date-picker'
 import { Field } from '@/components/ui/field'
 import { InputOTP } from '@/components/ui/input-otp'
 import { SimpleSelect } from '@/components/ui/select'
+import { TimeInput } from '@/components/ui/time-input'
 
 const m = defineMessages({
   title: { id: 'patterns.choosing', defaultMessage: 'Choosing' },
@@ -33,6 +34,8 @@ const m = defineMessages({
   codeHint: { id: 'patterns.choosing.code.hint', defaultMessage: 'The 6-digit code from your authenticator app.' },
   due: { id: 'patterns.choosing.due', defaultMessage: 'Due date' },
   dueHint: { id: 'patterns.choosing.due.hint', defaultMessage: 'Type it or choose it in the calendar.' },
+  starts: { id: 'patterns.choosing.starts', defaultMessage: 'Starts at' },
+  startsHint: { id: 'patterns.choosing.starts.hint', defaultMessage: 'On a 24-hour clock, such as 14:30.' },
 })
 
 const pm = defineMessages<{ chosen: { value: string } }>({
@@ -96,6 +99,7 @@ export function ChoosingSection() {
   const search = useSyntheticSearch(text)
   const [code, setCode] = useState('')
   const [due, setDue] = useState('2026-11-28')
+  const [starts, setStarts] = useState('10:00')
 
   return (
     <section aria-labelledby="patterns-choosing" className="flex flex-col gap-3">
@@ -166,6 +170,12 @@ export function ChoosingSection() {
         </Field>
         <p className="self-end text-sm text-muted-foreground" data-testid="choosing-due-value">
           {intl.formatMessage(pm.chosen, { value: due || '—' })}
+        </p>
+        <Field label={t(m.starts)} hint={t(m.startsHint)}>
+          {(p) => <TimeInput {...p} value={starts} onChange={setStarts} />}
+        </Field>
+        <p className="self-end text-sm text-muted-foreground" data-testid="choosing-time-value">
+          {intl.formatMessage(pm.chosen, { value: starts || '—' })}
         </p>
       </div>
     </section>

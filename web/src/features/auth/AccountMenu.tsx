@@ -22,8 +22,8 @@ export function AccountMenu() {
   if (!session.data) return null
   if (!user) {
     return (
-      <Button asChild variant="outline">
-        <Link to="/login">{intl.formatMessage(messages.signIn)}</Link>
+      <Button variant="outline" render={<Link to="/login" />}>
+        {intl.formatMessage(messages.signIn)}
       </Button>
     )
   }

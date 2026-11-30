@@ -56,14 +56,18 @@ export function MinutesToRead({ meetings }: { meetings: MeetingSummaryResponse[]
               <p className="text-sm">{whenLine(intl, m)}</p>
               <p className="text-lg">{intl.formatMessage(tm[action])}</p>
               <div>
-                <Button asChild variant={action === 'READ' ? 'outline' : 'default'} size="room">
-                  <Link
-                    to="/meetings/$meetingId/minutes"
-                    params={{ meetingId: m.id }}
-                    aria-label={intl.formatMessage(tmv.openNamed, { name })}
-                  >
-                    {intl.formatMessage(tm.open)}
-                  </Link>
+                <Button
+                  variant={action === 'READ' ? 'outline' : 'default'}
+                  size="room"
+                  render={
+                    <Link
+                      to="/meetings/$meetingId/minutes"
+                      params={{ meetingId: m.id }}
+                      aria-label={intl.formatMessage(tmv.openNamed, { name })}
+                    />
+                  }
+                >
+                  {intl.formatMessage(tm.open)}
                 </Button>
               </div>
             </li>

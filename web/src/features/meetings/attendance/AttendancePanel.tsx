@@ -329,11 +329,9 @@ function NowItem({
       </p>
       {canChange && items.length ? (
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="room" disabled={busy}>
-              {intl.formatMessage(am.nowChange)}
-              <ChevronDown aria-hidden="true" />
-            </Button>
+          <DropdownMenuTrigger render={<Button variant="outline" size="room" disabled={busy} />}>
+            {intl.formatMessage(am.nowChange)}
+            <ChevronDown aria-hidden="true" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" aria-label={intl.formatMessage(am.nowMenu)}>
             <DropdownMenuRadioGroup

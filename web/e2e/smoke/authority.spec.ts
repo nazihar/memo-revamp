@@ -76,6 +76,8 @@ test.describe('as the initiator', () => {
 
     await page.goto(memoUrl)
     await expect(status(page, 'Approved')).toBeVisible()
+    // The history by round is on the note sheet, its own tab (redesign E05 §4.3).
+    await page.getByRole('tab', { name: 'Note sheet' }).click()
     await expect(page.getByText('Took the task')).toBeVisible()
     await app.checkA11y()
   })

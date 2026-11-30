@@ -93,6 +93,7 @@ const loaders: Record<CataloguePart, Record<string, () => Promise<Messages>>> = 
   }),
   imports: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'imports' }, import: 'default' }),
   legacy: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'legacy' }, import: 'default' }),
+  memoPage: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'memoPage' }, import: 'default' }),
   actions: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'actions' }, import: 'default' }),
   actionLinks: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'actionLinks' }, import: 'default' }),
   decisions: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'decisions' }, import: 'default' }),
@@ -103,7 +104,6 @@ const loaders: Record<CataloguePart, Record<string, () => Promise<Messages>>> = 
     import: 'default',
   }),
   forumActions: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'forumActions' }, import: 'default' }),
-  memoPage: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'memoPage' }, import: 'default' }),
 }
 
 /** [part] of [locale]'s messages; empty for English (the source locale). */

@@ -4,7 +4,7 @@ import type { MemoView } from '@/api/generated/types.gen'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { pmv } from '@/features/forums/papers-messages'
-import type { MemoActionKind } from '../ActionDialog'
+import type { DecisionKind } from '../decide/decision-kinds'
 import { dueLabel, isOverdue } from '../due'
 import { actionButtons, mm, mmv } from '../memo-messages'
 import { RouteEditor } from '../RouteEditor'
@@ -43,7 +43,7 @@ export function Section({ title, lead, children }: { title: string; lead?: strin
 }
 
 /** Which dialog each allowed action opens; EDIT, UPLOAD_DOCUMENT and EDIT_ROUTE are handled on the page itself. */
-const DIALOG_ACTIONS: Partial<Record<MemoView['allowedActions'][number], MemoActionKind>> = {
+const DIALOG_ACTIONS: Partial<Record<MemoView['allowedActions'][number], DecisionKind>> = {
   APPROVE: 'approve',
   RETURN: 'return',
   REJECT: 'reject',
@@ -64,14 +64,14 @@ const DIALOG_ACTIONS: Partial<Record<MemoView['allowedActions'][number], MemoAct
 }
 
 /** The main action of the bar; the others are outlined. */
-const PRIMARY = new Set<MemoActionKind>(['approve', 'recommend', 'submit', 'resubmit', 'answer', 'opinion'])
+const PRIMARY = new Set<DecisionKind>(['approve', 'recommend', 'submit', 'resubmit', 'answer', 'opinion'])
 
 /**
  * The state's card until T11 builds the cards of design §6: who holds the memo, its due date, the reader's step and
  * task, then a toolbar with every decision the memo allows, fixed at the bottom on phones. Claim and Release are in
  * the header's More options, Close memo is a page action (§4.1).
  */
-export function StateCard({ view, onAction }: { view: MemoView; onAction: (kind: MemoActionKind) => void }) {
+export function StateCard({ view, onAction }: { view: MemoView; onAction: (kind: DecisionKind) => void }) {
   const intl = useIntl()
   const allowed = new Set(view.allowedActions)
   const dialogs = view.allowedActions.flatMap((a) => (DIALOG_ACTIONS[a] ? [DIALOG_ACTIONS[a]] : []))

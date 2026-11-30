@@ -1,19 +1,17 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
-import { useIntl } from 'react-intl'
 import { PageSkeleton, pageStateFor } from '@/components/page/States'
-import { useToast } from '@/components/ui/toast-context'
-import { ActionDialog, type MemoActionKind } from './ActionDialog'
+import { DecisionDialog } from './decide/DecisionDialog'
+import type { DecisionKind } from './decide/decision-kinds'
 import { EditMemoDialog } from './EditMemoDialog'
 import { ImportedMemo } from './ImportedMemo'
-import { mm } from './memo-messages'
 import { MemoBackLink } from './page/MemoHeader'
 import { MemoReadPage, type MemoPageApi } from './page/MemoReadPage'
 import type { MemoSearch } from './page/memo-search'
 import { useMemoProblem, useMemoView, useReplaceMemo } from './page/use-memo-view'
 
 /** After these the task is no longer the person's, so the page goes back to their tasks. */
-const LEAVES_TASK = new Set<MemoActionKind>([
+const LEAVES_TASK = new Set<DecisionKind>([
   'approve',
   'recommend',
   'return',
@@ -31,13 +29,11 @@ const LEAVES_TASK = new Set<MemoActionKind>([
  * decision dialogs and Edit details. A memo that does not exist and one the person may not see read the same.
  */
 export function MemoPage({ memoId, search = {} }: { memoId: string; search?: MemoSearch }) {
-  const intl = useIntl()
-  const toast = useToast()
   const navigate = useNavigate()
   const { memo, model, me } = useMemoView(memoId)
   const replaceMemo = useReplaceMemo(memoId)
   const problem = useMemoProblem(() => memo.refetch())
-  const [dialog, setDialog] = useState<MemoActionKind>()
+  const [dialog, setDialog] = useState<DecisionKind>()
   const [editing, setEditing] = useState(false)
 
   if (memo.isPending) return <PageSkeleton />
@@ -76,23 +72,17 @@ export function MemoPage({ memoId, search = {} }: { memoId: string; search?: Mem
     <>
       {page}
       {dialog ? (
-        <ActionDialog
+        <DecisionDialog
           memo={view}
           kind={dialog}
           onClose={() => {
             setDialog(undefined)
           }}
-          onDone={(next) => {
+          onDone={() => {
             setDialog(undefined)
-            toast.show(intl.formatMessage(mm.done), 'success')
-            api.replace(next)
             if (LEAVES_TASK.has(dialog)) {
               void navigate({ to: '/inbox', search: { tab: 'tasks' } })
             }
-          }}
-          onProblem={(p) => {
-            setDialog(undefined)
-            api.onProblem(p)
           }}
         />
       ) : null}

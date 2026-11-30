@@ -335,7 +335,7 @@ describe('memo view details and links (Phase 3 E01 T7)', () => {
     // Close memo is a page action in the header (redesign E05 §4.1).
     await user.click(await screen.findByRole('button', { name: 'Close memo' }, { timeout: 5000 }))
     const dialog = await screen.findByRole('dialog', { name: /^Close .?CP\/0010.?[?]$/ })
-    await user.type(within(dialog).getByRole('textbox', { name: /Remark/ }), 'Disbursed')
+    await user.type(within(dialog).getByRole('textbox', { name: 'Closing remark (optional)' }), 'Disbursed')
     await user.click(within(dialog).getAllByRole('button', { name: 'Close' }).at(-1)!)
     await screen.findByText('Done.')
     expect(closed).toEqual([{ remark: 'Disbursed' }])

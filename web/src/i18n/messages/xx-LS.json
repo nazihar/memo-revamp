@@ -32789,6 +32789,86 @@
       "value": "View allSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "inbox.box.col.memo": [
+    {
+      "type": 0,
+      "value": "MemoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.box.col.status": [
+    {
+      "type": 0,
+      "value": "StatusSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.box.col.updated": [
+    {
+      "type": 0,
+      "value": "UpdatedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.box.col.with": [
+    {
+      "type": 0,
+      "value": "WithSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.box.empty.closed": [
+    {
+      "type": 0,
+      "value": "No closed memos yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.box.empty.closed.text": [
+    {
+      "type": 0,
+      "value": "Approved, rejected and withdrawn memos you wrote end up here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.box.empty.drafts": [
+    {
+      "type": 0,
+      "value": "You have no drafts.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.box.empty.drafts.text": [
+    {
+      "type": 0,
+      "value": "Memos you start but have not submitted yet appear here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.box.empty.sent": [
+    {
+      "type": 0,
+      "value": "None of your memos is in review.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.box.empty.sent.text": [
+    {
+      "type": 0,
+      "value": "Memos you submitted appear here while they move through approval.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.box.nobody": [
+    {
+      "type": 0,
+      "value": "—SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.box.withForum": [
+    {
+      "type": 0,
+      "value": "With the "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "inbox.bulk.claim": [
     {
       "type": 0,
@@ -33221,6 +33301,12 @@
       "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "inbox.lead": [
+    {
+      "type": 0,
+      "value": "Memos waiting for you, and the memos you write.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "inbox.reassign.confirm": [
     {
       "type": 0,
@@ -33336,6 +33422,49 @@
     {
       "type": 0,
       "value": "DueSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tab.closed": [
+    {
+      "type": 0,
+      "value": "ClosedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tab.count": [
+    {
+      "type": 1,
+      "value": "tab"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tab.drafts": [
+    {
+      "type": 0,
+      "value": "DraftsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tab.sent": [
+    {
+      "type": 0,
+      "value": "SentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tab.tasks": [
+    {
+      "type": 0,
+      "value": "My tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.tab.team": [
@@ -33569,6 +33698,12 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.title": [
+    {
+      "type": 0,
+      "value": "InboxSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.watching.empty": [
@@ -43059,24 +43194,6 @@
       "value": "Waiting forSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.inbox.empty.closed": [
-    {
-      "type": 0,
-      "value": "No closed memos yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.inbox.empty.drafts": [
-    {
-      "type": 0,
-      "value": "You have no drafts.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.inbox.empty.sent": [
-    {
-      "type": 0,
-      "value": "None of your memos is in review.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.inbox.empty.tasks": [
     {
       "type": 0,
@@ -43095,46 +43212,10 @@
       "value": "Opinion askedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.inbox.lead": [
-    {
-      "type": 0,
-      "value": "Memos waiting for you, and the memos you write.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.inbox.shared": [
     {
       "type": 0,
       "value": "SharedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.inbox.tab.closed": [
-    {
-      "type": 0,
-      "value": "ClosedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.inbox.tab.drafts": [
-    {
-      "type": 0,
-      "value": "DraftsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.inbox.tab.sent": [
-    {
-      "type": 0,
-      "value": "SentSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.inbox.tab.tasks": [
-    {
-      "type": 0,
-      "value": "My tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.inbox.title": [
-    {
-      "type": 0,
-      "value": "InboxSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.interests": [
@@ -45563,6 +45644,199 @@
     {
       "type": 0,
       "value": "Close memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.answer.required": [
+    {
+      "type": 0,
+      "value": "Write your answer.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.asked": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " asked · "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.askedOpinions": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " asked for opinions · "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.closingRemark.optional": [
+    {
+      "type": 0,
+      "value": "Closing remark (optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.conflict": [
+    {
+      "type": 0,
+      "value": "This memo changed meanwhile. It has been reloaded; check it and try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.coveringNote.optional": [
+    {
+      "type": 0,
+      "value": "Covering note (optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.discard.keep": [
+    {
+      "type": 0,
+      "value": "Keep itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.opinion.required": [
+    {
+      "type": 0,
+      "value": "Write your opinion.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.placeholder.answer": [
+    {
+      "type": 0,
+      "value": "Your answer…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.placeholder.ask": [
+    {
+      "type": 0,
+      "value": "Your question…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.placeholder.delegate": [
+    {
+      "type": 0,
+      "value": "Anything they should know…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.placeholder.forward": [
+    {
+      "type": 0,
+      "value": "Why you are handing it on…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.placeholder.opinion": [
+    {
+      "type": 0,
+      "value": "Your opinion…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.placeholder.recuse": [
+    {
+      "type": 0,
+      "value": "Your interest in this memo…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.placeholder.refer": [
+    {
+      "type": 0,
+      "value": "What you want their view on…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.placeholder.sendBack": [
+    {
+      "type": 0,
+      "value": "Why it needs another look…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.reason.optional": [
+    {
+      "type": 0,
+      "value": "Reason (optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.refer.chosen": [
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " chosen.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.remark.count": [
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " / "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.remark.hint": [
+    {
+      "type": 0,
+      "value": "Goes on the note sheet with your name and position.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.remark.tooLong": [
+    {
+      "type": 0,
+      "value": "At most "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.stepUpCancelled": [
+    {
+      "type": 0,
+      "value": "You did not confirm it is you, so nothing was sent.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.editDetails": [

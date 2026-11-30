@@ -32,6 +32,7 @@ export type CataloguePart =
   | 'registerLinks'
   | 'imports'
   | 'legacy'
+  | 'memoPage'
   | 'actions'
   | 'actionLinks'
   | 'decisions'
@@ -39,7 +40,6 @@ export type CataloguePart =
   | 'forumMinutes'
   | 'actionsOfficer'
   | 'forumActions'
-  | 'memoPage'
 
 const routes = Object.entries(definition)
   .filter(([name]) => !name.startsWith('$'))

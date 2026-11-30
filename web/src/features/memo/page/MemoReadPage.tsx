@@ -11,7 +11,7 @@ import { useToast } from '@/components/ui/toast-context'
 import { MemoOrigins } from '@/features/actions/ActionLinks'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { usePhone } from '@/lib/use-media-query'
-import type { MemoActionKind } from '../ActionDialog'
+import type { DecisionKind } from '../decide/decision-kinds'
 import { DoaPreviewDialog } from '../DoaPreviewDialog'
 import { FinalRecord } from '../FinalRecord'
 import { MemoAccess } from '../MemoAccess'
@@ -39,8 +39,8 @@ export interface MemoPageApi {
   refetch: () => void
   /** A refused change, in words. */
   onProblem: (problem: Problem | undefined) => void
-  /** Opens a decision's dialog (today's `ActionDialog`, T8's `DecisionDialog`). */
-  openDialog: (kind: MemoActionKind) => void
+  /** Opens a decision's dialog (`decide/DecisionDialog`). */
+  openDialog: (kind: DecisionKind) => void
   /** Opens Edit details. */
   editDetails: () => void
   /** The signed-in person's id. */

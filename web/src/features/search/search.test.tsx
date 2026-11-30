@@ -17,6 +17,9 @@ import { media } from '@/test/setup'
 import { forgetRecentSearches } from './recent-searches'
 import { hashOf, parseSearchParams, qOf } from './search-params'
 
+/** The preference keys Web Storage may hold (lib/preferences.ts), written out. */
+const ALLOWED_KEYS = ['memo.theme', 'memo.locale', 'memo.sidebar', 'memo.readingPane', 'memo.nextTask']
+
 const lease: SearchResultView = {
   memoId: 'm1',
   number: 'M-2026-00042',
@@ -624,9 +627,7 @@ describe('search palette', () => {
     expect(again.getByRole('group', { name: 'Recent' })).toBeInTheDocument()
     expect(await again.findByRole('option', { name: 'rent sch' })).toBeInTheDocument()
     expect(sessionStorage.length).toBe(0)
-    expect(Object.keys(localStorage).filter((k) => !['memo.theme', 'memo.locale', 'memo.sidebar'].includes(k))).toEqual(
-      [],
-    )
+    expect(Object.keys(localStorage).filter((k) => !ALLOWED_KEYS.includes(k))).toEqual([])
   })
 
   it('opens a suggested memo or a saved search chosen with the keyboard', async () => {

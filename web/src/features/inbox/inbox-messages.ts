@@ -131,3 +131,42 @@ export const imv = defineMessages<{
       '{count, plural, one {The task goes} other {The # tasks go}} to the person you choose. You confirm it is you before it is done.',
   },
 })
+
+/** The Inbox's frame (redesign E04 T5, design §4.1): the header, the tabs and the Drafts, Sent and Closed tables. */
+export const fm = defineMessages({
+  title: { id: 'inbox.title', defaultMessage: 'Inbox' },
+  lead: { id: 'inbox.lead', defaultMessage: 'Memos waiting for you, and the memos you write.' },
+  tabTasks: { id: 'inbox.tab.tasks', defaultMessage: 'My tasks' },
+  tabDrafts: { id: 'inbox.tab.drafts', defaultMessage: 'Drafts' },
+  tabSent: { id: 'inbox.tab.sent', defaultMessage: 'Sent' },
+  tabClosed: { id: 'inbox.tab.closed', defaultMessage: 'Closed' },
+  colMemo: { id: 'inbox.box.col.memo', defaultMessage: 'Memo' },
+  colStatus: { id: 'inbox.box.col.status', defaultMessage: 'Status' },
+  colWith: { id: 'inbox.box.col.with', defaultMessage: 'With' },
+  colUpdated: { id: 'inbox.box.col.updated', defaultMessage: 'Updated' },
+  nobody: { id: 'inbox.box.nobody', defaultMessage: '—' },
+  emptyDrafts: { id: 'inbox.box.empty.drafts', defaultMessage: 'You have no drafts.' },
+  emptyDraftsText: {
+    id: 'inbox.box.empty.drafts.text',
+    defaultMessage: 'Memos you start but have not submitted yet appear here.',
+  },
+  emptySent: { id: 'inbox.box.empty.sent', defaultMessage: 'None of your memos is in review.' },
+  emptySentText: {
+    id: 'inbox.box.empty.sent.text',
+    defaultMessage: 'Memos you submitted appear here while they move through approval.',
+  },
+  emptyClosed: { id: 'inbox.box.empty.closed', defaultMessage: 'No closed memos yet.' },
+  emptyClosedText: {
+    id: 'inbox.box.empty.closed.text',
+    defaultMessage: 'Approved, rejected and withdrawn memos you wrote end up here.',
+  },
+})
+
+/** The frame's messages with values. */
+export const fmv = defineMessages<{
+  tabCount: { tab: string; count: number }
+  withForum: { committee: string }
+}>({
+  tabCount: { id: 'inbox.tab.count', defaultMessage: '{tab}, {count, number}' },
+  withForum: { id: 'inbox.box.withForum', defaultMessage: 'With the {committee}' },
+})

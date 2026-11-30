@@ -33,6 +33,13 @@ data class WatchRow(
     val memoId: UUID,
     val reason: WatchReason,
     val createdAt: Instant,
+    val status: MemoStatus,
+)
+
+/** A page of a person's watches, and how many there are in all when asked. */
+data class WatchRows(
+    val rows: List<WatchRow>,
+    val total: Int?,
 )
 
 /** News on one followed memo for one person, not told yet in the app. */
@@ -104,32 +111,54 @@ class MemoWatchStore(
             .fetch(MEMO_WATCH.USER_ID)
             .filterNotNull()
 
-    /** [user]'s watches of memos that [readable] allows, newest first, after the keyset position [after]. */
+    /**
+     * [user]'s watches of memos that [readable] allows, newest first, after the keyset position [after]; with [counted],
+     * also how many there are in all (the Watching list's total, redesign E04 design §9.1), over the same join and rule.
+     */
     fun watching(
         user: UUID,
         readable: Condition,
         after: Pair<Instant, UUID>?,
         limit: Int,
-    ): List<WatchRow> =
-        tenantDsl
-            .current()
-            .select(MEMO_WATCH.MEMO_ID, MEMO_WATCH.REASON, MEMO_WATCH.CREATED_AT)
-            .from(MEMO_WATCH)
-            .join(MEMO)
-            .on(MEMO.ID.eq(MEMO_WATCH.MEMO_ID))
-            .where(MEMO_WATCH.USER_ID.eq(user), readable)
-            .and(
-                after?.let { (at, id) -> DSL.row(MEMO_WATCH.CREATED_AT, MEMO_WATCH.MEMO_ID).lt(at.atOffset(ZoneOffset.UTC), id) }
-                    ?: DSL.noCondition(),
-            ).orderBy(MEMO_WATCH.CREATED_AT.desc(), MEMO_WATCH.MEMO_ID.desc())
-            .limit(limit)
-            .fetch {
-                WatchRow(
-                    requireNotNull(it.value1()),
-                    WatchReason.valueOf(requireNotNull(it.value2())),
-                    requireNotNull(it.value3()).toInstant(),
-                )
+        counted: Boolean = false,
+    ): WatchRows {
+        val dsl = tenantDsl.current()
+        val mine = MEMO_WATCH.USER_ID.eq(user).and(readable)
+        val rows =
+            dsl
+                .select(MEMO_WATCH.MEMO_ID, MEMO_WATCH.REASON, MEMO_WATCH.CREATED_AT, MEMO.STATUS)
+                .from(MEMO_WATCH)
+                .join(MEMO)
+                .on(MEMO.ID.eq(MEMO_WATCH.MEMO_ID))
+                .where(mine)
+                .and(
+                    after?.let { (at, id) -> DSL.row(MEMO_WATCH.CREATED_AT, MEMO_WATCH.MEMO_ID).lt(at.atOffset(ZoneOffset.UTC), id) }
+                        ?: DSL.noCondition(),
+                ).orderBy(MEMO_WATCH.CREATED_AT.desc(), MEMO_WATCH.MEMO_ID.desc())
+                .limit(limit)
+                .fetch {
+                    WatchRow(
+                        requireNotNull(it.value1()),
+                        WatchReason.valueOf(requireNotNull(it.value2())),
+                        requireNotNull(it.value3()).toInstant(),
+                        MemoStatus.valueOf(requireNotNull(it.value4())),
+                    )
+                }
+        val total =
+            if (counted) {
+                dsl
+                    .selectCount()
+                    .from(MEMO_WATCH)
+                    .join(MEMO)
+                    .on(MEMO.ID.eq(MEMO_WATCH.MEMO_ID))
+                    .where(mine)
+                    .fetchSingle()
+                    .value1()
+            } else {
+                null
             }
+        return WatchRows(rows, total)
+    }
 
     /** Memos [user] follows that [readable] does not allow any more (the nightly sweep). */
     fun unreadable(

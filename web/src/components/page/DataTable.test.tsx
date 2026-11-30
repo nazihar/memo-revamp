@@ -1,4 +1,4 @@
-import type { SortingState } from '@tanstack/react-table'
+import type { RowSelectionState, SortingState } from '@tanstack/react-table'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -502,5 +502,130 @@ describe('Tables and narrow screens (WCAG 1.4.10)', () => {
       .map(([path]) => path)
     expect(Object.keys(sources).length).toBeGreaterThan(100)
     expect(unboxed).toEqual([])
+  })
+})
+
+/** A selectable list with Select mode, its selection kept by the page as InboxList does. */
+function SelectHarness({ total }: { total?: number }) {
+  const [selection, setSelection] = useState<RowSelectionState>({})
+  return (
+    <DataTable
+      caption="Users"
+      columns={columns}
+      rows={rows}
+      getRowId={(r) => r.id}
+      selectRowLabel={(r) => `Select ${r.name}`}
+      selectAllLabel="Select all users"
+      selectMode
+      selection={selection}
+      onSelectionChange={setSelection}
+      note="Newest first"
+      footer={{ total }}
+      rowState={(r) => (r.status === 'Locked' ? 'muted' : undefined)}
+    />
+  )
+}
+
+describe('The list kit’s additions (redesign E04 T4)', () => {
+  it('on a phone, Select shows the checkboxes and becomes Done; Done hides them and clears the selection', async () => {
+    asPhone()
+    const user = userEvent.setup()
+    const { container } = renderWithProviders(<SelectHarness total={12} />)
+    const list = screen.getByRole('list', { name: 'Users' })
+    expect(within(list).queryByRole('checkbox')).not.toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: 'Select all users' })).not.toBeInTheDocument()
+    const select = screen.getByRole('button', { name: 'Select' })
+    expect(select).toHaveAttribute('aria-pressed', 'false')
+    await expectNoA11yViolations(container)
+
+    await user.click(select)
+    const done = screen.getByRole('button', { name: 'Done' })
+    expect(done).toHaveAttribute('aria-pressed', 'true')
+    await user.click(within(list).getByRole('checkbox', { name: 'Select Daniel' }))
+    expect(within(list).getByRole('checkbox', { name: 'Select Daniel' })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: 'Select all users' })).toHaveAttribute('aria-checked', 'mixed')
+    expect(screen.getByText('1 of 12 selected')).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+
+    await user.click(done)
+    expect(within(list).queryByRole('checkbox')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Select' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.queryByText(/selected/)).not.toBeInTheDocument()
+    expect(screen.getByText('Newest first')).toBeInTheDocument()
+    // Selecting again starts from nothing.
+    await user.click(screen.getByRole('button', { name: 'Select' }))
+    expect(within(list).getByRole('checkbox', { name: 'Select Daniel' })).not.toBeChecked()
+  })
+
+  it('on desktop the checkboxes are always there, with no Select button', () => {
+    renderWithProviders(<SelectHarness total={12} />)
+    expect(screen.queryByRole('button', { name: 'Select' })).not.toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: 'Select all users' })).toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: 'Select Amina' })).toBeInTheDocument()
+  })
+
+  it('without Select mode a phone shows the checkboxes at once, as before', () => {
+    asPhone()
+    renderWithProviders(
+      <DataTable caption="Users" columns={columns} rows={rows} getRowId={(r) => r.id} rowLabel={(r) => r.name} />,
+    )
+    expect(screen.queryByRole('button', { name: 'Select' })).not.toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: 'Select row Amina' })).toBeInTheDocument()
+  })
+
+  it('the footer says "{n} of {total} selected" while rows are selected, else the note', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<SelectHarness total={12} />)
+    expect(screen.getByText('Newest first')).toBeInTheDocument()
+    await user.click(screen.getByRole('checkbox', { name: 'Select Amina' }))
+    expect(screen.getByText('1 of 12 selected')).toBeInTheDocument()
+    expect(screen.queryByText('Newest first')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('checkbox', { name: 'Select all users' }))
+    expect(screen.getByText('2 of 12 selected')).toBeInTheDocument()
+    await user.click(screen.getByRole('checkbox', { name: 'Select all users' }))
+    expect(screen.getByText('Newest first')).toBeInTheDocument()
+  })
+
+  it('without the server’s total, the selected count is of the rows shown; with no note the footer comes and goes', async () => {
+    const user = userEvent.setup()
+    const { container } = renderWithProviders(
+      <DataTable
+        caption="Users"
+        columns={columns}
+        rows={rows}
+        getRowId={(r) => r.id}
+        rowLabel={(r) => r.name}
+        footer={{}}
+      />,
+    )
+    expect(container.querySelector('.border-t')).toBeNull()
+    await user.click(screen.getByRole('checkbox', { name: 'Select row Amina' }))
+    expect(screen.getByText('1 of 2 selected')).toBeInTheDocument()
+  })
+
+  it('gives a row the background its state asks for, and a checked row the selected one', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<SelectHarness />)
+    const table = screen.getByRole('table', { name: 'Users' })
+    const amina = within(table).getByRole('row', { name: /Amina/ })
+    const daniel = within(table).getByRole('row', { name: /Daniel/ })
+    expect(daniel).toHaveClass('bg-muted/50')
+    expect(amina).not.toHaveClass('bg-muted/50')
+    await user.click(within(amina).getByRole('checkbox', { name: 'Select Amina' }))
+    expect(amina).toHaveAttribute('data-state', 'selected')
+    expect(amina).toHaveClass('data-[state=selected]:bg-hover/60')
+
+    const { container } = renderWithProviders(
+      <DataTable
+        caption="Pane"
+        columns={columns}
+        rows={rows}
+        getRowId={(r) => r.id}
+        rowState={(r) => (r.id === '2' ? 'selected' : undefined)}
+      />,
+    )
+    const current = within(screen.getByRole('table', { name: 'Pane' })).getByRole('row', { name: /Daniel/ })
+    expect(current).toHaveClass('bg-hover/60')
+    await expectNoA11yViolations(container)
   })
 })

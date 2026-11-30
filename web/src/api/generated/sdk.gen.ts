@@ -1959,7 +1959,7 @@ export const queryMyTasks = <ThrowOnError extends boolean = false>(options?: Opt
 });
 
 /**
- * Open tasks of the people in the units I oversee, by due time (heads and holders of inbox.team.read)
+ * Open tasks of the people in the units I oversee, by due time, with the totals on the first page (heads and holders of inbox.team.read)
  */
 export const listTeamTasks = <ThrowOnError extends boolean = false>(options?: Options<ListTeamTasksData, ThrowOnError>): RequestResult<ListTeamTasksResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListTeamTasksResponses, unknown, ThrowOnError>({ url: '/api/v1/inbox/team', ...options });
 

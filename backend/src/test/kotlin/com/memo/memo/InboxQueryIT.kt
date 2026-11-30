@@ -287,7 +287,11 @@ class InboxQueryIT : MemoIntegrationTest() {
                 "select v.id from workflow_definition_version v join workflow_definition d on d.id = v.definition_id " +
                     "where d.key = 'sequential-approval'",
             ) as UUID
-        val (memo, instance, round, step, task) = List(5) { UUID.randomUUID() }
+        val memo = UUID.randomUUID()
+        val instance = UUID.randomUUID()
+        val round = UUID.randomUUID()
+        val step = UUID.randomUUID()
+        val task = UUID.randomUUID()
         dsl.execute(
             """
             insert into memo (id, tenant_id, reference, memo_type_id, subject, classification_id, classification_rank,

@@ -8,6 +8,7 @@ import com.memo.identity.UserSummaries
 import com.memo.workflow.ActionEntry
 import com.memo.workflow.ActionKind
 import com.memo.workflow.BlockedReason
+import com.memo.workflow.MyTaskQueries
 import com.memo.workflow.TaskAction
 import com.memo.workflow.TaskItem
 import com.memo.workflow.TaskRole
@@ -139,6 +140,7 @@ class MemoInbox(
     private val users: UserSummaries,
     private val policy: Policy,
     private val filters: InboxQueries,
+    private val myTasks: MyTaskQueries,
 ) {
     /** `GET /inbox/tasks`: newest first, or by due time; the rows carry the redesign's fields, never a total. */
     fun tasks(
@@ -158,7 +160,7 @@ class MemoInbox(
         query: CheckedInboxQuery,
         now: Instant,
     ): InboxPage {
-        val page = queries.myTasks(filters.taskQuery(query, currentUser()), query.cursor, query.limit, now)
+        val page = myTasks.myTasks(filters.taskQuery(query, currentUser()), query.cursor, query.limit, now)
         return InboxPage(rows(page.items), page.nextCursor, page.total, page.dueSoonBefore)
     }
 
@@ -174,7 +176,7 @@ class MemoInbox(
                 .map { it.subject.id }
                 .toSet()
         val memos = lists.taskRows(memoIds, currentUser(), policy.clearanceRank())
-        val senders = queries.handedBy(tasks.filter { it.subject.id in memos }.map { it.taskId })
+        val senders = myTasks.handedBy(tasks.filter { it.subject.id in memos }.map { it.taskId })
         val names =
             users
                 .of(tasks.flatMap { listOfNotNull(it.onBehalfOf, it.claimedBy) }.toSet() + senders.values)

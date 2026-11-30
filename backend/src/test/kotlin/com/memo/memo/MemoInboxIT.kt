@@ -77,8 +77,8 @@ class MemoInboxIT : MemoIntegrationTest() {
         val reader = person(clearance = 1)
         val dave = person()
         val eve = person()
-        val reviewed = typeWith("reviewed", reviewStep(nasrin) + "," + approversStep())
-        val consult = typeWith("consult", approversStep())
+        val reviewed = typeWith("reviewed", reviewStep(nasrin) + "," + APPROVERS_STEP)
+        val consult = typeWith("consult", APPROVERS_STEP)
 
         // A review step asks for a recommendation; the submitter handed it on.
         val first = submittedAs(tanvir, reviewed, 0, reader)
@@ -160,10 +160,6 @@ class MemoInboxIT : MemoIntegrationTest() {
     private fun reviewStep(reviewer: Person) =
         """{"id":"review","type":"review","name":"Review","assignee":{"kind":"person","userId":"${reviewer.id}"},
            "actions":["RECOMMEND","RETURN"],"next":"route"}"""
-
-    private fun approversStep() =
-        """{"id":"route","type":"route","name":"Approvers","actions":["APPROVE","RETURN","REJECT","FORWARD","DELEGATE","ASK","REFER"],
-           "next":"end"}"""
 
     private fun submittedAs(
         initiator: Person,
@@ -259,5 +255,11 @@ class MemoInboxIT : MemoIntegrationTest() {
         assertThat(round1[1]["documentNumber"].asInt()).isEqualTo(1)
         assertThat(read("/api/v1/memos/$id/history", stranger.session)).hasStatus(HttpStatus.NOT_FOUND)
         assertThat(read("/api/v1/memos/${aDraft(alice)}/history", alice.session).json().size()).isZero()
+    }
+
+    private companion object {
+        const val APPROVERS_STEP =
+            """{"id":"route","type":"route","name":"Approvers","actions":["APPROVE","RETURN","REJECT","FORWARD","DELEGATE","ASK","REFER"],
+               "next":"end"}"""
     }
 }

@@ -60,17 +60,18 @@ class InboxQueries(
     fun check(body: InboxQuery): CheckedInboxQuery {
         val q = body.q?.trim()?.takeIf { it.isNotEmpty() }
         val types = body.types.orEmpty().distinct()
+        val cursor = body.cursor
         val problems =
             listOfNotNull(
                 FieldProblem("q", "TOO_LONG", "Use at most $MAX_WORDS characters.").takeIf { (q?.length ?: 0) > MAX_WORDS },
                 FieldProblem("types", "TOO_MANY", "Choose at most $MAX_TYPES memo types.").takeIf { types.size > MAX_TYPES },
                 FieldProblem("limit", "RANGE", "Ask for 1 to $MAX_LIMIT tasks.").takeIf { body.limit?.let { it !in 1..MAX_LIMIT } == true },
                 FieldProblem("cursor", "INVALID", "Start again from the first page.").takeIf {
-                    body.cursor != null && runCatching { Cursors.decode(body.cursor) }.isFailure
+                    cursor?.let { runCatching { Cursors.decode(it) }.isFailure } == true
                 },
             )
         if (problems.isNotEmpty()) throw MemoRejectedException(problems)
-        return CheckedInboxQuery(q, types, body.due, body.sort ?: TaskSort.DUE, body.cursor, body.limit ?: DEFAULT_LIMIT)
+        return CheckedInboxQuery(q, types, body.due, body.sort ?: TaskSort.DUE, cursor, body.limit ?: DEFAULT_LIMIT)
     }
 
     /** The workflow's query for [query], asked by [user]: the memo filter only when there are words or types. */

@@ -93,13 +93,8 @@ class TaskQueryStore(
             .join(s)
             .on(s.ID.eq(t.STEP_ID))
             .where(conditions)
-            .orderBy(
-                when (sort) {
-                    TaskSort.DUE -> listOf(due().asc(), t.ID.asc())
-                    TaskSort.NEWEST -> listOf(t.CREATED_AT.desc(), t.ID.desc())
-                    TaskSort.OLDEST -> listOf(t.CREATED_AT.asc(), t.ID.asc())
-                },
-            ).limit(limit)
+            .orderBy(order(sort))
+            .limit(limit)
             .fetch { r ->
                 val role = TaskRole.valueOf(r.value9()!!)
                 TaskItem(
@@ -144,40 +139,6 @@ class TaskQueryStore(
                     .where(conditions)
             }
         return count.fetchOne(0, Int::class.java) ?: 0
-    }
-
-    /**
-     * Who handed each of [taskIds] to its holder (redesign E04 design §9.2, NOTES 4): the person behind the latest action of
-     * the instance, up to the task's creation, that hands work on (a submit or resubmit, an approval, a forward or
-     * delegation, a question or a request for an opinion, a send-back, a reassignment, a recusal). Tasks the engine made
-     * alone (an escalation, a migration, a committee's outcome) and tasks with no such action are absent. One query a page.
-     */
-    fun handedBy(taskIds: Collection<UUID>): Map<UUID, UUID> {
-        if (taskIds.isEmpty()) return emptyMap()
-        val t = WORKFLOW_TASK
-        val a = WORKFLOW_ACTION
-        val latest =
-            DSL
-                .select(a.KIND, a.ACTOR_ID)
-                .from(a)
-                .where(
-                    a.INSTANCE_ID.eq(t.INSTANCE_ID),
-                    a.OCCURRED_AT.le(t.CREATED_AT),
-                    a.KIND.`in`((HANDS_ON + ENGINE_MADE).map { it.name }),
-                ).orderBy(a.SEQ.desc())
-                .limit(1)
-                .asTable("latest")
-        val kind = checkNotNull(latest.field(a.KIND))
-        val actor = checkNotNull(latest.field(a.ACTOR_ID))
-        return tenantDsl
-            .current()
-            .select(t.ID, kind, actor)
-            .from(t)
-            .crossJoin(DSL.lateral(latest))
-            .where(t.ID.`in`(taskIds))
-            .fetch()
-            .filter { ActionKind.valueOf(checkNotNull(it.value2())) in HANDS_ON }
-            .associate { checkNotNull(it.value1()) to checkNotNull(it.value3()) }
     }
 
     /** When the instance's current step is due: the earliest due time of its open decisions, if any has one. */
@@ -327,66 +288,47 @@ class TaskQueryStore(
         }
     }
 
-    /** The subject filter and the due window, as conditions on the task and its instance. */
-    private fun narrowed(
-        subject: SubjectFilter?,
-        due: DueWindow?,
-    ): List<Condition> =
-        listOfNotNull(
-            subject?.let { WORKFLOW_INSTANCE.SUBJECT_TYPE.eq(it.subjectType).and(it.condition(WORKFLOW_INSTANCE.SUBJECT_ID)) },
-            due?.let(::within),
-        )
-
-    /** The tasks in [window], on the due expression, so the due index serves the range as well as the order. */
-    private fun within(window: DueWindow): Condition {
-        val now = window.now.atOffset(ZoneOffset.UTC)
-        val soon = window.soonBefore.atOffset(ZoneOffset.UTC)
-        return when (window.filter) {
-            DueFilter.OVERDUE -> due().lt(now)
-            DueFilter.SOON -> due().ge(now).and(due().lt(soon))
-            DueFilter.LATER -> due().ge(soon).and(due().lt(NO_DUE_VALUE))
-            DueFilter.NONE -> due().eq(NO_DUE_VALUE)
-        }
-    }
-
-    /**
-     * The due time, with tasks that have none after every due time. The constant is inlined, never bound, so the planner
-     * matches the expression of `workflow_task_mine_due_idx` (workflow V19).
-     */
-    private fun due() = DSL.coalesce(WORKFLOW_TASK.DUE_AT, NO_DUE_VALUE)
-
     companion object {
         private const val OPEN = "OPEN"
         private const val DECIDE = "DECIDE"
 
         /** The due time of a task without one, in the due order (and in its cursors). */
         val NO_DUE: Instant = Instant.parse("9999-12-31T00:00:00Z")
-        private val NO_DUE_VALUE = DSL.inline(NO_DUE.atOffset(ZoneOffset.UTC))
+    }
+}
 
-        /** Actions by which a person hands the work on to the next holder: the task's `from`. */
-        private val HANDS_ON =
-            setOf(
-                ActionKind.SUBMIT,
-                ActionKind.RESUBMIT,
-                ActionKind.APPROVE,
-                ActionKind.RECOMMEND,
-                ActionKind.FORWARD,
-                ActionKind.DELEGATE,
-                ActionKind.ASK,
-                ActionKind.REFER,
-                ActionKind.SEND_BACK,
-                ActionKind.REASSIGN,
-                ActionKind.RECUSE,
-            )
+/** The constant is inlined, never bound, so the planner matches the expression of `workflow_task_mine_due_idx` (V19). */
+private val NO_DUE_VALUE = DSL.inline(TaskQueryStore.NO_DUE.atOffset(ZoneOffset.UTC))
 
-        /** Actions after which the engine alone made the task: no `from`. The others (routing, notices, claims) are passed over. */
-        private val ENGINE_MADE =
-            setOf(
-                ActionKind.ESCALATE,
-                ActionKind.MIGRATE,
-                ActionKind.FORUM_DECIDED,
-                ActionKind.FORUM_DECLINED,
-                ActionKind.ESCALATE_TO_FORUM,
-            )
+/** The due time, with tasks that have none after every due time. */
+private fun due() = DSL.coalesce(WORKFLOW_TASK.DUE_AT, NO_DUE_VALUE)
+
+/** [TaskQueryStore.open]'s order for [sort]. */
+private fun order(sort: TaskSort) =
+    when (sort) {
+        TaskSort.DUE -> listOf(due().asc(), WORKFLOW_TASK.ID.asc())
+        TaskSort.NEWEST -> listOf(WORKFLOW_TASK.CREATED_AT.desc(), WORKFLOW_TASK.ID.desc())
+        TaskSort.OLDEST -> listOf(WORKFLOW_TASK.CREATED_AT.asc(), WORKFLOW_TASK.ID.asc())
+    }
+
+/** The subject filter and the due window, as conditions on the task and its instance. */
+private fun narrowed(
+    subject: SubjectFilter?,
+    due: DueWindow?,
+): List<Condition> =
+    listOfNotNull(
+        subject?.let { WORKFLOW_INSTANCE.SUBJECT_TYPE.eq(it.subjectType).and(it.condition(WORKFLOW_INSTANCE.SUBJECT_ID)) },
+        due?.let(::within),
+    )
+
+/** The tasks in [window], on the due expression, so the due index serves the range as well as the order. */
+private fun within(window: DueWindow): Condition {
+    val now = window.now.atOffset(ZoneOffset.UTC)
+    val soon = window.soonBefore.atOffset(ZoneOffset.UTC)
+    return when (window.filter) {
+        DueFilter.OVERDUE -> due().lt(now)
+        DueFilter.SOON -> due().ge(now).and(due().lt(soon))
+        DueFilter.LATER -> due().ge(soon).and(due().lt(NO_DUE_VALUE))
+        DueFilter.NONE -> due().eq(NO_DUE_VALUE)
     }
 }

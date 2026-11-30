@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button'
 import { required, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { Field } from '@/components/ui/field'
-import { RadioField } from '@/features/admin/RadioField'
+import { RadioField } from '@/components/ui/radio-field'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 
 const m = defineMessages({

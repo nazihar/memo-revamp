@@ -1,5 +1,4 @@
 import { X } from 'lucide-react'
-import { useId } from 'react'
 import { useIntl } from 'react-intl'
 import {
   askForMinutesComments,
@@ -16,7 +15,6 @@ import type { MinutesCopySetResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { useMinutesWrite } from './data'
 import { mn, mnv } from './messages'
@@ -233,7 +231,6 @@ export function CirculateDialog({ page, noReviewer, onDone, onClose }: StepProps
 export function OnBehalfDialog({ page, onDone, onClose }: StepProps) {
   const intl = useIntl()
   const write = useMinutesWrite()
-  const groupId = useId()
   const form = useAppForm<{ how: How; comment: string }>({ defaultValues: { how: 'EMAIL', comment: '' } })
   return (
     <FormDialog
@@ -263,31 +260,16 @@ export function OnBehalfDialog({ page, onDone, onClose }: StepProps) {
         }
       }}
     >
-      {/* A radio set is named by its legend, so it is a plain form field, not a labelled `Field`. */}
-      <form.Field name="how">
+      <form.AppField name="how">
         {(field) => (
-          <fieldset className="flex flex-col gap-2" aria-labelledby={groupId}>
-            <legend id={groupId} className="text-sm font-medium">
-              {intl.formatMessage(mn.howAgreed)}
-            </legend>
-            <RadioGroup
-              aria-labelledby={groupId}
-              value={field.state.value}
-              onValueChange={(value) => {
-                const next = HOW.find((h) => h === value)
-                if (next) field.handleChange(next)
-              }}
-            >
-              {HOW.map((h) => (
-                <label key={h} className="flex items-center gap-3 py-1 text-base">
-                  <RadioGroupItem value={h} />
-                  {intl.formatMessage(mn[h])}
-                </label>
-              ))}
-            </RadioGroup>
-          </fieldset>
+          <field.RadioField
+            size="room"
+            label={intl.formatMessage(mn.howAgreed)}
+            itemClassName="gap-3 py-1"
+            options={HOW.map((h) => ({ value: h, label: intl.formatMessage(mn[h]) }))}
+          />
         )}
-      </form.Field>
+      </form.AppField>
       <form.AppField name="comment">
         {(field) => (
           <field.TextField
@@ -520,7 +502,6 @@ export function CopyForDialog({
   onClose: () => void
 }) {
   const intl = useIntl()
-  const groupId = useId()
   const form = useAppForm({ defaultValues: { setKey: copies[0]?.setKey ?? '' } })
   return (
     <FormDialog
@@ -536,29 +517,17 @@ export function CopyForDialog({
         return Promise.resolve(undefined)
       }}
     >
-      <form.Field name="setKey">
+      <form.AppField name="setKey">
         {(field) => (
-          <fieldset className="flex flex-col gap-1" aria-labelledby={groupId}>
-            <legend id={groupId} className="text-sm font-medium">
-              {intl.formatMessage(mn.copyChoose)}
-            </legend>
-            <RadioGroup
-              aria-labelledby={groupId}
-              value={field.state.value}
-              onValueChange={(value) => {
-                field.handleChange(String(value))
-              }}
-            >
-              {copies.map((c) => (
-                <label key={c.setKey} className="flex items-center gap-3 py-1 text-base">
-                  <RadioGroupItem value={c.setKey} />
-                  {copyLabel(intl, c)}
-                </label>
-              ))}
-            </RadioGroup>
-          </fieldset>
+          <field.RadioField
+            size="room"
+            label={intl.formatMessage(mn.copyChoose)}
+            listClassName="gap-1"
+            itemClassName="gap-3 py-1"
+            options={copies.map((c) => ({ value: c.setKey, label: copyLabel(intl, c) }))}
+          />
         )}
-      </form.Field>
+      </form.AppField>
     </FormDialog>
   )
 }

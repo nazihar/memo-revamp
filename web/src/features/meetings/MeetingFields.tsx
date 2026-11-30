@@ -4,16 +4,13 @@ import { X } from 'lucide-react'
 import { useId, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { listClassificationLevelsOptions } from '@/api/generated/@tanstack/react-query.gen'
-import type { MeetingResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import type { AppForm } from '@/components/ui/form'
-import { Label } from '@/components/ui/label'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { PeoplePicker } from '@/features/org/PeoplePicker'
 import { useTerms } from '@/features/terms/terms'
 import { mm, mmt, mmv } from './messages'
-import { timesBody, type MeetingFormValues, type PlaceValue } from './form'
+import { timesBody, type MeetingFormValues } from './form'
 import { MODES } from './shared'
 import { instantOf, yourTimes } from './time'
 import { TimeZonePicker } from './TimeZonePicker'
@@ -41,10 +38,10 @@ export function TimesFields({ form }: { form: MeetingForm }) {
           {(field) => <field.DateField label={intl.formatMessage(mm.date)} required className="w-44" />}
         </form.AppField>
         <form.AppField name="from" validators={{ onDynamic: filled }}>
-          {(field) => <field.TextField label={intl.formatMessage(mm.from)} required type="time" className="w-32" />}
+          {(field) => <field.TimeField label={intl.formatMessage(mm.from)} required />}
         </form.AppField>
         <form.AppField name="to" validators={{ onDynamic: filled }}>
-          {(field) => <field.TextField label={intl.formatMessage(mm.to)} required type="time" className="w-32" />}
+          {(field) => <field.TimeField label={intl.formatMessage(mm.to)} required />}
         </form.AppField>
       </div>
       <form.AppField
@@ -95,32 +92,20 @@ export function TimesFields({ form }: { form: MeetingForm }) {
 /** In person, online or both; where; the join link (a plain https field) and the joining instructions. */
 export function PlaceFields({ form }: { form: MeetingForm }) {
   const intl = useIntl()
-  const legendId = useId()
   const mode = useSelector(form.store, (s) => s.values.mode)
   return (
     <>
       <form.AppField name="mode">
         {(field) => (
-          <div className="flex flex-col gap-2">
-            <p id={legendId} className="text-sm font-medium">
-              {intl.formatMessage(mm.howLegend)}
-            </p>
-            <RadioGroup
-              aria-labelledby={legendId}
-              value={field.state.value}
-              onValueChange={(next) => {
-                field.handleChange(String(next) as PlaceValue['mode'])
-              }}
-              className="flex flex-wrap gap-x-6 gap-y-3"
-            >
-              {MODES.map((m) => (
-                <Label key={m} className="font-normal">
-                  <RadioGroupItem value={m} />
-                  {intl.formatMessage(m === 'HYBRID' ? mm.hybridChoice : mm[m])}
-                </Label>
-              ))}
-            </RadioGroup>
-          </div>
+          <field.RadioField
+            label={intl.formatMessage(mm.howLegend)}
+            inline
+            listClassName="gap-x-6 gap-y-3"
+            options={MODES.map((m) => ({
+              value: m,
+              label: intl.formatMessage(m === 'HYBRID' ? mm.hybridChoice : mm[m]),
+            }))}
+          />
         )}
       </form.AppField>
       {mode !== 'ONLINE' ? (
@@ -171,30 +156,18 @@ export function PlaceFields({ form }: { form: MeetingForm }) {
 /** Ordinary or special. */
 export function KindField({ form }: { form: MeetingForm }) {
   const intl = useIntl()
-  const legendId = useId()
   return (
     <form.AppField name="kind">
       {(field) => (
-        <div className="flex flex-col gap-2">
-          <p id={legendId} className="text-sm font-medium">
-            {intl.formatMessage(mm.kindLegend)}
-          </p>
-          <RadioGroup
-            aria-labelledby={legendId}
-            value={field.state.value}
-            onValueChange={(next) => {
-              field.handleChange(String(next) as MeetingResponse['kind'])
-            }}
-            className="flex flex-wrap gap-x-6 gap-y-3"
-          >
-            {(['ORDINARY', 'SPECIAL'] as const).map((kind) => (
-              <Label key={kind} className="font-normal">
-                <RadioGroupItem value={kind} />
-                {intl.formatMessage(mm[kind])}
-              </Label>
-            ))}
-          </RadioGroup>
-        </div>
+        <field.RadioField
+          label={intl.formatMessage(mm.kindLegend)}
+          inline
+          listClassName="gap-x-6 gap-y-3"
+          options={(['ORDINARY', 'SPECIAL'] as const).map((kind) => ({
+            value: kind,
+            label: intl.formatMessage(mm[kind]),
+          }))}
+        />
       )}
     </form.AppField>
   )

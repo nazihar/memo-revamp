@@ -26,11 +26,13 @@ export function CalendarLink({ meeting: m }: { meeting: Pick<MeetingSummaryRespo
   return (
     <div className="flex flex-col gap-1 print:hidden">
       <div>
-        <Button asChild variant="outline" size="room">
-          <a href={`/api/v1/meetings/${m.id}/calendar.ics`} download aria-describedby={hintId}>
-            <CalendarPlus aria-hidden="true" />
-            {intl.formatMessage(rm.addToCalendar)}
-          </a>
+        <Button
+          variant="outline"
+          size="room"
+          render={<a href={`/api/v1/meetings/${m.id}/calendar.ics`} download aria-describedby={hintId} />}
+        >
+          <CalendarPlus aria-hidden="true" />
+          {intl.formatMessage(rm.addToCalendar)}
         </Button>
       </div>
       <p id={hintId} className="text-sm text-muted-foreground">

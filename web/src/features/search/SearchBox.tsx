@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { useIntl } from 'react-intl'
 import { listSavedSearchesOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { suggestSearch } from '@/api/generated/sdk.gen'
-import { Input } from '@/components/ui/form-controls'
+import { Input } from '@/components/ui/input'
 import { useSession } from '@/features/auth/session'
 import { cn } from '@/lib/utils'
 import { useRecentSearches } from './recent-searches'
@@ -207,6 +207,7 @@ export function SearchBox() {
   let index = 0
   return (
     <form
+      noValidate
       role="search"
       aria-label={intl.formatMessage(sbm.label)}
       className="relative w-full"

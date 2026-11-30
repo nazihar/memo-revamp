@@ -1,5 +1,5 @@
 import { Ellipsis, Info, TriangleAlert, X } from 'lucide-react'
-import { useId, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { defineMessages, useIntl, type MessageDescriptor } from 'react-intl'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge, StatusPill, type PillTone, type Tone } from '@/components/ui/badge'
@@ -9,7 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { RadioField } from '@/components/ui/radio-field'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
@@ -51,6 +51,7 @@ const m = defineMessages({
   inPerson: { id: 'patterns.kit.radio.inPerson', defaultMessage: 'In person' },
   online: { id: 'patterns.kit.radio.online', defaultMessage: 'Online' },
   apologies: { id: 'patterns.kit.radio.apologies', defaultMessage: 'Send apologies' },
+  attendHint: { id: 'patterns.kit.radio.hint', defaultMessage: 'The secretary sees your answer.' },
   badges: { id: 'patterns.kit.badges', defaultMessage: 'Badges and status pills' },
   draft: { id: 'patterns.kit.badge.draft', defaultMessage: 'Draft' },
   inReview: { id: 'patterns.kit.badge.inReview', defaultMessage: 'In review' },
@@ -150,7 +151,6 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 export function KitSection() {
   const intl = useIntl()
   const t = (d: MessageDescriptor) => intl.formatMessage(d)
-  const attendLabel = useId()
   const [watch, setWatch] = useState(true)
   const [email, setEmail] = useState(false)
   const [attend, setAttend] = useState('inPerson')
@@ -234,26 +234,14 @@ export function KitSection() {
               {t(m.email)}
             </Label>
           </div>
-          <div className="flex flex-col gap-2">
-            <div id={attendLabel} className="text-sm font-medium">
-              {t(m.attend)}
-            </div>
-            <RadioGroup
-              aria-labelledby={attendLabel}
-              value={attend}
-              onValueChange={(value) => {
-                setAttend(String(value))
-              }}
-              className="gap-3"
-            >
-              {(['inPerson', 'online', 'apologies'] as const).map((value) => (
-                <Label key={value} className="font-normal">
-                  <RadioGroupItem value={value} />
-                  {t(m[value])}
-                </Label>
-              ))}
-            </RadioGroup>
-          </div>
+          <RadioField
+            label={t(m.attend)}
+            hint={t(m.attendHint)}
+            value={attend}
+            onValueChange={setAttend}
+            options={(['inPerson', 'online', 'apologies'] as const).map((value) => ({ value, label: t(m[value]) }))}
+            listClassName="gap-3"
+          />
         </div>
       </Group>
 

@@ -658,11 +658,12 @@ function VersionEditor({
             {intl.formatMessage(wm.retire)}
           </Button>
         ) : null}
-        <Button variant="outline" asChild>
-          <a href={`/api/v1/admin/workflow-definitions/${definitionKey}/versions/${number}/export`} download>
-            <Download aria-hidden="true" />
-            {intl.formatMessage(wm.export)}
-          </a>
+        <Button
+          variant="outline"
+          render={<a href={`/api/v1/admin/workflow-definitions/${definitionKey}/versions/${number}/export`} download />}
+        >
+          <Download aria-hidden="true" />
+          {intl.formatMessage(wm.export)}
         </Button>
       </div>
       {decision ? (

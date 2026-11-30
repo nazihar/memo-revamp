@@ -3,10 +3,14 @@
 // notes; the person can still drag it taller.
 import type * as React from 'react'
 import { cn } from '@/lib/utils'
-import { controlClassName } from './input'
+import { textareaControlClassName } from './input'
 
 export function Textarea({ className, ...props }: React.ComponentProps<'textarea'>) {
   return (
-    <textarea data-slot="textarea" className={cn(controlClassName, 'py-1.5 leading-relaxed', className)} {...props} />
+    <textarea
+      data-slot="textarea"
+      className={cn(textareaControlClassName, 'py-1.5 leading-relaxed', className)}
+      {...props}
+    />
   )
 }

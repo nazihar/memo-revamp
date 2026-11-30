@@ -139,6 +139,7 @@ export function DatePicker({
               <Button
                 variant="outline"
                 size="icon"
+                className="group-data-[size=room]/field:size-11"
                 aria-label={intl.formatMessage({ id: 'datePicker.open', defaultMessage: 'Choose a date' })}
               />
             }

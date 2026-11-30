@@ -153,10 +153,13 @@ class SessionEndedIT : IntegrationTest() {
         val forEnded = me(ended)
         val forMadeUp = me(madeUp())
         val forEmptyish = me(Cookie(SESSION_COOKIE, "x"))
+        // Decodes to bytes with NULs, which PostgreSQL refuses in a text column: still the 401, never a 500.
+        val forBinary = me(Cookie(SESSION_COOKIE, Base64.getEncoder().encodeToString(byteArrayOf(0, 65, 0, 66, -1))))
 
         assertSessionEnded(forMadeUp)
         assertThat(forMadeUp.response.contentAsString).isEqualTo(forEnded.response.contentAsString)
         assertThat(forEmptyish.response.contentAsString).isEqualTo(forEnded.response.contentAsString)
+        assertThat(forBinary.response.contentAsString).isEqualTo(forEnded.response.contentAsString)
     }
 
     @Test
@@ -203,6 +206,7 @@ class SessionEndedIT : IntegrationTest() {
 
         assertSessionEnded(mvc.platformGet(TENANTS, operator))
         assertSessionEnded(mvc.platformGet(TENANTS, madeUp(OPERATOR_COOKIE)))
+        assertSessionEnded(mvc.platformGet(TENANTS, Cookie(OPERATOR_COOKIE, Base64.getEncoder().encodeToString(byteArrayOf(0, 0, 0)))))
         val tenantCookieThere = mvc.platformGet(TENANTS, madeUp(SESSION_COOKIE))
         assertThat(tenantCookieThere).hasStatus(HttpStatus.UNAUTHORIZED)
         assertThat(tenantCookieThere.response.contentAsString).doesNotContain("SESSION_ENDED")

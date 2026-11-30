@@ -1,0 +1,43 @@
+# E04 Home and the Inbox — log
+
+## 2026-11-30 — Plan
+- **State of the dependencies:**
+  - E03 is built up to T8 (#284–#290); its close, T9, runs in parallel.
+  - E05 (memo pages) is being planned at the same time in another worktree.
+  - Per the owner's rule of 2026-11-29, E04's plan rides in its first build PR, T1. The gate is delegated (`../overview.md §11` Q2), so the plan goes straight to build.
+- **Read for the plan:**
+  - the boards: `Home`, `HomePhone`, `Main` (its data and the `tab` tweak), `Phone`, `InboxWatching`, `InboxTeam`, `InboxActions` (with their phone boards) and `InboxReading`;
+  - `Rules.dc.html` (§1, §5, § Tabs, filters, sort, § Lists and tables);
+  - `NOTES.md` (API 1–11, the behaviour notes, "Home and Dashboard", "Committees on the existing screens");
+  - `IMPROVEMENTS.md` 1, 3, 5, 24, 46, 58.
+- **Read against the boards:**
+  - **Web:** `features/home/HomePage.tsx`; `features/memo/InboxPage.tsx` and `features/inbox/*`; `features/actions/MyActions.tsx`; `features/dashboard/*`; `lib/preferences.ts`; `components/page/DataTable.tsx` and `use-show-more.ts`; `components/shell/AppShell.tsx` and `AppSidebar.tsx`; `routes/_shell.tsx`.
+  - **Backend:** `MemoInbox`, `MemoWatches`, `MemoTeam`, `MemoDashboards`, `InboxBulk`, `WorkflowQueries`, `TaskQueryStore`, the workflow and memo migrations, `MemoPerformanceIT`, the Gatling simulations, `load.yml`, and the Phase 3 E05 design's budgets.
+- **Research** (`research.md`):
+  - **R5:** both choices go in `localStorage` through `lib/preferences.ts` (`memo.readingPane`, `memo.nextTask`), so no ADR-PREFS. The tab, sort and filters stay in the address and are not remembered (IMPROVEMENTS 24 stays an idea).
+  - **Q2:** My tasks filters by memo attributes through a `SubjectFilter` condition the memo module passes into the workflow query.
+  - **Q3:** the filter words go in a POST body and the fragment.
+  - **Q4:** totals come on the first page only, plus one summary read for Home and the badge.
+  - **Q5:** the queue for next task travels in history state, from `features/inbox/queue.ts`.
+- **Tasks T1–T14** (`tasks.md`):
+  - **Group A, backend, at once:** T1 Watching and Team, T2 My tasks, T3 Home's counts.
+  - **Group B, web, at once beside A:** T4 the list kit and `InboxList`, T5 the frame and the boxes, T9 My actions, T10 Home.
+  - **Group C:** T6 My tasks, T7 Watching, T8 Team, T11 Home's counts and the badge.
+  - **Group D, waiting on E05:** T12 unread markers, T13 the reading pane.
+  - **Group E:** T14, the close.
+  - Shared files: `design.md §16`.
+- **Cross-epic with E05:**
+  - E05 owns NOTES 10–11. E04 does not build the last-seen table or the `unread` flag; it renders `unread` (T12) once E05 serves it.
+  - E05's change to the inbox query should start from `master` after T1 and T2.
+  - E04 gives E05 `features/inbox/queue.ts` (design §6) and `PREFERENCE_KEYS.nextTask`.
+  - T13 needs E05's memo header, Since you last looked and the decision bar with its dialogs as parts usable outside the memo page (design §7).
+- **E03's open point:** the sidebar's Inbox badge had no words (the link read "Inbox 4") and disappeared when the sidebar collapsed. T11 puts the words in the link's label, hides the number from screen readers, and adds a collapsed dot (design §5).
+- **Seen while planning:**
+  - Phase 3 E05 design §9 names an index `(tenant_id, assignee_id, due_at)` for the inbox by due, but no migration creates it, and the due sort's `coalesce` has no matching expression index. T2 adds it.
+  - The Team tab re-sorts rows on the client, although the server already orders by due.
+  - Home's catalogue strings sit in core, whose Arabic part is at 14.8 of 15 KiB. T10 moves them to a `home` part.
+  - The Inbox page lives in `features/memo`, so T5 moves it to `features/inbox`.
+- **Not built here:**
+  - Your committee work (E11, NOTES 14);
+  - the Dashboard's own changes (E06);
+  - remembering the Inbox's tab, sort and filters (IMPROVEMENTS 24, an idea).

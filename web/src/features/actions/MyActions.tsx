@@ -1,13 +1,16 @@
-import { useInfiniteQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
+import { ListChecks } from 'lucide-react'
 import { useIntl } from 'react-intl'
 import { getMyActionsInfiniteOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { ActionSummary } from '@/api/generated/types.gen'
-import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
+import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
+import { EmptyState } from '@/components/page/States'
+import { useShowMore } from '@/components/page/use-show-more'
 import { Button } from '@/components/ui/button'
 import { useTerms } from '@/features/terms/terms'
-import { cn } from '@/lib/utils'
+import { usePhone } from '@/lib/use-media-query'
 import { am } from './messages'
+import { useMyActionCounts } from './my-actions'
 import { RagBadge, RagKey } from './RagBadge'
 import { dueWords, referenceWords } from './words'
 
@@ -16,35 +19,90 @@ export type MyActionsList = 'mine' | 'verify' | 'involved'
 
 const TAB = { mine: 'MINE', verify: 'TO_VERIFY', involved: 'CONTRIBUTING' } as const
 const LISTS: readonly MyActionsList[] = ['mine', 'verify', 'involved']
+const LABEL = { mine: am.listMine, verify: am.listVerify, involved: am.listInvolved }
+const EMPTY = { mine: am.emptyMine, verify: am.emptyVerify, involved: am.emptyInvolved }
 
 /**
- * "My actions" in the inbox (flow AK): To do, To verify and I'm involved, each with its count from the same rule as its
- * rows; rows by due date (the overdue first, as they are due earliest), each with its colour in words and icon, the
- * committee, and the due date with where it started; the key below. Empty lists say what would appear.
+ * "My actions" in the inbox (flow AK; redesign E04 T9, design §4.6):
+ * - the lists To do, To verify and I'm involved as pills (`aria-pressed`, "Which actions"), each with its count from
+ *   the same rule as its rows; on phones they scroll sideways;
+ * - the rows on `DataTable`, by due date (the overdue first, as they are due earliest): the colour in words with its
+ *   icon, "{ref} {title}" opening the action, "{committee} · {due}" with where the date started, and Open; on phones a
+ *   card each;
+ * - Show more adds 50 (25 on phones) by `getMyActions`' cursor;
+ * - the key below; an empty list says what would appear.
+ * The reads and the action page are unchanged.
  */
 export function MyActions({ list = 'mine', onList }: { list?: MyActionsList; onList: (list: MyActionsList) => void }) {
   const intl = useIntl()
   const terms = useTerms()
-  const page = { query: { tab: TAB[list], limit: 25 } }
-  const actions = useInfiniteQuery({
-    ...getMyActionsInfiniteOptions(page),
-    initialPageParam: page,
-    getNextPageParam: (last) => last.nextCursor ?? undefined,
-  })
-  const counts = actions.data?.pages[0]?.counts
-  const items = actions.data?.pages.flatMap((p) => p.items) ?? []
+  const phone = usePhone()
+  const actions = useShowMore(
+    (limit) => getMyActionsInfiniteOptions({ query: { tab: TAB[list], limit } }),
+    (page) => ({ items: page.items, next: page.nextCursor }),
+  )
+  const pages = actions.query.data?.pages ?? []
+  // Until the list's first batch comes, the counts the Inbox already asked for its tab (the same query: no new request).
+  const tabCounts = useMyActionCounts().counts
+  const counts = pages[0]?.counts ?? tabCounts
   // The key states the number when every committee listed counts "due soon" alike; else it says it in words only.
-  const ambers = new Set(actions.data?.pages.flatMap((p) => p.keys.map((k) => k.amberWorkingDays)) ?? [])
+  const ambers = new Set(pages.flatMap((p) => p.keys.map((k) => k.amberWorkingDays)))
   const amberWorkingDays = ambers.size === 1 ? [...ambers][0] : undefined
-  const label = (l: MyActionsList) =>
-    intl.formatMessage(l === 'mine' ? am.listMine : l === 'verify' ? am.listVerify : am.listInvolved, {
-      count: counts ? (l === 'mine' ? counts.mine : l === 'verify' ? counts.toVerify : counts.contributing) : 0,
-    })
-  const empty = list === 'mine' ? am.emptyMine : list === 'verify' ? am.emptyVerify : am.emptyInvolved
+  const count = (l: MyActionsList) =>
+    counts ? (l === 'mine' ? counts.mine : l === 'verify' ? counts.toVerify : counts.contributing) : 0
+  const line = (a: ActionSummary) => intl.formatMessage(am.rowLine, { committee: a.committee, due: dueWords(intl, a) })
+
+  const columns: DataTableColumn<ActionSummary>[] = [
+    {
+      id: 'colour',
+      phone: 'badge',
+      header: intl.formatMessage(am.colStatus),
+      cell: ({ row }) => <RagBadge rag={row.original.rag} />,
+    },
+    {
+      id: 'action',
+      phone: 'title',
+      header: intl.formatMessage(am.colAction),
+      cell: ({ row }) => (
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <Link
+            to="/actions/$actionId"
+            params={{ actionId: row.original.id }}
+            className="font-medium hover:underline focus-visible:underline"
+          >
+            {intl.formatMessage(am.rowTitle, {
+              reference: (
+                <span className="font-mono text-xs tabular-nums">{referenceWords(intl, row.original.reference)}</span>
+              ),
+              title: row.original.title,
+            })}
+          </Link>
+          {phone ? null : <span className="text-sm text-muted-foreground">{line(row.original)}</span>}
+        </div>
+      ),
+    },
+    // On phones the committee and the date are the card's second line, and the whole card opens the action.
+    phone
+      ? { id: 'line', phone: 'meta', header: intl.formatMessage(am.colAction), cell: ({ row }) => line(row.original) }
+      : {
+          id: 'open',
+          header: () => <span className="sr-only">{intl.formatMessage(am.open)}</span>,
+          // The row opens through its link; "Open" says so to the eye only, as on the board.
+          cell: () => (
+            <span aria-hidden="true" className="text-sm font-medium whitespace-nowrap underline underline-offset-4">
+              {intl.formatMessage(am.open)}
+            </span>
+          ),
+        },
+  ]
 
   return (
-    <div>
-      <div role="group" aria-label={intl.formatMessage(am.listsLabel)} className="mb-4 flex flex-wrap gap-2">
+    <div className="flex flex-col gap-3">
+      <div
+        role="group"
+        aria-label={intl.formatMessage(am.listsLabel)}
+        className="no-scrollbar flex max-w-full gap-2 max-sm:overflow-x-auto sm:flex-wrap"
+      >
         {LISTS.map((l) => (
           <Button
             key={l}
@@ -55,68 +113,18 @@ export function MyActions({ list = 'mine', onList }: { list?: MyActionsList; onL
               onList(l)
             }}
           >
-            {label(l)}
+            {intl.formatMessage(LABEL[l], { count: count(l) })}
           </Button>
         ))}
       </div>
-      {actions.isPending ? (
-        <LoadingState />
-      ) : actions.isError ? (
-        <ErrorState onRetry={() => void actions.refetch()} />
-      ) : items.length === 0 ? (
-        <EmptyState title={intl.formatMessage(empty, terms)} />
-      ) : (
-        <>
-          <ul className="flex flex-col divide-y rounded-md border">
-            {items.map((a) => (
-              <li key={a.id}>
-                <ActionRow action={a} />
-              </li>
-            ))}
-          </ul>
-          {actions.hasNextPage ? (
-            <div className="mt-4 flex justify-center">
-              <Button
-                variant="outline"
-                disabled={actions.isFetchingNextPage}
-                onClick={() => void actions.fetchNextPage()}
-              >
-                {intl.formatMessage(am.loadMore)}
-              </Button>
-            </div>
-          ) : null}
-        </>
-      )}
+      <DataTable
+        caption={intl.formatMessage(am.tabActions)}
+        columns={columns}
+        getRowId={(a) => a.id}
+        {...actions.table}
+        empty={<EmptyState icon={ListChecks} title={intl.formatMessage(EMPTY[list], terms)} />}
+      />
       <RagKey amberWorkingDays={amberWorkingDays} />
     </div>
-  )
-}
-
-/** One action: its colour in words, reference and title, and "Board Risk Committee · due 28 Nov (originally 14 Nov, revised once)". */
-function ActionRow({ action: a }: { action: ActionSummary }) {
-  const intl = useIntl()
-  const reference = referenceWords(intl, a.reference)
-  return (
-    <Link
-      to="/actions/$actionId"
-      params={{ actionId: a.id }}
-      className={cn(
-        'flex min-h-14 w-full flex-col gap-2 px-4 py-3 text-start hover:bg-accent md:flex-row md:items-center md:gap-4',
-        'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring',
-      )}
-    >
-      <RagBadge rag={a.rag} className="md:w-44" />
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="font-medium">
-          <span className="tabular-nums">{reference}</span> <span>{a.title}</span>
-        </span>
-        <span className="text-sm text-muted-foreground">
-          {intl.formatMessage(am.rowLine, { committee: a.committee, due: dueWords(intl, a) })}
-        </span>
-      </span>
-      <span aria-hidden="true" className="text-sm font-medium text-primary underline-offset-4">
-        {intl.formatMessage(am.open)}
-      </span>
-    </Link>
   )
 }

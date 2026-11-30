@@ -13,6 +13,7 @@ import type {
 } from '@/api/generated/types.gen'
 import { accessHandler, API_ORIGIN, server, sessionHandler, signedInSession } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
+import { media } from '@/test/setup'
 import { forgetRecentSearches } from './recent-searches'
 import { hashOf, parseSearchParams, qOf } from './search-params'
 
@@ -363,7 +364,7 @@ describe('search page', () => {
     })
     expectNoWordsInUrls('lease', 'annex')
     // "/" typed in a field stays in the field.
-    expect(screen.getByRole('combobox', { name: 'Search memos' })).not.toHaveFocus()
+    expect(screen.queryByRole('dialog', { name: 'Search memos' })).not.toBeInTheDocument()
   })
 
   it('asks for words before searching, and ignores words in the query string', async () => {
@@ -533,8 +534,39 @@ describe('saved searches', () => {
   })
 })
 
-describe('search box', () => {
-  it('"/" focuses it; it lists saved searches, suggests memos while typing, and Enter searches', async () => {
+describe('search palette', () => {
+  const button = () => screen.getByRole('button', { name: /^Search memos/ })
+  /** The search button loads after the session (routes/_shell.tsx). */
+  const opener = () => screen.findByRole('button', { name: /^Search memos/ }, { timeout: 5000 })
+  const palette = () => screen.getByRole('dialog', { name: 'Search memos' })
+
+  it('opens with ⌘K, Ctrl K and "/", focus in the field; Escape closes it and focus returns to the button', async () => {
+    const user = userEvent.setup()
+    renderRoute('/search/saved')
+    await screen.findByRole('heading', { level: 1, name: 'Saved searches' }, { timeout: 5000 })
+    await opener()
+    expect(button()).toHaveTextContent('Search memos…Ctrl K')
+    expect(button()).toHaveAttribute('aria-keyshortcuts', 'Control+K /')
+
+    for (const keys of ['{Meta>}k{/Meta}', '{Control>}k{/Control}', '/']) {
+      await user.keyboard(keys)
+      const field = await within(await screen.findByRole('dialog', { name: 'Search memos' })).findByRole('combobox', {
+        name: 'Search memos',
+      })
+      await waitFor(() => {
+        expect(field).toHaveFocus()
+      })
+      expect(field).toHaveValue('')
+      await user.keyboard('{Escape}')
+      await waitFor(() => {
+        expect(screen.queryByRole('dialog', { name: 'Search memos' })).not.toBeInTheDocument()
+      })
+      expect(button()).toHaveFocus()
+      button().blur()
+    }
+  })
+
+  it('lists saved searches, suggests memos while typing, and Enter searches with the words in the fragment', async () => {
     const user = userEvent.setup()
     const suggested: string[] = []
     server.use(
@@ -549,33 +581,35 @@ describe('search box', () => {
     const { router } = renderRoute('/search/saved')
     await screen.findByRole('heading', { level: 1, name: 'Saved searches' }, { timeout: 5000 })
 
-    const box = screen.getByRole('combobox', { name: 'Search memos' })
-    await user.keyboard('/')
-    expect(box).toHaveFocus()
-    expect(box).toHaveValue('')
-    const list = await screen.findByRole('listbox', { name: 'Search memos' })
+    await user.click(await opener())
+    const dialog = within(await screen.findByRole('dialog', { name: 'Search memos' }))
+    const field = await dialog.findByRole('combobox', { name: 'Search memos' })
+    const list = dialog.getByRole('listbox')
     expect(await within(list).findByRole('option', { name: 'Credit memos this quarter' })).toBeInTheDocument()
     expect(within(list).getByRole('option', { name: 'All saved searches' })).toBeInTheDocument()
     expect(within(list).getByRole('group', { name: 'Saved searches' })).toBeInTheDocument()
+    await expectNoA11yViolations(document.body)
 
-    await user.type(box, 're')
+    await user.type(field, 're')
     expect(suggested).toEqual([])
-    await user.type(box, 'nt sch')
+    await user.type(field, 'nt sch')
     expect(await within(list).findByRole('option', { name: /Office lease extension/ })).toBeInTheDocument()
+    // Debounced: one request for the words as they stand.
     expect(suggested).toEqual(['rent sch'])
-    expect(box).toHaveAttribute('aria-expanded', 'true')
 
+    // The arrows move through the options and the field keeps the words.
     await user.keyboard('{ArrowDown}{ArrowDown}')
     const memo = within(list).getByRole('option', { name: /Office lease extension/ })
-    expect(box).toHaveAttribute('aria-activedescendant', memo.id)
-    expect(memo).toHaveAttribute('aria-selected', 'true')
-    await user.keyboard('{Escape}')
-    expect(box).toHaveAttribute('aria-expanded', 'false')
+    expect(field).toHaveAttribute('aria-activedescendant', memo.id)
+    expect(field).toHaveValue('rent sch')
+    await user.keyboard('{ArrowUp}{ArrowUp}')
+    expect(field).not.toHaveAttribute('aria-activedescendant')
 
     await user.keyboard('{Enter}')
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/search')
     })
+    expect(screen.queryByRole('dialog', { name: 'Search memos' })).not.toBeInTheDocument()
     expect(router.state.location.search).toEqual({})
     expect(qOf(router.state.location.hash)).toBe('rent sch')
     await waitFor(() => {
@@ -583,17 +617,96 @@ describe('search box', () => {
     })
     expectNoWordsInUrls('rent')
 
-    // The words just searched are offered again, from memory only.
-    await user.clear(box)
-    expect(await within(list).findByRole('option', { name: 'rent sch' })).toBeInTheDocument()
+    // The words just searched are offered again next time, from memory only; each opening starts empty.
+    await user.click(button())
+    const again = within(await screen.findByRole('dialog', { name: 'Search memos' }))
+    expect(await again.findByRole('combobox', { name: 'Search memos' })).toHaveValue('')
+    expect(again.getByRole('group', { name: 'Recent' })).toBeInTheDocument()
+    expect(await again.findByRole('option', { name: 'rent sch' })).toBeInTheDocument()
     expect(sessionStorage.length).toBe(0)
-    expect(Object.keys(localStorage).filter((k) => !['memo.theme', 'memo.locale'].includes(k))).toEqual([])
+    expect(Object.keys(localStorage).filter((k) => !['memo.theme', 'memo.locale', 'memo.sidebar'].includes(k))).toEqual(
+      [],
+    )
+  })
+
+  it('opens a suggested memo or a saved search chosen with the keyboard', async () => {
+    const user = userEvent.setup()
+    server.use(
+      http.post(`${API_ORIGIN}/api/v1/search/suggest`, () =>
+        HttpResponse.json<SuggestionView[]>([
+          { memoId: 'm1', number: 'M-2026-00042', subject: 'Office lease extension' },
+        ]),
+      ),
+    )
+    searchHandler()
+    const { router } = renderRoute('/search/saved')
+    await screen.findByRole('heading', { level: 1, name: 'Saved searches' }, { timeout: 5000 })
+
+    await user.click(await opener())
+    await within(palette()).findByRole('option', { name: 'Credit memos this quarter' })
+    await user.keyboard('{ArrowDown}{Enter}')
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/search')
+    })
+    expect(router.state.location.search).toEqual({ status: ['IN_REVIEW'] })
+    expect(qOf(router.state.location.hash)).toBe('credit')
+
+    await user.click(button())
+    const field = await within(palette()).findByRole('combobox', { name: 'Search memos' })
+    await user.type(field, 'lease')
+    await within(palette()).findByRole('option', { name: /Office lease extension/ })
+    await user.keyboard('{ArrowDown}{ArrowDown}{Enter}')
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/memos/m1')
+    })
+  })
+
+  it('does not open while typing in a field or under another dialog', async () => {
+    const user = userEvent.setup()
+    searchHandler()
+    renderRoute('/search#q=rent')
+    await screen.findByRole('heading', { name: '2 memos' }, { timeout: 5000 })
+    const query = screen.getByLabelText('Words to find')
+    await user.click(query)
+    await user.keyboard('/{Control>}k{/Control}')
+    expect(screen.queryByRole('dialog', { name: 'Search memos' })).not.toBeInTheDocument()
+    expect(query).toHaveValue('rent/')
+
+    await user.click(screen.getByRole('button', { name: 'Save this search' }))
+    const save = await screen.findByRole('dialog', { name: 'Save this search' })
+    await user.click(save)
+    await user.keyboard('{Meta>}k{/Meta}')
+    expect(screen.queryByRole('dialog', { name: 'Search memos' })).not.toBeInTheDocument()
+  })
+
+  it('is a search icon that goes to the Search page on a phone', async () => {
+    media.phone = true
+    const user = userEvent.setup()
+    searchHandler()
+    const { router } = renderRoute('/search/saved')
+    await screen.findByRole('heading', { level: 1, name: 'Saved searches' }, { timeout: 5000 })
+    expect(screen.queryByRole('button', { name: /^Search memos/ })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: 'Search memos' }))
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/search')
+    })
+    expect(screen.queryByRole('dialog', { name: 'Search memos' })).not.toBeInTheDocument()
+  })
+
+  it('reads in Arabic, right to left', async () => {
+    const user = userEvent.setup()
+    renderRoute('/search/saved', { locale: 'ar' })
+    const opener = await screen.findByRole('button', { name: /^ابحث في المذكرات/ }, { timeout: 5000 })
+    await user.click(opener)
+    const dialog = await screen.findByRole('dialog', { name: 'البحث في المذكرات' })
+    expect(await within(dialog).findByRole('option', { name: 'كل عمليات البحث المحفوظة' })).toBeInTheDocument()
+    await expectNoA11yViolations(document.body)
   })
 
   it('is not there for visitors who are not signed in', async () => {
     server.use(sessionHandler())
     renderRoute('/status')
     await screen.findByRole('banner')
-    expect(screen.queryByRole('combobox', { name: 'Search memos' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Search memos/ })).not.toBeInTheDocument()
   })
 })

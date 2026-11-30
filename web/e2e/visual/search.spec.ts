@@ -4,8 +4,8 @@ import { expect, test } from '../fixtures'
 
 /**
  * Visual regression (nightly) of search (Phase 3 E05 T6, flows H1–H3): the Search page with results, filters and chips,
- * light/dark × LTR/RTL; the capped count and the empty state; the phone layout with the filters in a sheet; the top-bar
- * box open with suggestions and saved searches; and the Saved searches page. Search is POST (the words never travel in a
+ * light/dark × LTR/RTL; the capped count and the empty state; the phone layout with the filters in a sheet; the search
+ * palette open with suggestions and saved searches; and the Saved searches page. Search is POST (the words never travel in a
  * URL); the page's words are in the address fragment. The API is mocked with fixed data typed by the generated client.
  */
 const variants = [
@@ -207,11 +207,12 @@ for (const variant of [variants[0], variants[2]]) {
 test('the search box open, with suggestions and saved searches — light-ltr', async ({ app, page }) => {
   await setUp(page, 'light', 'en')
   await app.visit('/inbox')
-  const box = page.getByRole('combobox').first()
-  await box.click()
+  await page.getByRole('button', { name: /^Search memos/ }).click()
+  const box = page.getByRole('dialog', { name: 'Search memos' }).getByRole('combobox', { name: 'Search memos' })
   await box.fill('rent')
   await expect(page.getByRole('option', { name: /Office lease extension/ })).toBeVisible()
   await expect(page.getByRole('option', { name: /Rent in review/ })).toBeVisible()
+  await app.checkA11y()
   await expect(page).toHaveScreenshot('search-box-light-ltr.png')
 })
 

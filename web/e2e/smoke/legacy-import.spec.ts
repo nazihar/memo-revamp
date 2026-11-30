@@ -204,7 +204,8 @@ test.describe('as the tenant administrator', () => {
     // move and never had an account here, with the Origin filter. The administrator does not read other people's memos.
     const reader = await pageAs(browser, 'user')
     await reader.goto('/inbox')
-    const box = reader.getByRole('combobox', { name: 'Search memos' })
+    await reader.getByRole('button', { name: /^Search memos/ }).click()
+    const box = reader.getByRole('dialog', { name: 'Search memos' }).getByRole('combobox', { name: 'Search memos' })
     await box.fill(surname)
     await box.press('Enter')
     await expect(reader).toHaveURL((url) => url.pathname === '/search')

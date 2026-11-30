@@ -103,6 +103,7 @@ export function AppShell({
   notifications,
   account,
   notices,
+  badges,
 }: {
   children: ReactNode
   /** Which menu entries to show (the server enforces access regardless). */
@@ -117,6 +118,8 @@ export function AppShell({
   account?: ReactNode
   /** Bars above the page, such as the offline notice (E03 T6). */
   notices?: ReactNode
+  /** Counts at the end of menu entries, by entry id: the Inbox's (E04, NOTES 1). Part of the link's name. */
+  badges?: Partial<Record<string, ReactNode>>
 }) {
   const intl = useIntl()
   usePageTitle()
@@ -129,7 +132,7 @@ export function AppShell({
         >
           {intl.formatMessage(messages.skipToContent)}
         </a>
-        <AppSidebar viewer={viewer} />
+        <AppSidebar viewer={viewer} badges={badges} />
         <SidebarInset>
           <header className="sticky top-0 z-10 flex h-12 shrink-0 items-center gap-2 border-b bg-background px-4 max-sm:px-2">
             <NavigationToggle />

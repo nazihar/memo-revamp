@@ -11295,6 +11295,20 @@
       "value": " detailSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "analytics.link.backToOverview": [
+    {
+      "type": 0,
+      "value": "Back to "
+    },
+    {
+      "type": 1,
+      "value": "Forum"
+    },
+    {
+      "type": 0,
+      "value": " analyticsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "analytics.link.decisions": [
     {
       "type": 0,
@@ -23442,11 +23456,11 @@
   "forumTypes.back": [
     {
       "type": 0,
-      "value": "All "
+      "value": "Back to "
     },
     {
       "type": 1,
-      "value": "forum"
+      "value": "Forum"
     },
     {
       "type": 0,
@@ -26140,11 +26154,11 @@
   "forums.back": [
     {
       "type": 0,
-      "value": "All "
+      "value": "Back to "
     },
     {
       "type": 1,
-      "value": "forums"
+      "value": "Forums"
     },
     {
       "type": 0,
@@ -28150,11 +28164,11 @@
   "forums.sub.back": [
     {
       "type": 0,
-      "value": "All papers of the "
+      "value": "Back to "
     },
     {
       "type": 1,
-      "value": "forum"
+      "value": "name"
     },
     {
       "type": 0,
@@ -45620,7 +45634,7 @@
   "memoTypes.back": [
     {
       "type": 0,
-      "value": "All memo typesSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Back to Memo typesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.cancel": [
@@ -55819,7 +55833,7 @@
   "platform.back": [
     {
       "type": 0,
-      "value": "All organisationsSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Back to OrganisationsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.cancel": [

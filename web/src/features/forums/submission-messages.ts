@@ -97,7 +97,6 @@ export const smt = defineMessages<{
   SAME_FORUM: TermValues
   unknownForum: TermValues
   resolutionHint: TermValues
-  back: TermValues
 }>({
   refer: { id: 'forums.sub.refer', defaultMessage: '{forumGender, select, other {Refer to another {forum}…}}' },
   referTitle: {
@@ -141,7 +140,6 @@ export const smt = defineMessages<{
     id: 'forums.sub.resolutionSought.hint',
     defaultMessage: 'What the {forum} is asked to decide, in a sentence or two.',
   },
-  back: { id: 'forums.sub.back', defaultMessage: 'All papers of the {forum}' },
 })
 
 /** Texts with values. */
@@ -154,7 +152,10 @@ export const smv = defineMessages<{
   title: { name: string }
   deadline: { days: number; mode: string }
   remindedAt: { date: string }
+  back: { name: string }
 }>({
+  // The committee's page, at its papers (Rules §7: "Back to" and the page's name).
+  back: { id: 'forums.sub.back', defaultMessage: 'Back to {name}' },
   tabCount: { id: 'forums.sub.tab.count', defaultMessage: 'Submissions ({count})' },
   filterCount: { id: 'forums.sub.filter.count', defaultMessage: '{label} ({count})' },
   caption: { id: 'forums.sub.caption', defaultMessage: 'Papers sent to {name}' },

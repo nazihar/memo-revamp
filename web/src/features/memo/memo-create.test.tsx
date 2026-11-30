@@ -201,7 +201,8 @@ describe('memo view details and links (Phase 3 E01 T7)', () => {
     expect(within(details).getByText(/BDT\s6,000,000\.00/)).toBeInTheDocument()
     expect(within(details).getByText('Working capital')).toBeInTheDocument()
     expect(screen.getByText(/^Unnumbered — numbered when finally approved/)).toBeInTheDocument()
-    expect(screen.getByText('Follows up this memo')).toBeInTheDocument()
+    await userEvent.setup().click(screen.getByRole('tab', { name: 'Linked memos' }))
+    expect(await screen.findByText('Follows up this memo')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /CP\/0009/ })).toBeInTheDocument()
     await expectNoA11yViolations(container)
   })
@@ -211,7 +212,7 @@ describe('memo view details and links (Phase 3 E01 T7)', () => {
     const { container } = renderRoute('/memos/m1', { locale: 'ar' })
     expect(await screen.findByRole('heading', { name: 'التفاصيل' }, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.getByText(/بلا رقم — تُرقَّم عند الاعتماد النهائي/)).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'المذكرات المرتبطة' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'المذكرات المرتبطة' })).toBeInTheDocument()
     await expectNoA11yViolations(container)
   }, 20_000)
 
@@ -242,7 +243,7 @@ describe('memo view details and links (Phase 3 E01 T7)', () => {
     )
     renderRoute('/memos/m1')
 
-    await user.click(await screen.findByRole('button', { name: 'Edit' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Edit details' }, { timeout: 5000 }))
     const dialog = await screen.findByRole('dialog')
     const amount = await within(dialog).findByRole('textbox', { name: /Facility amount/ }, { timeout: 3000 })
     expect(amount).toHaveValue('6000000.00')
@@ -298,7 +299,8 @@ describe('memo view details and links (Phase 3 E01 T7)', () => {
     )
     renderRoute('/memos/m1')
 
-    const number = await screen.findByRole('textbox', { name: /Memo number/ }, { timeout: 5000 })
+    await user.click(await screen.findByRole('tab', { name: 'Linked memos' }, { timeout: 5000 }))
+    const number = await screen.findByRole('textbox', { name: /Memo number/ })
     await user.type(number, 'NOPE')
     await user.click(screen.getByRole('button', { name: 'Link' }))
     expect(await screen.findByText('No memo you can open has this number.')).toBeInTheDocument()
@@ -330,8 +332,8 @@ describe('memo view details and links (Phase 3 E01 T7)', () => {
     )
     renderRoute('/memos/m1')
 
-    const toolbar = await screen.findByRole('toolbar', { name: 'Actions' }, { timeout: 5000 })
-    await user.click(within(toolbar).getByRole('button', { name: 'Close' }))
+    // Close memo is a page action in the header (redesign E05 §4.1).
+    await user.click(await screen.findByRole('button', { name: 'Close memo' }, { timeout: 5000 }))
     const dialog = await screen.findByRole('dialog', { name: /^Close .?CP\/0010.?[?]$/ })
     await user.type(within(dialog).getByRole('textbox', { name: 'Closing remark (optional)' }), 'Disbursed')
     await user.click(within(dialog).getAllByRole('button', { name: 'Close' }).at(-1)!)

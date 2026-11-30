@@ -115,8 +115,6 @@ describe('memo view', () => {
       await screen.findByRole('heading', { name: 'Budget transfer to the treasury' }, { timeout: 5000 }),
     ).toBeInTheDocument()
     expect(screen.getByText('Version 2 · budget.docx')).toBeInTheDocument()
-    expect(await screen.findByText('Earlier round: its approvals no longer count.')).toBeInTheDocument()
-    expect(screen.getByText('Annex B is missing')).toBeInTheDocument()
     const actions = screen.getByRole('toolbar', { name: 'Actions' })
     expect(
       within(actions)
@@ -124,9 +122,14 @@ describe('memo view', () => {
         .map((b) => b.textContent),
     ).toEqual(['Approve', 'Return', 'Reject'])
     await expectNoA11yViolations(container)
+
+    // The history by round is on the note sheet, its own tab (redesign E05 §4.3).
+    await userEvent.setup().click(screen.getByRole('tab', { name: 'Note sheet' }))
+    expect(await screen.findByText('Earlier round: its approvals no longer count.')).toBeInTheDocument()
+    expect(screen.getByText('Annex B is missing')).toBeInTheDocument()
   })
 
-  it('follows the memo, says why updates come, and unfollows (flow J)', async () => {
+  it('watches the memo, says why updates come, and stops watching (flow J, redesign E05 D15)', async () => {
     const user = userEvent.setup()
     const calls: string[] = []
     server.use(
@@ -145,11 +148,15 @@ describe('memo view', () => {
     )
     const { container } = renderRoute('/memos/m1')
 
-    await user.click(await screen.findByRole('button', { name: 'Follow' }, { timeout: 5000 }))
-    expect(await screen.findByText('Following · you get updates on this memo (you follow this)')).toBeInTheDocument()
+    const watch = await screen.findByRole('button', { name: 'Watch' }, { timeout: 5000 })
+    expect(watch).toHaveAttribute('aria-pressed', 'false')
+    await user.click(watch)
+    const watching = await screen.findByRole('button', { name: 'Watching' })
+    expect(watching).toHaveAttribute('aria-pressed', 'true')
+    expect(watching).toHaveAccessibleDescription('You get its updates: you follow this.')
     await expectNoA11yViolations(container)
-    await user.click(screen.getByRole('button', { name: 'Unfollow' }))
-    expect(await screen.findByRole('button', { name: 'Follow' })).toBeInTheDocument()
+    await user.click(watching)
+    expect(await screen.findByRole('button', { name: 'Watch' })).toHaveAttribute('aria-pressed', 'false')
     expect(calls).toEqual(['PUT', 'DELETE'])
   })
 
@@ -161,10 +168,9 @@ describe('memo view', () => {
       watchStatusHandler({ watching: true, reason: 'ACTED' }),
     )
     renderRoute('/memos/m1')
-    expect(
-      await screen.findByText('Following · you get updates on this memo (you acted on it)', {}, { timeout: 5000 }),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Unfollow' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Watching' }, { timeout: 5000 })).toHaveAccessibleDescription(
+      'You get its updates: you acted on it.',
+    )
   })
 })
 
@@ -312,12 +318,15 @@ describe('E04 work', () => {
       within(actions)
         .getAllByRole('button')
         .map((b) => b.textContent),
-    ).toEqual(['Claim', 'Approve', 'Declare an interest'])
+    ).toEqual(['Approve', 'Declare an interest'])
     await expectNoA11yViolations(container)
 
-    await user.click(within(actions).getByRole('button', { name: 'Claim' }))
+    // Claim and Release are in the header's More options, each with its hint (redesign E05 §4.1).
+    await user.click(screen.getByRole('button', { name: /^More options for .?M-2026-00042.?$/ }))
+    await user.click(await screen.findByRole('menuitem', { name: /^Claim/ }))
     expect(await screen.findByText(/You claimed this task/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Release' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /^More options for .?M-2026-00042.?$/ }))
+    expect(await screen.findByRole('menuitem', { name: 'Release Let others take it' })).toBeInTheDocument()
     expect(keys).toHaveLength(1)
   })
 

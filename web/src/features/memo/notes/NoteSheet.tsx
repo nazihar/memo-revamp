@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { ShieldCheck } from 'lucide-react'
-import { lazy, Suspense, useState } from 'react'
+import { Check, PenLine, ShieldCheck } from 'lucide-react'
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { defineMessages, useIntl, type IntlShape } from 'react-intl'
 import { checkMemoApprovals } from '@/api/generated/sdk.gen'
 import {
@@ -10,14 +10,16 @@ import {
   listMemoNotesOptions,
 } from '@/api/generated/@tanstack/react-query.gen'
 import type { HistoryAction, NoteEntryView, StampView } from '@/api/generated/types.gen'
-import { ErrorState, LoadingState } from '@/components/page/States'
+import { isProblem } from '@/api/http'
+import { LoadingState, SectionError } from '@/components/page/States'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
 import { pdm, pdmv } from '@/features/forums/papers-decision-messages'
 import { pm, pmv } from '@/features/forums/papers-messages'
 import { cn } from '@/lib/utils'
-import { actionLabels, mm, mmv } from '../memo-messages'
+import { actionLabels } from '../memo-messages'
 import { NoteRender } from './NoteRender'
 import { roundsOf, type Item } from './note-rounds'
 import type { NoteDoc } from './note-doc'
@@ -45,15 +47,36 @@ const m = defineMessages({
   close: { id: 'memo.notes.close', defaultMessage: 'Close' },
 })
 
+/** The redesigned sheet's own words (E05 T16), in the memo page's catalogue part. */
+const sm = defineMessages({
+  live: {
+    id: 'memoPage.notes.live',
+    defaultMessage: 'Newest first. Entries cannot be edited; a correction is added as a new note.',
+  },
+  ended: {
+    id: 'memoPage.notes.ended',
+    defaultMessage: 'Newest first. Read-only: nothing can be added to a finished memo.',
+  },
+  current: { id: 'memoPage.notes.round.current', defaultMessage: 'Current round' },
+  returnedToYou: { id: 'memoPage.notes.round.returnedToYou', defaultMessage: 'Returned to you' },
+  final: { id: 'memoPage.notes.round.final', defaultMessage: 'Final round' },
+  only: { id: 'memoPage.notes.round.only', defaultMessage: 'The only round' },
+  earlier: { id: 'memoPage.notes.round.earlier', defaultMessage: 'Earlier round: its approvals no longer count' },
+  failed: { id: 'memoPage.notes.failed', defaultMessage: 'The note sheet could not be loaded.' },
+  failedRest: { id: 'memoPage.notes.failed.rest', defaultMessage: 'The rest of the memo is fine.' },
+  correctHint: { id: 'memoPage.notes.correct.hint', defaultMessage: 'Post a correction under your note' },
+  checking: { id: 'memoPage.notes.check.checking', defaultMessage: 'Checking…' },
+  checkFailed: { id: 'memoPage.notes.check.failed', defaultMessage: 'The check could not be run.' },
+  checkFailedRest: { id: 'memoPage.notes.check.failed.rest', defaultMessage: 'Nothing was changed. Try again.' },
+})
+
 const mv = defineMessages<{
-  current: { round: number }
   forName: { name: string }
   authenticated: { second: string; minutes: number }
   document: { number: number; hash: string }
   client: { ip: string; agent: string }
   stampLabel: { name: string; decision: string }
 }>({
-  current: { id: 'memo.notes.current', defaultMessage: 'Round {round} (current)' },
   forName: { id: 'memo.notes.for', defaultMessage: 'for {name}' },
   authenticated: {
     id: 'memo.notes.stamp.authenticated',
@@ -65,11 +88,35 @@ const mv = defineMessages<{
   stampLabel: { id: 'memo.notes.stamp.label', defaultMessage: '{name} · {decision}' },
 })
 
+const smv = defineMessages<{
+  round: { round: number }
+  authenticatedTitle: { decision: string }
+}>({
+  round: { id: 'memoPage.notes.round', defaultMessage: 'Round {round}' },
+  authenticatedTitle: { id: 'memoPage.notes.stamp.title', defaultMessage: '{decision} · authenticated' },
+})
+
 /**
- * The note sheet (ADR-0049, flow C): every round, newest first, with its remarks, comments and corrections, decisions as
- * stamps (ADR-0051) with their check, and the workflow's other events as small grey lines. It replaces the history.
+ * Where the memo stands, as far as the sheet says it (E05 design §12): `live` while notes can still be added,
+ * `returnedToYou` while it is back with the reader, `ended` once nothing can be added.
  */
-export function NoteSheet({ memoId, onChanged }: { memoId: string; onChanged: () => void }) {
+export type NoteSheetStage = 'live' | 'returnedToYou' | 'ended'
+
+export interface NoteSheetProps {
+  memoId: string
+  /** After a note is posted: what else shows the notes (the history, the counts) is read again. */
+  onChanged: () => void
+  /** `live` when left out. */
+  stage?: NoteSheetStage
+}
+
+/**
+ * The note sheet (ADR-0049, flow C; redesign E05 design §12, the `MemoParts` board): every round, newest first, with
+ * its hint ("Current round", "Earlier round: its approvals no longer count"); in each, the remarks, comments and
+ * corrections (a correction under the note it corrects), decisions as authenticated stamps (ADR-0051) with Check, and
+ * the workflow's other events as small grey lines.
+ */
+export function NoteSheet({ memoId, onChanged, stage = 'live' }: NoteSheetProps) {
   const intl = useIntl()
   const notes = useQuery(listMemoNotesOptions({ path: { id: memoId } }))
   const stamps = useQuery(listMemoApprovalsOptions({ path: { id: memoId } }))
@@ -79,7 +126,15 @@ export function NoteSheet({ memoId, onChanged }: { memoId: string; onChanged: ()
 
   if (notes.isPending || stamps.isPending || history.isPending) return <LoadingState rows={3} />
   if (notes.isError || stamps.isError || history.isError) {
-    return <ErrorState onRetry={() => void Promise.all([notes.refetch(), stamps.refetch(), history.refetch()])} />
+    const error = [notes.error, stamps.error, history.error].find((e) => e != null)
+    return (
+      <SectionError
+        title={intl.formatMessage(sm.failed)}
+        description={intl.formatMessage(sm.failedRest)}
+        correlationId={isProblem(error) ? error.correlationId : undefined}
+        onRetry={() => void Promise.all([notes.refetch(), stamps.refetch(), history.refetch()])}
+      />
+    )
   }
   const rounds = roundsOf(
     notes.data.entries,
@@ -88,40 +143,55 @@ export function NoteSheet({ memoId, onChanged }: { memoId: string; onChanged: ()
   )
   // A memo not yet submitted has no workflow round: its notes are in the newest round, which is current.
   const currentRound = history.data.find((r) => r.current)?.round ?? rounds[0]?.[0]
+  const newest = rounds[0]?.[0]
+  const hintOf = (round: number) => {
+    if (stage === 'ended') {
+      if (round !== newest) return sm.earlier
+      return rounds.length === 1 ? sm.only : sm.final
+    }
+    if (round !== currentRound) return sm.earlier
+    return stage === 'returnedToYou' ? sm.returnedToYou : sm.current
+  }
+  const canWrite = notes.data.canWrite && stage !== 'ended'
 
   return (
-    <div className="flex flex-col gap-4">
-      {notes.data.canWrite ? (
-        <div>
+    <section aria-label={intl.formatMessage(m.title)} className="rounded-lg border bg-card text-card-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5">
+        <p className="text-[0.8125rem] text-muted-foreground">
+          {intl.formatMessage(stage === 'ended' ? sm.ended : sm.live)}
+        </p>
+        {canWrite ? (
           <Button
             variant="outline"
             onClick={() => {
               setWriting({})
             }}
           >
+            <PenLine aria-hidden="true" />
             {intl.formatMessage(m.write)}
           </Button>
-        </div>
+        ) : null}
+      </div>
+      {rounds.length === 0 ? (
+        <p className="px-4 py-3 text-sm text-muted-foreground">{intl.formatMessage(m.empty)}</p>
       ) : null}
-      {rounds.length === 0 ? <p className="text-sm text-muted-foreground">{intl.formatMessage(m.empty)}</p> : null}
       {rounds.map(([round, items]) => (
-        <section key={round} aria-label={intl.formatMessage(mmv.round, { round })}>
-          <h3 className="mb-2 text-sm font-semibold">
-            {round === currentRound
-              ? intl.formatMessage(mv.current, { round })
-              : intl.formatMessage(mmv.round, { round })}
-          </h3>
-          {round === currentRound ? null : (
-            <p className="mb-2 text-xs text-muted-foreground">{intl.formatMessage(mm.historyEarlier)}</p>
-          )}
-          <ol
-            className={cn(
-              'flex flex-col gap-3 border-s-2 ps-4',
-              round === currentRound ? 'border-primary' : 'border-muted',
-            )}
-          >
+        <section key={round} aria-labelledby={`note-round-${String(round)}`}>
+          <div className="flex flex-wrap items-baseline gap-x-2 border-b bg-muted/40 px-4 py-2 text-xs">
+            <h3 id={`note-round-${String(round)}`} className="font-semibold text-foreground">
+              {intl.formatMessage(smv.round, { round })}
+            </h3>
+            <span className="text-muted-foreground">{intl.formatMessage(hintOf(round))}</span>
+          </div>
+          <ol className={cn(round === currentRound && stage !== 'ended' ? null : 'text-text-2')}>
             {items.map((item) => (
-              <li key={keyOf(item)}>
+              <li
+                key={keyOf(item)}
+                className={cn(
+                  'border-b px-4 py-3 last:border-b-0',
+                  item.kind === 'note' && item.note.kind === 'CORRECTION' && item.note.correctsId && 'ps-12',
+                )}
+              >
                 {item.kind === 'note' ? (
                   <NoteItem
                     note={item.note}
@@ -170,25 +240,64 @@ export function NoteSheet({ memoId, onChanged }: { memoId: string; onChanged: ()
           }}
         />
       ) : null}
-    </div>
+    </section>
   )
 }
 
 function keyOf(item: Item): string {
   if (item.kind === 'note') return `n-${item.note.id}`
   if (item.kind === 'stamp') return `s-${item.stamp.id}`
-  return `e-${item.action.seq}`
+  return `e-${String(item.action.seq)}`
 }
 
-function Byline({ name, actingFor, label, at }: { name: string; actingFor?: string; label: string; at: string }) {
+/** "Tanvir Ahmed" → "TA": the row's avatar, beside the name it repeats (so hidden from screen readers). */
+function initialsOf(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter((p) => p.length > 0)
+    .map((p) => p[0] ?? '')
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
+}
+
+function Avatar({ name }: { name: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-[11px] font-semibold text-text-2"
+    >
+      {initialsOf(name)}
+    </span>
+  )
+}
+
+/** The row's first line: name, position, for whom, the action's chip, any marks (Correction, Corrected ↓), the time. */
+function Byline({
+  name,
+  position,
+  actingFor,
+  label,
+  marks,
+  at,
+}: {
+  name: string
+  position?: string | null
+  actingFor?: string
+  label: string
+  marks?: ReactNode
+  at: string
+}) {
   const intl = useIntl()
   return (
-    <span className="flex flex-wrap gap-x-2 text-sm">
-      <span className="font-medium">{name}</span>
+    <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[0.8125rem]">
+      <span className="font-medium text-foreground">{name}</span>
+      {position ? <span className="text-muted-foreground">{position}</span> : null}
       {actingFor ? (
         <span className="text-muted-foreground">{intl.formatMessage(mv.forName, { name: actingFor })}</span>
       ) : null}
-      <span>{label}</span>
+      <Badge tone="muted">{label}</Badge>
+      {marks}
       <time dateTime={at} className="text-muted-foreground">
         {intl.formatDate(at, { dateStyle: 'medium', timeStyle: 'short' })}
       </time>
@@ -201,8 +310,7 @@ function noteLabel(intl: IntlShape, note: NoteEntryView): string {
   if (note.actionKind === 'FORUM_DECISION_CORRECTED') return intl.formatMessage(pdm.corrected)
   // A line the system wrote: "Raised from action BRC A14/2026 (Board Risk Committee)" (Phase 4 E07 T6).
   if (note.kind === 'COMMENT' && note.actionKind === 'RAISED_FROM_ACTION') return intl.formatMessage(pm.systemNote)
-  if (note.kind === 'COMMENT') return intl.formatMessage(m.comment)
-  if (note.kind === 'CORRECTION') return intl.formatMessage(m.correction)
+  if (note.kind === 'COMMENT' || note.kind === 'CORRECTION') return intl.formatMessage(m.comment)
   // A committee's return, decline or decision (ADR-0058): "Returned by the Management Credit Committee".
   if (note.committee) {
     return intl.formatMessage(pmv.committeeNote, {
@@ -217,47 +325,76 @@ function noteLabel(intl: IntlShape, note: NoteEntryView): string {
 function NoteItem({ note, onCorrect }: { note: NoteEntryView; onCorrect: () => void }) {
   const intl = useIntl()
   const corrected = note.correctedBy.length > 0
+  const correction = note.kind === 'CORRECTION'
   return (
-    <article className={cn('flex flex-col gap-1', corrected && 'text-muted-foreground')} id={`note-${note.id}`}>
-      <div className="flex items-start justify-between gap-2">
+    <article
+      className="flex gap-2.5"
+      id={`note-${note.id}`}
+      aria-label={intl.formatMessage(mv.stampLabel, { name: note.author.name, decision: noteLabel(intl, note) })}
+    >
+      <Avatar name={note.author.name} />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
         <Byline
           name={note.author.name}
           actingFor={note.actingFor?.name}
           label={noteLabel(intl, note)}
           at={note.createdAt}
+          marks={
+            <>
+              {correction ? <Badge tone="muted">{intl.formatMessage(m.correction)}</Badge> : null}
+              {corrected ? (
+                // The mark is a link down to the correction that replaces this note.
+                <a
+                  href={`#note-${note.correctedBy[note.correctedBy.length - 1] ?? ''}`}
+                  className="rounded-sm no-underline"
+                >
+                  <Badge tone="warn" icon={null}>
+                    {intl.formatMessage(m.corrected)}
+                  </Badge>
+                </a>
+              ) : null}
+            </>
+          }
         />
-        {note.canCorrect ? (
-          // A row's ⋯ menu (redesign E02 T6a): a menu on desktop, a bottom sheet on phones.
-          <ResponsiveMenu label={intl.formatMessage(m.more)}>
-            <ResponsiveMenuItem onSelect={onCorrect}>{intl.formatMessage(m.correct)}</ResponsiveMenuItem>
-          </ResponsiveMenu>
-        ) : null}
-      </div>
-      <div className={cn('flex flex-col gap-1', corrected && 'line-through decoration-1')}>
-        {note.kind === 'CORRECTION' ? (
+        {correction ? (
           <span className="text-xs text-muted-foreground">{intl.formatMessage(m.correctionOf)}</span>
         ) : null}
-        <NoteRender doc={note.body as unknown as NoteDoc} readableMemos={note.readableMemos} />
-        {note.resolution ? <ResolutionLine note={note} /> : null}
-        {note.attachments.length > 0 ? (
-          <ul className="flex flex-wrap gap-2 text-xs">
-            {note.attachments.map((a) => (
-              <li key={a.fileId}>
-                <a className="underline" href={`/api/v1/files/${a.fileId}/content`}>
-                  {a.name}
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : null}
+        <div className={cn('flex flex-col gap-1 text-sm text-text-1', corrected && 'text-muted-foreground')}>
+          <NoteRender doc={note.body as unknown as NoteDoc} readableMemos={note.readableMemos} />
+          {note.resolution ? <ResolutionLine note={note} /> : null}
+          {note.attachments.length > 0 ? (
+            <ul className="flex flex-wrap gap-2 text-xs">
+              {note.attachments.map((a) => (
+                <li key={a.fileId}>
+                  <a className="underline" href={`/api/v1/files/${a.fileId}/content`}>
+                    {a.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
       </div>
-      {corrected ? (
-        <a href={`#note-${note.correctedBy[note.correctedBy.length - 1] ?? ''}`} className="text-xs no-underline">
-          {intl.formatMessage(m.corrected)}
-        </a>
+      {note.canCorrect ? (
+        // A row's ⋯ menu (redesign E02 T6a): a menu on desktop, a bottom sheet on phones.
+        <ResponsiveMenu label={intl.formatMessage(m.more)}>
+          <ResponsiveMenuItem onSelect={onCorrect}>
+            <span className="flex flex-col items-start">
+              <span>{intl.formatMessage(m.correct)}</span>
+              <span className="text-xs text-muted-foreground">{intl.formatMessage(sm.correctHint)}</span>
+            </span>
+          </ResponsiveMenuItem>
+        </ResponsiveMenu>
       ) : null}
     </article>
   )
+}
+
+/** The tone of an authenticated decision's box: approvals green, a return amber, a rejection red. */
+function stampTone(decision: string): string {
+  if (decision === 'REJECT') return 'border-status-danger-border bg-status-danger-bg text-status-danger-fg'
+  if (decision === 'RETURN') return 'border-status-warn-border bg-status-warn-bg text-status-warn-fg'
+  return 'border-status-ok-border bg-status-ok-bg text-status-ok-fg'
 }
 
 function Stamp({
@@ -276,33 +413,52 @@ function Stamp({
   const minutes = stamp.secondFactorAgeSeconds != null ? Math.floor(stamp.secondFactorAgeSeconds / 60) : 0
   return (
     <article
-      className="flex flex-col gap-1 rounded-md border p-3"
+      className="flex gap-2.5"
       aria-label={intl.formatMessage(mv.stampLabel, { name: stamp.person.name, decision: label })}
     >
-      <Byline name={stamp.person.name} actingFor={stamp.actingFor?.name} label={label} at={stamp.decidedAt} />
-      {remark ? <NoteRender doc={remark.body as unknown as NoteDoc} readableMemos={remark.readableMemos} /> : null}
-      {plainRemark ? <p className="whitespace-pre-wrap text-sm">{plainRemark}</p> : null}
-      <span className="flex items-center gap-1 text-xs text-muted-foreground">
-        <ShieldCheck className="size-3.5" aria-hidden="true" />
-        {intl.formatMessage(mv.authenticated, { second: stamp.factors.includes('TOTP') ? 'yes' : 'no', minutes })}
-      </span>
-      <span className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-        {stamp.documentNumber != null && stamp.documentHash ? (
-          <span className="font-mono">
-            {intl.formatMessage(mv.document, { number: stamp.documentNumber, hash: stamp.documentHash })}
+      <Avatar name={stamp.person.name} />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <Byline
+          name={stamp.person.name}
+          position={stamp.position}
+          actingFor={stamp.actingFor?.name}
+          label={label}
+          at={stamp.decidedAt}
+        />
+        {remark ? (
+          <div className="text-sm text-text-1">
+            <NoteRender doc={remark.body as unknown as NoteDoc} readableMemos={remark.readableMemos} />
+          </div>
+        ) : null}
+        {plainRemark ? <p className="text-sm whitespace-pre-wrap text-text-1">{plainRemark}</p> : null}
+        <div
+          className={cn('mt-1.5 flex flex-col gap-1 rounded-md border px-2.5 py-2 text-xs', stampTone(stamp.decision))}
+        >
+          <span className="flex items-center gap-1.5 font-semibold">
+            <ShieldCheck className="size-3.5" aria-hidden="true" />
+            {intl.formatMessage(smv.authenticatedTitle, { decision: label })}
           </span>
-        ) : (
-          <span />
-        )}
-        <Button variant="outline" onClick={onCheck}>
-          {intl.formatMessage(m.check)}
-        </Button>
-      </span>
-      {stamp.client ? (
-        <span className="text-xs text-muted-foreground">
-          {intl.formatMessage(mv.client, { ip: stamp.client.ip ?? '–', agent: stamp.client.userAgent ?? '–' })}
-        </span>
-      ) : null}
+          <span>
+            {intl.formatMessage(mv.authenticated, { second: stamp.factors.includes('TOTP') ? 'yes' : 'no', minutes })}
+          </span>
+          {stamp.documentNumber != null && stamp.documentHash ? (
+            <span className="font-mono">
+              {intl.formatMessage(mv.document, { number: stamp.documentNumber, hash: stamp.documentHash })}
+            </span>
+          ) : null}
+          {stamp.client ? (
+            <span>
+              {intl.formatMessage(mv.client, { ip: stamp.client.ip ?? '–', agent: stamp.client.userAgent ?? '–' })}
+            </span>
+          ) : null}
+          <span>
+            <Button variant="outline" className="text-foreground" onClick={onCheck}>
+              <Check aria-hidden="true" />
+              {intl.formatMessage(m.check)}
+            </Button>
+          </span>
+        </div>
+      </div>
     </article>
   )
 }
@@ -310,7 +466,7 @@ function Stamp({
 function EventLine({ action }: { action: HistoryAction }) {
   const intl = useIntl()
   return (
-    <span className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
+    <span className="flex flex-wrap gap-x-2 ps-[2.375rem] text-xs text-muted-foreground">
       <span>{action.actor.name}</span>
       <span>{intl.formatMessage(actionLabels[action.kind])}</span>
       <time dateTime={action.occurredAt}>
@@ -321,11 +477,16 @@ function EventLine({ action }: { action: HistoryAction }) {
   )
 }
 
+/** Check (the `MemoParts` board): opening it runs the check, then says what it found. */
 function CheckDialog({ memoId, onClose }: { memoId: string; onClose: () => void }) {
   const intl = useIntl()
   const check = useMutation({
     mutationFn: async () => (await checkMemoApprovals({ path: { id: memoId }, throwOnError: true })).data,
   })
+  const { mutate } = check
+  useEffect(() => {
+    mutate()
+  }, [mutate])
   return (
     <Dialog
       open
@@ -339,29 +500,40 @@ function CheckDialog({ memoId, onClose }: { memoId: string; onClose: () => void 
         </Button>
       }
     >
-      <div className="flex flex-col gap-3 text-sm" aria-live="polite">
-        {check.data === undefined ? (
-          <Button
-            onClick={() => {
-              check.mutate()
-            }}
-            disabled={check.isPending}
-          >
-            {intl.formatMessage(m.check)}
-          </Button>
-        ) : check.data.ok ? (
-          <p>{intl.formatMessage(m.checkOk)}</p>
-        ) : (
-          <div>
-            <p>{intl.formatMessage(m.checkProblems)}</p>
-            <ul className="list-disc ps-5">
-              {check.data.problems.map((p) => (
-                <li key={`${p.approvalId}-${p.code}`}>{p.detail}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
+      {check.isError ? (
+        <SectionError
+          title={intl.formatMessage(sm.checkFailed)}
+          description={intl.formatMessage(sm.checkFailedRest)}
+          correlationId={isProblem(check.error) ? check.error.correlationId : undefined}
+          onRetry={() => {
+            check.mutate()
+          }}
+        />
+      ) : check.data === undefined ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          {intl.formatMessage(sm.checking)}
+        </p>
+      ) : check.data.ok ? (
+        <p
+          role="status"
+          className="flex items-start gap-2 rounded-md border border-status-ok-border bg-status-ok-bg px-3 py-2.5 text-sm text-status-ok-fg"
+        >
+          <Check className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          {intl.formatMessage(m.checkOk)}
+        </p>
+      ) : (
+        <div
+          role="alert"
+          className="rounded-md border border-status-danger-border bg-status-danger-bg px-3 py-2.5 text-sm text-status-danger-fg"
+        >
+          <strong className="font-semibold">{intl.formatMessage(m.checkProblems)}</strong>
+          <ul className="list-disc ps-5">
+            {check.data.problems.map((p) => (
+              <li key={`${p.approvalId}-${p.code}`}>{p.detail}</li>
+            ))}
+          </ul>
+        </div>
+      )}
     </Dialog>
   )
 }

@@ -19,7 +19,7 @@ Watching (GET /api/v1/inbox/watching)
 8. Status — add the memo's status to WatchingItem, so the list can show In review / Approved / Closed without opening each memo.
 
 Any request (all of /api/v1)
-9. Session ended — when a session has ended (timed out, signed out elsewhere, or ended from My security), answer 401 with a problem reason that says so, e.g. SESSION_ENDED, so the app shows “You were signed out” instead of “Something went wrong”.
+9. Session ended — when a session has ended (timed out, signed out elsewhere, or ended from My security), answer 401 with a problem reason that says so, e.g. SESSION_ENDED, so the app shows “You were signed out” instead of “Something went wrong”. Built in redesign E03 T6: `urn:memo:problem:session-ended`, reason SESSION_ENDED.
 
 Last seen (memo view, inbox, watching)
 10. Last seen — record when a person opens a memo (per person, per memo). The memo view returns lastSeenAt and what changed since: resubmission and its remark, document versions, attachments added, notes added, and the person's own last action (e.g. their return remark).
@@ -49,7 +49,8 @@ For a later version (improvements designed on the canvas, not needed for this ve
 • Row "⋯" menu: Claim, Release, Watch for that one task (existing endpoints).
 • Show more loads the next batch by cursor; 50 per batch on desktop, 25 on phones.
 • Forms validate in the app (TanStack Form), never with browser HTML validation: noValidate on every form, our own messages under the field, focus to the first error, submit stays enabled.
-• New states the app does not handle yet: Page not found (unknown address), No access to this page (a page the person’s roles do not allow; today the API answers 403), Connection lost (offline bar) and Signed out (session ended mid-task). See the Page states row.
+• Page states (in the app since redesign E03): Page not found (unknown address), No access to this page (a page the person’s roles do not allow; its data is not requested), Connection lost (offline bar) and Signed out (session ended mid-task, NOTES 9). See the Page states row.
+• The bell, on every board (D2; the Inbox boards draw it as a dropdown, most others as a link, and Rules §5 decides): a dot while anything is unread. On desktop it opens a dropdown of the five latest notifications with Mark all as read, See all notifications and Notification settings; on phones it opens the Notifications page.
 • Next task: “Open my next task after this” sits in every decision dialog, on by default and remembered per person. It follows My tasks in its current sort and filters, and skips restricted and blocked tasks. After the last one: “That was your last task: My tasks is clear.” and back to Inbox.
 • Opened from My tasks, the memo header shows “1 of 7 in My tasks” with previous and next (J and K).
 • Since you last looked: shown on a memo you have opened before when something changed. It starts with what you asked for last time, then resubmission, document versions (with Compare), attachments and new notes. Notes added since your last visit carry a “New” tag on the note sheet.

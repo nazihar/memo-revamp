@@ -184,8 +184,8 @@ function SidebarMenuItem({ className, ...props }: ComponentProps<'li'>) {
 }
 
 const menuButtonClasses = cn(
-  'flex h-8 w-full min-w-0 items-center gap-2 overflow-hidden rounded-md px-2 text-start text-sm text-sidebar-foreground outline-none transition-[width,padding] touch:min-h-11',
-  'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring',
+  'flex h-8 w-full min-w-0 items-center gap-2 overflow-hidden rounded-md px-2 text-start text-sm text-sidebar-foreground transition-[width,padding] touch:min-h-11',
+  'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-offset-[-2px]',
   'data-active:bg-active data-active:font-medium',
   'group-data-[collapsible=icon]/sidebar:justify-center group-data-[collapsible=icon]/sidebar:px-0',
   '[&>svg]:size-4 [&>svg]:shrink-0',

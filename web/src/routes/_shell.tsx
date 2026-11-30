@@ -1,11 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Outlet, useRouterState } from '@tanstack/react-router'
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useContext } from 'react'
 import { listMyForumsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { AppShell } from '@/components/shell/AppShell'
 import { LocaleMenu } from '@/components/shell/LocaleMenu'
 import { OfflineBar } from '@/components/shell/OfflineBar'
 import { SignedOutDialog } from '@/components/shell/SignedOutDialog'
+import { PageAccessGate } from '@/components/shell/PageAccessGate'
+import { ShellPage } from '@/components/shell/shell-page'
 import { ThemeMenu } from '@/components/shell/ThemeMenu'
 import { BrandingApplier } from '@/features/admin/BrandingApplier'
 import { AccountMenu } from '@/features/auth/AccountMenu'
@@ -29,6 +31,8 @@ export const Route = createFileRoute('/_shell')({
 })
 
 function ShellLayout() {
+  // The root's not-found page brings its own (redesign E03 T5); every route's page passes the no-access guard.
+  const page = useContext(ShellPage)
   const session = useSession()
   const signedIn = session.data?.state === 'AUTHENTICATED'
   const access = useMyAccess(signedIn)
@@ -65,7 +69,11 @@ function ShellLayout() {
       <BrandingApplier />
       <SignedOutDialog />
       <CatalogueGate parts={partsForPath(pathname)}>
-        <Outlet />
+        {page ?? (
+          <PageAccessGate>
+            <Outlet />
+          </PageAccessGate>
+        )}
       </CatalogueGate>
     </AppShell>
   )

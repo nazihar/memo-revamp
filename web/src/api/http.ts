@@ -1,4 +1,5 @@
 import { reportNetworkFailure } from './connection'
+import { withCorrelationId } from './correlation'
 import { client } from './generated/client.gen'
 
 /**
@@ -33,6 +34,8 @@ export interface Problem {
   errors?: { field: string; code?: string; message: string }[]
   stepUpWindowSeconds?: number
   reason?: string
+  /** The request's correlation id from `X-Request-Id` (`api/correlation.ts`), the reference shown for support. */
+  correlationId?: string
 }
 
 export function isProblem(value: unknown): value is Problem {
@@ -114,4 +117,5 @@ export function configureHttp(): void {
   if (configured) return
   configured = true
   client.setConfig({ credentials: 'same-origin', fetch: csrfFetch })
+  client.interceptors.error.use(withCorrelationId)
 }

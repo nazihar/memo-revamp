@@ -37,11 +37,11 @@ import { patternsEnabled } from './features'
 export type NavGroup = 'work' | 'administration' | 'developer'
 
 /**
- * Who sees a menu entry: everyone, any signed-in user, holders of a permission (ADR-0027), or people with a committee
- * seat in office and holders of a permission (`seatOrAnyOf`). The server decides.
+ * Who sees a menu entry: everyone, any signed-in user, people who oversee a unit (`unitScope`), holders of a permission
+ * (ADR-0027), or people with a committee seat in office and holders of a permission (`seatOrAnyOf`). The server decides.
  */
 export type Audience =
-  'everyone' | 'signedIn' | { permission: string } | { anyOf: string[] } | { seatOrAnyOf: string[] }
+  'everyone' | 'signedIn' | 'unitScope' | { permission: string } | { anyOf: string[] } | { seatOrAnyOf: string[] }
 
 export interface NavItem {
   id: string
@@ -50,6 +50,12 @@ export interface NavItem {
   icon: LucideIcon
   group: NavGroup
   audience: Audience
+  /**
+   * Who gets it as a menu entry when that is narrower than [audience], who may open it (the overview and the no-access
+   * check read [audience]). Memo numbering: auditors read the register from the overview, and their menu stays Overview
+   * and Audit (E03 design §4).
+   */
+  menuAudience?: Audience
   /** Screens join the menu as their epic ships (E01 design §2). */
   enabled: boolean
 }
@@ -61,6 +67,11 @@ export interface Viewer {
   permissions: string[]
   /** A secretary, chair, vice-chair or member seat in office on a committee (`GET /me/forums`). */
   committeeSeat?: boolean
+  /**
+   * Oversees a unit: a team view (`GET /inbox/team`, heads and `inbox.team.read`) or `memo.dashboard.read` anywhere
+   * (E03 design §4, NOTES "Home and Dashboard"). It decides the Dashboard entry; the address works for anyone.
+   */
+  unitScope?: boolean
 }
 
 export const ANONYMOUS: Viewer = { signedIn: false, permissions: [] }
@@ -140,7 +151,7 @@ export const navigation: NavItem[] = [
     label: messages.dashboard,
     icon: ChartColumn,
     group: 'work',
-    audience: 'signedIn',
+    audience: 'unitScope',
     enabled: true,
   },
   {
@@ -352,6 +363,7 @@ export const navigation: NavItem[] = [
     icon: Hash,
     group: 'administration',
     audience: { anyOf: ['memo.types.manage', 'memo.types.approve', 'audit.read'] },
+    menuAudience: { anyOf: ['memo.types.manage', 'memo.types.approve'] },
     enabled: true,
   },
   {
@@ -387,6 +399,7 @@ export const navigation: NavItem[] = [
 export function visibleTo(viewer: Viewer, audience: Audience): boolean {
   if (audience === 'everyone') return true
   if (audience === 'signedIn') return viewer.signedIn
+  if (audience === 'unitScope') return viewer.signedIn && viewer.unitScope === true
   if ('seatOrAnyOf' in audience) {
     return (
       viewer.signedIn &&
@@ -404,31 +417,91 @@ export function adminItems(viewer: Viewer): NavItem[] {
   )
 }
 
-/** Enabled items the viewer may see, grouped in display order; empty groups are left out. */
+/** The sections of Administration in the menu (E03 design §4, the Admin boards' sidebar). */
+export type AdminSection =
+  'overview' | 'people' | 'memos' | 'committeeTypes' | 'workflows' | 'openTasks' | 'settings' | 'records'
+
+/**
+ * Administration's sections in menu order, each with its pages (entry ids) in order. The menu shows one entry per
+ * section: its first page the viewer may see, current on every page of the section. The overview (`adminItems`) still
+ * lists every page in `navigation`'s order.
+ */
+export const adminSections: readonly { id: AdminSection; pages: readonly string[] }[] = [
+  { id: 'overview', pages: ['admin'] },
+  { id: 'people', pages: ['users', 'roles', 'classifications'] },
+  { id: 'memos', pages: ['memoTypes', 'memoNumbering', 'distributionLists'] },
+  { id: 'committeeTypes', pages: ['forumTypes'] },
+  { id: 'workflows', pages: ['workflows', 'doa', 'queues', 'substitutions', 'calendar'] },
+  { id: 'openTasks', pages: ['workflowTasks'] },
+  { id: 'settings', pages: ['security', 'email', 'branding', 'language'] },
+  { id: 'records', pages: ['audit', 'imports'] },
+]
+
+/** The section an administration page belongs to, if any. */
+export function sectionOf(id: string): AdminSection | undefined {
+  return adminSections.find((s) => s.pages.includes(id))?.id
+}
+
+/** One entry per section, its first page in [visible]; pages in no section keep their own entry, after them. */
+function sectionEntries(visible: NavItem[]): NavItem[] {
+  const byId = new Map(visible.map((i) => [i.id, i]))
+  const entries = adminSections.flatMap((s) => {
+    const first = s.pages.map((id) => byId.get(id)).find((i) => i !== undefined)
+    return first ? [first] : []
+  })
+  return [...entries, ...visible.filter((i) => sectionOf(i.id) === undefined)]
+}
+
+/**
+ * The menu for [viewer]: enabled items it may see, grouped in display order, Administration as one entry per section;
+ * empty groups are left out.
+ */
 export function navigationGroups(
   viewer: Viewer = ANONYMOUS,
   items: NavItem[] = navigation,
 ): { group: NavGroup; items: NavItem[] }[] {
   const order: NavGroup[] = ['work', 'administration', 'developer']
   return order
-    .map((group) => ({
-      group,
-      items: items.filter((i) => i.enabled && i.group === group && visibleTo(viewer, i.audience)),
-    }))
+    .map((group) => {
+      const visible = items.filter(
+        (i) => i.enabled && i.group === group && visibleTo(viewer, i.menuAudience ?? i.audience),
+      )
+      return { group, items: group === 'administration' ? sectionEntries(visible) : visible }
+    })
     .filter((g) => g.items.length > 0)
 }
 
+const itemsById = new Map(navigation.map((i) => [i.id, i]))
+
+/** The addresses [item] stands for: its own, then its section's other pages (whether the viewer may see them or not). */
+function addressesOf(item: NavItem): { to: string; own: boolean }[] {
+  const section = adminSections.find((s) => s.pages.includes(item.id))
+  const others = (section?.pages ?? [])
+    .filter((id) => id !== item.id)
+    .flatMap((id) => {
+      const page = itemsById.get(id)
+      return page ? [{ to: page.to, own: false }] : []
+    })
+  return [{ to: item.to, own: true }, ...others]
+}
+
 /**
- * The entry of the page at [pathname] among [items]: the one whose address is the longest prefix of it, so a memo type's
- * editor marks Memo types and the overview (`/admin`) is current only on itself and pages under it no entry claims.
- * Home (`/`) is current only on itself.
+ * The entry of the page at [pathname] among [items]: the one with an address that is the longest prefix of it, counting
+ * a section's pages for its entry (so the Users entry is current on Roles), and the entry's own address first on a tie
+ * (so a memo type's editor marks Memo types when every page is listed). The overview (`/admin`) is current only on
+ * itself and on pages under it that no entry claims; Home (`/`) only on itself.
  */
 export function currentEntry(items: NavItem[], pathname: string): NavItem | undefined {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
-  let best: NavItem | undefined
+  let best: { item: NavItem; length: number; own: boolean } | undefined
   for (const item of items) {
-    const matches = item.to === '/' ? path === '/' : path === item.to || path.startsWith(item.to + '/')
-    if (matches && (!best || item.to.length > best.to.length)) best = item
+    for (const { to, own } of addressesOf(item)) {
+      const matches = to === '/' ? path === '/' : path === to || path.startsWith(to + '/')
+      if (!matches) continue
+      if (!best || to.length > best.length || (to.length === best.length && own && !best.own)) {
+        best = { item, length: to.length, own }
+      }
+    }
   }
-  return best
+  return best?.item
 }

@@ -36,8 +36,7 @@ export function DetailPage({ forumId, search }: { forumId: string; search: Perio
         description={intl.formatMessage(am.overviewLead)}
         actions={
           <Link to="/analytics/committees" search={period} className={LINK}>
-            {intl.formatMessage(amt.toOverview, terms)}
-            <Arrow />
+            {intl.formatMessage(amt.backToOverview, terms)}
           </Link>
         }
       />

@@ -33,6 +33,7 @@ export type CataloguePart =
   | 'registerLinks'
   | 'imports'
   | 'legacy'
+  | 'memoPage'
   | 'actions'
   | 'actionLinks'
   | 'decisions'

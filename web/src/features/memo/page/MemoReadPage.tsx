@@ -1,0 +1,284 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { useState, type ReactNode } from 'react'
+import { useIntl } from 'react-intl'
+import { getMemoHistoryQueryKey } from '@/api/generated/@tanstack/react-query.gen'
+import { claimTask, releaseTask } from '@/api/generated/sdk.gen'
+import type { MemoView } from '@/api/generated/types.gen'
+import type { Problem } from '@/api/http'
+import { Button } from '@/components/ui/button'
+import { useToast } from '@/components/ui/toast-context'
+import { MemoOrigins } from '@/features/actions/ActionLinks'
+import { newIdempotencyKey } from '@/lib/idempotency'
+import { usePhone } from '@/lib/use-media-query'
+import type { DecisionKind } from '../decide/decision-kinds'
+import { DoaPreviewDialog } from '../DoaPreviewDialog'
+import { FinalRecord } from '../FinalRecord'
+import { MemoAccess } from '../MemoAccess'
+import { MemoAttachments } from '../MemoAttachments'
+import { MemoCoauthors } from '../MemoCoauthors'
+import { MemoCommittees } from '../MemoCommittees'
+import { MemoDetails } from '../MemoDetails'
+import { MemoInterests } from '../MemoInterests'
+import { MemoLinks } from '../MemoLinks'
+import { mm } from '../memo-messages'
+import { NoteSheet } from '../notes/NoteSheet'
+import { DocumentPart } from './DocumentPart'
+import { MemoAside, RouteCard, Section, StateCard } from './MemoAside'
+import { MemoHeader } from './MemoHeader'
+import { tabOf, type MemoTab, type PageModel } from './memo-page-state'
+import type { MemoSearch } from './memo-search'
+import { MemoTabs } from './MemoTabs'
+import { pm } from './page-messages'
+
+/** What the page's parts do through the page: the memo's refresh, refusals, and the dialogs `MemoPage` owns. */
+export interface MemoPageApi {
+  /** The memo the server answered with; what it touched is read again. */
+  replace: (next: MemoView) => void
+  /** Reads the memo again (after an upload). */
+  refetch: () => void
+  /** A refused change, in words. */
+  onProblem: (problem: Problem | undefined) => void
+  /** Opens a decision's dialog (`decide/DecisionDialog`). */
+  openDialog: (kind: DecisionKind) => void
+  /** Opens Edit details. */
+  editDetails: () => void
+  /** The signed-in person's id. */
+  me: string | undefined
+}
+
+/**
+ * The memo page for every status after submission (redesign E05 design §4): the header, the outcome bar, the five tabs
+ * and the right column. Each later task fills **one slot** below, marked with its task:
+ * - the header's queue (T13) and page actions;
+ * - the outcome bar (T12);
+ * - the Overview's parts: since you last looked (T14), the lead cards, final record, document, details and latest
+ *   note (T12);
+ * - the tabs: note sheet (T16), attachments, linked memos and history (T17), and the tab labels with counts (T17);
+ * - the right column: the state's card and Approvers (T11), committees (T11), people with access, co-authors and
+ *   interests (T15);
+ * - the phone decision bar (T11).
+ *
+ * Until then each slot holds the part the page had before E05, as it was.
+ */
+export function MemoReadPage({
+  view,
+  model,
+  search,
+  api,
+}: {
+  view: MemoView
+  model: PageModel
+  search: MemoSearch
+  api: MemoPageApi
+}) {
+  const intl = useIntl()
+  const toast = useToast()
+  const phone = usePhone()
+  const navigate = useNavigate({ from: '/memos/$memoId' })
+  const queryClient = useQueryClient()
+  const [claiming, setClaiming] = useState(false)
+  const [previewing, setPreviewing] = useState(false)
+  const allowed = new Set(view.allowedActions)
+  const tab = tabOf(model, search.tab)
+
+  /** Claim or release a shared task (design E04 §4.2): no remark, so no dialog. */
+  const claim = async (release: boolean) => {
+    const taskId = view.myTask?.id
+    if (!taskId) return
+    setClaiming(true)
+    try {
+      const options = {
+        path: { taskId },
+        headers: { 'Idempotency-Key': newIdempotencyKey() },
+        throwOnError: true as const,
+      }
+      const next = release ? await releaseTask(options) : await claimTask(options)
+      toast.show(intl.formatMessage(mm.done), 'success')
+      api.replace(next.data)
+    } catch (problem) {
+      api.onProblem(problem as Problem | undefined)
+    } finally {
+      setClaiming(false)
+    }
+  }
+  const selectTab = (next: MemoTab) => {
+    void navigate({
+      search: (prev) => ({ ...prev, tab: next === 'overview' ? undefined : next }),
+      replace: true,
+      resetScroll: false,
+    })
+  }
+
+  // ── Slots ───────────────────────────────────────────────────────────────────────────────────────────────────────
+  // Header: the queue position (T13).
+  const queue: ReactNode = null
+  // Under the header: the outcome bar (T12, `overview/OutcomeBar`).
+  const outcome: ReactNode = null
+  // Overview: since you last looked (T14, `since/SinceCard`).
+  const since: ReactNode = null
+  // Overview: the lead cards of `model.lead` (T12, `overview/LeadCard`).
+  const lead: ReactNode = null
+  // Overview: the final record of approved and closed memos (T12 restyles `FinalRecord`).
+  const finalRecord: ReactNode =
+    view.rendition !== 'NONE' ? <FinalRecord memo={view} onProblem={api.onProblem} /> : null
+  // Overview: the document (T12, `overview/DocumentCard`).
+  const document: ReactNode = (
+    <DocumentPart view={view} onReplace={api.replace} onUploaded={api.refetch} onProblem={api.onProblem} />
+  )
+  // Overview: the details (T12).
+  const details: ReactNode = <MemoDetails memo={view} />
+  // Overview: the latest note (T12, `overview/LatestNote`).
+  const latestNote: ReactNode = null
+  // Tab: the note sheet (T16; T14 passes `newSince`).
+  const notes: ReactNode = (
+    <NoteSheet
+      memoId={view.id}
+      onChanged={() =>
+        void queryClient.invalidateQueries({ queryKey: getMemoHistoryQueryKey({ path: { id: view.id } }) })
+      }
+    />
+  )
+  // Tab: attachments (T17).
+  const attachments: ReactNode = <MemoAttachments memo={view} onProblem={api.onProblem} />
+  // Tab: linked memos (T17).
+  const links: ReactNode = (
+    <MemoLinks
+      memo={view}
+      onChanged={api.replace}
+      onProblem={api.onProblem}
+      onDone={(message) => {
+        toast.show(message, 'success')
+      }}
+    />
+  )
+  // Tab: history (T17, `MemoHistory`).
+  const history: ReactNode = <HistoryOnNotes />
+  // Tabs: the labels with their counts (T17).
+  const tabLabels: Partial<Record<MemoTab, ReactNode>> = {}
+  // Right column: the state's card (T11, `aside/DecisionCard`, `WaitingCard`, `BackWithYouCard`, …).
+  const stateCard: ReactNode = <StateCard view={view} onAction={api.openDialog} />
+  // Right column: Approvers (T11, `aside/RouteProgress`).
+  const approvers: ReactNode = (
+    <RouteCard
+      view={view}
+      onSaved={(saved) => {
+        toast.show(intl.formatMessage(mm.routeSaved), 'success')
+        api.replace(saved)
+      }}
+      onProblem={api.onProblem}
+      onPreview={() => {
+        setPreviewing(true)
+      }}
+    />
+  )
+  // Right column: committees (T11 restyles `MemoCommittees`).
+  const committees: ReactNode = <MemoCommittees memoId={view.id} />
+  // Right column: people with access (T15, `aside/PeopleWithAccess`).
+  const access: ReactNode = <MemoAccess memo={view} onProblem={api.onProblem} />
+  // Right column: co-authors (T15).
+  const coauthors: ReactNode = (
+    <MemoCoauthors memo={view} me={api.me} onChanged={api.replace} onProblem={api.onProblem} />
+  )
+  // Right column: declared interests (T15).
+  const interests: ReactNode =
+    allowed.has('EDIT') || view.interests.length > 0 ? (
+      <Section title={intl.formatMessage(mm.interests)} lead={intl.formatMessage(mm.interestsLead)}>
+        <MemoInterests memo={view} editable={allowed.has('EDIT')} onChanged={api.replace} onProblem={api.onProblem} />
+      </Section>
+    ) : null
+  // Phones: the decision bar (T11, `aside/DecisionBar`).
+  const phoneBar: ReactNode = null
+  // ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  const main = (
+    <div className="flex min-w-0 flex-col gap-6">
+      <MemoTabs
+        model={model}
+        tab={tab}
+        onTab={selectTab}
+        labels={tabLabels}
+        panels={{
+          overview: (
+            <>
+              {since}
+              {lead}
+              {finalRecord}
+              {document}
+              {details}
+              {latestNote}
+            </>
+          ),
+          notes,
+          attachments,
+          links,
+          history,
+        }}
+      />
+    </div>
+  )
+  const rest = (
+    <>
+      {approvers}
+      {committees}
+      {access}
+      {coauthors}
+      {interests}
+    </>
+  )
+
+  return (
+    <section aria-labelledby="memo-title" className="pb-24 md:pb-0">
+      <MemoHeader
+        view={view}
+        from={search.from}
+        queue={queue}
+        actions={{
+          onEdit: api.editDetails,
+          onClose: () => {
+            api.openDialog('close')
+          },
+          onClaim: (release) => void claim(release),
+          busy: claiming,
+        }}
+      />
+      {outcome}
+      <MemoOrigins labels={view.followsUp} />
+      {/* From 1024 px the right column sits beside the tabs; narrower it drops below them, and on phones the state's
+          card comes first (§4.4, §4.5). */}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,23.75rem)]">
+        {phone ? stateCard : null}
+        {main}
+        <MemoAside>
+          {phone ? null : stateCard}
+          {rest}
+        </MemoAside>
+      </div>
+      {phoneBar}
+      {previewing ? (
+        <DoaPreviewDialog
+          memoId={view.id}
+          onClose={() => {
+            setPreviewing(false)
+          }}
+        />
+      ) : null}
+    </section>
+  )
+}
+
+/** The History tab until T17's `MemoHistory`: the note sheet has every decision and note, by round. */
+function HistoryOnNotes() {
+  const intl = useIntl()
+  return (
+    <div className="flex flex-col items-start gap-3 rounded-md border p-4">
+      <p className="text-sm text-muted-foreground">{intl.formatMessage(pm.historyOnNotes)}</p>
+      <Button
+        variant="outline"
+        render={<Link from="/memos/$memoId" to="." search={(prev) => ({ ...prev, tab: 'notes' })} replace />}
+      >
+        {intl.formatMessage(pm.openNotes)}
+      </Button>
+    </div>
+  )
+}

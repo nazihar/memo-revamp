@@ -22310,32 +22310,6 @@
       "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "follow.follow": [
-    {
-      "type": 0,
-      "value": "FollowSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "follow.following": [
-    {
-      "type": 0,
-      "value": "Following · you get updates on this memoSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "follow.followingBecause": [
-    {
-      "type": 0,
-      "value": "Following · you get updates on this memo ("
-    },
-    {
-      "type": 1,
-      "value": "reason"
-    },
-    {
-      "type": 0,
-      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "follow.reason.acted": [
     {
       "type": 0,
@@ -22358,12 +22332,6 @@
     {
       "type": 0,
       "value": "you were mentionedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "follow.unfollow": [
-    {
-      "type": 0,
-      "value": "UnfollowSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "form.between": [
@@ -46089,6 +46057,413 @@
     {
       "type": 0,
       "value": "VoidSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.aside": [
+    {
+      "type": 0,
+      "value": "Status and peopleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.back.committee": [
+    {
+      "type": 0,
+      "value": "Back to "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.back.committees": [
+    {
+      "type": 0,
+      "value": "Back to "
+    },
+    {
+      "type": 1,
+      "value": "Forums"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.back.home": [
+    {
+      "type": 0,
+      "value": "Back to HomeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.back.inbox": [
+    {
+      "type": 0,
+      "value": "Back to InboxSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.back.memo": [
+    {
+      "type": 0,
+      "value": "Back to the memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.back.notifications": [
+    {
+      "type": 0,
+      "value": "Back to NotificationsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.back.search": [
+    {
+      "type": 0,
+      "value": "Back to SearchSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.claim": [
+    {
+      "type": 0,
+      "value": "ClaimSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.claim.hint": [
+    {
+      "type": 0,
+      "value": "Others can act on this tooSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.closeMemo": [
+    {
+      "type": 0,
+      "value": "Close memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.answer.required": [
+    {
+      "type": 0,
+      "value": "Write your answer.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.asked": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " asked · "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.askedOpinions": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " asked for opinions · "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.closingRemark.optional": [
+    {
+      "type": 0,
+      "value": "Closing remark (optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.conflict": [
+    {
+      "type": 0,
+      "value": "This memo changed meanwhile. It has been reloaded; check it and try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.coveringNote.optional": [
+    {
+      "type": 0,
+      "value": "Covering note (optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.discard.keep": [
+    {
+      "type": 0,
+      "value": "Keep itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.opinion.required": [
+    {
+      "type": 0,
+      "value": "Write your opinion.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.placeholder.answer": [
+    {
+      "type": 0,
+      "value": "Your answer…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.placeholder.ask": [
+    {
+      "type": 0,
+      "value": "Your question…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.placeholder.delegate": [
+    {
+      "type": 0,
+      "value": "Anything they should know…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.placeholder.forward": [
+    {
+      "type": 0,
+      "value": "Why you are handing it on…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.placeholder.opinion": [
+    {
+      "type": 0,
+      "value": "Your opinion…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.placeholder.recuse": [
+    {
+      "type": 0,
+      "value": "Your interest in this memo…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.placeholder.refer": [
+    {
+      "type": 0,
+      "value": "What you want their view on…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.placeholder.sendBack": [
+    {
+      "type": 0,
+      "value": "Why it needs another look…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.reason.optional": [
+    {
+      "type": 0,
+      "value": "Reason (optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.refer.chosen": [
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " chosen.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.remark.count": [
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " / "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.remark.hint": [
+    {
+      "type": 0,
+      "value": "Goes on the note sheet with your name and position.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.remark.tooLong": [
+    {
+      "type": 0,
+      "value": "At most "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.stepUpCancelled": [
+    {
+      "type": 0,
+      "value": "You did not confirm it is you, so nothing was sent.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.editDetails": [
+    {
+      "type": 0,
+      "value": "Edit detailsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.history.onNotes": [
+    {
+      "type": 0,
+      "value": "Every decision and note, round by round, is on the note sheet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.history.openNotes": [
+    {
+      "type": 0,
+      "value": "Open note sheetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.moreOptions": [
+    {
+      "type": 0,
+      "value": "More options for "
+    },
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.parts": [
+    {
+      "type": 0,
+      "value": "More about this memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.reclassify": [
+    {
+      "type": 0,
+      "value": "Raise classificationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.release": [
+    {
+      "type": 0,
+      "value": "ReleaseSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.release.hint": [
+    {
+      "type": 0,
+      "value": "Let others take itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.round": [
+    {
+      "type": 0,
+      "value": "Round "
+    },
+    {
+      "type": 1,
+      "value": "round"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.tab.attachments": [
+    {
+      "type": 0,
+      "value": "AttachmentsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.tab.history": [
+    {
+      "type": 0,
+      "value": "HistorySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.tab.links": [
+    {
+      "type": 0,
+      "value": "Linked memosSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.tab.notes": [
+    {
+      "type": 0,
+      "value": "Note sheetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.tab.overview": [
+    {
+      "type": 0,
+      "value": "OverviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.tabs": [
+    {
+      "type": 0,
+      "value": "Parts of the memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.watch": [
+    {
+      "type": 0,
+      "value": "WatchSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.watching": [
+    {
+      "type": 0,
+      "value": "WatchingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.watching.because": [
+    {
+      "type": 0,
+      "value": "You get its updates: "
+    },
+    {
+      "type": 1,
+      "value": "reason"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.active": [

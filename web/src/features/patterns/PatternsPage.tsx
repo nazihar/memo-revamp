@@ -6,7 +6,7 @@ import { defineMessages, useIntl, type IntlShape } from 'react-intl'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { FormGrid, FormPage, UnsavedBanner } from '@/components/page/FormPage'
 import { PageHeader } from '@/components/page/PageHeader'
-import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
+import { EmptyState } from '@/components/page/States'
 import { TreePanel, type TreeNode } from '@/components/page/TreePanel'
 import { Badge, type Tone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -22,6 +22,7 @@ import { useToast } from '@/components/ui/toast-context'
 const PrimitivesSection = lazy(() => import('./PrimitivesSection').then((x) => ({ default: x.PrimitivesSection })))
 const KitSection = lazy(() => import('./KitSection').then((x) => ({ default: x.KitSection })))
 const ChoosingSection = lazy(() => import('./ChoosingSection').then((x) => ({ default: x.ChoosingSection })))
+const PageStatesSection = lazy(() => import('./PageStatesSection').then((x) => ({ default: x.PageStatesSection })))
 const OverlaysSection = lazy(() => import('./OverlaysSection').then((x) => ({ default: x.OverlaysSection })))
 
 const m = defineMessages({
@@ -35,7 +36,6 @@ const m = defineMessages({
   form: { id: 'patterns.form', defaultMessage: 'Form page' },
   tree: { id: 'patterns.tree', defaultMessage: 'Tree' },
   dialogs: { id: 'patterns.dialogs', defaultMessage: 'Dialogs' },
-  states: { id: 'patterns.states', defaultMessage: 'States' },
   users: { id: 'patterns.users', defaultMessage: 'Users' },
   invite: { id: 'patterns.invite', defaultMessage: 'Invite user' },
   export: { id: 'patterns.export', defaultMessage: 'Export' },
@@ -78,7 +78,6 @@ const m = defineMessages({
   },
   deactivate: { id: 'patterns.deactivate', defaultMessage: 'Deactivate' },
   emptyTitle: { id: 'patterns.empty.title', defaultMessage: 'No users match these filters' },
-  errorTitle: { id: 'patterns.error.title', defaultMessage: 'The list could not be loaded' },
 })
 
 // Messages with placeholders are typed (react-intl 12).
@@ -450,32 +449,6 @@ function DialogSection() {
   )
 }
 
-function StatesSection() {
-  const intl = useIntl()
-  return (
-    <section aria-labelledby="patterns-states" className="flex flex-col gap-3">
-      <h2 id="patterns-states" className="text-lg font-semibold">
-        {intl.formatMessage(m.states)}
-      </h2>
-      <div className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-lg border bg-card">
-          <EmptyState title={intl.formatMessage(m.emptyTitle)} />
-        </div>
-        <div className="rounded-lg border bg-card">
-          <LoadingState rows={3} />
-        </div>
-        <div className="rounded-lg border bg-card">
-          <ErrorState
-            title={intl.formatMessage(m.errorTitle)}
-            correlationId="5f0c2a2e-8d7b-4a6e-9c1f-2b3d4e5f6a7b"
-            onRetry={() => undefined}
-          />
-        </div>
-      </div>
-    </section>
-  )
-}
-
 /** Patterns gallery (E01 design §5): target of component-level e2e, axe and visual tests until feature screens exist. */
 export function PatternsPage() {
   const intl = useIntl()
@@ -491,7 +464,9 @@ export function PatternsPage() {
       <FormSection />
       <TreeSection />
       <DialogSection />
-      <StatesSection />
+      <Suspense fallback={null}>
+        <PageStatesSection />
+      </Suspense>
       {/* After the others, so the visual spec's section indexes (0, 2, 4) still address the same sections. */}
       <Suspense fallback={null}>
         <PrimitivesSection />

@@ -27,7 +27,7 @@ import {
 import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
 import { ErrorState } from './States'
-import type { DataTableColumn, DataTableFeatures, PhoneRole } from './data-table-features'
+import type { DataTableColumn, DataTableFeatures, PhoneRole, RowState } from './data-table-features'
 import { dataTableFeatures } from './data-table-features'
 import type { ShowMoreState } from './use-show-more'
 
@@ -41,6 +41,9 @@ const messages = defineMessages<{
   shown: { count: number }
   moreShown: { count: number }
   moreFailed: NoMessageValues
+  select: NoMessageValues
+  done: NoMessageValues
+  selectedOf: { count: number; total: number }
 }>({
   selectAll: { id: 'table.selectAll', defaultMessage: 'Select all rows' },
   selectRow: { id: 'table.selectRow', defaultMessage: 'Select row {label}' },
@@ -51,9 +54,13 @@ const messages = defineMessages<{
   shown: { id: 'table.shown', defaultMessage: '{count, plural, one {# shown} other {# shown}}' },
   moreShown: { id: 'table.moreShown', defaultMessage: '{count, plural, one {# more shown} other {# more shown}}' },
   moreFailed: { id: 'table.moreFailed', defaultMessage: 'The next rows could not be loaded.' },
+  // The list kit's words (redesign E04 T4) load with the pages that use it (the `listKit` catalogue part).
+  select: { id: 'listKit.select', defaultMessage: 'Select' },
+  done: { id: 'listKit.done', defaultMessage: 'Done' },
+  selectedOf: { id: 'listKit.selectedOf', defaultMessage: '{count, number} of {total, number} selected' },
 })
 
-export type { DataTableColumn, PhoneRole } from './data-table-features'
+export type { DataTableColumn, PhoneRole, RowState } from './data-table-features'
 export type { ShowMoreState } from './use-show-more'
 
 export interface DataTableProps<T extends RowData> {
@@ -63,6 +70,16 @@ export interface DataTableProps<T extends RowData> {
   getRowId: (row: T) => string
   /** Label of a row for "Select row …" (screen readers). Selection is off when absent. */
   rowLabel?: (row: T) => string
+  /** A row checkbox's whole name, in place of "Select row {rowLabel}" ("Select M-2026-00042 · Office lease"). */
+  selectRowLabel?: (row: T) => string
+  /** The "select all" box's name, in place of "Select all rows" ("Select all tasks"). It selects the rows shown. */
+  selectAllLabel?: string
+  /**
+   * Select mode on phones (Rules § Lists and tables): the list's header has "Select", which shows the checkboxes and
+   * becomes "Done" (`aria-pressed`); Done hides them again and clears the selection. Desktop keeps the checkboxes
+   * always visible. Without it, phones show the checkboxes always, as desktop does.
+   */
+  selectMode?: boolean
   /** Server-side sorting: the table reports the sort, the caller refetches. */
   sorting?: SortingState
   onSortingChange?: (sorting: SortingState) => void
@@ -72,6 +89,13 @@ export interface DataTableProps<T extends RowData> {
   more?: ShowMoreState
   /** The footer's left side: a count or a note. A list with Show more says "N shown" by default. */
   note?: ReactNode
+  /**
+   * The footer's selection count: while rows are selected, its left side says "{n} of {total} selected" in place of
+   * the note. `total` is the server's count; without one, the rows shown.
+   */
+  footer?: { total?: number | undefined }
+  /** A row's background: `selected` (the checked rows' tint, 4.8:1 under muted text) or `muted`. */
+  rowState?: (row: T) => RowState | undefined
   state?: 'ready' | 'loading' | 'error'
   error?: { title?: string; correlationId?: string; onRetry?: () => void }
   empty?: ReactNode
@@ -106,6 +130,9 @@ function openRow(event: MouseEvent<HTMLElement>) {
 /** A selected row: --active under muted text is 4.3:1 (WCAG 1.4.3 wants 4.5), so the lighter --hover tint. */
 const SELECTED = 'data-[state=selected]:bg-hover/60'
 
+/** The backgrounds of `rowState`: selected as a checked row; muted is --muted at half, 4.9:1 under muted text. */
+const ROW_STATE: Record<RowState, string> = { selected: 'bg-hover/60', muted: 'bg-muted/50' }
+
 /** Rows with something to open show the pointer. */
 const OPENS =
   'has-[[data-row-open]]:cursor-pointer has-[[data-row-title]_a[href]]:cursor-pointer has-[[data-row-title]_button]:cursor-pointer'
@@ -123,8 +150,10 @@ function phoneRoles<T extends RowData>(columns: Column<DataTableFeatures, T>[]) 
  * List template table (E01 design §3, redesign E02 T5) on TanStack Table v9 and the kit's Table parts:
  * - server-side sorting announced with `aria-sort`, optional row selection with an accessible "select all";
  * - Show more for cursor lists (`more`, from `useShowMore`): the next batch is appended, focus moves to its first row
- *   and screen readers hear "N more shown"; the footer has the count or a note on the left (Rules §9);
- * - below 640 px a list of cards, not a table (Rules §6): each column's `phone` role places it;
+ *   and screen readers hear "N more shown"; the footer has the count or a note on the left (Rules §9), or "{n} of
+ *   {total} selected" (`footer`) while rows are selected;
+ * - below 640 px a list of cards, not a table (Rules §6): each column's `phone` role places it; `selectMode` puts the
+ *   checkboxes behind a Select / Done button there (redesign E04 T4);
  * - the whole row opens the item; checkboxes, buttons, links and ⋯ menus keep their own clicks;
  * - skeleton rows at the real height while loading, then the empty or error state.
  * Wide tables scroll inside their own box so the page never scrolls sideways.
@@ -135,12 +164,17 @@ export function DataTable<T extends RowData>({
   rows,
   getRowId,
   rowLabel,
+  selectRowLabel,
+  selectAllLabel,
+  selectMode = false,
   sorting = [],
   onSortingChange,
   selection,
   onSelectionChange,
   more,
   note,
+  footer: count,
+  rowState,
   state = 'ready',
   error,
   empty,
@@ -148,8 +182,13 @@ export function DataTable<T extends RowData>({
   const intl = useIntl()
   const phone = usePhone()
   const [localSelection, setLocalSelection] = useState<RowSelectionState>({})
+  const [selecting, setSelecting] = useState(false)
   const rowSelection = selection ?? localSelection
-  const selectable = rowLabel !== undefined
+  const selectable = rowLabel !== undefined || selectRowLabel !== undefined
+  const setSelection = (next: RowSelectionState) => {
+    if (onSelectionChange) onSelectionChange(next)
+    else setLocalSelection(next)
+  }
   const table = useTable<DataTableFeatures, T>({
     features: dataTableFeatures,
     data: rows,
@@ -160,11 +199,13 @@ export function DataTable<T extends RowData>({
     state: { sorting, rowSelection },
     onSortingChange: (updater) => onSortingChange?.(functionalUpdate(updater, sorting)),
     onRowSelectionChange: (updater) => {
-      const next = functionalUpdate(updater, rowSelection)
-      if (onSelectionChange) onSelectionChange(next)
-      else setLocalSelection(next)
+      setSelection(functionalUpdate(updater, rowSelection))
     },
   })
+  // On a phone in Select mode the checkboxes show only while selecting; everywhere else, always.
+  const phoneSelect = selectable && selectMode && phone
+  const boxes = selectable && (!phoneSelect || selecting)
+  const selectedCount = selectable ? rows.filter((row) => rowSelection[getRowId(row)] === true).length : 0
 
   // Show more: remember where the new rows start, then focus the first of them and say how many came.
   const box = useRef<HTMLDivElement>(null)
@@ -191,9 +232,10 @@ export function DataTable<T extends RowData>({
   const leafColumns = table.getAllLeafColumns()
   const roleOf = phoneRoles(leafColumns)
   const render = (cell: Cell<DataTableFeatures, T>) => flexRender(cell.column.columnDef.cell, cell.getContext())
+  const allLabel = selectAllLabel ?? intl.formatMessage(messages.selectAll)
   const selectAll = (
     <Checkbox
-      aria-label={intl.formatMessage(messages.selectAll)}
+      aria-label={allLabel}
       checked={table.getIsAllRowsSelected()}
       // TanStack Table v9's "some" includes "all".
       indeterminate={table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()}
@@ -202,30 +244,57 @@ export function DataTable<T extends RowData>({
       }}
     />
   )
+  const rowName = (row: T) =>
+    selectRowLabel ? selectRowLabel(row) : intl.formatMessage(messages.selectRow, { label: rowLabel?.(row) ?? '' })
   const selectRow = (row: ReturnType<typeof table.getRowModel>['rows'][number]) =>
-    rowLabel ? (
+    selectable ? (
       <Checkbox
-        aria-label={intl.formatMessage(messages.selectRow, { label: rowLabel(row.original) })}
+        aria-label={rowName(row.original)}
         checked={row.getIsSelected()}
         onCheckedChange={(checked) => {
           row.toggleSelected(checked)
         }}
       />
     ) : null
+  const rowClass = (row: T) => {
+    const look = rowState?.(row)
+    return look ? ROW_STATE[look] : undefined
+  }
   const loading = (
     <div role="status" aria-label={intl.formatMessage(messages.loading)} className="sr-only">
       {intl.formatMessage(messages.loading)}
     </div>
   )
 
+  // Select mode's button: "Select" shows the checkboxes; "Done" hides them and clears the selection.
+  const selectToggle = phoneSelect ? (
+    <Button
+      variant="ghost"
+      size="sm"
+      aria-pressed={selecting}
+      className="ms-auto"
+      onClick={() => {
+        if (selecting) setSelection({})
+        setSelecting(!selecting)
+      }}
+    >
+      {intl.formatMessage(selecting ? messages.done : messages.select)}
+    </Button>
+  ) : null
+
   const cards = (
     <>
       {selectable && state === 'ready' && rows.length > 0 ? (
         // No header row on phones: the "select all" box says what it does beside it.
-        <label className="flex items-center gap-3 border-b px-4 py-2 text-sm text-muted-foreground">
-          {selectAll}
-          {intl.formatMessage(messages.selectAll)}
-        </label>
+        <div className="flex items-center gap-3 border-b px-4 py-2 text-sm text-muted-foreground">
+          {boxes ? (
+            <label className="flex items-center gap-3">
+              {selectAll}
+              {allLabel}
+            </label>
+          ) : null}
+          {selectToggle}
+        </div>
       ) : null}
       {state === 'loading' ? (
         <div aria-hidden="true">
@@ -252,11 +321,12 @@ export function DataTable<T extends RowData>({
                 onClick={openRow}
                 className={cn(
                   'flex items-start gap-3 border-b border-border/70 px-4 py-3 last:border-b-0 hover:bg-hover',
+                  rowClass(row.original),
                   SELECTED,
                   OPENS,
                 )}
               >
-                {selectable ? <div className="pt-0.5">{selectRow(row)}</div> : null}
+                {boxes ? <div className="pt-0.5">{selectRow(row)}</div> : null}
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   {of('title').map((cell) => (
                     <div key={cell.id} data-row-title="" className="line-clamp-2 text-sm font-medium">
@@ -357,7 +427,7 @@ export function DataTable<T extends RowData>({
               data-state={row.getIsSelected() ? 'selected' : undefined}
               tabIndex={-1}
               onClick={openRow}
-              className={cn(SELECTED, OPENS)}
+              className={cn(rowClass(row.original), SELECTED, OPENS)}
             >
               {selectable ? <TableCell>{selectRow(row)}</TableCell> : null}
               {row.getAllCells().map((cell) => {
@@ -376,15 +446,17 @@ export function DataTable<T extends RowData>({
   )
 
   const footer =
-    (more || note !== undefined) && state === 'ready' && rows.length > 0 ? (
+    (more || note !== undefined || (count && selectedCount > 0)) && state === 'ready' && rows.length > 0 ? (
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t px-3 py-2 text-sm text-muted-foreground">
         <div className="min-w-0 flex-1">
           {more?.failed ? (
             <p role="alert" className="text-destructive">
               {intl.formatMessage(messages.moreFailed)}
             </p>
+          ) : count && selectedCount > 0 ? (
+            intl.formatMessage(messages.selectedOf, { count: selectedCount, total: count.total ?? rows.length })
           ) : (
-            (note ?? intl.formatMessage(messages.shown, { count: rows.length }))
+            (note ?? (more ? intl.formatMessage(messages.shown, { count: rows.length }) : null))
           )}
         </div>
         {more && (more.hasMore || more.failed) ? (

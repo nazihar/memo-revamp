@@ -1,10 +1,11 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { AdminUser, AdminUserPage, Me, Session } from '@/api/generated/types.gen'
 import { accessHandler, API_ORIGIN, server, sessionHandler, signedInSession } from '@/test/msw'
-import { expectNoA11yViolations, renderRoute } from '@/test/render'
+import { expectNoA11yViolations, renderRoute, renderWithProviders } from '@/test/render'
+import StepUpDialog from './StepUpDialog'
 
 const mfaRequired: Session = { state: 'MFA_REQUIRED', organisation: 'Bank of Example' }
 
@@ -38,7 +39,9 @@ describe('sign-in', () => {
     await user.type(screen.getByLabelText('Password'), 'violet harbour lantern sixteen')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Welcome, Nadia Karim' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), Nadia$/ }),
+    ).toBeInTheDocument()
     expect(csrfHeaders).toEqual(['test-csrf-token'])
   })
 
@@ -207,4 +210,148 @@ describe('user administration', () => {
     })
     expect(keys[0]).toMatch(/^[0-9a-f-]{36}$/)
   })
+})
+
+describe('step-up states (redesign E05 T9, the StepUp board)', () => {
+  const wrong = () =>
+    HttpResponse.json({ type: 'urn:memo:problem:invalid-code', status: 401, title: 'x' }, { status: 401 })
+  const tooMany = () =>
+    HttpResponse.json({ type: 'urn:memo:problem:rate-limited', status: 429, title: 'x' }, { status: 429 })
+
+  function open(withCode = true) {
+    const onDone = vi.fn()
+    const view = renderWithProviders(<StepUpDialog platform={false} withCode={withCode} onDone={onDone} />)
+    return { onDone, container: view.container }
+  }
+
+  /** The six boxes hold one digit each; the code is what they hold together. */
+  const typed = (dialog: HTMLElement) =>
+    Array.from(dialog.querySelectorAll<HTMLInputElement>('[data-slot="input-otp-slot"]'))
+      .map((box) => box.value)
+      .join('')
+
+  it('locks the code and says "Checking…" while the server checks, then carries on', async () => {
+    const user = userEvent.setup()
+    let answer: (() => void) | undefined
+    const bodies: unknown[] = []
+    server.use(
+      http.post(`${API_ORIGIN}/api/v1/auth/step-up`, async ({ request }) => {
+        bodies.push(await request.json())
+        await new Promise<void>((resolve) => {
+          answer = resolve
+        })
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    const { onDone, container } = open()
+    const dialog = await screen.findByRole('dialog', { name: 'Confirm it is you' })
+    await user.type(await within(dialog).findByLabelText('Code'), '123456')
+    await user.click(within(dialog).getByRole('button', { name: 'Confirm' }))
+
+    const checking = await within(dialog).findByRole('button', { name: 'Checking…' })
+    expect(checking).toBeDisabled()
+    expect(within(dialog).getByLabelText('Code')).toBeDisabled()
+    await expectNoA11yViolations(container)
+    await waitFor(() => {
+      expect(answer).toBeDefined()
+    })
+    answer?.()
+    await waitFor(() => {
+      expect(onDone).toHaveBeenCalledWith(true)
+    })
+    expect(bodies).toEqual([{ code: '123456' }])
+  }, 20_000)
+
+  it('keeps a wrong code in the boxes and says so under them', async () => {
+    const user = userEvent.setup()
+    const bodies: unknown[] = []
+    server.use(
+      http.post(`${API_ORIGIN}/api/v1/auth/step-up`, async ({ request }) => {
+        bodies.push(await request.json())
+        return bodies.length === 1 ? wrong() : new HttpResponse(null, { status: 204 })
+      }),
+    )
+    const { onDone, container } = open()
+    const dialog = await screen.findByRole('dialog', { name: 'Confirm it is you' })
+    await user.type(await within(dialog).findByLabelText('Code'), '481209')
+    await user.click(within(dialog).getByRole('button', { name: 'Confirm' }))
+
+    const code = within(dialog).getByLabelText('Code')
+    expect(await within(dialog).findByText('That did not match. Try again.')).toBeInTheDocument()
+    expect(typed(dialog)).toBe('481209')
+    expect(code).toHaveAttribute('aria-invalid', 'true')
+    expect(code).toBeEnabled()
+    expect(within(dialog).getByRole('button', { name: 'Confirm' })).toBeEnabled()
+    expect(onDone).not.toHaveBeenCalled()
+    await expectNoA11yViolations(container)
+
+    await user.click(within(dialog).getByRole('button', { name: 'Confirm' }))
+    await waitFor(() => {
+      expect(onDone).toHaveBeenCalledWith(true)
+    })
+    expect(bodies).toEqual([{ code: '481209' }, { code: '481209' }])
+  }, 20_000)
+
+  it('says "Too many attempts" in an alert in the dialog, and Confirm still works', async () => {
+    const user = userEvent.setup()
+    let sent = 0
+    server.use(
+      http.post(`${API_ORIGIN}/api/v1/auth/step-up`, () => {
+        sent += 1
+        return sent < 3 ? tooMany() : new HttpResponse(null, { status: 204 })
+      }),
+    )
+    const { onDone, container } = open()
+    const dialog = await screen.findByRole('dialog', { name: 'Confirm it is you' })
+    await user.type(await within(dialog).findByLabelText('Code'), '481209')
+    await user.click(within(dialog).getByRole('button', { name: 'Confirm' }))
+
+    const alert = await within(dialog).findByRole('alert')
+    expect(alert).toHaveTextContent('Not done')
+    expect(alert).toHaveTextContent('Too many attempts. Wait a minute and try again.')
+    expect(typed(dialog)).toBe('481209')
+    // The field gets the focus back once the check is over.
+    await waitFor(() => {
+      expect(within(dialog).getByLabelText('Code')).toHaveFocus()
+    })
+    await expectNoA11yViolations(container)
+
+    // Pressing Confirm again asks again: the same answer until the minute is up, then the code goes through.
+    await user.click(within(dialog).getByRole('button', { name: 'Confirm' }))
+    await waitFor(() => {
+      expect(sent).toBe(2)
+    })
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Too many attempts.')
+    await user.click(within(dialog).getByRole('button', { name: 'Confirm' }))
+    await waitFor(() => {
+      expect(onDone).toHaveBeenCalledWith(true)
+    })
+  }, 20_000)
+
+  it('asks for the password without an authenticator app, keeps a wrong one, and Cancel says no', async () => {
+    const user = userEvent.setup()
+    const bodies: unknown[] = []
+    server.use(
+      http.post(`${API_ORIGIN}/api/v1/auth/step-up`, async ({ request }) => {
+        bodies.push(await request.json())
+        return wrong()
+      }),
+    )
+    const { onDone, container } = open(false)
+    const dialog = await screen.findByRole('dialog', { name: 'Confirm it is you' })
+    expect(within(dialog).getByText('Enter your password to continue.')).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Confirm' }))
+    expect(await within(dialog).findByText('Required.')).toBeInTheDocument()
+    expect(bodies).toEqual([])
+
+    await user.type(within(dialog).getByLabelText('Password'), 'violet harbour')
+    await user.click(within(dialog).getByRole('button', { name: 'Confirm' }))
+    expect(await within(dialog).findByText('That did not match. Try again.')).toBeInTheDocument()
+    expect(within(dialog).getByLabelText('Password')).toHaveValue('violet harbour')
+    expect(bodies).toEqual([{ password: 'violet harbour' }])
+    await expectNoA11yViolations(container)
+
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    expect(onDone).toHaveBeenCalledWith(false)
+  }, 20_000)
 })

@@ -88,9 +88,19 @@
     "routes": ["/search"],
     "prefixes": ["search"]
   },
+  "home": {
+    "$comment": "Home (redesign E04 T10): its cards’ words, split from core, whose Arabic part was near its limit. The meetings card on Home takes its words from the meetings and meetingReplies parts.",
+    "routes": ["/"],
+    "prefixes": ["home"]
+  },
   "inbox": {
     "routes": ["/inbox"],
     "prefixes": ["inbox"]
+  },
+  "listKit": {
+    "$comment": "The list kit's words (redesign E04 T4): FilterButton, SortButton, the bulk bar and DataTable's Select mode and selected count. The Arabic core had no room for them; a page that uses one of these parts adds its route here.",
+    "routes": ["/inbox", "/patterns"],
+    "prefixes": ["listKit"]
   },
   "dashboard": {
     "routes": ["/dashboards"],

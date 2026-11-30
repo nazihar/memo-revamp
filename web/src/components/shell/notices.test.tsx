@@ -126,6 +126,9 @@ describe('You were signed out', () => {
     act(() => {
       signalSessionEnded('/platform/audit')
     })
+    // The session has ended on the server, so the sign-in page, which reads it again, stays there. (With the operator
+    // still signed in it sent them on to /platform, and the check could miss the moment on /platform/login: CI on #291.)
+    server.use(platformSessionHandler({ state: 'ANONYMOUS' }))
 
     await user.click(await screen.findByRole('button', { name: 'Sign in again' }))
 

@@ -26,6 +26,7 @@ export type CataloguePart =
   | 'patterns'
   | 'search'
   | 'inbox'
+  | 'listKit'
   | 'dashboard'
   | 'analytics'
   | 'decisionRegister'

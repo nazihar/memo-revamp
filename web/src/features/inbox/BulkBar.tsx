@@ -1,3 +1,5 @@
+// The Phase 3 lists' bulk bar and its parts, kept only for the lists not yet on `InboxList` (the old My tasks, Watching
+// and Team); it goes with the last of them (redesign E04 T6–T8). The bar's new home is the kit's `page/BulkBar` (T4).
 import type { ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'

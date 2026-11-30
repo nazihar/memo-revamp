@@ -219,6 +219,7 @@ describe('watching', () => {
         subject: 'Office lease extension',
         reason: 'INITIATED',
         since: '2026-11-12T08:00:00Z',
+        status: 'IN_REVIEW',
       },
       {
         memoId: 'm2',
@@ -226,6 +227,7 @@ describe('watching', () => {
         subject: 'Branch generator replacement',
         reason: 'MANUAL',
         since: '2026-11-09T08:00:00Z',
+        status: 'APPROVED',
       },
     ],
     nextCursor: null,

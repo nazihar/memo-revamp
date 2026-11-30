@@ -162,6 +162,7 @@ class MemoPerformanceIT : IntegrationTest() {
                 assertThat(first.items.size).describedAs(name).isEqualTo(minOf(total, InboxQueries.DEFAULT_LIMIT))
                 val p95 = p95 { asHolder(user) { inbox.tasks(query, Instant.now()) } }
                 println("MemoPerformanceIT queryMyTasks first page with total, $tasks tasks, $name ($total): p95 $p95 ms")
+                if (p95 >= QUERY_BUDGET_MS * 2) printPlans(user) { inbox.tasks(query, Instant.now()) }
                 assertThat(p95).describedAs("$tasks tasks, $name").isLessThan(QUERY_BUDGET_MS * 2)
             }
         }
@@ -284,6 +285,17 @@ class MemoPerformanceIT : IntegrationTest() {
     private val heavyApprover: UUID get() = heavySeed.first
 
     private val heavyType: UUID get() = heavySeed.second
+
+    /** Each read [call] makes, timed and with its plan, for the log of a missed budget (a CI runner's plan can differ). */
+    private fun printPlans(
+        user: UUID,
+        call: () -> Unit,
+    ) {
+        val statements = asHolder(user) { recorder.record(call).second }
+        statements.filter { it.trimStart().startsWith("select", ignoreCase = true) }.forEach { sql ->
+            println("MemoPerformanceIT over budget, statement:\n$sql\nplan:\n${asHolder(user) { explain(sql) }}")
+        }
+    }
 
     private fun explain(sql: String): String =
         tenantDsl.current().fetch("explain (analyze, buffers) $sql").joinToString("\n") { it.get(0, String::class.java) }

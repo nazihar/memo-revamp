@@ -70,8 +70,11 @@ export interface InboxListProps<T extends RowData> {
     /** After a bulk action: refetch the lists it changed. */
     onDone: () => Promise<unknown>
   }
-  /** The ⋯ menu's items for a row (`ResponsiveMenuItem`s): only what the person may do; none, and there is no menu. */
-  menu?: (row: T) => ReactNode
+  /**
+   * The ⋯ menu's items for a row (`ResponsiveMenuItem`s): only what the person may do; none, and there is no menu.
+   * [perform] runs a bulk action on that row alone (`POST /inbox/bulk`), its outcome above the list as for the bar's.
+   */
+  menu?: (row: T, perform: InboxBulk<T>['perform']) => ReactNode
   /** The footer's note ("Newest first · …"); while rows are selected it says "{n} of {total} selected". */
   note?: ReactNode
   /** The server's count of rows, for "{n} of {total} selected"; the rows shown when it has none. */
@@ -121,7 +124,7 @@ export function InboxList<T extends RowData>({
           enableSorting: false,
           header: () => <span className="sr-only">{intl.formatMessage(messages.actions)}</span>,
           cell: ({ row }) => {
-            const items = menu(row.original)
+            const items = menu(row.original, run.perform)
             if (Children.toArray(items).length === 0) return null
             return (
               <div className="flex justify-end">

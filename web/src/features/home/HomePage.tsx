@@ -1,113 +1,139 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Activity, ShieldCheck, Users, UsersRound } from 'lucide-react'
-import { lazy, Suspense, type ReactNode } from 'react'
-import { defineMessages, useIntl, type NoMessageValues } from 'react-intl'
+import { ChevronRight, FilePlus2, UsersRound } from 'lucide-react'
+import { lazy, Suspense } from 'react'
+import { useIntl } from 'react-intl'
 import { listMyForumsOptions } from '@/api/generated/@tanstack/react-query.gen'
+import { Button } from '@/components/ui/button'
 import { useSession } from '@/features/auth/session'
 import { upcoming, useMyMeetings } from '@/features/meetings/mine'
-import { useTerms, type TermValues } from '@/features/terms/terms'
-import { PageHeader } from '@/components/page/PageHeader'
+import { mm } from '@/features/memo/memo-messages'
+import { useTerms } from '@/features/terms/terms'
+import { orgToday } from '@/lib/org-today'
+import { usePhone } from '@/lib/use-media-query'
+import { AtAGlance } from './AtAGlance'
+import { dayPart, firstName, longDay } from './greeting'
+import { HomeNotifications } from './HomeNotifications'
+import { HomeSaved } from './HomeSaved'
+import { hm, hmv } from './home-messages'
+import { CardError } from './HomeSection'
+import { NeedsDecision } from './NeedsDecision'
+import { YourMemos } from './YourMemos'
+import { YourUnit } from './YourUnit'
 
-const messages = defineMessages<{
-  title: { name: string }
-  lead: NoMessageValues
-  security: NoMessageValues
-  securityText: NoMessageValues
-  users: NoMessageValues
-  usersText: NoMessageValues
-  status: NoMessageValues
-  statusText: NoMessageValues
-  forums: TermValues
-}>({
-  title: { id: 'home.title', defaultMessage: 'Welcome, {name}' },
-  lead: {
-    id: 'home.lead',
-    defaultMessage: 'Memos, meetings and approvals arrive here in the coming releases.',
-  },
-  security: { id: 'home.security', defaultMessage: 'My security' },
-  securityText: { id: 'home.security.text', defaultMessage: 'Password, two-step sign-in and signed-in devices.' },
-  users: { id: 'home.users', defaultMessage: 'Users' },
-  usersText: { id: 'home.users.text', defaultMessage: 'Invite people and manage their accounts.' },
-  status: { id: 'home.status', defaultMessage: 'Platform status' },
-  statusText: { id: 'home.status.text', defaultMessage: 'Whether every part of the platform is working.' },
-  forums: { id: 'home.forums', defaultMessage: 'My {forums}' },
-})
-
-// The card, its replies and their messages load only for someone with a meeting to show: they are not in the first page's
-// script of everyone else (NFR P5).
+// The card, its replies and their messages load only for someone with a meeting to show: they are not in Home's script
+// for everyone else (NFR P5).
 const MyMeetingsCard = lazy(() => import('@/features/meetings/MyMeetings').then((m) => ({ default: m.MyMeetingsCard })))
 
-/** "My meetings" on the home page (flow N3), once the person has a meeting to come or under way. */
-function MeetingsSlot() {
-  const mine = useMyMeetings()
-  if (!upcoming(mine.data ?? []).length) return null
-  return (
-    <Suspense fallback={null}>
-      <MyMeetingsCard />
-    </Suspense>
-  )
-}
-
-/** Landing page after sign-in; the work queues of later phases replace the shortcuts. */
+/**
+ * Home (redesign E04 T10, design §3; the Home and HomePhone boards): the organisation's date and "Good morning,
+ * {first}" at once, from the session, then each card reading on its own. Desktop: At a glance across the top; a main
+ * column of Needs your decision, My meetings, My committees and Your memos; a 360 px column of Your unit, Notifications
+ * and Saved searches from 1024 px, below the main one under it. Phones: one column in the HomePhone order, without
+ * Saved searches (it is in the sidebar).
+ */
 export function HomePage() {
   const intl = useIntl()
   const session = useSession()
-  const user = session.data?.user
-  const terms = useTerms()
-  const mine = useQuery({ ...listMyForumsOptions(), enabled: session.data?.state === 'AUTHENTICATED' })
-  // Flow L1: the card shows while the user sits on a committee, or will.
-  const sitting = (mine.data ?? []).filter((m) => m.state === 'IN_OFFICE' || m.state === 'UPCOMING')
+  const phone = usePhone()
+  const name = firstName(session.data?.user?.displayName ?? '')
   return (
-    <section className="max-w-3xl">
-      <PageHeader
-        title={intl.formatMessage(messages.title, { name: user?.displayName ?? '' })}
-        description={intl.formatMessage(messages.lead)}
-      />
-      <MeetingsSlot />
-      <ul className="grid gap-3 sm:grid-cols-2">
-        {sitting.length ? (
-          <Shortcut
-            to="/me/committees"
-            icon={<UsersRound aria-hidden="true" />}
-            title={intl.formatMessage(messages.forums, terms)}
-          >
-            {intl.formatList(sitting.map((m) => m.name))}
-          </Shortcut>
-        ) : null}
-        <Shortcut
-          to="/me/security"
-          icon={<ShieldCheck aria-hidden="true" />}
-          title={intl.formatMessage(messages.security)}
-        >
-          {intl.formatMessage(messages.securityText)}
-        </Shortcut>
-        {user?.tenantAdmin ? (
-          <Shortcut to="/admin/users" icon={<Users aria-hidden="true" />} title={intl.formatMessage(messages.users)}>
-            {intl.formatMessage(messages.usersText)}
-          </Shortcut>
-        ) : null}
-        <Shortcut to="/status" icon={<Activity aria-hidden="true" />} title={intl.formatMessage(messages.status)}>
-          {intl.formatMessage(messages.statusText)}
-        </Shortcut>
-      </ul>
-    </section>
+    <div className="flex flex-col gap-5 max-sm:gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-col gap-0.5">
+          <p className="text-[0.8125rem] text-muted-foreground">{longDay(intl, session.data?.today ?? orgToday())}</p>
+          <h1 className="text-xl leading-7 font-semibold tracking-[-0.01em] max-sm:text-lg max-sm:leading-6.5">
+            {intl.formatMessage(hmv.greeting, { part: dayPart(), name })}
+          </h1>
+        </div>
+        {phone ? null : (
+          <Button render={<Link to="/memos/new" />}>
+            <FilePlus2 aria-hidden="true" />
+            {intl.formatMessage(mm.newMemo)}
+          </Button>
+        )}
+      </div>
+      <AtAGlance />
+      {phone ? (
+        <>
+          <NeedsDecision />
+          <Seat />
+          <YourUnit compact />
+          <YourMemos />
+          <HomeNotifications />
+        </>
+      ) : (
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22.5rem]">
+          <div className="flex min-w-0 flex-col gap-5">
+            <NeedsDecision />
+            <Seat />
+            <YourMemos />
+          </div>
+          <div className="flex min-w-0 flex-col gap-5">
+            <YourUnit />
+            <HomeNotifications />
+            <HomeSaved />
+          </div>
+        </div>
+      )}
+    </div>
   )
 }
 
-function Shortcut({ to, icon, title, children }: { to: string; icon: ReactNode; title: string; children: ReactNode }) {
+/**
+ * My meetings and My committees (design §3.2), for people on a committee or invited to its meetings: the meetings card
+ * while one is coming or under way, then the line naming the committees the person sits on, or will.
+ */
+function Seat() {
+  const intl = useIntl()
+  const terms = useTerms()
+  const meetings = useMyMeetings()
+  const forums = useQuery(listMyForumsOptions())
+  const coming = upcoming(meetings.data ?? []).length > 0
+  const sitting = (forums.data ?? []).filter((m) => m.state === 'IN_OFFICE' || m.state === 'UPCOMING')
+  if (!coming && !sitting.length && !meetings.isError && !forums.isError) return null
   return (
-    <li>
-      <Link
-        to={to}
-        className="flex h-full gap-3 rounded-lg border bg-card p-4 text-card-foreground hover:bg-accent hover:text-accent-foreground [&_svg]:mt-0.5 [&_svg]:size-5 [&_svg]:shrink-0"
-      >
-        {icon}
-        <span className="flex flex-col gap-1">
-          <span className="font-semibold">{title}</span>
-          <span className="text-sm text-muted-foreground">{children}</span>
-        </span>
-      </Link>
-    </li>
+    <div className="flex flex-col gap-2">
+      {meetings.isError ? (
+        <CardError
+          title={intl.formatMessage(hm.meetingsFailed)}
+          error={meetings.error}
+          onRetry={() => void meetings.refetch()}
+        />
+      ) : coming ? (
+        <Suspense fallback={null}>
+          <MyMeetingsCard />
+        </Suspense>
+      ) : null}
+      {forums.isError ? (
+        <CardError
+          title={intl.formatMessage(hmv.committeesFailed, terms)}
+          error={forums.error}
+          onRetry={() => void forums.refetch()}
+        />
+      ) : sitting.length ? (
+        <CommitteesLine names={sitting.map((m) => m.name)} />
+      ) : null}
+    </div>
+  )
+}
+
+/** "My committees · Management Credit Committee", a link to My committees (the organisation's word for committees). */
+function CommitteesLine({ names }: { names: string[] }) {
+  const intl = useIntl()
+  const terms = useTerms()
+  return (
+    <Link
+      to="/me/committees"
+      className="flex items-center gap-2.5 rounded-[10px] border bg-card px-3.5 py-2.5 text-[0.8125rem] text-card-foreground hover:bg-accent touch:min-h-11"
+    >
+      <UsersRound aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+      <span className="flex min-w-0 flex-1 flex-wrap gap-x-1.5">
+        <strong className="font-semibold">{intl.formatMessage(hmv.committees, terms)}</strong>
+        <span aria-hidden="true" className="before:content-['·']" />
+        <span>{intl.formatList(names)}</span>
+      </span>
+      <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground rtl:rotate-180" />
+    </Link>
   )
 }

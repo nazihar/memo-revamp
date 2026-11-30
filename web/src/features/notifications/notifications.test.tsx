@@ -87,7 +87,8 @@ describe('notification bell', () => {
     const panel = await screen.findByRole('dialog', { name: 'Notifications' })
     const items = await within(panel).findAllByRole('listitem')
     expect(items).toHaveLength(5)
-    expect(calls.limits).toEqual(['5'])
+    // The bell asks for five; Home's own Notifications card, on the same page, asks for four.
+    expect(calls.limits.filter((limit) => limit !== '4')).toEqual(['5'])
     expect(within(panel).getByRole('link', { name: /^Unread: You were given the role Auditor/ })).toHaveAttribute(
       'href',
       '/memos/m1',

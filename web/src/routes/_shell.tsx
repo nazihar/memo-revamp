@@ -40,11 +40,14 @@ function ShellLayout() {
   return (
     <AppShell
       viewer={viewerOf(session.data, access.data, forums.data, team.visible)}
+      // Language and theme are in the account menu for signed-in people; anonymous visitors keep the two menus (E03 T4).
       menus={
-        <>
-          <LocaleMenu />
-          <ThemeMenu />
-        </>
+        session.data && !signedIn ? (
+          <>
+            <LocaleMenu />
+            <ThemeMenu />
+          </>
+        ) : undefined
       }
       account={<AccountMenu />}
       notifications={<NotificationBell />}

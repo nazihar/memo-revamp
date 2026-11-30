@@ -92,7 +92,7 @@ test.describe('as a user', () => {
 
     await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Demo User' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Users' })).toHaveCount(0)
-    await page.getByRole('button', { name: 'Account: Demo User' }).click()
+    await page.getByRole('button', { name: 'Account menu, Demo User' }).click()
     await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeVisible()
     await app.checkA11y()
   })

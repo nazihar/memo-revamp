@@ -1604,7 +1604,7 @@
     },
     {
       "type": 0,
-      "value": "∀ɔɔonuʇ: "
+      "value": "∀ɔɔonuʇ ɯǝun, "
     },
     {
       "type": 1,
@@ -92666,14 +92666,78 @@
       "value": "‬"
     }
   ],
-  "notifications.bellMore": [
+  "notifications.bellFailed": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "9+"
+      "value": "⅄onɹ uoʇıɟıɔɐʇıous ɔonʅp uoʇ qǝ ʅoɐpǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "notifications.bellLoading": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅂oɐpıuƃ ʎonɹ uoʇıɟıɔɐʇıous…"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "notifications.bellMeta": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "category"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "notifications.bellRetry": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɹʎ ɐƃɐıu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "notifications.bellSeeAll": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝǝ ɐʅʅ uoʇıɟıɔɐʇıous"
     },
     {
       "type": 0,

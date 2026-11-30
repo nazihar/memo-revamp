@@ -5,7 +5,7 @@ import { isProblem } from '@/api/http'
 import { useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
-import { NoteField, RadioField } from './fields'
+import { NoteField } from './fields'
 import { atMost } from './validators'
 import { dm, dmv } from './messages'
 import { om, omv } from './officer-messages'
@@ -139,10 +139,12 @@ export function RulingDialog({
           name="outcome"
           validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(om.decisionRequired)) }}
         >
-          {() => (
-            <RadioField
-              legend={intl.formatMessage(om.decisionLegend)}
-              name="ruling-outcome"
+          {(field) => (
+            <field.RadioField
+              size="room"
+              inline
+              listClassName="gap-x-4 gap-y-3"
+              label={intl.formatMessage(om.decisionLegend)}
               options={outcomes.map((o) => ({ value: o, label: label(o) }))}
             />
           )}
@@ -151,10 +153,12 @@ export function RulingDialog({
           name="how"
           validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(om.givenHowRequired)) }}
         >
-          {() => (
-            <RadioField
-              legend={intl.formatMessage(om.givenHow)}
-              name="ruling-how"
+          {(field) => (
+            <field.RadioField
+              size="room"
+              inline
+              listClassName="gap-x-4 gap-y-3"
+              label={intl.formatMessage(om.givenHow)}
               options={HOWS.map((h) => ({ value: h, label: intl.formatMessage(om[`how${h}`]) }))}
             />
           )}

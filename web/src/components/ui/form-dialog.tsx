@@ -3,7 +3,8 @@
 // keeps its fields in its own state only changed its import; a form built with `useAppForm` passes `form`.
 //
 // - The buttons are the Dialog's footer: Cancel, an optional second action, then the primary one; on phones they stack
-//   with the primary first. `large` makes them 44 px with 16 px text (`size="room"`, the committee pages).
+//   with the primary first. `large` makes them 44 px with 16 px text (`size="room"`, the committee pages), and the
+//   kit's fields inside take the room size too (`FieldSizeContext`): 16 px text, 44 px controls.
 // - The submit button is never disabled for a mistake, only while the submit is on its way.
 // - A refusal shows in the "Not done" alert above the buttons, or under its field; the dialog stays open with what was
 //   typed. Success is the caller's to finish (close, say "Saved."), or `saved` does both.
@@ -11,6 +12,7 @@ import { useContext, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { Button } from './button'
 import { Dialog } from './dialog'
+import { FieldSizeContext } from './field-size'
 import {
   FormRefusal,
   formMessages,
@@ -128,10 +130,12 @@ export function FormDialog<TValues = Record<string, never>>({
         </>
       }
     >
-      <div className="flex flex-col gap-5">
-        {children}
-        <FormRefusal sentences={notDone} large={large} />
-      </div>
+      <FieldSizeContext.Provider value={large ? 'room' : 'default'}>
+        <div className="flex flex-col gap-5">
+          {children}
+          <FormRefusal sentences={notDone} large={large} />
+        </div>
+      </FieldSizeContext.Provider>
     </Dialog>
   )
 }

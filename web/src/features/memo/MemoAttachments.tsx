@@ -154,14 +154,18 @@ export function MemoAttachments({
               >
                 <Eye aria-hidden="true" />
               </Button>
-              <Button variant="ghost" size="icon" asChild>
-                <a
-                  href={`/api/v1/files/${a.fileId ?? ''}/versions/${a.versionId ?? ''}/content`}
-                  download
-                  aria-label={intl.formatMessage(named.download, { title: a.title ?? '' })}
-                >
-                  <Download aria-hidden="true" />
-                </a>
+              <Button
+                variant="ghost"
+                size="icon"
+                render={
+                  <a
+                    href={`/api/v1/files/${a.fileId ?? ''}/versions/${a.versionId ?? ''}/content`}
+                    download
+                    aria-label={intl.formatMessage(named.download, { title: a.title ?? '' })}
+                  />
+                }
+              >
+                <Download aria-hidden="true" />
               </Button>
               {editable ? (
                 <Button

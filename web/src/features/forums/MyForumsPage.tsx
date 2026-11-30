@@ -121,14 +121,17 @@ function MyForumCard({
         {m.state !== 'ENDED' ? <NextMeeting forumId={m.forumId} meetings={meetings} /> : null}
         {m.canOpen ? (
           <div>
-            <Button asChild variant="outline">
-              <Link
-                to="/committees/$forumId"
-                params={{ forumId: m.forumId }}
-                aria-label={intl.formatMessage(fmv.openNamed, { name: m.name })}
-              >
-                {intl.formatMessage(fm.open)}
-              </Link>
+            <Button
+              variant="outline"
+              render={
+                <Link
+                  to="/committees/$forumId"
+                  params={{ forumId: m.forumId }}
+                  aria-label={intl.formatMessage(fmv.openNamed, { name: m.name })}
+                />
+              }
+            >
+              {intl.formatMessage(fm.open)}
             </Button>
           </div>
         ) : (

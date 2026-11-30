@@ -8,7 +8,7 @@ import { Field } from '@/components/ui/field'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { Input } from '@/components/ui/input'
 import { SimpleSelect } from '@/components/ui/select'
-import { RadioField } from '@/features/admin/RadioField'
+import { RadioField } from '@/components/ui/radio-field'
 import {
   comparisonsFor,
   parseCondition,

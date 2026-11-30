@@ -10,7 +10,6 @@ import { useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { Label } from '@/components/ui/label'
 import { useToast } from '@/components/ui/toast-context'
-import { RadioField } from '@/features/meetings/declarations/fields'
 import { atMost } from '@/features/meetings/declarations/validators'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
@@ -115,10 +114,12 @@ export function RecordDialog({
         name="answer"
         validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(rm.recordAnswerRequired)) }}
       >
-        {() => (
-          <RadioField
-            legend={intl.formatMessage(rm.recordAnswer)}
-            name="answer"
+        {(field) => (
+          <field.RadioField
+            size="room"
+            inline
+            listClassName="gap-x-4 gap-y-3"
+            label={intl.formatMessage(rm.recordAnswer)}
             options={offered.map((value) => ({ value, label: intl.formatMessage(ANSWER_LABEL[value]) }))}
           />
         )}
@@ -142,10 +143,12 @@ export function RecordDialog({
         name="how"
         validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(rm.HOW_REQUIRED)) }}
       >
-        {() => (
-          <RadioField
-            legend={intl.formatMessage(rm.recordHow)}
-            name="how"
+        {(field) => (
+          <field.RadioField
+            size="room"
+            inline
+            listClassName="gap-x-4 gap-y-3"
+            label={intl.formatMessage(rm.recordHow)}
             options={HOWS.map((h) => ({ value: h.value, label: intl.formatMessage(rm[h.label]) }))}
           />
         )}

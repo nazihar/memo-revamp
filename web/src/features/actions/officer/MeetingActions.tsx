@@ -84,14 +84,18 @@ function ActionRow({
           {intl.formatMessage(ao.edit)}
         </Button>
       ) : (
-        <Button asChild variant="outline" size="room">
-          <Link
-            to="/actions/$actionId"
-            params={{ actionId: a.id }}
-            aria-label={intl.formatMessage(ao.openNamed, { reference: referenceWords(intl, a.reference) })}
-          >
-            {intl.formatMessage(ao.open)}
-          </Link>
+        <Button
+          variant="outline"
+          size="room"
+          render={
+            <Link
+              to="/actions/$actionId"
+              params={{ actionId: a.id }}
+              aria-label={intl.formatMessage(ao.openNamed, { reference: referenceWords(intl, a.reference) })}
+            />
+          }
+        >
+          {intl.formatMessage(ao.open)}
         </Button>
       )}
     </li>

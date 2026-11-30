@@ -57,14 +57,18 @@ export function MeetingCard({ meeting: m }: { meeting: MeetingSummaryResponse })
         ) : null}
         <CardReply meeting={m} titleId={titleId} />
         <div>
-          <Button asChild variant="outline" size="room">
-            <Link
-              to="/meetings/$meetingId"
-              params={{ meetingId: m.id }}
-              aria-label={intl.formatMessage(mmv.openNamed, { name, date: when })}
-            >
-              {intl.formatMessage(mm.openMeeting)}
-            </Link>
+          <Button
+            variant="outline"
+            size="room"
+            render={
+              <Link
+                to="/meetings/$meetingId"
+                params={{ meetingId: m.id }}
+                aria-label={intl.formatMessage(mmv.openNamed, { name, date: when })}
+              />
+            }
+          >
+            {intl.formatMessage(mm.openMeeting)}
           </Button>
         </div>
       </article>

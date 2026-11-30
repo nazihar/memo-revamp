@@ -4,9 +4,7 @@
 // - `segmented`: the main filter of admin and list pages; a 36 px muted track with the chosen tab raised.
 // - `pills`: phones; one row that scrolls sideways instead of wrapping.
 // Every look is 44 px on phones and touch screens. Arrow keys move between tabs and choose (`activateOnFocus`, as the
-// Radix tabs the pages use did); Home and End go to the ends; the direction follows the page (right-to-left).
-//
-// The old Radix tabs in `misc.tsx` stay for the pages until the sweep (T6) moves them here.
+// Radix tabs before them did); Home and End go to the ends; the direction follows the page (right-to-left).
 import { Tabs as TabsPrimitive } from '@base-ui/react/tabs'
 import { cva } from 'class-variance-authority'
 import { createContext, useContext } from 'react'

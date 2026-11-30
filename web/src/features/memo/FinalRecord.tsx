@@ -182,14 +182,17 @@ export function FinalRecord({
                   })}
                 </span>
                 {contentUrl(v) ? (
-                  <Button variant="ghost" asChild>
-                    <a
-                      href={contentUrl(v)}
-                      download
-                      aria-label={intl.formatMessage(mv.downloadVersion, { version: v.version })}
-                    >
-                      <Download aria-hidden="true" />
-                    </a>
+                  <Button
+                    variant="ghost"
+                    render={
+                      <a
+                        href={contentUrl(v)}
+                        download
+                        aria-label={intl.formatMessage(mv.downloadVersion, { version: v.version })}
+                      />
+                    }
+                  >
+                    <Download aria-hidden="true" />
                   </Button>
                 ) : null}
               </li>
@@ -248,11 +251,9 @@ function CurrentRecord({ version, time }: { version: RecordVersionView; time: (a
           ) : null}
         </span>
         {url ? (
-          <Button asChild>
-            <a href={url} download>
-              <Download aria-hidden="true" />
-              {intl.formatMessage(m.download)}
-            </a>
+          <Button render={<a href={url} download />}>
+            <Download aria-hidden="true" />
+            {intl.formatMessage(m.download)}
           </Button>
         ) : null}
       </div>

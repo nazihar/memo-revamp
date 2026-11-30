@@ -446,9 +446,8 @@ for (const variant of variants) {
     surface = page.getByRole('alertdialog', { name: t('patterns.overlays.discard.title') })
     await expect(surface.getByRole('button', { name: t('patterns.overlays.discard.keep') })).toBeFocused()
     await expect(surface.getByRole('button', { name: t('patterns.overlays.discard.confirm') })).not.toBeFocused()
-    // The pointer off the dialog: where the trigger was, it can rest on the red button, whose hover shade (90 %) is
-    // under 4.5:1 with its white text (a kit token for T7, not this dialog).
-    await page.mouse.move(0, 0)
+    // The red button's hover shade keeps 4.5:1 with its white text (--destructive-hover, E02 T7).
+    await surface.getByRole('button', { name: t('patterns.overlays.discard.confirm') }).hover()
     await app.checkA11y()
     await expectModal(page, trigger, surface)
 

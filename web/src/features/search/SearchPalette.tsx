@@ -159,6 +159,7 @@ function PaletteSearch({ close }: { close: () => void }) {
 
   return (
     <form
+      noValidate
       role="search"
       aria-label={intl.formatMessage(sbm.label)}
       onSubmit={(e) => {

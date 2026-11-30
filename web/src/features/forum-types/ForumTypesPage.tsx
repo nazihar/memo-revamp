@@ -18,15 +18,12 @@ import { Button } from '@/components/ui/button'
 import { required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { PERMISSION, holds, useMyAccess } from '@/features/access/access'
 import { useTerms } from '@/features/terms/terms'
 import { ft, ftt, ftv } from './messages'
 
 type Preset = ForumTypePresetResponse['key']
 /** The radio value of "A blank type" (no preset). */
-const BLANK = 'blank'
 
 /**
  * `/admin/committee-types` (flow J1, ADR-0056): every committee type with its code, published version, the version
@@ -205,30 +202,13 @@ function NewTypeDialog({ onClose }: { onClose: () => void }) {
       </form.AppField>
       <form.AppField name="preset">
         {(field) => (
-          <div className="flex flex-col gap-1">
-            <p id="start-from-label" className="mb-1 text-sm font-medium">
-              {intl.formatMessage(ft.startFrom)}
-            </p>
-            <RadioGroup
-              aria-labelledby="start-from-label"
-              aria-describedby="start-from-hint"
-              value={field.state.value || BLANK}
-              onValueChange={(value) => {
-                field.handleChange(choices.find((c) => c.value !== '' && c.value === value)?.value ?? '')
-              }}
-              className="gap-3 py-1"
-            >
-              {choices.map((c) => (
-                <Label key={c.value || BLANK} className="font-normal">
-                  <RadioGroupItem value={c.value || BLANK} />
-                  {c.label}
-                </Label>
-              ))}
-            </RadioGroup>
-            <p id="start-from-hint" className="text-xs text-muted-foreground">
-              {intl.formatMessage(ft.startFromHint)}
-            </p>
-          </div>
+          // "Blank" is the option `''`, a choice like the others.
+          <field.RadioField
+            label={intl.formatMessage(ft.startFrom)}
+            hint={intl.formatMessage(ft.startFromHint)}
+            listClassName="gap-3 py-1"
+            options={choices}
+          />
         )}
       </form.AppField>
     </FormDialog>

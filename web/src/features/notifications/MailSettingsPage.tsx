@@ -18,7 +18,6 @@ import { Button } from '@/components/ui/button'
 import { required, useAppForm } from '@/components/ui/form'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
-import { ChoiceRadios } from '@/features/memo/ChoiceRadios'
 import { nm, nmv, statusLabel, templateLabel } from './notification-messages'
 
 const TLS_MODES = [
@@ -164,13 +163,9 @@ function MailSettingsForm({ current }: { current: MailSettingsView | undefined }
         {/* Three choices that stay visible: radios (redesign E02 T3, design §5); one is always chosen. */}
         <form.AppField name="tlsMode">
           {(field) => (
-            <ChoiceRadios
+            <field.RadioField
               label={intl.formatMessage(nm.mailTls)}
               required
-              value={field.state.value}
-              onValueChange={(value) => {
-                field.handleChange(value)
-              }}
               options={TLS_MODES.map(([value, label]) => ({ value, label: intl.formatMessage(label) }))}
             />
           )}

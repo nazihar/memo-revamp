@@ -36,14 +36,16 @@ export default function AccountMenuFull({ defaultOpen }: DeferredMenuProps) {
 
   return (
     <DropdownMenu defaultOpen={defaultOpen}>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={intl.formatMessage(messages.trigger, { name: user.displayName })}
-        >
-          <AccountInitial name={user.displayName} />
-        </Button>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={intl.formatMessage(messages.trigger, { name: user.displayName })}
+          />
+        }
+      >
+        <AccountInitial name={user.displayName} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuLabel className="flex flex-col">

@@ -5,9 +5,8 @@ import type { MeetingResponse } from '@/api/generated/types.gen'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useAppForm, type AppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { NoteField, RadioField } from '@/features/meetings/declarations/fields'
+import { NoteField } from '@/features/meetings/declarations/fields'
 import { instantOf, joinLocal, splitLocal } from '@/features/meetings/time'
 import { am, amv } from './messages'
 import type { Entry } from './writes'
@@ -112,10 +111,12 @@ function EntryFields({
     <>
       {kinds.length > 1 ? (
         <form.AppField name="kind">
-          {() => (
-            <RadioField
-              legend={intl.formatMessage(am.entryKind)}
-              name="entry-kind"
+          {(field) => (
+            <field.RadioField
+              size="room"
+              inline
+              listClassName="gap-x-4 gap-y-3"
+              label={intl.formatMessage(am.entryKind)}
               options={kinds.map((k) => ({ value: k, label: intl.formatMessage(KIND_LABEL[k]) }))}
             />
           )}
@@ -123,10 +124,12 @@ function EntryFields({
       ) : null}
       {withMode ? (
         <form.AppField name="mode">
-          {() => (
-            <RadioField
-              legend={intl.formatMessage(am.entryMode)}
-              name="entry-mode"
+          {(field) => (
+            <field.RadioField
+              size="room"
+              inline
+              listClassName="gap-x-4 gap-y-3"
+              label={intl.formatMessage(am.entryMode)}
               options={modes.map((mode) => ({ value: mode, label: intl.formatMessage(MODE_LABEL[mode]) }))}
             />
           )}
@@ -144,23 +147,7 @@ function EntryFields({
             }}
           >
             {(field) => (
-              // The kit has no time field yet: the native one, in the kit's Field (T7).
-              <field.CustomField label={intl.formatMessage(am.entryTime)} hint={intl.formatMessage(am.entryTimeHint)}>
-                {(p) => (
-                  <Input
-                    {...p}
-                    type="time"
-                    className="w-40"
-                    value={field.state.value}
-                    onBlur={() => {
-                      field.handleBlur()
-                    }}
-                    onChange={(e) => {
-                      field.handleChange(e.target.value)
-                    }}
-                  />
-                )}
-              </field.CustomField>
+              <field.TimeField label={intl.formatMessage(am.entryTime)} hint={intl.formatMessage(am.entryTimeHint)} />
             )}
           </form.AppField>
           {items.length ? (

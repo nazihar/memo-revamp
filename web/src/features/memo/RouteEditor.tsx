@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { mm, mmv, routeProblems } from './memo-messages'
 import { fromView, itemKey, itemLabel, toRequest, type RouteItem, type RouteMember } from './route-entry'
-import { ChoiceRadios } from './ChoiceRadios'
+import { RadioField } from '@/components/ui/radio-field'
 import { rm, rmv } from './route-messages'
 
 type Kind = 'person' | 'position' | 'group'
@@ -195,7 +195,7 @@ function AddEntry({ onAdd }: { onAdd: (item: RouteItem) => void }) {
     <div className="flex flex-col gap-3 rounded-md border p-3">
       <div className="flex flex-wrap items-end gap-2">
         {/* Two or three choices each, kept in view: radios (redesign E02 T3, design §5). */}
-        <ChoiceRadios<Kind>
+        <RadioField<Kind>
           label={intl.formatMessage(rm.kind)}
           inline
           value={kind}
@@ -211,7 +211,7 @@ function AddEntry({ onAdd }: { onAdd: (item: RouteItem) => void }) {
         />
         {kind === 'group' ? (
           <>
-            <ChoiceRadios<'ALL' | 'ANY'>
+            <RadioField<'ALL' | 'ANY'>
               label={intl.formatMessage(rm.mode)}
               inline
               value={mode}
@@ -221,7 +221,7 @@ function AddEntry({ onAdd }: { onAdd: (item: RouteItem) => void }) {
                 { value: 'ANY', label: intl.formatMessage(rm.any) },
               ]}
             />
-            <ChoiceRadios<RouteMember['kind']>
+            <RadioField<RouteMember['kind']>
               label={intl.formatMessage(rm.memberKind)}
               inline
               value={memberKind}

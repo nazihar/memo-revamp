@@ -18,11 +18,9 @@ export function AgendaLink({ meetingId }: { meetingId: string }) {
   return (
     <div className="flex flex-col gap-1">
       <div>
-        <Button asChild variant="outline" size="room">
-          <Link to="/meetings/$meetingId/agenda" params={{ meetingId }}>
-            <ListOrdered aria-hidden="true" />
-            {intl.formatMessage(messages.open)}
-          </Link>
+        <Button variant="outline" size="room" render={<Link to="/meetings/$meetingId/agenda" params={{ meetingId }} />}>
+          <ListOrdered aria-hidden="true" />
+          {intl.formatMessage(messages.open)}
         </Button>
       </div>
       <p className="text-sm text-muted-foreground">{intl.formatMessage(messages.hint)}</p>

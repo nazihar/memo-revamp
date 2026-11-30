@@ -289,9 +289,10 @@ describe('My actions in the inbox (Phase 4 E07 T11, flow AK)', () => {
     )
     const user = userEvent.setup()
     const { container, router } = renderRoute('/inbox')
-    const tab = await screen.findByRole('tab', { name: 'My actions (5)' }, { timeout: 5000 })
-    const tabs = screen.getAllByRole('tab').map((t) => t.textContent)
-    expect(tabs.slice(0, 2)).toEqual(['My tasks', 'My actions (5)'])
+    // The count is part of the tab's name (redesign E04 T5).
+    const tab = await screen.findByRole('tab', { name: 'My actions, 5' }, { timeout: 5000 })
+    const tabs = screen.getAllByRole('tab').map((t) => t.getAttribute('aria-label') ?? t.textContent)
+    expect(tabs.slice(0, 2)).toEqual(['My tasks', 'My actions, 5'])
     await user.click(tab)
     expect(router.state.location.search).toEqual({ tab: 'actions' })
 

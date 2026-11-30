@@ -124,6 +124,11 @@
     "routes": ["/memos"],
     "prefixes": ["legacy"]
   },
+  "memoPage": {
+    "$comment": "The memo pages of the redesign (E05, research Q6): the read page, its dialogs, the draft and the new memo.",
+    "routes": ["/memos"],
+    "prefixes": ["memoPage"]
+  },
   "actions": {
     "$comment": "Committee actions, the owner's and members' side (Phase 4 E07 T11, flows AK, AL, AO, AP): My actions in the inbox, the action page with its dialogs, timeline and follow-up memos, and the action taken report page. Also on the meeting and committee pages (E07 T10), whose action lists, tracker and forms use its words (colours, statuses, owners, dates).",
     "routes": ["/inbox", "/actions", "/meetings", "/committees"],

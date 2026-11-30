@@ -2,7 +2,10 @@ import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import type {
   Health,
+  InboxPage,
   LateRequestsResponse,
+  NotificationPage,
+  SavedSearchView,
   MyAccess,
   MyActionsResponse,
   MeetingActionsResponse,
@@ -152,7 +155,18 @@ export const suggestedDueHandler = (body: Partial<SuggestedDueResponse> = {}) =>
     }),
   )
 
+/**
+ * Home's own reads (redesign E04 T10): no task, no notification and no saved search unless a test says so. Every test
+ * that renders `/` gets them (the team view, meetings and committees above serve Home too).
+ */
+export const homeReadsHandlers = () => [
+  http.get(`${API_ORIGIN}/api/v1/inbox/tasks`, () => HttpResponse.json<InboxPage>({ items: [], nextCursor: null })),
+  http.get(`${API_ORIGIN}/api/v1/me/notifications`, () => HttpResponse.json<NotificationPage>({ items: [] })),
+  http.get(`${API_ORIGIN}/api/v1/saved-searches`, () => HttpResponse.json<SavedSearchView[]>([])),
+]
+
 export const server = setupServer(
+  ...homeReadsHandlers(),
   healthHandler(),
   sessionHandler(),
   csrfHandler(),

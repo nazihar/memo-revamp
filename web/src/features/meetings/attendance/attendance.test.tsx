@@ -878,8 +878,12 @@ describe('The meeting page’s tabs', () => {
     })
     expect(replies).toHaveAttribute('aria-selected', 'true')
 
-    await user.click(screen.getByRole('button', { name: /Change language/ }))
-    await user.click(await screen.findByRole('menuitemradio', { name: 'العربية' }))
+    await user.click(screen.getByRole('button', { name: /^Account menu/ }))
+    // Language is a submenu of the account menu (redesign E03 T4): Enter opens it, Enter chooses.
+    ;(await screen.findByRole('menuitem', { name: /^Language/ })).focus()
+    await user.keyboard('{Enter}')
+    ;(await screen.findByRole('menuitemradio', { name: 'العربية' })).focus()
+    await user.keyboard('{Enter}')
     expect(await screen.findByRole('tab', { name: 'الدعوات والردود' })).toHaveAttribute('aria-selected', 'true')
     // The same tab, translated in place: the page was not replaced by a loading state while Arabic loaded.
     expect(replies).toBeInTheDocument()

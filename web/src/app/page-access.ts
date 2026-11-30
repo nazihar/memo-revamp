@@ -11,6 +11,9 @@ import { navigation, visibleTo, type NavItem, type Viewer } from './navigation'
  * admit more people than the menu shows (secretaries and chairs open Declarations of interest from a meeting; the
  * Dashboard opens on Me for anyone), so they keep their own refusals.
  *
+ * It reads an entry's `audience`, who may open the page, never its `menuAudience`, who sees it in the menu: an auditor
+ * opens Memo numbering from the overview though the menu leaves it out.
+ *
  * It only chooses what to show: the server checks every call (deny by default, ADR-0027; threat model, E03).
  */
 export type PageAccess = 'open' | 'checking' | 'denied'

@@ -1,32 +1,60 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Bell } from 'lucide-react'
-import { defineMessages, useIntl, type NoMessageValues } from 'react-intl'
+import { lazy, Suspense, useState } from 'react'
+import { defineMessages, useIntl } from 'react-intl'
 import { getMyUnreadCountOptions } from '@/api/generated/@tanstack/react-query.gen'
+import { Button } from '@/components/ui/button'
 import { useSession } from '@/features/auth/session'
+import { usePhone } from '@/lib/use-media-query'
 
 /**
  * The bell's own texts, not the notification centre's (notification-messages.ts): the bell is in the top bar of every
  * page, so what it imports loads with every first page (the first-route JS budget, NFR P5).
  */
-const messages = defineMessages<{ bell: { count: number }; bellMore: NoMessageValues }>({
+const messages = defineMessages<{ bell: { count: number } }>({
   bell: {
     id: 'notifications.bell',
     defaultMessage: '{count, plural, =0 {Notifications} one {Notifications, # unread} other {Notifications, # unread}}',
   },
-  bellMore: { id: 'notifications.bellMore', defaultMessage: '9+' },
 })
 
-/** How often the badge asks for the unread count while the page is visible (1a polls; real time arrives in Phase 5). */
+/** How often the bell asks for the unread count while the page is visible (1a polls; real time arrives in Phase 5). */
 export const UNREAD_POLL_MS = 60_000
 
+const loadPanel = () => import('./BellPanel')
+const BellPanel = lazy(loadPanel)
+
+/** The bell's button look: 32 px (44 on touch screens) with a 16 px bell. */
+const BELL_CLASS = 'relative [&_svg]:size-4'
+
+/** The bell and, while anything is unread, its dot; the count is in the button's name. */
+function BellFace({ unread }: { unread: boolean }) {
+  return (
+    <>
+      <Bell aria-hidden="true" />
+      {unread ? (
+        <span
+          data-slot="unread-dot"
+          aria-hidden="true"
+          className="absolute end-1.5 top-1.5 size-2 rounded-full border-[1.5px] border-background bg-destructive touch:end-2.5 touch:top-2.5"
+        />
+      ) : null}
+    </>
+  )
+}
+
 /**
- * The top bar's notifications entry (E01 slot, design E06 §8): a link to the notifications page with an unread badge.
- * A link rather than a popover, so it is one large target that works the same by mouse, keyboard and screen reader.
+ * The top bar's bell (redesign E03 T4, Rules §5): a dot while anything is unread, the count in its name ("Notifications,
+ * 4 unread"). On desktop it opens the five latest in a popover ([BellPanel], loaded when first wanted: pointing at the
+ * bell or focusing it starts the load, pressing it opens the panel). On phones it is a link to the Notifications page
+ * (design defect D2). The unread count is polled every minute while the page is visible.
  */
 export function NotificationBell() {
   const intl = useIntl()
   const session = useSession()
+  const phone = usePhone()
+  const [wanted, setWanted] = useState(false)
   const signedIn = session.data?.state === 'AUTHENTICATED'
   const unread = useQuery({
     ...getMyUnreadCountOptions(),
@@ -36,21 +64,52 @@ export function NotificationBell() {
   })
   if (!signedIn) return null
   const count = unread.data?.count ?? 0
+  const label = intl.formatMessage(messages.bell, { count })
+  const face = <BellFace unread={count > 0} />
+
+  if (phone) {
+    return (
+      <Button
+        variant="ghost"
+        size="icon"
+        className={BELL_CLASS}
+        aria-label={label}
+        render={<Link to="/notifications" />}
+      >
+        {face}
+      </Button>
+    )
+  }
+  if (!wanted) {
+    const warm = () => {
+      void loadPanel()
+    }
+    return (
+      <Button
+        variant="ghost"
+        size="icon"
+        className={BELL_CLASS}
+        aria-label={label}
+        aria-haspopup="dialog"
+        aria-expanded={false}
+        onClick={() => {
+          setWanted(true)
+        }}
+        onPointerEnter={warm}
+        onFocus={warm}
+      >
+        {face}
+      </Button>
+    )
+  }
+  const trigger = (
+    <Button variant="ghost" size="icon" className={BELL_CLASS} aria-label={label} aria-haspopup="dialog">
+      {face}
+    </Button>
+  )
   return (
-    <Link
-      to="/notifications"
-      aria-label={intl.formatMessage(messages.bell, { count })}
-      className="relative inline-flex size-10 items-center justify-center rounded-md hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-    >
-      <Bell aria-hidden="true" className="size-5" />
-      {count > 0 ? (
-        <span
-          aria-hidden="true"
-          className="absolute -end-0.5 -top-0.5 min-w-5 rounded-full bg-destructive px-1 text-center text-xs font-semibold leading-5 text-destructive-foreground"
-        >
-          {count > 9 ? intl.formatMessage(messages.bellMore) : count}
-        </span>
-      ) : null}
-    </Link>
+    <Suspense fallback={trigger}>
+      <BellPanel defaultOpen trigger={trigger} unread={count} />
+    </Suspense>
   )
 }

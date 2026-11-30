@@ -230,3 +230,41 @@ export function DropdownMenuSeparator({
     />
   )
 }
+
+/** A submenu (the account menu's Language, redesign E03 T4): its trigger is an item that opens it to the inline end. */
+export function DropdownMenuSub(props: MenuPrimitive.SubmenuRoot.Props) {
+  return <MenuPrimitive.SubmenuRoot data-slot="dropdown-menu-sub" {...props} />
+}
+
+export function DropdownMenuSubTrigger({
+  className,
+  ...props
+}: Omit<MenuPrimitive.SubmenuTrigger.Props, 'className'> & { className?: string }) {
+  return (
+    <MenuPrimitive.SubmenuTrigger
+      data-slot="dropdown-menu-sub-trigger"
+      className={cn(item, 'data-popup-open:bg-accent data-popup-open:text-accent-foreground', className)}
+      {...props}
+    />
+  )
+}
+
+/** The submenu's popup, beside its trigger on the inline-end side, so it mirrors in right-to-left. */
+export function DropdownMenuSubContent({
+  align = 'start',
+  alignOffset = -5,
+  side = 'inline-end',
+  sideOffset = 2,
+  ...props
+}: ComponentProps<typeof DropdownMenuContent>) {
+  return (
+    <DropdownMenuContent
+      data-slot="dropdown-menu-sub-content"
+      align={align}
+      alignOffset={alignOffset}
+      side={side}
+      sideOffset={sideOffset}
+      {...props}
+    />
+  )
+}

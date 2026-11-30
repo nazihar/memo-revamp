@@ -611,7 +611,7 @@ export const ftt = defineMessages<Record<TermMessage, TermValues>>({
   add: { id: 'forumTypes.add', defaultMessage: 'New {forum} type' },
   caption: { id: 'forumTypes.caption', defaultMessage: '{Forum} types of the organisation' },
   codeTaken: { id: 'forumTypes.code.taken', defaultMessage: 'Another {forum} type has this code.' },
-  back: { id: 'forumTypes.back', defaultMessage: 'All {forum} types' },
+  back: { id: 'forumTypes.back', defaultMessage: 'Back to {Forum} types' },
   switchedOffHint: {
     id: 'forumTypes.switchedOff.hint',
     defaultMessage: 'Switched off: new {forums} cannot use this type. Those that do keep working.',

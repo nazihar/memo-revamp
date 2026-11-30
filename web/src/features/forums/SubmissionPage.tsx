@@ -17,6 +17,7 @@ import { paperName, paperTone } from './papers'
 import { PaperTimeline } from './PaperTimeline'
 import { pm } from './papers-messages'
 import { formatDay } from './shared'
+import { fmt } from './messages'
 import { sm, smt, smv } from './submission-messages'
 import { actionsFor, seesPapers, triages, type TriageAction } from './submissions'
 import { TriageDialog } from './TriageDialogs'
@@ -70,9 +71,14 @@ export function SubmissionPage({ forumId, submissionId }: { forumId: string; sub
           search={{ tab: 'submissions' }}
           className="w-fit text-sm underline-offset-4 hover:underline"
         >
-          {intl.formatMessage(smt.back, terms)}
+          {intl.formatMessage(smv.back, { name: s.forumName })}
         </Link>
-      ) : null}
+      ) : (
+        // Someone who is not an officer may not open the committee's page; the list of committees is theirs.
+        <Link to="/committees" className="w-fit text-sm underline-offset-4 hover:underline">
+          {intl.formatMessage(fmt.back, terms)}
+        </Link>
+      )}
       <dl className="grid gap-x-6 gap-y-3 rounded-md border p-4 text-sm sm:grid-cols-[max-content_1fr]">
         <Row label={intl.formatMessage(sm.memo)}>
           {s.memo ? (

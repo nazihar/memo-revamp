@@ -403,7 +403,8 @@ describe('one paper (where the notifications lead)', () => {
     expect(within(timeline).getByText('Next: decided at a meeting')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Open the memo' })).toHaveAttribute('href', '/memos/m-s3')
     expect(screen.queryByRole('button', { name: /Defer/ })).toBeNull()
-    expect(screen.queryByRole('link', { name: /All papers/ })).toBeNull()
+    // Not an officer: the way back is the list of committees, not the committee's papers.
+    expect(screen.getByRole('link', { name: 'Back to Committees' })).toHaveAttribute('href', '/committees')
     await expectNoA11yViolations(container)
   }, 20_000)
 
@@ -427,7 +428,7 @@ describe('one paper (where the notifications lead)', () => {
       'Refer to another committee…',
       'Edit cover sheet…',
     ])
-    await user.click(screen.getByRole('link', { name: 'All papers of the committee' }))
+    await user.click(screen.getByRole('link', { name: 'Back to Management Credit Committee' }))
     await vi.waitFor(() => {
       expect(router.state.location.href).toBe('/committees/f1?tab=submissions')
     })

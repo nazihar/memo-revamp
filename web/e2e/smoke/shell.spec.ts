@@ -120,3 +120,107 @@ test.describe('page states', () => {
     expect(asked).toEqual([])
   })
 })
+
+/**
+ * The account menu (redesign E03 T4, design §5): the avatar with the name and email from 1024 px, the person's pages,
+ * Language as a submenu and Theme; the top bar has no language or theme menu of its own for a signed-in person.
+ */
+test.describe('the account menu', () => {
+  test.use({ role: 'user', viewport: { width: 1280, height: 800 } })
+
+  test('holds the pages, Language, Theme and Sign out, in light, dark and Arabic', async ({ app, page }) => {
+    await app.visit('/')
+    const bar = page.getByRole('banner')
+    await expect(bar.getByRole('button', { name: /Change language|Change theme/ })).toHaveCount(0)
+    const trigger = bar.getByRole('button', { name: 'Account menu, Demo User' })
+    await expect(trigger).toContainText('Demo User')
+    await trigger.click()
+    const menu = page.getByRole('menu')
+    for (const name of ['My security', 'My committees', 'My meetings', 'Notification settings', 'Sign out']) {
+      await expect(menu.getByRole('menuitem', { name })).toBeVisible()
+    }
+    await expect(menu.getByRole('menuitem', { name: /^Language/ })).toBeVisible()
+    await expect(menu.getByRole('group', { name: 'Theme' }).getByRole('menuitemradio')).toHaveCount(3)
+    await app.checkA11y()
+
+    await menu.getByRole('menuitemradio', { name: 'Dark' }).click()
+    await expect(page.locator('html')).toHaveClass(/dark/)
+    await expect(trigger).toBeFocused()
+
+    await trigger.click()
+    await page.getByRole('menuitem', { name: /^Language/ }).click()
+    await expect(page.getByRole('menuitemradio', { name: 'العربية' })).toBeVisible()
+    await app.checkA11y()
+    await page.getByRole('menuitemradio', { name: 'العربية' }).click()
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+    await page.getByRole('button', { name: 'قائمة الحساب، Demo User' }).click()
+    await expect(page.getByRole('menu')).toBeVisible()
+    await app.checkA11y()
+    await page.keyboard.press('Escape')
+  })
+
+  test('below 1024 px the trigger is the avatar alone', async ({ app, page }) => {
+    await page.setViewportSize({ width: 900, height: 800 })
+    await app.visit('/')
+    const trigger = page.getByRole('banner').getByRole('button', { name: 'Account menu, Demo User' })
+    await expect(trigger).toBeVisible()
+    await expect(trigger.getByText('Demo User')).toBeHidden()
+    expect(Math.round((await trigger.boundingBox())?.width ?? 0)).toBe(32)
+  })
+})
+
+/** Administration as section entries and the Dashboard's audience (E03 T2, design §4): these need the demo's people. */
+const group = (page: Page, name: string) =>
+  nav(page)
+    .locator('[data-slot="sidebar-group"]')
+    .filter({ has: page.getByRole('heading', { name, exact: true }) })
+    .getByRole('link')
+
+test.describe('as an organisation administrator', () => {
+  test.use({ role: 'tenantAdmin', viewport: { width: 1280, height: 800 } })
+
+  test('Administration shows one entry per section, the section’s entry current on its pages', async ({
+    app,
+    page,
+  }) => {
+    await app.visit('/admin/roles')
+    await expect(page.getByRole('heading', { level: 1, name: 'Roles' })).toBeVisible()
+    await expect(group(page, 'Administration')).toHaveText([
+      'Overview',
+      'Users',
+      'Memo types',
+      'Committee types',
+      'Workflows',
+      'Open tasks',
+      'Security',
+      'Audit',
+    ])
+    await expect(nav(page).getByRole('link', { name: 'Users', exact: true })).toHaveAttribute('aria-current', 'page')
+    await expect(nav(page).locator('[aria-current="page"]')).toHaveCount(1)
+    await app.checkA11y()
+  })
+})
+
+test.describe('as an auditor', () => {
+  test.use({ role: 'auditor', viewport: { width: 1280, height: 800 } })
+
+  test('Administration shows Overview and Audit', async ({ app, page }) => {
+    await app.visit('/admin/audit')
+    await expect(page.getByRole('heading', { level: 1, name: 'Audit' })).toBeVisible()
+    await expect(group(page, 'Administration')).toHaveText(['Overview', 'Audit'])
+    await expect(nav(page).getByRole('link', { name: 'Audit', exact: true })).toHaveAttribute('aria-current', 'page')
+  })
+})
+
+test.describe('as a user with no unit', () => {
+  test.use({ role: 'user', viewport: { width: 1280, height: 800 } })
+
+  test('Dashboard is not in the menu, and its address still opens on Me', async ({ app, page }) => {
+    await app.visit('/')
+    await expect(nav(page).getByRole('link', { name: 'Inbox', exact: true })).toBeVisible()
+    await expect(nav(page).getByRole('link', { name: 'Dashboard' })).toHaveCount(0)
+    await app.visit('/dashboards/approvals')
+    await expect(page.getByRole('heading', { level: 1, name: 'Approvals dashboard' })).toBeVisible()
+    await expect(page.getByText(/^Showing: Me, /)).toBeVisible()
+  })
+})

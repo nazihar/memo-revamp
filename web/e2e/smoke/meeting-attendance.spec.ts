@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect, test } from '../fixtures'
 import { checkPageA11y, committeeId, MeetingApi, type Draft } from '../meetings'
+import { chooseLanguage } from '../preferences'
 import { pageAs } from '../roles'
 
 /**
@@ -141,13 +142,11 @@ test.describe('attendance and quorum at the meeting', () => {
     await expect(byItem).toBeHidden()
 
     // In Arabic, right to left, the register still has no serious axe findings.
-    await page.getByRole('button', { name: /Change language/ }).click()
-    await page.getByRole('menuitemradio', { name: 'العربية' }).click()
+    await chooseLanguage(page, 'العربية')
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
     await expect(page.getByRole('table', { name: 'الأعضاء' })).toBeVisible()
     await checkPageA11y(page)
-    await page.getByRole('button', { name: /تغيير اللغة|Change language/ }).click()
-    await page.getByRole('menuitemradio', { name: 'English' }).click()
+    await chooseLanguage(page, 'English')
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
 
     // E06 T10 (flow AA): the secretary records the decision on the limit item in the Decisions tab, marks the meeting as

@@ -157,7 +157,7 @@ describe('search page', () => {
     const { container, router } = renderRoute('/search#q=rent%20schedule')
 
     const link = await screen.findByRole('link', { name: 'M-2026-00042 · Office lease extension' }, { timeout: 5000 })
-    expect(link).toHaveAttribute('href', '/memos/m1')
+    expect(link).toHaveAttribute('href', '/memos/m1?from=search')
     expect(bodies).toEqual([sent('rent schedule')])
     expect(qOf(router.state.location.hash)).toBe('rent schedule')
     expect(screen.getByLabelText('Words to find')).toHaveValue('rent schedule')

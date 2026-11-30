@@ -39,6 +39,8 @@ test.describe('as the initiator', () => {
     await page.getByRole('button', { name: 'Create draft' }).click()
     await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
 
+    // The note sheet is its own tab (redesign E05 §4.3).
+    await page.getByRole('tab', { name: 'Note sheet' }).click()
     await page.getByRole('button', { name: 'Write a note' }).click()
     const dialog = page.getByRole('dialog', { name: 'Write a note' })
     await dialog.getByRole('textbox', { name: 'Note' }).click()
@@ -70,6 +72,14 @@ test.describe('as the initiator', () => {
     await page.getByRole('link', { name: `Quokka ${stamp}` }).click()
     await expect(page.getByRole('link', { name: subject })).toBeVisible()
 
+    // A result opens the memo, which leads back to the same results (redesign E05 §4.1): through the history, so the
+    // words stay in the fragment and never reach a server.
+    await page.getByRole('link', { name: subject }).click()
+    await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
+    expect(page.url()).not.toContain(word)
+    await page.getByRole('link', { name: 'Back to Search' }).click()
+    await expect(page.getByRole('link', { name: subject })).toBeVisible()
+
     // The head of finance takes no part in the memo and may not read it: nothing is found.
     const other = await pageAs(browser, 'headFinance')
     await other.goto('/inbox')
@@ -92,6 +102,7 @@ test.describe('as the initiator', () => {
     await page.getByLabel('Subject').fill(subject)
     await page.getByRole('button', { name: 'Create draft' }).click()
     await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
+    await page.getByRole('tab', { name: 'Attachments' }).click()
     const attachments = page.getByRole('region', { name: 'Attachments' })
     await attachments.getByLabel('Add an attachment').setInputFiles({
       name: 'rent-schedule.txt',

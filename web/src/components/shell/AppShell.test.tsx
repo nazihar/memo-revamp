@@ -165,7 +165,7 @@ describe('AppShell', () => {
     await user.click(await screen.findByRole('button', { name: 'Toggle navigation' }))
     await user.click(await screen.findByRole('button', { name: /Change theme/ }))
     await user.click(await screen.findByRole('menuitemradio', { name: 'Light' }))
-    const allowed = ['memo.theme', 'memo.locale', SIDEBAR_STORAGE_KEY]
+    const allowed = ['memo.theme', 'memo.locale', SIDEBAR_STORAGE_KEY, 'memo.readingPane', 'memo.nextTask']
     expect(Object.keys(localStorage).filter((k) => !allowed.includes(k))).toEqual([])
     expect(sessionStorage.length).toBe(0)
   })

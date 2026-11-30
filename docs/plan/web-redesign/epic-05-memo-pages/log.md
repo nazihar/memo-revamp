@@ -80,3 +80,18 @@
 - **Outside T9's files:** `memo.test.tsx` loses the document page's two tests and helpers, now in `memo-documents.test.tsx` (its "offers editing" test of the memo page stays). The page uses T7's `BackLink` `onClick` to wait for the save first. `decide.test.tsx`'s cancelled step-up test also checks the remark is kept.
 - **Journeys:** `document-editing` presses Done instead of the old Back button and checks the version line and the note; it runs where a document server is (nightly, dev).
 - **Left for later:** visual baselines that show the step-up dialog or the document page change (T20).
+
+## 2026-11-30 — T16, the note sheet
+- **Built** `features/memo/notes/`:
+  - `NoteSheet` (`NoteSheetProps`: `memoId`, `onChanged`, `stage`; T14 adds `newSince`) as the `MemoParts` and state boards draw it: one card with "Newest first. Entries cannot be edited; a correction is added as a new note." and Write a note, or "Newest first. Read-only: nothing can be added to a finished memo." once ended (no Write a note then, whatever `canWrite` says).
+  - Rounds newest first, each a region named "Round {n}" with its hint: "Current round", "Returned to you" (`stage: 'returnedToYou'`, from the page model's `outcome.toYou`), "Earlier round: its approvals no longer count", and on an ended memo "Final round" or "The only round".
+  - Entries newest first in each round, with a correction straight under the note it corrects (`note-rounds.ts`). Each row has initials, name, position (stamps carry it; notes have none in the API), the action as a muted chip, "Correction" and a "Corrected ↓" chip linking down to the correction, and the time. The ⋯ menu has Correct with "Post a correction under your note".
+  - The authenticated approval is a tinted box ("Approved · authenticated", how it was authenticated, the document and hash, the client) with Check. Check now runs as its dialog opens ("Checking…"), then a status or an alert.
+  - A failed read is `SectionError`: "The note sheet could not be loaded. The rest of the memo is fine."
+  - `WriteNoteDialog` on `FormDialog form` (`useAppForm`): the note is a kit field (`CustomField` with T8's `NoteEditor control`), so "Write the note first." and the length rule go under it with the focus. The share reason ("Reason for sharing") is a kit field shown with "Share and mention". Autosave, files and mentions are kept.
+  - A saved draft now fills the field, so posting it unchanged works. Before, it was refused as empty.
+  - The Correct dialog follows the board: "Notes cannot be edited. The correction appears under the original.", the original as "Your note", the note starting from it with "The original stays, marked “Corrected ↓”.", and a required Reason ("What was wrong…", "Give a reason.").
+- **The correction's reason.** `NoteRequest` has no reason field and T16 is web-only. The reason is posted as the correction's last paragraph, "**Reason:** …", so it is on the record with the correction. A separate field would need an API change (expand-only), which is not in E05's API rows.
+- **Messages:** the new strings use `memoPage.notes.*` ids, in the `memoPage` part. `memo.notes.current` and `memo.notes.dialog.reason` are gone.
+- **Outside T16's files:** `page/MemoReadPage.tsx` (the notes slot passes `stage`). In `e2e/smoke/memo.spec.ts`, the earlier-round hint lost its full stop, as the board has it.
+- **Left for T20:** the memo visual baselines that show the note sheet change.

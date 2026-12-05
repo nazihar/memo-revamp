@@ -53,6 +53,8 @@ data class InboxItem(
     val from: Named? = null,
     /** Whether the holder follows the memo; false when restricted. */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val watching: Boolean = false,
+    /** News on the memo since the holder last looked (ADR-0073, NOTES 11); false when restricted. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val unread: Boolean = false,
 )
 
 data class InboxPage(
@@ -200,6 +202,7 @@ class MemoInbox(
                 action = task.action,
                 from = memo?.let { named(senders[task.taskId]) },
                 watching = memo?.watching == true,
+                unread = memo?.unread == true,
             )
         }
     }

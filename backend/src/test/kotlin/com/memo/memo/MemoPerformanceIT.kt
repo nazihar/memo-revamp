@@ -90,9 +90,9 @@ class MemoPerformanceIT : IntegrationTest() {
             dsl.execute(
                 """
                 insert into memo (id, tenant_id, reference, memo_type_id, subject, classification_id, classification_rank,
-                                  initiator_id, status, workflow_instance_id, current_round, created_at, updated_at)
+                                  initiator_id, status, workflow_instance_id, current_round, created_at, updated_at, news_at)
                 select md5('m' || i)::uuid, '$t', 'M-2025-' || lpad(i::text, 5, '0'), '$type', 'Performance memo ' || i, '$level', 0,
-                       $initiator, 'IN_REVIEW', md5('i' || i)::uuid, 1, $at, $at
+                       $initiator, 'IN_REVIEW', md5('i' || i)::uuid, 1, $at, $at, $at
                 from generate_series(1, $MEMOS) i
                 """,
             )
@@ -132,10 +132,48 @@ class MemoPerformanceIT : IntegrationTest() {
                 from generate_series(1, $MEMOS) i
                 """,
             )
-            // Every table loaded above, so the planner has current statistics for all of the inbox query's joins: without
-            // workflow_round and workflow_step, CI once planned the first page at 321 ms against 11 ms locally (#243).
-            dsl.execute("analyze memo, memo_participant, workflow_instance, workflow_round, workflow_step, workflow_task")
+            seenRows("unnest(array[$initiator, $assignee])", at)
         }
+    }
+
+    /**
+     * Every table the volume loads, so the planner has current statistics for all of the inbox query's joins: without
+     * workflow_round and workflow_step, CI once planned the first page at 321 ms against 11 ms locally (#243).
+     */
+    private fun analyzeVolume() {
+        tenantDsl
+            .current()
+            .execute("analyze memo, memo_participant, memo_last_seen, workflow_instance, workflow_round, workflow_step, workflow_task")
+    }
+
+    /**
+     * Seen rows (redesign E05 T2): every memo has news at its time ([at]); the people of [people] (its initiator and its
+     * holder) looked after it. The reader then looked before the news on every third memo, so those are unread to them.
+     * The last load of the volume, so it ends by refreshing the statistics.
+     */
+    private fun seenRows(
+        people: String,
+        at: String,
+    ) {
+        val dsl = tenantDsl.current()
+        val t = tenant.id.value
+        dsl.execute(
+            """
+            insert into memo_last_seen (tenant_id, user_id, memo_id, seen_at)
+            select '$t', u, md5('m' || i)::uuid, $at + interval '1 second'
+            from generate_series(1, $MEMOS) i, $people u
+            on conflict do nothing
+            """,
+        )
+        dsl.execute(
+            """
+            insert into memo_last_seen (tenant_id, user_id, memo_id, seen_at)
+            select '$t', '$reader', md5('m' || i)::uuid, $at - interval '1 minute'
+            from generate_series(1, $MEMOS) i where i % $UNREAD_EVERY = 0
+            on conflict (tenant_id, user_id, memo_id) do update set seen_at = excluded.seen_at
+            """,
+        )
+        analyzeVolume()
     }
 
     @Test
@@ -144,8 +182,11 @@ class MemoPerformanceIT : IntegrationTest() {
         assertThat(first.items).hasSize(PAGE)
         assertThat(first.items.map { it.memo.restricted }).containsOnly(false)
         assertThat(first.items.map { it.assignedAt }).isSortedAccordingTo(compareByDescending { it })
+        // Memos 1 to 25, newest first: every third is unread (the seen rows of the volume).
+        assertThat(first.items.count { it.unread }).isEqualTo(PAGE / UNREAD_EVERY)
         val second = asReader { inbox.tasks(first.nextCursor, PAGE) }
         assertThat(second.items.map { it.taskId }).doesNotContainAnyElementsOf(first.items.map { it.taskId })
+        printSeenPlans { inbox.tasks(null, PAGE) }
 
         val p95 = p95 { asReader { inbox.tasks(null, PAGE) } }
         println("MemoPerformanceIT inbox first page p95: $p95 ms")
@@ -169,7 +210,9 @@ class MemoPerformanceIT : IntegrationTest() {
         val first = asReader { watches.watching(null, PAGE) }
         assertThat(first.items).hasSize(PAGE)
         assertThat(first.total).isEqualTo(watched)
+        assertThat(first.items.count { it.unread }).isEqualTo(PAGE / UNREAD_EVERY)
         assertThat(asReader { watches.watching(first.nextCursor, PAGE) }.total).isNull()
+        printSeenPlans { watches.watching(null, PAGE) }
         // The count MemoWatchStore.watching sends with the first page, with the read rule as MemoReadable renders it.
         val count =
             asReader {
@@ -448,6 +491,13 @@ class MemoPerformanceIT : IntegrationTest() {
         }
     }
 
+    /** The plan of each statement of [call] that joins `memo_last_seen` (redesign E05 T2), for the log. */
+    private fun printSeenPlans(call: () -> Unit) {
+        val statements = asReader { recorder.record(call).second }.filter { it.contains("memo_last_seen") }
+        assertThat(statements).isNotEmpty()
+        statements.forEach { sql -> println("MemoPerformanceIT unread join:\n$sql\nplan:\n${asReader { explain(sql) }}") }
+    }
+
     private fun explain(sql: String): String =
         tenantDsl.current().fetch("explain (analyze, buffers) $sql").joinToString("\n") { it.get(0, String::class.java) }
 
@@ -487,5 +537,6 @@ class MemoPerformanceIT : IntegrationTest() {
         const val HEAVY = 2_000
         const val MEGHNA_EVERY = 50
         const val QUERY_BUDGET_MS = 150L
+        const val UNREAD_EVERY = 3
     }
 }

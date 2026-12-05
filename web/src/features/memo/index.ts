@@ -6,3 +6,4 @@
 export { useMemoView } from './page/use-memo-view'
 export { MemoHeader, type MemoHeaderActions } from './page/MemoHeader'
 export type { PageModel } from './page/memo-page-state'
+export { SinceCard, type SinceCardProps } from './since/SinceCard'

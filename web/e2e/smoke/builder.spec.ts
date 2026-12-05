@@ -3,7 +3,7 @@ import { confirmIfAsked, demoSecret } from '../auth'
 import { docx } from '../docx'
 import { openMemoAction } from '../decide'
 import { expect, test } from '../fixtures'
-import { chooseMemoType } from '../memo-type'
+import { chooseMemoType, memoTypeVersion, publishMemoType } from '../memo-type'
 import { pageAs } from '../roles'
 import { pickInDirectory } from '../picker'
 import { chooseOption } from '../choose'
@@ -184,22 +184,16 @@ test.describe('as a tenant admin', () => {
     await typeDialog.getByLabel('Name', { exact: true }).fill(typeName)
     await typeDialog.getByLabel('Code', { exact: true }).fill(`B${stamp.slice(-8)}`)
     await typeDialog.getByRole('button', { name: 'Create draft' }).click()
-    await expect(page.getByRole('heading', { level: 2, name: /Version 1 · Draft/ })).toBeVisible()
+    await expect(memoTypeVersion(page)).toHaveText(/Version 1 · Draft/)
     const typeUrl = page.url()
     await chooseOption(page.getByRole('combobox', { name: 'Workflow', exact: true }), name)
     await page.getByRole('radio', { name: 'The workflow names every step' }).check()
     await page.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(page.getByText('Saved.')).toBeVisible()
     await page.getByRole('button', { name: 'Submit for review' }).click()
-    await expect(page.getByRole('heading', { level: 2, name: /Version 1 · In review/ })).toBeVisible()
+    await expect(memoTypeVersion(page)).toHaveText(/Version 1 · In review/)
     await reviewer.goto(typeUrl)
-    await reviewer.getByRole('button', { name: 'Approve and publish' }).click()
-    await confirmIfAsked(
-      reviewer,
-      demoSecret('MEMO_DEMO_TOTP_SECRET'),
-      reviewer.getByRole('heading', { level: 2, name: /Version 1 · Published/ }),
-    )
-    await expect(reviewer.getByRole('heading', { level: 2, name: /Version 1 · Published/ })).toBeVisible()
+    await publishMemoType(reviewer)
 
     // A memo of that type goes review → branch (rank 0) → director → Approved.
     const author = await pageAs(browser, 'user')

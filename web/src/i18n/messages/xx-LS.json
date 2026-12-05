@@ -6962,6 +6962,590 @@
       "value": "Unit (department, branch)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "adminKit.changes.added": [
+    {
+      "type": 0,
+      "value": "AddedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.changes.after": [
+    {
+      "type": 0,
+      "value": "This versionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.changes.before": [
+    {
+      "type": 0,
+      "value": "Before (version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.changes.caption": [
+    {
+      "type": 0,
+      "value": "Changes in this versionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.changes.change": [
+    {
+      "type": 0,
+      "value": "ChangeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.changes.changed": [
+    {
+      "type": 0,
+      "value": "ChangedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.changes.first": [
+    {
+      "type": 0,
+      "value": "The first version: everything in it is new.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.changes.none": [
+    {
+      "type": 0,
+      "value": "No changes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.changes.nothing": [
+    {
+      "type": 0,
+      "value": "(none)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.changes.removed": [
+    {
+      "type": 0,
+      "value": "RemovedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.changes.what": [
+    {
+      "type": 0,
+      "value": "WhatSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.list.clearFilter": [
+    {
+      "type": 0,
+      "value": "Clear the filterSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.list.rowMenu": [
+    {
+      "type": 0,
+      "value": "Actions for "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.section.committeeTypes": [
+    {
+      "type": 1,
+      "value": "Forum"
+    },
+    {
+      "type": 0,
+      "value": " typesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.section.memos": [
+    {
+      "type": 0,
+      "value": "MemosSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.section.openTasks": [
+    {
+      "type": 0,
+      "value": "Open tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.section.overview": [
+    {
+      "type": 0,
+      "value": "OverviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.section.people": [
+    {
+      "type": 0,
+      "value": "People and accessSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.section.records": [
+    {
+      "type": 0,
+      "value": "RecordsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.section.settings": [
+    {
+      "type": 0,
+      "value": "Organisation-wide settingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.section.workflows": [
+    {
+      "type": 0,
+      "value": "WorkflowsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.approve": [
+    {
+      "type": 0,
+      "value": "Approve and publishSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.approveLead": [
+    {
+      "type": 0,
+      "value": "It applies as soon as it is published. You may be asked to confirm it is you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.approveTitle": [
+    {
+      "type": 0,
+      "value": "Publish version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.conflict": [
+    {
+      "type": 0,
+      "value": "Someone else changed this version. It has been reloaded with their changes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.done": [
+    {
+      "type": 0,
+      "value": "Done.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.draftExists": [
+    {
+      "type": 0,
+      "value": "There is a draft or a version in review already. Open it instead.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.draftNote": [
+    {
+      "type": 0,
+      "value": "Submit it for review when it is ready. A second administrator publishes it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.failed": [
+    {
+      "type": 0,
+      "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.fieldProblem": [
+    {
+      "type": 1,
+      "value": "label"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "message"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.fixThese": [
+    {
+      "type": 0,
+      "value": "Fix these before saving:SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.label": [
+    {
+      "type": 0,
+      "value": "VersionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.movedOn": [
+    {
+      "type": 0,
+      "value": "This version has moved on. Reload and try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.newDraft": [
+    {
+      "type": 0,
+      "value": "New draftSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.none": [
+    {
+      "type": 0,
+      "value": "No versions found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.open": [
+    {
+      "type": 0,
+      "value": "Open version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.option": [
+    {
+      "type": 0,
+      "value": "Version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "state"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.otherOpen": [
+    {
+      "type": 0,
+      "value": "Changes are being made in version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.panel": [
+    {
+      "type": 0,
+      "value": "The version shownSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.publishedOn": [
+    {
+      "type": 0,
+      "value": "Published "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.publishedOnNoName": [
+    {
+      "type": 0,
+      "value": "Published "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.readOnly.inReview": [
+    {
+      "type": 0,
+      "value": "In review: nothing can change until it is published or sent back.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.readOnly.noPermission": [
+    {
+      "type": 0,
+      "value": "You can read this draft; your roles do not let you change it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.readOnly.published": [
+    {
+      "type": 0,
+      "value": "Only a draft can change. Start a new draft to change it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.readOnly.retired": [
+    {
+      "type": 0,
+      "value": "This version is retired and cannot change.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.remark": [
+    {
+      "type": 0,
+      "value": "RemarkSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.remarkOptional": [
+    {
+      "type": 0,
+      "value": "(optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.reviewNote": [
+    {
+      "type": 0,
+      "value": "Check the changes, then publish it or send it back.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.samePerson": [
+    {
+      "type": 0,
+      "value": "Someone other than the submitter has to review it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.save": [
+    {
+      "type": 0,
+      "value": "SaveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.saveFirst": [
+    {
+      "type": 0,
+      "value": "Save the changes before submitting.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.saved": [
+    {
+      "type": 0,
+      "value": "Saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.search": [
+    {
+      "type": 0,
+      "value": "Search versionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.selfReview": [
+    {
+      "type": 0,
+      "value": "You submitted it, so someone else has to review it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.sendBack": [
+    {
+      "type": 0,
+      "value": "Send backSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.sendBackLead": [
+    {
+      "type": 0,
+      "value": "The author gets it back as a draft with your remark.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.sendBackRequired": [
+    {
+      "type": 0,
+      "value": "Say what needs to change.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.sendBackTitle": [
+    {
+      "type": 0,
+      "value": "Send version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " back?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.sentBackBy": [
+    {
+      "type": 0,
+      "value": "Sent back by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.startedBy": [
+    {
+      "type": 0,
+      "value": "Started by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.state.draft": [
+    {
+      "type": 0,
+      "value": "DraftSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.state.inReview": [
+    {
+      "type": 0,
+      "value": "In reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.state.published": [
+    {
+      "type": 0,
+      "value": "PublishedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.state.retired": [
+    {
+      "type": 0,
+      "value": "RetiredSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.stateWithSuffix": [
+    {
+      "type": 1,
+      "value": "state"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "suffix"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.submit": [
+    {
+      "type": 0,
+      "value": "Submit for reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.submitted": [
+    {
+      "type": 0,
+      "value": "Submitted for review.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.submittedBy": [
+    {
+      "type": 0,
+      "value": "Submitted by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.unsaved": [
+    {
+      "type": 0,
+      "value": "Unsaved changes. Save before submitting.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.waitingForReview": [
+    {
+      "type": 0,
+      "value": "Waiting for a second administrator to publish it or send it back.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.access.classification": [
     {
       "type": 0,
@@ -61313,6 +61897,312 @@
     {
       "type": 0,
       "value": "Use at least 12 characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit": [
+    {
+      "type": 0,
+      "value": "AdministrationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.addUnit": [
+    {
+      "type": 0,
+      "value": "Add a unitSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.amountField": [
+    {
+      "type": 0,
+      "value": "Field “Facility amount”SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.approvers": [
+    {
+      "type": 0,
+      "value": "ApproversSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.authorChooses": [
+    {
+      "type": 0,
+      "value": "The author chooses themSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.classification": [
+    {
+      "type": 0,
+      "value": "ClassificationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.col.actions": [
+    {
+      "type": 0,
+      "value": "ActionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.col.code": [
+    {
+      "type": 0,
+      "value": "CodeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.col.name": [
+    {
+      "type": 0,
+      "value": "NameSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.col.status": [
+    {
+      "type": 0,
+      "value": "StatusSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.credit": [
+    {
+      "type": 0,
+      "value": "Credit proposalSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.creditRisk": [
+    {
+      "type": 0,
+      "value": "Credit Risk with the units below itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.editor": [
+    {
+      "type": 0,
+      "value": "Versions and reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.empty.description": [
+    {
+      "type": 0,
+      "value": "Add one for each kind of memo people raise; a second administrator publishes it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.empty.title": [
+    {
+      "type": 0,
+      "value": "No memo types yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.emptyList": [
+    {
+      "type": 0,
+      "value": "Show the list with nothing in itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.filter": [
+    {
+      "type": 0,
+      "value": "Filter by name or codeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.filter.placeholder": [
+    {
+      "type": 0,
+      "value": "Filter by name or code…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.footer": [
+    {
+      "type": 0,
+      "value": "Every change is reviewed by a second administrator before it applies.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.inUse": [
+    {
+      "type": 0,
+      "value": "In useSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.lead": [
+    {
+      "type": 0,
+      "value": "Section links under the top bar, admin lists, and the one editor every versioned setting uses: a draft is saved and submitted, a second administrator publishes it or sends it back.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.links": [
+    {
+      "type": 0,
+      "value": "Section linksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.list": [
+    {
+      "type": 0,
+      "value": "Admin listSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.manage": [
+    {
+      "type": 0,
+      "value": "I may change draftsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.mine": [
+    {
+      "type": 0,
+      "value": "I submitted itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.name": [
+    {
+      "type": 0,
+      "value": "NameSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.newType": [
+    {
+      "type": 0,
+      "value": "New memo typeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.noMatch": [
+    {
+      "type": 0,
+      "value": "No memo type matches.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.noMatch.hint": [
+    {
+      "type": 0,
+      "value": "Try another name or code, or another tab.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.offBadge": [
+    {
+      "type": 0,
+      "value": "Switched offSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.open": [
+    {
+      "type": 0,
+      "value": "OpenSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.people": [
+    {
+      "type": 0,
+      "value": "People and accessSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.person1": [
+    {
+      "type": 0,
+      "value": "Shirin AkterSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.person2": [
+    {
+      "type": 0,
+      "value": "Arif RahmanSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.prefix": [
+    {
+      "type": 0,
+      "value": "Reference prefixSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.remark": [
+    {
+      "type": 0,
+      "value": "The amount field needs two decimals. Please add them and send it again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.roles": [
+    {
+      "type": 0,
+      "value": "RolesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.show": [
+    {
+      "type": 0,
+      "value": "ShowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.state": [
+    {
+      "type": 0,
+      "value": "Version shownSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.switchOff": [
+    {
+      "type": 0,
+      "value": "Switch offSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.switchOffHint": [
+    {
+      "type": 0,
+      "value": "Memos already written keep it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.tab.all": [
+    {
+      "type": 0,
+      "value": "AllSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.tab.changes": [
+    {
+      "type": 0,
+      "value": "ChangesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.tab.inUse": [
+    {
+      "type": 0,
+      "value": "In useSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.tab.off": [
+    {
+      "type": 0,
+      "value": "Switched offSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.tab.settings": [
+    {
+      "type": 0,
+      "value": "SettingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.tabs": [
+    {
+      "type": 0,
+      "value": "Parts of the memo typeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.types": [
+    {
+      "type": 0,
+      "value": "Memo typesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.units": [
+    {
+      "type": 0,
+      "value": "Who may raise itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.users": [
+    {
+      "type": 0,
+      "value": "UsersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.workflowNames": [
+    {
+      "type": 0,
+      "value": "The workflow names every stepSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "patterns.cancel": [

@@ -106,6 +106,7 @@ const loaders: Record<CataloguePart, Record<string, () => Promise<Messages>>> = 
     import: 'default',
   }),
   forumActions: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'forumActions' }, import: 'default' }),
+  adminKit: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'adminKit' }, import: 'default' }),
 }
 
 /** [part] of [locale]'s messages; empty for English (the source locale). */

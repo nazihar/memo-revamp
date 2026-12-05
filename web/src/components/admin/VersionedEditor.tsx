@@ -1,0 +1,493 @@
+// The versioned-editor shell (redesign E07 T1, Rules §9 "Versions and review", design §4): one frame for the memo type
+// editor, the workflow builder, the delegation of authority and the committee type editor. The page keeps its title,
+// its header buttons and its tabs; the shell gives the rest:
+// - the version picker and the state badge, with the version's own line ("Submitted by …", "Published …");
+// - a sent-back draft's remark in amber, the read-only note (Rules §9 "Read-only"), "Fix these before saving:";
+// - the action bar that sticks to the bottom and changes with the state: Draft, Save and Submit for review; In review,
+//   Send back and Approve and publish (dialogs, the remark required only to send back; approving goes through step-up);
+//   Published, New draft (and the page's own, such as Export and Retire);
+// - the refusals: "Not done" in the bar, field problems under their fields (`useVersionProblems`), a concurrent change
+//   reloaded (or kept, for the builder), a cancelled step-up saying nothing;
+// - the unsaved-changes guard, and `ReadOnlyProvider` around the page's tabs.
+import { CircleAlert, TriangleAlert } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { useIntl } from 'react-intl'
+import { isProblem, problemType, PROBLEM } from '@/api/http'
+import { UnsavedChangesGuard } from '@/components/page/FormPage'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { formMessages, useAppForm } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
+import { useToast } from '@/components/ui/toast-context'
+import { useWithStepUp } from '@/features/auth/step-up-context'
+import { cn } from '@/lib/utils'
+import { adminKitMessages as m, adminKitValues as mv } from './admin-kit-messages'
+import { ReadOnlyNote, ReadOnlyProvider } from './read-only'
+import { openVersionOf, versionDate, versionEditable, type VersionInfo, type VersionState } from './version-model'
+import { VersionPicker, VersionStateBadge } from './VersionPicker'
+import { ProblemsContext, type VersionProblems } from './version-problems'
+
+/** Reasons every versioned API gives, in the same words everywhere (Rules §7). */
+const SHARED_REASONS = { SAME_PERSON: m.samePerson, DRAFT_EXISTS: m.draftExists, WRONG_STATE: m.movedOn } as const
+
+export interface VersionedEditorProps {
+  /** Every version, newest first, for the picker. */
+  versions: readonly { number: number; state: VersionState }[]
+  /** The version shown, as its API gives it. */
+  version: VersionInfo
+  /** Show another version (the page writes it to the address). */
+  onSelect: (number: number) => void
+  /** May change drafts, submit them and start new ones. */
+  canManage: boolean
+  /** May publish or send back a version in review. */
+  canApprove: boolean
+  /** The signed-in person's id: their own submission is someone else's to review (four eyes). */
+  me?: string | undefined
+  /** Why nothing here can change whatever the state (a built-in workflow); replaces the state's note. */
+  locked?: ReactNode
+  /** More lines under the version's own: the date it takes effect, the committees that use it, the memos on it. */
+  notes?: ReactNode
+  /** The page's form has changes not saved. */
+  dirty: boolean
+  onSave?: () => Promise<unknown>
+  onSubmit?: () => Promise<unknown>
+  /** Publish; the shell runs it through step-up. */
+  onApprove?: (remark: string | undefined) => Promise<unknown>
+  onSendBack?: (remark: string) => Promise<unknown>
+  /** Start a draft from the published version; the page then shows it. */
+  onNewDraft?: () => Promise<unknown>
+  /** After an action worked, and after a concurrent change: read the versions again. */
+  onChanged: () => unknown
+  /** Drop the page's edits (after a save, and when a concurrent change is reloaded). */
+  onReset?: () => void
+  /**
+   * A concurrent change (412, or a conflict without a reason): `reload` (the default) drops the edits and shows the
+   * saved version; `keep` keeps them on screen with `conflictActions` (the builder's Reload and Copy).
+   */
+  conflict?: 'reload' | 'keep'
+  conflictActions?: ReactNode
+  /** The page's own refusals by reason ("LAST_ACTIVE": "Keep at least one memo type in use."). */
+  reasons?: Readonly<Record<string, string>>
+  /** A field's label for "Fix these before saving:" ("Code"); the field's name when absent. */
+  fieldLabel?: (field: string) => string | undefined
+  /** The approve dialog's sentence, when the page knows more ("It takes effect on 1 Dec 2026…"). */
+  approveLead?: string
+  /** More buttons in a draft's bar (the builder's Check and Import). */
+  draftActions?: ReactNode
+  /** More buttons in a published version's bar (Export, Retire). */
+  publishedActions?: ReactNode
+  /** The page's tabs: read-only unless the shown version is a draft the viewer may change. */
+  children: ReactNode
+  className?: string
+}
+
+type Dialog = 'approve' | 'sendBack' | undefined
+
+/** The version shown, its review, and the bar of actions for its state (Rules §9). */
+export function VersionedEditor({
+  versions,
+  version,
+  onSelect,
+  canManage,
+  canApprove,
+  me,
+  locked,
+  notes,
+  dirty,
+  onSave,
+  onSubmit,
+  onApprove,
+  onSendBack,
+  onNewDraft,
+  onChanged,
+  onReset,
+  conflict = 'reload',
+  conflictActions,
+  reasons,
+  fieldLabel,
+  approveLead,
+  draftActions,
+  publishedActions,
+  children,
+  className,
+}: VersionedEditorProps) {
+  const intl = useIntl()
+  const toast = useToast()
+  const withStepUp = useWithStepUp()
+  const [busy, setBusy] = useState(false)
+  const [alert, setAlert] = useState<{ text: string; conflict?: boolean }>()
+  const [problems, setProblems] = useState<VersionProblems>({})
+  const [dialog, setDialog] = useState<Dialog>()
+
+  const { state } = version
+  const editable = versionEditable(state, canManage, Boolean(locked))
+  const ownSubmission = state === 'IN_REVIEW' && me !== undefined && version.submittedBy?.id === me
+  const open = openVersionOf(versions)
+
+  /** A thrown error in words: the bar's alert, the problems by field, or nothing for a cancelled step-up. */
+  const refusal = (error: unknown): { text?: string; fields?: VersionProblems; conflict?: boolean } => {
+    if (problemType(error) === PROBLEM.stepUpRequired) return {}
+    const problem = isProblem(error) ? error : undefined
+    const reason = problem?.reason
+    if (reason && reasons?.[reason]) return { text: reasons[reason] }
+    if (reason && reason in SHARED_REASONS) {
+      return { text: intl.formatMessage(SHARED_REASONS[reason as keyof typeof SHARED_REASONS]) }
+    }
+    if (problem?.errors?.length) {
+      return { fields: Object.fromEntries(problem.errors.map((e) => [e.field, e.message])) }
+    }
+    if (problem?.status === 412 || problem?.type === PROBLEM.conflict) {
+      return { text: intl.formatMessage(m.conflict), conflict: true }
+    }
+    return { text: intl.formatMessage(m.failed) }
+  }
+
+  /** Runs an action from the bar; true when it worked. */
+  const run = async (call: () => Promise<unknown>, done: string): Promise<boolean> => {
+    setBusy(true)
+    setAlert(undefined)
+    try {
+      await call()
+      setProblems({})
+      toast.show(done)
+      onReset?.()
+      await onChanged()
+      return true
+    } catch (error) {
+      const r = refusal(error)
+      if (r.fields) setProblems(r.fields)
+      if (r.text) setAlert({ text: r.text, ...(r.conflict ? { conflict: true } : {}) })
+      if (r.conflict) {
+        if (conflict === 'reload') onReset?.()
+        await onChanged()
+      }
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const save = onSave ? () => void run(onSave, intl.formatMessage(m.saved)) : undefined
+  const submit = onSubmit
+    ? () => {
+        if (dirty) {
+          // Rules §6: the button stays enabled and says what is missing.
+          setAlert({ text: intl.formatMessage(m.saveFirst) })
+          return
+        }
+        void run(onSubmit, intl.formatMessage(m.submitted))
+      }
+    : undefined
+  const newDraft = onNewDraft ? () => void run(onNewDraft, intl.formatMessage(m.done)) : undefined
+
+  // The version's own line.
+  const who = (p: VersionInfo['submittedBy']) => p?.name
+  const ownLine = (() => {
+    if (state === 'IN_REVIEW' && version.submittedBy && version.submittedAt) {
+      return intl.formatMessage(mv.submittedBy, {
+        name: version.submittedBy.name,
+        date: versionDate(intl, version.submittedAt),
+      })
+    }
+    if (state === 'DRAFT' && version.createdBy && version.createdAt && !version.reviewRemark) {
+      return intl.formatMessage(mv.startedBy, {
+        name: version.createdBy.name,
+        date: versionDate(intl, version.createdAt),
+      })
+    }
+    if ((state === 'PUBLISHED' || state === 'RETIRED') && version.publishedAt) {
+      const name = who(version.reviewedBy)
+      const date = versionDate(intl, version.publishedAt)
+      return name
+        ? intl.formatMessage(mv.publishedOn, { name, date })
+        : intl.formatMessage(mv.publishedOnNoName, { date })
+    }
+    return undefined
+  })()
+
+  // Why nothing can change, when it cannot.
+  const readOnly = (() => {
+    if (editable) return undefined
+    if (locked) return locked
+    if (state === 'IN_REVIEW') return intl.formatMessage(m.readOnlyInReview)
+    if (state === 'PUBLISHED') return intl.formatMessage(m.readOnlyPublished)
+    if (state === 'RETIRED') return intl.formatMessage(m.readOnlyRetired)
+    return intl.formatMessage(m.readOnlyNoPermission)
+  })()
+
+  const problemList = Object.entries(problems)
+
+  // The bar: a note on the start side, the actions on the end side.
+  const bar = (() => {
+    if (state === 'DRAFT' && editable) {
+      return {
+        note: dirty ? intl.formatMessage(m.unsaved) : intl.formatMessage(m.draftNote),
+        warn: dirty,
+        actions: (
+          <>
+            {draftActions}
+            {save ? (
+              <Button variant="outline" disabled={busy} onClick={save}>
+                {intl.formatMessage(m.save)}
+              </Button>
+            ) : null}
+            {submit ? (
+              <Button disabled={busy} onClick={submit}>
+                {intl.formatMessage(m.submit)}
+              </Button>
+            ) : null}
+          </>
+        ),
+      }
+    }
+    if (state === 'IN_REVIEW' && canApprove && !ownSubmission && (onApprove || onSendBack)) {
+      return {
+        note: intl.formatMessage(m.reviewNote),
+        actions: (
+          <>
+            {onSendBack ? (
+              <Button
+                variant="outline"
+                disabled={busy}
+                onClick={() => {
+                  setDialog('sendBack')
+                }}
+              >
+                {intl.formatMessage(m.sendBack)}
+              </Button>
+            ) : null}
+            {onApprove ? (
+              <Button
+                disabled={busy}
+                onClick={() => {
+                  setDialog('approve')
+                }}
+              >
+                {intl.formatMessage(m.approve)}
+              </Button>
+            ) : null}
+          </>
+        ),
+      }
+    }
+    if (state === 'IN_REVIEW') {
+      return { note: intl.formatMessage(ownSubmission ? m.selfReview : m.waitingForReview) }
+    }
+    if (state === 'PUBLISHED') {
+      const other = open !== undefined && open !== version.number ? open : undefined
+      const canStart = canManage && !locked && other === undefined && newDraft !== undefined
+      if (!canStart && other === undefined && !publishedActions) return undefined
+      return {
+        note: other !== undefined ? intl.formatMessage(mv.otherOpen, { number: other }) : undefined,
+        actions: (
+          <>
+            {publishedActions}
+            {other !== undefined ? (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  onSelect(other)
+                }}
+              >
+                {intl.formatMessage(mv.openVersion, { number: other })}
+              </Button>
+            ) : null}
+            {canStart ? (
+              <Button disabled={busy} onClick={newDraft}>
+                {intl.formatMessage(m.newDraft)}
+              </Button>
+            ) : null}
+          </>
+        ),
+      }
+    }
+    return undefined
+  })()
+
+  return (
+    <section
+      aria-label={intl.formatMessage(m.versionPanel)}
+      data-slot="versioned-editor"
+      className={cn('flex flex-col gap-4', className)}
+    >
+      <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
+        <VersionPicker versions={versions} selected={version.number} onSelect={onSelect} />
+        <div className="flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1">
+          <VersionStateBadge state={state} />
+          {ownLine ? <span className="text-sm text-muted-foreground">{ownLine}</span> : null}
+        </div>
+      </div>
+      {notes}
+      {state === 'DRAFT' && version.reviewRemark ? (
+        <Alert role={undefined} className="border-status-warn-border bg-status-warn-bg text-status-warn-fg">
+          <CircleAlert aria-hidden="true" />
+          <AlertTitle>
+            {version.reviewedBy && version.reviewedAt
+              ? intl.formatMessage(mv.sentBackBy, {
+                  name: version.reviewedBy.name,
+                  date: versionDate(intl, version.reviewedAt),
+                })
+              : intl.formatMessage(m.sendBack)}
+          </AlertTitle>
+          <AlertDescription className="whitespace-pre-line text-status-warn-fg">
+            {version.reviewRemark}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      {readOnly ? <ReadOnlyNote>{readOnly}</ReadOnlyNote> : null}
+      {problemList.length > 0 ? (
+        <Alert variant="destructive">
+          <TriangleAlert aria-hidden="true" />
+          <AlertTitle>{intl.formatMessage(m.fixThese)}</AlertTitle>
+          <AlertDescription>
+            <ul className="list-disc ps-5">
+              {problemList.map(([field, message]) => {
+                const label = fieldLabel?.(field)
+                return <li key={field}>{label ? intl.formatMessage(mv.fieldProblem, { label, message }) : message}</li>
+              })}
+            </ul>
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
+      <ProblemsContext.Provider value={problems}>
+        <ReadOnlyProvider editable={editable}>{children}</ReadOnlyProvider>
+      </ProblemsContext.Provider>
+
+      {bar || alert ? (
+        <div
+          data-slot="version-action-bar"
+          className="sticky bottom-0 z-10 -mx-1 flex flex-col gap-2.5 rounded-lg border bg-card px-4 py-3 shadow-[0_-4px_16px_rgb(0_0_0/0.06)] max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0"
+        >
+          {alert ? (
+            <Alert variant="destructive">
+              <TriangleAlert aria-hidden="true" />
+              <AlertTitle>{intl.formatMessage(formMessages.notDone)}</AlertTitle>
+              <AlertDescription>{alert.text}</AlertDescription>
+              {alert.conflict && conflict === 'keep' && conflictActions ? (
+                <div className="col-start-2 mt-2 flex flex-wrap gap-2">{conflictActions}</div>
+              ) : null}
+            </Alert>
+          ) : null}
+          {bar ? (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <p className={cn('min-w-0 flex-1 text-sm', bar.warn ? 'text-status-warn-fg' : 'text-muted-foreground')}>
+                {bar.note}
+              </p>
+              {bar.actions ? (
+                <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:flex-col-reverse max-sm:[&>*]:w-full">
+                  {bar.actions}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      <UnsavedChangesGuard when={dirty && !busy} />
+
+      {dialog === 'approve' && onApprove ? (
+        <ReviewDialog
+          kind="approve"
+          number={version.number}
+          lead={approveLead ?? intl.formatMessage(m.approveLead)}
+          onClose={() => {
+            setDialog(undefined)
+          }}
+          onSubmit={async (remark) => {
+            await withStepUp(() => onApprove(remark || undefined))
+          }}
+          refusal={refusal}
+          onDone={async () => {
+            setDialog(undefined)
+            setAlert(undefined)
+            toast.show(intl.formatMessage(m.done))
+            onReset?.()
+            await onChanged()
+          }}
+        />
+      ) : null}
+      {dialog === 'sendBack' && onSendBack ? (
+        <ReviewDialog
+          kind="sendBack"
+          number={version.number}
+          lead={intl.formatMessage(m.sendBackLead)}
+          onClose={() => {
+            setDialog(undefined)
+          }}
+          onSubmit={(remark) => onSendBack(remark)}
+          refusal={refusal}
+          onDone={async () => {
+            setDialog(undefined)
+            setAlert(undefined)
+            toast.show(intl.formatMessage(m.done))
+            onReset?.()
+            await onChanged()
+          }}
+        />
+      ) : null}
+    </section>
+  )
+}
+
+/** Approve and publish, or Send back: a remark, required only to send back (Rules §9), refusals inside the dialog. */
+function ReviewDialog({
+  kind,
+  number,
+  lead,
+  onSubmit,
+  refusal,
+  onDone,
+  onClose,
+}: {
+  kind: 'approve' | 'sendBack'
+  number: number
+  lead: string
+  onSubmit: (remark: string) => Promise<unknown>
+  refusal: (error: unknown) => { text?: string; fields?: VersionProblems }
+  onDone: () => Promise<void>
+  onClose: () => void
+}) {
+  const intl = useIntl()
+  const form = useAppForm({ defaultValues: { remark: '' } })
+  const sendBack = kind === 'sendBack'
+  return (
+    <FormDialog
+      form={form}
+      title={intl.formatMessage(sendBack ? mv.sendBackTitle : mv.approveTitle, { number })}
+      description={lead}
+      submitLabel={intl.formatMessage(sendBack ? m.sendBack : m.approve)}
+      onSubmit={async ({ remark }) => {
+        try {
+          await onSubmit(remark.trim())
+        } catch (error) {
+          // A cancelled step-up says nothing; the dialog stays open with the remark.
+          if (problemType(error) === PROBLEM.stepUpRequired) return undefined
+          const r = refusal(error)
+          return r.text ?? Object.values(r.fields ?? {}).join(' ')
+        }
+        await onDone()
+        return undefined
+      }}
+      onClose={onClose}
+    >
+      <form.AppField
+        name="remark"
+        validators={{
+          onDynamic: ({ value }: { value: string }) =>
+            sendBack && !value.trim() ? intl.formatMessage(m.sendBackRequired) : undefined,
+        }}
+      >
+        {(field) => (
+          <field.TextareaField
+            label={intl.formatMessage(m.remark)}
+            required={sendBack}
+            {...(sendBack ? {} : { optionalLabel: intl.formatMessage(m.remarkOptional) })}
+            rows={3}
+            maxLength={4000}
+          />
+        )}
+      </form.AppField>
+    </FormDialog>
+  )
+}

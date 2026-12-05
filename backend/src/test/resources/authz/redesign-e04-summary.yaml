@@ -1,0 +1,5 @@
+# Redesign E04 Home's counts (design §9.3, §10): the caller's own open tasks and memos, counted. Open to every signed-in
+# user; nothing about anyone else is in it. The sent box's `status` filter rides on `GET /api/v1/memos` (p2-e01-memo).
+epic: REDESIGN-E04
+endpoints:
+  - { endpoint: "GET /api/v1/inbox/summary", rule: signedIn }

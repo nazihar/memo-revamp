@@ -2406,6 +2406,13 @@
           "reference" : {
             "type" : [ "string", "null" ]
           },
+          "returned" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/BoxReturn"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "round" : {
             "format" : "int32",
             "type" : "integer"
@@ -2441,6 +2448,22 @@
           }
         },
         "required" : [ "items" ],
+        "type" : "object"
+      },
+      "BoxReturn" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "by" : {
+            "$ref" : "#/components/schemas/Named"
+          },
+          "remark" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "at", "by" ],
         "type" : "object"
       },
       "Branding" : {
@@ -6759,6 +6782,32 @@
           }
         },
         "required" : [ "items" ],
+        "type" : "object"
+      },
+      "InboxSummary" : {
+        "properties" : {
+          "dueThisWeek" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "inReview" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "overdue" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "returned" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "tasks" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "dueThisWeek", "inReview", "overdue", "returned", "tasks" ],
         "type" : "object"
       },
       "IntakeEntryView" : {
@@ -25445,6 +25494,25 @@
         "tags" : [ "memo" ]
       }
     },
+    "/api/v1/inbox/summary" : {
+      "get" : {
+        "operationId" : "inboxSummary",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InboxSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My open tasks, overdue and due this week, and my memos in review and returned",
+        "tags" : [ "memo" ]
+      }
+    },
     "/api/v1/inbox/tasks" : {
       "get" : {
         "operationId" : "listMyTasks",
@@ -30089,6 +30157,14 @@
             "format" : "int32",
             "type" : "integer"
           }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "IN_REVIEW", "RETURNED" ],
+            "type" : "string"
+          }
         } ],
         "responses" : {
           "200" : {
@@ -30102,7 +30178,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "My drafts, sent or closed memos",
+        "summary" : "My drafts, sent or closed memos; the sent ones only in review or only returned with status",
         "tags" : [ "memo" ]
       },
       "post" : {

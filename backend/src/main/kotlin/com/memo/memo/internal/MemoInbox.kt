@@ -9,6 +9,7 @@ import com.memo.workflow.ActionEntry
 import com.memo.workflow.ActionKind
 import com.memo.workflow.BlockedReason
 import com.memo.workflow.TaskRole
+import com.memo.workflow.TaskSummaries
 import com.memo.workflow.WorkflowForums
 import com.memo.workflow.WorkflowQueries
 import io.swagger.v3.oas.annotations.media.Schema
@@ -60,7 +61,24 @@ data class BoxItem(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val updatedAt: Instant,
     /** The committee the memo waits on (ADR-0058), by name: "With the Credit Committee". */
     val withForum: String? = null,
+    /** For a returned memo: who sent it back, when, and their remark (redesign E04 design §9.3). */
+    val returned: BoxReturn? = null,
 )
+
+/** The latest action that sent a memo back to its initiator, as the memo's note sheet shows it. */
+data class BoxReturn(
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val at: Instant,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val by: Named,
+    val remark: String?,
+)
+
+/** The sent box's filter (redesign E04 design §9.3): only the memos in review, or only those returned. */
+enum class SentStatus(
+    val status: MemoStatus,
+) {
+    IN_REVIEW(MemoStatus.IN_REVIEW),
+    RETURNED(MemoStatus.RETURNED),
+}
 
 data class BoxPage(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val items: List<BoxItem>,
@@ -124,6 +142,7 @@ class MemoInbox(
     private val forumWaits: WorkflowForums,
     private val users: UserSummaries,
     private val policy: Policy,
+    private val taskSummaries: TaskSummaries,
 ) {
     fun tasks(
         cursor: String?,
@@ -161,21 +180,43 @@ class MemoInbox(
         return InboxPage(items, page.nextCursor)
     }
 
+    /**
+     * A page of the initiator's [box]; the sent box only in [status] when given (redesign E04 design §9.3). Returned memos
+     * carry their latest return, read for the whole page at once.
+     */
     fun box(
         box: MemoBox,
         cursor: String?,
         limit: Int,
+        status: SentStatus? = null,
     ): BoxPage {
+        require(status == null || box == MemoBox.SENT) { "only the sent box filters by status" }
         val size = limit.coerceIn(1, MAX_LIMIT)
-        val rows = lists.box(currentUser(), box.statuses, cursor?.let(Cursors::decode), size + 1)
+        val rows = lists.box(currentUser(), status?.let { setOf(it.status) } ?: box.statuses, cursor?.let(Cursors::decode), size + 1)
         val items = rows.take(size)
         val holders = queries.holders(MemoWorkflowSubject.TYPE, items.filter { it.status == MemoStatus.IN_REVIEW }.map { it.id })
-        val names = users.of(holders.values.flatten().toSet())
+        val returns = taskSummaries.lastReturns(items.filter { it.status == MemoStatus.RETURNED }.mapNotNull { it.instanceId })
+        val names = users.of(holders.values.flatten().toSet() + returns.values.map { it.actorId })
+        val named = { id: UUID -> Named(id, names[id]?.displayName.orEmpty()) }
         val waiting = forumWaits.waitingOn(MemoWorkflowSubject.TYPE, items.filter { it.status == MemoStatus.IN_REVIEW }.map { it.id })
         return BoxPage(
             items.map { memo ->
-                val held = holders[memo.id].orEmpty().map { Named(it, names[it]?.displayName.orEmpty()) }
-                BoxItem(memo.id, memo.reference, memo.subject, memo.status, memo.round, held, memo.updatedAt, waiting[memo.id]?.name)
+                val returned =
+                    memo.instanceId
+                        ?.takeIf { memo.status == MemoStatus.RETURNED }
+                        ?.let(returns::get)
+                        ?.let { BoxReturn(it.at, named(it.actorId), it.remark) }
+                BoxItem(
+                    memo.id,
+                    memo.reference,
+                    memo.subject,
+                    memo.status,
+                    memo.round,
+                    holders[memo.id].orEmpty().map(named),
+                    memo.updatedAt,
+                    waiting[memo.id]?.name,
+                    returned,
+                )
             },
             if (rows.size > size) items.last().let { Cursors.encode(it.updatedAt, it.id) } else null,
         )

@@ -8,17 +8,21 @@ import com.memo.common.tenant.TenantDsl
 import com.memo.common.tenant.TenantTransactions
 import com.memo.identity.UserAccounts
 import com.memo.jooq.tables.references.MEMO_WATCH
+import com.memo.memo.internal.InboxSummaries
 import com.memo.memo.internal.MemoBox
 import com.memo.memo.internal.MemoInbox
 import com.memo.memo.internal.MemoReadable
+import com.memo.memo.internal.MemoStatus
 import com.memo.memo.internal.MemoTeam
 import com.memo.memo.internal.MemoWatches
+import com.memo.memo.internal.SentStatus
 import com.memo.memo.internal.TeamFilter
 import com.memo.org.OrgSeeding
 import com.memo.tenancy.TenantRegistry
 import com.memo.tenancy.TenantSettings
 import com.memo.testsupport.IntegrationTest
 import com.memo.testsupport.Latency
+import com.memo.testsupport.SqlRecorder
 import com.memo.testsupport.TestTenant
 import com.memo.testsupport.aPassword
 import com.memo.testsupport.aTestTenant
@@ -28,6 +32,7 @@ import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.springframework.beans.factory.annotation.Autowired
+import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
 import com.memo.jooq.tables.references.MEMO_ as MEMO
@@ -36,7 +41,8 @@ import com.memo.jooq.tables.references.MEMO_ as MEMO
  * Inbox and sent box at the design's volume (design E01 §10): 10,000 memos in review with one open task each, 300 of
  * them for the reader, 500 sent by the reader. Budgets have 2x headroom for shared CI runners; the measured p95 values
  * are printed for the log. E05 extends the generator with timers. Redesign E04 T1 adds Watching at 5,000 watches and Team
- * for a unit of 500 people, each seeded on first use.
+ * for a unit of 500 people; T3 Home's summary and the sent box by status for a person with 2,000 tasks and 500 sent
+ * memos. Each is seeded on first use.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class MemoPerformanceIT : IntegrationTest() {
@@ -59,6 +65,10 @@ class MemoPerformanceIT : IntegrationTest() {
     @Autowired lateinit var org: OrgSeeding
 
     @Autowired lateinit var readable: MemoReadable
+
+    @Autowired lateinit var summaries: InboxSummaries
+
+    @Autowired lateinit var sqlRecorder: SqlRecorder
 
     private lateinit var tenant: TestTenant
     private lateinit var reader: UUID
@@ -202,6 +212,134 @@ class MemoPerformanceIT : IntegrationTest() {
         assertThat(p95).isLessThan(TEAM_BUDGET_MS * 2)
     }
 
+    @Test
+    fun `Home's summary answers within budget at 2,000 tasks and 500 sent memos`() {
+        val user = summaryVolume
+        val counts = asUser(user) { summaries.of(Instant.now()) }
+        assertThat(counts.tasks).isEqualTo(SUMMARY_TASKS)
+        assertThat(counts.overdue).isEqualTo(SUMMARY_TASKS / 4)
+        // A quarter is due within two hours: this week, unless those hours cross the week's end.
+        assertThat(counts.dueThisWeek).isBetween(SUMMARY_TASKS / 4, SUMMARY_TASKS / 2)
+        assertThat(counts.inReview to counts.returned).isEqualTo(SENT - SENT / RETURNED_EVERY to SENT / RETURNED_EVERY)
+        val statements = asUser(user) { sqlRecorder.record { summaries.of(Instant.now()) }.second }
+        statements.filter { it.contains("count(", ignoreCase = true) }.forEach { sql ->
+            println("MemoPerformanceIT summary statement:\n$sql\nplan:\n${explainAnalyze(sql)}")
+        }
+
+        val p95 = p95 { asUser(user) { summaries.of(Instant.now()) } }
+        println("MemoPerformanceIT inbox summary p95: $p95 ms")
+        assertThat(p95).isLessThan(SUMMARY_BUDGET_MS * 2)
+    }
+
+    @Test
+    fun `the sent box by status answers within budget at 500 sent memos, returned ones with their return`() {
+        val user = summaryVolume
+        val returned = asUser(user) { inbox.box(MemoBox.SENT, null, PAGE, SentStatus.RETURNED) }
+        assertThat(returned.items).hasSize(PAGE)
+        assertThat(returned.items).allSatisfy {
+            assertThat(it.status).isEqualTo(MemoStatus.RETURNED)
+            assertThat(it.returned?.remark).isEqualTo("Add the annex")
+        }
+        val inReview = asUser(user) { inbox.box(MemoBox.SENT, null, PAGE, SentStatus.IN_REVIEW) }
+        assertThat(inReview.items).allSatisfy { assertThat(it.holders).hasSize(1) }
+        val statements = asUser(user) { sqlRecorder.record { inbox.box(MemoBox.SENT, null, PAGE, SentStatus.RETURNED) }.second }
+        statements.filter { it.trimStart().startsWith("select", ignoreCase = true) }.forEach { sql ->
+            println("MemoPerformanceIT sent by status statement:\n$sql\nplan:\n${explainAnalyze(sql)}")
+        }
+
+        for (status in SentStatus.entries) {
+            val p95 = p95 { asUser(user) { inbox.box(MemoBox.SENT, null, PAGE, status) } }
+            println("MemoPerformanceIT sent box first page, status $status, p95: $p95 ms")
+            assertThat(p95).describedAs("$status").isLessThan(SENT_BUDGET_MS * 2)
+        }
+    }
+
+    /**
+     * Home's summary (redesign E04 T3): a person who holds 2,000 open tasks (a quarter overdue, a quarter due within two
+     * hours, a quarter due in ten days, a quarter without a due time) and sent 500 memos, every fifth of them returned with
+     * a remark. Seeded on first use; returns the person.
+     */
+    private val summaryVolume: UUID by lazy {
+        val user = accounts.anActiveUser(transactions, tenant, aPassword()).id.value
+        transactions.inTenant(tenant.id) {
+            val dsl = tenantDsl.current()
+            val t = tenant.id.value
+            val type = dsl.fetchValue("select id from memo_type where key = 'general'") as UUID
+            val level = dsl.fetchValue("select id from authz_classification_level where rank = 0") as UUID
+            val definition = dsl.fetchValue(SEQUENTIAL_VERSION) as UUID
+            val total = SUMMARY_TASKS + SENT
+            // Memo i: for i <= 2,000 someone else's with the person's open task; after that the person's own, its task
+            // held by one of 20 others, or returned (every fifth) with no open task.
+            val mine = "i > $SUMMARY_TASKS"
+            val returned = "($mine and i % $RETURNED_EVERY = 0)"
+            val initiator = "case when $mine then '$user'::uuid else md5('u' || (i % 50))::uuid end"
+            val holder = "case when $mine then md5('sa' || (i % 20))::uuid else '$user'::uuid end"
+            val due =
+                "case i % 4 when 0 then null when 1 then now() - (i || ' minutes')::interval " +
+                    "when 2 then now() + interval '1 hour' + (i || ' seconds')::interval else now() + interval '10 days' end"
+            val at = "now() - (i || ' seconds')::interval"
+            dsl.execute(
+                """
+                insert into memo (id, tenant_id, reference, memo_type_id, subject, classification_id, classification_rank,
+                                  initiator_id, status, workflow_instance_id, current_round, created_at, updated_at)
+                select md5('sm' || i)::uuid, '$t', 'M-2023-' || lpad(i::text, 5, '0'), '$type', 'Summary memo ' || i, '$level', 0,
+                       $initiator, case when $returned then 'RETURNED' else 'IN_REVIEW' end, md5('si' || i)::uuid, 1, $at, $at
+                from generate_series(1, $total) i
+                """,
+            )
+            dsl.execute(
+                """
+                insert into workflow_instance (id, tenant_id, subject_type, subject_id, definition_version_id, initiator_id, status,
+                                               current_round, current_step_id, current_assignees, created_at, updated_at)
+                select md5('si' || i)::uuid, '$t', 'memo', md5('sm' || i)::uuid, '$definition', $initiator,
+                       case when $returned then 'RETURNED' else 'RUNNING' end, 1,
+                       case when $returned then null else md5('ss' || i)::uuid end,
+                       case when $returned then array[]::uuid[] else array[$holder] end, $at, $at
+                from generate_series(1, $total) i
+                """,
+            )
+            dsl.execute(
+                """
+                insert into workflow_round (id, tenant_id, instance_id, number, outcome, started_by, started_at, ended_at)
+                select md5('sr' || i)::uuid, '$t', md5('si' || i)::uuid, 1, case when $returned then 'RETURNED' else 'OPEN' end,
+                       $initiator, $at, case when $returned then $at end
+                from generate_series(1, $total) i
+                """,
+            )
+            dsl.execute(
+                """
+                insert into workflow_step (id, tenant_id, instance_id, round_id, ordinal, type, assignee_id, state, node_id, route_index)
+                select md5('ss' || i)::uuid, '$t', md5('si' || i)::uuid, md5('sr' || i)::uuid, 1, 'APPROVE', $holder,
+                       case when $returned then 'DONE' else 'ACTIVE' end, 'route', 0
+                from generate_series(1, $total) i
+                """,
+            )
+            dsl.execute(
+                """
+                insert into workflow_task (id, tenant_id, instance_id, step_id, assignee_id, state, created_at, due_at)
+                select md5('sk' || i)::uuid, '$t', md5('si' || i)::uuid, md5('ss' || i)::uuid, $holder, 'OPEN', $at,
+                       case when $mine then null else $due end
+                from generate_series(1, $total) i where not $returned
+                """,
+            )
+            dsl.execute(
+                """
+                insert into workflow_action (id, tenant_id, instance_id, seq, round, kind, actor_id, occurred_at)
+                select md5('sx' || i)::uuid, '$t', md5('si' || i)::uuid, 1, 1, 'SUBMIT', $initiator, $at from generate_series(1, $total) i
+                """,
+            )
+            dsl.execute(
+                """
+                insert into workflow_action (id, tenant_id, instance_id, seq, round, kind, actor_id, remark, occurred_at)
+                select md5('sy' || i)::uuid, '$t', md5('si' || i)::uuid, 2, 1, 'RETURN', $holder, 'Add the annex', $at
+                from generate_series(1, $total) i where $returned
+                """,
+            )
+            dsl.execute("analyze memo, workflow_instance, workflow_round, workflow_step, workflow_task, workflow_action")
+        }
+        user
+    }
+
     /**
      * Watching (redesign E04 T1): the reader watches memos 1 to 5,500 and may read the first 5,000 (by a copy where they
      * neither started nor hold it), so the total counts only those.
@@ -310,5 +448,8 @@ class MemoPerformanceIT : IntegrationTest() {
         const val TEAM = 500
         const val WATCHING_BUDGET_MS = 150L
         const val TEAM_BUDGET_MS = 300L
+        const val SUMMARY_TASKS = 2_000
+        const val RETURNED_EVERY = 5
+        const val SUMMARY_BUDGET_MS = 100L
     }
 }

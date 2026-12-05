@@ -19,6 +19,8 @@ data class MemoListItem(
     val status: MemoStatus,
     val round: Int,
     val updatedAt: Instant,
+    /** The memo's current workflow run; null for a draft. */
+    val instanceId: UUID? = null,
 )
 
 /** List reads of memos (design E01 §10): one query per page, keyset on `(updated_at desc, id)`. Inside a tenant transaction. */
@@ -90,7 +92,7 @@ class MemoListStore(
     ): List<MemoListItem> =
         tenantDsl
             .current()
-            .select(MEMO.ID, MEMO.REFERENCE, MEMO.SUBJECT, MEMO.STATUS, MEMO.CURRENT_ROUND, MEMO.UPDATED_AT)
+            .select(MEMO.ID, MEMO.REFERENCE, MEMO.SUBJECT, MEMO.STATUS, MEMO.CURRENT_ROUND, MEMO.UPDATED_AT, MEMO.WORKFLOW_INSTANCE_ID)
             .from(MEMO)
             .where(
                 listOfNotNull(
@@ -110,6 +112,28 @@ class MemoListStore(
                     MemoStatus.valueOf(it.value4()!!),
                     it.value5()!!,
                     it.value6()!!.toInstant(),
+                    it.value7(),
                 )
             }
+
+    /**
+     * How many of [initiator]'s memos are in each of [statuses], as the boxes list them (native memos only): Home's "in
+     * review" and "returned" (redesign E04 design §9.3). One statement over `memo_tenant_initiator_box_idx`; a status
+     * without memos is absent.
+     */
+    fun countsOf(
+        initiator: UUID,
+        statuses: Set<MemoStatus>,
+    ): Map<MemoStatus, Int> =
+        tenantDsl
+            .current()
+            .select(MEMO.STATUS, DSL.count())
+            .from(MEMO)
+            .where(
+                MEMO.INITIATOR_ID.eq(initiator),
+                MEMO.ORIGIN.eq(MemoOrigin.NATIVE.name),
+                MEMO.STATUS.`in`(statuses.map { it.name }),
+            ).groupBy(MEMO.STATUS)
+            .fetch { MemoStatus.valueOf(checkNotNull(it.value1())) to it.value2() }
+            .toMap()
 }

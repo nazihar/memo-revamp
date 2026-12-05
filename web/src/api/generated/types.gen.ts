@@ -737,6 +737,7 @@ export type BoxItem = {
     holders: Array<Named>;
     id: string;
     reference?: string | null;
+    returned?: BoxReturn | null;
     round: number;
     status: 'DRAFT' | 'IN_REVIEW' | 'RETURNED' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN' | 'DISCARDED' | 'CANCELLED' | 'CLOSED';
     subject: string;
@@ -747,6 +748,12 @@ export type BoxItem = {
 export type BoxPage = {
     items: Array<BoxItem>;
     nextCursor?: string | null;
+};
+
+export type BoxReturn = {
+    at: string;
+    by: Named;
+    remark?: string | null;
 };
 
 /**
@@ -2151,6 +2158,14 @@ export type InboxMemo = {
 export type InboxPage = {
     items: Array<InboxItem>;
     nextCursor?: string | null;
+};
+
+export type InboxSummary = {
+    dueThisWeek: number;
+    inReview: number;
+    overdue: number;
+    returned: number;
+    tasks: number;
 };
 
 export type IntakeEntryView = {
@@ -10052,6 +10067,22 @@ export type InboxBulkResponses = {
 
 export type InboxBulkResponse = InboxBulkResponses[keyof InboxBulkResponses];
 
+export type InboxSummaryData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/inbox/summary';
+};
+
+export type InboxSummaryResponses = {
+    /**
+     * OK
+     */
+    200: InboxSummary;
+};
+
+export type InboxSummaryResponse = InboxSummaryResponses[keyof InboxSummaryResponses];
+
 export type ListMyTasksData = {
     body?: never;
     path?: never;
@@ -12428,6 +12459,7 @@ export type ListMyMemosData = {
         box: string;
         cursor?: string;
         limit?: number;
+        status?: 'IN_REVIEW' | 'RETURNED';
     };
     url: '/api/v1/memos';
 };

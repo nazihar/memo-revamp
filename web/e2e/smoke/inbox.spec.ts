@@ -434,7 +434,7 @@ test.describe('My tasks', () => {
         (request) =>
           request.url().endsWith('/api/v1/inbox/tasks/query') &&
           request.method() === 'POST' &&
-          (request.postDataJSON() as { q?: string }).q === subject,
+          (request.postDataJSON() as { q?: string } | null)?.q === subject,
       )
       await page.getByRole('searchbox', { name: 'Filter tasks' }).fill(subject)
       await asked

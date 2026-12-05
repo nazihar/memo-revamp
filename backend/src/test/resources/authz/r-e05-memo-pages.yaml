@@ -1,0 +1,5 @@
+# Redesign E05 memo pages (design E05 §13): the visit. Anyone signed in may call it; a memo they may not read answers 404,
+# as GET /memos/{id} (unknown memos are 404 for every signed-in user).
+epic: R-E05
+endpoints:
+  - { endpoint: "POST /api/v1/memos/{id}/visits", rule: signedIn, body: { visitId: "{random}" } }

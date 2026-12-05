@@ -297,6 +297,7 @@ class MemoAttachmentListener(
     private val attachments: MemoAttachmentStore,
     private val files: Files,
     private val audit: AuditLog,
+    private val news: MemoNews,
 ) {
     @EventListener
     fun onVersion(event: FileVersionCreated) {
@@ -311,6 +312,7 @@ class MemoAttachmentListener(
         val title = files.version(event.versionId)?.name ?: "attachment"
         val id = attachments.insert(memo.id, event.fileId, title, actor)
         audit.record("memo.attachment.added", Memos.OBJECT_TYPE, memo.id.toString(), after = mapOf("attachment" to id.toString()))
+        news.touch(memo.id, actor)
     }
 }
 

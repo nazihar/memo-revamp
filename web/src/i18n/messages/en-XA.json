@@ -3686,6 +3686,34 @@
       "value": "]"
     }
   ],
+  "actions.inbox.colAction": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧƈŧīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "actions.inbox.colStatus": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şŧȧȧŧŭŭş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "actions.inbox.emptyInvolved": [
     {
       "type": 0,
@@ -3818,6 +3846,28 @@
       "value": "]"
     }
   ],
+  "actions.inbox.rowTitle": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "actions.inbox.tab": [
     {
       "type": 0,
@@ -3826,29 +3876,6 @@
     {
       "type": 0,
       "value": "Ḿẏ ȧȧƈŧīǿǿƞş"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "actions.inbox.tabCount": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ḿẏ ȧȧƈŧīǿǿƞş ("
-    },
-    {
-      "type": 2,
-      "value": "count",
-      "style": null
-    },
-    {
-      "type": 0,
-      "value": ")"
     },
     {
       "type": 0,
@@ -4120,20 +4147,6 @@
     {
       "type": 0,
       "value": "Ŀīƞķ ȧȧƞ ḗḗẋīşŧīƞɠ ḿḗḗḿǿǿ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "actions.loadMore": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Şħǿǿẇ ḿǿǿřḗḗ"
     },
     {
       "type": 0,

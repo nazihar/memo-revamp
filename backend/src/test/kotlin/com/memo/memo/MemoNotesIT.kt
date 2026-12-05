@@ -89,7 +89,8 @@ class MemoNotesIT : MemoIntegrationTest() {
         val memo = aDraft(alice)
         post("/api/v1/memos/$memo/shares", alice.session, """{"userId":"${bob.id}","reason":"Review"}""")
         val first = post(memo, alice, note(text("Annex B attached."))).json()["id"].asString()
-        val correction = post(memo, alice, note(text("Annex B and C attached.")), ""","correctsId":"$first"""")
+        val fix = ""","correctsId":"$first","reason":"Annex C was missing""""
+        val correction = post(memo, alice, note(text("Annex B and C attached.")), fix)
         assertThat(correction).hasStatus(HttpStatus.CREATED)
         assertThat(correction.json()["kind"].asString()).isEqualTo("CORRECTION")
         Audit.assertAudited(tenant.id, "memo.note.corrected", memo)

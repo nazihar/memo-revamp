@@ -77,12 +77,13 @@ class MemoNotes(
         return kind != null && !memo.imported && memo.status != MemoStatus.CLOSED && (kind != ParticipantKind.COPY || copiesMay)
     }
 
-    /** Posts a comment, or a correction of [correctsId]; the draft is removed. */
+    /** Posts a comment, or a correction of [correctsId] with its [reason]; the draft is removed. */
     fun post(
         memoId: UUID,
         body: JsonNode,
         correctsId: UUID?,
         fileIds: List<UUID>,
+        reason: String? = null,
     ): MemoNote {
         val actor = checkNotNull(signedIn()) { "notes need a signed-in user" }
         val memo = memos.get(memoId)
@@ -90,10 +91,12 @@ class MemoNotes(
         if (!mayWrite(memo)) throw ForbiddenException(null)
         val doc = NoteDoc.parse(body)
         val corrected = correctsId?.let { checks.correctable(memo, it, actor) }
+        val why = checks.reason(reason, correction = corrected != null)
         checks.mentions(memo, doc)
         checks.files(memo, actor, fileIds)
         val kind = if (corrected != null) NoteKind.CORRECTION else NoteKind.COMMENT
-        val note = NewNote(memo.id, maxOf(1, memo.currentRound), kind, actor, null, null, null, corrected?.id, canonical(doc), doc.text())
+        val note =
+            NewNote(memo.id, maxOf(1, memo.currentRound), kind, actor, null, null, null, corrected?.id, canonical(doc), doc.text(), why)
         val id = write(note, doc, fileIds)
         notes.deleteDraft(memo.id, actor)
         return notes.of(memo.id).single { it.id == id }
@@ -218,6 +221,26 @@ class NoteChecks(
         return target
     }
 
+    /**
+     * A correction's reason, trimmed: required on a correction, at most [MAX_REASON] characters, and refused on anything
+     * else (only a correction says why). A blank reason counts as none.
+     */
+    fun reason(
+        reason: String?,
+        correction: Boolean,
+    ): String? {
+        val given = reason?.trim()?.ifEmpty { null }
+        val problem =
+            when {
+                correction && given == null -> FieldProblem("reason", "REQUIRED", "Give the reason for the correction.")
+                !correction && given != null -> FieldProblem("reason", "CORRECTION_ONLY", "Only a correction has a reason.")
+                given != null && given.length > MAX_REASON -> FieldProblem("reason", "TOO_LONG", "At most $MAX_REASON characters.")
+                else -> null
+            }
+        if (problem != null) throw MemoRejectedException(listOf(problem))
+        return given
+    }
+
     /** Everyone mentioned must be able to read the memo now: an active participant cleared for it. */
     fun mentions(
         memo: Memo,
@@ -259,6 +282,7 @@ class NoteChecks(
     companion object {
         const val MAX_FILES = 5
         const val MAX_CORRECTIONS = 10
+        const val MAX_REASON = 500
     }
 }
 

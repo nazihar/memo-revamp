@@ -128,7 +128,10 @@ export function TypeDetailsFields({
       {fields.map((memoField) => (
         <form.AppField key={memoField.key} name={`metadata.${memoField.key}`}>
           {(field) => (
-            <div className={cn('min-w-0', columns && memoField.type === 'LONG_TEXT' && 'sm:col-span-2')}>
+            <div
+              data-field={memoField.key}
+              className={cn('min-w-0', columns && memoField.type === 'LONG_TEXT' && 'sm:col-span-2')}
+            >
               <MetadataControl
                 field={memoField}
                 value={field.state.value}

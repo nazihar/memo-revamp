@@ -4,7 +4,7 @@ import { docx } from '../docx'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
-import { pickInDirectory } from '../picker'
+import { actionButton, addApprover } from '../draft'
 
 /**
  * The first-slice journey (E01 test plan, T10; D1 scenario): create → upload → route → submit → return → version 2 →
@@ -26,7 +26,7 @@ function status(page: Page, text: string) {
 
 async function act(page: Page, memoUrl: string, button: string, remark?: string) {
   await page.goto(memoUrl)
-  await page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: button }).click()
+  await actionButton(page, button).click()
   const dialog = page.getByRole('dialog')
   if (remark) await dialog.getByRole('textbox', { name: /Remark/ }).fill(remark)
   await dialog.getByRole('button', { name: button }).click()
@@ -48,14 +48,13 @@ test.describe('as the initiator', () => {
     const memoUrl = page.url()
     await app.checkA11y()
 
-    await upload(page, 'Upload the document', 'Version 1')
+    await upload(page, 'Upload a Word file', 'Version 1')
     await expect(page.getByText(/^Version 1 ·/)).toBeVisible()
     for (const [search, name] of [
       ['Head of Cr', /Demo Head of Credit/],
       ['Director', /Demo Director/],
     ] as const) {
-      await pickInDirectory(page.getByLabel('Approver', { exact: true }), search, name)
-      await page.getByRole('button', { name: 'Add approver' }).click()
+      await addApprover(page, search, name)
     }
     await page.getByRole('button', { name: 'Save approvers' }).click()
     await expect(page.getByText('Approvers saved.')).toBeVisible()

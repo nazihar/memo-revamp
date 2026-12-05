@@ -5,6 +5,7 @@ import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
 import { pickInDirectory } from '../picker'
+import { addApprover } from '../draft'
 
 /**
  * The team view and bulk actions (Phase 3 E05 test plan T8, flow I): the head of credit starts a memo for Demo User, who
@@ -14,10 +15,6 @@ import { pickInDirectory } from '../picker'
  * (a queue of the head of credit and the director): the head claims and releases it in bulk from My tasks, with a
  * result for the selection. Decisions are never offered in bulk. Each run writes new memos.
  */
-function toolbar(page: Page) {
-  return page.getByRole('toolbar', { name: 'Actions' })
-}
-
 /** Creates a draft of [type] with its document, then routes and submits it; returns the memo's address. */
 async function sendMemo(page: Page, subject: string, type: string, approver?: { search: string; name: RegExp }) {
   await page.goto('/memos/new')
@@ -26,19 +23,18 @@ async function sendMemo(page: Page, subject: string, type: string, approver?: { 
   await page.getByRole('button', { name: 'Create draft' }).click()
   await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
   const url = page.url()
-  await page.getByLabel('Upload the document').setInputFiles({
+  await page.getByLabel('Upload a Word file').setInputFiles({
     name: 'memo.docx',
     mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     buffer: docx(subject),
   })
   await expect(page.getByText(/^Version 1 ·/)).toBeVisible()
   if (approver) {
-    await pickInDirectory(page.getByLabel('Approver', { exact: true }), approver.search, approver.name)
-    await page.getByRole('button', { name: 'Add approver' }).click()
+    await addApprover(page, approver.search, approver.name)
     await page.getByRole('button', { name: 'Save approvers' }).click()
     await expect(page.getByText('Approvers saved.')).toBeVisible()
   }
-  await toolbar(page).getByRole('button', { name: 'Submit' }).click()
+  await page.getByRole('button', { name: 'Submit for approval' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Submit' }).click()
   await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), page.getByText('Done.'))
   await expect(page.getByText('Done.')).toBeVisible()
@@ -104,21 +100,25 @@ test.describe('as the initiator', () => {
     await sendMemo(page, subject, 'Credit under authority')
 
     const head = await pageAs(browser, 'headCredit')
-    await head.goto('/inbox')
-    const row = head.getByRole('listitem').filter({ has: head.getByRole('link', { name: subject }) })
+    // Newest first, so the new task is on the first batch whatever else the head holds.
+    await head.goto('/inbox?sort=newest')
+    const row = head
+      .getByRole('table', { name: 'My tasks' })
+      .getByRole('row')
+      .filter({ has: head.getByRole('link', { name: subject }) })
     await expect(row).toBeVisible()
     await row.getByRole('checkbox', { name: /^Select / }).check()
-    const bar = head.getByRole('toolbar', { name: 'Actions on the selected items' })
+    const bar = head.getByRole('toolbar', { name: 'Bulk actions' })
     // Watch, Claim and Release, never a decision.
     await expect(bar.getByRole('button', { name: /Approve|Reject|Recommend/ })).toHaveCount(0)
     await bar.getByRole('button', { name: 'Claim' }).click()
-    await expect(head.getByText('1 claimed')).toBeVisible()
+    await expect(head.getByRole('status').filter({ hasText: /^1 claimed$/ })).toBeVisible()
 
     // The head now holds the desk task alone; it stays in their inbox and goes back to the desk in bulk.
     await head.reload()
     await row.getByRole('checkbox', { name: /^Select / }).check()
     await bar.getByRole('button', { name: 'Release' }).click()
-    await expect(head.getByText('1 released')).toBeVisible()
+    await expect(head.getByRole('status').filter({ hasText: /^1 released$/ })).toBeVisible()
     await head.context().close()
   })
 })

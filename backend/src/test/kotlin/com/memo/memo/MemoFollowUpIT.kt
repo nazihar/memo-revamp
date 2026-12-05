@@ -93,7 +93,7 @@ class MemoFollowUpIT : MemoIntegrationTest() {
         val othersApproved = decided(carol, bob, "approve")
         val secret = decided(person(clearance = 1), person(clearance = 1), "approve", rank = 1)
         val before = memoRows()
-        val audited = Audit.entries(tenant.id).size
+        val audited = userEntries().size
 
         assertThat(followUp(alice, ownDraft).errors()).containsExactly("followsUpId:FOLLOW_UP_TARGET_STATE")
         assertThat(followUp(alice, discarded).errors()).containsExactly("followsUpId:FOLLOW_UP_TARGET_STATE")
@@ -105,7 +105,7 @@ class MemoFollowUpIT : MemoIntegrationTest() {
             assertThat(refused.response.contentAsString).doesNotContain(target)
         }
         assertThat(memoRows()).isEqualTo(before)
-        assertThat(Audit.entries(tenant.id)).hasSize(audited)
+        assertThat(userEntries()).hasSize(audited)
     }
 
     @Test
@@ -115,7 +115,7 @@ class MemoFollowUpIT : MemoIntegrationTest() {
         val rejected = decided(alice, bob, "reject")
         val type = UUID.fromString(generalType(alice.session))
         val before = memoRows()
-        val audited = Audit.entries(tenant.id).size
+        val audited = userEntries().size
 
         // Everything the create does, then a failure before commit: neither the draft, the link nor an audit entry stays.
         val failed =
@@ -129,7 +129,7 @@ class MemoFollowUpIT : MemoIntegrationTest() {
             }
         assertThat(failed.exceptionOrNull()).hasMessage("roll back after the link")
         assertThat(memoRows()).isEqualTo(before)
-        assertThat(Audit.entries(tenant.id)).hasSize(audited)
+        assertThat(userEntries()).hasSize(audited)
         AppRoleJdbc.inTransaction(tenant.id) { c ->
             assertThat(c.long("select count(*) from memo_link where target_memo_id = ?", UUID.fromString(rejected))).isZero()
         }
@@ -228,6 +228,12 @@ class MemoFollowUpIT : MemoIntegrationTest() {
         assertThat(post("/api/v1/tasks/$task/$action", approver.session, """{"remark":"Decided"}""")).hasStatusOk()
         return id
     }
+
+    /**
+     * The audit entries of people: a memo approved earlier in a test has its final record rendered in the background, and
+     * that SYSTEM entry (`memo.rendition.created`) may land at any time, so a refusal is checked against these only.
+     */
+    private fun userEntries() = Audit.entries(tenant.id).filter { it.actorType != "SYSTEM" }
 
     private fun memoRows(): Long = AppRoleJdbc.inTransaction(tenant.id) { c -> c.long("select count(*) from memo") }
 

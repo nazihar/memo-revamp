@@ -104,7 +104,7 @@ export function MemoInterests({
 }
 
 /** "Declare interest" (the `MemoParts` board): the person and the reason, both required. */
-function DeclareInterestDialog({
+export function DeclareInterestDialog({
   memoId,
   onClose,
   onDone,

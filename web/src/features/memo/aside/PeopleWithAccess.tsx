@@ -230,7 +230,7 @@ function CopyState({ copy, unapproved }: { copy: CopyView; unapproved: boolean }
   )
 }
 
-function ShareDialog({
+export function ShareDialog({
   memoId,
   onClose,
   onDone,

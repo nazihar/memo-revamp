@@ -6,6 +6,7 @@ import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
 import { pickInDirectory } from '../picker'
 import { chooseOption } from '../choose'
+import { actionButton } from '../draft'
 
 /**
  * The Phase 2 exit journey (E06 T9, overview §5): a tenant administrator builds a workflow in the builder's Steps view
@@ -15,7 +16,7 @@ import { chooseOption } from '../choose'
  */
 async function act(page: Page, memoUrl: string, button: string) {
   await page.goto(memoUrl)
-  await page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: button }).click()
+  await actionButton(page, button).click()
   await page.getByRole('dialog').getByRole('button', { name: button }).click()
   await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), page.getByText('Done.'))
   await expect(page.getByText('Done.')).toBeVisible()
@@ -210,7 +211,7 @@ test.describe('as a tenant admin', () => {
     await author.getByRole('button', { name: 'Create draft' }).click()
     await expect(author.getByRole('heading', { level: 1, name: `E2E built workflow ${stamp}` })).toBeVisible()
     const memoUrl = author.url()
-    await author.getByLabel('Upload the document').setInputFiles({
+    await author.getByLabel('Upload a Word file').setInputFiles({
       name: 'memo.docx',
       mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       buffer: docx('A memo routed by a built workflow'),

@@ -39,8 +39,7 @@ test.describe('as the initiator', () => {
     await page.getByRole('button', { name: 'Create draft' }).click()
     await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
 
-    // The note sheet is its own tab (redesign E05 §4.3).
-    await page.getByRole('tab', { name: 'Note sheet' }).click()
+    // On a draft the note sheet is the last of the stacked sections (redesign E05 T18).
     await page.getByRole('button', { name: 'Write a note' }).click()
     const dialog = page.getByRole('dialog', { name: 'Write a note' })
     await dialog.getByRole('textbox', { name: 'Note' }).click()
@@ -102,8 +101,9 @@ test.describe('as the initiator', () => {
     await page.getByLabel('Subject').fill(subject)
     await page.getByRole('button', { name: 'Create draft' }).click()
     await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
-    await page.getByRole('tab', { name: 'Attachments' }).click()
-    const attachments = page.getByRole('region', { name: 'Attachments' })
+    // On a draft the attachments are a row of the optional parts, opened in a dialog (redesign E05 T18).
+    await page.getByRole('region', { name: 'Optional' }).getByRole('button', { name: 'Add file' }).click()
+    const attachments = page.getByRole('dialog', { name: 'Attachments' }).getByRole('region', { name: 'Attachments' })
     await attachments.getByLabel('Add an attachment').setInputFiles({
       name: 'rent-schedule.txt',
       mimeType: 'text/plain',

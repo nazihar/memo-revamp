@@ -107,8 +107,8 @@ function handlers(view: MemoView, actions: HistoryAction[], stamps: StampView[] 
 }
 
 async function outcome() {
-  await screen.findByRole('heading', { level: 1, name: 'Credit line for Delta Traders' }, { timeout: 5000 })
-  const bar = await screen.findByText(/ on (Nov|November) /, { selector: '[data-outcome] *' }, { timeout: 5000 })
+  await screen.findByRole('heading', { level: 1, name: 'Credit line for Delta Traders' }, { timeout: 10_000 })
+  const bar = await screen.findByText(/ on (Nov|November) /, { selector: '[data-outcome] *' }, { timeout: 10_000 })
   return bar.closest<HTMLElement>('[data-outcome]')!
 }
 

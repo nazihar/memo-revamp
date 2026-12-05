@@ -5,6 +5,7 @@ import { expect, test } from '../fixtures'
 import { committeeId, MeetingApi, myId, type Draft } from '../meetings'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
+import { actionButton } from '../draft'
 
 /**
  * The E02 journey (test plan T5, flow M): a credit proposal of BDT 12 million, above the demo's committee threshold of
@@ -30,14 +31,10 @@ function status(page: Page, text: string) {
   return page.locator('[data-tone]', { hasText: text })
 }
 
-function toolbar(page: Page) {
-  return page.getByRole('toolbar', { name: 'Actions' })
-}
-
 /** Opens [button]'s dialog on the memo, confirms it (with a step-up if asked). */
 async function act(page: Page, memoUrl: string, button: string) {
   await page.goto(memoUrl)
-  await toolbar(page).getByRole('button', { name: button }).click()
+  await actionButton(page, button).click()
   await page.getByRole('dialog').getByRole('button', { name: button }).click()
   await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), page.getByText('Done.'))
   await expect(page.getByText('Done.')).toBeVisible()
@@ -70,7 +67,7 @@ test.describe('as the initiator', () => {
     await page.getByRole('button', { name: 'Create draft' }).click()
     await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
     const memoUrl = page.url()
-    await page.getByLabel('Upload the document').setInputFiles({
+    await page.getByLabel('Upload a Word file').setInputFiles({
       name: 'proposal.docx',
       mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       buffer: docx('Term loan of BDT 12 million'),

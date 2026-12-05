@@ -405,8 +405,21 @@ for (const variant of variants) {
     await setUp(page, variant.theme, variant.locale)
     await app.visit('/memos/m1')
     await expect(page.getByTestId('imported-badge')).toBeVisible()
-    await expect(page.getByTestId('legacy-original').first()).toBeVisible()
+    // The Overview (redesign E05 T19): the neutral bar, the main original's card and the legacy approvals; the
+    // originals themselves are under the Original documents tab.
+    await expect(page.getByTestId('imported-memo').getByRole('note')).toBeVisible()
+    await expect(page.getByRole('complementary').locator('ol li').first()).toBeVisible()
     await expect(page).toHaveScreenshot(`imported-memo-${variant.name}.png`, { fullPage: true })
+  })
+}
+
+for (const variant of [lightLtr, darkRtl]) {
+  test(`imported memo, the original documents — ${variant.name}`, async ({ app, page }) => {
+    await setUp(page, variant.theme, variant.locale)
+    await app.visit('/memos/m1?tab=attachments')
+    await expect(page.getByTestId('imported-badge')).toBeVisible()
+    await expect(page.getByTestId('legacy-original').first()).toBeVisible()
+    await expect(page).toHaveScreenshot(`imported-originals-${variant.name}.png`, { fullPage: true })
   })
 }
 

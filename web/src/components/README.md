@@ -157,6 +157,57 @@ mirrors in Arabic. The decisions are in `docs/plan/web-redesign/epic-03-shell-an
   the frame in a browser (390, 800, 1280 and 1440 px in light, dark and Arabic, the keyboard order and 400 % zoom).
   Unit tests choose the window with `media.narrow` and `media.phone` (`test/setup.ts`).
 
+## Memo pages (redesign E05)
+
+`/memos/$memoId`, `/memos/new` and the document page live in `features/memo/`. The decisions are in
+`docs/plan/web-redesign/epic-05-memo-pages/` (design and log); the boards are `Memo`, `Sent`, `Returned`, the ended
+states, `Draft`, `NewMemo`, `Imported`, `Document`, `MemoParts` and `MemoDialogs`.
+
+- **One page model.** `MemoPage` loads the memo (`page/use-memo-view`) and chooses the read page
+  (`page/MemoReadPage`), the draft page (`draft/DraftPage`) or the imported page (`imported/ImportedPage`) from
+  `pageModel(view, me)` (`page/memo-page-state.ts`, design §3 as a pure function: reader, outcome tone, lead cards, the
+  right column's first card, the tabs, the phone layout). Add a state there, with its row in
+  `memo-page-state.test.ts`, before drawing it. A memo that does not exist and one the person may not see both give
+  `MissingState` ("This memo does not exist, or you cannot see it.").
+- **The address** carries only `tab` (`overview`, `notes`, `attachments`, `links`, `history`) and `from` (fixed words or
+  `committee:{id}`; `page/memo-search.ts` drops anything else). `from` picks the header's one way back
+  (`MemoBackLink`); the route declares no `staticData.back`. Never put subjects, search words or queue filters in it.
+- **Header** (`page/MemoHeader`): the back link, the reference line, the subject, the status badge (`data-tone`, one
+  per page: the journeys find the status by it), Watch (`aria-pressed`), Edit details, and More options for Claim,
+  Release and Raise classification, hidden when empty. `compact` is the reading pane's.
+- **Layout:** the tabs (`page/MemoTabs`, in the address, `activateOnFocus={false}`, the counts from `MemoView.counts`)
+  and the right column (`page/MemoAside`, from 1024 px beside the tabs at 320–380 px, narrower under them). Its order
+  is fixed: the state's card, Approvers (`aside/RouteProgress`), Committees, People with access, Co-authors, Declared
+  interests; nothing else goes in it. Below 640 px a memo in review keeps its tabs as pills and puts the decisions in
+  a bottom bar with the safe-area inset (`PhoneDecisionBar`); a returned or ended memo shows rows with summaries
+  (`page/tab-summaries.ts`) that open each part with "Back to the memo".
+- **Decisions** come only from `allowedActions` (`decide/decision-kinds.ts`, `allowedKinds`), through `DecisionBar`
+  (the cards and the phone bar) and `decide/DecisionDialog` on `FormDialog form`. The dialog makes the
+  `Idempotency-Key` when it opens and reuses it on every retry and through step-up; refusals go under their field or
+  in its "Not done" alert, never to a page toast; a 409 or 412 reloads the memo and keeps the text. On success it
+  updates the cache and the memo's reads itself, so it works the same outside the page. Hidden, not disabled, when
+  not allowed: the server checks every call.
+- **Next task** (`next/`): on E04's `features/inbox/queue.ts`; the queue travels in history state. "Open my next task
+  after this" is `memo.nextTask` (`lib/preferences.ts`); J and K follow `useTaskKeys`' guards (no modifier, not in a
+  field, menu or under a modal).
+- **Since you last looked** (`since/`): `useVisit` makes one visit per mount (`POST /memos/{id}/visits`, the
+  `visitId` made once), kept for the visit, then invalidates My tasks and Watching so their unread dots clear. A
+  failed visit shows nothing. `SinceCard` makes its own visit (the pane); the page gives its one visit to the card and
+  the note sheet's `newSince`.
+- **The draft** (`draft/`): stacked sections, no tabs; the readiness checklist (`draft/readiness.ts`, a pure function
+  of what the page reads) and Submit, never disabled: while anything is left it moves the focus to the list. The
+  route editor keeps its changes until "Save approvers" (`If-Match`).
+- **Parts other features use** come from `features/memo/index.ts` only: `useMemoView`, `MemoHeader`, `DecisionBar`
+  (`onDecided`, `hideNextTask`) and `SinceCard`. Their words are in the `memoPage` catalogue part; a page outside
+  `/memos` that mounts them needs the part on its route (`i18n/catalogue-parts.json`).
+- **Messages:** new memo-page words go in the folder's `*-messages.ts` with `memoPage.*` ids (the `memoPage` part);
+  `memo-messages.ts` keeps the words other features share (statuses, action labels, dialog titles).
+- **Tests:** `page/page.test.tsx`, `page/memo-page-state.test.ts` and one test file per folder (`aside`, `decide`,
+  `draft`, `next`, `since`, `overview`, `notes`); in the browser `e2e/smoke/memo-page.spec.ts` (every state, 390, 800,
+  1280 and 1440 px in light, dark and Arabic, the keyboard order and 400 % zoom), `next-task.spec.ts` and
+  `since.spec.ts`. Journeys act through `e2e/decide.ts` `openMemoAction` (the state's card or its "More decisions"
+  menu), `e2e/cycle.ts` `memoAction`, and `e2e/draft.ts` for the draft's upload and approvers.
+
 ## Admin kit (`admin/`, redesign E07)
 
 The parts every Administration page is built from (Rules §9). The decisions are in
@@ -190,7 +241,15 @@ every admin page.
   nothing can change and what to do instead.
 - **Changes** (`ChangesTable`): What, Change (Added, Removed, Changed), Before (version N) and After; cards on phones.
   The page works out the changes; with no version to compare against it says the first version is all new.
-- **Tests:** `admin/admin-kit.test.tsx`; `e2e/smoke/shell.spec.ts` (section links) and `patterns.spec.ts` (the kit).
+- **Save bar** (`SaveBarForm`, E07 T10): a settings page's `<form>` that saves as a whole. Give it the `useAppForm`
+  form, `label` (the bar's name), `onSave(values)` (throw the API's problem), `onSaved` and `onReload` (refetch), and
+  `stepUp` for sensitive settings. The bar sticks to the bottom while the form has changes: "Unsaved changes." with
+  the page's `note` or its `warning` (what saving does to people), Discard changes and Save. Field errors go under
+  their fields, other refusals in "Not done" in the bar, a 412 says the settings changed and offers Reload, a cancelled
+  step-up says nothing. A page with two bars passes `guard={false}` and `onDirtyChange`, and keeps one
+  `UnsavedChangesGuard` itself (Language and terms).
+- **Tests:** `admin/admin-kit.test.tsx` and `admin/save-bar.test.tsx`; `e2e/smoke/shell.spec.ts` (section links) and
+  `patterns.spec.ts` (the kit).
 
 ## How to write a form
 

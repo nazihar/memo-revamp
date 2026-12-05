@@ -58,12 +58,14 @@ def group_label(t): return f'<span style="font-size: 12px; font-weight: 500; col
 
 # ------------------------------------------------------------------ A. access
 def access_panel(k):
-    appr = ''.join(row(who(n, i, p), '', idx == 0, k) for idx, (n, i, p) in enumerate([('Mahmud Karim', 'MK', 'Head of Corporate Banking'), ('Farhana Rahman', 'FR', 'Head of Credit'), ('Shirin Akter', 'SA', 'Chief Risk Officer')]))
+    # D9 (redesign E05 T20): grouped Authors, Copies, Shared with, as the state boards and the app have it.
+    authors = ''.join(row(who(n, i, p), '', idx == 0, k) for idx, (n, i, p) in enumerate([('Tanvir Ahmed (you)', 'TA', 'Initiator'), ('Nusrat Jahan', 'NJ', 'Co-author')]))
     copies = row(who('Credit Administration', 'CA', 'position · 2 people · after approval'), chip('Sent', 'muted'), True, k) + row(who('Branch Gulshan', 'BG', 'list · 6 people · at submit'), chip('Sent', 'muted'), False, k)
     shared = row(who('Kamal Hasan', 'KH', 'by Tanvir Ahmed · until 31 Dec 2026 · Prepares the security documents'), bt(k, 'Revoke', kind='ghost'), True, k)
-    body = f'''{group_label('Approvers')}<div>{appr}<span style="font-size: 12px; color: var(--muted-fg)">and 2 more</span></div>
+    body = f'''{group_label('Authors')}<div>{authors}</div>
   {group_label('Copies')}<div>{copies}</div>
   {group_label('Shared with')}<div>{shared}</div>
+  <span style="font-size: 12px; color: var(--muted-fg)">Approvers on the route can read it too.</span>
   <div style="display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px">{bt(k, 'Share', 'plus')}{bt(k, 'Copy to…')}{bt(k, 'Copies and receipts', kind='ghost')}</div>'''
     return card('People with access', body, k)
 def recipient_view(k):

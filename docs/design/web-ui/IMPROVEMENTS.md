@@ -4,6 +4,7 @@ Ideas for making the web app easier to use, collected while redesigning it (2026
 
 Status:
 - **Designed**: on the canvas (see `README.md`), with notes in `NOTES.md`.
+- **Built**: in the app; the status names the task that built it.
 - **Idea**: not designed yet. Pick it up when there is time, design it, then plan and build it as usual (`AGENTS.md` §5).
 
 Priority: **High** = do first; **Medium** = worth doing; **Low** = nice to have.
@@ -12,9 +13,9 @@ Priority: **High** = do first; **Medium** = worth doing; **Low** = nice to have.
 
 | # | Improvement | Why | Needs | Priority | Status |
 |---|---|---|---|---|---|
-| 1 | **Approve and go to the next task.** Decision dialogs offer "Open my next task after this" (remembered per person). The memo header shows "1 of 7 in My tasks" with previous and next. | Approvers clear a queue in one flow instead of going back to the list after each decision. | Frontend only. Uses the Inbox order the client already has. | High | Designed |
-| 2 | **"Since you last looked"** at the top of a memo opened before. Shows what you asked for last time, the resubmission and its remark, document versions (with Compare), attachments added and new notes. | Re-reviewing a returned memo is where approvers lose the most time. | API item 10: record when each person opens a memo and return what changed since. Version comparison already exists. | High | Designed |
-| 3 | **Unread markers.** A blue dot and a heavier subject on My tasks and Watching rows with news since you last opened the memo, and a "New" tag on notes added since your last visit. | You see at a glance what moved. | API items 10–11: last seen, and `unread` on inbox and watching items. | High | Designed |
+| 1 | **Approve and go to the next task.** Decision dialogs offer "Open my next task after this" (remembered per person). The memo header shows "1 of 7 in My tasks" with previous and next. | Approvers clear a queue in one flow instead of going back to the list after each decision. | Frontend only. Uses the Inbox order the client already has. | High | Built (redesign E05 T13, on E04’s My tasks queue) |
+| 2 | **"Since you last looked"** at the top of a memo opened before. Shows what you asked for last time, the resubmission and its remark, document versions (with Compare), attachments added and new notes. | Re-reviewing a returned memo is where approvers lose the most time. | API item 10: record when each person opens a memo and return what changed since. Version comparison already exists. | High | Built (redesign E05 T1 and T14) |
+| 3 | **Unread markers.** A blue dot and a heavier subject on My tasks and Watching rows with news since you last opened the memo, and a "New" tag on notes added since your last visit. | You see at a glance what moved. | API items 10–11: last seen, and `unread` on inbox and watching items. | High | Built (redesign E05 T1, T2 and T14; the dot E04 T12) |
 | 4 | **Approve straight from a notification on the phone.** A notification opens the decision sheet directly, and step-up uses Face ID or fingerprint. | Senior approvers approve on the go instead of waiting until they are at a desk. | **Web:** decision links such as `/memos/<id>?decide=approve` (frontend only); passkey step-up with Phase 1b E02. **Mobile app:** push notification to the decision screen with biometric step-up; needs the mobile token issuer (Phase 1b E03). Push may only say "1 memo is waiting for your decision". | High | Idea |
 | 5 | **Reading pane on wide screens.** At 1400px and wider, Inbox shows the list and the selected memo side by side, with the decision bar. | Scan and act without leaving the list. | Frontend only. | High | Designed: a per-person switch, off by default |
 | 6 | **Inline document preview** on the memo page (first pages of the PDF rendering). | Most approvers never need to open the full viewer. | Frontend only; renderings exist. | Medium | Idea |

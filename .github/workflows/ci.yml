@@ -94,7 +94,7 @@ jobs:
   # measured time in backend/build.gradle.kts): unit, property, module, architecture, persistence/RLS meta,
   # cross-tenant, negative and API tests on Testcontainers, and the contract, jOOQ and module-metadata drift tests.
   backend-test:
-    name: backend tests (${{ matrix.shard }}/4)
+    name: backend tests # GitHub adds the shard, "backend tests (1)"; a skipped run shows the plain name
     needs: changes
     if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-24.04

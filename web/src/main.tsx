@@ -6,6 +6,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { getPlatformSessionQueryKey, getSessionQueryKey } from './api/generated/@tanstack/react-query.gen'
 import { configureHttp, csrfToken, isPlatformPath, isProblem } from './api/http'
+import { refreshSummaryOnChanges } from './features/inbox/summary'
 import { signalSessionEnded, unauthorizedAction } from './components/shell/signed-out'
 import { LocaleProvider } from './i18n/LocaleProvider'
 import { routeTree } from './routeTree.gen'
@@ -43,6 +44,9 @@ const queryClient = new QueryClient({
     },
   },
 })
+
+// Any change may move the Inbox's figures (the sidebar badge, Home): the summary is read again (E04 design §5).
+refreshSummaryOnChanges(queryClient)
 
 const router = createRouter({ routeTree, context: { queryClient }, defaultPreload: 'intent' })
 

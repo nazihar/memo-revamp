@@ -29430,6 +29430,217 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "home.glance": [
+    {
+      "type": 0,
+      "value": "At a glanceSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.glance.failed": [
+    {
+      "type": 0,
+      "value": "Your figures could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.glance.inReview": [
+    {
+      "type": 0,
+      "value": "Your memos in reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.glance.inReview.short": [
+    {
+      "type": 0,
+      "value": "In reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.glance.inReview.sub": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "None"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Sent"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.glance.name": [
+    {
+      "type": 1,
+      "value": "label"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ". "
+    },
+    {
+      "type": 1,
+      "value": "sub"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.glance.oldest": [
+    {
+      "type": 5,
+      "value": "bucket",
+      "options": {
+        "b0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Oldest: 0–2 working days"
+            }
+          ]
+        },
+        "b3": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Oldest: 3–5 working days"
+            }
+          ]
+        },
+        "b6": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Oldest: 6–10 working days"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Oldest: over 10 working days"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.glance.overdue": [
+    {
+      "type": 0,
+      "value": "OverdueSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.glance.overdue.sub": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Nothing overdue"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Show it"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Show them"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.glance.returned": [
+    {
+      "type": 0,
+      "value": "Returned to youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.glance.returned.sub": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Nothing to change"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Change and resubmit"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.glance.waiting": [
+    {
+      "type": 0,
+      "value": "Waiting for youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "home.greeting": [
     {
       "type": 5,
@@ -29488,6 +29699,124 @@
     {
       "type": 0,
       "value": "Your meetings could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.mine.draft": [
+    {
+      "type": 0,
+      "value": "Not submitted · changed "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.mine.empty": [
+    {
+      "type": 0,
+      "value": "You have no memos in progress.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.mine.failed": [
+    {
+      "type": 0,
+      "value": "Your memos could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.mine.link": [
+    {
+      "type": 0,
+      "value": "Sent and draftsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.mine.returned": [
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": " · back with you since "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ": “"
+    },
+    {
+      "type": 1,
+      "value": "remark"
+    },
+    {
+      "type": 0,
+      "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.mine.returned.bare": [
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": " · back with you since "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.mine.title": [
+    {
+      "type": 0,
+      "value": "Your memosSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.mine.waitingFor": [
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": " · waiting for "
+    },
+    {
+      "type": 1,
+      "value": "holders"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.mine.withForum": [
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": " · with the "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "home.notes.empty": [
@@ -29558,16 +29887,22 @@
       "value": "AnswerSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.tasks.action.decide": [
+  "home.tasks.action.approve": [
     {
       "type": 0,
-      "value": "DecideSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "ApproveSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "home.tasks.action.opinion": [
     {
       "type": 0,
       "value": "Give opinionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.tasks.action.recommend": [
+    {
+      "type": 0,
+      "value": "RecommendSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "home.tasks.claimedBy": [
@@ -29602,10 +29937,76 @@
       "value": "Your tasks could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.tasks.more": [
+  "home.tasks.moreCalm": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " more in your Inbox, none due this week."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " more in your Inbox, none due this week."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
     {
       "type": 0,
-      "value": "More are waiting in your Inbox.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.tasks.moreCount": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " more in your Inbox."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " more in your Inbox."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "home.tasks.noMore": [
@@ -33329,6 +33730,18 @@
       "value": "Memos you start but have not submitted yet appear here.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "inbox.box.empty.returned": [
+    {
+      "type": 0,
+      "value": "None of your memos is back with you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.box.empty.returned.text": [
+    {
+      "type": 0,
+      "value": "A memo returned to you for changes appears here until you resubmit it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "inbox.box.empty.sent": [
     {
       "type": 0,
@@ -33345,6 +33758,18 @@
     {
       "type": 0,
       "value": "—SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.box.sent.all": [
+    {
+      "type": 0,
+      "value": "AllSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.box.sent.filter": [
+    {
+      "type": 0,
+      "value": "Which memosSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.box.withForum": [
@@ -54686,6 +55111,50 @@
     {
       "type": 0,
       "value": "InboxSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "nav.inbox.waiting": [
+    {
+      "type": 1,
+      "value": "label"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " task waiting"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " tasks waiting"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "nav.language": [

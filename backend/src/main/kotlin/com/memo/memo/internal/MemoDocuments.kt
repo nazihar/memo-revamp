@@ -72,6 +72,7 @@ class MemoDocumentPurpose(
 @Component
 class MemoDocumentListener(
     private val store: MemoStore,
+    private val news: MemoNews,
     private val clock: Clock,
 ) {
     @EventListener
@@ -87,5 +88,7 @@ class MemoDocumentListener(
         ) {
             store.setDocument(memo.id, event.fileId, OffsetDateTime.now(clock).withOffsetSameInstant(ZoneOffset.UTC))
         }
+        // Every stored version is news (ADR-0073), the first one included.
+        news.touch(memo.id)
     }
 }

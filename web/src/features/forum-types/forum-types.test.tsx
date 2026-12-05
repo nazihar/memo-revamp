@@ -546,7 +546,7 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
     expect(screen.getByText('Sanctioned')).toBeInTheDocument()
     expect(screen.getByText(/^Two-thirds of the voting members in office, rounded up/)).toBeInTheDocument()
     // Submitted by someone else: Send back and Approve and publish are in the bar.
-    const bar = container.querySelector('[data-slot="version-action-bar"]')!
+    const bar = container.querySelector<HTMLElement>('[data-slot="version-action-bar"]')!
     expect(within(bar).getByRole('button', { name: 'Send back' })).toBeEnabled()
     await expectNoA11yViolations(container)
 

@@ -12,6 +12,7 @@ import { useWithStepUp } from '@/features/auth/step-up-context'
 import { refreshMeetings } from '@/features/meetings/shared'
 import { CopyViewer } from './CopyViewer'
 import { useMinutesWrite } from './data'
+import { CARD, CARD_TITLE, REFUSAL } from './look'
 import { mn, mnv } from './messages'
 import { day, fieldProblems, ifMatch, refusal, type Minutes } from './words'
 
@@ -81,8 +82,8 @@ export function ReviewCard({ page, meetingName }: { page: Minutes; meetingName: 
   }
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-4 rounded-lg border bg-card p-4 text-lg">
-      <h2 id={titleId} className="text-xl font-semibold">
+    <section aria-labelledby={titleId} className={CARD}>
+      <h2 id={titleId} className={CARD_TITLE}>
         {intl.formatMessage(mnv.reviewTitle, { meeting: meetingName })}
       </h2>
       <div className="flex flex-wrap gap-2">
@@ -114,11 +115,12 @@ export function ReviewCard({ page, meetingName }: { page: Minutes; meetingName: 
         ) : null}
       </div>
       {page.mayEdit ? (
-        <p id={`${titleId}-suggest`} className="text-base text-muted-foreground">
+        <p id={`${titleId}-suggest`} className="text-sm text-muted-foreground">
           {intl.formatMessage(mn.suggestHint)}
         </p>
       ) : null}
       <Field
+        size="room"
         label={intl.formatMessage(mn.commentsToSecretary)}
         optionalLabel={intl.formatMessage(mn.optional)}
         error={error}
@@ -130,7 +132,6 @@ export function ReviewCard({ page, meetingName }: { page: Minutes; meetingName: 
             name="comment"
             rows={4}
             maxLength={MAX_NOTE}
-            className="text-base"
             value={comment}
             onChange={(e) => {
               setComment(e.target.value)
@@ -139,10 +140,7 @@ export function ReviewCard({ page, meetingName }: { page: Minutes; meetingName: 
         )}
       </Field>
       {refused ? (
-        <p
-          role="alert"
-          className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-base text-destructive"
-        >
+        <p role="alert" className={REFUSAL}>
           {refused}
         </p>
       ) : null}
@@ -216,22 +214,22 @@ export function ConfirmCard({
 
   const approving = page.approvingMeeting
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-4 rounded-lg border bg-card p-4 text-lg">
-      <h2 id={titleId} className="text-xl font-semibold">
+    <section aria-labelledby={titleId} className={CARD}>
+      <h2 id={titleId} className={CARD_TITLE}>
         {meetingDate
           ? intl.formatMessage(mnv.approveOf, { meeting: meetingName, date: day(intl, meetingDate, timeZone) })
           : intl.formatMessage(mn.approveTitle)}
       </h2>
-      <p>
-        {approving
-          ? intl.formatMessage(mnv.approvedAt, {
-              meeting: approving.label ?? day(intl, approving.startsAt, timeZone),
-              date: day(intl, approving.startsAt, timeZone),
-            })
-          : intl.formatMessage(mn.endedByCirculation)}
-      </p>
-      {page.mayReadCopy ? (
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p>
+          {approving
+            ? intl.formatMessage(mnv.approvedAt, {
+                meeting: approving.label ?? day(intl, approving.startsAt, timeZone),
+                date: day(intl, approving.startsAt, timeZone),
+              })
+            : intl.formatMessage(mn.endedByCirculation)}
+        </p>
+        {page.mayReadCopy ? (
           <Button
             variant="outline"
             size="room"
@@ -241,14 +239,11 @@ export function ConfirmCard({
           >
             {intl.formatMessage(mn.readFinal)}
           </Button>
-        </div>
-      ) : null}
-      <p>{intl.formatMessage(mn.approveLead)}</p>
+        ) : null}
+      </div>
+      <p className="border-t pt-3">{intl.formatMessage(mn.approveLead)}</p>
       {refused ? (
-        <p
-          role="alert"
-          className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-base text-destructive"
-        >
+        <p role="alert" className={REFUSAL}>
           {refused}
         </p>
       ) : null}
@@ -264,7 +259,7 @@ export function ConfirmCard({
           {intl.formatMessage(mn.approve)}
         </Button>
       </div>
-      <p id={`${titleId}-stepup`} className="text-end text-base text-muted-foreground">
+      <p id={`${titleId}-stepup`} className="text-end text-sm text-muted-foreground">
         {intl.formatMessage(mn.approveStepUp)}
       </p>
       {reading ? (

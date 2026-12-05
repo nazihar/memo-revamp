@@ -167,7 +167,7 @@ export function ChairPanel() {
   }
 
   return (
-    <section aria-labelledby="agenda-chair" className="flex flex-col gap-3 rounded-md border p-4">
+    <section aria-labelledby="agenda-chair" className="flex flex-col gap-3 rounded-lg border bg-card px-4 py-3.5">
       <h2 id="agenda-chair" className="text-base font-semibold">
         {draft.canAgree && awaiting ? intl.formatMessage(ap.chairWaiting) : intl.formatMessage(ap.chairComments)}
       </h2>
@@ -260,7 +260,7 @@ export function LatePapers() {
   return (
     <section
       aria-labelledby="agenda-late"
-      className="flex flex-col gap-3 rounded-md border border-status-warn-fg/40 p-4"
+      className="flex flex-col gap-3 rounded-lg border border-status-warn-fg/40 bg-card px-4 py-3.5"
     >
       <h2 id="agenda-late" className="text-base font-semibold">
         {intl.formatMessage(deciding ? ap.lateForYou : ap.lateWaiting)}

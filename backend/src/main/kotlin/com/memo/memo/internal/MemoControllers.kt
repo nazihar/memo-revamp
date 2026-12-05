@@ -5,9 +5,12 @@ import com.memo.common.authz.RequiresPermission
 import com.memo.common.authz.SignedIn
 import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
+import com.memo.common.ratelimit.RateLimit
+import com.memo.common.ratelimit.RateLimiter
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
 import com.memo.common.web.FieldProblem
+import com.memo.common.web.ProblemTypes
 import com.memo.common.web.etagOf
 import com.memo.common.web.ifMatchVersion
 import com.memo.identity.UserSummaries
@@ -21,8 +24,12 @@ import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.CacheControl
+import org.springframework.http.HttpStatus
+import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
+import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -32,8 +39,10 @@ import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import tools.jackson.core.JacksonException
 import tools.jackson.databind.json.JsonMapper
 import java.net.URI
+import java.time.Clock
 import java.util.UUID
 
 data class MemoRequest(
@@ -628,14 +637,62 @@ class MemoListsController(
             .body(transactions.readInTenant(TenantContext.current()) { inbox.history(id) })
 }
 
-/** The signed-in user's open tasks, newest first (design E01 §5). */
+/**
+ * The signed-in user's open tasks (design E01 §5): newest first or by due time; and My tasks with words, types, the due
+ * filter, three orders and a total (redesign E04 design §9.2), the words in the body only.
+ */
 @RestController
 @RequestMapping("/api/v1/inbox")
 @Tag(name = "memo")
 class InboxController(
     private val inbox: MemoInbox,
+    private val queries: InboxQueries,
     private val transactions: TenantTransactions,
+    private val limiter: RateLimiter,
+    private val clock: Clock,
 ) {
+    @PostMapping("/tasks/query")
+    @SignedIn
+    @Operation(
+        operationId = "queryMyTasks",
+        summary =
+            "My open tasks filtered by words (subject or reference), memo types and due, in due, newest or oldest order; " +
+                "the total on the first page, and when due soon ends",
+    )
+    fun query(
+        @RequestBody(required = false) body: InboxQuery?,
+    ): ResponseEntity<InboxPage> {
+        val query = queries.check(body ?: InboxQuery())
+        // Words make it a search: one token each, before the transaction (threat model E04 D1).
+        if (query.hasWords) {
+            limiter.consume(RateLimit.INBOX_FILTER_PER_USER, "${TenantContext.current()}:${ActorContext.current().actor.id.orEmpty()}")
+        }
+        return ResponseEntity
+            .ok()
+            .cacheControl(CacheControl.noStore())
+            .body(transactions.readInTenant(TenantContext.current()) { inbox.tasks(query, clock.instant()) })
+    }
+
+    /**
+     * A body Jackson cannot read (an unknown sort or due value, a type that is not an id): 422 naming the field, as the
+     * other invalid fields are. The value is never echoed: it may be someone's words.
+     */
+    @ExceptionHandler(HttpMessageNotReadableException::class)
+    fun unreadable(ex: HttpMessageNotReadableException): ResponseEntity<ProblemDetail> {
+        val path =
+            (ex.cause as? JacksonException)
+                ?.path
+                .orEmpty()
+                .joinToString("") { if (it.propertyName != null) ".${it.propertyName}" else "[${it.index}]" }
+                .removePrefix(".")
+                .ifEmpty { "body" }
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(
+            ProblemTypes.validation(listOf(FieldProblem(path, "INVALID", "This value is not allowed here."))).apply {
+                status = HttpStatus.UNPROCESSABLE_CONTENT.value()
+            },
+        )
+    }
+
     @GetMapping("/tasks")
     @SignedIn
     @Operation(

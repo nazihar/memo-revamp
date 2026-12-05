@@ -2148,16 +2148,19 @@ export type ImportStartRequest = {
 
 export type InboxItem = {
     actingFor?: Named | null;
+    action: 'APPROVE' | 'RECOMMEND' | 'GIVE_OPINION' | 'ANSWER';
     assignedAt: string;
     blocked?: 'NO_CLEARANCE' | 'INACTIVE' | 'UNRESOLVED';
     claimedBy?: Named | null;
     dueAt?: string | null;
+    from?: Named | null;
     kind: 'DECIDE' | 'OPINION' | 'CLARIFY';
     memo: InboxMemo;
     round: number;
     shared: boolean;
     stepName?: string | null;
     taskId: string;
+    watching: boolean;
 };
 
 export type InboxMemo = {
@@ -2165,11 +2168,35 @@ export type InboxMemo = {
     reference?: string | null;
     restricted: boolean;
     subject?: string | null;
+    type?: Named | null;
 };
 
 export type InboxPage = {
+    dueSoonBefore?: string | null;
     items: Array<InboxItem>;
     nextCursor?: string | null;
+    total?: number | null;
+};
+
+export type InboxQuery = {
+    cursor?: string | null;
+    due?: 'OVERDUE' | 'SOON' | 'LATER' | 'NONE';
+    /**
+     * 1 to 100, 50 by default
+     */
+    limit?: number | null;
+    /**
+     * Words in the subject, or the start of the reference, case-insensitive; 1 to 200 characters, blank is none
+     */
+    q?: string | null;
+    /**
+     * DUE by default
+     */
+    sort?: 'DUE' | 'NEWEST' | 'OLDEST';
+    /**
+     * Memo types (ids), any of them
+     */
+    types?: Array<string> | null;
 };
 
 export type IntakeEntryView = {
@@ -10118,6 +10145,22 @@ export type ListMyTasksResponses = {
 };
 
 export type ListMyTasksResponse = ListMyTasksResponses[keyof ListMyTasksResponses];
+
+export type QueryMyTasksData = {
+    body?: InboxQuery;
+    path?: never;
+    query?: never;
+    url: '/api/v1/inbox/tasks/query';
+};
+
+export type QueryMyTasksResponses = {
+    /**
+     * OK
+     */
+    200: InboxPage;
+};
+
+export type QueryMyTasksResponse = QueryMyTasksResponses[keyof QueryMyTasksResponses];
 
 export type ListTeamTasksData = {
     body?: never;

@@ -67,6 +67,10 @@ enum class RateLimit(
 
     // Exports of the decision register by one person (design E08 §1.5, threat model D2): each holds up to 20,000 rows.
     REGISTER_EXPORT_PER_USER(5, Duration.ofHours(1)),
+
+    // My tasks filtered by words (redesign E04 design §9.2, threat model D1): a search over the person's own tasks while
+    // they type, at the search suggestions' rate. Requests without words are not limited.
+    INBOX_FILTER_PER_USER(30, Duration.ofMinutes(1)),
     ;
 
     internal val configuration: BucketConfiguration by lazy {

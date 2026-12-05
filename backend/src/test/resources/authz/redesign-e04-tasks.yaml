@@ -1,0 +1,6 @@
+# Redesign E04 My tasks (design §9.2, §10): the caller's own tasks, filtered by words, memo types and due. Open to every
+# signed-in user; words and types match only memos the caller may read (InboxQueryIT, threat model I2). A POST with a
+# JSON body: the words never travel in a URL (threat model I1).
+epic: REDESIGN-E04
+endpoints:
+  - { endpoint: "POST /api/v1/inbox/tasks/query", rule: signedIn, body: { sort: "DUE", types: [], due: "OVERDUE" } }

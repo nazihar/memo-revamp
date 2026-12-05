@@ -3,7 +3,7 @@ import type { ImportBatchPage } from '../../src/api/generated/types.gen'
 import { readFileSync } from 'node:fs'
 import { confirmIfAsked, demoSecret } from '../auth'
 import { docx } from '../docx'
-import { expect, test } from '../fixtures'
+import { assertNoA11yViolations, expect, test } from '../fixtures'
 import { folder, legacyDoc, pdf, xlsx } from '../legacy'
 import { pageAs } from '../roles'
 
@@ -219,10 +219,27 @@ test.describe('as the tenant administrator', () => {
     const memo = reader.getByTestId('imported-memo')
     await expect(memo).toBeVisible()
     await expect(memo.getByTestId('imported-badge')).toBeVisible()
-    await expect(memo).toContainText('not verified by this system')
-    await expect(memo).toContainText(`Selina ${surname}`)
+    // On the read page's parts (redesign E05 T19): the neutral bar, four tabs, and the record in the right column.
+    await expect(memo.getByRole('note')).toContainText(
+      'Created and decided in an earlier system; not verified by this system.',
+    )
+    await expect(memo.getByRole('note')).toContainText(/Read only: no approvers, decisions or notes here\./)
+    await expect(memo.getByRole('tablist', { name: 'Parts of the memo' }).getByRole('tab')).toHaveText([
+      'Overview',
+      /^Original documents/,
+      /^Linked memos/,
+      'History',
+    ])
+    await expect(memo.getByRole('region', { name: 'Legacy details' })).toContainText(`Selina ${surname}`)
+    await expect(memo.getByRole('region', { name: 'Legacy approval history' })).toBeVisible()
+    await expect(memo.getByRole('region', { name: 'The record' })).toContainText(
+      'No final record: for an imported memo the original documents are the record.',
+    )
+    await assertNoA11yViolations(reader)
+    await memo.getByRole('tab', { name: /^Original documents/ }).click()
+    await expect(reader).toHaveURL(/[?&]tab=attachments/)
     await expect(memo.getByTestId('legacy-original')).toHaveCount(2)
-    await expect(memo).toContainText('No final record: for an imported memo the original documents are the record.')
+    await assertNoA11yViolations(reader)
     await reader.context().close()
   })
 })

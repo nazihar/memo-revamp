@@ -7,6 +7,7 @@ import io.gatling.javaapi.core.CoreDsl.global
 import io.gatling.javaapi.core.CoreDsl.jsonPath
 import io.gatling.javaapi.core.CoreDsl.rampUsers
 import io.gatling.javaapi.core.CoreDsl.scenario
+import io.gatling.javaapi.core.Session
 import io.gatling.javaapi.core.Simulation
 import io.gatling.javaapi.http.HttpDsl.headerRegex
 import io.gatling.javaapi.http.HttpDsl.http
@@ -16,6 +17,10 @@ import java.time.Duration
 /**
  * Weekly load (phase 2 overview E05, NFR P1): the approvers of synthetic volume V2 (10,000 memos in review with their
  * timers, `memo.volume.v2`) sign in and read their inboxes. Budget: inbox p95 < 300 ms, < 1 % errors.
+ *
+ * The inbox is My tasks as the redesign reads it (redesign E04 design §13): `POST /inbox/tasks/query` due first with the
+ * total, every other read narrowed to the volume's memo type (taken from the first page). The words filter is a search
+ * and rate limited, so it is not part of this load.
  *
  * `-DbaseUrl` (the on-prem stack), `-DtenantHost` (`volume.localhost` by default: tenants are told apart by host) and
  * the volume users' password in `MEMO_DEMO_PASSWORD` (never on the command line).
@@ -56,16 +61,35 @@ class InboxLoadSimulation : Simulation() {
                     .header("X-XSRF-TOKEN", "#{xsrf}")
                     .body(StringBody { session -> """{"email":"${session.getString("email")}","password":"$password"}""" })
                     .check(status().shouldBe(OK), headerRegex("Set-Cookie", "$SESSION_COOKIE=([^;]+)").saveAs("session")),
-            ).repeat(reads)
+            ).exec(
+                // Signing in may rotate the CSRF token: the query (POST) takes a fresh one.
+                http("GET /auth/csrf (signed in)")
+                    .get("/api/v1/auth/csrf")
+                    .header("Cookie", "$SESSION_COOKIE=#{session}")
+                    .check(status().shouldBe(NO_CONTENT), headerRegex("Set-Cookie", "XSRF-TOKEN=([^;]+)").saveAs("xsrf")),
+            ).exec(
+                query("POST /inbox/tasks/query (first)") { """{"sort":"DUE","limit":$PAGE}""" }
+                    .check(jsonPath("\$.items[0].memo.type.id").saveAs("type")),
+            ).repeat(reads, "round")
             .on(
                 exec(
-                    http(INBOX)
-                        .get("/api/v1/inbox/tasks?limit=25")
-                        .header("Cookie", "$SESSION_COOKIE=#{session}")
-                        // A full page of real work: each approver holds 200 decisions, each with its due time.
-                        .check(status().shouldBe(OK), jsonPath("\$.items[24].dueAt").exists()),
+                    query(INBOX) { session ->
+                        val types = if (session.getInt("round") % 2 == 1) ""","types":["${session.getString("type")}"]""" else ""
+                        """{"sort":"DUE","limit":$PAGE$types}"""
+                    },
                 ).pause(Duration.ofMillis(PAUSE_MS)),
             )
+
+    /** My tasks due first: a full page of real work (each approver holds 200 decisions, each with its due time) and the total. */
+    private fun query(
+        name: String,
+        body: (Session) -> String,
+    ) = http(name)
+        .post("/api/v1/inbox/tasks/query")
+        .header("Cookie", "$SESSION_COOKIE=#{session}; XSRF-TOKEN=#{xsrf}")
+        .header("X-XSRF-TOKEN", "#{xsrf}")
+        .body(StringBody { session -> body(session) })
+        .check(status().shouldBe(OK), jsonPath("\$.items[${PAGE - 1}].dueAt").exists(), jsonPath("\$.total").exists())
 
     init {
         setUp(inbox.injectOpen(rampUsers(users).during(RAMP_SECONDS)))
@@ -77,7 +101,8 @@ class InboxLoadSimulation : Simulation() {
     }
 
     private companion object {
-        const val INBOX = "GET /inbox/tasks"
+        const val INBOX = "POST /inbox/tasks/query"
+        const val PAGE = 25
         const val SESSION_COOKIE = "MEMO_SESSION"
         const val APPROVERS = 50
 

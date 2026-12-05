@@ -13,6 +13,7 @@ import { useTerms } from '@/features/terms/terms'
 import { usePhone } from '@/lib/use-media-query'
 import { FollowToggle } from '../FollowToggle'
 import { useWatch } from '../watch'
+import { lm } from '../legacy-messages'
 import { unnumberedNote } from '../memo-details'
 import { referenceOf } from '../memo-fields'
 import { mmv, statusLabels } from '../memo-messages'
@@ -30,6 +31,8 @@ export interface MemoHeaderActions {
   onClaim?: (release: boolean) => void
   /** RECLASSIFY (imported memos), in More options. */
   onReclassify?: () => void
+  /** CORRECT_LEGACY (imported memos): Correct a legacy detail, a page action (design §11). */
+  onCorrectLegacy?: () => void
   /** A claim or release is on its way. */
   busy?: boolean
 }
@@ -128,6 +131,7 @@ export function MemoHeader({
   queue,
   compact = false,
   actions = {},
+  badge,
 }: {
   view: MemoView
   from?: MemoFrom | undefined
@@ -135,10 +139,12 @@ export function MemoHeader({
   queue?: ReactNode
   compact?: boolean
   actions?: MemoHeaderActions
+  /** In place of the status badge (the imported memo's "Imported" and legacy status, T19). */
+  badge?: ReactNode
 }) {
   const intl = useIntl()
   const allowed = new Set(view.allowedActions)
-  const badge = <Badge tone={statusTone[view.status]}>{intl.formatMessage(statusLabels[view.status])}</Badge>
+  const status = badge ?? <Badge tone={statusTone[view.status]}>{intl.formatMessage(statusLabels[view.status])}</Badge>
   return (
     <header className="mb-5 flex flex-col gap-1">
       {compact ? null : (
@@ -153,7 +159,7 @@ export function MemoHeader({
             <h1 id="memo-title" className="text-[1.375rem] leading-tight font-semibold">
               {view.subject}
             </h1>
-            {badge}
+            {status}
           </div>
           <ReferenceLine view={view} />
         </div>
@@ -175,7 +181,7 @@ function PageActions({
   const intl = useIntl()
   const phone = usePhone()
   const watch = useWatch(view.id)
-  const { onEdit, onClose, onClaim, onReclassify, busy } = actions
+  const { onEdit, onClose, onClaim, onReclassify, onCorrectLegacy, busy } = actions
   const claim = onClaim !== undefined && allowed.has('CLAIM')
   const release = onClaim !== undefined && allowed.has('RELEASE')
   const reclassify = onReclassify !== undefined && allowed.has('RECLASSIFY')
@@ -187,6 +193,11 @@ function PageActions({
       {onEdit && allowed.has('EDIT') ? (
         <Button variant="outline" onClick={onEdit}>
           {intl.formatMessage(pm.editDetails)}
+        </Button>
+      ) : null}
+      {onCorrectLegacy && allowed.has('CORRECT_LEGACY') ? (
+        <Button variant="outline" onClick={onCorrectLegacy}>
+          {intl.formatMessage(lm.correct)}
         </Button>
       ) : null}
       {onClose && allowed.has('CLOSE') ? (

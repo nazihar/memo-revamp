@@ -8,6 +8,7 @@ import { removeWorkflowCalendarDay, setWorkflowCalendarDays } from '@/api/genera
 import type { CalendarDayResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { ErrorState, LoadingState } from '@/components/page/States'
+import { TableScroll } from '@/components/page/TableScroll'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -148,53 +149,55 @@ export function MonthCard({ week }: { week: Week }) {
           <ErrorState onRetry={() => void days.refetch()} />
         ) : (
           <>
-            <table className="w-full max-w-xl table-fixed border-separate border-spacing-1 text-sm">
-              <caption className="sr-only">{monthName}</caption>
-              <thead>
-                <tr>
-                  {Array.from({ length: 7 }, (_, i) => (
-                    <th
-                      key={i}
-                      scope="col"
-                      abbr={weekdayName(intl.locale, i)}
-                      className="pb-1 text-xs font-medium text-muted-foreground"
-                    >
-                      {weekdayName(intl.locale, i, 'short')}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {monthWeeks(month).map((row, r) => (
-                  <tr key={r}>
-                    {row.map((iso, c) => {
-                      if (!iso) return <td key={c} />
-                      const kind = dayKind(iso, week, special)
-                      return (
-                        <td key={c} className="p-0">
-                          <button
-                            type="button"
-                            aria-label={cellName(iso, kind)}
-                            aria-current={iso === today ? 'date' : undefined}
-                            data-kind={kind}
-                            className={cn(
-                              'flex h-11 w-full items-center justify-center rounded-md border border-transparent tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-                              CELL[kind],
-                              iso === today && 'ring-1 ring-foreground',
-                            )}
-                            onClick={() => {
-                              setAdding({ first: iso })
-                            }}
-                          >
-                            {Number(iso.slice(8))}
-                          </button>
-                        </td>
-                      )
-                    })}
+            <TableScroll className="max-w-xl">
+              <table className="w-full min-w-72 table-fixed border-separate border-spacing-1 text-sm">
+                <caption className="sr-only">{monthName}</caption>
+                <thead>
+                  <tr>
+                    {Array.from({ length: 7 }, (_, i) => (
+                      <th
+                        key={i}
+                        scope="col"
+                        abbr={weekdayName(intl.locale, i)}
+                        className="pb-1 text-xs font-medium text-muted-foreground"
+                      >
+                        {weekdayName(intl.locale, i, 'short')}
+                      </th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {monthWeeks(month).map((row, r) => (
+                    <tr key={r}>
+                      {row.map((iso, c) => {
+                        if (!iso) return <td key={c} />
+                        const kind = dayKind(iso, week, special)
+                        return (
+                          <td key={c} className="p-0">
+                            <button
+                              type="button"
+                              aria-label={cellName(iso, kind)}
+                              aria-current={iso === today ? 'date' : undefined}
+                              data-kind={kind}
+                              className={cn(
+                                'flex h-11 w-full items-center justify-center rounded-md border border-transparent tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                                CELL[kind],
+                                iso === today && 'ring-1 ring-foreground',
+                              )}
+                              onClick={() => {
+                                setAdding({ first: iso })
+                              }}
+                            >
+                              {Number(iso.slice(8))}
+                            </button>
+                          </td>
+                        )
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </TableScroll>
             <ul
               aria-label={intl.formatMessage(m.legend)}
               className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground"

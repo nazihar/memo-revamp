@@ -43,6 +43,8 @@ import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import type { NoteDoc } from '../notes/note-doc'
 import { referenceOf } from '../memo-fields'
+import { NextTaskBox } from '../next/NextTaskBox'
+import type { NextTaskOffer } from '../next/useNextTask'
 import { actionButtons, dialogLeads, dialogTitles, mm, mmv } from '../memo-messages'
 import {
   DECISION_RULES,
@@ -66,6 +68,12 @@ export interface DecisionDialogProps {
    * reads; the caller closes it and decides what opens next.
    */
   onDone: (next: MemoView) => void
+  /**
+   * T13: "Open my next task after this" in the dialogs that leave the task (design §7, §8), for a memo opened from My
+   * tasks. With it the caller says what was done in its own toast ("Approved …. Opening your next task: …"), so the
+   * dialog does not say "Done.". Left out where the caller decides what opens next (E04's reading pane).
+   */
+  nextTask?: NextTaskOffer | undefined
 }
 
 /**
@@ -75,7 +83,7 @@ export interface DecisionDialogProps {
  * opens and reused on every retry, through step-up too, so a double submit acts once. A conflict reloads the memo and
  * says so. On phones the dialog is the kit's bottom sheet with the action first.
  */
-export function DecisionDialog({ memo, kind, onClose, onDone }: DecisionDialogProps) {
+export function DecisionDialog({ memo, kind, onClose, onDone, nextTask }: DecisionDialogProps) {
   const intl = useIntl()
   const queryClient = useQueryClient()
   const toast = useContext(ToastContext)
@@ -84,6 +92,7 @@ export function DecisionDialog({ memo, kind, onClose, onDone }: DecisionDialogPr
   const remarkDoc = useRef<NoteDoc | null>(null)
   const form = useAppForm<DecisionValues>({ defaultValues: decisionDefaults(memo) })
   const rule = DECISION_RULES[kind]
+  const offer = rule.leavesTask ? nextTask : undefined
 
   const send = async (value: DecisionValues): Promise<MemoView> => {
     const headers = { 'Idempotency-Key': key }
@@ -141,7 +150,7 @@ export function DecisionDialog({ memo, kind, onClose, onDone }: DecisionDialogPr
     } catch (problem) {
       return refusalOf(intl, queryClient, memo.id, rule, problem)
     }
-    toast?.show(intl.formatMessage(mm.done), 'success')
+    if (!offer) toast?.show(intl.formatMessage(mm.done), 'success')
     void refreshAfterDecision(queryClient, next)
     onDone(next)
     return undefined
@@ -169,6 +178,7 @@ export function DecisionDialog({ memo, kind, onClose, onDone }: DecisionDialogPr
           remarkDoc.current = doc
         }}
       />
+      {offer ? <NextTaskBox offer={offer} /> : null}
     </FormDialog>
   )
 }

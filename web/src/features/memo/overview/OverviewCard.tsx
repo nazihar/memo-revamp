@@ -67,3 +67,15 @@ export function Remark({ children }: { children: ReactNode }) {
     </blockquote>
   )
 }
+
+/**
+ * The action a remark came with ("Approved", "Returned"), drawn as the kit's muted badge but without its `data-tone`:
+ * on the memo page `data-tone` marks the one status badge in the header, which the journeys find by it.
+ */
+export function ActionChip({ children }: { children: ReactNode }) {
+  return (
+    <span className="inline-flex min-h-5 items-center rounded-md bg-muted px-1.5 text-[11px] font-medium text-foreground">
+      {children}
+    </span>
+  )
+}

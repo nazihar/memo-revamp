@@ -2,10 +2,9 @@ import { useQuery } from '@tanstack/react-query'
 import { NotebookText } from 'lucide-react'
 import { useIntl } from 'react-intl'
 import { listMemoNotesOptions } from '@/api/generated/@tanstack/react-query.gen'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { actionLabels } from '../memo-messages'
-import { AuthorLine, OverviewCard } from './OverviewCard'
+import { ActionChip, AuthorLine, OverviewCard } from './OverviewCard'
 import { om } from './overview-messages'
 
 function isAction(kind: string | null | undefined): kind is keyof typeof actionLabels {
@@ -41,7 +40,7 @@ export function LatestNote({ memoId, onOpen }: { memoId: string; onOpen: () => v
           detail={intl.formatDate(newest.createdAt, { dateStyle: 'medium', timeStyle: 'short' })}
         />
         {isAction(newest.actionKind) ? (
-          <Badge tone="muted">{intl.formatMessage(actionLabels[newest.actionKind])}</Badge>
+          <ActionChip>{intl.formatMessage(actionLabels[newest.actionKind])}</ActionChip>
         ) : null}
       </div>
       <p className="line-clamp-4 text-sm whitespace-pre-line text-text-1">{newest.text}</p>

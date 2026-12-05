@@ -86688,6 +86688,420 @@
       "value": "]"
     }
   ],
+  "memoPage.next.box": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƥḗḗƞ ḿẏ ƞḗḗẋŧ ŧȧȧşķ ȧȧƒŧḗḗř ŧħīş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.next.done": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 5,
+      "value": "kind",
+      "options": {
+        "approve": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ȧƥƥřǿǿṽḗḗḓ "
+            },
+            {
+              "type": 1,
+              "value": "reference"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        },
+        "recommend": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Řḗḗƈǿǿḿḿḗḗƞḓḗḗḓ "
+            },
+            {
+              "type": 1,
+              "value": "reference"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        },
+        "return": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Řḗḗŧŭŭřƞḗḗḓ "
+            },
+            {
+              "type": 1,
+              "value": "reference"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        },
+        "reject": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Řḗḗĵḗḗƈŧḗḗḓ "
+            },
+            {
+              "type": 1,
+              "value": "reference"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        },
+        "sendBack": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Şḗḗƞŧ "
+            },
+            {
+              "type": 1,
+              "value": "reference"
+            },
+            {
+              "type": 0,
+              "value": " ƀȧȧƈķ."
+            }
+          ]
+        },
+        "forward": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ƒǿǿřẇȧȧřḓḗḗḓ "
+            },
+            {
+              "type": 1,
+              "value": "reference"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        },
+        "answer": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ȧƞşẇḗḗřḗḗḓ ŧħḗḗ ɋŭŭḗḗşŧīǿǿƞ ǿǿƞ "
+            },
+            {
+              "type": 1,
+              "value": "reference"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        },
+        "opinion": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ɠȧȧṽḗḗ ẏǿǿŭŭř ǿǿƥīƞīǿǿƞ ǿǿƞ "
+            },
+            {
+              "type": 1,
+              "value": "reference"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        },
+        "recuse": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Şŧǿǿǿǿḓ ȧȧşīḓḗḗ ƒřǿǿḿ "
+            },
+            {
+              "type": 1,
+              "value": "reference"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ḓǿǿƞḗḗ: "
+            },
+            {
+              "type": 1,
+              "value": "reference"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.next.hint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞḗḗẋŧ: "
+    },
+    {
+      "type": 1,
+      "value": "subject"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 1,
+      "value": "position"
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƒ "
+    },
+    {
+      "type": 1,
+      "value": "total"
+    },
+    {
+      "type": 0,
+      "value": " īƞ Ḿẏ ŧȧȧşķş)"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.next.hint.noPlace": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞḗḗẋŧ: "
+    },
+    {
+      "type": 1,
+      "value": "subject"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.next.last": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş īş ẏǿǿŭŭř ŀȧȧşŧ ŧȧȧşķ īƞ Ḿẏ ŧȧȧşķş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.next.lastToast": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħȧȧŧ ẇȧȧş ẏǿǿŭŭř ŀȧȧşŧ ŧȧȧşķ: Ḿẏ ŧȧȧşķş īş ƈŀḗḗȧȧř."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.next.nav": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř ŧȧȧşķş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.next.next": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞḗḗẋŧ ŧȧȧşķ: "
+    },
+    {
+      "type": 1,
+      "value": "subject"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.next.noNext": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ ƞḗḗẋŧ ŧȧȧşķ: ŧħīş īş ŧħḗḗ ŀȧȧşŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.next.noPrevious": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ ƥřḗḗṽīǿǿŭŭş ŧȧȧşķ: ŧħīş īş ŧħḗḗ ƒīřşŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.next.openNext": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƥḗḗƞ ƞḗḗẋŧ ŧȧȧşķ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.next.opening": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƥḗḗƞīƞɠ ẏǿǿŭŭř ƞḗḗẋŧ ŧȧȧşķ: "
+    },
+    {
+      "type": 1,
+      "value": "subject"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.next.position": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "position"
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƒ "
+    },
+    {
+      "type": 1,
+      "value": "total"
+    },
+    {
+      "type": 0,
+      "value": " īƞ Ḿẏ ŧȧȧşķş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.next.previous": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥřḗḗṽīǿǿŭŭş ŧȧȧşķ: "
+    },
+    {
+      "type": 1,
+      "value": "subject"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "memoPage.notes.check.checking": [
     {
       "type": 0,

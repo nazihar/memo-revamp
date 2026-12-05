@@ -1,4 +1,3 @@
-import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { PageSkeleton, pageStateFor } from '@/components/page/States'
 import { DecisionDialog } from './decide/DecisionDialog'
@@ -6,22 +5,10 @@ import { DraftPage } from './draft/DraftPage'
 import type { DecisionKind } from './decide/decision-kinds'
 import { EditMemoDialog } from './EditMemoDialog'
 import { ImportedPage } from './imported/ImportedPage'
+import { NextTaskContext, useNextTask } from './next/useNextTask'
 import { MemoReadPage, type MemoPageApi } from './page/MemoReadPage'
 import type { MemoSearch } from './page/memo-search'
 import { useMemoProblem, useMemoView, useReplaceMemo } from './page/use-memo-view'
-
-/** After these the task is no longer the person's, so the page goes back to their tasks. */
-const LEAVES_TASK = new Set<DecisionKind>([
-  'approve',
-  'recommend',
-  'return',
-  'reject',
-  'sendBack',
-  'forward',
-  'answer',
-  'opinion',
-  'recuse',
-])
 
 /**
  * `/memos/$memoId` (redesign E05 design §2): loads the memo, then chooses its page from the page model (§3): the read
@@ -29,12 +16,13 @@ const LEAVES_TASK = new Set<DecisionKind>([
  * decision dialogs and Edit details. A memo that does not exist and one the person may not see read the same.
  */
 export function MemoPage({ memoId, search = {} }: { memoId: string; search?: MemoSearch }) {
-  const navigate = useNavigate()
   const { memo, model, me } = useMemoView(memoId)
   const replaceMemo = useReplaceMemo(memoId)
   const problem = useMemoProblem(() => memo.refetch())
   const [dialog, setDialog] = useState<DecisionKind>()
   const [editing, setEditing] = useState(false)
+  // Next task (T13): the queue the memo was opened from, and what opens after a decision that leaves the task.
+  const nextTask = useNextTask(memo.data, search.from)
 
   if (memo.isPending) return <PageSkeleton />
   if (memo.isError || !model) {
@@ -63,19 +51,18 @@ export function MemoPage({ memoId, search = {} }: { memoId: string; search?: Mem
 
   return (
     <>
-      {page}
+      <NextTaskContext value={nextTask}>{page}</NextTaskContext>
       {dialog ? (
         <DecisionDialog
           memo={view}
           kind={dialog}
+          nextTask={nextTask.offer}
           onClose={() => {
             setDialog(undefined)
           }}
-          onDone={() => {
+          onDone={(next) => {
             setDialog(undefined)
-            if (LEAVES_TASK.has(dialog)) {
-              void navigate({ to: '/inbox', search: { tab: 'tasks' } })
-            }
+            nextTask.decided(view, next, dialog)
           }}
         />
       ) : null}

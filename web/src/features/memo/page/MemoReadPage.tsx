@@ -22,6 +22,7 @@ import { MemoHistory } from '../MemoHistory'
 import { MemoInterests } from '../MemoInterests'
 import { MemoLinks } from '../MemoLinks'
 import { mm } from '../memo-messages'
+import { QueuePosition } from '../next/QueuePosition'
 import { NoteSheet } from '../notes/NoteSheet'
 import { DocumentCard } from '../overview/DocumentCard'
 import { LatestNote } from '../overview/LatestNote'
@@ -122,7 +123,7 @@ export function MemoReadPage({
 
   // ── Slots ───────────────────────────────────────────────────────────────────────────────────────────────────────
   // Header: the queue position (T13).
-  const queue: ReactNode = null
+  const queue: ReactNode = <QueuePosition from={search.from} />
   // Under the header: the outcome bar (T12, `overview/OutcomeBar`).
   const outcome: ReactNode = model.outcome ? (
     <OutcomeBar view={view} model={model.outcome} facts={facts} me={api.me} />

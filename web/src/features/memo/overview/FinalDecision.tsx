@@ -1,7 +1,6 @@
 import { useIntl } from 'react-intl'
-import { Badge } from '@/components/ui/badge'
 import { actionLabels } from '../memo-messages'
-import { OverviewCard, Remark } from './OverviewCard'
+import { ActionChip, OverviewCard, Remark } from './OverviewCard'
 import type { Ending } from './outcome-facts'
 import { om } from './overview-messages'
 
@@ -17,7 +16,7 @@ export function FinalDecision({ approval }: { approval: Ending }) {
       <p className="flex flex-wrap items-center gap-1.5 text-[0.8125rem]">
         <span className="font-medium">{action.actor.name}</span>
         {approval.position ? <span className="text-muted-foreground">{approval.position}</span> : null}
-        <Badge tone="muted">{intl.formatMessage(actionLabels[action.kind])}</Badge>
+        <ActionChip>{intl.formatMessage(actionLabels[action.kind])}</ActionChip>
         <span className="text-muted-foreground">
           {intl.formatDate(action.occurredAt, { dateStyle: 'medium', timeStyle: 'short' })}
         </span>

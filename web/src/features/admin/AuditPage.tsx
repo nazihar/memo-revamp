@@ -8,6 +8,7 @@ import { isProblem, problemType, PROBLEM } from '@/api/http'
 import { AdminEmpty } from '@/components/admin/AdminList'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
+import { TableScroll } from '@/components/page/TableScroll'
 import { useShowMore } from '@/components/page/use-show-more'
 import { Button } from '@/components/ui/button'
 import { DatePicker } from '@/components/ui/date-picker'
@@ -323,39 +324,41 @@ function ChangeCell({
     <span className="flex min-w-0 flex-col gap-2">
       <span>{summary(changes)}</span>
       {open && changes.length > 0 ? (
-        <table
-          id={`audit-change-${String(event.seq)}`}
-          aria-labelledby={caption}
-          className="w-full min-w-56 table-fixed rounded-md bg-muted/60 text-xs"
-        >
-          <caption id={caption} className="sr-only">
-            {intl.formatMessage(aum.diffCaption)}
-          </caption>
-          <thead>
-            <tr className="text-muted-foreground">
-              <th scope="col" className="px-3 pt-2 text-start font-medium">
-                {intl.formatMessage(aum.field)}
-              </th>
-              <th scope="col" className="px-3 pt-2 text-start font-medium">
-                {intl.formatMessage(aum.before)}
-              </th>
-              <th scope="col" className="px-3 pt-2 text-start font-medium">
-                {intl.formatMessage(aum.after)}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {changes.map((c) => (
-              <tr key={c.field} className="align-top">
-                <th scope="row" className="break-words px-3 py-1 text-start font-mono font-normal">
-                  <bdi>{c.field}</bdi>
+        <TableScroll className="rounded-md">
+          <table
+            id={`audit-change-${String(event.seq)}`}
+            aria-labelledby={caption}
+            className="w-full min-w-56 table-fixed rounded-md bg-muted/60 text-xs"
+          >
+            <caption id={caption} className="sr-only">
+              {intl.formatMessage(aum.diffCaption)}
+            </caption>
+            <thead>
+              <tr className="text-muted-foreground">
+                <th scope="col" className="px-3 pt-2 text-start font-medium">
+                  {intl.formatMessage(aum.field)}
                 </th>
-                <td className="break-words px-3 py-1 text-status-danger-fg">{c.before}</td>
-                <td className="break-words px-3 py-1 text-status-ok-fg">{c.after}</td>
+                <th scope="col" className="px-3 pt-2 text-start font-medium">
+                  {intl.formatMessage(aum.before)}
+                </th>
+                <th scope="col" className="px-3 pt-2 text-start font-medium">
+                  {intl.formatMessage(aum.after)}
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {changes.map((c) => (
+                <tr key={c.field} className="align-top">
+                  <th scope="row" className="break-words px-3 py-1 text-start font-mono font-normal">
+                    <bdi>{c.field}</bdi>
+                  </th>
+                  <td className="break-words px-3 py-1 text-status-danger-fg">{c.before}</td>
+                  <td className="break-words px-3 py-1 text-status-ok-fg">{c.after}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableScroll>
       ) : null}
     </span>
   )

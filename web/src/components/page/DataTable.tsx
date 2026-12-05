@@ -137,6 +137,15 @@ const ROW_STATE: Record<RowState, string> = { selected: 'bg-hover/60', muted: 'b
 const OPENS =
   'has-[[data-row-open]]:cursor-pointer has-[[data-row-title]_a[href]]:cursor-pointer has-[[data-row-title]_button]:cursor-pointer'
 
+/**
+ * A `grow` column (the Memo column of My tasks and Team): it takes the width the others leave, and its content never
+ * widens the table (max-width 0 on a cell lets its truncated text be cut instead), down to 12 rem.
+ */
+const GROW = 'w-full max-w-0 min-w-48'
+
+const grows = <T extends RowData>(c: Column<DataTableFeatures, T>): boolean =>
+  (c.columnDef as DataTableColumn<T>).grow === true
+
 function phoneRoles<T extends RowData>(columns: Column<DataTableFeatures, T>[]) {
   const role = (c: Column<DataTableFeatures, T>): PhoneRole | undefined => (c.columnDef as DataTableColumn<T>).phone
   const title =
@@ -370,6 +379,7 @@ export function DataTable<T extends RowData>({
               return (
                 <TableHead
                   key={header.id}
+                  className={grows(header.column) ? GROW : undefined}
                   aria-sort={
                     sort === 'asc' ? 'ascending' : sort === 'desc' ? 'descending' : canSort ? 'none' : undefined
                   }
@@ -433,7 +443,11 @@ export function DataTable<T extends RowData>({
               {row.getAllCells().map((cell) => {
                 const Cell = (cell.column.columnDef as DataTableColumn<T>).rowHeader ? TableRowHead : TableCell
                 return (
-                  <Cell key={cell.id} data-row-title={roleOf(cell.column) === 'title' ? '' : undefined}>
+                  <Cell
+                    key={cell.id}
+                    data-row-title={roleOf(cell.column) === 'title' ? '' : undefined}
+                    className={grows(cell.column) ? GROW : undefined}
+                  >
                     {render(cell)}
                   </Cell>
                 )

@@ -28,6 +28,12 @@ export type DataTableColumn<T extends RowData> = ColumnDef<DataTableFeatures, T>
    * so a screen reader says the row's name with each of its cells, and tests find the row by it (`rowheader`).
    */
   rowHeader?: boolean
+  /**
+   * The column that takes the room the others leave (the Memo column of My tasks and Team, which have many columns;
+   * redesign E04 T14): its cells never widen the table, so a long subject truncates in its cell instead of pushing the
+   * last columns out of view. It keeps at least 12 rem.
+   */
+  grow?: boolean
 }
 
 /**

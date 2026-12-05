@@ -72,9 +72,10 @@ closes it ("You were signed out" does not; see Frame).
 - **Lists:** `DataTable` with `DataTableColumn<T>` columns, server-side sorting, optional selection (`rowLabel`) and the
   `state` prop for loading and errors. A cursor list adds **Show more** through `useShowMore(options, page)`, 50 rows a
   batch (25 on phones); a list without it is one batch. Below 640 px the rows are cards: each column says its `phone`
-  role (`title`, `meta`, `badge`, `actions`, `hidden`). `rowHeader: true` makes a column's cells row headers. The whole
-  row opens the item through its own link. A hand-written `<table>` goes in `TableScroll`, so a wide table scrolls
-  inside it at 320 px (WCAG 1.4.10).
+  role (`title`, `meta`, `badge`, `actions`, `hidden`). `rowHeader: true` makes a column's cells row headers;
+  `grow: true` makes one column take the room the others leave, its truncated content never widening the table (the
+  Memo column of a table with many columns). The whole row opens the item through its own link. A hand-written
+  `<table>` goes in `TableScroll`, so a wide table scrolls inside it at 320 px (WCAG 1.4.10).
 - **The list kit** (redesign E04 T4; the gallery's "Lists" section), for lists with filters and bulk actions:
   - `FilterButton` (`label`, `value`: the chosen words, `onClear`, the picker as children, or `(close) => …` for a
     picker that closes once chosen): a dashed button, "Memo type: Credit proposal" once chosen (two values, then
@@ -207,6 +208,41 @@ states, `Draft`, `NewMemo`, `Imported`, `Document`, `MemoParts` and `MemoDialogs
   1280 and 1440 px in light, dark and Arabic, the keyboard order and 400 % zoom), `next-task.spec.ts` and
   `since.spec.ts`. Journeys act through `e2e/decide.ts` `openMemoAction` (the state's card or its "More decisions"
   menu), `e2e/cycle.ts` `memoAction`, and `e2e/draft.ts` for the draft's upload and approvers.
+
+## Home and the Inbox (redesign E04)
+
+`/` (Home) lives in `features/home/`, `/inbox` in `features/inbox/`. The decisions are in
+`docs/plan/web-redesign/epic-04-home-and-inbox/` (design and log); the boards are `Home`, `HomePhone`, `Main`, `Phone`,
+`InboxWatching`, `InboxTeam`, `InboxActions` (with their phone boards) and `InboxReading`.
+
+- **The address** (`inbox-params.ts`): every parameter is defined there once, and each belongs to one tab (`tab`, My
+  tasks' `sort`, `type` and `due`, Sent's `status`, Team's `unit`, `status` and `person`, My actions' `list`, the
+  pane's `task`). Build addresses with `inboxSearch`. My tasks' words are only in the fragment (`#q=`) and the body of
+  `POST /inbox/tasks/query`, never in a query string, a log or Web Storage.
+- **The tabs** (`tabs.tsx`): one entry per tab, a lazy chunk of the route, with its audience (everyone, people with
+  actions, people with a team view). `InboxPage` is the frame: segmented tabs (pills on phones), each an address, the
+  arrow keys moving and Enter opening (`activateOnFocus={false}`, so the arrows do not load every list).
+- **The lists** use `InboxList` (the list kit above) with `SubjectCell` for the memo: the subject is the row's link, in
+  its own direction (`dir="auto"`, so a cut English subject keeps its start in Arabic), with the unread dot and
+  "Unread: " in its name; a restricted row is selectable but not a link. My tasks' and Team's Memo column is `grow`.
+  Due words come from the server's `dueSoonBefore`; never re-sort the server's order on the client.
+- **The queue** (`queue.ts`): My tasks' view travels to the memo page in history state (`queueState`), so next task and
+  the reading pane follow the list the person had; `actionable` skips restricted and blocked tasks.
+- **The figures** (`summary.ts`): one `GET /inbox/summary` query serves the sidebar's badge, Home's At a glance and
+  Needs your decision, and My tasks' count; it is read every minute while the page is visible and after any successful
+  change (`refreshSummaryOnChanges`, installed in `main.tsx`). A POST that only reads goes in its `UNCHANGED` list.
+- **The reading pane** (`ReadingPane`, `PaneList`): only from 1400 px (`WIDE_QUERY`), off by default and remembered as
+  `memo.readingPane`; it loads a memo once the selection rests for 300 ms and mounts E05's parts (`MemoHeader`,
+  `SinceCard`, `DecisionBar`); J, K and the arrows follow `use-pane-keys.ts`' guards.
+- **Home** (`HomePage`): the date and the greeting at once from the session, then each card reading on its own with its
+  skeleton, error (`CardError`) and empty; Your unit only with a team view; on phones the HomePhone order, without
+  Saved searches. The meetings card is a lazy chunk, loaded only for someone with a meeting.
+- **Messages:** each tab its own `*-messages.ts` (the `inbox` catalogue part); Home's are the `home` part; the badge's
+  words are core (`nav.*`), as it shows on every page.
+- **Tests:** `inbox.test.tsx` (one `describe` per tab), `InboxList.test.tsx`, `queue.test.ts`, `reading-pane.test.tsx`,
+  `home.test.tsx`; in the browser `e2e/smoke/inbox.spec.ts` and `home.spec.ts` (every tab and Home at 390, 800, 1280
+  and 1440 px in light, dark and Arabic, the keyboard order and 400 % zoom, with `e2e/focus.ts`), `inbox-team.spec.ts`
+  and `next-task.spec.ts`; the nightly's `e2e/visual/inbox.spec.ts`, `home.spec.ts` and `memo.spec.ts`' reading pane.
 
 ## Admin kit (`admin/`, redesign E07)
 

@@ -495,6 +495,26 @@ for (const variant of [variants[0], variants[2]]) {
   })
 }
 
+// The Inbox's reading pane (redesign E04 T13, design §7), from 1400 px: the list of My tasks beside the first task's
+// memo, its header, Since you last looked and Your decision. Added at E04 T14.
+test.describe('reading pane', () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
+
+  for (const variant of [variants[0], variants[3]]) {
+    test(`inbox with the reading pane — ${variant.name}`, async ({ app, page }) => {
+      await setUp(page, variant.theme, variant.locale)
+      await withVisit(page)
+      await app.visit('/inbox')
+      await page.getByRole('switch', { name: /^(Reading pane|جزء القراءة)$/ }).click()
+      const pane = page.getByRole('region', { name: /^(Selected memo|المذكرة المحددة)$/ })
+      await expect(pane.getByRole('heading', { level: 1, name: 'Opening a branch in Sylhet' })).toBeVisible()
+      await expect(pane.locator('section[aria-labelledby="since-m1"]')).toBeVisible()
+      await app.checkA11y()
+      await expect(page).toHaveScreenshot(`pane-${variant.name}.png`)
+    })
+  }
+})
+
 test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 

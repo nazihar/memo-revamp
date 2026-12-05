@@ -19,8 +19,9 @@ import java.time.Duration
  * timers, `memo.volume.v2`) sign in and read their inboxes. Budget: inbox p95 < 300 ms, < 1 % errors.
  *
  * The inbox is My tasks as the redesign reads it (redesign E04 design §13): `POST /inbox/tasks/query` due first with the
- * total, every other read narrowed to the volume's memo type (taken from the first page). The words filter is a search
- * and rate limited, so it is not part of this load.
+ * total, every other read narrowed to the volume's memo type (taken from the first page), with `GET /inbox/summary` once
+ * per page view (the sidebar's badge, Home and the tab's count share it; budget as the inbox's). The words filter is a
+ * search and rate limited, so it is not part of this load.
  *
  * `-DbaseUrl` (the on-prem stack), `-DtenantHost` (`volume.localhost` by default: tenants are told apart by host) and
  * the volume users' password in `MEMO_DEMO_PASSWORD` (never on the command line).
@@ -77,6 +78,11 @@ class InboxLoadSimulation : Simulation() {
                         val types = if (session.getInt("round") % 2 == 1) ""","types":["${session.getString("type")}"]""" else ""
                         """{"sort":"DUE","limit":$PAGE$types}"""
                     },
+                ).exec(
+                    http(SUMMARY)
+                        .get("/api/v1/inbox/summary")
+                        .header("Cookie", "$SESSION_COOKIE=#{session}")
+                        .check(status().shouldBe(OK), jsonPath("\$.tasks").exists()),
                 ).pause(Duration.ofMillis(PAUSE_MS)),
             )
 
@@ -96,12 +102,14 @@ class InboxLoadSimulation : Simulation() {
             .protocols(protocol)
             .assertions(
                 details(INBOX).responseTime().percentile(P95).lt(p95BudgetMs),
+                details(SUMMARY).responseTime().percentile(P95).lt(p95BudgetMs),
                 global().failedRequests().percent().lt(MAX_ERROR_PERCENT),
             )
     }
 
     private companion object {
         const val INBOX = "POST /inbox/tasks/query"
+        const val SUMMARY = "GET /inbox/summary"
         const val PAGE = 25
         const val SESSION_COOKIE = "MEMO_SESSION"
         const val APPROVERS = 50

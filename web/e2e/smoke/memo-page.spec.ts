@@ -3,6 +3,7 @@ import { memoAction, memoStatus, routeTo, uploadDocument } from '../cycle'
 import { openMemoAction } from '../decide'
 import { addApprover, saveApprovers } from '../draft'
 import { expect, test } from '../fixtures'
+import { expectVisibleFocus, LOOKS, lookOf, sideways, stopsInMain } from '../focus'
 import { chooseMemoType } from '../memo-type'
 import { chooseLanguage, chooseTheme } from '../preferences'
 import { pageAs } from '../roles'
@@ -264,90 +265,6 @@ const words = {
     back: 'العودة إلى صندوق الوارد',
   },
 }
-const looks = [
-  { name: 'light', theme: 'light', locale: 'en' },
-  { name: 'dark', theme: 'dark', locale: 'en' },
-  { name: 'Arabic', theme: 'light', locale: 'ar' },
-] as const
-
-async function lookOf(page: Page, theme: string, locale: string) {
-  await page.addInitScript(
-    (look) => {
-      localStorage.setItem('memo.theme', look.theme)
-      localStorage.setItem('memo.locale', look.locale)
-    },
-    { theme, locale },
-  )
-}
-
-/** How far the page scrolls sideways (it must not, at any width: WCAG 1.4.10). */
-const sideways = (page: Page) =>
-  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-
-/**
- * The focused element: its name and role, where it sits, whether its focus outline shows, whether any of it is on
- * screen, and what covers the middle of its visible part, if anything (the sticky top bar, the phone's decision bar).
- */
-const focused = (page: Page) =>
-  page.evaluate(() => {
-    const el = document.activeElement
-    if (!(el instanceof HTMLElement) || el === document.body) return null
-    const style = getComputedStyle(el)
-    const box = el.getBoundingClientRect()
-    const top = Math.max(box.top, 0)
-    const bottom = Math.min(box.bottom, window.innerHeight)
-    const left = Math.max(box.left, 0)
-    const right = Math.min(box.right, window.innerWidth)
-    const onScreen = bottom > top && right > left
-    const over = onScreen ? document.elementFromPoint((left + right) / 2, (top + bottom) / 2) : null
-    // The accessible name, roughly: aria-label, aria-labelledby, a field's <label>, then the text.
-    const labelledBy = (el.getAttribute('aria-labelledby') ?? '')
-      .split(' ')
-      .map((id) => document.getElementById(id)?.textContent ?? '')
-      .join(' ')
-      .trim()
-    const label =
-      el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement
-        ? Array.from(el.labels ?? [], (l) => l.textContent)
-            .join(' ')
-            .trim()
-        : ''
-    return {
-      name: (el.getAttribute('aria-label') ?? (labelledBy || label || el.textContent)).trim(),
-      role: el.getAttribute('role') ?? el.tagName.toLowerCase(),
-      where: el.closest('aside') ? 'aside' : el.closest('main') ? 'main' : 'frame',
-      outline: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2,
-      onScreen,
-      coveredBy: over && !el.contains(over) && !over.contains(el) ? over.tagName.toLowerCase() : '',
-    }
-  })
-
-type Stop = NonNullable<Awaited<ReturnType<typeof focused>>>
-
-/** Tab from the skip link through the page's own content (main), up to [max] stops. */
-async function stopsInMain(page: Page, max = 60): Promise<Stop[]> {
-  await page.locator('a[href="#main"]').focus()
-  await page.keyboard.press('Enter')
-  await expect(page.getByRole('main')).toBeFocused()
-  const stops: Stop[] = []
-  for (let i = 0; i < max; i++) {
-    await page.keyboard.press('Tab')
-    const stop = await focused(page)
-    if (!stop || stop.where === 'frame') break
-    stops.push(stop)
-  }
-  return stops
-}
-
-function expectVisibleFocus(stops: Stop[]) {
-  expect(stops.length).toBeGreaterThan(3)
-  for (const stop of stops) {
-    expect(stop.name, `a ${stop.role} without a name`).not.toBe('')
-    expect(stop.outline, `focus outline on ${stop.name}`).toBe(true)
-    expect(stop.onScreen, `${stop.name} on screen`).toBe(true)
-    expect(stop.coveredBy, `${stop.name} not covered`).toBe('')
-  }
-}
 
 /** One memo in review per worker, with the head of credit as its approver. */
 let approverMemo: string | undefined
@@ -364,7 +281,7 @@ test.describe('the approver’s page at every width (T20)', () => {
   test.use({ role: 'headCredit' })
 
   for (const width of [390, 800, 1280, 1440]) {
-    for (const look of looks) {
+    for (const look of LOOKS) {
       test(`${String(width)} px, ${look.name}`, async ({ app, page, browser }) => {
         test.setTimeout(120_000)
         const w = words[look.locale]

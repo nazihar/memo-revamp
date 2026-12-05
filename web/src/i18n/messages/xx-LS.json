@@ -48490,6 +48490,324 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.next.box": [
+    {
+      "type": 0,
+      "value": "Open my next task after thisSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.next.done": [
+    {
+      "type": 5,
+      "value": "kind",
+      "options": {
+        "approve": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Approved "
+            },
+            {
+              "type": 1,
+              "value": "reference"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        },
+        "recommend": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Recommended "
+            },
+            {
+              "type": 1,
+              "value": "reference"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        },
+        "return": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Returned "
+            },
+            {
+              "type": 1,
+              "value": "reference"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        },
+        "reject": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Rejected "
+            },
+            {
+              "type": 1,
+              "value": "reference"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        },
+        "sendBack": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Sent "
+            },
+            {
+              "type": 1,
+              "value": "reference"
+            },
+            {
+              "type": 0,
+              "value": " back."
+            }
+          ]
+        },
+        "forward": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Forwarded "
+            },
+            {
+              "type": 1,
+              "value": "reference"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        },
+        "answer": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Answered the question on "
+            },
+            {
+              "type": 1,
+              "value": "reference"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        },
+        "opinion": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Gave your opinion on "
+            },
+            {
+              "type": 1,
+              "value": "reference"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        },
+        "recuse": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Stood aside from "
+            },
+            {
+              "type": 1,
+              "value": "reference"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Done: "
+            },
+            {
+              "type": 1,
+              "value": "reference"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.next.hint": [
+    {
+      "type": 0,
+      "value": "Next: "
+    },
+    {
+      "type": 1,
+      "value": "subject"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 1,
+      "value": "position"
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "total"
+    },
+    {
+      "type": 0,
+      "value": " in My tasks)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.next.hint.noPlace": [
+    {
+      "type": 0,
+      "value": "Next: "
+    },
+    {
+      "type": 1,
+      "value": "subject"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.next.last": [
+    {
+      "type": 0,
+      "value": "This is your last task in My tasks.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.next.lastToast": [
+    {
+      "type": 0,
+      "value": "That was your last task: My tasks is clear.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.next.nav": [
+    {
+      "type": 0,
+      "value": "Your tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.next.next": [
+    {
+      "type": 0,
+      "value": "Next task: "
+    },
+    {
+      "type": 1,
+      "value": "subject"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.next.noNext": [
+    {
+      "type": 0,
+      "value": "No next task: this is the lastSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.next.noPrevious": [
+    {
+      "type": 0,
+      "value": "No previous task: this is the firstSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.next.openNext": [
+    {
+      "type": 0,
+      "value": "Open next taskSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.next.opening": [
+    {
+      "type": 0,
+      "value": "Opening your next task: "
+    },
+    {
+      "type": 1,
+      "value": "subject"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.next.position": [
+    {
+      "type": 1,
+      "value": "position"
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "total"
+    },
+    {
+      "type": 0,
+      "value": " in My tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.next.previous": [
+    {
+      "type": 0,
+      "value": "Previous task: "
+    },
+    {
+      "type": 1,
+      "value": "subject"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.notes.check.checking": [
     {
       "type": 0,

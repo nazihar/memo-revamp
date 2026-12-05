@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
@@ -98,6 +98,41 @@ describe('Toast (Base UI behind useToast)', () => {
     expect(region.closest('[aria-hidden="true"]')).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Rename' }))
     expect(await within(region).findByRole('group', { name: 'Renamed.' })).toBeInTheDocument()
+  })
+
+  it('offers a next step as buttons in the toast; each does its work and closes it (redesign E05 T13)', async () => {
+    const user = userEvent.setup()
+    const opened: string[] = []
+    function Offer() {
+      const toast = useToast()
+      return (
+        <Button
+          onClick={() => {
+            toast.show('Approved CR/2026/0142.', 'success', [
+              { label: 'Open next task', onClick: () => opened.push('next') },
+              { label: 'Back to Inbox', onClick: () => opened.push('inbox') },
+            ])
+          }}
+        >
+          approve
+        </Button>
+      )
+    }
+    const { container } = renderWithProviders(
+      <ToastProvider>
+        <Offer />
+      </ToastProvider>,
+    )
+    await user.click(screen.getByRole('button', { name: 'approve' }))
+    const region = screen.getByRole('status', { name: 'Messages' })
+    const toast = await within(region).findByRole('group', { name: 'Approved CR/2026/0142.' })
+    expect(within(toast).getByRole('button', { name: 'Back to Inbox' })).toBeInTheDocument()
+    await expectNoA11yViolations(container.ownerDocument.body)
+    await user.click(within(toast).getByRole('button', { name: 'Open next task' }))
+    expect(opened).toEqual(['next'])
+    await waitFor(() => {
+      expect(within(region).queryByRole('group', { name: 'Approved CR/2026/0142.' })).toBeNull()
+    })
   })
 
   it('useToast outside the provider is an error', () => {

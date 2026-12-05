@@ -151,7 +151,9 @@ export function FileUpload({
   }
 
   return (
-    <div className="flex flex-col gap-1.5">
+    // min-w-0 and the input's w-full: the browser's file input is about 316 px wide on its own, which made a phone at
+    // 400 % zoom (320 px) scroll sideways (redesign E05 T20).
+    <div className="flex min-w-0 flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
@@ -179,7 +181,7 @@ export function FileUpload({
           accept={accept}
           disabled={busy}
           aria-describedby={`${id}-hint ${id}-status`}
-          className="text-sm file:me-3 file:rounded-md file:border file:border-input file:bg-card file:px-3 file:py-1.5"
+          className="w-full min-w-0 text-sm file:me-3 file:rounded-md file:border file:border-input file:bg-card file:px-3 file:py-1.5"
           onChange={(e) => {
             const file = e.target.files?.item(0)
             if (file) void send(file)

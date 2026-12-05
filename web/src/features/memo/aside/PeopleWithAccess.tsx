@@ -79,6 +79,17 @@ export function PeopleWithAccess({
     ...(memo.initiator ? [{ person: memo.initiator, role: intl.formatMessage(am.initiator) }] : []),
     ...memo.coauthors.map((person) => ({ person, role: intl.formatMessage(am.coauthor) })),
   ]
+  const buttons = sharer || Boolean(copies.data?.canEdit) || Boolean(copies.data?.canAdd) || receipts
+  // Nothing to list (an imported memo): say who can read it rather than show an empty card.
+  const nobody =
+    copies.isSuccess &&
+    shares.isSuccess &&
+    memo.readingAs !== 'COPY' &&
+    authors.length === 0 &&
+    copyList.length === 0 &&
+    shareList.length === 0 &&
+    memo.route.length === 0 &&
+    !buttons
 
   return (
     <AsideCard id="memo-access" title={intl.formatMessage(am.title)}>
@@ -145,10 +156,15 @@ export function PeopleWithAccess({
       {memo.route.length > 0 ? (
         <p className="text-sm text-muted-foreground">{intl.formatMessage(am.approversToo)}</p>
       ) : null}
+      {nobody ? (
+        <p className="text-sm text-muted-foreground">
+          {intl.formatMessage(amv.nobodyNamed, { level: memo.classification.name })}
+        </p>
+      ) : null}
       {memo.status === 'IN_REVIEW' && memo.readingAs === 'INITIATOR' ? (
         <p className="text-sm text-muted-foreground">{intl.formatMessage(am.copiesAgain)}</p>
       ) : null}
-      {sharer || copies.data?.canEdit || copies.data?.canAdd || receipts ? (
+      {buttons ? (
         <div className="flex flex-wrap gap-2">
           {sharer ? (
             <Button

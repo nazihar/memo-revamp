@@ -315,3 +315,11 @@ html:has([data-slot='version-action-bar']),
 html:has([data-slot='save-bar']) {
   scroll-padding-bottom: 6rem;
 }
+
+/*
+ * On phones a memo's decisions sit in a bar fixed to the bottom of the window (redesign E05 T11): the same rule keeps
+ * what the browser scrolls to, a focused button included, above it (E05 T20, found in the 400 % pass).
+ */
+html:has([data-slot='decision-bar']) {
+  scroll-padding-bottom: 6rem;
+}

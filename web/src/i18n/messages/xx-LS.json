@@ -44743,20 +44743,6 @@
       "value": "Type a city, for example Dhaka or London.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.actingFor": [
-    {
-      "type": 0,
-      "value": "For "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.action.answer": [
     {
       "type": 0,
@@ -44775,12 +44761,6 @@
       "value": "Ask a questionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.action.claim": [
-    {
-      "type": 0,
-      "value": "ClaimSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.action.close": [
     {
       "type": 0,
@@ -44797,12 +44777,6 @@
     {
       "type": 0,
       "value": "Discard draftSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.action.edit": [
-    {
-      "type": 0,
-      "value": "EditSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.action.forward": [
@@ -44847,12 +44821,6 @@
       "value": "RejectSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.action.release": [
-    {
-      "type": 0,
-      "value": "ReleaseSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.action.resubmit": [
     {
       "type": 0,
@@ -44883,30 +44851,10 @@
       "value": "WithdrawSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.actions": [
-    {
-      "type": 0,
-      "value": "ActionsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.answer.text": [
     {
       "type": 0,
       "value": "Your answerSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.assignedAt": [
-    {
-      "type": 0,
-      "value": "Waiting since "
-    },
-    {
-      "type": 1,
-      "value": "time"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.attachments": [
@@ -44995,36 +44943,10 @@
       "value": "Add an attachmentSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.blocked": [
-    {
-      "type": 0,
-      "value": "Waiting for reassignmentSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.cancel": [
     {
       "type": 0,
       "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.claimed": [
-    {
-      "type": 0,
-      "value": "You claimed this task. The others cannot act until you release it.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.claimedBy": [
-    {
-      "type": 0,
-      "value": "Claimed by "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.close": [
@@ -45187,12 +45109,6 @@
     {
       "type": 0,
       "value": "You can save the draft with gaps; every field not marked optional is needed before you submit.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.create.lead": [
-    {
-      "type": 0,
-      "value": "Start with the subject and type. You add the document and the approvers next.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.create.submit": [
@@ -45751,34 +45667,6 @@
       "value": "Open in the browserSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.document.upload": [
-    {
-      "type": 0,
-      "value": "Upload the documentSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.document.version": [
-    {
-      "type": 0,
-      "value": "Version "
-    },
-    {
-      "type": 1,
-      "value": "number"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.done": [
     {
       "type": 0,
@@ -45877,22 +45765,10 @@
       "value": "Memo typeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.fields.noLevels": [
-    {
-      "type": 0,
-      "value": "No classifications found.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.fields.noTypes": [
     {
       "type": 0,
       "value": "No memo types found.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.fields.searchLevels": [
-    {
-      "type": 0,
-      "value": "Search classificationsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.fields.searchTypes": [
@@ -45925,12 +45801,6 @@
     {
       "type": 0,
       "value": "PersonSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.history": [
-    {
-      "type": 0,
-      "value": "HistorySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.history.action.answer": [
@@ -46099,154 +45969,6 @@
     {
       "type": 0,
       "value": "WithdrewSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.history.branch": [
-    {
-      "type": 0,
-      "value": "Based on "
-    },
-    {
-      "type": 1,
-      "value": "inputs"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.history.document": [
-    {
-      "type": 0,
-      "value": "Document version "
-    },
-    {
-      "type": 1,
-      "value": "number"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.history.earlier": [
-    {
-      "type": 0,
-      "value": "Earlier round: its approvals no longer count.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.history.empty": [
-    {
-      "type": 0,
-      "value": "Nothing has happened yet: the memo is a draft.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.history.migrated": [
-    {
-      "type": 0,
-      "value": "From version "
-    },
-    {
-      "type": 1,
-      "value": "from"
-    },
-    {
-      "type": 0,
-      "value": " to version "
-    },
-    {
-      "type": 1,
-      "value": "to"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.history.to": [
-    {
-      "type": 0,
-      "value": "To "
-    },
-    {
-      "type": 1,
-      "value": "names"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.holders": [
-    {
-      "type": 0,
-      "value": "Waiting forSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.inbox.empty.tasks": [
-    {
-      "type": 0,
-      "value": "Nothing is waiting for you.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.inbox.kind.clarify": [
-    {
-      "type": 0,
-      "value": "Question for youSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.inbox.kind.opinion": [
-    {
-      "type": 0,
-      "value": "Opinion askedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.inbox.shared": [
-    {
-      "type": 0,
-      "value": "SharedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.interests": [
-    {
-      "type": 0,
-      "value": "Declared interestsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.interests.add": [
-    {
-      "type": 0,
-      "value": "Declare interestSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.interests.lead": [
-    {
-      "type": 0,
-      "value": "People with an interest in this memo cannot approve it. The reason stays with the memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.interests.none": [
-    {
-      "type": 0,
-      "value": "Nobody has declared an interest.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.interests.person": [
-    {
-      "type": 0,
-      "value": "PersonSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.interests.reason": [
-    {
-      "type": 0,
-      "value": "ReasonSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.interests.reasonRequired": [
-    {
-      "type": 0,
-      "value": "Give a reason.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.links": [
@@ -46525,28 +46247,10 @@
       "value": "Distribution listsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.loadMore": [
-    {
-      "type": 0,
-      "value": "Show moreSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.new": [
     {
       "type": 0,
       "value": "New memoSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.notFound": [
-    {
-      "type": 0,
-      "value": "This memo does not exist, or you cannot see it.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.noteSheet": [
-    {
-      "type": 0,
-      "value": "Note sheetSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.notes.bold": [
@@ -47459,24 +47163,6 @@
       "value": "People (up to 10)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.referenceHolders": [
-    {
-      "type": 1,
-      "value": "reference"
-    },
-    {
-      "type": 0,
-      "value": " · With "
-    },
-    {
-      "type": 1,
-      "value": "names"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.referenceRound": [
     {
       "type": 1,
@@ -47489,24 +47175,6 @@
     {
       "type": 1,
       "value": "round"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.referenceWithForum": [
-    {
-      "type": 1,
-      "value": "reference"
-    },
-    {
-      "type": 0,
-      "value": " · With the "
-    },
-    {
-      "type": 1,
-      "value": "committee"
     },
     {
       "type": 0,
@@ -47549,12 +47217,6 @@
       "value": "A remark is required.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.required": [
-    {
-      "type": 0,
-      "value": "Required.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.restricted": [
     {
       "type": 0,
@@ -47565,20 +47227,6 @@
     {
       "type": 0,
       "value": "You are no longer cleared to read it. An administrator can reassign the task.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.round": [
-    {
-      "type": 0,
-      "value": "Round "
-    },
-    {
-      "type": 1,
-      "value": "round"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.route": [
@@ -47593,30 +47241,10 @@
       "value": "Add approverSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.route.down": [
-    {
-      "type": 0,
-      "value": "Move "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": " downSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.route.empty": [
     {
       "type": 0,
       "value": "No approvers yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.route.group.add": [
-    {
-      "type": 0,
-      "value": "Add groupSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.route.group.addMember": [
@@ -47685,12 +47313,6 @@
       "value": "Member isSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.route.group.members": [
-    {
-      "type": 0,
-      "value": "MembersSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.route.group.mode": [
     {
       "type": 0,
@@ -47717,18 +47339,6 @@
       "value": " from the groupSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.route.kind": [
-    {
-      "type": 0,
-      "value": "AddSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.route.kind.group": [
-    {
-      "type": 0,
-      "value": "A groupSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.route.kind.person": [
     {
       "type": 0,
@@ -47739,18 +47349,6 @@
     {
       "type": 0,
       "value": "A positionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.route.lead": [
-    {
-      "type": 0,
-      "value": "In order. Each approver gets the memo after the one before has approved it.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.route.picker": [
-    {
-      "type": 0,
-      "value": "ApproverSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.route.position": [
@@ -47879,20 +47477,6 @@
       "value": "Approvers saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.route.up": [
-    {
-      "type": 0,
-      "value": "Move "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": " upSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.save": [
     {
       "type": 0,
@@ -47939,12 +47523,6 @@
     {
       "type": 0,
       "value": "Send back toSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.shared": [
-    {
-      "type": 0,
-      "value": "Others can act on this too. The first decision completes the step; claim it to work on it alone.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.status.approved": [
@@ -47999,20 +47577,6 @@
     {
       "type": 0,
       "value": "WithdrawnSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.step": [
-    {
-      "type": 0,
-      "value": "Step: "
-    },
-    {
-      "type": 1,
-      "value": "step"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.task.role.clarify": [
@@ -48073,20 +47637,6 @@
     {
       "type": 0,
       "value": "UnnumberedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.updatedAt": [
-    {
-      "type": 0,
-      "value": "Changed "
-    },
-    {
-      "type": 1,
-      "value": "time"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoNumbering.caption": [
@@ -48489,6 +48039,20 @@
     {
       "type": 0,
       "value": "positionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.nobodyNamed": [
+    {
+      "type": 0,
+      "value": "Nobody is named on this memo. People cleared for "
+    },
+    {
+      "type": 1,
+      "value": "level"
+    },
+    {
+      "type": 0,
+      "value": " whose role lets them read it can open it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.access.notSent": [

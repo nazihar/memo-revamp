@@ -389,7 +389,7 @@ class Component extends DCLogic {
     const dangerBtn = 'height: 44px; border: 0; border-radius: 8px; background: var(--destructive); font-size: 15px; font-weight: 500; color: var(--on-destructive); cursor: pointer';
     const dialogs = {
       recall: { title: 'Recall CR/2026/0142?', desc: 'Nobody has acted on it yet. It comes back to you to change and resubmit.', label: 'Remark (optional)', placeholder: 'Why you are recalling it…', confirm: 'Recall', btnStyle: primaryBtn, btnClass: 'primary' },
-      withdraw: { title: 'Withdraw this memo?', desc: 'The approval ends for good.', label: 'Remark (optional)', placeholder: 'Why you are withdrawing it…', confirm: 'Withdraw', btnStyle: dangerBtn, btnClass: 'danger' }
+      withdraw: { title: 'Withdraw this memo?', desc: 'The approval ends for good.', label: 'Reason (optional)', placeholder: 'Why you are withdrawing it…', confirm: 'Withdraw', btnStyle: dangerBtn, btnClass: 'danger' }
     };
     const closeDialog = () => this.setState({ dialog: '' });
     const closeMore = () => this.setState({ moreOpen: false });

@@ -78751,24 +78751,6 @@
       "value": "‬"
     }
   ],
-  "memo.actingFor": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ⅎoɹ "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "memo.action.answer": [
     {
       "type": 0,
@@ -78811,20 +78793,6 @@
       "value": "‬"
     }
   ],
-  "memo.action.claim": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ↄʅɐıɯ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "memo.action.close": [
     {
       "type": 0,
@@ -78861,20 +78829,6 @@
     {
       "type": 0,
       "value": "ᗡısɔɐɹp pɹɐɟʇ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.action.edit": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ǝpıʇ"
     },
     {
       "type": 0,
@@ -78979,20 +78933,6 @@
       "value": "‬"
     }
   ],
-  "memo.action.release": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "ᴚǝʅǝɐsǝ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "memo.action.resubmit": [
     {
       "type": 0,
@@ -79063,20 +79003,6 @@
       "value": "‬"
     }
   ],
-  "memo.actions": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "∀ɔʇıous"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "memo.answer.text": [
     {
       "type": 0,
@@ -79085,24 +79011,6 @@
     {
       "type": 0,
       "value": "⅄onɹ ɐusʍǝɹ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.assignedAt": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Mɐıʇıuƃ sıuɔǝ "
-    },
-    {
-      "type": 1,
-      "value": "time"
     },
     {
       "type": 0,
@@ -79251,20 +79159,6 @@
       "value": "‬"
     }
   ],
-  "memo.blocked": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Mɐıʇıuƃ ɟoɹ ɹǝɐssıƃuɯǝuʇ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "memo.cancel": [
     {
       "type": 0,
@@ -79273,38 +79167,6 @@
     {
       "type": 0,
       "value": "Ↄɐuɔǝʅ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.claimed": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⅄on ɔʅɐıɯǝp ʇɥıs ʇɐsʞ. ⊥ɥǝ oʇɥǝɹs ɔɐuuoʇ ɐɔʇ nuʇıʅ ʎon ɹǝʅǝɐsǝ ıʇ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.claimedBy": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ↄʅɐıɯǝp qʎ "
-    },
-    {
-      "type": 1,
-      "value": "name"
     },
     {
       "type": 0,
@@ -79587,20 +79449,6 @@
     {
       "type": 0,
       "value": "⅄on ɔɐu sɐʌǝ ʇɥǝ pɹɐɟʇ ʍıʇɥ ƃɐds; ǝʌǝɹʎ ɟıǝʅp uoʇ ɯɐɹʞǝp odʇıouɐʅ ıs uǝǝpǝp qǝɟoɹǝ ʎon snqɯıʇ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.create.lead": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Sʇɐɹʇ ʍıʇɥ ʇɥǝ snqɾǝɔʇ ɐup ʇʎdǝ. ⅄on ɐpp ʇɥǝ poɔnɯǝuʇ ɐup ʇɥǝ ɐddɹoʌǝɹs uǝxʇ."
     },
     {
       "type": 0,
@@ -80627,46 +80475,6 @@
       "value": "‬"
     }
   ],
-  "memo.document.upload": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "∩dʅoɐp ʇɥǝ poɔnɯǝuʇ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.document.version": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ʌǝɹsıou "
-    },
-    {
-      "type": 1,
-      "value": "number"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "memo.done": [
     {
       "type": 0,
@@ -80881,20 +80689,6 @@
       "value": "‬"
     }
   ],
-  "memo.fields.noLevels": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "No ɔʅɐssıɟıɔɐʇıous ɟonup."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "memo.fields.noTypes": [
     {
       "type": 0,
@@ -80903,20 +80697,6 @@
     {
       "type": 0,
       "value": "No ɯǝɯo ʇʎdǝs ɟonup."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.fields.searchLevels": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Sǝɐɹɔɥ ɔʅɐssıɟıɔɐʇıous"
     },
     {
       "type": 0,
@@ -80977,20 +80757,6 @@
     {
       "type": 0,
       "value": "Ԁǝɹsou"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.history": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Hısʇoɹʎ"
     },
     {
       "type": 0,
@@ -81383,282 +81149,6 @@
     {
       "type": 0,
       "value": "Mıʇɥpɹǝʍ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.history.branch": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ԑɐsǝp ou "
-    },
-    {
-      "type": 1,
-      "value": "inputs"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.history.document": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "ᗡoɔnɯǝuʇ ʌǝɹsıou "
-    },
-    {
-      "type": 1,
-      "value": "number"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.history.earlier": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ǝɐɹʅıǝɹ ɹonup: ıʇs ɐddɹoʌɐʅs uo ʅouƃǝɹ ɔonuʇ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.history.empty": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Noʇɥıuƃ ɥɐs ɥɐddǝuǝp ʎǝʇ: ʇɥǝ ɯǝɯo ıs ɐ pɹɐɟʇ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.history.migrated": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ⅎɹoɯ ʌǝɹsıou "
-    },
-    {
-      "type": 1,
-      "value": "from"
-    },
-    {
-      "type": 0,
-      "value": " ʇo ʌǝɹsıou "
-    },
-    {
-      "type": 1,
-      "value": "to"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.history.to": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⊥o "
-    },
-    {
-      "type": 1,
-      "value": "names"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.holders": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Mɐıʇıuƃ ɟoɹ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.inbox.empty.tasks": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Noʇɥıuƃ ıs ʍɐıʇıuƃ ɟoɹ ʎon."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.inbox.kind.clarify": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ònǝsʇıou ɟoɹ ʎon"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.inbox.kind.opinion": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Odıuıou ɐsʞǝp"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.inbox.shared": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Sɥɐɹǝp"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.interests": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "ᗡǝɔʅɐɹǝp ıuʇǝɹǝsʇs"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.interests.add": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "ᗡǝɔʅɐɹǝ ıuʇǝɹǝsʇ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.interests.lead": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ԁǝodʅǝ ʍıʇɥ ɐu ıuʇǝɹǝsʇ ıu ʇɥıs ɯǝɯo ɔɐuuoʇ ɐddɹoʌǝ ıʇ. ⊥ɥǝ ɹǝɐsou sʇɐʎs ʍıʇɥ ʇɥǝ ɯǝɯo."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.interests.none": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Noqopʎ ɥɐs pǝɔʅɐɹǝp ɐu ıuʇǝɹǝsʇ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.interests.person": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ԁǝɹsou"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.interests.reason": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "ᴚǝɐsou"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.interests.reasonRequired": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⅁ıʌǝ ɐ ɹǝɐsou."
     },
     {
       "type": 0,
@@ -82265,20 +81755,6 @@
       "value": "‬"
     }
   ],
-  "memo.loadMore": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Sɥoʍ ɯoɹǝ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "memo.new": [
     {
       "type": 0,
@@ -82287,34 +81763,6 @@
     {
       "type": 0,
       "value": "Nǝʍ ɯǝɯo"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.notFound": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⊥ɥıs ɯǝɯo poǝs uoʇ ǝxısʇ, oɹ ʎon ɔɐuuoʇ sǝǝ ıʇ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.noteSheet": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Noʇǝ sɥǝǝʇ"
     },
     {
       "type": 0,
@@ -83831,28 +83279,6 @@
       "value": "‬"
     }
   ],
-  "memo.referenceHolders": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 1,
-      "value": "reference"
-    },
-    {
-      "type": 0,
-      "value": " · Mıʇɥ "
-    },
-    {
-      "type": 1,
-      "value": "names"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "memo.referenceRound": [
     {
       "type": 0,
@@ -83869,28 +83295,6 @@
     {
       "type": 1,
       "value": "round"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.referenceWithForum": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 1,
-      "value": "reference"
-    },
-    {
-      "type": 0,
-      "value": " · Mıʇɥ ʇɥǝ "
-    },
-    {
-      "type": 1,
-      "value": "committee"
     },
     {
       "type": 0,
@@ -83981,20 +83385,6 @@
       "value": "‬"
     }
   ],
-  "memo.required": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "ᴚǝbnıɹǝp."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "memo.restricted": [
     {
       "type": 0,
@@ -84017,24 +83407,6 @@
     {
       "type": 0,
       "value": "⅄on ɐɹǝ uo ʅouƃǝɹ ɔʅǝɐɹǝp ʇo ɹǝɐp ıʇ. ∀u ɐpɯıuısʇɹɐʇoɹ ɔɐu ɹǝɐssıƃu ʇɥǝ ʇɐsʞ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.round": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "ᴚonup "
-    },
-    {
-      "type": 1,
-      "value": "round"
     },
     {
       "type": 0,
@@ -84069,28 +83441,6 @@
       "value": "‬"
     }
   ],
-  "memo.route.down": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Woʌǝ "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": " poʍu"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "memo.route.empty": [
     {
       "type": 0,
@@ -84099,20 +83449,6 @@
     {
       "type": 0,
       "value": "No ɐddɹoʌǝɹs ʎǝʇ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.route.group.add": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "∀pp ƃɹond"
     },
     {
       "type": 0,
@@ -84229,20 +83565,6 @@
       "value": "‬"
     }
   ],
-  "memo.route.group.members": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Wǝɯqǝɹs"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "memo.route.group.mode": [
     {
       "type": 0,
@@ -84293,34 +83615,6 @@
       "value": "‬"
     }
   ],
-  "memo.route.kind": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "∀pp"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.route.kind.group": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "∀ ƃɹond"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "memo.route.kind.person": [
     {
       "type": 0,
@@ -84343,34 +83637,6 @@
     {
       "type": 0,
       "value": "∀ dosıʇıou"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.route.lead": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Iu oɹpǝɹ. Ǝɐɔɥ ɐddɹoʌǝɹ ƃǝʇs ʇɥǝ ɯǝɯo ɐɟʇǝɹ ʇɥǝ ouǝ qǝɟoɹǝ ɥɐs ɐddɹoʌǝp ıʇ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.route.picker": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "∀ddɹoʌǝɹ"
     },
     {
       "type": 0,
@@ -84635,28 +83901,6 @@
       "value": "‬"
     }
   ],
-  "memo.route.up": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Woʌǝ "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": " nd"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "memo.save": [
     {
       "type": 0,
@@ -84747,20 +83991,6 @@
     {
       "type": 0,
       "value": "Sǝup qɐɔʞ ʇo"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.shared": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Oʇɥǝɹs ɔɐu ɐɔʇ ou ʇɥıs ʇoo. ⊥ɥǝ ɟıɹsʇ pǝɔısıou ɔoɯdʅǝʇǝs ʇɥǝ sʇǝd; ɔʅɐıɯ ıʇ ʇo ʍoɹʞ ou ıʇ ɐʅouǝ."
     },
     {
       "type": 0,
@@ -84887,24 +84117,6 @@
     {
       "type": 0,
       "value": "Mıʇɥpɹɐʍu"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.step": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Sʇǝd: "
-    },
-    {
-      "type": 1,
-      "value": "step"
     },
     {
       "type": 0,
@@ -85045,24 +84257,6 @@
     {
       "type": 0,
       "value": "∩uunɯqǝɹǝp"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memo.updatedAt": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ↄɥɐuƃǝp "
-    },
-    {
-      "type": 1,
-      "value": "time"
     },
     {
       "type": 0,
@@ -85785,6 +84979,28 @@
     {
       "type": 0,
       "value": "dosıʇıou"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "memoPage.access.nobodyNamed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noqopʎ ıs uɐɯǝp ou ʇɥıs ɯǝɯo. Ԁǝodʅǝ ɔʅǝɐɹǝp ɟoɹ "
+    },
+    {
+      "type": 1,
+      "value": "level"
+    },
+    {
+      "type": 0,
+      "value": " ʍɥosǝ ɹoʅǝ ʅǝʇs ʇɥǝɯ ɹǝɐp ıʇ ɔɐu odǝu ıʇ."
     },
     {
       "type": 0,

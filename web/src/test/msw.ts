@@ -11,6 +11,7 @@ import type {
   MeetingActionsResponse,
   MeetingSummaryResponse,
   MyForumResponse,
+  MemoVisitView,
   Session,
   SubmissionResponse,
   SuggestedDueResponse,
@@ -155,6 +156,10 @@ export const suggestedDueHandler = (body: Partial<SuggestedDueResponse> = {}) =>
     }),
   )
 
+/** The visit every memo page makes (redesign E05 T14): a first visit, so no card and no New tags, unless a test says so. */
+export const memoVisitHandler = (body: MemoVisitView = {}) =>
+  http.post(`${API_ORIGIN}/api/v1/memos/:id/visits`, () => HttpResponse.json<MemoVisitView>(body))
+
 /**
  * Home's own reads (redesign E04 T10): no task, no notification and no saved search unless a test says so. Every test
  * that renders `/` gets them (the team view, meetings and committees above serve Home too).
@@ -185,4 +190,5 @@ export const server = setupServer(
   myActionsHandler(),
   meetingActionsHandler(),
   suggestedDueHandler(),
+  memoVisitHandler(),
 )

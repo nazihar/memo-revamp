@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useMemo, useState } from 'react'
+import { useState } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import { compareMemoFileVersionsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { VersionText } from '@/api/generated/types.gen'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
 import { ComboboxSelect } from '@/components/ui/combobox'
-import { compareTexts, type DiffResult, type DiffSpan } from './version-diff'
+import type { DiffSpan } from './version-diff'
+import { useDiff } from './use-diff'
 import { TableScroll } from '@/components/page/TableScroll'
 
 const m = defineMessages({
@@ -39,31 +40,6 @@ const counts = defineMessages<{ changes: { count: number }; version: { number: n
   version: { id: 'memo.compare.version', defaultMessage: 'Version {number} · {name} · {who}' },
 })
 
-/** Runs the comparison in a worker when the browser has one (design E02 §3), else directly. */
-function useDiff(older: string | undefined, newer: string | undefined): DiffResult | undefined {
-  const [done, setDone] = useState<{ older: string; newer: string; result: DiffResult }>()
-  const direct = useMemo(
-    () =>
-      typeof Worker === 'undefined' && older !== undefined && newer !== undefined
-        ? compareTexts(older, newer)
-        : undefined,
-    [older, newer],
-  )
-  useEffect(() => {
-    if (older === undefined || newer === undefined || typeof Worker === 'undefined') return
-    const worker = new Worker(new URL('./version-diff.worker.ts', import.meta.url), { type: 'module' })
-    worker.onmessage = (event: MessageEvent<DiffResult>) => {
-      setDone({ older, newer, result: event.data })
-      worker.terminate()
-    }
-    worker.postMessage({ older, newer })
-    return () => {
-      worker.terminate()
-    }
-  }, [older, newer])
-  return direct ?? (done && done.older === older && done.newer === newer ? done.result : undefined)
-}
-
 function Spans({ spans, side }: { spans: DiffSpan[] | null; side: 'left' | 'right' }) {
   if (!spans) return null
   return (
@@ -95,15 +71,18 @@ export function CompareVersions({
   memoId,
   fileId,
   versions,
+  from: initialFrom,
   onClose,
 }: {
   memoId: string
   fileId: string
   versions: number
+  /** The older version it opens on; the one before the newest when left out ("Since you last looked" passes its own). */
+  from?: number
   onClose: () => void
 }) {
   const intl = useIntl()
-  const [from, setFrom] = useState(Math.max(1, versions - 1))
+  const [from, setFrom] = useState(initialFrom ?? Math.max(1, versions - 1))
   const [to, setTo] = useState(versions)
   const compared = useQuery(compareMemoFileVersionsOptions({ path: { id: memoId, fileId }, query: { from, to } }))
   const older = compared.data?.from

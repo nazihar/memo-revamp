@@ -587,7 +587,10 @@ function HoldDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
   )
 }
 
-/** An update the owner gave by phone, email, in person or at a meeting (principle 3), recorded for them. */
+/**
+ * An update the owner gave by phone, email, in person or at a meeting (principle 3), recorded for them: a side sheet,
+ * as the owner's own update is (E09 decision 4).
+ */
 function BehalfDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
   const s = useActionSend({ onStale })
   const { intl } = s
@@ -598,6 +601,7 @@ function BehalfDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
   return (
     <FormDialog
       form={form}
+      side
       title={intl.formatMessage(ao.behalfTitle, { owner })}
       description={intl.formatMessage(ao.behalfExplain)}
       submitLabel={intl.formatMessage(ao.behalfSend)}

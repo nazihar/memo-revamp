@@ -72,7 +72,8 @@ export function MetadataFields({
   )
 }
 
-function MetadataControl({
+/** One field of a memo type's details (the form pages render each in its own form field). */
+export function MetadataControl({
   field,
   value,
   label,
@@ -96,6 +97,9 @@ function MetadataControl({
     const picked = multiple ? (Array.isArray(value) ? value : []) : [text]
     return (
       <fieldset
+        // Marked as the kit's fields are, so a form moves focus here when the server refuses this field.
+        data-slot="field"
+        data-invalid={error ? '' : undefined}
         className="flex flex-col gap-1.5"
         aria-describedby={
           [field.help ? `${groupId}-hint` : '', error ? `${groupId}-error` : ''].join(' ').trim() || undefined

@@ -65,6 +65,7 @@ const sm = defineMessages({
   failed: { id: 'memoPage.notes.failed', defaultMessage: 'The note sheet could not be loaded.' },
   failedRest: { id: 'memoPage.notes.failed.rest', defaultMessage: 'The rest of the memo is fine.' },
   correctHint: { id: 'memoPage.notes.correct.hint', defaultMessage: 'Post a correction under your note' },
+  reasonLead: { id: 'memoPage.notes.correct.reason.lead', defaultMessage: 'Reason:' },
   checking: { id: 'memoPage.notes.check.checking', defaultMessage: 'Checking…' },
   checkFailed: { id: 'memoPage.notes.check.failed', defaultMessage: 'The check could not be run.' },
   checkFailedRest: { id: 'memoPage.notes.check.failed.rest', defaultMessage: 'Nothing was changed. Try again.' },
@@ -361,6 +362,11 @@ function NoteItem({ note, onCorrect }: { note: NoteEntryView; onCorrect: () => v
         ) : null}
         <div className={cn('flex flex-col gap-1 text-sm text-text-1', corrected && 'text-muted-foreground')}>
           <NoteRender doc={note.body as unknown as NoteDoc} readableMemos={note.readableMemos} />
+          {correction && note.reason ? (
+            <p>
+              <strong>{intl.formatMessage(sm.reasonLead)}</strong> {note.reason}
+            </p>
+          ) : null}
           {note.resolution ? <ResolutionLine note={note} /> : null}
           {note.attachments.length > 0 ? (
             <ul className="flex flex-wrap gap-2 text-xs">

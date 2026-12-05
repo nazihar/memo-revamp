@@ -278,6 +278,7 @@ describe('E04 work', () => {
             {
               needed: 2,
               covered: 1,
+              members: [],
               people: [
                 { id: 'u6', name: 'Dave DMD' },
                 { id: 'u7', name: 'Amy AMD' },

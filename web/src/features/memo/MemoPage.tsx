@@ -4,8 +4,7 @@ import { PageSkeleton, pageStateFor } from '@/components/page/States'
 import { DecisionDialog } from './decide/DecisionDialog'
 import type { DecisionKind } from './decide/decision-kinds'
 import { EditMemoDialog } from './EditMemoDialog'
-import { ImportedMemo } from './ImportedMemo'
-import { MemoBackLink } from './page/MemoHeader'
+import { ImportedPage } from './imported/ImportedPage'
 import { MemoReadPage, type MemoPageApi } from './page/MemoReadPage'
 import type { MemoSearch } from './page/memo-search'
 import { useMemoProblem, useMemoView, useReplaceMemo } from './page/use-memo-view'
@@ -54,13 +53,7 @@ export function MemoPage({ memoId, search = {} }: { memoId: string; search?: Mem
 
   let page
   if (model.kind === 'imported' && view.legacy) {
-    // The imported memo keeps its own page until T19 moves it onto the read page's parts.
-    page = (
-      <>
-        <MemoBackLink from={search.from} />
-        <ImportedMemo view={view} legacy={view.legacy} onReplace={api.replace} onProblem={api.onProblem} />
-      </>
-    )
+    page = <ImportedPage view={view} legacy={view.legacy} model={model} search={search} api={api} />
   } else if (model.kind === 'draft') {
     // T18: the draft page (`draft/DraftPage`).
     page = <MemoReadPage view={view} model={model} search={search} api={api} />
@@ -96,7 +89,6 @@ export function MemoPage({ memoId, search = {} }: { memoId: string; search?: Mem
             setEditing(false)
             api.replace(saved)
           }}
-          onProblem={api.onProblem}
         />
       ) : null}
     </>

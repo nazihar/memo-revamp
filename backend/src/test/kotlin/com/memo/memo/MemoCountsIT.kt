@@ -175,7 +175,7 @@ class MemoCountsIT : MemoIntegrationTest() {
         correcting: String? = null,
     ): String {
         val body = """{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"$text"}]}]}"""
-        val corrects = correcting?.let { ""","correctsId":"$it"""" }.orEmpty()
+        val corrects = correcting?.let { ""","correctsId":"$it","reason":"Annex B was missing"""" }.orEmpty()
         val posted = post("/api/v1/memos/$memo/notes", who.session, """{"body":$body$corrects}""")
         assertThat(posted).hasStatus(HttpStatus.CREATED)
         return posted.json()["id"].asString()

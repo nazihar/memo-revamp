@@ -19,6 +19,8 @@ import com.memo.memo.internal.MemoTypes
 import com.memo.memo.internal.NoteDoc
 import com.memo.memo.internal.NoteDocument
 import com.memo.memo.internal.NoteKind
+import com.memo.memo.internal.NoteParagraph
+import com.memo.memo.internal.NoteText
 import com.memo.workflow.ActionEntry
 import com.memo.workflow.ActionKind
 import com.memo.workflow.WorkflowForums
@@ -244,7 +246,7 @@ class RecordPlanner(
                     facts.name(n.actingForId),
                     noteLabel(n.kind, n.actionKind),
                     n.createdAt,
-                    body(n.body),
+                    body(n.body).withReason(n.reason),
                     n.id in corrected,
                     restricted(n.body, facts.memo.classificationRank),
                 )
@@ -368,3 +370,7 @@ class RecordPlanner(
         val SYSTEM_NOTES = mapOf(MemoSystemNotes.FORUM_DECISION_CORRECTED to "The committee's decision corrected")
     }
 }
+
+/** A correction on the record says why: its reason (V22) as the last paragraph, as the note sheet shows it. */
+private fun NoteDocument.withReason(reason: String?): NoteDocument =
+    if (reason == null) this else copy(blocks = blocks + NoteParagraph(listOf(NoteText("Reason:", bold = true), NoteText(" $reason"))))

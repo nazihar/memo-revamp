@@ -8,14 +8,19 @@ import com.memo.jooq.tables.references.WORKFLOW_TASK
 import com.memo.workflow.ActionEntry
 import com.memo.workflow.ActionKind
 import com.memo.workflow.BlockedReason
+import com.memo.workflow.DueFilter
 import com.memo.workflow.InstanceStatus
 import com.memo.workflow.OpenTaskCount
+import com.memo.workflow.SubjectFilter
 import com.memo.workflow.SubjectRef
 import com.memo.workflow.SubjectRun
+import com.memo.workflow.TaskAction
 import com.memo.workflow.TaskItem
 import com.memo.workflow.TaskRole
+import com.memo.workflow.TaskSort
 import com.memo.workflow.engine.StepKind
 import org.jooq.Condition
+import org.jooq.DSLContext
 import org.jooq.impl.DSL
 import org.springframework.stereotype.Component
 import tools.jackson.databind.json.JsonMapper
@@ -23,6 +28,13 @@ import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.util.UUID
+
+/** My tasks' due filter at [now], "soon" ending at [soonBefore] (redesign E04 design §9.2). */
+data class DueWindow(
+    val filter: DueFilter,
+    val now: Instant,
+    val soonBefore: Instant,
+)
 
 /** Read queries of tasks and actions (design E01 §10): one query per page, served by the inbox and open-task indexes. */
 @Component
@@ -32,8 +44,10 @@ class TaskQueryStore(
     private val json: JsonMapper,
 ) {
     /**
-     * Open tasks of [assignees] (all when null) after the keyset position [after]: newest first, or with [byDue] by due time
-     * (overdue first, then soonest, then those without a due time; the position's time is then the due time or [NO_DUE]).
+     * Open tasks of [assignees] (all when null) after the keyset position [after], in [sort]'s order: newest first, oldest
+     * first, or by due time (overdue first, then soonest, then those without a due time; the position's time is then the
+     * due time or [NO_DUE]); [byDue] is the due order. [subject] and [due] narrow them (My tasks' filters, redesign E04
+     * design §9.2).
      */
     fun open(
         assignees: Collection<UUID>?,
@@ -42,62 +56,72 @@ class TaskQueryStore(
         limit: Int,
         overdueAt: Instant? = null,
         byDue: Boolean = false,
+        sort: TaskSort = if (byDue) TaskSort.DUE else TaskSort.NEWEST,
+        subject: SubjectFilter? = null,
+        due: DueWindow? = null,
     ): List<TaskItem> {
         val t = WORKFLOW_TASK
-        val i = WORKFLOW_INSTANCE
-        val s = WORKFLOW_STEP
         val conditions =
             listOfNotNull(
                 t.STATE.eq(OPEN),
                 assignees?.let { t.ASSIGNEE_ID.`in`(it) },
                 t.BLOCKED_REASON.isNotNull.takeIf { blockedOnly },
                 overdueAt?.let { t.DUE_AT.lt(it.atOffset(ZoneOffset.UTC)) },
-                after?.let { after(it, byDue) },
+                after?.let { after(it, sort) },
+            ) + narrowed(subject, due)
+        // The page from the task table alone, then its instances and steps by id: under row security the planner cannot
+        // estimate a tenant's share, and joined in one statement it once scanned the tenant's instances per row (6,000 rows
+        // for each of 51 on a CI runner). Lists of ids are planned on their primary keys whatever the estimates.
+        val page =
+            tenantDsl
+                .current()
+                .select(t.ID, t.INSTANCE_ID, t.STEP_ID, t.ASSIGNEE_ID, t.BLOCKED_REASON, t.CREATED_AT, t.KIND, t.ON_BEHALF_OF, t.DUE_AT)
+                .from(t)
+                .where(conditions)
+                .orderBy(order(sort))
+                .limit(limit)
+                .fetch()
+        if (page.isEmpty()) return emptyList()
+        val instances = tenantDsl.current().instancesOf(page.map { checkNotNull(it.value2()) }.toSet())
+        val steps = tenantDsl.current().stepsOf(page.map { checkNotNull(it.value3()) }.toSet())
+        return page.map { r ->
+            val instance = checkNotNull(instances[r.value2()])
+            val step = checkNotNull(steps[r.value3()])
+            val role = TaskRole.valueOf(checkNotNull(r.value7()))
+            TaskItem(
+                taskId = checkNotNull(r.value1()),
+                instanceId = checkNotNull(r.value2()),
+                subject = instance.subject,
+                assigneeId = r.value4(),
+                round = instance.round,
+                blocked = r.value5()?.let(BlockedReason::valueOf),
+                createdAt = checkNotNull(r.value6()).toInstant(),
+                role = role,
+                stepName = instance.stepName,
+                onBehalfOf = r.value8(),
+                // A step resolved to several candidates; parallel steps need each of them and are not "shared".
+                shared = step.needed && step.type != StepKind.PARALLEL.name,
+                claimedBy = step.claimedBy,
+                dueAt = r.value9()?.toInstant(),
+                action = TaskAction.of(role, review = step.type == StepKind.REVIEW.name),
             )
+        }
+    }
+
+    /** How many open tasks [assignee] holds under [subject] and [due]: the predicates of [open], without a position. */
+    fun countMine(
+        assignee: UUID,
+        subject: SubjectFilter?,
+        due: DueWindow?,
+    ): Int {
+        val t = WORKFLOW_TASK
+        val conditions = listOf(t.STATE.eq(OPEN), t.ASSIGNEE_ID.eq(assignee)) + narrowed(subject, due)
         return tenantDsl
             .current()
-            .select(
-                t.ID,
-                t.INSTANCE_ID,
-                i.SUBJECT_TYPE,
-                i.SUBJECT_ID,
-                t.ASSIGNEE_ID,
-                i.CURRENT_ROUND,
-                t.BLOCKED_REASON,
-                t.CREATED_AT,
-                t.KIND,
-                i.CURRENT_STEP_NAME,
-                t.ON_BEHALF_OF,
-                s.NEEDED,
-                s.CLAIMED_BY,
-                s.TYPE,
-                t.DUE_AT,
-            ).from(t)
-            .join(i)
-            .on(i.ID.eq(t.INSTANCE_ID))
-            .join(s)
-            .on(s.ID.eq(t.STEP_ID))
+            .selectCount()
+            .from(t)
             .where(conditions)
-            .orderBy(if (byDue) listOf(due().asc(), t.ID.asc()) else listOf(t.CREATED_AT.desc(), t.ID.desc()))
-            .limit(limit)
-            .fetch { r ->
-                TaskItem(
-                    taskId = r.value1()!!,
-                    instanceId = r.value2()!!,
-                    subject = SubjectRef(r.value3()!!, r.value4()!!),
-                    assigneeId = r.value5(),
-                    round = r.value6()!!,
-                    blocked = r.value7()?.let(BlockedReason::valueOf),
-                    createdAt = r.value8()!!.toInstant(),
-                    role = TaskRole.valueOf(r.value9()!!),
-                    stepName = r.value10(),
-                    onBehalfOf = r.value11(),
-                    // A step resolved to several candidates; parallel steps need each of them and are not "shared".
-                    shared = r.value12() != null && r.value14() != StepKind.PARALLEL.name,
-                    claimedBy = r.value13(),
-                    dueAt = r.value15()?.toInstant(),
-                )
-            }
+            .fetchOne(0, Int::class.java) ?: 0
     }
 
     /** When the instance's current step is due: the earliest due time of its open decisions, if any has one. */
@@ -259,26 +283,19 @@ class TaskQueryStore(
         return OpenTaskCount(row.value1(), row.value2())
     }
 
-    /** The keyset position [after] in the order of [open]. */
+    /** The keyset position [after] in [sort]'s order of [open]. */
     private fun after(
         after: Pair<Instant, UUID>,
-        byDue: Boolean,
+        sort: TaskSort,
     ): Condition {
         val (at, id) = after
         val t = WORKFLOW_TASK
-        return if (byDue) {
-            DSL
-                .row(
-                    due(),
-                    t.ID,
-                ).gt(at.atOffset(ZoneOffset.UTC), id)
-        } else {
-            DSL.row(t.CREATED_AT, t.ID).lt(at.atOffset(ZoneOffset.UTC), id)
+        return when (sort) {
+            TaskSort.DUE -> DSL.row(due(), t.ID).gt(at.atOffset(ZoneOffset.UTC), id)
+            TaskSort.NEWEST -> DSL.row(t.CREATED_AT, t.ID).lt(at.atOffset(ZoneOffset.UTC), id)
+            TaskSort.OLDEST -> DSL.row(t.CREATED_AT, t.ID).gt(at.atOffset(ZoneOffset.UTC), id)
         }
     }
-
-    /** The due time, with tasks that have none after every due time. */
-    private fun due() = DSL.coalesce(WORKFLOW_TASK.DUE_AT, NO_DUE.atOffset(ZoneOffset.UTC))
 
     companion object {
         private const val OPEN = "OPEN"
@@ -288,3 +305,85 @@ class TaskQueryStore(
         val NO_DUE: Instant = Instant.parse("9999-12-31T00:00:00Z")
     }
 }
+
+/** The constant is inlined, never bound, so the planner matches the expression of `workflow_task_mine_due_idx` (V19). */
+private val NO_DUE_VALUE = DSL.inline(TaskQueryStore.NO_DUE.atOffset(ZoneOffset.UTC))
+
+/** The due time, with tasks that have none after every due time. */
+private fun due() = DSL.coalesce(WORKFLOW_TASK.DUE_AT, NO_DUE_VALUE)
+
+/** [TaskQueryStore.open]'s order for [sort]. */
+private fun order(sort: TaskSort) =
+    when (sort) {
+        TaskSort.DUE -> listOf(due().asc(), WORKFLOW_TASK.ID.asc())
+        TaskSort.NEWEST -> listOf(WORKFLOW_TASK.CREATED_AT.desc(), WORKFLOW_TASK.ID.desc())
+        TaskSort.OLDEST -> listOf(WORKFLOW_TASK.CREATED_AT.asc(), WORKFLOW_TASK.ID.asc())
+    }
+
+/** The subject filter and the due window, as conditions on the task and its instance. */
+private fun narrowed(
+    subject: SubjectFilter?,
+    due: DueWindow?,
+): List<Condition> =
+    listOfNotNull(
+        subject?.let {
+            WORKFLOW_TASK.INSTANCE_ID.`in`(
+                DSL
+                    .select(WORKFLOW_INSTANCE.ID)
+                    .from(WORKFLOW_INSTANCE)
+                    .where(WORKFLOW_INSTANCE.SUBJECT_TYPE.eq(it.subjectType), it.condition(WORKFLOW_INSTANCE.SUBJECT_ID)),
+            )
+        },
+        due?.let(::within),
+    )
+
+/** The tasks in [window], on the due expression, so the due index serves the range as well as the order. */
+private fun within(window: DueWindow): Condition {
+    val now = window.now.atOffset(ZoneOffset.UTC)
+    val soon = window.soonBefore.atOffset(ZoneOffset.UTC)
+    return when (window.filter) {
+        DueFilter.OVERDUE -> due().lt(now)
+        DueFilter.SOON -> due().ge(now).and(due().lt(soon))
+        DueFilter.LATER -> due().ge(soon).and(due().lt(NO_DUE_VALUE))
+        DueFilter.NONE -> due().eq(NO_DUE_VALUE)
+    }
+}
+
+/** The instances [ids] as a page of tasks shows them, by primary key. */
+private fun DSLContext.instancesOf(ids: Set<UUID>): Map<UUID, PageInstance> {
+    val i = WORKFLOW_INSTANCE
+    return this
+        .select(i.ID, i.SUBJECT_TYPE, i.SUBJECT_ID, i.CURRENT_ROUND, i.CURRENT_STEP_NAME)
+        .from(i)
+        .where(i.ID.`in`(ids))
+        .fetch()
+        .associate {
+            checkNotNull(it.value1()) to
+                PageInstance(SubjectRef(checkNotNull(it.value2()), checkNotNull(it.value3())), checkNotNull(it.value4()), it.value5())
+        }
+}
+
+/** The steps [ids] as a page of tasks shows them, by primary key. */
+private fun DSLContext.stepsOf(ids: Set<UUID>): Map<UUID, PageStep> {
+    val s = WORKFLOW_STEP
+    return this
+        .select(s.ID, s.NEEDED, s.CLAIMED_BY, s.TYPE)
+        .from(s)
+        .where(s.ID.`in`(ids))
+        .fetch()
+        .associate { checkNotNull(it.value1()) to PageStep(it.value2() != null, it.value3(), checkNotNull(it.value4())) }
+}
+
+/** An instance as a page of tasks needs it. */
+private data class PageInstance(
+    val subject: SubjectRef,
+    val round: Int,
+    val stepName: String?,
+)
+
+/** A step as a page of tasks needs it: whether it went to several candidates, who claimed it, its kind. */
+private data class PageStep(
+    val needed: Boolean,
+    val claimedBy: UUID?,
+    val type: String,
+)

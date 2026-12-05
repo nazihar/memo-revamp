@@ -17,23 +17,12 @@ export const lm = defineMessages({
   status: { id: 'legacy.status', defaultMessage: 'Status' },
   legacyNumber: { id: 'legacy.legacyNumber', defaultMessage: 'Legacy number' },
   initiator: { id: 'legacy.initiator', defaultMessage: 'Initiator' },
-  approvals: {
-    id: 'legacy.approvals',
-    defaultMessage: 'Legacy approval history (imported, not verified by this system)',
-  },
   approvalsNone: { id: 'legacy.approvals.none', defaultMessage: 'No approvals were given in the earlier system.' },
-  colOrder: { id: 'legacy.col.order', defaultMessage: '#' },
-  colName: { id: 'legacy.col.name', defaultMessage: 'Name' },
-  colPosition: { id: 'legacy.col.position', defaultMessage: 'Position' },
-  colDecision: { id: 'legacy.col.decision', defaultMessage: 'Decision' },
-  colDate: { id: 'legacy.col.date', defaultMessage: 'Date' },
-  colRemark: { id: 'legacy.col.remark', defaultMessage: 'Remark' },
   originals: { id: 'legacy.originals', defaultMessage: 'Original documents' },
   main: { id: 'legacy.main', defaultMessage: 'Main' },
   annex: { id: 'legacy.annex', defaultMessage: 'Annex' },
   restricted: { id: 'legacy.restricted', defaultMessage: 'Restricted original' },
   noPreview: { id: 'legacy.noPreview', defaultMessage: 'Download only' },
-  finalRecord: { id: 'legacy.finalRecord', defaultMessage: 'Final record' },
   noFinalRecord: {
     id: 'legacy.noFinalRecord',
     defaultMessage: 'No final record: for an imported memo the original documents are the record.',
@@ -90,26 +79,39 @@ export const lm = defineMessages({
   errAboveClearance: { id: 'legacy.error.aboveClearance', defaultMessage: 'You are not cleared to that level.' },
   errNOT_IMPORTED: { id: 'legacy.error.notImported', defaultMessage: 'This memo was not imported.' },
   errOther: { id: 'legacy.error.other', defaultMessage: 'That did not work. Try again.' },
+  // The imported memo on the read page's parts (redesign E05 T19, the Imported board).
+  open: { id: 'legacy.open', defaultMessage: 'Open' },
+  correctedMark: { id: 'legacy.correctedMark', defaultMessage: 'Corrected' },
+  correctionsLead: {
+    id: 'legacy.corrections.lead',
+    defaultMessage: 'The legacy record stays as given; each correction is added with its reason and who made it.',
+  },
+  approvalsTitle: { id: 'legacy.approvals.title', defaultMessage: 'Legacy approval history' },
+  approvalsLead: { id: 'legacy.approvals.lead', defaultMessage: 'Imported, not verified by this system.' },
+  record: { id: 'legacy.record', defaultMessage: 'The record' },
+  originalsNone: { id: 'legacy.originals.none', defaultMessage: 'No original documents came with this memo.' },
+  historyImport: { id: 'legacy.history.import', defaultMessage: 'Import' },
 })
 
 /** Texts with values. */
 export const lmv = defineMessages<{
-  importedFrom: { source: string; date: string }
-  importedFromBatch: { source: string; date: string; batch: string }
   asGiven: { value: string; given: string }
   linkedPerson: { name: string; user: string }
   unlinkedPerson: { name: string }
   corrections: { count: number }
   correction: { date: string; field: string; before: string; after: string; reason: string; by: string }
-  preview: { title: string }
   download: { title: string }
-  originalLine: { title: string; size: string }
+  importedRow: { date: string; source: string; row: number }
+  importedRowBatch: { date: string; source: string; batch: string; row: number }
+  legacyStatus: { status: string }
+  mainOriginal: { title: string }
+  open: { title: string }
+  hash: { hash: string }
+  approvalWho: { name: string; decision: string }
+  approvalWhere: { position: string; date: string }
+  historyImported: { source: string; row: number; count: number }
+  historyCorrected: { field: string; before: string; after: string }
 }>({
-  importedFrom: { id: 'legacy.importedFrom', defaultMessage: 'Imported from {source} on {date}.' },
-  importedFromBatch: {
-    id: 'legacy.importedFromBatch',
-    defaultMessage: 'Imported from {source} on {date} (“{batch}”).',
-  },
   asGiven: { id: 'legacy.asGiven', defaultMessage: '{value} (legacy: “{given}”)' },
   linkedPerson: { id: 'legacy.linkedPerson', defaultMessage: '{name} (linked: {user})' },
   unlinkedPerson: { id: 'legacy.unlinkedPerson', defaultMessage: '{name} (as given; not linked to a user)' },
@@ -118,7 +120,27 @@ export const lmv = defineMessages<{
     id: 'legacy.correction',
     defaultMessage: '{date} · {field}: {before} → {after} · “{reason}” · {by}',
   },
-  preview: { id: 'legacy.preview', defaultMessage: 'Preview {title}' },
   download: { id: 'legacy.download', defaultMessage: 'Download {title}' },
-  originalLine: { id: 'legacy.originalLine', defaultMessage: '{title} · {size}' },
+  importedRow: {
+    id: 'legacy.importedRow',
+    defaultMessage:
+      'Imported {date} from {source}, row {row, number}. Read only: no approvers, decisions or notes here.',
+  },
+  importedRowBatch: {
+    id: 'legacy.importedRowBatch',
+    defaultMessage:
+      'Imported {date} from “{batch}” ({source}), row {row, number}. Read only: no approvers, decisions or notes here.',
+  },
+  legacyStatus: { id: 'legacy.legacyStatus', defaultMessage: '{status} (legacy status)' },
+  mainOriginal: { id: 'legacy.mainOriginal', defaultMessage: 'Main original · {title}' },
+  open: { id: 'legacy.open.named', defaultMessage: 'Open {title}' },
+  hash: { id: 'legacy.hash', defaultMessage: 'SHA-256 {hash}' },
+  approvalWho: { id: 'legacy.approval.who', defaultMessage: '{name} · {decision}' },
+  approvalWhere: { id: 'legacy.approval.where', defaultMessage: '{position} · {date}' },
+  historyImported: {
+    id: 'legacy.history.imported',
+    defaultMessage:
+      'Brought in from {source}, row {row, number}, with {count, plural, one {# original} other {# originals}}.',
+  },
+  historyCorrected: { id: 'legacy.history.corrected', defaultMessage: 'Corrected “{field}”: {before} → {after}' },
 })

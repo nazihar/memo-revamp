@@ -1,13 +1,15 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import { listMemoTypesOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { InboxItem, InboxPage } from '@/api/generated/types.gen'
 import { BulkBarAction } from '@/components/page/BulkBar'
 import type { DataTableColumn } from '@/components/page/DataTable'
-import { EmptyState } from '@/components/page/States'
+import { EmptyState, LoadingState } from '@/components/page/States'
 import { useShowMore } from '@/components/page/use-show-more'
 import { Badge, type Tone } from '@/components/ui/badge'
+import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
 import { AccountInitial } from '@/features/auth/AccountInitial'
 import { useSession } from '@/features/auth/session'
 import { referenceOf } from '@/features/memo/memo-fields'
@@ -16,12 +18,17 @@ import { fm } from './inbox-messages'
 import { InboxList, SubjectCell, type InboxBulk } from './InboxList'
 import { DEFAULT_TASK_SORT, inboxSearch, typeParam, wordsHash } from './inbox-params'
 import { km, kmv } from './my-tasks-messages'
+import { pnm } from './pane-messages'
 import { MY_TASKS_KEY, myTasksOptions, queueOf, queueState, type TaskQueue } from './queue'
 import { TaskFilters, type TaskFilterChange } from './TaskFilters'
 import { useTaskRowMenu } from './TaskRowMenu'
 import type { TabProps } from './tabs'
+import { useReadingPane } from './use-pane-keys'
 import { memoName } from './team'
 import { relativeWhen, shortWhen } from './when'
+
+/** The list beside the reading pane, a chunk of its own: it brings the memo page's parts (design §13). */
+const ReadingPane = lazy(() => import('./ReadingPane').then((m) => ({ default: m.ReadingPane })))
 
 const ACTION = {
   APPROVE: km.actionAPPROVE,
@@ -92,7 +99,8 @@ function noteOf(intl: IntlShape, item: InboxItem, me: string | undefined): strin
  * Stop watching); Claim, Release and Watch in bulk; the server's total in the footer while rows are selected. Every
  * subject link carries the list's view (`queueState`), so the memo page knows the queue it was opened from (design §6).
  * A memo changed since the person last read it has the unread dot, a semibold subject and "Unread: " (design §8); the
- * memo page's visit refetches the list, so the marker is gone when they come back.
+ * memo page's visit refetches the list, so the marker is gone when they come back. At 1400 px and wider the Reading pane
+ * switch (T13, design §7) shows the list as 380 px rows beside the selected memo (`ReadingPane`).
  */
 export function MyTasksTab({ search, hash, go }: TabProps) {
   const intl = useIntl()
@@ -101,6 +109,7 @@ export function MyTasksTab({ search, hash, go }: TabProps) {
   const me = useSession().data?.user?.id
   const queue = queueOf(search, hash)
   const memoTypes = useQuery(listMemoTypesOptions()).data ?? []
+  const pane = useReadingPane()
 
   const list = useShowMore(
     (limit) => ({ ...myTasksOptions(queue, limit), placeholderData: keepPreviousData }),
@@ -239,17 +248,51 @@ export function MyTasksTab({ search, hash, go }: TabProps) {
     },
   ]
 
+  const filters = (
+    <TaskFilters
+      queue={queue}
+      memoTypes={memoTypes}
+      total={total}
+      onChange={change}
+      onWords={(q) => {
+        go(search, { hash: wordsHash(q), replace: true })
+      }}
+    />
+  )
+  // Only where there is room for it (1400 px and wider): narrower windows and phones open a memo as its page.
+  const toolbar = pane.wide ? (
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      {filters}
+      <Label className="text-sm font-normal">
+        <Switch checked={pane.on} onCheckedChange={pane.choose} />
+        {intl.formatMessage(pnm.toggle)}
+      </Label>
+    </div>
+  ) : (
+    filters
+  )
+
+  if (pane.shown) {
+    return (
+      <div className="flex flex-col gap-3">
+        {toolbar}
+        <Suspense fallback={<LoadingState />}>
+          <ReadingPane
+            list={{ rows: list.rows, more: list.table.more, total, loading: list.query.isPending }}
+            queue={queue}
+            task={search.task}
+            onTask={(task) => {
+              go({ ...search, task }, { hash })
+            }}
+          />
+        </Suspense>
+      </div>
+    )
+  }
+
   return (
     <div className="flex flex-col gap-3">
-      <TaskFilters
-        queue={queue}
-        memoTypes={memoTypes}
-        total={total}
-        onChange={change}
-        onWords={(q) => {
-          go(search, { hash: wordsHash(q), replace: true })
-        }}
-      />
+      {toolbar}
       <InboxList<InboxItem>
         caption={intl.formatMessage(fm.tabTasks)}
         list={list.table}

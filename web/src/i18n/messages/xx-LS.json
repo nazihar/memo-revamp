@@ -34790,6 +34790,195 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "inbox.pane.clear": [
+    {
+      "type": 0,
+      "value": "My tasks is clear.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.clearText": [
+    {
+      "type": 0,
+      "value": "Nothing is waiting for you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.dueOn": [
+    {
+      "type": 0,
+      "value": "Due "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.dueToday": [
+    {
+      "type": 0,
+      "value": "TodaySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.failed": [
+    {
+      "type": 0,
+      "value": "This memo could not be opened here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.label": [
+    {
+      "type": 0,
+      "value": "Selected memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.left": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " left"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " left"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " · J K to moveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.line": [
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "action"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.lineFrom": [
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "action"
+    },
+    {
+      "type": 0,
+      "value": " · from "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.openFull": [
+    {
+      "type": 0,
+      "value": "Open the full pageSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.overdueDays": [
+    {
+      "type": 0,
+      "value": "Overdue "
+    },
+    {
+      "type": 2,
+      "value": "days",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "dSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.overdueToday": [
+    {
+      "type": 0,
+      "value": "OverdueSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.position": [
+    {
+      "type": 2,
+      "value": "position",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 2,
+      "value": "total",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.showMore": [
+    {
+      "type": 0,
+      "value": "Show moreSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.toggle": [
+    {
+      "type": 0,
+      "value": "Reading paneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.unread": [
+    {
+      "type": 0,
+      "value": "Unread:SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "inbox.reassign.confirm": [
     {
       "type": 0,

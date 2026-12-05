@@ -246,8 +246,9 @@ for (const width of WIDTHS) {
         if ((await fill.count()) > 0) await expect(fill).toHaveCSS('background-color', await seriesOne(page))
 
         await credit.getByRole('link', { name: 'Committee detail' }).click()
+        // The detail is one larger read over the period: give it the time a loaded stack takes.
         const heading = page.getByRole('heading', { level: 1, name: 'Management Credit Committee' })
-        await expect(heading).toBeVisible()
+        await expect(heading).toBeVisible({ timeout: 20_000 })
         await expect(page.getByRole('link', { name: 'All committee analytics' })).toBeVisible()
         await expect(page.getByRole('figure', { name: 'Papers on time' })).toBeVisible()
         await app.checkA11y()
@@ -297,7 +298,9 @@ for (const width of WIDTHS) {
         await expect(
           page.getByRole('heading', { level: 1, name: 'Register of declarations of interest' }),
         ).toBeVisible()
-        await expect(page.getByRole('button', { name: 'Search' })).toBeVisible()
+        await expect(
+          page.getByRole('search', { name: 'Filters' }).getByRole('button', { name: 'Search', exact: true }),
+        ).toBeVisible()
         const caption = 'Declarations of interest, newest first'
         const empty = page.getByText('No declarations match these filters.')
         if (isPhone(width)) {

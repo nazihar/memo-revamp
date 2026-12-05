@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -30,6 +30,22 @@ const summary: DefinitionSummary = {
   openVersion: { number: 2, state: 'IN_REVIEW', submittedBy: { id: 'u2', name: 'Maker Mo' } },
 }
 
+const fragment: DefinitionSummary = {
+  key: 'legal-opinion',
+  name: 'Legal opinion',
+  fragment: true,
+  builtIn: false,
+  publishedVersion: 1,
+}
+const builtIn: DefinitionSummary = {
+  key: 'simple',
+  name: 'Simple approval',
+  description: 'The approvers the author chooses, one after the other.',
+  fragment: false,
+  builtIn: true,
+  publishedVersion: 1,
+}
+
 const definition: DefinitionResponse = {
   definition: summary,
   versions: [
@@ -53,16 +69,20 @@ const version = (number: number, state: VersionResponse['version']['state']): Ve
   labels: {},
 })
 
-function handlers(permissions: string[], shown: VersionResponse = version(2, 'IN_REVIEW')) {
+function handlers(
+  permissions: string[],
+  shown: VersionResponse = version(2, 'IN_REVIEW'),
+  detail: DefinitionResponse = definition,
+) {
   return [
     sessionHandler(signedInSession(true)),
     accessHandler(permissions),
     csrfHandler(),
     http.get(`${API_ORIGIN}/api/v1/admin/workflow-definitions`, () =>
-      HttpResponse.json<DefinitionSummary[]>([summary]),
+      HttpResponse.json<DefinitionSummary[]>([summary, fragment, builtIn]),
     ),
     http.get(`${API_ORIGIN}/api/v1/admin/workflow-definitions/purchase`, () =>
-      HttpResponse.json<DefinitionResponse>(definition),
+      HttpResponse.json<DefinitionResponse>(detail),
     ),
     http.get(`${API_ORIGIN}/api/v1/admin/workflow-definitions/purchase/versions/:number`, () =>
       HttpResponse.json<VersionResponse>(shown),
@@ -84,7 +104,37 @@ describe('workflow definitions', () => {
     expect(within(row as HTMLElement).getByText('Version 1')).toBeInTheDocument()
     expect(within(row as HTMLElement).getByText('Version 2 · In review')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'New workflow' })).toBeInTheDocument()
+    expect(screen.getByText('3 workflows. Memos keep the version they started on.')).toBeInTheDocument()
+    expect(screen.getByText('Built-in')).toBeInTheDocument()
+    // No "Import a file" in the list (design D10): Import is in the builder's draft bar.
+    expect(screen.queryByRole('button', { name: 'Import a file' })).toBeNull()
     await expectNoA11yViolations(container)
+  })
+
+  it('narrows the list by tab and by name or key, and says when nothing matches', async () => {
+    const user = userEvent.setup()
+    server.use(...handlers([MANAGE]))
+    renderRoute('/admin/workflows')
+
+    await screen.findByRole('link', { name: 'Purchase approval' }, { timeout: 5000 })
+    await user.click(screen.getByRole('tab', { name: 'Sub-workflows' }))
+    expect(screen.getByRole('link', { name: 'Legal opinion' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Purchase approval' })).toBeNull()
+    await user.click(screen.getByRole('tab', { name: 'Changes in progress 1' }))
+    expect(screen.getByRole('link', { name: 'Purchase approval' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Legal opinion' })).toBeNull()
+    await user.click(screen.getByRole('tab', { name: 'All' }))
+    await user.type(screen.getByRole('searchbox', { name: 'Filter by name or key' }), 'SIMPLE')
+    expect(screen.getByRole('link', { name: 'Simple approval' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Purchase approval' })).toBeNull()
+    await user.type(screen.getByRole('searchbox', { name: 'Filter by name or key' }), 'x')
+    expect(screen.getByText('No workflow matches.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Clear the filter' }))
+    expect(screen.getByRole('link', { name: 'Purchase approval' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Actions for Purchase approval' }))
+    expect(await screen.findByRole('menuitem', { name: 'Open' })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Export' })).toBeInTheDocument()
   })
 
   it('offers a reviewer the decision on a version in review, and says why the submitter may not decide', async () => {
@@ -100,9 +150,13 @@ describe('workflow definitions', () => {
     )
     renderRoute('/admin/workflows/purchase')
 
-    const toolbar = await screen.findByRole('toolbar', { name: 'Versions' }, { timeout: 5000 })
-    expect(within(toolbar).getByRole('button', { name: 'Approve and publish' })).toBeInTheDocument()
-    expect(within(toolbar).queryByRole('button', { name: 'Save draft' })).toBeNull()
+    // The shell's bar for a version in review (redesign E07 T7): Send back and Approve and publish, no Save.
+    const bar = await screen.findByText('Check the changes, then publish it or send it back.', {}, { timeout: 5000 })
+    expect(screen.getByRole('button', { name: 'Approve and publish' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
+    expect(bar).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Version' })).toHaveTextContent('Version 2 · In review')
+    expect(screen.getByText('In review: nothing can change until it is published or sent back.')).toBeInTheDocument()
     // A reviewer opens a version in review on its changes against the published one (E06 T7); this fixture has none.
     expect(screen.getByRole('tab', { name: 'Changes' })).toHaveAttribute('aria-selected', 'true')
     expect(await screen.findByText('Nothing changed between these versions.')).toBeInTheDocument()
@@ -116,16 +170,14 @@ describe('workflow definitions', () => {
     await user.click(screen.getByRole('tab', { name: 'JSON' }))
     expect(screen.getByRole('textbox', { name: /Definition/ })).toHaveAttribute('readonly')
 
-    await user.click(within(toolbar).getByRole('button', { name: 'Send back' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Send this version back?' })
+    await user.click(screen.getByRole('button', { name: 'Send back' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Send version 2 back?' })
     await user.click(within(dialog).getByRole('button', { name: 'Send back' }))
     expect(within(dialog).getByText('Say what needs to change.')).toBeInTheDocument()
     await user.type(within(dialog).getByRole('textbox', { name: /Remark/ }), 'Name the steps')
     await user.click(within(dialog).getByRole('button', { name: 'Send back' }))
     // The refusal is said inside the dialog, which stays open with the remark (redesign E02 T6b, Rules §6).
-    expect(
-      await within(dialog).findByText('Someone other than the person who submitted it has to review it.'),
-    ).toBeInTheDocument()
+    expect(await within(dialog).findByText('Someone other than the submitter has to review it.')).toBeInTheDocument()
     expect(within(dialog).getByRole('textbox', { name: /Remark/ })).toHaveValue('Name the steps')
   })
 
@@ -148,9 +200,11 @@ describe('workflow definitions', () => {
     await user.click(screen.getByRole('button', { name: 'Check' }))
     expect(await screen.findByText('No step "nowhere".')).toBeInTheDocument()
     expect(screen.getByText('/steps/0/next')).toBeInTheDocument()
-    // Submitting sends the saved version: it waits until the edits are saved.
+    expect(screen.getByText('1 problem found.')).toHaveAttribute('role', 'status')
+    // Submitting sends the saved version: with edits not saved, the bar says to save them first (Rules §6).
     await user.type(editor, ' ')
-    expect(screen.getByRole('button', { name: 'Submit for review' })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: 'Submit for review' }))
+    expect(await screen.findByText('Save the changes before submitting.')).toBeInTheDocument()
   })
 
   it('builds a draft: adds a step, checks it as you go, undoes, and keeps the work when someone saved meanwhile', async () => {
@@ -192,12 +246,21 @@ describe('workflow definitions', () => {
     await user.click(screen.getByRole('button', { name: 'Redo' }))
     expect(within(list).getAllByRole('listitem')).toHaveLength(2)
 
-    await user.click(screen.getByRole('button', { name: 'Save draft' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Someone else saved this draft')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Someone else changed this version meanwhile. Your changes are still here.',
+    )
     expect(saves[0]?.ifMatch).toBe('"3"')
     expect((saves[0]?.body as { body: { steps: unknown[] } }).body.steps).toHaveLength(2)
     expect(within(list).getAllByRole('listitem')).toHaveLength(2)
     expect(screen.getByRole('button', { name: 'Reload the saved version' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Copy my changes as JSON' })).toBeInTheDocument()
+    // Saving again still sends the revision the edits started from: the other save is not overwritten unseen.
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => {
+      expect(saves).toHaveLength(2)
+    })
+    expect(saves[1]?.ifMatch).toBe('"3"')
   }, 20_000)
 
   it('simulates the version for a sample item, and marks the steps it reaches', async () => {
@@ -261,7 +324,8 @@ describe('workflow definitions', () => {
     )
     renderRoute('/admin/workflows/purchase?version=2')
 
-    const panel = await screen.findByRole('region', { name: 'Simulate' }, { timeout: 5000 })
+    await user.click(await screen.findByRole('button', { name: 'Simulate' }, { timeout: 5000 }))
+    const panel = screen.getByRole('region', { name: 'Simulate' })
     await user.click(within(panel).getByRole('button', { name: 'Simulate' }))
     expect(within(panel).getByText('Choose who starts it.')).toBeInTheDocument()
     await typeInPicker(user, within(panel).getByRole('combobox', { name: /Started by/ }), 'Am')
@@ -321,6 +385,48 @@ describe('workflow definitions', () => {
     expect(screen.getByRole('button', { name: 'Move selected' })).toBeEnabled()
   })
 
+  it('says how many memos run on a version (X9), and a built-in workflow is read-only with its reason', async () => {
+    // X9 from E07 T2: `running` on each version summary.
+    const published = { ...definition.versions[1]!, running: 14 }
+    const counted: DefinitionResponse = {
+      definition: { ...summary, builtIn: true, openVersion: null },
+      versions: [published],
+    }
+    server.use(...handlers([MANAGE, APPROVE], version(1, 'PUBLISHED'), counted))
+    const { container } = renderRoute('/admin/workflows/purchase?version=1')
+
+    expect(await screen.findByText('14 memos run on it.', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(
+      screen.getByText('This workflow is built in and cannot change. Make a new workflow to use other steps.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'New draft' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Retire' })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Export' })).toHaveAttribute(
+      'href',
+      '/api/v1/admin/workflow-definitions/purchase/versions/1/export',
+    )
+    await expectNoA11yViolations(container)
+  })
+
+  it('retires a published version after a confirmation, and keeps a refusal in the dialog', async () => {
+    const user = userEvent.setup()
+    server.use(
+      ...handlers([APPROVE], version(1, 'PUBLISHED')),
+      http.post(`${API_ORIGIN}/api/v1/admin/workflow-definitions/purchase/versions/1/retire`, () =>
+        HttpResponse.json(
+          { type: 'https://memo.example/problems/conflict', status: 409, reason: 'IN_USE', detail: 'x' },
+          { status: 409 },
+        ),
+      ),
+    )
+    renderRoute('/admin/workflows/purchase?version=1')
+
+    await user.click(await screen.findByRole('button', { name: 'Retire' }, { timeout: 5000 }))
+    const dialog = await screen.findByRole('dialog', { name: 'Retire this version?' })
+    await user.click(within(dialog).getByRole('button', { name: 'Retire' }))
+    expect(await within(dialog).findByText('A memo type still uses this workflow.')).toBeInTheDocument()
+  })
+
   it('loads the admin part of the Arabic catalogue for admin pages', async () => {
     server.use(...handlers([MANAGE]))
     renderRoute('/admin/workflows', { locale: 'ar' })
@@ -334,7 +440,7 @@ describe('workflow definitions', () => {
     server.use(...handlers([APPROVE]))
     renderRoute('/admin/workflows/purchase?version=2', { locale: 'ar' })
     expect(await screen.findByRole('tab', { name: 'المخطط' }, { timeout: 5000 })).toBeInTheDocument()
-    expect(screen.getByRole('region', { name: 'المحاكاة' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'المحاكاة' })).toHaveAttribute('aria-pressed', 'false')
     expect(partsForPath('/admin/workflows/purchase')).toEqual(['admin', 'builder', 'adminKit'])
     await expectNoA11yViolations(document.body)
     expect(partsForPath('/admin/users')).toEqual(['admin', 'adminKit'])

@@ -15,7 +15,7 @@ export const wm = defineMessages({
   colPublished: { id: 'workflows.col.published', defaultMessage: 'Published' },
   colOpen: { id: 'workflows.col.open', defaultMessage: 'In progress' },
   none: { id: 'workflows.none', defaultMessage: 'None' },
-  builtIn: { id: 'workflows.builtIn', defaultMessage: 'Built in' },
+  builtIn: { id: 'workflows.builtIn', defaultMessage: 'Built-in' },
   fragment: { id: 'workflows.fragment', defaultMessage: 'Sub-workflow' },
   notFound: { id: 'workflows.notFound', defaultMessage: 'This workflow does not exist.' },
 
@@ -32,13 +32,6 @@ export const wm = defineMessages({
   cancel: { id: 'workflows.cancel', defaultMessage: 'Cancel' },
   keyTaken: { id: 'workflows.keyTaken', defaultMessage: 'A workflow with this key exists.' },
 
-  versions: { id: 'workflows.versions', defaultMessage: 'Versions' },
-  versionsCaption: { id: 'workflows.versions.caption', defaultMessage: 'Versions, newest first' },
-  colVersion: { id: 'workflows.col.version', defaultMessage: 'Version' },
-  colState: { id: 'workflows.col.state', defaultMessage: 'State' },
-  colSubmitted: { id: 'workflows.col.submitted', defaultMessage: 'Submitted by' },
-  colReviewed: { id: 'workflows.col.reviewed', defaultMessage: 'Reviewed by' },
-  show: { id: 'workflows.show', defaultMessage: 'Show' },
   body: { id: 'workflows.body', defaultMessage: 'Definition' },
   bodyHint: {
     id: 'workflows.body.hint',
@@ -47,21 +40,10 @@ export const wm = defineMessages({
   bodyInvalidJson: { id: 'workflows.body.invalidJson', defaultMessage: 'This is not valid JSON.' },
   problems: { id: 'workflows.problems', defaultMessage: 'Problems' },
   noProblems: { id: 'workflows.problems.none', defaultMessage: 'No problems found.' },
-  reviewRemark: { id: 'workflows.reviewRemark', defaultMessage: 'Reviewer’s remark' },
-  newDraft: { id: 'workflows.action.newDraft', defaultMessage: 'New draft' },
-  save: { id: 'workflows.action.save', defaultMessage: 'Save draft' },
   validate: { id: 'workflows.action.validate', defaultMessage: 'Check' },
-  submit: { id: 'workflows.action.submit', defaultMessage: 'Submit for review' },
-  approve: { id: 'workflows.action.approve', defaultMessage: 'Approve and publish' },
-  sendBack: { id: 'workflows.action.sendBack', defaultMessage: 'Send back' },
   retire: { id: 'workflows.action.retire', defaultMessage: 'Retire' },
   export: { id: 'workflows.action.export', defaultMessage: 'Export' },
   import: { id: 'workflows.action.import', defaultMessage: 'Import a file' },
-  remark: { id: 'workflows.remark', defaultMessage: 'Remark' },
-  remarkOptional: { id: 'workflows.remark.optional', defaultMessage: 'Remark (optional)' },
-  remarkRequired: { id: 'workflows.remark.required', defaultMessage: 'Say what needs to change.' },
-  sendBackTitle: { id: 'workflows.sendBack.title', defaultMessage: 'Send this version back?' },
-  approveTitle: { id: 'workflows.approve.title', defaultMessage: 'Publish this version?' },
   approveLead: {
     id: 'workflows.approve.lead',
     defaultMessage:
@@ -72,22 +54,9 @@ export const wm = defineMessages({
     id: 'workflows.retire.lead',
     defaultMessage: 'New memos cannot use this workflow any more. Memos already on it keep running.',
   },
-  saved: { id: 'workflows.saved', defaultMessage: 'Saved.' },
   done: { id: 'workflows.done', defaultMessage: 'Done.' },
   failed: { id: 'workflows.failed', defaultMessage: 'That did not work. Try again.' },
-  conflict: {
-    id: 'workflows.conflict',
-    defaultMessage: 'Someone changed this version meanwhile. It was reloaded.',
-  },
-  samePerson: {
-    id: 'workflows.refused.samePerson',
-    defaultMessage: 'Someone other than the person who submitted it has to review it.',
-  },
   inUse: { id: 'workflows.refused.inUse', defaultMessage: 'A memo type still uses this workflow.' },
-  draftExists: {
-    id: 'workflows.refused.draftExists',
-    defaultMessage: 'There is already a draft or a version in review.',
-  },
   invalid: { id: 'workflows.refused.invalid', defaultMessage: 'Fix the problems first.' },
 
   migration: { id: 'workflows.migration', defaultMessage: 'Memos on older versions' },
@@ -107,6 +76,34 @@ export const wm = defineMessages({
   moved: { id: 'workflows.migration.moved', defaultMessage: 'Moved' },
   yes: { id: 'workflows.yes', defaultMessage: 'Yes' },
   nothingToMove: { id: 'workflows.migration.none', defaultMessage: 'No memos run on other versions.' },
+
+  // The list on the admin kit (redesign E07 T7).
+  tabs: { id: 'workflows.list.tabs', defaultMessage: 'Which workflows' },
+  tabAll: { id: 'workflows.list.tab.all', defaultMessage: 'All' },
+  tabMain: { id: 'workflows.list.tab.main', defaultMessage: 'Workflows' },
+  tabSub: { id: 'workflows.list.tab.sub', defaultMessage: 'Sub-workflows' },
+  tabOpen: { id: 'workflows.list.tab.open', defaultMessage: 'Changes in progress' },
+  filter: { id: 'workflows.list.filter', defaultMessage: 'Filter by name or key' },
+  filterPlaceholder: { id: 'workflows.list.filter.placeholder', defaultMessage: 'Filter by name or key…' },
+  colActions: { id: 'workflows.col.actions', defaultMessage: 'Actions' },
+  open: { id: 'workflows.list.open', defaultMessage: 'Open' },
+  emptyTitle: { id: 'workflows.list.empty', defaultMessage: 'No workflows yet.' },
+  emptyLead: {
+    id: 'workflows.list.empty.lead',
+    defaultMessage: 'Make the first one. It starts as a draft; someone else reviews it before it is published.',
+  },
+  noMatch: { id: 'workflows.list.noMatch', defaultMessage: 'No workflow matches.' },
+  noMatchLead: { id: 'workflows.list.noMatch.lead', defaultMessage: 'Try another name or key, or another tab.' },
+  createLead: {
+    id: 'workflows.create.lead',
+    defaultMessage: 'It starts as a draft. Someone else reviews it before it is published.',
+  },
+
+  // The builder on the versioned-editor shell (redesign E07 T7).
+  locked: {
+    id: 'workflows.locked',
+    defaultMessage: 'This workflow is built in and cannot change. Make a new workflow to use other steps.',
+  },
 })
 
 export const stateLabels = defineMessages({
@@ -130,7 +127,17 @@ export const wmv = defineMessages<{
   versionState: { number: number; state: string }
   selectMemo: { reference: string }
   migrated: { count: number }
+  footer: { count: number }
+  running: { count: number }
 }>({
+  footer: {
+    id: 'workflows.list.footer',
+    defaultMessage: '{count, plural, one {# workflow.} other {# workflows.}} Memos keep the version they started on.',
+  },
+  running: {
+    id: 'workflows.running',
+    defaultMessage: '{count, plural, =0 {No memos run on it.} one {# memo runs on it.} other {# memos run on it.}}',
+  },
   version: { id: 'workflows.version', defaultMessage: 'Version {number}' },
   versionState: { id: 'workflows.versionState', defaultMessage: 'Version {number} · {state}' },
   selectMemo: { id: 'workflows.migration.select', defaultMessage: 'Select {reference}' },

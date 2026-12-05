@@ -7,7 +7,6 @@ import type {
   DoaVersionResponse,
   MemoTypeOption,
   OrgUnit,
-  QueueResponse,
   Role,
   SubstitutionResponse,
 } from '@/api/generated/types.gen'
@@ -187,82 +186,8 @@ describe('delegation of authority', () => {
   })
 })
 
-describe('queues and substitutions', () => {
-  it('lists queues with their members', async () => {
-    server.use(
-      sessionHandler(signedInSession(true)),
-      accessHandler(['workflow.queues.manage']),
-      http.get(`${API_ORIGIN}/api/v1/admin/workflow/queues`, () =>
-        HttpResponse.json<QueueResponse[]>([
-          {
-            key: 'credit-desk',
-            name: 'Credit desk',
-            version: 0,
-            members: [{ user: { id: 'u2', name: 'Bob' } }, { positionId: 'p1', positionTitle: 'DMD' }],
-          },
-        ]),
-      ),
-    )
-    const { container } = renderRoute('/admin/workflow/queues')
-
-    expect(await screen.findByText('Credit desk', {}, { timeout: 5000 })).toBeInTheDocument()
-    expect(screen.getByText('Bob, DMD')).toBeInTheDocument()
-    await expectNoA11yViolations(container)
-
-    // The member kind is a radio group (redesign E02 T6b); switching it starts the member picker again.
-    const user = userEvent.setup()
-    await user.click(screen.getByRole('button', { name: 'Add queue' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Add queue' })
-    const kind = within(dialog).getByRole('radiogroup', { name: 'Add a' })
-    expect(within(kind).getByRole('radio', { name: 'Person' })).toBeChecked()
-    await user.click(within(kind).getByRole('radio', { name: 'Position' }))
-    expect(within(kind).getByRole('radio', { name: 'Position' })).toBeChecked()
-    expect(within(dialog).getByRole('combobox', { name: 'Member' })).toBeInTheDocument()
-    await expectNoA11yViolations(dialog)
-  })
-
-  it('checks a new queue on the form and shows a taken key under its field (redesign E02 T6b)', async () => {
-    const user = userEvent.setup()
-    const sent: unknown[] = []
-    server.use(
-      sessionHandler(signedInSession(true)),
-      accessHandler(['workflow.queues.manage']),
-      csrfHandler(),
-      http.get(`${API_ORIGIN}/api/v1/admin/workflow/queues`, () => HttpResponse.json<QueueResponse[]>([])),
-      http.post(`${API_ORIGIN}/api/v1/admin/workflow/queues`, async ({ request }) => {
-        sent.push(await request.json())
-        return HttpResponse.json(
-          { type: 'urn:memo:problem:conflict', status: 409, reason: 'KEY_TAKEN' },
-          { status: 409 },
-        )
-      }),
-    )
-    renderRoute('/admin/workflow/queues')
-
-    await user.click(await screen.findByRole('button', { name: 'Add queue' }, { timeout: 5000 }))
-    const dialog = await screen.findByRole('dialog', { name: 'Add queue' })
-    await user.click(within(dialog).getByRole('button', { name: 'Save' }))
-    // Both fields say so, focus is on the first, the button stays enabled and nothing was sent.
-    expect(within(dialog).getAllByText('Required.')).toHaveLength(2)
-    expect(within(dialog).getByRole('textbox', { name: /^Key/ })).toHaveFocus()
-    expect(within(dialog).getByRole('button', { name: 'Save' })).toBeEnabled()
-    expect(sent).toHaveLength(0)
-
-    await user.type(within(dialog).getByRole('textbox', { name: /^Key/ }), 'Credit Desk')
-    expect(
-      await within(dialog).findByText('Lower case letters, digits and dashes, starting with a letter.'),
-    ).toBeInTheDocument()
-    await user.clear(within(dialog).getByRole('textbox', { name: /^Key/ }))
-    await user.type(within(dialog).getByRole('textbox', { name: /^Key/ }), 'credit-desk')
-    await user.type(within(dialog).getByRole('textbox', { name: /^Name/ }), 'Credit desk')
-    await user.click(within(dialog).getByRole('button', { name: 'Save' }))
-
-    expect(await within(dialog).findByText('A queue with this key exists.')).toBeInTheDocument()
-    expect(sent).toEqual([{ key: 'credit-desk', name: 'Credit desk', members: [] }])
-    expect(within(dialog).getByRole('textbox', { name: /^Key/ })).toHaveValue('credit-desk')
-    await expectNoA11yViolations(dialog)
-  })
-
+// Queues have their own tests in queues.test.tsx (redesign E07 T9).
+describe('substitutions', () => {
   it('asks for both people before adding a substitution (redesign E02 T6b)', async () => {
     const user = userEvent.setup()
     server.use(
@@ -307,11 +232,20 @@ describe('queues and substitutions', () => {
     )
     const { container } = renderRoute('/admin/workflow/substitutions')
 
-    const cell = await screen.findByText('Carol Cover', {}, { timeout: 5000 })
-    const table = cell.closest('table') as HTMLElement
-    expect(within(table).getByText('In force')).toBeInTheDocument()
+    const cell = await screen.findByRole(
+      'rowheader',
+      { name: 'Bob Away substituted by Carol Cover' },
+      { timeout: 5000 },
+    )
+    const tr = cell.closest('tr') as HTMLElement
+    expect(within(tr).getByText('In force')).toBeInTheDocument()
     await expectNoA11yViolations(container)
-    await user.click(within(table).getByRole('button', { name: 'End today' }))
+    // Ending is in the row's menu and asks first (redesign E07 T9).
+    await user.click(within(tr).getByRole('button', { name: 'Actions for Bob Away and Carol Cover' }))
+    await user.click(await screen.findByRole('menuitem', { name: /End today/ }))
+    const dialog = await screen.findByRole('dialog', { name: 'End Carol Cover substituting for Bob Away today?' })
+    expect(ended).toEqual([])
+    await user.click(within(dialog).getByRole('button', { name: 'End today' }))
     await screen.findByText('Done.')
     expect(ended).toEqual(['s1'])
   })

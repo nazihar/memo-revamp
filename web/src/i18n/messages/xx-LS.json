@@ -6764,6 +6764,432 @@
       "value": "Language and termsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.lists.add": [
+    {
+      "type": 0,
+      "value": "Add listSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.cancel": [
+    {
+      "type": 0,
+      "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.caption": [
+    {
+      "type": 0,
+      "value": "Distribution listsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.col.actions": [
+    {
+      "type": 0,
+      "value": "ActionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.col.members": [
+    {
+      "type": 0,
+      "value": "MembersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.col.name": [
+    {
+      "type": 0,
+      "value": "NameSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.conflict": [
+    {
+      "type": 0,
+      "value": "Someone changed this list meanwhile. Open it again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.dialog.lead": [
+    {
+      "type": 0,
+      "value": "People named here get a copy. Positions are expanded when the copy is sent.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.edit": [
+    {
+      "type": 0,
+      "value": "EditSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.editName": [
+    {
+      "type": 0,
+      "value": "Edit "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.empty.lead": [
+    {
+      "type": 0,
+      "value": "Make a list for a group you often copy memos to, such as a committee. Add positions rather than people, and the list stays right when people move.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.empty.title": [
+    {
+      "type": 0,
+      "value": "No distribution lists yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.failed": [
+    {
+      "type": 0,
+      "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.footer": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " list"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " lists"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ". Switched-off lists are not offered in Copy to; memos that used them keep them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.lead": [
+    {
+      "type": 0,
+      "value": "Named groups of people and positions to copy memos to. A list is expanded when the copy is sent: whoever holds a position then gets it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.member.hint": [
+    {
+      "type": 0,
+      "value": "A position reaches whoever holds it when a copy is sent.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.name": [
+    {
+      "type": 0,
+      "value": "NameSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.noMatch": [
+    {
+      "type": 0,
+      "value": "No lists match.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.people": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.positions": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " position"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " positions"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.refused.nameTaken": [
+    {
+      "type": 0,
+      "value": "Another list in use has this name.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.save": [
+    {
+      "type": 0,
+      "value": "SaveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.saved": [
+    {
+      "type": 0,
+      "value": "Saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.switchOff": [
+    {
+      "type": 0,
+      "value": "Switch offSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.switchOff.hint": [
+    {
+      "type": 0,
+      "value": "No longer offered in Copy toSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.switchOff.lead": [
+    {
+      "type": 0,
+      "value": "It will no longer be offered in Copy to. Memos that were copied to it keep it, and nothing already sent changes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.switchOff.title": [
+    {
+      "type": 0,
+      "value": "Switch off "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.switchedOff": [
+    {
+      "type": 0,
+      "value": "The list is switched off. Memos that used it keep it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.title": [
+    {
+      "type": 0,
+      "value": "Distribution listsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.members.add": [
+    {
+      "type": 0,
+      "value": "Add memberSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.members.count": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " member"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " members"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.members.kind": [
+    {
+      "type": 0,
+      "value": "Add aSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.members.legend": [
+    {
+      "type": 0,
+      "value": "MembersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.members.member": [
+    {
+      "type": 0,
+      "value": "MemberSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.members.more": [
+    {
+      "type": 0,
+      "value": "+"
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": " moreSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.members.none": [
+    {
+      "type": 0,
+      "value": "No members yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.members.person": [
+    {
+      "type": 0,
+      "value": "PersonSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.members.person.title": [
+    {
+      "type": 0,
+      "value": "Person · "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.members.position": [
+    {
+      "type": 0,
+      "value": "PositionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.members.position.held": [
+    {
+      "type": 0,
+      "value": "Position · "
+    },
+    {
+      "type": 1,
+      "value": "holder"
+    },
+    {
+      "type": 0,
+      "value": " holds it nowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.members.remove": [
+    {
+      "type": 0,
+      "value": "Remove "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.members.required": [
+    {
+      "type": 0,
+      "value": "Add at least one member.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.members.vacant": [
+    {
+      "type": 0,
+      "value": "VacantSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.save": [
     {
       "type": 0,
@@ -45540,178 +45966,6 @@
       "value": "Link removed.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.lists.add": [
-    {
-      "type": 0,
-      "value": "Add listSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.lists.addMember": [
-    {
-      "type": 0,
-      "value": "Add memberSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.lists.cancel": [
-    {
-      "type": 0,
-      "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.lists.caption": [
-    {
-      "type": 0,
-      "value": "Distribution listsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.lists.col.actions": [
-    {
-      "type": 0,
-      "value": "ActionsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.lists.col.members": [
-    {
-      "type": 0,
-      "value": "MembersSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.lists.col.name": [
-    {
-      "type": 0,
-      "value": "NameSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.lists.conflict": [
-    {
-      "type": 0,
-      "value": "Someone changed this list meanwhile. Open it again.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.lists.done": [
-    {
-      "type": 0,
-      "value": "Saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.lists.edit": [
-    {
-      "type": 0,
-      "value": "EditSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.lists.editName": [
-    {
-      "type": 0,
-      "value": "Edit "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.lists.empty": [
-    {
-      "type": 0,
-      "value": "No distribution lists yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.lists.failed": [
-    {
-      "type": 0,
-      "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.lists.lead": [
-    {
-      "type": 0,
-      "value": "Named groups of people and positions to copy memos to. A list is expanded when the copy is sent: whoever holds a position then gets it.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.lists.member": [
-    {
-      "type": 0,
-      "value": "MemberSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.lists.memberKind": [
-    {
-      "type": 0,
-      "value": "Add aSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.lists.name": [
-    {
-      "type": 0,
-      "value": "NameSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.lists.noMembers": [
-    {
-      "type": 0,
-      "value": "No members yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.lists.person": [
-    {
-      "type": 0,
-      "value": "PersonSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.lists.position": [
-    {
-      "type": 0,
-      "value": "PositionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.lists.remove": [
-    {
-      "type": 0,
-      "value": "Remove "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.lists.required": [
-    {
-      "type": 0,
-      "value": "A name and at least one member are required.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.lists.save": [
-    {
-      "type": 0,
-      "value": "SaveSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.lists.switchOff": [
-    {
-      "type": 0,
-      "value": "Switch offSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.lists.switchedOff": [
-    {
-      "type": 0,
-      "value": "The list is switched off. Memos that used it keep it.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.lists.title": [
-    {
-      "type": 0,
-      "value": "Distribution listsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.loadMore": [
     {
       "type": 0,
@@ -47276,6 +47530,12 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoNumbering.cancel": [
+    {
+      "type": 0,
+      "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoNumbering.caption": [
     {
       "type": 0,
@@ -47288,10 +47548,46 @@
       "value": "Complete: every number up to the last has its memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoNumbering.countPer.series": [
+    {
+      "type": 0,
+      "value": "One counter for the whole organisationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoNumbering.countPer.unit": [
+    {
+      "type": 0,
+      "value": "Counted per unitSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoNumbering.failed": [
+    {
+      "type": 0,
+      "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoNumbering.hidden": [
     {
       "type": 0,
       "value": "Not visible to youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoNumbering.how": [
+    {
+      "type": 1,
+      "value": "per"
+    },
+    {
+      "type": 0,
+      "value": "; the count "
+    },
+    {
+      "type": 1,
+      "value": "reset"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoNumbering.last": [
@@ -47356,6 +47652,18 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoNumbering.noSeries": [
+    {
+      "type": 0,
+      "value": "No numbering series yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoNumbering.noSeries.lead": [
+    {
+      "type": 0,
+      "value": "A memo type that numbers its memos starts a series when it is published.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoNumbering.none": [
     {
       "type": 0,
@@ -47378,6 +47686,18 @@
     {
       "type": 0,
       "value": "PeriodSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoNumbering.pick": [
+    {
+      "type": 0,
+      "value": "Choose a counter’s Register to see its numbers.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoNumbering.refused.alreadyStarted": [
+    {
+      "type": 0,
+      "value": "This counter has given numbers already; its first number cannot be set.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoNumbering.registerCaption": [
@@ -47438,22 +47758,60 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoNumbering.reset.financialYear": [
+    {
+      "type": 0,
+      "value": "starts again each financial yearSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoNumbering.reset.never": [
+    {
+      "type": 0,
+      "value": "never starts againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoNumbering.reset.yearly": [
+    {
+      "type": 0,
+      "value": "starts again each calendar yearSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoNumbering.save": [
     {
       "type": 0,
       "value": "SetSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoNumbering.series": [
+  "memoNumbering.saved": [
     {
       "type": 0,
-      "value": "SeriesSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoNumbering.showing": [
+    {
+      "type": 0,
+      "value": "ShowingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoNumbering.start": [
     {
       "type": 0,
       "value": "Set a starting numberSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoNumbering.startFor": [
+    {
+      "type": 0,
+      "value": "Set a starting number for "
+    },
+    {
+      "type": 1,
+      "value": "series"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoNumbering.startLead": [
@@ -47468,16 +47826,28 @@
       "value": "First numberSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoNumbering.startPeriod": [
+  "memoNumbering.startPeriod.hint": [
     {
       "type": 0,
-      "value": "Period (for example 2026 or FY2026-27)SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "For example 2026 or FY2026-27.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoNumbering.startScope": [
+  "memoNumbering.startPeriod.label": [
     {
       "type": 0,
-      "value": "Unit id (only for a series counted per unit)SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "PeriodSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoNumbering.startUnit": [
+    {
+      "type": 0,
+      "value": "UnitSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoNumbering.startUnit.hint": [
+    {
+      "type": 0,
+      "value": "This series keeps a counter for each unit.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoNumbering.started": [
@@ -47522,6 +47892,12 @@
     {
       "type": 0,
       "value": "VoidSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoNumbering.wholeNumber": [
+    {
+      "type": 0,
+      "value": "A whole number, 1 or more.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.access.afterApproval": [
@@ -68531,6 +68907,26 @@
       "value": "Add a day or a rangeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflows.calendar.addDays.lead": [
+    {
+      "type": 0,
+      "value": "A holiday, or a day with other hours. Tasks already waiting keep their due times.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.calendar.addOn": [
+    {
+      "type": 0,
+      "value": "Add hours on "
+    },
+    {
+      "type": 1,
+      "value": "day"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflows.calendar.addPeriod": [
     {
       "type": 0,
@@ -68541,6 +68937,50 @@
     {
       "type": 0,
       "value": "CalculateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.calendar.cancel": [
+    {
+      "type": 0,
+      "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.calendar.cell.closed": [
+    {
+      "type": 1,
+      "value": "day"
+    },
+    {
+      "type": 0,
+      "value": ", closedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.calendar.cell.hours": [
+    {
+      "type": 1,
+      "value": "day"
+    },
+    {
+      "type": 0,
+      "value": ", other hours: "
+    },
+    {
+      "type": 1,
+      "value": "hours"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.calendar.cell.off": [
+    {
+      "type": 1,
+      "value": "day"
+    },
+    {
+      "type": 0,
+      "value": ", not a working daySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.calendar.closed": [
@@ -68559,50 +68999,6 @@
     {
       "type": 0,
       "value": "The day isSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.calendar.dayLine": [
-    {
-      "type": 1,
-      "value": "day"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 1,
-      "value": "hours"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.calendar.dayLineNote": [
-    {
-      "type": 1,
-      "value": "day"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 1,
-      "value": "hours"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 1,
-      "value": "note"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.calendar.days": [
@@ -68635,6 +69031,20 @@
     {
       "type": 0,
       "value": "DeadlineSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.calendar.example": [
+    {
+      "type": 0,
+      "value": "For example, a task due in 3 working days from now is due "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.calendar.failed": [
@@ -68679,6 +69089,18 @@
       "value": "Deadlines in working time count only these hours. Changes apply to tasks that start afterwards; tasks already waiting keep their due times.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflows.calendar.legend": [
+    {
+      "type": 0,
+      "value": "What the colours meanSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.calendar.legend.notWorking": [
+    {
+      "type": 0,
+      "value": "Grey dates are not working daysSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflows.calendar.nextMonth": [
     {
       "type": 0,
@@ -68697,6 +69119,12 @@
       "value": "No working time ahead.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflows.calendar.notDone": [
+    {
+      "type": 0,
+      "value": "Not doneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflows.calendar.notWorked": [
     {
       "type": 0,
@@ -68707,6 +69135,12 @@
     {
       "type": 0,
       "value": "NoteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.calendar.otherHours": [
+    {
+      "type": 0,
+      "value": "Other hoursSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.calendar.periodFrom": [
@@ -69763,12 +70197,6 @@
       "value": "Add queueSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.queues.addMember": [
-    {
-      "type": 0,
-      "value": "Add memberSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "workflows.queues.cancel": [
     {
       "type": 0,
@@ -69811,6 +70239,12 @@
       "value": "Someone changed this queue meanwhile. Open it again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflows.queues.dialog.lead": [
+    {
+      "type": 0,
+      "value": "Every member gets the task; one claims it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflows.queues.done": [
     {
       "type": 0,
@@ -69843,16 +70277,64 @@
       "value": "No queues yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflows.queues.empty.lead": [
+    {
+      "type": 0,
+      "value": "A workflow step can send its task to a queue, where one member claims it. Make one for each team that shares work.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflows.queues.failed": [
     {
       "type": 0,
       "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflows.queues.footer": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " queue"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " queues"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ". Workflow steps name a queue by its key.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflows.queues.key": [
     {
       "type": 0,
       "value": "KeySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.queues.key.fixed": [
+    {
+      "type": 0,
+      "value": "It cannot change.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.queues.key.format": [
@@ -69873,60 +70355,22 @@
       "value": "A workflow step can go to a queue: every member gets the task, one claims it, and the first decision completes it. Members are people, or whoever holds a position.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.queues.member": [
-    {
-      "type": 0,
-      "value": "MemberSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.queues.memberKind": [
-    {
-      "type": 0,
-      "value": "Add aSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "workflows.queues.name": [
     {
       "type": 0,
       "value": "NameSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.queues.noMembers": [
+  "workflows.queues.noMatch": [
     {
       "type": 0,
-      "value": "No members yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.queues.person": [
-    {
-      "type": 0,
-      "value": "PersonSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.queues.position": [
-    {
-      "type": 0,
-      "value": "PositionSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "No queues match.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.queues.refused.keyTaken": [
     {
       "type": 0,
       "value": "A queue with this key exists.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.queues.remove": [
-    {
-      "type": 0,
-      "value": "Remove "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.queues.save": [
@@ -70085,16 +70529,102 @@
       "value": "Add substitutionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflows.substitutions.add.lead": [
+    {
+      "type": 0,
+      "value": "New tasks for the person go to the substitute while it is in force.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.substitutions.all": [
+    {
+      "type": 0,
+      "value": "AllSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflows.substitutions.apply": [
     {
       "type": 0,
       "value": "Move open tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflows.substitutions.apply.hint": [
+    {
+      "type": 0,
+      "value": "Tasks waiting now go to the substituteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.substitutions.apply.lead": [
+    {
+      "type": 0,
+      "value": "The tasks waiting for the person now go to the substitute, who acts for them. A task the substitute may not take stays: they already have a step of that round, or wrote the memo. You confirm who you are first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.substitutions.apply.title": [
+    {
+      "type": 0,
+      "value": "Move "
+    },
+    {
+      "type": 1,
+      "value": "person"
+    },
+    {
+      "type": 0,
+      "value": "’s open tasks to "
+    },
+    {
+      "type": 1,
+      "value": "substitute"
+    },
+    {
+      "type": 0,
+      "value": "?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflows.substitutions.cancel": [
     {
       "type": 0,
       "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.substitutions.cancelIt": [
+    {
+      "type": 0,
+      "value": "Cancel itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.substitutions.cancelIt.hint": [
+    {
+      "type": 0,
+      "value": "It has not started; nothing movesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.substitutions.cancelIt.lead": [
+    {
+      "type": 0,
+      "value": "It has not started, so no task has gone to the substitute. It is removed from the list.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.substitutions.cancelIt.title": [
+    {
+      "type": 0,
+      "value": "Cancel "
+    },
+    {
+      "type": 1,
+      "value": "substitute"
+    },
+    {
+      "type": 0,
+      "value": " substituting for "
+    },
+    {
+      "type": 1,
+      "value": "person"
+    },
+    {
+      "type": 0,
+      "value": "?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.substitutions.caption": [
@@ -70115,10 +70645,10 @@
       "value": "DatesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.substitutions.col.person": [
+  "workflows.substitutions.col.people": [
     {
       "type": 0,
-      "value": "PersonSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Person and substituteSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.substitutions.col.reason": [
@@ -70127,10 +70657,10 @@
       "value": "ReasonSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.substitutions.col.substitute": [
+  "workflows.substitutions.col.status": [
     {
       "type": 0,
-      "value": "SubstituteSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "StatusSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.substitutions.dates": [
@@ -70163,10 +70693,50 @@
       "value": "No substitutions yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflows.substitutions.empty.lead": [
+    {
+      "type": 0,
+      "value": "Add one when someone is away, so their new tasks go to a substitute who acts for them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflows.substitutions.end": [
     {
       "type": 0,
       "value": "End todaySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.substitutions.end.hint": [
+    {
+      "type": 0,
+      "value": "New tasks go to the person againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.substitutions.end.lead": [
+    {
+      "type": 0,
+      "value": "From today, new tasks go to the person again. Tasks the substitute already has stay with them until you reassign them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.substitutions.end.title": [
+    {
+      "type": 0,
+      "value": "End "
+    },
+    {
+      "type": 1,
+      "value": "substitute"
+    },
+    {
+      "type": 0,
+      "value": " substituting for "
+    },
+    {
+      "type": 1,
+      "value": "person"
+    },
+    {
+      "type": 0,
+      "value": " today?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.substitutions.ended": [
@@ -70181,6 +70751,12 @@
       "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflows.substitutions.footer": [
+    {
+      "type": 0,
+      "value": "New tasks go to the substitute while a substitution is in force. Open tasks stay where they are unless you move them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflows.substitutions.from": [
     {
       "type": 0,
@@ -70191,6 +70767,12 @@
     {
       "type": 0,
       "value": "In forceSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.substitutions.keep": [
+    {
+      "type": 0,
+      "value": "Keep itSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.substitutions.lead": [
@@ -70243,6 +70825,22 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflows.substitutions.noMatch": [
+    {
+      "type": 0,
+      "value": "No substitutions match.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.substitutions.oneDay": [
+    {
+      "type": 1,
+      "value": "day"
+    },
+    {
+      "type": 0,
+      "value": " onlySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflows.substitutions.openEnded": [
     {
       "type": 0,
@@ -70251,6 +70849,24 @@
     {
       "type": 1,
       "value": "from"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.substitutions.pair": [
+    {
+      "type": 1,
+      "value": "person"
+    },
+    {
+      "type": 0,
+      "value": " substituted by "
+    },
+    {
+      "type": 1,
+      "value": "substitute"
     },
     {
       "type": 0,
@@ -70293,10 +70909,34 @@
       "value": "This person already has a substitute for some of these dates.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflows.substitutions.rowName": [
+    {
+      "type": 1,
+      "value": "person"
+    },
+    {
+      "type": 0,
+      "value": " and "
+    },
+    {
+      "type": 1,
+      "value": "substitute"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflows.substitutions.save": [
     {
       "type": 0,
       "value": "SaveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.substitutions.show": [
+    {
+      "type": 0,
+      "value": "ShowSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.substitutions.substitute": [

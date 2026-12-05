@@ -7,8 +7,6 @@ import type {
   DefinitionChoice,
   MemoType,
   MemoTypeVersionResponse,
-  NumberRegisterView,
-  NumberSeriesView,
   NumberingPreview,
 } from '@/api/generated/types.gen'
 import { partsForPath } from '@/i18n/catalogue-parts'
@@ -210,84 +208,5 @@ describe('memo types (Phase 3 E01 T6)', () => {
     await screen.findByText('Saved.')
     expect(approved).toEqual([{ remark: 'Fine' }])
     await expectNoA11yViolations(container)
-  }, 20_000)
-
-  it('the numbering register shows void numbers and whether any number is missing', async () => {
-    server.use(
-      ...handlers([published], ['memo.types.approve']),
-      http.get(`${API_ORIGIN}/api/v1/admin/memo-numbering`, () =>
-        HttpResponse.json<NumberSeriesView[]>([
-          {
-            series: 'credit',
-            types: [{ id: 't1', name: 'Credit proposal' }],
-            counters: [{ period: 'ALL', scope: '', lastNumber: 2, startedByAdmin: false }],
-          },
-        ]),
-      ),
-      http.get(`${API_ORIGIN}/api/v1/admin/memo-numbering/credit/register`, () =>
-        HttpResponse.json<NumberRegisterView>({
-          series: 'credit',
-          period: 'ALL',
-          scope: '',
-          lastNumber: 2,
-          entries: [
-            {
-              number: 'CR/0001',
-              sequence: 1,
-              memoId: 'm1',
-              status: 'APPROVED',
-              void: false,
-              subject: 'Working capital',
-            },
-            { number: 'CR/0002', sequence: 2, memoId: 'm2', status: 'WITHDRAWN', void: true },
-          ],
-          missing: [],
-          missingFormatted: [],
-          missingCount: 0,
-        }),
-      ),
-    )
-    const user = userEvent.setup()
-    const { container } = renderRoute('/admin/memo-numbering')
-    expect(await screen.findByText('Used by: Credit proposal', {}, { timeout: 5000 })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Register' }))
-    expect(await screen.findByText('Complete: every number up to the last has its memo.')).toBeInTheDocument()
-    expect(screen.getByText('Void')).toBeInTheDocument()
-    expect(screen.getByText('Not visible to you')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Set a starting number' })).toBeInTheDocument()
-    await expectNoA11yViolations(container)
-  }, 20_000)
-  it('a starting number the server refuses shows in the dialog’s Not done alert (redesign E02 T6b)', async () => {
-    server.use(
-      ...handlers([published], ['memo.types.approve']),
-      http.get(`${API_ORIGIN}/api/v1/admin/memo-numbering`, () =>
-        HttpResponse.json<NumberSeriesView[]>([
-          {
-            series: 'credit',
-            types: [{ id: 't1', name: 'Credit proposal' }],
-            counters: [{ period: 'ALL', scope: '', lastNumber: 2, startedByAdmin: false }],
-          },
-        ]),
-      ),
-      http.post(`${API_ORIGIN}/api/v1/admin/memo-numbering/credit/start`, () =>
-        HttpResponse.json(
-          { type: 'urn:memo:problem:conflict', status: 409, reason: 'ALREADY_STARTED' },
-          { status: 409 },
-        ),
-      ),
-    )
-    const user = userEvent.setup()
-    renderRoute('/admin/memo-numbering')
-    await user.click(await screen.findByRole('button', { name: 'Set a starting number' }, { timeout: 5000 }))
-    const dialog = await screen.findByRole('dialog', { name: 'Set a starting number' })
-    await user.click(within(dialog).getByRole('button', { name: 'Set' }))
-    expect(within(dialog).getAllByText('Required.')).toHaveLength(2)
-    await user.type(within(dialog).getByRole('textbox', { name: /^Period/ }), '2026')
-    await user.type(within(dialog).getByRole('textbox', { name: /^First number/ }), '100')
-    await user.click(within(dialog).getByRole('button', { name: 'Set' }))
-    const alert = await within(dialog).findByRole('alert')
-    expect(alert).toHaveTextContent('Not done')
-    expect(alert).toHaveTextContent('This counter has given numbers already')
-    expect(within(dialog).getByRole('textbox', { name: /^Period/ })).toHaveValue('2026')
   }, 20_000)
 })

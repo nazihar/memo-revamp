@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { defineMessages } from 'react-intl'
-import { DistributionListsPage } from '@/features/memo/DistributionListsPage'
+import { DistributionListsPage } from '@/features/admin/lists/DistributionListsPage'
 
 const crumbs = defineMessages({
   page: { id: 'nav.distributionLists', defaultMessage: 'Distribution lists' },

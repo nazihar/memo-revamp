@@ -142,6 +142,9 @@ describe('Administration → Import (Phase 3 E06 T9, flow L1–L2)', () => {
     expect(within(row).getByText('Dry run done')).toBeInTheDocument()
     expect(within(row).getByText('LEGACY-DMS')).toBeInTheDocument()
     expect(screen.getByText('Completed')).toBeInTheDocument()
+    expect(
+      screen.getByText('Each batch goes through metadata, originals, mappings, a dry run, the import and a report.'),
+    ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Download template' })).toHaveAttribute(
       'href',
       '/api/v1/admin/imports/template',
@@ -150,6 +153,9 @@ describe('Administration → Import (Phase 3 E06 T9, flow L1–L2)', () => {
 
     await user.click(screen.getByRole('button', { name: 'New batch' }))
     const dialog = await screen.findByRole('dialog', { name: 'New import batch' })
+    expect(dialog).toHaveTextContent('You can change these until the import starts.')
+    // The time zone starts at the browser's, with its offset (lib/time-zones, shared with Language and terms).
+    expect(within(dialog).getByRole('combobox', { name: /Time zone of dates/ })).toHaveTextContent(/\(GMT/)
     await user.click(within(dialog).getByRole('button', { name: 'Create' }))
     expect(within(dialog).getAllByText('Required.')).toHaveLength(2)
     await user.type(within(dialog).getByRole('textbox', { name: /^Name/ }), 'Head office 2015–2019')
@@ -186,9 +192,16 @@ describe('Administration → Import (Phase 3 E06 T9, flow L1–L2)', () => {
           : HttpResponse.json({ status: 409, reason: 'TOO_MANY_BATCHES' }, { status: 409 })
       }),
     )
-    renderRoute('/admin/imports')
+    const { container } = renderRoute('/admin/imports')
+    // The empty box (redesign E07 T11): what to do first, with the template and New batch.
     expect(await screen.findByText('No import batches yet.', {}, { timeout: 5000 })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'New batch' }))
+    const empty = container.querySelector<HTMLElement>('[data-slot="admin-empty"]')!
+    expect(empty).toHaveTextContent('Download the template and fill it in from the earlier system.')
+    expect(within(empty).getByRole('link', { name: 'Download template' })).toHaveAttribute(
+      'href',
+      '/api/v1/admin/imports/template',
+    )
+    await user.click(within(empty).getByRole('button', { name: 'New batch' }))
     const dialog = await screen.findByRole('dialog', { name: 'New import batch' })
     await user.type(within(dialog).getByRole('textbox', { name: /^Name/ }), 'X')
     await user.type(within(dialog).getByRole('textbox', { name: /Source code/ }), 'A B')
@@ -215,9 +228,11 @@ describe('the batch stepper (flow L3)', () => {
       within(steps)
         .getAllByRole('listitem')
         .map((l) => l.textContent),
-    ).toEqual(['1Metadata (done)', '2Originals (done)', '3Mappings', '4Dry run', '5Import', '6Report'])
+    ).toEqual(['1MetadataMetadata (done)', 'OriginalsOriginals (done)', '3Mappings', '4Dry run', '5Import', '6Report'])
     expect(screen.getByTestId('step-metadata')).toHaveAttribute('aria-current', 'step')
     expect(within(steps).getAllByRole('link')).toHaveLength(5)
+    // A done step is named so; its pill shows a tick in place of its number.
+    expect(within(steps).getByRole('link', { name: 'Originals (done)' })).toBe(screen.getByTestId('step-originals'))
     expect(within(steps).getByRole('link', { name: /Dry run/ })).toHaveAttribute(
       'href',
       '/admin/imports/b1?step=dryRun',
@@ -237,12 +252,63 @@ describe('the batch stepper (flow L3)', () => {
     const steps = await screen.findByRole('navigation', { name: 'خطوات الاستيراد' }, { timeout: 5000 })
     expect(
       within(steps)
-        .getByText(/البيانات الوصفية/)
+        .getAllByText(/البيانات الوصفية/)[0]!
         .closest('[aria-current]'),
     ).toHaveAttribute('aria-current', 'step')
     expect(screen.getByTestId('batch-state')).toHaveTextContent('الحالة: اكتمل التشغيل التجريبي')
     expect(document.documentElement).toHaveAttribute('dir', 'rtl')
     await expectNoA11yViolations(container)
+  }, 20_000)
+})
+
+describe('a batch that has ended (redesign E07 T11)', () => {
+  it('is read-only once closed, with the reason in its note', async () => {
+    const closed: ImportBatchView = {
+      ...validated,
+      state: 'CLOSED',
+      allowedActions: [],
+      closedAt: '2026-11-20T10:00:00Z',
+      closeReason: 'Journey checked',
+    }
+    server.use(
+      ...base(),
+      http.get(`${API_ORIGIN}/api/v1/admin/imports/b1`, () => HttpResponse.json(closed)),
+      http.get(`${API_ORIGIN}/api/v1/admin/imports/b1/mappings`, () =>
+        HttpResponse.json<ImportMappingsView>({ version: 9, mappings: [] } as unknown as ImportMappingsView),
+      ),
+    )
+    const { container } = renderRoute('/admin/imports/b1?step=metadata')
+
+    const note = await screen.findByText(/This batch can no longer change\./, {}, { timeout: 5000 })
+    expect(note.closest('[data-slot="read-only-note"]')).toHaveTextContent(
+      /^Closed .+: Journey checked This batch can no longer change\.$/,
+    )
+    expect(screen.getByTestId('batch-state')).toHaveTextContent('State: Closed')
+    expect(screen.queryByRole('button', { name: 'Settings' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Abandon batch' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: validated.name })).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+  }, 20_000)
+
+  it('keeps a refused abandon in its dialog, with the reason typed', async () => {
+    const user = userEvent.setup()
+    server.use(
+      ...base(),
+      http.get(`${API_ORIGIN}/api/v1/admin/imports/b1`, () => HttpResponse.json(batch)),
+      http.post(`${API_ORIGIN}/api/v1/admin/imports/b1/abandon`, () =>
+        HttpResponse.json({ status: 412, title: 'Precondition failed' }, { status: 412 }),
+      ),
+    )
+    renderRoute('/admin/imports/b1?step=metadata')
+
+    await user.click(await screen.findByRole('button', { name: 'Abandon batch' }, { timeout: 5000 }))
+    const dialog = await screen.findByRole('dialog', { name: 'Abandon this batch?' })
+    await user.type(within(dialog).getByRole('textbox', { name: /Reason/ }), 'Wrong export')
+    await user.click(within(dialog).getByRole('button', { name: 'Abandon batch' }))
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Someone else changed this batch. It has been reloaded with their changes.',
+    )
+    expect(within(dialog).getByRole('textbox', { name: /Reason/ })).toHaveValue('Wrong export')
   }, 20_000)
 })
 

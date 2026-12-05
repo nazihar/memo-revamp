@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import { listRolesOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { AllowedApprovers } from '@/api/generated/types.gen'
+import { EditOnly } from '@/components/admin/read-only'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { ComboboxSelect } from '@/components/ui/combobox'
@@ -75,67 +76,71 @@ export function AllowedApproversEditor({
           {entries.map((e) => (
             <li key={`${e.kind}:${e.id}`} className="flex items-center gap-1 rounded-md border px-2 py-1 text-sm">
               {e.name}
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={intl.formatMessage(mv.remove, { name: e.name })}
-                onClick={() => {
-                  onChange({ ...value, [e.kind]: (value[e.kind] ?? []).filter((x) => x !== e.id) }, names)
-                }}
-              >
-                <X aria-hidden="true" />
-              </Button>
+              <EditOnly>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={intl.formatMessage(mv.remove, { name: e.name })}
+                  onClick={() => {
+                    onChange({ ...value, [e.kind]: (value[e.kind] ?? []).filter((x) => x !== e.id) }, names)
+                  }}
+                >
+                  <X aria-hidden="true" />
+                </Button>
+              </EditOnly>
             </li>
           ))}
         </ul>
       )}
-      <div className="flex flex-wrap items-end gap-2">
-        <RadioField<Kind>
-          label={intl.formatMessage(m.kind)}
-          inline
-          value={kind}
-          onValueChange={(next) => {
-            setKind(next)
-            setPicked(undefined)
-          }}
-          options={[
-            { value: 'people', label: intl.formatMessage(m.person) },
-            { value: 'positions', label: intl.formatMessage(m.position) },
-            { value: 'roles', label: intl.formatMessage(m.role) },
-          ]}
-        />
-        {kind === 'roles' ? (
-          <Field label={intl.formatMessage(m.role)} className="min-w-48 flex-1">
-            {(p) => (
-              <ComboboxSelect
-                {...p}
-                value={role || null}
-                onValueChange={(next) => {
-                  setRole(next ?? '')
-                }}
-                options={(roles.data ?? []).map((r) => ({ value: r.id, label: r.name }))}
-                searchLabel={intl.formatMessage(m.searchRoles)}
-                emptyText={intl.formatMessage(m.noRoles)}
-              />
-            )}
-          </Field>
-        ) : (
-          <Field label={intl.formatMessage(kind === 'people' ? m.person : m.position)} className="min-w-48 flex-1">
-            {(p) => (
-              <PeoplePicker
-                key={kind}
-                id={p.id}
-                kind={kind === 'people' ? 'user' : 'position'}
-                value={picked}
-                onChange={setPicked}
-              />
-            )}
-          </Field>
-        )}
-        <Button variant="outline" disabled={kind === 'roles' ? !role : !picked} onClick={add}>
-          {intl.formatMessage(m.add)}
-        </Button>
-      </div>
+      <EditOnly>
+        <div className="flex flex-wrap items-end gap-2">
+          <RadioField<Kind>
+            label={intl.formatMessage(m.kind)}
+            inline
+            value={kind}
+            onValueChange={(next) => {
+              setKind(next)
+              setPicked(undefined)
+            }}
+            options={[
+              { value: 'people', label: intl.formatMessage(m.person) },
+              { value: 'positions', label: intl.formatMessage(m.position) },
+              { value: 'roles', label: intl.formatMessage(m.role) },
+            ]}
+          />
+          {kind === 'roles' ? (
+            <Field label={intl.formatMessage(m.role)} className="min-w-48 flex-1">
+              {(p) => (
+                <ComboboxSelect
+                  {...p}
+                  value={role || null}
+                  onValueChange={(next) => {
+                    setRole(next ?? '')
+                  }}
+                  options={(roles.data ?? []).map((r) => ({ value: r.id, label: r.name }))}
+                  searchLabel={intl.formatMessage(m.searchRoles)}
+                  emptyText={intl.formatMessage(m.noRoles)}
+                />
+              )}
+            </Field>
+          ) : (
+            <Field label={intl.formatMessage(kind === 'people' ? m.person : m.position)} className="min-w-48 flex-1">
+              {(p) => (
+                <PeoplePicker
+                  key={kind}
+                  id={p.id}
+                  kind={kind === 'people' ? 'user' : 'position'}
+                  value={picked}
+                  onChange={setPicked}
+                />
+              )}
+            </Field>
+          )}
+          <Button variant="outline" disabled={kind === 'roles' ? !role : !picked} onClick={add}>
+            {intl.formatMessage(m.add)}
+          </Button>
+        </div>
+      </EditOnly>
     </fieldset>
   )
 }

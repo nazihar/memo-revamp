@@ -58,7 +58,15 @@ class ForumAccess(
     /** Whether the actor's clearance reaches [forum]'s classification: enough to see its name where they follow a paper. */
     fun cleared(forum: ForumRow): Boolean = policy.clearanceRank() >= rank(forum)
 
-    fun visible(forum: ForumRow): Boolean = cleared(forum) && (readsAll() || ownRows(forum).isNotEmpty())
+    /**
+     * Whether the actor may see [forum]. A caller that also checks [isSecretary] passes the actor's rows ([own], read only
+     * if needed) and its clearance result ([withinClearance]) so they are read once (E09-a).
+     */
+    fun visible(
+        forum: ForumRow,
+        own: Lazy<List<ForumMemberRow>> = lazy { ownRows(forum) },
+        withinClearance: Boolean = cleared(forum),
+    ): Boolean = withinClearance && (readsAll() || own.value.isNotEmpty())
 
     /** The forum, if the actor may see it; otherwise 404 whether or not it exists. */
     fun requireVisible(id: UUID): ForumRow = store.find(id)?.takeIf { visible(it) } ?: throw ForumNotFoundException()
@@ -67,7 +75,12 @@ class ForumAccess(
         if (!managesAll()) throw ForbiddenException(Permission.FORUMS_MANAGE)
     }
 
-    fun isSecretary(forum: ForumRow): Boolean = ownRows(forum).any { it.role == ForumRole.SECRETARY && it.inOffice(org.today()) }
+    /** Whether the actor is a secretary of [forum] in office [today]; [own] are their rows in it, if already read. */
+    fun isSecretary(
+        forum: ForumRow,
+        today: LocalDate = org.today(),
+        own: List<ForumMemberRow> = ownRows(forum, today),
+    ): Boolean = own.any { it.role == ForumRole.SECRETARY && it.inOffice(today) }
 
     /** Whether the actor may manage members of [forum] at all (administrator, or its secretary). */
     fun managesMembers(forum: ForumRow): Boolean = managesAll() || isSecretary(forum)

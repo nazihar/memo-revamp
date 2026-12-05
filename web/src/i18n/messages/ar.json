@@ -903,7 +903,6 @@
   "adminKit.version.unsaved": "تغييرات غير محفوظة. احفظها قبل التقديم.",
   "adminKit.version.waitingForReview": "بانتظار مسؤول ثانٍ لينشره أو يعيده.",
   "agendaBuilder.access.classification": "التصنيف",
-  "agendaBuilder.access.conflictsLater": "العضو الذي يُعلن تعارض مصالح لن يرى الأوراق (ابتداءً من الإصدار القادم: تعارض المصالح).",
   "agendaBuilder.access.everyone": "كل من يحضر الاجتماع",
   "agendaBuilder.access.everyoneWhoSeesItem": "كل من يرى البند",
   "agendaBuilder.access.field": "من يمكنه رؤية هذا",

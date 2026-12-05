@@ -557,7 +557,6 @@ function AccessTab({ item, onClose }: { item: Item; onClose: () => void }) {
           />
         )}
       </Field>
-      <p className="text-sm text-muted-foreground">{intl.formatMessage(ap.conflictsLater)}</p>
       <TabActions busy={busy} refusal={refusal} label={intl.formatMessage(ap.save)} onCancel={onClose} />
     </form>
   )

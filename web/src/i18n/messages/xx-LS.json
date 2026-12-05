@@ -8315,12 +8315,6 @@
       "value": "ClassificationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.access.conflictsLater": [
-    {
-      "type": 0,
-      "value": "A member who declares a conflict will not see the papers (from the next release: conflicts of interest).SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "agendaBuilder.access.everyone": [
     {
       "type": 0,

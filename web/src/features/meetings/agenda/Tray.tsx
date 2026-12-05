@@ -8,11 +8,14 @@ import { TrayHandle } from './AgendaDnd'
 import { submissionTitle } from './hooks'
 import { ap, apv, purposeLabels } from './messages'
 import { useAgenda } from './useAgenda'
+import { usePhone } from '@/lib/use-media-query'
 
 /** "Ready for an agenda" (flow O2): accepted submissions not yet placed, due by this meeting first. */
 export function Tray({ ask }: { ask: (s: SubmissionResponse) => void }) {
   const intl = useIntl()
   const { meeting, canAdd, editable } = useAgenda()
+  // Phones place papers with "Add to agenda" only (design §4.5): no drag.
+  const phone = usePhone()
   const tray = useQuery(
     listReadySubmissionsOptions({
       path: { forumId: meeting.forumId },
@@ -22,7 +25,7 @@ export function Tray({ ask }: { ask: (s: SubmissionResponse) => void }) {
   const list = tray.data ?? []
   return (
     <section aria-labelledby="agenda-tray" className="flex flex-col gap-3">
-      <h2 id="agenda-tray" className="text-base font-semibold">
+      <h2 id="agenda-tray" className="text-[0.9375rem] font-semibold">
         {intl.formatMessage(apv.trayTitle, { count: list.length })}
       </h2>
       {tray.isPending ? <LoadingState rows={2} /> : null}
@@ -34,8 +37,8 @@ export function Tray({ ask }: { ask: (s: SubmissionResponse) => void }) {
         {list.map((s) => {
           const title = submissionTitle(s)
           return (
-            <li key={s.id} className="flex gap-2 rounded-md border p-3">
-              <TrayHandle submissionId={s.id} title={title} enabled={editable} />
+            <li key={s.id} className="flex gap-2 rounded-md border bg-background p-3">
+              <TrayHandle submissionId={s.id} title={title} enabled={editable && !phone} />
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 {s.memo?.reference ? <span className="text-sm text-muted-foreground">{s.memo.reference}</span> : null}
                 <span dir="auto" className="font-medium">

@@ -903,7 +903,6 @@
   "adminKit.version.unsaved": "Unsaved changes. Save before submitting.",
   "adminKit.version.waitingForReview": "Waiting for a second administrator to publish it or send it back.",
   "agendaBuilder.access.classification": "Classification",
-  "agendaBuilder.access.conflictsLater": "A member who declares a conflict will not see the papers (from the next release: conflicts of interest).",
   "agendaBuilder.access.everyone": "Everyone attending the meeting",
   "agendaBuilder.access.everyoneWhoSeesItem": "Everyone who sees the item",
   "agendaBuilder.access.field": "Who can see this",

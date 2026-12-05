@@ -171,6 +171,7 @@ export const amv = defineMessages<{
   outcome: { outcome: string }
   sentAt: { time: string }
   openedAt: { time: string; version: number }
+  nobodyNamed: { level: string }
 }>({
   you: { id: 'memoPage.access.you', defaultMessage: '{name} (you)' },
   copyLine: {
@@ -194,4 +195,10 @@ export const amv = defineMessages<{
   },
   sentAt: { id: 'memoPage.receipts.sentAt', defaultMessage: 'Sent {time}' },
   openedAt: { id: 'memoPage.receipts.openedAt', defaultMessage: 'Opened {time} (v{version, number})' },
+  // E05 T20: an imported memo names nobody (no author, copy, share or route).
+  nobodyNamed: {
+    id: 'memoPage.access.nobodyNamed',
+    defaultMessage:
+      'Nobody is named on this memo. People cleared for {level} whose role lets them read it can open it.',
+  },
 })

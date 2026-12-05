@@ -365,7 +365,7 @@ textarea{font-family:inherit}
               <h2 id="d-ready-h" style="margin: 0; font-size: 14px; font-weight: 600">{{readyTitle}}</h2>
               <span style="font-size: 13px; color: var(--muted-fg)">Only you and your co-authors can see this draft.</span>
             </div>
-            <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+            <ul id="d-ready-list" tabindex="-1" aria-labelledby="d-ready-h" style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
               <sc-for list="{{checks}}" as="c" hint-placeholder-count="4">
                 <li style="display: flex; align-items: flex-start; gap: 10px">
                   <sc-if value="{{c.ok}}" hint-placeholder-val="{{true}}">
@@ -384,7 +384,7 @@ textarea{font-family:inherit}
               </sc-for>
             </ul>
             <div style="display: flex; flex-direction: column; gap: 6px">
-              <button type="button" onClick="{{openSubmit}}" disabled="{{notReady}}" aria-describedby="d-submit-note" style="{{submitStyle}}">
+              <button type="button" onClick="{{openSubmit}}" aria-describedby="d-submit-note" style="{{submitStyle}}">
                 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"></path><path d="m21.854 2.147-10.94 10.939"></path></svg>
                 Submit for approval
               </button>
@@ -519,9 +519,9 @@ class Component extends DCLogic {
       checks: checks,
       readyTitle: ready ? 'Ready to submit' : (left === 1 ? '1 thing before you submit' : left + ' things before you submit'),
       notReady: !ready,
-      submitStyle: 'display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; border: 0; border-radius: 8px; font-size: 14px; font-weight: 500; ' + (ready ? 'background: var(--primary); color: var(--primary-fg); cursor: pointer' : 'background: var(--muted); color: var(--muted-fg); cursor: not-allowed'),
+      submitStyle: 'display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; border: 0; border-radius: 8px; font-size: 14px; font-weight: 500; background: var(--primary); color: var(--primary-fg); cursor: pointer',
       submitNote: ready ? 'Goes to Mahmud Karim first.' : 'Finish the list above to submit.',
-      openSubmit: () => { if (ready) this.setState({ dialog: 'submit' }); },
+      openSubmit: () => { if (ready) this.setState({ dialog: 'submit' }); else document.getElementById('d-ready-list')?.focus(); },
       openDiscard: () => this.setState({ dialog: 'discard' }),
       dialogOpen: !!dialog,
       dlg: dialogs[dialog] || dialogs.submit,

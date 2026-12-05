@@ -1,6 +1,9 @@
 import { defineMessages } from 'react-intl'
 
-/** Texts of the memo-type admin (Phase 3 E01 T6); the `memoTypes` prefix loads with `/admin/memo-types`. */
+/**
+ * Texts of the memo-type admin (Phase 3 E01 T6; redesign E07 T5). The `memoTypes` prefix loads with `/admin/memo-types`
+ * (the `memoAdmin` part). The version bar, the review dialogs and the changes table use the admin kit's words.
+ */
 export const tm = defineMessages({
   title: { id: 'memoTypes.title', defaultMessage: 'Memo types' },
   lead: {
@@ -9,6 +12,11 @@ export const tm = defineMessages({
       'What people choose when they write a memo: its form, numbering and approval. Every change is reviewed by a second administrator before it applies.',
   },
   add: { id: 'memoTypes.add', defaultMessage: 'New memo type' },
+  addLead: {
+    id: 'memoTypes.add.lead',
+    defaultMessage:
+      'It starts as a draft. You fill in its form, numbering and approval, then a second administrator publishes it.',
+  },
   caption: { id: 'memoTypes.caption', defaultMessage: 'Memo types of the organisation' },
   colName: { id: 'memoTypes.col.name', defaultMessage: 'Name' },
   colCode: { id: 'memoTypes.col.code', defaultMessage: 'Code' },
@@ -21,6 +29,27 @@ export const tm = defineMessages({
   noChanges: { id: 'memoTypes.noChanges', defaultMessage: 'None' },
   active: { id: 'memoTypes.active', defaultMessage: 'In use' },
   inactive: { id: 'memoTypes.inactive', defaultMessage: 'Switched off' },
+  // The list's tabs, filter and empty states (Rules §9).
+  show: { id: 'memoTypes.list.show', defaultMessage: 'Memo types to show' },
+  tabAll: { id: 'memoTypes.list.all', defaultMessage: 'All' },
+  filter: { id: 'memoTypes.list.filter', defaultMessage: 'Filter memo types' },
+  filterPlaceholder: { id: 'memoTypes.list.filterPlaceholder', defaultMessage: 'Filter by name or code…' },
+  emptyTitle: { id: 'memoTypes.list.emptyTitle', defaultMessage: 'No memo types yet' },
+  emptyDescription: {
+    id: 'memoTypes.list.emptyDescription',
+    defaultMessage: 'Make the first one, so people can write memos of it. A second administrator publishes it.',
+  },
+  noMatch: { id: 'memoTypes.list.noMatch', defaultMessage: 'No memo type matches.' },
+  noMatchHint: { id: 'memoTypes.list.noMatchHint', defaultMessage: 'Try another name or code, or another tab.' },
+  // Switching a type off and on.
+  switchOff: { id: 'memoTypes.switchOff', defaultMessage: 'Switch off' },
+  switchOn: { id: 'memoTypes.switchOn', defaultMessage: 'Switch on' },
+  switchOffLead: {
+    id: 'memoTypes.switchOff.lead',
+    defaultMessage:
+      'People can no longer choose it for new memos. Memos already written keep it, and you can switch it on again.',
+  },
+  keep: { id: 'memoTypes.switchOff.keep', defaultMessage: 'Keep' },
   name: { id: 'memoTypes.name', defaultMessage: 'Name' },
   code: { id: 'memoTypes.code', defaultMessage: 'Code' },
   codeHint: {
@@ -31,52 +60,28 @@ export const tm = defineMessages({
   cancel: { id: 'memoTypes.cancel', defaultMessage: 'Cancel' },
   failed: { id: 'memoTypes.failed', defaultMessage: 'That did not work. Try again.' },
   done: { id: 'memoTypes.done', defaultMessage: 'Saved.' },
-  conflict: {
-    id: 'memoTypes.conflict',
-    defaultMessage: 'Someone else changed this version. It has been reloaded with their changes.',
-  },
-  invalid: { id: 'memoTypes.invalid', defaultMessage: 'Fix these before saving:' },
-  SAME_PERSON: {
-    id: 'memoTypes.reason.samePerson',
-    defaultMessage: 'Someone other than the submitter has to review it.',
-  },
-  DRAFT_EXISTS: {
-    id: 'memoTypes.reason.draftExists',
-    defaultMessage: 'This type already has a draft or a version in review.',
-  },
-  WRONG_STATE: {
-    id: 'memoTypes.reason.wrongState',
-    defaultMessage: 'This version has moved on. Reload and try again.',
-  },
   LAST_ACTIVE: { id: 'memoTypes.reason.lastActive', defaultMessage: 'Keep at least one memo type in use.' },
   ALREADY_STARTED: {
     id: 'memoTypes.reason.alreadyStarted',
     defaultMessage: 'This counter has given numbers already; its first number cannot be set.',
   },
-  back: { id: 'memoTypes.back', defaultMessage: 'Back to Memo types' },
-  versionLabel: { id: 'memoTypes.version.label', defaultMessage: 'Version' },
-  searchVersions: { id: 'memoTypes.version.search', defaultMessage: 'Search versions' },
-  noVersions: { id: 'memoTypes.version.none', defaultMessage: 'No versions found.' },
-  newDraft: { id: 'memoTypes.newDraft', defaultMessage: 'New draft' },
-  save: { id: 'memoTypes.save', defaultMessage: 'Save' },
-  submit: { id: 'memoTypes.submit', defaultMessage: 'Submit for review' },
-  approve: { id: 'memoTypes.approve', defaultMessage: 'Approve and publish' },
-  sendBack: { id: 'memoTypes.sendBack', defaultMessage: 'Send back' },
-  remark: { id: 'memoTypes.remark', defaultMessage: 'Remark' },
-  remarkHint: { id: 'memoTypes.remark.hint', defaultMessage: 'Required to send it back; optional when approving.' },
-  switchOff: { id: 'memoTypes.switchOff', defaultMessage: 'Switch off' },
-  switchOn: { id: 'memoTypes.switchOn', defaultMessage: 'Switch on' },
-  unsaved: { id: 'memoTypes.unsaved', defaultMessage: 'Unsaved changes. Save before submitting.' },
-  readOnly: {
-    id: 'memoTypes.readOnly',
-    defaultMessage: 'Only a draft can be changed. Start a new draft to change this type.',
+  TEMPLATE_NOT_PREVIEWED: {
+    id: 'memoTypes.reason.templateNotPreviewed',
+    defaultMessage: 'Preview the template before submitting the version. It is on the Form tab.',
+  },
+  TEMPLATE_PROBLEMS: {
+    id: 'memoTypes.reason.templateProblems',
+    defaultMessage: 'The template has problems: fix them in Word, upload it again and preview it.',
   },
   tabSettings: { id: 'memoTypes.tab.settings', defaultMessage: 'Settings' },
   tabForm: { id: 'memoTypes.tab.form', defaultMessage: 'Form' },
   tabNumbering: { id: 'memoTypes.tab.numbering', defaultMessage: 'Numbering' },
   tabChanges: { id: 'memoTypes.tab.changes', defaultMessage: 'Changes' },
   tabs: { id: 'memoTypes.tabs', defaultMessage: 'Parts of the memo type' },
-  // Settings
+  // Settings, in four cards (design §4.3).
+  cardBasics: { id: 'memoTypes.card.basics', defaultMessage: 'Basics' },
+  cardApproval: { id: 'memoTypes.card.approval', defaultMessage: 'Approval' },
+  cardRecords: { id: 'memoTypes.card.records', defaultMessage: 'Records' },
   classification: { id: 'memoTypes.classification', defaultMessage: 'Default classification' },
   lowest: { id: 'memoTypes.lowest', defaultMessage: 'Lowest level' },
   searchClassifications: { id: 'memoTypes.searchClassifications', defaultMessage: 'Search classifications' },
@@ -105,8 +110,8 @@ export const tm = defineMessages({
   remove: { id: 'memoTypes.remove', defaultMessage: 'Remove' },
   retention: { id: 'memoTypes.retention', defaultMessage: 'Keep memos for' },
   retentionHint: {
-    id: 'memoTypes.retention.hint',
-    defaultMessage: 'Recorded now; records management acts on it later.',
+    id: 'memoTypes.retention.hint.years',
+    defaultMessage: 'Years, counted from approval or closure. Recorded now; records management acts on it later.',
   },
   retentionNone: { id: 'memoTypes.retention.none', defaultMessage: 'No policy yet' },
   years: { id: 'memoTypes.years', defaultMessage: 'Years' },
@@ -119,14 +124,21 @@ export const tm = defineMessages({
   attachmentsMin: { id: 'memoTypes.attachments.min', defaultMessage: 'At least' },
   attachmentsNote: { id: 'memoTypes.attachments.note', defaultMessage: 'What to attach' },
   // Form
+  fieldsTitle: { id: 'memoTypes.fields.title', defaultMessage: 'Fields' },
   fieldsLead: {
-    id: 'memoTypes.fields.lead',
-    defaultMessage: 'What the author fills in, in this order. The preview shows the form as they will see it.',
+    id: 'memoTypes.fields.leadAfterSubject',
+    defaultMessage: 'What the author fills in, in this order, after the subject.',
   },
   noFields: { id: 'memoTypes.fields.none', defaultMessage: 'No fields yet: memos of this type have a subject only.' },
   addField: { id: 'memoTypes.fields.add', defaultMessage: 'Add field' },
   editField: { id: 'memoTypes.fields.edit', defaultMessage: 'Edit field' },
+  addedHere: { id: 'memoTypes.fields.added', defaultMessage: 'Added in this version' },
+  fieldKept: {
+    id: 'memoTypes.fields.kept',
+    defaultMessage: 'Field kept. Save the draft to keep it for good.',
+  },
   preview: { id: 'memoTypes.fields.preview', defaultMessage: 'Preview' },
+  previewLead: { id: 'memoTypes.fields.previewLead', defaultMessage: 'As the author sees it' },
   fieldLabel: { id: 'memoTypes.field.label', defaultMessage: 'Label' },
   fieldKey: { id: 'memoTypes.field.key', defaultMessage: 'Key' },
   fieldKeyHint: {
@@ -138,7 +150,13 @@ export const tm = defineMessages({
   fieldType: { id: 'memoTypes.field.type', defaultMessage: 'Type' },
   fieldRequired: { id: 'memoTypes.field.required', defaultMessage: 'Required' },
   fieldAttribute: { id: 'memoTypes.field.attribute', defaultMessage: 'Use in workflow rules' },
+  fieldAttributeHint: {
+    id: 'memoTypes.field.attribute.hint',
+    defaultMessage: 'Rules and the delegation of authority can test its value.',
+  },
   fieldInbox: { id: 'memoTypes.field.inbox', defaultMessage: 'Show in inbox lists' },
+  tagRules: { id: 'memoTypes.field.tag.rules', defaultMessage: 'Workflow rules' },
+  tagInbox: { id: 'memoTypes.field.tag.inbox', defaultMessage: 'Inbox lists' },
   maxLength: { id: 'memoTypes.field.maxLength', defaultMessage: 'Most characters' },
   min: { id: 'memoTypes.field.min', defaultMessage: 'Smallest value' },
   max: { id: 'memoTypes.field.max', defaultMessage: 'Largest value' },
@@ -154,6 +172,7 @@ export const tm = defineMessages({
     defaultMessage: 'One per line, as key = label (for example sme = Small business).',
   },
   saveField: { id: 'memoTypes.field.save', defaultMessage: 'Keep field' },
+  edit: { id: 'memoTypes.field.editShort', defaultMessage: 'Edit' },
   TEXT: { id: 'memoTypes.type.text', defaultMessage: 'Text' },
   LONG_TEXT: { id: 'memoTypes.type.longText', defaultMessage: 'Long text' },
   NUMBER: { id: 'memoTypes.type.number', defaultMessage: 'Number' },
@@ -169,7 +188,8 @@ export const tm = defineMessages({
     defaultMessage: 'Numbers never repeat and leave no gaps. Types with the same series share one register.',
   },
   parts: { id: 'memoTypes.numbering.parts', defaultMessage: 'Number parts' },
-  addText: { id: 'memoTypes.numbering.addText', defaultMessage: 'Text' },
+  addPart: { id: 'memoTypes.numbering.addPart', defaultMessage: 'Add a part' },
+  howItCounts: { id: 'memoTypes.numbering.howItCounts', defaultMessage: 'How it counts' },
   series: { id: 'memoTypes.numbering.series', defaultMessage: 'Series' },
   seriesHint: { id: 'memoTypes.numbering.series.hint', defaultMessage: 'Lower-case letters, digits and hyphens.' },
   reset: { id: 'memoTypes.numbering.reset', defaultMessage: 'Start again at 1' },
@@ -185,7 +205,18 @@ export const tm = defineMessages({
   moment: { id: 'memoTypes.numbering.moment', defaultMessage: 'Give the number when the memo is' },
   onSubmit: { id: 'memoTypes.numbering.onSubmit', defaultMessage: 'Submitted' },
   onApproval: { id: 'memoTypes.numbering.onApproval', defaultMessage: 'Finally approved' },
-  sample: { id: 'memoTypes.numbering.sample', defaultMessage: 'Sample' },
+  // D5: an example of the number's form; the preview does not read the counter.
+  sample: { id: 'memoTypes.numbering.sample', defaultMessage: 'Example' },
+  sampleNote: {
+    id: 'memoTypes.numbering.sampleNote',
+    defaultMessage:
+      'Made by the same rules the server uses, to show the form of the number; they are not the next numbers.',
+  },
+  sampleNoteRestart: {
+    id: 'memoTypes.numbering.sampleNoteRestart',
+    defaultMessage:
+      'Made by the same rules the server uses, to show the form of the number; they are not the next numbers. The last one is the first after a restart.',
+  },
   digits: { id: 'memoTypes.numbering.digits', defaultMessage: 'Digits' },
   partText: { id: 'memoTypes.part.text', defaultMessage: 'Text' },
   partTYPE_CODE: { id: 'memoTypes.part.typeCode', defaultMessage: 'Type code' },
@@ -197,39 +228,70 @@ export const tm = defineMessages({
   styleShort: { id: 'memoTypes.part.style.short', defaultMessage: 'FY27' },
   moveUp: { id: 'memoTypes.moveUp', defaultMessage: 'Move up' },
   moveDown: { id: 'memoTypes.moveDown', defaultMessage: 'Move down' },
-  // Changes
-  changesLead: {
-    id: 'memoTypes.changes.lead',
-    defaultMessage: 'What this version changes compared with the published one.',
-  },
-  changesNone: { id: 'memoTypes.changes.none', defaultMessage: 'No changes.' },
-  changesFirst: { id: 'memoTypes.changes.first', defaultMessage: 'The first version of this type: everything is new.' },
-  added: { id: 'memoTypes.changes.added', defaultMessage: 'Added' },
-  removedChange: { id: 'memoTypes.changes.removed', defaultMessage: 'Removed' },
-  changed: { id: 'memoTypes.changes.changed', defaultMessage: 'Changed' },
+  // Changes: the values before and after.
+  template: { id: 'memoTypes.changes.template', defaultMessage: 'Template' },
+  noTemplate: { id: 'memoTypes.changes.noTemplate', defaultMessage: 'No template' },
+  on: { id: 'memoTypes.changes.on', defaultMessage: 'On' },
+  off: { id: 'memoTypes.changes.off', defaultMessage: 'Off' },
+  byHand: { id: 'memoTypes.changes.byHand', defaultMessage: 'Only by hand' },
+  notRequired: { id: 'memoTypes.changes.notRequired', defaultMessage: 'Not required' },
+  anyone: { id: 'memoTypes.changes.anyone', defaultMessage: 'Anyone' },
 })
 
 /** Texts with values. */
 export const tmv = defineMessages<{
-  version: { number: number; state: string }
   pending: { number: number; state: string }
   pendingBy: { number: number; name: string }
-  submittedBy: { name: string }
-  reviewRemark: { remark: string }
+  count: { count: number }
+  switchOffTitle: { name: string }
   field: { label: string }
+  editLead: { label: string }
   moveUp: { name: string }
   moveDown: { name: string }
   remove: { name: string }
   edit: { name: string }
+  changesLead: { number: number; against: number }
+  days: { count: number }
+  retention: { count: number; from: string }
+  attachmentsAtLeast: { count: number }
+  units: { units: string }
+  subtree: { name: string }
+  templateFile: { name: string; size: string }
+  digits: { name: string; digits: number }
 }>({
-  version: { id: 'memoTypes.version', defaultMessage: 'Version {number} · {state}' },
   pending: { id: 'memoTypes.pending', defaultMessage: 'Version {number}: {state}' },
   pendingBy: { id: 'memoTypes.pendingBy', defaultMessage: 'Version {number} in review, submitted by {name}' },
-  submittedBy: { id: 'memoTypes.submittedBy', defaultMessage: 'Submitted by {name}' },
-  reviewRemark: { id: 'memoTypes.reviewRemark', defaultMessage: 'Reviewer’s remark: {remark}' },
+  count: {
+    id: 'memoTypes.list.count',
+    defaultMessage:
+      '{count, plural, one {# memo type} other {# memo types}}. Every change is reviewed by a second administrator before it applies.',
+  },
+  switchOffTitle: { id: 'memoTypes.switchOff.title', defaultMessage: 'Switch off {name}?' },
   field: { id: 'memoTypes.changes.field', defaultMessage: 'Field “{label}”' },
+  editLead: {
+    id: 'memoTypes.fields.editLead',
+    defaultMessage: 'Field “{label}”. Rules use its key, so it cannot change once published.',
+  },
   moveUp: { id: 'memoTypes.moveUpNamed', defaultMessage: 'Move {name} up' },
   moveDown: { id: 'memoTypes.moveDownNamed', defaultMessage: 'Move {name} down' },
   remove: { id: 'memoTypes.removeNamed', defaultMessage: 'Remove {name}' },
   edit: { id: 'memoTypes.editNamed', defaultMessage: 'Edit {name}' },
+  changesLead: {
+    id: 'memoTypes.changes.leadVersions',
+    defaultMessage: 'What version {number} changes compared with version {against}.',
+  },
+  days: { id: 'memoTypes.changes.days', defaultMessage: '{count, plural, one {# day} other {# days}}' },
+  retention: {
+    id: 'memoTypes.changes.retention',
+    defaultMessage:
+      '{count, plural, one {# year} other {# years}}, counted from {from, select, APPROVAL {approval} other {closure}}',
+  },
+  attachmentsAtLeast: {
+    id: 'memoTypes.changes.attachments',
+    defaultMessage: '{count, plural, one {At least # attachment} other {At least # attachments}}',
+  },
+  units: { id: 'memoTypes.changes.units', defaultMessage: 'Only people in {units}' },
+  subtree: { id: 'memoTypes.changes.subtree', defaultMessage: '{name} with the units below it' },
+  templateFile: { id: 'memoTypes.changes.templateFile', defaultMessage: '{name}, {size}' },
+  digits: { id: 'memoTypes.changes.digits', defaultMessage: '{name} ({digits} digits)' },
 })

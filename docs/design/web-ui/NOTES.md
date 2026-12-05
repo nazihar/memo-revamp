@@ -22,8 +22,8 @@ Any request (all of /api/v1)
 9. Session ended — when a session has ended (timed out, signed out elsewhere, or ended from My security), answer 401 with a problem reason that says so, e.g. SESSION_ENDED, so the app shows “You were signed out” instead of “Something went wrong”. Built in redesign E03 T6: `urn:memo:problem:session-ended`, reason SESSION_ENDED.
 
 Last seen (memo view, inbox, watching)
-10. Last seen — record when a person opens a memo (per person, per memo). The memo view returns lastSeenAt and what changed since: resubmission and its remark, document versions, attachments added, notes added, and the person's own last action (e.g. their return remark).
-11. Unread — inbox task and watching items carry unread: true when the memo has news since the person last opened it. Opening the memo clears it.
+10. Last seen — record when a person opens a memo (per person, per memo). The memo view returns lastSeenAt and what changed since: resubmission and its remark, document versions, attachments added, notes added, and the person's own last action (e.g. their return remark). Built in redesign E05 T1 (ADR-0073): `POST /api/v1/memos/{id}/visits` answers `MemoVisitView` with `previousSeenAt` and `changes` (resubmissions, decisions, the document versions, attachments, a count of restricted ones, notes, the reader's own last action, closing); `memo.news_at` and `memo_last_seen`.
+11. Unread — inbox task and watching items carry unread: true when the memo has news since the person last opened it. Opening the memo clears it. Built in redesign E05 T2: `InboxItem.unread` and `WatchingItem.unread` on My tasks (both lists) and Watching; the dot is E04 T12's.
 Next task and the reading pane need nothing new: they follow the inbox order the client already has, fetching the next page by cursor when needed.
 
 Admin pages (/api/v1/admin)

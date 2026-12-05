@@ -121,6 +121,8 @@ function Row({ item, current, onSelect }: { item: InboxItem; current: boolean; o
     ? intl.formatMessage(pnmv.lineFrom, { reference, action, name: item.from.name })
     : intl.formatMessage(pnmv.line, { reference, action })
   const due = item.dueAt ? shortDue(intl, item.dueAt) : undefined
+  // On the active background the muted grey is too faint (WCAG 1.4.3): the selected row's quiet text is a step darker.
+  const quiet = current ? 'text-text-2' : 'text-muted-foreground'
   const subject = item.memo.restricted ? intl.formatMessage(mm.restricted) : (item.memo.subject ?? reference)
   return (
     <button
@@ -152,14 +154,14 @@ function Row({ item, current, onSelect }: { item: InboxItem; current: boolean; o
             <span
               className={cn(
                 'shrink-0 text-xs whitespace-nowrap',
-                due.overdue ? 'font-medium text-status-danger-fg' : 'text-muted-foreground',
+                due.overdue ? 'font-medium text-status-danger-fg' : quiet,
               )}
             >
               {due.words}
             </span>
           ) : null}
         </span>
-        <span className="truncate text-xs text-muted-foreground">{line}</span>
+        <span className={cn('truncate text-xs', quiet)}>{line}</span>
       </span>
     </button>
   )

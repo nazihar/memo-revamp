@@ -1,10 +1,10 @@
 import { expect, type Browser, type Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from './auth'
 import { docx } from './docx'
+import { openMemoAction } from './decide'
 import { assertNoA11yViolations } from './fixtures'
 import { chooseMemoType } from './memo-type'
 import { pageAs } from './roles'
-import { actionButton } from './draft'
 
 /**
  * Helpers of the Phase 4 E03 meeting journeys (`meeting-agenda.spec`, `meeting-page.spec`): a credit proposal sent to
@@ -20,7 +20,7 @@ export function dayFromNow(days: number): string {
 /** Opens [button]'s dialog on the memo and confirms it (with a step-up if asked). */
 async function act(page: Page, memoUrl: string, button: string) {
   await page.goto(memoUrl)
-  await actionButton(page, button).click()
+  await openMemoAction(page, button)
   await page.getByRole('dialog').getByRole('button', { name: button }).click()
   await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), page.getByText('Done.'))
   await expect(page.getByText('Done.')).toBeVisible()

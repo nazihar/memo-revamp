@@ -10,6 +10,7 @@ import { useToast } from '@/components/ui/toast-context'
 import { MemoOrigins } from '@/features/actions/ActionLinks'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { usePhone } from '@/lib/use-media-query'
+import { Approvers, FirstCard, PhoneDecisionBar } from '../aside/AsideSlots'
 import { PeopleWithAccess } from '../aside/PeopleWithAccess'
 import type { DecisionKind } from '../decide/decision-kinds'
 import { DoaPreviewDialog } from '../DoaPreviewDialog'
@@ -23,6 +24,8 @@ import { MemoInterests } from '../MemoInterests'
 import { MemoLinks } from '../MemoLinks'
 import { mm } from '../memo-messages'
 import { QueuePosition } from '../next/QueuePosition'
+import { useNextTaskContext } from '../next/useNextTask'
+import type { Decided } from '../aside/DecisionBar'
 import { NoteSheet } from '../notes/NoteSheet'
 import { DocumentCard } from '../overview/DocumentCard'
 import { LatestNote } from '../overview/LatestNote'
@@ -31,7 +34,7 @@ import { OutcomeBar } from '../overview/OutcomeBar'
 import { useOutcomeFacts } from '../overview/outcome-facts'
 import { SinceVisit } from '../since/SinceCard'
 import { useVisit } from '../since/useVisit'
-import { MemoAside, RouteCard, StateCard } from './MemoAside'
+import { MemoAside } from './MemoAside'
 import { MemoHeader } from './MemoHeader'
 import { ENDED, tabOf, type MemoTab, type PageModel } from './memo-page-state'
 import type { MemoSearch } from './memo-search'
@@ -90,6 +93,8 @@ export function MemoReadPage({
   const tab = tabOf(model, search.tab)
   // One visit per mount (T14, design §9.1): the since card and the note sheet's New tags read the same answer.
   const visit = useVisit(view.id)
+  // Next task (T13): its offer goes into the decision dialogs of the right column and the phone bar.
+  const nextTask = useNextTaskContext()
   // The history and the stamps the outcome bar, the lead cards and the phone rows read (T12, design §3).
   const facts = useOutcomeFacts(view, api.me)
 
@@ -112,6 +117,14 @@ export function MemoReadPage({
     } finally {
       setClaiming(false)
     }
+  }
+  /**
+   * A decision from the right column or the phone bar goes to the next task (T13): once the task has left the reader,
+   * the next one opens, the toast offers it, or the page goes back. Outside the memo page's next task, back to My tasks.
+   */
+  const decided: Decided = (taskId, next, kind) => {
+    if (nextTask) nextTask.decided(view, next, kind)
+    else if (next.myTask?.id !== taskId) void navigate({ to: '/inbox', search: { tab: 'tasks' } })
   }
   const selectTab = (next: MemoTab) => {
     void navigate({
@@ -196,19 +209,33 @@ export function MemoReadPage({
   const counts = tabCounts(view)
   const summaries = tabSummaries(intl, view, view.status === 'RETURNED' ? facts?.ending?.action.occurredAt : undefined)
   // Right column: the state's card (T11, `aside/DecisionCard`, `WaitingCard`, `BackWithYouCard`, …).
-  const stateCard: ReactNode = <StateCard view={view} onAction={api.openDialog} />
-  // Right column: Approvers (T11, `aside/RouteProgress`).
-  const approvers: ReactNode = (
-    <RouteCard
+  const stateCard: ReactNode = (
+    <FirstCard
       view={view}
-      onSaved={(saved) => {
-        toast.show(intl.formatMessage(mm.routeSaved), 'success')
-        api.replace(saved)
-      }}
+      model={model}
+      me={api.me}
+      bar={phone}
+      onAction={api.openDialog}
+      onDecided={decided}
+      nextTask={nextTask?.offer}
+    />
+  )
+  // Right column: Approvers (T11, `aside/RouteProgress`).
+  const routeSaved = (saved: MemoView) => {
+    toast.show(intl.formatMessage(mm.routeSaved), 'success')
+    api.replace(saved)
+  }
+  const preview = () => {
+    setPreviewing(true)
+  }
+  const approvers: ReactNode = (
+    <Approvers
+      view={view}
+      model={model}
+      me={api.me}
+      onSaved={routeSaved}
       onProblem={api.onProblem}
-      onPreview={() => {
-        setPreviewing(true)
-      }}
+      onPreview={preview}
     />
   )
   // Right column: committees (T11 restyles `MemoCommittees`).
@@ -224,7 +251,9 @@ export function MemoReadPage({
     <MemoInterests memo={view} editable={allowed.has('EDIT')} onChanged={api.replace} onProblem={api.onProblem} />
   )
   // Phones: the decision bar (T11, `aside/DecisionBar`).
-  const phoneBar: ReactNode = null
+  const phoneBar: ReactNode = phone ? (
+    <PhoneDecisionBar view={view} model={model} onDecided={decided} nextTask={nextTask?.offer} />
+  ) : null
   // ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
   const main = (

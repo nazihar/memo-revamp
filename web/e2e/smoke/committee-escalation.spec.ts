@@ -1,11 +1,11 @@
 import type { Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from '../auth'
 import { docx } from '../docx'
+import { openMemoAction } from '../decide'
 import { expect, test } from '../fixtures'
 import { committeeId, MeetingApi, myId, type Draft } from '../meetings'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
-import { actionButton } from '../draft'
 
 /**
  * The E02 journey (test plan T5, flow M): a credit proposal of BDT 12 million, above the demo's committee threshold of
@@ -34,7 +34,7 @@ function status(page: Page, text: string) {
 /** Opens [button]'s dialog on the memo, confirms it (with a step-up if asked). */
 async function act(page: Page, memoUrl: string, button: string) {
   await page.goto(memoUrl)
-  await actionButton(page, button).click()
+  await openMemoAction(page, button)
   await page.getByRole('dialog').getByRole('button', { name: button }).click()
   await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), page.getByText('Done.'))
   await expect(page.getByText('Done.')).toBeVisible()
@@ -171,6 +171,12 @@ test.describe('as the initiator', () => {
     current = await api.get<Meeting>(`/meetings/${meeting.id}`)
     await api.send(`/meetings/${meeting.id}/start`, {}, { version: current.version })
     await api.send(`/meetings/${meeting.id}/attendance/arrivals`, { userIds: members, mode: 'IN_PERSON' })
+
+    // The route's committee step says when the committee meets (redesign E05 T11, design §6).
+    await page.goto(memoUrl)
+    await expect(
+      page.getByRole('region', { name: 'Approvers' }).getByText(/^(Meeting of|Not yet · meeting of) /),
+    ).toBeVisible()
 
     // The secretary records the committee's decision and marks the meeting as held.
     await secretary.goto(`/meetings/${meeting.id}`)

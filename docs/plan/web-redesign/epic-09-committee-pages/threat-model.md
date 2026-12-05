@@ -1,0 +1,23 @@
+# E09 Committee pages — threat model
+
+E09 adds:
+- one endpoint, the refer targets (T2);
+- one viewer for papers, minutes copies, the record and the template preview (T3);
+- the rebuilt committee pages (T1, T4–T12).
+
+No table, no write path and no permission is added. STRIDE over what changes:
+
+| Threat | Where | Mitigation | ASVS 5.0 |
+|---|---|---|---|
+| **Information disclosure:** the refer targets name committees the caller may not see today | `GET /forums/{forumId}/refer-targets` (T2) | Only names and codes of **active** committees, and only those the caller is cleared for (`ForumAccess.cleared`); no members, meetings or papers. Callable only by `forums.manage` or the committee's secretary, who may already refer to any active committee (the server accepts it today) and whose workflow administrators already see the same list. A committee the caller may not see answers 404, a non-secretary 403 | V8.2 (data-specific access), V8.1 |
+| **Elevation of privilege:** a referral to a committee the list did not offer | Refer (T4, T7) | The list is only a picker. `SubmissionTriage.referred` still checks, on every referral, that the target is active and not the same committee; who may triage is unchanged (`SubmissionSupport.triageable`) | V8.1, V2.3 |
+| **Information disclosure:** the viewer lets a reader keep a paper or a draft | `DocViewer` (T3) | No download and no print control. The bytes stream through the backend as today (no presigned URLs), with the existing headers and watermarks (readers' copies stamped DRAFT by the server). PDF.js keeps the document in memory only; nothing goes to browser storage (the Web Storage allow-list test is unchanged). This deters, it does not prevent: a reader who may open a paper can always photograph it | V14.2, V14.3 |
+| **Repudiation:** paper opens under-recorded, or over-recorded by range requests | Papers in `DocViewer` (T3) | The open is audited at document-open granularity (`AGENTS.md §3.3`): `PinnedServing` records the session's first request; T3 adds a test that a paper scrolled through with many range requests gives one audit entry, and that `opens.opened` stays idempotent | V16.3 |
+| **Denial of service:** the viewer fetches or renders without limit | `DocViewer` (T3) | Range loading without auto-fetch; pages render only near the viewport and far canvases are released; polling of a copy being made follows `Retry-After`, at most every 30 s, and stops when the viewer closes | V2.4 |
+| **Tampering:** a hostile PDF attacks the browser through PDF.js | `DocViewer` (T3) | Papers, copies and records are produced or converted by the server from scanned uploads (`AGENTS.md §3.4`); PDF.js runs with `useWasm: false`, `enableXfa: false` and `isEvalSupported: false` (the CSP forbids `eval` anyway), the worker from the app's own origin; the CSP is unchanged and the fixture runs on every viewer test | V5 (file handling), V3.4 |
+| **Tampering:** the viewer or the text layer needs a looser CSP | `DocViewer` (T3), every new part | Kit components only; canvas pages; the text layer positions spans through CSSOM, which `style-src 'self'` allows, and goes in only if the CSP fixture passes (otherwise pages are images); `CSPProvider disableStyleElements` stays; the CSP is unchanged (ADR-0071) | V3.4 |
+| **Information disclosure:** a recused or uncleared reader sees more on the new layouts | Meeting, agenda, resolution, registers (T5, T7, T8, T11) | The pages render what the server sends (`viewerRecused`, `full`, restricted items with their number and "— papers restricted", register rows at `LINE` level); no page joins data the view does not carry. Officers' tools are absent for others, never hidden by CSS only | V8.2, V8.3 |
+| **Elevation of privilege:** a tool drawn for the wrong role on a board is built | Every page (E09-D4, E09-D7) | The app's rules win over the boards (`design.md §8`); every action keeps its server check (deny by default, ADR-0027); hiding is display only | V8.1 |
+| **Spoofing:** Approve and publish a committee type without step-up | `VersionedEditor` (T12) | The shell's `useWithStepUp`; the server's `stepUp.require()` on approve is unchanged; a cancelled step-up does nothing | V6.3 |
+| **Repudiation:** decisions, corrections, attendance and actions without a trail | T6, T7, T10 | No write path changes; Correct the decision still posts a new version with its reason (the record is append-only); the existing audit entries stay | V16.3 |
+| **Information disclosure:** filters, papers or remarks in URLs | Registers, the viewer (T3, T11) | URLs carry ids and fixed words only (`?tab=`, `?paper=`, `?revision=`, the register's filters as today); the register's free words stay in `#q=` as today, never sent to the server in the address | V14.2 |

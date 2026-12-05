@@ -27,6 +27,7 @@ const memo: MemoView = {
   origin: 'NATIVE',
   followsUp: [],
   progress: [],
+  counts: { notes: 0, noteRounds: 0, attachments: 0, links: 0 },
   id: 'm1',
   reference: 'CR/2026/0142',
   subject: 'Credit line renewal for Meghna Agro',

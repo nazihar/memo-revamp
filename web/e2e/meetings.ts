@@ -4,6 +4,7 @@ import { docx } from './docx'
 import { assertNoA11yViolations } from './fixtures'
 import { chooseMemoType } from './memo-type'
 import { pageAs } from './roles'
+import { actionButton } from './draft'
 
 /**
  * Helpers of the Phase 4 E03 meeting journeys (`meeting-agenda.spec`, `meeting-page.spec`): a credit proposal sent to
@@ -19,7 +20,7 @@ export function dayFromNow(days: number): string {
 /** Opens [button]'s dialog on the memo and confirms it (with a step-up if asked). */
 async function act(page: Page, memoUrl: string, button: string) {
   await page.goto(memoUrl)
-  await page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: button }).click()
+  await actionButton(page, button).click()
   await page.getByRole('dialog').getByRole('button', { name: button }).click()
   await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), page.getByText('Done.'))
   await expect(page.getByText('Done.')).toBeVisible()
@@ -40,7 +41,7 @@ export async function creditProposalToCommittee(browser: Browser, subject: strin
   await page.getByRole('button', { name: 'Create draft' }).click()
   await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
   const memoUrl = page.url()
-  await page.getByLabel('Upload the document').setInputFiles({
+  await page.getByLabel('Upload a Word file').setInputFiles({
     name: 'proposal.docx',
     mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     buffer: docx(`Term loan for ${subject}`),

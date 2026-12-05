@@ -24,8 +24,7 @@ test.describe('as the initiator', () => {
     await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
     const memoUrl = page.url()
 
-    // The note sheet is its own tab (redesign E05 §4.3).
-    await page.getByRole('tab', { name: 'Note sheet' }).click()
+    // On a draft the note sheet is the last of the stacked sections (redesign E05 T18).
     await page.getByRole('button', { name: 'Write a note' }).click()
     const dialog = page.getByRole('dialog', { name: 'Write a note' })
     const editor = dialog.getByRole('textbox', { name: 'Note' })

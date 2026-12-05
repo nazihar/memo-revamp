@@ -52,7 +52,7 @@ test.describe('as the initiator', () => {
 
     // The document, twice.
     for (const [label, text, version] of [
-      ['Upload the document', 'Branch refurbishment, budget 2 million', /^Version 1 ·/],
+      ['Upload a Word file', 'Branch refurbishment, budget 2 million', /^Version 1 ·/],
       ['Upload a new version', 'Branch refurbishment, budget 3 million', /^Version 2 ·/],
     ] as const) {
       await page.getByLabel(label).setInputFiles({
@@ -77,9 +77,11 @@ test.describe('as the initiator', () => {
     await expect(addCoauthor).toBeHidden()
     await expect(coauthors.getByRole('listitem').filter({ hasText: 'Demo Head of Credit' })).toBeVisible()
 
-    // An attachment, previewed; the attachments are their own tab (redesign E05 §4.3).
-    await page.getByRole('tab', { name: 'Attachments' }).click()
-    const attachments = page.getByRole('region', { name: 'Attachments' })
+    // An attachment, previewed; on a draft the attachments are a row of the optional parts, opened in a dialog
+    // (redesign E05 T18).
+    await page.getByRole('region', { name: 'Optional' }).getByRole('button', { name: 'Add file' }).click()
+    const attachmentsDialog = page.getByRole('dialog', { name: 'Attachments' })
+    const attachments = attachmentsDialog.getByRole('region', { name: 'Attachments' })
     await attachments
       .getByLabel('Add an attachment')
       .setInputFiles({ name: 'quotation.pdf', mimeType: 'application/pdf', buffer: pdf() })
@@ -96,10 +98,11 @@ test.describe('as the initiator', () => {
       classify.click().then(() => page.getByRole('option', { name: 'Internal' }).click()),
     ])
     await app.checkA11y()
+    await attachmentsDialog.getByRole('button', { name: 'Close' }).last().click()
+    await expect(attachmentsDialog).toBeHidden()
 
-    // Comparing the two versions of the document, on the Overview.
-    await page.getByRole('tab', { name: 'Overview' }).click()
-    await page.getByRole('button', { name: 'Compare versions' }).click()
+    // Comparing the two versions of the document, from the Document section.
+    await page.getByRole('region', { name: 'Document' }).getByRole('button', { name: 'Compare versions' }).click()
     const compare = page.getByRole('dialog', { name: 'Compare versions' })
     await expect(
       compare.getByText(/^(\d+ changes?|No changes|The text of this version is not available yet)/).first(),
@@ -108,16 +111,15 @@ test.describe('as the initiator', () => {
 
     // The co-author sees the draft and may add to it, but not submit it.
     const coauthor = await pageAs(browser, 'headCredit')
-    await coauthor.goto(`${memoUrl}?tab=attachments`)
+    await coauthor.goto(memoUrl)
     await expect(coauthor.getByRole('heading', { level: 1, name: subject })).toBeVisible()
     await expect(coauthor.getByText(/You are a co-author/)).toBeVisible()
-    const theirs = coauthor.getByRole('region', { name: 'Attachments' })
+    await coauthor.getByRole('region', { name: 'Optional' }).getByRole('button', { name: 'Add file' }).click()
+    const theirs = coauthor.getByRole('dialog', { name: 'Attachments' }).getByRole('region', { name: 'Attachments' })
     await expect(theirs.getByLabel('Add an attachment')).toBeVisible()
     // Not cleared for Internal: the attachment shows only that it exists.
     await expect(theirs.getByText('Restricted attachment')).toBeVisible()
     await expect(theirs.getByText('quotation.pdf')).toHaveCount(0)
-    await expect(
-      coauthor.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: 'Submit' }),
-    ).toHaveCount(0)
+    await expect(coauthor.getByRole('button', { name: 'Submit for approval' })).toHaveCount(0)
   })
 })

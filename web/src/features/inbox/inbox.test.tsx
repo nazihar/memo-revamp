@@ -1,4 +1,5 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -17,6 +18,7 @@ import type {
   WatchingPage,
   WatchSettings,
 } from '@/api/generated/types.gen'
+import { useVisit } from '@/features/memo/since/useVisit'
 import { PREFERENCE_KEYS } from '@/lib/preferences'
 import { accessHandler, API_ORIGIN, inboxSummaryHandler, server, sessionHandler, signedInSession } from '@/test/msw'
 import { typeInPicker } from '@/test/picker'
@@ -1064,6 +1066,105 @@ describe('watching', () => {
     renderRoute('/inbox?tab=watching')
     expect(await screen.findByText('You watch no memos.', {}, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.getByText('Open a memo and choose Watch to get its news here.')).toBeInTheDocument()
+  })
+})
+
+describe('unread', () => {
+  /** What the memo page does when it opens (E05 T14's `useVisit`): the visit, then My tasks and Watching read again. */
+  function MemoOpened({ memoId }: { memoId: string }) {
+    useVisit(memoId)
+    return null
+  }
+
+  /** Opens [memoId] beside the list, on the list's own query cache, as the memo page would. */
+  function open(router: { options: { context: unknown } }, memoId: string) {
+    const { queryClient } = router.options.context as { queryClient: QueryClient }
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoOpened memoId={memoId} />
+      </QueryClientProvider>,
+    )
+  }
+
+  /** The 7 px dot before a subject link, if any. */
+  const dotOf = (link: HTMLElement) => link.parentElement?.querySelector('span.rounded-full.bg-primary')
+
+  it('marks an unread task with the dot, a semibold subject and "Unread: ", until the memo is read', async () => {
+    let read = false
+    server.use(
+      http.post(`${API_ORIGIN}/api/v1/inbox/tasks/query`, () =>
+        HttpResponse.json<InboxPage>({
+          items: [
+            task({ unread: !read }),
+            task({
+              taskId: 'k2',
+              memo: { id: 'm2', reference: 'M-2026-00031', subject: 'Branch generator replacement', restricted: false },
+            }),
+          ],
+          nextCursor: null,
+          total: 2,
+        }),
+      ),
+    )
+    const { container, router } = renderRoute('/inbox')
+
+    const link = await screen.findByRole('link', { name: 'Unread: Office lease extension' }, { timeout: 5000 })
+    expect(link).toHaveClass('font-semibold')
+    expect(dotOf(link)).toHaveAttribute('aria-hidden', 'true')
+    const other = screen.getByRole('link', { name: 'Branch generator replacement' })
+    expect(other).toHaveClass('font-medium')
+    expect(dotOf(other)).toBeNull()
+    await expectNoA11yViolations(container)
+
+    read = true
+    open(router, 'm1')
+    const cleared = await screen.findByRole('link', { name: 'Office lease extension' })
+    expect(cleared).toHaveClass('font-medium')
+    expect(dotOf(cleared)).toBeNull()
+    expect(screen.queryByRole('link', { name: /^Unread: / })).not.toBeInTheDocument()
+  })
+
+  it('marks an unread watched memo the same way, until the memo is read', async () => {
+    let read = false
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/inbox/watching`, () =>
+        HttpResponse.json<WatchingPage>({
+          items: [
+            {
+              memoId: 'm1',
+              reference: 'M-2026-00042',
+              subject: 'Office lease extension',
+              reason: 'INITIATED',
+              since: '2026-11-12T08:00:00Z',
+              status: 'IN_REVIEW',
+              unread: !read,
+            },
+          ],
+          nextCursor: null,
+          total: 1,
+        }),
+      ),
+    )
+    const { container, router } = renderRoute('/inbox?tab=watching')
+
+    const table = await screen.findByRole('table', { name: 'Watching' }, { timeout: 5000 })
+    const link = await within(table).findByRole('link', { name: 'Unread: Office lease extension' })
+    expect(link).toHaveClass('font-semibold')
+    expect(dotOf(link)).not.toBeNull()
+    await expectNoA11yViolations(container)
+
+    read = true
+    open(router, 'm1')
+    expect(await within(table).findByRole('link', { name: 'Office lease extension' })).toHaveClass('font-medium')
+  })
+
+  it('puts no marker on Team rows', async () => {
+    server.use(teamHandler())
+    renderRoute('/inbox?tab=team')
+    const table = await screen.findByRole('table', { name: 'Team' }, { timeout: 5000 })
+    await within(table).findByRole('link', { name: 'Office lease extension' })
+    expect(within(table).queryByRole('link', { name: /^Unread: / })).not.toBeInTheDocument()
+    expect(table.querySelector('span.rounded-full.bg-primary')).toBeNull()
   })
 })
 

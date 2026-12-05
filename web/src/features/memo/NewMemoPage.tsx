@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import { getMemoOptions, getMemoTypeFormOptions, listMemoTypesOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { createMemo } from '@/api/generated/sdk.gen'
-import type { MemoTypeOption, MemoView } from '@/api/generated/types.gen'
+import type { MemoRequest, MemoTypeOption, MemoView } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { FormPage } from '@/components/page/FormPage'
 import { PageHeader } from '@/components/page/PageHeader'
@@ -114,11 +114,9 @@ export function NewMemoPage({ followsUp }: { followsUp?: string }) {
               </>
             }
             onSubmit={async (values) => {
-              const created = await createMemo({
-                headers: { 'Idempotency-Key': key },
-                body: { ...memoRequestOf(values, 'filled'), ...(followsUp ? { followsUpId: followsUp } : {}) },
-                throwOnError: true,
-              })
+              const body: MemoRequest = memoRequestOf(values, 'filled')
+              if (followsUp) body.followsUpId = followsUp
+              const created = await createMemo({ headers: { 'Idempotency-Key': key }, body, throwOnError: true })
               await navigate({ to: '/memos/$memoId', params: { memoId: created.data.id } })
             }}
           >
@@ -156,15 +154,20 @@ export function NewMemoPage({ followsUp }: { followsUp?: string }) {
   )
 }
 
+/** The create's refusals of the follow-up (T5): a memo that cannot be read or found, and a draft or discarded one. */
+const FOLLOW_UP_CODES = new Set(['LINK_TARGET_UNREADABLE', 'FOLLOW_UP_TARGET_STATE'])
+
 /**
  * The create's refusal of the follow-up (X5: a draft, a discarded memo, one the person cannot read and one that does not
  * exist all read the same), or undefined when the refusal is about something else.
  */
 function followUpRefusal(intl: IntlShape, error: unknown, followsUp: string | undefined): Refusal | undefined {
   if (!followsUp || !isProblem(error)) return undefined
-  const aboutFollowUp = error.errors?.some((e) => e.field === 'followsUpId') ?? false
+  const about = (e: { field: string; code?: string }) =>
+    e.field === 'followsUpId' || (e.code !== undefined && FOLLOW_UP_CODES.has(e.code))
+  const aboutFollowUp = error.errors?.some(about) ?? false
   if (!aboutFollowUp && error.status !== 404) return undefined
-  const others = (error.errors ?? []).filter((e) => e.field !== 'followsUpId')
+  const others = (error.errors ?? []).filter((e) => !about(e))
   return {
     message: intl.formatMessage(cm.followsUpRefused),
     fields: Object.fromEntries(others.map((e) => [e.field, e.message])),

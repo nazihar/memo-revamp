@@ -23,13 +23,13 @@ async function sendMemo(page: Page, subject: string) {
   await page.getByLabel('Subject').fill(subject)
   await page.getByRole('button', { name: 'Create draft' }).click()
   await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
-  await page.getByLabel('Upload the document').setInputFiles({
+  await page.getByLabel('Upload a Word file').setInputFiles({
     name: 'memo.docx',
     mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     buffer: docx(subject),
   })
   await expect(page.getByText(/^Version 1 ·/)).toBeVisible()
-  await page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: 'Submit' }).click()
+  await page.getByRole('button', { name: 'Submit for approval' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Submit' }).click()
   await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), page.getByText('Done.'))
   await expect(page.getByText('Done.')).toBeVisible()
@@ -542,5 +542,41 @@ test.describe('My tasks', () => {
       await page.getByRole('dialog', { name: 'Filters' }).getByRole('button', { name: 'Clear filters' }).click()
       await expect(page).not.toHaveURL(/due=/)
     })
+  })
+})
+
+/**
+ * Unread markers (T12, design §8): Demo User sends a credit-desk memo, so the head of credit has a task on a memo they
+ * have not opened since its news. Its row has the dot, a semibold subject and "Unread: " in the link's name; opening
+ * the memo (the visit) and coming back clears it.
+ */
+test.describe('Unread markers', () => {
+  test.use({ role: 'headCredit', viewport: { width: 1280, height: 800 } })
+
+  test('an unread task is marked until its memo is opened, then cleared when the person comes back', async ({
+    app,
+    page,
+    browser,
+  }) => {
+    test.setTimeout(180_000)
+    const subject = `E2E unread ${String(Date.now())}`
+    const user = await pageAs(browser, 'user')
+    await sendMemo(user, subject)
+    await user.context().close()
+
+    await app.visit(`/inbox#${new URLSearchParams({ q: subject }).toString()}`)
+    const table = page.getByRole('table', { name: 'My tasks' })
+    const unread = table.getByRole('link', { name: `Unread: ${subject}` })
+    await expect(unread).toBeVisible()
+    await expect(unread).toHaveClass(/font-semibold/)
+    await app.checkA11y()
+
+    await unread.click()
+    await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
+    await page.goBack()
+    const read = table.getByRole('link', { name: subject, exact: true })
+    await expect(read).toBeVisible()
+    await expect(read).toHaveClass(/font-medium/)
+    await expect(table.getByRole('link', { name: /^Unread: / })).toHaveCount(0)
   })
 })

@@ -9,6 +9,7 @@ import { describeSla, describeType, describeWho, stepName, targetName, type Labe
 import type { Command } from './edit'
 import { START_NODE } from './model'
 import { problemsByStep } from './problems'
+import { cn } from '@/lib/utils'
 import { AddStep, StepPanel } from './StepPanel'
 
 /**
@@ -22,6 +23,7 @@ export function StepsView({
   onCommand,
   onLabel,
   reached,
+  changes,
 }: {
   body: DefinitionBody
   labels: Labels
@@ -32,6 +34,8 @@ export function StepsView({
   onLabel?: (id: string, label: string) => void
   /** Steps the last simulation reached. */
   reached?: ReadonlySet<string>
+  /** Steps added or changed since the version compared with (redesign E07 T7: "+ Added", "~ Changed"). */
+  changes?: ReadonlyMap<string, 'added' | 'changed'>
 }) {
   const intl = useIntl()
   const byStep = problemsByStep(problems)
@@ -58,6 +62,7 @@ export function StepsView({
             onCommand={onCommand}
             onLabel={onLabel}
             reached={reached?.has(step.id) ?? false}
+            change={changes?.get(step.id)}
           />
         ))}
       </ol>
@@ -76,6 +81,7 @@ function StepItem({
   onCommand,
   onLabel,
   reached,
+  change,
 }: {
   step: StepJson
   index: number
@@ -87,13 +93,12 @@ function StepItem({
   onCommand?: (command: Command) => void
   onLabel?: (id: string, label: string) => void
   reached: boolean
+  change: 'added' | 'changed' | undefined
 }) {
   const intl = useIntl()
   const [open, setOpen] = useState(false)
   const headingId = `step-${String(index)}-heading`
   const panelId = `step-${String(index)}-panel`
-  const who = describeWho(intl, labels, step)
-  const target = (t: string | undefined) => targetName(intl, steps, t)
   return (
     <li aria-labelledby={headingId} className="rounded-md border p-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -102,6 +107,11 @@ function StepItem({
         </h4>
         <Badge tone="neutral">{describeType(intl, step)}</Badge>
         {problems > 0 ? <Badge tone="danger">{intl.formatMessage(bmv.problems, { count: problems })}</Badge> : null}
+        {change ? (
+          <Badge tone={change === 'added' ? 'ok' : 'warn'}>
+            {intl.formatMessage(change === 'added' ? bm.added : bm.changed)}
+          </Badge>
+        ) : null}
         {reached ? <Badge tone="ok">{intl.formatMessage(bm.reached)}</Badge> : null}
         <code dir="ltr" className="text-xs text-muted-foreground">
           {step.id}
@@ -121,48 +131,7 @@ function StepItem({
           </Button>
         ) : null}
       </div>
-      <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-        {who ? (
-          <>
-            <dt className="font-medium">{intl.formatMessage(step.type === 'notify' ? bm.tells : bm.goesTo)}</dt>
-            <dd dir="auto">{who}</dd>
-          </>
-        ) : null}
-        {step.sla ? (
-          <>
-            <dt className="font-medium">{intl.formatMessage(bm.deadline)}</dt>
-            <dd>{describeSla(intl, labels, step.sla)}</dd>
-          </>
-        ) : null}
-        {step.type === 'subworkflow' ? (
-          <>
-            <dt className="font-medium">{intl.formatMessage(bm.runs)}</dt>
-            <dd dir="ltr">{step.definition ?? ''}</dd>
-          </>
-        ) : null}
-        {step.type === 'escalate-to-forum' ? (
-          <>
-            <dt className="font-medium">{intl.formatMessage(bm.forum)}</dt>
-            <dd dir="ltr">{step.forum ?? ''}</dd>
-            <dt className="font-medium">{intl.formatMessage(bm.waits)}</dt>
-            <dd>{intl.formatMessage(step.wait === true ? bm.waitsYes : bm.waitsNo)}</dd>
-          </>
-        ) : null}
-        {step.type === 'branch' ? (
-          <>
-            {(step.branches ?? []).map((b, i) => (
-              <BranchLine key={`${String(i)}-${b.when}`} condition={b.when} target={target(b.next)} />
-            ))}
-            <dt className="font-medium">{intl.formatMessage(bm.otherwise)}</dt>
-            <dd dir="auto">{target(step.otherwise)}</dd>
-          </>
-        ) : (
-          <>
-            <dt className="font-medium">{intl.formatMessage(bm.leadsTo)}</dt>
-            <dd dir="auto">{target(step.next)}</dd>
-          </>
-        )}
-      </dl>
+      <StepFacts step={step} steps={steps} labels={labels} className="mt-2" />
       {onCommand && open ? (
         <div id={panelId} className="mt-3 border-t pt-3">
           <StepPanel
@@ -176,6 +145,67 @@ function StepItem({
         </div>
       ) : null}
     </li>
+  )
+}
+
+/** What a step does, in words: who it goes to, its deadline, what it runs and where it leads (the Steps view's lines). */
+export function StepFacts({
+  step,
+  steps,
+  labels,
+  className,
+}: {
+  step: StepJson
+  steps: StepJson[]
+  labels: Labels
+  className?: string
+}) {
+  const intl = useIntl()
+  const who = describeWho(intl, labels, step)
+  const target = (t: string | undefined) => targetName(intl, steps, t)
+  return (
+    <dl className={cn('grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm', className)}>
+      {who ? (
+        <>
+          <dt className="font-medium">{intl.formatMessage(step.type === 'notify' ? bm.tells : bm.goesTo)}</dt>
+          <dd dir="auto">{who}</dd>
+        </>
+      ) : null}
+      {step.sla ? (
+        <>
+          <dt className="font-medium">{intl.formatMessage(bm.deadline)}</dt>
+          <dd>{describeSla(intl, labels, step.sla)}</dd>
+        </>
+      ) : null}
+      {step.type === 'subworkflow' ? (
+        <>
+          <dt className="font-medium">{intl.formatMessage(bm.runs)}</dt>
+          <dd dir="ltr">{step.definition ?? ''}</dd>
+        </>
+      ) : null}
+      {step.type === 'escalate-to-forum' ? (
+        <>
+          <dt className="font-medium">{intl.formatMessage(bm.forum)}</dt>
+          <dd dir="ltr">{step.forum ?? ''}</dd>
+          <dt className="font-medium">{intl.formatMessage(bm.waits)}</dt>
+          <dd>{intl.formatMessage(step.wait === true ? bm.waitsYes : bm.waitsNo)}</dd>
+        </>
+      ) : null}
+      {step.type === 'branch' ? (
+        <>
+          {(step.branches ?? []).map((b, i) => (
+            <BranchLine key={`${String(i)}-${b.when}`} condition={b.when} target={target(b.next)} />
+          ))}
+          <dt className="font-medium">{intl.formatMessage(bm.otherwise)}</dt>
+          <dd dir="auto">{target(step.otherwise)}</dd>
+        </>
+      ) : (
+        <>
+          <dt className="font-medium">{intl.formatMessage(bm.leadsTo)}</dt>
+          <dd dir="auto">{target(step.next)}</dd>
+        </>
+      )}
+    </dl>
   )
 }
 

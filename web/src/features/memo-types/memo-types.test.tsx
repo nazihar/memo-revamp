@@ -447,6 +447,7 @@ describe('memo types (Phase 3 E01 T6; redesign E07 T5)', () => {
             { number: 'CR/0002', sequence: 2, memoId: 'm2', status: 'WITHDRAWN', void: true },
           ],
           missing: [],
+          missingFormatted: [],
           missingCount: 0,
         }),
       ),

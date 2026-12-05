@@ -1,10 +1,14 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
+import type { FieldProblem } from '@/api/generated/types.gen'
 import { installReactFlowStubs } from '@/test/react-flow'
 import { expectNoA11yViolations, renderWithProviders } from '@/test/render'
 import { DefinitionDiagram } from './DefinitionDiagram'
 import type { DefinitionBody } from './definition'
+import type { Command } from './edit'
+import { StepAside } from './StepAside'
 import { StepsView } from './StepsView'
 
 const body: DefinitionBody = {
@@ -44,6 +48,43 @@ const body: DefinitionBody = {
 const labels = { p1: 'Head of Credit', u1: 'Dina Director', u2: 'Farid Finance' }
 const problems = [{ field: '/steps/3/next', code: 'UNKNOWN_STEP', message: 'No step "nowhere".' }]
 
+/** The diagram and the side panel as the builder page puts them together (redesign E07 T7). */
+function DiagramWithPanel({
+  problems: shown,
+  onCommand,
+}: {
+  problems: FieldProblem[]
+  onCommand: (command: Command) => void
+}) {
+  const [selected, setSelected] = useState<string>()
+  const [removing, setRemoving] = useState(0)
+  return (
+    <>
+      <DefinitionDiagram
+        body={body}
+        labels={labels}
+        problems={shown}
+        selected={selected}
+        onSelect={setSelected}
+        onRemove={() => {
+          setRemoving((n) => n + 1)
+        }}
+      />
+      <section aria-label={selected ? (body.steps.find((s) => s.id === selected)?.name ?? '') : 'Selected step'}>
+        <StepAside
+          body={body}
+          step={selected}
+          problems={shown}
+          labels={labels}
+          onLabel={vi.fn()}
+          onCommand={onCommand}
+          removing={removing}
+        />
+      </section>
+    </>
+  )
+}
+
 describe('the builder views (read-only)', () => {
   beforeAll(installReactFlowStubs)
 
@@ -72,6 +113,28 @@ describe('the builder views (read-only)', () => {
     await expectNoA11yViolations(container)
   })
 
+  it('the Steps view marks the steps added or changed since the version compared with (E07 T7)', () => {
+    renderWithProviders(
+      <StepsView
+        body={body}
+        labels={labels}
+        problems={[]}
+        changes={
+          new Map([
+            ['review', 'changed'],
+            ['tell', 'added'],
+          ] as const)
+        }
+      />,
+    )
+    const items = within(screen.getByRole('list', { name: 'Steps, in the order they are written' })).getAllByRole(
+      'listitem',
+    )
+    expect(within(items[0]!).getByText('Changed')).toBeInTheDocument()
+    expect(within(items[4]!).getByText('Added')).toBeInTheDocument()
+    expect(within(items[1]!).queryByText(/^(Added|Changed)$/)).toBeNull()
+  })
+
   it('the diagram names every step for a screen reader, with Start and End', async () => {
     const { container } = renderWithProviders(<DefinitionDiagram body={body} labels={labels} problems={problems} />)
     const diagram = screen.getByRole('group', { name: 'Workflow diagram' })
@@ -88,7 +151,7 @@ describe('the builder views (read-only)', () => {
 
   it('in a draft, selecting a step in the diagram opens its panel beside it', async () => {
     const onCommand = vi.fn()
-    renderWithProviders(<DefinitionDiagram body={body} labels={labels} problems={problems} onCommand={onCommand} />)
+    renderWithProviders(<DiagramWithPanel problems={problems} onCommand={onCommand} />)
     expect(screen.getByText('Select a step in the diagram to change it, or use the Steps view.')).toBeInTheDocument()
     fireEvent.click(await screen.findByLabelText(/^Step 4 of 5, Approval, Director./))
     const panel = screen.getByRole('region', { name: 'Director' })
@@ -103,7 +166,7 @@ describe('the builder views (read-only)', () => {
 
   it('arrow keys follow the connections, and Delete on a step of a draft asks before removing it', async () => {
     const onCommand = vi.fn()
-    renderWithProviders(<DefinitionDiagram body={body} labels={labels} problems={[]} onCommand={onCommand} />)
+    renderWithProviders(<DiagramWithPanel problems={[]} onCommand={onCommand} />)
     const review = await screen.findByLabelText(/^Step 1 of 5, Review, Credit review\./)
     review.focus()
     fireEvent.keyDown(review, { key: 'ArrowDown' })

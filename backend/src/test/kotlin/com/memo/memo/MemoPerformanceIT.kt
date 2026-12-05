@@ -31,6 +31,8 @@ import com.memo.testsupport.aTestTenant
 import com.memo.testsupport.anActiveUser
 import com.memo.workflow.DueFilter
 import com.memo.workflow.TaskSort
+import com.memo.workflow.WorkflowQueries
+import com.memo.workflow.internal.AdminSubjects
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -75,6 +77,10 @@ class MemoPerformanceIT : IntegrationTest() {
     @Autowired lateinit var inboxQueries: InboxQueries
 
     @Autowired lateinit var recorder: SqlRecorder
+
+    @Autowired lateinit var workflowQueries: WorkflowQueries
+
+    @Autowired lateinit var adminSubjects: AdminSubjects
 
     private lateinit var tenant: TestTenant
     private lateinit var reader: UUID
@@ -197,6 +203,48 @@ class MemoPerformanceIT : IntegrationTest() {
         val p95 = p95 { asReader { inbox.tasks(null, PAGE) } }
         println("MemoPerformanceIT inbox first page p95: $p95 ms")
         assertThat(p95).isLessThan(INBOX_BUDGET_MS * 2)
+    }
+
+    /**
+     * Redesign E07 X1, X2: Open tasks' first page as the administrators' list reads it (the page, its subjects with the
+     * type's name, and the totals), newest first and blocked first, at 10,000 open tasks of which 500 are blocked. The
+     * blocked tasks are restored afterwards, so the other cases keep their volume.
+     */
+    @Test
+    fun `Open tasks' first page with its totals answers within budget, newest first and blocked first`() {
+        val blocked =
+            "update workflow_task set blocked_reason = 'INACTIVE' where id in " +
+                "(select md5('k' || i)::uuid from generate_series($MINE + 1, $MEMOS) i where i % $BLOCKED_EVERY = 0)"
+        transactions.inTenant(tenant.id) {
+            tenantDsl.current().execute(blocked)
+            tenantDsl.current().execute("analyze workflow_task")
+        }
+        try {
+            fun page(blockedFirst: Boolean) =
+                workflowQueries.openTasks(false, null, null, PAGE, blockedFirst = blockedFirst).also { tasks ->
+                    adminSubjects.of(tasks.items.map { it.subject })
+                    workflowQueries.openTaskTotals(null, Instant.now())
+                }
+            val counts = "select count(*), count(*) filter (where blocked_reason is not null) from workflow_task where state = 'OPEN'"
+            val row = asReader { tenantDsl.current().fetchSingle(counts) }
+            val totals = asReader { workflowQueries.openTaskTotals(null, Instant.now()) }
+            assertThat(totals.total to totals.blocked).isEqualTo(row.get(0, Int::class.java) to row.get(1, Int::class.java))
+            assertThat(totals.blocked).isGreaterThanOrEqualTo(BLOCKED)
+            val first = asReader { page(blockedFirst = true) }
+            assertThat(first.items.map { it.blocked }).doesNotContainNull()
+            val subjects = asReader { adminSubjects.of(first.items.map { it.subject }) }
+            assertThat(subjects.values.map { it.typeName }).containsOnly("General memo")
+            printPlans(reader) { page(blockedFirst = true) }
+
+            for (blockedFirst in listOf(false, true)) {
+                val p95 = p95 { asReader { page(blockedFirst) } }
+                println("MemoPerformanceIT open tasks first page with totals, blocked first $blockedFirst, p95: $p95 ms")
+                assertThat(p95).describedAs("blocked first $blockedFirst").isLessThan(OPEN_TASKS_BUDGET_MS * 2)
+            }
+        } finally {
+            val unblock = "update workflow_task set blocked_reason = null where blocked_reason = 'INACTIVE'"
+            transactions.inTenant(tenant.id) { tenantDsl.current().execute(unblock) }
+        }
     }
 
     @Test
@@ -676,5 +724,8 @@ class MemoPerformanceIT : IntegrationTest() {
         const val MEGHNA_EVERY = 50
         const val QUERY_BUDGET_MS = 150L
         const val UNREAD_EVERY = 3
+        const val BLOCKED = 500
+        const val BLOCKED_EVERY = 19
+        const val OPEN_TASKS_BUDGET_MS = 150L
     }
 }

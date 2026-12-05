@@ -127,10 +127,31 @@ data class RouteGroup(
     val members: List<RouteEntry>,
 )
 
-/** One approval group as the DoA would apply it: [needed] approvals from [people] (design E04 §4.3). */
+/** What a DoA group's member is (design E04 §3): a position's holder, or a role's holders in a unit. */
+enum class DoaMemberKind { POSITION, ROLE }
+
+/**
+ * A member of a DoA group as the rule names it (design E05 §13, X6): the position or role ([id]) with its [title], the
+ * one person it resolves to today ([holder]; null when vacant, or when a role has several holders or none), the people
+ * it resolves to without the initiator, and whether the initiator's route reaches it ([onRoute]; false without a route).
+ */
+data class DoaPreviewMember(
+    val kind: DoaMemberKind,
+    val id: UUID,
+    val title: String,
+    val holder: UUID?,
+    val people: List<UUID>,
+    val onRoute: Boolean = false,
+)
+
+/**
+ * One approval group as the DoA would apply it: [needed] approvals from [people] (design E04 §4.3), and the [members]
+ * the rule names, in its order.
+ */
 data class DoaPreviewGroup(
     val needed: Int,
     val people: List<UUID>,
+    val members: List<DoaPreviewMember> = emptyList(),
 )
 
 /**

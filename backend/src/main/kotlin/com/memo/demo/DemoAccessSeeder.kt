@@ -110,7 +110,12 @@ class DemoAccessSeeder(
         }
         asUser(author) {
             val first = access.note(memo, listOf(NotePiece.Text("The valuation is on page 3 of the document.")))
-            access.note(memo, listOf(NotePiece.Text("The valuation is on page 4 of the document, not page 3.")), corrects = first)
+            access.note(
+                memo,
+                listOf(NotePiece.Text("The valuation is on page 4 of the document, not page 3.")),
+                corrects = first,
+                reason = "Wrong page",
+            )
             access.share(
                 memo,
                 ids.getValue(BRANCH_ADMIN),

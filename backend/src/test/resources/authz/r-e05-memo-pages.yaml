@@ -3,3 +3,22 @@
 epic: R-E05
 endpoints:
   - { endpoint: "POST /api/v1/memos/{id}/visits", rule: signedIn, body: { visitId: "{random}" } }
+  # T5 (X5): a create that follows up a memo. The random type and target are refused (422) for everyone allowed through;
+  # the follow-up's own matrix (each target state, an unreadable target, a second tenant) is MemoFollowUpIT.
+  - endpoint: POST /api/v1/memos
+    rule: signedIn
+    body: { subject: "Matrix memo", typeId: "{random}", followsUpId: "{random}" }
+    headers: { Idempotency-Key: "{random}" }
+  # T6 (X6): the members are new fields; who may call is unchanged (the initiator previews, unknown memos are 404; DoA
+  # managers and approvers simulate). MemoDoaPreviewIT and DoaSimulationIT hold the per-participant rows.
+  - { endpoint: "POST /api/v1/memos/{id}/doa-preview", rule: signedIn }
+  - endpoint: "POST /api/v1/admin/workflow/doa/simulate"
+    rule: tenantAdmin
+    body: { subjectType: "memo", initiatorId: "{random}" }
+  # A correction's reason (after T16): the note sheet follows the memo, so unknown memos are 404 for every signed-in user.
+  - endpoint: "POST /api/v1/memos/{id}/notes"
+    rule: signedIn
+    body:
+      body: { type: "doc", content: [ { type: "paragraph", content: [ { type: "text", text: "Matrix" } ] } ] }
+      correctsId: "{random}"
+      reason: "Matrix"

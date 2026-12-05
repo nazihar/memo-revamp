@@ -610,19 +610,26 @@ class MemoListsController(
 ) {
     @GetMapping
     @SignedIn
-    @Operation(operationId = "listMyMemos", summary = "My drafts, sent or closed memos")
+    @Operation(
+        operationId = "listMyMemos",
+        summary = "My drafts, sent or closed memos; the sent ones only in review or only returned with status",
+    )
     fun box(
         @RequestParam box: String,
         @RequestParam(required = false) cursor: String?,
         @RequestParam(defaultValue = "25") limit: Int,
+        @RequestParam(required = false) status: SentStatus?,
     ): ResponseEntity<BoxPage> {
         val which =
             MemoBox.entries.firstOrNull { it.name.equals(box, ignoreCase = true) }
                 ?: throw IllegalArgumentException("box is drafts, sent or closed")
+        if (status != null && which != MemoBox.SENT) {
+            throw MemoRejectedException(listOf(FieldProblem("status", "NOT_ALLOWED", "Only the sent box filters by status.")))
+        }
         return ResponseEntity
             .ok()
             .cacheControl(CacheControl.noStore())
-            .body(transactions.readInTenant(TenantContext.current()) { inbox.box(which, cursor, limit) })
+            .body(transactions.readInTenant(TenantContext.current()) { inbox.box(which, cursor, limit, status) })
     }
 
     @GetMapping("/{id}/history")

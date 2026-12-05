@@ -189,7 +189,7 @@ export const drmv = defineMessages<{
     id: 'memoPage.draft.ready.details.todo',
     defaultMessage: '{fields} {count, plural, one {is} other {are}} still empty',
   },
-  documentDone: { id: 'memoPage.draft.ready.document.done', defaultMessage: 'Version {number} · Word' },
+  documentDone: { id: 'memoPage.draft.ready.document.done', defaultMessage: 'Word document, version {number}' },
   approversDone: {
     id: 'memoPage.draft.ready.approvers.done',
     defaultMessage:

@@ -142,6 +142,26 @@ class WorkingDays(
 
     /** [instant]'s day on the tenant's calendar. */
     fun dayOf(instant: Instant): LocalDate = instant.atZone(org.zone()).toLocalDate()
+
+    /**
+     * When the working week of [now] ends (redesign E04 design §9.3, Home's "due this week"): midnight after its last day
+     * ([WorkingDayRules.weekEnd] over the weekly hours), in the tenant's zone. On a day of the weekend it is the coming
+     * week's end.
+     */
+    fun weekEndsAt(now: Instant): Instant {
+        val zone = org.zone()
+        val working =
+            calendars
+                .week()
+                .week
+                .filterValues { it.isNotEmpty() }
+                .keys
+        return WorkingDayRules
+            .weekEnd(now.atZone(zone).toLocalDate(), working)
+            .plusDays(1)
+            .atStartOfDay(zone)
+            .toInstant()
+    }
 }
 
 /**

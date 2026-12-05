@@ -91,6 +91,8 @@ function noteOf(intl: IntlShape, item: InboxItem, me: string | undefined): strin
  * and Due, all three kept in the address. Memo, Your action, Type, From, Received, Due and ⋯ (Claim, Release, Watch or
  * Stop watching); Claim, Release and Watch in bulk; the server's total in the footer while rows are selected. Every
  * subject link carries the list's view (`queueState`), so the memo page knows the queue it was opened from (design §6).
+ * A memo changed since the person last read it has the unread dot, a semibold subject and "Unread: " (design §8); the
+ * memo page's visit refetches the list, so the marker is gone when they come back.
  */
 export function MyTasksTab({ search, hash, go }: TabProps) {
   const intl = useIntl()
@@ -161,6 +163,7 @@ export function MyTasksTab({ search, hash, go }: TabProps) {
           <SubjectCell
             memoId={item.memo.id}
             subject={item.memo.subject}
+            unread={item.unread}
             detail={
               item.round > 1 ? intl.formatMessage(kmv.referenceRound, { reference, round: item.round }) : reference
             }

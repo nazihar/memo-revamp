@@ -10,6 +10,9 @@ test.describe('as a tenant admin', () => {
   test('the overview leads to each administration area', async ({ app, page }) => {
     await app.visit('/admin')
     await expect(page.getByRole('heading', { level: 1, name: 'Administration' })).toBeVisible()
+    // Redesign E07 T3: what waits for the admin (or a line saying nothing does), then the sections with their entries.
+    await expect(page.getByRole('region', { name: 'Waiting for you' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 2, name: 'People and access' })).toBeVisible()
 
     for (const [path, heading] of [
       ['/admin/security', 'Security'],

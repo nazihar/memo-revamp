@@ -294,6 +294,21 @@
 }
 
 /*
+ * The committee room's reading size (redesign E09 T1, Rules §11 "one column in larger type"): 17 px text on 26 px lines
+ * from 640 px, 16 on 24 on phones, for the meeting page's column, the attendance and decisions panels and the minutes.
+ * A `leading-*` class still sets the line height, as with Tailwind's own sizes. Buttons there stay `size="room"` (44 px).
+ * `cn()` knows it as a font size (lib/utils.ts), so a text colour beside it does not drop it.
+ */
+@utility text-room {
+  font-size: 1rem;
+  line-height: var(--tw-leading, 1.5rem);
+  @media (width >= 40rem) {
+    font-size: 1.0625rem;
+    line-height: var(--tw-leading, 1.625rem);
+  }
+}
+
+/*
  * Read-only mode (redesign E07 T1, Rules §9): controls stay where they are, greyed: a subtle background, quieter text
  * and the not-allowed cursor. The text keeps 4.5:1 (--text-3 on --muted: 7:1 light, 6.8:1 dark), because a read-only
  * value is still read. Base UI's controls take `disabled` from `useEditable()` and grey themselves.
@@ -308,10 +323,11 @@
 }
 
 /*
- * A version's action bar sticks to the bottom of the window (E07 T1): what the browser scrolls to stops above it, never
- * under it (WCAG 2.4.11 Focus Not Obscured).
+ * A version's action bar (E07 T1) and a settings page's Save bar (E07 T10) stick to the bottom of the window: what the
+ * browser scrolls to stops above them, never under them (WCAG 2.4.11 Focus Not Obscured).
  */
-html:has([data-slot='version-action-bar']) {
+html:has([data-slot='version-action-bar']),
+html:has([data-slot='save-bar']) {
   scroll-padding-bottom: 6rem;
 }
 

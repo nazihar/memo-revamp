@@ -841,6 +841,8 @@ describe('The officers’ buttons on the action page (flow AN)', () => {
     renderRoute('/actions/a9')
     await user.click(await screen.findByRole('button', { name: 'Record an update for the owner' }, { timeout: 8000 }))
     const dialog = await screen.findByRole('dialog', { name: 'Record an update for Head of Treasury (A. Karim)' })
+    // What the owner said, how and how it is going: a side sheet, as the owner's own update (E09 decision 4).
+    expect(dialog).toHaveAttribute('data-side', 'right')
     await user.type(within(dialog).getByRole('textbox', { name: 'What has happened?' }), 'Draft with Treasury Ops.')
     await user.click(within(dialog).getByRole('button', { name: 'Record the update' }))
     expect(await within(dialog).findByText('Say how you heard from the owner.')).toBeInTheDocument()

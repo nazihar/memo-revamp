@@ -64,6 +64,13 @@ export interface VersionedEditorProps {
   canApprove: boolean
   /** The signed-in person's id: their own submission is someone else's to review (four eyes). */
   me?: string | undefined
+  /**
+   * In place of the version picker: the version's heading, for a page that lists its versions in a table on desktop
+   * (the delegation of authority); on phones it passes nothing and keeps the picker.
+   */
+  heading?: ReactNode
+  /** After the state in its badge ("Published · in force"). */
+  stateSuffix?: string
   /** Why nothing here can change whatever the state (a built-in workflow); replaces the state's note. */
   locked?: ReactNode
   /** More lines under the version's own: the date it takes effect, the committees that use it, the memos on it. */
@@ -112,6 +119,8 @@ export function VersionedEditor({
   canManage,
   canApprove,
   me,
+  heading,
+  stateSuffix,
   locked,
   notes,
   dirty,
@@ -336,9 +345,9 @@ export function VersionedEditor({
       className={cn('flex flex-col gap-4', className)}
     >
       <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
-        <VersionPicker versions={versions} selected={version.number} onSelect={onSelect} />
+        {heading ?? <VersionPicker versions={versions} selected={version.number} onSelect={onSelect} />}
         <div className="flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1">
-          <VersionStateBadge state={state} />
+          <VersionStateBadge state={state} {...(stateSuffix ? { suffix: stateSuffix } : {})} />
           {ownLine ? <span className="text-sm text-muted-foreground">{ownLine}</span> : null}
         </div>
       </div>

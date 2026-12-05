@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test'
 import { memoTypeVersion } from '../memo-type'
 import { expect, test } from '../fixtures'
 
@@ -46,6 +47,77 @@ for (const [width, height] of [
   })
 }
 
+// E07 T10: Settings and the Save bar.
+for (const [width, height] of [
+  [1280, 900],
+  [390, 844],
+] as const) {
+  test.describe(`settings at ${String(width)} px`, () => {
+    test.use({ role: 'tenantAdmin', viewport: { width, height } })
+
+    test('security: the cards, what people will notice, and the Save bar while there are changes', async ({
+      app,
+      page,
+    }) => {
+      await app.visit('/admin/security')
+      await expect(page.getByRole('heading', { level: 1, name: 'Security' })).toBeVisible()
+      await expect(page.getByRole('complementary', { name: 'What people will notice' })).toBeVisible()
+      const bar = page.getByRole('region', { name: 'Save the security settings' })
+      await expect(bar).toBeHidden()
+      const lock = page.getByLabel('Lock lasts (minutes)')
+      const before = await lock.inputValue()
+      await lock.fill(before === '45' ? '46' : '45')
+      await expect(bar).toContainText('Unsaved changes.')
+      await app.checkA11y()
+      await bar.getByRole('button', { name: 'Discard changes' }).click()
+      await expect(bar).toBeHidden()
+      await expect(lock).toHaveValue(before)
+    })
+
+    test('email: the server, the Change dialog and the log’s tabs', async ({ app, page }) => {
+      await app.visit('/admin/email')
+      await expect(page.getByRole('heading', { level: 1, name: 'Email delivery' })).toBeVisible()
+      await expect(page.getByRole('tab', { name: /^Failed/ })).toBeVisible()
+      await expect(page.getByText(/^A failed email is tried again, up to 8 attempts/)).toBeVisible()
+      await page.getByRole('button', { name: /^(Change|Use your own mail server)$/ }).click()
+      const dialog = page.getByRole('dialog', { name: /mail server$/ })
+      await expect(dialog.getByLabel('Mail server')).toBeVisible()
+      await app.checkA11y()
+      await dialog.getByRole('button', { name: 'Cancel' }).click()
+      await expect(dialog).toBeHidden()
+    })
+
+    test('branding: three checks per colour, the preview and the Save bar', async ({ app, page }) => {
+      await app.visit('/admin/branding')
+      await expect(page.getByRole('heading', { level: 1, name: 'Branding' })).toBeVisible()
+      await expect(page.getByText('Light theme', { exact: true })).toBeVisible()
+      await expect(page.getByText('Dark theme', { exact: true })).toBeVisible()
+      const light = page.getByLabel('Colour, light theme')
+      const before = await light.inputValue()
+      await light.fill(before === '#1f4e8c' ? '#1f4e8d' : '#1f4e8c')
+      await expect(page.getByText('Links on the page')).toBeVisible()
+      const bar = page.getByRole('region', { name: 'Save the branding' })
+      await expect(bar).toContainText('Unsaved changes.')
+      await app.checkA11y()
+      await bar.getByRole('button', { name: 'Discard changes' }).click()
+      await expect(bar).toBeHidden()
+    })
+
+    test('language and terms: the defaults, the time zones and the terms by language', async ({ app, page }) => {
+      await app.visit('/admin/language')
+      await expect(page.getByRole('heading', { level: 1, name: 'Language and terms' })).toBeVisible()
+      await page.getByRole('combobox', { name: 'Time zone' }).click()
+      await expect(page.getByRole('combobox', { name: 'Search time zones' })).toBeFocused()
+      await expect(page.getByRole('option', { name: /^Asia\/Dhaka \(GMT\+6\)$/ })).toBeVisible()
+      await app.checkA11y()
+      await page.keyboard.press('Escape')
+      await page.getByRole('tab', { name: 'العربية (Arabic)' }).click()
+      await expect(page.getByRole('columnheader', { name: 'Grammatical gender' })).toBeVisible()
+      await app.checkA11y()
+    })
+  })
+}
+
 // E07 T5: Memo types and the memo type editor.
 for (const [width, height] of [
   [1280, 800],
@@ -83,6 +155,101 @@ for (const [width, height] of [
         await page.getByRole('tab', { name: tab }).click()
         await app.checkA11y()
       }
+    })
+  })
+}
+
+// E07 T4: People and access.
+const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })
+
+async function openDemoUser(page: Page) {
+  await page.getByRole('link', { name: 'Demo User', exact: true }).click()
+  await expect(heading(page, 'Demo User')).toBeVisible()
+}
+
+for (const width of [1280, 390]) {
+  test.describe(`people and access at ${String(width)} px`, () => {
+    test.use({ role: 'tenantAdmin', viewport: { width, height: 800 } })
+
+    test('Users and a user’s page', async ({ app, page }) => {
+      await app.visit('/admin/users')
+      await expect(heading(page, 'Users')).toBeVisible()
+      await expect(page.getByRole('tablist', { name: 'Show users' })).toBeVisible()
+      await expect(page.getByRole('searchbox', { name: 'Search by name or email' })).toBeVisible()
+      await openDemoUser(page)
+      await expect(page.getByRole('button', { name: 'Give a role' })).toBeVisible()
+      await app.checkA11y()
+    })
+
+    test('Roles, a built-in role read-only', async ({ app, page }) => {
+      await app.visit('/admin/roles')
+      await expect(heading(page, 'Roles')).toBeVisible()
+      await page.getByRole('button', { name: 'Actions for Organisation administrator' }).click()
+      // A menu on wide screens, a sheet of buttons on phones.
+      const view = page.getByRole(width > 860 ? 'menuitem' : 'button', { name: 'View permissions' })
+      await view.click()
+      const dialog = page.getByRole('dialog', { name: 'Organisation administrator' })
+      await expect(dialog.getByText('Built-in roles cannot change. Copy it to make your own.')).toBeVisible()
+      await expect(dialog.getByRole('button', { name: 'Copy to a new role' })).toBeVisible()
+      await app.checkA11y()
+      await dialog.getByRole('button', { name: 'Close' }).first().click()
+      await expect(dialog).toHaveCount(0)
+    })
+
+    test('Classification', async ({ app, page }) => {
+      await app.visit('/admin/classifications')
+      await expect(heading(page, 'Classification')).toBeVisible()
+      await expect(page.getByText('Strictly Confidential').first()).toBeVisible()
+      if (width > 860) {
+        // D3: the first level cannot be made less sensitive; each button shows its own arrow.
+        const up = page.getByRole('button', { name: /^Make .+ less sensitive$/ }).first()
+        await expect(up).toBeDisabled()
+      }
+    })
+  })
+}
+
+// E07 T3: the Overview and Open tasks; E07 T8: the delegation of authority.
+for (const [width, height] of [
+  [1280, 900],
+  [390, 844],
+] as const) {
+  test.describe(`overview, open tasks and authority at ${String(width)} px`, () => {
+    test.use({ role: 'tenantAdmin', viewport: { width, height } })
+
+    test('the overview and open tasks', async ({ app, page }) => {
+      await app.visit('/admin')
+      await expect(page.getByRole('heading', { level: 1, name: 'Administration' })).toBeVisible()
+      // What waits for the admin, or a line saying nothing does; then the sections with their entries.
+      await expect(page.getByRole('region', { name: 'Waiting for you' })).toBeVisible()
+      // The entry in the page, not the sidebar's link of the same name.
+      const entry = page.getByRole('main').getByRole('link', { name: /^Open tasks/ })
+      await expect(entry).toBeVisible()
+      await app.checkA11y()
+
+      await entry.click()
+      await expect(page.getByRole('heading', { level: 1, name: 'Open tasks' })).toBeVisible()
+      await expect(page.getByRole('tab', { name: /^All open tasks/ })).toHaveAttribute('aria-selected', 'true')
+      // Phones list the tasks as cards, not a table (Rules §6).
+      const tasks = page.getByRole(width < 640 ? 'list' : 'table', { name: 'Open workflow tasks' })
+      await expect(tasks.or(page.getByText('No task is open.'))).toBeVisible()
+      await app.checkA11y()
+    })
+
+    test('the delegation of authority', async ({ app, page }) => {
+      await app.visit('/admin/workflow/doa')
+      await expect(page.getByRole('heading', { level: 1, name: 'Delegation of authority' })).toBeVisible()
+      if (width < 640) {
+        // Phones: the kit's version picker in place of the versions table.
+        await expect(page.getByRole('combobox', { name: 'Version', exact: true })).toHaveText(/Version \d+ · /)
+        await expect(page.getByRole('table', { name: 'Versions, newest first' })).toHaveCount(0)
+      } else {
+        await expect(page.getByRole('table', { name: 'Versions, newest first' })).toBeVisible()
+        await expect(page.getByRole('heading', { level: 2, name: /^Version \d+$/ })).toBeVisible()
+      }
+      await expect(page.getByRole('heading', { level: 2, name: 'Rules' })).toBeVisible()
+      await expect(page.getByRole('region', { name: 'Who approves this?' })).toBeVisible()
+      await app.checkA11y()
     })
   })
 }

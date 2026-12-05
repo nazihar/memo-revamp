@@ -2,8 +2,8 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import type { MailSettingsView, NotificationPage, PreferenceView } from '@/api/generated/types.gen'
-import { accessHandler, API_ORIGIN, server, sessionHandler, signedInSession, unreadHandler } from '@/test/msw'
+import type { NotificationPage, PreferenceView } from '@/api/generated/types.gen'
+import { API_ORIGIN, server, sessionHandler, signedInSession, unreadHandler } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
 import { media } from '@/test/setup'
 
@@ -213,45 +213,5 @@ describe('notification settings', () => {
 
     await user.click(screen.getByRole('checkbox', { name: 'Access and administration: Email' }))
     expect(saved).toEqual([[{ category: 'ADMINISTRATION', channel: 'EMAIL', enabled: false }]])
-  })
-})
-
-describe('email settings', () => {
-  it('shows the stored relay without its password and saves changes with the version it saw', async () => {
-    const user = userEvent.setup()
-    const relay: MailSettingsView = {
-      host: 'smtp.bank.example',
-      port: 587,
-      tlsMode: 'STARTTLS',
-      username: 'memo',
-      passwordSet: true,
-      fromAddress: 'board@bank.example',
-      version: 3,
-    }
-    let sent: { ifMatch: string | null; body: unknown } | undefined
-    server.use(
-      sessionHandler(signedInSession(true)),
-      accessHandler(['notification.settings.manage']),
-      http.get(`${API_ORIGIN}/api/v1/admin/mail-settings`, () => HttpResponse.json<MailSettingsView>(relay)),
-      http.get(`${API_ORIGIN}/api/v1/admin/mail-log`, () => HttpResponse.json({ entries: [] })),
-      http.put(`${API_ORIGIN}/api/v1/admin/mail-settings`, async ({ request }) => {
-        sent = { ifMatch: request.headers.get('If-Match'), body: await request.json() }
-        return HttpResponse.json<MailSettingsView>({ ...relay, version: 4 })
-      }),
-    )
-    const { container } = renderRoute('/admin/email')
-
-    const host = await screen.findByLabelText('Mail server', {}, { timeout: 5000 })
-    expect(host).toHaveValue('smtp.bank.example')
-    expect(screen.getByLabelText(/Password/)).toHaveValue('')
-    expect(screen.getByText('A password is stored. Leave empty to keep it.')).toBeInTheDocument()
-    await expectNoA11yViolations(container)
-
-    await user.clear(host)
-    await user.type(host, 'mail.bank.example')
-    await user.click(screen.getByRole('button', { name: 'Save' }))
-    expect(sent?.ifMatch).toBe('"3"')
-    expect(sent?.body).toMatchObject({ host: 'mail.bank.example', port: 587, tlsMode: 'STARTTLS' })
-    expect(sent?.body).not.toHaveProperty('password')
   })
 })

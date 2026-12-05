@@ -239,7 +239,7 @@ function SidebarMenuBadge({ className, ...props }: ComponentProps<'span'>) {
       data-slot="sidebar-menu-badge"
       aria-hidden="true"
       className={cn(
-        'shrink-0 text-xs font-medium text-muted-foreground tabular-nums group-data-[collapsible=icon]/sidebar:hidden',
+        'shrink-0 text-xs font-medium text-sidebar-foreground tabular-nums group-data-[collapsible=icon]/sidebar:hidden',
         className,
       )}
       {...props}

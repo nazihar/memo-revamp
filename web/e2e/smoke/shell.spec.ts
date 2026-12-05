@@ -402,9 +402,9 @@ test.describe('the frame by keyboard', () => {
       const w = words[locale]
       await lookOf(page, 'light', locale)
       await app.visit('/')
-      const entries = (await page.getByRole('navigation', { name: w.nav }).getByRole('link').allInnerTexts()).map((e) =>
-        e.trim(),
-      )
+      // Spaces left out: the Inbox entry's text has its hidden words and count on lines of their own (E04 T11).
+      const bare = (text: string) => text.replace(/\s+/g, '')
+      const entries = (await page.getByRole('navigation', { name: w.nav }).getByRole('link').allInnerTexts()).map(bare)
       expect(entries.length).toBeGreaterThan(2)
 
       const stops: NonNullable<Awaited<ReturnType<typeof focused>>>[] = []
@@ -416,7 +416,7 @@ test.describe('the frame by keyboard', () => {
       }
       // The skip link first, then every sidebar entry in order, then the top bar: toggle, search, bell, account.
       expect(stops[0]?.skip).toBe(true)
-      expect(stops.filter((s) => s.where === 'nav').map((s) => s.name)).toEqual(entries)
+      expect(stops.filter((s) => s.where === 'nav').map((s) => bare(s.name))).toEqual(entries)
       const bar = stops.filter((s) => s.where === 'header').map((s) => s.name)
       expect(bar[0]).toBe(w.toggle)
       // Each named as it reads (the search button also shows its shortcut; the bell and account add a count, a name).

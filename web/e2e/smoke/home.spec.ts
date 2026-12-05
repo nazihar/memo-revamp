@@ -170,8 +170,13 @@ test.describe('Home’s counts and the Inbox badge', () => {
       await expect(nav).toHaveAttribute('data-collapsible', 'icon')
       await expect(inbox).toHaveAccessibleName(inboxName(waiting))
       await expect(inbox.locator('[data-slot="sidebar-menu-dot"]')).toBeVisible({ visible: waiting > 0 })
-      await inbox.hover()
-      await expect(page.locator('[data-slot="tooltip-content"]')).toHaveText(inboxName(waiting))
+      // The collapsed sidebar's tooltips are a chunk of their own: point again until it has loaded.
+      const tip = page.locator('[data-slot="tooltip-content"]')
+      await expect(async () => {
+        await nav.getByRole('link', { name: 'Home' }).hover()
+        await inbox.hover()
+        await expect(tip).toHaveText(inboxName(waiting), { timeout: 2000 })
+      }).toPass()
       await app.checkA11y()
       await page.getByRole('button', { name: 'Toggle navigation' }).click()
       await expect(nav).not.toHaveAttribute('data-collapsible', 'icon')

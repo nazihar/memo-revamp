@@ -69,11 +69,20 @@ test.describe('as a user', () => {
 test.describe('as a tenant admin', () => {
   test.use({ role: 'tenantAdmin' })
 
-  test('the email page shows the relay form and the delivery log', async ({ app, page }) => {
+  test('the email page shows the mail server, its Change dialog and the delivery log', async ({ app, page }) => {
     await app.visit('/admin/email')
     await expect(page.getByRole('heading', { level: 1, name: 'Email delivery' })).toBeVisible()
-    await expect(page.getByLabel('Mail server')).toBeVisible()
-    await expect(page.getByRole('table', { name: 'Delivery of recent emails, newest first' })).toBeVisible()
+    // The log's tabs (redesign E07 T10); the demo tenant may have sent nothing yet.
+    await expect(page.getByRole('tab', { name: /^Failed/ })).toBeVisible()
+    await expect(
+      page.getByRole('table', { name: 'Delivery of recent emails, newest first' }).or(page.getByText('No emails yet.')),
+    ).toBeVisible()
+    // The server's settings are in a dialog: Change for an own server, Use your own mail server otherwise.
+    await page.getByRole('button', { name: /^(Change|Use your own mail server)$/ }).click()
+    const dialog = page.getByRole('dialog', { name: /mail server$/ })
+    await expect(dialog.getByLabel('Mail server')).toBeVisible()
     await app.checkA11y()
+    await dialog.getByRole('button', { name: 'Cancel' }).click()
+    await expect(dialog).toBeHidden()
   })
 })

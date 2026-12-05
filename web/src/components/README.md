@@ -241,7 +241,15 @@ every admin page.
   nothing can change and what to do instead.
 - **Changes** (`ChangesTable`): What, Change (Added, Removed, Changed), Before (version N) and After; cards on phones.
   The page works out the changes; with no version to compare against it says the first version is all new.
-- **Tests:** `admin/admin-kit.test.tsx`; `e2e/smoke/shell.spec.ts` (section links) and `patterns.spec.ts` (the kit).
+- **Save bar** (`SaveBarForm`, E07 T10): a settings page's `<form>` that saves as a whole. Give it the `useAppForm`
+  form, `label` (the bar's name), `onSave(values)` (throw the API's problem), `onSaved` and `onReload` (refetch), and
+  `stepUp` for sensitive settings. The bar sticks to the bottom while the form has changes: "Unsaved changes." with
+  the page's `note` or its `warning` (what saving does to people), Discard changes and Save. Field errors go under
+  their fields, other refusals in "Not done" in the bar, a 412 says the settings changed and offers Reload, a cancelled
+  step-up says nothing. A page with two bars passes `guard={false}` and `onDirtyChange`, and keeps one
+  `UnsavedChangesGuard` itself (Language and terms).
+- **Tests:** `admin/admin-kit.test.tsx` and `admin/save-bar.test.tsx`; `e2e/smoke/shell.spec.ts` (section links) and
+  `patterns.spec.ts` (the kit).
 
 ## How to write a form
 

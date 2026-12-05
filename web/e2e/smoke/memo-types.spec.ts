@@ -1,7 +1,6 @@
-import { confirmIfAsked, demoSecret } from '../auth'
 import { docx } from '../docx'
 import { expect, test } from '../fixtures'
-import { chooseMemoType } from '../memo-type'
+import { chooseMemoType, memoTypeVersion, publishMemoType } from '../memo-type'
 import { pageAs } from '../roles'
 import { addApprover } from '../draft'
 
@@ -34,7 +33,7 @@ test.describe('as a tenant admin', () => {
     await create.getByLabel('Name', { exact: true }).fill(typeName)
     await create.getByLabel('Code', { exact: true }).fill(`T${stamp.slice(-8)}`)
     await create.getByRole('button', { name: 'Create draft' }).click()
-    await expect(page.getByRole('heading', { level: 2, name: /Version 1 · Draft/ })).toBeVisible()
+    await expect(memoTypeVersion(page)).toHaveText(/Version 1 · Draft/)
     const typeUrl = page.url()
 
     // A required amount, used in workflow rules; the preview shows it as authors will.
@@ -46,7 +45,10 @@ test.describe('as a tenant admin', () => {
     await page.getByRole('option', { name: 'Amount', exact: true }).click()
     await field.getByRole('checkbox', { name: 'Required' }).check()
     await field.getByRole('button', { name: 'Keep field' }).click()
-    await expect(page.getByRole('textbox', { name: /Facility amount/ })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Fields' }).getByText('Added in this version')).toBeVisible()
+    await expect(
+      page.getByRole('region', { name: 'Preview' }).getByRole('textbox', { name: /Facility amount/ }),
+    ).toBeVisible()
 
     // <prefix><year>-00001 on a series of its own.
     await page.getByRole('tab', { name: 'Numbering' }).click()
@@ -58,21 +60,18 @@ test.describe('as a tenant admin', () => {
     await page.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(page.getByText('Saved.')).toBeVisible()
     await page.getByRole('button', { name: 'Submit for review' }).click()
-    await expect(page.getByRole('heading', { level: 2, name: /Version 1 · In review/ })).toBeVisible()
+    await expect(memoTypeVersion(page)).toHaveText(/Version 1 · In review/)
 
     // The second administrator sees the changes and publishes it (maker-checker, ADR-0043).
     const reviewer = await pageAs(browser, 'reviewer')
     await reviewer.goto(typeUrl)
-    // A first version has nothing to compare with; the reviewer reads the form in its preview.
+    // A first version has nothing to compare with: Changes says so, and the reviewer reads the form in its preview.
+    await expect(reviewer.getByText('The first version: everything in it is new.')).toBeVisible()
     await reviewer.getByRole('tab', { name: 'Form' }).click()
-    await expect(reviewer.getByRole('textbox', { name: /Facility amount/ })).toBeVisible()
-    await reviewer.getByRole('button', { name: 'Approve and publish' }).click()
-    await confirmIfAsked(
-      reviewer,
-      demoSecret('MEMO_DEMO_TOTP_SECRET'),
-      reviewer.getByRole('heading', { level: 2, name: /Version 1 · Published/ }),
-    )
-    await expect(reviewer.getByRole('heading', { level: 2, name: /Version 1 · Published/ })).toBeVisible()
+    await expect(
+      reviewer.getByRole('region', { name: 'Preview' }).getByRole('textbox', { name: /Facility amount/ }),
+    ).toBeVisible()
+    await publishMemoType(reviewer)
 
     // A user raises one: the type first, then its details.
     const author = await pageAs(browser, 'user')

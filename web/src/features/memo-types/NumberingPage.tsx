@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { TriangleAlert } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import {
   getNumberRegisterInfiniteOptions,
@@ -113,8 +113,10 @@ const counterKey = (c: NumberCounterView) => `${c.period}|${c.scope}`
 
 /**
  * `/admin/memo-numbering` (redesign E07 T6, design §4.4; board `MemoNumbering`; ADR-0044): the series, each with the
- * types numbering in it, whether it counts per unit and when it starts again, and its counters; beside them the
- * register of the first counter, loaded with the page, whose rows link to their memos and whose missing numbers are
+ * types numbering in it, whether it counts per unit and when it starts again, and its counters; after them the
+ * register of the first counter, loaded with the page (one column: a register table and a counters table side by side
+ * would each be narrower than a table's 40rem at 1280 px and scroll sideways; choosing a counter's Register moves focus
+ * to the register), whose rows link to their memos and whose missing numbers are
  * written as the memos show them (E07-a). A starting number for a counter not used yet (`memo.types.approve`, after a
  * step-up) asks for a unit only for a series counted per unit (X10).
  */
@@ -142,7 +144,7 @@ export function NumberingPage() {
       {series.data.length === 0 ? (
         <AdminEmpty title={intl.formatMessage(m.noSeries)} description={intl.formatMessage(m.noSeriesLead)} />
       ) : (
-        <div className="grid items-start gap-4 lg:grid-cols-2">
+        <div className="flex flex-col gap-4">
           <div className="flex min-w-0 flex-col gap-3">
             {series.data.map((s) => (
               <SeriesCard
@@ -163,7 +165,7 @@ export function NumberingPage() {
             ))}
           </div>
           {shown ? (
-            <Register key={`${shown.series}|${counterKey(shown.counter)}`} {...shown} />
+            <Register key={`${shown.series}|${counterKey(shown.counter)}`} {...shown} focus={chosen !== undefined} />
           ) : (
             <p className="text-sm text-muted-foreground">{intl.formatMessage(m.pick)}</p>
           )}
@@ -289,8 +291,13 @@ function SeriesCard({
   )
 }
 
-function Register({ series, counter }: Shown) {
+function Register({ series, counter, focus }: Shown & { focus: boolean }) {
   const intl = useIntl()
+  const heading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    // Chosen with a counter's Register button: the register it opened is where the reader goes next.
+    if (focus) heading.current?.focus()
+  }, [focus])
   const register = useShowMore(
     (limit) =>
       getNumberRegisterInfiniteOptions({
@@ -343,7 +350,7 @@ function Register({ series, counter }: Shown) {
   const missing = data ? (data.missingFormatted.length ? data.missingFormatted : data.missing.map(String)) : []
   return (
     <section aria-labelledby="register-title" className="flex min-w-0 flex-col gap-3 rounded-lg border bg-card p-4">
-      <h2 id="register-title" className="text-base font-semibold">
+      <h2 ref={heading} id="register-title" tabIndex={-1} className="text-base font-semibold outline-none">
         {counter.scopeName
           ? intl.formatMessage(mv.registerOfUnit, { series, period: counter.period, unit: counter.scopeName })
           : intl.formatMessage(mv.registerOf, { series, period: counter.period })}

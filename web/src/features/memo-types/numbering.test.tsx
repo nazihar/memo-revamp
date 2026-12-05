@@ -103,7 +103,8 @@ describe('memo numbering (redesign E07 T6)', () => {
       'tr',
     ) as HTMLElement
     await user.click(within(credit2025).getByRole('button', { name: 'Register' }))
-    expect(await screen.findByRole('heading', { name: 'Register of credit · 2025' })).toBeVisible()
+    // The register chosen is where focus goes.
+    expect(await screen.findByRole('heading', { name: 'Register of credit · 2025' })).toHaveFocus()
     expect(await screen.findByText('1 number has no memo: CR/2025/0139')).toBeInTheDocument()
   }, 20_000)
 

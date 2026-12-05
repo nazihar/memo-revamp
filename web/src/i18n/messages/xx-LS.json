@@ -6566,10 +6566,46 @@
       "value": "Too many exports this hour. Try again later.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.branding.bar": [
+    {
+      "type": 0,
+      "value": "Save the brandingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.branding.colour.format": [
+    {
+      "type": 0,
+      "value": "Write # and six digits or letters from a to f, such as #1f4e8c.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.branding.colour.hint": [
     {
       "type": 0,
       "value": "As #rrggbb. Leave empty for the default.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.branding.colour.lowDark": [
+    {
+      "type": 0,
+      "value": "Too little contrast. Choose a lighter colour.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.branding.colour.lowLight": [
+    {
+      "type": 0,
+      "value": "Too little contrast. Choose a darker colour.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.branding.colours": [
+    {
+      "type": 0,
+      "value": "ColoursSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.branding.colours.lead": [
+    {
+      "type": 0,
+      "value": "Colours must stay readable for everyone. They mark links, buttons and the logo tile.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.branding.contrast": [
@@ -6593,7 +6629,7 @@
   "admin.branding.contrast.button": [
     {
       "type": 0,
-      "value": "Text on buttonsSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Text on the colourSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.branding.contrast.low": [
@@ -6611,13 +6647,13 @@
   "admin.branding.contrast.page": [
     {
       "type": 0,
-      "value": "On the pageSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Links on the pageSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.branding.contrast.panel": [
     {
       "type": 0,
-      "value": "On panelsSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "On the sidebar and panelsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.branding.dark": [
@@ -6650,10 +6686,34 @@
       "value": "PNG, JPEG or WebP, up to 512 KB. Shown at most 160 × 40.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.branding.logo.lead": [
+    {
+      "type": 0,
+      "value": "Your logo appears on the sign-in page and in the top bar.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.branding.logo.new": [
+    {
+      "type": 0,
+      "value": "A new logo is ready. It shows here once you save.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.branding.logo.none": [
     {
       "type": 0,
       "value": "No logo yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.branding.logo.onDark": [
+    {
+      "type": 0,
+      "value": "Your logo on the dark themeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.branding.logo.onLight": [
+    {
+      "type": 0,
+      "value": "Your logo on the light themeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.branding.logo.remove": [
@@ -6662,10 +6722,58 @@
       "value": "Remove logoSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.branding.logo.upload": [
+    {
+      "type": 0,
+      "value": "Upload a logoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.branding.note": [
+    {
+      "type": 0,
+      "value": "The logo and colours apply to everyone at once.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.branding.preview": [
+    {
+      "type": 0,
+      "value": "PreviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.branding.preview.dark": [
+    {
+      "type": 0,
+      "value": "Dark themeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.branding.preview.forgot": [
+    {
+      "type": 0,
+      "value": "Forgot your password?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.branding.preview.light": [
+    {
+      "type": 0,
+      "value": "Light themeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.branding.preview.signIn": [
+    {
+      "type": 0,
+      "value": "Sign inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.branding.title": [
     {
       "type": 0,
       "value": "BrandingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.branding.warn": [
+    {
+      "type": 0,
+      "value": "A colour is too hard to read. Choose one that passes its three checks.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.card.audit": [
@@ -6746,16 +6854,70 @@
       "value": "Default languageSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.language.defaults": [
+    {
+      "type": 0,
+      "value": "DefaultsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.language.defaults.bar": [
+    {
+      "type": 0,
+      "value": "Save the defaultsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.language.defaults.lead": [
+    {
+      "type": 0,
+      "value": "For people who join from now on. Everyone can change their own language and time zone.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.language.defaults.note": [
+    {
+      "type": 0,
+      "value": "New people get these defaults; everyone can change their own language.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.language.lead": [
     {
       "type": 0,
       "value": "The defaults for new people, and the words your organisation uses for some things.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.language.name": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 1,
+      "value": "english"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.language.timeZone": [
     {
       "type": 0,
       "value": "Time zoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.language.timeZone.none": [
+    {
+      "type": 0,
+      "value": "No time zones found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.language.timeZone.search": [
+    {
+      "type": 0,
+      "value": "Search time zonesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.language.title": [
@@ -6782,6 +6944,66 @@
       "value": "Longest session (hours)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.security.bar": [
+    {
+      "type": 0,
+      "value": "Save the security settingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.security.card.mfa": [
+    {
+      "type": 0,
+      "value": "Two-step sign-inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.security.card.passwords": [
+    {
+      "type": 0,
+      "value": "Passwords and lockoutSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.security.card.sessions": [
+    {
+      "type": 0,
+      "value": "SessionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.security.hours": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " hour"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " hours"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.security.idle": [
     {
       "type": 0,
@@ -6798,6 +7020,12 @@
     {
       "type": 0,
       "value": "Wrong passwords in a row that lock the accountSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.security.lockAfterThrottle": [
+    {
+      "type": 0,
+      "value": "Lock after more wrong passwords than the waiting starts.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.security.lockMinutes": [
@@ -6824,6 +7052,166 @@
       "value": "EveryoneSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.security.minutes": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " minute"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " minutes"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.security.notice.lockout": [
+    {
+      "type": 0,
+      "value": "After "
+    },
+    {
+      "type": 1,
+      "value": "throttle"
+    },
+    {
+      "type": 0,
+      "value": " wrong passwords, each new try has to wait; after "
+    },
+    {
+      "type": 1,
+      "value": "lock"
+    },
+    {
+      "type": 0,
+      "value": " in a row the account locks for "
+    },
+    {
+      "type": 1,
+      "value": "duration"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.security.notice.mfaAdmins": [
+    {
+      "type": 0,
+      "value": "Only administrators must use an authenticator app; others may.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.security.notice.mfaAll": [
+    {
+      "type": 0,
+      "value": "Everyone sets up an authenticator app at their first sign-in.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.security.notice.password": [
+    {
+      "type": 0,
+      "value": "Passwords have at least "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " character"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " characters"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.security.notice.sessions": [
+    {
+      "type": 0,
+      "value": "People are signed out after "
+    },
+    {
+      "type": 1,
+      "value": "idle"
+    },
+    {
+      "type": 0,
+      "value": " without activity, and after "
+    },
+    {
+      "type": 1,
+      "value": "longest"
+    },
+    {
+      "type": 0,
+      "value": " at most.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.security.notice.stepUp": [
+    {
+      "type": 0,
+      "value": "Confirming it is you lasts "
+    },
+    {
+      "type": 1,
+      "value": "duration"
+    },
+    {
+      "type": 0,
+      "value": "; approving memos has its own, longer confirmation.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.security.notice.title": [
+    {
+      "type": 0,
+      "value": "What people will noticeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.security.password": [
     {
       "type": 0,
@@ -6848,10 +7236,16 @@
       "value": "SecuritySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "admin.stale": [
+  "admin.security.warn.mfaAll": [
     {
       "type": 0,
-      "value": "Someone changed these settings meanwhile. The page now shows their version.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Everyone who has not set up two-step sign-in will have to at their next sign-in. Saving asks you to confirm it is you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.terms.bar": [
+    {
+      "type": 0,
+      "value": "Save your termsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.terms.caption": [
@@ -6914,6 +7308,12 @@
       "value": "Committee (board, forum)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.terms.invalid": [
+    {
+      "type": 0,
+      "value": "Check the terms marked in red.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.terms.language": [
     {
       "type": 0,
@@ -6926,6 +7326,30 @@
       "value": "Write the words as they appear in a sentence. Empty rows use the standard words.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.terms.leave.cancel": [
+    {
+      "type": 0,
+      "value": "Keep editingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.terms.leave.confirm": [
+    {
+      "type": 0,
+      "value": "Discard changesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.terms.leave.lead": [
+    {
+      "type": 0,
+      "value": "Your changes to these terms will be lost.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.terms.leave.title": [
+    {
+      "type": 0,
+      "value": "Switch language without saving?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.terms.masculine": [
     {
       "type": 0,
@@ -6936,6 +7360,12 @@
     {
       "type": 0,
       "value": "MemoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.terms.note": [
+    {
+      "type": 0,
+      "value": "The words change across the app for everyone who uses this language.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.terms.position": [
@@ -7054,6 +7484,24 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.saveBar.conflict": [
+    {
+      "type": 0,
+      "value": "Someone else changed these settings meanwhile. Reload to see their version; your changes here are not saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.saveBar.reload": [
+    {
+      "type": 0,
+      "value": "ReloadSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.saveBar.unsaved": [
+    {
+      "type": 0,
+      "value": "Unsaved changes.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "adminKit.section.committeeTypes": [
@@ -37046,6 +37494,30 @@
       "value": "ContinueSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "mail.change": [
+    {
+      "type": 0,
+      "value": "ChangeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.conflict": [
+    {
+      "type": 0,
+      "value": "Someone else changed the mail server meanwhile. Close this, then open it again to see their settings.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.dialog.change": [
+    {
+      "type": 0,
+      "value": "Change the mail serverSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.dialog.lead": [
+    {
+      "type": 0,
+      "value": "Saving checks that the settings are complete and asks you to confirm it is you. Then send a test email to check that the server accepts them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "mail.fromAddress": [
     {
       "type": 0,
@@ -37062,6 +37534,12 @@
     {
       "type": 0,
       "value": "Mail serverSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.inUse": [
+    {
+      "type": 0,
+      "value": "In useSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "mail.invalid": [
@@ -37102,16 +37580,48 @@
       "value": "No emails yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "mail.log.empty.lead": [
+    {
+      "type": 0,
+      "value": "Emails the app sends show here with their delivery.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "mail.log.failed": [
     {
       "type": 0,
       "value": "FailedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "mail.log.noFailed": [
+    {
+      "type": 0,
+      "value": "No failed emails.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.log.noFailed.lead": [
+    {
+      "type": 0,
+      "value": "Every recent email was sent or is waiting to go.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "mail.log.pending": [
     {
       "type": 0,
       "value": "WaitingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.log.retries": [
+    {
+      "type": 0,
+      "value": "A failed email is tried again, up to "
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": " attempts in all.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "mail.log.sent": [
@@ -37124,6 +37634,24 @@
     {
       "type": 0,
       "value": "StatusSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.log.tab.all": [
+    {
+      "type": 0,
+      "value": "AllSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.log.tab.failed": [
+    {
+      "type": 0,
+      "value": "FailedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.log.tabs": [
+    {
+      "type": 0,
+      "value": "ShowSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "mail.log.template": [
@@ -37156,6 +37684,18 @@
       "value": "(optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "mail.own.lead": [
+    {
+      "type": 0,
+      "value": "Email from the app comes from your domain.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.own.title": [
+    {
+      "type": 0,
+      "value": "Your own mail serverSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "mail.password": [
     {
       "type": 0,
@@ -37172,6 +37712,30 @@
     {
       "type": 0,
       "value": "Email goes through the platform's mail server.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.platform.confirm.keep": [
+    {
+      "type": 0,
+      "value": "Keep mineSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.platform.confirm.lead": [
+    {
+      "type": 0,
+      "value": "Your organisation’s email goes through the platform’s server again. Your server’s settings are removed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.platform.confirm.title": [
+    {
+      "type": 0,
+      "value": "Use the platform’s mail server?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.platform.title": [
+    {
+      "type": 0,
+      "value": "The platform’s mail serverSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "mail.port": [
@@ -37202,6 +37766,30 @@
     {
       "type": 0,
       "value": "Mail server saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.summary.encryption": [
+    {
+      "type": 0,
+      "value": "EncryptionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.summary.sender": [
+    {
+      "type": 0,
+      "value": "SenderSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.summary.server": [
+    {
+      "type": 0,
+      "value": "Mail serverSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.summary.user": [
+    {
+      "type": 0,
+      "value": "User nameSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "mail.template.actionAssigned": [
@@ -37626,6 +38214,12 @@
       "value": "None (test installations only)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "mail.tls.noneShort": [
+    {
+      "type": 0,
+      "value": "NoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "mail.tls.starttls": [
     {
       "type": 0,
@@ -37636,6 +38230,12 @@
     {
       "type": 0,
       "value": "TLS (usually port 465)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.useOwn": [
+    {
+      "type": 0,
+      "value": "Use your own mail serverSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "mail.username": [

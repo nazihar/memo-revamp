@@ -86,6 +86,15 @@ export const adminKitMessages = defineMessages({
   movedOn: { id: 'adminKit.version.movedOn', defaultMessage: 'This version has moved on. Reload and try again.' },
   failed: { id: 'adminKit.version.failed', defaultMessage: 'That did not work. Try again.' },
 
+  // The Save bar of a settings page (design §3.6).
+  saveBarUnsaved: { id: 'adminKit.saveBar.unsaved', defaultMessage: 'Unsaved changes.' },
+  saveBarConflict: {
+    id: 'adminKit.saveBar.conflict',
+    defaultMessage:
+      'Someone else changed these settings meanwhile. Reload to see their version; your changes here are not saved.',
+  },
+  saveBarReload: { id: 'adminKit.saveBar.reload', defaultMessage: 'Reload' },
+
   // Changes (before → after).
   changesWhat: { id: 'adminKit.changes.what', defaultMessage: 'What' },
   changesChange: { id: 'adminKit.changes.change', defaultMessage: 'Change' },

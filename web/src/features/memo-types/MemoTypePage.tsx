@@ -22,6 +22,7 @@ import {
   submitMemoTypeVersion,
 } from '@/api/generated/sdk.gen'
 import type { MemoType, MemoTypeVersionResponse } from '@/api/generated/types.gen'
+import { TabCount } from '@/components/admin/AdminList'
 import { useAdminTabsLook } from '@/components/admin/admin-list-utils'
 import { VersionedEditor } from '@/components/admin/VersionedEditor'
 import { PageHeader } from '@/components/page/PageHeader'
@@ -253,7 +254,7 @@ function MemoTypeEditor({
             {count > 0 ? (
               <>
                 {SPACE}
-                <span className="rounded-full bg-chip px-1.5 text-xs tabular-nums">{intl.formatNumber(count)}</span>
+                <TabCount count={count} />
               </>
             ) : null}
           </TabsTrigger>

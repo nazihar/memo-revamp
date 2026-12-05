@@ -45,7 +45,8 @@ test.describe('as a tenant admin', () => {
     await page.getByRole('option', { name: 'Amount', exact: true }).click()
     await field.getByRole('checkbox', { name: 'Required' }).check()
     await field.getByRole('button', { name: 'Keep field' }).click()
-    await expect(page.getByRole('region', { name: 'Fields' }).getByText('Added in this version')).toBeVisible()
+    // The first version: every field is new, so none is marked "Added in this version".
+    await expect(page.getByRole('region', { name: 'Fields' }).getByText('Facility amount')).toBeVisible()
     await expect(
       page.getByRole('region', { name: 'Preview' }).getByRole('textbox', { name: /Facility amount/ }),
     ).toBeVisible()
@@ -55,6 +56,11 @@ test.describe('as a tenant admin', () => {
     await page.getByRole('textbox', { name: 'Text', exact: true }).first().fill(prefix)
     await page.getByLabel('Series', { exact: true }).fill(series)
     await expect(page.getByText(first, { exact: true }).first()).toBeVisible()
+    // From the top: the Series field is further down the page, and the sticky top bar would cover part of the tabs,
+    // which axe's target-size check then measures as small (see `checkPageA11y` in meetings.ts).
+    await page.evaluate(() => {
+      window.scrollTo(0, 0)
+    })
     await app.checkA11y()
 
     await page.getByRole('button', { name: 'Save', exact: true }).click()

@@ -18,6 +18,20 @@ import { useAdminTabsLook } from './admin-list-utils'
 /** Between a tab's name and its count, so the accessible name reads "In use 2". */
 const SPACE = ' '
 
+/**
+ * A tab's count chip (the admin list's tabs, an editor's Changes tab): the chip colour with the secondary text colour,
+ * as the inbox's and the memo page's counts, so it keeps its contrast on an inactive tab (WCAG 1.4.3). Put a space
+ * before it, so the tab's name reads "In use 2".
+ */
+export function TabCount({ count }: { count: number }) {
+  const intl = useIntl()
+  return (
+    <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-chip px-1.5 text-[11px] font-medium text-text-2 tabular-nums">
+      {intl.formatNumber(count)}
+    </span>
+  )
+}
+
 /** The dashed box of an empty admin list (Rules §9): what happened, what to do, and the one action that fixes it. */
 export function AdminEmpty({
   title,
@@ -182,11 +196,7 @@ export function AdminList<T extends RowData>({
               <TabsTrigger key={tab.value} value={tab.value}>
                 {tab.label}
                 {tab.count === undefined ? null : SPACE}
-                {tab.count === undefined ? null : (
-                  <span className="rounded-full bg-chip px-1.5 text-xs tabular-nums">
-                    {intl.formatNumber(tab.count)}
-                  </span>
-                )}
+                {tab.count === undefined ? null : <TabCount count={tab.count} />}
               </TabsTrigger>
             ))}
           </TabsList>

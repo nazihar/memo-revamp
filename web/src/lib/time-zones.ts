@@ -45,7 +45,11 @@ export function browserTimeZone(): string {
 export function timeZoneOffset(zone: string, at: Date = new Date()): string | undefined {
   try {
     const parts = new Intl.DateTimeFormat('en', { timeZone: zone, timeZoneName: 'shortOffset' }).formatToParts(at)
-    return parts.find((p) => p.type === 'timeZoneName')?.value.replace('-', '−')
+    // ICU versions differ on a zero offset ("GMT" or "GMT+0"); show it one way everywhere.
+    return parts
+      .find((p) => p.type === 'timeZoneName')
+      ?.value.replace(/^GMT[+-]0$/, 'GMT')
+      .replace('-', '−')
   } catch {
     return undefined
   }

@@ -4580,6 +4580,20 @@
       "value": "‬"
     }
   ],
+  "actions.goToMyActions": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅁o ʇo Wʎ ɐɔʇıous"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "actions.how.email": [
     {
       "type": 0,
@@ -5245,6 +5259,20 @@
     {
       "type": 0,
       "value": "⊥ɥıs ɐɔʇıou ıs uoʇ ʇɥǝɹǝ, oɹ ıʇ ıs uoʇ ʎonɹs ʇo sǝǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "actions.notFoundHint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ ɐɔʇıous ƃıʌǝu ʇo ʎon ɐɹǝ nupǝɹ Wʎ ɐɔʇıous."
     },
     {
       "type": 0,
@@ -6746,6 +6774,20 @@
     {
       "type": 0,
       "value": "⊥ɥǝɹǝ ıs uo ɐɔʇıou ʇɐʞǝu ɹǝdoɹʇ ɟoɹ ʇɥıs ɯǝǝʇıuƃ, oɹ ıʇ ıs uoʇ ɟoɹ ʎon."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "actions.report.noneHint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ ɯǝǝʇıuƃ’s ɹǝdoɹʇ ıs ɯɐpǝ ʍɥǝu ıʇs ɐƃǝupɐ ıs dnqʅısɥǝp."
     },
     {
       "type": 0,

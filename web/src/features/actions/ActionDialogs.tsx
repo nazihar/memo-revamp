@@ -84,7 +84,7 @@ function useSend(onStale: () => void) {
   return { ...s, needed }
 }
 
-/** AL2: "What has happened?", "How is it going?" for the owner, and files. */
+/** AL2: "What has happened?", "How is it going?" for the owner, and files: a side sheet (E09 decision 4). */
 function UpdateDialog({ action, onClose, onDone, onStale }: DialogProps) {
   const s = useSend(onStale)
   const { intl } = s
@@ -94,6 +94,7 @@ function UpdateDialog({ action, onClose, onDone, onStale }: DialogProps) {
   return (
     <FormDialog
       form={form}
+      side
       title={intl.formatMessage(am.updateTitle)}
       submitLabel={intl.formatMessage(am.updateSend)}
       onClose={onClose}
@@ -197,7 +198,10 @@ function DueDialog({ action, onClose, onDone, onStale, direct }: DialogProps & {
   )
 }
 
-/** AL4: "What was done" and the evidence; then it goes to the verifier, never to the owner. */
+/**
+ * AL4: "What was done" and the evidence, in a side sheet (E09 decision 4); then it goes to the verifier, never to the
+ * owner.
+ */
 function DoneDialog({ action, onClose, onDone, onStale }: DialogProps) {
   const s = useSend(onStale)
   const { intl, terms } = s
@@ -205,6 +209,7 @@ function DoneDialog({ action, onClose, onDone, onStale }: DialogProps) {
   return (
     <FormDialog
       form={form}
+      side
       title={intl.formatMessage(am.doneTitle)}
       description={intl.formatMessage(am.doneHint)}
       submitLabel={intl.formatMessage(am.doneSend)}

@@ -9,8 +9,8 @@ import type {
   ActionReportSectionResponse,
   ReportMemoResponse,
 } from '@/api/generated/types.gen'
-import type { Problem } from '@/api/http'
-import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
+import { BackLink } from '@/components/page/BackLink'
+import { LoadingState, pageStateFor } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { statusLabels } from '@/features/memo/memo-messages'
@@ -42,6 +42,10 @@ const shown = (s: ActionReportSectionResponse): s is ActionReportSectionResponse
  * meeting and corrections to earlier minutes; each reader's rows and counts by the one rule. "Print" opens the reader's
  * rows as a PDF (built on demand by the server). An earlier revision's report can be chosen; it never changed. At the
  * meeting, its officers close the actions the committee agreed (E07 T10, flow AM2).
+ *
+ * Laid out as the ActionReport board (redesign E09 T10, design §4.6): "Back to the meeting" above the title (the
+ * frame's place for a way back), the built-on line, the revision, numbered sections whose rows say their colour in
+ * words, the latest update and follow-up memos, Close what the committee agreed, the held-back line and the key.
  */
 export function ActionReportPage({
   meetingId,
@@ -57,21 +61,36 @@ export function ActionReportPage({
   const revisionId = useId()
   const report = useQuery(getActionReportOptions({ path: { meetingId }, ...(revision ? { query: { revision } } : {}) }))
   if (report.isPending) return <LoadingState />
+  const back = (
+    <BackLink to={`/meetings/${meetingId}`} className="self-start print:hidden">
+      {intl.formatMessage(am.reportBack)}
+    </BackLink>
+  )
   if (report.isError) {
-    return (report.error as Problem | undefined)?.status === 404 ? (
-      <EmptyState title={intl.formatMessage(am.reportNone)} />
-    ) : (
-      <ErrorState onRetry={() => void report.refetch()} />
+    return (
+      <>
+        {back}
+        {pageStateFor(report.error, {
+          onRetry: () => void report.refetch(),
+          missing: {
+            title: intl.formatMessage(am.reportNone),
+            description: intl.formatMessage(am.reportNoneHint),
+            // "Back to the meeting" above is the way on; not the memo pages' Inbox and Search.
+            actions: <></>,
+          },
+        })}
+      </>
     )
   }
   const r = report.data
   const latest = Math.max(...r.revisions, r.revision)
   const pdf = `/api/v1/meetings/${meetingId}/action-report/pdf${revision ? `?revision=${String(revision)}` : ''}`
   return (
-    <article aria-labelledby="report-title" className="flex max-w-5xl flex-col gap-6">
-      <header className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <h1 id="report-title" className="text-2xl font-semibold md:text-3xl">
+    <article aria-labelledby="report-title" className="flex max-w-245 flex-col gap-4">
+      <header className="flex flex-col gap-1">
+        {back}
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h1 id="report-title" className="min-w-0 flex-[1_1_420px] text-lg font-semibold tracking-tight sm:text-xl">
             {r.meetingLabel
               ? intl.formatMessage(am.reportOf, { committee: r.committee, meeting: r.meetingLabel })
               : intl.formatMessage(am.reportOfCommittee, { committee: r.committee })}
@@ -88,13 +107,13 @@ export function ActionReportPage({
         <p id="report-print-hint" className="sr-only">
           {intl.formatMessage(am.reportPrintHint)}
         </p>
-        <p className="text-lg">
+        <p className="mt-3 text-[0.9375rem] sm:text-base">
           {intl.formatMessage(am.reportBuilt, {
             date: intl.formatDate(r.builtAt, { dateStyle: 'long' }),
             time: intl.formatTime(r.builtAt, { timeStyle: 'short' }),
           })}
         </p>
-        <p className="text-muted-foreground">
+        <p className="text-sm text-muted-foreground empty:hidden">
           {r.previousMeetingLabel
             ? intl.formatMessage(am.reportSince, { meeting: r.previousMeetingLabel })
             : r.since
@@ -102,14 +121,13 @@ export function ActionReportPage({
               : intl.formatMessage(am.reportSinceStart)}
         </p>
         {r.revisions.length > 1 ? (
-          <div className="flex flex-wrap items-center gap-2 print:hidden">
-            <label htmlFor={revisionId} className="font-medium">
+          <div className="mt-3 flex flex-col gap-1.5 sm:w-60 print:hidden">
+            <label htmlFor={revisionId} className="text-[0.8125rem] font-medium">
               {intl.formatMessage(am.reportRevision)}
             </label>
             {/* The agenda's revisions, a growing list: a Combobox (redesign E02 T6c, design §5). */}
             <ComboboxSelect
               id={revisionId}
-              className="w-auto"
               value={String(r.revision)}
               onValueChange={(next) => {
                 if (next === null) return
@@ -135,22 +153,14 @@ export function ActionReportPage({
 
       {revision ? null : <CloseAgreed report={r} />}
 
-      {r.more > 0 ? <p className="text-lg">{intl.formatMessage(am.reportMore, { ...terms, count: r.more })}</p> : null}
+      {r.more > 0 ? <p>{intl.formatMessage(am.reportMore, { ...terms, count: r.more })}</p> : null}
       {r.heldBack ? (
-        <p className="text-muted-foreground">{intl.formatMessage(am.reportHeldBack, { count: r.heldBack })}</p>
+        <p className="text-[0.8125rem] text-muted-foreground">
+          {intl.formatMessage(am.reportHeldBack, { count: r.heldBack })}
+        </p>
       ) : null}
 
-      <RagKey amberWorkingDays={r.key.amberWorkingDays} />
-
-      <p className="print:hidden">
-        <Link
-          to="/meetings/$meetingId"
-          params={{ meetingId }}
-          className="inline-flex items-center text-primary underline underline-offset-4"
-        >
-          {intl.formatMessage(am.reportBack)}
-        </Link>
-      </p>
+      <RagKey amberWorkingDays={r.key.amberWorkingDays} look="section" />
     </article>
   )
 }
@@ -166,8 +176,8 @@ function Section({
   const terms = useTerms()
   const headingId = useId()
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-2 break-inside-avoid-page">
-      <h2 id={headingId} className="text-xl font-semibold">
+    <section aria-labelledby={headingId} className="flex flex-col break-inside-avoid-page">
+      <h2 id={headingId} className="mb-1 text-base font-semibold">
         {intl.formatMessage(am.sectionNumbered, {
           number,
           heading: intl.formatMessage(HEADINGS[s.section], { ...terms, count: s.count }),
@@ -175,7 +185,7 @@ function Section({
       </h2>
       {s.section === 'CORRECTIONS' ? (
         s.corrections.length ? (
-          <ul className="flex flex-col gap-1 text-lg">
+          <ul className="flex flex-col gap-1 text-[0.9375rem]">
             {s.corrections.map((c, i) => (
               <li key={i}>
                 {c.approvedAt
@@ -188,18 +198,18 @@ function Section({
             ))}
           </ul>
         ) : (
-          <p className="text-muted-foreground">{intl.formatMessage(am.sectionEmpty)}</p>
+          <p className="text-sm text-muted-foreground">{intl.formatMessage(am.sectionEmpty)}</p>
         )
       ) : s.rows.length ? (
-        <ul className="flex flex-col divide-y border-y">
+        <ul className="flex flex-col">
           {s.rows.map((row) => (
-            <li key={row.actionId}>
+            <li key={row.actionId} className="border-t border-hover">
               <Row row={row} />
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-muted-foreground">{intl.formatMessage(am.sectionEmpty)}</p>
+        <p className="text-sm text-muted-foreground">{intl.formatMessage(am.sectionEmpty)}</p>
       )}
     </section>
   )
@@ -223,25 +233,27 @@ function Row({ row }: { row: ActionReportRowResponse }) {
   ]
   return (
     <div className="flex flex-col gap-1 py-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <p className="flex flex-wrap gap-x-2 text-lg font-medium">
+      <div className="flex flex-col items-start gap-1 sm:flex-row sm:justify-between sm:gap-3">
+        <p className="text-[0.9375rem]">
           <Link
             to="/actions/$actionId"
             params={{ actionId: row.actionId }}
-            className="tabular-nums underline-offset-4 hover:underline"
+            className="me-1.5 font-semibold tabular-nums underline-offset-4 hover:underline"
           >
             {row.reference}
           </Link>
-          <span>{row.title}</span>
+          {row.title}
         </p>
-        <RagBadge rag={row.rag} />
+        <RagBadge rag={row.rag} className="shrink-0" />
       </div>
-      <p className="text-muted-foreground">{facts.join(' · ')}</p>
+      <p className="text-[0.8125rem] text-muted-foreground">{facts.join(' · ')}</p>
       {row.status === 'CANCELLED' && row.cancelReason ? (
-        <p dir="auto">{intl.formatMessage(am.quoted, { text: row.cancelReason })}</p>
+        <p dir="auto" className="text-[0.8125rem]">
+          {intl.formatMessage(am.quoted, { text: row.cancelReason })}
+        </p>
       ) : null}
       {row.latestUpdate ? (
-        <p>
+        <p className="text-[0.8125rem]">
           {row.latestUpdateAt
             ? intl.formatMessage(am.rowLatest, {
                 date: dayOf(intl, row.latestUpdateAt),
@@ -264,11 +276,11 @@ function RowMemos({ memos }: { memos: ReportMemoResponse[] }) {
   const intl = useIntl()
   const labelId = useId()
   return (
-    <div className="flex flex-col gap-1">
-      <p id={labelId} className="text-sm font-medium text-muted-foreground">
+    <div className="flex flex-col gap-0.5">
+      <p id={labelId} className="text-xs text-muted-foreground">
         {intl.formatMessage(am.rowMemos)}
       </p>
-      <ul aria-labelledby={labelId} className="flex flex-col gap-1">
+      <ul aria-labelledby={labelId} className="flex flex-col gap-0.5 text-sm">
         {memos.map((m) => {
           const status = m.status in statusLabels ? intl.formatMessage(statusLabels[m.status as MemoStatus]) : m.status
           const words = m.reference
@@ -279,7 +291,7 @@ function RowMemos({ memos }: { memos: ReportMemoResponse[] }) {
               <Link
                 to="/memos/$memoId"
                 params={{ memoId: m.memoId }}
-                className="inline-flex items-center underline underline-offset-4"
+                className="inline-flex items-center underline-offset-4 hover:underline"
               >
                 {words}
               </Link>

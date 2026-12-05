@@ -7,11 +7,9 @@ import type { NoteEntryView } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { FileUpload } from '@/components/page/FileUpload'
 import { Button } from '@/components/ui/button'
-import { formMessages, type Refusal } from '@/components/ui/form'
+import { formMessages, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
-import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
-import { MAX_FILES, MAX_TEXT, plainText, type NoteDoc } from './note-doc'
+import { MAX_FILES, MAX_TEXT, plainText, withReason, type NoteDoc } from './note-doc'
 
 const NoteEditor = lazy(() => import('./NoteEditor'))
 
@@ -22,9 +20,24 @@ const m = defineMessages({
   addFile: { id: 'memo.notes.dialog.addFile', defaultMessage: 'Add a file' },
   post: { id: 'memo.notes.dialog.post', defaultMessage: 'Post note' },
   cancel: { id: 'memo.notes.dialog.cancel', defaultMessage: 'Cancel' },
-  reason: { id: 'memo.notes.dialog.reason', defaultMessage: 'Reason' },
   shareAndMention: { id: 'memo.notes.dialog.shareAndMention', defaultMessage: 'Share and mention' },
   empty: { id: 'memo.notes.dialog.empty', defaultMessage: 'Write the note first.' },
+})
+
+/** The redesigned dialog's own words (E05 T16, the `MemoParts` board), in the memo page's catalogue part. */
+const wm = defineMessages({
+  correctFinal: {
+    id: 'memoPage.notes.correct.final',
+    defaultMessage: 'Notes cannot be edited. The correction appears under the original.',
+  },
+  yourNote: { id: 'memoPage.notes.correct.yours', defaultMessage: 'Your note' },
+  correctHint: { id: 'memoPage.notes.correct.noteHint', defaultMessage: 'The original stays, marked “Corrected ↓”.' },
+  correctEmpty: { id: 'memoPage.notes.correct.empty', defaultMessage: 'Write the corrected note.' },
+  reason: { id: 'memoPage.notes.correct.reason', defaultMessage: 'Reason' },
+  reasonPlaceholder: { id: 'memoPage.notes.correct.reason.placeholder', defaultMessage: 'What was wrong…' },
+  reasonEmpty: { id: 'memoPage.notes.correct.reason.empty', defaultMessage: 'Give a reason.' },
+  reasonLead: { id: 'memoPage.notes.correct.reason.lead', defaultMessage: 'Reason:' },
+  shareReason: { id: 'memoPage.notes.share.reason', defaultMessage: 'Reason for sharing' },
 })
 
 const mv = defineMessages<{
@@ -54,15 +67,26 @@ interface Draft {
   updatedAt: string
 }
 
+/** The form's values: the note as plain text (what the rules check; the note itself is `doc`) and the two reasons. */
+export interface NoteValues {
+  note: string
+  /** A correction's: why the note was wrong. It ends the correction, so it is on the record. */
+  reason: string
+  /** Why the memo is shared with someone mentioned who cannot see it ("Share and mention"). */
+  shareReason: string
+}
+
 const AUTOSAVE_MS = 3000
 const FILE_MAX_BYTES = 50 * 1024 * 1024
+const REASON_MAX = 500
 /** The types memo attachments take (ADR-0046); the server checks the content. */
 const NOTE_FILE_TYPES = '.pdf,.png,.jpg,.jpeg,.webp,.txt,.csv,.zip,.docx,.xlsx,.pptx,.odt,.ods,.odp'
 
 /**
- * Writing a note (flow C2): the editor, files on the note, a private draft saved every few seconds (it survives a closed
- * browser and is removed when the note is posted), and "share and mention" when someone mentioned cannot see the memo.
- * A correction (C3) starts from the corrected text.
+ * Writing a note (flow C2) in the kit's `FormDialog` on its own form (E05 design §12): the editor as the Note field,
+ * files on the note, a private draft saved every few seconds (it survives a closed browser and is removed when the note
+ * is posted), and "Share and mention" when someone mentioned cannot see the memo. A correction (C3) starts from the
+ * corrected text, shows the original, and asks for a reason.
  */
 export default function WriteNoteDialog({
   memoId,
@@ -85,26 +109,40 @@ export default function WriteNoteDialog({
     enabled: corrects === undefined,
     staleTime: Infinity,
   })
-  const [doc, setDoc] = useState<NoteDoc | undefined>()
+  const startDoc = corrects ? (corrects.body as unknown as NoteDoc) : undefined
+  const form = useAppForm<NoteValues>({
+    defaultValues: { note: startDoc ? plainText(startDoc) : '', reason: '', shareReason: '' },
+  })
+  const [doc, setDoc] = useState<NoteDoc | undefined>(startDoc)
+  // Only the person's own changes are saved as the draft, not the note the dialog starts from.
+  const [edited, setEdited] = useState(false)
   const [files, setFiles] = useState<{ fileId: string; name: string }[]>([])
   const [savedAt, setSavedAt] = useState<string | undefined>()
   const version = useRef<number | undefined>(undefined)
   const [blind, setBlind] = useState<{ ids: string[]; names: string[] } | undefined>()
-  const [reason, setReason] = useState('')
-  const [reasonError, setReasonError] = useState<string | undefined>()
-
+  // The share reason is asked only while someone mentioned cannot see the memo; the rule reads it here, not from a
+  // render that may be behind.
+  const blindRef = useRef(blind)
   useEffect(() => {
-    if (draft.data && version.current === undefined) version.current = draft.data.version
-  }, [draft.data])
+    blindRef.current = blind
+  }, [blind])
+
+  // A saved draft is where the note starts: the field holds its text, so posting it unchanged works.
+  useEffect(() => {
+    if (!draft.data || version.current !== undefined) return
+    version.current = draft.data.version
+    setDoc(draft.data.body)
+    form.setFieldValue('note', plainText(draft.data.body))
+  }, [draft.data, form])
 
   // Saves the draft a few seconds after the last change.
   useEffect(() => {
-    if (!doc || corrects) return
+    if (!doc || !edited || corrects) return
     const timer = setTimeout(() => {
       void saveMemoNoteDraft({
         path: { id: memoId },
         body: { body: doc as never },
-        headers: version.current === undefined ? {} : { 'If-Match': `"${version.current}"` },
+        headers: version.current === undefined ? {} : { 'If-Match': `"${String(version.current)}"` },
       }).then((res) => {
         const saved = res.data as unknown as Draft | undefined
         if (saved) {
@@ -116,19 +154,25 @@ export default function WriteNoteDialog({
     return () => {
       clearTimeout(timer)
     }
-  }, [doc, memoId, corrects])
+  }, [doc, edited, memoId, corrects])
 
-  const text = doc ? plainText(doc) : ''
-  const initial = corrects ? (corrects.body as unknown as NoteDoc) : (draft.data?.body ?? undefined)
+  const initial = corrects ? startDoc : (draft.data?.body ?? undefined)
+  const checkNote = ({ value }: { value: string }) => {
+    const text = value.trim()
+    if (text.length === 0) return intl.formatMessage(corrects ? wm.correctEmpty : m.empty)
+    if (value.length > MAX_TEXT) return intl.formatMessage(mv.tooLong, { max: MAX_TEXT })
+    return undefined
+  }
 
-  // The kit's FormDialog (redesign E02 T6a), with the note in this dialog's own state (the editor is not a form field):
-  // its button is never disabled for a mistake, and a refusal is the "Not done" alert above the buttons.
-  async function post(): Promise<Refusal | undefined> {
-    if (!doc || text.length === 0) return intl.formatMessage(m.empty)
-    if (text.length > MAX_TEXT) return intl.formatMessage(mv.tooLong, { max: MAX_TEXT })
+  async function post(values: NoteValues): Promise<Refusal | undefined> {
+    if (!doc) return intl.formatMessage(m.empty)
+    const body = corrects ? withReason(doc, intl.formatMessage(wm.reasonLead), values.reason.trim()) : doc
+    if (plainText(body).length > MAX_TEXT) {
+      return { fields: { [corrects ? 'reason' : 'note']: intl.formatMessage(mv.tooLong, { max: MAX_TEXT }) } }
+    }
     const res = await postMemoNote({
       path: { id: memoId },
-      body: { body: doc as never, correctsId: corrects?.id ?? null, attachmentIds: files.map((f) => f.fileId) },
+      body: { body: body as never, correctsId: corrects?.id ?? null, attachmentIds: files.map((f) => f.fileId) },
     })
     if (res.response?.ok) {
       onPosted()
@@ -149,104 +193,139 @@ export default function WriteNoteDialog({
   }
 
   /** While someone mentioned cannot see the memo, the dialog's action is "Share and mention" (flow C2). */
-  async function shareAndMention(): Promise<Refusal | undefined> {
-    if (!blind) return post()
-    if (reason.trim().length === 0) {
-      setReasonError(intl.formatMessage(formMessages.required))
-      return {}
-    }
-    setReasonError(undefined)
+  async function submit(values: NoteValues): Promise<Refusal | undefined> {
+    if (!blind) return post(values)
     for (const userId of blind.ids) {
-      await shareMemo({ path: { id: memoId }, body: { userId, reason: reason.trim() } })
+      await shareMemo({ path: { id: memoId }, body: { userId, reason: values.shareReason.trim() } })
     }
     setBlind(undefined)
-    return post()
+    return post(values)
   }
 
   const when = corrects ? intl.formatDate(corrects.createdAt, { dateStyle: 'medium', timeStyle: 'short' }) : ''
+  const noteLabel = intl.formatMessage(m.label)
   return (
-    <FormDialog
+    <FormDialog<NoteValues>
       size="list"
+      form={form}
       title={corrects ? intl.formatMessage(mv.correctTitle, { when }) : intl.formatMessage(m.title)}
-      description={intl.formatMessage(m.final)}
+      description={intl.formatMessage(corrects ? wm.correctFinal : m.final)}
       submitLabel={intl.formatMessage(blind ? m.shareAndMention : m.post)}
       cancelLabel={intl.formatMessage(m.cancel)}
-      onSubmit={shareAndMention}
+      onSubmit={submit}
       onClose={onClose}
     >
-      <div className="flex flex-col gap-3">
-        {draft.isPending && !corrects ? null : (
-          <Suspense fallback={null}>
-            <NoteEditor
-              initial={initial}
-              label={intl.formatMessage(m.label)}
-              onChange={(next) => {
-                setDoc(next)
-                // A changed note may no longer mention them: post it again to find out.
-                setBlind(undefined)
-              }}
-              autoFocus
-            />
-          </Suspense>
+      {corrects ? (
+        <blockquote className="rounded-md border bg-muted/40 px-3 py-2 text-sm">
+          <span className="text-xs font-medium text-muted-foreground">{intl.formatMessage(wm.yourNote)}</span>
+          <br />
+          <span className="whitespace-pre-wrap">{corrects.text}</span>
+        </blockquote>
+      ) : null}
+      <form.AppField name="note" validators={{ onDynamic: checkNote }}>
+        {(field) => (
+          <field.CustomField
+            label={noteLabel}
+            required
+            hint={corrects ? intl.formatMessage(wm.correctHint) : undefined}
+          >
+            {(p) =>
+              draft.isPending && !corrects ? null : (
+                <Suspense fallback={null}>
+                  <NoteEditor
+                    initial={initial}
+                    label={noteLabel}
+                    control={{
+                      describedBy: p['aria-describedby'],
+                      invalid: p['aria-invalid'],
+                      required: p['aria-required'],
+                    }}
+                    onChange={(next) => {
+                      setDoc(next)
+                      setEdited(true)
+                      field.handleChange(plainText(next))
+                      // A changed note may no longer mention them: post it again to find out.
+                      setBlind(undefined)
+                    }}
+                    autoFocus
+                  />
+                </Suspense>
+              )
+            }
+          </field.CustomField>
         )}
-        {files.length > 0 ? (
-          <ul className="flex flex-wrap gap-2 text-sm">
-            {files.map((f) => (
-              <li key={f.fileId} className="flex items-center gap-1 rounded border px-2 py-0.5">
-                {f.name}
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={intl.formatMessage(mv.removeFile, { name: f.name })}
-                  onClick={() => {
-                    setFiles(files.filter((x) => x.fileId !== f.fileId))
-                  }}
-                >
-                  <X aria-hidden="true" />
-                </Button>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        {files.length < MAX_FILES ? (
-          <FileUpload
-            label={intl.formatMessage(m.addFile)}
-            hint={intl.formatMessage(mv.fileHint, { max: MAX_FILES })}
-            purpose="memo.note.attachment"
-            accept={NOTE_FILE_TYPES}
-            owner={memoId}
-            maxBytes={FILE_MAX_BYTES}
-            onUploaded={(u) => {
-              setFiles([...files, { fileId: u.fileId, name: (u as { name?: string }).name ?? '' }])
+      </form.AppField>
+      {corrects ? (
+        <form.AppField
+          name="reason"
+          validators={{
+            onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(wm.reasonEmpty)),
+          }}
+        >
+          {(field) => (
+            <field.TextareaField
+              label={intl.formatMessage(wm.reason)}
+              required
+              rows={3}
+              maxLength={REASON_MAX}
+              placeholder={intl.formatMessage(wm.reasonPlaceholder)}
+            />
+          )}
+        </form.AppField>
+      ) : null}
+      {files.length > 0 ? (
+        <ul className="flex flex-wrap gap-2 text-sm">
+          {files.map((f) => (
+            <li key={f.fileId} className="flex items-center gap-1 rounded border px-2 py-0.5">
+              {f.name}
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={intl.formatMessage(mv.removeFile, { name: f.name })}
+                onClick={() => {
+                  setFiles(files.filter((x) => x.fileId !== f.fileId))
+                }}
+              >
+                <X aria-hidden="true" />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {files.length < MAX_FILES ? (
+        <FileUpload
+          label={intl.formatMessage(m.addFile)}
+          hint={intl.formatMessage(mv.fileHint, { max: MAX_FILES })}
+          purpose="memo.note.attachment"
+          accept={NOTE_FILE_TYPES}
+          owner={memoId}
+          maxBytes={FILE_MAX_BYTES}
+          onUploaded={(u) => {
+            setFiles([...files, { fileId: u.fileId, name: (u as { name?: string }).name ?? '' }])
+          }}
+        />
+      ) : null}
+      {(savedAt ?? draft.data?.updatedAt) && !corrects ? (
+        <p className="text-xs text-muted-foreground">
+          {intl.formatMessage(mv.saved, {
+            time: intl.formatTime(savedAt ?? draft.data?.updatedAt, { timeStyle: 'short' }),
+          })}
+        </p>
+      ) : null}
+      {blind ? (
+        <div className="flex flex-col gap-2 rounded-md border p-3" role="alert">
+          <p className="text-sm">{intl.formatMessage(mv.noAccess, { names: intl.formatList(blind.names) })}</p>
+          <form.AppField
+            name="shareReason"
+            validators={{
+              onDynamic: ({ value }) =>
+                !blindRef.current || value.trim() ? undefined : intl.formatMessage(formMessages.required),
             }}
-          />
-        ) : null}
-        {(savedAt ?? draft.data?.updatedAt) && !corrects ? (
-          <p className="text-xs text-muted-foreground">
-            {intl.formatMessage(mv.saved, {
-              time: intl.formatTime(savedAt ?? draft.data?.updatedAt, { timeStyle: 'short' }),
-            })}
-          </p>
-        ) : null}
-        {blind ? (
-          <div className="flex flex-col gap-2 rounded-md border p-3" role="alert">
-            <p className="text-sm">{intl.formatMessage(mv.noAccess, { names: intl.formatList(blind.names) })}</p>
-            <Field label={intl.formatMessage(m.reason)} required error={reasonError}>
-              {(props) => (
-                <Input
-                  {...props}
-                  value={reason}
-                  maxLength={500}
-                  onChange={(e) => {
-                    setReason(e.target.value)
-                    setReasonError(undefined)
-                  }}
-                />
-              )}
-            </Field>
-          </div>
-        ) : null}
-      </div>
+          >
+            {(field) => <field.TextField label={intl.formatMessage(wm.shareReason)} required maxLength={REASON_MAX} />}
+          </form.AppField>
+        </div>
+      ) : null}
     </FormDialog>
   )
 }

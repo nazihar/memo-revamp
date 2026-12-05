@@ -26,7 +26,7 @@ import { NoteSheet } from '../notes/NoteSheet'
 import { DocumentPart } from './DocumentPart'
 import { MemoAside, RouteCard, StateCard } from './MemoAside'
 import { MemoHeader } from './MemoHeader'
-import { tabOf, type MemoTab, type PageModel } from './memo-page-state'
+import { ENDED, tabOf, type MemoTab, type PageModel } from './memo-page-state'
 import type { MemoSearch } from './memo-search'
 import { MemoTabs } from './MemoTabs'
 import { pm } from './page-messages'
@@ -134,6 +134,7 @@ export function MemoReadPage({
   const notes: ReactNode = (
     <NoteSheet
       memoId={view.id}
+      stage={ENDED.has(view.status) ? 'ended' : model.outcome?.toYou ? 'returnedToYou' : 'live'}
       onChanged={() =>
         void queryClient.invalidateQueries({ queryKey: getMemoHistoryQueryKey({ path: { id: view.id } }) })
       }

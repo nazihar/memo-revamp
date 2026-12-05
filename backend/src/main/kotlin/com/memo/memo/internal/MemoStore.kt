@@ -4,6 +4,7 @@ import com.memo.common.tenant.TenantDsl
 import com.memo.jooq.tables.records.MemoRecord
 import com.memo.jooq.tables.references.MEMO_PARTICIPANT
 import com.memo.memo.MemoOrigin
+import com.memo.workflow.ActionKind
 import org.jooq.JSONB
 import org.jooq.impl.DSL
 import org.springframework.stereotype.Repository
@@ -107,6 +108,7 @@ class MemoStore(
     private val readable: MemoReadable,
     private val changes: MemoChangeLog,
     private val watches: MemoWatchStore,
+    private val news: MemoNews,
 ) {
     fun insert(
         memo: NewMemo,
@@ -290,15 +292,16 @@ class MemoStore(
 
     /**
      * Follows the memo's workflow (T4, T5): its instance, round and status, from [WorkflowActionTaken] in the same
-     * transaction. Not guarded by version: the workflow serialises actions on its instance row.
+     * transaction. Not guarded by version: the workflow serialises actions on its instance row. An action of [kind] that
+     * readers hear of is news (ADR-0073).
      */
-
     fun applyWorkflow(
         id: UUID,
         instanceId: UUID,
         round: Int,
         status: MemoStatus,
         now: OffsetDateTime,
+        kind: ActionKind,
     ) {
         tenantDsl
             .current()
@@ -312,6 +315,7 @@ class MemoStore(
             .where(MEMO.ID.eq(id))
             .execute()
         changes.memo(id)
+        if (MemoNewsRule.isNews(kind)) news.touch(id)
     }
 }
 

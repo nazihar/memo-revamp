@@ -55,6 +55,7 @@ class MemoNotes(
     private val audit: AuditLog,
     private val json: JsonMapper,
     private val clock: Clock,
+    private val news: MemoNews,
 ) {
     fun sheet(memoId: UUID): NoteSheet {
         val memo = memos.get(memoId)
@@ -178,6 +179,7 @@ class MemoNotes(
                 after = mapOf("note" to id.toString(), "users" to mentioned.map(UUID::toString).sorted()),
             )
         }
+        news.touch(note.memoId, note.authorId)
         return id
     }
 

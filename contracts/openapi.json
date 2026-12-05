@@ -9572,6 +9572,32 @@
         "required" : [ "allowedActions", "canLink", "classification", "coauthors", "createdAt", "details", "followsUp", "holders", "id", "interests", "linkedFrom", "links", "origin", "rendition", "round", "route", "sendBackTargets", "staleDetails", "status", "subject", "type", "updatedAt", "version" ],
         "type" : "object"
       },
+      "MemoVisitRequest" : {
+        "properties" : {
+          "visitId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "visitId" ],
+        "type" : "object"
+      },
+      "MemoVisitView" : {
+        "properties" : {
+          "changes" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SinceChanges"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "previousSeenAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "MfaEnrolment" : {
         "description" : "Shown once while enrolling; the secret never appears again.",
         "properties" : {
@@ -15308,6 +15334,156 @@
           }
         },
         "required" : [ "ended", "steps" ],
+        "type" : "object"
+      },
+      "SinceAttachment" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "title" ],
+        "type" : "object"
+      },
+      "SinceChanges" : {
+        "properties" : {
+          "attachments" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SinceAttachment"
+            },
+            "type" : "array"
+          },
+          "closedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "decisions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SinceDecision"
+            },
+            "type" : "array"
+          },
+          "document" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SinceDocument"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "mine" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SinceMine"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "notes" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SinceNotes"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "restrictedAttachments" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "resubmissions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SinceResubmission"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "attachments", "decisions", "restrictedAttachments", "resubmissions" ],
+        "type" : "object"
+      },
+      "SinceDecision" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "by" : {
+            "$ref" : "#/components/schemas/Named"
+          },
+          "kind" : {
+            "enum" : [ "SUBMIT", "APPROVE", "RETURN", "REJECT", "WITHDRAW", "RESUBMIT", "REASSIGN", "RECOMMEND", "ROUTE", "NOTIFY", "ESCALATE_TO_FORUM", "SEND_BACK", "FORWARD", "DELEGATE", "ASK", "ANSWER", "REFER", "OPINION", "RECALL", "CANCEL", "MIGRATE", "CARRY", "CLAIM", "RELEASE", "RECUSE", "FORUM_DECIDED", "FORUM_DECLINED", "ESCALATE" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "at", "by", "kind" ],
+        "type" : "object"
+      },
+      "SinceDocument" : {
+        "properties" : {
+          "fileId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "from" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "to" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "fileId", "to" ],
+        "type" : "object"
+      },
+      "SinceMine" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "SUBMIT", "APPROVE", "RETURN", "REJECT", "WITHDRAW", "RESUBMIT", "REASSIGN", "RECOMMEND", "ROUTE", "NOTIFY", "ESCALATE_TO_FORUM", "SEND_BACK", "FORWARD", "DELEGATE", "ASK", "ANSWER", "REFER", "OPINION", "RECALL", "CANCEL", "MIGRATE", "CARRY", "CLAIM", "RELEASE", "RECUSE", "FORUM_DECIDED", "FORUM_DECLINED", "ESCALATE" ],
+            "type" : "string"
+          },
+          "remark" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "at", "kind" ],
+        "type" : "object"
+      },
+      "SinceNotes" : {
+        "properties" : {
+          "authors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Named"
+            },
+            "type" : "array"
+          },
+          "count" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "authors", "count" ],
+        "type" : "object"
+      },
+      "SinceResubmission" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "by" : {
+            "$ref" : "#/components/schemas/Named"
+          },
+          "remark" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "at", "by" ],
         "type" : "object"
       },
       "SnapshotOverrideResponse" : {
@@ -31389,6 +31565,44 @@
           }
         },
         "summary" : "Send a draft to its first approver",
+        "tags" : [ "memo" ]
+      }
+    },
+    "/api/v1/memos/{id}/visits" : {
+      "post" : {
+        "operationId" : "visitMemo",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MemoVisitRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MemoVisitView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Record a visit to a memo and answer the previous visit and what others changed since",
         "tags" : [ "memo" ]
       }
     },

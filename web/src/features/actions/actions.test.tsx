@@ -22,6 +22,7 @@ import {
   signedInSession,
 } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
+import { media } from '@/test/setup'
 import { actionRefusal, fieldProblems } from './problems'
 
 const API = `${API_ORIGIN}/api/v1`
@@ -296,11 +297,30 @@ describe('My actions in the inbox (Phase 4 E07 T11, flow AK)', () => {
     await user.click(tab)
     expect(router.state.location.search).toEqual({ tab: 'actions' })
 
-    expect(await screen.findByRole('button', { name: 'To do (3)', pressed: true })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'To verify (2)', pressed: false })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'I’m involved (1)', pressed: false })).toBeInTheDocument()
-    const rows = screen.getAllByRole('link', { name: /A\d+\/20\d\d/ })
-    expect(rows.map((r) => r.getAttribute('href'))).toEqual(['/actions/a1', '/actions/a2', '/actions/a3'])
+    // The lists are pills with their counts (redesign E04 T9, design §4.6).
+    const lists = await screen.findByRole('group', { name: 'Which actions' })
+    expect(
+      within(lists)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['To do (3)', 'To verify (2)', 'I’m involved (1)'])
+    expect(within(lists).getByRole('button', { name: 'To do (3)', pressed: true })).toBeInTheDocument()
+    expect(within(lists).getByRole('button', { name: 'To verify (2)', pressed: false })).toBeInTheDocument()
+    expect(within(lists).getByRole('button', { name: 'I’m involved (1)', pressed: false })).toBeInTheDocument()
+
+    // A table: the colour in words, the action (its link) with the committee and the date, and Open.
+    const table = screen.getByRole('table', { name: 'My actions' })
+    // The table is there while it loads, with skeleton rows.
+    await within(table).findByRole('link', { name: 'BRC A9/2026 Revise the liquidity contingency plan' })
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((h) => h.textContent),
+    ).toEqual(['Status', 'Action', 'Open'])
+    const rows = within(table).getAllByRole('row').slice(1)
+    const links = rows.map((r) => within(r).getByRole('link'))
+    expect(links.map((l) => l.getAttribute('href'))).toEqual(['/actions/a1', '/actions/a2', '/actions/a3'])
+    expect(links[0]).toHaveAccessibleName('BRC A9/2026 Revise the liquidity contingency plan')
     // The colour is a word with an icon, never colour alone; the date says where it started.
     expect(rows[0]).toHaveTextContent('Overdue')
     expect(rows[0]).toHaveTextContent('Board Risk Committee · due Nov 28, 2026 (originally Nov 14, 2026, revised once)')
@@ -308,8 +328,11 @@ describe('My actions in the inbox (Phase 4 E07 T11, flow AK)', () => {
     expect(rows[1]).toHaveTextContent('Management Credit Committee · due Dec 5, 2026')
     expect(rows[2]).toHaveTextContent('On track')
     expect(within(rows[0]!).getByText('Overdue').closest('[data-rag]')).toHaveAttribute('data-rag', 'RED')
-    expect(screen.getByRole('heading', { name: 'Key' })).toBeInTheDocument()
+    // The key is below the list.
+    const key = screen.getByRole('heading', { name: 'Key' })
+    expect(table.compareDocumentPosition(key) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(screen.getByText('Due soon, at risk, or no recent update')).toBeInTheDocument()
+    await expectNoA11yViolations(container)
 
     await user.click(screen.getByRole('button', { name: 'To verify (2)' }))
     expect(router.state.location.search).toEqual({ tab: 'actions', list: 'verify' })
@@ -328,9 +351,77 @@ describe('My actions in the inbox (Phase 4 E07 T11, flow AK)', () => {
     expect(screen.queryByRole('tab', { name: /My actions/ })).toBeNull()
     await router.navigate({ to: '/inbox', search: { tab: 'actions' } })
     expect(
-      await screen.findByText('You have no actions. Actions given to you by a committee will appear here.'),
+      await screen.findByText(
+        'You have no actions. Actions given to you by a committee will appear here.',
+        {},
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'My actions', selected: true })).toBeInTheDocument()
+    // The key still says what the colours mean.
+    expect(screen.getByRole('heading', { name: 'Key' })).toBeInTheDocument()
+  })
+
+  it('adds 50 with Show more, by the cursor of the list shown', async () => {
+    const asked: URLSearchParams[] = []
+    server.use(
+      http.get(`${API}/me/actions`, ({ request }) => {
+        const params = new URL(request.url).searchParams
+        asked.push(params)
+        if (params.get('limit') === '1') return HttpResponse.json<MyActionsResponse>(mine)
+        return HttpResponse.json<MyActionsResponse>(
+          params.get('cursor') === 'c2'
+            ? {
+                ...mine,
+                nextCursor: null,
+                items: [summary({ id: 'a4', reference: 'BRC A15/2026', title: 'Brief the board on the new limits' })],
+              }
+            : { ...mine, nextCursor: 'c2' },
+        )
+      }),
+    )
+    const user = userEvent.setup()
+    renderRoute('/inbox?tab=actions')
+    const table = await screen.findByRole('table', { name: 'My actions' }, { timeout: 5000 })
+    await within(table).findByRole(
+      'link',
+      { name: 'BRC A9/2026 Revise the liquidity contingency plan' },
+      { timeout: 5000 },
+    )
+    const list = () => asked.filter((p) => p.get('limit') !== '1')
+    expect(list().map((p) => [p.get('tab'), p.get('limit'), p.get('cursor')])).toEqual([['MINE', '50', null]])
+
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
+    expect(
+      await within(table).findByRole('link', { name: 'BRC A15/2026 Brief the board on the new limits' }),
+    ).toBeInTheDocument()
+    expect(list().at(-1)?.get('cursor')).toBe('c2')
+    expect(list().at(-1)?.get('tab')).toBe('MINE')
+    expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
+  })
+
+  it('shows each action as a card on phones, 25 at a time', async () => {
+    media.phone = true
+    const limits: (string | null)[] = []
+    server.use(
+      http.get(`${API}/me/actions`, ({ request }) => {
+        limits.push(new URL(request.url).searchParams.get('limit'))
+        return HttpResponse.json<MyActionsResponse>(mine)
+      }),
+    )
+    const { container } = renderRoute('/inbox?tab=actions')
+    const cards = await screen.findByRole('list', { name: 'My actions' }, { timeout: 5000 })
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    const card = within(cards).getAllByRole('listitem')[0]!
+    expect(
+      within(card).getByRole('link', { name: 'BRC A9/2026 Revise the liquidity contingency plan' }),
+    ).toHaveAttribute('href', '/actions/a1')
+    expect(within(card).getByText('Overdue').closest('[data-rag]')).toHaveAttribute('data-rag', 'RED')
+    expect(card).toHaveTextContent('Board Risk Committee · due Nov 28, 2026 (originally Nov 14, 2026, revised once)')
+    expect(within(card).queryByText('Open')).not.toBeInTheDocument()
+    expect(limits).toContain('25')
+    expect(within(screen.getByRole('group', { name: 'Which actions' })).getAllByRole('button')).toHaveLength(3)
+    await expectNoA11yViolations(container)
   })
 
   it('states the key’s number when every committee listed counts “due soon” alike', async () => {

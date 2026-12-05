@@ -34,6 +34,7 @@ class MemoClosingStore(
     private val tenantDsl: TenantDsl,
     private val changes: MemoChangeLog,
     private val news: MemoWatchNews,
+    private val memoNews: MemoNews,
 ) {
     /** APPROVED → CLOSED, guarded on the status and, when given, [expectedVersion]; false when the memo moved on. */
     fun close(
@@ -59,6 +60,7 @@ class MemoClosingStore(
                 if (it) {
                     changes.memo(id)
                     news.happened(id, WatchEventKind.CLOSED)
+                    memoNews.touch(id)
                 }
             }
 

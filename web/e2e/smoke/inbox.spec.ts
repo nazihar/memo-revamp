@@ -544,3 +544,39 @@ test.describe('My tasks', () => {
     })
   })
 })
+
+/**
+ * Unread markers (T12, design §8): Demo User sends a credit-desk memo, so the head of credit has a task on a memo they
+ * have not opened since its news. Its row has the dot, a semibold subject and "Unread: " in the link's name; opening
+ * the memo (the visit) and coming back clears it.
+ */
+test.describe('Unread markers', () => {
+  test.use({ role: 'headCredit', viewport: { width: 1280, height: 800 } })
+
+  test('an unread task is marked until its memo is opened, then cleared when the person comes back', async ({
+    app,
+    page,
+    browser,
+  }) => {
+    test.setTimeout(180_000)
+    const subject = `E2E unread ${String(Date.now())}`
+    const user = await pageAs(browser, 'user')
+    await sendMemo(user, subject)
+    await user.context().close()
+
+    await app.visit(`/inbox#${new URLSearchParams({ q: subject }).toString()}`)
+    const table = page.getByRole('table', { name: 'My tasks' })
+    const unread = table.getByRole('link', { name: `Unread: ${subject}` })
+    await expect(unread).toBeVisible()
+    await expect(unread).toHaveClass(/font-semibold/)
+    await app.checkA11y()
+
+    await unread.click()
+    await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
+    await page.goBack()
+    const read = table.getByRole('link', { name: subject, exact: true })
+    await expect(read).toBeVisible()
+    await expect(read).toHaveClass(/font-medium/)
+    await expect(table.getByRole('link', { name: /^Unread: / })).toHaveCount(0)
+  })
+})

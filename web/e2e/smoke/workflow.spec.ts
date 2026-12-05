@@ -131,14 +131,18 @@ test.describe('as a tenant admin', () => {
     const next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 28))
     const day = next.toISOString().slice(0, 10)
     const note = `E2E holiday ${String(Date.now())}`
-    await page.getByRole('button', { name: 'Next month' }).click()
-    // A date picker (redesign E02 T6b): it takes a typed ISO day, read on Enter, and shows it day month year.
-    const first = page.getByLabel('First day')
+    // The day is added in a dialog (redesign E07 T9); saving shows its month.
+    await page.getByRole('button', { name: 'Add a day or a range' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Add a day or a range' })
+    // A date picker (redesign E02 T6b): it takes a typed ISO day, read when it loses focus, and shows it day month year.
+    const first = dialog.getByLabel('First day')
     await first.fill(day)
-    await first.press('Enter')
+    await first.press('Tab')
     await expect(first).not.toHaveValue(day)
-    await page.getByLabel('Note', { exact: true }).fill(note)
-    await page.getByRole('button', { name: 'Add', exact: true }).click()
+    await dialog.getByLabel('Note', { exact: true }).fill(note)
+    await app.checkA11y()
+    await dialog.getByRole('button', { name: 'Add', exact: true }).click()
+    await expect(dialog).toHaveCount(0)
     const line = page.getByRole('listitem').filter({ hasText: note })
     await expect(line).toContainText('Closed')
     await app.checkA11y()

@@ -1,6 +1,7 @@
 import type { Locator } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from '../auth'
 import { docx } from '../docx'
+import { openMemoAction } from '../decide'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
@@ -83,7 +84,7 @@ test.describe('as the initiator', () => {
 
     const head = await pageAs(browser, 'headCredit')
     await head.goto(memoUrl)
-    await head.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: 'Approve' }).click()
+    await openMemoAction(head, 'Approve')
     await head.getByRole('dialog').getByRole('button', { name: 'Approve' }).click()
     await confirmIfAsked(head, demoSecret('MEMO_DEMO_TOTP_SECRET'), head.getByText('Done.'))
     await expect(head.getByText('Done.')).toBeVisible()
@@ -93,7 +94,7 @@ test.describe('as the initiator', () => {
     await finance.goto(memoUrl)
     await expect(finance.getByRole('heading', { level: 1, name: subject })).toBeVisible()
     await expect(finance.getByRole('note').filter({ hasText: 'You received a copy of this memo' })).toBeVisible()
-    await expect(finance.getByRole('toolbar', { name: 'Actions' })).toBeHidden()
+    await expect(finance.getByRole('toolbar', { name: 'Your decision' })).toBeHidden()
 
     // Their first open is the receipt.
     await page.goto(memoUrl)

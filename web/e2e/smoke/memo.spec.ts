@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from '../auth'
 import { docx } from '../docx'
+import { openMemoAction } from '../decide'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
@@ -26,7 +27,7 @@ function status(page: Page, text: string) {
 
 async function act(page: Page, memoUrl: string, button: string, remark?: string) {
   await page.goto(memoUrl)
-  await page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: button }).click()
+  await openMemoAction(page, button)
   const dialog = page.getByRole('dialog')
   if (remark) await dialog.getByRole('textbox', { name: /Remark/ }).fill(remark)
   await dialog.getByRole('button', { name: button }).click()

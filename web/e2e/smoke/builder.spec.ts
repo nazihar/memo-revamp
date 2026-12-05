@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from '../auth'
 import { docx } from '../docx'
+import { openMemoAction } from '../decide'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
@@ -15,7 +16,7 @@ import { chooseOption } from '../choose'
  */
 async function act(page: Page, memoUrl: string, button: string) {
   await page.goto(memoUrl)
-  await page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: button }).click()
+  await openMemoAction(page, button)
   await page.getByRole('dialog').getByRole('button', { name: button }).click()
   await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), page.getByText('Done.'))
   await expect(page.getByText('Done.')).toBeVisible()

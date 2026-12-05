@@ -25,6 +25,8 @@ const memo: MemoView = {
   round: 1,
   holders: [],
   withForum: 'Management Credit Committee',
+  // The initiator reads it: Waiting for approval says who holds it (redesign E05 T11).
+  readingAs: 'INITIATOR',
   sendBackTargets: [],
   allowedActions: [],
   createdAt: '2026-11-17T08:00:00Z',

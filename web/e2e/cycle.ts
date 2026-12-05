@@ -3,6 +3,7 @@ import { dhaka } from './actions'
 import { confirmIfAsked, demoSecret } from './auth'
 import { chooseOption } from './choose'
 import { docx } from './docx'
+import { openMemoAction } from './decide'
 import { expect } from './fixtures'
 import { checkPageA11y } from './meetings'
 import { chooseMemoType } from './memo-type'
@@ -25,7 +26,7 @@ export function memoStatus(page: Page, text: string): Locator {
 /** Opens [button]'s dialog on the memo at [memoUrl] and confirms it (with a step-up if asked), as `memo.spec` does. */
 export async function memoAction(page: Page, memoUrl: string, button: string): Promise<void> {
   await page.goto(memoUrl)
-  await page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: button }).click()
+  await openMemoAction(page, button)
   await page.getByRole('dialog').getByRole('button', { name: button }).click()
   await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), page.getByText('Done.'))
   await expect(page.getByText('Done.')).toBeVisible()

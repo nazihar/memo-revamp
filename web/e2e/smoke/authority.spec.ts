@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from '../auth'
 import { docx } from '../docx'
+import { openMemoAction } from '../decide'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
@@ -16,10 +17,6 @@ function status(page: Page, text: string) {
   return page.locator('[data-tone]', { hasText: text })
 }
 
-function toolbar(page: Page) {
-  return page.getByRole('toolbar', { name: 'Actions' })
-}
-
 /** Claim or Release, in the header's More options (redesign E05 §4.1). */
 async function moreOption(page: Page, item: 'Claim' | 'Release') {
   await page.getByRole('button', { name: /^More options for / }).click()
@@ -29,7 +26,7 @@ async function moreOption(page: Page, item: 'Claim' | 'Release') {
 /** Opens [button]'s dialog on the memo, confirms it (with a step-up if asked). */
 async function act(page: Page, memoUrl: string, button: string) {
   await page.goto(memoUrl)
-  await toolbar(page).getByRole('button', { name: button }).click()
+  await openMemoAction(page, button)
   await page.getByRole('dialog').getByRole('button', { name: button }).click()
   await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), page.getByText('Done.'))
   await expect(page.getByText('Done.')).toBeVisible()
@@ -127,7 +124,7 @@ test.describe('as the initiator', () => {
     const large = await raise('8000000')
     await act(head, large, 'Recommend')
     await finance.goto(large)
-    await expect(toolbar(finance).getByRole('button', { name: 'Approve' })).toHaveCount(0)
+    await expect(finance.getByRole('button', { name: 'Approve', exact: true })).toHaveCount(0)
     await act(director, large, 'Approve')
     await act(finance, large, 'Approve')
     await page.goto(large)

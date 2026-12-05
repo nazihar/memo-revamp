@@ -11,6 +11,7 @@ import { useToast } from '@/components/ui/toast-context'
 import { MemoOrigins } from '@/features/actions/ActionLinks'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { usePhone } from '@/lib/use-media-query'
+import { Approvers, FirstCard, PhoneDecisionBar } from '../aside/AsideSlots'
 import { PeopleWithAccess } from '../aside/PeopleWithAccess'
 import type { DecisionKind } from '../decide/decision-kinds'
 import { DoaPreviewDialog } from '../DoaPreviewDialog'
@@ -106,6 +107,10 @@ export function MemoReadPage({
       setClaiming(false)
     }
   }
+  /** A decision from the right column or the phone bar: once the task has left the reader, back to their tasks. */
+  const decided = (taskId: string, next: MemoView) => {
+    if (next.myTask?.id !== taskId) void navigate({ to: '/inbox', search: { tab: 'tasks' } })
+  }
   const selectTab = (next: MemoTab) => {
     void navigate({
       search: (prev) => ({ ...prev, tab: next === 'overview' ? undefined : next }),
@@ -170,22 +175,35 @@ export function MemoReadPage({
   const history: ReactNode = <HistoryOnNotes />
   // Tabs: the labels with their counts (T17).
   const tabLabels: Partial<Record<MemoTab, ReactNode>> = {}
-  // Right column: the state's card (T11, `aside/DecisionCard`, `WaitingCard`, `BackWithYouCard`, …).
-  const stateCard: ReactNode = <StateCard view={view} onAction={api.openDialog} />
+  // Right column: the state's card (T11, `aside/DecisionCard`, `WaitingCard`, `BackWithYouCard`, …; the draft's stays
+  // until T18's page).
+  const stateCard: ReactNode =
+    model.kind === 'draft' ? (
+      <StateCard view={view} onAction={api.openDialog} />
+    ) : (
+      <FirstCard view={view} model={model} me={api.me} bar={phone} onAction={api.openDialog} onDecided={decided} />
+    )
   // Right column: Approvers (T11, `aside/RouteProgress`).
-  const approvers: ReactNode = (
-    <RouteCard
-      view={view}
-      onSaved={(saved) => {
-        toast.show(intl.formatMessage(mm.routeSaved), 'success')
-        api.replace(saved)
-      }}
-      onProblem={api.onProblem}
-      onPreview={() => {
-        setPreviewing(true)
-      }}
-    />
-  )
+  const routeSaved = (saved: MemoView) => {
+    toast.show(intl.formatMessage(mm.routeSaved), 'success')
+    api.replace(saved)
+  }
+  const preview = () => {
+    setPreviewing(true)
+  }
+  const approvers: ReactNode =
+    model.kind === 'draft' ? (
+      <RouteCard view={view} onSaved={routeSaved} onProblem={api.onProblem} onPreview={preview} />
+    ) : (
+      <Approvers
+        view={view}
+        model={model}
+        me={api.me}
+        onSaved={routeSaved}
+        onProblem={api.onProblem}
+        onPreview={preview}
+      />
+    )
   // Right column: committees (T11 restyles `MemoCommittees`).
   const committees: ReactNode = <MemoCommittees memoId={view.id} />
   // Right column: people with access (T15, `aside/PeopleWithAccess`).
@@ -199,7 +217,7 @@ export function MemoReadPage({
     <MemoInterests memo={view} editable={allowed.has('EDIT')} onChanged={api.replace} onProblem={api.onProblem} />
   )
   // Phones: the decision bar (T11, `aside/DecisionBar`).
-  const phoneBar: ReactNode = null
+  const phoneBar: ReactNode = phone ? <PhoneDecisionBar view={view} model={model} onDecided={decided} /> : null
   // ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
   const main = (

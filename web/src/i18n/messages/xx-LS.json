@@ -46622,6 +46622,472 @@
       "value": "Back to SearchSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.card.answer": [
+    {
+      "type": 0,
+      "value": "Your answerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.approvals": [
+    {
+      "type": 0,
+      "value": "ApprovalsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.approvals.actingFor": [
+    {
+      "type": 0,
+      "value": "Acting for "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.approvals.failed": [
+    {
+      "type": 0,
+      "value": "The approvals could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.approvals.footnote": [
+    {
+      "type": 0,
+      "value": "Each approval is stamped with who, as which position, when, how they signed in and the document version. The stamps cannot be changed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.approvals.line": [
+    {
+      "type": 1,
+      "value": "position"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "decision"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.approvals.round": [
+    {
+      "type": 0,
+      "value": "Round "
+    },
+    {
+      "type": 1,
+      "value": "round"
+    },
+    {
+      "type": 0,
+      "value": " · on document v"
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.approvals.roundOnly": [
+    {
+      "type": 0,
+      "value": "Round "
+    },
+    {
+      "type": 1,
+      "value": "round"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.back": [
+    {
+      "type": 0,
+      "value": "Back with youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.back.added": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " added"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " added"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.back.attachments": [
+    {
+      "type": 0,
+      "value": "AttachmentsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.back.changed": [
+    {
+      "type": 0,
+      "value": "Changed since it was returnedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.back.details": [
+    {
+      "type": 0,
+      "value": "Details and approversSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.back.detailsChanged": [
+    {
+      "type": 0,
+      "value": "ChangedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.back.detailsUnchanged": [
+    {
+      "type": 0,
+      "value": "Unchanged (that’s fine if nothing was asked)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.back.document": [
+    {
+      "type": 0,
+      "value": "DocumentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.back.lead": [
+    {
+      "type": 0,
+      "value": "Only you and your co-authors can change it now.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.back.noFiles": [
+    {
+      "type": 0,
+      "value": "No new filesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.back.nothing": [
+    {
+      "type": 0,
+      "value": "Nothing has changed yet. You can still resubmit, but the request above will probably come back.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.back.sr.changed": [
+    {
+      "type": 0,
+      "value": "(changed)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.back.sr.notChanged": [
+    {
+      "type": 0,
+      "value": "(not changed)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.back.startsRound": [
+    {
+      "type": 0,
+      "value": "Starts round "
+    },
+    {
+      "type": 1,
+      "value": "round"
+    },
+    {
+      "type": 0,
+      "value": " with "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.back.stillVersion": [
+    {
+      "type": 0,
+      "value": "Still version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": ", as returnedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.back.version": [
+    {
+      "type": 0,
+      "value": "Version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " uploadedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.blocked.clearance": [
+    {
+      "type": 0,
+      "value": "This task waits for reassignment: its holder is not cleared for the memo’s classification.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.blocked.inactive": [
+    {
+      "type": 0,
+      "value": "This task waits for reassignment: its holder cannot sign in at the moment.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.blocked.unresolved": [
+    {
+      "type": 0,
+      "value": "This task waits for reassignment: nobody was found for this step.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.claimed": [
+    {
+      "type": 0,
+      "value": "You claimed this taskSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.claimedBy": [
+    {
+      "type": 0,
+      "value": "Claimed by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.decision": [
+    {
+      "type": 0,
+      "value": "Your decisionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.decision.more": [
+    {
+      "type": 0,
+      "value": "More decisionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.factors.password": [
+    {
+      "type": 0,
+      "value": "PasswordSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.factors.recovery": [
+    {
+      "type": 0,
+      "value": "Password + recovery codeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.factors.totp": [
+    {
+      "type": 0,
+      "value": "Password + authenticatorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.hasItSince": [
+    {
+      "type": 0,
+      "value": "Has it since "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.hint.ask": [
+    {
+      "type": 0,
+      "value": "The initiator answers before you decideSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.hint.delegate": [
+    {
+      "type": 0,
+      "value": "Someone acts for you on this memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.hint.forward": [
+    {
+      "type": 0,
+      "value": "Hand the decision to someone elseSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.hint.recuse": [
+    {
+      "type": 0,
+      "value": "You can no longer approve this memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.hint.refer": [
+    {
+      "type": 0,
+      "value": "Others advise; you still decideSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.hint.reject": [
+    {
+      "type": 0,
+      "value": "Ends the memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.hint.sendBack": [
+    {
+      "type": 0,
+      "value": "To an earlier approver in this roundSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.opinion": [
+    {
+      "type": 0,
+      "value": "Your opinionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.recall": [
+    {
+      "type": 0,
+      "value": "Recall to change itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.recall.hint": [
+    {
+      "type": 0,
+      "value": "Nobody has acted in this round yet. Recall it to change and resubmit.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.shared": [
+    {
+      "type": 0,
+      "value": "Others can act on this tooSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.step": [
+    {
+      "type": 1,
+      "value": "step"
+    },
+    {
+      "type": 0,
+      "value": " · step "
+    },
+    {
+      "type": 1,
+      "value": "n"
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "m"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.stepRound": [
+    {
+      "type": 0,
+      "value": "Step "
+    },
+    {
+      "type": 1,
+      "value": "n"
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "m"
+    },
+    {
+      "type": 0,
+      "value": " · round "
+    },
+    {
+      "type": 1,
+      "value": "round"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.waiting": [
+    {
+      "type": 0,
+      "value": "Waiting for approvalSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.withdraw.hint": [
+    {
+      "type": 0,
+      "value": "Approvers have already acted in this round, so it can no longer be recalled. Withdrawing ends the approval for good.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.claim": [
     {
       "type": 0,
@@ -47279,6 +47745,142 @@
       "value": "VersionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.due.inDays": [
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Due in "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Due in "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.due.on": [
+    {
+      "type": 0,
+      "value": "Due "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.due.overdueDays": [
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Overdue "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Overdue "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.due.overdueSince": [
+    {
+      "type": 0,
+      "value": "Overdue since "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.due.today": [
+    {
+      "type": 0,
+      "value": "Due today, "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.due.tomorrow": [
+    {
+      "type": 0,
+      "value": "Due tomorrowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.edit.classification.fixed": [
     {
       "type": 0,
@@ -47672,6 +48274,306 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.current": [
+    {
+      "type": 0,
+      "value": "(current step)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.edit": [
+    {
+      "type": 0,
+      "value": "EditSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.edit.label": [
+    {
+      "type": 0,
+      "value": "Edit approversSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.editDone": [
+    {
+      "type": 0,
+      "value": "DoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.hasItDue": [
+    {
+      "type": 0,
+      "value": "Has it · "
+    },
+    {
+      "type": 1,
+      "value": "due"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.inOrder": [
+    {
+      "type": 0,
+      "value": "In order · round "
+    },
+    {
+      "type": 1,
+      "value": "round"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.meetingOf": [
+    {
+      "type": 0,
+      "value": "Meeting of "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.neverSubmitted": [
+    {
+      "type": 0,
+      "value": "Never submittedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.notReached": [
+    {
+      "type": 0,
+      "value": "Not reachedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.notYet": [
+    {
+      "type": 0,
+      "value": "Not yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.notYetMeeting": [
+    {
+      "type": 0,
+      "value": "Not yet · meeting of "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.outcomeAt": [
+    {
+      "type": 1,
+      "value": "outcome"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.outcomeBy": [
+    {
+      "type": 1,
+      "value": "outcome"
+    },
+    {
+      "type": 0,
+      "value": " by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.planned.title": [
+    {
+      "type": 0,
+      "value": "Planned approversSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.plannedStep": [
+    {
+      "type": 0,
+      "value": "PlannedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.positionHolder": [
+    {
+      "type": 0,
+      "value": "Position holderSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.rejectedAt": [
+    {
+      "type": 0,
+      "value": "Rejected · "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.returned": [
+    {
+      "type": 0,
+      "value": "Round "
+    },
+    {
+      "type": 1,
+      "value": "round"
+    },
+    {
+      "type": 0,
+      "value": " results are shown for reference; everyone acts again in round "
+    },
+    {
+      "type": 1,
+      "value": "next"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.returnedIt": [
+    {
+      "type": 0,
+      "value": "Returned it · "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.steps": [
+    {
+      "type": 0,
+      "value": "StepsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.stoppedAt": [
+    {
+      "type": 0,
+      "value": "Stopped at step "
+    },
+    {
+      "type": 1,
+      "value": "n"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.stoppedCancelled": [
+    {
+      "type": 0,
+      "value": "Was waiting · cancelled "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.stoppedWithdrawn": [
+    {
+      "type": 0,
+      "value": "Was waiting · withdrawn "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.title": [
+    {
+      "type": 0,
+      "value": "ApproversSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.waitingForYou": [
+    {
+      "type": 0,
+      "value": "Waiting for youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.waitingForYouDue": [
+    {
+      "type": 0,
+      "value": "Waiting for you · "
+    },
+    {
+      "type": 1,
+      "value": "due"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.waitsForCommittee": [
+    {
+      "type": 0,
+      "value": "Waits for the committee’s decisionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.you": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " (you)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.share.hint": [

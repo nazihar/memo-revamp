@@ -41372,6 +41372,12 @@
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "meetingPage.about": [
+    {
+      "type": 0,
+      "value": "About this meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "meetingPage.agenda": [
     {
       "type": 0,
@@ -41440,6 +41446,12 @@
     {
       "type": 0,
       "value": "BreakSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.builder": [
+    {
+      "type": 0,
+      "value": "Agenda builderSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetingPage.cancel": [
@@ -41682,6 +41694,54 @@
     {
       "type": 0,
       "value": "No item of this agenda is shown to you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.notice.guestsFailed": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " guest could not be added"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " guests could not be added"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ". Add them under Guests below.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.notice.guestsFailedTitle": [
+    {
+      "type": 0,
+      "value": "Not every guest was addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.notice.notScheduledTitle": [
+    {
+      "type": 0,
+      "value": "Saved as a draft, not scheduledSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetingPage.numbered": [
@@ -43794,56 +43854,6 @@
     {
       "type": 0,
       "value": "Guest removed.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetings.done.guestsFailed": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " guest could not be added"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " guests could not be added"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": ". Add them on the meeting page.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetings.done.notScheduled": [
-    {
-      "type": 0,
-      "value": "The meeting was saved as a draft, but it could not be scheduled: "
-    },
-    {
-      "type": 1,
-      "value": "reason"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.done.rescheduled": [

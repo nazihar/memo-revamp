@@ -28,6 +28,8 @@ const task = (over: Partial<InboxItem> = {}): InboxItem => ({
   round: 1,
   shared: false,
   stepName: 'Approve',
+  action: 'APPROVE',
+  watching: false,
   ...over,
 })
 

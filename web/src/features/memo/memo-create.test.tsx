@@ -341,3 +341,215 @@ describe('memo view details and links (Phase 3 E01 T7)', () => {
     expect(closed).toEqual([{ remark: 'Disbursed' }])
   }, 20_000)
 })
+
+const FOLLOWED = '0190a8f0-0000-7000-8000-000000000042'
+
+/** A rejected credit proposal the person can read: the memo a follow-up starts from. */
+const rejected: MemoView = {
+  ...memo,
+  id: FOLLOWED,
+  reference: 'CP/0042',
+  subject: 'Overdraft for Meghna Agro',
+  status: 'REJECTED',
+  allowedActions: [],
+}
+
+const levels: ClassificationLevel[] = [
+  { id: 'c1', name: 'Internal', rank: 0 } as ClassificationLevel,
+  { id: 'c2', name: 'Confidential', rank: 1 } as ClassificationLevel,
+  { id: 'c3', name: 'Secret', rank: 2 } as ClassificationLevel,
+]
+
+/** Cleared to Confidential; the credit type defaults to Internal. */
+function boundedHandlers() {
+  return [
+    http.get(`${API_ORIGIN}/api/v1/me/access`, () =>
+      HttpResponse.json({
+        permissions: [{ key: 'memo.create', tenantWide: true, scopeUnitIds: [] }],
+        clearance: { rank: 1, name: 'Confidential' },
+      }),
+    ),
+    http.get(`${API_ORIGIN}/api/v1/memo-types`, () =>
+      HttpResponse.json<MemoTypeOption[]>(types.map((t) => ({ ...t, defaultClassificationId: 'c1' }))),
+    ),
+    http.get(`${API_ORIGIN}/api/v1/authz/classification-levels`, () =>
+      HttpResponse.json<ClassificationLevel[]>(levels),
+    ),
+  ]
+}
+
+describe('new memo and Edit details (redesign E05 T10)', () => {
+  it('asks for a subject: "Required." under it, the focus there, and nothing sent', async () => {
+    const user = userEvent.setup()
+    const bodies: unknown[] = []
+    server.use(
+      ...handlers(),
+      http.post(`${API_ORIGIN}/api/v1/memos`, async ({ request }) => {
+        bodies.push(await request.json())
+        return HttpResponse.json<MemoView>(memo, { status: 201 })
+      }),
+    )
+    const { container } = renderRoute('/memos/new')
+    await screen.findByRole('radio', { name: /General memo/ }, { timeout: 5000 })
+    expect(screen.getByRole('heading', { level: 2, name: 'From draft to decision' })).toBeInTheDocument()
+    expect(screen.getByText('Saved as a draft. Nobody else sees it until you submit.')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Create draft' }))
+    const subject = screen.getByRole('textbox', { name: /Subject/ })
+    expect(await screen.findByText('Required.')).toBeInTheDocument()
+    expect(subject).toHaveAttribute('aria-invalid', 'true')
+    await waitFor(() => {
+      expect(subject).toHaveFocus()
+    })
+    expect(screen.getByRole('button', { name: 'Create draft' })).toBeEnabled()
+    expect(bodies).toEqual([])
+    await expectNoA11yViolations(container)
+  }, 20_000)
+
+  it('offers the type’s default and the levels from it up to the person’s clearance', async () => {
+    const user = userEvent.setup()
+    server.use(...boundedHandlers(), ...handlers())
+    renderRoute('/memos/new')
+    await user.click(await screen.findByRole('radio', { name: /Credit proposal/ }, { timeout: 5000 }))
+    await user.click(screen.getByRole('combobox', { name: /Classification/ }))
+    expect((await screen.findAllByRole('option')).map((o) => o.textContent)).toEqual([
+      'The type’s default (Internal)',
+      'Internal',
+      'Confidential',
+    ])
+  }, 20_000)
+
+  it('follows up a rejected memo: names it, chooses its type and sends followsUpId', async () => {
+    const user = userEvent.setup()
+    const bodies: MemoRequest[] = []
+    server.use(
+      ...handlers(),
+      http.get(`${API_ORIGIN}/api/v1/memos/${FOLLOWED}`, () => HttpResponse.json<MemoView>(rejected)),
+      http.post(`${API_ORIGIN}/api/v1/memos`, async ({ request }) => {
+        bodies.push((await request.json()) as MemoRequest)
+        return HttpResponse.json<MemoView>(memo, { status: 201 })
+      }),
+    )
+    const { container, router } = renderRoute(`/memos/new?followsUp=${FOLLOWED}`)
+
+    expect(
+      await screen.findByText(/^Follows up .?CP\/0042.? · Overdraft for Meghna Agro$/, {}, { timeout: 5000 }),
+    ).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.getByRole('radio', { name: /Credit proposal/ })).toBeChecked()
+    })
+    await expectNoA11yViolations(container)
+    await user.type(screen.getByRole('textbox', { name: /Subject/ }), 'Overdraft, second try')
+    await user.click(screen.getByRole('button', { name: 'Create draft' }))
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/memos/m1')
+    })
+    expect(bodies).toEqual([{ subject: 'Overdraft, second try', typeId: 't1', followsUpId: FOLLOWED }])
+  }, 20_000)
+
+  it('a refused follow-up says so in the alert and keeps the form; Remove drops it and keeps what was typed', async () => {
+    const user = userEvent.setup()
+    const bodies: MemoRequest[] = []
+    server.use(
+      ...handlers(),
+      http.get(`${API_ORIGIN}/api/v1/memos/${FOLLOWED}`, () => HttpResponse.json<MemoView>(rejected)),
+      http.post(`${API_ORIGIN}/api/v1/memos`, async ({ request }) => {
+        const body = (await request.json()) as MemoRequest
+        bodies.push(body)
+        if ('followsUpId' in body) {
+          return HttpResponse.json(
+            {
+              type: 'about:blank',
+              title: 'Unprocessable',
+              status: 422,
+              errors: [{ field: 'followsUpId', code: 'FOLLOW_UP_TARGET', message: 'Not followable.' }],
+            },
+            { status: 422, headers: { 'Content-Type': 'application/problem+json' } },
+          )
+        }
+        return HttpResponse.json<MemoView>(memo, { status: 201 })
+      }),
+    )
+    const { router } = renderRoute(`/memos/new?followsUp=${FOLLOWED}`)
+    await screen.findByText(/^Follows up /, {}, { timeout: 5000 })
+    await user.type(screen.getByRole('textbox', { name: /Subject/ }), 'Overdraft, second try')
+    await user.click(screen.getByRole('button', { name: 'Create draft' }))
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Not done')
+    expect(alert).toHaveTextContent('That memo cannot be followed up.')
+    expect(screen.getByRole('textbox', { name: /Subject/ })).toHaveValue('Overdraft, second try')
+
+    await user.click(screen.getByRole('button', { name: 'Remove' }))
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({})
+    })
+    expect(screen.queryByText(/^Follows up /)).not.toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: /Subject/ })).toHaveValue('Overdraft, second try')
+    await user.click(screen.getByRole('button', { name: 'Create draft' }))
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/memos/m1')
+    })
+    expect(bodies.at(-1)).toEqual({ subject: 'Overdraft, second try', typeId: 't1' })
+  }, 20_000)
+
+  it('a draft cannot be followed up: the alert says so in place of the banner', async () => {
+    server.use(
+      ...handlers(),
+      http.get(`${API_ORIGIN}/api/v1/memos/${FOLLOWED}`, () =>
+        HttpResponse.json<MemoView>({ ...rejected, status: 'DRAFT', reference: null }),
+      ),
+    )
+    renderRoute(`/memos/new?followsUp=${FOLLOWED}`)
+    expect(await screen.findByText('That memo cannot be followed up.', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.queryByText(/^Follows up /)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument()
+  }, 20_000)
+
+  it('Edit details on a returned memo: a side sheet; a concurrent change is its alert, and the values stay', async () => {
+    const user = userEvent.setup()
+    const returned: MemoView = { ...memo, status: 'RETURNED', reference: 'CP/0010', allowedActions: ['EDIT'] }
+    let reads = 0
+    const versions: (string | null)[] = []
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/memos/m1`, () => {
+        reads += 1
+        return HttpResponse.json<MemoView>({ ...returned, version: reads > 1 ? 4 : 3 })
+      }),
+      http.put(`${API_ORIGIN}/api/v1/memos/m1`, ({ request }) => {
+        versions.push(request.headers.get('If-Match'))
+        return HttpResponse.json(
+          { type: 'urn:memo:problem:conflict', title: 'Conflict', status: 409 },
+          { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+        )
+      }),
+      ...handlers(),
+    )
+    renderRoute('/memos/m1')
+
+    await user.click(await screen.findByRole('button', { name: 'Edit details' }, { timeout: 5000 }))
+    const sheet = await screen.findByRole('dialog', { name: 'Edit details' })
+    // Submitted: no type to change, no details here, the classification fixed.
+    expect(within(sheet).queryByRole('combobox', { name: /Memo type/ })).not.toBeInTheDocument()
+    expect(within(sheet).queryByRole('textbox', { name: /Facility amount/ })).not.toBeInTheDocument()
+    expect(within(sheet).getByRole('combobox', { name: /Classification/ })).toHaveAttribute('data-disabled')
+    expect(within(sheet).getByText('Fixed once the memo is submitted.')).toBeInTheDocument()
+
+    const subject = within(sheet).getByRole('textbox', { name: /Subject/ })
+    await user.clear(subject)
+    await user.type(subject, 'Working capital line, revised')
+    await user.click(within(sheet).getByRole('button', { name: 'Save' }))
+    expect(await within(sheet).findByRole('alert')).toHaveTextContent(
+      'This memo changed meanwhile. It has been reloaded; check it and try again.',
+    )
+    expect(subject).toHaveValue('Working capital line, revised')
+    await waitFor(() => {
+      expect(reads).toBeGreaterThan(1)
+    })
+    // The next try carries the version read again.
+    await user.click(within(sheet).getByRole('button', { name: 'Save' }))
+    await waitFor(() => {
+      expect(versions).toEqual(['"3"', '"4"'])
+    })
+  }, 20_000)
+})

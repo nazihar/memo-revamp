@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
@@ -134,19 +134,39 @@ function handlers(view: MemoView, permissions: string[] = []) {
   ]
 }
 
-describe('an imported memo (Phase 3 E06 T9, flow O1)', () => {
-  it('shows the banner, the legacy details as given, the history as history, the originals and no final record', async () => {
+/** The memo's tabs, by their names. */
+function tabNames(): string[] {
+  return within(screen.getByRole('tablist', { name: 'Parts of the memo' }))
+    .getAllByRole('tab')
+    .map((t) => t.textContent)
+}
+
+describe('an imported memo on the read page’s parts (redesign E05 T19, design §11)', () => {
+  it('shows the neutral bar, the four tabs, the legacy details, the legacy approvals and no final record', async () => {
+    const user = userEvent.setup()
     server.use(...handlers(memo))
     const { container } = renderRoute('/memos/m1')
 
-    expect(await screen.findByTestId('imported-memo', {}, { timeout: 5000 })).toBeInTheDocument()
+    const page = await screen.findByTestId('imported-memo', {}, { timeout: 5000 })
     expect(screen.getByTestId('imported-badge')).toHaveTextContent('Imported')
-    const banner = screen.getByRole('note')
-    expect(banner).toHaveTextContent(/^Imported from LEGACY-DMS on Nov 16, 2026\./)
-    expect(banner).toHaveTextContent('Created and decided in an earlier system; not verified by this system.')
+    expect(within(page).getByText('Approved (legacy status)')).toBeInTheDocument()
+    const bar = screen.getByRole('note')
+    expect(bar).toHaveTextContent('Created and decided in an earlier system; not verified by this system.')
+    expect(bar).toHaveTextContent(
+      /Imported Nov 16, 2026 from .?LEGACY-DMS.?, row 214\. Read only: no approvers, decisions or notes here\./,
+    )
     // Readers without memo.import do not see the batch's name.
-    expect(banner).not.toHaveTextContent('Head office')
+    expect(bar).not.toHaveTextContent('Head office')
+    expect(tabNames()).toEqual(['Overview', 'Original documents 3', 'Linked memos', 'History'])
 
+    // Overview: the main original, the legacy details with their corrections.
+    const main = screen.getByRole('region', { name: 'Main' })
+    expect(main).toHaveTextContent('Main original · proposal.doc')
+    expect(within(main).getByRole('button', { name: 'Open proposal.doc' })).toBeInTheDocument()
+    expect(within(main).getByRole('link', { name: 'Download proposal.doc' })).toHaveAttribute(
+      'href',
+      '/api/v1/files/f1/versions/v1/content',
+    )
     const details = screen.getByRole('region', { name: 'Legacy details' })
     expect(details).toHaveTextContent('Credit proposal (legacy: “Credit”)')
     expect(details).toHaveTextContent('Credit Division (legacy: “CR-HO”)')
@@ -154,36 +174,48 @@ describe('an imported memo (Phase 3 E06 T9, flow O1)', () => {
     expect(details).toHaveTextContent('R. K. Bansal (as given; not linked to a user)')
     expect(details).toHaveTextContent('Mar 3, 2016')
     expect(within(details).getByText('CR/2016/0108')).toHaveAttribute('dir', 'ltr')
-
-    const history = screen.getByRole('region', {
-      name: 'Legacy approval history (imported, not verified by this system)',
-    })
-    expect(history).toHaveTextContent('A. Rahman (linked: Demo Head of Credit)')
-    expect(history).toHaveTextContent('Subject to collateral')
-
-    const originals = screen.getByRole('region', { name: 'Original documents' })
-    expect(within(originals).getByRole('button', { name: 'Preview proposal.doc' })).toBeInTheDocument()
-    expect(within(originals).getByRole('link', { name: 'Download proposal.doc' })).toHaveAttribute(
-      'href',
-      '/api/v1/files/f1/versions/v1/content',
+    // Only the raised-on date was corrected.
+    expect(within(details).getAllByText('Corrected')).toHaveLength(1)
+    const corrections = screen.getByRole('region', { name: 'Corrections (1)' })
+    expect(corrections).toHaveTextContent(
+      'The legacy record stays as given; each correction is added with its reason and who made it.',
     )
-    // TIFF is download-only.
-    expect(within(originals).queryByRole('button', { name: 'Preview scan.tif' })).not.toBeInTheDocument()
-    expect(within(originals).getByText('Download only')).toBeInTheDocument()
-    expect(within(originals).getByText('Restricted original')).toBeInTheDocument()
-
-    expect(screen.getByRole('region', { name: 'Final record' })).toHaveTextContent(
-      'No final record: for an imported memo the original documents are the record.',
-    )
-    expect(screen.getByRole('region', { name: 'Corrections (1)' })).toHaveTextContent(
+    expect(corrections).toHaveTextContent(
       /Raised on: 2016-03-13 → 2016-03-03 · “Typo in the legacy export” · Demo Tenant Admin/,
     )
-    // No route, note sheet or action bar.
-    expect(screen.queryByRole('heading', { name: 'Note sheet' })).not.toBeInTheDocument()
+
+    // The right column: the legacy approvals, then the record.
+    const approvals = screen.getByRole('region', { name: 'Legacy approval history' })
+    expect(approvals).toHaveTextContent('Imported, not verified by this system.')
+    expect(approvals).toHaveTextContent('A. Rahman (linked: Demo Head of Credit) · Recommended')
+    expect(approvals).toHaveTextContent('GM Credit · Mar 21, 2016')
+    expect(approvals).toHaveTextContent('Subject to collateral')
+    expect(screen.getByRole('region', { name: 'The record' })).toHaveTextContent(
+      'No final record: for an imported memo the original documents are the record.',
+    )
+    // No route, note sheet, decisions or legacy actions for a reader.
+    expect(screen.queryByRole('tab', { name: /Note sheet/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('toolbar')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Correct a legacy detail' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^More options/ })).not.toBeInTheDocument()
     await expectNoA11yViolations(container)
-  }, 20_000)
+
+    // Original documents: TIFF download only, a restricted original named only as restricted.
+    await user.click(screen.getByRole('tab', { name: /Original documents/ }))
+    const originals = await screen.findByRole('region', { name: 'Original documents' })
+    expect(within(originals).getAllByTestId('legacy-original')).toHaveLength(2)
+    expect(within(originals).getByRole('button', { name: 'Open proposal.doc' })).toBeInTheDocument()
+    expect(within(originals).queryByRole('button', { name: 'Open scan.tif' })).not.toBeInTheDocument()
+    expect(within(originals).getByRole('link', { name: 'Download scan.tif' })).toBeInTheDocument()
+    expect(within(originals).getByText('Download only')).toBeInTheDocument()
+    expect(within(originals).getByText('Restricted original')).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+
+    // History: the corrections, then the import.
+    await user.click(screen.getByRole('tab', { name: 'History' }))
+    expect(await screen.findByText('Corrected “Raised on”: Mar 13, 2016 → Mar 3, 2016')).toBeInTheDocument()
+    expect(screen.getByText('Brought in from LEGACY-DMS, row 214, with 3 originals.')).toBeInTheDocument()
+  }, 30_000)
 
   it('shows a linked initiator by name, and holders of memo.import the batch’s name', async () => {
     server.use(
@@ -196,13 +228,15 @@ describe('an imported memo (Phase 3 E06 T9, flow O1)', () => {
       ),
     )
     renderRoute('/memos/m1')
-    expect(await screen.findByText(/\(“Head office 2015–2019”\)/, {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(
+      await screen.findByText(/from “Head office 2015–2019” \(.?LEGACY-DMS.?\), row 214/, {}, { timeout: 5000 }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Legacy details' })).toHaveTextContent(
       'R. K. Bansal (linked: Rakesh Bansal)',
     )
   }, 20_000)
 
-  it('lets a holder correct a detail and raise the classification, each with a reason and the step-up', async () => {
+  it('lets a holder correct a detail (a page action) and raise the classification (More options), through step-up', async () => {
     const corrections: LegacyCorrectionRequest[] = []
     const raises: unknown[] = []
     let stepped = false
@@ -256,8 +290,13 @@ describe('an imported memo (Phase 3 E06 T9, flow O1)', () => {
       expect(corrections).toHaveLength(3)
     })
     expect(await screen.findByText('The correction was added.')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Correct a legacy detail' })).not.toBeInTheDocument()
+    })
 
-    await user.click(screen.getByRole('button', { name: 'Raise classification' }))
+    // Raise classification is in More options (design §4.1).
+    await user.click(screen.getByRole('button', { name: /^More options for/ }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Raise classification' }))
     const raise = await screen.findByRole('dialog', { name: 'Raise classification' })
     const level = within(raise).getByRole('combobox', { name: /New classification/ })
     expect(level).toHaveTextContent('Secret')
@@ -275,7 +314,8 @@ describe('an imported memo (Phase 3 E06 T9, flow O1)', () => {
     const { container } = renderRoute('/memos/m1', { locale: 'ar' })
     expect(await screen.findByText('مستوردة', {}, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.getByRole('note')).toHaveTextContent('لم يتحقق منها هذا النظام')
-    expect(screen.getByRole('region', { name: 'المستندات الأصلية' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: /المستندات الأصلية/ })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'سجل الموافقات القديم' })).toBeInTheDocument()
     expect(within(screen.getByRole('region', { name: 'التفاصيل القديمة' })).getByText('CR/2016/0108')).toHaveAttribute(
       'dir',
       'ltr',

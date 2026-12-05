@@ -199,6 +199,30 @@ test.describe('as an organisation administrator', () => {
     await expect(nav(page).locator('[aria-current="page"]')).toHaveCount(1)
     await app.checkA11y()
   })
+
+  test('a section’s pages share its section links, the page shown marked; pages under them have none (E07 T1)', async ({
+    app,
+    page,
+  }) => {
+    await app.visit('/admin/roles')
+    const links = page.getByRole('navigation', { name: 'People and access' }).getByRole('link')
+    await expect(links).toHaveText(['Users', 'Roles', 'Classification'])
+    await expect(links.nth(1)).toHaveAttribute('aria-current', 'page')
+    await links.nth(2).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Classification' })).toBeVisible()
+    await expect(links.nth(2)).toHaveAttribute('aria-current', 'page')
+    await app.checkA11y()
+    await app.visit('/admin/workflow/queues')
+    await expect(page.getByRole('navigation', { name: 'Workflows' }).getByRole('link')).toHaveText([
+      'Workflows',
+      'Delegation of authority',
+      'Queues',
+      'Substitutions',
+      'Business calendar',
+    ])
+    await app.visit('/admin')
+    await expect(page.getByRole('navigation', { name: 'People and access' })).toHaveCount(0)
+  })
 })
 
 test.describe('as an auditor', () => {
@@ -209,6 +233,8 @@ test.describe('as an auditor', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Audit' })).toBeVisible()
     await expect(group(page, 'Administration')).toHaveText(['Overview', 'Audit'])
     await expect(nav(page).getByRole('link', { name: 'Audit', exact: true })).toHaveAttribute('aria-current', 'page')
+    // Records has one page for an auditor: no row of section links.
+    await expect(page.getByRole('navigation', { name: 'Records' })).toHaveCount(0)
   })
 })
 

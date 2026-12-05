@@ -157,6 +157,41 @@ mirrors in Arabic. The decisions are in `docs/plan/web-redesign/epic-03-shell-an
   the frame in a browser (390, 800, 1280 and 1440 px in light, dark and Arabic, the keyboard order and 400 % zoom).
   Unit tests choose the window with `media.narrow` and `media.phone` (`test/setup.ts`).
 
+## Admin kit (`admin/`, redesign E07)
+
+The parts every Administration page is built from (Rules §9). The decisions are in
+`docs/plan/web-redesign/epic-07-administration/` (design §3); the gallery shows them at `/patterns` → "Admin kit".
+Strings are in the `adminKit` catalogue part, except the section names (`admin/section-messages.ts`), which are on
+every admin page.
+
+- **Section links** (`SectionLinks`, `sectionLinksFor`): the row of underlined links under the top bar on a section's
+  own pages (People and access: Users, Roles, Classification), from `adminSections` in `app/navigation.ts` and each
+  page's `audience`. Mounted once in `routes/_shell.tsx`; pages do nothing. Hidden on detail pages (they keep their
+  back link) and when the viewer may open only one page of the section. `SectionLinksNav` draws a given row.
+- **Admin list** (`AdminList`): `DataTable` plus `tabs` (segmented, pills on phones, a count chip each), `filter` (a
+  search field; filter client-side with `matchesFilter`, or pass the text to the server's `q` on long lists),
+  `toolbar`, `empty` (the dashed `AdminEmpty` box with its action) and `noMatch` ("No … matches." with Clear the
+  filter when there is filter text). `RowMenu` is the row's ⋯ menu: actions in order, the destructive one last after
+  a separator.
+- **Versioned editor** (`VersionedEditor`): the shell around a memo type, workflow, delegation of authority or
+  committee type editor. The page keeps its query, form and mutations and passes `versions`, `version`, `onSelect`,
+  `canManage`, `canApprove`, `me`, `dirty` and the actions (`onSave`, `onSubmit`, `onApprove(remark?)`,
+  `onSendBack(remark)`, `onNewDraft`, `onChanged`, `onReset`); the shell draws the version picker, the state's line,
+  the sticky bar by state (Save and Submit; Send back and Approve and publish with their remark dialogs, approve
+  through step-up; New draft or Open version N), refusals (shared reasons plus the page's `reasons`; field errors
+  listed and given to fields through `useVersionProblems()`), conflicts (`conflict="reload"`, or `"keep"` with
+  `conflictActions`) and the unsaved-changes guard. Extra buttons go in `draftActions` and `publishedActions`;
+  `locked` makes a version read-only with its own reason. `VersionStateBadge`, `VersionPicker`, `versionEditable` and
+  `openVersionOf` are there for pages that need them alone.
+- **Read-only mode** (`ReadOnlyProvider`, `ReadOnlyFieldset`, `useEditable`, `EditOnly`, `ReadOnlyNote`): inside
+  `VersionedEditor` it is set from the version's state. `ReadOnlyFieldset` disables and greys native controls; Base UI
+  controls (Checkbox, Switch, RadioGroup, Select, Combobox) ignore a fieldset, so give them
+  `disabled={!useEditable()}`. Add, remove and move buttons go in `EditOnly` (hidden, not disabled). The note says why
+  nothing can change and what to do instead.
+- **Changes** (`ChangesTable`): What, Change (Added, Removed, Changed), Before (version N) and After; cards on phones.
+  The page works out the changes; with no version to compare against it says the first version is all new.
+- **Tests:** `admin/admin-kit.test.tsx`; `e2e/smoke/shell.spec.ts` (section links) and `patterns.spec.ts` (the kit).
+
 ## How to write a form
 
 Every form is TanStack Form through `ui/form`, in a `FormDialog` (`ui/form-dialog`) or a `FormPage` (`page/FormPage`).

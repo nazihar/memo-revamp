@@ -23,6 +23,8 @@ import { MemoInterests } from '../MemoInterests'
 import { MemoLinks } from '../MemoLinks'
 import { mm } from '../memo-messages'
 import { NoteSheet } from '../notes/NoteSheet'
+import { SinceVisit } from '../since/SinceCard'
+import { useVisit } from '../since/useVisit'
 import { DocumentPart } from './DocumentPart'
 import { MemoAside, RouteCard, StateCard } from './MemoAside'
 import { MemoHeader } from './MemoHeader'
@@ -81,6 +83,8 @@ export function MemoReadPage({
   const [previewing, setPreviewing] = useState(false)
   const allowed = new Set(view.allowedActions)
   const tab = tabOf(model, search.tab)
+  // One visit per mount (T14, design §9.1): the since card and the note sheet's New tags read the same answer.
+  const visit = useVisit(view.id)
 
   /** Claim or release a shared task (design E04 §4.2): no remark, so no dialog. */
   const claim = async (release: boolean) => {
@@ -116,7 +120,15 @@ export function MemoReadPage({
   // Under the header: the outcome bar (T12, `overview/OutcomeBar`).
   const outcome: ReactNode = null
   // Overview: since you last looked (T14, `since/SinceCard`).
-  const since: ReactNode = null
+  const since: ReactNode = (
+    <SinceVisit
+      memoId={view.id}
+      visit={visit.data}
+      onRead={() => {
+        selectTab('notes')
+      }}
+    />
+  )
   // Overview: the lead cards of `model.lead` (T12, `overview/LeadCard`).
   const lead: ReactNode = null
   // Overview: the final record of approved and closed memos (T12 restyles `FinalRecord`).
@@ -135,6 +147,7 @@ export function MemoReadPage({
     <NoteSheet
       memoId={view.id}
       stage={ENDED.has(view.status) ? 'ended' : model.outcome?.toYou ? 'returnedToYou' : 'live'}
+      newSince={visit.data?.previousSeenAt ?? undefined}
       onChanged={() =>
         void queryClient.invalidateQueries({ queryKey: getMemoHistoryQueryKey({ path: { id: view.id } }) })
       }

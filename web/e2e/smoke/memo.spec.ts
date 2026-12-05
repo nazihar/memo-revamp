@@ -101,7 +101,21 @@ test.describe('as a tenant admin', () => {
   test('open tasks waiting for reassignment are listed with a reassign action', async ({ app, page }) => {
     await app.visit('/admin/workflow/tasks')
     await expect(page.getByRole('heading', { level: 1, name: 'Open tasks' })).toBeVisible()
-    await expect(page.getByRole('table', { name: 'Open workflow tasks' })).toBeVisible()
+    // Redesign E07 T3: the admin list, its tabs with the server's counts, blocked first; each row's ⋯ has Reassign.
+    await expect(page.getByRole('tab', { name: /^All open tasks/ })).toHaveAttribute('aria-selected', 'true')
+    const table = page.getByRole('table', { name: 'Open workflow tasks' })
+    await expect(table.or(page.getByText('No task is open.'))).toBeVisible()
+    if (await table.isVisible()) {
+      await table
+        .getByRole('button', { name: /^Actions for / })
+        .first()
+        .click()
+      await expect(page.getByRole('menuitem', { name: 'Reassign' })).toBeVisible()
+      await app.checkA11y()
+      await page.keyboard.press('Escape')
+    }
+    await page.getByRole('tab', { name: /^Waiting for reassignment/ }).click()
+    await expect(table.or(page.getByText('No task matches.'))).toBeVisible()
     await app.checkA11y()
   })
 })

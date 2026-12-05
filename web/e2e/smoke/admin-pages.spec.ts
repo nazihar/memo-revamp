@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test'
 import { memoTypeVersion } from '../memo-type'
 import { expect, test } from '../fixtures'
 
@@ -154,6 +155,101 @@ for (const [width, height] of [
         await page.getByRole('tab', { name: tab }).click()
         await app.checkA11y()
       }
+    })
+  })
+}
+
+// E07 T4: People and access.
+const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })
+
+async function openDemoUser(page: Page) {
+  await page.getByRole('link', { name: 'Demo User', exact: true }).click()
+  await expect(heading(page, 'Demo User')).toBeVisible()
+}
+
+for (const width of [1280, 390]) {
+  test.describe(`people and access at ${String(width)} px`, () => {
+    test.use({ role: 'tenantAdmin', viewport: { width, height: 800 } })
+
+    test('Users and a user’s page', async ({ app, page }) => {
+      await app.visit('/admin/users')
+      await expect(heading(page, 'Users')).toBeVisible()
+      await expect(page.getByRole('tablist', { name: 'Show users' })).toBeVisible()
+      await expect(page.getByRole('searchbox', { name: 'Search by name or email' })).toBeVisible()
+      await openDemoUser(page)
+      await expect(page.getByRole('button', { name: 'Give a role' })).toBeVisible()
+      await app.checkA11y()
+    })
+
+    test('Roles, a built-in role read-only', async ({ app, page }) => {
+      await app.visit('/admin/roles')
+      await expect(heading(page, 'Roles')).toBeVisible()
+      await page.getByRole('button', { name: 'Actions for Organisation administrator' }).click()
+      // A menu on wide screens, a sheet of buttons on phones.
+      const view = page.getByRole(width > 860 ? 'menuitem' : 'button', { name: 'View permissions' })
+      await view.click()
+      const dialog = page.getByRole('dialog', { name: 'Organisation administrator' })
+      await expect(dialog.getByText('Built-in roles cannot change. Copy it to make your own.')).toBeVisible()
+      await expect(dialog.getByRole('button', { name: 'Copy to a new role' })).toBeVisible()
+      await app.checkA11y()
+      await dialog.getByRole('button', { name: 'Close' }).first().click()
+      await expect(dialog).toHaveCount(0)
+    })
+
+    test('Classification', async ({ app, page }) => {
+      await app.visit('/admin/classifications')
+      await expect(heading(page, 'Classification')).toBeVisible()
+      await expect(page.getByText('Strictly Confidential').first()).toBeVisible()
+      if (width > 860) {
+        // D3: the first level cannot be made less sensitive; each button shows its own arrow.
+        const up = page.getByRole('button', { name: /^Make .+ less sensitive$/ }).first()
+        await expect(up).toBeDisabled()
+      }
+    })
+  })
+}
+
+// E07 T3: the Overview and Open tasks; E07 T8: the delegation of authority.
+for (const [width, height] of [
+  [1280, 900],
+  [390, 844],
+] as const) {
+  test.describe(`overview, open tasks and authority at ${String(width)} px`, () => {
+    test.use({ role: 'tenantAdmin', viewport: { width, height } })
+
+    test('the overview and open tasks', async ({ app, page }) => {
+      await app.visit('/admin')
+      await expect(page.getByRole('heading', { level: 1, name: 'Administration' })).toBeVisible()
+      // What waits for the admin, or a line saying nothing does; then the sections with their entries.
+      await expect(page.getByRole('region', { name: 'Waiting for you' })).toBeVisible()
+      // The entry in the page, not the sidebar's link of the same name.
+      const entry = page.getByRole('main').getByRole('link', { name: /^Open tasks/ })
+      await expect(entry).toBeVisible()
+      await app.checkA11y()
+
+      await entry.click()
+      await expect(page.getByRole('heading', { level: 1, name: 'Open tasks' })).toBeVisible()
+      await expect(page.getByRole('tab', { name: /^All open tasks/ })).toHaveAttribute('aria-selected', 'true')
+      // Phones list the tasks as cards, not a table (Rules §6).
+      const tasks = page.getByRole(width < 640 ? 'list' : 'table', { name: 'Open workflow tasks' })
+      await expect(tasks.or(page.getByText('No task is open.'))).toBeVisible()
+      await app.checkA11y()
+    })
+
+    test('the delegation of authority', async ({ app, page }) => {
+      await app.visit('/admin/workflow/doa')
+      await expect(page.getByRole('heading', { level: 1, name: 'Delegation of authority' })).toBeVisible()
+      if (width < 640) {
+        // Phones: the kit's version picker in place of the versions table.
+        await expect(page.getByRole('combobox', { name: 'Version', exact: true })).toHaveText(/Version \d+ · /)
+        await expect(page.getByRole('table', { name: 'Versions, newest first' })).toHaveCount(0)
+      } else {
+        await expect(page.getByRole('table', { name: 'Versions, newest first' })).toBeVisible()
+        await expect(page.getByRole('heading', { level: 2, name: /^Version \d+$/ })).toBeVisible()
+      }
+      await expect(page.getByRole('heading', { level: 2, name: 'Rules' })).toBeVisible()
+      await expect(page.getByRole('region', { name: 'Who approves this?' })).toBeVisible()
+      await app.checkA11y()
     })
   })
 }

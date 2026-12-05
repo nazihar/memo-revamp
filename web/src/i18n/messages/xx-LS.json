@@ -5,6 +5,24 @@
       "value": "Roles of the organisationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.andMore": [
+    {
+      "type": 1,
+      "value": "first"
+    },
+    {
+      "type": 0,
+      "value": " and "
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": " moreSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.builtIn": [
     {
       "type": 0,
@@ -17,6 +35,24 @@
       "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.chosenOf": [
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "total"
+    },
+    {
+      "type": 0,
+      "value": " chosenSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.clearance": [
     {
       "type": 0,
@@ -27,6 +63,12 @@
     {
       "type": 0,
       "value": "The most sensitive classification this person may open.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.close": [
+    {
+      "type": 0,
+      "value": "CloseSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.col.actions": [
@@ -51,6 +93,18 @@
     {
       "type": 0,
       "value": "GrantsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.col.level": [
+    {
+      "type": 0,
+      "value": "LevelSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.col.move": [
+    {
+      "type": 0,
+      "value": "MoveSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.col.name": [
@@ -95,6 +149,12 @@
       "value": "UntilSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.copyRole": [
+    {
+      "type": 0,
+      "value": "Copy to a new roleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.deleteRole": [
     {
       "type": 0,
@@ -119,10 +179,28 @@
       "value": "Description (optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.edit": [
+    {
+      "type": 0,
+      "value": "EditSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.editRole": [
     {
       "type": 0,
       "value": "Edit roleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.everyone": [
+    {
+      "type": 0,
+      "value": "EveryoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.everythingButOnPurpose": [
+    {
+      "type": 0,
+      "value": "Everything, except the permissions given on purpose (reading a unit’s memos, dashboards, imports and similar)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.failed": [
@@ -131,10 +209,34 @@
       "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.givenOn": [
+    {
+      "type": 1,
+      "value": "where"
+    },
+    {
+      "type": 0,
+      "value": " · Given on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.grant": [
     {
       "type": 0,
       "value": "Give a roleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.grant.lead": [
+    {
+      "type": 0,
+      "value": "What they may do and where.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.grantTitle": [
@@ -143,10 +245,224 @@
       "value": "Give a roleSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.grantsHeld": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Nobody holds it"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Held: "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " grant"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Held: "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " grants"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.group.memos": [
+    {
+      "type": 0,
+      "value": "MemosSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.group.organisation": [
+    {
+      "type": 0,
+      "value": "OrganisationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.group.people": [
+    {
+      "type": 0,
+      "value": "People and accessSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.group.records": [
+    {
+      "type": 0,
+      "value": "Records and settingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.group.workflows": [
+    {
+      "type": 0,
+      "value": "WorkflowsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.holdersNote": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Changes apply at once to everyone who holds this role ("
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " grant)."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Changes apply at once to everyone who holds this role ("
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " grants)."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.keep": [
     {
       "type": 0,
       "value": "KeepSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.kind.builtIn": [
+    {
+      "type": 0,
+      "value": "Built-inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.kind.custom": [
+    {
+      "type": 0,
+      "value": "Made by your organisationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.level.addLead": [
+    {
+      "type": 0,
+      "value": "It goes in as the most sensitive level. Move it down the list afterwards if it belongs lower.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.level.descriptionHint": [
+    {
+      "type": 0,
+      "value": "Shown to people choosing a classification for a memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.level.least": [
+    {
+      "type": 0,
+      "value": "Least sensitiveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.level.lessFor": [
+    {
+      "type": 0,
+      "value": "Make "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " less sensitiveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.level.makeLess": [
+    {
+      "type": 0,
+      "value": "Make less sensitiveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.level.makeMore": [
+    {
+      "type": 0,
+      "value": "Make more sensitiveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.level.moreFor": [
+    {
+      "type": 0,
+      "value": "Make "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " more sensitiveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.level.most": [
+    {
+      "type": 0,
+      "value": "Most sensitiveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.level.renameLead": [
+    {
+      "type": 0,
+      "value": "People keep their clearance; only the name and description change.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.level.reorderChanged": [
+    {
+      "type": 0,
+      "value": "Someone changed the levels meanwhile. The list was reloaded: move the level again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.levels.caption": [
@@ -161,6 +477,12 @@
       "value": "No levels.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.levels.note": [
+    {
+      "type": 0,
+      "value": "Moving a level changes at once what people cleared to it can open. Changes here ask you to confirm it is you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.levelsLead": [
     {
       "type": 0,
@@ -171,46 +493,6 @@
     {
       "type": 0,
       "value": "ClassificationSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "access.moveDown": [
-    {
-      "type": 0,
-      "value": "Less sensitiveSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "access.moveDownFor": [
-    {
-      "type": 0,
-      "value": "Make "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": " less sensitiveSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "access.moveUp": [
-    {
-      "type": 0,
-      "value": "More sensitiveSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "access.moveUpFor": [
-    {
-      "type": 0,
-      "value": "Make "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": " more sensitiveSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.name": [
@@ -253,6 +535,30 @@
     {
       "type": 0,
       "value": "See the org directorySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.permission.forumRead": [
+    {
+      "type": 0,
+      "value": "See every committee and its membersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.permission.forumTypesApprove": [
+    {
+      "type": 0,
+      "value": "Review and publish committee typesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.permission.forumTypesManage": [
+    {
+      "type": 0,
+      "value": "Write committee types and submit them for reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.permission.forumsManage": [
+    {
+      "type": 0,
+      "value": "Manage committees and their membersSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.permission.inboxTeamRead": [
@@ -345,6 +651,12 @@
       "value": "Manage roles and grantsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.permission.tenantSettings": [
+    {
+      "type": 0,
+      "value": "Manage organisation settingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.permission.users": [
     {
       "type": 0,
@@ -399,10 +711,52 @@
       "value": "Reassign approval tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.permissionCount": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " permission"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " permissions"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.permissions": [
     {
       "type": 0,
       "value": "PermissionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.permissions.choose": [
+    {
+      "type": 0,
+      "value": "Choose at least one permission.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.positions": [
@@ -453,6 +807,12 @@
       "value": "Another one has this name.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.refused.gone": [
+    {
+      "type": 0,
+      "value": "The role was already revoked.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.refused.implicit": [
     {
       "type": 0,
@@ -477,10 +837,40 @@
       "value": "The organisation needs at least one level.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.refused.levelInUse": [
+    {
+      "type": 0,
+      "value": "It is still in use. Some people are cleared to this level: change their clearance first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.refused.notScopable": [
     {
       "type": 0,
       "value": "This role cannot be limited to a unit.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.refused.removeRoleInUse": [
+    {
+      "type": 0,
+      "value": "It is still in use. Revoke it from everyone who holds it first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.refused.roleInUse": [
+    {
+      "type": 0,
+      "value": "It is still in use. People who hold this role for a unit need a permission that can be limited to a unit.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.refused.tooMany": [
+    {
+      "type": 0,
+      "value": "An organisation has at most 20 levels.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.refused.unknownUnit": [
+    {
+      "type": 0,
+      "value": "That unit no longer exists.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.removeLevel": [
@@ -501,6 +891,12 @@
       "value": "Remove this level?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.rename": [
+    {
+      "type": 0,
+      "value": "RenameSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.renameLevel": [
     {
       "type": 0,
@@ -511,6 +907,20 @@
     {
       "type": 0,
       "value": "RevokeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.revokeFor": [
+    {
+      "type": 0,
+      "value": "Revoke "
+    },
+    {
+      "type": 1,
+      "value": "role"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.revokeLead": [
@@ -535,6 +945,18 @@
     {
       "type": 0,
       "value": "AuditorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.role.builtInNote": [
+    {
+      "type": 0,
+      "value": "Built-in roles cannot change. Copy it to make your own.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.role.lead": [
+    {
+      "type": 0,
+      "value": "A set of permissions you can give to people, for the whole organisation or one unit.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.role.orgAdmin": [
@@ -567,10 +989,22 @@
       "value": "Roles given to this personSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.roles.empty": [
+    {
+      "type": 0,
+      "value": "No roles yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.roles.none": [
     {
       "type": 0,
       "value": "Only the basic user role, which everyone has.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.roles.note": [
+    {
+      "type": 0,
+      "value": "Built-in roles cannot change. Changes here ask you to confirm it is you.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.rolesLead": [
@@ -621,16 +1055,10 @@
       "value": "Limit to one unit and the units below it, where the role allows.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "access.search.levels": [
+  "access.scope.wholeOnly": [
     {
       "type": 0,
-      "value": "Search classificationsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "access.search.levels.none": [
-    {
-      "type": 0,
-      "value": "No classifications found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "This role always applies to the whole organisation.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.search.roles": [
@@ -657,10 +1085,88 @@
       "value": "No units found.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.tag.admin": [
+    {
+      "type": 0,
+      "value": "AdminSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.tag.perUnit": [
+    {
+      "type": 0,
+      "value": "Per unitSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.change": [
+    {
+      "type": 0,
+      "value": "ChangeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.changeClearance": [
+    {
+      "type": 0,
+      "value": "Change clearanceSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.current": [
+    {
+      "type": 0,
+      "value": "CurrentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.lastSignIn": [
+    {
+      "type": 0,
+      "value": "Last sign-inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.user.lead": [
     {
       "type": 0,
       "value": "Positions, roles and clearance of this person.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.mfaApp": [
+    {
+      "type": 0,
+      "value": "Authenticator appSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.mfaAtFirstSignIn": [
+    {
+      "type": 0,
+      "value": "Set up at the first sign-inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.mfaNotSetUp": [
+    {
+      "type": 0,
+      "value": "Not set upSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.openInOrganisation": [
+    {
+      "type": 0,
+      "value": "Open in OrganisationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.rolesNote": [
+    {
+      "type": 0,
+      "value": "Everyone also holds the User role. Changes here ask you to confirm it is you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.twoStep": [
+    {
+      "type": 0,
+      "value": "Two-step sign-inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.viewPermissions": [
+    {
+      "type": 0,
+      "value": "View permissionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.wholeOrganisation": [
@@ -6788,10 +7294,28 @@
       "value": "Logo and colours.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.card.calendar": [
+    {
+      "type": 0,
+      "value": "Working hours and holidays for deadlines.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.card.classifications": [
     {
       "type": 0,
       "value": "Classification levels and clearances.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.card.distributionLists": [
+    {
+      "type": 0,
+      "value": "Groups to copy memos to.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.card.doa": [
+    {
+      "type": 0,
+      "value": "Who must approve which memos.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.card.email": [
@@ -6800,10 +7324,48 @@
       "value": "Your mail server and the delivery log.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.card.forumTypes": [
+    {
+      "type": 0,
+      "value": "Policy for each kind of "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": ": quorum, meetings, outcomes and terms of office.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.card.imports": [
+    {
+      "type": 0,
+      "value": "Bring memos from an earlier system.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.card.language": [
     {
       "type": 0,
       "value": "Default language, time zone and your own words.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.card.memoNumbering": [
+    {
+      "type": 0,
+      "value": "Every number given, by series and period.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.card.memoTypes": [
+    {
+      "type": 0,
+      "value": "Forms, numbering and approval of each kind of memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.card.queues": [
+    {
+      "type": 0,
+      "value": "Steps that go to a team; one member claims.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.card.roles": [
@@ -6818,10 +7380,28 @@
       "value": "Two-step sign-in, session length, passwords and lockout.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.card.substitutions": [
+    {
+      "type": 0,
+      "value": "Who acts for people who are away.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.card.users": [
     {
       "type": 0,
       "value": "Invite people, reset sign-in, end sessions.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.card.workflowTasks": [
+    {
+      "type": 0,
+      "value": "Give a task to someone else when its approver cannot act.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.card.workflows": [
+    {
+      "type": 0,
+      "value": "How memos move from step to step.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.failed": [
@@ -7350,6 +7930,241 @@
     {
       "type": 0,
       "value": "VacantSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.badge.failed": [
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " failedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.badge.imports": [
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " in progressSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.badge.locked": [
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " lockedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.badge.review": [
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " to reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.badge.waiting": [
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " waitingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.footer": [
+    {
+      "type": 0,
+      "value": "You see only the parts your roles let you change.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.nothingWaiting": [
+    {
+      "type": 0,
+      "value": "Nothing is waiting for you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.waiting": [
+    {
+      "type": 0,
+      "value": "Waiting for youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.waiting.blocked": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " task is waiting for reassignment."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " tasks are waiting for reassignment."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.waiting.failedEmails": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " email could not be delivered."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " emails could not be delivered."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.waiting.imports": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " import is in progress."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " imports are in progress."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.waiting.locked": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person is locked out."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people are locked out."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.waiting.review": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " is waiting for your review.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.save": [
@@ -65636,6 +66451,240 @@
       "value": "RenameSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "patterns.room": [
+    {
+      "type": 0,
+      "value": "Committee roomSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.accept": [
+    {
+      "type": 0,
+      "value": "AcceptSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.actions": [
+    {
+      "type": 0,
+      "value": "Actions from the last meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.chair": [
+    {
+      "type": 0,
+      "value": "Chair: "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.chosen": [
+    {
+      "type": 0,
+      "value": "Chosen: "
+    },
+    {
+      "type": 1,
+      "value": "action"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.col.chair": [
+    {
+      "type": 0,
+      "value": "ChairSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.col.code": [
+    {
+      "type": 0,
+      "value": "CodeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.col.members": [
+    {
+      "type": 0,
+      "value": "MembersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.col.name": [
+    {
+      "type": 0,
+      "value": "CommitteeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.col.type": [
+    {
+      "type": 0,
+      "value": "TypeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.committees": [
+    {
+      "type": 0,
+      "value": "CommitteesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.decline": [
+    {
+      "type": 0,
+      "value": "DeclineSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.defer": [
+    {
+      "type": 0,
+      "value": "DeferSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.dueSoon": [
+    {
+      "type": 0,
+      "value": "Due soonSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.interest": [
+    {
+      "type": 0,
+      "value": "The interestSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.item": [
+    {
+      "type": 0,
+      "value": "Item 3 · Term loan for Delta Textiles LtdSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.itemText": [
+    {
+      "type": 0,
+      "value": "The committee is asked to approve a term loan of BDT 12 million over five years, secured on the factory and its machinery. The head of credit recommends it with two conditions.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.lead": [
+    {
+      "type": 0,
+      "value": "The meeting, attendance, decisions and minutes pages read in one column at 17 px (16 on phones), with 44 px buttons. Long forms open in a side sheet and short ones in a centred dialog; on phones both are bottom sheets.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.member": [
+    {
+      "type": 0,
+      "value": "MemberSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.members": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " member"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " members"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.onTrack": [
+    {
+      "type": 0,
+      "value": "On trackSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.paper": [
+    {
+      "type": 0,
+      "value": "P-2026-014 · Office lease renewalSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.quorum": [
+    {
+      "type": 0,
+      "value": "Quorate — 5 of 7 present, 4 needed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.record": [
+    {
+      "type": 0,
+      "value": "Record a declarationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.record.description": [
+    {
+      "type": 0,
+      "value": "For a member who declared an interest at the meeting. The register keeps it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.recorded": [
+    {
+      "type": 0,
+      "value": "Recorded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.return": [
+    {
+      "type": 0,
+      "value": "ReturnSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.submit": [
+    {
+      "type": 0,
+      "value": "RecordSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.triage": [
+    {
+      "type": 0,
+      "value": "TriageSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.triageOf": [
+    {
+      "type": 0,
+      "value": "Triage "
+    },
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "patterns.save": [
     {
       "type": 0,
@@ -68972,30 +70021,10 @@
       "value": "UnlockSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "users.actionsFor": [
-    {
-      "type": 0,
-      "value": "Actions for "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "users.admin": [
     {
       "type": 0,
       "value": "AdministratorSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "users.apply": [
-    {
-      "type": 0,
-      "value": "SearchSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "users.cancel": [
@@ -69008,12 +70037,6 @@
     {
       "type": 0,
       "value": "Users of the organisationSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "users.changed": [
-    {
-      "type": 0,
-      "value": "Someone changed this account meanwhile. The list was reloaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "users.col.actions": [
@@ -69200,6 +70223,12 @@
       "value": "Administrator of the organisationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "users.makeAdmin.hint": [
+    {
+      "type": 0,
+      "value": "Can manage users, memo types, workflows and settings.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "users.mfa.off": [
     {
       "type": 0,
@@ -69212,6 +70241,12 @@
       "value": "OnSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "users.more": [
+    {
+      "type": 0,
+      "value": "More account actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "users.name": [
     {
       "type": 0,
@@ -69222,6 +70257,36 @@
     {
       "type": 0,
       "value": "NeverSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.noMatch.hint": [
+    {
+      "type": 0,
+      "value": "Try another name, email or status.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.none.lead": [
+    {
+      "type": 0,
+      "value": "Invite the people of your organisation; each gets an email to set a password.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.none.title": [
+    {
+      "type": 0,
+      "value": "Nobody can sign in yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.open": [
+    {
+      "type": 0,
+      "value": "Open profile and accessSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.refused.changed": [
+    {
+      "type": 0,
+      "value": "Someone changed this account meanwhile. It was reloaded: check it and try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "users.refused.lastAdmin": [
@@ -69248,6 +70313,18 @@
       "value": "Search by name or emailSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "users.search.placeholder": [
+    {
+      "type": 0,
+      "value": "Search by name or email…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.selfNote": [
+    {
+      "type": 0,
+      "value": "You cannot deactivate or sign out your own account here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "users.send": [
     {
       "type": 0,
@@ -69266,12 +70343,6 @@
     {
       "type": 0,
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "users.status": [
-    {
-      "type": 0,
-      "value": "StatusSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "users.status.active": [
@@ -69304,6 +70375,12 @@
       "value": "LockedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "users.tabs": [
+    {
+      "type": 0,
+      "value": "Show usersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "users.taken": [
     {
       "type": 0,
@@ -69314,6 +70391,22 @@
     {
       "type": 0,
       "value": "UsersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.you": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " (you)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.approverFilter": [
+    {
+      "type": 0,
+      "value": "ApproverSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflowTasks.blocked.clearance": [
@@ -69338,6 +70431,12 @@
     {
       "type": 0,
       "value": "Open workflow tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.checking": [
+    {
+      "type": 0,
+      "value": "Checking…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflowTasks.col.actions": [
@@ -69370,10 +70469,46 @@
       "value": "Waiting sinceSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflowTasks.col.type": [
+    {
+      "type": 0,
+      "value": "TypeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.eligible": [
+    {
+      "type": 0,
+      "value": "Cleared · activeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflowTasks.empty": [
     {
       "type": 0,
       "value": "No task matches.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.emptyLead": [
+    {
+      "type": 0,
+      "value": "Tasks show here while they wait for their approvers.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.emptyTitle": [
+    {
+      "type": 0,
+      "value": "No task is open.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.fact.memo": [
+    {
+      "type": 0,
+      "value": "MemoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.fact.nowWith": [
+    {
+      "type": 0,
+      "value": "Now withSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflowTasks.filter.blocked": [
@@ -69394,6 +70529,12 @@
       "value": "OverdueSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflowTasks.findPerson": [
+    {
+      "type": 0,
+      "value": "Find a personSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflowTasks.lead": [
     {
       "type": 0,
@@ -69406,16 +70547,76 @@
       "value": "New approverSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflowTasks.noDue": [
+    {
+      "type": 0,
+      "value": "No due dateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.noMatch.approver": [
+    {
+      "type": 0,
+      "value": "This approver has no task here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.noMatch.blocked": [
+    {
+      "type": 0,
+      "value": "Nothing is waiting for reassignment right now.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.noMatch.overdue": [
+    {
+      "type": 0,
+      "value": "No task is overdue.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflowTasks.nobody": [
     {
       "type": 0,
       "value": "Nobody yetSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflowTasks.nobodyFound": [
+    {
+      "type": 0,
+      "value": "Nobody found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.note": [
+    {
+      "type": 0,
+      "value": "Tasks waiting for reassignment come first. Both approvers are told when a task moves.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.nowWith": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "reason"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflowTasks.reason": [
     {
       "type": 0,
       "value": "ReasonSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.reasonHint": [
+    {
+      "type": 0,
+      "value": "Kept with the task’s history and shown to both approvers.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflowTasks.reassign": [
@@ -69456,10 +70657,22 @@
       "value": "The author cannot approve.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflowTasks.refused.notClaimed": [
+    {
+      "type": 0,
+      "value": "Nobody has claimed this step, so there is nothing to give back.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflowTasks.refused.notEligible": [
     {
       "type": 0,
       "value": "This person is inactive or not cleared for the memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.refused.notOpen": [
+    {
+      "type": 0,
+      "value": "The task has been done or moved meanwhile.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflowTasks.refused.same": [
@@ -69468,10 +70681,120 @@
       "value": "This person holds the task already.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflowTasks.refused.wrongState": [
+    {
+      "type": 0,
+      "value": "The memo has moved on meanwhile.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.release": [
+    {
+      "type": 0,
+      "value": "ReleaseSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.releaseConfirm": [
+    {
+      "type": 0,
+      "value": "Give it backSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.releaseFor": [
+    {
+      "type": 0,
+      "value": "Give "
+    },
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": " back to the queue?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.releaseHint": [
+    {
+      "type": 0,
+      "value": "For a step someone claimed from a queue: give it back to the queue.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.releaseLead": [
+    {
+      "type": 0,
+      "value": "The step goes back to everyone it was offered to, and any of them can claim it again. Whoever claimed it is told.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.restrictedHint": [
+    {
+      "type": 0,
+      "value": "You can reassign it without reading it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.searchFailed": [
+    {
+      "type": 0,
+      "value": "Search failed. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.searching": [
+    {
+      "type": 0,
+      "value": "Searching…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.substitutions": [
+    {
+      "type": 0,
+      "value": "SubstitutionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.tabs": [
+    {
+      "type": 0,
+      "value": "ShowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflowTasks.title": [
     {
       "type": 0,
       "value": "Open tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.typeTwo": [
+    {
+      "type": 0,
+      "value": "Type at least two letters of a name or title.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.why.clearance": [
+    {
+      "type": 0,
+      "value": "Not cleared for this memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.why.inRound": [
+    {
+      "type": 0,
+      "value": "Already on the routeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.why.inactive": [
+    {
+      "type": 0,
+      "value": "InactiveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.why.initiator": [
+    {
+      "type": 0,
+      "value": "The memo’s initiatorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.why.same": [
+    {
+      "type": 0,
+      "value": "Holds the task nowSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.action.export": [
@@ -69988,16 +71311,102 @@
       "value": "Add ruleSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.doa.approve": [
+  "workflows.doa.approvals": [
+    {
+      "type": 6,
+      "value": "needed",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " approval"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " approvals"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
     {
       "type": 0,
-      "value": "Approve and publishSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.doa.approveLead": [
+    {
+      "type": 0,
+      "value": "It takes effect on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ". Memos started before then keep version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": ". You may be asked to confirm it is you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.doa.approveLeadFirst": [
+    {
+      "type": 0,
+      "value": "It takes effect on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ". You may be asked to confirm it is you.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.doa.caption": [
     {
       "type": 0,
       "value": "Versions, newest firstSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.doa.change": [
+    {
+      "type": 0,
+      "value": "ChangeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.doa.changeRule": [
+    {
+      "type": 0,
+      "value": "Change "
+    },
+    {
+      "type": 1,
+      "value": "rule"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.doa.col.actions": [
@@ -70036,16 +71445,24 @@
       "value": "VersionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.doa.conflict": [
+  "workflows.doa.doneEditing": [
     {
       "type": 0,
-      "value": "Someone changed this version meanwhile. It has been reloaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "DoneSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.doa.done": [
+  "workflows.doa.doneWithRule": [
     {
       "type": 0,
-      "value": "Done.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Done with "
+    },
+    {
+      "type": 1,
+      "value": "rule"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.doa.effectiveFrom": [
@@ -70060,16 +71477,58 @@
       "value": "Today or later. Memos started before then keep the version in force at their start.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.doa.empty": [
+  "workflows.doa.emptyLead": [
     {
       "type": 0,
-      "value": "No versions yet. Start a draft.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Start a draft with its rules. Someone other than you reviews and publishes it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.doa.emptyTitle": [
+    {
+      "type": 0,
+      "value": "No delegation of authority yetSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.doa.failed": [
     {
       "type": 0,
       "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.doa.fieldInGroup": [
+    {
+      "type": 0,
+      "value": "Rule "
+    },
+    {
+      "type": 1,
+      "value": "rule"
+    },
+    {
+      "type": 0,
+      "value": ", group "
+    },
+    {
+      "type": 1,
+      "value": "group"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.doa.fieldInRule": [
+    {
+      "type": 0,
+      "value": "Rule "
+    },
+    {
+      "type": 1,
+      "value": "rule"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.doa.group.addMember": [
@@ -70134,10 +71593,24 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.doa.invalid": [
+  "workflows.doa.inForceSince": [
     {
       "type": 0,
-      "value": "The version has problems:SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "In force since "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.doa.inForceSuffix": [
+    {
+      "type": 0,
+      "value": "in forceSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.doa.lead": [
@@ -70172,12 +71645,6 @@
     {
       "type": 0,
       "value": " upSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.doa.newDraft": [
-    {
-      "type": 0,
-      "value": "New draftSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.doa.noMemoTypes": [
@@ -70242,36 +71709,6 @@
       "value": "Another version takes effect on that date.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.doa.refused.draftExists": [
-    {
-      "type": 0,
-      "value": "There is already a draft or a version in review.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.doa.refused.samePerson": [
-    {
-      "type": 0,
-      "value": "Someone other than the submitter has to review it.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.doa.refused.wrongState": [
-    {
-      "type": 0,
-      "value": "The version has moved on meanwhile.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.doa.remark": [
-    {
-      "type": 0,
-      "value": "RemarkSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.doa.remark.hint": [
-    {
-      "type": 0,
-      "value": "Required to send back.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "workflows.doa.removeMember": [
     {
       "type": 0,
@@ -70294,20 +71731,6 @@
     {
       "type": 1,
       "value": "rule"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.doa.reviewRemarkText": [
-    {
-      "type": 0,
-      "value": "Reviewer’s remark: "
-    },
-    {
-      "type": 1,
-      "value": "remark"
     },
     {
       "type": 0,
@@ -70352,6 +71775,12 @@
     {
       "type": 0,
       "value": "For example item.classificationRank >= 2. Leave empty for every memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.doa.rule.everyMemo": [
+    {
+      "type": 0,
+      "value": "Every memoSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.doa.rule.groups": [
@@ -70432,12 +71861,6 @@
       "value": "The first rule that fits a memo applies. Order them from the most specific to the most general.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.doa.save": [
-    {
-      "type": 0,
-      "value": "Save draftSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "workflows.doa.searchMemoTypes": [
     {
       "type": 0,
@@ -70462,10 +71885,68 @@
       "value": "Search versionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.doa.sendBack": [
+  "workflows.doa.showing": [
     {
       "type": 0,
-      "value": "Send backSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "ShowingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.doa.showingVersion": [
+    {
+      "type": 0,
+      "value": "Showing version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.doa.sim.acting": [
+    {
+      "type": 1,
+      "value": "substitute"
+    },
+    {
+      "type": 0,
+      "value": ", acting for "
+    },
+    {
+      "type": 1,
+      "value": "holder"
+    },
+    {
+      "type": 0,
+      "value": " until "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.doa.sim.actingOpenEnded": [
+    {
+      "type": 1,
+      "value": "substitute"
+    },
+    {
+      "type": 0,
+      "value": ", acting for "
+    },
+    {
+      "type": 1,
+      "value": "holder"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.doa.sim.chooseInitiator": [
@@ -70474,19 +71955,19 @@
       "value": "Choose the initiator.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.doa.sim.inForce": [
+  "workflows.doa.sim.groupNeeds": [
     {
       "type": 0,
-      "value": "The one in force todaySSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.doa.sim.initiator": [
+      "value": "Group "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
     {
       "type": 0,
-      "value": "InitiatorSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.doa.sim.needs": [
+      "value": " · "
+    },
     {
       "type": 6,
       "value": "needed",
@@ -70528,6 +72009,18 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.doa.sim.inForce": [
+    {
+      "type": 0,
+      "value": "The one in force todaySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.doa.sim.initiator": [
+    {
+      "type": 0,
+      "value": "InitiatorSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.doa.sim.noDoa": [
@@ -70585,7 +72078,7 @@
   "workflows.doa.sim.version": [
     {
       "type": 0,
-      "value": "VersionSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Version to testSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.doa.simulator": [
@@ -70600,10 +72093,24 @@
       "value": "Try a memo against a version: who would have to approve it, group by group, today.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.doa.submit": [
+  "workflows.doa.startDraft": [
     {
       "type": 0,
-      "value": "Submit for reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Start a draftSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.doa.takesEffect": [
+    {
+      "type": 0,
+      "value": "Takes effect on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.doa.title": [
@@ -70622,6 +72129,12 @@
       "value": ", with the units below itSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflows.doa.vacant": [
+    {
+      "type": 0,
+      "value": "VacantSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflows.doa.versionNumber": [
     {
       "type": 0,
@@ -70634,6 +72147,20 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.doa.wasInForce": [
+    {
+      "type": 0,
+      "value": "Took effect on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.done": [

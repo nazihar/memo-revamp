@@ -32,7 +32,8 @@ const REASON = {
  * (the memo's status badge in words), Why you watch it, Watching since and ⋯ (Stop watching); Stop watching in bulk;
  * the footer's note, or "{n} of {total} selected" with the server's total. On phones each memo is a card: the subject
  * and its status, the reference, then "{reason} · since {date}". A watched memo is always one the person may read (the
- * server's rule), so there is no restricted row.
+ * server's rule), so there is no restricted row. A memo changed since the person last read it carries the unread
+ * marker (design §8), cleared by the memo page's visit.
  */
 export function WatchingTab() {
   const intl = useIntl()
@@ -76,6 +77,7 @@ export function WatchingTab() {
         <SubjectCell
           memoId={row.original.memoId}
           subject={row.original.subject}
+          unread={row.original.unread}
           detail={referenceOf(intl, row.original.reference)}
         />
       ),

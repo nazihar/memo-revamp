@@ -93,6 +93,7 @@ import com.memo.jooq.tables.MemoCopyDelivery
 import com.memo.jooq.tables.MemoDistributionList
 import com.memo.jooq.tables.MemoDistributionMember
 import com.memo.jooq.tables.MemoInterest
+import com.memo.jooq.tables.MemoLastSeen
 import com.memo.jooq.tables.MemoLegacy
 import com.memo.jooq.tables.MemoLegacyApproval
 import com.memo.jooq.tables.MemoLegacyCorrection
@@ -655,6 +656,11 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
      * The table <code>memo.memo_interest</code>.
      */
     val MEMO_INTEREST: MemoInterest get() = MemoInterest.MEMO_INTEREST
+
+    /**
+     * The table <code>memo.memo_last_seen</code>.
+     */
+    val MEMO_LAST_SEEN: MemoLastSeen get() = MemoLastSeen.MEMO_LAST_SEEN
 
     /**
      * The table <code>memo.memo_legacy</code>.
@@ -1723,6 +1729,7 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         MemoDistributionList.MEMO_DISTRIBUTION_LIST,
         MemoDistributionMember.MEMO_DISTRIBUTION_MEMBER,
         MemoInterest.MEMO_INTEREST,
+        MemoLastSeen.MEMO_LAST_SEEN,
         MemoLegacy.MEMO_LEGACY,
         MemoLegacyApproval.MEMO_LEGACY_APPROVAL,
         MemoLegacyCorrection.MEMO_LEGACY_CORRECTION,

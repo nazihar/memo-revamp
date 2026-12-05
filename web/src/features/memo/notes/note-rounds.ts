@@ -8,7 +8,10 @@ export type Item =
 
 const DECISIONS = new Set(['APPROVE', 'RECOMMEND', 'RETURN', 'REJECT'])
 
-/** Rounds newest first; in each, entries by time. A decision's remark sits in its stamp; decided actions are not repeated. */
+/**
+ * Rounds newest first, and in each the entries newest first (E05 design §12), with a correction straight under the note
+ * it corrects. A decision's remark sits in its stamp; decided actions are not repeated.
+ */
 export function roundsOf(
   notes: NoteEntryView[],
   stamps: StampView[],
@@ -43,7 +46,27 @@ export function roundsOf(
     )
     if (!decided && !remarked) add(action.round, { kind: 'event', at: action.occurredAt, action })
   }
-  return [...byRound.entries()]
-    .sort(([a], [b]) => b - a)
-    .map(([round, items]) => [round, items.sort((x, y) => x.at.localeCompare(y.at))])
+  return [...byRound.entries()].sort(([a], [b]) => b - a).map(([round, items]) => [round, newestFirst(items)])
+}
+
+/**
+ * A round's entries newest first, except that a correction follows the note it corrects ("Corrected ↓" points down to
+ * it). A correction of a note in another round stays in its own place.
+ */
+function newestFirst(items: Item[]): Item[] {
+  const sorted = [...items].sort((x, y) => y.at.localeCompare(x.at))
+  const here = new Set(sorted.flatMap((i) => (i.kind === 'note' ? [i.note.id] : [])))
+  const under = new Map<string, Item[]>()
+  for (const item of sorted) {
+    const of = item.kind === 'note' ? item.note.correctsId : undefined
+    if (of && here.has(of)) under.set(of, [...(under.get(of) ?? []), item])
+  }
+  const placed = new Set([...under.values()].flat())
+  const out: Item[] = []
+  const put = (item: Item) => {
+    out.push(item)
+    if (item.kind === 'note') for (const c of under.get(item.note.id) ?? []) put(c)
+  }
+  for (const item of sorted) if (!placed.has(item)) put(item)
+  return out
 }

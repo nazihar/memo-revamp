@@ -3055,6 +3055,15 @@ export type MemoView = {
     withForum?: string | null;
 };
 
+export type MemoVisitRequest = {
+    visitId: string;
+};
+
+export type MemoVisitView = {
+    changes?: SinceChanges | null;
+    previousSeenAt?: string | null;
+};
+
 /**
  * Shown once while enrolling; the secret never appears again.
  */
@@ -5018,6 +5027,51 @@ export type SimulationRequest = {
 export type SimulationResponse = {
     ended: 'APPROVED' | 'BLOCKED' | 'LIMIT';
     steps: Array<SimulatedStepResponse>;
+};
+
+export type SinceAttachment = {
+    id: string;
+    title: string;
+};
+
+export type SinceChanges = {
+    attachments: Array<SinceAttachment>;
+    closedAt?: string | null;
+    decisions: Array<SinceDecision>;
+    document?: SinceDocument | null;
+    mine?: SinceMine | null;
+    notes?: SinceNotes | null;
+    restrictedAttachments: number;
+    resubmissions: Array<SinceResubmission>;
+};
+
+export type SinceDecision = {
+    at: string;
+    by: Named;
+    kind: 'SUBMIT' | 'APPROVE' | 'RETURN' | 'REJECT' | 'WITHDRAW' | 'RESUBMIT' | 'REASSIGN' | 'RECOMMEND' | 'ROUTE' | 'NOTIFY' | 'ESCALATE_TO_FORUM' | 'SEND_BACK' | 'FORWARD' | 'DELEGATE' | 'ASK' | 'ANSWER' | 'REFER' | 'OPINION' | 'RECALL' | 'CANCEL' | 'MIGRATE' | 'CARRY' | 'CLAIM' | 'RELEASE' | 'RECUSE' | 'FORUM_DECIDED' | 'FORUM_DECLINED' | 'ESCALATE';
+};
+
+export type SinceDocument = {
+    fileId: string;
+    from?: number | null;
+    to: number;
+};
+
+export type SinceMine = {
+    at: string;
+    kind: 'SUBMIT' | 'APPROVE' | 'RETURN' | 'REJECT' | 'WITHDRAW' | 'RESUBMIT' | 'REASSIGN' | 'RECOMMEND' | 'ROUTE' | 'NOTIFY' | 'ESCALATE_TO_FORUM' | 'SEND_BACK' | 'FORWARD' | 'DELEGATE' | 'ASK' | 'ANSWER' | 'REFER' | 'OPINION' | 'RECALL' | 'CANCEL' | 'MIGRATE' | 'CARRY' | 'CLAIM' | 'RELEASE' | 'RECUSE' | 'FORUM_DECIDED' | 'FORUM_DECLINED' | 'ESCALATE';
+    remark?: string | null;
+};
+
+export type SinceNotes = {
+    authors: Array<Named>;
+    count: number;
+};
+
+export type SinceResubmission = {
+    at: string;
+    by: Named;
+    remark?: string | null;
 };
 
 export type SnapshotOverrideResponse = {
@@ -13205,6 +13259,24 @@ export type SubmitMemoResponses = {
 };
 
 export type SubmitMemoResponse = SubmitMemoResponses[keyof SubmitMemoResponses];
+
+export type VisitMemoData = {
+    body: MemoVisitRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/memos/{id}/visits';
+};
+
+export type VisitMemoResponses = {
+    /**
+     * OK
+     */
+    200: MemoVisitView;
+};
+
+export type VisitMemoResponse = VisitMemoResponses[keyof VisitMemoResponses];
 
 export type UnwatchMemoData = {
     body?: never;

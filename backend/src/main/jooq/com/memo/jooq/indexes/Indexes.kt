@@ -70,6 +70,7 @@ import com.memo.jooq.tables.Memo
 import com.memo.jooq.tables.MemoAttachment
 import com.memo.jooq.tables.MemoCopy
 import com.memo.jooq.tables.MemoCopyDelivery
+import com.memo.jooq.tables.MemoLastSeen
 import com.memo.jooq.tables.MemoLegacy
 import com.memo.jooq.tables.MemoLegacyCorrection
 import com.memo.jooq.tables.MemoLegacyFile
@@ -266,6 +267,7 @@ val MEMO_ATTACHMENT_PRESENT_IDX: Index = Internal.createIndex(DSL.name("memo_att
 val MEMO_COPY_DELIVERY_TENANT_MEMO_IDX: Index = Internal.createIndex(DSL.name("memo_copy_delivery_tenant_memo_idx"), MemoCopyDelivery.MEMO_COPY_DELIVERY, arrayOf(MemoCopyDelivery.MEMO_COPY_DELIVERY.TENANT_ID, MemoCopyDelivery.MEMO_COPY_DELIVERY.MEMO_ID, MemoCopyDelivery.MEMO_COPY_DELIVERY.USER_ID), false)
 val MEMO_COPY_ONE_STANDING_IDX: Index = Internal.createIndex(DSL.name("memo_copy_one_standing_idx"), MemoCopy.MEMO_COPY, arrayOf(MemoCopy.MEMO_COPY.TENANT_ID, MemoCopy.MEMO_COPY.MEMO_ID, MemoCopy.MEMO_COPY.RECIPIENT_KIND, MemoCopy.MEMO_COPY.RECIPIENT_ID), true)
 val MEMO_COPY_TENANT_MEMO_IDX: Index = Internal.createIndex(DSL.name("memo_copy_tenant_memo_idx"), MemoCopy.MEMO_COPY, arrayOf(MemoCopy.MEMO_COPY.TENANT_ID, MemoCopy.MEMO_COPY.MEMO_ID, MemoCopy.MEMO_COPY.ADDED_AT), false)
+val MEMO_LAST_SEEN_MEMO_IDX: Index = Internal.createIndex(DSL.name("memo_last_seen_memo_idx"), MemoLastSeen.MEMO_LAST_SEEN, arrayOf(MemoLastSeen.MEMO_LAST_SEEN.TENANT_ID, MemoLastSeen.MEMO_LAST_SEEN.MEMO_ID), false)
 val MEMO_LEGACY_BATCH_IDX: Index = Internal.createIndex(DSL.name("memo_legacy_batch_idx"), MemoLegacy.MEMO_LEGACY, arrayOf(MemoLegacy.MEMO_LEGACY.TENANT_ID, MemoLegacy.MEMO_LEGACY.BATCH_ID), false)
 val MEMO_LEGACY_CORRECTION_MEMO_IDX: Index = Internal.createIndex(DSL.name("memo_legacy_correction_memo_idx"), MemoLegacyCorrection.MEMO_LEGACY_CORRECTION, arrayOf(MemoLegacyCorrection.MEMO_LEGACY_CORRECTION.TENANT_ID, MemoLegacyCorrection.MEMO_LEGACY_CORRECTION.MEMO_ID, MemoLegacyCorrection.MEMO_LEGACY_CORRECTION.CORRECTED_AT), false)
 val MEMO_LEGACY_FILE_MAIN_UK: Index = Internal.createIndex(DSL.name("memo_legacy_file_main_uk"), MemoLegacyFile.MEMO_LEGACY_FILE, arrayOf(MemoLegacyFile.MEMO_LEGACY_FILE.TENANT_ID, MemoLegacyFile.MEMO_LEGACY_FILE.MEMO_ID), true)

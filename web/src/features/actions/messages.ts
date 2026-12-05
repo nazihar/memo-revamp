@@ -25,12 +25,8 @@ export const am = plain(
     draftReference: { id: 'actions.draftReference', defaultMessage: 'Draft action' },
     referenceCommittee: { id: 'actions.referenceCommittee', defaultMessage: '{reference} · {committee}' },
 
-    // "My actions" in the inbox (flow AK).
+    // "My actions" in the inbox (flow AK; redesign E04 T9). The tab's count is the Inbox frame's ("My actions, 5").
     tabActions: { id: 'actions.inbox.tab', defaultMessage: 'My actions' },
-    tabActionsCount: {
-      id: 'actions.inbox.tabCount',
-      defaultMessage: 'My actions ({count, number})',
-    },
     listsLabel: { id: 'actions.inbox.lists', defaultMessage: 'Which actions' },
     listMine: { id: 'actions.inbox.mine', defaultMessage: 'To do ({count, number})' },
     listVerify: { id: 'actions.inbox.verify', defaultMessage: 'To verify ({count, number})' },
@@ -47,9 +43,12 @@ export const am = plain(
       id: 'actions.inbox.emptyInvolved',
       defaultMessage: 'You are not named on anyone else’s action. Actions you help with will appear here.',
     },
+    // The table's columns; Show more is the table's own.
+    colStatus: { id: 'actions.inbox.colStatus', defaultMessage: 'Status' },
+    colAction: { id: 'actions.inbox.colAction', defaultMessage: 'Action' },
     open: { id: 'actions.open', defaultMessage: 'Open' },
+    rowTitle: { id: 'actions.inbox.rowTitle', defaultMessage: '{reference} {title}' },
     rowLine: { id: 'actions.inbox.rowLine', defaultMessage: '{committee} · {due}' },
-    loadMore: { id: 'actions.loadMore', defaultMessage: 'Show more' },
 
     // The key.
     keyTitle: { id: 'actions.key.title', defaultMessage: 'Key' },

@@ -95,6 +95,7 @@ import com.memo.jooq.tables.MemoCopyDelivery
 import com.memo.jooq.tables.MemoDistributionList
 import com.memo.jooq.tables.MemoDistributionMember
 import com.memo.jooq.tables.MemoInterest
+import com.memo.jooq.tables.MemoLastSeen
 import com.memo.jooq.tables.MemoLegacy
 import com.memo.jooq.tables.MemoLegacyApproval
 import com.memo.jooq.tables.MemoLegacyCorrection
@@ -638,6 +639,11 @@ val MEMO_DISTRIBUTION_MEMBER: MemoDistributionMember = MemoDistributionMember.ME
  * The table <code>memo.memo_interest</code>.
  */
 val MEMO_INTEREST: MemoInterest = MemoInterest.MEMO_INTEREST
+
+/**
+ * The table <code>memo.memo_last_seen</code>.
+ */
+val MEMO_LAST_SEEN: MemoLastSeen = MemoLastSeen.MEMO_LAST_SEEN
 
 /**
  * The table <code>memo.memo_legacy</code>.

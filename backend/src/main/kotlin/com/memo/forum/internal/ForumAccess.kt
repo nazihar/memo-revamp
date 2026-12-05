@@ -29,10 +29,17 @@ class ForumAccess(
 
     fun readsAll(): Boolean = managesAll() || policy.allows(Permission.FORUM_READ)
 
-    /** The classification rank of [forum]: its own level, else its type's default, else the lowest. */
-    fun rank(forum: ForumRow): Int {
-        val level = forum.classificationId ?: types.published(forum.typeId)?.settings?.defaultClassificationId
-        return level?.let { clearances.level(it)?.rank } ?: 0
+    /**
+     * The classification rank of [forum]: its own level, else its type's default, else the lowest. A list passes
+     * [defaultOf] (a type's default level) and [rankOf] (a level's rank) read once for all its rows (E09-a).
+     */
+    fun rank(
+        forum: ForumRow,
+        defaultOf: (UUID) -> UUID? = { types.published(it)?.settings?.defaultClassificationId },
+        rankOf: (UUID) -> Int? = { clearances.level(it)?.rank },
+    ): Int {
+        val level = forum.classificationId ?: defaultOf(forum.typeId)
+        return level?.let(rankOf) ?: 0
     }
 
     /** The actor's rows in [forum] that are in office or upcoming today. */

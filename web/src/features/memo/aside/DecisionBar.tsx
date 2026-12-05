@@ -132,6 +132,8 @@ export function DecisionBar({
       <div
         role="toolbar"
         aria-label={intl.formatMessage(cm.yourDecision)}
+        // The phone's bar is fixed to the bottom; index.css keeps what the browser scrolls to above it (WCAG 2.4.11).
+        data-slot={bar ? 'decision-bar' : undefined}
         aria-orientation="horizontal"
         onKeyDown={moveByArrows}
         className={cn(

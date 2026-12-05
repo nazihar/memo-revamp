@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Browser, Page } from '@playwright/test'
 import { memoAction, memoStatus, routeTo, uploadDocument } from '../cycle'
 import { openMemoAction } from '../decide'
 import { addApprover, saveApprovers } from '../draft'
@@ -239,5 +239,269 @@ test.describe('the draft (T18)', () => {
 
     await memoAction(page, memoUrl, 'Submit')
     await expect(memoStatus(page, 'In review')).toBeVisible()
+  })
+})
+
+/**
+ * The close of E05 (T20): the approver's page in review at 390, 800, 1280 and 1440 px in light, dark and Arabic; the
+ * keyboard order through it in English and Arabic; and 400 % zoom (1280 px at 400 % is 320 × 256 CSS px, WCAG 1.4.10)
+ * on the approver's page, a returned memo, the draft and the new memo. Each focused control must show its outline and
+ * not sit under the top bar or the phone's decision bar (WCAG 2.4.7, 2.4.11).
+ */
+const words = {
+  en: {
+    decision: 'Your decision',
+    approve: 'Approve',
+    tabs: 'Parts of the memo',
+    aside: 'Status and people',
+    back: 'Back to Inbox',
+  },
+  ar: {
+    decision: 'قرارك',
+    approve: 'موافقة',
+    tabs: 'أجزاء المذكرة',
+    aside: 'الحالة والأشخاص',
+    back: 'العودة إلى صندوق الوارد',
+  },
+}
+const looks = [
+  { name: 'light', theme: 'light', locale: 'en' },
+  { name: 'dark', theme: 'dark', locale: 'en' },
+  { name: 'Arabic', theme: 'light', locale: 'ar' },
+] as const
+
+async function lookOf(page: Page, theme: string, locale: string) {
+  await page.addInitScript(
+    (look) => {
+      localStorage.setItem('memo.theme', look.theme)
+      localStorage.setItem('memo.locale', look.locale)
+    },
+    { theme, locale },
+  )
+}
+
+/** How far the page scrolls sideways (it must not, at any width: WCAG 1.4.10). */
+const sideways = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+
+/**
+ * The focused element: its name and role, where it sits, whether its focus outline shows, whether any of it is on
+ * screen, and what covers the middle of its visible part, if anything (the sticky top bar, the phone's decision bar).
+ */
+const focused = (page: Page) =>
+  page.evaluate(() => {
+    const el = document.activeElement
+    if (!(el instanceof HTMLElement) || el === document.body) return null
+    const style = getComputedStyle(el)
+    const box = el.getBoundingClientRect()
+    const top = Math.max(box.top, 0)
+    const bottom = Math.min(box.bottom, window.innerHeight)
+    const left = Math.max(box.left, 0)
+    const right = Math.min(box.right, window.innerWidth)
+    const onScreen = bottom > top && right > left
+    const over = onScreen ? document.elementFromPoint((left + right) / 2, (top + bottom) / 2) : null
+    return {
+      name: (el.getAttribute('aria-label') ?? el.textContent).trim(),
+      role: el.getAttribute('role') ?? el.tagName.toLowerCase(),
+      where: el.closest('aside') ? 'aside' : el.closest('main') ? 'main' : 'frame',
+      outline: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2,
+      onScreen,
+      coveredBy: over && !el.contains(over) && !over.contains(el) ? over.tagName.toLowerCase() : '',
+    }
+  })
+
+type Stop = NonNullable<Awaited<ReturnType<typeof focused>>>
+
+/** Tab from the skip link through the page's own content (main), up to [max] stops. */
+async function stopsInMain(page: Page, max = 60): Promise<Stop[]> {
+  await page.locator('a[href="#main"]').focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('main')).toBeFocused()
+  const stops: Stop[] = []
+  for (let i = 0; i < max; i++) {
+    await page.keyboard.press('Tab')
+    const stop = await focused(page)
+    if (!stop || stop.where === 'frame') break
+    stops.push(stop)
+  }
+  return stops
+}
+
+function expectVisibleFocus(stops: Stop[]) {
+  expect(stops.length).toBeGreaterThan(3)
+  for (const stop of stops) {
+    expect(stop.name, `a ${stop.role} without a name`).not.toBe('')
+    expect(stop.outline, `focus outline on ${stop.name}`).toBe(true)
+    expect(stop.onScreen, `${stop.name} on screen`).toBe(true)
+    expect(stop.coveredBy, `${stop.name} not covered`).toBe('')
+  }
+}
+
+/** One memo in review per worker, with the head of credit as its approver. */
+let approverMemo: string | undefined
+async function approverMemoUrl(browser: Browser): Promise<string> {
+  if (!approverMemo) {
+    const initiator = await pageAs(browser, 'user')
+    approverMemo = await memoInReview(initiator, `E2E memo page at every width ${String(Date.now())}`)
+    await initiator.context().close()
+  }
+  return approverMemo
+}
+
+test.describe('the approver’s page at every width (T20)', () => {
+  test.use({ role: 'headCredit' })
+
+  for (const width of [390, 800, 1280, 1440]) {
+    for (const look of looks) {
+      test(`${String(width)} px, ${look.name}`, async ({ app, page, browser }) => {
+        test.setTimeout(120_000)
+        const w = words[look.locale]
+        const rtl = look.locale === 'ar'
+        const memoUrl = await approverMemoUrl(browser)
+        await page.setViewportSize({ width, height: 900 })
+        await lookOf(page, look.theme, look.locale)
+        await app.visit(memoUrl)
+        await expect(page.locator('html')).toHaveAttribute('dir', rtl ? 'rtl' : 'ltr')
+        if (look.theme === 'dark') await expect(page.locator('html')).toHaveClass(/dark/)
+        await expect(page.getByRole('link', { name: w.back })).toBeVisible()
+        const decisions = page.getByRole('toolbar', { name: w.decision })
+        await expect(decisions.getByRole('button', { name: w.approve })).toBeVisible()
+        const tabs = page.getByRole('tablist', { name: w.tabs })
+        await expect(tabs).toBeVisible()
+        expect(await sideways(page)).toBe(0)
+
+        const tabsBox = (await tabs.boundingBox())!
+        const bar = (await decisions.boundingBox())!
+        if (width < 640) {
+          // One column: the tabs as pills, the decisions in a bar along the bottom of the window.
+          await expect(tabs).toHaveAttribute('data-look', 'pills')
+          expect(Math.round(bar.y + bar.height)).toBe(900)
+          expect(Math.round(bar.width)).toBe(width)
+        } else {
+          const aside = (await page.getByRole('complementary', { name: w.aside }).boundingBox())!
+          if (width >= 1024) {
+            // The right column beside the tabs: on the end side, so on the left in Arabic.
+            if (rtl) expect(aside.x + aside.width).toBeLessThan(tabsBox.x + 1)
+            else expect(aside.x).toBeGreaterThan(tabsBox.x + tabsBox.width - 1)
+          } else {
+            expect(aside.y).toBeGreaterThan(tabsBox.y + tabsBox.height)
+          }
+        }
+        await app.checkA11y()
+      })
+    }
+  }
+})
+
+test.describe('the approver’s page by keyboard (T20)', () => {
+  test.use({ role: 'headCredit', viewport: { width: 1280, height: 800 } })
+
+  for (const locale of ['en', 'ar'] as const) {
+    test(`the way back, Watch, one stop for the tabs, the part, then the decisions, each with its outline (${locale})`, async ({
+      app,
+      page,
+      browser,
+    }) => {
+      test.setTimeout(120_000)
+      const w = words[locale]
+      const memoUrl = await approverMemoUrl(browser)
+      await lookOf(page, 'light', locale)
+      await app.visit(memoUrl)
+      const stops = await stopsInMain(page)
+      expectVisibleFocus(stops)
+      expect(stops[0]?.name).toBe(w.back)
+      // The tab list is one stop (the chosen tab); the arrow keys move between the tabs.
+      expect(stops.filter((s) => s.role === 'tab')).toHaveLength(1)
+      // The page in reading order: the main column, then the right column with the decisions.
+      const firstAside = stops.findIndex((s) => s.where === 'aside')
+      expect(firstAside).toBeGreaterThan(stops.findIndex((s) => s.role === 'tab'))
+      expect(stops.slice(firstAside).some((s) => s.name === w.approve)).toBe(true)
+
+      // The arrows move along the tabs in the reading direction, and Enter opens the tab.
+      const tabs = page.getByRole('tablist', { name: w.tabs })
+      await tabs.getByRole('tab', { selected: true }).focus()
+      await page.keyboard.press(locale === 'ar' ? 'ArrowLeft' : 'ArrowRight')
+      const second = tabs.getByRole('tab').nth(1)
+      await expect(second).toBeFocused()
+      await page.keyboard.press('Enter')
+      await expect(second).toHaveAttribute('aria-selected', 'true')
+      await expect(page).toHaveURL(/[?&]tab=notes/)
+    })
+  }
+})
+
+test.describe('400 % zoom (T20)', () => {
+  test.describe('the approver', () => {
+    test.use({ role: 'headCredit', viewport: { width: 320, height: 256 } })
+
+    for (const locale of ['en', 'ar'] as const) {
+      test(`the page reflows to 320 px; nothing focused sits under the decision bar (${locale})`, async ({
+        app,
+        page,
+        browser,
+      }) => {
+        test.setTimeout(120_000)
+        const w = words[locale]
+        const memoUrl = await approverMemoUrl(browser)
+        await lookOf(page, 'light', locale)
+        await app.visit(memoUrl)
+        await expect(page.getByRole('toolbar', { name: w.decision })).toBeVisible()
+        expect(await sideways(page)).toBe(0)
+        const stops = await stopsInMain(page)
+        expectVisibleFocus(stops)
+        expect(stops.at(-1)?.name).toBe(w.approve)
+        expect(await sideways(page)).toBe(0)
+      })
+    }
+  })
+
+  test.describe('the initiator', () => {
+    test.use({ role: 'user', viewport: { width: 320, height: 256 } })
+
+    test('a returned memo’s rows, the draft and the new memo reflow to 320 px, each control focusable in view', async ({
+      app,
+      page,
+      browser,
+    }) => {
+      test.setTimeout(180_000)
+      // The new memo page.
+      await app.visit('/memos/new')
+      expect(await sideways(page)).toBe(0)
+      expectVisibleFocus(await stopsInMain(page))
+
+      // A draft.
+      const title = `E2E memo page at 400 % ${String(Date.now())}`
+      await chooseMemoType(page, 'General memo')
+      await page.getByRole('textbox', { name: /Subject/ }).fill(title)
+      await page.getByRole('button', { name: 'Create draft' }).click()
+      await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+      const memoUrl = page.url()
+      await app.visit(memoUrl)
+      expect(await sideways(page)).toBe(0)
+      expectVisibleFocus(await stopsInMain(page))
+
+      // Returned: the rows that open each part.
+      await page.setViewportSize({ width: 1280, height: 900 })
+      await uploadDocument(page, title)
+      await routeTo(page, 'Head of Cr', /Demo Head of Credit/)
+      await memoAction(page, memoUrl, 'Submit')
+      await expect(memoStatus(page, 'In review')).toBeVisible()
+      const head = await pageAs(browser, 'headCredit')
+      await head.goto(memoUrl)
+      await openMemoAction(head, 'Return')
+      await head
+        .getByRole('dialog')
+        .getByRole('textbox', { name: /Remark/ })
+        .fill('Please add the annex.')
+      await head.getByRole('dialog').getByRole('button', { name: 'Return' }).click()
+      await expect(head.getByText('Done.')).toBeVisible()
+      await head.context().close()
+
+      await page.setViewportSize({ width: 320, height: 256 })
+      await app.visit(memoUrl)
+      await expect(page.getByRole('navigation', { name: 'More about this memo' })).toBeVisible()
+      expect(await sideways(page)).toBe(0)
+      expectVisibleFocus(await stopsInMain(page))
+    })
   })
 })

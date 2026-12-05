@@ -300,8 +300,20 @@ const focused = (page: Page) =>
     const right = Math.min(box.right, window.innerWidth)
     const onScreen = bottom > top && right > left
     const over = onScreen ? document.elementFromPoint((left + right) / 2, (top + bottom) / 2) : null
+    // The accessible name, roughly: aria-label, aria-labelledby, a field's <label>, then the text.
+    const labelledBy = (el.getAttribute('aria-labelledby') ?? '')
+      .split(' ')
+      .map((id) => document.getElementById(id)?.textContent ?? '')
+      .join(' ')
+      .trim()
+    const label =
+      el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement
+        ? Array.from(el.labels ?? [], (l) => l.textContent)
+            .join(' ')
+            .trim()
+        : ''
     return {
-      name: (el.getAttribute('aria-label') ?? el.textContent).trim(),
+      name: (el.getAttribute('aria-label') ?? (labelledBy || label || el.textContent)).trim(),
       role: el.getAttribute('role') ?? el.tagName.toLowerCase(),
       where: el.closest('aside') ? 'aside' : el.closest('main') ? 'main' : 'frame',
       outline: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2,
@@ -487,6 +499,8 @@ test.describe('400 % zoom (T20)', () => {
       await memoAction(page, memoUrl, 'Submit')
       await expect(memoStatus(page, 'In review')).toBeVisible()
       const head = await pageAs(browser, 'headCredit')
+      // The new context takes this describe's 320 px; the head returns it from the desktop's Your decision card.
+      await head.setViewportSize({ width: 1280, height: 900 })
       await head.goto(memoUrl)
       await openMemoAction(head, 'Return')
       await head

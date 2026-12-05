@@ -24,8 +24,11 @@ class MemoDoaPreviewIT : DoaMembersIntegrationTest() {
         val id = aDraft(alice)
         assertThat(route(id, alice, dave)).hasStatusOk()
 
-        val groups = preview(id)["groups"]
+        val answer = preview(id)
+        val groups = answer["groups"]
         assertThat(groups[0]["covered"].asInt()).isEqualTo(1)
+        // The general type does not check the route against the DoA: the preview only informs (redesign E05 T18).
+        assertThat(answer["enforced"].asBoolean()).isFalse()
         val (dmdMember, roleMember) = groups[0]["members"].toList()
         assertThat(dmdMember["kind"].asString()).isEqualTo("POSITION")
         assertThat(dmdMember["id"].asString()).isEqualTo(dmd.toString())

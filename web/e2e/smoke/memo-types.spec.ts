@@ -3,7 +3,7 @@ import { docx } from '../docx'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
-import { pickInDirectory } from '../picker'
+import { addApprover } from '../draft'
 
 /**
  * The Phase 3 E01 journey (test plan, T8): an administrator builds a memo type with a required amount and a `TA-` number
@@ -84,21 +84,20 @@ test.describe('as a tenant admin', () => {
     await expect(author.getByRole('heading', { level: 1, name: `E2E typed memo ${stamp}` })).toBeVisible()
     const memoUrl = author.url()
     await expect(author.getByText(/^Unnumbered — numbered when submitted/)).toBeVisible()
-    const details = author.getByRole('region', { name: 'Details' })
+    const details = author.getByRole('region', { name: `${typeName} details` })
     await expect(details.getByText(/BDT\s1,250,000\.00/)).toBeVisible()
 
-    await author.getByLabel('Upload the document').setInputFiles({
+    await author.getByLabel('Upload a Word file').setInputFiles({
       name: 'memo.docx',
       mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       buffer: docx('A memo of a type built in the browser'),
     })
     await expect(author.getByText(/^Version 1 ·/)).toBeVisible()
-    await pickInDirectory(author.getByLabel('Approver', { exact: true }), 'Director', /Demo Director/)
-    await author.getByRole('button', { name: 'Add approver' }).click()
+    await addApprover(author, 'Director', /Demo Director/)
     await author.getByRole('button', { name: 'Save approvers' }).click()
     await expect(author.getByText('Approvers saved.')).toBeVisible()
 
-    await author.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: 'Submit' }).click()
+    await author.getByRole('button', { name: 'Submit for approval' }).click()
     await author.getByRole('dialog').getByRole('button', { name: 'Submit' }).click()
     await expect(author.getByText('Done.')).toBeVisible()
     await author.goto(memoUrl)

@@ -4856,6 +4856,9 @@
       },
       "DoaPreviewView" : {
         "properties" : {
+          "enforced" : {
+            "type" : "boolean"
+          },
           "groups" : {
             "items" : {
               "$ref" : "#/components/schemas/DoaPreviewGroupView"
@@ -4873,7 +4876,7 @@
             "type" : [ "integer", "null" ]
           }
         },
-        "required" : [ "groups" ],
+        "required" : [ "enforced", "groups" ],
         "type" : "object"
       },
       "DoaRule" : {

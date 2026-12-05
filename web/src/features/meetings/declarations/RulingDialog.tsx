@@ -32,7 +32,8 @@ const refreshing = (problem: unknown) =>
  * The chair's decision on a declaration (flow T3). [onBehalf] false: the person who rules (the chair, or the vice-chair
  * when the chair declared or is recused) decides with an optional note — "They should leave the room" or "They may take
  * part". [onBehalf] true: a secretary records the decision the chair gave by email, by phone or in person, saying how.
- * The change carries the declaration's version as If-Match.
+ * The change carries the declaration's version as If-Match. A short form, so a centred 560 px dialog (redesign E09 design
+ * §3.2; a bottom sheet on phones).
  */
 export function RulingDialog({
   declaration: d,
@@ -124,8 +125,8 @@ export function RulingDialog({
   if (onBehalf) {
     return (
       <FormDialog
-        side
         large
+        size="list"
         form={form}
         title={intl.formatMessage(omv.recordRulingTitle, { name, item })}
         description={intl.formatMessage(om.recordRulingExplain)}
@@ -172,8 +173,8 @@ export function RulingDialog({
   const [primary, secondary] = outcomes.length === 2 ? (['TAKE_PART', 'LEAVE'] as const) : [outcomes[0], undefined]
   return (
     <FormDialog
-      side
       large
+      size="list"
       form={form}
       title={intl.formatMessage(omv.rulingTitle, { date: meetingDate })}
       submitLabel={primary ? label(primary) : intl.formatMessage(dm.close)}

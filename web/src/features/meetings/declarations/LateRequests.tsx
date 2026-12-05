@@ -101,9 +101,9 @@ export function LateRequests({ meeting }: { meeting: MeetingResponse }) {
   return (
     <section
       aria-labelledby={TITLE_ID}
-      className="flex flex-col gap-3 rounded-md border border-status-warn-fg/40 p-4 text-lg print:hidden"
+      className="flex flex-col gap-3 rounded-lg border border-status-warn-fg/40 bg-card p-4 text-room text-card-foreground sm:px-5 print:hidden"
     >
-      <h2 id={TITLE_ID} tabIndex={-1} className="text-xl font-semibold">
+      <h2 id={TITLE_ID} tabIndex={-1} className="text-base font-semibold outline-none sm:text-lg">
         {intl.formatMessage(lm.title)}
       </h2>
       {status ? (
@@ -116,9 +116,9 @@ export function LateRequests({ meeting }: { meeting: MeetingResponse }) {
       ) : null}
       {list.length ? (
         <>
-          <p>{intl.formatMessage(lm.lead)}</p>
+          <p className="text-sm text-muted-foreground">{intl.formatMessage(lm.lead)}</p>
           {deadline ? (
-            <p className="text-base">
+            <p>
               {intl.formatMessage(lmv.dueOn, {
                 date: intl.formatDate(`${deadline}T12:00:00Z`, { dateStyle: 'medium', timeZone: 'UTC' }),
               })}
@@ -132,11 +132,11 @@ export function LateRequests({ meeting }: { meeting: MeetingResponse }) {
                   key={r.paperId ?? r.itemId}
                   className="flex flex-col gap-2 border-t pt-3 first:border-t-0 first:pt-0"
                 >
-                  <p dir="auto" className="font-medium">
+                  <p dir="auto" className="font-semibold">
                     {name}
                   </p>
                   {r.purpose ? (
-                    <p className="text-base text-muted-foreground">{intl.formatMessage(pm[r.purpose])}</p>
+                    <p className="text-sm text-muted-foreground">{intl.formatMessage(pm[r.purpose])}</p>
                   ) : null}
                   <div className="flex flex-wrap gap-2">
                     <Button

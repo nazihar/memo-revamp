@@ -73,7 +73,9 @@ const tones: Record<DeclarationResponse['state'], Tone> = {
  * vice-chair: who has reviewed the agenda for interests, with "Remind them now"; the declarations by item with their
  * interest, how they were made and the chair's decision; "Decide…" for the person who rules, "Record the chair's
  * decision…" for the secretaries; withdrawals with a reason; the quorum warning and "also reads the memo"; and "Record a
- * declaration…" (flow T2). An officer recused from an item sees only their own declaration on it.
+ * declaration…" (flow T2). An officer recused from an item sees only their own declaration on it. At the room's reading
+ * size (redesign E09 §4.4), each item a card; Record a declaration is a side sheet, the chair's decision and Withdraw
+ * centred dialogs (design §3.2).
  */
 export function OfficerDeclarations({ meeting }: { meeting: MeetingResponse }) {
   const intl = useIntl()
@@ -173,13 +175,13 @@ export function OfficerDeclarations({ meeting }: { meeting: MeetingResponse }) {
   }
 
   return (
-    <section aria-labelledby={TITLE_ID} className="flex flex-col gap-5 text-lg">
+    <section aria-labelledby={TITLE_ID} className="flex flex-col gap-4 text-room">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id={TITLE_ID} tabIndex={-1} className="text-2xl font-semibold">
+        <h2 id={TITLE_ID} tabIndex={-1} className="text-lg font-semibold outline-none">
           {intl.formatMessage(dm.panelTitle)}
         </h2>
         {data.latestRevision > 0 ? (
-          <span className="text-base text-muted-foreground">
+          <span className="text-sm text-muted-foreground">
             {intl.formatMessage(omv.revision, { revision: data.latestRevision })}
           </span>
         ) : null}
@@ -211,7 +213,7 @@ export function OfficerDeclarations({ meeting }: { meeting: MeetingResponse }) {
           }}
         />
       ))}
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t pt-4">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1">
         {canRecord ? (
           <Button
             variant="outline"
@@ -283,8 +285,10 @@ function Reviews({
   const waiting = data.reviews.filter((r) => r.toReview > 0)
   const done = data.reviews.length - waiting.length
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-      <p className="font-medium">{intl.formatMessage(omv.reviewed, { reviewed: done, total: data.reviews.length })}</p>
+    <div className="flex flex-col items-start gap-2">
+      <p className="font-semibold">
+        {intl.formatMessage(omv.reviewed, { reviewed: done, total: data.reviews.length })}
+      </p>
       {waiting.length ? (
         <p>
           {intl.formatMessage(omv.notYet, {
@@ -336,8 +340,11 @@ function ItemDeclarations({
   const acting = officersAct(meeting.status)
   const officer = meeting.relation === 'OFFICER'
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3 rounded-md border p-4">
-      <h3 id={headingId} dir="auto" className="text-xl font-semibold">
+    <section
+      aria-labelledby={headingId}
+      className="flex flex-col gap-3 rounded-lg border bg-card p-4 text-card-foreground sm:px-5"
+    >
+      <h3 id={headingId} dir="auto" className="text-base font-semibold">
         {intl.formatMessage(omv.item, { name: label })}
       </h3>
       {item.recused ? <p className="text-muted-foreground">{intl.formatMessage(om.youRecused)}</p> : null}
@@ -362,9 +369,9 @@ function ItemDeclarations({
                   <span className="font-medium">{d.user.name}</span>
                   <Badge tone={tones[d.state]}>{stateWords(intl, d.state)}</Badge>
                 </p>
-                <p className="text-base text-muted-foreground">{originWords(intl, d, meeting.timeZone)}</p>
+                <p className="text-sm text-muted-foreground">{originWords(intl, d, meeting.timeZone)}</p>
                 {d.correction ? <p className="text-base">{intl.formatMessage(om.correction)}</p> : null}
-                <blockquote dir="auto" className="whitespace-pre-line border-s-4 ps-3">
+                <blockquote dir="auto" className="whitespace-pre-line">
                   {intl.formatMessage(dmv.nature, { nature: d.nature })}
                 </blockquote>
                 {d.ruling && d.state !== 'AWAITING_RULING' ? (

@@ -406,6 +406,13 @@ test.describe('phone', () => {
         .click()
       await page.getByRole('tabpanel').getByRole('listitem').first().getByRole('checkbox').check()
       await expect(page.getByRole('toolbar', { name: BULK })).toBeVisible()
+      // The pills' row may be left part-way along by the clicks (Team is the last pill); the shot starts it at its start.
+      await page
+        .getByRole('tablist')
+        .first()
+        .evaluate((row) => {
+          row.scrollLeft = 0
+        })
       await expect(page).toHaveScreenshot(`phone-team-${variant.name}.png`)
     })
 

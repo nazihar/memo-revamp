@@ -1,10 +1,11 @@
-import type { Page } from '@playwright/test'
+import type { Browser, Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from '../auth'
 import { docx } from '../docx'
 import { expect, test } from '../fixtures'
 import { chooseOption } from '../choose'
 import { chooseMemoType } from '../memo-type'
 import { chooseLanguage, chooseTheme } from '../preferences'
+import { pageAs } from '../roles'
 
 /**
  * The Inbox (redesign E04, design §4). T5, the frame: the tabs segmented in the board's order at 1280 px and as pills
@@ -93,7 +94,7 @@ test.describe('the Inbox frame', () => {
     test('the Dashboard’s link to My tasks by due time opens as before', async ({ app, page }) => {
       await app.visit('/inbox?tab=tasks&sort=due')
       await expect(page.getByRole('tab', { name: 'My tasks', selected: true })).toBeVisible()
-      await expect(page.getByRole('combobox', { name: 'Sort' })).toHaveText(/Due/)
+      await expect(page.getByRole('button', { name: 'Sort: Due first' })).toBeVisible()
     })
   })
 
@@ -381,6 +382,167 @@ test.describe('My actions', () => {
       await chooseTheme(page, 'Dark')
       await expect(page.locator('html')).toHaveClass(/dark/)
       await app.checkA11y()
+    })
+  })
+})
+
+/**
+ * My tasks (T6, design §4.3), as the head of credit: Demo User sends a Credit under authority memo to the credit desk (a
+ * queue the head shares), so the head has a shared task no one has claimed. The words filter by POST and stay in the
+ * fragment; Memo type and Due are filter buttons kept in the address; the row's ⋯ menu claims and releases; a memo
+ * opened from the list comes back to the same view. On phones, Filters is a bottom sheet and Select shows the
+ * checkboxes. Each run writes a memo.
+ */
+test.describe('My tasks', () => {
+  test.use({ role: 'headCredit' })
+
+  /** Sends a credit-desk memo as Demo User. */
+  async function sendToDesk(browser: Browser, subject: string) {
+    const user = await pageAs(browser, 'user')
+    await sendMemo(user, subject)
+    await user.context().close()
+  }
+
+  test.describe('1280 px', () => {
+    test.use({ viewport: { width: 1280, height: 800 } })
+
+    test('the words in the fragment, Memo type and Due in the address, Claim and Release from the row, a memo and back', async ({
+      app,
+      page,
+      browser,
+    }) => {
+      test.setTimeout(240_000)
+      const subject = `E2E tasks ${String(Date.now())}`
+      await sendToDesk(browser, subject)
+
+      await app.visit('/inbox')
+      const table = page.getByRole('table', { name: 'My tasks' })
+      await expect(table.getByRole('columnheader')).toHaveText([
+        '',
+        'Memo',
+        'Your action',
+        'Type',
+        'From',
+        'Received',
+        'Due',
+        'Actions',
+      ])
+      await expect(page.getByRole('button', { name: 'Sort: Due first' })).toBeVisible()
+
+      // The words: a POST, the fragment, never the query string.
+      const asked = page.waitForRequest(
+        (request) =>
+          request.url().endsWith('/api/v1/inbox/tasks/query') &&
+          request.method() === 'POST' &&
+          (request.postDataJSON() as { q?: string }).q === subject,
+      )
+      await page.getByRole('searchbox', { name: 'Filter tasks' }).fill(subject)
+      await asked
+      await expect(page).toHaveURL(/\/inbox[^#]*#q=E2E/)
+      expect(new URL(page.url()).search).not.toContain('E2E')
+      const row = table.getByRole('row').filter({ has: page.getByRole('link', { name: subject }) })
+      await expect(row).toBeVisible()
+      await expect(table.getByRole('row')).toHaveCount(2)
+      await expect(row.getByText('Shared')).toBeVisible()
+      await expect(row.getByText('Credit under authority')).toBeVisible()
+      await app.checkA11y()
+
+      // A shared task no one has claimed: Claim and Watch (or Stop watching), not Release.
+      const menu = row.getByRole('button', { name: /^More actions for / })
+      await menu.click()
+      await expect(page.getByRole('menuitem', { name: 'Claim' })).toBeVisible()
+      await expect(page.getByRole('menuitem', { name: /^(Watch|Stop watching)$/ })).toBeVisible()
+      await expect(page.getByRole('menuitem', { name: 'Release' })).toHaveCount(0)
+      await app.checkA11y()
+      await page.getByRole('menuitem', { name: 'Claim' }).click()
+      await expect(page.getByText('Done.')).toBeVisible()
+      await expect(row.getByText('Claimed by you')).toBeVisible()
+      await menu.click()
+      await expect(page.getByRole('menuitem', { name: 'Claim' })).toHaveCount(0)
+      await page.getByRole('menuitem', { name: 'Release' }).click()
+      await expect(row.getByText('Shared')).toBeVisible()
+
+      // Memo type, kept in the address beside the words.
+      await page.getByRole('button', { name: 'Memo type', exact: true }).click()
+      await page
+        .getByRole('dialog', { name: 'Memo type' })
+        .getByRole('checkbox', { name: 'Credit under authority' })
+        .check()
+      await expect(page).toHaveURL(/[?&]type=[\w-]+.*#q=E2E/)
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('button', { name: 'Memo type: Credit under authority' })).toBeVisible()
+      await expect(row).toBeVisible()
+
+      // The memo, then back to the same view.
+      await row.getByRole('link', { name: subject }).click()
+      await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
+      await page.goBack()
+      await expect(page.getByRole('searchbox', { name: 'Filter tasks' })).toHaveValue(subject)
+      await expect(page.getByRole('button', { name: 'Memo type: Credit under authority' })).toBeVisible()
+      await expect(row).toBeVisible()
+
+      // Due: the new task is not overdue, so nothing matches; Clear filters.
+      await page.getByRole('button', { name: 'Due', exact: true }).click()
+      await page.getByRole('dialog', { name: 'Due' }).getByRole('radio', { name: 'Overdue' }).check()
+      await expect(page).toHaveURL(/[?&]due=overdue/)
+      await expect(page.getByRole('button', { name: 'Due: Overdue' })).toBeVisible()
+      await expect(page.getByText('No task matches.')).toBeVisible()
+      await app.checkA11y()
+      await page.getByRole('button', { name: 'Clear filters' }).click()
+      await expect(page).toHaveURL(/\/inbox\?tab=tasks$/)
+      await expect(page.getByRole('searchbox', { name: 'Filter tasks' })).toHaveValue('')
+
+      await chooseTheme(page, 'Dark')
+      await expect(page.locator('html')).toHaveClass(/dark/)
+      await app.checkA11y()
+    })
+  })
+
+  test.describe('390 px', () => {
+    test.use({ viewport: { width: 390, height: 844 } })
+
+    test('Filters is a bottom sheet with Memo type and Due, the sort a button, and Select shows the checkboxes', async ({
+      app,
+      page,
+      browser,
+    }) => {
+      test.setTimeout(180_000)
+      const subject = `E2E tasks phone ${String(Date.now())}`
+      await sendToDesk(browser, subject)
+
+      await app.visit('/inbox?sort=newest')
+      await expect(page.getByRole('button', { name: 'Sort: Newest first' })).toBeVisible()
+      const cards = page.getByRole('list', { name: 'My tasks' })
+      await expect(cards.getByRole('link', { name: subject })).toBeVisible()
+      await expect(page.getByRole('table')).toHaveCount(0)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+
+      // Select mode: the checkboxes and the bulk bar.
+      const select = page.getByRole('button', { name: 'Select', exact: true })
+      await select.click()
+      await expect(page.getByRole('button', { name: 'Done', exact: true })).toHaveAttribute('aria-pressed', 'true')
+      await cards
+        .getByRole('listitem')
+        .filter({ has: page.getByRole('link', { name: subject }) })
+        .getByRole('checkbox', { name: /^Select / })
+        .check()
+      await expect(page.getByRole('toolbar', { name: 'Bulk actions' })).toBeVisible()
+      await app.checkA11y()
+      await page.getByRole('button', { name: 'Done', exact: true }).click()
+
+      await page.getByRole('button', { name: 'Filters', exact: true }).click()
+      const sheet = page.getByRole('dialog', { name: 'Filters' })
+      await expect(sheet.getByRole('group', { name: 'Memo type' })).toBeVisible()
+      await sheet.getByRole('radio', { name: 'Due soon' }).check()
+      await expect(page).toHaveURL(/[?&]due=soon/)
+      await app.checkA11y()
+      await sheet.getByRole('button', { name: /^Show (\d+ tasks?|tasks)$/ }).click()
+      await expect(sheet).toBeHidden()
+      await expect(page.getByRole('button', { name: 'Filters (1)' })).toBeVisible()
+
+      await page.getByRole('button', { name: 'Filters (1)' }).click()
+      await page.getByRole('dialog', { name: 'Filters' }).getByRole('button', { name: 'Clear filters' }).click()
+      await expect(page).not.toHaveURL(/due=/)
     })
   })
 })

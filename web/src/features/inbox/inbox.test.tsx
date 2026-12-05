@@ -9,6 +9,7 @@ import type {
   BulkResponse,
   InboxItem,
   InboxPage,
+  InboxQuery,
   MyActionsResponse,
   PreferenceView,
   TeamPage,
@@ -134,7 +135,7 @@ beforeEach(() => {
   server.use(
     sessionHandler(signedInSession()),
     accessHandler([]),
-    http.get(`${API_ORIGIN}/api/v1/inbox/tasks`, () => HttpResponse.json<InboxPage>(tasks)),
+    http.post(`${API_ORIGIN}/api/v1/inbox/tasks/query`, () => HttpResponse.json<InboxPage>(tasks)),
   )
 })
 
@@ -230,11 +231,17 @@ describe('the frame', () => {
   })
 
   it('opens the Dashboard’s links as before', async () => {
-    const tasks = recordUrls('/api/v1/inbox/tasks')
+    const sorts: unknown[] = []
+    server.use(
+      http.post(`${API_ORIGIN}/api/v1/inbox/tasks/query`, async ({ request }) => {
+        sorts.push(((await request.json()) as InboxQuery).sort)
+        return HttpResponse.json<InboxPage>(tasks)
+      }),
+    )
     const first = renderRoute('/inbox?tab=tasks&sort=due')
     await screen.findByRole('link', { name: /Office lease extension/ }, { timeout: 5000 })
     expect(first.router.state.location.search).toEqual({ tab: 'tasks', sort: 'due' })
-    expect(tasks.map((u) => u.searchParams.get('sort'))).toEqual(['due'])
+    expect(sorts).toEqual(['DUE'])
     first.unmount()
 
     const teams = recordUrls('/api/v1/inbox/team')
@@ -421,133 +428,394 @@ describe('the address', () => {
 })
 
 describe('my tasks', () => {
-  it('lists my tasks newest first and shows a memo I may no longer read as restricted', async () => {
+  const ME = signedInSession().user!.id
+  const DAY_MS = 86_400_000
+  const at = (days: number) => new Date(Date.now() + days * DAY_MS).toISOString()
+
+  const board: InboxPage = {
+    items: [
+      task({
+        memo: {
+          id: 'm1',
+          reference: 'M-2026-00042',
+          subject: 'Office lease extension',
+          restricted: false,
+          type: { id: 'ty1', name: 'Credit proposal' },
+        },
+        round: 2,
+        stepName: 'Approve · step 2',
+        from: { id: 'p5', name: 'Meghna Rahman' },
+        actingFor: { id: 'p9', name: 'Rahim Uddin' },
+        dueAt: at(-3),
+      }),
+      task({
+        taskId: 'k2',
+        memo: {
+          id: 'm2',
+          reference: 'M-2026-00031',
+          subject: 'Branch generator replacement',
+          restricted: false,
+          type: { id: 'ty2', name: 'Procurement' },
+        },
+        action: 'GIVE_OPINION',
+        kind: 'OPINION',
+        stepName: 'Opinion',
+        shared: true,
+        dueAt: at(0.5),
+      }),
+      task({
+        taskId: 'k3',
+        memo: { id: 'm3', reference: null, subject: null, restricted: true },
+        action: 'RECOMMEND',
+        stepName: null,
+        dueAt: at(20),
+      }),
+    ],
+    nextCursor: null,
+    total: 3,
+    dueSoonBefore: at(2),
+  }
+
+  /** `POST /inbox/tasks/query`, answering [answer] and keeping each body. */
+  function tasksHandler(answer: InboxPage | ((body: InboxQuery) => InboxPage) = board) {
+    const bodies: InboxQuery[] = []
     server.use(
-      http.get(`${API_ORIGIN}/api/v1/inbox/tasks`, () =>
-        HttpResponse.json<InboxPage>({
-          items: [
-            task({
-              memo: {
-                id: 'm1',
-                reference: 'M-2026-00042',
-                subject: 'Budget transfer to the treasury',
-                restricted: false,
-              },
-              round: 2,
-              stepName: 'Finance review',
-              shared: true,
-              actingFor: { id: 'u9', name: 'Rahim Uddin' },
-              dueAt: '2020-01-01T09:00:00Z',
-            }),
-            task({
-              taskId: 'k2',
-              memo: { id: 'm2', reference: null, subject: null, restricted: true },
-              kind: 'OPINION',
-            }),
-          ],
-          nextCursor: null,
-        }),
-      ),
+      http.post(`${API_ORIGIN}/api/v1/inbox/tasks/query`, async ({ request }) => {
+        const body = (await request.json()) as InboxQuery
+        bodies.push(body)
+        return HttpResponse.json<InboxPage>(typeof answer === 'function' ? answer(body) : answer)
+      }),
     )
+    return bodies
+  }
+
+  const memoTypesHandler = () =>
+    http.get(`${API_ORIGIN}/api/v1/memo-types`, () =>
+      HttpResponse.json([
+        {
+          id: 'ty1',
+          name: 'Credit proposal',
+          hasFields: false,
+          numberingMoment: 'ON_SUBMIT',
+          stepUpOnApprove: false,
+          template: false,
+        },
+        {
+          id: 'ty2',
+          name: 'Procurement',
+          hasFields: false,
+          numberingMoment: 'ON_SUBMIT',
+          stepUpOnApprove: false,
+          template: false,
+        },
+      ]),
+    )
+
+  beforeEach(() => {
+    server.use(memoTypesHandler())
+  })
+
+  it('shows the board’s columns, due first by default, with the action, type, sender and due chip of each task', async () => {
+    const bodies = tasksHandler()
     const { container } = renderRoute('/inbox')
 
-    const link = await screen.findByRole('link', { name: /Budget transfer to the treasury/ }, { timeout: 5000 })
-    expect(link).toHaveAttribute('href', '/memos/m1')
-    expect(screen.getByText('Restricted memo')).toBeInTheDocument()
-    expect(screen.getByText('For Rahim Uddin')).toBeInTheDocument()
-    expect(screen.getByText('Shared')).toBeInTheDocument()
-    expect(screen.getByText(/^Overdue since /)).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'My tasks' })).toHaveAttribute('aria-selected', 'true')
+    const table = await screen.findByRole('table', { name: 'My tasks' }, { timeout: 5000 })
+    await within(table).findByRole('link', { name: 'Office lease extension' })
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((h) => h.textContent),
+    ).toEqual(['', 'Memo', 'Your action', 'Type', 'From', 'Received', 'Due', 'Actions'])
+    const rows = within(table)
+      .getAllByRole('row')
+      .slice(1)
+      .map((row) => row.textContent)
+    expect(rows[0]).toMatch(
+      /Office lease extension.*M-2026-00042.* · Round 2.*Acting for Rahim Uddin.*Approve.*Approve · step 2.*Credit proposal.*Meghna Rahman.*Overdue 3 days/,
+    )
+    expect(rows[1]).toMatch(/Branch generator replacement.*Shared.*Give opinion.*Procurement.*—.*Due (today|tomorrow)/)
+    expect(rows[2]).toMatch(/Restricted memo.*Recommend.*—.*—.*Due (\w+ \d+|\d+ \w+)/)
+    // The tones: past is solid overdue, before the server's "soon" amber, later neutral; each has its words.
+    expect(within(table).getByText('Overdue 3 days').closest('[data-tone]')).toHaveAttribute('data-tone', 'overdue')
+    expect(
+      within(table)
+        .getByText(/^Due (today|tomorrow)/)
+        .closest('[data-tone]'),
+    ).toHaveAttribute('data-tone', 'warn')
+    expect(
+      within(table)
+        .getByText(/^Due (\w+ \d+|\d+ \w+)$/)
+        .closest('[data-tone]'),
+    ).toHaveAttribute('data-tone', 'neutral')
+    expect(screen.getByRole('button', { name: 'Sort: Due first' })).toBeInTheDocument()
+    expect(bodies[0]).toEqual({ sort: 'DUE', limit: 50 })
     await expectNoA11yViolations(container)
   })
 
-  it('claims in bulk with a result per item, and offers no decision', async () => {
-    const user = userEvent.setup()
-    const bodies = bulkHandler((body) => ({
-      results: body.ids.map((id) => ({ id, outcome: id === 'k2' ? 'CHANGED' : 'OK' })),
-    }))
-    const { container } = renderRoute('/inbox')
-
-    await screen.findByRole('link', { name: /Office lease extension/ }, { timeout: 5000 })
-    expect(screen.queryByRole('toolbar', { name: 'Actions on the selected items' })).not.toBeInTheDocument()
-    await user.click(screen.getByRole('checkbox', { name: /^Select .?M-2026-00042.? · Office lease extension$/ }))
-    await user.click(screen.getByRole('checkbox', { name: /^Select .?M-2026-00031.? · Branch generator replacement$/ }))
-    await user.click(screen.getByRole('checkbox', { name: 'Select Restricted memo' }))
-
-    const bar = screen.getByRole('toolbar', { name: 'Actions on the selected items' })
-    expect(within(bar).getByText('3 selected')).toBeInTheDocument()
-    expect(
-      within(bar)
-        .getAllByRole('button')
-        .map((b) => b.textContent),
-    ).toEqual(['Claim', 'Release', 'Watch', 'Clear selection'])
-    expect(within(bar).queryByRole('button', { name: /Approve|Return|Reject/ })).not.toBeInTheDocument()
-    await expectNoA11yViolations(container)
-
-    await user.click(within(bar).getByRole('button', { name: 'Claim' }))
-    const status = await screen.findByText('2 claimed · 1 not changed: it was decided or moved meanwhile')
-    expect(bodies).toEqual([{ action: 'CLAIM', ids: ['k1', 'k2', 'k3'] }])
-    const notDone = within(status.closest('[role="status"]')!).getByRole('list', { name: 'Not done' })
-    expect(
-      within(notDone)
-        .getAllByRole('listitem')
-        .map((li) => li.textContent),
-    ).toEqual([
-      expect.stringMatching(
-        /^.?M-2026-00031.? · Branch generator replacement: Not changed: it was decided or moved meanwhile$/,
-      ),
-    ])
-    // The selection is cleared after the action.
-    expect(screen.queryByRole('toolbar', { name: 'Actions on the selected items' })).not.toBeInTheDocument()
-  })
-
-  it('watches the memos of the selected tasks, by memo', async () => {
-    const user = userEvent.setup()
-    const bodies = bulkHandler((body) => ({ results: body.ids.map((id) => ({ id, outcome: 'OK' })) }))
+  it('says when nothing waits', async () => {
+    tasksHandler({ items: [], nextCursor: null, total: 0 })
     renderRoute('/inbox')
-
-    await user.click(
-      await screen.findByRole(
-        'checkbox',
-        { name: /^Select .?M-2026-00042.? · Office lease extension$/ },
-        { timeout: 5000 },
-      ),
-    )
-    await user.click(screen.getByRole('checkbox', { name: 'Select all shown' }))
-    await user.click(screen.getByRole('button', { name: 'Watch' }))
-    expect(await screen.findByText('3 followed')).toBeInTheDocument()
-    expect(bodies).toEqual([{ action: 'WATCH', ids: ['m1', 'm2', 'm3'] }])
+    expect(await screen.findByText('Nothing is waiting for you.', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.getByText('Memos that need your decision, opinion or answer appear here.')).toBeInTheDocument()
   })
 
-  it('keeps the due order in the address and asks the server for it', async () => {
+  it('keeps the words in the fragment, never the query string, and asks by POST', async () => {
     const user = userEvent.setup()
-    const urls = recordUrls('/api/v1/inbox/tasks')
+    const urls: URL[] = []
+    server.events.on('request:start', ({ request }) => {
+      urls.push(new URL(request.url))
+    })
+    const bodies = tasksHandler((body) =>
+      body.q ? { items: [board.items[0]!], nextCursor: null, total: 1, dueSoonBefore: at(2) } : board,
+    )
     const { router } = renderRoute('/inbox')
-    await screen.findByRole('link', { name: /Office lease extension/ }, { timeout: 5000 })
-    expect(urls.at(-1)?.searchParams.get('sort')).toBeNull()
+    await screen.findByRole('link', { name: 'Office lease extension' }, { timeout: 5000 })
 
-    await user.click(screen.getByRole('combobox', { name: 'Sort' }))
-    await user.click(await screen.findByRole('option', { name: 'Due' }))
+    await user.type(screen.getByRole('searchbox', { name: 'Filter tasks' }), 'Meghna')
     await waitFor(() => {
-      expect(router.state.location.search).toEqual({ tab: 'tasks', sort: 'due' })
+      expect(router.state.location.hash).toBe('q=Meghna')
+    })
+    expect(router.state.location.search).toEqual({})
+    await waitFor(() => {
+      expect(bodies.at(-1)).toEqual({ sort: 'DUE', limit: 50, q: 'Meghna' })
+    })
+    // Once, after the words rest: not a request per letter.
+    expect(bodies.filter((b) => b.q !== undefined)).toHaveLength(1)
+    await waitFor(() => {
+      expect(screen.queryByRole('link', { name: 'Branch generator replacement' })).not.toBeInTheDocument()
+    })
+    // The footer's total is the server's, for the same words.
+    await user.click(screen.getByRole('checkbox', { name: /^Select .?M-2026-00042.? · Office lease extension$/ }))
+    expect(screen.getByText('1 of 1 selected')).toBeInTheDocument()
+    expect(urls.some((u) => u.href.includes('Meghna'))).toBe(false)
+  })
+
+  it('reads the words of a link, and keeps them when a filter changes', async () => {
+    const user = userEvent.setup()
+    const bodies = tasksHandler()
+    const { router } = renderRoute('/inbox#q=lease')
+    expect(await screen.findByRole('searchbox', { name: 'Filter tasks' }, { timeout: 5000 })).toHaveValue('lease')
+    await waitFor(() => {
+      expect(bodies[0]).toEqual({ sort: 'DUE', limit: 50, q: 'lease' })
+    })
+    await user.click(await screen.findByRole('button', { name: 'Due' }))
+    await user.click(within(await screen.findByRole('dialog', { name: 'Due' })).getByRole('radio', { name: 'Overdue' }))
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ tab: 'tasks', due: 'overdue' })
+    })
+    expect(router.state.location.hash).toBe('q=lease')
+  })
+
+  it('keeps Memo type and Due in the address, shows their values, and offers Clear filters when nothing matches', async () => {
+    const user = userEvent.setup()
+    const bodies = tasksHandler((body) => (body.due === 'LATER' ? { items: [], nextCursor: null, total: 0 } : board))
+    const { container, router } = renderRoute('/inbox')
+    await screen.findByRole('link', { name: 'Office lease extension' }, { timeout: 5000 })
+
+    await user.click(screen.getByRole('button', { name: 'Memo type' }))
+    const types = await screen.findByRole('dialog', { name: 'Memo type' })
+    await user.click(await within(types).findByRole('checkbox', { name: 'Credit proposal' }))
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ tab: 'tasks', type: 'ty1' })
+    })
+    await user.click(within(types).getByRole('checkbox', { name: 'Procurement' }))
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ tab: 'tasks', type: 'ty1,ty2' })
+    })
+    await user.keyboard('{Escape}')
+    expect(await screen.findByRole('button', { name: /^Memo type: Credit proposal.+Procurement$/ })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Due' }))
+    await user.click(within(await screen.findByRole('dialog', { name: 'Due' })).getByRole('radio', { name: 'Later' }))
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ tab: 'tasks', type: 'ty1,ty2', due: 'later' })
+    })
+    expect(await screen.findByRole('button', { name: 'Due: Later' })).toBeInTheDocument()
+    expect(bodies.at(-1)).toEqual({ sort: 'DUE', limit: 50, types: ['ty1', 'ty2'], due: 'LATER' })
+
+    expect(await screen.findByText('No task matches.')).toBeInTheDocument()
+    expect(screen.getByText('Change the words, memo type or due date to see more.')).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ tab: 'tasks' })
+    })
+    expect(await screen.findByRole('link', { name: 'Office lease extension' })).toBeInTheDocument()
+  })
+
+  it('sorts by the Sort button, keeping the order in the address', async () => {
+    const user = userEvent.setup()
+    const bodies = tasksHandler()
+    const { router } = renderRoute('/inbox')
+    await screen.findByRole('link', { name: 'Office lease extension' }, { timeout: 5000 })
+    await user.click(screen.getByRole('button', { name: 'Sort: Due first' }))
+    await user.click(await screen.findByRole('menuitemradio', { name: 'Newest first' }))
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ tab: 'tasks', sort: 'newest' })
     })
     await waitFor(() => {
-      expect(urls.at(-1)?.searchParams.get('sort')).toBe('due')
+      expect(bodies.at(-1)).toEqual({ sort: 'NEWEST', limit: 50 })
     })
-
-    await user.click(screen.getByRole('combobox', { name: 'Sort' }))
-    await user.click(await screen.findByRole('option', { name: 'Assigned' }))
+    await user.click(screen.getByRole('button', { name: 'Sort: Newest first' }))
+    await user.click(await screen.findByRole('menuitemradio', { name: 'Due first' }))
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ tab: 'tasks' })
     })
   })
 
-  it('opens with the due order from a link', async () => {
-    const urls = recordUrls('/api/v1/inbox/tasks')
-    renderRoute('/inbox?sort=due')
-    await screen.findByRole('link', { name: /Office lease extension/ }, { timeout: 5000 })
-    expect(screen.getByRole('combobox', { name: 'Sort' })).toHaveTextContent('Due')
-    expect(urls.map((u) => u.searchParams.get('sort'))).toEqual(['due'])
+  it('offers Claim and Watch for a shared, unclaimed task, and Release and Stop watching for one I claimed', async () => {
+    const user = userEvent.setup()
+    const claims: { path: string; key: string | null }[] = []
+    server.use(
+      http.post(`${API_ORIGIN}/api/v1/tasks/:taskId/claim`, ({ request, params }) => {
+        claims.push({ path: String(params.taskId), key: request.headers.get('Idempotency-Key') })
+        return HttpResponse.json({})
+      }),
+    )
+    const bodies = tasksHandler({
+      ...board,
+      items: [
+        board.items[0]!,
+        board.items[1]!,
+        task({
+          taskId: 'k4',
+          memo: { id: 'm4', reference: 'M-2026-00050', subject: 'Staff loan policy', restricted: false },
+          shared: true,
+          claimedBy: { id: ME, name: 'Nadia Karim' },
+          watching: true,
+        }),
+        board.items[2]!,
+      ],
+    })
+    renderRoute('/inbox')
+    const table = await screen.findByRole('table', { name: 'My tasks' }, { timeout: 5000 })
+    await within(table).findByRole('link', { name: 'Branch generator replacement' })
+    expect(within(table).getByText('Claimed by you')).toBeInTheDocument()
+
+    const items = async (name: RegExp) => {
+      await user.click(within(table).getByRole('button', { name }))
+      const shown = (await screen.findAllByRole('menuitem')).map((item) => item.textContent)
+      return shown
+    }
+    expect(await items(/^More actions for .?M-2026-00050.? · Staff loan policy$/)).toEqual(['Release', 'Stop watching'])
+    await user.keyboard('{Escape}')
+    await waitFor(() => {
+      expect(screen.queryByRole('menuitem')).not.toBeInTheDocument()
+    })
+    // A restricted task no one shares has nothing to offer, so no menu.
+    expect(within(table).queryByRole('button', { name: 'More actions for Restricted memo' })).not.toBeInTheDocument()
+
+    expect(await items(/^More actions for .?M-2026-00031.? · Branch generator replacement$/)).toEqual([
+      'Claim',
+      'Watch',
+    ])
+    const before = bodies.length
+    await user.click(screen.getByRole('menuitem', { name: 'Claim' }))
+    expect(await screen.findByText('Done.')).toBeInTheDocument()
+    expect(claims.map((c) => c.path)).toEqual(['k2'])
+    expect(claims[0]?.key).toMatch(/^[0-9a-f-]{36}$/)
+    // The list is asked again.
+    await waitFor(() => {
+      expect(bodies.length).toBeGreaterThan(before)
+    })
+  })
+
+  it('claims, releases and watches in bulk, with a result per item, and offers no decision', async () => {
+    const user = userEvent.setup()
+    tasksHandler()
+    const bodies = bulkHandler((body) => ({
+      results: body.ids.map((id) => ({ id, outcome: id === 'k2' ? 'CHANGED' : 'OK' })),
+    }))
+    const { container } = renderRoute('/inbox')
+
+    await screen.findByRole('link', { name: 'Office lease extension' }, { timeout: 5000 })
+    expect(screen.queryByRole('toolbar', { name: 'Bulk actions' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('checkbox', { name: /^Select .?M-2026-00042.? · Office lease extension$/ }))
+    await user.click(screen.getByRole('checkbox', { name: /^Select .?M-2026-00031.? · Branch generator replacement$/ }))
+    await user.click(screen.getByRole('checkbox', { name: 'Select Restricted memo' }))
+    expect(screen.getByText('3 of 3 selected')).toBeInTheDocument()
+
+    const bar = screen.getByRole('toolbar', { name: 'Bulk actions' })
+    expect(
+      within(bar)
+        .getAllByRole('button')
+        .map((b) => b.getAttribute('aria-label') ?? b.textContent),
+    ).toEqual(['Claim', 'Release', 'Watch', 'Clear selection'])
+    await expectNoA11yViolations(container)
+
+    await user.click(within(bar).getByRole('button', { name: 'Claim' }))
+    expect(
+      await screen.findByText('2 claimed · 1 not changed: it was decided or moved meanwhile', { selector: 'p' }),
+    ).toBeInTheDocument()
+    expect(bodies).toEqual([{ action: 'CLAIM', ids: ['k1', 'k2', 'k3'] }])
+    // The selection is cleared after the action.
+    expect(screen.queryByRole('toolbar', { name: 'Bulk actions' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('checkbox', { name: 'Select all tasks' }))
+    await user.click(
+      within(screen.getByRole('toolbar', { name: 'Bulk actions' })).getByRole('button', { name: 'Watch' }),
+    )
+    await waitFor(() => {
+      expect(bodies.at(-1)).toEqual({ action: 'WATCH', ids: ['m1', 'm2', 'm3'] })
+    })
+  })
+
+  it('on a phone keeps Memo type and Due in a Filters sheet, with the sort as a button and Select', async () => {
+    media.phone = true
+    const user = userEvent.setup()
+    const bodies = tasksHandler((body) =>
+      body.due === 'OVERDUE' ? { items: [board.items[0]!], nextCursor: null, total: 1, dueSoonBefore: at(2) } : board,
+    )
+    const { router } = renderRoute('/inbox')
+    const cards = await screen.findByRole('list', { name: 'My tasks' }, { timeout: 5000 })
+    const card = within(cards)
+      .getAllByRole('listitem')
+      .find((item) => item.textContent.includes('Office lease extension'))
+    expect(card?.textContent).toMatch(
+      /Office lease extension.*Approve.*Credit proposal.*from Meghna Rahman.*Overdue 3 days/,
+    )
+    expect(screen.getByRole('button', { name: 'Select' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sort: Due first' })).toBeInTheDocument()
+    expect(bodies[0]).toEqual({ sort: 'DUE', limit: 25 })
+
+    await user.click(screen.getByRole('button', { name: 'Filters' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Filters' })
+    expect(within(sheet).getByRole('group', { name: 'Memo type' })).toBeInTheDocument()
+    await user.click(within(sheet).getByRole('radio', { name: 'Overdue' }))
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ tab: 'tasks', due: 'overdue' })
+    })
+    await user.click(await within(sheet).findByRole('button', { name: 'Show 1 task' }))
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Filters' })).not.toBeInTheDocument()
+    })
+    expect(screen.getByRole('button', { name: 'Filters (1)' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Filters (1)' }))
+    await user.click(
+      within(await screen.findByRole('dialog', { name: 'Filters' })).getByRole('button', { name: 'Clear filters' }),
+    )
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ tab: 'tasks' })
+    })
+  })
+
+  it('gives every subject link the list’s view, for the memo page’s queue', async () => {
+    const user = userEvent.setup()
+    tasksHandler()
+    const { router } = renderRoute('/inbox?sort=oldest&due=overdue#q=lease')
+    const link = await screen.findByRole('link', { name: 'Office lease extension' }, { timeout: 5000 })
+    expect(link).toHaveAttribute('href', '/memos/m1')
+    await user.click(link)
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/memos/m1')
+    })
+    expect((router.state.location.state as unknown as { queue: unknown }).queue).toEqual({
+      sort: 'oldest',
+      types: [],
+      due: 'overdue',
+      q: 'lease',
+    })
   })
 })
 

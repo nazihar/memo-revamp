@@ -29,7 +29,7 @@ export interface TabEntry {
  * (`InboxPage`) stays as it is.
  */
 export const TABS: Record<InboxTab, TabEntry> = {
-  tasks: { label: fm.tabTasks, audience: 'everyone', Component: lazy(() => import('./TaskList')) },
+  tasks: { label: fm.tabTasks, audience: 'everyone', Component: lazy(() => import('./MyTasksTab')) },
   actions: { label: am.tabActions, audience: 'actions', Component: lazy(() => import('./ActionsTab')) },
   drafts: {
     label: fm.tabDrafts,

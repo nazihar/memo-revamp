@@ -168,7 +168,7 @@ describe('user administration', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Actions for Omar Haddad' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Deactivate' }))
-    const confirm = await screen.findByRole('alertdialog', { name: 'Deactivate Omar Haddad?' })
+    const confirm = await screen.findByRole('dialog', { name: 'Deactivate Omar Haddad?' })
     await user.click(within(confirm).getByRole('button', { name: 'Deactivate' }))
 
     const stepUp = await screen.findByRole('dialog', { name: 'Confirm it is you' })

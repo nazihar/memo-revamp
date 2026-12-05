@@ -5,6 +5,24 @@
       "value": "Roles of the organisationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.andMore": [
+    {
+      "type": 1,
+      "value": "first"
+    },
+    {
+      "type": 0,
+      "value": " and "
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": " moreSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.builtIn": [
     {
       "type": 0,
@@ -17,6 +35,24 @@
       "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.chosenOf": [
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "total"
+    },
+    {
+      "type": 0,
+      "value": " chosenSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.clearance": [
     {
       "type": 0,
@@ -27,6 +63,12 @@
     {
       "type": 0,
       "value": "The most sensitive classification this person may open.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.close": [
+    {
+      "type": 0,
+      "value": "CloseSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.col.actions": [
@@ -51,6 +93,18 @@
     {
       "type": 0,
       "value": "GrantsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.col.level": [
+    {
+      "type": 0,
+      "value": "LevelSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.col.move": [
+    {
+      "type": 0,
+      "value": "MoveSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.col.name": [
@@ -95,6 +149,12 @@
       "value": "UntilSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.copyRole": [
+    {
+      "type": 0,
+      "value": "Copy to a new roleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.deleteRole": [
     {
       "type": 0,
@@ -119,10 +179,28 @@
       "value": "Description (optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.edit": [
+    {
+      "type": 0,
+      "value": "EditSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.editRole": [
     {
       "type": 0,
       "value": "Edit roleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.everyone": [
+    {
+      "type": 0,
+      "value": "EveryoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.everythingButOnPurpose": [
+    {
+      "type": 0,
+      "value": "Everything, except the permissions given on purpose (reading a unit’s memos, dashboards, imports and similar)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.failed": [
@@ -131,10 +209,34 @@
       "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.givenOn": [
+    {
+      "type": 1,
+      "value": "where"
+    },
+    {
+      "type": 0,
+      "value": " · Given on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.grant": [
     {
       "type": 0,
       "value": "Give a roleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.grant.lead": [
+    {
+      "type": 0,
+      "value": "What they may do and where.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.grantTitle": [
@@ -143,10 +245,224 @@
       "value": "Give a roleSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.grantsHeld": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Nobody holds it"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Held: "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " grant"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Held: "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " grants"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.group.memos": [
+    {
+      "type": 0,
+      "value": "MemosSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.group.organisation": [
+    {
+      "type": 0,
+      "value": "OrganisationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.group.people": [
+    {
+      "type": 0,
+      "value": "People and accessSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.group.records": [
+    {
+      "type": 0,
+      "value": "Records and settingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.group.workflows": [
+    {
+      "type": 0,
+      "value": "WorkflowsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.holdersNote": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Changes apply at once to everyone who holds this role ("
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " grant)."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Changes apply at once to everyone who holds this role ("
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " grants)."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.keep": [
     {
       "type": 0,
       "value": "KeepSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.kind.builtIn": [
+    {
+      "type": 0,
+      "value": "Built-inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.kind.custom": [
+    {
+      "type": 0,
+      "value": "Made by your organisationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.level.addLead": [
+    {
+      "type": 0,
+      "value": "It goes in as the most sensitive level. Move it down the list afterwards if it belongs lower.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.level.descriptionHint": [
+    {
+      "type": 0,
+      "value": "Shown to people choosing a classification for a memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.level.least": [
+    {
+      "type": 0,
+      "value": "Least sensitiveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.level.lessFor": [
+    {
+      "type": 0,
+      "value": "Make "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " less sensitiveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.level.makeLess": [
+    {
+      "type": 0,
+      "value": "Make less sensitiveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.level.makeMore": [
+    {
+      "type": 0,
+      "value": "Make more sensitiveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.level.moreFor": [
+    {
+      "type": 0,
+      "value": "Make "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " more sensitiveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.level.most": [
+    {
+      "type": 0,
+      "value": "Most sensitiveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.level.renameLead": [
+    {
+      "type": 0,
+      "value": "People keep their clearance; only the name and description change.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.level.reorderChanged": [
+    {
+      "type": 0,
+      "value": "Someone changed the levels meanwhile. The list was reloaded: move the level again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.levels.caption": [
@@ -161,6 +477,12 @@
       "value": "No levels.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.levels.note": [
+    {
+      "type": 0,
+      "value": "Moving a level changes at once what people cleared to it can open. Changes here ask you to confirm it is you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.levelsLead": [
     {
       "type": 0,
@@ -171,46 +493,6 @@
     {
       "type": 0,
       "value": "ClassificationSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "access.moveDown": [
-    {
-      "type": 0,
-      "value": "Less sensitiveSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "access.moveDownFor": [
-    {
-      "type": 0,
-      "value": "Make "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": " less sensitiveSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "access.moveUp": [
-    {
-      "type": 0,
-      "value": "More sensitiveSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "access.moveUpFor": [
-    {
-      "type": 0,
-      "value": "Make "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": " more sensitiveSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.name": [
@@ -253,6 +535,30 @@
     {
       "type": 0,
       "value": "See the org directorySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.permission.forumRead": [
+    {
+      "type": 0,
+      "value": "See every committee and its membersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.permission.forumTypesApprove": [
+    {
+      "type": 0,
+      "value": "Review and publish committee typesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.permission.forumTypesManage": [
+    {
+      "type": 0,
+      "value": "Write committee types and submit them for reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.permission.forumsManage": [
+    {
+      "type": 0,
+      "value": "Manage committees and their membersSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.permission.inboxTeamRead": [
@@ -345,6 +651,12 @@
       "value": "Manage roles and grantsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.permission.tenantSettings": [
+    {
+      "type": 0,
+      "value": "Manage organisation settingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.permission.users": [
     {
       "type": 0,
@@ -399,10 +711,52 @@
       "value": "Reassign approval tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.permissionCount": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " permission"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " permissions"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.permissions": [
     {
       "type": 0,
       "value": "PermissionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.permissions.choose": [
+    {
+      "type": 0,
+      "value": "Choose at least one permission.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.positions": [
@@ -453,6 +807,12 @@
       "value": "Another one has this name.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.refused.gone": [
+    {
+      "type": 0,
+      "value": "The role was already revoked.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.refused.implicit": [
     {
       "type": 0,
@@ -477,10 +837,40 @@
       "value": "The organisation needs at least one level.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.refused.levelInUse": [
+    {
+      "type": 0,
+      "value": "It is still in use. Some people are cleared to this level: change their clearance first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.refused.notScopable": [
     {
       "type": 0,
       "value": "This role cannot be limited to a unit.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.refused.removeRoleInUse": [
+    {
+      "type": 0,
+      "value": "It is still in use. Revoke it from everyone who holds it first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.refused.roleInUse": [
+    {
+      "type": 0,
+      "value": "It is still in use. People who hold this role for a unit need a permission that can be limited to a unit.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.refused.tooMany": [
+    {
+      "type": 0,
+      "value": "An organisation has at most 20 levels.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.refused.unknownUnit": [
+    {
+      "type": 0,
+      "value": "That unit no longer exists.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.removeLevel": [
@@ -501,6 +891,12 @@
       "value": "Remove this level?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.rename": [
+    {
+      "type": 0,
+      "value": "RenameSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.renameLevel": [
     {
       "type": 0,
@@ -511,6 +907,20 @@
     {
       "type": 0,
       "value": "RevokeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.revokeFor": [
+    {
+      "type": 0,
+      "value": "Revoke "
+    },
+    {
+      "type": 1,
+      "value": "role"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.revokeLead": [
@@ -535,6 +945,18 @@
     {
       "type": 0,
       "value": "AuditorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.role.builtInNote": [
+    {
+      "type": 0,
+      "value": "Built-in roles cannot change. Copy it to make your own.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.role.lead": [
+    {
+      "type": 0,
+      "value": "A set of permissions you can give to people, for the whole organisation or one unit.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.role.orgAdmin": [
@@ -567,10 +989,22 @@
       "value": "Roles given to this personSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.roles.empty": [
+    {
+      "type": 0,
+      "value": "No roles yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.roles.none": [
     {
       "type": 0,
       "value": "Only the basic user role, which everyone has.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.roles.note": [
+    {
+      "type": 0,
+      "value": "Built-in roles cannot change. Changes here ask you to confirm it is you.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.rolesLead": [
@@ -621,16 +1055,10 @@
       "value": "Limit to one unit and the units below it, where the role allows.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "access.search.levels": [
+  "access.scope.wholeOnly": [
     {
       "type": 0,
-      "value": "Search classificationsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "access.search.levels.none": [
-    {
-      "type": 0,
-      "value": "No classifications found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "This role always applies to the whole organisation.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.search.roles": [
@@ -657,10 +1085,88 @@
       "value": "No units found.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.tag.admin": [
+    {
+      "type": 0,
+      "value": "AdminSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.tag.perUnit": [
+    {
+      "type": 0,
+      "value": "Per unitSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.change": [
+    {
+      "type": 0,
+      "value": "ChangeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.changeClearance": [
+    {
+      "type": 0,
+      "value": "Change clearanceSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.current": [
+    {
+      "type": 0,
+      "value": "CurrentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.lastSignIn": [
+    {
+      "type": 0,
+      "value": "Last sign-inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.user.lead": [
     {
       "type": 0,
       "value": "Positions, roles and clearance of this person.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.mfaApp": [
+    {
+      "type": 0,
+      "value": "Authenticator appSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.mfaAtFirstSignIn": [
+    {
+      "type": 0,
+      "value": "Set up at the first sign-inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.mfaNotSetUp": [
+    {
+      "type": 0,
+      "value": "Not set upSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.openInOrganisation": [
+    {
+      "type": 0,
+      "value": "Open in OrganisationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.rolesNote": [
+    {
+      "type": 0,
+      "value": "Everyone also holds the User role. Changes here ask you to confirm it is you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.twoStep": [
+    {
+      "type": 0,
+      "value": "Two-step sign-inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.viewPermissions": [
+    {
+      "type": 0,
+      "value": "View permissionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.wholeOrganisation": [
@@ -67019,30 +67525,10 @@
       "value": "UnlockSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "users.actionsFor": [
-    {
-      "type": 0,
-      "value": "Actions for "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "users.admin": [
     {
       "type": 0,
       "value": "AdministratorSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "users.apply": [
-    {
-      "type": 0,
-      "value": "SearchSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "users.cancel": [
@@ -67055,12 +67541,6 @@
     {
       "type": 0,
       "value": "Users of the organisationSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "users.changed": [
-    {
-      "type": 0,
-      "value": "Someone changed this account meanwhile. The list was reloaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "users.col.actions": [
@@ -67247,6 +67727,12 @@
       "value": "Administrator of the organisationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "users.makeAdmin.hint": [
+    {
+      "type": 0,
+      "value": "Can manage users, memo types, workflows and settings.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "users.mfa.off": [
     {
       "type": 0,
@@ -67259,6 +67745,12 @@
       "value": "OnSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "users.more": [
+    {
+      "type": 0,
+      "value": "More account actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "users.name": [
     {
       "type": 0,
@@ -67269,6 +67761,36 @@
     {
       "type": 0,
       "value": "NeverSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.noMatch.hint": [
+    {
+      "type": 0,
+      "value": "Try another name, email or status.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.none.lead": [
+    {
+      "type": 0,
+      "value": "Invite the people of your organisation; each gets an email to set a password.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.none.title": [
+    {
+      "type": 0,
+      "value": "Nobody can sign in yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.open": [
+    {
+      "type": 0,
+      "value": "Open profile and accessSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.refused.changed": [
+    {
+      "type": 0,
+      "value": "Someone changed this account meanwhile. It was reloaded: check it and try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "users.refused.lastAdmin": [
@@ -67295,6 +67817,18 @@
       "value": "Search by name or emailSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "users.search.placeholder": [
+    {
+      "type": 0,
+      "value": "Search by name or email…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.selfNote": [
+    {
+      "type": 0,
+      "value": "You cannot deactivate or sign out your own account here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "users.send": [
     {
       "type": 0,
@@ -67313,12 +67847,6 @@
     {
       "type": 0,
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "users.status": [
-    {
-      "type": 0,
-      "value": "StatusSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "users.status.active": [
@@ -67351,6 +67879,12 @@
       "value": "LockedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "users.tabs": [
+    {
+      "type": 0,
+      "value": "Show usersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "users.taken": [
     {
       "type": 0,
@@ -67361,6 +67895,16 @@
     {
       "type": 0,
       "value": "UsersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.you": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " (you)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflowTasks.blocked.clearance": [

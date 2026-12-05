@@ -12,6 +12,7 @@ const API = `${API_ORIGIN}/api/v1`
 const memo: MemoView = {
   origin: 'NATIVE',
   followsUp: [],
+  progress: [],
   id: 'm1',
   reference: 'CR/2026-27/0042',
   subject: 'Term loan, Delta Textiles',

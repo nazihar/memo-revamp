@@ -1,3 +1,4 @@
+# Throwaway: CI routing test for a backend-only change (#312); never merged.
 # Project overrides on top of detekt's default configuration (buildUponDefaultConfig = true).
 # Keep this list short; every override needs a reason.
 style:

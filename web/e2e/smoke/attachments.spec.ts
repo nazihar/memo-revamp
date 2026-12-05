@@ -84,6 +84,8 @@ test.describe('as the initiator', () => {
       .getByLabel('Add an attachment')
       .setInputFiles({ name: 'quotation.pdf', mimeType: 'application/pdf', buffer: pdf() })
     await expect(attachments.getByRole('listitem').filter({ hasText: 'quotation.pdf' })).toBeVisible()
+    // The tab counts it (redesign E05 T17).
+    await expect(page.getByRole('tab', { name: 'Attachments 1' })).toBeVisible()
     await attachments.getByRole('button', { name: 'Preview quotation.pdf' }).click()
     const preview = page.getByRole('dialog', { name: 'quotation.pdf' })
     await expect(preview.getByText('Page 1 of 1')).toBeVisible()

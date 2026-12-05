@@ -112,7 +112,7 @@ describe('memo attachments, comparison and co-authors (Phase 3 E02 T7)', () => {
     // The attachments are their own tab, opened from the address (redesign E05 §4.3).
     const { container } = renderRoute('/memos/m1?tab=attachments')
 
-    const section = (await screen.findByRole('heading', { name: 'Attachments' }, { timeout: 5000 })).closest('section')!
+    const section = await screen.findByRole('region', { name: 'Attachments' }, { timeout: 5000 })
     expect(await within(section).findByText('quotation.pdf')).toBeInTheDocument()
     expect(within(section).getByText('Restricted attachment')).toBeInTheDocument()
     await user.click(within(section).getByRole('combobox', { name: 'Classification of quotation.pdf' }))
@@ -366,5 +366,153 @@ describe('the document page (Phase 3 E02 T5; redesign E05 T9, the Document board
 
     await user.click(screen.getByRole('button', { name: 'Compare versions' }))
     expect(await screen.findByRole('dialog', { name: 'Compare versions' })).toBeInTheDocument()
+  }, 20_000)
+})
+
+describe('the memo’s parts (redesign E05 T17)', () => {
+  const inReview: MemoView = {
+    ...memo,
+    reference: 'CR/2026/0142',
+    status: 'IN_REVIEW',
+    round: 1,
+    allowedActions: ['VIEW_DOCUMENT'],
+    counts: { notes: 0, noteRounds: 0, attachments: 3, links: 0 },
+    submittedAt: '2026-11-11T09:00:00Z',
+  }
+  const three: AttachmentView[] = [
+    attachments[0]!,
+    {
+      id: 'a3',
+      restricted: false,
+      position: 1,
+      fileId: 'fa3',
+      title: 'site-photo.jpg',
+      mediaType: 'image/jpeg',
+      sizeBytes: 1_887_437,
+      versionId: 'va3',
+      versionNumber: 1,
+      version: 0,
+      addedAt: '2026-11-12T10:00:00Z',
+    },
+    { id: 'a2', restricted: true, position: 2 },
+  ]
+  const history: HistoryRound[] = [
+    {
+      round: 1,
+      current: true,
+      actions: [
+        {
+          seq: 1,
+          kind: 'SUBMIT',
+          actor: { id: 'u1', name: 'Alice Author' },
+          documentNumber: 2,
+          occurredAt: '2026-11-11T09:00:00Z',
+          to: [],
+          details: {},
+        },
+        {
+          seq: 2,
+          kind: 'APPROVE',
+          actor: { id: 'u3', name: 'Carol Chief' },
+          actingFor: { id: 'u4', name: 'Dan Director' },
+          step: 'Head of Credit',
+          occurredAt: '2026-11-12T11:00:00Z',
+          to: [],
+          details: {},
+        },
+      ],
+    },
+  ]
+
+  function partHandlers() {
+    return [
+      // Before the shared handlers, so these answer first.
+      http.get(`${API_ORIGIN}/api/v1/memos/m1/attachments`, () => HttpResponse.json<AttachmentView[]>(three)),
+      http.get(`${API_ORIGIN}/api/v1/memos/m1/history`, () => HttpResponse.json<HistoryRound[]>(history)),
+      ...handlers(inReview),
+    ]
+  }
+
+  it('counts the tabs, and says what an empty one will hold', async () => {
+    const user = userEvent.setup()
+    server.use(...partHandlers())
+    const { container } = renderRoute('/memos/m1')
+
+    const tabs = await screen.findByRole('tablist', {}, { timeout: 5000 })
+    expect(within(tabs).getByRole('tab', { name: 'Attachments 3' })).toBeInTheDocument()
+    // No count where there is nothing.
+    await user.click(within(tabs).getByRole('tab', { name: 'Linked memos' }))
+    expect(
+      await screen.findByText(
+        'Memos this one refers to, follows up or supersedes appear here, and memos that refer to it.',
+      ),
+    ).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+  }, 20_000)
+
+  it('lists each file with its kind, size and version, or when it was added after submission', async () => {
+    server.use(...partHandlers())
+    const { container } = renderRoute('/memos/m1?tab=attachments')
+
+    const section = await screen.findByRole('region', { name: 'Attachments' }, { timeout: 5000 })
+    expect(await within(section).findByText('PDF · 244 KB · version 1')).toBeInTheDocument()
+    expect(within(section).getByText('Image · 1.8 MB · added Nov 12, 2026')).toBeInTheDocument()
+    expect(within(section).getByText('Restricted attachment')).toBeInTheDocument()
+    expect(within(section).getByText('Classified above your clearance.')).toBeInTheDocument()
+    // Reading only: no upload, no classification, no removal.
+    expect(within(section).queryByLabelText('Add an attachment')).not.toBeInTheDocument()
+    expect(within(section).queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument()
+    expect(within(section).getByRole('link', { name: 'Download quotation.pdf' })).toHaveAttribute(
+      'href',
+      '/api/v1/files/fa1/versions/va1/content',
+    )
+    await expectNoA11yViolations(container)
+  }, 20_000)
+
+  it('says why a file cannot be previewed, or that its preview could not be shown', async () => {
+    const user = userEvent.setup()
+    server.use(
+      ...partHandlers(),
+      http.get(`${API_ORIGIN}/api/v1/files/fa1/versions/va1/renditions`, () => HttpResponse.json({ preview: 'NONE' })),
+      http.get(`${API_ORIGIN}/api/v1/files/fa3/versions/va3/renditions`, () =>
+        HttpResponse.json({ status: 500 }, { status: 500 }),
+      ),
+    )
+    renderRoute('/memos/m1?tab=attachments')
+
+    const section = await screen.findByRole('region', { name: 'Attachments' }, { timeout: 5000 })
+    await user.click(await within(section).findByRole('button', { name: 'Preview quotation.pdf' }))
+    let dialog = await screen.findByRole('dialog', { name: 'quotation.pdf' })
+    expect(
+      await within(dialog).findByText('This file cannot be previewed. Download it to open it.'),
+    ).toBeInTheDocument()
+    expect(within(dialog).getByRole('link', { name: 'Download' })).toHaveAttribute(
+      'href',
+      '/api/v1/files/fa1/versions/va1/content',
+    )
+    await user.keyboard('{Escape}')
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    await user.click(within(section).getByRole('button', { name: 'Preview site-photo.jpg' }))
+    dialog = await screen.findByRole('dialog', { name: 'site-photo.jpg' })
+    expect(await within(dialog).findByRole('alert', {}, { timeout: 5000 })).toHaveTextContent(
+      'The preview could not be shown. Download the file to open it.',
+    )
+  }, 20_000)
+
+  it('shows the history, newest first, ending with the draft’s creation', async () => {
+    server.use(...partHandlers())
+    const { container } = renderRoute('/memos/m1?tab=history')
+
+    const section = await screen.findByRole('region', { name: 'History' }, { timeout: 5000 })
+    const rows = await within(section).findAllByRole('listitem')
+    expect(rows.map((r) => r.textContent.replace(/^.*?(?=Carol|Alice)/, ''))).toEqual([
+      'Carol Chief Approved · for Dan Director · Head of CreditRound 1',
+      'Alice Author Submitted · document version 2Round 1',
+      'Alice Author Created the draft',
+    ])
+    await expectNoA11yViolations(container)
   }, 20_000)
 })

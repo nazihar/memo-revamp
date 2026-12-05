@@ -302,18 +302,29 @@ describe('memo view details and links (Phase 3 E01 T7)', () => {
     renderRoute('/memos/m1')
 
     await user.click(await screen.findByRole('tab', { name: 'Linked memos' }, { timeout: 5000 }))
-    const number = await screen.findByRole('textbox', { name: /Memo number/ })
+    // "Link a memo" opens a dialog (redesign E05 T17).
+    await user.click(await screen.findByRole('button', { name: 'Link a memo' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Link a memo' })
+    const number = within(dialog).getByRole('textbox', { name: /Memo number/ })
     await user.type(number, 'NOPE')
-    await user.click(screen.getByRole('button', { name: 'Link' }))
-    expect(await screen.findByText('No memo you can open has this number.')).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Link' }))
+    // The problem is said under the field.
+    await waitFor(() => {
+      expect(number).toHaveAccessibleDescription(/No memo you can open has this number\./)
+    })
 
     await user.clear(number)
     await user.type(number, 'CP/0007')
     await user.click(
-      within(screen.getByRole('radiogroup', { name: 'How it relates' })).getByRole('radio', { name: 'Supersedes' }),
+      within(within(dialog).getByRole('radiogroup', { name: 'How it relates' })).getByRole('radio', {
+        name: 'Supersedes',
+      }),
     )
-    await user.click(screen.getByRole('button', { name: 'Link' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Link' }))
     expect(await screen.findByRole('link', { name: /CP\/0007/ })).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
     expect(screen.getByRole('button', { name: /Remove the link to .?CP\/0007/ })).toBeInTheDocument()
     expect(sent).toEqual([
       { targetReference: 'NOPE', kind: 'REFERS_TO' },

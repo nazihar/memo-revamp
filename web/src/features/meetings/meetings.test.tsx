@@ -424,12 +424,13 @@ describe('scheduling a meeting (flow N2)', () => {
     expect(router.state.location.pathname).toBe('/meetings/m9')
     expect(router.state.location.searchStr).toBe('')
     expect(alerts).toHaveLength(2)
-    expect(within(alerts[0]).getByText('Saved as a draft, not scheduled')).toBeInTheDocument()
-    expect(alerts[0]).toHaveTextContent(
+    const [notScheduled, guests] = alerts as [HTMLElement, HTMLElement]
+    expect(within(notScheduled).getByText('Saved as a draft, not scheduled')).toBeInTheDocument()
+    expect(notScheduled).toHaveTextContent(
       'This cannot be done now: the meeting has moved on. The page shows its latest state.',
     )
-    expect(within(alerts[1]).getByText('Not every guest was added')).toBeInTheDocument()
-    expect(alerts[1]).toHaveTextContent('1 guest could not be added. Add them under Guests below.')
+    expect(within(guests).getByText('Not every guest was added')).toBeInTheDocument()
+    expect(guests).toHaveTextContent('1 guest could not be added. Add them under Guests below.')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Board Risk Committee')
     expect(screen.queryByText('Meeting scheduled. The members can see it now.')).toBeNull()
     expect(screen.getByRole('button', { name: /^Actions for / })).toBeInTheDocument()

@@ -22,6 +22,7 @@ import { MemoDetails } from '../MemoDetails'
 import { MemoInterests } from '../MemoInterests'
 import { MemoLinks } from '../MemoLinks'
 import { mm } from '../memo-messages'
+import { QueuePosition } from '../next/QueuePosition'
 import { NoteSheet } from '../notes/NoteSheet'
 import { SinceVisit } from '../since/SinceCard'
 import { useVisit } from '../since/useVisit'
@@ -116,7 +117,7 @@ export function MemoReadPage({
 
   // ── Slots ───────────────────────────────────────────────────────────────────────────────────────────────────────
   // Header: the queue position (T13).
-  const queue: ReactNode = null
+  const queue: ReactNode = <QueuePosition from={search.from} />
   // Under the header: the outcome bar (T12, `overview/OutcomeBar`).
   const outcome: ReactNode = null
   // Overview: since you last looked (T14, `since/SinceCard`).

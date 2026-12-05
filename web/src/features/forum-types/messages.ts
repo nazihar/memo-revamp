@@ -39,41 +39,8 @@ export const ft = defineMessages({
   required: { id: 'forumTypes.required', defaultMessage: 'Required.' },
   failed: { id: 'forumTypes.failed', defaultMessage: 'That did not work. Try again.' },
   // Type page
-  versionLabel: { id: 'forumTypes.version.label', defaultMessage: 'Version' },
-  searchVersions: { id: 'forumTypes.version.search', defaultMessage: 'Search versions' },
-  noVersions: { id: 'forumTypes.version.searchEmpty', defaultMessage: 'No versions found.' },
-  newDraft: { id: 'forumTypes.newDraft', defaultMessage: 'New draft' },
   switchOff: { id: 'forumTypes.switchOff', defaultMessage: 'Switch off' },
   switchOn: { id: 'forumTypes.switchOn', defaultMessage: 'Switch on' },
-  readOnly: {
-    id: 'forumTypes.readOnly',
-    defaultMessage: 'Only a draft can be changed. Start a new draft to change this type.',
-  },
-  save: { id: 'forumTypes.save', defaultMessage: 'Save' },
-  submit: { id: 'forumTypes.submit', defaultMessage: 'Submit for review' },
-  unsaved: { id: 'forumTypes.unsaved', defaultMessage: 'Unsaved changes. Save before submitting.' },
-  approve: { id: 'forumTypes.approve', defaultMessage: 'Approve and publish' },
-  sendBack: { id: 'forumTypes.sendBack', defaultMessage: 'Send back' },
-  remark: { id: 'forumTypes.remark', defaultMessage: 'Remark' },
-  remarkHint: { id: 'forumTypes.remark.hint', defaultMessage: 'Required to send it back; optional when approving.' },
-  done: { id: 'forumTypes.done', defaultMessage: 'Saved.' },
-  conflict: {
-    id: 'forumTypes.conflict',
-    defaultMessage: 'Someone else changed this version. It has been reloaded with their changes.',
-  },
-  invalid: { id: 'forumTypes.invalid', defaultMessage: 'Fix these before saving:' },
-  SAME_PERSON: {
-    id: 'forumTypes.reason.samePerson',
-    defaultMessage: 'Someone other than the submitter has to review it.',
-  },
-  DRAFT_EXISTS: {
-    id: 'forumTypes.reason.draftExists',
-    defaultMessage: 'This type already has a draft or a version in review.',
-  },
-  WRONG_STATE: {
-    id: 'forumTypes.reason.wrongState',
-    defaultMessage: 'This version has moved on. Reload and try again.',
-  },
   tabPolicy: { id: 'forumTypes.tab.policy', defaultMessage: 'Policy' },
   tabQuorum: { id: 'forumTypes.tab.quorum', defaultMessage: 'Quorum' },
   tabOutcomes: { id: 'forumTypes.tab.outcomes', defaultMessage: 'Outcomes' },
@@ -254,19 +221,11 @@ export const ft = defineMessages({
     defaultMessage: 'From 1 to 30. One reminder when a paper has waited this long without being triaged.',
   },
   // Changes
-  changesLead: {
-    id: 'forumTypes.changes.lead',
-    defaultMessage: 'What this version changes compared with the published one.',
-  },
-  changesNone: { id: 'forumTypes.changes.none', defaultMessage: 'No changes.' },
   changesFirst: {
     id: 'forumTypes.changes.first',
     defaultMessage: 'The first version of this type: everything is new.',
   },
   changesList: { id: 'forumTypes.changes.list', defaultMessage: 'Changes' },
-  changeTo: { id: 'forumTypes.changes.to', defaultMessage: 'changes to' },
-  added: { id: 'forumTypes.changes.added', defaultMessage: 'Added' },
-  removed: { id: 'forumTypes.changes.removed', defaultMessage: 'Removed' },
   none: { id: 'forumTypes.changes.empty', defaultMessage: 'none' },
   yes: { id: 'forumTypes.yes', defaultMessage: 'Yes' },
   no: { id: 'forumTypes.no', defaultMessage: 'No' },
@@ -396,18 +355,11 @@ export const ft = defineMessages({
 
 /** Texts with values besides the terms. */
 export const ftv = defineMessages<{
-  version: { number: number; state: string }
   versionShort: { number: number }
-  published: { number: number }
   inReview: { number: number }
   inReviewBy: { number: number; name: string }
   draft: { number: number }
-  submittedBy: { name: string; when: string }
-  reviewRemark: { remark: string }
-  tabChanges: { count: number }
   removeNamed: { name: string }
-  changeWhat: { what: string }
-  nameWithCode: { name: string; code: string }
   attributeUse: { label: string }
   attributeLabelOf: { key: string }
   attributeKeyShown: { key: string }
@@ -479,20 +431,10 @@ export const ftv = defineMessages<{
   amountCount: { id: 'forumTypes.quorum.amount.count', defaultMessage: 'At least {count} of the {base}' },
   floor: { id: 'forumTypes.quorum.floor', defaultMessage: ', and never fewer than {minimum}' },
   including: { id: 'forumTypes.quorum.including', defaultMessage: ', including {roles}' },
-  version: { id: 'forumTypes.version', defaultMessage: 'v{number} · {state}' },
   versionShort: { id: 'forumTypes.version.short', defaultMessage: 'v{number}' },
-  published: { id: 'forumTypes.published', defaultMessage: 'Published: v{number}' },
   inReview: { id: 'forumTypes.pending.inReview', defaultMessage: 'In review v{number}' },
   inReviewBy: { id: 'forumTypes.pending.inReviewBy', defaultMessage: 'In review v{number} · {name}' },
   draft: { id: 'forumTypes.pending.draft', defaultMessage: 'Draft v{number}' },
-  submittedBy: { id: 'forumTypes.submittedBy', defaultMessage: 'Submitted by {name}, {when}' },
-  reviewRemark: { id: 'forumTypes.reviewRemark', defaultMessage: 'Reviewer’s remark: {remark}' },
-  tabChanges: {
-    id: 'forumTypes.tab.changes',
-    defaultMessage: '{count, plural, =0 {Changes} other {Changes (#)}}',
-  },
-  changeWhat: { id: 'forumTypes.changes.what', defaultMessage: '{what}:' },
-  nameWithCode: { id: 'forumTypes.nameWithCode', defaultMessage: '{name} ({code})' },
   removeNamed: { id: 'forumTypes.removeNamed', defaultMessage: 'Remove {name}' },
   attributeUse: { id: 'forumTypes.attribute.use', defaultMessage: 'Use {label}' },
   attributeLabelOf: { id: 'forumTypes.attribute.labelOf', defaultMessage: 'Label of the attribute {key}' },
@@ -567,7 +509,6 @@ type TermMessage =
   | 'add'
   | 'caption'
   | 'codeTaken'
-  | 'back'
   | 'switchedOffHint'
   | 'appliesTo'
   | 'tabs'
@@ -611,7 +552,6 @@ export const ftt = defineMessages<Record<TermMessage, TermValues>>({
   add: { id: 'forumTypes.add', defaultMessage: 'New {forum} type' },
   caption: { id: 'forumTypes.caption', defaultMessage: '{Forum} types of the organisation' },
   codeTaken: { id: 'forumTypes.code.taken', defaultMessage: 'Another {forum} type has this code.' },
-  back: { id: 'forumTypes.back', defaultMessage: 'Back to {Forum} types' },
   switchedOffHint: {
     id: 'forumTypes.switchedOff.hint',
     defaultMessage: 'Switched off: new {forums} cannot use this type. Those that do keep working.',
@@ -660,4 +600,63 @@ export const ftt = defineMessages<Record<TermMessage, TermValues>>({
     defaultMessage:
       'The item is taken off the agenda; the memo stays with the {forum} until the secretary returns it or places it again.',
   },
+})
+
+/**
+ * The list on the admin list and the editor on the versioned-editor shell (redesign E09 T12, design §4.8): the tabs,
+ * the filter and the empty states, Switch off asked first, the comparison's lead and the field names in "Fix these
+ * before saving:". They take the organisation's terms (ADR-0032) where they name the committee.
+ */
+export const ftl = defineMessages<
+  Record<
+    'show' | 'filter' | 'emptyTitle' | 'emptyDescription' | 'noMatch' | 'switchOffLead' | 'previewOnDraft',
+    TermValues
+  >
+>({
+  show: { id: 'forumTypes.list.show', defaultMessage: '{Forum} types to show' },
+  filter: { id: 'forumTypes.list.filter', defaultMessage: 'Filter {forum} types' },
+  emptyTitle: { id: 'forumTypes.list.emptyTitle', defaultMessage: 'No {forum} types yet' },
+  emptyDescription: {
+    id: 'forumTypes.list.emptyDescription',
+    defaultMessage: 'Create the first so {forums} can be set up from it. A second administrator publishes it.',
+  },
+  noMatch: { id: 'forumTypes.list.noMatch', defaultMessage: 'No {forum} type matches.' },
+  switchOffLead: {
+    id: 'forumTypes.switchOff.lead',
+    defaultMessage: 'New {forums} cannot use this type. Those that do keep working.',
+  },
+  previewOnDraft: {
+    id: 'forumTypes.template.previewOnDraft',
+    defaultMessage: 'A sample preview is made from a draft: open the draft, or start one, to preview.',
+  },
+})
+
+/** The list's and the editor's words without the terms (redesign E09 T12). */
+export const ftw = defineMessages({
+  tabAll: { id: 'forumTypes.list.all', defaultMessage: 'All' },
+  filterPlaceholder: { id: 'forumTypes.list.filterPlaceholder', defaultMessage: 'Filter by name or code…' },
+  noMatchHint: { id: 'forumTypes.list.noMatchHint', defaultMessage: 'Try another name or code, or another tab.' },
+  colActions: { id: 'forumTypes.col.actions', defaultMessage: 'Actions' },
+  open: { id: 'forumTypes.open', defaultMessage: 'Open' },
+  keep: { id: 'forumTypes.switchOff.keep', defaultMessage: 'Keep' },
+})
+
+/** The list's and the editor's words with values (redesign E09 T12). */
+export const ftwv = defineMessages<{
+  count: Record<string, string | number>
+  switchOffTitle: { name: string }
+  changesLead: { number: number; against: number }
+  fieldInTab: { field: string; tab: string }
+}>({
+  count: {
+    id: 'forumTypes.list.count',
+    defaultMessage:
+      '{count, plural, one {# {forum} type} other {# {forum} types}}. Every change is reviewed by a second administrator before it applies.',
+  },
+  switchOffTitle: { id: 'forumTypes.switchOff.title', defaultMessage: 'Switch off {name}?' },
+  changesLead: {
+    id: 'forumTypes.changes.leadVersions',
+    defaultMessage: 'What version {number} changes compared with version {against}.',
+  },
+  fieldInTab: { id: 'forumTypes.fieldInTab', defaultMessage: '{tab}, {field}' },
 })

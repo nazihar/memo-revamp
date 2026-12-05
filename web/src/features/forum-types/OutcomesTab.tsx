@@ -1,3 +1,4 @@
+import { ReadOnlyFieldset } from '@/components/admin/read-only'
 import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -56,7 +57,7 @@ export function OutcomesTab({
   }
 
   return (
-    <fieldset disabled={!onChange} className="flex max-w-4xl flex-col gap-3">
+    <ReadOnlyFieldset className="flex max-w-4xl flex-col gap-3">
       <legend className="sr-only">{intl.formatMessage(ft.tabOutcomes)}</legend>
       <p className="text-sm text-muted-foreground">{intl.formatMessage(ftt.outcomesLead, terms)}</p>
       {errors.outcomes ? (
@@ -147,6 +148,6 @@ export function OutcomesTab({
           ))}
         </dl>
       </details>
-    </fieldset>
+    </ReadOnlyFieldset>
   )
 }

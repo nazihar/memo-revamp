@@ -11,7 +11,9 @@ import {
 import { createForumType } from '@/api/generated/sdk.gen'
 import type { ForumTypePresetResponse, ForumTypeResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
-import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
+import { AdminList, RowMenu } from '@/components/admin/AdminList'
+import { matchesFilter } from '@/components/admin/admin-list-utils'
+import type { DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -20,30 +22,51 @@ import { FormDialog } from '@/components/ui/form-dialog'
 import { Input } from '@/components/ui/input'
 import { PERMISSION, holds, useMyAccess } from '@/features/access/access'
 import { useTerms } from '@/features/terms/terms'
-import { ft, ftt, ftv } from './messages'
+import { ft, ftl, ftt, ftv, ftw, ftwv } from './messages'
+import { SwitchOffDialog, SwitchRefusal } from './SwitchOffDialog'
+import { useSwitchOn } from './switching'
 
 type Preset = ForumTypePresetResponse['key']
-/** The radio value of "A blank type" (no preset). */
+type Tab = 'all' | 'on' | 'off'
 
 /**
- * `/admin/committee-types` (flow J1, ADR-0056): every committee type with its code, published version, the version
- * open for change or review, and whether new committees may use it. A new type starts as a draft, blank or from a
- * preset; a second administrator publishes it.
+ * `/admin/committee-types` (flow J1, ADR-0056; redesign E09 T12, design §4.8): every committee type with its code,
+ * published version, the version open for change or review (in review in amber, with who submitted it) and whether new
+ * committees may use it, on the admin list as memo types (Rules §9, E09-D13): All / In use / Switched off with counts,
+ * the filter by name or code (in the browser: the list is short), and a ⋯ menu per row (Open; Switch off, asked first,
+ * or Switch on). A new type starts as a draft, blank or from a preset; a second administrator publishes it.
  */
 export function ForumTypesPage() {
   const intl = useIntl()
   const terms = useTerms()
+  const navigate = useNavigate()
   const types = useQuery(listForumTypesOptions())
   const access = useMyAccess()
+  const manage = holds(access.data, PERMISSION.forumTypesManage)
   const [adding, setAdding] = useState(false)
+  const [switchingOff, setSwitchingOff] = useState<ForumTypeResponse>()
+  const [tab, setTab] = useState<Tab>('all')
+  const [filter, setFilter] = useState('')
+  const { switchOn, refusal } = useSwitchOn()
+
+  const all = types.data ?? []
+  const rows = all.filter(
+    (t) => (tab === 'all' || (tab === 'on') === t.active) && matchesFilter(filter, t.name, t.code),
+  )
 
   const changes = (t: ForumTypeResponse) => {
     const number = t.openVersion
-    if (number == null || !t.openState) return intl.formatMessage(ft.noChanges)
+    if (number == null || !t.openState) {
+      return <span className="text-muted-foreground">{intl.formatMessage(ft.noChanges)}</span>
+    }
     if (t.openState === 'IN_REVIEW') {
-      return t.openSubmittedBy
-        ? intl.formatMessage(ftv.inReviewBy, { number, name: t.openSubmittedBy.name })
-        : intl.formatMessage(ftv.inReview, { number })
+      return (
+        <span className="font-medium text-status-warn-fg">
+          {t.openSubmittedBy
+            ? intl.formatMessage(ftv.inReviewBy, { number, name: t.openSubmittedBy.name })
+            : intl.formatMessage(ftv.inReview, { number })}
+        </span>
+      )
     }
     return intl.formatMessage(ftv.draft, { number })
   }
@@ -52,6 +75,7 @@ export function ForumTypesPage() {
     {
       id: 'name',
       phone: 'title',
+      rowHeader: true,
       header: intl.formatMessage(ft.colName),
       cell: ({ row }) => (
         <Link
@@ -63,16 +87,29 @@ export function ForumTypesPage() {
         </Link>
       ),
     },
-    { id: 'code', header: intl.formatMessage(ft.colCode), cell: ({ row }) => <code>{row.original.code}</code> },
+    {
+      id: 'code',
+      phone: 'meta',
+      header: intl.formatMessage(ft.colCode),
+      cell: ({ row }) => <code className="font-mono">{row.original.code}</code>,
+    },
     {
       id: 'published',
+      phone: 'meta',
       header: intl.formatMessage(ft.colPublished),
       cell: ({ row }) =>
-        row.original.publishedVersion != null
-          ? intl.formatMessage(ftv.versionShort, { number: row.original.publishedVersion })
-          : intl.formatMessage(ft.notPublished),
+        row.original.publishedVersion != null ? (
+          intl.formatMessage(ftv.versionShort, { number: row.original.publishedVersion })
+        ) : (
+          <span className="text-muted-foreground">{intl.formatMessage(ft.notPublished)}</span>
+        ),
     },
-    { id: 'changes', header: intl.formatMessage(ft.colChanges), cell: ({ row }) => changes(row.original) },
+    {
+      id: 'changes',
+      phone: 'meta',
+      header: intl.formatMessage(ft.colChanges),
+      cell: ({ row }) => changes(row.original),
+    },
     {
       id: 'status',
       phone: 'badge',
@@ -83,38 +120,112 @@ export function ForumTypesPage() {
         </Badge>
       ),
     },
+    {
+      id: 'actions',
+      phone: 'actions',
+      header: () => <span className="sr-only">{intl.formatMessage(ftw.colActions)}</span>,
+      cell: ({ row }) => {
+        const type = row.original
+        return (
+          <RowMenu
+            name={type.name}
+            actions={[
+              {
+                label: intl.formatMessage(ftw.open),
+                onSelect: () => {
+                  void navigate({ to: '/admin/committee-types/$typeId', params: { typeId: type.id } })
+                },
+              },
+              ...(manage
+                ? [
+                    type.active
+                      ? {
+                          label: intl.formatMessage(ft.switchOff),
+                          destructive: true,
+                          onSelect: () => {
+                            setSwitchingOff(type)
+                          },
+                        }
+                      : {
+                          label: intl.formatMessage(ft.switchOn),
+                          onSelect: () => {
+                            void switchOn(type.id)
+                          },
+                        },
+                  ]
+                : []),
+            ]}
+          />
+        )
+      },
+    },
   ]
 
+  const newType = manage ? (
+    <Button
+      onClick={() => {
+        setAdding(true)
+      }}
+    >
+      <Plus aria-hidden="true" />
+      {intl.formatMessage(ftt.add, terms)}
+    </Button>
+  ) : undefined
+
   return (
-    <section aria-labelledby="forum-types-title">
+    <section aria-labelledby="forum-types-title" className="flex flex-col gap-4">
       <PageHeader
         title={<span id="forum-types-title">{intl.formatMessage(ftt.title, terms)}</span>}
         description={intl.formatMessage(ftt.lead, terms)}
-        actions={
-          holds(access.data, PERMISSION.forumTypesManage) ? (
-            <Button
-              onClick={() => {
-                setAdding(true)
-              }}
-            >
-              <Plus aria-hidden="true" />
-              {intl.formatMessage(ftt.add, terms)}
-            </Button>
-          ) : undefined
-        }
+        actions={newType}
       />
-      <DataTable
+      <SwitchRefusal text={refusal} />
+      <AdminList
         caption={intl.formatMessage(ftt.caption, terms)}
         columns={columns}
-        rows={types.data ?? []}
+        rows={rows}
         getRowId={(row) => row.id}
         state={types.isPending ? 'loading' : types.isError ? 'error' : 'ready'}
         error={{ onRetry: () => void types.refetch() }}
+        note={all.length > 0 ? intl.formatMessage(ftwv.count, { ...terms, count: all.length }) : undefined}
+        tabs={{
+          label: intl.formatMessage(ftl.show, terms),
+          value: tab,
+          onValueChange: (value) => {
+            setTab(value as Tab)
+          },
+          items: [
+            { value: 'all', label: intl.formatMessage(ftw.tabAll), count: all.length },
+            { value: 'on', label: intl.formatMessage(ft.active), count: all.filter((t) => t.active).length },
+            { value: 'off', label: intl.formatMessage(ft.inactive), count: all.filter((t) => !t.active).length },
+          ],
+        }}
+        filter={{
+          label: intl.formatMessage(ftl.filter, terms),
+          placeholder: intl.formatMessage(ftw.filterPlaceholder),
+          value: filter,
+          onValueChange: setFilter,
+        }}
+        narrowed={all.length > 0}
+        empty={{
+          title: intl.formatMessage(ftl.emptyTitle, terms),
+          description: intl.formatMessage(ftl.emptyDescription, terms),
+          action: newType,
+        }}
+        noMatch={{ title: intl.formatMessage(ftl.noMatch, terms), description: intl.formatMessage(ftw.noMatchHint) }}
       />
       {adding ? (
         <NewTypeDialog
           onClose={() => {
             setAdding(false)
+          }}
+        />
+      ) : null}
+      {switchingOff ? (
+        <SwitchOffDialog
+          type={switchingOff}
+          onClose={() => {
+            setSwitchingOff(undefined)
           }}
         />
       ) : null}

@@ -1,14 +1,15 @@
 import { Plus } from 'lucide-react'
 import { useIntl } from 'react-intl'
 import type { AgendaPolicy, AgendaTemplateItem, AgendaTemplateSection } from '@/api/generated/types.gen'
-import { Badge } from '@/components/ui/badge'
+import { EditOnly, ReadOnlyFieldset, ReadOnlyProvider } from '@/components/admin/read-only'
+import { useEditable } from '@/components/admin/read-only-context'
 import { Button } from '@/components/ui/button'
 import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { SimpleSelect } from '@/components/ui/select'
 import { CheckField } from './CheckField'
-import { duration, PURPOSES, type Purpose } from './draft'
+import { PURPOSES, type Purpose } from './draft'
 import { purposeLabels, STANDING_KINDS, standingLabels } from './messages'
 import { tm, tmv } from './template-messages'
 
@@ -54,114 +55,126 @@ export function TemplateTab({
     )
   }
   const used = new Set(sections.flatMap((s) => (s.items ?? []).map((i) => i.standingKind)).filter(Boolean))
+  // Read-only (redesign E09 T12, Rules §9): the same form greyed, without the add, move and remove controls.
+  const editable = useEditable() && Boolean(onChange)
+  const off = !editable
 
-  if (!onChange) return <ReadOnly agenda={agenda} />
   return (
-    <div className="flex max-w-4xl flex-col gap-5">
-      <CheckField
-        label={intl.formatMessage(tm.chairAgreement)}
-        hint={intl.formatMessage(tm.chairAgreementHint)}
-        checked={chair}
-        onChange={(checked) => {
-          set({ chairAgreement: checked })
-        }}
-      />
-      <div className="flex flex-col gap-1">
-        <h3 className="font-semibold">{intl.formatMessage(tm.standard)}</h3>
-        <p className="text-sm text-muted-foreground">{intl.formatMessage(tm.standardHint)}</p>
-      </div>
-      {sections.length === 0 ? <p>{intl.formatMessage(tm.noSections)}</p> : null}
-      <ol className="flex flex-col gap-4">
-        {sections.map((section, index) => (
-          <li
-            key={`${String(index)}-${section.title}`}
-            aria-label={section.title || intl.formatMessage(tmv.sectionNumber, { number: index + 1 })}
-            className="flex flex-col gap-3 rounded-md border p-3"
-          >
-            <div className="flex flex-wrap items-end gap-3">
-              <Field label={intl.formatMessage(tm.sectionTitle)} className="min-w-56 flex-1">
-                {(p) => (
-                  <Input
-                    {...p}
-                    dir="auto"
-                    maxLength={200}
-                    defaultValue={section.title}
-                    onBlur={(e) => {
-                      if (e.target.value !== section.title) setSection(index, { title: e.target.value })
+    <ReadOnlyProvider editable={editable}>
+      <ReadOnlyFieldset className="flex max-w-4xl flex-col gap-5" legend={intl.formatMessage(tm.tab)}>
+        <CheckField
+          disabled={off}
+          label={intl.formatMessage(tm.chairAgreement)}
+          hint={intl.formatMessage(tm.chairAgreementHint)}
+          checked={chair}
+          onChange={(checked) => {
+            set({ chairAgreement: checked })
+          }}
+        />
+        <div className="flex flex-col gap-1">
+          <h3 className="font-semibold">{intl.formatMessage(tm.standard)}</h3>
+          <p className="text-sm text-muted-foreground">{intl.formatMessage(tm.standardHint)}</p>
+        </div>
+        {sections.length === 0 ? <p>{intl.formatMessage(tm.noSections)}</p> : null}
+        <ol className="flex flex-col gap-4">
+          {sections.map((section, index) => (
+            <li
+              key={`${String(index)}-${section.title}`}
+              aria-label={section.title || intl.formatMessage(tmv.sectionNumber, { number: index + 1 })}
+              className="flex flex-col gap-3 rounded-md border p-3"
+            >
+              <div className="flex flex-wrap items-end gap-3">
+                <Field label={intl.formatMessage(tm.sectionTitle)} className="min-w-56 flex-1">
+                  {(p) => (
+                    <Input
+                      {...p}
+                      dir="auto"
+                      maxLength={200}
+                      defaultValue={section.title}
+                      onBlur={(e) => {
+                        if (e.target.value !== section.title) setSection(index, { title: e.target.value })
+                      }}
+                    />
+                  )}
+                </Field>
+                <EditOnly>
+                  <ListMenu
+                    label={intl.formatMessage(tmv.sectionActions, { title: section.title })}
+                    first={index === 0}
+                    last={index === sections.length - 1}
+                    upLabel={intl.formatMessage(tm.moveSectionUp)}
+                    downLabel={intl.formatMessage(tm.moveSectionDown)}
+                    removeLabel={intl.formatMessage(tm.removeSection)}
+                    onMove={(up) => {
+                      setSections(shift(sections, index, up))
+                    }}
+                    onRemove={() => {
+                      setSections(sections.filter((_, i) => i !== index))
                     }}
                   />
-                )}
-              </Field>
-              <ListMenu
-                label={intl.formatMessage(tmv.sectionActions, { title: section.title })}
-                first={index === 0}
-                last={index === sections.length - 1}
-                upLabel={intl.formatMessage(tm.moveSectionUp)}
-                downLabel={intl.formatMessage(tm.moveSectionDown)}
-                removeLabel={intl.formatMessage(tm.removeSection)}
-                onMove={(up) => {
-                  setSections(shift(sections, index, up))
-                }}
-                onRemove={() => {
-                  setSections(sections.filter((_, i) => i !== index))
-                }}
-              />
-            </div>
-            <div className="flex flex-wrap gap-x-6">
-              <CheckField
-                label={intl.formatMessage(tm.consent)}
-                checked={section.kind === 'CONSENT'}
-                onChange={(checked) => {
-                  setSection(index, { kind: checked ? 'CONSENT' : 'STANDARD' })
-                }}
-              />
-              <CheckField
-                label={intl.formatMessage(tm.membersOnly)}
-                checked={section.membersOnly ?? false}
-                onChange={(checked) => {
-                  setSection(index, { membersOnly: checked })
-                }}
-              />
-              <CheckField
-                label={intl.formatMessage(tm.landsHere)}
-                checked={section.receivesSubmissions ?? false}
-                onChange={(checked) => {
-                  setSection(index, { receivesSubmissions: checked })
+                </EditOnly>
+              </div>
+              <div className="flex flex-wrap gap-x-6">
+                <CheckField
+                  disabled={off}
+                  label={intl.formatMessage(tm.consent)}
+                  checked={section.kind === 'CONSENT'}
+                  onChange={(checked) => {
+                    setSection(index, { kind: checked ? 'CONSENT' : 'STANDARD' })
+                  }}
+                />
+                <CheckField
+                  disabled={off}
+                  label={intl.formatMessage(tm.membersOnly)}
+                  checked={section.membersOnly ?? false}
+                  onChange={(checked) => {
+                    setSection(index, { membersOnly: checked })
+                  }}
+                />
+                <CheckField
+                  disabled={off}
+                  label={intl.formatMessage(tm.landsHere)}
+                  checked={section.receivesSubmissions ?? false}
+                  onChange={(checked) => {
+                    setSection(index, { receivesSubmissions: checked })
+                  }}
+                />
+              </div>
+              <StandingItems
+                section={section}
+                used={used}
+                onChange={(items) => {
+                  setSection(index, { items })
                 }}
               />
-            </div>
-            <StandingItems
-              section={section}
-              used={used}
-              onChange={(items) => {
-                setSection(index, { items })
+            </li>
+          ))}
+        </ol>
+        <EditOnly>
+          <div>
+            <Button
+              variant="outline"
+              disabled={sections.length >= 30}
+              onClick={() => {
+                setSections([
+                  ...sections,
+                  {
+                    title: intl.formatMessage(tmv.sectionNumber, { number: sections.length + 1 }),
+                    kind: 'STANDARD',
+                    membersOnly: false,
+                    receivesSubmissions: false,
+                    items: [],
+                  },
+                ])
               }}
-            />
-          </li>
-        ))}
-      </ol>
-      <div>
-        <Button
-          variant="outline"
-          disabled={sections.length >= 30}
-          onClick={() => {
-            setSections([
-              ...sections,
-              {
-                title: intl.formatMessage(tmv.sectionNumber, { number: sections.length + 1 }),
-                kind: 'STANDARD',
-                membersOnly: false,
-                receivesSubmissions: false,
-                items: [],
-              },
-            ])
-          }}
-        >
-          <Plus aria-hidden="true" />
-          {intl.formatMessage(tm.addSection)}
-        </Button>
-      </div>
-    </div>
+            >
+              <Plus aria-hidden="true" />
+              {intl.formatMessage(tm.addSection)}
+            </Button>
+          </div>
+        </EditOnly>
+      </ReadOnlyFieldset>
+    </ReadOnlyProvider>
   )
 }
 
@@ -180,6 +193,7 @@ function StandingItems({
     onChange(items.map((item, i) => (i === index ? { ...item, ...next } : item)))
   }
   const free = STANDING_KINDS.find((k) => !used.has(k))
+  const off = !useEditable()
   return (
     <div className="flex flex-col gap-2">
       {items.length ? (
@@ -206,6 +220,7 @@ function StandingItems({
                 {(p) => (
                   <SimpleSelect<StandingKind | ''>
                     {...p}
+                    disabled={off}
                     value={item.standingKind ?? ''}
                     onValueChange={(value) => {
                       setItem(index, value ? { standingKind: value } : { standingKind: undefined })
@@ -225,6 +240,7 @@ function StandingItems({
                 {(p) => (
                   <SimpleSelect<Purpose>
                     {...p}
+                    disabled={off}
                     value={item.purpose ?? 'INFORMATION'}
                     onValueChange={(purpose) => {
                       setItem(index, { purpose })
@@ -248,44 +264,48 @@ function StandingItems({
                   />
                 )}
               </Field>
-              <ListMenu
-                label={intl.formatMessage(tmv.itemActions, { title: item.title })}
-                first={index === 0}
-                last={index === items.length - 1}
-                upLabel={intl.formatMessage(tm.moveUp)}
-                downLabel={intl.formatMessage(tm.moveDown)}
-                removeLabel={intl.formatMessage(tm.removeItem)}
-                onMove={(up) => {
-                  onChange(shift(items, index, up))
-                }}
-                onRemove={() => {
-                  onChange(items.filter((_, i) => i !== index))
-                }}
-              />
+              <EditOnly>
+                <ListMenu
+                  label={intl.formatMessage(tmv.itemActions, { title: item.title })}
+                  first={index === 0}
+                  last={index === items.length - 1}
+                  upLabel={intl.formatMessage(tm.moveUp)}
+                  downLabel={intl.formatMessage(tm.moveDown)}
+                  removeLabel={intl.formatMessage(tm.removeItem)}
+                  onMove={(up) => {
+                    onChange(shift(items, index, up))
+                  }}
+                  onRemove={() => {
+                    onChange(items.filter((_, i) => i !== index))
+                  }}
+                />
+              </EditOnly>
             </li>
           ))}
         </ol>
       ) : null}
-      <div>
-        <Button
-          variant="outline"
-          aria-label={intl.formatMessage(tmv.addItemTo, { title: section.title })}
-          onClick={() => {
-            onChange([
-              ...items,
-              {
-                title: free ? intl.formatMessage(standingLabels[free]) : intl.formatMessage(tm.newItem),
-                ...(free ? { standingKind: free } : {}),
-                purpose: 'INFORMATION',
-                minutes: 5,
-              },
-            ])
-          }}
-        >
-          <Plus aria-hidden="true" />
-          {intl.formatMessage(tm.addItem)}
-        </Button>
-      </div>
+      <EditOnly>
+        <div>
+          <Button
+            variant="outline"
+            aria-label={intl.formatMessage(tmv.addItemTo, { title: section.title })}
+            onClick={() => {
+              onChange([
+                ...items,
+                {
+                  title: free ? intl.formatMessage(standingLabels[free]) : intl.formatMessage(tm.newItem),
+                  ...(free ? { standingKind: free } : {}),
+                  purpose: 'INFORMATION',
+                  minutes: 5,
+                },
+              ])
+            }}
+          >
+            <Plus aria-hidden="true" />
+            {intl.formatMessage(tm.addItem)}
+          </Button>
+        </div>
+      </EditOnly>
     </div>
   )
 }
@@ -332,43 +352,5 @@ function ListMenu({
         {removeLabel}
       </ResponsiveMenuItem>
     </ResponsiveMenu>
-  )
-}
-
-/** The template as a reviewer reads it: sections with their flags, and standing items with purpose and time. */
-function ReadOnly({ agenda }: { agenda: AgendaPolicy }) {
-  const intl = useIntl()
-  const sections = agenda.sections ?? []
-  return (
-    <div className="flex max-w-4xl flex-col gap-4">
-      <p>{intl.formatMessage((agenda.chairAgreement ?? true) ? tm.chairAgreesOn : tm.chairAgreesOff)}</p>
-      {sections.length === 0 ? <p>{intl.formatMessage(tm.noSections)}</p> : null}
-      {sections.map((s, index) => (
-        <section key={`${String(index)}-${s.title}`} aria-label={s.title} className="flex flex-col gap-1">
-          <h3 dir="auto" className="flex flex-wrap items-center gap-2 font-semibold">
-            {s.title}
-            {s.kind === 'CONSENT' ? <Badge tone="neutral">{intl.formatMessage(tm.consent)}</Badge> : null}
-            {s.membersOnly ? <Badge tone="neutral">{intl.formatMessage(tm.membersOnly)}</Badge> : null}
-            {s.receivesSubmissions ? (
-              <span className="text-sm font-normal text-muted-foreground">{intl.formatMessage(tm.landsHere)}</span>
-            ) : null}
-          </h3>
-          <ul className="flex flex-col ps-4 text-sm">
-            {(s.items ?? []).map((i, n) => (
-              <li key={`${String(n)}-${i.title}`} className="flex flex-wrap gap-x-4">
-                <span dir="auto">{i.title}</span>
-                {i.standingKind ? (
-                  <span className="text-muted-foreground">{intl.formatMessage(standingLabels[i.standingKind])}</span>
-                ) : null}
-                <span className="text-muted-foreground">
-                  {intl.formatMessage(purposeLabels[i.purpose ?? 'INFORMATION'])}
-                </span>
-                {i.minutes ? <span className="text-muted-foreground">{duration(intl.locale, i.minutes)}</span> : null}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
   )
 }

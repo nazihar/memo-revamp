@@ -11,6 +11,7 @@ import { mm } from '@/features/memo/memo-messages'
 import { usePhone } from '@/lib/use-media-query'
 import { fm, fmv } from './inbox-messages'
 import { INBOX_TABS, inboxSearch, tabOf, type InboxSearch, type InboxTab } from './inbox-params'
+import { useInboxSummary } from './summary'
 import { TABS, type TabProps } from './tabs'
 import { useTeamAccess } from './team-access'
 
@@ -27,6 +28,7 @@ export function InboxPage({ search, hash }: { search: InboxSearch; hash: string 
   const tab = tabOf(search)
   const team = useTeamAccess()
   const actions = useMyActionCounts()
+  const summary = useInboxSummary()
   const shown = (t: InboxTab) => {
     const audience = TABS[t].audience
     return (
@@ -36,8 +38,10 @@ export function InboxPage({ search, hash }: { search: InboxSearch; hash: string 
     )
   }
   const tabs = INBOX_TABS.filter(shown)
-  // The counts in the tabs' names. My actions: what waits for the person (to do and to verify), as before.
+  // The counts in the tabs' names. My tasks: the open tasks (the summary, as the sidebar's badge). My actions: what
+  // waits for the person (to do and to verify), as before.
   const counts: Partial<Record<InboxTab, number>> = {
+    tasks: summary.data?.tasks,
     actions: actions.counts ? actions.counts.mine + actions.counts.toVerify : undefined,
   }
   const go: TabProps['go'] = (next, options) =>

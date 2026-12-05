@@ -3,11 +3,10 @@ import { Check } from 'lucide-react'
 import { useIntl } from 'react-intl'
 import { listMemoApprovalsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { MemoView, StampView } from '@/api/generated/types.gen'
-import { Badge } from '@/components/ui/badge'
 import { SectionError } from '@/components/page/States'
 import { actionLabels } from '../memo-messages'
 import { cm, cmv } from './aside-messages'
-import { CardFrame } from './state-card'
+import { CardFrame, Chip } from './state-card'
 import { stepTime } from './steps'
 
 /** The decisions an approval round is made of; a return or a rejection ends a round instead. */
@@ -78,13 +77,9 @@ function Stamp({ stamp }: { stamp: StampView }) {
           {stamp.position ? intl.formatMessage(cmv.positionDecision, { position: stamp.position, decision }) : decision}
         </span>
         <span className="mt-1 flex flex-wrap gap-1">
-          <Badge tone="neutral" icon={null} className="min-h-[18px] px-1.5 text-[11px] font-normal">
-            {intl.formatMessage(factors)}
-          </Badge>
+          <Chip small>{intl.formatMessage(factors)}</Chip>
           {stamp.actingFor ? (
-            <Badge tone="neutral" icon={null} className="min-h-[18px] px-1.5 text-[11px] font-normal">
-              {intl.formatMessage(cmv.actingFor, { name: stamp.actingFor.name })}
-            </Badge>
+            <Chip small>{intl.formatMessage(cmv.actingFor, { name: stamp.actingFor.name })}</Chip>
           ) : null}
         </span>
       </div>

@@ -175,7 +175,7 @@ describe('Your decision (redesign E05 T11, design §6)', () => {
 
     const card = region('Your decision')
     expect(within(card).getByText('Head of Credit review · step 3 of 5')).toBeInTheDocument()
-    expect(within(card).getByText('Overdue 2 days')).toHaveAttribute('data-tone', 'overdue')
+    expect(within(card).getByText('Overdue 2 days')).toHaveAttribute('data-overdue')
     const bar = within(card).getByRole('toolbar', { name: 'Your decision' })
     expect(
       within(bar)

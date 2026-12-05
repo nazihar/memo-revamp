@@ -231,17 +231,34 @@ describe('the memo page frame (redesign E05 T7)', () => {
   it('on a phone, an ended memo shows rows that open each part, with Back to the memo', async () => {
     const user = userEvent.setup()
     media.phone = true
-    server.use(...handlers({ ...memo, status: 'REJECTED', myTask: null, allowedActions: [] }))
+    server.use(
+      ...handlers({
+        ...memo,
+        status: 'REJECTED',
+        myTask: null,
+        allowedActions: [],
+        counts: { notes: 5, noteRounds: 1, attachments: 3, links: 0 },
+        submittedAt: '2026-11-11T09:00:00Z',
+        endedAt: '2026-11-17T15:00:00Z',
+      }),
+    )
     const { router, container } = renderRoute('/memos/m1')
 
     expect(await heading()).toBeInTheDocument()
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
     const rows = screen.getByRole('navigation', { name: 'More about this memo' })
-    expect(
-      within(rows)
-        .getAllByRole('link')
-        .map((l) => l.textContent),
-    ).toEqual(['Note sheet', 'Attachments', 'Linked memos', 'History'])
+    const links = within(rows).getAllByRole('link')
+    expect(links.map((l) => l.getAttribute('aria-label'))).toEqual([
+      'Note sheet',
+      'Attachments',
+      'Linked memos',
+      'History',
+    ])
+    // Each row with its summary (T17, design §4.5).
+    expect(links[0]).toHaveAccessibleDescription('5 notes')
+    expect(links[1]).toHaveAccessibleDescription('3 files')
+    expect(links[2]).toHaveAccessibleDescription('None')
+    expect(links[3]).toHaveAccessibleDescription('Submitted Nov 11 · rejected Nov 17')
     await expectNoA11yViolations(container)
 
     await user.click(within(rows).getByRole('link', { name: 'Note sheet' }))

@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { useIntl } from 'react-intl'
-import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { isOverdue } from '../due'
 import { dueWords } from './steps'
@@ -50,13 +49,36 @@ export function CardFrame({
   )
 }
 
+/**
+ * A chip drawn as the kit's Badge (neutral, or solid red for [overdue]) but without its `data-tone`: on the memo page
+ * `data-tone` marks the one status badge in the header, which the journeys find by it (as T12's `ActionChip`).
+ */
+export function Chip({
+  overdue = false,
+  small = false,
+  children,
+}: {
+  overdue?: boolean
+  small?: boolean
+  children: ReactNode
+}) {
+  return (
+    <span
+      data-overdue={overdue ? '' : undefined}
+      className={cn(
+        'inline-flex w-fit shrink-0 items-center rounded-sm border font-medium',
+        small ? 'min-h-[18px] px-1.5 text-[11px] font-normal' : 'min-h-[22px] px-2 text-xs leading-4',
+        overdue ? 'border-destructive bg-destructive text-destructive-foreground' : 'border-border text-text-2',
+      )}
+    >
+      {children}
+    </span>
+  )
+}
+
 /** The due badge: solid red only when overdue (Rules §7), a quiet outline otherwise. */
 export function DueBadge({ dueAt }: { dueAt: string | null | undefined }) {
   const intl = useIntl()
   if (!dueAt) return null
-  return (
-    <Badge tone={isOverdue(dueAt) ? 'overdue' : 'neutral'} icon={null}>
-      {dueWords(intl, dueAt)}
-    </Badge>
-  )
+  return <Chip overdue={isOverdue(dueAt)}>{dueWords(intl, dueAt)}</Chip>
 }

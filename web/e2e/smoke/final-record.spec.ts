@@ -64,6 +64,9 @@ test.describe('as the initiator', () => {
     await waitForRecord(page, memoUrl, 'Download')
     const box = page.getByRole('region', { name: 'Final record' })
     await expect(box.getByText(/^Version 1 ·/)).toBeVisible()
+    // The redesigned card (E05 T12): the file, Open beside Download, and what it combines.
+    await expect(box.getByRole('button', { name: 'Open' })).toBeVisible()
+    await expect(box.getByText(/^Combines the approved document \(version 1\)/)).toBeVisible()
     await app.checkA11y()
     const href = await box.getByRole('link', { name: 'Download' }).getAttribute('href')
     const pdf = await page.request.get(String(href))

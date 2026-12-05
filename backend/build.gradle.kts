@@ -172,6 +172,69 @@ tasks.withType<Test>().configureEach {
     inputs.files(repoRoot.file("contracts/openapi.json")).withPathSensitivity(PathSensitivity.RELATIVE).optional()
 }
 
+// CI splits the test task across parallel jobs (ci.yml, `backend-test`): -Pmemo.test.shard=2/4 runs the second of four
+// shards. A test class goes with its module (the package under com.memo; a class directly in com.memo is a group of its
+// own), so a module's tests still share one JVM, its Spring contexts and their order. The groups are spread longest first
+// onto the least loaded shard, by their seconds in a full CI suite (2026-12-05, about 24.5 minutes in all); a group that
+// is not listed goes by a hash of its name. Every class lands in exactly one shard, so together the shards run the whole
+// suite. Refresh the seconds from a test report when the shards drift apart by more than a couple of minutes.
+providers.gradleProperty("memo.test.shard").orNull?.let { spec ->
+    val parts = spec.split('/').mapNotNull(String::toIntOrNull)
+    require(parts.size == 2 && parts[1] >= 1 && parts[0] in 1..parts[1]) { "memo.test.shard must be i/n with 1 <= i <= n, got $spec" }
+    val (shard, shards) = parts
+    val seconds =
+        mapOf(
+            "search" to 342,
+            "meeting" to 218,
+            "memo" to 175,
+            "authz" to 166,
+            "ArchitectureRulesTest" to 112,
+            "minutes" to 100,
+            "actions" to 72,
+            "imports" to 52,
+            "common" to 29,
+            "tenancy" to 27,
+            "files" to 23,
+            "ModularityTest" to 23,
+            "demo" to 21,
+            "workflow" to 15,
+            "forum" to 13,
+            "system" to 12,
+            "identity" to 11,
+            "contract" to 9,
+            "analytics" to 9,
+            "ModuleMetadataIT" to 9,
+            "docedit" to 8,
+            "audit" to 7,
+            "MigrateModeIT" to 7,
+            "org" to 4,
+            "notification" to 4,
+            "templating" to 1,
+            "platform" to 1,
+            "branding" to 1,
+        )
+    val load = IntArray(shards)
+    val shardOf = HashMap<String, Int>()
+    seconds.entries.sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key }).forEach { (group, s) ->
+        val least = load.indices.minBy { load[it] }
+        shardOf[group] = least
+        load[least] += s
+    }
+    tasks.named<Test>("test") {
+        exclude { element ->
+            // com/memo/<module>/…/Foo.class, or com/memo/Foo.class (and Foo$Nested.class) for a class in com.memo itself.
+            val segments = element.relativePath.segments
+            val group =
+                when {
+                    element.isDirectory -> null
+                    segments.size > 3 -> segments[2]
+                    else -> segments.last().removeSuffix(".class").substringBefore('$')
+                }
+            group != null && (shardOf[group] ?: Math.floorMod(group.hashCode(), shards)) != shard - 1
+        }
+    }
+}
+
 // Mutation testing (TESTING_STRATEGY §4): nightly, on the pure cores of critical modules. Starts with the workflow engine
 // (Phase 2 E01); authz, audit and numbering join as their logic moves into pure packages.
 pitest {

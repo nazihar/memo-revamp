@@ -34013,10 +34013,242 @@
       "value": "WatchingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "inbox.team.count": [
+  "inbox.team.col.due": [
+    {
+      "type": 0,
+      "value": "DueSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.col.heldBy": [
+    {
+      "type": 0,
+      "value": "Held bySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.col.memo": [
+    {
+      "type": 0,
+      "value": "MemoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.col.waiting": [
+    {
+      "type": 0,
+      "value": "WaitingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.due.inDays": [
     {
       "type": 6,
-      "value": "count",
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Due in "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Due in "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.due.on": [
+    {
+      "type": 0,
+      "value": "Due "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.due.overdueDays": [
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Overdue "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Overdue "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.due.overdueSince": [
+    {
+      "type": 0,
+      "value": "Overdue since "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.due.today": [
+    {
+      "type": 0,
+      "value": "Due today, "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.due.tomorrow": [
+    {
+      "type": 0,
+      "value": "Due tomorrowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.empty": [
+    {
+      "type": 0,
+      "value": "No task matches.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.empty.text": [
+    {
+      "type": 0,
+      "value": "Change the unit, status or person to see more.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.filter.allTeams": [
+    {
+      "type": 0,
+      "value": "All the units I overseeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.filter.none": [
+    {
+      "type": 0,
+      "value": "No units found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.filter.person": [
+    {
+      "type": 0,
+      "value": "PersonSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.filter.personChosen": [
+    {
+      "type": 0,
+      "value": "Chosen personSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.filter.search": [
+    {
+      "type": 0,
+      "value": "Search unitsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.filter.status": [
+    {
+      "type": 0,
+      "value": "StatusSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.filter.unit": [
+    {
+      "type": 0,
+      "value": "UnitSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.holderStep": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "step"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.line": [
+    {
+      "type": 6,
+      "value": "total",
       "options": {
         "one": {
           "value": [
@@ -34049,95 +34281,13 @@
       "value": " · "
     },
     {
-      "type": 6,
+      "type": 2,
       "value": "overdue",
-      "options": {
-        "=0": {
-          "value": [
-            {
-              "type": 0,
-              "value": "none overdue"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " overdue"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
+      "style": null
     },
     {
       "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.team.empty": [
-    {
-      "type": 0,
-      "value": "No task matches.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.team.filter.allTeams": [
-    {
-      "type": 0,
-      "value": "All the units I overseeSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.team.filter.none": [
-    {
-      "type": 0,
-      "value": "No units found.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.team.filter.person": [
-    {
-      "type": 0,
-      "value": "PersonSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.team.filter.search": [
-    {
-      "type": 0,
-      "value": "Search unitsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.team.filter.status": [
-    {
-      "type": 0,
-      "value": "StatusSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.team.filter.team": [
-    {
-      "type": 0,
-      "value": "TeamSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.team.holderStep": [
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 1,
-      "value": "step"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": " overdue · overdue first, then by due timeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.team.noDue": [
@@ -34150,6 +34300,12 @@
     {
       "type": 0,
       "value": "The team view is for unit heads and people given it. You do not oversee a unit.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.noun": [
+    {
+      "type": 0,
+      "value": "team tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.team.referenceUnit": [
@@ -34168,6 +34324,22 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.restricted": [
+    {
+      "type": 1,
+      "value": "unit"
+    },
+    {
+      "type": 0,
+      "value": " · you are not cleared to read it; you can still reassign the taskSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.restricted.noUnit": [
+    {
+      "type": 0,
+      "value": "You are not cleared to read it; you can still reassign the task.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.team.status.overdue": [

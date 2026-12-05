@@ -32,8 +32,11 @@ function tabSearch(tab: MemoTab) {
  * The tab is in the address (`?tab=notes`), so each is chosen with Enter or a click, not by arrowing onto it
  * (`activateOnFocus={false}`); only the chosen tab's part is mounted.
  *
+ * Each tab says how many things it holds (`counts`, from `MemoView.counts`, T17) when there are any: "Attachments 3".
+ *
  * On phones (§4.5) a memo in review keeps the tabs as pills; a returned or ended memo shows the Overview with a row for
- * each other part, and a row opens that part alone with "Back to the memo".
+ * each other part, with its one-line summary ("8 notes over 2 rounds"), and a row opens that part alone with "Back to
+ * the memo".
  */
 export function MemoTabs({
   model,
@@ -42,6 +45,8 @@ export function MemoTabs({
   panels,
   labels = {},
   names = {},
+  counts = {},
+  summaries = {},
 }: {
   model: PageModel
   tab: MemoTab
@@ -52,11 +57,28 @@ export function MemoTabs({
   labels?: Partial<Record<MemoTab, ReactNode>>
   /** A tab's plain name where the page calls it otherwise (the imported memo's "Original documents", T19). */
   names?: Partial<Record<MemoTab, string>>
+  /** T17: how many each tab holds; shown only above zero. */
+  counts?: Partial<Record<MemoTab, number>>
+  /** T17: the phone rows' one-line summaries ("3 files"). */
+  summaries?: Partial<Record<MemoTab, string>>
 }) {
   const intl = useIntl()
   const phone = usePhone()
   const name = (t: MemoTab) => names[t] ?? intl.formatMessage(LABELS[t])
-  const label = (t: MemoTab) => labels[t] ?? name(t)
+  const label = (t: MemoTab) => {
+    if (labels[t]) return labels[t]
+    const count = counts[t] ?? 0
+    return count > 0 ? (
+      <>
+        {name(t)}{' '}
+        <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-chip px-1.5 text-[11px] font-medium text-text-2 tabular-nums">
+          {intl.formatNumber(count)}
+        </span>
+      </>
+    ) : (
+      name(t)
+    )
+  }
 
   if (phone && model.phone === 'rows') {
     if (tab !== 'overview') {
@@ -93,9 +115,19 @@ export function MemoTabs({
                     to="."
                     search={tabSearch(t)}
                     replace
+                    // The part's name is the link's name; its summary describes it ("3 files").
+                    aria-label={summaries[t] && !labels[t] ? name(t) : undefined}
+                    aria-describedby={summaries[t] ? `memo-row-${t}` : undefined}
                     className="flex min-h-11 items-center gap-2 px-4 py-2.5 text-sm font-medium hover:bg-hover"
                   >
-                    <span className="flex-1">{label(t)}</span>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span>{labels[t] ?? name(t)}</span>
+                      {summaries[t] ? (
+                        <span id={`memo-row-${t}`} className="text-xs font-normal text-muted-foreground">
+                          {summaries[t]}
+                        </span>
+                      ) : null}
+                    </span>
                     <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground rtl:rotate-180" />
                   </Link>
                 </li>

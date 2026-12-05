@@ -1,26 +1,26 @@
 import { Link } from '@tanstack/react-router'
-import { X } from 'lucide-react'
-import { useState, type SyntheticEvent } from 'react'
+import { Link2, X } from 'lucide-react'
+import { useState } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import { linkMemo, unlinkMemo } from '@/api/generated/sdk.gen'
 import type { LinkRequest, MemoLinkView, MemoView } from '@/api/generated/types.gen'
 import { isProblem, type Problem } from '@/api/http'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { useAppForm, type Refusal } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { referenceOf } from './memo-fields'
-import { statusLabels } from './memo-messages'
-import { RadioField } from '@/components/ui/radio-field'
+import { mm, statusLabels } from './memo-messages'
 import { statusTone } from './memo-status'
+import { LINK_ORDER } from './page/tab-summaries'
+import { linkKinds, tm } from './parts-messages'
 
 type LinkKind = NonNullable<LinkRequest['kind']>
 
 const lm = defineMessages({
   links: { id: 'memo.links', defaultMessage: 'Linked memos' },
   linkedFrom: { id: 'memo.links.from', defaultMessage: 'Linked from' },
-  none: { id: 'memo.links.none', defaultMessage: 'None.' },
   number: { id: 'memo.links.number', defaultMessage: 'Memo number' },
   numberHint: { id: 'memo.links.number.hint', defaultMessage: 'The number of a memo you can open.' },
   kind: { id: 'memo.links.kind', defaultMessage: 'How it relates' },
@@ -28,9 +28,6 @@ const lm = defineMessages({
   numberRequired: { id: 'memo.links.number.required', defaultMessage: 'Enter a memo number.' },
   added: { id: 'memo.links.added', defaultMessage: 'Linked.' },
   removed: { id: 'memo.links.removed', defaultMessage: 'Link removed.' },
-  REFERS_TO: { id: 'memo.links.kind.refersTo', defaultMessage: 'Refers to' },
-  SUPERSEDES: { id: 'memo.links.kind.supersedes', defaultMessage: 'Supersedes' },
-  FOLLOWS_UP: { id: 'memo.links.kind.followsUp', defaultMessage: 'Follows up' },
 })
 
 /** How the linking memo reads from the other side. */
@@ -47,9 +44,10 @@ const removeLabel = defineMessages<{ remove: { reference: string } }>({
 const KINDS: LinkKind[] = ['REFERS_TO', 'SUPERSEDES', 'FOLLOWS_UP']
 
 /**
- * The memo's links (ADR-0044 §links, ux-review B3): memos it refers to, supersedes or follows up, added by number, and
- * the memos that link to it. Only memos the reader may open are listed; whoever added a link may remove it while the
- * memo is a draft or returned.
+ * The Linked memos tab (ADR-0044 §links; redesign E05 T17, design §12, the `MemoParts` board): the memos this one
+ * follows up, refers to or supersedes, each with its subject, number and status, removable by whoever added it while the
+ * memo is a draft or returned; then "Linked from", the memos that link to it. Only memos the reader may open are
+ * listed. "Link a memo" (`canLink`) opens a dialog: the number, and how it relates. With none, it says what will appear.
  */
 export function MemoLinks({
   memo,
@@ -63,41 +61,10 @@ export function MemoLinks({
   onDone: (message: string) => void
 }) {
   const intl = useIntl()
-  const [reference, setReference] = useState('')
-  const [kind, setKind] = useState<LinkKind>('REFERS_TO')
-  const [error, setError] = useState<string>()
   const [busy, setBusy] = useState(false)
-  const [key, setKey] = useState(() => newIdempotencyKey())
-
-  if (!memo.canLink && memo.links.length === 0 && memo.linkedFrom.length === 0) return null
-
-  const add = async (e: SyntheticEvent) => {
-    e.preventDefault()
-    if (!reference.trim()) {
-      setError(intl.formatMessage(lm.numberRequired))
-      return
-    }
-    setBusy(true)
-    try {
-      const next = await linkMemo({
-        path: { id: memo.id },
-        headers: { 'Idempotency-Key': key },
-        body: { targetReference: reference.trim(), kind },
-        throwOnError: true,
-      })
-      setReference('')
-      setError(undefined)
-      setKey(newIdempotencyKey())
-      onChanged(next.data)
-      onDone(intl.formatMessage(lm.added))
-    } catch (problem) {
-      const field = isProblem(problem) ? problem.errors?.find((p) => p.field === 'targetReference') : undefined
-      if (field) setError(field.message)
-      else onProblem(isProblem(problem) ? problem : undefined)
-    } finally {
-      setBusy(false)
-    }
-  }
+  const [linking, setLinking] = useState(false)
+  const links = [...memo.links].sort((a, b) => LINK_ORDER[a.kind] - LINK_ORDER[b.kind])
+  const empty = links.length === 0 && memo.linkedFrom.length === 0
 
   const remove = async (link: MemoLinkView) => {
     setBusy(true)
@@ -113,57 +80,125 @@ export function MemoLinks({
   }
 
   return (
-    <section aria-labelledby="memo-links" className="rounded-md border p-4">
-      <h2 id="memo-links" className="mb-3 text-base font-semibold">
-        {intl.formatMessage(lm.links)}
-      </h2>
-      <LinkList
-        links={memo.links}
-        kindLabel={(l) => intl.formatMessage(lm[l.kind])}
-        onRemove={(l) => void remove(l)}
-        busy={busy}
-      />
-      {memo.canLink ? (
-        <form noValidate onSubmit={(e) => void add(e)} className="mt-3 flex flex-wrap items-end gap-2">
-          {/* Three kinds that stay in view: radios (redesign E02 T3, design §5). */}
-          <RadioField<LinkKind>
-            label={intl.formatMessage(lm.kind)}
-            inline
-            className="w-full"
-            value={kind}
-            onValueChange={setKind}
-            options={KINDS.map((k) => ({ value: k, label: intl.formatMessage(lm[k]) }))}
-          />
-          <Field
-            label={intl.formatMessage(lm.number)}
-            hint={intl.formatMessage(lm.numberHint)}
-            error={error}
-            className="min-w-48 flex-1"
-          >
-            {(p) => (
-              <Input
-                {...p}
-                dir="ltr"
-                maxLength={100}
-                value={reference}
-                onChange={(e) => {
-                  setReference(e.target.value)
-                }}
-              />
-            )}
-          </Field>
-          <Button type="submit" variant="outline" disabled={busy}>
-            {intl.formatMessage(lm.add)}
-          </Button>
-        </form>
+    <section
+      aria-label={intl.formatMessage(lm.links)}
+      className="flex flex-col rounded-lg border bg-card text-card-foreground"
+    >
+      {empty ? (
+        <p className="px-4 py-4 text-[0.8125rem] text-muted-foreground">{intl.formatMessage(tm.linksEmpty)}</p>
+      ) : null}
+      {links.length > 0 ? (
+        <LinkList
+          links={links}
+          kindLabel={(l) => intl.formatMessage(linkKinds[l.kind])}
+          onRemove={(l) => void remove(l)}
+          busy={busy}
+        />
       ) : null}
       {memo.linkedFrom.length > 0 ? (
-        <>
-          <h3 className="mt-4 mb-2 text-sm font-semibold">{intl.formatMessage(lm.linkedFrom)}</h3>
+        <section aria-labelledby="memo-linked-from" className={links.length > 0 ? 'border-t' : undefined}>
+          <h3 id="memo-linked-from" className="px-4 pt-3 pb-1 text-xs font-semibold text-muted-foreground">
+            {intl.formatMessage(lm.linkedFrom)}
+          </h3>
           <LinkList links={memo.linkedFrom} kindLabel={(l) => intl.formatMessage(fromLabels[l.kind])} />
-        </>
+        </section>
+      ) : null}
+      {memo.canLink ? (
+        <div className="border-t px-4 py-2.5">
+          <Button
+            variant="outline"
+            onClick={() => {
+              setLinking(true)
+            }}
+          >
+            <Link2 aria-hidden="true" />
+            {intl.formatMessage(tm.linkMemo)}
+          </Button>
+        </div>
+      ) : null}
+      {linking ? (
+        <LinkDialog
+          memo={memo}
+          onClose={() => {
+            setLinking(false)
+          }}
+          onLinked={(next) => {
+            setLinking(false)
+            onChanged(next)
+            onDone(intl.formatMessage(lm.added))
+          }}
+        />
       ) : null}
     </section>
+  )
+}
+
+/** "Link a memo": the number of a memo the person can open, and how this one relates to it. */
+function LinkDialog({
+  memo,
+  onClose,
+  onLinked,
+}: {
+  memo: MemoView
+  onClose: () => void
+  onLinked: (next: MemoView) => void
+}) {
+  const intl = useIntl()
+  // One key per opening: a retry after a lost answer is the same link.
+  const [key] = useState(() => newIdempotencyKey())
+  const defaultValues: { reference: string; kind: LinkKind } = { reference: '', kind: 'REFERS_TO' }
+  const form = useAppForm({ defaultValues })
+  // A number the server refuses goes under the field; anything else into the dialog's "Not done" alert.
+  const refusal = (problem: unknown): Refusal => {
+    if (!isProblem(problem)) return intl.formatMessage(mm.failed)
+    const field = problem.errors?.find((e) => e.field === 'targetReference' || e.field === 'kind')
+    if (field) return { fields: { [field.field === 'kind' ? 'kind' : 'reference']: field.message } }
+    return problem.detail ?? intl.formatMessage(mm.failed)
+  }
+  return (
+    <FormDialog
+      form={form}
+      title={intl.formatMessage(tm.linkMemo)}
+      submitLabel={intl.formatMessage(lm.add)}
+      cancelLabel={intl.formatMessage(mm.cancel)}
+      problemMessage={refusal}
+      onSubmit={async ({ reference, kind }) => {
+        const next = await linkMemo({
+          path: { id: memo.id },
+          headers: { 'Idempotency-Key': key },
+          body: { targetReference: reference.trim(), kind },
+          throwOnError: true,
+        })
+        onLinked(next.data)
+      }}
+      onClose={onClose}
+    >
+      <form.AppField
+        name="reference"
+        validators={{
+          onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(lm.numberRequired)),
+        }}
+      >
+        {(field) => (
+          <field.TextField
+            label={intl.formatMessage(lm.number)}
+            hint={intl.formatMessage(lm.numberHint)}
+            required
+            dir="ltr"
+            maxLength={100}
+            autoComplete="off"
+          />
+        )}
+      </form.AppField>
+      <form.AppField name="kind">
+        {(field) => (
+          <field.RadioField
+            label={intl.formatMessage(lm.kind)}
+            options={KINDS.map((k) => ({ value: k, label: intl.formatMessage(linkKinds[k]) }))}
+          />
+        )}
+      </form.AppField>
+    </FormDialog>
   )
 }
 
@@ -179,21 +214,27 @@ function LinkList({
   busy?: boolean
 }) {
   const intl = useIntl()
-  if (links.length === 0) return <p className="text-sm text-muted-foreground">{intl.formatMessage(lm.none)}</p>
   return (
-    <ul className="flex flex-col gap-2 text-sm">
+    <ul>
       {links.map((link) => (
-        <li key={link.id} className="flex flex-wrap items-center gap-2">
-          <span className="text-muted-foreground">{kindLabel(link)}</span>
-          <Link to="/memos/$memoId" params={{ memoId: link.memoId }} className="font-medium underline">
-            {referenceOf(intl, link.reference)}
+        <li
+          key={link.id}
+          className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-hover px-4 py-2.5 text-sm last:border-b-0"
+        >
+          <span className="w-full shrink-0 text-xs text-muted-foreground sm:w-28">{kindLabel(link)}</span>
+          <Link
+            to="/memos/$memoId"
+            params={{ memoId: link.memoId }}
+            className="flex min-w-0 flex-1 flex-col rounded-sm hover:underline"
+          >
+            <span className="truncate font-medium">{link.subject}</span>
+            <span className="font-mono text-xs text-muted-foreground">{referenceOf(intl, link.reference)}</span>
           </Link>
-          <span className="min-w-0 flex-1 truncate">{link.subject}</span>
           <Badge tone={statusTone[link.status]}>{intl.formatMessage(statusLabels[link.status])}</Badge>
           {onRemove && link.removable ? (
             <Button
               variant="ghost"
-              size="icon"
+              size="icon-sm"
               disabled={busy}
               aria-label={intl.formatMessage(removeLabel.remove, { reference: referenceOf(intl, link.reference) })}
               onClick={() => {

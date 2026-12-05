@@ -66,8 +66,15 @@ test.describe('as the initiator', () => {
 
     await page.goto(memoUrl)
     await expect(status(page, 'Returned')).toBeVisible()
+    // The outcome bar and the lead card say who returned it, where, and what to change (redesign E05 T12).
+    await expect(page.locator('[data-outcome="warn"]')).toContainText(
+      /^Returned to you on .*by Demo Head of Credit.*, at step 1 of 2/,
+    )
+    await expect(page.getByRole('region', { name: 'What to change' })).toContainText('Please add the annex.')
     await upload(page, 'Upload a new version', 'Version 2 with the annex')
     await expect(page.getByText(/^Version 2 ·/)).toBeVisible()
+    await expect(page.getByText('Changed since return')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Compare with version 1' })).toBeVisible()
     await act(page, memoUrl, 'Resubmit')
     // The history by round is on the note sheet, its own tab (redesign E05 §4.3).
     await page.getByRole('tab', { name: 'Note sheet' }).click()
@@ -79,6 +86,10 @@ test.describe('as the initiator', () => {
 
     await page.goto(memoUrl)
     await expect(status(page, 'Approved')).toBeVisible()
+    const approved = page.locator('[data-outcome="ok"]')
+    await expect(approved).toContainText(/^Approved on .*Final decision by Demo Director/)
+    await expect(approved).toContainText(/2 of 2 approvers · 2 rounds · /)
+    await expect(page.getByRole('region', { name: 'Final decision' })).toBeVisible()
     await app.checkA11y()
   })
 })

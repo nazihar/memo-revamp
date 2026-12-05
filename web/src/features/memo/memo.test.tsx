@@ -108,7 +108,9 @@ describe('memo view', () => {
     expect(
       await screen.findByRole('heading', { name: 'Budget transfer to the treasury' }, { timeout: 5000 }),
     ).toBeInTheDocument()
-    expect(screen.getByText('Version 2 · budget.docx')).toBeInTheDocument()
+    const document = screen.getByRole('region', { name: 'Document' })
+    expect(within(document).getByText('budget.docx')).toBeInTheDocument()
+    expect(within(document).getByText(/^Version 2 · .* · uploaded /)).toBeInTheDocument()
     const actions = screen.getByRole('toolbar', { name: 'Actions' })
     expect(
       within(actions)
@@ -176,7 +178,7 @@ describe('document editor', () => {
       ...memoHandlers({ ...memo, allowedActions: ['APPROVE', 'VIEW_DOCUMENT'] }),
     )
     renderRoute('/memos/m1')
-    const open = await screen.findByRole('link', { name: 'Open in the browser' }, { timeout: 5000 })
+    const open = await screen.findByRole('link', { name: 'Open' }, { timeout: 5000 })
     expect(open).toHaveAttribute('href', '/memos/m1/document?mode=view')
     expect(screen.queryByRole('link', { name: 'Edit in the browser' })).not.toBeInTheDocument()
   })

@@ -1,7 +1,8 @@
 import { Upload } from 'lucide-react'
 import { useId, useState, type DragEvent } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
-import { csrfFetch, isProblem } from '@/api/http'
+import { reportNetworkFailure } from '@/api/connection'
+import { csrfFetch, csrfToken, CSRF_COOKIE, CSRF_HEADER, isProblem, readCookie } from '@/api/http'
 import { cn } from '@/lib/utils'
 import { newIdempotencyKey } from '@/lib/idempotency'
 
@@ -12,6 +13,57 @@ const messages = defineMessages({
   tooLarge: { id: 'upload.tooLarge', defaultMessage: 'This file is too large.' },
   failed: { id: 'upload.failed', defaultMessage: 'The upload did not work. Try again.' },
 })
+
+const progressMessages = defineMessages<{ progress: { percent: number } }>({
+  progress: { id: 'upload.progress', defaultMessage: 'Uploading · {percent, number}%' },
+})
+
+interface Answer {
+  ok: boolean
+  status: number
+  body: unknown
+}
+
+/** One POST through XMLHttpRequest, whose upload reports progress (fetch cannot), with the CSRF header. */
+function post(url: string, headers: Record<string, string>, file: File, onProgress: (percent: number) => void) {
+  return new Promise<Answer>((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', url)
+    xhr.withCredentials = true
+    for (const [name, value] of Object.entries(headers)) xhr.setRequestHeader(name, value)
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && e.total > 0) onProgress(Math.min(100, Math.round((e.loaded * 100) / e.total)))
+    }
+    xhr.onload = () => {
+      let body: unknown
+      try {
+        body = JSON.parse(xhr.responseText)
+      } catch {
+        body = undefined
+      }
+      resolve({ ok: xhr.status >= 200 && xhr.status < 300, status: xhr.status, body })
+    }
+    xhr.onerror = () => {
+      reportNetworkFailure()
+      reject(new Error('The upload did not reach the server.'))
+    }
+    xhr.send(file)
+  })
+}
+
+/** [post] with the CSRF token, sent once more with a new token when the first was replaced meanwhile (as `csrfFetch`). */
+async function postWithProgress(
+  url: string,
+  headers: Record<string, string>,
+  file: File,
+  onProgress: (percent: number) => void,
+): Promise<Answer> {
+  const sent = await csrfToken()
+  const answer = await post(url, { ...headers, [CSRF_HEADER]: sent }, file, onProgress)
+  const current = readCookie(CSRF_COOKIE)
+  if (answer.status !== 403 || !current || decodeURIComponent(current) === sent) return answer
+  return post(url, { ...headers, [CSRF_HEADER]: decodeURIComponent(current) }, file, onProgress)
+}
 
 export interface Uploaded {
   fileId: string
@@ -30,6 +82,7 @@ export function FileUpload({
   accept,
   maxBytes,
   version,
+  progress = false,
   onUploaded,
 }: {
   label: string
@@ -40,6 +93,8 @@ export function FileUpload({
   maxBytes: number
   /** Upload a new version of this file instead of a new file; [fileVersion] is its current ETag version. */
   version?: { fileId: string; fileVersion: number }
+  /** Show how much has been sent ("Uploading · 62%"): the file goes through XMLHttpRequest, whose upload reports it. */
+  progress?: boolean
   onUploaded: (uploaded: Uploaded) => void
 }) {
   const intl = useIntl()
@@ -47,6 +102,7 @@ export function FileUpload({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
   const [dragging, setDragging] = useState(false)
+  const [percent, setPercent] = useState<number>()
 
   const send = async (file: File) => {
     setError(undefined)
@@ -58,18 +114,21 @@ export function FileUpload({
     try {
       const query = new URLSearchParams({ purpose, ...(owner ? { owner } : {}) })
       const url = version ? `/api/v1/files/${version.fileId}/versions` : `/api/v1/files?${query.toString()}`
-      const response = await csrfFetch(url, {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: {
-          'Content-Type': 'application/octet-stream',
-          'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(file.name)}`,
-          'Idempotency-Key': newIdempotencyKey(),
-          ...(version ? { 'If-Match': `"${version.fileVersion}"` } : {}),
-        },
-        body: file,
-      })
-      const body: unknown = await response.json().catch(() => undefined)
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/octet-stream',
+        'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(file.name)}`,
+        'Idempotency-Key': newIdempotencyKey(),
+        ...(version ? { 'If-Match': `"${version.fileVersion}"` } : {}),
+      }
+      let response: Answer
+      if (progress) {
+        setPercent(0)
+        response = await postWithProgress(url, headers, file, setPercent)
+      } else {
+        const answer = await csrfFetch(url, { method: 'POST', credentials: 'same-origin', headers, body: file })
+        response = { ok: answer.ok, status: answer.status, body: await answer.json().catch(() => undefined) }
+      }
+      const body = response.body
       if (!response.ok) {
         const detail = isProblem(body) ? body.detail : undefined
         setError(detail ?? intl.formatMessage(response.status < 500 ? messages.rejected : messages.failed))
@@ -80,6 +139,7 @@ export function FileUpload({
       setError(intl.formatMessage(messages.failed))
     } finally {
       setBusy(false)
+      setPercent(undefined)
     }
   }
 
@@ -137,7 +197,11 @@ export function FileUpload({
         role="status"
         className={cn('text-sm', error ? 'text-destructive' : 'text-muted-foreground')}
       >
-        {busy ? intl.formatMessage(messages.uploading) : error}
+        {busy
+          ? percent !== undefined && percent < 100
+            ? intl.formatMessage(progressMessages.progress, { percent })
+            : intl.formatMessage(messages.uploading)
+          : error}
       </p>
     </div>
   )

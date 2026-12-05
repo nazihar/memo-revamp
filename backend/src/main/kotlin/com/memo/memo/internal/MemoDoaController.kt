@@ -46,6 +46,12 @@ data class DoaPreviewView(
     /** `NO_DOA` (no version in force) or `NO_RULE` (no rule for this memo). */
     val reason: String?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val groups: List<DoaPreviewGroupView>,
+    /**
+     * Whether submitting refuses a route that leaves a group short (`doa-missing`): the memo type checks the route
+     * against the DoA and the initiator names the route (redesign E05 T18, the draft's readiness checklist). Otherwise
+     * the preview only informs, and the workflow asks the DoA's groups itself.
+     */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val enforced: Boolean = false,
 )
 
 /** The initiator's read-only DoA preview (design E04 §4.7, §5): who must approve the memo, and whether the route does. */
@@ -57,6 +63,7 @@ class MemoDoaController(
     private val routes: MemoRoutes,
     private val authority: WorkflowAuthority,
     private val users: UserSummaries,
+    private val types: MemoTypes,
     private val transactions: TenantTransactions,
 ) {
     @PostMapping
@@ -75,6 +82,7 @@ class MemoDoaController(
                 users
                     .of(preview.groups.flatMap { group -> group.people + group.members.mapNotNull { it.holder } }.toSet())
                     .mapValues { it.value.displayName }
+            val type = types.forMemo(memo)
             DoaPreviewView(
                 preview.version,
                 preview.ruleName,
@@ -89,6 +97,9 @@ class MemoDoaController(
                         },
                     )
                 },
+                // As the submit checks it (`MemoReviews.problems`): only a type that checks the DoA and lets the
+                // initiator name the route.
+                enforced = type.doaCheck && type.routePolicy != RoutePolicy.FIXED,
             )
         }
 }

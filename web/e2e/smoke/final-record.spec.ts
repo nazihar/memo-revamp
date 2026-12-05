@@ -5,6 +5,7 @@ import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
 import { pickInDirectory } from '../picker'
+import { addApprover } from '../draft'
 
 /**
  * The final record (Phase 3 E04 test plan, T7; ADR-0053): once the memo is approved, a background job makes its PDF/A
@@ -38,17 +39,16 @@ test.describe('as the initiator', () => {
     await page.getByRole('button', { name: 'Create draft' }).click()
     await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
     const memoUrl = page.url()
-    await page.getByLabel('Upload the document').setInputFiles({
+    await page.getByLabel('Upload a Word file').setInputFiles({
       name: 'memo.docx',
       mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       buffer: docx('A memo with a final record'),
     })
     await expect(page.getByText(/^Version 1 ·/)).toBeVisible()
-    await pickInDirectory(page.getByLabel('Approver', { exact: true }), 'Head of Cr', /Demo Head of Credit/)
-    await page.getByRole('button', { name: 'Add approver' }).click()
+    await addApprover(page, 'Head of Cr', /Demo Head of Credit/)
     await page.getByRole('button', { name: 'Save approvers' }).click()
     await expect(page.getByText('Approvers saved.')).toBeVisible()
-    await page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: 'Submit' }).click()
+    await page.getByRole('button', { name: 'Submit for approval' }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Submit' }).click()
     await expect(page.getByText('Done.')).toBeVisible()
 

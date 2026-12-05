@@ -47511,6 +47511,58 @@
       "value": "You did not confirm it is you, so nothing was sent.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.doa.canApprove": [
+    {
+      "type": 0,
+      "value": "Who can give it todaySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.doa.enforced": [
+    {
+      "type": 0,
+      "value": "This type of memo cannot be submitted until your route covers every group.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.doa.member": [
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": " · now "
+    },
+    {
+      "type": 1,
+      "value": "holder"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.doa.member.vacant": [
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": " · vacantSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.doa.notOnRoute": [
+    {
+      "type": 0,
+      "value": "Not on your routeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.doa.onRoute": [
+    {
+      "type": 0,
+      "value": "On your routeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.document.compare": [
     {
       "type": 0,
@@ -47689,6 +47741,685 @@
     {
       "type": 0,
       "value": "VersionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.attachments": [
+    {
+      "type": 0,
+      "value": "AttachmentsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.attachments.action": [
+    {
+      "type": 0,
+      "value": "Add fileSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.attachments.none": [
+    {
+      "type": 0,
+      "value": "None yet. Supporting files go here, not in the document.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.attachments.show": [
+    {
+      "type": 0,
+      "value": "Show attachmentsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.attachments.some": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " file"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " files"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.coauthors": [
+    {
+      "type": 0,
+      "value": "Co-authorsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.coauthors.action": [
+    {
+      "type": 0,
+      "value": "Add a co-authorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.coauthors.none": [
+    {
+      "type": 0,
+      "value": "Nobody. Co-authors can edit the draft with you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.coauthors.some": [
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": ": can edit this draft with youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.copies": [
+    {
+      "type": 0,
+      "value": "CopiesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.copies.none": [
+    {
+      "type": 0,
+      "value": "Nobody is copied. Copies can read the memo and its notes, sent at submit or after approval.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.details.add": [
+    {
+      "type": 0,
+      "value": "AddSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.details.add.label": [
+    {
+      "type": 0,
+      "value": "Add "
+    },
+    {
+      "type": 1,
+      "value": "field"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.details.edit": [
+    {
+      "type": 0,
+      "value": "EditSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.details.edit.label": [
+    {
+      "type": 0,
+      "value": "Edit the detailsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.details.needed": [
+    {
+      "type": 0,
+      "value": "Needed before you submitSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.details.notGiven": [
+    {
+      "type": 0,
+      "value": "Not given (optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.details.title": [
+    {
+      "type": 1,
+      "value": "type"
+    },
+    {
+      "type": 0,
+      "value": " detailsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.document.download": [
+    {
+      "type": 0,
+      "value": "Download the documentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.document.format": [
+    {
+      "type": 0,
+      "value": "Word (.docx), up to 25 MBSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.document.line": [
+    {
+      "type": 0,
+      "value": "Version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " · uploaded "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.document.phone": [
+    {
+      "type": 0,
+      "value": "Editing the document needs a computer; on a phone you can read it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.document.template.hint": [
+    {
+      "type": 0,
+      "value": "Fills the "
+    },
+    {
+      "type": 1,
+      "value": "type"
+    },
+    {
+      "type": 0,
+      "value": " template with this memo’s details. You can still upload your own file.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.document.upload": [
+    {
+      "type": 0,
+      "value": "Upload a Word fileSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.document.upload.hint": [
+    {
+      "type": 0,
+      "value": "Drop it here or choose a file. Checked for viruses before it is stored.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.interests": [
+    {
+      "type": 0,
+      "value": "Declared interestsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.interests.action": [
+    {
+      "type": 0,
+      "value": "Add a declared interestSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.interests.none": [
+    {
+      "type": 0,
+      "value": "Nobody. List anyone with an interest; they cannot approve it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.links": [
+    {
+      "type": 0,
+      "value": "Linked memosSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.links.action": [
+    {
+      "type": 0,
+      "value": "Add linkSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.links.followsUp": [
+    {
+      "type": 0,
+      "value": "Follows upSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.links.none": [
+    {
+      "type": 0,
+      "value": "None. Link the memos this one refers to, follows up or supersedes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.links.refersTo": [
+    {
+      "type": 0,
+      "value": "Refers toSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.links.show": [
+    {
+      "type": 0,
+      "value": "Show linksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.links.some": [
+    {
+      "type": 1,
+      "value": "kind"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "subject"
+    },
+    {
+      "type": 6,
+      "value": "more",
+      "options": {
+        "=0": {
+          "value": []
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": " and "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " more"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.links.supersedes": [
+    {
+      "type": 0,
+      "value": "SupersedesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.names": [
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 6,
+      "value": "more",
+      "options": {
+        "=0": {
+          "value": []
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": " and "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " more"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.optional": [
+    {
+      "type": 0,
+      "value": "OptionalSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.ready.approvers": [
+    {
+      "type": 0,
+      "value": "ApproversSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.ready.approvers.done": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " approver"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " approvers"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 5,
+      "value": "doa",
+      "options": {
+        "met": {
+          "value": [
+            {
+              "type": 0,
+              "value": ", delegation of authority met"
+            }
+          ]
+        },
+        "other": {
+          "value": []
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.ready.approvers.empty": [
+    {
+      "type": 0,
+      "value": "Add at least one approverSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.ready.approvers.fixed": [
+    {
+      "type": 0,
+      "value": "Named by the workflowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.ready.approvers.position": [
+    {
+      "type": 1,
+      "value": "position"
+    },
+    {
+      "type": 0,
+      "value": " is required for this amountSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.ready.approvers.short": [
+    {
+      "type": 0,
+      "value": "The delegation of authority needs more approversSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.ready.approvers.unsaved": [
+    {
+      "type": 0,
+      "value": "Save your changes to the approversSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.ready.basics": [
+    {
+      "type": 0,
+      "value": "Subject, type and classificationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.ready.basics.text": [
+    {
+      "type": 1,
+      "value": "type"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "classification"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.ready.details": [
+    {
+      "type": 0,
+      "value": "DetailsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.ready.details.done": [
+    {
+      "type": 0,
+      "value": "All required fields filledSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.ready.details.todo": [
+    {
+      "type": 1,
+      "value": "fields"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "is"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "are"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " still emptySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.ready.document": [
+    {
+      "type": 0,
+      "value": "DocumentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.ready.document.done": [
+    {
+      "type": 0,
+      "value": "Word document, version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.ready.document.todo": [
+    {
+      "type": 0,
+      "value": "Start from the template or upload a Word fileSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.ready.done": [
+    {
+      "type": 0,
+      "value": "(done)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.ready.privacy": [
+    {
+      "type": 0,
+      "value": "Only you and your co-authors can see this draft.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.ready.title": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ready to submit"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " thing before you submit"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " things before you submit"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.ready.todo": [
+    {
+      "type": 0,
+      "value": "(to do)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.row.add": [
+    {
+      "type": 0,
+      "value": "AddSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.shared": [
+    {
+      "type": 0,
+      "value": "Shared withSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.shared.none": [
+    {
+      "type": 0,
+      "value": "Nobody. Share it with someone who needs to read it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.submit": [
+    {
+      "type": 0,
+      "value": "Submit for approvalSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.submit.first": [
+    {
+      "type": 0,
+      "value": "Goes to "
+    },
+    {
+      "type": 1,
+      "value": "holder"
+    },
+    {
+      "type": 0,
+      "value": " first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.submit.notReady": [
+    {
+      "type": 0,
+      "value": "Finish the list above to submit.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.submit.ready": [
+    {
+      "type": 0,
+      "value": "Ready to submit.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.edit.classification.fixed": [
@@ -48402,6 +49133,236 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.add.confirm": [
+    {
+      "type": 0,
+      "value": "AddSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.add.group": [
+    {
+      "type": 0,
+      "value": "A groupSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.add.group.hint": [
+    {
+      "type": 0,
+      "value": "All of them, or any one of them, approvesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.add.group.title": [
+    {
+      "type": 0,
+      "value": "Add a groupSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.add.person": [
+    {
+      "type": 0,
+      "value": "A personSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.add.person.hint": [
+    {
+      "type": 0,
+      "value": "This person approves, wherever they moveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.add.person.title": [
+    {
+      "type": 0,
+      "value": "Add a personSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.add.position": [
+    {
+      "type": 0,
+      "value": "A positionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.add.position.hint": [
+    {
+      "type": 0,
+      "value": "Whoever holds the position when the memo reaches itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.add.position.title": [
+    {
+      "type": 0,
+      "value": "Add a positionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.addPosition": [
+    {
+      "type": 0,
+      "value": "Add "
+    },
+    {
+      "type": 1,
+      "value": "position"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.doaMissing": [
+    {
+      "type": 0,
+      "value": "The delegation of authority for "
+    },
+    {
+      "type": 1,
+      "value": "rule"
+    },
+    {
+      "type": 0,
+      "value": " ends with the "
+    },
+    {
+      "type": 1,
+      "value": "position"
+    },
+    {
+      "type": 0,
+      "value": ". Without them, submitting is refused.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.fixed": [
+    {
+      "type": 0,
+      "value": "The workflow of this type names the approvers. They are shown as planned.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.group.all": [
+    {
+      "type": 0,
+      "value": "All of them approveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.group.any": [
+    {
+      "type": 0,
+      "value": "Any one of them approvesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.group.members": [
+    {
+      "type": 0,
+      "value": "MembersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.group.needs": [
+    {
+      "type": 0,
+      "value": "Add at least two members.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.kind.group": [
+    {
+      "type": 0,
+      "value": "GroupSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.kind.person": [
+    {
+      "type": 0,
+      "value": "PersonSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.kind.position": [
+    {
+      "type": 0,
+      "value": "PositionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.lead": [
+    {
+      "type": 0,
+      "value": "In order. Each gets the memo after the one before has approved it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.moveDown": [
+    {
+      "type": 0,
+      "value": "Move "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " downSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.moveUp": [
+    {
+      "type": 0,
+      "value": "Move "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " upSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.person": [
+    {
+      "type": 0,
+      "value": "PersonSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.position.now": [
+    {
+      "type": 0,
+      "value": "Now "
+    },
+    {
+      "type": 1,
+      "value": "holder"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.remove": [
+    {
+      "type": 0,
+      "value": "Remove "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.undo": [
+    {
+      "type": 0,
+      "value": "UndoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.unsaved": [
+    {
+      "type": 0,
+      "value": "Unsaved changesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.vacant": [
+    {
+      "type": 0,
+      "value": "VacantSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.share.hint": [

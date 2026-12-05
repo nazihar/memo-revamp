@@ -1,6 +1,6 @@
 import { useSelector } from '@tanstack/react-form'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 import {
   getMemoQueryKey,
@@ -27,10 +27,13 @@ import { pm } from './page/page-messages'
  */
 export function EditMemoDialog({
   memo,
+  focus,
   onClose,
   onSaved,
 }: {
   memo: MemoView
+  /** A detail's key: the focus goes to its field once the type's fields are shown (the draft's "Add", T18). */
+  focus?: string
   onClose: () => void
   onSaved: (memo: MemoView) => void
 }) {
@@ -47,6 +50,23 @@ export function EditMemoDialog({
     enabled: draft && type?.hasFields === true,
   })
   const fields = draft && type?.hasFields ? (details.data?.fields ?? []) : []
+  const focused = useRef(false)
+  useEffect(() => {
+    if (!focus || focused.current || fields.length === 0) return
+    // After the dialog's own first focus, on the field the person asked for.
+    const timer = setTimeout(() => {
+      const target = Array.from(document.querySelectorAll<HTMLElement>('[data-field]'))
+        .find((el) => el.dataset.field === focus)
+        ?.querySelector<HTMLElement>('input:not([type="hidden"]), textarea, button, [tabindex="0"]')
+      if (target) {
+        target.focus()
+        focused.current = true
+      }
+    }, 0)
+    return () => {
+      clearTimeout(timer)
+    }
+  }, [focus, fields.length])
 
   const problemMessage = (error: unknown): Refusal => {
     if (isProblem(error) && (error.type === PROBLEM.conflict || error.status === 409 || error.status === 412)) {

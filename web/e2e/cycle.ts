@@ -2,12 +2,11 @@ import type { Browser, Locator, Page } from '@playwright/test'
 import { dhaka } from './actions'
 import { confirmIfAsked, demoSecret } from './auth'
 import { chooseOption } from './choose'
-import { docx } from './docx'
+import { actionButton, addApprover, saveApprovers, uploadWordFile } from './draft'
 import { expect } from './fixtures'
 import { checkPageA11y } from './meetings'
 import { chooseMemoType } from './memo-type'
 import { pageAs } from './roles'
-import { pickInDirectory } from './picker'
 
 /**
  * The legs of the Phase 4 exit journey (`committee-cycle.spec`, E08 T8) as screens, each what an earlier epic's journey
@@ -25,28 +24,21 @@ export function memoStatus(page: Page, text: string): Locator {
 /** Opens [button]'s dialog on the memo at [memoUrl] and confirms it (with a step-up if asked), as `memo.spec` does. */
 export async function memoAction(page: Page, memoUrl: string, button: string): Promise<void> {
   await page.goto(memoUrl)
-  await page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: button }).click()
+  await actionButton(page, button).click()
   await page.getByRole('dialog').getByRole('button', { name: button }).click()
   await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), page.getByText('Done.'))
   await expect(page.getByText('Done.')).toBeVisible()
 }
 
-/** Uploads a Word document as the memo's document. */
+/** Uploads a Word document as the draft's document (the Document section's "Upload a Word file", redesign E05 T18). */
 export async function uploadDocument(page: Page, text: string): Promise<void> {
-  await page.getByLabel('Upload the document').setInputFiles({
-    name: 'memo.docx',
-    mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    buffer: docx(text),
-  })
-  await expect(page.getByText(/^Version 1 ·/)).toBeVisible()
+  await uploadWordFile(page, text)
 }
 
 /** Names [approver] (typed [search], picked by [name]) as the memo's only approver and saves the route. */
 export async function routeTo(page: Page, search: string, name: RegExp): Promise<void> {
-  await pickInDirectory(page.getByLabel('Approver', { exact: true }), search, name)
-  await page.getByRole('button', { name: 'Add approver' }).click()
-  await page.getByRole('button', { name: 'Save approvers' }).click()
-  await expect(page.getByText('Approvers saved.')).toBeVisible()
+  await addApprover(page, search, name)
+  await saveApprovers(page)
 }
 
 /** The memo's committee panel. */

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { PageSkeleton, pageStateFor } from '@/components/page/States'
 import { DecisionDialog } from './decide/DecisionDialog'
+import { DraftPage } from './draft/DraftPage'
 import type { DecisionKind } from './decide/decision-kinds'
 import { EditMemoDialog } from './EditMemoDialog'
 import { ImportedPage } from './imported/ImportedPage'
@@ -43,8 +44,7 @@ export function MemoPage({ memoId, search = {} }: { memoId: string; search?: Mem
   if (model.kind === 'imported' && view.legacy) {
     page = <ImportedPage view={view} legacy={view.legacy} model={model} search={search} api={api} />
   } else if (model.kind === 'draft') {
-    // T18: the draft page (`draft/DraftPage`).
-    page = <MemoReadPage view={view} model={model} search={search} api={api} />
+    page = <DraftPage view={view} search={search} api={api} />
   } else {
     page = <MemoReadPage view={view} model={model} search={search} api={api} />
   }

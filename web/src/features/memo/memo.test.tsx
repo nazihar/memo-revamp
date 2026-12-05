@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import type { DoaPreviewView, HistoryRound, MemoView, WatchStatus } from '@/api/generated/types.gen'
+import type { HistoryRound, MemoView, WatchStatus } from '@/api/generated/types.gen'
 import { accessHandler, API_ORIGIN, server, sessionHandler, signedInSession, watchStatusHandler } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
 
@@ -241,108 +241,5 @@ describe('E04 work', () => {
     await user.click(screen.getByRole('button', { name: /^More options for .?M-2026-00042.?$/ }))
     expect(await screen.findByRole('menuitem', { name: 'Release Let others take it' })).toBeInTheDocument()
     expect(keys).toHaveLength(1)
-  })
-
-  it('shows positions and groups on the route, interests, and who the DoA asks for', async () => {
-    const user = userEvent.setup()
-    const draft: MemoView = {
-      ...memo,
-      status: 'DRAFT',
-      myTask: undefined,
-      holders: [],
-      route: [
-        { ordinal: 1, position: { id: 'p1', title: 'GM Credit', holder: { id: 'u2', name: 'Bob Approver' } } },
-        {
-          ordinal: 2,
-          group: {
-            mode: 'ANY',
-            members: [
-              { ordinal: 1, approver: { id: 'u3', name: 'Carol Approver' } },
-              { ordinal: 2, position: { id: 'p2', title: 'DMD' } },
-            ],
-          },
-        },
-      ],
-      interests: [{ id: 'u5', name: 'Erin Beneficiary' }],
-      allowedActions: ['SUBMIT'],
-    }
-    server.use(
-      sessionHandler(signedInSession()),
-      accessHandler([]),
-      ...memoHandlers(draft),
-      http.post(`${API_ORIGIN}/api/v1/memos/m1/doa-preview`, () =>
-        HttpResponse.json<DoaPreviewView>({
-          version: 3,
-          ruleName: 'Credit up to 5M',
-          groups: [
-            {
-              needed: 2,
-              covered: 1,
-              members: [],
-              people: [
-                { id: 'u6', name: 'Dave DMD' },
-                { id: 'u7', name: 'Amy AMD' },
-              ],
-            },
-          ],
-        }),
-      ),
-    )
-    const { container } = renderRoute('/memos/m1')
-
-    expect(await screen.findByText('GM Credit (now Bob Approver)', {}, { timeout: 5000 })).toBeInTheDocument()
-    expect(screen.getByText('Any of: Carol Approver, DMD (vacant)')).toBeInTheDocument()
-    expect(screen.getByText('Erin Beneficiary')).toBeInTheDocument()
-    await expectNoA11yViolations(container)
-
-    await user.click(screen.getByRole('button', { name: 'Who approves this?' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Delegation of authority' })
-    expect(await within(dialog).findByText('Group 1: 2 approvals needed; your route has 1.')).toBeInTheDocument()
-    expect(within(dialog).getByText('Dave DMD, Amy AMD')).toBeInTheDocument()
-  })
-
-  it('saves a route of a position and a group as entries', async () => {
-    const user = userEvent.setup()
-    const bodies: unknown[] = []
-    const draft: MemoView = {
-      ...memo,
-      status: 'DRAFT',
-      myTask: undefined,
-      route: [
-        { ordinal: 1, position: { id: 'p1', title: 'GM Credit' } },
-        {
-          ordinal: 2,
-          group: {
-            mode: 'ALL',
-            members: [
-              { ordinal: 1, approver: { id: 'u3', name: 'Carol Approver' } },
-              { ordinal: 2, position: { id: 'p2', title: 'DMD' } },
-            ],
-          },
-        },
-      ],
-      allowedActions: ['EDIT_ROUTE'],
-    }
-    server.use(
-      sessionHandler(signedInSession()),
-      accessHandler([]),
-      ...memoHandlers(draft),
-      http.put(`${API_ORIGIN}/api/v1/memos/m1/route`, async ({ request }) => {
-        bodies.push(await request.json())
-        return HttpResponse.json<MemoView>(draft)
-      }),
-    )
-    const { container } = renderRoute('/memos/m1')
-
-    await user.click(await screen.findByRole('button', { name: 'Save approvers' }, { timeout: 5000 }))
-    await screen.findByText('Approvers saved.')
-    expect(bodies).toEqual([
-      {
-        entries: [{ positionId: 'p1' }, { group: { mode: 'ALL', members: [{ userId: 'u3' }, { positionId: 'p2' }] } }],
-      },
-    ])
-    await user.click(within(screen.getByRole('radiogroup', { name: 'Add' })).getByRole('radio', { name: 'A group' }))
-    expect(screen.getByRole('button', { name: 'Add group' })).toBeDisabled()
-    await expectNoA11yViolations(container)
   })
 })

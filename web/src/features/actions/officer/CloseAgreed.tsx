@@ -84,18 +84,21 @@ export function CloseAgreed({ report }: { report: ActionReportResponse }) {
   }
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3 rounded-md border p-4 print:hidden">
-      <h2 id={headingId} className="text-lg font-semibold">
+    <section
+      aria-labelledby={headingId}
+      className="flex flex-col gap-2.5 rounded-lg border bg-card px-4.5 py-4 text-card-foreground print:hidden"
+    >
+      <h2 id={headingId} className="text-base font-semibold">
         {intl.formatMessage(ao.closeAgreedTitle)}
       </h2>
       <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-3">
         <fieldset className="flex flex-col gap-1" aria-describedby={`${headingId}-hint`}>
           <legend className="sr-only">{intl.formatMessage(ao.closeAgreedTitle)}</legend>
-          <p id={`${headingId}-hint`} className="text-sm text-muted-foreground">
+          <p id={`${headingId}-hint`} className="text-[0.8125rem] text-muted-foreground">
             {intl.formatMessage(ao.closeAgreedHint)}
           </p>
           {rows.map((r, i) => (
-            <label key={r.actionId} className="flex cursor-pointer items-center gap-3 py-1">
+            <label key={r.actionId} className="flex cursor-pointer items-center gap-2.5 py-1 text-sm">
               <Checkbox
                 ref={i === 0 ? firstBox : undefined}
                 checked={chosen.includes(r.actionId)}
@@ -105,7 +108,7 @@ export function CloseAgreed({ report }: { report: ActionReportResponse }) {
                 }}
               />
               <span>
-                <span className="me-2 font-medium tabular-nums">{r.reference}</span>
+                <span className="me-1.5 font-semibold tabular-nums">{r.reference}</span>
                 {r.title}
               </span>
             </label>
@@ -123,7 +126,6 @@ export function CloseAgreed({ report }: { report: ActionReportResponse }) {
               rows={2}
               maxLength={2000}
               value={remark}
-              className="text-base"
               onChange={(e) => {
                 setRemark(e.target.value)
               }}
@@ -140,7 +142,7 @@ export function CloseAgreed({ report }: { report: ActionReportResponse }) {
         ref={saidRef}
         tabIndex={-1}
         role="status"
-        className="whitespace-pre-line text-base font-medium focus-visible:outline-2 focus-visible:outline-ring empty:hidden"
+        className="text-sm whitespace-pre-line focus-visible:outline-2 focus-visible:outline-ring empty:hidden"
       >
         {said.text}
       </p>

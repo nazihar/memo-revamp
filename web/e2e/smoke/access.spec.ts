@@ -27,7 +27,7 @@ test.describe('as a tenant admin', () => {
       .getByRole('row', { name: /Auditor/ })
       .getByRole('button', { name: 'Revoke' })
       .click()
-    await page.getByRole('alertdialog', { name: 'Revoke this role?' }).getByRole('button', { name: 'Revoke' }).click()
+    await page.getByRole('dialog', { name: 'Revoke this role?' }).getByRole('button', { name: 'Revoke' }).click()
     await confirmIfAsked(page, secret, async () => (await grants.getByRole('row', { name: /Auditor/ }).count()) === 0)
     await expect(grants.getByRole('row', { name: /Auditor/ })).toHaveCount(0)
   })

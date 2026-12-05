@@ -13,6 +13,32 @@
       "value": "‬"
     }
   ],
+  "access.andMore": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "first"
+    },
+    {
+      "type": 0,
+      "value": " ɐup "
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": " ɯoɹǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "access.builtIn": [
     {
       "type": 0,
@@ -41,6 +67,32 @@
       "value": "‬"
     }
   ],
+  "access.chosenOf": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": " oɟ "
+    },
+    {
+      "type": 1,
+      "value": "total"
+    },
+    {
+      "type": 0,
+      "value": " ɔɥosǝu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "access.clearance": [
     {
       "type": 0,
@@ -63,6 +115,20 @@
     {
       "type": 0,
       "value": "⊥ɥǝ ɯosʇ sǝusıʇıʌǝ ɔʅɐssıɟıɔɐʇıou ʇɥıs dǝɹsou ɯɐʎ odǝu."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.close": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅosǝ"
     },
     {
       "type": 0,
@@ -119,6 +185,34 @@
     {
       "type": 0,
       "value": "⅁ɹɐuʇs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.col.level": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅂ǝʌǝʅ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.col.move": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Woʌǝ"
     },
     {
       "type": 0,
@@ -223,6 +317,20 @@
       "value": "‬"
     }
   ],
+  "access.copyRole": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄodʎ ʇo ɐ uǝʍ ɹoʅǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "access.deleteRole": [
     {
       "type": 0,
@@ -279,6 +387,20 @@
       "value": "‬"
     }
   ],
+  "access.edit": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝpıʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "access.editRole": [
     {
       "type": 0,
@@ -287,6 +409,34 @@
     {
       "type": 0,
       "value": "Ǝpıʇ ɹoʅǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.everyone": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝʌǝɹʎouǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.everythingButOnPurpose": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝʌǝɹʎʇɥıuƃ, ǝxɔǝdʇ ʇɥǝ dǝɹɯıssıous ƃıʌǝu ou dnɹdosǝ (ɹǝɐpıuƃ ɐ nuıʇ’s ɯǝɯos, pɐsɥqoɐɹps, ıɯdoɹʇs ɐup sıɯıʅɐɹ)"
     },
     {
       "type": 0,
@@ -307,6 +457,28 @@
       "value": "‬"
     }
   ],
+  "access.givenOn": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "where"
+    },
+    {
+      "type": 0,
+      "value": " · ⅁ıʌǝu ou "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "access.grant": [
     {
       "type": 0,
@@ -315,6 +487,20 @@
     {
       "type": 0,
       "value": "⅁ıʌǝ ɐ ɹoʅǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.grant.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɥɐʇ ʇɥǝʎ ɯɐʎ po ɐup ʍɥǝɹǝ."
     },
     {
       "type": 0,
@@ -335,6 +521,180 @@
       "value": "‬"
     }
   ],
+  "access.grantsHeld": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Noqopʎ ɥoʅps ıʇ"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Hǝʅp: "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƃɹɐuʇ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Hǝʅp: "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƃɹɐuʇs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.group.memos": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wǝɯos"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.group.organisation": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Oɹƃɐuısɐʇıou"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.group.people": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁǝodʅǝ ɐup ɐɔɔǝss"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.group.records": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɔoɹps ɐup sǝʇʇıuƃs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.group.workflows": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Moɹʞɟʅoʍs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.holdersNote": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ↄɥɐuƃǝs ɐddʅʎ ɐʇ ouɔǝ ʇo ǝʌǝɹʎouǝ ʍɥo ɥoʅps ʇɥıs ɹoʅǝ ("
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƃɹɐuʇ)."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ↄɥɐuƃǝs ɐddʅʎ ɐʇ ouɔǝ ʇo ǝʌǝɹʎouǝ ʍɥo ɥoʅps ʇɥıs ɹoʅǝ ("
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƃɹɐuʇs)."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "access.keep": [
     {
       "type": 0,
@@ -343,6 +703,190 @@
     {
       "type": 0,
       "value": "Ӽǝǝd"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.kind.builtIn": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑnıʅʇ-ıu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.kind.custom": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wɐpǝ qʎ ʎonɹ oɹƃɐuısɐʇıou"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.level.addLead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iʇ ƃoǝs ıu ɐs ʇɥǝ ɯosʇ sǝusıʇıʌǝ ʅǝʌǝʅ. Woʌǝ ıʇ poʍu ʇɥǝ ʅısʇ ɐɟʇǝɹʍɐɹps ıɟ ıʇ qǝʅouƃs ʅoʍǝɹ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.level.descriptionHint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sɥoʍu ʇo dǝodʅǝ ɔɥoosıuƃ ɐ ɔʅɐssıɟıɔɐʇıou ɟoɹ ɐ ɯǝɯo."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.level.least": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅂ǝɐsʇ sǝusıʇıʌǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.level.lessFor": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wɐʞǝ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ʅǝss sǝusıʇıʌǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.level.makeLess": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wɐʞǝ ʅǝss sǝusıʇıʌǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.level.makeMore": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wɐʞǝ ɯoɹǝ sǝusıʇıʌǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.level.moreFor": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wɐʞǝ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ɯoɹǝ sǝusıʇıʌǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.level.most": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wosʇ sǝusıʇıʌǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.level.renameLead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁǝodʅǝ ʞǝǝd ʇɥǝıɹ ɔʅǝɐɹɐuɔǝ; ouʅʎ ʇɥǝ uɐɯǝ ɐup pǝsɔɹıdʇıou ɔɥɐuƃǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.level.reorderChanged": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Soɯǝouǝ ɔɥɐuƃǝp ʇɥǝ ʅǝʌǝʅs ɯǝɐuʍɥıʅǝ. ⊥ɥǝ ʅısʇ ʍɐs ɹǝʅoɐpǝp: ɯoʌǝ ʇɥǝ ʅǝʌǝʅ ɐƃɐıu."
     },
     {
       "type": 0,
@@ -377,6 +921,20 @@
       "value": "‬"
     }
   ],
+  "access.levels.note": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Woʌıuƃ ɐ ʅǝʌǝʅ ɔɥɐuƃǝs ɐʇ ouɔǝ ʍɥɐʇ dǝodʅǝ ɔʅǝɐɹǝp ʇo ıʇ ɔɐu odǝu. Ↄɥɐuƃǝs ɥǝɹǝ ɐsʞ ʎon ʇo ɔouɟıɹɯ ıʇ ıs ʎon."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "access.levelsLead": [
     {
       "type": 0,
@@ -399,78 +957,6 @@
     {
       "type": 0,
       "value": "Ↄʅɐssıɟıɔɐʇıou"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "access.moveDown": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⅂ǝss sǝusıʇıʌǝ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "access.moveDownFor": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Wɐʞǝ "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": " ʅǝss sǝusıʇıʌǝ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "access.moveUp": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Woɹǝ sǝusıʇıʌǝ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "access.moveUpFor": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Wɐʞǝ "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": " ɯoɹǝ sǝusıʇıʌǝ"
     },
     {
       "type": 0,
@@ -569,6 +1055,62 @@
     {
       "type": 0,
       "value": "Sǝǝ ʇɥǝ oɹƃ pıɹǝɔʇoɹʎ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.permission.forumRead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝǝ ǝʌǝɹʎ ɔoɯɯıʇʇǝǝ ɐup ıʇs ɯǝɯqǝɹs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.permission.forumTypesApprove": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌıǝʍ ɐup dnqʅısɥ ɔoɯɯıʇʇǝǝ ʇʎdǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.permission.forumTypesManage": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɹıʇǝ ɔoɯɯıʇʇǝǝ ʇʎdǝs ɐup snqɯıʇ ʇɥǝɯ ɟoɹ ɹǝʌıǝʍ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.permission.forumsManage": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wɐuɐƃǝ ɔoɯɯıʇʇǝǝs ɐup ʇɥǝıɹ ɯǝɯqǝɹs"
     },
     {
       "type": 0,
@@ -785,6 +1327,20 @@
       "value": "‬"
     }
   ],
+  "access.permission.tenantSettings": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wɐuɐƃǝ oɹƃɐuısɐʇıou sǝʇʇıuƃs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "access.permission.users": [
     {
       "type": 0,
@@ -911,6 +1467,46 @@
       "value": "‬"
     }
   ],
+  "access.permissionCount": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " dǝɹɯıssıou"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " dǝɹɯıssıous"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "access.permissions": [
     {
       "type": 0,
@@ -919,6 +1515,20 @@
     {
       "type": 0,
       "value": "Ԁǝɹɯıssıous"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.permissions.choose": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɥoosǝ ɐʇ ʅǝɐsʇ ouǝ dǝɹɯıssıou."
     },
     {
       "type": 0,
@@ -1037,6 +1647,20 @@
       "value": "‬"
     }
   ],
+  "access.refused.gone": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ ɹoʅǝ ʍɐs ɐʅɹǝɐpʎ ɹǝʌoʞǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "access.refused.implicit": [
     {
       "type": 0,
@@ -1093,6 +1717,20 @@
       "value": "‬"
     }
   ],
+  "access.refused.levelInUse": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iʇ ıs sʇıʅʅ ıu nsǝ. Soɯǝ dǝodʅǝ ɐɹǝ ɔʅǝɐɹǝp ʇo ʇɥıs ʅǝʌǝʅ: ɔɥɐuƃǝ ʇɥǝıɹ ɔʅǝɐɹɐuɔǝ ɟıɹsʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "access.refused.notScopable": [
     {
       "type": 0,
@@ -1101,6 +1739,62 @@
     {
       "type": 0,
       "value": "⊥ɥıs ɹoʅǝ ɔɐuuoʇ qǝ ʅıɯıʇǝp ʇo ɐ nuıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.refused.removeRoleInUse": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iʇ ıs sʇıʅʅ ıu nsǝ. ᴚǝʌoʞǝ ıʇ ɟɹoɯ ǝʌǝɹʎouǝ ʍɥo ɥoʅps ıʇ ɟıɹsʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.refused.roleInUse": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iʇ ıs sʇıʅʅ ıu nsǝ. Ԁǝodʅǝ ʍɥo ɥoʅp ʇɥıs ɹoʅǝ ɟoɹ ɐ nuıʇ uǝǝp ɐ dǝɹɯıssıou ʇɥɐʇ ɔɐu qǝ ʅıɯıʇǝp ʇo ɐ nuıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.refused.tooMany": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀u oɹƃɐuısɐʇıou ɥɐs ɐʇ ɯosʇ 20 ʅǝʌǝʅs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.refused.unknownUnit": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥɐʇ nuıʇ uo ʅouƃǝɹ ǝxısʇs."
     },
     {
       "type": 0,
@@ -1149,6 +1843,20 @@
       "value": "‬"
     }
   ],
+  "access.rename": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝuɐɯǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "access.renameLevel": [
     {
       "type": 0,
@@ -1171,6 +1879,24 @@
     {
       "type": 0,
       "value": "ᴚǝʌoʞǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.revokeFor": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌoʞǝ "
+    },
+    {
+      "type": 1,
+      "value": "role"
     },
     {
       "type": 0,
@@ -1227,6 +1953,34 @@
     {
       "type": 0,
       "value": "∀npıʇoɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.role.builtInNote": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑnıʅʇ-ıu ɹoʅǝs ɔɐuuoʇ ɔɥɐuƃǝ. Ↄodʎ ıʇ ʇo ɯɐʞǝ ʎonɹ oʍu."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.role.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ sǝʇ oɟ dǝɹɯıssıous ʎon ɔɐu ƃıʌǝ ʇo dǝodʅǝ, ɟoɹ ʇɥǝ ʍɥoʅǝ oɹƃɐuısɐʇıou oɹ ouǝ nuıʇ."
     },
     {
       "type": 0,
@@ -1303,6 +2057,20 @@
       "value": "‬"
     }
   ],
+  "access.roles.empty": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ɹoʅǝs ʎǝʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "access.roles.none": [
     {
       "type": 0,
@@ -1311,6 +2079,20 @@
     {
       "type": 0,
       "value": "Ouʅʎ ʇɥǝ qɐsıɔ nsǝɹ ɹoʅǝ, ʍɥıɔɥ ǝʌǝɹʎouǝ ɥɐs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.roles.note": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑnıʅʇ-ıu ɹoʅǝs ɔɐuuoʇ ɔɥɐuƃǝ. Ↄɥɐuƃǝs ɥǝɹǝ ɐsʞ ʎon ʇo ɔouɟıɹɯ ıʇ ıs ʎon."
     },
     {
       "type": 0,
@@ -1429,28 +2211,14 @@
       "value": "‬"
     }
   ],
-  "access.search.levels": [
+  "access.scope.wholeOnly": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "Sǝɐɹɔɥ ɔʅɐssıɟıɔɐʇıous"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "access.search.levels.none": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "No ɔʅɐssıɟıɔɐʇıous ɟonup."
+      "value": "⊥ɥıs ɹoʅǝ ɐʅʍɐʎs ɐddʅıǝs ʇo ʇɥǝ ʍɥoʅǝ oɹƃɐuısɐʇıou."
     },
     {
       "type": 0,
@@ -1513,6 +2281,90 @@
       "value": "‬"
     }
   ],
+  "access.tag.admin": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀pɯıu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.tag.perUnit": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁǝɹ nuıʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.user.change": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɥɐuƃǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.user.changeClearance": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɥɐuƃǝ ɔʅǝɐɹɐuɔǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.user.current": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄnɹɹǝuʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.user.lastSignIn": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅂ɐsʇ sıƃu-ıu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "access.user.lead": [
     {
       "type": 0,
@@ -1521,6 +2373,104 @@
     {
       "type": 0,
       "value": "Ԁosıʇıous, ɹoʅǝs ɐup ɔʅǝɐɹɐuɔǝ oɟ ʇɥıs dǝɹsou."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.user.mfaApp": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀nʇɥǝuʇıɔɐʇoɹ ɐdd"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.user.mfaAtFirstSignIn": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝʇ nd ɐʇ ʇɥǝ ɟıɹsʇ sıƃu-ıu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.user.mfaNotSetUp": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʇ sǝʇ nd"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.user.openInOrganisation": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Odǝu ıu Oɹƃɐuısɐʇıou"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.user.rolesNote": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝʌǝɹʎouǝ ɐʅso ɥoʅps ʇɥǝ ∩sǝɹ ɹoʅǝ. Ↄɥɐuƃǝs ɥǝɹǝ ɐsʞ ʎon ʇo ɔouɟıɹɯ ıʇ ıs ʎon."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.user.twoStep": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ʍo-sʇǝd sıƃu-ıu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.viewPermissions": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ʌıǝʍ dǝɹɯıssıous"
     },
     {
       "type": 0,
@@ -3630,6 +4580,20 @@
       "value": "‬"
     }
   ],
+  "actions.goToMyActions": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅁o ʇo Wʎ ɐɔʇıous"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "actions.how.email": [
     {
       "type": 0,
@@ -4295,6 +5259,20 @@
     {
       "type": 0,
       "value": "⊥ɥıs ɐɔʇıou ıs uoʇ ʇɥǝɹǝ, oɹ ıʇ ıs uoʇ ʎonɹs ʇo sǝǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "actions.notFoundHint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ ɐɔʇıous ƃıʌǝu ʇo ʎon ɐɹǝ nupǝɹ Wʎ ɐɔʇıous."
     },
     {
       "type": 0,
@@ -5796,6 +6774,20 @@
     {
       "type": 0,
       "value": "⊥ɥǝɹǝ ıs uo ɐɔʇıou ʇɐʞǝu ɹǝdoɹʇ ɟoɹ ʇɥıs ɯǝǝʇıuƃ, oɹ ıʇ ıs uoʇ ɟoɹ ʎon."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "actions.report.noneHint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ ɯǝǝʇıuƃ’s ɹǝdoɹʇ ıs ɯɐpǝ ʍɥǝu ıʇs ɐƃǝupɐ ıs dnqʅısɥǝp."
     },
     {
       "type": 0,
@@ -121699,24 +122691,6 @@
       "value": "‬"
     }
   ],
-  "users.actionsFor": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "∀ɔʇıous ɟoɹ "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "users.admin": [
     {
       "type": 0,
@@ -121725,20 +122699,6 @@
     {
       "type": 0,
       "value": "∀pɯıuısʇɹɐʇoɹ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "users.apply": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Sǝɐɹɔɥ"
     },
     {
       "type": 0,
@@ -121767,20 +122727,6 @@
     {
       "type": 0,
       "value": "∩sǝɹs oɟ ʇɥǝ oɹƃɐuısɐʇıou"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "users.changed": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Soɯǝouǝ ɔɥɐuƃǝp ʇɥıs ɐɔɔonuʇ ɯǝɐuʍɥıʅǝ. ⊥ɥǝ ʅısʇ ʍɐs ɹǝʅoɐpǝp."
     },
     {
       "type": 0,
@@ -122163,6 +123109,20 @@
       "value": "‬"
     }
   ],
+  "users.makeAdmin.hint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɐu ɯɐuɐƃǝ nsǝɹs, ɯǝɯo ʇʎdǝs, ʍoɹʞɟʅoʍs ɐup sǝʇʇıuƃs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "users.mfa.off": [
     {
       "type": 0,
@@ -122191,6 +123151,20 @@
       "value": "‬"
     }
   ],
+  "users.more": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Woɹǝ ɐɔɔonuʇ ɐɔʇıous"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "users.name": [
     {
       "type": 0,
@@ -122213,6 +123187,76 @@
     {
       "type": 0,
       "value": "Nǝʌǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "users.noMatch.hint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɹʎ ɐuoʇɥǝɹ uɐɯǝ, ǝɯɐıʅ oɹ sʇɐʇns."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "users.none.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iuʌıʇǝ ʇɥǝ dǝodʅǝ oɟ ʎonɹ oɹƃɐuısɐʇıou; ǝɐɔɥ ƃǝʇs ɐu ǝɯɐıʅ ʇo sǝʇ ɐ dɐssʍoɹp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "users.none.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noqopʎ ɔɐu sıƃu ıu ʎǝʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "users.open": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Odǝu dɹoɟıʅǝ ɐup ɐɔɔǝss"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "users.refused.changed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Soɯǝouǝ ɔɥɐuƃǝp ʇɥıs ɐɔɔonuʇ ɯǝɐuʍɥıʅǝ. Iʇ ʍɐs ɹǝʅoɐpǝp: ɔɥǝɔʞ ıʇ ɐup ʇɹʎ ɐƃɐıu."
     },
     {
       "type": 0,
@@ -122275,6 +123319,34 @@
       "value": "‬"
     }
   ],
+  "users.search.placeholder": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ qʎ uɐɯǝ oɹ ǝɯɐıʅ…"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "users.selfNote": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on ɔɐuuoʇ pǝɐɔʇıʌɐʇǝ oɹ sıƃu onʇ ʎonɹ oʍu ɐɔɔonuʇ ɥǝɹǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "users.send": [
     {
       "type": 0,
@@ -122305,20 +123377,6 @@
     {
       "type": 0,
       "value": "."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "users.status": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Sʇɐʇns"
     },
     {
       "type": 0,
@@ -122395,6 +123453,20 @@
       "value": "‬"
     }
   ],
+  "users.tabs": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sɥoʍ nsǝɹs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "users.taken": [
     {
       "type": 0,
@@ -122417,6 +123489,24 @@
     {
       "type": 0,
       "value": "∩sǝɹs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "users.you": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " (ʎon)"
     },
     {
       "type": 0,

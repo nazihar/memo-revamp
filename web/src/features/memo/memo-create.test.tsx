@@ -198,12 +198,12 @@ describe('memo view details and links (Phase 3 E01 T7)', () => {
     server.use(...handlers())
     const { container } = renderRoute('/memos/m1')
 
-    expect(await screen.findByRole('heading', { name: 'Details' }, { timeout: 5000 })).toBeInTheDocument()
-    const details = screen.getByRole('heading', { name: 'Details' }).closest('section')!
+    // A draft (redesign E05 T18): the details are a stacked section, the links a row of the optional parts.
+    const details = await screen.findByRole('region', { name: 'Credit proposal details' }, { timeout: 5000 })
     expect(within(details).getByText(/BDT\s6,000,000\.00/)).toBeInTheDocument()
     expect(within(details).getByText('Working capital')).toBeInTheDocument()
     expect(screen.getByText(/^Unnumbered — numbered when finally approved/)).toBeInTheDocument()
-    await userEvent.setup().click(screen.getByRole('tab', { name: 'Linked memos' }))
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Add link' }))
     expect(await screen.findByText('Follows up this memo')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /CP\/0009/ })).toBeInTheDocument()
     await expectNoA11yViolations(container)
@@ -212,9 +212,9 @@ describe('memo view details and links (Phase 3 E01 T7)', () => {
   it('reads in Arabic, right to left, with no axe findings', async () => {
     server.use(...handlers())
     const { container } = renderRoute('/memos/m1', { locale: 'ar' })
-    expect(await screen.findByRole('heading', { name: 'التفاصيل' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'المعتمدون' }, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.getByText(/بلا رقم — تُرقَّم عند الاعتماد النهائي/)).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'المذكرات المرتبطة' })).toBeInTheDocument()
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
     await expectNoA11yViolations(container)
   }, 20_000)
 
@@ -301,7 +301,7 @@ describe('memo view details and links (Phase 3 E01 T7)', () => {
     )
     renderRoute('/memos/m1')
 
-    await user.click(await screen.findByRole('tab', { name: 'Linked memos' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Add link' }, { timeout: 5000 }))
     const number = await screen.findByRole('textbox', { name: /Memo number/ })
     await user.type(number, 'NOPE')
     await user.click(screen.getByRole('button', { name: 'Link' }))
@@ -464,7 +464,7 @@ describe('new memo and Edit details (redesign E05 T10)', () => {
               type: 'about:blank',
               title: 'Unprocessable',
               status: 422,
-              errors: [{ field: 'followsUpId', code: 'FOLLOW_UP_TARGET', message: 'Not followable.' }],
+              errors: [{ field: 'followsUpId', code: 'FOLLOW_UP_TARGET_STATE', message: 'Not followable.' }],
             },
             { status: 422, headers: { 'Content-Type': 'application/problem+json' } },
           )

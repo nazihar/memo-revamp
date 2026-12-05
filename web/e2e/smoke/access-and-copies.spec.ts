@@ -6,6 +6,7 @@ import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
 import { pickInDirectory } from '../picker'
+import { addApprover } from '../draft'
 
 /**
  * Access and copies (Phase 3 E03 test plan, T9; ADR-0050): the initiator copies the memo to the head of finance after
@@ -40,14 +41,13 @@ test.describe('as the initiator', () => {
     await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
     const memoUrl = page.url()
 
-    await page.getByLabel('Upload the document').setInputFiles({
+    await page.getByLabel('Upload a Word file').setInputFiles({
       name: 'memo.docx',
       mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       buffer: docx('A memo copied to finance'),
     })
     await expect(page.getByText(/^Version 1 ·/)).toBeVisible()
-    await pickInDirectory(page.getByLabel('Approver', { exact: true }), 'Head of Cr', /Demo Head of Credit/)
-    await page.getByRole('button', { name: 'Add approver' }).click()
+    await addApprover(page, 'Head of Cr', /Demo Head of Credit/)
     await page.getByRole('button', { name: 'Save approvers' }).click()
     await expect(page.getByText('Approvers saved.')).toBeVisible()
 
@@ -78,7 +78,7 @@ test.describe('as the initiator', () => {
     await expect(access.getByText('Demo Branch Admin')).toBeVisible()
     await expect(access.getByText(/^by .+ · until /)).toBeVisible()
 
-    await page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: 'Submit' }).click()
+    await page.getByRole('button', { name: 'Submit for approval' }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Submit' }).click()
     await expect(page.getByText('Done.')).toBeVisible()
 

@@ -43,7 +43,7 @@ test.describe('as the initiator', () => {
     await page.getByRole('button', { name: 'Create draft' }).click()
     await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
     const memoUrl = page.url()
-    await page.getByLabel('Upload the document').setInputFiles({
+    await page.getByLabel('Upload a Word file').setInputFiles({
       name: 'facility.docx',
       mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       buffer: docx('Working capital facility'),
@@ -97,7 +97,7 @@ test.describe('as the initiator', () => {
       await page.getByRole('button', { name: 'Create draft' }).click()
       await expect(page.getByRole('heading', { level: 1, name: `E2E band ${amount} ${stamp}` })).toBeVisible()
       const memoUrl = page.url()
-      await page.getByLabel('Upload the document').setInputFiles({
+      await page.getByLabel('Upload a Word file').setInputFiles({
         name: 'proposal.docx',
         mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
         buffer: docx(`Credit proposal for ${amount}`),

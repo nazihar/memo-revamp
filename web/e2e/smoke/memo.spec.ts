@@ -5,7 +5,7 @@ import { openMemoAction } from '../decide'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
-import { pickInDirectory } from '../picker'
+import { addApprover } from '../draft'
 
 /**
  * The first-slice journey (E01 test plan, T10; D1 scenario): create → upload → route → submit → return → version 2 →
@@ -49,14 +49,13 @@ test.describe('as the initiator', () => {
     const memoUrl = page.url()
     await app.checkA11y()
 
-    await upload(page, 'Upload the document', 'Version 1')
+    await upload(page, 'Upload a Word file', 'Version 1')
     await expect(page.getByText(/^Version 1 ·/)).toBeVisible()
     for (const [search, name] of [
       ['Head of Cr', /Demo Head of Credit/],
       ['Director', /Demo Director/],
     ] as const) {
-      await pickInDirectory(page.getByLabel('Approver', { exact: true }), search, name)
-      await page.getByRole('button', { name: 'Add approver' }).click()
+      await addApprover(page, search, name)
     }
     await page.getByRole('button', { name: 'Save approvers' }).click()
     await expect(page.getByText('Approvers saved.')).toBeVisible()

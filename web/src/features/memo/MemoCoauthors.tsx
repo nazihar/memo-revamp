@@ -121,7 +121,7 @@ export function MemoCoauthors({
 }
 
 /** "Add a co-author" (the `MemoParts` board): one person from the directory, checked before it is sent. */
-function AddCoauthorDialog({
+export function AddCoauthorDialog({
   memo,
   onClose,
   onDone,

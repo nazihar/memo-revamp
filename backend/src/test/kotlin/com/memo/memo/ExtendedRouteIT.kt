@@ -129,6 +129,8 @@ class ExtendedRouteIT : MemoIntegrationTest() {
         val preview = post("/api/v1/memos/$id/doa-preview", alice.session).json()
         assertThat(preview["groups"][0]["needed"].asInt()).isEqualTo(2)
         assertThat(preview["groups"][0]["covered"].asInt()).isZero()
+        // The type checks the route against the DoA, so the preview says submitting depends on it (redesign E05 T18).
+        assertThat(preview["enforced"].asBoolean()).isTrue()
         assertThat(post("/api/v1/memos/$id/doa-preview", bob.session)).hasStatus(HttpStatus.NOT_FOUND)
 
         assertThat(route(id, alice, dave, erin)).hasStatusOk()

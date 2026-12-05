@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { memoAction, memoStatus, routeTo, uploadDocument } from '../cycle'
 import { openMemoAction } from '../decide'
+import { addApprover, saveApprovers } from '../draft'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { chooseLanguage, chooseTheme } from '../preferences'
@@ -186,5 +187,53 @@ test.describe('a new memo (T10)', () => {
     await app.checkA11y()
     await sheet.getByRole('button', { name: 'Cancel' }).click()
     await expect(sheet).toBeHidden()
+  })
+})
+
+test.describe('the draft (T18)', () => {
+  test.use({ role: 'user' })
+
+  test('stacked sections and the readiness checklist: Submit points at what is left, then submits', async ({
+    app,
+    page,
+  }) => {
+    test.setTimeout(120_000)
+    const title = `E2E draft page ${String(Date.now())}`
+    await app.visit('/memos/new')
+    await chooseMemoType(page, 'General memo')
+    await page.getByRole('textbox', { name: /Subject/ }).fill(title)
+    await page.getByRole('button', { name: 'Create draft' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+    const memoUrl = page.url()
+
+    // No tabs on a draft: the sections are stacked, and the checklist counts what is left.
+    await expect(page.getByRole('tablist')).toHaveCount(0)
+    await expect(page.getByRole('region', { name: 'Document' })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Approvers' })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Optional' })).toBeVisible()
+    const checklist = page.getByRole('list', { name: '2 things before you submit' })
+    await expect(checklist).toBeVisible()
+    await expect(page.getByText('Only you and your co-authors can see this draft.')).toBeVisible()
+    await app.checkA11y()
+
+    // Not ready: Submit stays enabled and takes the focus to the list.
+    await page.getByRole('button', { name: 'Submit for approval' }).click()
+    await expect(checklist).toBeFocused()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+
+    await uploadDocument(page, title)
+    await expect(page.getByRole('list', { name: '1 thing before you submit' })).toBeVisible()
+    await addApprover(page, 'Head of Cr', /Demo Head of Credit/)
+    // Added, not saved: the unsaved bar, and the checklist asks for the save.
+    const approvers = page.getByRole('region', { name: 'Approvers' })
+    await expect(approvers.getByText('Unsaved changes')).toBeVisible()
+    await expect(page.getByText('Save your changes to the approvers')).toBeVisible()
+    await app.checkA11y()
+    await saveApprovers(page)
+    await expect(page.getByRole('list', { name: 'Ready to submit' })).toBeVisible()
+    await expect(page.getByText('Goes to Demo Head of Credit first.')).toBeVisible()
+
+    await memoAction(page, memoUrl, 'Submit')
+    await expect(memoStatus(page, 'In review')).toBeVisible()
   })
 })

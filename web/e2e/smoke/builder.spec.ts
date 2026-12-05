@@ -211,7 +211,7 @@ test.describe('as a tenant admin', () => {
     await author.getByRole('button', { name: 'Create draft' }).click()
     await expect(author.getByRole('heading', { level: 1, name: `E2E built workflow ${stamp}` })).toBeVisible()
     const memoUrl = author.url()
-    await author.getByLabel('Upload the document').setInputFiles({
+    await author.getByLabel('Upload a Word file').setInputFiles({
       name: 'memo.docx',
       mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       buffer: docx('A memo routed by a built workflow'),

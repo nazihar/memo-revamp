@@ -54,12 +54,12 @@ test.describe('as the initiator', () => {
     await expect(page.getByRole('button', { name: 'Save approvers' })).toHaveCount(0)
 
     // The demo's Credit facility has a letterhead (E03), so the draft may start with it as version 1.
-    await page.getByLabel(/^Upload (the document|a new version)$/).setInputFiles({
+    await page.getByLabel(/^Upload (a Word file|a new version)$/).setInputFiles({
       name: 'credit.docx',
       mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       buffer: docx('Credit facility for Example Ltd'),
     })
-    await expect(page.getByText(/^Version [12] · credit\.docx/)).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Document' }).getByText('credit.docx', { exact: true })).toBeVisible()
     await act(page, memoUrl, 'Submit')
     await expect(status(page, 'In review')).toBeVisible()
 

@@ -41,7 +41,7 @@ export async function creditProposalToCommittee(browser: Browser, subject: strin
   await page.getByRole('button', { name: 'Create draft' }).click()
   await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
   const memoUrl = page.url()
-  await page.getByLabel('Upload the document').setInputFiles({
+  await page.getByLabel('Upload a Word file').setInputFiles({
     name: 'proposal.docx',
     mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     buffer: docx(`Term loan for ${subject}`),

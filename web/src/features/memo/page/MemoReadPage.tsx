@@ -27,7 +27,7 @@ import { NoteSheet } from '../notes/NoteSheet'
 import { SinceVisit } from '../since/SinceCard'
 import { useVisit } from '../since/useVisit'
 import { DocumentPart } from './DocumentPart'
-import { MemoAside, RouteCard, StateCard } from './MemoAside'
+import { MemoAside } from './MemoAside'
 import { MemoHeader } from './MemoHeader'
 import { ENDED, tabOf, type MemoTab, type PageModel } from './memo-page-state'
 import type { MemoSearch } from './memo-search'
@@ -175,14 +175,10 @@ export function MemoReadPage({
   const history: ReactNode = <HistoryOnNotes />
   // Tabs: the labels with their counts (T17).
   const tabLabels: Partial<Record<MemoTab, ReactNode>> = {}
-  // Right column: the state's card (T11, `aside/DecisionCard`, `WaitingCard`, `BackWithYouCard`, …; the draft's stays
-  // until T18's page).
-  const stateCard: ReactNode =
-    model.kind === 'draft' ? (
-      <StateCard view={view} onAction={api.openDialog} />
-    ) : (
-      <FirstCard view={view} model={model} me={api.me} bar={phone} onAction={api.openDialog} onDecided={decided} />
-    )
+  // Right column: the state's card (T11, `aside/DecisionCard`, `WaitingCard`, `BackWithYouCard`, …).
+  const stateCard: ReactNode = (
+    <FirstCard view={view} model={model} me={api.me} bar={phone} onAction={api.openDialog} onDecided={decided} />
+  )
   // Right column: Approvers (T11, `aside/RouteProgress`).
   const routeSaved = (saved: MemoView) => {
     toast.show(intl.formatMessage(mm.routeSaved), 'success')
@@ -191,19 +187,16 @@ export function MemoReadPage({
   const preview = () => {
     setPreviewing(true)
   }
-  const approvers: ReactNode =
-    model.kind === 'draft' ? (
-      <RouteCard view={view} onSaved={routeSaved} onProblem={api.onProblem} onPreview={preview} />
-    ) : (
-      <Approvers
-        view={view}
-        model={model}
-        me={api.me}
-        onSaved={routeSaved}
-        onProblem={api.onProblem}
-        onPreview={preview}
-      />
-    )
+  const approvers: ReactNode = (
+    <Approvers
+      view={view}
+      model={model}
+      me={api.me}
+      onSaved={routeSaved}
+      onProblem={api.onProblem}
+      onPreview={preview}
+    />
+  )
   // Right column: committees (T11 restyles `MemoCommittees`).
   const committees: ReactNode = <MemoCommittees memoId={view.id} />
   // Right column: people with access (T15, `aside/PeopleWithAccess`).

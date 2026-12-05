@@ -2,13 +2,12 @@ import type { Browser, Locator, Page } from '@playwright/test'
 import { dhaka } from './actions'
 import { confirmIfAsked, demoSecret } from './auth'
 import { chooseOption } from './choose'
-import { docx } from './docx'
 import { openMemoAction } from './decide'
+import { addApprover, saveApprovers, uploadWordFile } from './draft'
 import { expect } from './fixtures'
 import { checkPageA11y } from './meetings'
 import { chooseMemoType } from './memo-type'
 import { pageAs } from './roles'
-import { pickInDirectory } from './picker'
 
 /**
  * The legs of the Phase 4 exit journey (`committee-cycle.spec`, E08 T8) as screens, each what an earlier epic's journey
@@ -32,22 +31,15 @@ export async function memoAction(page: Page, memoUrl: string, button: string): P
   await expect(page.getByText('Done.')).toBeVisible()
 }
 
-/** Uploads a Word document as the memo's document. */
+/** Uploads a Word document as the draft's document (the Document section's "Upload a Word file", redesign E05 T18). */
 export async function uploadDocument(page: Page, text: string): Promise<void> {
-  await page.getByLabel('Upload the document').setInputFiles({
-    name: 'memo.docx',
-    mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    buffer: docx(text),
-  })
-  await expect(page.getByText(/^Version 1 ·/)).toBeVisible()
+  await uploadWordFile(page, text)
 }
 
 /** Names [approver] (typed [search], picked by [name]) as the memo's only approver and saves the route. */
 export async function routeTo(page: Page, search: string, name: RegExp): Promise<void> {
-  await pickInDirectory(page.getByLabel('Approver', { exact: true }), search, name)
-  await page.getByRole('button', { name: 'Add approver' }).click()
-  await page.getByRole('button', { name: 'Save approvers' }).click()
-  await expect(page.getByText('Approvers saved.')).toBeVisible()
+  await addApprover(page, search, name)
+  await saveApprovers(page)
 }
 
 /** The memo's committee panel. */

@@ -61,6 +61,11 @@
     "routes": ["/meetings"],
     "prefixes": ["minutes"]
   },
+  "docViewer": {
+    "$comment": "The committee pages’ document viewer (redesign E09 T3): a meeting’s papers, the minutes’ copies and record, and the committee type’s template preview.",
+    "routes": ["/meetings", "/admin/committee-types"],
+    "prefixes": ["docViewer"]
+  },
   "minutesToRead": {
     "$comment": "Minutes to read in My meetings (Phase 4 E06 T11, flow AF1).",
     "routes": ["/me/meetings"],

@@ -19,6 +19,7 @@ export type CataloguePart =
   | 'meetingAttendance'
   | 'declarations'
   | 'minutes'
+  | 'docViewer'
   | 'minutesToRead'
   | 'mySecurity'
   | 'notificationKinds'

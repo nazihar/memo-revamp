@@ -50,6 +50,14 @@ vi.mock('pdfjs-dist', () => ({
       destroy: () => Promise.resolve(),
     }
   },
+  TextLayer: class {
+    render() {
+      return Promise.resolve()
+    }
+    cancel() {
+      return undefined
+    }
+  },
 }))
 
 /** BRC 3/2026, held on Saturday 12 December 2026 in Dhaka. */

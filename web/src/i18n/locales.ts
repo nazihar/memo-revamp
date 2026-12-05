@@ -68,6 +68,7 @@ const loaders: Record<CataloguePart, Record<string, () => Promise<Messages>>> = 
     import: 'default',
   }),
   minutes: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'minutes' }, import: 'default' }),
+  docViewer: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'docViewer' }, import: 'default' }),
   minutesToRead: import.meta.glob<Messages>('./messages/*.json', {
     query: { part: 'minutesToRead' },
     import: 'default',

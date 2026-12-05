@@ -1,19 +1,17 @@
 import { Background, Controls, Handle, Position, ReactFlow, type Node, type NodeProps } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { Footprints } from 'lucide-react'
-import { useMemo, useState, type KeyboardEvent } from 'react'
+import { useMemo, type KeyboardEvent } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import type { FieldProblem } from '@/api/generated/types.gen'
 import { Badge } from '@/components/ui/badge'
 import { bm, bmv } from './builder-messages'
 import type { DefinitionBody } from './definition'
-import { stepName, type Labels } from './describe'
+import type { Labels } from './describe'
 import { diagram, type StepData } from './diagram'
 import { neighbour, type Direction } from './navigate'
-import type { Command } from './edit'
 import { MARKER_SIZE, NODE_HEIGHT, NODE_WIDTH } from './layout'
-import { START_NODE, toGraph } from './model'
-import { AddStep, StepPanel } from './StepPanel'
+import { toGraph } from './model'
 
 /** React Flow's own words, in the user's language (research R1: `ariaLabelConfig`). */
 const flow = defineMessages({
@@ -91,39 +89,40 @@ function MarkerBox({ data }: NodeProps<MarkerNode>) {
 const nodeTypes = { step: StepBox, marker: MarkerBox }
 
 /**
- * The diagram of a definition (design E06 §2, ADR-0042): read-only here, laid out automatically, nothing dragged.
- * The Steps view next to it carries the same content for keyboard and screen-reader use.
+ * The diagram of a definition (design E06 §2, ADR-0042): laid out automatically, nothing dragged. The Steps view next
+ * to it carries the same content for keyboard and screen-reader use. The page keeps the selection (redesign E07 T7):
+ * the selected step opens in the builder's side panel (`StepAside`).
  */
 export function DefinitionDiagram({
   body,
   labels,
   problems,
-  onCommand,
-  onLabel,
   reached,
   changes,
+  selected,
+  onSelect,
+  onRemove,
 }: {
   body: DefinitionBody
   labels: Labels
   problems: FieldProblem[]
-  /** Set for a draft the user may change: the selected step's panel opens beside the diagram. */
-  onCommand?: (command: Command) => void
-  /** Names picked in a panel before the draft is saved. */
-  onLabel?: (id: string, label: string) => void
   /** Steps the last simulation reached. */
   reached?: ReadonlySet<string>
   /** Steps added or changed since the version compared with. */
   changes?: ReadonlyMap<string, 'added' | 'changed'>
+  /** The step shown in the side panel. */
+  selected?: string | undefined
+  /** A step was chosen (click, Enter or Space), or the selection cleared. */
+  onSelect?: (id: string | undefined) => void
+  /** Delete on a step: set for a draft the user may change; the page asks before removing it. */
+  onRemove?: (id: string) => void
 }) {
   const intl = useIntl()
-  const [selected, setSelected] = useState<string>()
   const { nodes, edges } = useMemo(
     () => diagram(intl, body, labels, problems, selected, reached, changes),
     [intl, body, labels, problems, selected, reached, changes],
   )
-  const selectedStep = body.steps.find((s) => s.id === selected)
   const graph = useMemo(() => toGraph(body), [body])
-  const [removing, setRemoving] = useState(0)
 
   /** Arrow keys follow the connections; Delete on a step of a draft asks to remove it (design E06 §7). */
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -146,17 +145,17 @@ export function DefinitionDiagram({
           : event.currentTarget.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(to)}"]`)
       target?.focus()
     } else if (
-      onCommand &&
+      onRemove &&
       (event.key === 'Delete' || event.key === 'Backspace') &&
       body.steps.some((s) => s.id === id)
     ) {
       event.preventDefault()
       select(id)
-      setRemoving((n) => n + 1)
+      onRemove(id)
     }
   }
   const select = (id: string | undefined) => {
-    setSelected(id !== undefined && body.steps.some((s) => s.id === id) ? id : undefined)
+    onSelect?.(id !== undefined && body.steps.some((s) => s.id === id) ? id : undefined)
   }
   const ariaLabelConfig = useMemo(
     () => ({
@@ -172,7 +171,7 @@ export function DefinitionDiagram({
     }),
     [intl],
   )
-  const figure = (
+  return (
     <figure className="flex flex-col gap-1">
       <div
         role="group"
@@ -212,33 +211,5 @@ export function DefinitionDiagram({
       </div>
       <figcaption className="text-xs text-muted-foreground">{intl.formatMessage(bm.diagramHint)}</figcaption>
     </figure>
-  )
-  if (!onCommand) return figure
-  return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
-      {figure}
-      <section aria-labelledby="builder-selected" className="rounded-md border p-3">
-        <h4 id="builder-selected" className="mb-2 text-sm font-semibold" dir="auto">
-          {selectedStep ? stepName(selectedStep) : intl.formatMessage(bm.selected)}
-        </h4>
-        {selectedStep ? (
-          <StepPanel
-            key={`${selectedStep.id}-${String(removing)}`}
-            askRemove={removing > 0}
-            body={body}
-            step={selectedStep}
-            problems={problems}
-            labels={labels}
-            onLabel={onLabel ?? (() => undefined)}
-            onCommand={onCommand}
-          />
-        ) : (
-          <div className="flex flex-col gap-3">
-            <p className="text-sm text-muted-foreground">{intl.formatMessage(bm.noSelection)}</p>
-            <AddStep body={body} after={START_NODE} label={intl.formatMessage(bm.addFirst)} onCommand={onCommand} />
-          </div>
-        )}
-      </section>
-    </div>
   )
 }

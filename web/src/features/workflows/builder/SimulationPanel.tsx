@@ -186,6 +186,7 @@ export function SimulationPanel({
   labels,
   result,
   onResult,
+  embedded = false,
 }: {
   definitionKey: string
   number: number
@@ -193,6 +194,8 @@ export function SimulationPanel({
   labels: Labels
   result: SimulationResponse | undefined
   onResult: (result: SimulationResponse | undefined) => void
+  /** Inside the builder's side panel or the phone's sheet, which carry the title (redesign E07 T7). */
+  embedded?: boolean
 }) {
   const intl = useIntl()
   const [values, setValues] = useState<Record<string, unknown>>({})
@@ -232,13 +235,10 @@ export function SimulationPanel({
   }
 
   const summary = result?.ended === 'APPROVED' ? sm.approved : result?.ended === 'BLOCKED' ? sm.blocked : sm.limit
-  return (
-    <section aria-labelledby="simulation-title" className="rounded-md border p-4">
-      <h3 id="simulation-title" className="text-base font-semibold">
-        {intl.formatMessage(sm.title)}
-      </h3>
+  const content = (
+    <>
       <p className="mb-3 text-sm text-muted-foreground">{intl.formatMessage(sm.lead)}</p>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className={embedded ? 'grid gap-3' : 'grid gap-3 sm:grid-cols-2'}>
         <Field label={intl.formatMessage(sm.initiator)} required>
           {(p) => (
             <PeoplePicker
@@ -324,6 +324,15 @@ export function SimulationPanel({
           ))}
         </ol>
       ) : null}
+    </>
+  )
+  if (embedded) return <div>{content}</div>
+  return (
+    <section aria-labelledby="simulation-title" className="rounded-md border p-4">
+      <h3 id="simulation-title" className="text-base font-semibold">
+        {intl.formatMessage(sm.title)}
+      </h3>
+      {content}
     </section>
   )
 }

@@ -1,6 +1,7 @@
 package com.memo.memo
 
 import com.memo.identity.MfaSeeding
+import com.memo.identity.UserLifecycle
 import com.memo.testsupport.Audit
 import com.memo.testsupport.MemoIntegrationTest
 import com.memo.testsupport.Person
@@ -20,6 +21,8 @@ import java.util.UUID
  */
 class MemoReassignIT : MemoIntegrationTest() {
     @Autowired lateinit var mfaSeeding: MfaSeeding
+
+    @Autowired lateinit var lifecycle: UserLifecycle
 
     private fun tasks(
         session: Cookie,
@@ -104,6 +107,88 @@ class MemoReassignIT : MemoIntegrationTest() {
         assertThat(reassign(open["taskId"].asString(), admin, dave.id)).hasStatus(HttpStatus.UNAUTHORIZED)
         assertThat(get(id, bob.session).json()["myTask"]["id"].asString()).isEqualTo(open["taskId"].asString())
     }
+
+    /**
+     * Redesign E07 X1–X3: the first page carries the totals whatever the filter; a cleared administrator sees the type's
+     * name; blocked tasks come first across pages with `sort=blocked`; and the check before reassigning answers for each
+     * candidate as the reassign itself would.
+     */
+    @Test
+    fun `open tasks carry totals and the type, list blocked ones first, and the check answers as the reassign`() {
+        val alice = person(clearance = 1)
+        val bob = person(clearance = 1)
+        val carol = person(clearance = 1)
+        val erin = person(clearance = 1)
+        val uncleared = person()
+        val leaver = person(clearance = 1)
+        asUser(admin) { lifecycle.deactivate(leaver.account.id, accounts.find(leaver.account.id)!!.version, admin.id) }
+        val restricted = aDraft(alice, rank = 1)
+        uploadDocument(restricted, alice.session)
+        route(restricted, alice, bob, carol)
+        post("/api/v1/memos/$restricted/submit", alice.session)
+        clear(carol.id, 0)
+        assertThat(post("/api/v1/tasks/${myTask(restricted, bob)}/approve", bob.session)).hasStatusOk()
+        val open = aDraft(alice)
+        uploadDocument(open, alice.session)
+        route(open, alice, erin)
+        post("/api/v1/memos/$open/submit", alice.session)
+        val admin = mvc.adminSession(tenant, accounts, transactions, mfaSeeding)
+
+        // Newest first: the open memo's task, with its type; the totals count both tasks whatever the filter.
+        val first = tasks(admin).json()
+        assertThat(first["total"].asInt()).isEqualTo(2)
+        assertThat(first["blocked"].asInt()).isEqualTo(1)
+        assertThat(first["overdue"].asInt()).isZero()
+        assertThat(first["items"][0]["subject"]["typeName"].asString()).isEqualTo("General memo")
+        assertThat(first["items"][1]["subject"]["restricted"].asBoolean()).isTrue()
+        assertThat(first["items"][1]["subject"].absent("typeName")).isTrue()
+        assertThat(tasks(admin, "?filter=blocked").json()["total"].asInt()).isEqualTo(2)
+        assertThat(tasks(admin, "?assignee=${erin.id}").json()["total"].asInt()).isEqualTo(1)
+
+        // Blocked first, one per page: the cursor names the phase, and later pages carry no totals.
+        val blockedFirst = tasks(admin, "?sort=blocked&limit=1").json()
+        assertThat(blockedFirst["items"][0]["blocked"].asString()).isEqualTo("NO_CLEARANCE")
+        val cursor = blockedFirst["nextCursor"].asString()
+        assertThat(cursor).startsWith("b.")
+        val second = tasks(admin, "?sort=blocked&limit=1&cursor=$cursor").json()
+        assertThat(second["items"][0]["subject"]["id"].asString()).isEqualTo(open)
+        assertThat(second.absent("total")).isTrue()
+        assertThat(second.absent("nextCursor")).isTrue()
+        assertThat(tasks(admin, "?sort=oldest")).hasStatus(HttpStatus.BAD_REQUEST)
+        assertThat(tasks(admin, "?sort=blocked&cursor=x.nonsense")).hasStatus(HttpStatus.BAD_REQUEST)
+
+        val task = blockedFirst["items"][0]["taskId"].asString()
+        val candidates = listOf(carol, alice, bob, uncleared, leaver, erin)
+        val check = check(task, admin, candidates.map { it.id })
+        assertThat(check).hasStatusOk()
+        val answers = check.json()["candidates"]
+        assertThat((0 until answers.size()).map { answers[it]["userId"].asString() }).isEqualTo(candidates.map { it.id.toString() })
+        val reasons = (0 until answers.size()).map { answers[it]["reason"]?.asString() }
+        assertThat(reasons).containsExactly("SAME_ASSIGNEE", "INITIATOR_AS_APPROVER", "ASSIGNEE_IN_ROUND", "NO_CLEARANCE", "INACTIVE", null)
+        assertThat(answers[5]["eligible"].asBoolean()).isTrue()
+        assertThat(answers[0]["eligible"].asBoolean()).isFalse()
+        // The reassign refuses each of them for the same reason.
+        val refusals = listOf(carol, alice, bob, uncleared, leaver).map { reassign(task, admin, it.id).json()["reason"].asString() }
+        val notEligible = "ASSIGNEE_NOT_ELIGIBLE"
+        assertThat(refusals).containsExactly("SAME_ASSIGNEE", "INITIATOR_AS_APPROVER", "ASSIGNEE_IN_ROUND", notEligible, notEligible)
+
+        assertThat(check(task, admin, emptyList())).hasStatus(HttpStatus.BAD_REQUEST)
+        assertThat(check(task, admin, List(21) { UUID.randomUUID() })).hasStatus(HttpStatus.BAD_REQUEST)
+        assertThat(check(UUID.randomUUID().toString(), admin, listOf(erin.id))).hasStatus(HttpStatus.NOT_FOUND)
+        assertThat(check(task, bob.session, listOf(erin.id))).hasStatus(HttpStatus.FORBIDDEN)
+        assertThat(reassign(task, admin, erin.id)).hasStatusOk()
+        assertThat(check(task, admin, listOf(bob.id)).json()["reason"].asString()).isEqualTo("TASK_NOT_OPEN")
+    }
+
+    private fun check(
+        task: String,
+        session: Cookie,
+        candidates: List<UUID>,
+    ) = post(
+        "/api/v1/admin/workflow/tasks/$task/reassign-check",
+        session,
+        """{"candidateIds":[${candidates.joinToString(",") { "\"$it\"" }}]}""",
+    )
 
     private fun myTask(
         id: String,

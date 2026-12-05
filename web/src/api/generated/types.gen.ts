@@ -319,8 +319,11 @@ export type ActiveRequest = {
 };
 
 export type AdminTaskPage = {
+    blocked?: number | null;
     items: Array<AdminTaskResponse>;
     nextCursor?: string | null;
+    overdue?: number | null;
+    total?: number | null;
 };
 
 export type AdminTaskResponse = {
@@ -339,6 +342,7 @@ export type AdminTaskSubject = {
     restricted: boolean;
     title?: string | null;
     type: string;
+    typeName?: string | null;
 };
 
 export type AdminUser = {
@@ -703,6 +707,10 @@ export type AuditEvent = {
     clientIp?: string | null;
     clientUserAgent?: string | null;
     objectId?: string | null;
+    /**
+     * What the object is called, from the entry itself (redesign E07 X11): its name, display name, title, code or reference after the change, else before it; null when the entry carries none
+     */
+    objectLabel?: string | null;
     objectType: string;
     occurredAt: string;
     seq: number;
@@ -1574,6 +1582,7 @@ export type DoaSimulationMember = {
     id: string;
     kind: 'POSITION' | 'ROLE';
     onRoute: boolean;
+    substitute?: DoaSubstitute | null;
     title: string;
 };
 
@@ -1594,8 +1603,16 @@ export type DoaSimulationResponse = {
     version?: number | null;
 };
 
+export type DoaSubstitute = {
+    person: Person;
+    until?: string | null;
+};
+
 export type DoaVersionResponse = {
     effectiveFrom?: string | null;
+    holders: {
+        [key: string]: Person;
+    };
     number: number;
     positions: {
         [key: string]: string;
@@ -2544,7 +2561,9 @@ export type ListMember = {
 };
 
 export type ListMemberView = {
+    holder?: Named | null;
     id: string;
+    jobTitle?: string | null;
     kind: 'USER' | 'POSITION';
     name: string;
 };
@@ -2582,6 +2601,7 @@ export type MailLogEntry = {
 export type MailLogPage = {
     entries: Array<MailLogEntry>;
     nextCursor?: string | null;
+    total?: number | null;
 };
 
 export type MailSettingsRequest = {
@@ -3685,6 +3705,7 @@ export type NumberRegisterView = {
     lastNumber: number;
     missing: Array<number>;
     missingCount: number;
+    missingFormatted: Array<string>;
     next?: number | null;
     period: string;
     scope: string;
@@ -3692,7 +3713,9 @@ export type NumberRegisterView = {
 };
 
 export type NumberSeriesView = {
+    countPer?: 'SERIES' | 'UNIT';
     counters: Array<NumberCounterView>;
+    reset?: 'NEVER' | 'YEARLY' | 'FINANCIAL_YEAR';
     series: string;
     types: Array<Named>;
 };
@@ -4186,6 +4209,8 @@ export type QueueMemberRequest = {
 };
 
 export type QueueMemberView = {
+    holder?: Person | null;
+    jobTitle?: string | null;
     positionId?: string | null;
     positionTitle?: string | null;
     user?: Person | null;
@@ -4358,6 +4383,20 @@ export type RaisedMemoResponse = {
     action: ActionResponse;
     memoId: string;
     templateFilled: boolean;
+};
+
+export type ReassignCandidate = {
+    eligible: boolean;
+    reason?: 'SAME_ASSIGNEE' | 'INITIATOR_AS_APPROVER' | 'ASSIGNEE_IN_ROUND' | 'INACTIVE' | 'NO_CLEARANCE';
+    userId: string;
+};
+
+export type ReassignCheckRequest = {
+    candidateIds: Array<string>;
+};
+
+export type ReassignCheckResponse = {
+    candidates: Array<ReassignCandidate>;
 };
 
 export type ReassignRequest = {
@@ -5485,6 +5524,13 @@ export type UserAccess = {
     grants: Array<Grant>;
 };
 
+export type UserCountsResponse = {
+    active: number;
+    deactivated: number;
+    invited: number;
+    locked: number;
+};
+
 export type ValidateRequest = {
     body?: {
         [key: string]: unknown;
@@ -5534,6 +5580,7 @@ export type VersionSummary = {
     reviewRemark?: string | null;
     reviewedAt?: string | null;
     reviewedBy?: Person | null;
+    running?: number | null;
     state: 'DRAFT' | 'IN_REVIEW' | 'PUBLISHED' | 'RETIRED';
     submittedAt?: string | null;
     submittedBy?: Person | null;
@@ -6839,6 +6886,7 @@ export type GetMailLogData = {
     body?: never;
     path?: never;
     query?: {
+        status?: 'PENDING' | 'SENT' | 'FAILED';
         cursor?: string;
         limit?: number;
     };
@@ -7423,6 +7471,22 @@ export type InviteUserResponses = {
 };
 
 export type InviteUserResponse = InviteUserResponses[keyof InviteUserResponses];
+
+export type CountUsersData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/users/counts';
+};
+
+export type CountUsersResponses = {
+    /**
+     * OK
+     */
+    200: UserCountsResponse;
+};
+
+export type CountUsersResponse = CountUsersResponses[keyof CountUsersResponses];
 
 export type GetUserData = {
     body?: never;
@@ -8256,6 +8320,7 @@ export type ListOpenTasksData = {
     query?: {
         filter?: string;
         assignee?: string;
+        sort?: 'newest' | 'blocked';
         cursor?: string;
         limit?: number;
     };
@@ -8291,6 +8356,24 @@ export type ReassignTaskResponses = {
 };
 
 export type ReassignTaskResponse = ReassignTaskResponses[keyof ReassignTaskResponses];
+
+export type CheckReassignCandidatesData = {
+    body: ReassignCheckRequest;
+    path: {
+        taskId: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/workflow/tasks/{taskId}/reassign-check';
+};
+
+export type CheckReassignCandidatesResponses = {
+    /**
+     * OK
+     */
+    200: ReassignCheckResponse;
+};
+
+export type CheckReassignCandidatesResponse = CheckReassignCandidatesResponses[keyof CheckReassignCandidatesResponses];
 
 export type ReleaseClaimedTaskData = {
     body?: never;

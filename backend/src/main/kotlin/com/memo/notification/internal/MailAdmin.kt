@@ -19,6 +19,7 @@ import com.memo.notification.MailTemplate
 import com.memo.notification.RecipientLookup
 import com.memo.tenancy.TenantRegistry
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.jooq.impl.DSL
@@ -85,6 +86,11 @@ data class MailLogEntry(
 data class MailLogPage(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val entries: List<MailLogEntry>,
     val nextCursor: String?,
+    /**
+     * How many entries the log holds with the status asked for, on the first page of a status only (redesign E07-c): the
+     * count of one status runs on the status index; the whole log is not counted.
+     */
+    val total: Int? = null,
 )
 
 /** The tenant's mail relay (ADR-0030): settings without the password in any output or audit entry; test sends. */
@@ -225,17 +231,20 @@ internal class MailAdmin(
 internal class MailLog(
     private val tenantDsl: TenantDsl,
 ) {
+    /** A page of the log, of one [status] (PENDING, SENT or FAILED; every entry when null); a status's first page has its total. */
     fun page(
         cursor: String?,
         limit: Int,
+        status: String? = null,
     ): MailLogPage {
         val o = NOTIFICATION_MAIL_OUTBOX
         val after = cursor?.let { runCatching { UUID.fromString(it) }.getOrNull() ?: throw IllegalArgumentException("invalid cursor") }
+        val ofStatus = status?.let { o.STATUS.eq(it) } ?: DSL.noCondition()
         val rows =
             tenantDsl
                 .current()
                 .selectFrom(o)
-                .where(if (after == null) DSL.noCondition() else o.ID.lt(after))
+                .where(ofStatus, if (after == null) DSL.noCondition() else o.ID.lt(after))
                 .orderBy(o.ID.desc())
                 .limit(limit + 1)
                 .fetch()
@@ -255,7 +264,18 @@ internal class MailLog(
                     it.failedAt?.toInstant(),
                 )
             }
-        return MailLogPage(entries, if (rows.size > limit) entries.last().id.toString() else null)
+        val total =
+            if (cursor == null && status != null) {
+                tenantDsl
+                    .current()
+                    .selectCount()
+                    .from(o)
+                    .where(ofStatus)
+                    .fetchOne(0, Int::class.java)
+            } else {
+                null
+            }
+        return MailLogPage(entries, if (rows.size > limit) entries.last().id.toString() else null, total)
     }
 }
 
@@ -310,13 +330,20 @@ internal class MailAdminController(
 
     @GetMapping("/api/v1/admin/mail-log")
     @RequiresPermission(Permission.NOTIFICATION_SETTINGS_MANAGE)
-    @Operation(operationId = "getMailLog", summary = "Delivery log of the organisation's emails, newest first")
+    @Operation(operationId = "getMailLog", summary = "Delivery log of the organisation's emails, newest first, or those of one status")
     fun log(
+        @Parameter(schema = Schema(allowableValues = ["PENDING", "SENT", "FAILED"]))
+        @RequestParam(required = false)
+        status: String?,
         @RequestParam(required = false) cursor: String?,
         @RequestParam(defaultValue = "50") limit: Int,
-    ): MailLogPage = transactions.readInTenant(TenantContext.current()) { log.page(cursor, limit.coerceIn(1, MAX_PAGE)) }
+    ): MailLogPage {
+        require(status == null || status in STATUSES) { "status is PENDING, SENT or FAILED" }
+        return transactions.readInTenant(TenantContext.current()) { log.page(cursor, limit.coerceIn(1, MAX_PAGE), status) }
+    }
 
     private companion object {
         const val MAX_PAGE = 100
+        val STATUSES = setOf("PENDING", "SENT", "FAILED")
     }
 }

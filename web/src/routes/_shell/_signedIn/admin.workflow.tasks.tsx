@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { defineMessages } from 'react-intl'
-import { WorkflowTasksPage } from '@/features/memo/WorkflowTasksPage'
+import { OpenTasksPage } from '@/features/admin/tasks/OpenTasksPage'
 
 const crumbs = defineMessages({
   page: { id: 'nav.workflowTasks', defaultMessage: 'Open tasks' },
@@ -8,6 +8,6 @@ const crumbs = defineMessages({
 
 /** The menu shows it only to holders of `workflow.tasks.reassign`; the API answers 403 to anyone else. */
 export const Route = createFileRoute('/_shell/_signedIn/admin/workflow/tasks')({
-  component: WorkflowTasksPage,
+  component: OpenTasksPage,
   staticData: { crumb: crumbs.page },
 })

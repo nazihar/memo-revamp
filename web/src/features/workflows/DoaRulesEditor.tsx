@@ -1,196 +1,290 @@
+// The rules of a delegation of authority version (design E04 §3, ux-review flow 5; redesign E07 T8, design §4.6, the
+// Doa boards). Each rule is a card: its summary (memo type, the initiator's unit, the condition) and its approval
+// groups in order, each position with who holds it today (E07-b) or "Vacant". In an editable draft one rule at a time
+// opens for change ("Change", then "Done"); Move up, Move down and Remove show only while editable. Rule order matters:
+// the first that fits a memo applies.
 import { ArrowDown, ArrowUp, Trash2, X } from 'lucide-react'
-import { useId, useState } from 'react'
-import { useIntl } from 'react-intl'
-import type { DoaMember, DoaRule, DoaRuleGroup } from '@/api/generated/types.gen'
+import { useId, useState, type ReactNode } from 'react'
+import { useIntl, type IntlShape } from 'react-intl'
+import type { DoaMember, DoaRule, DoaRuleGroup, Person } from '@/api/generated/types.gen'
+import { EditOnly } from '@/components/admin/read-only'
+import { useEditable } from '@/components/admin/read-only-context'
 import { Button } from '@/components/ui/button'
-import { Field } from '@/components/ui/field'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ComboboxSelect } from '@/components/ui/combobox'
+import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { RadioField } from '@/components/ui/radio-field'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
+import { cn } from '@/lib/utils'
 import { dm, dmv } from './doa-messages'
 import { useDoaNames, type DoaNames } from './doa-names'
 
 const MEMO = 'memo'
 
-type Names = DoaNames
+/** Who holds each position: from the version (E07-b), or nothing known (`known` false, without `directory.read`). */
+export interface DoaHolders {
+  byPosition: Readonly<Record<string, Person>>
+  /** The positions the saved version names: one of them with no holder is vacant. */
+  saved: ReadonlySet<string>
+  known: boolean
+}
 
-/**
- * The rules of a DoA version (design E04 §3, ux-review flow 5): each scoped by memo type, the initiator's unit and a
- * condition, with its approval groups in order. Read-only unless [onChange] is given. Rule order matters (first fit).
- */
 export function DoaRulesEditor({
   rules,
   positions,
+  holders,
   onChange,
 }: {
   rules: DoaRule[]
   positions: Record<string, string>
+  holders: DoaHolders
+  /** Changes the rules; read-only without it, or while the shell says the version cannot change. */
   onChange?: (rules: DoaRule[]) => void
 }) {
   const intl = useIntl()
+  const editable = useEditable() && onChange !== undefined
   const [titles, setTitles] = useState(positions)
   const names = useDoaNames(titles)
-  const edit = onChange
-    ? (index: number, rule: DoaRule) => {
-        onChange(rules.map((r, i) => (i === index ? rule : r)))
-      }
-    : undefined
+  const [open, setOpen] = useState<number | undefined>(editable && rules.length > 0 ? 0 : undefined)
 
+  const change = (next: DoaRule[]) => {
+    onChange?.(next)
+  }
   const move = (index: number, by: number) => {
-    if (!onChange) return
     const next = [...rules]
     const [rule] = next.splice(index, 1)
     if (!rule) return
     next.splice(index + by, 0, rule)
-    onChange(next)
+    change(next)
+    if (open === index) setOpen(index + by)
+    else if (open === index + by) setOpen(index)
+  }
+  const remove = (index: number) => {
+    change(rules.filter((_, i) => i !== index))
+    if (open === index) setOpen(undefined)
+    else if (open !== undefined && open > index) setOpen(open - 1)
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       {rules.length === 0 ? <p className="text-sm text-muted-foreground">{intl.formatMessage(dm.noRules)}</p> : null}
-      <ol className="flex flex-col gap-4">
-        {rules.map((rule, index) => (
-          <li key={index} className="rounded-md border p-4">
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-              <h3 className="flex-1 text-sm font-semibold">
-                {edit
-                  ? intl.formatMessage(dmv.rule, { number: index + 1 })
-                  : intl.formatMessage(dmv.ruleTitle, { number: index + 1, name: rule.name ?? '' })}
-              </h3>
-              {onChange ? (
-                <>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    disabled={index === 0}
-                    aria-label={intl.formatMessage(dmv.moveUp, {
-                      rule: intl.formatMessage(dmv.rule, { number: index + 1 }),
-                    })}
-                    onClick={() => {
-                      move(index, -1)
-                    }}
-                  >
-                    <ArrowUp aria-hidden="true" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    disabled={index === rules.length - 1}
-                    aria-label={intl.formatMessage(dmv.moveDown, {
-                      rule: intl.formatMessage(dmv.rule, { number: index + 1 }),
-                    })}
-                    onClick={() => {
-                      move(index, 1)
-                    }}
-                  >
-                    <ArrowDown aria-hidden="true" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={intl.formatMessage(dmv.removeRule, {
-                      rule: intl.formatMessage(dmv.rule, { number: index + 1 }),
-                    })}
-                    onClick={() => {
-                      onChange(rules.filter((_, i) => i !== index))
-                    }}
-                  >
-                    <Trash2 aria-hidden="true" />
-                  </Button>
-                </>
-              ) : null}
-            </div>
-            <RuleBody
-              rule={rule}
-              names={names}
-              onChange={
-                edit
-                  ? (r) => {
-                      edit(index, r)
-                    }
-                  : undefined
-              }
-              onTitle={(id, title) => {
-                setTitles((t) => ({ ...t, [id]: title }))
-              }}
-            />
-          </li>
-        ))}
+      <ol className="flex flex-col gap-2.5">
+        {rules.map((rule, index) => {
+          const isOpen = editable && open === index
+          const ruleLabel = intl.formatMessage(dmv.rule, { number: index + 1 })
+          const headingId = `doa-rule-${String(index)}`
+          return (
+            <li
+              key={index}
+              className={cn(
+                'flex flex-col gap-3 rounded-lg border p-3.5 sm:px-4',
+                isOpen ? 'border-border-strong bg-card' : 'bg-muted/40',
+              )}
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 id={headingId} className="min-w-0 flex-1 text-sm font-semibold" dir="auto">
+                  {rule.name ? intl.formatMessage(dmv.ruleTitle, { number: index + 1, name: rule.name }) : ruleLabel}
+                </h3>
+                <EditOnly>
+                  {onChange ? (
+                    <span className="flex items-center gap-0.5">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        disabled={index === 0}
+                        aria-label={intl.formatMessage(dmv.moveUp, { rule: ruleLabel })}
+                        onClick={() => {
+                          move(index, -1)
+                        }}
+                      >
+                        <ArrowUp aria-hidden="true" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        disabled={index === rules.length - 1}
+                        aria-label={intl.formatMessage(dmv.moveDown, { rule: ruleLabel })}
+                        onClick={() => {
+                          move(index, 1)
+                        }}
+                      >
+                        <ArrowDown aria-hidden="true" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={intl.formatMessage(dmv.removeRule, { rule: ruleLabel })}
+                        onClick={() => {
+                          remove(index)
+                        }}
+                      >
+                        <Trash2 aria-hidden="true" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        aria-expanded={isOpen}
+                        aria-label={intl.formatMessage(isOpen ? dmv.doneWithRule : dmv.changeRule, { rule: ruleLabel })}
+                        onClick={() => {
+                          setOpen(isOpen ? undefined : index)
+                        }}
+                      >
+                        {intl.formatMessage(isOpen ? dm.doneEditing : dm.change)}
+                      </Button>
+                    </span>
+                  ) : null}
+                </EditOnly>
+              </div>
+              {isOpen ? (
+                <RuleForm
+                  rule={rule}
+                  names={names}
+                  holders={holders}
+                  onChange={(r) => {
+                    change(rules.map((x, i) => (i === index ? r : x)))
+                  }}
+                  onTitle={(id, title) => {
+                    setTitles((t) => ({ ...t, [id]: title }))
+                  }}
+                />
+              ) : (
+                <RuleSummary rule={rule} names={names} holders={holders} />
+              )}
+            </li>
+          )
+        })}
       </ol>
-      {onChange ? (
-        <div>
-          <Button
-            variant="outline"
-            onClick={() => {
-              onChange([
-                ...rules,
-                { name: '', subjectType: MEMO, includeSubtree: true, groups: [{ needed: 1, of: [] }] },
-              ])
-            }}
-          >
-            {intl.formatMessage(dm.addRule)}
-          </Button>
-        </div>
-      ) : null}
+      <EditOnly>
+        {onChange ? (
+          <div>
+            <Button
+              variant="outline"
+              onClick={() => {
+                change([
+                  ...rules,
+                  { name: '', subjectType: MEMO, includeSubtree: true, groups: [{ needed: 1, of: [] }] },
+                ])
+                setOpen(rules.length)
+              }}
+            >
+              {intl.formatMessage(dm.addRule)}
+            </Button>
+          </div>
+        ) : null}
+      </EditOnly>
     </div>
   )
 }
 
-function RuleBody({
-  rule,
-  names,
-  onChange,
-  onTitle,
-}: {
-  rule: DoaRule
-  names: Names
-  onChange?: (rule: DoaRule) => void
-  onTitle: (id: string, title: string) => void
-}) {
+/** The member's name in the rule: a position's title, or a role "in the initiator's unit or above". */
+function memberLabel(intl: IntlShape, names: DoaNames, m: DoaMember): string {
+  const name = names.member(m)
+  return m.kind === 'role' ? intl.formatMessage(dmv.roleIn, { role: name }) : name
+}
+
+/** Who holds a position member today; nothing for a role, or when the viewer may not read the directory. */
+function holderOf(intl: IntlShape, holders: DoaHolders, m: DoaMember): string | undefined {
+  if (m.kind !== 'position' || !m.positionId || !holders.known) return undefined
+  const holder = holders.byPosition[m.positionId]
+  if (holder) return holder.name
+  return holders.saved.has(m.positionId) ? intl.formatMessage(dm.vacant) : undefined
+}
+
+function MemberChip({ label, holder, action }: { label: string; holder?: string | undefined; action?: ReactNode }) {
+  return (
+    <li className="flex min-h-6.5 items-center gap-1.5 rounded-md border bg-background px-2 text-sm">
+      <span dir="auto">{label}</span>
+      {holder ? (
+        <span className="text-muted-foreground" dir="auto">
+          {holder}
+        </span>
+      ) : null}
+      {action}
+    </li>
+  )
+}
+
+function GroupsSummary({ groups, names, holders }: { groups: DoaRuleGroup[]; names: DoaNames; holders: DoaHolders }) {
   const intl = useIntl()
-  const groups = rule.groups ?? []
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-xs font-medium text-muted-foreground">{intl.formatMessage(dm.groups)}</span>
+      <ol className="flex flex-col gap-1.5">
+        {groups.map((g, i) => (
+          <li key={i} className="flex flex-col gap-1.5 rounded-md border bg-card px-2.5 py-2">
+            <span className="flex items-center justify-between gap-2">
+              <span className="text-sm font-semibold">{intl.formatMessage(dmv.group, { number: i + 1 })}</span>
+              <span className="text-xs text-muted-foreground">
+                {intl.formatMessage(dmv.approvals, { needed: g.needed ?? 1 })}
+              </span>
+            </span>
+            {(g.of ?? []).length === 0 ? (
+              <span className="text-xs text-muted-foreground">{intl.formatMessage(dm.noMembers)}</span>
+            ) : (
+              <ul className="flex flex-wrap gap-1.5">
+                {(g.of ?? []).map((m, j) => (
+                  <MemberChip key={j} label={memberLabel(intl, names, m)} holder={holderOf(intl, holders, m)} />
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
+/** A closed rule: what it applies to, then its groups. */
+function RuleSummary({ rule, names, holders }: { rule: DoaRule; names: DoaNames; holders: DoaHolders }) {
+  const intl = useIntl()
   const typeName = names.types.find((t) => t.id === rule.memoTypeId)?.name ?? rule.memoTypeId
   const unitName = names.units.find((u) => u.id === rule.unitId)?.name ?? rule.unitId
-  const setGroup = (index: number, group: DoaRuleGroup) => {
-    onChange?.({ ...rule, groups: groups.map((g, i) => (i === index ? group : g)) })
-  }
-
-  if (!onChange) {
-    return (
+  return (
+    <>
       <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
         <dt className="text-muted-foreground">{intl.formatMessage(dm.memoType)}</dt>
-        <dd>{typeName ?? intl.formatMessage(dm.anyMemoType)}</dd>
+        <dd dir="auto">{typeName ?? intl.formatMessage(dm.anyMemoType)}</dd>
         <dt className="text-muted-foreground">{intl.formatMessage(dm.unit)}</dt>
-        <dd>
+        <dd dir="auto">
           {unitName && rule.includeSubtree
             ? intl.formatMessage(dmv.unitSubtree, { unit: unitName })
             : (unitName ?? intl.formatMessage(dm.anyUnit))}
         </dd>
-        {rule.condition ? (
-          <>
-            <dt className="text-muted-foreground">{intl.formatMessage(dm.condition)}</dt>
-            <dd>
-              <code dir="ltr">{rule.condition}</code>
-            </dd>
-          </>
-        ) : null}
-        <dt className="text-muted-foreground">{intl.formatMessage(dm.groups)}</dt>
+        <dt className="text-muted-foreground">{intl.formatMessage(dm.condition)}</dt>
         <dd>
-          <ol className="list-decimal ps-5">
-            {groups.map((g, i) => (
-              <li key={i}>
-                {intl.formatMessage(dmv.needs, {
-                  needed: g.needed ?? 1,
-                  names: (g.of ?? []).map((m) => memberLabel(intl, names, m)).join(', '),
-                })}
-              </li>
-            ))}
-          </ol>
+          {rule.condition ? (
+            <code dir="ltr" className="font-mono text-xs">
+              {rule.condition}
+            </code>
+          ) : (
+            intl.formatMessage(dm.everyMemo)
+          )}
         </dd>
       </dl>
-    )
+      <GroupsSummary groups={rule.groups ?? []} names={names} holders={holders} />
+    </>
+  )
+}
+
+/** An open rule in a draft: its name and scope, and its groups with their members. */
+function RuleForm({
+  rule,
+  names,
+  holders,
+  onChange,
+  onTitle,
+}: {
+  rule: DoaRule
+  names: DoaNames
+  holders: DoaHolders
+  onChange: (rule: DoaRule) => void
+  onTitle: (id: string, title: string) => void
+}) {
+  const intl = useIntl()
+  const groups = rule.groups ?? []
+  const setGroup = (index: number, group: DoaRuleGroup) => {
+    onChange({ ...rule, groups: groups.map((g, i) => (i === index ? group : g)) })
   }
 
   return (
@@ -244,7 +338,7 @@ function RuleBody({
           )}
         </Field>
         {rule.unitId ? (
-          <label className="flex items-center gap-2 self-end text-sm">
+          <label className="flex items-center gap-2 self-end pb-2 text-sm">
             <Checkbox
               checked={rule.includeSubtree ?? true}
               onCheckedChange={(checked) => {
@@ -260,6 +354,7 @@ function RuleBody({
           <Input
             {...p}
             dir="ltr"
+            className="font-mono"
             maxLength={1000}
             value={rule.condition ?? ''}
             onChange={(e) => {
@@ -269,13 +364,14 @@ function RuleBody({
         )}
       </Field>
       <h4 className="text-sm font-medium">{intl.formatMessage(dm.groups)}</h4>
-      <ol className="flex flex-col gap-3">
+      <ol className="flex flex-col gap-2.5">
         {groups.map((group, index) => (
           <li key={index} className="rounded-md border border-dashed p-3">
             <GroupEditor
               index={index}
               group={group}
               names={names}
+              holders={holders}
               onChange={(g) => {
                 setGroup(index, g)
               }}
@@ -305,24 +401,21 @@ function RuleBody({
   )
 }
 
-function memberLabel(intl: ReturnType<typeof useIntl>, names: Names, m: DoaMember): string {
-  const name = names.member(m)
-  return m.kind === 'role' ? intl.formatMessage(dmv.roleIn, { role: name }) : name
-}
-
 function GroupEditor({
   index,
   group,
   names,
+  holders,
   onChange,
   onRemove,
   onTitle,
 }: {
   index: number
   group: DoaRuleGroup
-  names: Names
+  names: DoaNames
+  holders: DoaHolders
   onChange: (group: DoaRuleGroup) => void
-  onRemove?: () => void
+  onRemove?: (() => void) | undefined
   onTitle: (id: string, title: string) => void
 }) {
   const intl = useIntl()
@@ -376,23 +469,27 @@ function GroupEditor({
       {members.length === 0 ? (
         <p className="text-xs text-muted-foreground">{intl.formatMessage(dm.noMembers)}</p>
       ) : (
-        <ul className="flex flex-wrap gap-2">
+        <ul className="flex flex-wrap gap-1.5">
           {members.map((m, i) => {
             const label = memberLabel(intl, names, m)
             return (
-              <li key={i} className="flex items-center gap-1 rounded-md border px-2 py-1 text-sm">
-                {label}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={intl.formatMessage(dmv.removeMember, { name: label })}
-                  onClick={() => {
-                    onChange({ ...group, of: members.filter((_, j) => j !== i) })
-                  }}
-                >
-                  <X aria-hidden="true" />
-                </Button>
-              </li>
+              <MemberChip
+                key={i}
+                label={label}
+                holder={holderOf(intl, holders, m)}
+                action={
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={intl.formatMessage(dmv.removeMember, { name: label })}
+                    onClick={() => {
+                      onChange({ ...group, of: members.filter((_, j) => j !== i) })
+                    }}
+                  >
+                    <X aria-hidden="true" />
+                  </Button>
+                }
+              />
             )
           })}
         </ul>

@@ -3,36 +3,58 @@ import { Link } from '@tanstack/react-router'
 import { Lock } from 'lucide-react'
 import type { IntlShape } from 'react-intl'
 import { useIntl } from 'react-intl'
-import { listMyTasksOptions } from '@/api/generated/@tanstack/react-query.gen'
-import type { InboxItem } from '@/api/generated/types.gen'
+import { queryMyTasks } from '@/api/generated/sdk.gen'
+import type { InboxItem, InboxPage } from '@/api/generated/types.gen'
+import { isProblem } from '@/api/http'
 import { Badge } from '@/components/ui/badge'
 import { useSession } from '@/features/auth/session'
-import { isOverdue } from '@/features/memo/due'
+import { myTasksBody, queueState, type TaskQueue } from '@/features/inbox/queue'
+import { useInboxSummary } from '@/features/inbox/summary'
 import { referenceOf } from '@/features/memo/memo-fields'
 import { mm } from '@/features/memo/memo-messages'
 import { cn } from '@/lib/utils'
-import { dueWords } from './due'
+import { dueTone, dueWords } from './due'
 import { hm, hmv } from './home-messages'
 import { CARD_LIST, CARD_ROW, CardEmpty, CardError, CardSkeleton, HeaderLink, HomeSection } from './HomeSection'
 
 /** How many tasks the card shows (the Home board: the next five). */
 const NEXT_TASKS = 5
 
+/** The card is My tasks due first, unfiltered: its links carry that queue, so the memo page offers the next task. */
+const QUEUE: TaskQueue = { sort: 'due', types: [] }
+
+const body = myTasksBody(QUEUE, NEXT_TASKS)
+
 /**
- * The read behind "Needs your decision": the caller's open tasks, due first. Until E04 T2 serves
- * `POST /inbox/tasks/query` it is `GET /inbox/tasks?sort=due`; T11 moves the card onto `queryMyTasks` with the action
- * words, the total and the summary's "none due this week".
+ * The read behind "Needs your decision": `POST /inbox/tasks/query` due first, five rows, with the total. Its key starts
+ * as My tasks' do (`{ _id: 'queryMyTasks' }`), so whatever refreshes My tasks (a claim, a bulk action) refreshes it too.
  */
-const nextTasksQuery = { query: { sort: 'due', limit: NEXT_TASKS } }
+const nextTasksQuery = {
+  queryKey: [{ _id: 'queryMyTasks', home: true, body }] as const,
+  queryFn: async ({ signal }: { signal: AbortSignal }): Promise<InboxPage> =>
+    (await queryMyTasks({ body, signal, throwOnError: true })).data,
+  // A refusal would only repeat; a lost connection may not.
+  retry: (count: number, error: unknown) => count < 1 && !isProblem(error),
+}
+
+/** What the person does on the task: Approve, Recommend, Give opinion or Answer (the server's `action`). */
+const ACTION = {
+  APPROVE: hm.actionApprove,
+  RECOMMEND: hm.actionRecommend,
+  GIVE_OPINION: hm.actionOpinion,
+  ANSWER: hm.actionAnswer,
+} as const
 
 /**
  * "Needs your decision" (design §3.2): the next five tasks, due first. Each row is the memo's subject (a link to the
- * memo; "Restricted memo" and no link when the reader may not see it), then "{reference} · {what to do}" with a note
- * (acting for someone, claimed, shared), and the due chip. Under the rows, whether more wait in the Inbox.
+ * memo carrying the My tasks queue; "Restricted memo" and no link when the reader may not see it), then "{reference} ·
+ * {what to do}" with a note (acting for someone, claimed, shared), and the due chip, amber when due soon. Under the rows,
+ * how many more wait in the Inbox, and ", none due this week" when every task due this week is among the five.
  */
 export function NeedsDecision() {
   const intl = useIntl()
-  const tasks = useQuery(listMyTasksOptions(nextTasksQuery))
+  const tasks = useQuery(nextTasksQuery)
+  const summary = useInboxSummary()
   const me = useSession().data?.user?.id
   const items = tasks.data?.items ?? []
   return (
@@ -55,12 +77,11 @@ export function NeedsDecision() {
         <>
           <ul className={CARD_LIST}>
             {items.map((item) => (
-              <TaskRow key={item.taskId} item={item} me={me} />
+              <TaskRow key={item.taskId} item={item} me={me} soonBefore={tasks.data.dueSoonBefore} />
             ))}
           </ul>
-          {/* T11 replaces this with "{n} more in your Inbox, none due this week." from the total and the summary. */}
           <p className="text-xs text-muted-foreground">
-            {intl.formatMessage(tasks.data.nextCursor ? hm.tasksMore : hm.tasksNoMore)}
+            {moreLine(intl, items.length, tasks.data.total ?? summary.data?.tasks, summary.data?.dueThisWeek)}
           </p>
         </>
       )}
@@ -68,10 +89,26 @@ export function NeedsDecision() {
   )
 }
 
-function TaskRow({ item, me }: { item: InboxItem; me: string | undefined }) {
+/**
+ * Under the rows: "3 more in your Inbox." while [total] is above the [shown]; with ", none due this week" once the
+ * summary's due this week (overdue included) are all shown, which the order (due first) makes them; "Nothing else in
+ * your Inbox." when the five are all.
+ */
+function moreLine(intl: IntlShape, shown: number, total: number | undefined, dueThisWeek: number | undefined): string {
+  const more = (total ?? shown) - shown
+  if (more <= 0) return intl.formatMessage(hm.tasksNoMore)
+  const calm = dueThisWeek !== undefined && dueThisWeek <= shown
+  return intl.formatMessage(calm ? hmv.tasksMoreCalm : hmv.tasksMore, { count: more })
+}
+
+function TaskRow({ item, me, soonBefore }: { item: InboxItem; me: string | undefined; soonBefore?: string | null }) {
   const intl = useIntl()
   const note = noteOf(intl, item, me)
-  const second = [item.memo.restricted ? undefined : referenceOf(intl, item.memo.reference), actionOf(intl, item), note]
+  const second = [
+    item.memo.restricted ? undefined : referenceOf(intl, item.memo.reference),
+    intl.formatMessage(ACTION[item.action]),
+    note,
+  ]
     .filter((part): part is string => Boolean(part))
     .reduce((first, next) => intl.formatMessage(hmv.dot, { first, second: next }))
   return (
@@ -86,6 +123,7 @@ function TaskRow({ item, me }: { item: InboxItem; me: string | undefined }) {
           <Link
             to="/memos/$memoId"
             params={{ memoId: item.memo.id }}
+            state={queueState(QUEUE)}
             className="truncate font-medium underline-offset-4 hover:underline touch:min-h-11 touch:content-center"
           >
             {item.memo.subject}
@@ -93,19 +131,13 @@ function TaskRow({ item, me }: { item: InboxItem; me: string | undefined }) {
         )}
         <span className="truncate text-xs text-muted-foreground">{second}</span>
       </div>
-      {item.dueAt ? <DueChip dueAt={item.dueAt} /> : null}
+      {item.dueAt ? (
+        <Badge tone={dueTone(item.dueAt, soonBefore)} icon={null} className="whitespace-nowrap">
+          {dueWords(intl, item.dueAt)}
+        </Badge>
+      ) : null}
     </li>
   )
-}
-
-/**
- * What the person does on the task. Until T2 serves the action (Approve, Recommend, Give opinion, Answer), a decision is
- * named by its step ("Head of credit approval"), an opinion and a question by what they ask.
- */
-function actionOf(intl: IntlShape, item: InboxItem): string {
-  if (item.kind === 'OPINION') return intl.formatMessage(hm.actionOpinion)
-  if (item.kind === 'CLARIFY') return intl.formatMessage(hm.actionAnswer)
-  return item.stepName ?? intl.formatMessage(hm.actionDecide)
 }
 
 /** The board's note after the action: "Acting for …", "Claimed by you", "Shared". */
@@ -117,18 +149,4 @@ function noteOf(intl: IntlShape, item: InboxItem, me: string | undefined): strin
       : intl.formatMessage(hmv.claimedBy, { name: item.claimedBy.name })
   }
   return item.shared ? intl.formatMessage(hm.shared) : undefined
-}
-
-/**
- * The due chip: solid red once overdue (the Badge's `overdue` tone, kept for that), neutral otherwise. "Due soon" gets
- * its amber tone in T6 / T11, from T2's `dueSoonBefore` (the business calendar decides what soon is).
- */
-function DueChip({ dueAt }: { dueAt: string }) {
-  const intl = useIntl()
-  const overdue = isOverdue(dueAt)
-  return (
-    <Badge tone={overdue ? 'overdue' : 'neutral'} icon={null} className="whitespace-nowrap">
-      {dueWords(intl, dueAt)}
-    </Badge>
-  )
 }

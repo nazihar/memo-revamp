@@ -21,6 +21,7 @@ import { pm, pmv } from '@/features/forums/papers-messages'
 import { useSession } from '@/features/auth/session'
 import { cn } from '@/lib/utils'
 import { actionLabels } from '../memo-messages'
+import { tm } from '../parts-messages'
 import { sm as sinceMessages } from '../since/since-messages'
 import { NoteRender } from './NoteRender'
 import { roundsOf, type Item } from './note-rounds'
@@ -31,7 +32,6 @@ const WriteNoteDialog = lazy(() => import('./WriteNoteDialog'))
 const m = defineMessages({
   title: { id: 'memo.notes.title', defaultMessage: 'Note sheet' },
   write: { id: 'memo.notes.write', defaultMessage: 'Write a note' },
-  empty: { id: 'memo.notes.empty', defaultMessage: 'Nothing has been written on this memo yet.' },
   comment: { id: 'memo.notes.kind.comment', defaultMessage: 'Comment' },
   correction: { id: 'memo.notes.kind.correction', defaultMessage: 'Correction' },
   corrected: { id: 'memo.notes.corrected', defaultMessage: 'Corrected ↓' },
@@ -186,7 +186,7 @@ export function NoteSheet({ memoId, onChanged, stage = 'live', newSince }: NoteS
         ) : null}
       </div>
       {rounds.length === 0 ? (
-        <p className="px-4 py-3 text-sm text-muted-foreground">{intl.formatMessage(m.empty)}</p>
+        <p className="px-4 py-3 text-sm text-muted-foreground">{intl.formatMessage(tm.notesEmpty)}</p>
       ) : null}
       {rounds.map(([round, items]) => (
         <section key={round} aria-labelledby={`note-round-${String(round)}`}>

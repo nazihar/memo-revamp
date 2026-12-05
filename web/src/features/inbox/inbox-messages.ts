@@ -85,6 +85,13 @@ export const fm = defineMessages({
     id: 'inbox.box.empty.sent.text',
     defaultMessage: 'Memos you submitted appear here while they move through approval.',
   },
+  sentFilter: { id: 'inbox.box.sent.filter', defaultMessage: 'Which memos' },
+  sentAll: { id: 'inbox.box.sent.all', defaultMessage: 'All' },
+  emptyReturned: { id: 'inbox.box.empty.returned', defaultMessage: 'None of your memos is back with you.' },
+  emptyReturnedText: {
+    id: 'inbox.box.empty.returned.text',
+    defaultMessage: 'A memo returned to you for changes appears here until you resubmit it.',
+  },
   emptyClosed: { id: 'inbox.box.empty.closed', defaultMessage: 'No closed memos yet.' },
   emptyClosedText: {
     id: 'inbox.box.empty.closed.text',

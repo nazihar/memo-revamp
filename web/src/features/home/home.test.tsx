@@ -5,8 +5,11 @@ import { createIntl } from 'react-intl'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type {
   ApprovalsDashboard,
+  BoxItem,
+  BoxPage,
   InboxItem,
   InboxPage,
+  InboxSummary,
   MyForumResponse,
   NotificationPage,
   SavedSearchView,
@@ -45,11 +48,17 @@ const tasks: InboxPage = {
     task({
       taskId: 'k3',
       kind: 'OPINION',
+      action: 'GIVE_OPINION',
       stepName: null,
       memo: { id: 'm3', reference: 'PRC/2026/0087', subject: 'Vendor onboarding', restricted: false },
       claimedBy: { id: ME, name: 'Nadia Karim' },
     }),
-    task({ taskId: 'k4', kind: 'CLARIFY', memo: { id: 'm4', reference: null, subject: null, restricted: true } }),
+    task({
+      taskId: 'k4',
+      kind: 'CLARIFY',
+      action: 'ANSWER',
+      memo: { id: 'm4', reference: null, subject: null, restricted: true },
+    }),
     task({
       taskId: 'k5',
       memo: { id: 'm5', reference: 'FIN/2026/0298', subject: 'ATM fleet replacement', restricted: false },
@@ -57,6 +66,84 @@ const tasks: InboxPage = {
     }),
   ],
   nextCursor: 'next',
+  total: 8,
+}
+
+/** Farhana's figures (the Home board): 8 tasks, 2 overdue, 3 due this week, 3 memos in review, 1 returned. */
+const summary: InboxSummary = { tasks: 8, overdue: 2, dueThisWeek: 3, inReview: 3, returned: 1 }
+
+/** The person's own figures by age (`scope=me`): the oldest task is 6–10 working days old. */
+const mine: ApprovalsDashboard = {
+  scope: 'me',
+  from: '2026-08-24',
+  to: '2026-11-17',
+  overdue: 2,
+  pendingByAge: [
+    { bucket: '0-2', count: 4 },
+    { bucket: '3-5', count: 2 },
+    { bucket: '6-10', count: 2 },
+    { bucket: '10+', count: 0 },
+  ],
+  pendingByPerson: [],
+  cycleTimes: [],
+  throughput: [],
+}
+
+const memo = (over: Partial<BoxItem> = {}): BoxItem => ({
+  id: 'r1',
+  subject: 'Branch network risk review, Q3',
+  reference: 'RSK/2026/0044',
+  round: 2,
+  status: 'RETURNED',
+  holders: [],
+  updatedAt: '2026-11-16T10:00:00Z',
+  ...over,
+})
+
+/** Your memos' three reads: returned, in review, drafts. */
+const boxes: Record<string, BoxPage> = {
+  RETURNED: {
+    items: [
+      memo({
+        returned: {
+          at: new Date(Date.now() - 86_400_000).toISOString(),
+          by: { id: 'p1', name: 'Rafiq Chowdhury' },
+          remark: 'Add the Sylhet branch figures.',
+        },
+      }),
+    ],
+  },
+  IN_REVIEW: {
+    items: [
+      memo({
+        id: 'v1',
+        subject: 'Credit policy update for SME lending',
+        reference: 'POL/2026/0019',
+        status: 'IN_REVIEW',
+        holders: [{ id: 'p1', name: 'Rafiq Chowdhury' }],
+      }),
+      memo({
+        id: 'v2',
+        subject: 'Annual credit risk appetite statement',
+        reference: 'RSK/2026/0039',
+        status: 'IN_REVIEW',
+        withForum: 'Management Credit Committee',
+      }),
+    ],
+  },
+  drafts: {
+    items: [
+      memo({
+        id: 'd1',
+        subject: 'Credit committee calendar 2027',
+        reference: null,
+        status: 'DRAFT',
+        round: 1,
+        updatedAt: new Date(2026, 10, 5, 12).toISOString(),
+      }),
+      memo({ id: 'd2', subject: 'Second draft', reference: null, status: 'DRAFT', round: 1 }),
+    ],
+  },
 }
 
 const notifications: NotificationPage = {
@@ -129,11 +216,36 @@ const seat: MyForumResponse = {
 
 /** The reads Home makes, each answering [over]'s body, or the default. */
 function homeHandlers(
-  over: Partial<{ tasks: InboxPage; notes: NotificationPage; saved: SavedSearchView[] }> = {},
-  calls: { read: string[]; scopes: (string | null)[] } = { read: [], scopes: [] },
+  over: Partial<{
+    tasks: InboxPage
+    notes: NotificationPage
+    saved: SavedSearchView[]
+    summary: InboxSummary
+    boxes: Record<string, BoxPage>
+  }> = {},
+  calls: { read: string[]; scopes: (string | null)[]; bodies: unknown[]; boxes: string[]; summaries: number } = {
+    read: [],
+    scopes: [],
+    bodies: [],
+    boxes: [],
+    summaries: 0,
+  },
 ) {
   server.use(
-    http.get(`${API_ORIGIN}/api/v1/inbox/tasks`, () => HttpResponse.json<InboxPage>(over.tasks ?? tasks)),
+    http.post(`${API_ORIGIN}/api/v1/inbox/tasks/query`, async ({ request }) => {
+      calls.bodies.push(await request.json())
+      return HttpResponse.json<InboxPage>(over.tasks ?? tasks)
+    }),
+    http.get(`${API_ORIGIN}/api/v1/inbox/summary`, () => {
+      calls.summaries += 1
+      return HttpResponse.json<InboxSummary>(over.summary ?? summary)
+    }),
+    http.get(`${API_ORIGIN}/api/v1/memos`, ({ request }) => {
+      const url = new URL(request.url)
+      calls.boxes.push(url.search)
+      const key = url.searchParams.get('status') ?? url.searchParams.get('box') ?? ''
+      return HttpResponse.json<BoxPage>((over.boxes ?? boxes)[key] ?? { items: [] })
+    }),
     http.get(`${API_ORIGIN}/api/v1/me/notifications`, () =>
       HttpResponse.json<NotificationPage>(over.notes ?? notifications),
     ),
@@ -145,8 +257,10 @@ function homeHandlers(
       HttpResponse.json<SavedSearchView[]>(over.saved ?? [saved('s1', 'Meghna Agro — everything')]),
     ),
     http.get(`${API_ORIGIN}/api/v1/dashboards/approvals`, ({ request }) => {
-      const url = new URL(request.url)
-      calls.scopes.push(url.searchParams.get('scope'))
+      // The age line's own figures; the unit's are Your unit's.
+      const scope = new URL(request.url).searchParams.get('scope')
+      if (scope === 'me') return HttpResponse.json<ApprovalsDashboard>(mine)
+      calls.scopes.push(scope)
       return HttpResponse.json<ApprovalsDashboard>(unit)
     }),
   )
@@ -189,7 +303,9 @@ describe('Home', () => {
       return new HttpResponse(null)
     }
     server.use(
-      http.get(`${API_ORIGIN}/api/v1/inbox/tasks`, pending),
+      http.post(`${API_ORIGIN}/api/v1/inbox/tasks/query`, pending),
+      http.get(`${API_ORIGIN}/api/v1/inbox/summary`, pending),
+      http.get(`${API_ORIGIN}/api/v1/memos`, pending),
       http.get(`${API_ORIGIN}/api/v1/me/notifications`, pending),
       http.get(`${API_ORIGIN}/api/v1/saved-searches`, pending),
     )
@@ -198,7 +314,7 @@ describe('Home', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Good morning, Nadia' })).toBeInTheDocument()
     expect(screen.getByText('Tuesday, 17 November 2026')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'New memo' })).toHaveAttribute('href', '/memos/new')
-    for (const name of ['Needs your decision', 'Notifications', 'Saved searches']) {
+    for (const name of ['Needs your decision', 'Your memos', 'Notifications', 'Saved searches']) {
       expect(within(await screen.findByRole('region', { name })).getByText('Loading…')).toBeInTheDocument()
     }
   })
@@ -246,23 +362,17 @@ describe('Home', () => {
     expect(rows[3]).toHaveTextContent('Answer')
     expect(within(rows[3]!).queryByRole('link')).toBeNull()
     expect(plain(rows[4])).toContain('FIN/2026/0298 · Approve · Shared')
-    expect(within(card).getByText('More are waiting in your Inbox.')).toBeInTheDocument()
+    // 8 tasks, 5 shown; the 3 due this week are among them (the order is due first).
+    expect(await within(card).findByText('3 more in your Inbox, none due this week.')).toBeInTheDocument()
     await expectNoA11yViolations(container)
   })
 
   it('asks for the five tasks due first', async () => {
-    const asked: string[] = []
-    homeHandlers()
-    server.use(
-      http.get(`${API_ORIGIN}/api/v1/inbox/tasks`, ({ request }) => {
-        asked.push(new URL(request.url).search)
-        return HttpResponse.json<InboxPage>({ items: [task()], nextCursor: null })
-      }),
-    )
+    const calls = homeHandlers({ tasks: { items: [task()], nextCursor: null, total: 1 } })
     renderRoute('/')
     const card = await screen.findByRole('region', { name: 'Needs your decision' })
     expect(await within(card).findByText('Nothing else in your Inbox.')).toBeInTheDocument()
-    expect(asked).toEqual(['?sort=due&limit=5'])
+    expect(calls.bodies).toEqual([{ sort: 'DUE', limit: 5 }])
   })
 
   it('words the due chip by the day', () => {
@@ -291,7 +401,7 @@ describe('Home', () => {
     homeHandlers()
     let fail = true
     server.use(
-      http.get(`${API_ORIGIN}/api/v1/inbox/tasks`, () =>
+      http.post(`${API_ORIGIN}/api/v1/inbox/tasks/query`, () =>
         fail
           ? HttpResponse.json(
               { type: 'about:blank', title: 'Server error', status: 500, correlationId: 'c0ffee12' },
@@ -430,7 +540,7 @@ describe('Home', () => {
 
     await screen.findByRole('region', { name: 'Your unit · Credit Risk' })
     await screen.findByRole('link', { name: /^My committees/ })
-    expect(cardTitles()).toEqual(['Needs your decision', 'Your unit · Credit Risk', 'Notifications'])
+    expect(cardTitles()).toEqual(['Needs your decision', 'Your unit · Credit Risk', 'Your memos', 'Notifications'])
     expect(screen.queryByRole('region', { name: 'Saved searches' })).toBeNull()
     expect(screen.queryByRole('link', { name: 'New memo' })).toBeNull()
     // The compact card: one line of figures, a link to the dashboard.
@@ -441,5 +551,154 @@ describe('Home', () => {
     )
     expect(unitCard).toHaveTextContent('38 waiting · 7 overdue · 5 over 10 days')
     await expectNoA11yViolations(container)
+  })
+})
+
+/** At a glance, Your memos and Needs your decision's figures (redesign E04 T11, design §3.2). */
+describe('Home’s counts', () => {
+  it('shows At a glance: four tiles, each a link named by its sentence, the oldest age under Waiting for you', async () => {
+    homeHandlers()
+    const { container } = renderRoute('/')
+    const glance = await screen.findByRole('navigation', { name: 'At a glance' })
+    const tiles = await within(glance).findAllByRole('link')
+    expect(tiles.map((t) => t.getAttribute('aria-label'))).toEqual([
+      'Waiting for you: 8. Oldest: 6–10 working days',
+      'Overdue: 2. Show them',
+      'Your memos in review: 3. Sent',
+      'Returned to you: 1. Change and resubmit',
+    ])
+    expect(tiles.map((t) => t.getAttribute('href'))).toEqual([
+      '/inbox',
+      '/inbox?due=overdue',
+      '/inbox?tab=sent',
+      // One memo returned: the tile opens it.
+      '/memos/r1',
+    ])
+    expect(tiles[0]).toHaveTextContent('Waiting for you8Oldest: 6–10 working days')
+    await expectNoA11yViolations(container)
+  })
+
+  it('says nothing overdue and nothing to change at 0, and opens Sent’s returned memos when more than one is back', async () => {
+    homeHandlers({ summary: { tasks: 1, overdue: 0, dueThisWeek: 0, inReview: 0, returned: 2 } })
+    renderRoute('/')
+    const glance = await screen.findByRole('navigation', { name: 'At a glance' })
+    expect(await within(glance).findByRole('link', { name: 'Overdue: 0. Nothing overdue' })).toBeInTheDocument()
+    expect(within(glance).getByRole('link', { name: 'Your memos in review: 0. None' })).toBeInTheDocument()
+    expect(within(glance).getByRole('link', { name: 'Returned to you: 2. Change and resubmit' })).toHaveAttribute(
+      'href',
+      '/inbox?tab=sent&status=RETURNED',
+    )
+  })
+
+  it('still shows the four figures when the age line’s read fails, with Open Inbox instead', async () => {
+    homeHandlers()
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/dashboards/approvals`, () =>
+        HttpResponse.json({ type: 'about:blank', title: 'Server error', status: 500 }, { status: 500 }),
+      ),
+    )
+    renderRoute('/')
+    const glance = await screen.findByRole('navigation', { name: 'At a glance' })
+    expect(await within(glance).findByRole('link', { name: 'Waiting for you: 8. Open Inbox' })).toBeInTheDocument()
+    expect(within(glance).getAllByRole('link')).toHaveLength(4)
+    expect(glance).not.toHaveTextContent('Oldest')
+  })
+
+  it('shows its section error when the summary fails, while the cards stay', async () => {
+    homeHandlers()
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/inbox/summary`, () =>
+        HttpResponse.json(
+          { type: 'about:blank', title: 'Server error', status: 500, correlationId: 'f1ee7e57' },
+          { status: 500 },
+        ),
+      ),
+    )
+    renderRoute('/')
+    const alert = await screen.findByText('Your figures could not be loaded.')
+    expect(alert.closest('[role="alert"]')).toHaveTextContent('f1ee7e57')
+    expect(screen.queryByRole('navigation', { name: 'At a glance' })).toBeNull()
+    const card = screen.getByRole('region', { name: 'Needs your decision' })
+    expect(await within(card).findByRole('link', { name: 'Credit line renewal for Meghna Agro' })).toBeInTheDocument()
+  })
+
+  it('on a phone, puts the four tiles in a 2 × 2 grid with the age line under it', async () => {
+    media.phone = true
+    homeHandlers()
+    renderRoute('/')
+    const glance = await screen.findByRole('navigation', { name: 'At a glance' })
+    expect(glance).toHaveClass('grid-cols-2')
+    expect(await within(glance).findByRole('link', { name: /^Your memos in review: 3/ })).toHaveTextContent(
+      'In review3',
+    )
+    expect(glance.parentElement).toHaveTextContent('Oldest: 6–10 working days')
+  })
+
+  it('lists Your memos: returned first with when and the remark, then in review, then drafts, four at most', async () => {
+    const calls = homeHandlers()
+    const { container } = renderRoute('/')
+    const card = await screen.findByRole('region', { name: 'Your memos' })
+    expect(within(card).getByRole('link', { name: 'Sent and drafts' })).toHaveAttribute('href', '/inbox?tab=sent')
+    const rows = await within(card).findAllByRole('listitem')
+    expect(rows).toHaveLength(4)
+    expect(within(rows[0]!).getByRole('link', { name: 'Branch network risk review, Q3' })).toHaveAttribute(
+      'href',
+      '/memos/r1',
+    )
+    expect(plain(rows[0])).toContain('RSK/2026/0044 · back with you since yesterday: “Add the Sylhet branch figures.”')
+    expect(rows[0]).toHaveClass('bg-sidebar')
+    expect(rows[0]).toHaveTextContent('Returned')
+    expect(plain(rows[1])).toContain('POL/2026/0019 · waiting for Rafiq Chowdhury')
+    expect(rows[1]).toHaveTextContent('In review')
+    expect(plain(rows[2])).toContain('RSK/2026/0039 · with the Management Credit Committee')
+    expect(plain(rows[3])).toContain('Not submitted · changed Nov 5')
+    expect(rows[3]).toHaveTextContent('Draft')
+    // Once each (the Returned tile may ask for the same page again: one cache entry).
+    expect([...new Set(calls.boxes)].sort()).toEqual([
+      '?box=drafts&limit=2',
+      '?box=sent&status=IN_REVIEW&limit=4',
+      '?box=sent&status=RETURNED&limit=4',
+    ])
+    await expectNoA11yViolations(container)
+  })
+
+  it('says when you have no memos in progress, with New memo', async () => {
+    homeHandlers({ boxes: {} })
+    renderRoute('/')
+    const card = await screen.findByRole('region', { name: 'Your memos' })
+    expect(await within(card).findByText('You have no memos in progress.')).toBeInTheDocument()
+    expect(within(card).getByRole('link', { name: 'New memo' })).toHaveAttribute('href', '/memos/new')
+  })
+
+  it('says how many more wait, and leaves out “none due this week” when some due this week are not shown', async () => {
+    homeHandlers({ summary: { ...summary, tasks: 9, dueThisWeek: 7 }, tasks: { ...tasks, total: 9 } })
+    renderRoute('/')
+    const card = await screen.findByRole('region', { name: 'Needs your decision' })
+    expect(await within(card).findByText('4 more in your Inbox.')).toBeInTheDocument()
+  })
+
+  it('gives a task due soon the amber chip, and its link the My tasks queue, due first', async () => {
+    const user = userEvent.setup()
+    const soon = new Date(Date.now() + 3 * 3_600_000).toISOString()
+    const later = new Date(Date.now() + 5 * 86_400_000).toISOString()
+    homeHandlers({
+      tasks: {
+        items: [task({ dueAt: soon }), task({ taskId: 'k2', dueAt: later })],
+        nextCursor: null,
+        total: 2,
+        dueSoonBefore: new Date(Date.now() + 86_400_000).toISOString(),
+      },
+    })
+    const { router } = renderRoute('/')
+    const card = await screen.findByRole('region', { name: 'Needs your decision' })
+    const rows = await within(card).findAllByRole('listitem')
+    expect(rows[0]!.querySelector('[data-tone]')).toHaveAttribute('data-tone', 'warn')
+    expect(rows[1]!.querySelector('[data-tone]')).toHaveAttribute('data-tone', 'neutral')
+
+    await user.click(within(rows[0]!).getByRole('link', { name: 'Credit line renewal for Meghna Agro' }))
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/memos/m1')
+    })
+    expect((router.state.location.state as { queue?: unknown }).queue).toEqual({ sort: 'due', types: [] })
   })
 })

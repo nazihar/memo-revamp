@@ -14,6 +14,7 @@ import { BrandingApplier } from '@/features/admin/BrandingApplier'
 import { AccountMenu } from '@/features/auth/AccountMenu'
 import { useMyAccess } from '@/features/access/access'
 import { DASHBOARD_READ, useSession, viewerOf } from '@/features/auth/session'
+import { useInboxBadges } from '@/features/inbox/summary'
 import { useTeamAccess } from '@/features/inbox/team-access'
 import { NotificationBell } from '@/features/notifications/NotificationBell'
 import { partsForPath } from '@/i18n/catalogue-parts'
@@ -45,6 +46,7 @@ function ShellLayout() {
   )
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const viewer = viewerOf(session.data, access.data, forums.data, team.visible)
+  const badges = useInboxBadges(signedIn)
   return (
     <AppShell
       viewer={viewer}
@@ -58,6 +60,7 @@ function ShellLayout() {
         ) : undefined
       }
       account={<AccountMenu />}
+      badges={badges}
       notices={<OfflineBar />}
       notifications={<NotificationBell />}
       search={

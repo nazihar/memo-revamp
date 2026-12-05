@@ -8,14 +8,20 @@ import { EmptyState } from '@/components/page/States'
 import { useShowMore } from '@/components/page/use-show-more'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { referenceOf } from '@/features/memo/memo-fields'
 import { mm, mmv, statusLabels } from '@/features/memo/memo-messages'
 import { statusTone } from '@/features/memo/memo-status'
 import { usePhone } from '@/lib/use-media-query'
 import { fm, fmv } from './inbox-messages'
+import { inboxSearch, SENT_STATUSES, sentStatusOf, type SentStatus } from './inbox-params'
+import type { TabProps } from './tabs'
 import { relativeWhen, shortWhen } from './when'
 
 export type Box = 'drafts' | 'sent' | 'closed'
+
+/** Sent's filter when no status is chosen. */
+const ALL = 'ALL' as const
 
 const caption = { drafts: fm.tabDrafts, sent: fm.tabSent, closed: fm.tabClosed }
 const empty = {
@@ -27,14 +33,23 @@ const empty = {
 /**
  * Drafts, Sent and Closed (redesign E04 design §4.1): the memos I write, on `DataTable` with Memo, Status, With (Sent
  * only) and Updated; Show more by cursor (50 rows, 25 on phones); no selection. On phones each memo is a card: the
- * subject, its status, then "{ref} · {holders}" and how long ago it changed. Sent's All / Returned / In review filter
- * comes with the box's `status` (T11).
+ * subject, its status, then "{ref} · {holders}" and how long ago it changed. Sent has All / Returned / In review above
+ * it (the box's `status`, E04 T11), kept in the address.
  */
-export function BoxTab({ box }: { box: Box }) {
+export function BoxTab({
+  box,
+  status,
+  onStatus,
+}: {
+  box: Box
+  /** Sent only: the memos returned to the person, or those in review; all when absent. */
+  status?: SentStatus | undefined
+  onStatus?: (status: SentStatus | undefined) => void
+}) {
   const intl = useIntl()
   const phone = usePhone()
   const list = useShowMore(
-    (limit) => listMyMemosInfiniteOptions({ query: { box, limit } }),
+    (limit) => listMyMemosInfiniteOptions({ query: { box, limit, ...(status ? { status } : {}) } }),
     (page) => ({ items: page.items, next: page.nextCursor }),
   )
   const holders = (item: BoxItem) =>
@@ -108,8 +123,9 @@ export function BoxTab({ box }: { box: Box }) {
     },
   ]
 
-  const [title, text, newMemo] = empty[box]
-  return (
+  const [title, text, newMemo] =
+    status === 'RETURNED' ? ([fm.emptyReturned, fm.emptyReturnedText, false] as const) : empty[box]
+  const table = (
     <DataTable
       caption={intl.formatMessage(caption[box])}
       columns={columns}
@@ -131,6 +147,27 @@ export function BoxTab({ box }: { box: Box }) {
       }
     />
   )
+  if (!onStatus) return table
+  // Sent's filter: segmented tabs (Rules §6), each an address, so the arrow keys move and Enter or Space chooses.
+  const choice = status ?? ALL
+  return (
+    <Tabs
+      value={choice}
+      onValueChange={(next: typeof choice) => {
+        onStatus(next === ALL ? undefined : next)
+      }}
+      className="gap-3"
+    >
+      <TabsList look="segmented" aria-label={intl.formatMessage(fm.sentFilter)} activateOnFocus={false}>
+        {[ALL, ...SENT_STATUSES].map((s) => (
+          <TabsTrigger key={s} value={s}>
+            {intl.formatMessage(s === ALL ? fm.sentAll : statusLabels[s])}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      <TabsContent value={choice}>{table}</TabsContent>
+    </Tabs>
+  )
 }
 
 /** The Drafts tab. */
@@ -138,9 +175,17 @@ export function DraftsTab() {
   return <BoxTab box="drafts" />
 }
 
-/** The Sent tab. */
-export function SentTab() {
-  return <BoxTab box="sent" />
+/** The Sent tab, with All / Returned / In review from the address (`?tab=sent&status=RETURNED`). */
+export function SentTab({ search, go }: TabProps) {
+  return (
+    <BoxTab
+      box="sent"
+      status={sentStatusOf(search)}
+      onStatus={(status) => {
+        go(inboxSearch('sent', { status }))
+      }}
+    />
+  )
 }
 
 /** The Closed tab. */

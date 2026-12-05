@@ -1,9 +1,12 @@
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router'
 import { screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { accessHandler, API_ORIGIN, server, sessionHandler, signedInSession } from '@/test/msw'
+import { accessHandler, API_ORIGIN, inboxSummaryHandler, server, sessionHandler, signedInSession } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute, renderWithProviders } from '@/test/render'
+import { approveTask, queryMyTasks } from '@/api/generated/sdk.gen'
+import type { InboxSummary } from '@/api/generated/types.gen'
 import { AppShell } from './AppShell'
 
 /** Administration as section entries, the Dashboard's audience and the badge slot (redesign E03 T2, design §4). */
@@ -97,14 +100,99 @@ describe('AppSidebar', () => {
     expect(asked).toBe(false)
   })
 
-  it('shows a badge at the end of its entry, as part of the link’s name', async () => {
+  it('shows a badge at the end of its entry, hidden from screen readers, its words in the link’s name', async () => {
     const root = createRootRoute({
-      component: () => <AppShell badges={{ status: <span>4</span> }}>page</AppShell>,
+      component: () => (
+        <AppShell badges={{ status: { text: '4', name: (label) => `${label}, 4 checks failing` } }}>page</AppShell>
+      ),
     })
     const router = createRouter({ routeTree: root, history: createMemoryHistory({ initialEntries: ['/'] }) })
     renderWithProviders(<RouterProvider router={router} />)
-    await waitFor(async () => {
-      expect(within(await nav()).getByRole('link', { name: /^Status\s*4$/ })).toBeInTheDocument()
-    })
+    const link = await waitFor(async () => within(await nav()).getByRole('link', { name: 'Status, 4 checks failing' }))
+    const badge = link.querySelector('[data-slot="sidebar-menu-badge"]')
+    expect(badge).toHaveTextContent('4')
+    expect(badge).toHaveAttribute('aria-hidden', 'true')
+  })
+})
+
+/** The Inbox's badge (redesign E04 T11, design §5): the open tasks from `GET /inbox/summary`. */
+describe('the Inbox badge', () => {
+  const inbox = async (name: string | RegExp) => within(await nav()).findByRole('link', { name }, { timeout: 5000 })
+
+  it('names the Inbox with the tasks waiting and shows the count; collapsed, the words stay and the icon has a dot', async () => {
+    const user = userEvent.setup()
+    server.use(sessionHandler(signedInSession()), inboxSummaryHandler({ tasks: 8 }))
+    const { container } = renderRoute('/status')
+    const link = await inbox('Inbox, 8 tasks waiting')
+    expect(link.querySelector('[data-slot="sidebar-menu-badge"]')).toHaveTextContent(/^8$/)
+    expect(link.querySelector('[data-slot="sidebar-menu-dot"]')).toHaveAttribute('aria-hidden', 'true')
+    await expectNoA11yViolations(container)
+
+    await user.click(screen.getByRole('button', { name: 'Toggle navigation' }))
+    expect(screen.getByRole('navigation', { name: 'Main navigation' })).toHaveAttribute('data-collapsible', 'icon')
+    const collapsed = await inbox('Inbox, 8 tasks waiting')
+    // The label keeps the words when collapsed, so the link and its tooltip (the same words, e2e) still say them.
+    expect(collapsed.querySelector('[data-slot="sidebar-menu-dot"]')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Toggle navigation' }))
+  })
+
+  it('writes 99+ past 99, the words keeping the count', async () => {
+    server.use(sessionHandler(signedInSession()), inboxSummaryHandler({ tasks: 120 }))
+    renderRoute('/status')
+    const link = await inbox('Inbox, 120 tasks waiting')
+    expect(link.querySelector('[data-slot="sidebar-menu-badge"]')).toHaveTextContent(/^99\+$/)
+  })
+
+  it('shows nothing at 0, and says one task in the singular', async () => {
+    server.use(sessionHandler(signedInSession()), inboxSummaryHandler({ tasks: 0 }))
+    const first = renderRoute('/status')
+    const link = await inbox('Inbox')
+    expect(link.querySelector('[data-slot="sidebar-menu-badge"]')).toBeNull()
+    expect(link.querySelector('[data-slot="sidebar-menu-dot"]')).toBeNull()
+    first.unmount()
+
+    server.use(inboxSummaryHandler({ tasks: 1 }))
+    renderRoute('/status')
+    await inbox('Inbox, 1 task waiting')
+  })
+
+  it('says it in Arabic, the count in the locale’s digits', async () => {
+    server.use(sessionHandler(signedInSession()), inboxSummaryHandler({ tasks: 8 }))
+    renderRoute('/status', { locale: 'ar' })
+    const navigation = await screen.findByRole('navigation', { name: 'التنقل الرئيسي' }, { timeout: 5000 })
+    const link = await within(navigation).findByRole(
+      'link',
+      { name: 'صندوق الوارد، 8 مهام بانتظارك' },
+      { timeout: 5000 },
+    )
+    expect(link.querySelector('[data-slot="sidebar-menu-badge"]')).toHaveTextContent(
+      new Intl.NumberFormat('ar').format(8),
+    )
+  })
+
+  it('reads the summary again after any change, so the badge moves without a reload; a read leaves it', async () => {
+    let tasks = 8
+    let asked = 0
+    server.use(
+      sessionHandler(signedInSession()),
+      http.get(`${API_ORIGIN}/api/v1/inbox/summary`, () => {
+        asked += 1
+        return HttpResponse.json<InboxSummary>({ tasks, overdue: 0, dueThisWeek: 0, inReview: 0, returned: 0 })
+      }),
+      http.post(`${API_ORIGIN}/api/v1/tasks/:taskId/approve`, () => new HttpResponse(null, { status: 204 })),
+    )
+    renderRoute('/status')
+    await inbox('Inbox, 8 tasks waiting')
+    const before = asked
+
+    // A read (My tasks' list) asks nothing more.
+    await queryMyTasks({ body: { sort: 'DUE', limit: 5 }, throwOnError: true })
+    expect(asked).toBe(before)
+
+    // A decision does: the badge has the new count.
+    tasks = 7
+    await approveTask({ path: { taskId: 'k1' }, headers: { 'Idempotency-Key': 'i1' }, throwOnError: true })
+    await inbox('Inbox, 7 tasks waiting')
+    expect(asked).toBe(before + 1)
   })
 })

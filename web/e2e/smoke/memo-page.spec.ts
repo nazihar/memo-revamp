@@ -120,3 +120,70 @@ test.describe('as the initiator', () => {
     await chooseTheme(page, 'System')
   })
 })
+
+/**
+ * The new memo page and Edit details (redesign E05 T10, design §10.2–§10.3): the kit's form page with the type first,
+ * the steps beside it from 1024 px and under it on a phone, in light, dark and Arabic; Edit details as a side sheet.
+ */
+test.describe('a new memo (T10)', () => {
+  test.use({ role: 'user' })
+
+  test('"Required." under Subject with the focus there, the steps beside the form; Edit details as a side sheet', async ({
+    app,
+    page,
+  }) => {
+    test.setTimeout(120_000)
+    await app.visit('/memos/new')
+    await expect(page.getByRole('heading', { level: 1, name: 'New memo' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Back to Inbox' })).toBeVisible()
+    const steps = page.getByRole('complementary', { name: 'From draft to decision' })
+    await expect(steps.getByRole('listitem')).toHaveCount(4)
+    await expect(
+      page.getByRole('group', { name: /^Memo type/ }).or(page.getByRole('combobox', { name: 'Memo type' })),
+    ).toBeVisible()
+
+    // Nothing typed: the kit's rhythm, the button never disabled.
+    await page.getByRole('button', { name: 'Create draft' }).click()
+    const subject = page.getByRole('textbox', { name: /Subject/ })
+    await expect(page.getByText('Required.')).toBeVisible()
+    await expect(subject).toBeFocused()
+    await expect(subject).toHaveAttribute('aria-invalid', 'true')
+    const form = await subject.boundingBox()
+    const side = await steps.boundingBox()
+    expect(side!.x).toBeGreaterThan(form!.x + form!.width - 1)
+    await app.checkA11y()
+
+    await chooseTheme(page, 'Dark')
+    await expect(page.locator('html')).toHaveClass(/dark/)
+    await app.checkA11y()
+    await chooseLanguage(page, 'العربية')
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+    await expect(page.getByRole('heading', { level: 2, name: 'من المسودة إلى القرار' })).toBeVisible()
+    await app.checkA11y()
+    await chooseLanguage(page, 'English')
+    await chooseTheme(page, 'System')
+
+    // 390 px: one column, the steps after the form.
+    await page.setViewportSize({ width: 390, height: 844 })
+    await app.visit('/memos/new')
+    const create = await page.getByRole('button', { name: 'Create draft' }).boundingBox()
+    const below = await steps.boundingBox()
+    expect(below!.y).toBeGreaterThan(create!.y)
+    await app.checkA11y()
+
+    // A draft, then Edit details: a side sheet with the subject as it is.
+    await page.setViewportSize({ width: 1280, height: 900 })
+    const title = `E2E new memo page ${String(Date.now())}`
+    await chooseMemoType(page, 'General memo')
+    await subject.fill(title)
+    await page.getByRole('button', { name: 'Create draft' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+    await page.getByRole('button', { name: 'Edit details' }).click()
+    const sheet = page.getByRole('dialog', { name: 'Edit details' })
+    await expect(sheet.getByRole('textbox', { name: /Subject/ })).toHaveValue(title)
+    await expect(sheet.getByRole('combobox', { name: /Memo type/ })).toBeVisible()
+    await app.checkA11y()
+    await sheet.getByRole('button', { name: 'Cancel' }).click()
+    await expect(sheet).toBeHidden()
+  })
+})

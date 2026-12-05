@@ -13,6 +13,28 @@ import org.springframework.stereotype.Service
 import java.time.Instant
 import java.util.UUID
 
+/** What a task asks its holder to do, in the decision dialog's word (redesign E04 design §9.2, NOTES 2). */
+enum class TaskAction {
+    APPROVE,
+    RECOMMEND,
+    GIVE_OPINION,
+    ANSWER,
+    ;
+
+    companion object {
+        /** From the task's role and its step: a decision on a review step is a recommendation (as `MyTask.positive`). */
+        fun of(
+            role: TaskRole,
+            review: Boolean,
+        ): TaskAction =
+            when (role) {
+                TaskRole.DECIDE -> if (review) RECOMMEND else APPROVE
+                TaskRole.OPINION -> GIVE_OPINION
+                TaskRole.CLARIFY -> ANSWER
+            }
+    }
+}
+
 /** An open task as inboxes and the administrators' list show it; the subject's module adds the title. */
 data class TaskItem(
     val taskId: UUID,
@@ -35,6 +57,8 @@ data class TaskItem(
     val claimedBy: UUID? = null,
     /** When the decision is due, from its step's SLA (design E05 §4.2); null without one. */
     val dueAt: Instant? = null,
+    /** What the holder is asked to do: approve, recommend (a review step), give an opinion or answer. */
+    val action: TaskAction = TaskAction.of(role, review = false),
 )
 
 /** A page of tasks, newest first; [nextCursor] fetches the next one (null at the end). */
@@ -147,12 +171,13 @@ class WorkflowQueries(
     internal fun page(
         limit: Int,
         byDue: Boolean = false,
+        sort: TaskSort = if (byDue) TaskSort.DUE else TaskSort.NEWEST,
         fetch: (Int) -> List<TaskItem>,
     ): TaskPage {
         val size = limit.coerceIn(1, MAX_LIMIT)
         val rows = fetch(size + 1)
         val items = rows.take(size)
-        val position = { task: TaskItem -> if (byDue) task.dueAt ?: TaskQueryStore.NO_DUE else task.createdAt }
+        val position = { task: TaskItem -> if (sort == TaskSort.DUE) task.dueAt ?: TaskQueryStore.NO_DUE else task.createdAt }
         return TaskPage(items, if (rows.size > size) items.last().let { Cursors.encode(position(it), it.taskId) } else null)
     }
 

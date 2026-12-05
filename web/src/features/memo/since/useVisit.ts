@@ -3,8 +3,8 @@ import { useState } from 'react'
 import { visitMemo } from '@/api/generated/sdk.gen'
 import { newIdempotencyKey } from '@/lib/idempotency'
 
-/** The lists whose unread dots a visit clears (design §9.1, §9.4): My tasks and Watching. */
-const UNREAD_LISTS = new Set(['listMyTasks', 'listWatching'])
+/** The lists whose unread dots a visit clears (design §9.1, §9.4): My tasks (its read and E04's query) and Watching. */
+const UNREAD_LISTS = new Set(['listMyTasks', 'queryMyTasks', 'listWatching'])
 
 /**
  * The visit (design §9.1, ADR-0073): `POST /memos/{id}/visits` once per mount. The `visitId` is made once per mount, so

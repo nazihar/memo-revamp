@@ -46,6 +46,77 @@ for (const [width, height] of [
   })
 }
 
+// E07 T10: Settings and the Save bar.
+for (const [width, height] of [
+  [1280, 900],
+  [390, 844],
+] as const) {
+  test.describe(`settings at ${String(width)} px`, () => {
+    test.use({ role: 'tenantAdmin', viewport: { width, height } })
+
+    test('security: the cards, what people will notice, and the Save bar while there are changes', async ({
+      app,
+      page,
+    }) => {
+      await app.visit('/admin/security')
+      await expect(page.getByRole('heading', { level: 1, name: 'Security' })).toBeVisible()
+      await expect(page.getByRole('complementary', { name: 'What people will notice' })).toBeVisible()
+      const bar = page.getByRole('region', { name: 'Save the security settings' })
+      await expect(bar).toBeHidden()
+      const lock = page.getByLabel('Lock lasts (minutes)')
+      const before = await lock.inputValue()
+      await lock.fill(before === '45' ? '46' : '45')
+      await expect(bar).toContainText('Unsaved changes.')
+      await app.checkA11y()
+      await bar.getByRole('button', { name: 'Discard changes' }).click()
+      await expect(bar).toBeHidden()
+      await expect(lock).toHaveValue(before)
+    })
+
+    test('email: the server, the Change dialog and the log’s tabs', async ({ app, page }) => {
+      await app.visit('/admin/email')
+      await expect(page.getByRole('heading', { level: 1, name: 'Email delivery' })).toBeVisible()
+      await expect(page.getByRole('tab', { name: /^Failed/ })).toBeVisible()
+      await expect(page.getByText(/^A failed email is tried again, up to 8 attempts/)).toBeVisible()
+      await page.getByRole('button', { name: /^(Change|Use your own mail server)$/ }).click()
+      const dialog = page.getByRole('dialog', { name: /mail server$/ })
+      await expect(dialog.getByLabel('Mail server')).toBeVisible()
+      await app.checkA11y()
+      await dialog.getByRole('button', { name: 'Cancel' }).click()
+      await expect(dialog).toBeHidden()
+    })
+
+    test('branding: three checks per colour, the preview and the Save bar', async ({ app, page }) => {
+      await app.visit('/admin/branding')
+      await expect(page.getByRole('heading', { level: 1, name: 'Branding' })).toBeVisible()
+      await expect(page.getByText('Light theme', { exact: true })).toBeVisible()
+      await expect(page.getByText('Dark theme', { exact: true })).toBeVisible()
+      const light = page.getByLabel('Colour, light theme')
+      const before = await light.inputValue()
+      await light.fill(before === '#1f4e8c' ? '#1f4e8d' : '#1f4e8c')
+      await expect(page.getByText('Links on the page')).toBeVisible()
+      const bar = page.getByRole('region', { name: 'Save the branding' })
+      await expect(bar).toContainText('Unsaved changes.')
+      await app.checkA11y()
+      await bar.getByRole('button', { name: 'Discard changes' }).click()
+      await expect(bar).toBeHidden()
+    })
+
+    test('language and terms: the defaults, the time zones and the terms by language', async ({ app, page }) => {
+      await app.visit('/admin/language')
+      await expect(page.getByRole('heading', { level: 1, name: 'Language and terms' })).toBeVisible()
+      await page.getByRole('combobox', { name: 'Time zone' }).click()
+      await expect(page.getByRole('combobox', { name: 'Search time zones' })).toBeFocused()
+      await expect(page.getByRole('option', { name: /^Asia\/Dhaka \(GMT\+6\)$/ })).toBeVisible()
+      await app.checkA11y()
+      await page.keyboard.press('Escape')
+      await page.getByRole('tab', { name: 'العربية (Arabic)' }).click()
+      await expect(page.getByRole('columnheader', { name: 'Grammatical gender' })).toBeVisible()
+      await app.checkA11y()
+    })
+  })
+}
+
 // E07 T5: Memo types and the memo type editor.
 for (const [width, height] of [
   [1280, 800],

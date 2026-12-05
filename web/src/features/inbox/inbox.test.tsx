@@ -572,30 +572,161 @@ describe('watching', () => {
     nextCursor: null,
   }
 
-  it('lists followed memos with why, and unfollows in bulk', async () => {
+  /** The second row’s name, after "Select " or "More actions for " (the reference is isolated for bidi). */
+  const second = '.?M-2026-00031.? · Branch generator replacement$'
+
+  /** `GET /inbox/watching`: [pages] in turn by cursor (the first carries the total); each request's query kept. */
+  function serveWatching(pages: WatchingPage[] = [{ ...watching, total: 7 }]) {
+    const requests: URLSearchParams[] = []
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/inbox/watching`, ({ request }) => {
+        const query = new URL(request.url).searchParams
+        requests.push(query)
+        return HttpResponse.json<WatchingPage>(pages[Number(query.get('cursor') ?? '0')] ?? { items: [] })
+      }),
+    )
+    return requests
+  }
+
+  async function loadedTable() {
+    await screen.findByRole('link', { name: 'Office lease extension' }, { timeout: 5000 })
+    return screen.getByRole('table', { name: 'Watching' })
+  }
+
+  it('shows the board’s columns: the status badge in words, why, since when, and the footer’s note', async () => {
+    const requests = serveWatching()
+    const { container } = renderRoute('/inbox?tab=watching')
+    const table = await loadedTable()
+    expect(screen.getByRole('tab', { name: 'Watching' })).toHaveAttribute('aria-selected', 'true')
+    expect(requests[0]?.get('limit')).toBe('50')
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((h) => h.textContent),
+    ).toEqual(['', 'Memo', 'Status', 'Why you watch it', 'Watching since', 'Actions'])
+    expect(within(table).getByRole('checkbox', { name: 'Select all watched memos' })).toBeInTheDocument()
+    expect(within(table).getByRole('link', { name: 'Office lease extension' })).toHaveAttribute('href', '/memos/m1')
+
+    const first = within(table).getByRole('row', { name: /Office lease extension/ })
+    expect(first).toHaveTextContent('M-2026-00042')
+    expect(within(first).getByText('In review')).toHaveAttribute('data-tone', 'warn')
+    expect(first).toHaveTextContent('You started it')
+    expect(within(first).getByText(/^Nov 12/)).toHaveAttribute('datetime', '2026-11-12T08:00:00Z')
+    const other = within(table).getByRole('row', { name: /Branch generator replacement/ })
+    expect(within(other).getByText('Approved')).toHaveAttribute('data-tone', 'ok')
+    expect(other).toHaveTextContent('You watch it')
+    expect(screen.getByText('Newest first · news from these memos reaches you in Notifications')).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+  })
+
+  it('stops watching in bulk, and says "{n} of {total} selected" with the server’s total meanwhile', async () => {
     const user = userEvent.setup()
-    server.use(http.get(`${API_ORIGIN}/api/v1/inbox/watching`, () => HttpResponse.json<WatchingPage>(watching)))
+    const requests = serveWatching()
     const bodies = bulkHandler((body) => ({ results: body.ids.map((id) => ({ id, outcome: 'OK' })) }))
     const { container } = renderRoute('/inbox?tab=watching')
+    const table = await loadedTable()
 
-    const link = await screen.findByRole('link', { name: /Office lease extension/ }, { timeout: 5000 })
-    expect(link).toHaveAttribute('href', '/memos/m1')
-    expect(screen.getByRole('tab', { name: 'Watching' })).toHaveAttribute('aria-selected', 'true')
-    expect(within(link).getByText('You started it')).toBeInTheDocument()
-    expect(screen.getByText('You follow this')).toBeInTheDocument()
-    expect(within(link).getByText(/^Following since /)).toBeInTheDocument()
-    await expectNoA11yViolations(container)
-
-    await user.click(screen.getByRole('checkbox', { name: /^Select .?M-2026-00031.? · Branch generator replacement$/ }))
-    const bar = screen.getByRole('toolbar', { name: 'Actions on the selected items' })
+    await user.click(within(table).getByRole('checkbox', { name: new RegExp(`^Select ${second}`) }))
+    expect(screen.getByText('1 of 7 selected')).toBeInTheDocument()
+    expect(screen.queryByText(/^Newest first/)).not.toBeInTheDocument()
+    const bar = screen.getByRole('toolbar', { name: 'Bulk actions' })
     expect(
       within(bar)
         .getAllByRole('button')
-        .map((b) => b.textContent),
-    ).toEqual(['Unfollow', 'Clear selection'])
-    await user.click(within(bar).getByRole('button', { name: 'Unfollow' }))
-    expect(await screen.findByText('1 unfollowed')).toBeInTheDocument()
+        .map((b) => b.getAttribute('aria-label') ?? b.textContent),
+    ).toEqual(['Stop watching', 'Clear selection'])
+    await expectNoA11yViolations(container)
+
+    await user.click(within(bar).getByRole('button', { name: 'Stop watching' }))
+    // Shown above the list, and said politely.
+    expect(await screen.findAllByText('1 no longer watched')).toHaveLength(2)
     expect(bodies).toEqual([{ action: 'UNWATCH', ids: ['m2'] }])
+    // The list is asked again.
+    await waitFor(() => {
+      expect(requests).toHaveLength(2)
+    })
+    expect(screen.queryByRole('toolbar')).not.toBeInTheDocument()
+  })
+
+  it('stops watching one memo from its ⋯ menu', async () => {
+    const user = userEvent.setup()
+    const requests = serveWatching()
+    const deleted: string[] = []
+    server.use(
+      http.delete(`${API_ORIGIN}/api/v1/memos/:id/watch`, ({ params }) => {
+        deleted.push(String(params.id))
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    renderRoute('/inbox?tab=watching')
+    const table = await loadedTable()
+
+    await user.click(within(table).getByRole('button', { name: new RegExp(`^More actions for ${second}`) }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Stop watching' }))
+    expect(await screen.findByText('You no longer watch this memo.')).toBeInTheDocument()
+    expect(deleted).toEqual(['m2'])
+    await waitFor(() => {
+      expect(requests).toHaveLength(2)
+    })
+  })
+
+  it('says so when stopping fails, and keeps the row', async () => {
+    const user = userEvent.setup()
+    serveWatching()
+    server.use(http.delete(`${API_ORIGIN}/api/v1/memos/:id/watch`, () => new HttpResponse(null, { status: 500 })))
+    renderRoute('/inbox?tab=watching')
+    const table = await loadedTable()
+    await user.click(within(table).getByRole('button', { name: new RegExp(`^More actions for ${second}`) }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Stop watching' }))
+    expect(await screen.findByText('That did not work. Try again.')).toBeInTheDocument()
+    expect(within(table).getByRole('row', { name: /Branch generator replacement/ })).toBeInTheDocument()
+  })
+
+  it('shows more by cursor, keeping the first page’s total', async () => {
+    const user = userEvent.setup()
+    const [one, two] = watching.items
+    const requests = serveWatching([
+      { items: one ? [one] : [], nextCursor: '1', total: 2 },
+      { items: two ? [two] : [], nextCursor: null },
+    ])
+    renderRoute('/inbox?tab=watching')
+    const table = await loadedTable()
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
+    await within(table).findByRole('link', { name: 'Branch generator replacement' })
+    expect(requests[1]?.get('cursor')).toBe('1')
+    await user.click(within(table).getByRole('checkbox', { name: 'Select all watched memos' }))
+    expect(screen.getByText('2 of 2 selected')).toBeInTheDocument()
+  })
+
+  it('shows each memo as a card on phones: the subject and status, the reference, then why and since when', async () => {
+    media.phone = true
+    const user = userEvent.setup()
+    const requests = serveWatching()
+    const { container } = renderRoute('/inbox?tab=watching')
+    const list = await screen.findByRole('list', { name: 'Watching' }, { timeout: 5000 })
+    expect(requests[0]?.get('limit')).toBe('25')
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    const card = within(list)
+      .getAllByRole('listitem')
+      .find((item) => item.textContent.includes('Branch generator replacement'))
+    if (!card) throw new Error('No card for the second memo')
+    expect(card).toHaveTextContent('M-2026-00031')
+    expect(within(card).getByText('Approved')).toBeInTheDocument()
+    expect(card).toHaveTextContent(/You watch it.*since Nov 9/)
+    expect(within(list).queryByRole('checkbox')).not.toBeInTheDocument()
+    await expectNoA11yViolations(container)
+
+    await user.click(screen.getByRole('button', { name: 'Select' }))
+    await user.click(within(card).getByRole('checkbox'))
+    expect(screen.getByRole('toolbar', { name: 'Bulk actions' })).toHaveTextContent('1 selected')
+    await expectNoA11yViolations(container)
+  })
+
+  it('says how to watch a memo when none is watched', async () => {
+    serveWatching([{ items: [], nextCursor: null, total: 0 }])
+    renderRoute('/inbox?tab=watching')
+    expect(await screen.findByText('You watch no memos.', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.getByText('Open a memo and choose Watch to get its news here.')).toBeInTheDocument()
   })
 })
 

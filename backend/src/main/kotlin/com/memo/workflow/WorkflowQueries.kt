@@ -4,6 +4,7 @@ import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
 import com.memo.common.web.Cursors
 import com.memo.workflow.internal.InstanceStore
+import com.memo.workflow.internal.StepProgressStore
 import com.memo.workflow.internal.TaskDescriptions
 import com.memo.workflow.internal.TaskQueryStore
 import com.memo.workflow.internal.WorkflowRunner
@@ -90,14 +91,17 @@ data class ActionEntry(
 /**
  * Reads of the workflow (design E01 §5, §10): where a subject is, the signed-in user's open tasks, every open task for
  * administrators (the caller checks `workflow.tasks.reassign`), and an instance's history. Inside a tenant transaction.
- * Keyset pages on `(created_at desc, id)`, so a page costs the same however deep it is.
+ * Keyset pages on `(created_at desc, id)`, so a page costs the same however deep it is. It is where other modules read
+ * the workflow, so it has more functions than detekt's default (E05 added the route's progress).
  */
+@Suppress("TooManyFunctions")
 @Service
 class WorkflowQueries(
     private val runner: WorkflowRunner,
     private val instances: InstanceStore,
     private val tasks: TaskQueryStore,
     private val descriptions: TaskDescriptions,
+    private val steps: StepProgressStore,
 ) {
     /** Where the subject's instance is now; null if the subject was never submitted. */
     fun viewOf(
@@ -157,6 +161,13 @@ class WorkflowQueries(
     /** The open task [taskId] as its holder sees it; null if it is not open. */
     fun task(taskId: UUID): MyTask? = descriptions.task(taskId)
 
+    /**
+     * Where each step of the instance's current round stands (design E05 §6, §13), in the order its definition takes
+     * them: those reached as recorded, those still to come as the definition would take them now. Empty without the
+     * instance.
+     */
+    fun progress(instanceId: UUID): List<StepProgress> = steps.of(instanceId)
+
     internal fun page(
         limit: Int,
         byDue: Boolean = false,
@@ -204,4 +215,43 @@ data class MyTask(
     val shared: Boolean = false,
     /** Who claimed the shared step; while someone else has, the holder cannot decide. */
     val claimedBy: UUID? = null,
+)
+
+/** Where a step of a round stands (design E05 §6). PLANNED is a route not yet submitted, which the subject's module shows. */
+enum class StepProgressState { DONE, CURRENT, UPCOMING, RETURNED, REJECTED, STOPPED, NOT_REACHED, PLANNED }
+
+/** What a finished step decided. */
+enum class StepOutcome { APPROVED, RECOMMENDED, RETURNED, REJECTED }
+
+/** The committee of an `escalate-to-forum` step: its key, its id and name as the forum module gives them, and whether the item waits. */
+data class StepForum(
+    val key: String,
+    val id: UUID?,
+    val name: String,
+    val waits: Boolean,
+)
+
+/**
+ * One step of a round's progress (design E05 §13). A route entry carries its [routeIndex] and [routeEntry], a DoA group its
+ * [doaGroup]; [name] is the definition step's. [who] holds the step, or would get it now (empty for a vacant position);
+ * [actedBy], acting for [actingFor], decided [outcome] at [actedAt] (for STOPPED: who stopped the round, and when). [since]
+ * is when the step was reached, [dueAt] when an open step is due.
+ */
+data class StepProgress(
+    val round: Int,
+    val nodeId: String,
+    val name: String?,
+    val routeIndex: Int?,
+    val routeEntry: RouteEntry?,
+    val doaGroup: Int?,
+    val who: List<UUID>,
+    val mode: GroupMode?,
+    val state: StepProgressState,
+    val outcome: StepOutcome? = null,
+    val actedBy: UUID? = null,
+    val actingFor: UUID? = null,
+    val actedAt: Instant? = null,
+    val since: Instant? = null,
+    val dueAt: Instant? = null,
+    val forum: StepForum? = null,
 )

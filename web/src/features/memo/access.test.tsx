@@ -1,12 +1,15 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
+import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import type {
+  CoauthorsRequest,
   CopiesRequest,
   CopiesView,
   DistributionListRequest,
   DistributionListView,
+  InterestRequest,
   MemoTypeTemplateView,
   MemoView,
   ReceiptsView,
@@ -15,11 +18,13 @@ import type {
 } from '@/api/generated/types.gen'
 import { ToastProvider } from '@/components/ui/toast'
 import { TemplateBlock } from '@/features/memo-types/TemplateBlock'
-import { API_ORIGIN, server } from '@/test/msw'
-import { renderWithProviders as renderBare } from '@/test/render'
+import { accessHandler, API_ORIGIN, server } from '@/test/msw'
+import { expectNoA11yViolations, renderWithProviders as renderBare } from '@/test/render'
 import { typeInPicker } from '@/test/picker'
+import { PeopleWithAccess } from './aside/PeopleWithAccess'
 import { DistributionListsPage } from './DistributionListsPage'
-import { MemoAccess } from './MemoAccess'
+import { MemoCoauthors } from './MemoCoauthors'
+import { MemoInterests } from './MemoInterests'
 
 const renderWithProviders = (ui: React.ReactElement) => renderBare(<ToastProvider>{ui}</ToastProvider>)
 
@@ -28,8 +33,11 @@ const memo = {
   version: 7,
   status: 'DRAFT',
   readingAs: 'INITIATOR',
+  initiator: { id: 'u1', name: 'Demo User' },
+  coauthors: [{ id: 'u3', name: 'Demo Branch Admin' }],
+  interests: [],
   route: [{ ordinal: 1, approver: { id: 'u2', name: 'Demo Head of Credit' } }],
-  allowedActions: ['EDIT_COPIES'],
+  allowedActions: ['EDIT', 'EDIT_COPIES'],
 } as unknown as MemoView
 
 const copies: CopiesView = {
@@ -56,6 +64,16 @@ const copies: CopiesView = {
       addedAt: '2026-11-15T08:00:00Z',
       addedBy: { id: 'u1', name: 'Demo User' },
     },
+    {
+      id: 'c3',
+      recipient: { kind: 'POSITION', id: 'p1', name: 'Credit Administration' },
+      sendWhen: 'AT_SUBMIT',
+      sent: 2,
+      read: 0,
+      sentAt: '2026-11-15T09:00:00Z',
+      addedAt: '2026-11-15T08:00:00Z',
+      addedBy: { id: 'u1', name: 'Demo User' },
+    },
   ],
 }
 
@@ -65,8 +83,18 @@ const share: ShareView = {
   grantedBy: { id: 'u1', name: 'Demo User' },
   reason: 'Review of the guarantee',
   grantedAt: '2026-11-15T08:00:00Z',
+  expiresAt: '2026-12-30T12:00:00Z',
   canRevoke: true,
 }
+
+const directory = (people: { id: string; name: string }[]) =>
+  http.get(`${API_ORIGIN}/api/v1/directory/search`, () =>
+    HttpResponse.json({
+      users: people.map((p) => ({ person: { id: p.id, displayName: p.name, email: `${p.id}@bank.example` } })),
+      positions: [],
+      units: [],
+    }),
+  )
 
 function accessHandlers(over: { copies?: CopiesView; shares?: ShareView[] } = {}) {
   return [
@@ -78,8 +106,16 @@ function accessHandlers(over: { copies?: CopiesView; shares?: ShareView[] } = {}
   ]
 }
 
+/** The list of one group of People with access, by its heading. */
+function group(box: HTMLElement, name: string) {
+  const heading = within(box).getByRole('heading', { name })
+  const list = heading.parentElement?.querySelector('ul')
+  if (!list) throw new Error(`no list under ${name}`)
+  return list
+}
+
 describe('people with access', () => {
-  it('shows approvers, copies with how many read, and shares with their reason; revoking asks the server', async () => {
+  it('groups the authors, the copies with when they go, and the shares with by whom, until when and why', async () => {
     const user = userEvent.setup()
     let revoked = false
     server.use(
@@ -89,26 +125,78 @@ describe('people with access', () => {
         return new HttpResponse(null, { status: 204 })
       }),
     )
-    renderWithProviders(<MemoAccess memo={memo} onProblem={() => undefined} />)
+    const { container } = renderWithProviders(<PeopleWithAccess memo={memo} me="u1" onProblem={() => undefined} />)
     const box = screen.getByRole('region', { name: 'People with access' })
-    expect(within(box).getByText('Demo Head of Credit')).toBeInTheDocument()
-    expect(await within(box).findByRole('button', { name: '1 person · 1 read' })).toBeInTheDocument()
-    expect(within(box).getByText('Demo Legal Counsel')).toBeInTheDocument()
-    expect(within(box).getByText('by Demo User: “Review of the guarantee”')).toBeInTheDocument()
+    const authors = group(box, 'Authors')
+    expect(within(authors).getByText('Demo User (you)')).toBeInTheDocument()
+    expect(within(authors).getByText('Initiator')).toBeInTheDocument()
+    expect(within(authors).getByText('Demo Branch Admin')).toBeInTheDocument()
+    expect(within(authors).getByText('Co-author')).toBeInTheDocument()
 
-    await user.click(within(box).getByRole('button', { name: 'Revoke' }))
+    await within(box).findByRole('heading', { name: 'Copies' })
+    const rows = within(group(box, 'Copies')).getAllByRole('listitem')
+    expect(rows.map((r) => r.textContent)).toEqual([
+      expect.stringContaining('Credit committeelist · after approvalAfter approval'),
+      expect.stringContaining('Demo Auditorperson · at submitSent'),
+      expect.stringContaining('Credit Administrationposition · 2 people · at submitSent'),
+    ])
+
+    const shared = group(box, 'Shared with')
+    expect(within(shared).getByText('Demo Legal Counsel')).toBeInTheDocument()
+    expect(within(shared).getByText(/^by Demo User · until .*30.*2026$/)).toBeInTheDocument()
+    expect(within(shared).getByText('Review of the guarantee')).toBeInTheDocument()
+    expect(within(box).getByText('Approvers on the route can read it too.')).toBeInTheDocument()
+
+    expect(within(box).getByRole('button', { name: 'Share' })).toBeInTheDocument()
+    expect(within(box).getByRole('button', { name: 'Copy to…' })).toBeInTheDocument()
+    expect(within(box).getByRole('button', { name: 'Copies and receipts' })).toBeInTheDocument()
+    await user.click(within(shared).getByRole('button', { name: 'Revoke Demo Legal Counsel' }))
     await vi.waitFor(() => {
       expect(revoked).toBe(true)
     })
+    await expectNoA11yViolations(container)
   })
 
-  it('tells a copy recipient they read for information, and offers them neither sharing nor copies', async () => {
+  it('says copies due after approval were not sent when the memo was rejected', async () => {
+    server.use(...accessHandlers({ shares: [] }))
+    renderWithProviders(
+      <PeopleWithAccess
+        memo={{ ...memo, status: 'REJECTED', allowedActions: [] }}
+        me="u1"
+        onProblem={() => undefined}
+      />,
+    )
+    const box = screen.getByRole('region', { name: 'People with access' })
+    await within(box).findByRole('heading', { name: 'Copies' })
+    const unsent = within(group(box, 'Copies')).getAllByRole('listitem')[0]
+    expect(unsent).toHaveTextContent('Credit committee')
+    expect(unsent).toHaveTextContent('Not sent')
+    expect(within(box).getByText('Copies due after approval are not sent: it was rejected.')).toBeInTheDocument()
+    expect(within(box).queryByRole('heading', { name: 'Shared with' })).not.toBeInTheDocument()
+  })
+
+  it('says a copy can change again when it comes back, to the initiator of a memo in review', async () => {
     server.use(...accessHandlers({ copies: { ...copies, canEdit: false }, shares: [] }))
-    renderWithProviders(<MemoAccess memo={{ ...memo, readingAs: 'COPY' }} onProblem={() => undefined} />)
+    renderWithProviders(
+      <PeopleWithAccess memo={{ ...memo, status: 'IN_REVIEW' }} me="u1" onProblem={() => undefined} />,
+    )
+    expect(await screen.findByText('Copies can be changed again if the memo comes back to you.')).toBeInTheDocument()
+  })
+
+  it('tells a copy recipient they read for information, and offers them neither sharing, copies nor receipts', async () => {
+    server.use(...accessHandlers({ copies: { ...copies, canEdit: false }, shares: [] }))
+    renderWithProviders(<PeopleWithAccess memo={{ ...memo, readingAs: 'COPY' }} me="u5" onProblem={() => undefined} />)
     expect(screen.getByRole('note')).toHaveTextContent('You received a copy of this memo for information')
+    expect(await screen.findByRole('heading', { name: 'Copies' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Share' })).not.toBeInTheDocument()
-    expect(await screen.findByRole('button', { name: '1 person · 1 read' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Copy to…' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Copies and receipts' })).not.toBeInTheDocument()
+  })
+
+  it('offers the receipts to an auditor who reads the memo', async () => {
+    server.use(...accessHandlers({ copies: { ...copies, canEdit: false }, shares: [] }), accessHandler(['audit.read']))
+    renderWithProviders(<PeopleWithAccess memo={{ ...memo, readingAs: 'FORUM' }} me="u9" onProblem={() => undefined} />)
+    expect(await screen.findByRole('button', { name: 'Copies and receipts' })).toBeInTheDocument()
   })
 
   it('shares with a reason', async () => {
@@ -116,19 +204,13 @@ describe('people with access', () => {
     let body: ShareRequest | undefined
     server.use(
       ...accessHandlers({ shares: [] }),
-      http.get(`${API_ORIGIN}/api/v1/directory/search`, () =>
-        HttpResponse.json({
-          users: [{ person: { id: 'u7', displayName: 'Demo Legal Counsel', email: 'legal@bank.example' } }],
-          positions: [],
-          units: [],
-        }),
-      ),
+      directory([{ id: 'u7', name: 'Demo Legal Counsel' }]),
       http.post(`${API_ORIGIN}/api/v1/memos/m1/shares`, async ({ request }) => {
         body = (await request.json()) as ShareRequest
         return HttpResponse.json({ ...share }, { status: 201 })
       }),
     )
-    renderWithProviders(<MemoAccess memo={memo} onProblem={() => undefined} />)
+    renderWithProviders(<PeopleWithAccess memo={memo} me="u1" onProblem={() => undefined} />)
     await user.click(screen.getByRole('button', { name: 'Share' }))
     const dialog = await screen.findByRole('dialog', { name: 'Share this memo' })
     const share_ = within(dialog).getByRole('button', { name: 'Share' })
@@ -154,12 +236,13 @@ describe('people with access', () => {
         return HttpResponse.json(copies)
       }),
     )
-    renderWithProviders(<MemoAccess memo={memo} onProblem={() => undefined} />)
+    renderWithProviders(<PeopleWithAccess memo={memo} me="u1" onProblem={() => undefined} />)
     await user.click(await screen.findByRole('button', { name: 'Copy to…' }))
     const dialog = await screen.findByRole('dialog', { name: 'Copy to' })
-    // The copy already sent is listed but cannot change.
+    // The copies already sent are listed but cannot change.
     expect(within(dialog).getByText('Demo Auditor')).toBeInTheDocument()
     expect(within(dialog).queryByRole('combobox', { name: 'When to send to Demo Auditor' })).not.toBeInTheDocument()
+    await expectNoA11yViolations(document.body)
     await user.click(within(dialog).getByRole('combobox', { name: /distribution list/ }))
     await user.click(await screen.findByRole('option', { name: 'Risk team' }))
     await user.click(within(dialog).getByRole('combobox', { name: 'When to send to Credit committee' }))
@@ -178,7 +261,58 @@ describe('people with access', () => {
     })
   })
 
-  it('lists receipts: who opened which version, and who was not sent the copy', async () => {
+  it('removes an unsent copy, and keeps the list the server refused with its reason', async () => {
+    const user = userEvent.setup()
+    let sent: CopiesRequest | undefined
+    server.use(
+      ...accessHandlers(),
+      http.put(`${API_ORIGIN}/api/v1/memos/m1/copies`, async ({ request }) => {
+        sent = (await request.json()) as CopiesRequest
+        return HttpResponse.json(
+          { status: 400, title: 'Invalid', errors: [{ field: 'copies', code: 'X', message: 'Not today.' }] },
+          { status: 400, headers: { 'Content-Type': 'application/problem+json' } },
+        )
+      }),
+    )
+    renderWithProviders(<PeopleWithAccess memo={memo} me="u1" onProblem={() => undefined} />)
+    await user.click(await screen.findByRole('button', { name: 'Copy to…' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Copy to' })
+    await user.click(within(dialog).getByRole('button', { name: 'Remove Credit committee' }))
+    expect(within(dialog).queryByText('Credit committee')).not.toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }))
+    expect(await within(dialog).findByText('Not today.')).toBeInTheDocument()
+    expect(sent).toEqual({ copies: [] })
+  })
+
+  it('after approval adds copies only, and asks for someone before saving', async () => {
+    const user = userEvent.setup()
+    let added: CopiesRequest | undefined
+    server.use(
+      ...accessHandlers({ copies: { ...copies, canEdit: false, canAdd: true } }),
+      directory([{ id: 'u8', name: 'Demo Head of Finance' }]),
+      http.post(`${API_ORIGIN}/api/v1/memos/m1/copies/additions`, async ({ request }) => {
+        added = (await request.json()) as CopiesRequest
+        return HttpResponse.json(copies)
+      }),
+    )
+    renderWithProviders(<PeopleWithAccess memo={{ ...memo, status: 'APPROVED' }} me="u1" onProblem={() => undefined} />)
+    await user.click(await screen.findByRole('button', { name: 'Copy to…' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Copy to' })
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }))
+    expect(within(dialog).getByText('Add a person, a position or a list.')).toBeInTheDocument()
+    const person = within(dialog).getByRole('combobox', { name: 'Add a person' })
+    expect(person).toHaveAttribute('aria-invalid', 'true')
+    await typeInPicker(user, person, 'Head of Fin')
+    await user.click(await screen.findByRole('option', { name: /Demo Head of Finance/ }))
+    // After approval a copy goes at once: no "when" to choose.
+    expect(within(dialog).queryByRole('combobox', { name: /When to send/ })).not.toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }))
+    await vi.waitFor(() => {
+      expect(added).toEqual({ copies: [{ kind: 'USER', id: 'u8', sendWhen: 'AFTER_APPROVAL' }] })
+    })
+  })
+
+  it('lists receipts in a table: who opened which version, when it was sent, and who was not sent the copy', async () => {
     const user = userEvent.setup()
     server.use(
       ...accessHandlers(),
@@ -191,18 +325,171 @@ describe('people with access', () => {
               documentVersion: 2,
               outcome: 'SENT',
             },
-            { person: { id: 'u8', name: 'Demo Teller' }, via: 'Credit committee', outcome: 'NOT_CLEARED' },
+            { person: { id: 'u8', name: 'Demo Teller' }, via: 'Credit Administration', outcome: 'SENT' },
+            { person: { id: 'u9', name: 'Demo Clerk' }, via: 'Credit committee', outcome: 'NOT_CLEARED' },
           ],
           approvers: [{ person: { id: 'u2', name: 'Demo Head of Credit' } }],
         }),
       ),
     )
-    renderWithProviders(<MemoAccess memo={memo} onProblem={() => undefined} />)
-    await user.click(await screen.findByRole('button', { name: '1 person · 1 read' }))
+    renderWithProviders(<PeopleWithAccess memo={memo} me="u1" onProblem={() => undefined} />)
+    await user.click(await screen.findByRole('button', { name: 'Copies and receipts' }))
     const dialog = await screen.findByRole('dialog', { name: 'Copies and receipts' })
-    expect(await within(dialog).findByText(/\(v2\)/)).toBeInTheDocument()
-    expect(within(dialog).getByText('Not sent: not cleared')).toBeInTheDocument()
-    expect(within(dialog).getByText('Not opened yet')).toBeInTheDocument()
+    const table = await within(dialog).findByRole('table', { name: 'Copies' })
+    const auditor = within(table).getByRole('rowheader', { name: 'Demo Auditor' }).closest('tr')
+    expect(auditor).toHaveTextContent(/Sent .*15.*2026/)
+    expect(auditor).toHaveTextContent(/Opened .*15.*2026.*\(v2\)/)
+    const teller = within(table).getByRole('rowheader', { name: 'Demo Teller' }).closest('tr')
+    expect(teller).toHaveTextContent('Credit Administration')
+    expect(teller).toHaveTextContent('Not opened yet')
+    expect(within(table).getByRole('rowheader', { name: 'Demo Clerk' }).closest('tr')).toHaveTextContent(
+      'Not sent: not cleared',
+    )
+    const approvers = within(dialog).getByRole('table', { name: 'Approvers' })
+    expect(within(approvers).getByRole('rowheader', { name: 'Demo Head of Credit' }).closest('tr')).toHaveTextContent(
+      'Not opened yet',
+    )
+  })
+})
+
+describe('co-authors', () => {
+  it('adds a co-author in a dialog that checks the person first, and removes one', async () => {
+    const user = userEvent.setup()
+    const bodies: CoauthorsRequest[] = []
+    server.use(
+      directory([
+        { id: 'u3', name: 'Demo Branch Admin' },
+        { id: 'u4', name: 'Demo Credit Analyst' },
+      ]),
+      http.put(`${API_ORIGIN}/api/v1/memos/m1/coauthors`, async ({ request }) => {
+        bodies.push((await request.json()) as CoauthorsRequest)
+        return HttpResponse.json(memo)
+      }),
+    )
+    const changed = vi.fn()
+    renderWithProviders(<MemoCoauthors memo={memo} me="u1" onChanged={changed} onProblem={() => undefined} />)
+    const box = screen.getByRole('region', { name: 'Co-authors' })
+    expect(within(box).getByText(/Only you submit it/)).toBeInTheDocument()
+
+    await user.click(within(box).getByRole('button', { name: 'Add a co-author' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Add a co-author' })
+    const add = within(dialog).getByRole('button', { name: 'Add' })
+    await user.click(add)
+    expect(within(dialog).getByText('Required.')).toBeInTheDocument()
+    const person = within(dialog).getByRole('combobox', { name: /Person/ })
+    await typeInPicker(user, person, 'Demo Br')
+    await user.click(await screen.findByRole('option', { name: /Demo Branch Admin/ }))
+    expect(within(dialog).getByText('Already a co-author.')).toBeInTheDocument()
+    await typeInPicker(user, person, 'Demo Cr')
+    await user.click(await screen.findByRole('option', { name: /Demo Credit Analyst/ }))
+    await user.click(add)
+    await vi.waitFor(() => {
+      expect(bodies).toEqual([{ userIds: ['u3', 'u4'] }])
+    })
+    expect(changed).toHaveBeenCalled()
+
+    await user.click(within(box).getByRole('button', { name: 'Remove Demo Branch Admin' }))
+    await vi.waitFor(() => {
+      expect(bodies).toEqual([{ userIds: ['u3', 'u4'] }, { userIds: [] }])
+    })
+  })
+
+  it('tells a co-author what they may do, and gives them nothing to change', () => {
+    renderWithProviders(
+      <MemoCoauthors memo={{ ...memo, readingAs: 'COAUTHOR' }} me="u3" onChanged={vi.fn()} onProblem={vi.fn()} />,
+    )
+    const box = screen.getByRole('region', { name: 'Co-authors' })
+    expect(within(box).getByRole('note')).toHaveTextContent('You are a co-author')
+    expect(within(box).getByText('Demo Branch Admin (you)')).toBeInTheDocument()
+    expect(within(box).getByText('The initiator named them to help write the draft.')).toBeInTheDocument()
+    expect(within(box).queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('is not shown once submitted without co-authors', () => {
+    renderWithProviders(
+      <MemoCoauthors
+        memo={{ ...memo, status: 'IN_REVIEW', coauthors: [] }}
+        me="u1"
+        onChanged={vi.fn()}
+        onProblem={vi.fn()}
+      />,
+    )
+    expect(screen.queryByRole('region', { name: 'Co-authors' })).not.toBeInTheDocument()
+  })
+})
+
+describe('declared interests', () => {
+  it('declares an interest with a person and a reason, both required, and removes one', async () => {
+    const user = userEvent.setup()
+    let declared: InterestRequest | undefined
+    let removed = false
+    const after = { ...memo, interests: [{ id: 'u6', name: 'Demo Risk Officer' }] }
+    server.use(
+      directory([{ id: 'u6', name: 'Demo Risk Officer' }]),
+      http.post(`${API_ORIGIN}/api/v1/memos/m1/interests`, async ({ request }) => {
+        declared = (await request.json()) as InterestRequest
+        return HttpResponse.json(after)
+      }),
+      http.delete(`${API_ORIGIN}/api/v1/memos/m1/interests/u6`, () => {
+        removed = true
+        return HttpResponse.json(memo)
+      }),
+    )
+    const changed = vi.fn()
+    function Harness() {
+      const [view, setView] = useState(memo)
+      return (
+        <MemoInterests
+          memo={view}
+          editable
+          onChanged={(next) => {
+            changed(next)
+            setView(next)
+          }}
+          onProblem={vi.fn()}
+        />
+      )
+    }
+    renderWithProviders(<Harness />)
+    const box = screen.getByRole('region', { name: 'Declared interests' })
+    expect(within(box).getByText('Nobody has declared an interest.')).toBeInTheDocument()
+    await user.click(within(box).getByRole('button', { name: 'Declare interest' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Declare interest' })
+    const declare = within(dialog).getByRole('button', { name: 'Declare interest' })
+    await user.click(declare)
+    expect(within(dialog).getAllByText('Required.')).toHaveLength(2)
+    await typeInPicker(user, within(dialog).getByRole('combobox', { name: /Person/ }), 'Demo Ri')
+    await user.click(await screen.findByRole('option', { name: /Demo Risk Officer/ }))
+    await user.type(within(dialog).getByLabelText(/Reason/), 'Holds shares in a supplier of the client.')
+    await user.click(declare)
+    await vi.waitFor(() => {
+      expect(declared).toEqual({ userId: 'u6', reason: 'Holds shares in a supplier of the client.' })
+    })
+    expect(changed).toHaveBeenCalledWith(after)
+
+    await user.click(screen.getByRole('button', { name: 'Remove Demo Risk Officer' }))
+    await vi.waitFor(() => {
+      expect(removed).toBe(true)
+    })
+  })
+
+  it('shows the list read-only to others', () => {
+    renderWithProviders(
+      <MemoInterests
+        memo={{ ...memo, interests: [{ id: 'u6', name: 'Demo Risk Officer' }] }}
+        editable={false}
+        onChanged={vi.fn()}
+        onProblem={vi.fn()}
+      />,
+    )
+    const box = screen.getByRole('region', { name: 'Declared interests' })
+    expect(within(box).getByText('Demo Risk Officer')).toBeInTheDocument()
+    expect(within(box).queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('is not shown to others when there is none', () => {
+    renderWithProviders(<MemoInterests memo={memo} editable={false} onChanged={vi.fn()} onProblem={vi.fn()} />)
+    expect(screen.queryByRole('region', { name: 'Declared interests' })).not.toBeInTheDocument()
   })
 })
 

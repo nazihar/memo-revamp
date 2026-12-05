@@ -47,7 +47,8 @@ import java.util.concurrent.TimeUnit
  * ending at once (their `minutes-release` jobs) and fifty decisions numbered after the end, on ten threads. For each
  * committee and period the numbers are 1..n with no gap and no duplicate, each meeting's batch in agenda order; a numbering
  * rolled back leaves no gap; a void is recorded and its number never given again; the register check equals the counter.
- * The decisions are written through the store (as the leak suites plant them) so the test is about the counter.
+ * And several meetings of one committee ending at once, on its one counter. The decisions are written through the store
+ * (as the leak suites plant them) so the test is about the counter.
  */
 class ResolutionNumberingConcurrencyIT : DeclarationFixture() {
     @Autowired lateinit var decisionStore: DecisionStore
@@ -124,6 +125,42 @@ class ResolutionNumberingConcurrencyIT : DeclarationFixture() {
         }
 
         rollbackAndVoid(committees[1], now)
+    }
+
+    /**
+     * Several meetings of one committee ending at once (the smoke journeys hold MCC meetings in parallel): they share
+     * the committee's counter, so the numbers are 1..n with no gap and no duplicate, and each meeting's batch is in
+     * agenda order. A batch need not be consecutive: each decision is numbered in its own transaction (ADR-0065), so
+     * another meeting's number can fall between two of its numbers.
+     */
+    @Test
+    fun `meetings of one committee ending at once share its counter with no gap or duplicate, each in agenda order`() {
+        val type = asUser(admin) { forums.get(brc) }.typeId
+        val forum = newCommittee(type, COMMITTEES + 1)
+        val meetings =
+            (1..SAME_COMMITTEE).map { m ->
+                val meeting = meetingOf(forum)
+                val items = (1..ITEMS).map { i -> addItemTo(meeting, "Item $i of meeting $m") }
+                publish(meeting)
+                Committee(forum, meeting, items)
+            }
+        val now = Instant.now().truncatedTo(ChronoUnit.MICROS)
+        meetings.forEach { c -> c.items.reversed().forEachIndexed { i, item -> plant(c, item, now.plusSeconds(i.toLong())) } }
+
+        val pool = Executors.newFixedThreadPool(SAME_COMMITTEE)
+        try {
+            pool.invokeAll(meetings.map { c -> Callable { job(c.meeting.id).numbered.size } }).forEach {
+                assertThat(it.get(2, TimeUnit.MINUTES)).isEqualTo(ITEMS)
+            }
+        } finally {
+            pool.shutdown()
+        }
+
+        val period = period(meetings.first())
+        val given = transactions.readInTenant(tenant.id) { resolutionCounters.sequences(forum, period) }.map { it.sequence }
+        assertThat(given).containsExactlyElementsOf((1L..SAME_COMMITTEE * ITEMS.toLong()).toList())
+        meetings.forEach { c -> assertThat(c.items.map { sequenceOf(it) }).describedAs("agenda order").isSorted() }
+        assertThat(check(meetings.first()).complete).isTrue()
     }
 
     /** A numbering rolled back (a release failing after it, in the same transaction) gives its number back; a void is kept. */
@@ -290,5 +327,7 @@ class ResolutionNumberingConcurrencyIT : DeclarationFixture() {
         const val COMMITTEES = 20
         const val LATE = 50
         const val THREADS = 10
+        const val SAME_COMMITTEE = 4
+        const val ITEMS = 4
     }
 }

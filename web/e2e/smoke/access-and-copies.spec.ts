@@ -61,7 +61,10 @@ test.describe('as the initiator', () => {
     await app.checkA11y()
     await copyTo.getByRole('button', { name: 'Save' }).click()
     await expect(copyTo).toBeHidden()
-    await expect(access.getByRole('button', { name: '0 people · 0 read' })).toBeVisible()
+    // People with access lists it under Copies, still to go (redesign E05 T15).
+    await expect(
+      access.getByRole('listitem').filter({ hasText: 'Demo Head of Finance' }).filter({ hasText: 'After approval' }),
+    ).toBeVisible()
 
     // Share with the branch administrator until tomorrow, with a reason.
     await access.getByRole('button', { name: 'Share' }).click()
@@ -72,7 +75,7 @@ test.describe('as the initiator', () => {
     await share.getByRole('button', { name: 'Share' }).click()
     await expect(share).toBeHidden()
     await expect(access.getByText('Demo Branch Admin')).toBeVisible()
-    await expect(access.getByText(/^until /)).toBeVisible()
+    await expect(access.getByText(/^by .+ · until /)).toBeVisible()
 
     await page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: 'Submit' }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Submit' }).click()
@@ -94,7 +97,8 @@ test.describe('as the initiator', () => {
 
     // Their first open is the receipt.
     await page.goto(memoUrl)
-    await access.getByRole('button', { name: '1 person · 1 read' }).click()
+    await expect(access.getByRole('listitem').filter({ hasText: 'Demo Head of Finance' })).toContainText('Sent')
+    await access.getByRole('button', { name: 'Copies and receipts' }).click()
     const receipts = page.getByRole('dialog', { name: 'Copies and receipts' })
     await expect(receipts.getByText('Demo Head of Finance')).toBeVisible()
     await expect(receipts.getByText(/\(v1\)/).first()).toBeVisible()

@@ -65,11 +65,16 @@ test.describe('as the initiator', () => {
 
     // A co-author.
     const coauthors = page.getByRole('region', { name: 'Co-authors' })
+    // Added in its dialog (redesign E05 T15).
+    await coauthors.getByRole('button', { name: 'Add a co-author' }).click()
+    const addCoauthor = page.getByRole('dialog', { name: 'Add a co-author' })
     await pickInDirectory(
-      coauthors.getByRole('combobox', { name: 'Add a co-author' }),
+      addCoauthor.getByRole('combobox', { name: 'Person', exact: true }),
       'Head of Cr',
       /Demo Head of Credit/,
     )
+    await addCoauthor.getByRole('button', { name: 'Add', exact: true }).click()
+    await expect(addCoauthor).toBeHidden()
     await expect(coauthors.getByRole('listitem').filter({ hasText: 'Demo Head of Credit' })).toBeVisible()
 
     // An attachment, previewed; the attachments are their own tab (redesign E05 §4.3).

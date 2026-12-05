@@ -70,7 +70,7 @@ const teamTask = (over: Partial<TeamTask> = {}): TeamTask => ({
 })
 
 const team: TeamPage = {
-  // Not in due order: the page shows the overdue task first.
+  // Not in due order, as no server sends them: the page keeps the server's order (no client-side sort).
   items: [
     teamTask(),
     teamTask({
@@ -92,6 +92,8 @@ const team: TeamPage = {
     }),
   ],
   nextCursor: null,
+  total: 7,
+  overdue: 3,
   units: [
     { id: 'u1', name: 'Credit Division' },
     { id: 'u2', name: 'Retail Banking' },
@@ -747,43 +749,140 @@ describe('team', () => {
     ])
   })
 
-  it('lists the team’s tasks overdue first, restricted memos without subject or number, and filters', async () => {
+  it('says the server’s counts before every row has loaded, and keeps the server’s order', async () => {
+    const urls = recordUrls('/api/v1/inbox/team')
+    server.use(teamHandler({ ...team, nextCursor: 'c2' }))
+    const { container } = renderRoute('/inbox?tab=team')
+
+    expect(await screen.findByRole('tab', { name: 'Team', selected: true }, { timeout: 5000 })).toBeInTheDocument()
+    const table = await screen.findByRole('table', { name: 'Team' })
+    await within(table).findByRole('link', { name: 'Office lease extension' })
+    // Three rows of seven are in; the line is the server's.
+    expect(screen.getByText('7 tasks · 3 overdue · overdue first, then by due time')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Show more' })).toBeInTheDocument()
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((h) => h.textContent),
+    ).toEqual(['', 'Memo', 'Held by', 'Due', 'Waiting', 'Actions'])
+    const rows = within(table)
+      .getAllByRole('row')
+      .slice(1)
+      .map((row) => row.textContent)
+    // As the server sent them: nothing is re-sorted here.
+    expect(rows[0]).toMatch(
+      /Office lease extension.*M-2026-00042.* · Credit Division.*Demo Head of Credit.*Approve · step 1.*Due (Nov 20|20 Nov).*Waiting 3 working days/,
+    )
+    expect(rows[1]).toMatch(
+      /Restricted memo.*Credit Division · you are not cleared to read it; you can still reassign the task.*Demo Credit Analyst.*Opinion.*No due time.*Waiting 1 working day/,
+    )
+    expect(rows[2]).toMatch(
+      /Branch generator replacement.*Demo Credit Officer.*Approve · step 2.*Overdue \d+ days.*Waiting 6 working days/,
+    )
+    const overdue = within(table).getByText(/^Overdue \d+ days$/)
+    // Marked with text and an icon, never colour alone.
+    expect(overdue.closest('[data-tone="overdue"]')?.querySelector('svg')).not.toBeNull()
+    expect(within(table).getAllByRole('link')).toHaveLength(2)
+    expect(urls.at(-1)?.searchParams.get('status')).toBe('pending')
+    expect(urls.at(-1)?.searchParams.get('limit')).toBe('50')
+    await expectNoA11yViolations(container)
+  })
+
+  it('keeps Unit, Status and Person in the address, each a filter button that shows its value', async () => {
     const user = userEvent.setup()
     const urls = recordUrls('/api/v1/inbox/team')
-    server.use(teamHandler())
+    server.use(
+      teamHandler(),
+      http.get(`${API_ORIGIN}/api/v1/directory/search`, () =>
+        HttpResponse.json({
+          users: [{ person: { id: 'p7', displayName: 'Demo Credit Manager', email: 'manager@bank.example' } }],
+          positions: [],
+          units: [],
+        }),
+      ),
+    )
     const { container, router } = renderRoute('/inbox?tab=team')
+    await screen.findByRole('link', { name: 'Office lease extension' }, { timeout: 5000 })
 
-    const tab = await screen.findByRole('tab', { name: 'Team' }, { timeout: 5000 })
-    expect(tab).toHaveAttribute('aria-selected', 'true')
-    await screen.findByRole('link', { name: /Office lease extension/ })
-    const panel = screen.getByRole('tabpanel')
-    const rows = within(panel)
-      .getAllByRole('listitem')
-      .map((li) => li.textContent)
-    expect(rows[0]).toMatch(/^Branch generator replacement.*Demo Credit Officer · Approve · step 2.*Overdue since /)
-    expect(rows[1]).toMatch(/^Office lease extension.*Due /)
-    expect(rows[2]).toMatch(/^Restricted memo.*Demo Credit Analyst · Opinion.*No due time/)
-    const overdue = within(panel).getByText(/^Overdue since /)
-    // Marked with text and an icon, never colour alone.
-    expect(overdue.closest('[data-tone="danger"]')?.querySelector('svg')).not.toBeNull()
-    expect(within(panel).getAllByRole('link')).toHaveLength(2)
-    expect(screen.getByText('3 tasks · 1 overdue')).toBeInTheDocument()
-    await expectNoA11yViolations(container)
-
-    await user.click(screen.getByRole('combobox', { name: 'Team' }))
+    await user.click(screen.getByRole('button', { name: 'Unit' }))
+    const unit = await screen.findByRole('dialog', { name: 'Unit' })
+    await user.click(within(unit).getByRole('combobox', { name: 'Unit' }))
     await user.click(await screen.findByRole('option', { name: 'Retail Banking' }))
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ tab: 'team', unit: 'u2' })
     })
-    await user.click(screen.getByRole('combobox', { name: 'Status' }))
-    await user.click(await screen.findByRole('option', { name: 'Overdue' }))
+    expect(await screen.findByRole('button', { name: 'Unit: Retail Banking' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Status' }))
+    const status = await screen.findByRole('dialog', { name: 'Status' })
+    expect(within(status).getByRole('radio', { name: 'Pending' })).toBeChecked()
+    await user.click(within(status).getByRole('radio', { name: 'Overdue' }))
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ tab: 'team', unit: 'u2', status: 'overdue' })
     })
+    expect(await screen.findByRole('button', { name: 'Status: Overdue' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Person' }))
+    const person = await screen.findByRole('dialog', { name: 'Person' })
+    await typeInPicker(user, within(person).getByRole('combobox', { name: 'Person' }), 'Demo Cr')
+    await user.click(await screen.findByRole('option', { name: /Demo Credit Manager/ }))
     await waitFor(() => {
-      const last = urls.at(-1)
-      expect([last?.searchParams.get('unit'), last?.searchParams.get('status')]).toEqual(['u2', 'overdue'])
+      expect(router.state.location.search).toEqual({ tab: 'team', unit: 'u2', status: 'overdue', person: 'p7' })
     })
+    expect(await screen.findByRole('button', { name: 'Person: Demo Credit Manager' })).toBeInTheDocument()
+    await waitFor(() => {
+      const last = urls.at(-1)?.searchParams
+      expect([last?.get('unit'), last?.get('status'), last?.get('person')]).toEqual(['u2', 'overdue', 'p7'])
+    })
+    await expectNoA11yViolations(container)
+
+    // Clear drops that filter alone.
+    await user.click(screen.getByRole('button', { name: 'Person: Demo Credit Manager' }))
+    const again = await screen.findByRole('dialog', { name: 'Person' })
+    await user.click(within(again).getByRole('button', { name: 'Clear' }))
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ tab: 'team', unit: 'u2', status: 'overdue' })
+    })
+  })
+
+  it('names the person of a link from their rows, and offers Clear filters when nothing matches', async () => {
+    const user = userEvent.setup()
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/inbox/team`, ({ request }) => {
+        const person = new URL(request.url).searchParams.get('person')
+        const items = person ? team.items.filter((task) => task.holder.id === person) : team.items
+        return HttpResponse.json<TeamPage>({ ...team, items, total: items.length, overdue: 0 })
+      }),
+    )
+    const { router } = renderRoute('/inbox?tab=team&person=p2')
+    expect(
+      await screen.findByRole('button', { name: 'Person: Demo Credit Officer' }, { timeout: 5000 }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('1 task · 0 overdue · overdue first, then by due time')).toBeInTheDocument()
+
+    await router.navigate({ to: '/inbox', search: { tab: 'team', person: 'p9' } })
+    expect(await screen.findByText('Change the unit, status or person to see more.')).toBeInTheDocument()
+    expect(screen.getByText('No task matches.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Person: Chosen person' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ tab: 'team' })
+    })
+    expect(await screen.findByRole('link', { name: 'Office lease extension' })).toBeInTheDocument()
+  })
+
+  it('on a phone shows each task as a card: the memo and its unit, the holder and step, the wait, the due chip', async () => {
+    media.phone = true
+    server.use(teamHandler())
+    renderRoute('/inbox?tab=team')
+    const cards = await screen.findByRole('list', { name: 'Team' }, { timeout: 5000 })
+    const card = within(cards)
+      .getAllByRole('listitem')
+      .find((item) => item.textContent.includes('Office lease extension'))
+    expect(card?.textContent).toMatch(
+      /Office lease extension.*M-2026-00042.* · Credit Division.*Demo Head of Credit · Approve · step 1.*Waiting 3 working days.*Due (Nov 20|20 Nov)/,
+    )
+    expect(screen.getByRole('button', { name: 'Select' })).toBeInTheDocument()
   })
 
   it('reassigns the selected tasks with a required reason, after a step-up, and shows each result', async () => {
@@ -813,14 +912,15 @@ describe('team', () => {
     )
     renderRoute('/inbox?tab=team')
 
-    await screen.findByRole('link', { name: /Office lease extension/ }, { timeout: 5000 })
+    await screen.findByRole('link', { name: 'Office lease extension' }, { timeout: 5000 })
     await user.click(screen.getByRole('checkbox', { name: /^Select .?M-2026-00031.? · Branch generator replacement$/ }))
     await user.click(screen.getByRole('checkbox', { name: 'Select Restricted memo' }))
-    const bar = screen.getByRole('toolbar', { name: 'Actions on the selected items' })
+    expect(screen.getByText('2 of 7 selected')).toBeInTheDocument()
+    const bar = screen.getByRole('toolbar', { name: 'Bulk actions' })
     expect(
       within(bar)
         .getAllByRole('button')
-        .map((b) => b.textContent),
+        .map((b) => b.getAttribute('aria-label') ?? b.textContent),
     ).toEqual(['Reassign…', 'Watch', 'Clear selection'])
     await user.click(within(bar).getByRole('button', { name: 'Reassign…' }))
 
@@ -839,15 +939,44 @@ describe('team', () => {
     await user.type(within(dialog).getByRole('textbox', { name: /Reason/ }), 'Covering while on leave')
     await user.click(within(dialog).getByRole('button', { name: 'Reassign' }))
 
+    // Step-up comes after Reassign, not before.
     const stepUp = await screen.findByRole('dialog', { name: 'Confirm it is you' })
     await user.type(await within(stepUp).findByLabelText('Code'), '123456')
     await user.click(within(stepUp).getByRole('button', { name: 'Confirm' }))
 
-    expect(await screen.findByText('1 reassigned · 1 not allowed')).toBeInTheDocument()
-    const sent = { action: 'REASSIGN', ids: ['t2', 't3'], to: 'p7', reason: 'Covering while on leave' }
+    expect(await screen.findByText('1 reassigned · 1 not allowed', { selector: 'p' })).toBeInTheDocument()
+    const sent = { action: 'REASSIGN', ids: ['t3', 't2'], to: 'p7', reason: 'Covering while on leave' }
     expect(bodies).toEqual([sent, sent])
     expect(screen.getByText('Restricted memo: Not allowed')).toBeInTheDocument()
     expect(screen.queryByRole('dialog', { name: 'Reassign the selected tasks' })).not.toBeInTheDocument()
+  })
+
+  it('offers Reassign… and Watch in each row’s menu, without Watch on a memo the person may not read', async () => {
+    const user = userEvent.setup()
+    server.use(teamHandler())
+    const bodies = bulkHandler((body) => ({ results: body.ids.map((id) => ({ id, outcome: 'OK' })) }))
+    renderRoute('/inbox?tab=team')
+    const table = await screen.findByRole('table', { name: 'Team' }, { timeout: 5000 })
+    await within(table).findByRole('link', { name: 'Office lease extension' })
+
+    await user.click(within(table).getByRole('button', { name: 'More actions for Restricted memo' }))
+    expect((await screen.findAllByRole('menuitem')).map((item) => item.textContent)).toEqual(['Reassign…'])
+    await user.click(screen.getByRole('menuitem', { name: 'Reassign…' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Reassign the selected tasks' })
+    expect(within(dialog).getByText(/^The task goes to the person you choose/)).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    await user.click(
+      within(table).getByRole('button', { name: /^More actions for .?M-2026-00042.? · Office lease extension$/ }),
+    )
+    await user.click(await screen.findByRole('menuitem', { name: 'Watch' }))
+    await waitFor(() => {
+      expect(bodies).toEqual([{ action: 'WATCH', ids: ['m1'] }])
+    })
+    expect(await screen.findByText('1 followed', { selector: 'p' })).toBeInTheDocument()
   })
 })
 

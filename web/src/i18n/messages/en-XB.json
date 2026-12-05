@@ -58835,7 +58835,7 @@
             },
             {
               "type": 0,
-              "value": " nuɟoʅʅoʍǝp"
+              "value": " uo ʅouƃǝɹ ʍɐʇɔɥǝp"
             }
           ]
         },
@@ -58846,7 +58846,7 @@
             },
             {
               "type": 0,
-              "value": " nuɟoʅʅoʍǝp"
+              "value": " uo ʅouƃǝɹ ʍɐʇɔɥǝp"
             }
           ]
         }
@@ -59081,20 +59081,6 @@
       },
       "offset": 0,
       "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "inbox.bulk.unwatch": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "∩uɟoʅʅoʍ"
     },
     {
       "type": 0,
@@ -60150,6 +60136,62 @@
       "value": "‬"
     }
   ],
+  "inbox.watching.col.memo": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wǝɯo"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "inbox.watching.col.reason": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɥʎ ʎon ʍɐʇɔɥ ıʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "inbox.watching.col.since": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɐʇɔɥıuƃ sıuɔǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "inbox.watching.col.status": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sʇɐʇns"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "inbox.watching.empty": [
     {
       "type": 0,
@@ -60157,7 +60199,49 @@
     },
     {
       "type": 0,
-      "value": "⅄on ɟoʅʅoʍ uo ɯǝɯos. Odǝu ɐ ɯǝɯo ɐup ɔɥoosǝ Ⅎoʅʅoʍ ʇo ƃǝʇ ıʇs uǝʍs ɥǝɹǝ."
+      "value": "⅄on ʍɐʇɔɥ uo ɯǝɯos."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "inbox.watching.empty.text": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Odǝu ɐ ɯǝɯo ɐup ɔɥoosǝ Mɐʇɔɥ ʇo ƃǝʇ ıʇs uǝʍs ɥǝɹǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "inbox.watching.note": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Nǝʍǝsʇ ɟıɹsʇ · uǝʍs ɟɹoɯ ʇɥǝsǝ ɯǝɯos ɹǝɐɔɥǝs ʎon ıu Noʇıɟıɔɐʇıous"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "inbox.watching.noun": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ʍɐʇɔɥǝp ɯǝɯos"
     },
     {
       "type": 0,
@@ -60199,7 +60283,7 @@
     },
     {
       "type": 0,
-      "value": "⅄on ɟoʅʅoʍ ʇɥıs"
+      "value": "⅄on ʍɐʇɔɥ ıʇ"
     },
     {
       "type": 0,
@@ -60227,11 +60311,39 @@
     },
     {
       "type": 0,
-      "value": "Ⅎoʅʅoʍıuƃ sıuɔǝ "
+      "value": "sıuɔǝ "
     },
     {
       "type": 1,
-      "value": "time"
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "inbox.watching.stop": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sʇod ʍɐʇɔɥıuƃ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "inbox.watching.stopped": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on uo ʅouƃǝɹ ʍɐʇɔɥ ʇɥıs ɯǝɯo."
     },
     {
       "type": 0,

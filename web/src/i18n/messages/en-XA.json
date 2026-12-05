@@ -58835,7 +58835,7 @@
             },
             {
               "type": 0,
-              "value": " ŭŭƞƒǿǿŀŀǿǿẇḗḗḓ"
+              "value": " ƞǿǿ ŀǿǿƞɠḗḗř ẇȧȧŧƈħḗḗḓ"
             }
           ]
         },
@@ -58846,7 +58846,7 @@
             },
             {
               "type": 0,
-              "value": " ŭŭƞƒǿǿŀŀǿǿẇḗḗḓ"
+              "value": " ƞǿǿ ŀǿǿƞɠḗḗř ẇȧȧŧƈħḗḗḓ"
             }
           ]
         }
@@ -59081,20 +59081,6 @@
       },
       "offset": 0,
       "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "inbox.bulk.unwatch": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ŭƞƒǿǿŀŀǿǿẇ"
     },
     {
       "type": 0,
@@ -60150,6 +60136,62 @@
       "value": "]"
     }
   ],
+  "inbox.watching.col.memo": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿḗḗḿǿǿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "inbox.watching.col.reason": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħẏ ẏǿǿŭŭ ẇȧȧŧƈħ īŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "inbox.watching.col.since": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇȧȧŧƈħīƞɠ şīƞƈḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "inbox.watching.col.status": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şŧȧȧŧŭŭş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "inbox.watching.empty": [
     {
       "type": 0,
@@ -60157,7 +60199,49 @@
     },
     {
       "type": 0,
-      "value": "Ẏǿǿŭŭ ƒǿǿŀŀǿǿẇ ƞǿǿ ḿḗḗḿǿǿş. Ǿƥḗḗƞ ȧȧ ḿḗḗḿǿǿ ȧȧƞḓ ƈħǿǿǿǿşḗḗ Ƒǿǿŀŀǿǿẇ ŧǿǿ ɠḗḗŧ īŧş ƞḗḗẇş ħḗḗřḗḗ."
+      "value": "Ẏǿǿŭŭ ẇȧȧŧƈħ ƞǿǿ ḿḗḗḿǿǿş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "inbox.watching.empty.text": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƥḗḗƞ ȧȧ ḿḗḗḿǿǿ ȧȧƞḓ ƈħǿǿǿǿşḗḗ Ẇȧȧŧƈħ ŧǿǿ ɠḗḗŧ īŧş ƞḗḗẇş ħḗḗřḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "inbox.watching.note": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞḗḗẇḗḗşŧ ƒīřşŧ · ƞḗḗẇş ƒřǿǿḿ ŧħḗḗşḗḗ ḿḗḗḿǿǿş řḗḗȧȧƈħḗḗş ẏǿǿŭŭ īƞ Ƞǿǿŧīƒīƈȧȧŧīǿǿƞş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "inbox.watching.noun": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "ẇȧȧŧƈħḗḗḓ ḿḗḗḿǿǿş"
     },
     {
       "type": 0,
@@ -60199,7 +60283,7 @@
     },
     {
       "type": 0,
-      "value": "Ẏǿǿŭŭ ƒǿǿŀŀǿǿẇ ŧħīş"
+      "value": "Ẏǿǿŭŭ ẇȧȧŧƈħ īŧ"
     },
     {
       "type": 0,
@@ -60227,11 +60311,39 @@
     },
     {
       "type": 0,
-      "value": "Ƒǿǿŀŀǿǿẇīƞɠ şīƞƈḗḗ "
+      "value": "şīƞƈḗḗ "
     },
     {
       "type": 1,
-      "value": "time"
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "inbox.watching.stop": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şŧǿǿƥ ẇȧȧŧƈħīƞɠ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "inbox.watching.stopped": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ƞǿǿ ŀǿǿƞɠḗḗř ẇȧȧŧƈħ ŧħīş ḿḗḗḿǿǿ."
     },
     {
       "type": 0,

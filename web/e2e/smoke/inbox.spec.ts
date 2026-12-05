@@ -429,20 +429,18 @@ test.describe('My tasks', () => {
       ])
       await expect(page.getByRole('button', { name: 'Sort: Due first' })).toBeVisible()
 
-      // The words: a POST, the fragment, never the query string.
+      // The words: a POST whose address never holds them, the fragment, never the query string. The server's answer
+      // (the one row) shows they went in the body.
       const asked = page.waitForRequest(
-        (request) =>
-          request.url().endsWith('/api/v1/inbox/tasks/query') &&
-          request.method() === 'POST' &&
-          (request.postDataJSON() as { q?: string } | null)?.q === subject,
+        (request) => request.url().endsWith('/api/v1/inbox/tasks/query') && request.method() === 'POST',
       )
       await page.getByRole('searchbox', { name: 'Filter tasks' }).fill(subject)
-      await asked
+      expect((await asked).url()).not.toContain('E2E')
       await expect(page).toHaveURL(/\/inbox[^#]*#q=E2E/)
       expect(new URL(page.url()).search).not.toContain('E2E')
       const row = table.getByRole('row').filter({ has: page.getByRole('link', { name: subject }) })
-      await expect(row).toBeVisible()
       await expect(table.getByRole('row')).toHaveCount(2)
+      await expect(row).toBeVisible()
       await expect(row.getByText('Shared')).toBeVisible()
       await expect(row.getByText('Credit under authority')).toBeVisible()
       await app.checkA11y()

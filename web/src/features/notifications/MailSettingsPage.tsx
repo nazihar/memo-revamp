@@ -9,7 +9,7 @@ import {
   getMailSettingsQueryKey,
 } from '@/api/generated/@tanstack/react-query.gen'
 import { removeMailSettings, setMailSettings, testMailSettings } from '@/api/generated/sdk.gen'
-import type { GetMailLogData, MailLogEntry, MailLogPage, MailSettingsView } from '@/api/generated/types.gen'
+import type { MailLogEntry, MailSettingsView } from '@/api/generated/types.gen'
 import { isProblem, problemType, PROBLEM } from '@/api/http'
 import { AdminList } from '@/components/admin/AdminList'
 import type { DataTableColumn } from '@/components/page/DataTable'
@@ -36,16 +36,6 @@ const TLS_MODES = [
 ] as const
 
 type LogTab = 'all' | 'failed'
-
-/**
- * The mail log's status filter and first-page total (E07-c), from E07 T2. Until its client is in, the page asks with
- * these and reads the total if the server gives one; nothing else of the contract changes.
- */
-type MailLogQuery = NonNullable<GetMailLogData['query']> & { status?: 'PENDING' | 'SENT' | 'FAILED' }
-/** The first page's total (E07-c), when the server gives it. */
-function totalOf(page: MailLogPage): number | undefined {
-  return (page as { total?: number | null }).total ?? undefined
-}
 
 interface Form {
   host: string
@@ -390,13 +380,13 @@ function MailLog() {
   const [tab, setTab] = useState<LogTab>('all')
   const status = tab === 'failed' ? 'FAILED' : undefined
   const log = useShowMore(
-    (limit) => getMailLogInfiniteOptions({ query: { limit, ...(status ? { status } : {}) } }),
+    (limit) => getMailLogInfiniteOptions({ query: { limit, status } }),
     (page) => ({ items: page.entries, next: page.nextCursor }),
   )
-  // The Failed tab's count: the first page's total of the failed emails (E07-c); none until the server gives it.
+  // The Failed tab's count: the first page's total of the failed emails (E07-c).
   const failed = useQuery({
-    ...getMailLogOptions({ query: { limit: 1, status: 'FAILED' } as MailLogQuery }),
-    select: totalOf,
+    ...getMailLogOptions({ query: { limit: 1, status: 'FAILED' } }),
+    select: (page) => page.total ?? undefined,
   })
   const columns: DataTableColumn<MailLogEntry>[] = [
     {

@@ -26,6 +26,13 @@ data class NumberSeriesView(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val series: String,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val types: List<Named>,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val counters: List<NumberCounterView>,
+    /**
+     * Whether the series keeps one counter for the organisation or one per unit (redesign E07 X10), as its published
+     * types number; null when no published type numbers in it any more.
+     */
+    val countPer: NumberCountPer? = null,
+    /** When its counters start again; null as [countPer]. */
+    val reset: NumberReset? = null,
 )
 
 /** A number in the register. Withdrawn, cancelled and discarded memos keep their numbers, which are void (ADR-0044). */
@@ -51,6 +58,12 @@ data class NumberRegisterView(
     /** Numbers given by the counter that no memo has, the first few; empty when the register is complete. */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val missing: List<Long>,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val missingCount: Long,
+    /**
+     * [missing] as the numbers would read ("CR/2026/0139"; redesign E07-a), in the same order. Empty when they cannot be
+     * written: no published type numbers in the series, its types differ in the code the number shows, or the number
+     * shows a unit the counter does not keep.
+     */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val missingFormatted: List<String> = emptyList(),
 )
 
 /** A preview of a numbering: sample numbers now and at the start of the next period, or what is wrong. */
@@ -83,6 +96,7 @@ class MemoNumberingAdmin(
                 ).mapValues { it.value.name }
         val all = (published.map { it.settings.numbering.series } + counters.map { it.key.series }).toSortedSet()
         return all.map { series ->
+            val numbering = published.firstOrNull { it.settings.numbering.series == series }?.settings?.numbering
             NumberSeriesView(
                 series,
                 published.filter { it.settings.numbering.series == series }.map { Named(it.typeId, it.settings.name) }.sortedBy { it.name },
@@ -90,6 +104,8 @@ class MemoNumberingAdmin(
                     val unitName = runCatching { UUID.fromString(c.key.scope) }.getOrNull()?.let(names::get)
                     NumberCounterView(c.key.period, c.key.scope, unitName, c.lastNumber, c.startedByAdmin)
                 },
+                numbering?.countPer,
+                numbering?.reset,
             )
         }
     }
@@ -114,8 +130,75 @@ class MemoNumberingAdmin(
             entries.getOrNull(page)?.let { entries[page - 1].sequence },
             missing,
             missingCount,
+            formatted(key, missing),
         )
     }
+
+    /** [missing] numbers of [key] written as their memos' would be, or empty when that is ambiguous (see the view). */
+    private fun formatted(
+        key: NumberKey,
+        missing: List<Long>,
+    ): List<String> = if (missing.isEmpty()) emptyList() else rendered(key, missing).orEmpty()
+
+    /** [missing] as the series' types would render them; null when the types differ or the counter lacks what they show. */
+    private fun rendered(
+        key: NumberKey,
+        missing: List<Long>,
+    ): List<String>? {
+        val types = versions.publishedAll().filter { it.settings.numbering.series == key.series }
+        val numbering = types.firstOrNull()?.settings?.numbering
+        val unit = numbering?.let { unitOf(it, key.scope) }
+        val date = numbering?.let { periodStart(it, key.period) }
+        if (numbering == null || unit == null || date == null) return null
+        val codes = types.map { it.settings.code }.toSet()
+        val forms = missing.map { sequence -> codes.map { NumberFormats.render(numbering, it, unit.code, date, sequence) }.toSet() }
+        return forms.takeIf { all -> all.all { it.size == 1 } }?.map { it.single() }
+    }
+
+    /** The unit code [numbering] shows for a counter of [scope]; null when it shows a unit the counter does not keep. */
+    private fun unitOf(
+        numbering: Numbering,
+        scope: String,
+    ): ShownUnit? =
+        when {
+            numbering.countPer == NumberCountPer.UNIT -> {
+                runCatching { UUID.fromString(scope) }
+                    .getOrNull()
+                    ?.let { units.units(listOf(it))[it]?.code }
+                    ?.let(::ShownUnit)
+            }
+
+            numbering.needsUnit -> {
+                null
+            }
+
+            else -> {
+                ShownUnit(null)
+            }
+        }
+
+    /** A day in [period] of [numbering]'s counters: today for one that never resets, else the period's first day. */
+    private fun periodStart(
+        numbering: Numbering,
+        period: String,
+    ): LocalDate? =
+        when (numbering.reset) {
+            NumberReset.NEVER -> {
+                directory.today()
+            }
+
+            NumberReset.YEARLY -> {
+                period.toIntOrNull()?.let { LocalDate.of(it, 1, 1) }
+            }
+
+            NumberReset.FINANCIAL_YEAR -> {
+                period
+                    .removePrefix("FY")
+                    .substringBefore('-')
+                    .toIntOrNull()
+                    ?.let { LocalDate.of(it, numbering.fyStartMonth, 1) }
+            }
+        }
 
     /**
      * Sets the first number of a counter not used yet (to continue a legacy series, ADR-0044): the series must be one a
@@ -223,3 +306,8 @@ class MemoNumberingAdmin(
         val FY = Regex("^FY[0-9]{4}-[0-9]{2}$")
     }
 }
+
+/** The unit code a number shows: [code] is null when it shows none. */
+private data class ShownUnit(
+    val code: String?,
+)

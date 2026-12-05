@@ -127,14 +127,52 @@ class WorkflowQueries(
         }
     }
 
-    /** Every open task of the tenant, or only the blocked ones (or those overdue at [overdueAt]), optionally of one assignee. */
+    /**
+     * Every open task of the tenant, or only the blocked ones (or those overdue at [overdueAt]), optionally of one assignee;
+     * newest first, or with [blockedFirst] the blocked ones (newest first) before the rest (redesign E07 X2). That order
+     * reads in two phases, each on the open-task index, and its cursor names the phase ([BlockedFirstCursor]).
+     */
     fun openTasks(
         blockedOnly: Boolean,
         assignee: UUID?,
         cursor: String?,
         limit: Int,
         overdueAt: Instant? = null,
-    ): TaskPage = page(limit) { tasks.open(assignee?.let(::listOf), blockedOnly, cursor?.let(Cursors::decode), it, overdueAt) }
+        blockedFirst: Boolean = false,
+    ): TaskPage {
+        val assignees = assignee?.let(::listOf)
+        if (!blockedFirst || blockedOnly) {
+            return page(limit) { tasks.open(assignees, blockedOnly, cursor?.let(Cursors::decode), it, overdueAt) }
+        }
+        val size = limit.coerceIn(1, MAX_LIMIT)
+        val (inBlocked, after) = cursor?.let(BlockedFirstCursor::decode) ?: (true to null)
+        val rows = mutableListOf<TaskItem>()
+        if (inBlocked) rows += tasks.open(assignees, blockedOnly = true, after = after, limit = size + 1, overdueAt = overdueAt)
+        if (rows.size <= size) {
+            rows +=
+                tasks.open(
+                    assignees,
+                    blockedOnly = false,
+                    after = after.takeUnless { inBlocked },
+                    limit = size + 1 - rows.size,
+                    overdueAt = overdueAt,
+                    unblockedOnly = true,
+                )
+        }
+        val items = rows.take(size)
+        val next =
+            if (rows.size > size) items.last().let { BlockedFirstCursor.encode(it.blocked != null, it.createdAt, it.taskId) } else null
+        return TaskPage(items, next)
+    }
+
+    /**
+     * How many tasks the administrators' list holds for [assignee] (all when null): open, blocked, and due before [now]
+     * (redesign E07 X1). One count over the open tasks.
+     */
+    fun openTaskTotals(
+        assignee: UUID?,
+        now: Instant,
+    ): OpenTaskTotals = tasks.totals(assignee, now)
 
     /** When the subject's current step is due (design E05 §4.4); null without an SLA or when nothing is open. */
     fun dueOf(
@@ -255,3 +293,28 @@ data class StepProgress(
     val dueAt: Instant? = null,
     val forum: StepForum? = null,
 )
+
+/** The administrators' open-task totals (redesign E07 X1): every open task, the blocked ones, and those overdue. */
+data class OpenTaskTotals(
+    val total: Int,
+    val blocked: Int,
+    val overdue: Int,
+)
+
+/**
+ * The cursor of the blocked-first order (redesign E07 X2): the phase (`b` blocked, `u` the rest) and the keyset position
+ * of [Cursors] within it, as `b.<position>`. Malformed, it is a 400 as any cursor.
+ */
+internal object BlockedFirstCursor {
+    fun encode(
+        blocked: Boolean,
+        at: Instant,
+        id: UUID,
+    ): String = (if (blocked) "b." else "u.") + Cursors.encode(at, id)
+
+    fun decode(cursor: String): Pair<Boolean, Pair<Instant, UUID>> {
+        val phase = cursor.substringBefore('.', "")
+        require(phase == "b" || phase == "u") { "invalid cursor" }
+        return (phase == "b") to Cursors.decode(cursor.substringAfter('.'))
+    }
+}

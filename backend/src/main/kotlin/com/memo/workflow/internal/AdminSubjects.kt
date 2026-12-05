@@ -27,7 +27,14 @@ class AdminSubjects(
         return refs.associateWith { ref ->
             val summary = summaries[ref]
             val restricted = summary == null || summary.classificationRank > clearance
-            AdminTaskSubject(ref.type, ref.id, summary?.reference, summary?.title?.takeUnless { restricted }, restricted)
+            AdminTaskSubject(
+                ref.type,
+                ref.id,
+                summary?.reference,
+                summary?.title?.takeUnless { restricted },
+                restricted,
+                summary?.typeName?.takeUnless { restricted },
+            )
         }
     }
 }

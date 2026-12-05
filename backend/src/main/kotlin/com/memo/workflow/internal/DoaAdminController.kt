@@ -1,6 +1,7 @@
 package com.memo.workflow.internal
 
 import com.memo.common.authz.Permission
+import com.memo.common.authz.Policy
 import com.memo.common.authz.RequiresPermission
 import com.memo.common.authz.StepUpCheck
 import com.memo.common.tenant.TenantContext
@@ -43,6 +44,11 @@ data class DoaVersionResponse(
     val rules: List<DoaRule>?,
     /** The titles of the positions the rules name, by id (for display). */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val positions: Map<UUID, String> = emptyMap(),
+    /**
+     * Who holds each of [positions] today, by position id (redesign E07-b); a vacant position is absent. Empty in the list
+     * of versions, and for a caller who may not read the directory.
+     */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val holders: Map<UUID, Person> = emptyMap(),
 )
 
 data class DoaDraftRequest(
@@ -70,6 +76,17 @@ data class DoaSimulationMember(
     /** Who holds it today; null when vacant, or when a role has several holders or none. */
     val holder: Person?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val onRoute: Boolean,
+    /**
+     * Who acts for [holder] today, under a substitution in force (redesign E07 X6); null when nobody does, or when the
+     * substitute is the initiator, who never acts on their own item (SOD-3).
+     */
+    val substitute: DoaSubstitute? = null,
+)
+
+/** A substitute acting for a holder, and the last day they do (null: until further notice). */
+data class DoaSubstitute(
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val person: Person,
+    val until: LocalDate?,
 )
 
 data class DoaSimulationGroup(
@@ -102,6 +119,8 @@ class DoaAdminController(
     private val matcher: DoaMatcher,
     private val users: UserSummaries,
     private val directory: OrgDirectory,
+    private val substitutes: SubstitutesInForce,
+    private val policy: Policy,
     private val stepUp: StepUpCheck,
     private val transactions: TenantTransactions,
 ) {
@@ -192,7 +211,14 @@ class DoaAdminController(
     ): DoaSimulationResponse =
         transactions.readInTenant(TenantContext.current()) {
             val result = matcher.simulate(body.version, body.subjectType, body.attributes, body.initiatorId)
-            val names = users.of(result.groups.flatMap { group -> group.people + group.members.mapNotNull { it.holder } }.toSet())
+            val holders = result.groups.flatMap { group -> group.members.mapNotNull { it.holder } }.toSet()
+            // SOD-3: the initiator never acts for anyone on their own item.
+            val acting = substitutes.inForce(holders).filterValues { it.substitute != body.initiatorId }
+            val names =
+                users.of(
+                    result.groups.flatMap { group -> group.people + group.members.mapNotNull { it.holder } }.toSet() +
+                        acting.values.map { it.substitute },
+                )
 
             fun person(id: UUID) = Person(id, names[id]?.displayName.orEmpty())
             DoaSimulationResponse(
@@ -204,7 +230,16 @@ class DoaAdminController(
                     DoaSimulationGroup(
                         group.needed,
                         group.people.map(::person),
-                        group.members.map { m -> DoaSimulationMember(m.kind, m.id, m.title, m.holder?.let(::person), m.onRoute) },
+                        group.members.map { m ->
+                            DoaSimulationMember(
+                                m.kind,
+                                m.id,
+                                m.title,
+                                m.holder?.let(::person),
+                                m.onRoute,
+                                m.holder?.let(acting::get)?.let { DoaSubstitute(person(it.substitute), it.until) },
+                            )
+                        },
                     )
                 },
             )
@@ -217,7 +252,13 @@ class DoaAdminController(
         version: DoaVersionRow,
         rules: List<DoaRule>?,
     ): DoaVersionResponse {
-        val names = users.of(listOfNotNull(version.submittedBy, version.reviewedBy))
+        val positionIds = rules?.flatMap { rule -> rule.groups.flatMap { group -> group.of.mapNotNull { it.positionId } } }?.toSet()
+        val holders =
+            positionIds
+                ?.takeIf { it.isNotEmpty() && policy.holdsAnywhere(Permission.DIRECTORY_READ) }
+                ?.let(directory::holders)
+                .orEmpty()
+        val names = users.of(listOfNotNull(version.submittedBy, version.reviewedBy) + holders.values)
 
         fun person(id: UUID?) = id?.let { Person(it, names[it]?.displayName.orEmpty()) }
         return DoaVersionResponse(
@@ -232,10 +273,8 @@ class DoaAdminController(
             version.reviewRemark,
             version.publishedAt,
             rules,
-            rules
-                ?.flatMap { rule -> rule.groups.flatMap { group -> group.of.mapNotNull { it.positionId } } }
-                ?.let { ids -> directory.positions(ids.toSet()).mapValues { it.value.title } }
-                .orEmpty(),
+            positionIds?.let { ids -> directory.positions(ids).mapValues { it.value.title } }.orEmpty(),
+            holders.mapValues { (_, holder) -> checkNotNull(person(holder)) },
         )
     }
 }

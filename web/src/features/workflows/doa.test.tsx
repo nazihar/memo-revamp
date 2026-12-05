@@ -23,6 +23,7 @@ const published: DoaVersionResponse = {
   submittedBy: { id: 'u2', name: 'Maker Mo' },
   reviewedBy: { id: 'u3', name: 'Checker Cy' },
   positions: { p1: 'DMD', p2: 'AMD' },
+  holders: {},
   rules: [
     {
       name: 'Credit',

@@ -75,6 +75,10 @@ export const adminKitMessages = defineMessages({
     id: 'adminKit.version.conflict',
     defaultMessage: 'Someone else changed this version. It has been reloaded with their changes.',
   },
+  conflictKept: {
+    id: 'adminKit.version.conflictKept',
+    defaultMessage: 'Someone else changed this version meanwhile. Your changes are still here.',
+  },
   samePerson: {
     id: 'adminKit.version.samePerson',
     defaultMessage: 'Someone other than the submitter has to review it.',

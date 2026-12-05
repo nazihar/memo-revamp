@@ -85,6 +85,38 @@ data class InviteUserRequest(
     val tenantAdmin: Boolean = false,
 )
 
+/** How many accounts are in each status (redesign E07-d): the Users page's tabs and the Overview's locked line. */
+data class UserCountsResponse(
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val invited: Int,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val active: Int,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val locked: Int,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val deactivated: Int,
+)
+
+/** How many accounts are in each status (redesign E07-d), beside [AdminUsersController]'s list. */
+@RestController
+@RequiresPermission(Permission.IDENTITY_USERS_MANAGE)
+@RequestMapping("/api/v1/admin/users/counts")
+@Tag(name = "admin")
+class AdminUserCountsController(
+    private val directory: UserDirectory,
+    private val transactions: TenantTransactions,
+) {
+    @GetMapping
+    @Operation(operationId = "countUsers", summary = "How many of the organisation's accounts are in each status")
+    fun counts(): ResponseEntity<UserCountsResponse> {
+        val counts = transactions.readInTenant(tenant()) { directory.counts() }
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(
+            UserCountsResponse(
+                counts.getValue(UserStatus.INVITED),
+                counts.getValue(UserStatus.ACTIVE),
+                counts.getValue(UserStatus.LOCKED),
+                counts.getValue(UserStatus.DEACTIVATED),
+            ),
+        )
+    }
+}
+
 /**
  * User administration for tenant admins (design E03 §3, §4). Every mutation needs a recent step-up; lifecycle actions
  * need `If-Match: "<version>"`; inviting needs an `Idempotency-Key`.

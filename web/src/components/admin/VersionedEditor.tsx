@@ -137,7 +137,8 @@ export function VersionedEditor({
       return { fields: Object.fromEntries(problem.errors.map((e) => [e.field, e.message])) }
     }
     if (problem?.status === 412 || problem?.type === PROBLEM.conflict) {
-      return { text: intl.formatMessage(m.conflict), conflict: true }
+      // Kept work is still on screen: the page's `conflictActions` say what can be done with it.
+      return { text: intl.formatMessage(conflict === 'keep' ? m.conflictKept : m.conflict), conflict: true }
     }
     return { text: intl.formatMessage(m.failed) }
   }

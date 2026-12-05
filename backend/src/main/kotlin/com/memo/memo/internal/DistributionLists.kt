@@ -2,6 +2,7 @@ package com.memo.memo.internal
 
 import com.memo.audit.AuditLog
 import com.memo.common.authz.Permission
+import com.memo.common.authz.Policy
 import com.memo.common.authz.RequiresPermission
 import com.memo.common.authz.SignedIn
 import com.memo.common.concurrency.ConcurrentModificationException
@@ -316,6 +317,16 @@ data class ListMemberView(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val kind: MemberKind,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val id: UUID,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val name: String,
+    /**
+     * A position's holder today (redesign E07 X8); null for a person, a vacant position, or a caller who may not read
+     * the directory.
+     */
+    val holder: Named? = null,
+    /**
+     * A person's job title, the position they hold today (redesign E07 X8); null for a position, someone with no
+     * position, or a caller who may not read the directory.
+     */
+    val jobTitle: String? = null,
 )
 
 data class DistributionListView(
@@ -332,6 +343,7 @@ class DistributionListsController(
     private val lists: DistributionLists,
     private val users: UserSummaries,
     private val directory: OrgDirectory,
+    private val policy: Policy,
     private val transactions: TenantTransactions,
 ) {
     @GetMapping
@@ -341,7 +353,7 @@ class DistributionListsController(
         ResponseEntity
             .ok()
             .cacheControl(CacheControl.noStore())
-            .body(transactions.readInTenant(TenantContext.current()) { lists.all().map(::view) })
+            .body(transactions.readInTenant(TenantContext.current()) { views(lists.all()) })
 
     @GetMapping("/{id}")
     @SignedIn
@@ -388,17 +400,35 @@ class DistributionListsController(
         return ResponseEntity.noContent().build()
     }
 
-    private fun view(list: DistributionList): DistributionListView {
-        val people = users.of(list.members.filter { it.kind == MemberKind.USER }.map { it.id })
-        val positions = directory.positions(list.members.filter { it.kind == MemberKind.POSITION }.map { it.id })
-        return DistributionListView(
-            list.id,
-            list.name,
-            list.members.map {
-                val name = if (it.kind == MemberKind.USER) people[it.id]?.displayName else positions[it.id]?.title
-                ListMemberView(it.kind, it.id, name.orEmpty())
-            },
-            list.version,
-        )
+    private fun view(list: DistributionList): DistributionListView = views(listOf(list)).single()
+
+    /**
+     * The lists with their members' names, holders and job titles: one query each for the people, the positions, the
+     * holders and the people's positions, however many lists (redesign E07 X8; the list of lists no longer asks per list).
+     */
+    private fun views(lists: List<DistributionList>): List<DistributionListView> {
+        val members = lists.flatMap { it.members }
+        val userIds = members.filter { it.kind == MemberKind.USER }.map { it.id }.toSet()
+        val positionIds = members.filter { it.kind == MemberKind.POSITION }.map { it.id }.toSet()
+        val positions = directory.positions(positionIds)
+        val directoryShown = policy.holdsAnywhere(Permission.DIRECTORY_READ)
+        val holders = if (directoryShown) directory.holders(positionIds) else emptyMap()
+        val titles = if (directoryShown) directory.positionsOf(userIds) else emptyMap()
+        val people = users.of(userIds + holders.values)
+        return lists.map { list ->
+            DistributionListView(
+                list.id,
+                list.name,
+                list.members.map {
+                    if (it.kind == MemberKind.USER) {
+                        ListMemberView(it.kind, it.id, people[it.id]?.displayName.orEmpty(), jobTitle = titles[it.id]?.title)
+                    } else {
+                        val holder = holders[it.id]?.let { id -> Named(id, people[id]?.displayName.orEmpty()) }
+                        ListMemberView(it.kind, it.id, positions[it.id]?.title.orEmpty(), holder = holder)
+                    }
+                },
+                list.version,
+            )
+        }
     }
 }

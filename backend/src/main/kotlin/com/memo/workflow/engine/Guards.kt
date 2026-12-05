@@ -1,6 +1,8 @@
 package com.memo.workflow.engine
 
+import com.memo.workflow.BlockedReason
 import com.memo.workflow.InstanceStatus
+import com.memo.workflow.ReassignBlock
 import com.memo.workflow.RouteEntry
 import com.memo.workflow.definition.Definition
 import com.memo.workflow.definition.StepAction
@@ -230,19 +232,71 @@ internal object Guards {
         context: TransitionContext,
     ): Refusal? {
         val found = state.findTask(command.taskId)
-        val others =
-            state.round.steps
-                .filter { it.id != found?.first?.id }
-                .map { it.assignee }
         return when {
-            state.status != InstanceStatus.RUNNING -> Refusal.WRONG_STATE
-            found == null -> Refusal.TASK_NOT_FOUND
-            found.second.state != TaskState.OPEN -> Refusal.TASK_NOT_OPEN
-            command.newAssignee == found.second.assignee -> Refusal.SAME_ASSIGNEE
-            !context.initiatorTakesPart && command.newAssignee == state.initiator -> Refusal.INITIATOR_AS_APPROVER
-            command.newAssignee in others -> Refusal.ASSIGNEE_IN_ROUND
-            context.eligibility(command.newAssignee) != null -> Refusal.ASSIGNEE_NOT_ELIGIBLE
-            else -> Remarks.refusal(command.reason, required = true)
+            state.status != InstanceStatus.RUNNING -> {
+                Refusal.WRONG_STATE
+            }
+
+            found == null -> {
+                Refusal.TASK_NOT_FOUND
+            }
+
+            found.second.state != TaskState.OPEN -> {
+                Refusal.TASK_NOT_OPEN
+            }
+
+            else -> {
+                reassignCandidate(state, command.taskId, command.newAssignee, context.initiatorTakesPart, context.eligibility)
+                    ?.let(::refusalOf)
+                    ?: Remarks.refusal(command.reason, required = true)
+            }
         }
     }
+
+    /**
+     * Why [candidate] may not take the open task [taskId] of [state] by reassignment (redesign E07 X3), or null if they
+     * may: the reassign's own rules, one person at a time, so the check before submit and the reassign never disagree.
+     */
+    fun reassignCandidate(
+        state: InstanceState,
+        taskId: UUID,
+        candidate: UUID,
+        initiatorTakesPart: Boolean,
+        eligibility: (UUID) -> BlockedReason?,
+    ): ReassignBlock? {
+        val found = state.findTask(taskId) ?: return null
+        val others =
+            state.round.steps
+                .filter { it.id != found.first.id }
+                .map { it.assignee }
+        return when {
+            candidate == found.second.assignee -> {
+                ReassignBlock.SAME_ASSIGNEE
+            }
+
+            !initiatorTakesPart && candidate == state.initiator -> {
+                ReassignBlock.INITIATOR_AS_APPROVER
+            }
+
+            candidate in others -> {
+                ReassignBlock.ASSIGNEE_IN_ROUND
+            }
+
+            else -> {
+                when (eligibility(candidate)) {
+                    null -> null
+                    BlockedReason.NO_CLEARANCE -> ReassignBlock.NO_CLEARANCE
+                    BlockedReason.INACTIVE, BlockedReason.UNRESOLVED -> ReassignBlock.INACTIVE
+                }
+            }
+        }
+    }
+
+    private fun refusalOf(block: ReassignBlock): Refusal =
+        when (block) {
+            ReassignBlock.SAME_ASSIGNEE -> Refusal.SAME_ASSIGNEE
+            ReassignBlock.INITIATOR_AS_APPROVER -> Refusal.INITIATOR_AS_APPROVER
+            ReassignBlock.ASSIGNEE_IN_ROUND -> Refusal.ASSIGNEE_IN_ROUND
+            ReassignBlock.INACTIVE, ReassignBlock.NO_CLEARANCE -> Refusal.ASSIGNEE_NOT_ELIGIBLE
+        }
 }

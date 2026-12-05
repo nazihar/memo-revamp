@@ -8,9 +8,11 @@ import com.memo.testsupport.MemoIntegrationTest
 import com.memo.testsupport.Person
 import com.memo.testsupport.Samples
 import com.memo.testsupport.aPassword
+import com.memo.testsupport.aTestTenant
 import com.memo.testsupport.anActiveUser
 import com.memo.workflow.internal.DefinitionLifecycle
 import org.assertj.core.api.Assertions.assertThat
+import org.jooq.DSLContext
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
@@ -255,6 +257,81 @@ class MemoInboxIT : MemoIntegrationTest() {
         assertThat(round1[1]["documentNumber"].asInt()).isEqualTo(1)
         assertThat(read("/api/v1/memos/$id/history", stranger.session)).hasStatus(HttpStatus.NOT_FOUND)
         assertThat(read("/api/v1/memos/${aDraft(alice)}/history", alice.session).json().size()).isZero()
+    }
+
+    @Test
+    fun `the sent box filters by status, and a returned memo carries its latest return with the remark`() {
+        val alice = person()
+        val bob = person()
+        val carol = person()
+        val inReview = submitted(alice, 0, bob)
+        val returned = submitted(alice, 0, bob)
+        val twice = submitted(alice, 0, carol)
+        aDraft(alice)
+
+        fun task(
+            memo: String,
+            who: Person,
+        ) = get(memo, who.session).json()["myTask"]["id"].asString()
+        assertThat(post("/api/v1/tasks/${task(returned, bob)}/return", bob.session, """{"remark":"Add the annex"}""")).hasStatusOk()
+        // Returned, resubmitted and returned again: the second return is the one shown, from its own round.
+        assertThat(post("/api/v1/tasks/${task(twice, carol)}/return", carol.session, """{"remark":"Recheck with 4.2"}""")).hasStatusOk()
+        uploadDocument(twice, alice.session, Samples.docx("<doc>v2</doc>"))
+        assertThat(post("/api/v1/memos/$twice/resubmit", alice.session)).hasStatusOk()
+        assertThat(post("/api/v1/tasks/${task(twice, carol)}/return", carol.session, """{"remark":"Second thoughts"}""")).hasStatusOk()
+        inOtherTenant { other -> other.execute("update memo set initiator_id = '${alice.id}'") }
+
+        fun sent(query: String) = read("/api/v1/memos?box=sent$query", alice.session).json()["items"]
+
+        fun ids(items: JsonNode) = (0 until items.size()).map { items[it]["id"].asString() }
+
+        assertThat(ids(sent(""))).containsExactlyInAnyOrder(inReview, returned, twice)
+        val inReviewOnly = sent("&status=IN_REVIEW")
+        assertThat(ids(inReviewOnly)).containsExactly(inReview)
+        assertThat(inReviewOnly[0]["holders"][0]["id"].asString()).isEqualTo(bob.id.toString())
+        assertThat(inReviewOnly[0].absent("returned")).isTrue()
+
+        val returnedOnly = sent("&status=RETURNED")
+        assertThat(ids(returnedOnly)).containsExactly(twice, returned)
+        val byRemark = (0 until returnedOnly.size()).associate { returnedOnly[it]["id"].asString() to returnedOnly[it]["returned"] }
+        assertThat(byRemark.getValue(returned)["remark"].asString()).isEqualTo("Add the annex")
+        assertThat(byRemark.getValue(returned)["by"]["id"].asString()).isEqualTo(bob.id.toString())
+        assertThat(byRemark.getValue(twice)["remark"].asString()).isEqualTo("Second thoughts")
+        assertThat(byRemark.getValue(twice)["by"]["id"].asString()).isEqualTo(carol.id.toString())
+        assertThat(byRemark.values.map { it["by"]["name"].asString() }).doesNotContain("")
+        assertThat(byRemark.values.map { it["at"].asString() }).doesNotContainNull()
+        assertThat((0 until returnedOnly.size()).map { returnedOnly[it]["holders"].size() }).containsOnly(0)
+
+        val firstReturned = read("/api/v1/memos?box=sent&status=RETURNED&limit=1", alice.session).json()
+        val nextReturned = "/api/v1/memos?box=sent&status=RETURNED&limit=1&cursor=${firstReturned["nextCursor"].asString()}"
+        assertThat(ids(read(nextReturned, alice.session).json()["items"])).containsExactly(returned)
+
+        val drafts = read("/api/v1/memos?box=drafts&status=RETURNED", alice.session)
+        assertThat(drafts).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
+        assertThat(drafts.errors()).containsExactly("status:NOT_ALLOWED")
+        assertThat(read("/api/v1/memos?box=closed&status=IN_REVIEW", alice.session)).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
+        assertThat(read("/api/v1/memos?box=sent&status=DRAFT", alice.session)).hasStatus(HttpStatus.BAD_REQUEST)
+    }
+
+    /**
+     * A second tenant with a memo returned there (by its own people); [block] then runs as that tenant's administrator
+     * with its tenant DSL, so it can move rows onto this tenant's user ids. This tenant comes back afterwards.
+     */
+    private fun inOtherTenant(block: (DSLContext) -> Unit) {
+        val (home, homeAdmin) = tenant to admin
+        tenant = registry.aTestTenant(transactions, settings, "other", mfaRequired = false)
+        admin = accounts.anActiveUser(transactions, tenant, aPassword(), tenantAdmin = true)
+        try {
+            val initiator = person()
+            val approver = person()
+            val memo = submitted(initiator, 0, approver)
+            val task = get(memo, approver.session).json()["myTask"]["id"].asString()
+            assertThat(post("/api/v1/tasks/$task/return", approver.session, """{"remark":"Elsewhere"}""")).hasStatusOk()
+            asUser(admin) { block(tenantDsl.current()) }
+        } finally {
+            tenant = home
+            admin = homeAdmin
+        }
     }
 
     private companion object {

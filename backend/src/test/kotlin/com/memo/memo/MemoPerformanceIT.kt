@@ -268,12 +268,13 @@ class MemoPerformanceIT : IntegrationTest() {
             val level = dsl.fetchValue("select id from authz_classification_level where rank = 0") as UUID
             val definition = dsl.fetchValue(SEQUENTIAL_VERSION) as UUID
             val total = SUMMARY_TASKS + SENT
+            // Ids mix in the tenant: memo and instance keys are global, and a bare prefix met SearchVolume's md5('sm' || i) in CI.
             // Memo i: for i <= 2,000 someone else's with the person's open task; after that the person's own, its task
             // held by one of 20 others, or returned (every fifth) with no open task.
             val mine = "i > $SUMMARY_TASKS"
             val returned = "($mine and i % $RETURNED_EVERY = 0)"
             val initiator = "case when $mine then '$user'::uuid else md5('u' || (i % 50))::uuid end"
-            val holder = "case when $mine then md5('sa' || (i % 20))::uuid else '$user'::uuid end"
+            val holder = "case when $mine then md5('$t:t3a' || (i % 20))::uuid else '$user'::uuid end"
             val due =
                 "case i % 4 when 0 then null when 1 then now() - (i || ' minutes')::interval " +
                     "when 2 then now() + interval '1 hour' + (i || ' seconds')::interval else now() + interval '10 days' end"
@@ -282,8 +283,8 @@ class MemoPerformanceIT : IntegrationTest() {
                 """
                 insert into memo (id, tenant_id, reference, memo_type_id, subject, classification_id, classification_rank,
                                   initiator_id, status, workflow_instance_id, current_round, created_at, updated_at)
-                select md5('sm' || i)::uuid, '$t', 'M-2023-' || lpad(i::text, 5, '0'), '$type', 'Summary memo ' || i, '$level', 0,
-                       $initiator, case when $returned then 'RETURNED' else 'IN_REVIEW' end, md5('si' || i)::uuid, 1, $at, $at
+                select md5('$t:t3m' || i)::uuid, '$t', 'M-2023-' || lpad(i::text, 5, '0'), '$type', 'Summary memo ' || i, '$level', 0,
+                       $initiator, case when $returned then 'RETURNED' else 'IN_REVIEW' end, md5('$t:t3i' || i)::uuid, 1, $at, $at
                 from generate_series(1, $total) i
                 """,
             )
@@ -291,9 +292,9 @@ class MemoPerformanceIT : IntegrationTest() {
                 """
                 insert into workflow_instance (id, tenant_id, subject_type, subject_id, definition_version_id, initiator_id, status,
                                                current_round, current_step_id, current_assignees, created_at, updated_at)
-                select md5('si' || i)::uuid, '$t', 'memo', md5('sm' || i)::uuid, '$definition', $initiator,
+                select md5('$t:t3i' || i)::uuid, '$t', 'memo', md5('$t:t3m' || i)::uuid, '$definition', $initiator,
                        case when $returned then 'RETURNED' else 'RUNNING' end, 1,
-                       case when $returned then null else md5('ss' || i)::uuid end,
+                       case when $returned then null else md5('$t:t3s' || i)::uuid end,
                        case when $returned then array[]::uuid[] else array[$holder] end, $at, $at
                 from generate_series(1, $total) i
                 """,
@@ -301,7 +302,7 @@ class MemoPerformanceIT : IntegrationTest() {
             dsl.execute(
                 """
                 insert into workflow_round (id, tenant_id, instance_id, number, outcome, started_by, started_at, ended_at)
-                select md5('sr' || i)::uuid, '$t', md5('si' || i)::uuid, 1, case when $returned then 'RETURNED' else 'OPEN' end,
+                select md5('$t:t3r' || i)::uuid, '$t', md5('$t:t3i' || i)::uuid, 1, case when $returned then 'RETURNED' else 'OPEN' end,
                        $initiator, $at, case when $returned then $at end
                 from generate_series(1, $total) i
                 """,
@@ -309,7 +310,7 @@ class MemoPerformanceIT : IntegrationTest() {
             dsl.execute(
                 """
                 insert into workflow_step (id, tenant_id, instance_id, round_id, ordinal, type, assignee_id, state, node_id, route_index)
-                select md5('ss' || i)::uuid, '$t', md5('si' || i)::uuid, md5('sr' || i)::uuid, 1, 'APPROVE', $holder,
+                select md5('$t:t3s' || i)::uuid, '$t', md5('$t:t3i' || i)::uuid, md5('$t:t3r' || i)::uuid, 1, 'APPROVE', $holder,
                        case when $returned then 'DONE' else 'ACTIVE' end, 'route', 0
                 from generate_series(1, $total) i
                 """,
@@ -317,7 +318,7 @@ class MemoPerformanceIT : IntegrationTest() {
             dsl.execute(
                 """
                 insert into workflow_task (id, tenant_id, instance_id, step_id, assignee_id, state, created_at, due_at)
-                select md5('sk' || i)::uuid, '$t', md5('si' || i)::uuid, md5('ss' || i)::uuid, $holder, 'OPEN', $at,
+                select md5('$t:t3k' || i)::uuid, '$t', md5('$t:t3i' || i)::uuid, md5('$t:t3s' || i)::uuid, $holder, 'OPEN', $at,
                        case when $mine then null else $due end
                 from generate_series(1, $total) i where not $returned
                 """,
@@ -325,13 +326,13 @@ class MemoPerformanceIT : IntegrationTest() {
             dsl.execute(
                 """
                 insert into workflow_action (id, tenant_id, instance_id, seq, round, kind, actor_id, occurred_at)
-                select md5('sx' || i)::uuid, '$t', md5('si' || i)::uuid, 1, 1, 'SUBMIT', $initiator, $at from generate_series(1, $total) i
+                select md5('$t:t3x' || i)::uuid, '$t', md5('$t:t3i' || i)::uuid, 1, 1, 'SUBMIT', $initiator, $at from generate_series(1, $total) i
                 """,
             )
             dsl.execute(
                 """
                 insert into workflow_action (id, tenant_id, instance_id, seq, round, kind, actor_id, remark, occurred_at)
-                select md5('sy' || i)::uuid, '$t', md5('si' || i)::uuid, 2, 1, 'RETURN', $holder, 'Add the annex', $at
+                select md5('$t:t3y' || i)::uuid, '$t', md5('$t:t3i' || i)::uuid, 2, 1, 'RETURN', $holder, 'Add the annex', $at
                 from generate_series(1, $total) i where $returned
                 """,
             )

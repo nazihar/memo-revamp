@@ -141,7 +141,7 @@
   - E2E against the e2e build on port 4317 and the local stack (full), one worker: `inbox.spec.ts` 5/5 and `list-kit.spec.ts` 5/5.
 - **Visual:** the Inbox's Watching shots change on purpose; T14 re-renders them.
 
-## 2026-12-05 — T3 (Home's counts and Your memos)
+## 2026-12-05 — T3 (Home's counts and Your memos), #311
 - **`GET /api/v1/inbox/summary`** (`inboxSummary`, signed in, `no-store`; `InboxSummaryController`, `InboxSummaries`): `InboxSummary { tasks, overdue, dueThisWeek, inReview, returned }`, five required integers.
   - `tasks`, `overdue` and `dueThisWeek` are one statement over the caller's open tasks (`TaskSummaryStore.countsOf`): `count(*)` with two `filter (where due_at < …)`. Restricted memos' tasks count: they are still the caller's.
   - **`dueThisWeek` includes the overdue ones** (the acceptance case: 2 overdue and 1 more this week answer 3). "This week" ends at midnight after the working week's last day, in the organisation's zone (`WorkingDays.weekEndsAt`). The last day is the working weekday that the longest run of days off follows, so Thursday for Sunday to Thursday and Friday for Monday to Friday (`WorkingDayRules.weekEnd`, pure, with jqwik properties). On a day of the weekend it is the coming week's. Without a weekend (no working weekday, or all seven) the ISO week. Dated exceptions don't move it: a holiday on the last day leaves nothing due that day anyway.

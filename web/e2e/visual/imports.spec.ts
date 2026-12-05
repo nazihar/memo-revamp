@@ -185,6 +185,7 @@ const report: ImportReportView = {
 const imported: MemoView = {
   origin: 'IMPORTED',
   followsUp: [],
+  counts: { notes: 0, noteRounds: 0, attachments: 0, links: 0 },
   progress: [],
   id: 'm1',
   reference: 'CR/2016/0108',

@@ -335,6 +335,11 @@ data class AttachmentView(
     val classification: Named? = null,
     /** The attachment's row version, for If-Match. */
     val version: Long? = null,
+    /**
+     * When it was added (E05 T4: "{n} added" since a return). Restricted ones carry it too: the visit already counts
+     * them by when they were added (`restrictedAttachments`), and the time names nothing.
+     */
+    val addedAt: Instant? = null,
 )
 
 /**
@@ -473,7 +478,7 @@ class MemoAttachments(
             if (row.id in shownIds) {
                 view(row, versions[row.fileId], row.classificationId?.let(levels::get))
             } else {
-                AttachmentView(row.id, true, row.position)
+                AttachmentView(row.id, true, row.position, addedAt = row.addedAt)
             }
         }
     }
@@ -543,4 +548,5 @@ private fun view(
         versionNumber = version?.number,
         classification = level?.let { Named(it.id, it.name) },
         version = row.version,
+        addedAt = row.addedAt,
     )

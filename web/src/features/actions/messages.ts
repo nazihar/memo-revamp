@@ -22,6 +22,8 @@ export const am = plain(
       id: 'actions.notFound',
       defaultMessage: 'This action is not there, or it is not yours to see.',
     },
+    notFoundHint: { id: 'actions.notFoundHint', defaultMessage: 'The actions given to you are under My actions.' },
+    goToMyActions: { id: 'actions.goToMyActions', defaultMessage: 'Go to My actions' },
     draftReference: { id: 'actions.draftReference', defaultMessage: 'Draft action' },
     referenceCommittee: { id: 'actions.referenceCommittee', defaultMessage: '{reference} · {committee}' },
 
@@ -474,6 +476,10 @@ export const am = plain(
     reportRevisionSearch: { id: 'actions.report.revisionSearch', defaultMessage: 'Search revisions' },
     reportRevisionNone: { id: 'actions.report.revisionNone', defaultMessage: 'No revisions found.' },
     reportBack: { id: 'actions.report.back', defaultMessage: 'Back to the meeting' },
+    reportNoneHint: {
+      id: 'actions.report.noneHint',
+      defaultMessage: 'A meeting’s report is made when its agenda is published.',
+    },
     reportNone: {
       id: 'actions.report.none',
       defaultMessage: 'There is no action taken report for this meeting, or it is not for you.',

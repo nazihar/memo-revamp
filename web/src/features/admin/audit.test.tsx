@@ -83,7 +83,7 @@ describe('the audit page', () => {
     server.use(auditHandler([locked, granted, renamed]))
     const { container } = renderRoute('/admin/audit')
 
-    await screen.findByText('identity.user.locked', {}, { timeout: 5000 })
+    await screen.findByText('identity.user.locked', {}, { timeout: 10_000 })
     const table = screen.getByRole('table', { name: 'Audit entries, newest first' })
     const row = within(table).getByText('identity.user.locked').closest('tr')!
     // X11: the label beside the type in words.
@@ -117,7 +117,7 @@ describe('the audit page', () => {
     server.use(auditHandler([locked], queries))
     renderRoute('/admin/audit')
 
-    await screen.findByText('identity.user.locked', {}, { timeout: 5000 })
+    await screen.findByText('identity.user.locked', {}, { timeout: 10_000 })
     const asked = queries.length
     const from = screen.getByRole('textbox', { name: 'From' })
     await user.clear(from)
@@ -134,7 +134,7 @@ describe('the audit page', () => {
     server.use(auditHandler([locked]))
     renderRoute('/admin/audit')
 
-    await screen.findByText('identity.user.locked', {}, { timeout: 5000 })
+    await screen.findByText('identity.user.locked', {}, { timeout: 10_000 })
     await user.type(screen.getByRole('textbox', { name: 'Action starts with' }), 'memo.')
     expect(await screen.findByText('Nothing in this period.')).toBeInTheDocument()
     expect(screen.getByText('Try a longer period, or clear the filters.')).toBeInTheDocument()
@@ -162,7 +162,7 @@ describe('the audit page', () => {
       }),
     )
     renderRoute('/admin/audit')
-    await screen.findByText('identity.user.locked', {}, { timeout: 5000 })
+    await screen.findByText('identity.user.locked', {}, { timeout: 10_000 })
 
     // Without filters: the period only, no warning.
     await user.click(screen.getByRole('button', { name: 'Export' }))

@@ -4,8 +4,10 @@ import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import type { CalendarDayResponse, CalendarResponse, DuePreviewResponse } from '@/api/generated/types.gen'
 import { partForPath } from '@/i18n/catalogue-parts'
+import { orgToday } from '@/lib/org-today'
 import { accessHandler, API_ORIGIN, csrfHandler, server, sessionHandler, signedInSession } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
+import { dayKind, monthWeeks } from './calendar/month'
 
 const calendar: CalendarResponse = {
   timeZone: 'Asia/Dhaka',
@@ -20,22 +22,53 @@ const calendar: CalendarResponse = {
   },
 }
 
-function handlers(days: CalendarDayResponse[] = []) {
+/** This month's [n]th day, as the page opens on the organisation's month. */
+function thisMonth(n: number): string {
+  return `${orgToday().slice(0, 8)}${String(n).padStart(2, '0')}`
+}
+
+function handlers(days: CalendarDayResponse[] = [], previews: unknown[] = []) {
   return [
     sessionHandler(signedInSession(true)),
     accessHandler(['workflow.calendar.manage']),
     csrfHandler(),
     http.get(`${API_ORIGIN}/api/v1/admin/workflow/calendar`, () => HttpResponse.json<CalendarResponse>(calendar)),
     http.get(`${API_ORIGIN}/api/v1/admin/workflow/calendar/days`, () => HttpResponse.json<CalendarDayResponse[]>(days)),
+    http.post(`${API_ORIGIN}/api/v1/admin/workflow/calendar/preview`, async ({ request }) => {
+      previews.push(await request.json())
+      return HttpResponse.json<DuePreviewResponse>({ due: '2026-12-10T05:30:00Z' })
+    }),
   ]
 }
 
-describe('business calendar', () => {
-  it('shows the weekly hours and the special days of the month, and saves the hours with If-Match', async () => {
+describe('the month (redesign E07 T9)', () => {
+  it('lays a month out in weeks from Sunday, and tells holidays and other hours from the week', () => {
+    // December 2026 starts on a Tuesday.
+    const weeks = monthWeeks({ year: 2026, month: 11 })
+    expect(weeks[0]).toEqual([null, null, '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05'])
+    expect(weeks.at(-1)?.filter(Boolean)).toEqual([
+      '2026-12-27',
+      '2026-12-28',
+      '2026-12-29',
+      '2026-12-30',
+      '2026-12-31',
+    ])
+    const special = new Map<string, CalendarDayResponse>([
+      ['2026-12-16', { day: '2026-12-16', periods: [] }],
+      ['2026-12-31', { day: '2026-12-31', periods: [['09:00', '13:00']] }],
+    ])
+    expect(dayKind('2026-12-16', calendar.week, special)).toBe('closed')
+    expect(dayKind('2026-12-31', calendar.week, special)).toBe('hours')
+    expect(dayKind('2026-12-13', calendar.week, special)).toBe('working')
+    expect(dayKind('2026-12-15', calendar.week, special)).toBe('off')
+  })
+})
+
+describe('business calendar (redesign E07 T9)', () => {
+  it('shows the weekly hours, the month with its special days, and saves the hours with If-Match', async () => {
     const user = userEvent.setup()
     const saved: { ifMatch: string | null; body: unknown }[] = []
-    const today = new Date()
-    const day = `${String(today.getFullYear())}-${String(today.getMonth() + 1).padStart(2, '0')}-15`
+    const day = thisMonth(15)
     server.use(
       ...handlers([{ day, periods: [], note: 'Victory Day' }]),
       http.put(`${API_ORIGIN}/api/v1/admin/workflow/calendar`, async ({ request }) => {
@@ -45,14 +78,21 @@ describe('business calendar', () => {
     )
     const { container } = renderRoute('/admin/workflow/calendar')
 
-    expect(await screen.findAllByText('Time zone: Asia/Dhaka', {}, { timeout: 5000 })).not.toHaveLength(0)
+    expect(await screen.findByText('Time zone: Asia/Dhaka', {}, { timeout: 10_000 })).toBeInTheDocument()
     expect(screen.getAllByText('Not worked')).toHaveLength(5)
-    expect(await screen.findByText(/Victory Day/)).toBeInTheDocument()
+    const special = (await screen.findByText('Victory Day')).closest('li') as HTMLElement
+    expect(special).toHaveTextContent('Closed')
+    const grid = screen.getByRole('table', { name: /\d{4}/ })
+    expect(within(grid).getByRole('button', { name: /, closed$/ })).toHaveTextContent('15')
+    expect(
+      within(grid)
+        .getAllByRole('columnheader')
+        .map((h) => h.textContent),
+    ).toEqual(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])
     expect(partForPath('/admin/workflow/calendar')).toBe('admin')
     await expectNoA11yViolations(container)
 
-    const tuesday = screen.getByText('Tuesday').closest('li') as HTMLElement
-    await user.click(within(tuesday).getByRole('button', { name: 'Add hours' }))
+    await user.click(screen.getByRole('button', { name: 'Add hours on Tuesday' }))
     await user.click(screen.getByRole('button', { name: 'Save working hours' }))
     await screen.findByText('Saved.')
     expect(saved[0]?.ifMatch).toBe('"2"')
@@ -66,7 +106,24 @@ describe('business calendar', () => {
     })
   }, 20_000)
 
-  it('adds a range of worked days through the date pickers and the day-kind radios', async () => {
+  it('says in the card when someone changed the hours meanwhile', async () => {
+    const user = userEvent.setup()
+    server.use(
+      ...handlers(),
+      http.put(`${API_ORIGIN}/api/v1/admin/workflow/calendar`, () =>
+        HttpResponse.json({ status: 412 }, { status: 412 }),
+      ),
+    )
+    renderRoute('/admin/workflow/calendar')
+
+    await user.click(await screen.findByRole('button', { name: 'Save working hours' }, { timeout: 10_000 }))
+    const week = screen.getByRole('region', { name: 'Working hours' })
+    expect(await within(week).findByRole('alert')).toHaveTextContent(
+      'Someone changed the hours meanwhile. They have been reloaded.',
+    )
+  }, 20_000)
+
+  it('opens a day’s dialog from the month and adds a range of worked days', async () => {
     const user = userEvent.setup()
     const added: unknown[] = []
     server.use(
@@ -76,34 +133,49 @@ describe('business calendar', () => {
         return HttpResponse.json<CalendarDayResponse[]>([])
       }),
     )
-    const { container } = renderRoute('/admin/workflow/calendar')
+    renderRoute('/admin/workflow/calendar')
 
-    // The dates are typed day first and shown the organisation's way; the value sent is ISO (redesign E02 T6b).
-    const first = await screen.findByRole('textbox', { name: 'First day' }, { timeout: 5000 })
-    await user.type(first, '24/12/2026{Enter}')
-    expect(first).toHaveValue('24 Dec 2026')
-    await user.type(screen.getByRole('textbox', { name: 'Last day (for a range)' }), '26/12/2026{Enter}')
+    const grid = await screen.findByRole('table', { name: /\d{4}/ }, { timeout: 10_000 })
+    await user.click(within(grid).getByRole('button', { name: /^\w+, 24 / }))
+    const dialog = await screen.findByRole('dialog', { name: 'Add a day or a range' })
+    // The day chosen is the first day, shown the organisation's way; the value sent is ISO (redesign E02 T6b).
+    const first = screen.getByRole('textbox', { name: /^First day/ })
+    expect(first).toHaveValue(
+      new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(
+        new Date(`${thisMonth(24)}T12:00:00`),
+      ),
+    )
+    await user.type(
+      screen.getByRole('textbox', { name: 'Last day (for a range)' }),
+      `26/${thisMonth(26).slice(5, 7)}/${thisMonth(26).slice(0, 4)}`,
+    )
+    await user.tab()
     const kind = screen.getByRole('radiogroup', { name: 'The day is' })
     expect(within(kind).getByRole('radio', { name: 'Closed (a holiday)' })).toBeChecked()
     await user.click(within(kind).getByRole('radio', { name: 'Worked, with these hours' }))
-    expect(screen.getByLabelText('From')).toHaveValue('09:00')
-    await expectNoA11yViolations(container)
-    await user.click(screen.getByRole('button', { name: 'Add' }))
+    expect(screen.getByRole('textbox', { name: /^From/ })).toHaveValue('09:00')
+    await expectNoA11yViolations(document.body)
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }))
     await screen.findByText('Saved.')
-    expect(added).toEqual([{ from: '2026-12-24', to: '2026-12-26', periods: [['09:00', '17:00']] }])
+    expect(added).toEqual([{ from: thisMonth(24), to: thisMonth(26), periods: [['09:00', '17:00']] }])
   }, 20_000)
 
-  it('previews when a deadline falls', async () => {
+  it('gives an example due date from the calendar, and previews when a deadline falls', async () => {
     const user = userEvent.setup()
-    server.use(
-      ...handlers(),
-      http.post(`${API_ORIGIN}/api/v1/admin/workflow/calendar/preview`, () =>
-        HttpResponse.json<DuePreviewResponse>({ due: '2026-11-15T09:00:00Z' }),
-      ),
-    )
+    const previews: unknown[] = []
+    server.use(...handlers([], previews))
     renderRoute('/admin/workflow/calendar')
 
-    await user.click(await screen.findByRole('button', { name: 'Calculate' }, { timeout: 5000 }))
-    expect(await screen.findByText(/^Due .*2026/)).toBeInTheDocument()
-  })
+    expect(
+      await screen.findByText(
+        /^For example, a task due in 3 working days from now is due Thu, 10 Dec 2026, 11:30\.$/,
+        {},
+        { timeout: 10_000 },
+      ),
+    ).toBeInTheDocument()
+    expect(previews[0]).toEqual({ due: 'P3D', workingTime: true })
+    await user.click(screen.getByRole('button', { name: 'Calculate' }))
+    expect(await screen.findByText(/^Due Thu, 10 Dec 2026, 11:30$/)).toBeInTheDocument()
+    expect(previews.at(-1)).toEqual({ due: 'P2D', workingTime: true })
+  }, 20_000)
 })

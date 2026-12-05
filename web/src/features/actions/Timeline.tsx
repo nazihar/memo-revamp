@@ -21,8 +21,8 @@ export function Timeline({ action }: { action: ActionResponse }) {
   // The page's version is in the key's neighbourhood: every change of the action reloads the timeline (invalidated).
   const entries = useQuery(getActionEntriesOptions({ path: { actionId: action.id } }))
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3">
-      <h2 id={headingId} className="text-xl font-semibold">
+    <section aria-labelledby={headingId} className="flex flex-col gap-2">
+      <h2 id={headingId} className="text-base font-semibold">
         {intl.formatMessage(am.timeline)}
       </h2>
       {entries.isPending ? (
@@ -30,21 +30,24 @@ export function Timeline({ action }: { action: ActionResponse }) {
       ) : entries.isError ? (
         <ErrorState onRetry={() => void entries.refetch()} />
       ) : entries.data.entries.length === 0 ? (
-        <p className="text-muted-foreground">{intl.formatMessage(am.timelineEmpty)}</p>
+        <p className="text-sm text-muted-foreground">{intl.formatMessage(am.timelineEmpty)}</p>
       ) : (
-        <ol className="flex flex-col divide-y border-y">
+        <ol className="flex flex-col">
           {entries.data.entries.map((e) => (
-            <li key={e.seq} className="flex flex-col gap-1 py-3 sm:flex-row sm:gap-4">
-              <time dateTime={e.at} className="shrink-0 text-sm tabular-nums text-muted-foreground sm:w-28">
+            <li
+              key={e.seq}
+              className="flex flex-col gap-1 border-t border-hover py-2.5 sm:grid sm:grid-cols-[110px_1fr] sm:gap-3"
+            >
+              <time dateTime={e.at} className="text-[0.8125rem] text-muted-foreground tabular-nums">
                 {intl.formatDate(e.at, { day: 'numeric', month: 'short', year: 'numeric' })}
               </time>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <p className="font-medium">{headlineOf(intl, terms, e, action)}</p>
+                <p className="text-sm font-medium">{headlineOf(intl, terms, e, action)}</p>
                 {e.corrects ? (
-                  <p className="text-sm text-muted-foreground">{intl.formatMessage(am.correction)}</p>
+                  <p className="text-[0.8125rem] text-muted-foreground">{intl.formatMessage(am.correction)}</p>
                 ) : null}
                 {e.text ? (
-                  <p dir="auto" className="whitespace-pre-line">
+                  <p dir="auto" className="text-sm whitespace-pre-line">
                     {intl.formatMessage(am.quoted, { text: e.text })}
                   </p>
                 ) : null}

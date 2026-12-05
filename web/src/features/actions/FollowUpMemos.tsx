@@ -52,12 +52,12 @@ export function FollowUpMemos({ action }: { action: ActionResponse }) {
   const approved = action.memos.some((m) => m.status === 'APPROVED')
   const open = action.status === 'OPEN' || action.status === 'IN_PROGRESS'
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3">
-      <h2 id={headingId} className="text-xl font-semibold">
+    <section aria-labelledby={headingId} className="flex flex-col gap-2">
+      <h2 id={headingId} className="text-base font-semibold">
         {intl.formatMessage(am.memos)}
       </h2>
       {action.memos.length === 0 ? (
-        <p className="text-muted-foreground">{intl.formatMessage(am.memosNone)}</p>
+        <p className="text-sm text-muted-foreground">{intl.formatMessage(am.memosNone)}</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {action.memos.map((m) => (
@@ -68,7 +68,7 @@ export function FollowUpMemos({ action }: { action: ActionResponse }) {
         </ul>
       )}
       {approved && open && action.can.markDone ? (
-        <p className="rounded-md bg-status-ok-bg px-3 py-2 text-status-ok-fg">
+        <p className="rounded-md bg-status-ok-bg px-3 py-2 text-sm text-status-ok-fg">
           {intl.formatMessage(am.memoApprovedNext)}
         </p>
       ) : null}
@@ -81,7 +81,7 @@ export function MemoLine({ memo: m }: { memo: ActionMemoResponse }) {
   const kind = intl.formatMessage(m.kind === 'RAISED' ? am.memoRaisedKind : am.memoLinkedKind)
   if (!m.readable) {
     return (
-      <div className="flex flex-wrap items-center gap-2 rounded-md border px-3 py-2">
+      <div className="flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2.5 text-sm">
         <Lock aria-hidden="true" className="size-4 shrink-0" />
         <span>{intl.formatMessage(am.memoHidden)}</span>
         <MemoStatusBadge status={m.status} />
@@ -93,17 +93,17 @@ export function MemoLine({ memo: m }: { memo: ActionMemoResponse }) {
     subject: m.subject ?? '',
   })
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border px-3 py-2">
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border px-3 py-2.5">
       <Link
         to="/memos/$memoId"
         params={{ memoId: m.memoId }}
-        className="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline"
+        className="inline-flex items-center gap-2 text-sm font-medium underline-offset-4 hover:underline"
       >
         <FileText aria-hidden="true" className="size-4 shrink-0" />
         {name}
       </Link>
       <MemoStatusBadge status={m.status} />
-      <span className="text-sm text-muted-foreground">{kind}</span>
+      <span className="text-xs text-muted-foreground">{kind}</span>
     </div>
   )
 }

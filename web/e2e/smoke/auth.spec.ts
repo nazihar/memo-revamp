@@ -69,12 +69,12 @@ test.describe('as a tenant admin', () => {
 
     // Back to the admin: deactivation signs the invitee out.
     await page.reload()
+    // The filter asks the server as one types (redesign E07 T4).
     await page.getByLabel('Search by name or email').fill(email)
-    await page.getByRole('button', { name: 'Search', exact: true }).click()
     await page.getByRole('button', { name: `Actions for ${name}` }).click()
     await page.getByRole('menuitem', { name: 'Deactivate' }).click()
     await page
-      .getByRole('alertdialog', { name: `Deactivate ${name}?` })
+      .getByRole('dialog', { name: `Deactivate ${name}?` })
       .getByRole('button', { name: 'Deactivate' })
       .click()
     await confirmIfAsked(page, adminSecret, page.getByText('Done.'))

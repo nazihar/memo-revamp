@@ -7,6 +7,7 @@ import definition from './catalogue-parts.json'
 export type CataloguePart =
   | 'core'
   | 'admin'
+  | 'workflowAdmin'
   | 'builder'
   | 'memoAdmin'
   | 'forumAdmin'

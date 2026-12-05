@@ -91,6 +91,20 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    fun `the memo module does not depend on the forum module`() {
+        // E05 research Q1: the forum module depends on memo; the route's committee steps come through the workflow's
+        // published progress, and their meeting dates from the forum's own submissions read in the browser.
+        noClasses()
+            .that()
+            .resideInAPackage("com.memo.memo..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("com.memo.forum..")
+            .because("forum depends on memo; memo reads committees through the workflow only (design E05 §6)")
+            .check(classes)
+    }
+
+    @Test
     fun `generated jOOQ tables are only used by their owning module`() {
         // Table classes are named after the table, which is prefixed with the owning module (ADR-0006).
         val tableModules =

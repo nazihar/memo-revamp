@@ -1,91 +1,70 @@
-import { ArrowDown, ArrowUp, X } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useSelector } from '@tanstack/react-form'
+import { ArrowDown, ArrowUp, ChevronDown, Plus, X } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
-import { replaceMemoRoute } from '@/api/generated/sdk.gen'
 import type { MemoView } from '@/api/generated/types.gen'
-import { isProblem, type Problem } from '@/api/http'
+import type { Problem } from '@/api/http'
 import { Button } from '@/components/ui/button'
-import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
-import { mm, mmv, routeProblems } from './memo-messages'
-import { fromView, itemKey, itemLabel, toRequest, type RouteItem, type RouteMember } from './route-entry'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { required, useAppForm, type FormError } from '@/components/ui/form'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { RadioField } from '@/components/ui/radio-field'
+import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
+import { drm, drmv } from './draft/draft-messages'
+import { mm, routeProblems } from './memo-messages'
+import { useRouteDraft, type RouteDraft } from './route-draft'
+import { itemKey, type RouteItem, type RouteMember } from './route-entry'
 import { rm, rmv } from './route-messages'
 
-type Kind = 'person' | 'position' | 'group'
+type AddKind = 'person' | 'position' | 'group'
+
+/** What a row says under its title: who holds a position now, a person's position, a group's rule. */
+function rowLines(intl: ReturnType<typeof useIntl>, item: RouteItem): { kind: string; title: string; sub?: string } {
+  if (item.kind === 'group') {
+    return {
+      kind: intl.formatMessage(drm.kindGroup),
+      title: item.members.map((m) => m.title).join(', '),
+      sub: intl.formatMessage(item.mode === 'ALL' ? drm.groupAll : drm.groupAny),
+    }
+  }
+  if (item.kind === 'person') return { kind: intl.formatMessage(drm.kindPerson), title: item.title, sub: item.detail }
+  const sub =
+    item.holder === undefined
+      ? item.detail
+      : item.holder === null
+        ? intl.formatMessage(drm.vacant)
+        : intl.formatMessage(drmv.positionNow, { holder: item.holder })
+  return { kind: intl.formatMessage(drm.kindPosition), title: item.title, sub }
+}
 
 /**
- * The route editor (design E01 §14, E04 §4.7, ux-review flow 6): the entries in order — a person, a position (whoever
- * holds it when the memo reaches it), or a group deciding together — added with the pickers and moved with ↑ and ↓ (no
- * drag and drop, which keyboards and screen readers cannot use well). The server checks every entry again and names
- * what is wrong with each one.
+ * The route editor (design E01 §14, E04 §4.7; redesign E05 §10.1, the `Draft` board): the entries in order, each a
+ * person, a position (whoever holds it when the memo reaches it) or a group deciding together, numbered, with Move up,
+ * Move down and Remove named by the entry (no drag and drop, which keyboards and screen readers cannot use well).
+ * "Add approver" is a menu of the three kinds, each opening its picker dialog. Changes stay on the page until "Save
+ * approvers" in the unsaved bar, or Undo. [notice] sits between the list and the bar (the DoA's "Add {position}").
+ *
+ * The page may hold the route itself ([draft], from `useRouteDraft`) to read its unsaved state; otherwise the editor
+ * keeps its own.
  */
 export function RouteEditor({
   memo,
+  draft,
+  notice,
   onSaved,
   onProblem,
 }: {
   memo: MemoView
+  draft?: RouteDraft
+  notice?: ReactNode
   onSaved: (memo: MemoView) => void
   onProblem: (problem: Problem | undefined) => void
 }) {
   const intl = useIntl()
-  const [entries, setEntries] = useState<RouteItem[]>(() =>
-    memo.route.flatMap((r) => {
-      const item = fromView(intl, r)
-      return item ? [item] : []
-    }),
-  )
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [busy, setBusy] = useState(false)
-
-  const change = (next: RouteItem[]) => {
-    setEntries(next)
-    setErrors({})
-  }
-
-  const move = (index: number, by: number) => {
-    const next = [...entries]
-    const [item] = next.splice(index, 1)
-    if (!item) return
-    next.splice(index + by, 0, item)
-    change(next)
-  }
-
-  const add = (item: RouteItem) => {
-    if (entries.some((e) => itemKey(e) === itemKey(item))) return
-    change([...entries, item])
-  }
-
-  const save = async () => {
-    setBusy(true)
-    setErrors({})
-    try {
-      const saved = await replaceMemoRoute({
-        path: { id: memo.id },
-        headers: { 'If-Match': `"${memo.version}"` },
-        body: { entries: entries.map(toRequest) },
-        throwOnError: true,
-      })
-      onSaved(saved.data)
-    } catch (problem) {
-      if (isProblem(problem) && problem.errors?.length) {
-        setErrors(
-          Object.fromEntries(
-            problem.errors.map((e) => [
-              e.field,
-              e.code && e.code in routeProblems
-                ? intl.formatMessage(routeProblems[e.code as keyof typeof routeProblems])
-                : e.message,
-            ]),
-          ),
-        )
-      } else {
-        onProblem(isProblem(problem) ? problem : undefined)
-      }
-    } finally {
-      setBusy(false)
-    }
-  }
+  const own = useRouteDraft(memo, onSaved, onProblem)
+  const route = draft ?? own
+  const [adding, setAdding] = useState<AddKind>()
+  const { entries, errors } = route
 
   return (
     <div className="flex flex-col gap-3">
@@ -100,127 +79,254 @@ export function RouteEditor({
         <ol className="flex flex-col divide-y rounded-md border">
           {entries.map((entry, index) => {
             const error = errors[`route[${index}]`]
-            const name = itemLabel(intl, entry)
+            const { kind, title, sub } = rowLines(intl, entry)
             return (
-              <li key={itemKey(entry)} className="flex flex-wrap items-center gap-2 px-3 py-2">
-                <span className="w-6 text-sm tabular-nums text-muted-foreground">{intl.formatNumber(index + 1)}</span>
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-sm font-medium break-words">{name}</span>
+              <li key={itemKey(entry)} className="flex items-start gap-3 px-3 py-2.5">
+                <span
+                  aria-hidden="true"
+                  className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium tabular-nums"
+                >
+                  {intl.formatNumber(index + 1)}
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="flex flex-wrap items-baseline gap-x-2">
+                    <span className="text-xs text-muted-foreground">{kind}</span>
+                    <span className="text-sm font-medium break-words">{title}</span>
+                  </span>
+                  {sub ? <span className="text-xs break-words text-muted-foreground">{sub}</span> : null}
                   {error ? <span className="text-xs text-destructive">{error}</span> : null}
                 </span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  disabled={index === 0}
-                  aria-label={intl.formatMessage(mmv.routeUp, { name })}
-                  onClick={() => {
-                    move(index, -1)
-                  }}
-                >
-                  <ArrowUp aria-hidden="true" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  disabled={index === entries.length - 1}
-                  aria-label={intl.formatMessage(mmv.routeDown, { name })}
-                  onClick={() => {
-                    move(index, 1)
-                  }}
-                >
-                  <ArrowDown aria-hidden="true" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={intl.formatMessage(mmv.routeRemove, { name })}
-                  onClick={() => {
-                    change(entries.filter((_, i) => i !== index))
-                  }}
-                >
-                  <X aria-hidden="true" />
-                </Button>
+                <span className="flex shrink-0 items-center">
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    disabled={index === 0}
+                    aria-label={intl.formatMessage(drmv.moveUp, { name: title })}
+                    onClick={() => {
+                      route.move(index, -1)
+                    }}
+                  >
+                    <ArrowUp aria-hidden="true" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    disabled={index === entries.length - 1}
+                    aria-label={intl.formatMessage(drmv.moveDown, { name: title })}
+                    onClick={() => {
+                      route.move(index, 1)
+                    }}
+                  >
+                    <ArrowDown aria-hidden="true" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={intl.formatMessage(drmv.remove, { name: title })}
+                    onClick={() => {
+                      route.remove(index)
+                    }}
+                  >
+                    <X aria-hidden="true" />
+                  </Button>
+                </span>
               </li>
             )
           })}
         </ol>
       )}
-      <AddEntry onAdd={add} />
-      <div>
-        <Button disabled={busy} onClick={() => void save()}>
-          {intl.formatMessage(mm.routeSave)}
-        </Button>
+      {notice}
+      <div className="flex flex-wrap items-center gap-2">
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button variant="outline" />}>
+            <Plus aria-hidden="true" />
+            {intl.formatMessage(mm.routeAdd)}
+            <ChevronDown aria-hidden="true" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start">
+            {(
+              [
+                ['person', drm.addPerson, drm.addPersonHint],
+                ['position', drm.addPosition, drm.addPositionHint],
+                ['group', drm.addGroup, drm.addGroupHint],
+              ] as const
+            ).map(([kind, label, hint]) => (
+              <DropdownMenuItem
+                key={kind}
+                onSelect={() => {
+                  setAdding(kind)
+                }}
+              >
+                <span className="flex flex-col items-start py-0.5 text-start">
+                  <span>{intl.formatMessage(label)}</span>
+                  <span className="text-xs font-normal text-muted-foreground">{intl.formatMessage(hint)}</span>
+                </span>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+        {route.dirty ? (
+          <div className="ms-auto flex flex-wrap items-center gap-2">
+            <span role="status" className="text-sm text-status-warn-fg">
+              {intl.formatMessage(drm.unsaved)}
+            </span>
+            <Button variant="ghost" onClick={route.undo}>
+              {intl.formatMessage(drm.undo)}
+            </Button>
+            <Button disabled={route.busy} onClick={() => void route.save()}>
+              {intl.formatMessage(mm.routeSave)}
+            </Button>
+          </div>
+        ) : null}
       </div>
+      {adding === 'person' || adding === 'position' ? (
+        <AddMemberDialog
+          kind={adding}
+          memo={memo}
+          entries={entries}
+          onClose={() => {
+            setAdding(undefined)
+          }}
+          onAdd={(item) => {
+            route.add(item)
+            setAdding(undefined)
+          }}
+        />
+      ) : null}
+      {adding === 'group' ? (
+        <AddGroupDialog
+          entries={entries}
+          onClose={() => {
+            setAdding(undefined)
+          }}
+          onAdd={(item) => {
+            route.add(item)
+            setAdding(undefined)
+          }}
+        />
+      ) : null}
     </div>
   )
 }
 
-/** Adds a person, a position, or a group of two or more of them. */
-function AddEntry({ onAdd }: { onAdd: (item: RouteItem) => void }) {
+/** A picked person or position as a route member. */
+function memberOf(kind: RouteMember['kind'], picked: Picked): RouteMember {
+  return { kind, id: picked.id, title: picked.label, ...(picked.detail ? { detail: picked.detail } : {}) }
+}
+
+/** "Add a person" or "Add a position": one choice from the directory, checked against the route before it is added. */
+function AddMemberDialog({
+  kind,
+  memo,
+  entries,
+  onClose,
+  onAdd,
+}: {
+  kind: RouteMember['kind']
+  memo: MemoView
+  entries: readonly RouteItem[]
+  onClose: () => void
+  onAdd: (item: RouteItem) => void
+}) {
   const intl = useIntl()
-  const ids = useId()
-  const [kind, setKind] = useState<Kind>('person')
-  const [picked, setPicked] = useState<Picked>()
-  const [mode, setMode] = useState<'ALL' | 'ANY'>('ALL')
-  const [memberKind, setMemberKind] = useState<RouteMember['kind']>('person')
-  const [members, setMembers] = useState<RouteMember[]>([])
-
-  const pickedMember = (as: RouteMember['kind']): RouteMember | undefined =>
-    picked
-      ? { kind: as, id: picked.id, name: picked.detail ? `${picked.label} (${picked.detail})` : picked.label }
-      : undefined
-
-  const addSingle = () => {
-    const item = pickedMember(kind === 'position' ? 'position' : 'person')
-    if (!item) return
-    onAdd(item)
-    setPicked(undefined)
+  const form = useAppForm({ defaultValues: { picked: undefined as Picked | undefined } })
+  const check = ({ value }: { value: Picked | undefined }): FormError | undefined => {
+    if (!value) return required({ value })
+    if (kind === 'person' && value.id === memo.initiator?.id) return intl.formatMessage(routeProblems.self)
+    const key = itemKey(memberOf(kind, value))
+    if (entries.some((e) => itemKey(e) === key)) return intl.formatMessage(routeProblems.duplicate)
+    return undefined
   }
-
-  const addMember = () => {
-    const item = pickedMember(memberKind)
-    if (!item || members.some((m) => m.kind === item.kind && m.id === item.id)) return
-    setMembers([...members, item])
-    setPicked(undefined)
-  }
-
-  const addGroup = () => {
-    if (members.length < 2) return
-    onAdd({ kind: 'group', mode, members })
-    setMembers([])
-  }
-
-  const pickerKind = kind === 'group' ? memberKind : kind
+  const position = kind === 'position'
   return (
-    <div className="flex flex-col gap-3 rounded-md border p-3">
-      <div className="flex flex-wrap items-end gap-2">
-        {/* Two or three choices each, kept in view: radios (redesign E02 T3, design §5). */}
-        <RadioField<Kind>
-          label={intl.formatMessage(rm.kind)}
-          inline
-          value={kind}
-          onValueChange={(next) => {
-            setKind(next)
-            setPicked(undefined)
-          }}
-          options={[
-            { value: 'person', label: intl.formatMessage(rm.person) },
-            { value: 'position', label: intl.formatMessage(rm.position) },
-            { value: 'group', label: intl.formatMessage(rm.group) },
-          ]}
-        />
-        {kind === 'group' ? (
-          <>
-            <RadioField<'ALL' | 'ANY'>
-              label={intl.formatMessage(rm.mode)}
-              inline
-              value={mode}
-              onValueChange={setMode}
-              options={[
-                { value: 'ALL', label: intl.formatMessage(rm.all) },
-                { value: 'ANY', label: intl.formatMessage(rm.any) },
-              ]}
-            />
+    <FormDialog
+      form={form}
+      title={intl.formatMessage(position ? drm.addPositionTitle : drm.addPersonTitle)}
+      description={intl.formatMessage(position ? rm.positionHint : drm.addPersonHint)}
+      submitLabel={intl.formatMessage(drm.add)}
+      cancelLabel={intl.formatMessage(mm.cancel)}
+      onSubmit={async ({ picked }) => {
+        if (picked) onAdd(memberOf(kind, picked))
+        return Promise.resolve()
+      }}
+      onClose={onClose}
+    >
+      <form.AppField name="picked" validators={{ onDynamic: check }}>
+        {(field) => (
+          <field.CustomField label={intl.formatMessage(position ? rm.positionPicker : drm.person)} required>
+            {(p) => (
+              <PeoplePicker
+                id={p.id}
+                describedBy={p['aria-describedby']}
+                invalid={p['aria-invalid']}
+                kind={position ? 'position' : 'user'}
+                value={field.state.value}
+                onChange={(next) => {
+                  field.handleChange(next)
+                  field.handleBlur()
+                }}
+              />
+            )}
+          </field.CustomField>
+        )}
+      </form.AppField>
+    </FormDialog>
+  )
+}
+
+interface GroupValues {
+  mode: 'ALL' | 'ANY'
+  members: RouteMember[]
+}
+
+/** "Add a group": two or more people or positions, and whether all of them or any one of them must approve. */
+function AddGroupDialog({
+  entries,
+  onClose,
+  onAdd,
+}: {
+  entries: readonly RouteItem[]
+  onClose: () => void
+  onAdd: (item: RouteItem) => void
+}) {
+  const intl = useIntl()
+  const form = useAppForm<GroupValues>({ defaultValues: { mode: 'ALL', members: [] } })
+  const [memberKind, setMemberKind] = useState<RouteMember['kind']>('person')
+  const [picked, setPicked] = useState<Picked>()
+  const members = useSelector(form.store, (s) => s.values.members)
+  const check = ({ value }: { value: RouteMember[] }): FormError | undefined => {
+    if (value.length < 2) return intl.formatMessage(drm.groupNeeds)
+    const key = itemKey({ kind: 'group', mode: form.getFieldValue('mode'), members: value })
+    if (entries.some((e) => itemKey(e) === key)) return intl.formatMessage(routeProblems.duplicate)
+    return undefined
+  }
+  return (
+    <FormDialog
+      form={form}
+      title={intl.formatMessage(drm.addGroupTitle)}
+      description={intl.formatMessage(drm.addGroupHint)}
+      submitLabel={intl.formatMessage(drm.add)}
+      cancelLabel={intl.formatMessage(mm.cancel)}
+      onSubmit={async (values) => {
+        onAdd({ kind: 'group', mode: values.mode, members: values.members })
+        return Promise.resolve()
+      }}
+      onClose={onClose}
+    >
+      <form.AppField name="mode">
+        {(field) => (
+          <field.RadioField<'ALL' | 'ANY'>
+            label={intl.formatMessage(rm.mode)}
+            options={[
+              { value: 'ALL', label: intl.formatMessage(rm.all) },
+              { value: 'ANY', label: intl.formatMessage(rm.any) },
+            ]}
+          />
+        )}
+      </form.AppField>
+      <form.AppField name="members" validators={{ onDynamic: check }}>
+        {(field) => (
+          <div className="flex flex-col gap-3">
             <RadioField<RouteMember['kind']>
               label={intl.formatMessage(rm.memberKind)}
               inline
@@ -234,71 +340,65 @@ function AddEntry({ onAdd }: { onAdd: (item: RouteItem) => void }) {
                 { value: 'position', label: intl.formatMessage(rm.position) },
               ]}
             />
-          </>
-        ) : null}
-      </div>
-      <div className="flex flex-wrap items-end gap-2">
-        <div className="flex min-w-60 flex-1 flex-col gap-1.5">
-          <label htmlFor={`${ids}-picker`} className="text-sm font-medium">
-            {intl.formatMessage(
-              kind === 'group' ? rm.member : pickerKind === 'position' ? rm.positionPicker : mm.routePicker,
-            )}
-          </label>
-          <PeoplePicker
-            key={pickerKind}
-            id={`${ids}-picker`}
-            kind={pickerKind === 'position' ? 'position' : 'user'}
-            value={picked}
-            onChange={setPicked}
-            describedBy={pickerKind === 'position' ? `${ids}-position-hint` : undefined}
-          />
-          {pickerKind === 'position' ? (
-            <p id={`${ids}-position-hint`} className="text-xs text-muted-foreground">
-              {intl.formatMessage(rm.positionHint)}
-            </p>
-          ) : null}
-        </div>
-        {kind === 'group' ? (
-          <Button variant="outline" disabled={!picked} onClick={addMember}>
-            {intl.formatMessage(rm.addMember)}
-          </Button>
-        ) : (
-          <Button variant="outline" disabled={!picked} onClick={addSingle}>
-            {intl.formatMessage(mm.routeAdd)}
-          </Button>
-        )}
-      </div>
-      {kind === 'group' ? (
-        <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium">{intl.formatMessage(rm.members)}</span>
-          {members.length === 0 ? (
-            <p className="text-xs text-muted-foreground">{intl.formatMessage(rm.groupNeeds)}</p>
-          ) : (
-            <ul className="flex flex-wrap gap-2">
-              {members.map((m) => (
-                <li key={`${m.kind}:${m.id}`} className="flex items-center gap-1 rounded-md border px-2 py-1 text-sm">
-                  {m.name}
+            <field.CustomField label={intl.formatMessage(memberKind === 'position' ? rm.positionPicker : rm.member)}>
+              {(p) => (
+                <div className="flex flex-wrap items-start gap-2">
+                  <div className="min-w-0 flex-1">
+                    <PeoplePicker
+                      key={memberKind}
+                      id={p.id}
+                      describedBy={p['aria-describedby']}
+                      invalid={p['aria-invalid']}
+                      kind={memberKind === 'position' ? 'position' : 'user'}
+                      value={picked}
+                      onChange={setPicked}
+                    />
+                  </div>
                   <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={intl.formatMessage(rmv.removeMember, { name: m.name })}
+                    type="button"
+                    variant="outline"
                     onClick={() => {
-                      setMembers(members.filter((x) => x !== m))
+                      if (!picked) return
+                      const next = memberOf(memberKind, picked)
+                      if (!field.state.value.some((m) => m.kind === next.kind && m.id === next.id)) {
+                        field.handleChange([...field.state.value, next])
+                      }
+                      setPicked(undefined)
                     }}
                   >
-                    <X aria-hidden="true" />
+                    {intl.formatMessage(rm.addMember)}
                   </Button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <div>
-            <Button variant="outline" disabled={members.length < 2} onClick={addGroup}>
-              {intl.formatMessage(rm.addGroup)}
-            </Button>
+                </div>
+              )}
+            </field.CustomField>
+            <div className="flex flex-col gap-2">
+              <span className="text-sm font-medium">{intl.formatMessage(drm.groupMembers)}</span>
+              {members.length === 0 ? (
+                <p className="text-xs text-muted-foreground">{intl.formatMessage(rm.groupNeeds)}</p>
+              ) : (
+                <ul className="flex flex-wrap gap-2">
+                  {members.map((m) => (
+                    <li key={`${m.kind}:${m.id}`} className="flex items-center gap-1 rounded-md border ps-2 text-sm">
+                      {m.title}
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={intl.formatMessage(rmv.removeMember, { name: m.title })}
+                        onClick={() => {
+                          field.handleChange(field.state.value.filter((x) => x !== m))
+                        }}
+                      >
+                        <X aria-hidden="true" />
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
-        </div>
-      ) : null}
-    </div>
+        )}
+      </form.AppField>
+    </FormDialog>
   )
 }

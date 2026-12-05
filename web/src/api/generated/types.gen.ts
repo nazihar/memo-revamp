@@ -1533,6 +1533,7 @@ export type DoaPreviewGroupView = {
 };
 
 export type DoaPreviewView = {
+    enforced: boolean;
     groups: Array<DoaPreviewGroupView>;
     reason?: string | null;
     ruleName?: string | null;

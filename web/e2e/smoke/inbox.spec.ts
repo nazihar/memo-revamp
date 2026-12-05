@@ -22,13 +22,13 @@ async function sendMemo(page: Page, subject: string) {
   await page.getByLabel('Subject').fill(subject)
   await page.getByRole('button', { name: 'Create draft' }).click()
   await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
-  await page.getByLabel('Upload the document').setInputFiles({
+  await page.getByLabel('Upload a Word file').setInputFiles({
     name: 'memo.docx',
     mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     buffer: docx(subject),
   })
   await expect(page.getByText(/^Version 1 ·/)).toBeVisible()
-  await page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: 'Submit' }).click()
+  await page.getByRole('button', { name: 'Submit for approval' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Submit' }).click()
   await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), page.getByText('Done.'))
   await expect(page.getByText('Done.')).toBeVisible()

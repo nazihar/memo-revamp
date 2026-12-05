@@ -108,10 +108,13 @@ describe('memo attachments, comparison and co-authors (Phase 3 E02 T7)', () => {
         return HttpResponse.json<AttachmentView>({ ...attachments[0]!, version: 1 })
       }),
     )
-    // The attachments are their own tab, opened from the address (redesign E05 §4.3).
-    const { container } = renderRoute('/memos/m1?tab=attachments')
+    // On a draft the attachments are a row of the optional parts, opened in a dialog (redesign E05 T18).
+    const { container } = renderRoute('/memos/m1')
 
-    const section = (await screen.findByRole('heading', { name: 'Attachments' }, { timeout: 5000 })).closest('section')!
+    const optional = await screen.findByRole('region', { name: 'Optional' }, { timeout: 5000 })
+    expect(await within(optional).findByText('2 files')).toBeInTheDocument()
+    await user.click(within(optional).getByRole('button', { name: 'Add file' }))
+    const section = await screen.findByRole('dialog', { name: 'Attachments' })
     expect(await within(section).findByText('quotation.pdf')).toBeInTheDocument()
     expect(within(section).getByText('Restricted attachment')).toBeInTheDocument()
     await user.click(within(section).getByRole('combobox', { name: 'Classification of quotation.pdf' }))

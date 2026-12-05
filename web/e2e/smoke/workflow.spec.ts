@@ -5,6 +5,7 @@ import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
 import { pickInDirectory } from '../picker'
+import { actionButton } from '../draft'
 
 /**
  * The E03 journey (test plan T11): a memo of the demo "Credit facility" type, whose definition names every step
@@ -26,7 +27,7 @@ async function act(
   fill: { remark?: string; text?: { label: RegExp; value: string }; person?: { search: string; name: RegExp } } = {},
 ) {
   await page.goto(memoUrl)
-  await page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: button }).click()
+  await actionButton(page, button).click()
   const dialog = page.getByRole('dialog')
   if (fill.person) {
     await pickInDirectory(dialog.getByRole('combobox'), fill.person.search, fill.person.name)
@@ -53,12 +54,12 @@ test.describe('as the initiator', () => {
     await expect(page.getByRole('button', { name: 'Save approvers' })).toHaveCount(0)
 
     // The demo's Credit facility has a letterhead (E03), so the draft may start with it as version 1.
-    await page.getByLabel(/^Upload (the document|a new version)$/).setInputFiles({
+    await page.getByLabel(/^Upload (a Word file|a new version)$/).setInputFiles({
       name: 'credit.docx',
       mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       buffer: docx('Credit facility for Example Ltd'),
     })
-    await expect(page.getByText(/^Version [12] · credit\.docx/)).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Document' }).getByText('credit.docx', { exact: true })).toBeVisible()
     await act(page, memoUrl, 'Submit')
     await expect(status(page, 'In review')).toBeVisible()
 

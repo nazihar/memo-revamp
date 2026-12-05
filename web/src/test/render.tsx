@@ -4,6 +4,7 @@ import { render, type RenderResult } from '@testing-library/react'
 import axe from 'axe-core'
 import type { ReactElement, ReactNode } from 'react'
 import { expect } from 'vitest'
+import { refreshSummaryOnChanges } from '@/features/inbox/summary'
 import { LocaleProvider } from '@/i18n/LocaleProvider'
 import type { AppLocale } from '@/i18n/locales'
 import { routeTree } from '@/routeTree.gen'
@@ -27,7 +28,12 @@ function Providers({
   )
 }
 
-const testQueryClient = () => new QueryClient({ defaultOptions: { queries: { retry: false } } })
+/** The app's query client for tests: no retries; the Inbox's summary read again after any change, as in main.tsx. */
+const testQueryClient = () => {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  refreshSummaryOnChanges(queryClient)
+  return queryClient
+}
 
 /** Renders a component with the same providers as the app (theme, intl, query). */
 export function renderWithProviders(ui: ReactElement, options: { locale?: AppLocale } = {}): RenderResult {

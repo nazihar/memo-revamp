@@ -229,13 +229,35 @@ function SidebarMenuLabel({ className, ...props }: ComponentProps<'span'>) {
   )
 }
 
-/** A count on the entry's end (the Inbox, E04); not shown when collapsed. */
+/**
+ * A count on the entry's end (the Inbox, E04); not shown when collapsed. Hidden from screen readers: put the count in
+ * words in the entry's label ("Inbox, 8 tasks waiting"), which stays when the sidebar collapses.
+ */
 function SidebarMenuBadge({ className, ...props }: ComponentProps<'span'>) {
   return (
     <span
       data-slot="sidebar-menu-badge"
+      aria-hidden="true"
       className={cn(
         'shrink-0 text-xs font-medium text-muted-foreground tabular-nums group-data-[collapsible=icon]/sidebar:hidden',
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+/**
+ * The badge's stand-in when the sidebar is collapsed: a 6 px dot on the icon's top end corner, as the bell has (redesign
+ * E04 design §5). Hidden from screen readers, like the badge; put it in an entry whose button is `relative`.
+ */
+function SidebarMenuDot({ className, ...props }: ComponentProps<'span'>) {
+  return (
+    <span
+      data-slot="sidebar-menu-dot"
+      aria-hidden="true"
+      className={cn(
+        'absolute start-[calc(50%+0.25rem)] top-1.5 hidden size-1.5 rounded-full bg-destructive touch:top-3 group-data-[collapsible=icon]/sidebar:block',
         className,
       )}
       {...props}
@@ -258,6 +280,7 @@ export {
   SidebarMenu,
   SidebarMenuBadge,
   SidebarMenuButton,
+  SidebarMenuDot,
   SidebarMenuItem,
   SidebarMenuLabel,
   SidebarProvider,

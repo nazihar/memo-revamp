@@ -217,7 +217,7 @@ test.describe('as a user with no unit', () => {
 
   test('Dashboard is not in the menu, and its address still opens on Me', async ({ app, page }) => {
     await app.visit('/')
-    await expect(nav(page).getByRole('link', { name: 'Inbox', exact: true })).toBeVisible()
+    await expect(nav(page).getByRole('link', { name: /^Inbox/ })).toBeVisible()
     await expect(nav(page).getByRole('link', { name: 'Dashboard' })).toHaveCount(0)
     await app.visit('/dashboards/approvals')
     await expect(page.getByRole('heading', { level: 1, name: 'Approvals dashboard' })).toBeVisible()

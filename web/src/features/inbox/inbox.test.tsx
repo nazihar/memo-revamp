@@ -18,7 +18,7 @@ import type {
   WatchSettings,
 } from '@/api/generated/types.gen'
 import { PREFERENCE_KEYS } from '@/lib/preferences'
-import { accessHandler, API_ORIGIN, server, sessionHandler, signedInSession } from '@/test/msw'
+import { accessHandler, API_ORIGIN, inboxSummaryHandler, server, sessionHandler, signedInSession } from '@/test/msw'
 import { typeInPicker } from '@/test/picker'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
 import { media } from '@/test/setup'
@@ -223,6 +223,13 @@ describe('the frame', () => {
     ])
   })
 
+  it('names My tasks with the open tasks from the summary, the sidebar badge’s figure', async () => {
+    server.use(inboxSummaryHandler({ tasks: 8 }))
+    renderRoute('/inbox')
+    const tab = await screen.findByRole('tab', { name: 'My tasks, 8' }, { timeout: 5000 })
+    expect(tab).toHaveTextContent('My tasks8')
+  })
+
   it('shows the tabs as pills on phones', async () => {
     media.phone = true
     const { container } = renderRoute('/inbox')
@@ -334,6 +341,63 @@ describe('drafts, sent and closed', () => {
     expect(within(card).getByText('Demo Head of Credit')).toBeInTheDocument()
     expect(within(card).queryByText(/Round/)).not.toBeInTheDocument()
     expect(urls.map((u) => u.searchParams.get('limit'))).toEqual(['25'])
+  })
+
+  it('filters Sent by All, Returned and In review, kept in the address and asked of the server', async () => {
+    const user = userEvent.setup()
+    const asked: (string | null)[] = []
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/memos`, ({ request }) => {
+        const status = new URL(request.url).searchParams.get('status')
+        asked.push(status)
+        const items =
+          status === 'RETURNED'
+            ? [box({ id: 'r1', subject: 'Branch network risk review', status: 'RETURNED', holders: [] })]
+            : status === 'IN_REVIEW'
+              ? [box()]
+              : [box(), box({ id: 'r1', subject: 'Branch network risk review', status: 'RETURNED', holders: [] })]
+        return HttpResponse.json<BoxPage>({ items, nextCursor: null })
+      }),
+    )
+    // The Returned tile's link on Home.
+    const { container, router } = renderRoute('/inbox?tab=sent&status=RETURNED')
+    const filter = await screen.findByRole('tablist', { name: 'Which memos' }, { timeout: 5000 })
+    expect(
+      within(filter)
+        .getAllByRole('tab')
+        .map((t) => t.textContent),
+    ).toEqual(['All', 'Returned', 'In review'])
+    expect(within(filter).getByRole('tab', { name: 'Returned' })).toHaveAttribute('aria-selected', 'true')
+    const table = await screen.findByRole('table', { name: 'Sent' })
+    await within(table).findByRole('link', { name: 'Branch network risk review' })
+    expect(within(table).queryByRole('link', { name: 'Office lease extension' })).toBeNull()
+    expect(asked).toEqual(['RETURNED'])
+    await expectNoA11yViolations(container)
+
+    await user.click(within(filter).getByRole('tab', { name: 'In review' }))
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ tab: 'sent', status: 'IN_REVIEW' })
+    })
+    expect(
+      await within(screen.getByRole('table', { name: 'Sent' })).findByRole('link', { name: 'Office lease extension' }),
+    ).toBeInTheDocument()
+
+    await user.click(within(filter).getByRole('tab', { name: 'All' }))
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ tab: 'sent' })
+    })
+    await waitFor(() => {
+      expect(asked).toEqual(['RETURNED', 'IN_REVIEW', null])
+    })
+  })
+
+  it('says none is back with you when no memo was returned', async () => {
+    boxHandler({})
+    renderRoute('/inbox?tab=sent&status=RETURNED')
+    expect(await screen.findByText('None of your memos is back with you.', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(
+      screen.getByText('A memo returned to you for changes appears here until you resubmit it.'),
+    ).toBeInTheDocument()
   })
 
   it('says what each box holds when it is empty, with New memo where it helps', async () => {

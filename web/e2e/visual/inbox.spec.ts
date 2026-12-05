@@ -68,6 +68,7 @@ const watching: WatchingPage = {
       reason: 'INITIATED',
       since: '2026-11-09T08:00:00Z',
       status: 'IN_REVIEW',
+      unread: false,
     },
     {
       memoId: 'm31',
@@ -76,6 +77,7 @@ const watching: WatchingPage = {
       reason: 'ACTED',
       since: '2026-11-05T08:00:00Z',
       status: 'RETURNED',
+      unread: false,
     },
     {
       memoId: 'm7',
@@ -84,6 +86,7 @@ const watching: WatchingPage = {
       reason: 'MANUAL',
       since: '2026-11-01T08:00:00Z',
       status: 'APPROVED',
+      unread: false,
     },
   ],
   nextCursor: null,

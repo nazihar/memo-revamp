@@ -1,6 +1,7 @@
 package com.memo.memo.internal
 
 import com.memo.common.tenant.TenantDsl
+import com.memo.jooq.tables.references.MEMO_LAST_SEEN
 import com.memo.jooq.tables.references.MEMO_WATCH
 import com.memo.jooq.tables.references.MEMO_WATCH_SETTING
 import org.jooq.Condition
@@ -34,6 +35,8 @@ data class WatchRow(
     val reason: WatchReason,
     val createdAt: Instant,
     val status: MemoStatus,
+    /** News since the person last looked (ADR-0073). */
+    val unread: Boolean = false,
 )
 
 /** A page of a person's watches, and how many there are in all when asked. */
@@ -126,10 +129,12 @@ class MemoWatchStore(
         val mine = MEMO_WATCH.USER_ID.eq(user).and(readable)
         val rows =
             dsl
-                .select(MEMO_WATCH.MEMO_ID, MEMO_WATCH.REASON, MEMO_WATCH.CREATED_AT, MEMO.STATUS)
+                .select(MEMO_WATCH.MEMO_ID, MEMO_WATCH.REASON, MEMO_WATCH.CREATED_AT, MEMO.STATUS, MEMO.NEWS_AT, MEMO_LAST_SEEN.SEEN_AT)
                 .from(MEMO_WATCH)
                 .join(MEMO)
                 .on(MEMO.ID.eq(MEMO_WATCH.MEMO_ID))
+                .leftJoin(MEMO_LAST_SEEN)
+                .on(seenBy(user))
                 .where(mine)
                 .and(
                     after?.let { (at, id) -> DSL.row(MEMO_WATCH.CREATED_AT, MEMO_WATCH.MEMO_ID).lt(at.atOffset(ZoneOffset.UTC), id) }
@@ -142,6 +147,7 @@ class MemoWatchStore(
                         WatchReason.valueOf(requireNotNull(it.value2())),
                         requireNotNull(it.value3()).toInstant(),
                         MemoStatus.valueOf(requireNotNull(it.value4())),
+                        MemoNewsRule.unread(it.value5()?.toInstant(), it.value6()?.toInstant()),
                     )
                 }
         val total =

@@ -29,6 +29,8 @@ data class WatchingItem(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val since: Instant,
     /** Where the memo is now (redesign E04 NOTES 8). */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val status: MemoStatus,
+    /** News on the memo since the person last looked (ADR-0073, NOTES 11). */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val unread: Boolean = false,
 )
 
 data class WatchingPage(
@@ -83,7 +85,9 @@ class MemoWatches(
         val summaries = lists.summaries(shown.map { it.memoId })
         val items =
             shown.mapNotNull { row ->
-                summaries[row.memoId]?.let { WatchingItem(row.memoId, it.reference, it.title, row.reason, row.createdAt, row.status) }
+                summaries[row.memoId]?.let {
+                    WatchingItem(row.memoId, it.reference, it.title, row.reason, row.createdAt, row.status, row.unread)
+                }
             }
         return WatchingPage(
             items,

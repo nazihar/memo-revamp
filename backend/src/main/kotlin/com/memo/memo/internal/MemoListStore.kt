@@ -1,10 +1,12 @@
 package com.memo.memo.internal
 
 import com.memo.common.tenant.TenantDsl
+import com.memo.jooq.tables.references.MEMO_LAST_SEEN
 import com.memo.jooq.tables.references.MEMO_TYPE
 import com.memo.jooq.tables.references.MEMO_WATCH
 import com.memo.memo.MemoOrigin
 import com.memo.workflow.SubjectSummary
+import org.jooq.Condition
 import org.jooq.impl.DSL
 import org.springframework.stereotype.Repository
 import java.time.Instant
@@ -31,6 +33,8 @@ data class TaskMemoRow(
     val typeId: UUID,
     val typeName: String,
     val watching: Boolean,
+    /** News since the reader last looked (ADR-0073, [MemoNewsRule.unread]). */
+    val unread: Boolean = false,
 )
 
 /** List reads of memos (design E01 §10): one query per page, keyset on `(updated_at desc, id)`. Inside a tenant transaction. */
@@ -60,10 +64,12 @@ class MemoListStore(
             )
         return tenantDsl
             .current()
-            .select(MEMO.ID, MEMO.REFERENCE, MEMO.SUBJECT, MEMO_TYPE.ID, MEMO_TYPE.NAME, watching)
+            .select(MEMO.ID, MEMO.REFERENCE, MEMO.SUBJECT, MEMO_TYPE.ID, MEMO_TYPE.NAME, watching, MEMO.NEWS_AT, MEMO_LAST_SEEN.SEEN_AT)
             .from(MEMO)
             .join(MEMO_TYPE)
             .on(MEMO_TYPE.ID.eq(MEMO.MEMO_TYPE_ID))
+            .leftJoin(MEMO_LAST_SEEN)
+            .on(seenBy(user))
             .where(MEMO.ID.`in`(ids), readable.condition(user, clearanceRank))
             .fetch()
             .associate {
@@ -74,6 +80,7 @@ class MemoListStore(
                         typeId = checkNotNull(it.value4()),
                         typeName = checkNotNull(it.value5()),
                         watching = it.value6() == true,
+                        unread = MemoNewsRule.unread(it.value7()?.toInstant(), it.value8()?.toInstant()),
                     )
             }
     }
@@ -164,3 +171,13 @@ class MemoListStore(
                 )
             }
 }
+
+/**
+ * The ON clause of a LEFT JOIN of [user]'s `memo_last_seen` row on `memo`, on its primary key (ADR-0073): no row means
+ * the person never looked, which [MemoNewsRule.unread] reads as unread once the memo has news.
+ */
+internal fun seenBy(user: UUID): Condition =
+    MEMO_LAST_SEEN.TENANT_ID
+        .eq(MEMO.TENANT_ID)
+        .and(MEMO_LAST_SEEN.USER_ID.eq(user))
+        .and(MEMO_LAST_SEEN.MEMO_ID.eq(MEMO.ID))

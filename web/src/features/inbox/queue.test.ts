@@ -35,6 +35,7 @@ const item = (taskId: string, over: Partial<InboxItem> = {}): InboxItem => ({
   shared: false,
   action: 'APPROVE',
   watching: false,
+  unread: false,
   ...over,
 })
 

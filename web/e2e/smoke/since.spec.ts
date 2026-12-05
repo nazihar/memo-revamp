@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import type { InboxPage } from '../../src/api/generated/types.gen'
 import { confirmIfAsked, demoSecret } from '../auth'
 import { memoAction, memoStatus, routeTo, uploadDocument } from '../cycle'
 import { docx } from '../docx'
@@ -10,8 +11,16 @@ import { pageAs } from '../roles'
  * "Since you last looked" and the New tags (redesign E05 T14, design §9): the approver returns a memo with a remark,
  * the initiator uploads version 2, resubmits and writes a note, and the approver, opening it again, sees the card and
  * the New tag on the note sheet. The next visit shows no card: nothing changed since. The approver's page carries the
- * CSP fixture and axe. E05 T2 adds the inbox row's unread dot before the visit and its clearing after.
+ * CSP fixture and axe. The approver's My tasks row is unread before the visit and read after it (E05 T2, `unread` on
+ * `GET /inbox/tasks`; E04 T12 draws the dot).
  */
+
+/** Whether the signed-in person's My tasks row for the memo at [memoUrl] is unread (E05 T2). */
+async function unread(page: Page, memoUrl: string): Promise<boolean | undefined> {
+  const id = new URL(memoUrl).pathname.split('/').pop()
+  const tasks = (await (await page.request.get('/api/v1/inbox/tasks?limit=100')).json()) as InboxPage
+  return tasks.items.find((item) => item.memo.id === id)?.unread
+}
 
 /** [button]'s dialog on the memo at [memoUrl], with [remark], confirmed (with a step-up if asked). */
 async function decide(page: Page, memoUrl: string, button: string, remark: string) {
@@ -70,6 +79,9 @@ test.describe('as the approver', () => {
     await expect(write).toBeHidden()
     await initiator.context().close()
 
+    // News since the approver's return: their task is unread until they open the memo.
+    expect(await unread(page, memoUrl)).toBe(true)
+
     // The approver opens it again: the card says what changed since the return.
     await app.visit(memoUrl)
     const card = page.getByRole('region', { name: 'Since you last looked' })
@@ -80,6 +92,7 @@ test.describe('as the approver', () => {
     await expect(card.getByText('Document: version 1 → version 2')).toBeVisible()
     await expect(card.getByRole('button', { name: 'Compare version 1 with version 2' })).toBeVisible()
     await expect(card.getByText('1 new note')).toBeVisible()
+    expect(await unread(page, memoUrl)).toBe(false)
     await app.checkA11y()
 
     // Read opens the note sheet, where the initiator's note carries "New" and the approver's own return does not.

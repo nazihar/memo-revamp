@@ -43,6 +43,7 @@ const task = (over: Partial<InboxItem> = {}): InboxItem => ({
   stepName: 'Approve',
   action: 'APPROVE',
   watching: false,
+  unread: false,
   ...over,
 })
 
@@ -829,6 +830,7 @@ describe('watching', () => {
         reason: 'INITIATED',
         since: '2026-11-12T08:00:00Z',
         status: 'IN_REVIEW',
+        unread: false,
       },
       {
         memoId: 'm2',
@@ -837,6 +839,7 @@ describe('watching', () => {
         reason: 'MANUAL',
         since: '2026-11-09T08:00:00Z',
         status: 'APPROVED',
+        unread: false,
       },
     ],
     nextCursor: null,

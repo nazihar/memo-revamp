@@ -323,10 +323,11 @@
 }
 
 /*
- * A version's action bar sticks to the bottom of the window (E07 T1): what the browser scrolls to stops above it, never
- * under it (WCAG 2.4.11 Focus Not Obscured).
+ * A version's action bar (E07 T1) and a settings page's Save bar (E07 T10) stick to the bottom of the window: what the
+ * browser scrolls to stops above them, never under them (WCAG 2.4.11 Focus Not Obscured).
  */
-html:has([data-slot='version-action-bar']) {
+html:has([data-slot='version-action-bar']),
+html:has([data-slot='save-bar']) {
   scroll-padding-bottom: 6rem;
 }
 

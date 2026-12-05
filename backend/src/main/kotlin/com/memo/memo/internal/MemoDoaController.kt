@@ -4,6 +4,7 @@ import com.memo.common.authz.SignedIn
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
 import com.memo.identity.UserSummaries
+import com.memo.workflow.DoaMemberKind
 import com.memo.workflow.WorkflowAuthority
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.Schema
@@ -14,11 +15,28 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import java.util.UUID
 
+/**
+ * A member of a DoA group as the rule names it (design E05 §13, X6): a position or a role, with who holds it today
+ * (null when vacant, or when a role has several holders or none) and whether the route reaches it.
+ */
+data class DoaMemberView(
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val kind: DoaMemberKind,
+    /** The position's or the role's id. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val id: UUID,
+    /** The position's title or the role's name. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val title: String,
+    val holder: Named?,
+    /** Whether an entry of the route names the position or reaches someone the member resolves to. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val onRoute: Boolean,
+)
+
 data class DoaPreviewGroupView(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val needed: Int,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val people: List<Named>,
     /** How many of the route's entries reach someone in the group; at least [needed] when the route covers it. */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val covered: Int,
+    /** The positions and roles the rule names for the group, in its order. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val members: List<DoaMemberView> = emptyList(),
 )
 
 /** Who the DoA would ask to approve the memo (design E04 §4.7); no groups, with [reason], when none applies. */
@@ -50,10 +68,13 @@ class MemoDoaController(
         transactions.readInTenant(TenantContext.current()) {
             val memo = memos.own(id)
             val initiator = checkNotNull(memo.initiatorId) { "the memo is the actor's own" }
-            val preview = authority.preview(MemoWorkflowSubject.TYPE, memo.id, initiator)
             val route = routes.route(memo.id)
+            val preview = authority.preview(MemoWorkflowSubject.TYPE, memo.id, initiator, route)
             val gaps = authority.shortfalls(MemoWorkflowSubject.TYPE, memo.id, initiator, route).associateBy { it.group }
-            val names = users.of(preview.groups.flatMap { it.people }.toSet()).mapValues { it.value.displayName }
+            val names =
+                users
+                    .of(preview.groups.flatMap { group -> group.people + group.members.mapNotNull { it.holder } }.toSet())
+                    .mapValues { it.value.displayName }
             DoaPreviewView(
                 preview.version,
                 preview.ruleName,
@@ -63,6 +84,9 @@ class MemoDoaController(
                         group.needed,
                         group.people.map { Named(it, names[it].orEmpty()) },
                         gaps[index]?.covered ?: group.needed,
+                        group.members.map { m ->
+                            DoaMemberView(m.kind, m.id, m.title, m.holder?.let { Named(it, names[it].orEmpty()) }, m.onRoute)
+                        },
                     )
                 },
             )

@@ -162,20 +162,3 @@ export function noteOfText(text: string): NoteDoc {
       .map((line) => (line ? { type: 'paragraph', content: [{ type: 'text', text: line }] } : { type: 'paragraph' })),
   }
 }
-
-/** The correction as posted: the corrected note, then "Reason: …" as its last paragraph. */
-export function withReason(doc: NoteDoc, lead: string, reason: string): NoteDoc {
-  return {
-    type: 'doc',
-    content: [
-      ...doc.content,
-      {
-        type: 'paragraph',
-        content: [
-          { type: 'text', text: lead, marks: [{ type: 'bold' }] },
-          { type: 'text', text: ` ${reason}` },
-        ],
-      },
-    ],
-  }
-}

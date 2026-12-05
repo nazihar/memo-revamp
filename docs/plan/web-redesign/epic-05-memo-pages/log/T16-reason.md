@@ -1,0 +1,10 @@
+# T16 follow-up — the correction's reason as a field
+
+## 2026-12-05 — built (grouped backend PR with T5 and T6)
+- **Why:** T16 found that `NoteRequest` had no reason, so the web posted the reason as the correction's last paragraph ("**Reason:** …", `withReason`). The reason is now a field of its own.
+- **API (expand-only):** `NoteRequest.reason?: string` and `NoteEntryView.reason?: string`. Required with `correctsId` (422 `reason: REQUIRED`, also for a blank one), refused on a plain comment (`reason: CORRECTION_ONLY`; a blank one counts as none), at most 500 characters (`reason: TOO_LONG`), trimmed. Checked after the correctable check, so someone correcting another's note still gets `NOT_YOURS`.
+- **Storage:** `memo/V22__note_reason.sql` adds `memo_note.reason` (nullable, no backfill; nothing is in production, so old corrections keep the reason in their body). A check allows it only on a CORRECTION, 1–500 characters. The entry stays immutable: UPDATE was revoked from the app role on `memo_note` in V15, which covers the new column. jOOQ regenerated.
+- **The record:** the final record's note pages (`RecordPlanner`) print the reason as the correction's last paragraph, "Reason: …", so the PDF keeps it as before.
+- **Web:** `WriteNoteDialog` sends `reason` and the corrected note alone; `NoteSheet` shows "**Reason:** …" on the correction's row (the message `memoPage.notes.correct.reason.lead` moved there; no catalogue change). `withReason` is gone from `note-doc.ts`.
+- **Tests:** `NoteReasonIT` (the reason kept apart from the body and shown to a shared reader, 404 for a non-reader; the refusals with nothing written; UPDATE refused and the check constraint; a second tenant reads neither the sheet nor the row). `MemoNotesIT` sends a reason with its correction. `notes.test.tsx`: the row shows the reason; the dialog posts it as a field. Matrix row in `authz/r-e05-memo-pages.yaml`.
+- **Not done:** the search index still indexes a note's text only, not the reason. The mobile app does not post corrections.

@@ -1,8 +1,11 @@
 package com.memo.workflow.internal
 
+import com.memo.common.authz.RoleHolders
 import com.memo.org.OrgDirectory
+import com.memo.workflow.DoaMemberKind
 import com.memo.workflow.DoaPreview
 import com.memo.workflow.DoaPreviewGroup
+import com.memo.workflow.DoaPreviewMember
 import com.memo.workflow.DoaShortfall
 import com.memo.workflow.RouteEntry
 import com.memo.workflow.WorkflowSubject
@@ -63,6 +66,7 @@ class DoaMatcher(
     private val versions: DoaVersions,
     private val directory: OrgDirectory,
     private val resolvers: OrgResolvers,
+    private val roleHolders: RoleHolders,
     private val subjects: List<WorkflowSubject>,
 ) {
     /** The version a new instance of [definition] pins: the one in force today, when the definition has a `doa` step. */
@@ -102,28 +106,55 @@ class DoaMatcher(
         if (version == null) return DoaPreview(null, null, null, DoaMatch.NO_DOA, emptyList())
         val (match, rule) = matched(version, subjectType, attributes, initiator)
         val resolver = resolvers.resolver()
+        val named = rule?.second?.groups.orEmpty()
+        val titles = titles(named.flatMap { it.of })
         val groups =
-            match.groups.map { group ->
-                DoaPreviewGroup(
-                    group.needed,
-                    group.members
-                        .flatMap { resolver.resolve(it, initiator).people }
-                        .distinct()
-                        .filter { it != initiator },
-                )
+            match.groups.mapIndexed { index, group ->
+                // The engine's assignees are the rule's members in its order: each is resolved once, for both lists.
+                val resolved = group.members.map { resolver.resolve(it, initiator).people }
+                val members =
+                    named.getOrNull(index)?.of.orEmpty().zip(resolved) { member, people ->
+                        DoaPreviewMember(
+                            if (member.kind == "position") DoaMemberKind.POSITION else DoaMemberKind.ROLE,
+                            checkNotNull(member.positionId ?: member.roleId),
+                            titles[member.positionId ?: member.roleId].orEmpty(),
+                            people.singleOrNull(),
+                            people.filter { it != initiator },
+                        )
+                    }
+                DoaPreviewGroup(group.needed, resolved.flatten().distinct().filter { it != initiator }, members)
             }
         val reason = if (rule == null) DoaMatch.NO_RULE else null
         return DoaPreview(version.number, rule?.first, rule?.second?.name, reason, groups)
     }
 
-    /** The DoA in force as it would apply to [subjectId] of [subjectType] if [initiator] submitted it now. */
+    /**
+     * The DoA in force as it would apply to [subjectId] of [subjectType] if [initiator] submitted it now; with [route],
+     * each member says whether the route reaches it: an entry names its position, or reaches someone it resolves to.
+     */
     fun preview(
         subjectType: String,
         subjectId: UUID,
         initiator: UUID,
+        route: List<RouteEntry> = emptyList(),
     ): DoaPreview {
         val subject = subjects.single { it.type == subjectType }
-        return simulate(null, subjectType, subject.attributeValues(subjectId), initiator)
+        val preview = simulate(null, subjectType, subject.attributeValues(subjectId), initiator)
+        if (route.isEmpty()) return preview
+        val positions = route.flatMap { it.positions }.toSet()
+        val reached = reach(route).flatten().toSet()
+        return preview.copy(
+            groups =
+                preview.groups.map { group ->
+                    group.copy(
+                        members =
+                            group.members.map { member ->
+                                val named = member.kind == DoaMemberKind.POSITION && member.id in positions
+                                member.copy(onRoute = named || member.people.any { it in reached })
+                            },
+                    )
+                },
+        )
     }
 
     /**
@@ -136,12 +167,24 @@ class DoaMatcher(
         initiator: UUID,
         route: List<RouteEntry>,
     ): List<DoaShortfall> {
-        val holders = directory.holders(route.flatMap { it.positions })
-        val reach = route.map { entry -> (entry.people + entry.positions.mapNotNull(holders::get)).toSet() }
+        val reach = reach(route)
         return preview(subjectType, subjectId, initiator).groups.mapIndexedNotNull { index, group ->
             val covered = reach.count { people -> people.any { it in group.people } }
             DoaShortfall(index, group.needed, covered, group.people).takeIf { covered < group.needed }
         }
+    }
+
+    /** Whom each of [route]'s entries reaches today: the people it names and the holders of the positions it names. */
+    private fun reach(route: List<RouteEntry>): List<Set<UUID>> {
+        val holders = directory.holders(route.flatMap { it.positions })
+        return route.map { entry -> (entry.people + entry.positions.mapNotNull(holders::get)).toSet() }
+    }
+
+    /** The titles of [members]' positions and the names of their roles, by id. */
+    private fun titles(members: List<DoaMember>): Map<UUID, String> {
+        val positions = directory.positions(members.mapNotNull { it.positionId }).mapValues { it.value.title }
+        val roles = if (members.any { it.roleId != null }) roleHolders.names() else emptyMap()
+        return positions + roles
     }
 
     private fun matched(

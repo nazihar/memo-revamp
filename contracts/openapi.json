@@ -4774,11 +4774,44 @@
         },
         "type" : "object"
       },
+      "DoaMemberView" : {
+        "properties" : {
+          "holder" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Named"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "POSITION", "ROLE" ],
+            "type" : "string"
+          },
+          "onRoute" : {
+            "type" : "boolean"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "kind", "onRoute", "title" ],
+        "type" : "object"
+      },
       "DoaPreviewGroupView" : {
         "properties" : {
           "covered" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "members" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DoaMemberView"
+            },
+            "type" : "array"
           },
           "needed" : {
             "format" : "int32",
@@ -4791,7 +4824,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "covered", "needed", "people" ],
+        "required" : [ "covered", "members", "needed", "people" ],
         "type" : "object"
       },
       "DoaPreviewView" : {
@@ -4864,6 +4897,12 @@
       },
       "DoaSimulationGroup" : {
         "properties" : {
+          "members" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DoaSimulationMember"
+            },
+            "type" : "array"
+          },
           "needed" : {
             "format" : "int32",
             "type" : "integer"
@@ -4875,7 +4914,34 @@
             "type" : "array"
           }
         },
-        "required" : [ "needed", "people" ],
+        "required" : [ "members", "needed", "people" ],
+        "type" : "object"
+      },
+      "DoaSimulationMember" : {
+        "properties" : {
+          "holder" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Person"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "POSITION", "ROLE" ],
+            "type" : "string"
+          },
+          "onRoute" : {
+            "type" : "boolean"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "kind", "onRoute", "title" ],
         "type" : "object"
       },
       "DoaSimulationRequest" : {
@@ -9120,6 +9186,10 @@
             "format" : "uuid",
             "type" : [ "string", "null" ]
           },
+          "followsUpId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
           "metadata" : {
             "additionalProperties" : { },
             "type" : [ "object", "null" ]
@@ -11265,6 +11335,9 @@
             },
             "type" : "array"
           },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          },
           "resolution" : {
             "type" : [ "string", "null" ]
           },
@@ -11313,6 +11386,9 @@
           },
           "correctsId" : {
             "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "reason" : {
             "type" : [ "string", "null" ]
           }
         },

@@ -9,6 +9,7 @@ import com.memo.common.web.etagOf
 import com.memo.common.web.ifMatchVersion
 import com.memo.identity.UserSummaries
 import com.memo.org.OrgDirectory
+import com.memo.workflow.DoaMemberKind
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -59,9 +60,23 @@ data class DoaSimulationRequest(
     val attributes: Map<String, Any?> = emptyMap(),
 )
 
+/** A member of a DoA group as the rule names it (design E05 §13, X6); the simulator has no route, so [onRoute] is false. */
+data class DoaSimulationMember(
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val kind: DoaMemberKind,
+    /** The position's or the role's id. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val id: UUID,
+    /** The position's title or the role's name. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val title: String,
+    /** Who holds it today; null when vacant, or when a role has several holders or none. */
+    val holder: Person?,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val onRoute: Boolean,
+)
+
 data class DoaSimulationGroup(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val needed: Int,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val people: List<Person>,
+    /** The positions and roles the rule names for the group, in its order. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val members: List<DoaSimulationMember> = emptyList(),
 )
 
 data class DoaSimulationResponse(
@@ -177,14 +192,20 @@ class DoaAdminController(
     ): DoaSimulationResponse =
         transactions.readInTenant(TenantContext.current()) {
             val result = matcher.simulate(body.version, body.subjectType, body.attributes, body.initiatorId)
-            val names = users.of(result.groups.flatMap { it.people }.toSet())
+            val names = users.of(result.groups.flatMap { group -> group.people + group.members.mapNotNull { it.holder } }.toSet())
+
+            fun person(id: UUID) = Person(id, names[id]?.displayName.orEmpty())
             DoaSimulationResponse(
                 result.version,
                 result.rule,
                 result.ruleName,
                 result.reason,
                 result.groups.map { group ->
-                    DoaSimulationGroup(group.needed, group.people.map { Person(it, names[it]?.displayName.orEmpty()) })
+                    DoaSimulationGroup(
+                        group.needed,
+                        group.people.map(::person),
+                        group.members.map { m -> DoaSimulationMember(m.kind, m.id, m.title, m.holder?.let(::person), m.onRoute) },
+                    )
                 },
             )
         }

@@ -248,14 +248,10 @@ async function publishedMccMeeting(
     { version: draft.version },
   )
   const current = await api.get<{ version: number }>(`/meetings/${meeting.id}`)
-  const scheduled = await api.send<{ label: string | null }>(
-    `/meetings/${meeting.id}/schedule`,
-    {},
-    {
-      version: current.version,
-    },
-  )
+  await api.send<unknown>(`/meetings/${meeting.id}/schedule`, {}, { version: current.version })
   await api.send<Draft>(`/meetings/${meeting.id}/agenda/publish`, {}, { version: draft.version })
+  // Scheduling numbers the meeting ("MCC 13/2026"); the meeting itself says so.
+  const scheduled = await api.get<{ label: string | null }>(`/meetings/${meeting.id}`)
   await secretary.context().close()
   return { id: meeting.id, name: `Management Credit Committee — ${scheduled.label ?? title}` }
 }

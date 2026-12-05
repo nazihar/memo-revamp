@@ -1,248 +1,179 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { useQueryClient } from '@tanstack/react-query'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { UserPlus } from 'lucide-react'
-import { useRef, useState, type SyntheticEvent } from 'react'
-import { defineMessages, useIntl, type NoMessageValues } from 'react-intl'
-import { listUsersInfiniteOptions, listUsersQueryKey } from '@/api/generated/@tanstack/react-query.gen'
-import {
-  deactivateUser,
-  inviteUser,
-  reactivateUser,
-  resetUserMfa,
-  revokeUserSessions,
-  unlockUser,
-} from '@/api/generated/sdk.gen'
+import { useDeferredValue, useState } from 'react'
+import { useIntl } from 'react-intl'
+import { listUsersInfiniteOptions } from '@/api/generated/@tanstack/react-query.gen'
+import { inviteUser } from '@/api/generated/sdk.gen'
 import type { AdminUser } from '@/api/generated/types.gen'
-import { isProblem } from '@/api/http'
-import { useSession } from '@/features/auth/session'
-import { useWithStepUp } from '@/features/auth/step-up-context'
-import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
-import { useShowMore } from '@/components/page/use-show-more'
+import { isProblem, PROBLEM, problemType } from '@/api/http'
+import { AdminList, RowMenu, type AdminListTab, type RowAction } from '@/components/admin/AdminList'
+import type { DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
-import { Badge, type Tone } from '@/components/ui/badge'
+import { useShowMore } from '@/components/page/use-show-more'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { AlertDialog } from '@/components/ui/dialog'
-import { Field } from '@/components/ui/field'
 import { required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
-import { Input } from '@/components/ui/input'
-import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
-import { SimpleSelect } from '@/components/ui/select'
 import { useToast } from '@/components/ui/toast-context'
+import { useSession } from '@/features/auth/session'
+import { useWithStepUp } from '@/features/auth/step-up-context'
 import { newIdempotencyKey } from '@/lib/idempotency'
+import {
+  displayName,
+  initialsOf,
+  isEnding,
+  USER_STATUSES,
+  userActionLabel,
+  userActionsFor,
+  type UserAction,
+  type UserStatus,
+} from './user-action-rules'
+import { UserActionDialog, UserStatusBadge } from './user-actions'
+import { useUserCounts, type UserCounts } from './user-counts'
+import { um, umv } from './users-messages'
 
-type Status = AdminUser['status']
-type Action = 'deactivate' | 'reactivate' | 'unlock' | 'mfaReset' | 'revokeSessions'
+type Tab = 'all' | UserStatus
 
-const m = defineMessages<{
-  title: NoMessageValues
-  lead: NoMessageValues
-  invite: NoMessageValues
-  search: NoMessageValues
-  status: NoMessageValues
-  all: NoMessageValues
-  apply: NoMessageValues
-  caption: NoMessageValues
-  colUser: NoMessageValues
-  colStatus: NoMessageValues
-  colMfa: NoMessageValues
-  colLastSignIn: NoMessageValues
-  colActions: NoMessageValues
-  admin: NoMessageValues
-  mfaOn: NoMessageValues
-  mfaOff: NoMessageValues
-  never: NoMessageValues
-  empty: NoMessageValues
-  actionsFor: { name: string }
-  INVITED: NoMessageValues
-  ACTIVE: NoMessageValues
-  LOCKED: NoMessageValues
-  DEACTIVATED: NoMessageValues
-  deactivate: NoMessageValues
-  reactivate: NoMessageValues
-  unlock: NoMessageValues
-  mfaReset: NoMessageValues
-  revokeSessions: NoMessageValues
-  confirmDeactivate: { name: string }
-  confirmReactivate: { name: string }
-  confirmUnlock: { name: string }
-  confirmMfaReset: { name: string }
-  confirmRevokeSessions: { name: string }
-  explainDeactivate: NoMessageValues
-  explainReactivate: NoMessageValues
-  explainUnlock: NoMessageValues
-  explainMfaReset: NoMessageValues
-  explainRevokeSessions: NoMessageValues
-  cancel: NoMessageValues
-  done: NoMessageValues
-  self: NoMessageValues
-  lastAdmin: NoMessageValues
-  wrongState: NoMessageValues
-  changed: NoMessageValues
-  failed: NoMessageValues
-  inviteTitle: NoMessageValues
-  inviteLead: NoMessageValues
-  email: NoMessageValues
-  name: NoMessageValues
-  makeAdmin: NoMessageValues
-  send: NoMessageValues
-  sent: { email: string }
-  taken: NoMessageValues
-}>({
-  title: { id: 'users.title', defaultMessage: 'Users' },
-  lead: { id: 'users.lead', defaultMessage: 'Everyone who can sign in to your organisation.' },
-  invite: { id: 'users.invite', defaultMessage: 'Invite user' },
-  search: { id: 'users.search', defaultMessage: 'Search by name or email' },
-  status: { id: 'users.status', defaultMessage: 'Status' },
-  all: { id: 'users.status.all', defaultMessage: 'All' },
-  apply: { id: 'users.apply', defaultMessage: 'Search' },
-  caption: { id: 'users.caption', defaultMessage: 'Users of the organisation' },
-  colUser: { id: 'users.col.user', defaultMessage: 'User' },
-  colStatus: { id: 'users.col.status', defaultMessage: 'Status' },
-  colMfa: { id: 'users.col.mfa', defaultMessage: 'Two-step sign-in' },
-  colLastSignIn: { id: 'users.col.lastSignIn', defaultMessage: 'Last sign-in' },
-  colActions: { id: 'users.col.actions', defaultMessage: 'Actions' },
-  admin: { id: 'users.admin', defaultMessage: 'Administrator' },
-  mfaOn: { id: 'users.mfa.on', defaultMessage: 'On' },
-  mfaOff: { id: 'users.mfa.off', defaultMessage: 'Off' },
-  never: { id: 'users.never', defaultMessage: 'Never' },
-  empty: { id: 'users.empty', defaultMessage: 'No users match.' },
-  actionsFor: { id: 'users.actionsFor', defaultMessage: 'Actions for {name}' },
-  INVITED: { id: 'users.status.invited', defaultMessage: 'Invited' },
-  ACTIVE: { id: 'users.status.active', defaultMessage: 'Active' },
-  LOCKED: { id: 'users.status.locked', defaultMessage: 'Locked' },
-  DEACTIVATED: { id: 'users.status.deactivated', defaultMessage: 'Deactivated' },
-  deactivate: { id: 'users.action.deactivate', defaultMessage: 'Deactivate' },
-  reactivate: { id: 'users.action.reactivate', defaultMessage: 'Reactivate' },
-  unlock: { id: 'users.action.unlock', defaultMessage: 'Unlock' },
-  mfaReset: { id: 'users.action.mfaReset', defaultMessage: 'Reset two-step sign-in' },
-  revokeSessions: { id: 'users.action.revokeSessions', defaultMessage: 'Sign out everywhere' },
-  confirmDeactivate: { id: 'users.confirm.deactivate', defaultMessage: 'Deactivate {name}?' },
-  confirmReactivate: { id: 'users.confirm.reactivate', defaultMessage: 'Reactivate {name}?' },
-  confirmUnlock: { id: 'users.confirm.unlock', defaultMessage: 'Unlock {name}?' },
-  confirmMfaReset: { id: 'users.confirm.mfaReset', defaultMessage: 'Reset two-step sign-in for {name}?' },
-  confirmRevokeSessions: { id: 'users.confirm.revokeSessions', defaultMessage: 'Sign {name} out everywhere?' },
-  explainDeactivate: {
-    id: 'users.explain.deactivate',
-    defaultMessage: 'They are signed out at once and cannot sign in until reactivated. Their work stays.',
-  },
-  explainReactivate: { id: 'users.explain.reactivate', defaultMessage: 'They can sign in again.' },
-  explainUnlock: { id: 'users.explain.unlock', defaultMessage: 'They can try to sign in again right away.' },
-  explainMfaReset: {
-    id: 'users.explain.mfaReset',
-    defaultMessage: 'They are signed out and set up an authenticator app again at the next sign-in. They get an email.',
-  },
-  explainRevokeSessions: { id: 'users.explain.revokeSessions', defaultMessage: 'Every device they use is signed out.' },
-  cancel: { id: 'users.cancel', defaultMessage: 'Cancel' },
-  done: { id: 'users.done', defaultMessage: 'Done.' },
-  self: { id: 'users.refused.self', defaultMessage: 'You cannot do this to your own account.' },
-  lastAdmin: {
-    id: 'users.refused.lastAdmin',
-    defaultMessage: 'The organisation needs at least one active administrator.',
-  },
-  wrongState: { id: 'users.refused.state', defaultMessage: 'Not possible in the account’s current status.' },
-  changed: { id: 'users.changed', defaultMessage: 'Someone changed this account meanwhile. The list was reloaded.' },
-  failed: { id: 'users.failed', defaultMessage: 'That did not work. Try again.' },
-  inviteTitle: { id: 'users.inviteTitle', defaultMessage: 'Invite a user' },
-  inviteLead: {
-    id: 'users.inviteLead',
-    defaultMessage: 'They get an email with a link to set their password. The link works for 7 days.',
-  },
-  email: { id: 'users.email', defaultMessage: 'Work email' },
-  name: { id: 'users.name', defaultMessage: 'Full name' },
-  makeAdmin: { id: 'users.makeAdmin', defaultMessage: 'Administrator of the organisation' },
-  send: { id: 'users.send', defaultMessage: 'Send invitation' },
-  sent: { id: 'users.sent', defaultMessage: 'Invitation sent to {email}.' },
-  taken: { id: 'users.taken', defaultMessage: 'An account with this email already exists.' },
-})
+const countKey: Record<UserStatus, keyof UserCounts> = {
+  ACTIVE: 'active',
+  INVITED: 'invited',
+  LOCKED: 'locked',
+  DEACTIVATED: 'deactivated',
+}
 
-const statusTone: Record<Status, Tone> = { INVITED: 'warn', ACTIVE: 'ok', LOCKED: 'danger', DEACTIVATED: 'neutral' }
-const STATUSES: Status[] = ['ACTIVE', 'INVITED', 'LOCKED', 'DEACTIVATED']
-
-/** `/admin/users` (design E03 §3, §11): list with search and status filter, invitations and lifecycle actions. */
+/**
+ * `/admin/users` (redesign E07 T4, design §4.2, board Users): status tabs with their counts, a search that asks the
+ * server as one types, a row menu per person with the account actions, and Invite in a dialog.
+ */
 export function UsersPage() {
   const intl = useIntl()
-  const [query, setQuery] = useState('')
-  const [applied, setApplied] = useState<{ q?: string; status?: Status }>({})
-  const [statusFilter, setStatusFilter] = useState<Status | ''>('')
+  const navigate = useNavigate()
+  const session = useSession()
+  const me = session.data?.user?.id
+  const [tab, setTab] = useState<Tab>('all')
+  const [search, setSearch] = useState('')
+  // The list is long (Rules §9): the text goes to the server's `q`, and the request follows the typing.
+  const q = useDeferredValue(search.trim())
+  const counts = useUserCounts()
   const [inviting, setInviting] = useState(false)
+  const [pending, setPending] = useState<{ id: string; action: UserAction }>()
   const list = useShowMore(
     (limit) =>
       listUsersInfiniteOptions({
-        query: {
-          ...(applied.q ? { q: applied.q } : {}),
-          ...(applied.status ? { status: applied.status } : {}),
-          limit,
-        },
+        query: { ...(q ? { q } : {}), ...(tab === 'all' ? {} : { status: tab }), limit },
       }),
     (page) => ({ items: page.items, next: page.nextCursor }),
   )
-  const [pending, setPending] = useState<{ user: AdminUser; action: Action }>()
+  // The dialog acts on the row as the list has it now, so a retry after a reload sends the account's new version.
+  const pendingUser = pending ? list.table.rows.find((u) => u.id === pending.id) : undefined
 
-  const apply = (e: SyntheticEvent) => {
-    e.preventDefault()
-    setApplied({ ...(query.trim() ? { q: query.trim() } : {}), ...(statusFilter ? { status: statusFilter } : {}) })
+  const tabs: AdminListTab[] = [
+    {
+      value: 'all',
+      label: intl.formatMessage(um.all),
+      count: counts ? USER_STATUSES.reduce((sum, s) => sum + counts[countKey[s]], 0) : undefined,
+    },
+    ...USER_STATUSES.map((s) => ({
+      value: s,
+      label: intl.formatMessage(um[s]),
+      count: counts?.[countKey[s]],
+    })),
+  ]
+
+  const rowActions = (user: AdminUser): RowAction[] => {
+    const self = user.id === me
+    const open: RowAction = {
+      label: intl.formatMessage(um.open),
+      ...(self ? { hint: intl.formatMessage(um.selfNote) } : {}),
+      onSelect: () => void navigate({ to: '/admin/users/$userId', params: { userId: user.id } }),
+    }
+    return [
+      open,
+      ...userActionsFor(user, self).map((action) => ({
+        label: userActionLabel(intl, action),
+        destructive: isEnding(action),
+        onSelect: () => {
+          setPending({ id: user.id, action })
+        },
+      })),
+    ]
   }
 
   const columns: DataTableColumn<AdminUser>[] = [
     {
       id: 'user',
       phone: 'title',
-      header: intl.formatMessage(m.colUser),
-      cell: ({ row }) => (
-        <div>
-          <div className="flex flex-wrap items-center gap-2 font-medium">
-            <Link to="/admin/users/$userId" params={{ userId: row.original.id }} className="hover:underline">
-              {row.original.displayName}
-            </Link>
-            {row.original.tenantAdmin ? <Badge tone="neutral">{intl.formatMessage(m.admin)}</Badge> : null}
-          </div>
-          <div className="text-xs text-muted-foreground">{row.original.email}</div>
-        </div>
-      ),
+      rowHeader: true,
+      header: intl.formatMessage(um.colUser),
+      cell: ({ row }) => {
+        const user = row.original
+        return (
+          <span className="flex min-w-0 items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium text-text-2 max-sm:hidden"
+            >
+              {initialsOf(user.displayName)}
+            </span>
+            <span className="min-w-0">
+              <span className="flex flex-wrap items-center gap-2 font-medium">
+                <Link
+                  to="/admin/users/$userId"
+                  params={{ userId: user.id }}
+                  className="underline-offset-4 hover:underline"
+                >
+                  {displayName(intl, user, user.id === me)}
+                </Link>
+                {user.tenantAdmin ? (
+                  <Badge tone="muted" icon={null}>
+                    {intl.formatMessage(um.admin)}
+                  </Badge>
+                ) : null}
+              </span>
+              <span className="block truncate text-xs text-muted-foreground">{user.email}</span>
+            </span>
+          </span>
+        )
+      },
     },
     {
       id: 'status',
       phone: 'badge',
-      header: intl.formatMessage(m.colStatus),
-      cell: ({ row }) => (
-        <Badge tone={statusTone[row.original.status]}>{intl.formatMessage(m[row.original.status])}</Badge>
-      ),
+      header: intl.formatMessage(um.colStatus),
+      cell: ({ row }) => <UserStatusBadge status={row.original.status} />,
     },
     {
       id: 'mfa',
-      phone: 'hidden',
-      header: intl.formatMessage(m.colMfa),
-      cell: ({ row }) => intl.formatMessage(row.original.mfaEnrolled ? m.mfaOn : m.mfaOff),
+      header: intl.formatMessage(um.colMfa),
+      cell: ({ row }) =>
+        row.original.mfaEnrolled ? (
+          intl.formatMessage(um.mfaOn)
+        ) : (
+          <span className="text-status-warn-fg">{intl.formatMessage(um.mfaOff)}</span>
+        ),
     },
     {
       id: 'lastLoginAt',
-      header: intl.formatMessage(m.colLastSignIn),
+      header: intl.formatMessage(um.colLastSignIn),
       cell: ({ row }) =>
         row.original.lastLoginAt
           ? intl.formatDate(row.original.lastLoginAt, { dateStyle: 'medium', timeStyle: 'short' })
-          : intl.formatMessage(m.never),
+          : intl.formatMessage(um.never),
     },
     {
       id: 'actions',
       phone: 'actions',
-      header: () => <span className="sr-only">{intl.formatMessage(m.colActions)}</span>,
-      cell: ({ row }) => (
-        <RowActions
-          user={row.original}
-          onAction={(action) => {
-            setPending({ user: row.original, action })
-          }}
-        />
-      ),
+      header: () => <span className="sr-only">{intl.formatMessage(um.colActions)}</span>,
+      cell: ({ row }) => <RowMenu name={row.original.displayName} actions={rowActions(row.original)} />,
     },
   ]
 
   return (
     <section aria-labelledby="users-title">
       <PageHeader
-        title={<span id="users-title">{intl.formatMessage(m.title)}</span>}
-        description={intl.formatMessage(m.lead)}
+        title={<span id="users-title">{intl.formatMessage(um.title)}</span>}
+        description={intl.formatMessage(um.lead)}
         actions={
           <Button
             onClick={() => {
@@ -250,54 +181,47 @@ export function UsersPage() {
             }}
           >
             <UserPlus aria-hidden="true" />
-            {intl.formatMessage(m.invite)}
+            {intl.formatMessage(um.invite)}
           </Button>
         }
       />
-      <form role="search" noValidate onSubmit={apply} className="mb-4 flex flex-wrap items-end gap-3">
-        <Field label={intl.formatMessage(m.search)} className="min-w-60 flex-1">
-          {(p) => (
-            <Input
-              {...p}
-              type="search"
-              name="q"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value)
+      <AdminList
+        tabs={{
+          label: intl.formatMessage(um.tabs),
+          items: tabs,
+          value: tab,
+          onValueChange: (value) => {
+            setTab(value as Tab)
+          },
+        }}
+        filter={{
+          label: intl.formatMessage(um.search),
+          placeholder: intl.formatMessage(um.searchPlaceholder),
+          value: search,
+          onValueChange: setSearch,
+        }}
+        empty={{
+          title: intl.formatMessage(um.emptyTitle),
+          description: intl.formatMessage(um.emptyLead),
+          action: (
+            <Button
+              onClick={() => {
+                setInviting(true)
               }}
-            />
-          )}
-        </Field>
-        <Field label={intl.formatMessage(m.status)}>
-          {(p) => (
-            // A fixed list of five: a Select (redesign E02 T3, design §5).
-            <SimpleSelect<Status | ''>
-              {...p}
-              name="status"
-              value={statusFilter}
-              onValueChange={setStatusFilter}
-              options={[
-                { value: '', label: intl.formatMessage(m.all) },
-                ...STATUSES.map((s) => ({ value: s, label: intl.formatMessage(m[s]) })),
-              ]}
-              className="w-44"
-            />
-          )}
-        </Field>
-        <Button type="submit" variant="outline">
-          {intl.formatMessage(m.apply)}
-        </Button>
-      </form>
-      <DataTable
-        caption={intl.formatMessage(m.caption)}
+            >
+              {intl.formatMessage(um.invite)}
+            </Button>
+          ),
+        }}
+        noMatch={{ title: intl.formatMessage(um.noMatch), description: intl.formatMessage(um.noMatchHint) }}
+        caption={intl.formatMessage(um.caption)}
         columns={columns}
         getRowId={(u) => u.id}
         {...list.table}
-        empty={intl.formatMessage(m.empty)}
       />
-      {pending ? (
-        <ConfirmAction
-          user={pending.user}
+      {pending && pendingUser ? (
+        <UserActionDialog
+          user={pendingUser}
           action={pending.action}
           onClose={() => {
             setPending(undefined)
@@ -315,117 +239,6 @@ export function UsersPage() {
   )
 }
 
-function RowActions({ user, onAction }: { user: AdminUser; onAction: (action: Action) => void }) {
-  const intl = useIntl()
-  const session = useSession()
-  const self = session.data?.user?.id === user.id
-  const actions: Action[] = [
-    ...(user.status === 'DEACTIVATED' ? (['reactivate'] as const) : self ? [] : (['deactivate'] as const)),
-    ...(user.status === 'LOCKED' ? (['unlock'] as const) : []),
-    ...(user.mfaEnrolled && !self ? (['mfaReset'] as const) : []),
-    ...(user.status !== 'DEACTIVATED' && !self ? (['revokeSessions'] as const) : []),
-  ]
-  if (actions.length === 0) return null
-  return (
-    // The row's ⋯ menu: a menu on desktop, a bottom sheet on phones (redesign E02 T6b).
-    <ResponsiveMenu label={intl.formatMessage(m.actionsFor, { name: user.displayName })}>
-      {actions.map((action) => (
-        <ResponsiveMenuItem
-          key={action}
-          onSelect={() => {
-            onAction(action)
-          }}
-        >
-          {intl.formatMessage(m[action])}
-        </ResponsiveMenuItem>
-      ))}
-    </ResponsiveMenu>
-  )
-}
-
-const confirmTitles = {
-  deactivate: m.confirmDeactivate,
-  reactivate: m.confirmReactivate,
-  unlock: m.confirmUnlock,
-  mfaReset: m.confirmMfaReset,
-  revokeSessions: m.confirmRevokeSessions,
-} as const
-
-const explanations = {
-  deactivate: m.explainDeactivate,
-  reactivate: m.explainReactivate,
-  unlock: m.explainUnlock,
-  mfaReset: m.explainMfaReset,
-  revokeSessions: m.explainRevokeSessions,
-} as const
-
-function ConfirmAction({ user, action, onClose }: { user: AdminUser; action: Action; onClose: () => void }) {
-  const intl = useIntl()
-  const toast = useToast()
-  const queryClient = useQueryClient()
-  const withStepUp = useWithStepUp()
-  // The dialog closes itself on confirm; this stays mounted until the action (and any step-up) has settled.
-  const confirmed = useRef(false)
-  const run = useMutation({
-    mutationFn: () =>
-      withStepUp(async () => {
-        const path = { id: user.id }
-        const headers = { 'If-Match': `"${String(user.version)}"` }
-        switch (action) {
-          case 'deactivate':
-            return deactivateUser({ path, headers, throwOnError: true })
-          case 'reactivate':
-            return reactivateUser({ path, headers, throwOnError: true })
-          case 'unlock':
-            return unlockUser({ path, headers, throwOnError: true })
-          case 'mfaReset':
-            return resetUserMfa({ path, headers, throwOnError: true })
-          case 'revokeSessions':
-            return revokeUserSessions({ path, throwOnError: true })
-        }
-      }),
-    onSuccess: () => {
-      toast.show(intl.formatMessage(m.done))
-    },
-    onError: (error) => {
-      const reason = isProblem(error) ? error.reason : undefined
-      const status = isProblem(error) ? error.status : undefined
-      const message =
-        reason === 'SELF'
-          ? m.self
-          : reason === 'LAST_ADMIN'
-            ? m.lastAdmin
-            : reason === 'STATUS'
-              ? m.wrongState
-              : status === 412
-                ? m.changed
-                : m.failed
-      toast.show(intl.formatMessage(message), 'error')
-    },
-    onSettled: async () => {
-      onClose()
-      await queryClient.invalidateQueries({ queryKey: listUsersQueryKey() })
-    },
-  })
-  return (
-    <AlertDialog
-      open
-      onOpenChange={(open) => {
-        if (!open && !confirmed.current) onClose()
-      }}
-      title={intl.formatMessage(confirmTitles[action], { name: user.displayName })}
-      description={intl.formatMessage(explanations[action])}
-      confirmLabel={intl.formatMessage(m[action])}
-      cancelLabel={intl.formatMessage(m.cancel)}
-      destructive={action === 'deactivate' || action === 'mfaReset' || action === 'revokeSessions'}
-      onConfirm={() => {
-        confirmed.current = true
-        run.mutate()
-      }}
-    />
-  )
-}
-
 function InviteDialog({ onClose }: { onClose: () => void }) {
   const intl = useIntl()
   const toast = useToast()
@@ -438,14 +251,16 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
   return (
     <FormDialog
       form={form}
-      title={intl.formatMessage(m.inviteTitle)}
-      description={intl.formatMessage(m.inviteLead)}
-      submitLabel={intl.formatMessage(m.send)}
-      cancelLabel={intl.formatMessage(m.cancel)}
+      title={intl.formatMessage(um.inviteTitle)}
+      description={intl.formatMessage(um.inviteLead)}
+      submitLabel={intl.formatMessage(um.send)}
+      cancelLabel={intl.formatMessage(um.cancel)}
       problemMessage={(err) =>
-        isProblem(err) && err.errors?.some((f) => f.field === 'email')
-          ? { fields: { email: intl.formatMessage(m.taken) } }
-          : intl.formatMessage(m.failed)
+        problemType(err) === PROBLEM.stepUpRequired
+          ? {}
+          : isProblem(err) && err.errors?.some((f) => f.field === 'email')
+            ? { fields: { email: intl.formatMessage(um.taken) } }
+            : intl.formatMessage(um.failed)
       }
       onSubmit={async (value) => {
         const email = value.email.trim()
@@ -456,20 +271,22 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
             throwOnError: true,
           }),
         )
-        toast.show(intl.formatMessage(m.sent, { email }))
-        await queryClient.invalidateQueries({ queryKey: listUsersQueryKey() })
+        toast.show(intl.formatMessage(umv.sent, { email }))
         onClose()
+        await queryClient.invalidateQueries()
       }}
       onClose={onClose}
     >
       <form.AppField name="email" validators={{ onDynamic: required }}>
-        {(field) => <field.TextField label={intl.formatMessage(m.email)} required type="email" autoComplete="off" />}
+        {(field) => <field.TextField label={intl.formatMessage(um.email)} required type="email" autoComplete="off" />}
       </form.AppField>
       <form.AppField name="displayName" validators={{ onDynamic: required }}>
-        {(field) => <field.TextField label={intl.formatMessage(m.name)} required autoComplete="off" />}
+        {(field) => <field.TextField label={intl.formatMessage(um.name)} required autoComplete="off" />}
       </form.AppField>
       <form.AppField name="tenantAdmin">
-        {(field) => <field.CheckboxField label={intl.formatMessage(m.makeAdmin)} />}
+        {(field) => (
+          <field.CheckboxField label={intl.formatMessage(um.makeAdmin)} hint={intl.formatMessage(um.makeAdminHint)} />
+        )}
       </form.AppField>
     </FormDialog>
   )

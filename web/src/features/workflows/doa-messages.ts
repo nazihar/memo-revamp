@@ -1,6 +1,9 @@
 import { defineMessages } from 'react-intl'
 
-/** The delegation of authority screens (design E04 §3, §5, ux-review flow 5). */
+/**
+ * The delegation of authority (design E04 §3, §5, ux-review flow 5; redesign E07 T8, design §4.6, the Doa boards).
+ * The versions' bar, review dialogs and shared refusals are the admin kit's (`VersionedEditor`).
+ */
 export const dm = defineMessages({
   title: { id: 'workflows.doa.title', defaultMessage: 'Delegation of authority' },
   lead: {
@@ -15,21 +18,21 @@ export const dm = defineMessages({
   colSubmitted: { id: 'workflows.doa.col.submitted', defaultMessage: 'Submitted by' },
   colReviewed: { id: 'workflows.doa.col.reviewed', defaultMessage: 'Reviewed by' },
   colActions: { id: 'workflows.doa.col.actions', defaultMessage: 'Actions' },
-  empty: { id: 'workflows.doa.empty', defaultMessage: 'No versions yet. Start a draft.' },
-  newDraft: { id: 'workflows.doa.newDraft', defaultMessage: 'New draft' },
   open: { id: 'workflows.doa.open', defaultMessage: 'Open' },
+  showing: { id: 'workflows.doa.showing', defaultMessage: 'Showing' },
+  inForceSuffix: { id: 'workflows.doa.inForceSuffix', defaultMessage: 'in force' },
+  emptyTitle: { id: 'workflows.doa.emptyTitle', defaultMessage: 'No delegation of authority yet' },
+  emptyLead: {
+    id: 'workflows.doa.emptyLead',
+    defaultMessage: 'Start a draft with its rules. Someone other than you reviews and publishes it.',
+  },
+  startDraft: { id: 'workflows.doa.startDraft', defaultMessage: 'Start a draft' },
   notSet: { id: 'workflows.doa.notSet', defaultMessage: 'Not set' },
   effectiveFrom: { id: 'workflows.doa.effectiveFrom', defaultMessage: 'Takes effect on' },
   effectiveHint: {
     id: 'workflows.doa.effectiveFrom.hint',
     defaultMessage: 'Today or later. Memos started before then keep the version in force at their start.',
   },
-  save: { id: 'workflows.doa.save', defaultMessage: 'Save draft' },
-  submit: { id: 'workflows.doa.submit', defaultMessage: 'Submit for review' },
-  approve: { id: 'workflows.doa.approve', defaultMessage: 'Approve and publish' },
-  sendBack: { id: 'workflows.doa.sendBack', defaultMessage: 'Send back' },
-  remark: { id: 'workflows.doa.remark', defaultMessage: 'Remark' },
-  remarkHint: { id: 'workflows.doa.remark.hint', defaultMessage: 'Required to send back.' },
   rules: { id: 'workflows.doa.rules', defaultMessage: 'Rules' },
   rulesLead: {
     id: 'workflows.doa.rules.lead',
@@ -44,6 +47,7 @@ export const dm = defineMessages({
   anyUnit: { id: 'workflows.doa.rule.anyUnit', defaultMessage: 'Any unit' },
   subtree: { id: 'workflows.doa.rule.subtree', defaultMessage: 'Include the units below it' },
   condition: { id: 'workflows.doa.rule.condition', defaultMessage: 'Condition' },
+  everyMemo: { id: 'workflows.doa.rule.everyMemo', defaultMessage: 'Every memo' },
   conditionHint: {
     id: 'workflows.doa.rule.condition.hint',
     defaultMessage: 'For example item.classificationRank >= 2. Leave empty for every memo.',
@@ -61,26 +65,14 @@ export const dm = defineMessages({
   addMember: { id: 'workflows.doa.group.addMember', defaultMessage: 'Add member' },
   noMembers: { id: 'workflows.doa.group.noMembers', defaultMessage: 'No members yet.' },
   removeGroup: { id: 'workflows.doa.group.remove', defaultMessage: 'Remove group' },
-  invalid: { id: 'workflows.doa.invalid', defaultMessage: 'The version has problems:' },
-  conflict: {
-    id: 'workflows.doa.conflict',
-    defaultMessage: 'Someone changed this version meanwhile. It has been reloaded.',
-  },
-  failed: { id: 'workflows.doa.failed', defaultMessage: 'That did not work. Try again.' },
-  done: { id: 'workflows.doa.done', defaultMessage: 'Done.' },
-  DRAFT_EXISTS: {
-    id: 'workflows.doa.refused.draftExists',
-    defaultMessage: 'There is already a draft or a version in review.',
-  },
-  SAME_PERSON: {
-    id: 'workflows.doa.refused.samePerson',
-    defaultMessage: 'Someone other than the submitter has to review it.',
-  },
+  vacant: { id: 'workflows.doa.vacant', defaultMessage: 'Vacant' },
+  change: { id: 'workflows.doa.change', defaultMessage: 'Change' },
+  doneEditing: { id: 'workflows.doa.doneEditing', defaultMessage: 'Done' },
   EFFECTIVE_DATE_TAKEN: {
     id: 'workflows.doa.refused.dateTaken',
     defaultMessage: 'Another version takes effect on that date.',
   },
-  WRONG_STATE: { id: 'workflows.doa.refused.wrongState', defaultMessage: 'The version has moved on meanwhile.' },
+  failed: { id: 'workflows.doa.failed', defaultMessage: 'That did not work. Try again.' },
   simulator: { id: 'workflows.doa.simulator', defaultMessage: 'Who approves this?' },
   simulatorLead: {
     id: 'workflows.doa.simulator.lead',
@@ -112,31 +104,71 @@ export const dmv = defineMessages<{
   group: { number: number }
   removeMember: { name: string }
   result: { version: number; rule: string }
-  needs: { needed: number; names: string }
+  approvals: { needed: number }
+  groupNeeds: { number: number; needed: number; names: string }
   roleIn: { role: string }
   ruleTitle: { number: number; name: string }
   moveUp: { rule: string }
   moveDown: { rule: string }
   removeRule: { rule: string }
+  changeRule: { rule: string }
+  doneWithRule: { rule: string }
   openVersion: { number: number }
-  reviewRemark: { remark: string }
+  showingVersion: { number: number }
   unitSubtree: { unit: string }
+  inForceSince: { date: string }
+  takesEffect: { date: string }
+  wasInForce: { date: string }
+  approveLead: { date: string; number: number }
+  approveLeadFirst: { date: string }
+  acting: { substitute: string; holder: string; date: string }
+  actingOpenEnded: { substitute: string; holder: string }
+  fieldInRule: { rule: number }
+  fieldInGroup: { rule: number; group: number }
 }>({
   ruleTitle: { id: 'workflows.doa.ruleTitle', defaultMessage: 'Rule {number} · {name}' },
   moveUp: { id: 'workflows.doa.moveUp', defaultMessage: 'Move {rule} up' },
   moveDown: { id: 'workflows.doa.moveDown', defaultMessage: 'Move {rule} down' },
   removeRule: { id: 'workflows.doa.removeRuleNamed', defaultMessage: 'Remove {rule}' },
+  changeRule: { id: 'workflows.doa.changeRule', defaultMessage: 'Change {rule}' },
+  doneWithRule: { id: 'workflows.doa.doneWithRule', defaultMessage: 'Done with {rule}' },
   openVersion: { id: 'workflows.doa.openVersion', defaultMessage: 'Open version {number}' },
-  reviewRemark: { id: 'workflows.doa.reviewRemarkText', defaultMessage: 'Reviewer’s remark: {remark}' },
+  showingVersion: { id: 'workflows.doa.showingVersion', defaultMessage: 'Showing version {number}' },
   unitSubtree: { id: 'workflows.doa.unitSubtree', defaultMessage: '{unit}, with the units below it' },
   version: { id: 'workflows.doa.versionNumber', defaultMessage: 'Version {number}' },
   rule: { id: 'workflows.doa.ruleNumber', defaultMessage: 'Rule {number}' },
   group: { id: 'workflows.doa.groupNumber', defaultMessage: 'Group {number}' },
   removeMember: { id: 'workflows.doa.removeMember', defaultMessage: 'Remove {name}' },
   result: { id: 'workflows.doa.sim.result', defaultMessage: 'Version {version}, rule “{rule}”' },
-  needs: {
-    id: 'workflows.doa.sim.needs',
-    defaultMessage: '{needed, plural, one {# approval} other {# approvals}} from: {names}',
+  groupNeeds: {
+    id: 'workflows.doa.sim.groupNeeds',
+    defaultMessage: 'Group {number} · {needed, plural, one {# approval} other {# approvals}} from: {names}',
+  },
+  approvals: {
+    id: 'workflows.doa.approvals',
+    defaultMessage: '{needed, plural, one {# approval} other {# approvals}}',
   },
   roleIn: { id: 'workflows.doa.roleIn', defaultMessage: '{role} (initiator’s unit or above)' },
+  inForceSince: { id: 'workflows.doa.inForceSince', defaultMessage: 'In force since {date}.' },
+  takesEffect: { id: 'workflows.doa.takesEffect', defaultMessage: 'Takes effect on {date}.' },
+  wasInForce: { id: 'workflows.doa.wasInForce', defaultMessage: 'Took effect on {date}.' },
+  approveLead: {
+    id: 'workflows.doa.approveLead',
+    defaultMessage:
+      'It takes effect on {date}. Memos started before then keep version {number}. You may be asked to confirm it is you.',
+  },
+  approveLeadFirst: {
+    id: 'workflows.doa.approveLeadFirst',
+    defaultMessage: 'It takes effect on {date}. You may be asked to confirm it is you.',
+  },
+  acting: {
+    id: 'workflows.doa.sim.acting',
+    defaultMessage: '{substitute}, acting for {holder} until {date}',
+  },
+  actingOpenEnded: {
+    id: 'workflows.doa.sim.actingOpenEnded',
+    defaultMessage: '{substitute}, acting for {holder}',
+  },
+  fieldInRule: { id: 'workflows.doa.fieldInRule', defaultMessage: 'Rule {rule}' },
+  fieldInGroup: { id: 'workflows.doa.fieldInGroup', defaultMessage: 'Rule {rule}, group {group}' },
 })

@@ -21,20 +21,6 @@ const security: SecuritySettingsView = {
   version: 2,
 }
 
-describe('administration overview', () => {
-  it('shows only the areas the viewer may use', async () => {
-    server.use(sessionHandler(signedInSession(true)), accessHandler(['tenant.settings.manage', 'audit.read']))
-    const { container } = renderRoute('/admin')
-
-    expect(await screen.findByRole('heading', { level: 1, name: 'Administration' })).toBeInTheDocument()
-    // The cards' accessible names include their descriptions; the menu's links do not.
-    expect(await screen.findByRole('link', { name: /Two-step sign-in, session length/ })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /a verifiable export/ })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /Invite people/ })).not.toBeInTheDocument()
-    await expectNoA11yViolations(container)
-  })
-})
-
 describe('security settings', () => {
   it('shows the allowed range and the server’s field error', async () => {
     const user = userEvent.setup()

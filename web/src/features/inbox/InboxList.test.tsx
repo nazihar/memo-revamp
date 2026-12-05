@@ -166,10 +166,13 @@ function Tasks({ onDone, ...props }: Props) {
           </BulkBarAction>
         ),
       }}
-      menu={(item) =>
+      menu={(item, perform) =>
         item.shared
           ? [
-              <ResponsiveMenuItem key="claim" onSelect={() => undefined}>
+              <ResponsiveMenuItem
+                key="claim"
+                onSelect={() => void perform('CLAIM', [item.taskId], { [item.taskId]: memoName(intl, item.memo) })}
+              >
                 Claim
               </ResponsiveMenuItem>,
             ]
@@ -262,6 +265,22 @@ describe('InboxList', () => {
       within(table).getByRole('button', { name: /^More actions for .*M-2026-00031.* · Branch generator replacement$/ }),
     )
     expect(await screen.findByRole('menuitem', { name: 'Claim' })).toBeInTheDocument()
+  })
+
+  it('runs a row menu’s action on that row alone, with its outcome above the list', async () => {
+    const user = userEvent.setup()
+    serveTasks()
+    const bodies = bulkHandler((body) => ({ results: body.ids.map((id) => ({ id, outcome: 'OK' })) }))
+    renderList(<Tasks />)
+    const table = await loadedTable()
+    await user.click(
+      within(table).getByRole('button', { name: /^More actions for .*M-2026-00031.* · Branch generator replacement$/ }),
+    )
+    await user.click(await screen.findByRole('menuitem', { name: 'Claim' }))
+    await waitFor(() => {
+      expect(bodies).toEqual([{ action: 'CLAIM', ids: ['k2'] }])
+    })
+    expect(await screen.findByText('1 claimed', { selector: 'p' })).toBeInTheDocument()
   })
 
   it('asks for 50 rows a batch and shows more by cursor', async () => {

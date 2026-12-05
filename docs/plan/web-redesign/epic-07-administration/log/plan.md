@@ -14,3 +14,12 @@
   - "Versions to review" on the Overview reads the version lists the page can already call; no new endpoint.
 - **Design defects** D1–D10 (`design.md §8`) are fixed in the boards or NOTES at T12; D3 (Classification's arrows) is an app fix in T4.
 - **Kept although the boards leave it out** (`design.md §7`): the builder's live validation, Problems list and migrations; the memo type's template states and field extras; Security's Discard; the batch's Problems filters; Release on Open tasks; Substitutions' Move open tasks.
+
+## 2026-12-05 — Decisions on the plan's open questions
+
+Taken by the coordinator under the owner's delegation, all as recommended:
+1. **E07-a to E07-d are built in T2** with the X list (formatted missing numbers, DoA position holders, the mail log's Failed filter and total, user counts).
+2. **"Import a file" leaves the Workflows list's footer** (D10); Import stays in the builder's draft bar (T7).
+3. **"Versions to review"** on the Overview reads the existing version lists; no new endpoint (T3).
+4. **One form for the version bar:** the memo type board's ("Version 4 · Draft", actions in the bar) for all four editors, E09's committee type editor included (D8).
+5. **T4, T7 and T10 may start before T2 and merge after it.** They do not change the contract.

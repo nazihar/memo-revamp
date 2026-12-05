@@ -1,10 +1,16 @@
 package com.memo.workflow
 
-/** A forum an `escalate-to-forum` step can name: its key, and its name and code for the builder's picker. */
+import java.util.UUID
+
+/**
+ * A forum an `escalate-to-forum` step can name: its key, and its name and code for the builder's picker. Its [id] lets a
+ * memo's route find the committee's submissions (design E05 §6); null when the forum module does not say.
+ */
 data class EscalationTarget(
     val key: String,
     val name: String,
     val code: String,
+    val id: UUID? = null,
 )
 
 /**

@@ -24,7 +24,7 @@ import { useWithStepUp } from '@/features/auth/step-up-context'
 import { FilePreviewDialog } from './FilePreviewDialog'
 import { FollowToggle } from './FollowToggle'
 import { lm, lmv } from './legacy-messages'
-import { MemoAccess } from './MemoAccess'
+import { PeopleWithAccess } from './aside/PeopleWithAccess'
 import { MemoDetails } from './MemoDetails'
 import { MemoLinks } from './MemoLinks'
 import { referenceOf } from './memo-fields'
@@ -313,7 +313,7 @@ export function ImportedMemo({
               ))}
             </ul>
           </Section>
-          <MemoAccess memo={view} onProblem={onProblem} />
+          <PeopleWithAccess memo={view} me={undefined} onProblem={onProblem} />
         </div>
       </div>
       {previewing?.fileId && previewing.versionId ? (

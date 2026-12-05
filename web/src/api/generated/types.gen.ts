@@ -1639,6 +1639,7 @@ export type EndMemberRequest = {
 
 export type EscalationTarget = {
     code?: string;
+    id?: string | null;
     key?: string;
     name?: string;
 };
@@ -3022,6 +3023,7 @@ export type MemoView = {
     numberedWhen?: 'ON_SUBMIT' | 'ON_APPROVAL';
     origin: 'NATIVE' | 'IMPORTED';
     originUnit?: Named | null;
+    progress: Array<StepProgressView>;
     readingAs?: 'INITIATOR' | 'COAUTHOR' | 'APPROVER' | 'NOTIFIED' | 'COPY' | 'SHARED' | 'FORUM';
     reference?: string | null;
     rendition: 'NONE' | 'PENDING' | 'READY' | 'FAILED';
@@ -5117,6 +5119,30 @@ export type StampView = {
 export type StartAgendaRequest = {
     from?: 'TEMPLATE' | 'MEETING';
     meetingId?: string | null;
+};
+
+export type StepForumView = {
+    id?: string | null;
+    key: string;
+    name: string;
+    waits: boolean;
+};
+
+export type StepProgressView = {
+    actedAt?: string | null;
+    actedBy?: Named | null;
+    actingFor?: Named | null;
+    dueAt?: string | null;
+    forum?: StepForumView | null;
+    mode?: 'ALL' | 'ANY';
+    of: number;
+    ordinal: number;
+    outcome?: 'APPROVED' | 'RECOMMENDED' | 'RETURNED' | 'REJECTED';
+    round: number;
+    since?: string | null;
+    state: 'DONE' | 'CURRENT' | 'UPCOMING' | 'RETURNED' | 'REJECTED' | 'STOPPED' | 'NOT_REACHED' | 'PLANNED';
+    title: string;
+    who: Array<Named>;
 };
 
 /**

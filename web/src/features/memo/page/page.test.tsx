@@ -11,6 +11,7 @@ const memo: MemoView = {
   origin: 'NATIVE',
   followsUp: [],
   counts: { notes: 0, noteRounds: 0, attachments: 0, links: 0 },
+  progress: [],
   id: 'm1',
   reference: 'CR/2026/0142',
   subject: 'Working capital line for Karim Textiles',

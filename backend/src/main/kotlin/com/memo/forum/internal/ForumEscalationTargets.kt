@@ -18,5 +18,5 @@ class ForumEscalationTargets(
             .toSet()
 
     override fun list(): List<EscalationTarget> =
-        store.all().filter { it.status == ForumStatus.ACTIVE }.map { EscalationTarget(it.key, it.name, it.code) }
+        store.all().filter { it.status == ForumStatus.ACTIVE }.map { EscalationTarget(it.key, it.name, it.code, it.id) }
 }

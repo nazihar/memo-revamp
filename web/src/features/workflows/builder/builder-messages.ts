@@ -76,6 +76,13 @@ export const bm = defineMessages({
   removed: { id: 'builder.removed', defaultMessage: 'Removed' },
   changed: { id: 'builder.changed', defaultMessage: 'Changed' },
   viewChanges: { id: 'builder.view.changes', defaultMessage: 'Changes' },
+  // The builder's frame (redesign E07 T7).
+  simulate: { id: 'builder.simulate', defaultMessage: 'Simulate' },
+  closePanel: { id: 'builder.panel.close', defaultMessage: 'Close the panel' },
+  diagramPhone: {
+    id: 'builder.diagram.phone',
+    defaultMessage: 'The diagram needs a wider screen. The Steps view shows the same workflow as a list.',
+  },
 })
 
 export const bmv = defineMessages<{

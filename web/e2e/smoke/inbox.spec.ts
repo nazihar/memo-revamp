@@ -1,5 +1,6 @@
 import type { Browser, Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from '../auth'
+import { memoAction, memoStatus, routeTo, uploadDocument } from '../cycle'
 import { docx } from '../docx'
 import { expect, test } from '../fixtures'
 import { chooseOption } from '../choose'
@@ -578,5 +579,77 @@ test.describe('Unread markers', () => {
     await expect(read).toBeVisible()
     await expect(read).toHaveClass(/font-medium/)
     await expect(table.getByRole('link', { name: /^Unread: / })).toHaveCount(0)
+  })
+})
+
+/** A General memo with its document, routed to the head of credit alone and submitted, as [page] (Demo User). */
+async function sendToHeadOfCredit(page: Page, subject: string) {
+  await page.goto('/memos/new')
+  await chooseMemoType(page, 'General memo')
+  await page.getByLabel('Subject').fill(subject)
+  await page.getByRole('button', { name: 'Create draft' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
+  const memoUrl = page.url()
+  await uploadDocument(page, subject)
+  await routeTo(page, 'Head of Cr', /Demo Head of Credit/)
+  await memoAction(page, memoUrl, 'Submit')
+  await expect(memoStatus(page, 'In review')).toBeVisible()
+}
+
+test.describe('the reading pane', () => {
+  // T13 (design §7): only at 1400 px and wider.
+  test.use({ role: 'headCredit', viewport: { width: 1440, height: 900 } })
+
+  test('the switch, J and K, and a decision that opens the next task in the pane', async ({ app, page, browser }) => {
+    test.setTimeout(300_000)
+    const words = `E2E pane ${String(Date.now())}`
+    const sender = await pageAs(browser, 'user')
+    for (const n of [1, 2]) await sendToHeadOfCredit(sender, `${words} ${String(n)}`)
+    await sender.context().close()
+
+    await app.visit('/inbox')
+    await page.getByRole('switch', { name: 'Reading pane' }).click()
+    await page.getByRole('searchbox', { name: 'Filter tasks' }).fill(words)
+    const list = page.getByRole('list', { name: 'My tasks' })
+    await expect(list.getByRole('button')).toHaveCount(2)
+    // The first row is selected; the list's order is due first.
+    const selected = list.locator('[aria-current="true"]')
+    const first = ((await selected.textContent()) ?? '').includes(`${words} 1`) ? `${words} 1` : `${words} 2`
+    const second = first === `${words} 1` ? `${words} 2` : `${words} 1`
+
+    const pane = page.getByRole('region', { name: 'Selected memo' })
+    await expect(pane.getByRole('heading', { level: 1, name: first })).toBeVisible()
+    await expect(pane.getByText('1 of 2')).toBeVisible()
+    await expect(pane.getByRole('toolbar', { name: 'Your decision' })).toBeVisible()
+    await app.checkA11y()
+
+    // J and K move the selection (from the list, not the filter field); the address keeps the task, never the words.
+    await list.getByRole('button').first().focus()
+    await page.keyboard.press('j')
+    await expect(pane.getByRole('heading', { level: 1, name: second })).toBeVisible()
+    await expect(page).toHaveURL(/[?&]task=/)
+    expect(page.url().split('#')[0]).not.toContain('E2E')
+    await page.keyboard.press('k')
+    await expect(pane.getByRole('heading', { level: 1, name: first })).toBeVisible()
+
+    // Approve in the pane: no next-task box, and the next task opens there.
+    await pane.getByRole('button', { name: 'Approve', exact: true }).click()
+    const dialog = page.getByRole('dialog', { name: /^Approve / })
+    await expect(dialog.getByRole('checkbox', { name: 'Open my next task after this' })).toHaveCount(0)
+    await dialog.getByRole('button', { name: 'Approve', exact: true }).click()
+    await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), () =>
+      pane.getByRole('heading', { level: 1, name: second }).isVisible(),
+    )
+    await expect(pane.getByRole('heading', { level: 1, name: second })).toBeVisible()
+
+    // The last one: My tasks is clear.
+    await pane.getByRole('button', { name: 'Approve', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Approve', exact: true }).click()
+    await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), () =>
+      pane.getByText('My tasks is clear.').isVisible(),
+    )
+    await expect(pane.getByText('My tasks is clear.')).toBeVisible()
+    await expect(pane.getByText('Nothing is waiting for you.')).toBeVisible()
+    await app.checkA11y()
   })
 })

@@ -434,6 +434,7 @@ describe('the Matters arising item’s link to its report (Phase 4 E07 T11, flow
 const memo: MemoView = {
   origin: 'NATIVE',
   followsUp: [],
+  progress: [],
   id: 'm1',
   reference: null,
   subject: 'Revised liquidity contingency plan',

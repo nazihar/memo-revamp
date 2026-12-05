@@ -11,7 +11,7 @@ import { useToast } from '@/components/ui/toast-context'
 import { holds, PERMISSION, useMyAccess } from '@/features/access/access'
 import { FilePreviewDialog } from '../FilePreviewDialog'
 import { lm, lmv } from '../legacy-messages'
-import { MemoAccess } from '../MemoAccess'
+import { PeopleWithAccess } from '../aside/PeopleWithAccess'
 import { MemoDetails } from '../MemoDetails'
 import { MemoLinks } from '../MemoLinks'
 import { isolated } from '../memo-fields'
@@ -163,7 +163,7 @@ export function ImportedPage({
         <MemoAside>
           <LegacyApprovals legacy={legacy} />
           <LegacyRecord />
-          <MemoAccess memo={view} onProblem={api.onProblem} />
+          <PeopleWithAccess memo={view} me={api.me} onProblem={api.onProblem} />
         </MemoAside>
       </div>
       {previewing?.fileId && previewing.versionId ? (

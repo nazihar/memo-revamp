@@ -183,7 +183,9 @@ test.describe('decisions at the meeting', () => {
         timeout: 2_000,
       })
     }).toPass({ timeout: 60_000 })
-    expect(await numberOf(POLICY)).toBe((await numberOf(LIMIT)) + 1)
+    // Agenda order, not consecutive: the job numbers each decision in its own transaction (ADR-0065, E06 design
+    // §1.3), and other journeys number MCC resolutions meanwhile, so another meeting's number can fall between the two.
+    expect(await numberOf(POLICY)).toBeGreaterThan(await numberOf(LIMIT))
     await expect(agendaItem(page, RECOVERY)).toContainText('Noted')
   })
 })

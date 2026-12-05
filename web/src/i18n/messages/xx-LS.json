@@ -42337,141 +42337,6 @@
       "value": "Type a city, for example Dhaka or London.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.access.approvers": [
-    {
-      "type": 0,
-      "value": "ApproversSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.access.copies": [
-    {
-      "type": 0,
-      "value": "CopiesSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.access.copiesCount": [
-    {
-      "type": 6,
-      "value": "sent",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " person"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " people"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 2,
-      "value": "read",
-      "style": null
-    },
-    {
-      "type": 0,
-      "value": " readSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.access.copyNotice": [
-    {
-      "type": 0,
-      "value": "You received a copy of this memo for information. You cannot act on it.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.access.copyTo": [
-    {
-      "type": 0,
-      "value": "Copy to…SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.access.nobody": [
-    {
-      "type": 0,
-      "value": "NobodySSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.access.revoke": [
-    {
-      "type": 0,
-      "value": "RevokeSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.access.share": [
-    {
-      "type": 0,
-      "value": "ShareSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.access.shared": [
-    {
-      "type": 0,
-      "value": "Shared withSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.access.sharedBy": [
-    {
-      "type": 0,
-      "value": "by "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": ": “"
-    },
-    {
-      "type": 1,
-      "value": "reason"
-    },
-    {
-      "type": 0,
-      "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.access.sharedUntil": [
-    {
-      "type": 0,
-      "value": "until "
-    },
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.access.title": [
-    {
-      "type": 0,
-      "value": "People with accessSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.actingFor": [
     {
       "type": 0,
@@ -42792,56 +42657,6 @@
       "value": "CloseSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.coauthors": [
-    {
-      "type": 0,
-      "value": "Co-authorsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.coauthors.add": [
-    {
-      "type": 0,
-      "value": "Add a co-authorSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.coauthors.lead": [
-    {
-      "type": 0,
-      "value": "They edit the document and the attachments with you while it is a draft. Only you submit it.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.coauthors.leadOthers": [
-    {
-      "type": 0,
-      "value": "The initiator named them to help write the draft.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.coauthors.none": [
-    {
-      "type": 0,
-      "value": "Nobody yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.coauthors.remove": [
-    {
-      "type": 0,
-      "value": "Remove "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.coauthors.you": [
-    {
-      "type": 0,
-      "value": "You are a co-author: you can edit the document and the attachments.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.compare.changes": [
     {
       "type": 6,
@@ -42980,112 +42795,6 @@
     {
       "type": 0,
       "value": "Someone acted on this memo meanwhile. It was reloaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.copy.addList": [
-    {
-      "type": 0,
-      "value": "Add a distribution listSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.copy.addPerson": [
-    {
-      "type": 0,
-      "value": "Add a personSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.copy.addPosition": [
-    {
-      "type": 0,
-      "value": "Add a positionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.copy.afterApproval": [
-    {
-      "type": 0,
-      "value": "After approvalSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.copy.atSubmit": [
-    {
-      "type": 0,
-      "value": "At submitSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.copy.chooseList": [
-    {
-      "type": 0,
-      "value": "Choose a listSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.copy.kind.list": [
-    {
-      "type": 0,
-      "value": "listSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.copy.kind.position": [
-    {
-      "type": 0,
-      "value": "positionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.copy.lead": [
-    {
-      "type": 0,
-      "value": "Copies can read the memo and its notes. They cannot act on it.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.copy.noLists": [
-    {
-      "type": 0,
-      "value": "No lists found.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.copy.remove": [
-    {
-      "type": 0,
-      "value": "Remove "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.copy.save": [
-    {
-      "type": 0,
-      "value": "SaveSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.copy.searchLists": [
-    {
-      "type": 0,
-      "value": "Search listsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.copy.sendWhen": [
-    {
-      "type": 0,
-      "value": "When to send to "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.copy.title": [
-    {
-      "type": 0,
-      "value": "Copy toSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.create.details": [
@@ -45030,79 +44739,6 @@
       "value": "Previous pageSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.receipts.close": [
-    {
-      "type": 0,
-      "value": "CloseSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.receipts.outcome": [
-    {
-      "type": 5,
-      "value": "outcome",
-      "options": {
-        "NOT_CLEARED": {
-          "value": [
-            {
-              "type": 0,
-              "value": "Not sent: not cleared"
-            }
-          ]
-        },
-        "INACTIVE": {
-          "value": [
-            {
-              "type": 0,
-              "value": "Not sent: inactive"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 0,
-              "value": "Sent"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.receipts.readAt": [
-    {
-      "type": 1,
-      "value": "time"
-    },
-    {
-      "type": 0,
-      "value": " (v"
-    },
-    {
-      "type": 2,
-      "value": "version",
-      "style": null
-    },
-    {
-      "type": 0,
-      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.receipts.title": [
-    {
-      "type": 0,
-      "value": "Copies and receiptsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.receipts.unread": [
-    {
-      "type": 0,
-      "value": "Not opened yetSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.record.cancel": [
     {
       "type": 0,
@@ -46016,42 +45652,6 @@
       "value": "Send back toSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.share.cancel": [
-    {
-      "type": 0,
-      "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.share.hint": [
-    {
-      "type": 0,
-      "value": "Only people cleared for the memo’s classification can be chosen.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.share.person": [
-    {
-      "type": 0,
-      "value": "PersonSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.share.reason": [
-    {
-      "type": 0,
-      "value": "ReasonSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.share.title": [
-    {
-      "type": 0,
-      "value": "Share this memoSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.share.until": [
-    {
-      "type": 0,
-      "value": "Until (optional, at most a year)SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.shared": [
     {
       "type": 0,
@@ -46448,6 +46048,344 @@
       "value": "VoidSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.access.afterApproval": [
+    {
+      "type": 0,
+      "value": "After approvalSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.approversToo": [
+    {
+      "type": 0,
+      "value": "Approvers on the route can read it too.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.atSubmit": [
+    {
+      "type": 0,
+      "value": "At submitSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.authors": [
+    {
+      "type": 0,
+      "value": "AuthorsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.cancel": [
+    {
+      "type": 0,
+      "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.coauthor": [
+    {
+      "type": 0,
+      "value": "Co-authorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.copies": [
+    {
+      "type": 0,
+      "value": "CopiesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.copiesAgain": [
+    {
+      "type": 0,
+      "value": "Copies can be changed again if the memo comes back to you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.copyLine": [
+    {
+      "type": 1,
+      "value": "kind"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 6,
+      "value": "people",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.copyLineOne": [
+    {
+      "type": 1,
+      "value": "kind"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.copyNotice": [
+    {
+      "type": 0,
+      "value": "You received a copy of this memo for information. You cannot act on it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.copyTo": [
+    {
+      "type": 0,
+      "value": "Copy to…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.initiator": [
+    {
+      "type": 0,
+      "value": "InitiatorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.kind.list": [
+    {
+      "type": 0,
+      "value": "listSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.kind.person": [
+    {
+      "type": 0,
+      "value": "personSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.kind.position": [
+    {
+      "type": 0,
+      "value": "positionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.notSent": [
+    {
+      "type": 0,
+      "value": "Not sentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.notSentBecause": [
+    {
+      "type": 0,
+      "value": "Copies due after approval are not sent: it was "
+    },
+    {
+      "type": 5,
+      "value": "status",
+      "options": {
+        "REJECTED": {
+          "value": [
+            {
+              "type": 0,
+              "value": "rejected"
+            }
+          ]
+        },
+        "WITHDRAWN": {
+          "value": [
+            {
+              "type": 0,
+              "value": "withdrawn"
+            }
+          ]
+        },
+        "CANCELLED": {
+          "value": [
+            {
+              "type": 0,
+              "value": "cancelled"
+            }
+          ]
+        },
+        "DISCARDED": {
+          "value": [
+            {
+              "type": 0,
+              "value": "discarded"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "not approved"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.person": [
+    {
+      "type": 0,
+      "value": "PersonSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.reason": [
+    {
+      "type": 0,
+      "value": "ReasonSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.receipts": [
+    {
+      "type": 0,
+      "value": "Copies and receiptsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.remove": [
+    {
+      "type": 0,
+      "value": "Remove "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.revoke": [
+    {
+      "type": 0,
+      "value": "RevokeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.revokeName": [
+    {
+      "type": 0,
+      "value": "Revoke "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.sent": [
+    {
+      "type": 0,
+      "value": "SentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.share": [
+    {
+      "type": 0,
+      "value": "ShareSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.shared": [
+    {
+      "type": 0,
+      "value": "Shared withSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.sharedBy": [
+    {
+      "type": 0,
+      "value": "by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.sharedByUntil": [
+    {
+      "type": 0,
+      "value": "by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " · until "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.title": [
+    {
+      "type": 0,
+      "value": "People with accessSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.you": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " (you)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.aside": [
     {
       "type": 0,
@@ -46528,6 +46466,146 @@
     {
       "type": 0,
       "value": "Close memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.coauthors.add": [
+    {
+      "type": 0,
+      "value": "Add a co-authorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.coauthors.addLead": [
+    {
+      "type": 0,
+      "value": "They can edit the document and the attachments while it is a draft.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.coauthors.already": [
+    {
+      "type": 0,
+      "value": "Already a co-author.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.coauthors.initiator": [
+    {
+      "type": 0,
+      "value": "You are the memo’s author already.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.coauthors.lead": [
+    {
+      "type": 0,
+      "value": "They edit the document and the attachments with you while it is a draft. Only you submit it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.coauthors.leadOthers": [
+    {
+      "type": 0,
+      "value": "The initiator named them to help write the draft.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.coauthors.none": [
+    {
+      "type": 0,
+      "value": "Nobody yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.coauthors.submit": [
+    {
+      "type": 0,
+      "value": "AddSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.coauthors.title": [
+    {
+      "type": 0,
+      "value": "Co-authorsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.coauthors.you": [
+    {
+      "type": 0,
+      "value": "You are a co-author: you can edit the document and the attachments.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copy.addList": [
+    {
+      "type": 0,
+      "value": "Add a distribution listSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copy.addPerson": [
+    {
+      "type": 0,
+      "value": "Add a personSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copy.addPosition": [
+    {
+      "type": 0,
+      "value": "Add a positionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copy.addSomeone": [
+    {
+      "type": 0,
+      "value": "Add a person, a position or a list.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copy.chooseList": [
+    {
+      "type": 0,
+      "value": "Choose a listSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copy.lead": [
+    {
+      "type": 0,
+      "value": "Copies can read the memo and its notes. They cannot act on it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copy.noLists": [
+    {
+      "type": 0,
+      "value": "No lists found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copy.none": [
+    {
+      "type": 0,
+      "value": "No copies yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copy.save": [
+    {
+      "type": 0,
+      "value": "SaveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copy.searchLists": [
+    {
+      "type": 0,
+      "value": "Search listsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copy.sendWhen": [
+    {
+      "type": 0,
+      "value": "When to send to "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copy.title": [
+    {
+      "type": 0,
+      "value": "Copy toSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.create.classification.default": [
@@ -47059,6 +47137,30 @@
       "value": "Open note sheetSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.interests.declare": [
+    {
+      "type": 0,
+      "value": "Declare interestSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.interests.lead": [
+    {
+      "type": 0,
+      "value": "People with an interest in this memo cannot approve it. The reason stays with the memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.interests.none": [
+    {
+      "type": 0,
+      "value": "Nobody has declared an interest.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.interests.title": [
+    {
+      "type": 0,
+      "value": "Declared interestsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.moreOptions": [
     {
       "type": 0,
@@ -47235,6 +47337,139 @@
       "value": "More about this memoSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.receipts.approvers": [
+    {
+      "type": 0,
+      "value": "ApproversSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.receipts.caption": [
+    {
+      "type": 0,
+      "value": "CopiesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.receipts.close": [
+    {
+      "type": 0,
+      "value": "CloseSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.receipts.col.opened": [
+    {
+      "type": 0,
+      "value": "OpenedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.receipts.col.person": [
+    {
+      "type": 0,
+      "value": "PersonSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.receipts.col.sent": [
+    {
+      "type": 0,
+      "value": "SentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.receipts.col.via": [
+    {
+      "type": 0,
+      "value": "ViaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.receipts.failed": [
+    {
+      "type": 0,
+      "value": "The receipts could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.receipts.none": [
+    {
+      "type": 0,
+      "value": "Nobody yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.receipts.openedAt": [
+    {
+      "type": 0,
+      "value": "Opened "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": " (v"
+    },
+    {
+      "type": 2,
+      "value": "version",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.receipts.outcome": [
+    {
+      "type": 5,
+      "value": "outcome",
+      "options": {
+        "NOT_CLEARED": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Not sent: not cleared"
+            }
+          ]
+        },
+        "INACTIVE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Not sent: inactive"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Sent"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.receipts.sentAt": [
+    {
+      "type": 0,
+      "value": "Sent "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.receipts.unread": [
+    {
+      "type": 0,
+      "value": "Not opened yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.reclassify": [
     {
       "type": 0,
@@ -47265,6 +47500,24 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.share.hint": [
+    {
+      "type": 0,
+      "value": "Only people cleared for the memo’s classification can be chosen.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.share.title": [
+    {
+      "type": 0,
+      "value": "Share this memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.share.until": [
+    {
+      "type": 0,
+      "value": "Until (optional, at most a year)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.tab.attachments": [

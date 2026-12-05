@@ -13,7 +13,7 @@ You lose context between sessions. To keep work continuous:
 
 1. **Start of session:** read this file, then `docs/plan/STATUS.md`, then the current phase/epic folder (`docs/plan/phase-<N>-<slug>/`). Do not start new work until you know the current phase, epic, slice, open blockers and agreed next step.
 2. **During the session:** work on the slice named in `STATUS.md`. If you need to deviate, record why.
-3. **End of session (or before stopping for approval):** update `STATUS.md` — what was done, what is in progress (with branch/PR), what is next, blockers, decisions taken, and questions waiting for the human. Keep it short and current; move history into the phase folder's `log.md`.
+3. **End of session (or before stopping for approval):** update `STATUS.md` — what was done, what is in progress (with branch/PR), what is next, blockers, decisions taken, and questions waiting for the human. Keep it short and current; move history into the phase folder's `log.md`. From 2026-12-05, a task writes its log entry to a file of its own in the epic's `log/` folder (`log/TNN.md`, or `log/<short-name>.md` for an entry that is not a task) instead of appending to the shared `log.md`.
 4. Never assume something was done in a previous session — verify in the code, tests and `STATUS.md`.
 
 ---

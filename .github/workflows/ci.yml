@@ -21,34 +21,41 @@ env:
   GITLEAKS_IMAGE: zricethezav/gitleaks:v8.30.1
 
 jobs:
-  # Docs-only pull requests (every changed file under docs/ or a Markdown file) skip the build, test, image and IaC
-  # jobs; the docs job then runs the secret scan itself. Pushes to master always run everything (deploy-dev follows).
+  # What a pull request needs (ci/changes.sh): docs/ and Markdown only → the docs job alone, which then runs the secret
+  # scan itself; backend inputs only → no web job; web inputs only → no backend tests; anything shared → both. e2e,
+  # security, images and IaC run for every pull request with code. Pushes to master always run everything (deploy-dev
+  # follows). Branch protection requires the eight jobs by name: changes, backend, web, e2e, security, images, IaC and
+  # docs. A job skipped by its `if` satisfies its required check, so a job that needs another job's output must fail,
+  # not skip, when that job failed (the "needed jobs passed" steps below).
   changes:
     name: changes (docs only?)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       code: ${{ steps.diff.outputs.code }}
+      backend: ${{ steps.diff.outputs.backend }}
+      web: ${{ steps.diff.outputs.web }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
       - id: diff
+        shell: bash # -o pipefail: a failing ci/changes.sh fails the step
         env:
           EVENT: ${{ github.event_name }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
-          if [ "$EVENT" != pull_request ]; then echo code=true >> "$GITHUB_OUTPUT"; exit 0; fi
-          git fetch --no-tags --depth=1 origin "$BASE" "$HEAD"
-          others=$(git diff --name-only "$BASE" "$HEAD" | grep -vE '^docs/|.md$' || true)
-          if [ -n "$others" ]; then echo code=true >> "$GITHUB_OUTPUT"; else echo code=false >> "$GITHUB_OUTPUT"; fi
-          echo "Files outside docs and Markdown:"; echo "${others:-none}"
+          if [ "$EVENT" != pull_request ]; then printf 'code=true\nbackend=true\nweb=true\n' >> "$GITHUB_OUTPUT"; exit 0; fi
+          # The checkout is the pull request merged into master, and its first parent is master: what CI tests.
+          git diff --name-only --no-renames HEAD^1 HEAD | ci/changes.sh | tee -a "$GITHUB_OUTPUT"
 
-  backend:
-    name: backend (build · tests · RLS · lint · SpotBugs · drift)
+  # The backend without its tests: on backend changes compile, ktlint, detekt, SpotBugs/FindSecBugs, the shared module's
+  # tests, SBOM and boot jar; otherwise only the jar and SBOM that e2e, images and security use (mostly from the cache).
+  backend-build:
+    name: backend build (compile · lint · SpotBugs · SBOM · jar)
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
@@ -58,9 +65,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/master' }}
-      # build = compile + unit/property/module/architecture/persistence/RLS meta + cross-tenant + negative + API tests
-      # (Testcontainers), contract + jOOQ drift, ktlint, detekt. Then SpotBugs/FindSecBugs, SBOM, boot jar.
-      - run: ./gradlew build :backend:spotbugsMain cyclonedxBom :backend:bootJar --console=plain
+      - name: Build, lint, SpotBugs, SBOM and jar (the backend's tests run in backend-test)
+        if: needs.changes.outputs.backend == 'true'
+        run: ./gradlew build -x :backend:test :backend:spotbugsMain cyclonedxBom :backend:bootJar --console=plain
+      - name: Jar and SBOM only (no backend input changed)
+        if: needs.changes.outputs.backend != 'true'
+        run: ./gradlew cyclonedxBom :backend:bootJar --console=plain
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: backend-jar
@@ -74,24 +84,71 @@ jobs:
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: backend-reports
+          name: backend-build-reports
           path: |
             backend/build/reports/
             shared/build/reports/
+          retention-days: 7
+
+  # The backend's tests in four parallel shards, a module's test classes together (-Pmemo.test.shard, balanced by
+  # measured time in backend/build.gradle.kts): unit, property, module, architecture, persistence/RLS meta,
+  # cross-tenant, negative and API tests on Testcontainers, and the contract, jOOQ and module-metadata drift tests.
+  backend-test:
+    name: backend tests (${{ matrix.shard }}/4)
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/master' }}
+      - run: ./gradlew :backend:test -Pmemo.test.shard=${{ matrix.shard }}/4 --console=plain
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-reports-${{ matrix.shard }}
+          path: backend/build/reports/tests/
           retention-days: 7
       # Thread dumps from the stall watchdog (testsupport/StallWatchdog), also when the job reaches its time limit.
       - if: failure() || cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: backend-test-stalls
+          name: backend-test-stalls-${{ matrix.shard }}
           path: backend/build/test-stalls/
           if-no-files-found: ignore
           retention-days: 14
 
+  # The required backend check: passes only when the build and every test shard passed. Skipped (which satisfies the
+  # check) when a pull request changes no backend input; runs and fails if `changes` failed.
+  backend:
+    name: backend (build · tests · RLS · lint · SpotBugs · drift)
+    needs: [changes, backend-build, backend-test]
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.backend == 'true') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          CHANGES: ${{ needs.changes.result }}
+          BUILD: ${{ needs.backend-build.result }}
+          TESTS: ${{ needs.backend-test.result }}
+        run: |
+          echo "changes: $CHANGES, backend build: $BUILD, backend tests: $TESTS"
+          [ "$CHANGES" = success ] && [ "$BUILD" = success ] && [ "$TESTS" = success ]
+
   web:
     name: web (lint · typecheck · unit · i18n + client drift · build)
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -126,12 +183,49 @@ jobs:
           path: build/sbom/web.cdx.json
           retention-days: 14
 
+  # A pull request without web changes skips the web job; images and security still need web/dist and the web SBOM.
+  web-artifacts:
+    name: web artifacts (dist · SBOM, when the web job is skipped)
+    needs: changes
+    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.web != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter web build
+      - run: node ci/web-sbom.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-dist
+          path: web/dist/
+          retention-days: 3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-sbom
+          path: build/sbom/web.cdx.json
+          retention-days: 14
+
+  # Needs only the backend jar (Playwright builds and serves the SPA itself), so it starts as soon as the jar is built,
+  # alongside the web job and the backend's tests.
   e2e:
     name: e2e smoke (Playwright + axe on the real stack)
-    needs: [backend, web]
+    needs: [changes, backend-build]
+    if: ${{ !cancelled() && needs.changes.outputs.code == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
+      - name: Needed jobs passed
+        env:
+          BUILD: ${{ needs.backend-build.result }}
+        run: |
+          echo "backend build: $BUILD"
+          [ "$BUILD" = success ]
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
         with:
@@ -162,10 +256,19 @@ jobs:
 
   security:
     name: security (secrets · SAST · licences · vulnerabilities · IaC)
-    needs: [backend, web]
+    needs: [changes, backend-build, web, web-artifacts]
+    if: ${{ !cancelled() && needs.changes.outputs.code == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      - name: Needed jobs passed
+        env:
+          BUILD: ${{ needs.backend-build.result }}
+          WEB: ${{ needs.web.result }}
+          WEB_ARTIFACTS: ${{ needs.web-artifacts.result }}
+        run: |
+          echo "backend build: $BUILD, web: $WEB, web artifacts: $WEB_ARTIFACTS"
+          [ "$BUILD" = success ] && { [ "$WEB" = success ] || [ "$WEB_ARTIFACTS" = success ]; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: ${{ github.event_name == 'push' && 0 || 1 }}
@@ -205,10 +308,19 @@ jobs:
 
   images:
     name: images (build · hardened smoke · Trivy image)
-    needs: [backend, web]
+    needs: [changes, backend-build, web, web-artifacts]
+    if: ${{ !cancelled() && needs.changes.outputs.code == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      - name: Needed jobs passed
+        env:
+          BUILD: ${{ needs.backend-build.result }}
+          WEB: ${{ needs.web.result }}
+          WEB_ARTIFACTS: ${{ needs.web-artifacts.result }}
+        run: |
+          echo "backend build: $BUILD, web: $WEB, web artifacts: $WEB_ARTIFACTS"
+          [ "$BUILD" = success ] && { [ "$WEB" = success ] || [ "$WEB_ARTIFACTS" = success ]; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:

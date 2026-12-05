@@ -1,5 +1,7 @@
 # E05 Memo pages — log
 
+Entries from 2026-12-05 on are one file per task in `log/` (`log/TNN.md`, or `log/<short-name>.md` for an entry that is not a task).
+
 ## 2026-11-30 — Plan
 - **Where things stood.** E01–E03 were built. E03's close (T9) was running in another worktree and edits `docs/plan/STATUS.md`, so this plan leaves STATUS alone; T7, the first build PR, records it there. The gate is delegated (`../overview.md §11` Q2), so the plan goes straight to build. Per the owner's rule of 2026-11-29, the plan rides in the first build PR, nominally T7, and every E05 worktree branches from the plan commit.
 - **Read for the plan:**

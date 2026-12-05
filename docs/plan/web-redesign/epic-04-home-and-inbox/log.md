@@ -1,5 +1,7 @@
 # E04 Home and the Inbox — log
 
+Entries from 2026-12-05 on are one file per task in `log/` (`log/TNN.md`, or `log/<short-name>.md` for an entry that is not a task).
+
 ## 2026-11-30 — Plan
 
 - **State of the dependencies:**

@@ -60,7 +60,7 @@ const messages = defineMessages<{
   selectedOf: { id: 'listKit.selectedOf', defaultMessage: '{count, number} of {total, number} selected' },
 })
 
-export type { DataTableColumn, PhoneRole, RowState } from './data-table-features'
+export type { DataTableColumn, PhoneLine, PhoneRole, RowState } from './data-table-features'
 export type { ShowMoreState } from './use-show-more'
 
 export interface DataTableProps<T extends RowData> {
@@ -133,17 +133,25 @@ const SELECTED = 'data-[state=selected]:bg-hover/60'
 /** The backgrounds of `rowState`: selected as a checked row; muted is --muted at half, 4.9:1 under muted text. */
 const ROW_STATE: Record<RowState, string> = { selected: 'bg-hover/60', muted: 'bg-muted/50' }
 
+/** A card's meta line and numbered lines: small muted values joined by "·", empty values left out. */
+const JOINED =
+  "flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground [&>:not(:empty)~:not(:empty)]:before:me-1 [&>:not(:empty)~:not(:empty)]:before:content-['·']"
+
 /** Rows with something to open show the pointer. */
 const OPENS =
   'has-[[data-row-open]]:cursor-pointer has-[[data-row-title]_a[href]]:cursor-pointer has-[[data-row-title]_button]:cursor-pointer'
 
+/** A column's place in the phone card: its role, or the number of its line (`phone: { line: n }`). */
+type PhonePlace = PhoneRole | number
+
 function phoneRoles<T extends RowData>(columns: Column<DataTableFeatures, T>[]) {
-  const role = (c: Column<DataTableFeatures, T>): PhoneRole | undefined => (c.columnDef as DataTableColumn<T>).phone
-  const title =
-    columns.find((c) => role(c) === 'title') ??
-    columns.find((c) => !['badge', 'actions', 'hidden'].includes(role(c) ?? 'meta'))
-  return (c: Column<DataTableFeatures, T>): PhoneRole =>
-    c === title ? 'title' : (role(c) ?? 'meta') === 'title' ? 'meta' : (role(c) ?? 'meta')
+  const place = (c: Column<DataTableFeatures, T>): PhonePlace => {
+    const given = (c.columnDef as DataTableColumn<T>).phone
+    return typeof given === 'object' ? given.line : (given ?? 'meta')
+  }
+  const title = columns.find((c) => place(c) === 'title') ?? columns.find((c) => place(c) === 'meta')
+  return (c: Column<DataTableFeatures, T>): PhonePlace =>
+    c === title ? 'title' : place(c) === 'title' ? 'meta' : place(c)
 }
 
 /**
@@ -152,8 +160,8 @@ function phoneRoles<T extends RowData>(columns: Column<DataTableFeatures, T>[]) 
  * - Show more for cursor lists (`more`, from `useShowMore`): the next batch is appended, focus moves to its first row
  *   and screen readers hear "N more shown"; the footer has the count or a note on the left (Rules §9), or "{n} of
  *   {total} selected" (`footer`) while rows are selected;
- * - below 640 px a list of cards, not a table (Rules §6): each column's `phone` role places it; `selectMode` puts the
- *   checkboxes behind a Select / Done button there (redesign E04 T4);
+ * - below 640 px a list of cards, not a table (Rules §6): each column's `phone` role places it, `{ line: n }` on a line
+ *   of its own (redesign E09 T1); `selectMode` puts the checkboxes behind a Select / Done button there (redesign E04 T4);
  * - the whole row opens the item; checkboxes, buttons, links and ⋯ menus keep their own clicks;
  * - skeleton rows at the real height while loading, then the empty or error state.
  * Wide tables scroll inside their own box so the page never scrolls sideways.
@@ -256,6 +264,12 @@ export function DataTable<T extends RowData>({
         }}
       />
     ) : null
+  // The meta line and each numbered line: the values joined by "·", an empty one left out.
+  const joined = (cell: Cell<DataTableFeatures, T>) => (
+    <span key={cell.id} className="empty:hidden">
+      {render(cell)}
+    </span>
+  )
   const rowClass = (row: T) => {
     const look = rowState?.(row)
     return look ? ROW_STATE[look] : undefined
@@ -310,7 +324,10 @@ export function DataTable<T extends RowData>({
         <ul aria-label={caption}>
           {table.getRowModel().rows.map((row) => {
             const cells = row.getAllCells()
-            const of = (role: PhoneRole) => cells.filter((c) => roleOf(c.column) === role)
+            const of = (place: PhonePlace) => cells.filter((c) => roleOf(c.column) === place)
+            const lines = [
+              ...new Set(cells.map((c) => roleOf(c.column)).filter((p): p is number => typeof p === 'number')),
+            ].sort((a, b) => a - b)
             return (
               // A mouse shortcut to the row's own link (see openRow); keyboard users use that link.
               <li
@@ -333,15 +350,12 @@ export function DataTable<T extends RowData>({
                       {render(cell)}
                     </div>
                   ))}
-                  {of('meta').length > 0 ? (
-                    <div className="flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground [&>:not(:empty)~:not(:empty)]:before:me-1 [&>:not(:empty)~:not(:empty)]:before:content-['·']">
-                      {of('meta').map((cell) => (
-                        <span key={cell.id} className="empty:hidden">
-                          {render(cell)}
-                        </span>
-                      ))}
+                  {of('meta').length > 0 ? <div className={JOINED}>{of('meta').map(joined)}</div> : null}
+                  {lines.map((n) => (
+                    <div key={n} data-phone-line={n} className={JOINED}>
+                      {of(n).map(joined)}
                     </div>
-                  ) : null}
+                  ))}
                 </div>
                 {[...of('badge'), ...of('actions')].map((cell) => (
                   <div key={cell.id} className="shrink-0">

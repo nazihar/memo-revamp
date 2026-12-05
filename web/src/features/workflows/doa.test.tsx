@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
@@ -7,12 +7,12 @@ import type {
   DoaVersionResponse,
   MemoTypeOption,
   OrgUnit,
-  QueueResponse,
   Role,
   SubstitutionResponse,
 } from '@/api/generated/types.gen'
 import { partForPath } from '@/i18n/catalogue-parts'
 import { accessHandler, API_ORIGIN, csrfHandler, server, sessionHandler, signedInSession } from '@/test/msw'
+import { typeInPicker } from '@/test/picker'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
 
 const published: DoaVersionResponse = {
@@ -22,8 +22,10 @@ const published: DoaVersionResponse = {
   revision: 4,
   submittedBy: { id: 'u2', name: 'Maker Mo' },
   reviewedBy: { id: 'u3', name: 'Checker Cy' },
+  publishedAt: '2026-10-30T09:00:00Z',
   positions: { p1: 'DMD', p2: 'AMD' },
-  holders: {},
+  // E07-b: who holds each position today; AMD is vacant.
+  holders: { p1: { id: 'u6', name: 'Dina Director' } },
   rules: [
     {
       name: 'Credit',
@@ -44,6 +46,15 @@ const published: DoaVersionResponse = {
 }
 
 const draft: DoaVersionResponse = { ...published, number: 2, state: 'DRAFT', revision: 0, reviewedBy: null }
+const inReview: DoaVersionResponse = {
+  ...published,
+  number: 2,
+  state: 'IN_REVIEW',
+  effectiveFrom: '2026-12-01',
+  revision: 1,
+  reviewedBy: null,
+  submittedAt: '2026-11-16T09:00:00Z',
+}
 
 function handlers(shown: DoaVersionResponse[]) {
   return [
@@ -51,7 +62,7 @@ function handlers(shown: DoaVersionResponse[]) {
     accessHandler(['workflow.doa.manage', 'workflow.doa.approve']),
     csrfHandler(),
     http.get(`${API_ORIGIN}/api/v1/admin/workflow/doa`, () =>
-      HttpResponse.json<DoaVersionResponse[]>(shown.map((v) => ({ ...v, rules: null }))),
+      HttpResponse.json<DoaVersionResponse[]>(shown.map((v) => ({ ...v, rules: null, holders: {} }))),
     ),
     http.get(`${API_ORIGIN}/api/v1/admin/workflow/doa/versions/:number`, ({ params }) =>
       HttpResponse.json<DoaVersionResponse>(shown.find((v) => String(v.number) === params.number) ?? published),
@@ -74,14 +85,23 @@ function handlers(shown: DoaVersionResponse[]) {
 }
 
 describe('delegation of authority', () => {
-  it('lists versions and shows the rules of the newest, read-only once published', async () => {
+  it('lists the versions and shows the one in force read-only, its groups with who holds each position', async () => {
     server.use(...handlers([published]))
     const { container } = renderRoute('/admin/workflow/doa')
 
     expect(await screen.findByRole('heading', { name: 'Version 1' }, { timeout: 5000 })).toBeInTheDocument()
+    const table = screen.getByRole('table', { name: 'Versions, newest first' })
+    expect(within(table).getByRole('button', { name: 'Showing version 1' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getAllByText('Published · in force').length).toBeGreaterThan(0)
+    expect(screen.getByText('In force since 1 Nov 2026.')).toBeInTheDocument()
     expect(screen.getByText('Rule 1 · Credit')).toBeInTheDocument()
-    expect(screen.getByText('2 approvals from: DMD, AMD')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Save draft' })).not.toBeInTheDocument()
+    expect(screen.getByText('2 approvals')).toBeInTheDocument()
+    expect(screen.getByText('Dina Director')).toBeInTheDocument()
+    expect(screen.getByText('Vacant')).toBeInTheDocument()
+    // Read-only: no Change, no Save; the shell offers a new draft.
+    expect(screen.queryByRole('button', { name: /^Change/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'New draft' })).toBeInTheDocument()
     expect(partForPath('/admin/workflow/doa')).toBe('admin')
     await expectNoA11yViolations(container)
   }, 20_000)
@@ -100,16 +120,23 @@ describe('delegation of authority', () => {
     )
     const { container } = renderRoute('/admin/workflow/doa')
 
+    // The draft opens with its first rule open for change.
     const name = await screen.findByRole('textbox', { name: /Name/ }, { timeout: 5000 })
     await user.clear(name)
     await user.type(name, 'Large credit')
-    await user.click(screen.getByRole('button', { name: 'Save draft' }))
-    await screen.findByText('Done.')
+    expect(screen.getByText('Unsaved changes. Save before submitting.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await screen.findByText('Saved.')
     expect(matches).toEqual(['"0"'])
     expect(bodies).toHaveLength(1)
     expect((bodies[0] as { rules: { name: string }[] }).rules[0]?.name).toBe('Large credit')
     await expectNoA11yViolations(container)
-  })
+
+    // Done closes the rule to its summary.
+    await user.click(screen.getByRole('button', { name: 'Done with Rule 1' }))
+    expect(screen.queryByRole('textbox', { name: /Name/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Change Rule 1' })).toHaveAttribute('aria-expanded', 'false')
+  }, 20_000)
 
   it('scopes a draft rule through its pickers and adds a role to a group', async () => {
     const user = userEvent.setup()
@@ -155,8 +182,8 @@ describe('delegation of authority', () => {
     await user.click(await screen.findByRole('option', { name: 'Credit officer' }))
     await user.click(screen.getByRole('button', { name: 'Add member' }))
     await expectNoA11yViolations(container)
-    await user.click(screen.getByRole('button', { name: 'Save draft' }))
-    await screen.findByText('Done.')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await screen.findByText('Saved.')
     const saved = bodies[0] as { effectiveFrom: string; rules: Record<string, unknown>[] }
     expect(saved.effectiveFrom).toBe('2026-12-01')
     expect(saved.rules[0]).toMatchObject({ memoTypeId: 't1', unitId: 'u1', includeSubtree: false })
@@ -167,102 +194,113 @@ describe('delegation of authority', () => {
     })
   }, 20_000)
 
-  it('simulates who would approve a memo', async () => {
+  it('names the rule and the group of a problem the server finds on submit', async () => {
+    const user = userEvent.setup()
+    server.use(
+      ...handlers([draft, published]),
+      http.post(`${API_ORIGIN}/api/v1/admin/workflow/doa/versions/2/submit`, () =>
+        HttpResponse.json(
+          {
+            type: 'about:blank',
+            title: 'Invalid',
+            status: 400,
+            errors: [{ field: 'rules/0/groups/0/of', code: 'REQUIRED', message: 'At least one member.' }],
+          },
+          { status: 400 },
+        ),
+      ),
+    )
+    renderRoute('/admin/workflow/doa')
+
+    await user.click(await screen.findByRole('button', { name: 'Submit for review' }, { timeout: 5000 }))
+    expect(await screen.findByText('Rule 1, group 1: At least one member.')).toBeInTheDocument()
+  }, 20_000)
+
+  it('a version in review: approving on a date another version has is refused in the dialog', async () => {
+    const user = userEvent.setup()
+    server.use(
+      ...handlers([inReview, published]),
+      http.post(`${API_ORIGIN}/api/v1/admin/workflow/doa/versions/2/approve`, () =>
+        HttpResponse.json(
+          { type: 'urn:memo:problem:conflict', title: 'Refused', status: 409, reason: 'EFFECTIVE_DATE_TAKEN' },
+          { status: 409 },
+        ),
+      ),
+    )
+    renderRoute('/admin/workflow/doa?version=2')
+
+    await user.click(await screen.findByRole('button', { name: 'Approve and publish' }, { timeout: 5000 }))
+    const dialog = await screen.findByRole('dialog', { name: 'Publish version 2?' })
+    expect(
+      within(dialog).getByText(
+        'It takes effect on 1 Dec 2026. Memos started before then keep version 1. You may be asked to confirm it is you.',
+      ),
+    ).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Approve and publish' }))
+    expect(await within(dialog).findByText('Another version takes effect on that date.')).toBeInTheDocument()
+  }, 20_000)
+
+  it('simulates who would approve a memo, with who acts for a holder who is away (X6)', async () => {
+    const asked: unknown[] = []
     server.use(
       ...handlers([published]),
-      http.post(`${API_ORIGIN}/api/v1/admin/workflow/doa/simulate`, () =>
-        HttpResponse.json<DoaSimulationResponse>({
+      http.get(`${API_ORIGIN}/api/v1/directory/search`, () =>
+        HttpResponse.json({
+          users: [{ person: { id: 'u9', displayName: 'Ina Initiator', email: 'ina@bank.example' } }],
+          positions: [],
+          units: [],
+        }),
+      ),
+      http.post(`${API_ORIGIN}/api/v1/admin/workflow/doa/simulate`, async ({ request }) => {
+        asked.push(await request.json())
+        return HttpResponse.json<DoaSimulationResponse>({
           version: 1,
           rule: 0,
           ruleName: 'Credit',
-          groups: [{ needed: 2, people: [{ id: 'u6', name: 'Dave DMD' }], members: [] }],
-        }),
-      ),
+          groups: [
+            {
+              needed: 1,
+              people: [{ id: 'u7', name: 'Nusrat Jahan' }],
+              members: [
+                {
+                  kind: 'POSITION',
+                  id: 'p1',
+                  title: 'Head of Credit',
+                  holder: { id: 'u6', name: 'Arif Rahman' },
+                  onRoute: false,
+                  substitute: { person: { id: 'u7', name: 'Nusrat Jahan' }, until: '2026-11-25' },
+                },
+                { kind: 'POSITION', id: 'p2', title: 'AMD', holder: null, onRoute: false },
+              ],
+            },
+          ],
+        })
+      }),
     )
     const user = userEvent.setup()
     renderRoute('/admin/workflow/doa')
 
-    await user.click(await screen.findByRole('button', { name: 'Simulate' }, { timeout: 5000 }))
-    expect(screen.getByText('Choose the initiator.')).toBeInTheDocument()
-  })
+    const simulator = await screen.findByRole('region', { name: 'Who approves this?' }, { timeout: 5000 })
+    await user.click(within(simulator).getByRole('button', { name: 'Simulate' }))
+    expect(within(simulator).getByText('Choose the initiator.')).toBeInTheDocument()
+
+    await typeInPicker(user, within(simulator).getByRole('combobox', { name: /^Initiator/ }), 'Ina')
+    await user.click(await screen.findByRole('option', { name: /Ina Initiator/ }))
+    await user.click(within(simulator).getByRole('button', { name: 'Simulate' }))
+    expect(
+      await within(simulator).findByText('Nusrat Jahan, acting for Arif Rahman until 25 Nov 2026'),
+    ).toBeInTheDocument()
+    expect(within(simulator).getByText('Group 1 · 1 approval from: Head of Credit, AMD')).toBeInTheDocument()
+    expect(within(simulator).getByText('Vacant')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(asked).toHaveLength(1)
+    })
+    expect(asked[0]).toMatchObject({ subjectType: 'memo', initiatorId: 'u9' })
+  }, 20_000)
 })
 
-describe('queues and substitutions', () => {
-  it('lists queues with their members', async () => {
-    server.use(
-      sessionHandler(signedInSession(true)),
-      accessHandler(['workflow.queues.manage']),
-      http.get(`${API_ORIGIN}/api/v1/admin/workflow/queues`, () =>
-        HttpResponse.json<QueueResponse[]>([
-          {
-            key: 'credit-desk',
-            name: 'Credit desk',
-            version: 0,
-            members: [{ user: { id: 'u2', name: 'Bob' } }, { positionId: 'p1', positionTitle: 'DMD' }],
-          },
-        ]),
-      ),
-    )
-    const { container } = renderRoute('/admin/workflow/queues')
-
-    expect(await screen.findByText('Credit desk', {}, { timeout: 5000 })).toBeInTheDocument()
-    expect(screen.getByText('Bob, DMD')).toBeInTheDocument()
-    await expectNoA11yViolations(container)
-
-    // The member kind is a radio group (redesign E02 T6b); switching it starts the member picker again.
-    const user = userEvent.setup()
-    await user.click(screen.getByRole('button', { name: 'Add queue' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Add queue' })
-    const kind = within(dialog).getByRole('radiogroup', { name: 'Add a' })
-    expect(within(kind).getByRole('radio', { name: 'Person' })).toBeChecked()
-    await user.click(within(kind).getByRole('radio', { name: 'Position' }))
-    expect(within(kind).getByRole('radio', { name: 'Position' })).toBeChecked()
-    expect(within(dialog).getByRole('combobox', { name: 'Member' })).toBeInTheDocument()
-    await expectNoA11yViolations(dialog)
-  })
-
-  it('checks a new queue on the form and shows a taken key under its field (redesign E02 T6b)', async () => {
-    const user = userEvent.setup()
-    const sent: unknown[] = []
-    server.use(
-      sessionHandler(signedInSession(true)),
-      accessHandler(['workflow.queues.manage']),
-      csrfHandler(),
-      http.get(`${API_ORIGIN}/api/v1/admin/workflow/queues`, () => HttpResponse.json<QueueResponse[]>([])),
-      http.post(`${API_ORIGIN}/api/v1/admin/workflow/queues`, async ({ request }) => {
-        sent.push(await request.json())
-        return HttpResponse.json(
-          { type: 'urn:memo:problem:conflict', status: 409, reason: 'KEY_TAKEN' },
-          { status: 409 },
-        )
-      }),
-    )
-    renderRoute('/admin/workflow/queues')
-
-    await user.click(await screen.findByRole('button', { name: 'Add queue' }, { timeout: 5000 }))
-    const dialog = await screen.findByRole('dialog', { name: 'Add queue' })
-    await user.click(within(dialog).getByRole('button', { name: 'Save' }))
-    // Both fields say so, focus is on the first, the button stays enabled and nothing was sent.
-    expect(within(dialog).getAllByText('Required.')).toHaveLength(2)
-    expect(within(dialog).getByRole('textbox', { name: /^Key/ })).toHaveFocus()
-    expect(within(dialog).getByRole('button', { name: 'Save' })).toBeEnabled()
-    expect(sent).toHaveLength(0)
-
-    await user.type(within(dialog).getByRole('textbox', { name: /^Key/ }), 'Credit Desk')
-    expect(
-      await within(dialog).findByText('Lower case letters, digits and dashes, starting with a letter.'),
-    ).toBeInTheDocument()
-    await user.clear(within(dialog).getByRole('textbox', { name: /^Key/ }))
-    await user.type(within(dialog).getByRole('textbox', { name: /^Key/ }), 'credit-desk')
-    await user.type(within(dialog).getByRole('textbox', { name: /^Name/ }), 'Credit desk')
-    await user.click(within(dialog).getByRole('button', { name: 'Save' }))
-
-    expect(await within(dialog).findByText('A queue with this key exists.')).toBeInTheDocument()
-    expect(sent).toEqual([{ key: 'credit-desk', name: 'Credit desk', members: [] }])
-    expect(within(dialog).getByRole('textbox', { name: /^Key/ })).toHaveValue('credit-desk')
-    await expectNoA11yViolations(dialog)
-  })
-
+// Queues have their own tests in queues.test.tsx (redesign E07 T9).
+describe('substitutions', () => {
   it('asks for both people before adding a substitution (redesign E02 T6b)', async () => {
     const user = userEvent.setup()
     server.use(
@@ -307,11 +345,20 @@ describe('queues and substitutions', () => {
     )
     const { container } = renderRoute('/admin/workflow/substitutions')
 
-    const cell = await screen.findByText('Carol Cover', {}, { timeout: 5000 })
-    const table = cell.closest('table') as HTMLElement
-    expect(within(table).getByText('In force')).toBeInTheDocument()
+    const cell = await screen.findByRole(
+      'rowheader',
+      { name: 'Bob Away substituted by Carol Cover' },
+      { timeout: 5000 },
+    )
+    const tr = cell.closest('tr') as HTMLElement
+    expect(within(tr).getByText('In force')).toBeInTheDocument()
     await expectNoA11yViolations(container)
-    await user.click(within(table).getByRole('button', { name: 'End today' }))
+    // Ending is in the row's menu and asks first (redesign E07 T9).
+    await user.click(within(tr).getByRole('button', { name: 'Actions for Bob Away and Carol Cover' }))
+    await user.click(await screen.findByRole('menuitem', { name: /End today/ }))
+    const dialog = await screen.findByRole('dialog', { name: 'End Carol Cover substituting for Bob Away today?' })
+    expect(ended).toEqual([])
+    await user.click(within(dialog).getByRole('button', { name: 'End today' }))
     await screen.findByText('Done.')
     expect(ended).toEqual(['s1'])
   })

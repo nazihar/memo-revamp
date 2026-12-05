@@ -16,13 +16,21 @@ export type DataTableFeatures = typeof dataTableFeatures
  * - `meta`: the second line, the values joined by "·" (a column with no role is meta too);
  * - `badge`: at the end of the card, beside the title;
  * - `actions`: the row's ⋯ menu or buttons, last;
- * - `hidden`: not on phones.
- * With no `title` column, the first column that is not a badge, actions or hidden is the title.
+ * - `hidden`: not on phones;
+ * - `{ line: n }` (redesign E09 T1): a line of its own under the meta line, joined by "·" with the other columns of
+ *   line n, lines in the order of n ("ALCO · Management committee", then "Chair: Amina Rahman · 9 members"), so a card
+ *   reads as lines without new desktop columns.
+ * With no `title` column, the first column with no role (or `meta`) is the title.
  */
 export type PhoneRole = 'title' | 'meta' | 'badge' | 'actions' | 'hidden'
 
+/** A phone line's number, for `DataTableColumn.phone`. */
+export interface PhoneLine {
+  line: number
+}
+
 export type DataTableColumn<T extends RowData> = ColumnDef<DataTableFeatures, T> & {
-  phone?: PhoneRole
+  phone?: PhoneRole | PhoneLine
   /**
    * The column that names each row (a person in an attendance list): its cells are row headers (`<th scope="row">`),
    * so a screen reader says the row's name with each of its cells, and tests find the row by it (`rowheader`).

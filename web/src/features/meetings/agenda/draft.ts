@@ -156,6 +156,19 @@ export function localTime(locale: string, local: string): string {
   )
 }
 
+/**
+ * A row's or a section's "09:25 · 30 min" (redesign E09 T8, the Agenda board): the start and the length joined, either
+ * left out when not known; empty when neither is.
+ */
+export function startAndLength(
+  locale: string,
+  localStartsAt: string | null | undefined,
+  minutes: number | null | undefined,
+): string {
+  const parts = [localStartsAt ? localTime(locale, localStartsAt) : '', minutes ? duration(locale, minutes) : '']
+  return parts.filter(Boolean).join(' · ')
+}
+
 /** The time of day of [instant] on the meeting's clock. */
 export function timeIn(locale: string, instant: string, zone: string): string {
   return new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone: zone }).format(

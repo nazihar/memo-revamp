@@ -224,7 +224,25 @@ describe('the action taken report (Phase 4 E07 T11, flow AO)', () => {
     const print = screen.getByRole('link', { name: 'Print' })
     expect(print).toHaveAttribute('href', '/api/v1/meetings/m4/action-report/pdf')
     expect(print).toHaveAccessibleDescription('Opens your rows as a PDF, to print or keep.')
-    expect(screen.getByRole('link', { name: 'Back to the meeting' })).toHaveAttribute('href', '/meetings/m4')
+    // The way back is above the title, in the frame's place (E09 T10); one per page.
+    const back = screen.getByRole('link', { name: 'Back to the meeting' })
+    expect(back).toHaveAttribute('href', '/meetings/m4')
+    expect(screen.getAllByRole('link', { name: 'Back to the meeting' })).toHaveLength(1)
+    expect(
+      back.compareDocumentPosition(screen.getByRole('heading', { level: 1 })) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    // The key in the report's look: each colour's icon in its pill, said in words.
+    const key = screen.getByRole('heading', { level: 2, name: 'Key' }).closest('section')!
+    expect(
+      within(key)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual([
+      'Overdue or off track',
+      expect.stringMatching(/^Due within \d+ working days?, at risk, or no recent update$/),
+      'On track',
+      'Done, to be verified',
+    ])
     await expectNoA11yViolations(container)
   })
 
@@ -262,14 +280,18 @@ describe('the action taken report (Phase 4 E07 T11, flow AO)', () => {
       sessionHandler(signedInSession()),
       http.get(`${API}/meetings/m4/action-report`, () => HttpResponse.json({ status: 404 }, { status: 404 })),
     )
-    renderRoute('/meetings/m4/action-report')
+    const { container } = renderRoute('/meetings/m4/action-report')
     expect(
-      await screen.findByText(
-        'There is no action taken report for this meeting, or it is not for you.',
-        {},
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: 'There is no action taken report for this meeting, or it is not for you.' },
         { timeout: 5000 },
       ),
     ).toBeInTheDocument()
+    expect(screen.getByText('A meeting’s report is made when its agenda is published.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to the meeting' })).toHaveAttribute('href', '/meetings/m4')
+    expect(screen.queryByRole('link', { name: 'Search memos' })).toBeNull()
+    await expectNoA11yViolations(container)
   })
 
   it('reads the report right to left in Arabic', async () => {

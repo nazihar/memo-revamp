@@ -10,6 +10,7 @@ import { ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useTerms } from '@/features/terms/terms'
+import { ROOM_HEADING } from '@/features/meetings/page/room'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { RagBadge } from '../RagBadge'
 import { day, ownerWords, referenceWords } from '../words'
@@ -290,7 +291,7 @@ export function MeetingActions({ meeting: m }: { meeting: MeetingResponse }) {
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-3 print:hidden">
-      <h2 id={headingId} className="text-lg font-semibold">
+      <h2 id={headingId} className={ROOM_HEADING}>
         {intl.formatMessage(ao.meetingActions)}
       </h2>
       <p className="text-sm text-muted-foreground">{intl.formatMessage(ao.meetingActionsHint)}</p>
@@ -305,7 +306,7 @@ export function MeetingActions({ meeting: m }: { meeting: MeetingResponse }) {
       ) : null}
       {region}
       {actions.length ? (
-        <ul className="flex flex-col divide-y rounded-lg border bg-card text-card-foreground">
+        <ul className="flex flex-col divide-y rounded-[10px] border bg-card text-card-foreground">
           {actions.map((a) => (
             <ActionRow key={a.id} action={a} withSource {...(raising ? { onEdit: (x) => void form.edit(x) } : {})} />
           ))}

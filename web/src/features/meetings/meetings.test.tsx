@@ -384,6 +384,58 @@ describe('scheduling a meeting (flow N2)', () => {
     expect(schedules).toBe(0)
   }, 20_000)
 
+  it('opens the saved draft’s page with the refusal there when scheduling fails afterwards (E09 decision 8)', async () => {
+    const user = userEvent.setup()
+    const saved: MeetingResponse = { ...draft, id: 'm9', relation: 'OFFICER', canManage: true }
+    server.use(
+      // Before the shared handlers, whose `/meetings/:id` would answer first.
+      http.get(`${API}/meetings/m9`, () => HttpResponse.json<MeetingResponse>(saved)),
+      ...handlers(),
+      http.get(`${API}/directory/search`, () =>
+        HttpResponse.json({
+          users: [{ person: { id: 'u7', displayName: 'Farah Begum', email: 'farah@bank.example' } }],
+          positions: [],
+          units: [],
+        }),
+      ),
+      http.post(`${API}/forums/f1/meetings`, () => HttpResponse.json<MeetingResponse>(saved, { status: 201 })),
+      http.post(`${API}/meetings/m9/guests`, () =>
+        HttpResponse.json({ status: 422, title: 'Not cleared', reason: 'GUEST_NOT_CLEARED' }, { status: 422 }),
+      ),
+      http.post(`${API}/meetings/m9/schedule`, () =>
+        HttpResponse.json({ status: 409, title: 'Conflict', reason: 'WRONG_STATE' }, { status: 409 }),
+      ),
+    )
+    const { router } = renderRoute('/committees/f1?tab=meetings')
+
+    await user.click(await screen.findByRole('button', { name: 'Schedule a meeting' }, { timeout: 5000 }))
+    const sheet = await screen.findByRole('dialog', { name: 'New meeting of Board Risk Committee' })
+    await user.type(within(sheet).getByLabelText(/^Date/), '2027-01-14')
+    await user.type(within(sheet).getByLabelText(/^From/), '10:00')
+    await user.type(within(sheet).getByLabelText(/^To/), '12:00')
+    await user.type(within(sheet).getByRole('textbox', { name: /^Where/ }), 'Head Office')
+    await typeInPicker(user, within(sheet).getByRole('combobox', { name: /^Guests/ }), 'Fa')
+    await user.click(await screen.findByRole('option', { name: /Farah Begum/ }))
+    await user.click(within(sheet).getByRole('button', { name: 'Schedule' }))
+
+    // The draft's page, with what went wrong at its top; nothing in a toast, nothing in the address.
+    await screen.findByText('Not every guest was added', undefined, { timeout: 5000 })
+    const alerts = screen.getAllByRole('alert')
+    expect(router.state.location.pathname).toBe('/meetings/m9')
+    expect(router.state.location.searchStr).toBe('')
+    expect(alerts).toHaveLength(2)
+    const [notScheduled, guests] = alerts as [HTMLElement, HTMLElement]
+    expect(within(notScheduled).getByText('Saved as a draft, not scheduled')).toBeInTheDocument()
+    expect(notScheduled).toHaveTextContent(
+      'This cannot be done now: the meeting has moved on. The page shows its latest state.',
+    )
+    expect(within(guests).getByText('Not every guest was added')).toBeInTheDocument()
+    expect(guests).toHaveTextContent('1 guest could not be added. Add them under Guests below.')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Board Risk Committee')
+    expect(screen.queryByText('Meeting scheduled. The members can see it now.')).toBeNull()
+    expect(screen.getByRole('button', { name: /^Actions for / })).toBeInTheDocument()
+  }, 20_000)
+
   it('says in words at the time that a time in a clock change does not exist', async () => {
     const user = userEvent.setup()
     server.use(

@@ -59,8 +59,8 @@ export function CardReply({ meeting: m, titleId }: { meeting: MeetingSummaryResp
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <p className={asking ? 'font-medium' : undefined}>{line}</p>
+    <div className="flex flex-col gap-1.5">
+      <p className={asking ? 'text-sm font-semibold' : 'text-sm'}>{line}</p>
       {asking ? (
         <>
           <span id={questionId} className="sr-only">

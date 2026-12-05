@@ -74250,6 +74250,20 @@
       "value": "‬"
     }
   ],
+  "meetingPage.about": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀qonʇ ʇɥıs ɯǝǝʇıuƃ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "meetingPage.agenda": [
     {
       "type": 0,
@@ -74382,6 +74396,20 @@
     {
       "type": 0,
       "value": "Ԑɹǝɐʞ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.builder": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ƃǝupɐ qnıʅpǝɹ"
     },
     {
       "type": 0,
@@ -74820,6 +74848,78 @@
     {
       "type": 0,
       "value": "No ıʇǝɯ oɟ ʇɥıs ɐƃǝupɐ ıs sɥoʍu ʇo ʎon."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.notice.guestsFailed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƃnǝsʇ ɔonʅp uoʇ qǝ ɐppǝp"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƃnǝsʇs ɔonʅp uoʇ qǝ ɐppǝp"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ". ∀pp ʇɥǝɯ nupǝɹ ⅁nǝsʇs qǝʅoʍ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.notice.guestsFailedTitle": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʇ ǝʌǝɹʎ ƃnǝsʇ ʍɐs ɐppǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.notice.notScheduledTitle": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sɐʌǝp ɐs ɐ pɹɐɟʇ, uoʇ sɔɥǝpnʅǝp"
     },
     {
       "type": 0,
@@ -78544,68 +78644,6 @@
     {
       "type": 0,
       "value": "⅁nǝsʇ ɹǝɯoʌǝp."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "meetings.done.guestsFailed": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " ƃnǝsʇ ɔonʅp uoʇ qǝ ɐppǝp"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " ƃnǝsʇs ɔonʅp uoʇ qǝ ɐppǝp"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": ". ∀pp ʇɥǝɯ ou ʇɥǝ ɯǝǝʇıuƃ dɐƃǝ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "meetings.done.notScheduled": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⊥ɥǝ ɯǝǝʇıuƃ ʍɐs sɐʌǝp ɐs ɐ pɹɐɟʇ, qnʇ ıʇ ɔonʅp uoʇ qǝ sɔɥǝpnʅǝp: "
-    },
-    {
-      "type": 1,
-      "value": "reason"
     },
     {
       "type": 0,

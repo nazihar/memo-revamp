@@ -12,6 +12,8 @@ import { isProblem, problemType, PROBLEM } from '@/api/http'
 import { Button } from '@/components/ui/button'
 import { AlertDialog } from '@/components/ui/dialog'
 import { pm } from '../page/messages'
+import { cn } from '@/lib/utils'
+import { ROOM_CARD } from '../page/room'
 import { lm, lmv } from './late-messages'
 import { itemName } from './words'
 
@@ -99,10 +101,7 @@ export function LateRequests({ meeting }: { meeting: MeetingResponse }) {
 
   const deadline = requests.data?.paperDeadline
   return (
-    <section
-      aria-labelledby={TITLE_ID}
-      className="flex flex-col gap-3 rounded-lg border border-status-warn-fg/40 bg-card p-4 text-room text-card-foreground sm:px-5 print:hidden"
-    >
+    <section aria-labelledby={TITLE_ID} className={cn(ROOM_CARD, 'border-status-warn-border print:hidden')}>
       <h2 id={TITLE_ID} tabIndex={-1} className="text-base font-semibold outline-none sm:text-lg">
         {intl.formatMessage(lm.title)}
       </h2>

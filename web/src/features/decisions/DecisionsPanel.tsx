@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button'
 import { ItemActions, MakeActionButton } from '@/features/actions/officer/MeetingActions'
 import { RAISING } from '@/features/actions/officer/shared'
 import { LIVE_REFRESH_MS } from '@/features/meetings/attendance/words'
+import { ROOM_CARD, ROOM_HEADING } from '@/features/meetings/page/room'
 import { cn } from '@/lib/utils'
 import { ConsentDialog } from './ConsentDialog'
 import { DecisionForm } from './DecisionForm'
@@ -44,7 +45,7 @@ const IN_REVIEW = ['CHAIR_REVIEW', 'CIRCULATED', 'AWAITING_CHAIR']
  * chosen item's panel: the quorum for it, the decision form or the decision with Correct and History, and the notes for
  * the minutes. The item in progress ("Now: item n", E05) is chosen first. Consent sections are decided in one action.
  * From the start of the meeting until its minutes are approved decisions are recorded and corrected; after that the tab
- * only reads. The room's reading size (redesign E09 §4.4): `text-room`, the items as 44 px cards, the chosen item's
+ * only reads. On the meeting page's room column (redesign E09 §4.4, T5's `room.ts`): the items as 44 px cards, the chosen item's
  * panel a card; Correct opens a side sheet with every field, History a 560 px dialog (decision 5).
  */
 export function DecisionsPanel({ meeting: m }: { meeting: MeetingResponse }) {
@@ -98,9 +99,9 @@ export function DecisionsPanel({ meeting: m }: { meeting: MeetingResponse }) {
   }
 
   return (
-    <section aria-labelledby="decisions-title" className="flex flex-col gap-4 text-room">
+    <section aria-labelledby="decisions-title" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="decisions-title" className="text-lg font-semibold">
+        <h2 id="decisions-title" className={ROOM_HEADING}>
           {intl.formatMessage(dm.heading)}
         </h2>
         {nowItem ? (
@@ -283,12 +284,9 @@ function ItemPanel({
   }, [])
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className="flex min-w-0 flex-col gap-4 rounded-lg border bg-card p-4 text-card-foreground sm:px-5"
-    >
+    <section aria-labelledby={titleId} className={cn(ROOM_CARD, 'min-w-0 gap-4')}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 id={titleId} ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">
+        <h3 id={titleId} ref={headingRef} tabIndex={-1} className={cn(ROOM_HEADING, 'outline-none')}>
           {itemName(intl, item)}
         </h3>
         {purpose ? <span className="text-sm text-muted-foreground">{purpose}</span> : null}

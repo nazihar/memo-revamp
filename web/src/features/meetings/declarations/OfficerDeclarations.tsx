@@ -24,6 +24,8 @@ import { ErrorState, LoadingState } from '@/components/page/States'
 import { Badge, type Tone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useSession } from '@/features/auth/session'
+import { cn } from '@/lib/utils'
+import { ROOM_CARD, ROOM_HEADING } from '../page/room'
 import { dm, dmv } from './messages'
 import { om, omv } from './officer-messages'
 import {
@@ -73,7 +75,7 @@ const tones: Record<DeclarationResponse['state'], Tone> = {
  * vice-chair: who has reviewed the agenda for interests, with "Remind them now"; the declarations by item with their
  * interest, how they were made and the chair's decision; "Decide…" for the person who rules, "Record the chair's
  * decision…" for the secretaries; withdrawals with a reason; the quorum warning and "also reads the memo"; and "Record a
- * declaration…" (flow T2). An officer recused from an item sees only their own declaration on it. At the room's reading
+ * declaration…" (flow T2). An officer recused from an item sees only their own declaration on it. In the room's column
  * size (redesign E09 §4.4), each item a card; Record a declaration is a side sheet, the chair's decision and Withdraw
  * centred dialogs (design §3.2).
  */
@@ -175,9 +177,9 @@ export function OfficerDeclarations({ meeting }: { meeting: MeetingResponse }) {
   }
 
   return (
-    <section aria-labelledby={TITLE_ID} className="flex flex-col gap-4 text-room">
+    <section aria-labelledby={TITLE_ID} className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id={TITLE_ID} tabIndex={-1} className="text-lg font-semibold outline-none">
+        <h2 id={TITLE_ID} tabIndex={-1} className={cn(ROOM_HEADING, 'outline-none')}>
           {intl.formatMessage(dm.panelTitle)}
         </h2>
         {data.latestRevision > 0 ? (
@@ -340,10 +342,7 @@ function ItemDeclarations({
   const acting = officersAct(meeting.status)
   const officer = meeting.relation === 'OFFICER'
   return (
-    <section
-      aria-labelledby={headingId}
-      className="flex flex-col gap-3 rounded-lg border bg-card p-4 text-card-foreground sm:px-5"
-    >
+    <section aria-labelledby={headingId} className={ROOM_CARD}>
       <h3 id={headingId} dir="auto" className="text-base font-semibold">
         {intl.formatMessage(omv.item, { name: label })}
       </h3>

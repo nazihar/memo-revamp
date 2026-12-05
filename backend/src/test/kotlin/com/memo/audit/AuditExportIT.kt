@@ -1,5 +1,6 @@
 package com.memo.audit
 
+import com.memo.audit.internal.AuditViews
 import com.memo.common.tenant.TenantTransactions
 import com.memo.identity.MfaSeeding
 import com.memo.identity.UserAccounts
@@ -153,5 +154,40 @@ class AuditExportIT : IntegrationTest() {
             )
         assertThat(seqs(next)).allMatch { it < seqs.min() }
         assertThat(first.toString() + next.toString()).doesNotContain(other.id.toString())
+    }
+
+    /** Redesign E07 X11: the viewer names each object from the entry itself; an entry that carries no name has no label. */
+    @Test
+    fun `the viewer labels an entry with the name its own payload carries`() {
+        val tenant = registry.aTestTenant(transactions, settings, "export-l")
+        val session = mvc.adminSession(tenant, accounts, transactions, mfaSeeding)
+
+        fun page(query: String) =
+            json.readTree(
+                mvc
+                    .get()
+                    .uri("/api/v1/admin/audit?$query")
+                    .with(onHost(tenant.slug))
+                    .cookie(session)
+                    .exchange()
+                    .response.contentAsString,
+            )["items"]
+        val created = page("action=identity.user.created&limit=5")
+        assertThat(created.size()).isPositive()
+        (0 until created.size()).map { created[it] }.forEach { item ->
+            assertThat(item["objectLabel"].asString()).isEqualTo(item["after"]["displayName"].asString())
+        }
+        val unnamed = page("action=identity.user.mfa.enrolled&limit=5")
+        (0 until unnamed.size()).map { unnamed[it] }.forEach { item -> assertThat(item.has("objectLabel")).isFalse() }
+    }
+
+    /** Redesign E07 X11: the label is the first named field, after the change before it, trimmed and bounded. */
+    @Test
+    fun `labels come from the payload alone`() {
+        assertThat(AuditViews.labelOf(mapOf("name" to "  Credit proposal ", "code" to "CR"))).isEqualTo("Credit proposal")
+        assertThat(AuditViews.labelOf(mapOf("members" to 3))).isNull()
+        assertThat(AuditViews.labelOf(mapOf("title" to " "))).isNull()
+        assertThat(AuditViews.labelOf(null)).isNull()
+        assertThat(AuditViews.labelOf(mapOf("displayName" to "x".repeat(500)))).hasSize(200)
     }
 }

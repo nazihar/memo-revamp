@@ -1049,6 +1049,10 @@
       },
       "AdminTaskPage" : {
         "properties" : {
+          "blocked" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
           "items" : {
             "items" : {
               "$ref" : "#/components/schemas/AdminTaskResponse"
@@ -1057,6 +1061,14 @@
           },
           "nextCursor" : {
             "type" : [ "string", "null" ]
+          },
+          "overdue" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "total" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
           }
         },
         "required" : [ "items" ],
@@ -1115,6 +1127,9 @@
           },
           "type" : {
             "type" : "string"
+          },
+          "typeName" : {
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "id", "restricted", "type" ],
@@ -2317,6 +2332,10 @@
             "type" : [ "string", "null" ]
           },
           "objectId" : {
+            "type" : [ "string", "null" ]
+          },
+          "objectLabel" : {
+            "description" : "What the object is called, from the entry itself (redesign E07 X11): its name, display name, title, code or reference after the change, else before it; null when the entry carries none",
             "type" : [ "string", "null" ]
           },
           "objectType" : {
@@ -4967,6 +4986,13 @@
           "onRoute" : {
             "type" : "boolean"
           },
+          "substitute" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/DoaSubstitute"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "title" : {
             "type" : "string"
           }
@@ -5020,11 +5046,30 @@
         "required" : [ "groups" ],
         "type" : "object"
       },
+      "DoaSubstitute" : {
+        "properties" : {
+          "person" : {
+            "$ref" : "#/components/schemas/Person"
+          },
+          "until" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "person" ],
+        "type" : "object"
+      },
       "DoaVersionResponse" : {
         "properties" : {
           "effectiveFrom" : {
             "format" : "date",
             "type" : [ "string", "null" ]
+          },
+          "holders" : {
+            "additionalProperties" : {
+              "$ref" : "#/components/schemas/Person"
+            },
+            "type" : "object"
           },
           "number" : {
             "format" : "int32",
@@ -5080,7 +5125,7 @@
             } ]
           }
         },
-        "required" : [ "number", "positions", "revision", "state" ],
+        "required" : [ "holders", "number", "positions", "revision", "state" ],
         "type" : "object"
       },
       "DocumentView" : {
@@ -7901,9 +7946,19 @@
       },
       "ListMemberView" : {
         "properties" : {
+          "holder" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Named"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "id" : {
             "format" : "uuid",
             "type" : "string"
+          },
+          "jobTitle" : {
+            "type" : [ "string", "null" ]
           },
           "kind" : {
             "enum" : [ "USER", "POSITION" ],
@@ -8027,6 +8082,10 @@
           },
           "nextCursor" : {
             "type" : [ "string", "null" ]
+          },
+          "total" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
           }
         },
         "required" : [ "entries" ],
@@ -11615,6 +11674,12 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "missingFormatted" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
           "next" : {
             "format" : "int64",
             "type" : [ "integer", "null" ]
@@ -11629,16 +11694,24 @@
             "type" : "string"
           }
         },
-        "required" : [ "entries", "lastNumber", "missing", "missingCount", "period", "scope", "series" ],
+        "required" : [ "entries", "lastNumber", "missing", "missingCount", "missingFormatted", "period", "scope", "series" ],
         "type" : "object"
       },
       "NumberSeriesView" : {
         "properties" : {
+          "countPer" : {
+            "enum" : [ "SERIES", "UNIT" ],
+            "type" : [ "string", "null" ]
+          },
           "counters" : {
             "items" : {
               "$ref" : "#/components/schemas/NumberCounterView"
             },
             "type" : "array"
+          },
+          "reset" : {
+            "enum" : [ "NEVER", "YEARLY", "FINANCIAL_YEAR" ],
+            "type" : [ "string", "null" ]
           },
           "series" : {
             "type" : "string"
@@ -12836,6 +12909,16 @@
       },
       "QueueMemberView" : {
         "properties" : {
+          "holder" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Person"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "jobTitle" : {
+            "type" : [ "string", "null" ]
+          },
           "positionId" : {
             "format" : "uuid",
             "type" : [ "string", "null" ]
@@ -13406,6 +13489,48 @@
           }
         },
         "required" : [ "action", "memoId", "templateFilled" ],
+        "type" : "object"
+      },
+      "ReassignCandidate" : {
+        "properties" : {
+          "eligible" : {
+            "type" : "boolean"
+          },
+          "reason" : {
+            "enum" : [ "SAME_ASSIGNEE", "INITIATOR_AS_APPROVER", "ASSIGNEE_IN_ROUND", "INACTIVE", "NO_CLEARANCE" ],
+            "type" : [ "string", "null" ]
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "eligible", "userId" ],
+        "type" : "object"
+      },
+      "ReassignCheckRequest" : {
+        "properties" : {
+          "candidateIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "candidateIds" ],
+        "type" : "object"
+      },
+      "ReassignCheckResponse" : {
+        "properties" : {
+          "candidates" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ReassignCandidate"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "candidates" ],
         "type" : "object"
       },
       "ReassignRequest" : {
@@ -16778,6 +16903,28 @@
         "required" : [ "clearance", "grants" ],
         "type" : "object"
       },
+      "UserCountsResponse" : {
+        "properties" : {
+          "active" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "deactivated" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "invited" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "locked" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "active", "deactivated", "invited", "locked" ],
+        "type" : "object"
+      },
       "ValidateRequest" : {
         "properties" : {
           "body" : {
@@ -16902,6 +17049,10 @@
             }, {
               "type" : "null"
             } ]
+          },
+          "running" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
           },
           "state" : {
             "enum" : [ "DRAFT", "IN_REVIEW", "PUBLISHED", "RETIRED" ],
@@ -19591,6 +19742,14 @@
         "operationId" : "getMailLog",
         "parameters" : [ {
           "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "PENDING", "SENT", "FAILED" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
           "name" : "cursor",
           "required" : false,
           "schema" : {
@@ -19618,7 +19777,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Delivery log of the organisation's emails, newest first",
+        "summary" : "Delivery log of the organisation's emails, newest first, or those of one status",
         "tags" : [ "notifications" ]
       }
     },
@@ -20635,6 +20794,25 @@
           }
         },
         "summary" : "Invite a user",
+        "tags" : [ "admin" ]
+      }
+    },
+    "/api/v1/admin/users/counts" : {
+      "get" : {
+        "operationId" : "countUsers",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserCountsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "How many of the organisation's accounts are in each status",
         "tags" : [ "admin" ]
       }
     },
@@ -22129,6 +22307,14 @@
           }
         }, {
           "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "newest", "blocked" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
           "name" : "cursor",
           "required" : false,
           "schema" : {
@@ -22156,7 +22342,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Open workflow tasks, or only the blocked or overdue ones",
+        "summary" : "Open workflow tasks, or only the blocked or overdue ones; newest first, or the blocked ones first",
         "tags" : [ "workflow" ]
       }
     },
@@ -22202,6 +22388,44 @@
           }
         },
         "summary" : "Give an open task to someone else",
+        "tags" : [ "workflow" ]
+      }
+    },
+    "/api/v1/admin/workflow/tasks/{taskId}/reassign-check" : {
+      "post" : {
+        "operationId" : "checkReassignCandidates",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "taskId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReassignCheckRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReassignCheckResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Whether each person may take an open task, and why not, before reassigning it",
         "tags" : [ "workflow" ]
       }
     },

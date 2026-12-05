@@ -140,6 +140,8 @@ data class SubjectSummary(
     val reference: String?,
     val title: String,
     val classificationRank: Int,
+    /** The kind of item in the subject's own words (a memo's type name); null when the subject has none. */
+    val typeName: String? = null,
 )
 
 /** What an instance routes: the subject's type and id. */

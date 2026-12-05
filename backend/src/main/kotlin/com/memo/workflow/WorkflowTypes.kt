@@ -67,6 +67,12 @@ enum class ActionKind {
  */
 enum class BlockedReason { NO_CLEARANCE, INACTIVE, UNRESOLVED }
 
+/**
+ * Why a person may not take an open task by reassignment (redesign E07 X3): they hold it already, they started the item,
+ * they hold another step of the round, their account is not active, or they are not cleared for the item.
+ */
+enum class ReassignBlock { SAME_ASSIGNEE, INITIATOR_AS_APPROVER, ASSIGNEE_IN_ROUND, INACTIVE, NO_CLEARANCE }
+
 /** How a task stopped being open, as published in [WorkflowTaskClosed]. */
 enum class TaskClosure { COMPLETED, CANCELLED, REASSIGNED, TRANSFERRED }
 

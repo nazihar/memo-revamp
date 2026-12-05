@@ -328,7 +328,17 @@ class MemoPerformanceIT : IntegrationTest() {
         val page = statements.first { it.contains("order by coalesce", ignoreCase = true) }
         val plan = asUser(heavyApprover) { explain(page) }
         println("MemoPerformanceIT queryMyTasks DUE plan:\n$plan")
-        assertThat(plan).contains("workflow_task_mine_due_idx")
+        // Which plan wins depends on the estimates: under row security the tenant is a parameter, and on CI's database,
+        // with thousands of test tenants, the planner expects a tenant to hold a row or two, so any index will do. What
+        // must hold is that the index serves the order, which needs the query's expression to match the index's: with
+        // sorting priced out, the only plan without a sort is an ordered scan of the due index.
+        val ordered =
+            asUser(heavyApprover) {
+                tenantDsl.current().execute("set local enable_sort = off")
+                explain(page)
+            }
+        println("MemoPerformanceIT queryMyTasks DUE plan without a sort:\n$ordered")
+        assertThat(ordered).contains("workflow_task_mine_due_idx").doesNotContain("Sort Key")
         // The page's other reads, for the log (redesign E04 design §13).
         statements.filter { it != page && it.trimStart().startsWith("select", ignoreCase = true) }.forEach { sql ->
             println("MemoPerformanceIT queryMyTasks plan:\n${asUser(heavyApprover) { explain(sql) }}")

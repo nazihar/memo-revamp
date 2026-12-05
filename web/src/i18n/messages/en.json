@@ -7201,7 +7201,7 @@
   "workflows.doa.sim.rank": "Classification rank",
   "workflows.doa.sim.result": "Version {version}, rule “{rule}”",
   "workflows.doa.sim.run": "Simulate",
-  "workflows.doa.sim.version": "Version",
+  "workflows.doa.sim.version": "Version to test",
   "workflows.doa.simulator": "Who approves this?",
   "workflows.doa.simulator.lead": "Try a memo against a version: who would have to approve it, group by group, today.",
   "workflows.doa.startDraft": "Start a draft",

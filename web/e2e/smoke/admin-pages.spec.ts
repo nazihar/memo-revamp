@@ -100,15 +100,17 @@ for (const [width, height] of [
       await expect(page.getByRole('heading', { level: 1, name: 'Administration' })).toBeVisible()
       // What waits for the admin, or a line saying nothing does; then the sections with their entries.
       await expect(page.getByRole('region', { name: 'Waiting for you' })).toBeVisible()
-      await expect(page.getByRole('link', { name: /^Open tasks/ })).toBeVisible()
+      // The entry in the page, not the sidebar's link of the same name.
+      const entry = page.getByRole('main').getByRole('link', { name: /^Open tasks/ })
+      await expect(entry).toBeVisible()
       await app.checkA11y()
 
-      await page.getByRole('link', { name: /^Open tasks/ }).click()
+      await entry.click()
       await expect(page.getByRole('heading', { level: 1, name: 'Open tasks' })).toBeVisible()
       await expect(page.getByRole('tab', { name: /^All open tasks/ })).toHaveAttribute('aria-selected', 'true')
-      await expect(
-        page.getByRole('table', { name: 'Open workflow tasks' }).or(page.getByText('No task is open.')),
-      ).toBeVisible()
+      // Phones list the tasks as cards, not a table (Rules §6).
+      const tasks = page.getByRole(width < 640 ? 'list' : 'table', { name: 'Open workflow tasks' })
+      await expect(tasks.or(page.getByText('No task is open.'))).toBeVisible()
       await app.checkA11y()
     })
 
@@ -117,7 +119,7 @@ for (const [width, height] of [
       await expect(page.getByRole('heading', { level: 1, name: 'Delegation of authority' })).toBeVisible()
       if (width < 640) {
         // Phones: the kit's version picker in place of the versions table.
-        await expect(page.getByRole('combobox', { name: 'Version' })).toHaveText(/Version \d+ · /)
+        await expect(page.getByRole('combobox', { name: 'Version', exact: true })).toHaveText(/Version \d+ · /)
         await expect(page.getByRole('table', { name: 'Versions, newest first' })).toHaveCount(0)
       } else {
         await expect(page.getByRole('table', { name: 'Versions, newest first' })).toBeVisible()

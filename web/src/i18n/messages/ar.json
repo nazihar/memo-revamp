@@ -7225,7 +7225,7 @@
   "workflows.doa.sim.rank": "درجة التصنيف",
   "workflows.doa.sim.result": "الإصدار {version}، القاعدة «{rule}»",
   "workflows.doa.sim.run": "محاكاة",
-  "workflows.doa.sim.version": "الإصدار",
+  "workflows.doa.sim.version": "الإصدار المراد اختباره",
   "workflows.doa.simulator": "من يوافق على هذه؟",
   "workflows.doa.simulator.lead": "جرّب مذكرة على إصدار: من سيتعين عليه الموافقة عليها اليوم، مجموعةً بعد مجموعة.",
   "workflows.doa.startDraft": "ابدأ مسودة",

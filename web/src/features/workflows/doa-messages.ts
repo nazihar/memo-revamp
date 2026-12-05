@@ -80,7 +80,7 @@ export const dm = defineMessages({
   },
   initiator: { id: 'workflows.doa.sim.initiator', defaultMessage: 'Initiator' },
   classificationRank: { id: 'workflows.doa.sim.rank', defaultMessage: 'Classification rank' },
-  version: { id: 'workflows.doa.sim.version', defaultMessage: 'Version' },
+  version: { id: 'workflows.doa.sim.version', defaultMessage: 'Version to test' },
   inForce: { id: 'workflows.doa.sim.inForce', defaultMessage: 'The one in force today' },
   simulate: { id: 'workflows.doa.sim.run', defaultMessage: 'Simulate' },
   noDoa: { id: 'workflows.doa.sim.noDoa', defaultMessage: 'No version is in force.' },

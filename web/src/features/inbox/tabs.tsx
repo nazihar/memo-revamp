@@ -49,7 +49,7 @@ export const TABS: Record<InboxTab, TabEntry> = {
   watching: {
     label: im.tabWatching,
     audience: 'everyone',
-    Component: lazy(() => import('./WatchingList').then((m) => ({ default: m.WatchingList }))),
+    Component: lazy(() => import('./WatchingTab')),
   },
   team: { label: im.tabTeam, audience: 'team', Component: lazy(() => import('./TeamTab')) },
 }

@@ -224,7 +224,8 @@ export interface SubjectCellProps {
 
 /**
  * The Memo column's cell (design §4.2): the subject as the memo's link (the whole row opens through it), the second
- * line, the unread marker, or the restricted row. The link stays inline in its line, so it truncates with the line.
+ * line, the unread marker, or the restricted row. The link truncates within its own box, so the box ends where the
+ * words are cut and never reaches under the cells beside it (target spacing, WCAG 2.5.8).
  */
 export function SubjectCell({ memoId, subject, detail, note, unread, restricted, state }: SubjectCellProps) {
   const intl = useIntl()
@@ -251,17 +252,18 @@ export function SubjectCell({ memoId, subject, detail, note, unread, restricted,
   }
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <div className="truncate">
-        {unread ? (
-          <span aria-hidden="true" className="me-1.5 inline-block size-[7px] rounded-full bg-primary align-middle" />
-        ) : null}
+      <div className="flex min-w-0 items-center">
+        {unread ? <span aria-hidden="true" className="me-1.5 size-[7px] shrink-0 rounded-full bg-primary" /> : null}
         <Link
           to="/memos/$memoId"
           params={{ memoId }}
           {...(state ? { state } : {})}
           // The marker in words, before the subject (colour is never the only signal).
           {...(unread ? { 'aria-label': intl.formatMessage(messages.unread, { subject: subject ?? '' }) } : {})}
-          className={cn('text-foreground underline-offset-3 hover:underline', unread ? 'font-semibold' : 'font-medium')}
+          className={cn(
+            'min-w-0 truncate text-foreground underline-offset-3 hover:underline',
+            unread ? 'font-semibold' : 'font-medium',
+          )}
         >
           {subject}
         </Link>

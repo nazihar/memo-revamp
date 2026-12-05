@@ -133,6 +133,98 @@ test.describe('the Inbox frame', () => {
 })
 
 /**
+ * Watching (T7, design §4.4): the memos the person watches with their status in words and why, the footer's note, Stop
+ * watching from a row's ⋯ menu and in bulk; on phones, cards and Select mode. The person watches the memos they send
+ * (the default notification settings), so each test sends its own.
+ */
+test.describe('Watching', () => {
+  test.use({ role: 'user' })
+
+  test('1280 px: status and why, Stop watching per row and in bulk, in light, dark and Arabic', async ({
+    app,
+    page,
+  }) => {
+    test.setTimeout(240_000)
+    await page.setViewportSize({ width: 1280, height: 800 })
+    const stamp = String(Date.now())
+    const one = `E2E watching one ${stamp}`
+    const two = `E2E watching two ${stamp}`
+    await sendMemo(page, one)
+    await sendMemo(page, two)
+
+    await app.visit('/inbox?tab=watching')
+    await expect(page.getByRole('tab', { name: 'Watching', selected: true })).toBeVisible()
+    const table = page.getByRole('table', { name: 'Watching' })
+    for (const column of ['Memo', 'Status', 'Why you watch it', 'Watching since']) {
+      await expect(table.getByRole('columnheader', { name: column, exact: true })).toBeVisible()
+    }
+    const rowOf = (subject: string) => table.getByRole('row').filter({ has: page.getByRole('link', { name: subject }) })
+    for (const subject of [one, two]) {
+      await expect(rowOf(subject).getByText('In review')).toBeVisible()
+      await expect(rowOf(subject).getByText('You started it')).toBeVisible()
+    }
+    await expect(page.getByText('Newest first · news from these memos reaches you in Notifications')).toBeVisible()
+    await app.checkA11y()
+
+    // One memo, from its ⋯ menu.
+    await rowOf(one)
+      .getByRole('button', { name: /^More actions for / })
+      .click()
+    await page.getByRole('menuitem', { name: 'Stop watching' }).click()
+    await expect(page.getByText('You no longer watch this memo.')).toBeVisible()
+    await expect(rowOf(one)).toHaveCount(0)
+
+    // The other, in bulk, in dark.
+    await chooseTheme(page, 'Dark')
+    await expect(page.locator('html')).toHaveClass(/dark/)
+    await rowOf(two)
+      .getByRole('checkbox', { name: /^Select / })
+      .check()
+    await expect(page.getByText(/^1 of \d+ selected$/)).toBeVisible()
+    const bar = page.getByRole('toolbar', { name: 'Bulk actions' })
+    await expect(bar).toContainText('1 selected')
+    await app.checkA11y()
+    await bar.getByRole('button', { name: 'Stop watching' }).click()
+    await expect(page.getByText('1 no longer watched').first()).toBeVisible()
+    await expect(rowOf(two)).toHaveCount(0)
+    await app.checkA11y()
+
+    await chooseLanguage(page, 'العربية')
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+    await expect(page.getByRole('tab', { name: 'المتابَعة', selected: true })).toBeVisible()
+    await expect(page.getByRole('table', { name: 'المتابَعة' }).or(page.getByText('لا تتابع أي مذكرة.'))).toBeVisible()
+    await app.checkA11y()
+  })
+
+  test('390 px: each memo is a card, and Select shows the checkboxes and the bulk bar', async ({ app, page }) => {
+    test.setTimeout(180_000)
+    // The memo is written at desktop width; the Inbox is then read on a phone.
+    await page.setViewportSize({ width: 1280, height: 800 })
+    const subject = `E2E watching phone ${String(Date.now())}`
+    await sendMemo(page, subject)
+    await page.setViewportSize({ width: 390, height: 844 })
+
+    await app.visit('/inbox?tab=watching')
+    const cards = page.getByRole('list', { name: 'Watching' })
+    const card = cards.getByRole('listitem').filter({ has: page.getByRole('link', { name: subject }) })
+    await expect(card.getByText('In review')).toBeVisible()
+    await expect(card).toContainText(/You started it.*since /)
+    await expect(page.getByRole('table')).toHaveCount(0)
+    await expect(cards.getByRole('checkbox')).toHaveCount(0)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+    await app.checkA11y()
+
+    await page.getByRole('button', { name: 'Select', exact: true }).click()
+    await card.getByRole('checkbox').check()
+    const bar = page.getByRole('toolbar', { name: 'Bulk actions' })
+    await expect(bar).toContainText('1 selected')
+    await app.checkA11y()
+    await bar.getByRole('button', { name: 'Stop watching' }).click()
+    await expect(card).toHaveCount(0)
+  })
+})
+
+/**
  * My actions (T9, design §4.6), as the demo director: the lists are pills with their counts, To do pressed by default,
  * each an address; the rows a table (cards on phones) with the colour in words, or the list's empty words; the key
  * below. axe and the CSP fixture on each step, in light, dark and Arabic.

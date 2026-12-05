@@ -7,10 +7,6 @@ import { defineMessages } from 'react-intl'
 export const im = defineMessages({
   tabWatching: { id: 'inbox.tab.watching', defaultMessage: 'Watching' },
   tabTeam: { id: 'inbox.tab.team', defaultMessage: 'Team' },
-  emptyWatching: {
-    id: 'inbox.watching.empty',
-    defaultMessage: 'You follow no memos. Open a memo and choose Follow to get its news here.',
-  },
   emptyTeam: { id: 'inbox.team.empty', defaultMessage: 'No task matches.' },
   noTeam: {
     id: 'inbox.team.none',
@@ -25,7 +21,6 @@ export const im = defineMessages({
   claim: { id: 'inbox.bulk.claim', defaultMessage: 'Claim' },
   release: { id: 'inbox.bulk.release', defaultMessage: 'Release' },
   watch: { id: 'inbox.bulk.watch', defaultMessage: 'Watch' },
-  unwatch: { id: 'inbox.bulk.unwatch', defaultMessage: 'Unfollow' },
   reassign: { id: 'inbox.bulk.reassign', defaultMessage: 'Reassign…' },
   failed: { id: 'inbox.bulk.failed', defaultMessage: 'That did not work. Try again.' },
   forbiddenAll: { id: 'inbox.bulk.forbidden', defaultMessage: 'You may not do this.' },
@@ -34,11 +29,6 @@ export const im = defineMessages({
   itemNOT_FOUND: { id: 'inbox.bulk.item.notFound', defaultMessage: 'No longer found' },
   notDone: { id: 'inbox.bulk.notDone', defaultMessage: 'Not done' },
   dismiss: { id: 'inbox.bulk.dismiss', defaultMessage: 'Dismiss' },
-
-  reasonMANUAL: { id: 'inbox.watching.reason.manual', defaultMessage: 'You follow this' },
-  reasonINITIATED: { id: 'inbox.watching.reason.initiated', defaultMessage: 'You started it' },
-  reasonACTED: { id: 'inbox.watching.reason.acted', defaultMessage: 'You acted on it' },
-  reasonMENTIONED: { id: 'inbox.watching.reason.mentioned', defaultMessage: 'You were mentioned' },
 
   filterTeam: { id: 'inbox.team.filter.team', defaultMessage: 'Team' },
   filterAllTeams: { id: 'inbox.team.filter.allTeams', defaultMessage: 'All the units I oversee' },
@@ -76,7 +66,6 @@ export const imv = defineMessages<{
   countFORBIDDEN: { count: number }
   countNOT_FOUND: { count: number }
   itemResult: { name: string; result: string }
-  since: { time: string }
   teamCount: { count: number; overdue: number }
   holderStep: { name: string; step: string }
   referenceUnit: { reference: string; unit: string }
@@ -93,7 +82,7 @@ export const imv = defineMessages<{
   doneWATCH: { id: 'inbox.bulk.done.watch', defaultMessage: '{count, plural, one {# followed} other {# followed}}' },
   doneUNWATCH: {
     id: 'inbox.bulk.done.unwatch',
-    defaultMessage: '{count, plural, one {# unfollowed} other {# unfollowed}}',
+    defaultMessage: '{count, plural, one {# no longer watched} other {# no longer watched}}',
   },
   doneREASSIGN: {
     id: 'inbox.bulk.done.reassign',
@@ -112,7 +101,6 @@ export const imv = defineMessages<{
     defaultMessage: '{count, plural, one {# no longer found} other {# no longer found}}',
   },
   itemResult: { id: 'inbox.bulk.itemResult', defaultMessage: '{name}: {result}' },
-  since: { id: 'inbox.watching.since', defaultMessage: 'Following since {time}' },
   teamCount: {
     id: 'inbox.team.count',
     defaultMessage:

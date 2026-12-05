@@ -8,7 +8,7 @@ import { createRole, deleteRole, updateRole } from '@/api/generated/sdk.gen'
 import type { PermissionInfo, Role } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { AdminList, RowMenu, type RowAction } from '@/components/admin/AdminList'
-import { ReadOnlyFieldset, ReadOnlyNote, ReadOnlyProvider } from '@/components/admin/read-only'
+import { ReadOnlyNote, ReadOnlyProvider } from '@/components/admin/read-only'
 import { useEditable } from '@/components/admin/read-only-context'
 import type { DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
@@ -296,16 +296,15 @@ function RoleDialog({
             ) : null}
           </>
         )}
-        <ReadOnlyFieldset>
-          <form.AppField
-            name="permissions"
-            validators={{
-              onDynamic: ({ value }: { value: string[] }) => (value.length === 0 ? am.choosePermission : undefined),
-            }}
-          >
-            {() => <PermissionPicker permissions={shown} total={all.length} />}
-          </form.AppField>
-        </ReadOnlyFieldset>
+        {/* No disabled fieldset around it: the checkboxes read useEditable, and the read-only list must stay focusable. */}
+        <form.AppField
+          name="permissions"
+          validators={{
+            onDynamic: ({ value }: { value: string[] }) => (value.length === 0 ? am.choosePermission : undefined),
+          }}
+        >
+          {() => <PermissionPicker permissions={shown} total={all.length} />}
+        </form.AppField>
       </FormDialog>
     </ReadOnlyProvider>
   )
@@ -337,7 +336,7 @@ function PermissionPicker({ permissions, total }: { permissions: readonly Permis
       ) : null}
     </>
   )
-  return (
+  const picker = (
     <fieldset data-slot="field" data-invalid={error ? '' : undefined} className="m-0 flex min-w-0 flex-col gap-3 p-0">
       <legend className="mb-1 flex w-full flex-wrap items-baseline gap-x-2 text-sm font-medium">
         <span>{intl.formatMessage(am.permissions)}</span>
@@ -398,6 +397,19 @@ function PermissionPicker({ permissions, total }: { permissions: readonly Permis
         </fieldset>
       ))}
     </fieldset>
+  )
+  if (editable) return picker
+  // Read-only, nothing in the list takes focus (a disabled fieldset's contents cannot): the list itself does, so the
+  // keyboard can scroll the dialog.
+  return (
+    <div
+      role="group"
+      aria-label={intl.formatMessage(am.permissions)}
+      tabIndex={0}
+      className="rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      {picker}
+    </div>
   )
 }
 

@@ -89,6 +89,39 @@ class PaperServingIT : PaperFixture() {
     }
 
     @Test
+    fun `a paper read through many range requests, as the document viewer reads it, is one open`() {
+        val meeting = meeting()
+        val item = addItem(meeting, "Liquidity plan")
+        val bytes = Samples.pdf(PAGES)
+        val paper = paper(meeting, item, upload(meeting, "liquidity.pdf", bytes))
+        publish(meeting)
+
+        // The viewer's first request (PDF.js reads the length and Accept-Ranges from it), then the pages near the view,
+        // chunk by chunk, each with If-Range so a replaced file is never mixed with the old one (redesign E09 T3).
+        val first = open(d1, meeting, paper, "?revision=1&kind=PDF")
+        assertThat(first).hasStatusOk()
+        assertThat(first.response.getHeader("Accept-Ranges")).isEqualTo("bytes")
+        val etag = first.response.getHeader("ETag").orEmpty()
+        val chunks = (bytes.indices step CHUNK).map { start -> start to minOf(start + CHUNK, bytes.size) - 1 }
+        assertThat(chunks.size).isGreaterThan(2)
+        for ((start, end) in chunks.reversed()) {
+            val part = ranged(d1, meeting, paper, "bytes=$start-$end", etag)
+            assertThat(part).hasStatus(HttpStatus.PARTIAL_CONTENT)
+            assertThat(part.response.getHeader("Content-Range")).isEqualTo("bytes $start-$end/${bytes.size}")
+            assertThat(part.response.contentAsByteArray).isEqualTo(bytes.copyOfRange(start, end + 1))
+        }
+
+        // However many ranges, one open is recorded, and opening it again in the session adds none.
+        assertThat(opens(meeting)).isEqualTo(1)
+        assertThat(open(d1, meeting, paper, "?revision=1&kind=PDF")).hasStatusOk()
+        assertThat(opens(meeting)).isEqualTo(1)
+        assertThat(agenda(d1, meeting).lines().getValue(item)["papers"][0]["opened"].asBoolean()).isTrue()
+        // Another member's ranges are their own open.
+        assertThat(ranged(d2, meeting, paper, "bytes=0-${CHUNK - 1}", etag)).hasStatus(HttpStatus.PARTIAL_CONTENT)
+        assertThat(opens(meeting)).isEqualTo(2)
+    }
+
+    @Test
     fun `a document is read as its PDF rendition, and a memo's papers through the meeting while the memo stays closed`() {
         val meeting = meeting()
         val item = addItem(meeting, "Operating model")
@@ -119,6 +152,7 @@ class PaperServingIT : PaperFixture() {
         meeting: MeetingRow,
         paper: UUID,
         range: String,
+        ifRange: String? = null,
     ): MvcTestResult =
         mvc
             .get()
@@ -126,6 +160,7 @@ class PaperServingIT : PaperFixture() {
             .with(onHost(tenant.slug))
             .cookie(person.session)
             .header("Range", range)
+            .apply { if (ifRange != null) header("If-Range", ifRange) }
             .exchange()
 
     /**
@@ -184,5 +219,7 @@ class PaperServingIT : PaperFixture() {
     private companion object {
         const val WAIT_MILLIS = 15_000L
         const val POLL_MILLIS = 200L
+        const val PAGES = 40
+        const val CHUNK = 128
     }
 }

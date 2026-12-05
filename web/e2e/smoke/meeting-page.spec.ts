@@ -133,7 +133,9 @@ test.describe('as a committee member', () => {
     await open.focus()
     await open.press('Enter')
     const viewer = page.getByRole('dialog', { name: 'risk-appetite.pdf' })
-    await expect(viewer.getByRole('img', { name: 'risk-appetite.pdf' })).toBeVisible({ timeout: 30_000 })
+    await expect(viewer.getByRole('group', { name: 'Page 1 of 1' })).toContainText('Risk appetite, version 1', {
+      timeout: 30_000,
+    })
     await assertNoA11yViolations(page)
     await viewer.getByRole('button', { name: 'Back to the agenda' }).press('Enter')
     await expect(viewer).toBeHidden()

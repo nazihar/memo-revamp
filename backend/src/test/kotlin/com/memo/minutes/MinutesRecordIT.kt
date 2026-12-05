@@ -17,6 +17,7 @@ import com.memo.minutes.internal.VoteMode
 import com.memo.testsupport.Audit
 import com.memo.testsupport.OwnerJdbc
 import com.memo.testsupport.Person
+import com.memo.testsupport.onHost
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -113,6 +114,27 @@ class MinutesRecordIT : MinutesFixture() {
         Audit.assertAudited(tenant.id, "minutes.copy.opened", m.toString(), colleague.id.toString())
         // The document endpoint reads the record now too.
         assertThat(read("/api/v1/meetings/$m/minutes/document", colleague.session)).hasStatusOk()
+        // The document viewer reads the record and the document in ranges (redesign E09 T3): each answers 206 with the
+        // part asked for, and the opens are audited as before: ranges add no entry.
+        val opened = {
+            Audit.entries(tenant.id).count {
+                it.action == "minutes.copy.opened" && it.objectId == m.toString() && it.actorId == colleague.id.toString()
+            }
+        }
+        val before = opened()
+        for (path in listOf("record?version=1", "document")) {
+            val head = ranged("/api/v1/meetings/$m/minutes/$path", colleague, "0-0")
+            assertThat(head).hasStatus(HttpStatus.PARTIAL_CONTENT)
+            val size = checkNotNull(head.response.getHeader("Content-Range")).substringAfter('/').toLong()
+            assertThat(size).isGreaterThan(2 * RANGE)
+            for (range in listOf("${size - RANGE}-${size - 1}", "$RANGE-${2 * RANGE - 1}")) {
+                val part = ranged("/api/v1/meetings/$m/minutes/$path", colleague, range)
+                assertThat(part).hasStatus(HttpStatus.PARTIAL_CONTENT)
+                assertThat(part.response.getHeader("Content-Range")).isEqualTo("bytes $range/$size")
+                assertThat(part.response.contentAsByteArray).hasSize(RANGE.toInt())
+            }
+        }
+        assertThat(opened()).isEqualTo(before)
         return record
     }
 
@@ -225,6 +247,19 @@ class MinutesRecordIT : MinutesFixture() {
         notesOn(run, renewal.item, RENEWAL_NOTES)
     }
 
+    /** A part of a minutes file, as the document viewer asks for it. */
+    private fun ranged(
+        uri: String,
+        person: Person,
+        range: String,
+    ) = mvc
+        .get()
+        .uri(uri)
+        .with(onHost(tenant.slug))
+        .cookie(person.session)
+        .header("Range", "bytes=$range")
+        .exchange()
+
     /** [person]'s file at `…/minutes/[path]` (200): its text layer (whitespace collapsed) and the file. */
     private fun pdfOf(
         meetingId: UUID,
@@ -264,6 +299,7 @@ class MinutesRecordIT : MinutesFixture() {
         const val RENEWAL_NOTES = "The renewal keeps the existing covenants unchanged"
         const val YEARS_LOCKED = 9L
         const val DAYS_A_YEAR = 365L
+        const val RANGE = 512L
         val WHITESPACE = Regex("""\s+""")
     }
 }

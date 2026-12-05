@@ -1,0 +1,110 @@
+import { defineMessages } from 'react-intl'
+import type { TermValues } from '@/features/terms/terms'
+
+/** What the viewer shows (redesign E09 T3, design §5): a paper, a reader's copy, the record or the template's sample. */
+export type DocUse = 'paper' | 'copy' | 'record' | 'template'
+
+/** The viewer's own words, in the `docViewer` catalogue part (the meeting pages and the committee type editor). */
+export const dv = defineMessages({
+  pages: { id: 'docViewer.pages', defaultMessage: 'Pages' },
+  zoomOut: { id: 'docViewer.zoomOut', defaultMessage: 'Zoom out' },
+  zoomIn: { id: 'docViewer.zoomIn', defaultMessage: 'Zoom in' },
+  fitWidth: { id: 'docViewer.fitWidth', defaultMessage: 'Fit width' },
+  tryAgain: { id: 'docViewer.tryAgain', defaultMessage: 'Try again' },
+})
+
+/** Where the reader is: "3 / 40" in the bar, "Page 3 of 40" for screen readers and as each page's name. */
+export const dvPage = defineMessages<Record<'page' | 'counter', { page: number; pages: number }>>({
+  page: { id: 'docViewer.page', defaultMessage: 'Page {page} of {pages}' },
+  counter: { id: 'docViewer.counter', defaultMessage: '{page} / {pages}' },
+})
+
+/** Back, in each use's words; the template's names the organisation's committee (ADR-0032). */
+const backs = defineMessages<Record<'agenda' | 'minutes' | 'committeeType', TermValues>>({
+  agenda: { id: 'docViewer.back.agenda', defaultMessage: 'Back to the agenda' },
+  minutes: { id: 'docViewer.back.minutes', defaultMessage: 'Back to the minutes' },
+  committeeType: { id: 'docViewer.back.committeeType', defaultMessage: 'Back to the {forum} type' },
+})
+
+const words = defineMessages({
+  loadingPaper: { id: 'docViewer.paper.loading', defaultMessage: 'Loading the paper…' },
+  paperNotReady: {
+    id: 'docViewer.paper.notReady',
+    defaultMessage: 'This paper is still being prepared. Try again in a few minutes.',
+  },
+  paperMissing: {
+    id: 'docViewer.paper.missing',
+    defaultMessage: 'That paper is not on this agenda, or it is not shown to you.',
+  },
+  paperFailed: {
+    id: 'docViewer.paper.failed',
+    defaultMessage: 'The paper could not be shown. Try again, or ask the secretary.',
+  },
+  openingMinutes: { id: 'docViewer.minutes.loading', defaultMessage: 'Opening the minutes…' },
+  copyMaking: {
+    id: 'docViewer.copy.making',
+    defaultMessage: 'The copy is being made. It opens by itself when it is ready.',
+  },
+  recordMaking: {
+    id: 'docViewer.record.making',
+    defaultMessage: 'The approved minutes are being made into the record. They open by themselves when ready.',
+  },
+  copyMissing: { id: 'docViewer.copy.missing', defaultMessage: 'This copy is not available to you.' },
+  copyFailed: { id: 'docViewer.copy.failed', defaultMessage: 'The copy could not be shown. Try again later.' },
+  recordFailed: {
+    id: 'docViewer.record.failed',
+    defaultMessage: 'The record could not be made; the secretary has been told.',
+  },
+  templateProblems: {
+    id: 'docViewer.template.problems',
+    defaultMessage: 'Fix the template’s problems first: the preview needs a template memo can fill.',
+  },
+})
+
+type Said = (typeof words)[keyof typeof words]
+
+/** A use's words for each of its states. */
+export interface UseWords {
+  back: (typeof backs)[keyof typeof backs]
+  opening: Said
+  /** Being made, asked again by itself. */
+  making: Said
+  /** Still being prepared, with Try again (a paper's 409 `PAPER_NOT_READY`). */
+  notReady: Said
+  notAvailable: Said
+  failed: Said
+}
+
+const minutes: UseWords = {
+  back: backs.minutes,
+  opening: words.openingMinutes,
+  making: words.copyMaking,
+  notReady: words.copyMaking,
+  notAvailable: words.copyMissing,
+  failed: words.copyFailed,
+}
+
+export const wordsOf: Record<DocUse, UseWords> = {
+  paper: {
+    back: backs.agenda,
+    opening: words.loadingPaper,
+    making: words.paperNotReady,
+    notReady: words.paperNotReady,
+    notAvailable: words.paperMissing,
+    failed: words.paperFailed,
+  },
+  copy: minutes,
+  record: { ...minutes, making: words.recordMaking, notReady: words.recordMaking },
+  template: { ...minutes, back: backs.committeeType },
+}
+
+/** Why a copy could not be had, in words of its own (instead of the use's "failed"). */
+export const reasonWords = {
+  recordFailed: words.recordFailed,
+  templateProblems: words.templateProblems,
+} as const
+
+export type FailedReason = keyof typeof reasonWords
+
+/** A copy being made after the approval is the record: its words, whatever the use. */
+export const recordMaking = words.recordMaking

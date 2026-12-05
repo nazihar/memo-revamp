@@ -4,22 +4,13 @@ import { defineMessages } from 'react-intl'
 export const mm = defineMessages({
   unnumbered: { id: 'memo.unnumbered', defaultMessage: 'Unnumbered' },
   newMemo: { id: 'memo.new', defaultMessage: 'New memo' },
-  emptyTasks: { id: 'memo.inbox.empty.tasks', defaultMessage: 'Nothing is waiting for you.' },
-  loadMore: { id: 'memo.loadMore', defaultMessage: 'Show more' },
   restricted: { id: 'memo.restricted', defaultMessage: 'Restricted memo' },
   restrictedHint: {
     id: 'memo.restricted.hint',
     defaultMessage: 'You are no longer cleared to read it. An administrator can reassign the task.',
   },
-  blocked: { id: 'memo.blocked', defaultMessage: 'Waiting for reassignment' },
-  kindOpinion: { id: 'memo.inbox.kind.opinion', defaultMessage: 'Opinion asked' },
-  kindClarify: { id: 'memo.inbox.kind.clarify', defaultMessage: 'Question for you' },
 
   createTitle: { id: 'memo.create.title', defaultMessage: 'New memo' },
-  createLead: {
-    id: 'memo.create.lead',
-    defaultMessage: 'Start with the subject and type. You add the document and the approvers next.',
-  },
   subject: { id: 'memo.field.subject', defaultMessage: 'Subject' },
   type: { id: 'memo.field.type', defaultMessage: 'Memo type' },
   classification: { id: 'memo.field.classification', defaultMessage: 'Classification' },
@@ -31,11 +22,9 @@ export const mm = defineMessages({
   create: { id: 'memo.create.submit', defaultMessage: 'Create draft' },
   save: { id: 'memo.save', defaultMessage: 'Save' },
   cancel: { id: 'memo.cancel', defaultMessage: 'Cancel' },
-  required: { id: 'memo.required', defaultMessage: 'Required.' },
 
   document: { id: 'memo.document', defaultMessage: 'Document' },
   documentNone: { id: 'memo.document.none', defaultMessage: 'No document yet. Upload the memo as a Word file.' },
-  documentUpload: { id: 'memo.document.upload', defaultMessage: 'Upload the document' },
   documentNewVersion: { id: 'memo.document.newVersion', defaultMessage: 'Upload a new version' },
   documentHint: { id: 'memo.document.hint', defaultMessage: 'Word (.docx), up to 25 MB.' },
   download: { id: 'memo.document.download', defaultMessage: 'Download' },
@@ -46,27 +35,16 @@ export const mm = defineMessages({
     defaultMessage: 'The document is open in the editor. Close it and wait for the save, then submit.',
   },
   route: { id: 'memo.route', defaultMessage: 'Approvers' },
-  routeLead: {
-    id: 'memo.route.lead',
-    defaultMessage: 'In order. Each approver gets the memo after the one before has approved it.',
-  },
   routeEmpty: { id: 'memo.route.empty', defaultMessage: 'No approvers yet.' },
   routeAdd: { id: 'memo.route.add', defaultMessage: 'Add approver' },
-  routePicker: { id: 'memo.route.picker', defaultMessage: 'Approver' },
   routeSave: { id: 'memo.route.save', defaultMessage: 'Save approvers' },
   routeSaved: { id: 'memo.route.saved', defaultMessage: 'Approvers saved.' },
-  history: { id: 'memo.history', defaultMessage: 'History' },
-  noteSheet: { id: 'memo.noteSheet', defaultMessage: 'Note sheet' },
   fillFromTemplate: { id: 'memo.document.fillFromTemplate', defaultMessage: 'Start from the template' },
   fillFromTemplateHint: {
     id: 'memo.document.fillFromTemplateHint',
     defaultMessage: 'Fills the type’s template with this memo’s details. You can still upload your own file.',
   },
-  historyEmpty: { id: 'memo.history.empty', defaultMessage: 'Nothing has happened yet: the memo is a draft.' },
-  historyEarlier: { id: 'memo.history.earlier', defaultMessage: 'Earlier round: its approvals no longer count.' },
-  holders: { id: 'memo.holders', defaultMessage: 'Waiting for' },
 
-  actionEdit: { id: 'memo.action.edit', defaultMessage: 'Edit' },
   actionSubmit: { id: 'memo.action.submit', defaultMessage: 'Submit' },
   actionDiscard: { id: 'memo.action.discard', defaultMessage: 'Discard draft' },
   actionResubmit: { id: 'memo.action.resubmit', defaultMessage: 'Resubmit' },
@@ -83,40 +61,19 @@ export const mm = defineMessages({
   actionRefer: { id: 'memo.action.refer', defaultMessage: 'Ask for opinions' },
   actionAnswer: { id: 'memo.action.answer', defaultMessage: 'Answer' },
   actionOpinion: { id: 'memo.action.opinion', defaultMessage: 'Give your opinion' },
-  sharedBadge: { id: 'memo.inbox.shared', defaultMessage: 'Shared' },
   actionRecuse: { id: 'memo.action.recuse', defaultMessage: 'Declare an interest' },
   actionClose: { id: 'memo.action.close', defaultMessage: 'Close' },
   compareVersions: { id: 'memo.document.compare', defaultMessage: 'Compare versions' },
-  actionClaim: { id: 'memo.action.claim', defaultMessage: 'Claim' },
-  actionRelease: { id: 'memo.action.release', defaultMessage: 'Release' },
-  claimed: { id: 'memo.claimed', defaultMessage: 'You claimed this task. The others cannot act until you release it.' },
-  shared: {
-    id: 'memo.shared',
-    defaultMessage: 'Others can act on this too. The first decision completes the step; claim it to work on it alone.',
-  },
-  interests: { id: 'memo.interests', defaultMessage: 'Declared interests' },
-  interestsLead: {
-    id: 'memo.interests.lead',
-    defaultMessage: 'People with an interest in this memo cannot approve it. The reason stays with the memo.',
-  },
-  interestsNone: { id: 'memo.interests.none', defaultMessage: 'Nobody has declared an interest.' },
-  interestPerson: { id: 'memo.interests.person', defaultMessage: 'Person' },
-  interestReason: { id: 'memo.interests.reason', defaultMessage: 'Reason' },
-  interestAdd: { id: 'memo.interests.add', defaultMessage: 'Declare interest' },
-  interestReasonRequired: { id: 'memo.interests.reasonRequired', defaultMessage: 'Give a reason.' },
   doaPreview: { id: 'memo.doa.preview', defaultMessage: 'Who approves this?' },
   doaPreviewTitle: { id: 'memo.doa.preview.title', defaultMessage: 'Delegation of authority' },
   doaNone: { id: 'memo.doa.none', defaultMessage: 'No delegation of authority is in force.' },
   doaNoRule: { id: 'memo.doa.noRule', defaultMessage: 'No rule of the delegation of authority applies to this memo.' },
   doaNobody: { id: 'memo.doa.nobody', defaultMessage: 'Nobody holds these positions now.' },
   close: { id: 'memo.close', defaultMessage: 'Close' },
-  actions: { id: 'memo.actions', defaultMessage: 'Actions' },
   sendBackTo: { id: 'memo.sendBack.to', defaultMessage: 'Send back to' },
   searchSteps: { id: 'memo.sendBack.search', defaultMessage: 'Search steps' },
   searchTypes: { id: 'memo.fields.searchTypes', defaultMessage: 'Search memo types' },
   noTypes: { id: 'memo.fields.noTypes', defaultMessage: 'No memo types found.' },
-  searchLevels: { id: 'memo.fields.searchLevels', defaultMessage: 'Search classifications' },
-  noLevels: { id: 'memo.fields.noLevels', defaultMessage: 'No classifications found.' },
   noSteps: { id: 'memo.sendBack.none', defaultMessage: 'No steps found.' },
   handTo: { id: 'memo.handOn.to', defaultMessage: 'Person' },
   referTo: { id: 'memo.refer.to', defaultMessage: 'People (up to 10)' },
@@ -138,7 +95,6 @@ export const mm = defineMessages({
   done: { id: 'memo.done', defaultMessage: 'Done.' },
   conflict: { id: 'memo.conflict', defaultMessage: 'Someone acted on this memo meanwhile. It was reloaded.' },
   failed: { id: 'memo.failed', defaultMessage: 'That did not work. Try again.' },
-  notFound: { id: 'memo.notFound', defaultMessage: 'This memo does not exist, or you cannot see it.' },
   documentRequired: { id: 'memo.refused.document', defaultMessage: 'Upload the document first.' },
   routeRequired: { id: 'memo.refused.route', defaultMessage: 'Add at least one approver first.' },
 })
@@ -208,32 +164,15 @@ export const actionLabels = defineMessages({
 
 /** Texts with values (react-intl checks them against the message). */
 export const mmv = defineMessages<{
-  round: { round: number }
-  assignedAt: { time: string }
-  updatedAt: { time: string }
   referenceRound: { reference: string; round: number }
-  referenceHolders: { reference: string; names: string }
-  referenceWithForum: { reference: string; committee: string }
   from: { name: string }
-  documentVersion: { number: number; name: string }
-  routeUp: { name: string }
-  routeDown: { name: string }
   routeRemove: { name: string }
-  historyDocument: { number: number }
   sendBackTarget: { step: string; name: string }
-  step: { step: string }
-  historyTo: { names: string }
-  historyMigrated: { from: number; to: number }
-  historyBranch: { inputs: string }
-  claimedBy: { name: string }
-  actingFor: { name: string }
   dueAt: { time: string }
   overdueSince: { time: string }
   doaGroup: { group: number; needed: number; covered: number }
   doaVersion: { version: number; rule: string }
 }>({
-  claimedBy: { id: 'memo.claimedBy', defaultMessage: 'Claimed by {name}' },
-  actingFor: { id: 'memo.actingFor', defaultMessage: 'For {name}' },
   dueAt: { id: 'memo.due', defaultMessage: 'Due {time}' },
   overdueSince: { id: 'memo.overdue', defaultMessage: 'Overdue since {time}' },
   doaGroup: {
@@ -242,23 +181,10 @@ export const mmv = defineMessages<{
       'Group {group}: {needed, plural, one {# approval} other {# approvals}} needed; your route has {covered}.',
   },
   doaVersion: { id: 'memo.doa.version', defaultMessage: 'Version {version}, rule “{rule}”' },
-  round: { id: 'memo.round', defaultMessage: 'Round {round}' },
-  assignedAt: { id: 'memo.assignedAt', defaultMessage: 'Waiting since {time}' },
-  updatedAt: { id: 'memo.updatedAt', defaultMessage: 'Changed {time}' },
   referenceRound: { id: 'memo.referenceRound', defaultMessage: '{reference} · Round {round}' },
-  referenceHolders: { id: 'memo.referenceHolders', defaultMessage: '{reference} · With {names}' },
-  referenceWithForum: { id: 'memo.referenceWithForum', defaultMessage: '{reference} · With the {committee}' },
   from: { id: 'memo.from', defaultMessage: 'From {name}' },
-  documentVersion: { id: 'memo.document.version', defaultMessage: 'Version {number} · {name}' },
-  routeUp: { id: 'memo.route.up', defaultMessage: 'Move {name} up' },
-  routeDown: { id: 'memo.route.down', defaultMessage: 'Move {name} down' },
   routeRemove: { id: 'memo.route.remove', defaultMessage: 'Remove {name}' },
-  historyDocument: { id: 'memo.history.document', defaultMessage: 'Document version {number}' },
   sendBackTarget: { id: 'memo.sendBack.target', defaultMessage: '{step} ({name})' },
-  step: { id: 'memo.step', defaultMessage: 'Step: {step}' },
-  historyTo: { id: 'memo.history.to', defaultMessage: 'To {names}' },
-  historyMigrated: { id: 'memo.history.migrated', defaultMessage: 'From version {from} to version {to}' },
-  historyBranch: { id: 'memo.history.branch', defaultMessage: 'Based on {inputs}' },
 })
 
 /** Action dialog titles; each may name the memo by its reference. */

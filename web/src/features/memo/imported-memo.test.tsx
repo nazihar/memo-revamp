@@ -195,6 +195,10 @@ describe('an imported memo on the read page’s parts (redesign E05 T19, design 
     expect(screen.getByRole('region', { name: 'The record' })).toHaveTextContent(
       'No final record: for an imported memo the original documents are the record.',
     )
+    // Nobody is named on it, so People with access says who can read it rather than stay empty (T20).
+    expect(await screen.findByText(/^Nobody is named on this memo\./)).toHaveTextContent(
+      'Nobody is named on this memo. People cleared for Confidential whose role lets them read it can open it.',
+    )
     // No route, note sheet, decisions or legacy actions for a reader.
     expect(screen.queryByRole('tab', { name: /Note sheet/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('toolbar')).not.toBeInTheDocument()

@@ -5,6 +5,8 @@ import type {
   HistoryRound,
   InboxPage,
   MemoView,
+  MemoVisitView,
+  StepProgressView,
   VersionComparison,
   WatchStatus,
 } from '../../src/api/generated/types.gen'
@@ -25,11 +27,31 @@ const variants = [
   { name: 'dark-rtl', theme: 'dark', locale: 'ar' },
 ] as const
 
+function step(
+  ordinal: number,
+  title: string,
+  id: string,
+  name: string,
+  rest: Pick<StepProgressView, 'state'> & Partial<StepProgressView>,
+): StepProgressView {
+  return { ordinal, of: 3, round: 2, title, who: [{ id, name }], ...rest }
+}
+
 const memo: MemoView = {
   origin: 'NATIVE',
   followsUp: [],
-  counts: { notes: 0, noteRounds: 0, attachments: 0, links: 0 },
-  progress: [],
+  // Redesign E05 (T3, T4): the tab counts, the first submission and the route with its states.
+  counts: { notes: 3, noteRounds: 2, attachments: 2, links: 1 },
+  submittedAt: '2026-11-08T08:05:00Z',
+  progress: [
+    step(1, 'Head of Credit', 'u2', 'Demo Head of Credit', {
+      state: 'CURRENT',
+      since: '2026-11-09T09:31:00Z',
+      dueAt: '2026-11-11T09:31:00Z',
+    }),
+    step(2, 'Head of Finance', 'u3', 'Demo Head of Finance', { state: 'UPCOMING' }),
+    step(3, 'Director', 'u4', 'Demo Director', { state: 'UPCOMING' }),
+  ],
   id: 'm1',
   reference: 'M-2026-00042',
   subject: 'Opening a branch in Sylhet',
@@ -281,6 +303,24 @@ const comparison: VersionComparison = {
   ),
 }
 
+/** The approver's visit (redesign E05 T14): they returned it in round 1; since then, the resubmission and version 2. */
+const visit: MemoVisitView = {
+  previousSeenAt: '2026-11-08T14:20:00Z',
+  changes: {
+    mine: { kind: 'RETURN', at: '2026-11-08T14:20:00Z', remark: 'Please attach annex B with the lease terms.' },
+    resubmissions: [{ at: '2026-11-09T09:31:00Z', by: { id: 'u1', name: 'Demo User' }, remark: 'Annex B added.' }],
+    decisions: [],
+    document: { fileId: 'f1', from: 1, to: 2 },
+    attachments: [{ id: 'a1', title: 'site-survey-zindabazar.pdf' }],
+    restrictedAttachments: 1,
+    notes: { count: 2, authors: [{ id: 'u1', name: 'Demo User' }] },
+  },
+}
+
+async function withVisit(page: Page) {
+  await page.route('**/api/v1/memos/m1/visits', (route) => route.fulfill({ json: visit }))
+}
+
 async function setUp(page: Page, theme: string, locale: string) {
   await page.addInitScript(
     ({ t, l }) => {
@@ -377,14 +417,19 @@ async function setUp(page: Page, theme: string, locale: string) {
     }),
   )
   await page.route('**/api/v1/inbox/tasks?*', (route) => route.fulfill({ json: inbox }))
+  // My tasks reads its page through the query (redesign E04 T6).
+  await page.route('**/api/v1/inbox/tasks/query*', (route) => route.fulfill({ json: inbox }))
 }
 
 for (const variant of variants) {
   test(`memo view — ${variant.name}`, async ({ app, page }) => {
     await setUp(page, variant.theme, variant.locale)
+    await withVisit(page)
     await app.visit('/memos/m1')
+    // Redesign E05: Approve, Return and Reject in Your decision; the three steps; Since you last looked.
     await expect(page.getByRole('toolbar').getByRole('button')).toHaveCount(3)
-    await expect(page.locator('section[aria-label] ol li')).toHaveCount(6)
+    await expect(page.locator('section[aria-labelledby="memo-route"] ol > li')).toHaveCount(3)
+    await expect(page.locator('section[aria-labelledby="since-m1"]')).toBeVisible()
     await expect(page).toHaveScreenshot(`view-${variant.name}.png`, { fullPage: true })
   })
 }
@@ -444,7 +489,8 @@ for (const variant of [variants[0], variants[2]]) {
   test(`inbox — ${variant.name}`, async ({ app, page }) => {
     await setUp(page, variant.theme, variant.locale)
     await app.visit('/inbox')
-    await expect(page.getByRole('tabpanel').getByRole('listitem')).toHaveCount(3)
+    // A table since redesign E04: the header row and the three tasks.
+    await expect(page.getByRole('tabpanel').getByRole('row')).toHaveCount(4)
     await expect(page).toHaveScreenshot(`inbox-${variant.name}.png`, { fullPage: true })
   })
 }
@@ -455,11 +501,13 @@ test.describe('phone', () => {
   for (const variant of [variants[0], variants[2]]) {
     test(`approver on a phone — ${variant.name}`, async ({ app, page }) => {
       await setUp(page, variant.theme, variant.locale)
+      await withVisit(page)
       await app.visit('/memos/m1')
+      // Redesign E05 (design §4.5): the decisions in the bottom bar (More decisions, Return, Approve), pill tabs.
       await expect(page.getByRole('toolbar').getByRole('button')).toHaveCount(3)
-      await expect(page.locator('section[aria-label] ol li')).toHaveCount(6)
+      await expect(page.locator('[data-look="pills"]')).toBeVisible()
       await expect(page).toHaveScreenshot(`phone-view-${variant.name}.png`)
-      await page.getByRole('toolbar').getByRole('button').first().click()
+      await page.getByRole('toolbar').getByRole('button').last().click()
       await expect(page.getByRole('dialog')).toBeVisible()
       // The remark editor loads lazily (ADR-0049).
       await expect(page.getByRole('dialog').getByRole('toolbar')).toBeVisible()

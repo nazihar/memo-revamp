@@ -20,6 +20,7 @@ import { expectNoA11yViolations, renderRoute } from '@/test/render'
 const memo: MemoView = {
   origin: 'NATIVE',
   followsUp: [],
+  counts: { notes: 0, noteRounds: 0, attachments: 0, links: 0 },
   id: 'm1',
   reference: null,
   numberedWhen: 'ON_SUBMIT',

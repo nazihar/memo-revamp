@@ -233,6 +233,12 @@ data class MemoView(
      * Risk Committee", with the record's id only for readers who may open it.
      */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val followsUp: List<MemoOriginLabel> = emptyList(),
+    /** How long the note sheet, the attachments and the linked memos are for this reader (design E05 §4.3, X7). */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val counts: MemoCountsView = MemoCountsView(0, 0, 0, 0),
+    /** When it was first submitted; null for a draft, a discarded draft and an imported memo. */
+    val submittedAt: Instant? = null,
+    /** When it ended (approved, closed, rejected, withdrawn, cancelled or discarded); null while it is live. */
+    val endedAt: Instant? = null,
 )
 
 /** Builds [MemoView]s: names from identity, the document from files. Inside a tenant transaction. */
@@ -257,6 +263,7 @@ class MemoViews(
     private val renditions: MemoRenditionQueries,
     private val legacyViews: LegacyMemoViews,
     private val origins: ObjectProvider<MemoOrigins>,
+    private val memoCounts: MemoCounts,
 ) {
     // The memo as its reader sees it, field by field (it is long because the view is).
     @Suppress("LongMethod")
@@ -320,7 +327,7 @@ class MemoViews(
             legacy = legacyViews.of(memo),
             withForum = workflow?.let { forumWaits.waitingOn(MemoWorkflowSubject.TYPE, listOf(memo.id))[memo.id]?.name },
             followsUp = origins.getIfAvailable { NoMemoOrigins }.labels(memo.id),
-        )
+        ).filledBy(memoCounts, memo)
     }
 
     private class Details(

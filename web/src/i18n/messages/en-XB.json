@@ -104714,20 +104714,6 @@
       "value": "‬"
     }
   ],
-  "patterns.adminKit.code": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ↄopǝ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "patterns.adminKit.col.actions": [
     {
       "type": 0,
@@ -105114,6 +105100,20 @@
     {
       "type": 0,
       "value": "∀ɹıɟ ᴚɐɥɯɐu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.adminKit.prefix": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɟǝɹǝuɔǝ dɹǝɟıx"
     },
     {
       "type": 0,

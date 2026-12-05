@@ -75,7 +75,7 @@ const m = defineMessages({
   tabSettings: { id: 'patterns.adminKit.tab.settings', defaultMessage: 'Settings' },
   tabChanges: { id: 'patterns.adminKit.tab.changes', defaultMessage: 'Changes' },
   name: { id: 'patterns.adminKit.name', defaultMessage: 'Name' },
-  code: { id: 'patterns.adminKit.code', defaultMessage: 'Code' },
+  prefix: { id: 'patterns.adminKit.prefix', defaultMessage: 'Reference prefix' },
   units: { id: 'patterns.adminKit.units', defaultMessage: 'Who may raise it' },
   addUnit: { id: 'patterns.adminKit.addUnit', defaultMessage: 'Add a unit' },
   credit: { id: 'patterns.adminKit.credit', defaultMessage: 'Credit proposal' },
@@ -242,7 +242,7 @@ function DemoSettings({ name, onName }: { name: string; onName: (name: string) =
           />
         )}
       </Field>
-      <Field label={intl.formatMessage(m.code)}>{(p) => <Input {...p} value="CR" readOnly />}</Field>
+      <Field label={intl.formatMessage(m.prefix)}>{(p) => <Input {...p} value="CR" readOnly />}</Field>
       <div className="flex flex-col gap-2">
         <p className="text-sm font-medium">{intl.formatMessage(m.units)}</p>
         <p className="text-sm">{intl.formatMessage(m.creditRisk)}</p>

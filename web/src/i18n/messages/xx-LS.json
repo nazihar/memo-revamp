@@ -59814,12 +59814,6 @@
       "value": "ClassificationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "patterns.adminKit.code": [
-    {
-      "type": 0,
-      "value": "CodeSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "patterns.adminKit.col.actions": [
     {
       "type": 0,
@@ -59986,6 +59980,12 @@
     {
       "type": 0,
       "value": "Arif RahmanSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.adminKit.prefix": [
+    {
+      "type": 0,
+      "value": "Reference prefixSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "patterns.adminKit.remark": [

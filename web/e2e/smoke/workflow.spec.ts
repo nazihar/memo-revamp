@@ -1,11 +1,11 @@
 import type { Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from '../auth'
 import { docx } from '../docx'
+import { openMemoAction } from '../decide'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
 import { pickInDirectory } from '../picker'
-import { actionButton } from '../draft'
 
 /**
  * The E03 journey (test plan T11): a memo of the demo "Credit facility" type, whose definition names every step
@@ -27,7 +27,7 @@ async function act(
   fill: { remark?: string; text?: { label: RegExp; value: string }; person?: { search: string; name: RegExp } } = {},
 ) {
   await page.goto(memoUrl)
-  await actionButton(page, button).click()
+  await openMemoAction(page, button)
   const dialog = page.getByRole('dialog')
   if (fill.person) {
     await pickInDirectory(dialog.getByRole('combobox'), fill.person.search, fill.person.name)
@@ -65,9 +65,11 @@ test.describe('as the initiator', () => {
 
     const head = await pageAs(browser, 'headCredit')
     await head.goto(memoUrl)
-    await expect(head.getByText('Step: Credit review')).toBeVisible()
+    // Your decision names the step and its place on the route (redesign E05 T11).
+    const decision = head.getByRole('region', { name: 'Your decision' })
+    await expect(decision.getByText(/^Credit review · step 1 of \d+$/)).toBeVisible()
     // The step's SLA (one working day) gives the task a due time.
-    await expect(head.getByText(/^Due .*\d/)).toBeVisible()
+    await expect(decision.getByText(/^(Due|Overdue) /)).toBeVisible()
     await act(head, memoUrl, 'Ask for opinions', {
       person: { search: 'Director', name: /Demo Director/ },
       remark: 'Is the collateral enough?',

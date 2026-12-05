@@ -1,3 +1,4 @@
+// Throwaway: CI routing test for a web-only change (#312); never merged.
 import type { MessageFormatElement } from 'react-intl'
 import type { CataloguePart } from './catalogue-parts'
 

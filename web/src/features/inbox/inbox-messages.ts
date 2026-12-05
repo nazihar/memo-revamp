@@ -7,14 +7,6 @@ import { defineMessages } from 'react-intl'
 export const im = defineMessages({
   tabWatching: { id: 'inbox.tab.watching', defaultMessage: 'Watching' },
   tabTeam: { id: 'inbox.tab.team', defaultMessage: 'Team' },
-  sort: { id: 'inbox.sort', defaultMessage: 'Sort' },
-  sortAssigned: { id: 'inbox.sort.assigned', defaultMessage: 'Assigned' },
-  sortDue: { id: 'inbox.sort.due', defaultMessage: 'Due' },
-  selectAll: { id: 'inbox.selectAll', defaultMessage: 'Select all shown' },
-  bulkActions: { id: 'inbox.bulk.label', defaultMessage: 'Actions on the selected items' },
-  clearSelection: { id: 'inbox.bulk.clear', defaultMessage: 'Clear selection' },
-  claim: { id: 'inbox.bulk.claim', defaultMessage: 'Claim' },
-  release: { id: 'inbox.bulk.release', defaultMessage: 'Release' },
   watch: { id: 'inbox.bulk.watch', defaultMessage: 'Watch' },
   failed: { id: 'inbox.bulk.failed', defaultMessage: 'That did not work. Try again.' },
   forbiddenAll: { id: 'inbox.bulk.forbidden', defaultMessage: 'You may not do this.' },
@@ -29,7 +21,6 @@ export const im = defineMessages({
 
 /** Messages with values. */
 export const imv = defineMessages<{
-  selected: { count: number }
   selectItem: { name: string }
   doneCLAIM: { count: number }
   doneRELEASE: { count: number }
@@ -41,7 +32,6 @@ export const imv = defineMessages<{
   countNOT_FOUND: { count: number }
   itemResult: { name: string; result: string }
 }>({
-  selected: { id: 'inbox.bulk.selected', defaultMessage: '{count, plural, one {# selected} other {# selected}}' },
   selectItem: { id: 'inbox.select', defaultMessage: 'Select {name}' },
   doneCLAIM: { id: 'inbox.bulk.done.claim', defaultMessage: '{count, plural, one {# claimed} other {# claimed}}' },
   doneRELEASE: {

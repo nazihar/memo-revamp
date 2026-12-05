@@ -126,15 +126,29 @@ describe('the memo page frame (redesign E05 T7)', () => {
   })
 
   it('orders the right column: the state’s card, then Approvers, then People with access', async () => {
-    server.use(...handlers())
+    server.use(
+      ...handlers({
+        ...memo,
+        progress: [
+          {
+            ordinal: 1,
+            of: 1,
+            round: 2,
+            title: 'Head of Credit',
+            who: [{ id: 'u2', name: 'Bob Approver' }],
+            state: 'CURRENT',
+          },
+        ],
+      }),
+    )
     renderRoute('/memos/m1')
     expect(await heading()).toBeInTheDocument()
     const aside = screen.getByRole('complementary', { name: 'Status and people' })
     const headings = within(aside)
       .getAllByRole('heading', { level: 2 })
       .map((h) => h.textContent)
-    expect(headings.slice(0, 2)).toEqual(['Waiting for', 'Approvers'])
-    expect(within(aside).getByRole('toolbar', { name: 'Actions' })).toBeInTheDocument()
+    expect(headings.slice(0, 3)).toEqual(['Your decision', 'Approvers', 'People with access'])
+    expect(within(aside).getByRole('toolbar', { name: 'Your decision' })).toBeInTheDocument()
   })
 
   it('names where the reader came from: an Inbox tab, Home, Notifications or the committee', async () => {

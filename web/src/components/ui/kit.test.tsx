@@ -1,9 +1,11 @@
 import { CSPProvider } from '@base-ui/react/csp-provider'
-import { screen } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState, type ReactElement } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { expectNoA11yViolations, renderWithProviders } from '@/test/render'
+import { cn } from '@/lib/utils'
+import { media } from '@/test/setup'
 import { Alert, AlertDescription, AlertTitle } from './alert'
 import { Badge, StatusPill } from './badge'
 import { Checkbox } from './checkbox'
@@ -11,6 +13,7 @@ import { Field } from './field'
 import { Input } from './input'
 import { Label } from './label'
 import { RadioGroup, RadioGroupItem } from './radio-group'
+import { ResponsiveMenu, ResponsiveMenuItem } from './responsive-menu'
 import { Skeleton } from './skeleton'
 import { Switch } from './switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger, type TabsLook } from './tabs'
@@ -283,5 +286,93 @@ describe('Badge, StatusPill, Alert, Skeleton', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Not doneThe memo changed meanwhile.')
     expect(container.querySelector('[data-slot="skeleton"]')).toHaveAttribute('aria-hidden', 'true')
     await expectNoA11yViolations(container)
+  })
+})
+
+describe('ResponsiveMenu with words on its trigger (redesign E09 T1)', () => {
+  function Triage({ onAction }: { onAction: (action: string) => void }) {
+    return (
+      <ResponsiveMenu text="Triage" label="Triage P-2026-014">
+        <ResponsiveMenuItem
+          onSelect={() => {
+            onAction('accept')
+          }}
+        >
+          Accept
+        </ResponsiveMenuItem>
+        <ResponsiveMenuItem
+          onSelect={() => {
+            onAction('defer')
+          }}
+        >
+          Defer
+        </ResponsiveMenuItem>
+      </ResponsiveMenu>
+    )
+  }
+
+  it('on desktop is an outline button with its words and ▾, named by its label, opening a menu named by it', async () => {
+    const user = userEvent.setup()
+    const onAction = vi.fn()
+    const { container } = renderKit(<Triage onAction={onAction} />)
+    const trigger = screen.getByRole('button', { name: 'Triage P-2026-014' })
+    expect(trigger).toHaveTextContent(/^Triage$/)
+    expect(trigger.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    expect(trigger.className.split(/\s+/)).toEqual(expect.arrayContaining(['border', 'min-h-7']))
+    await expectNoA11yViolations(container)
+    trigger.focus()
+    await user.keyboard('{Enter}')
+    const menu = await screen.findByRole('menu')
+    expect(menu).toHaveAttribute('aria-labelledby', trigger.id)
+    await user.click(within(menu).getByRole('menuitem', { name: 'Defer' }))
+    expect(onAction).toHaveBeenCalledWith('defer')
+    await waitFor(() => {
+      expect(trigger).toHaveFocus()
+    })
+  })
+
+  it('takes the room size: 44 px', () => {
+    renderKit(
+      <ResponsiveMenu text="Triage" label="Triage P-2026-014" size="room">
+        <ResponsiveMenuItem onSelect={vi.fn()}>Accept</ResponsiveMenuItem>
+      </ResponsiveMenu>,
+    )
+    expect(screen.getByRole('button', { name: 'Triage P-2026-014' }).className.split(/\s+/)).toContain('min-h-11')
+  })
+
+  it('on a phone opens a bottom sheet titled by its label, and focus comes back to the trigger', async () => {
+    media.phone = true
+    const user = userEvent.setup()
+    const onAction = vi.fn()
+    const { container } = renderKit(<Triage onAction={onAction} />)
+    const trigger = screen.getByRole('button', { name: 'Triage P-2026-014' })
+    expect(trigger).toHaveTextContent(/^Triage$/)
+    await user.click(trigger)
+    const sheet = await screen.findByRole('dialog', { name: 'Triage P-2026-014' })
+    expect(sheet).toHaveAttribute('data-swipe-direction', 'down')
+    expect(
+      within(sheet)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['Accept', 'Defer', 'Close'])
+    await expectNoA11yViolations(container)
+    await user.keyboard('{Escape}')
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+    await waitFor(() => {
+      expect(trigger).toHaveFocus()
+    })
+    await user.click(trigger)
+    await user.click(await screen.findByRole('button', { name: 'Accept' }))
+    expect(onAction).toHaveBeenCalledWith('accept')
+  })
+})
+
+describe('text-room (redesign E09 T1)', () => {
+  it('is a font size to cn(): a colour beside it keeps it, another size replaces it', () => {
+    expect(cn('text-room', 'text-muted-foreground')).toBe('text-room text-muted-foreground')
+    expect(cn('text-sm', 'text-room')).toBe('text-room')
+    expect(cn('text-room', 'text-lg')).toBe('text-lg')
   })
 })

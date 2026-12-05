@@ -65569,6 +65569,240 @@
       "value": "RenameSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "patterns.room": [
+    {
+      "type": 0,
+      "value": "Committee roomSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.accept": [
+    {
+      "type": 0,
+      "value": "AcceptSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.actions": [
+    {
+      "type": 0,
+      "value": "Actions from the last meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.chair": [
+    {
+      "type": 0,
+      "value": "Chair: "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.chosen": [
+    {
+      "type": 0,
+      "value": "Chosen: "
+    },
+    {
+      "type": 1,
+      "value": "action"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.col.chair": [
+    {
+      "type": 0,
+      "value": "ChairSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.col.code": [
+    {
+      "type": 0,
+      "value": "CodeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.col.members": [
+    {
+      "type": 0,
+      "value": "MembersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.col.name": [
+    {
+      "type": 0,
+      "value": "CommitteeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.col.type": [
+    {
+      "type": 0,
+      "value": "TypeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.committees": [
+    {
+      "type": 0,
+      "value": "CommitteesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.decline": [
+    {
+      "type": 0,
+      "value": "DeclineSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.defer": [
+    {
+      "type": 0,
+      "value": "DeferSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.dueSoon": [
+    {
+      "type": 0,
+      "value": "Due soonSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.interest": [
+    {
+      "type": 0,
+      "value": "The interestSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.item": [
+    {
+      "type": 0,
+      "value": "Item 3 · Term loan for Delta Textiles LtdSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.itemText": [
+    {
+      "type": 0,
+      "value": "The committee is asked to approve a term loan of BDT 12 million over five years, secured on the factory and its machinery. The head of credit recommends it with two conditions.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.lead": [
+    {
+      "type": 0,
+      "value": "The meeting, attendance, decisions and minutes pages read in one column at 17 px (16 on phones), with 44 px buttons. Long forms open in a side sheet and short ones in a centred dialog; on phones both are bottom sheets.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.member": [
+    {
+      "type": 0,
+      "value": "MemberSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.members": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " member"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " members"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.onTrack": [
+    {
+      "type": 0,
+      "value": "On trackSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.paper": [
+    {
+      "type": 0,
+      "value": "P-2026-014 · Office lease renewalSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.quorum": [
+    {
+      "type": 0,
+      "value": "Quorate — 5 of 7 present, 4 needed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.record": [
+    {
+      "type": 0,
+      "value": "Record a declarationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.record.description": [
+    {
+      "type": 0,
+      "value": "For a member who declared an interest at the meeting. The register keeps it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.recorded": [
+    {
+      "type": 0,
+      "value": "Recorded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.return": [
+    {
+      "type": 0,
+      "value": "ReturnSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.submit": [
+    {
+      "type": 0,
+      "value": "RecordSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.triage": [
+    {
+      "type": 0,
+      "value": "TriageSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.room.triageOf": [
+    {
+      "type": 0,
+      "value": "Triage "
+    },
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "patterns.save": [
     {
       "type": 0,

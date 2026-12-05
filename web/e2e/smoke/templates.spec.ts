@@ -1,7 +1,6 @@
-import { confirmIfAsked, demoSecret } from '../auth'
 import { docx } from '../docx'
 import { expect, test } from '../fixtures'
-import { chooseMemoType } from '../memo-type'
+import { chooseMemoType, memoTypeVersion, publishMemoType } from '../memo-type'
 import { pageAs } from '../roles'
 
 /**
@@ -27,9 +26,11 @@ test.describe('as a tenant admin', () => {
     await create.getByLabel('Name', { exact: true }).fill(typeName)
     await create.getByLabel('Code', { exact: true }).fill(`L${stamp.slice(-8)}`)
     await create.getByRole('button', { name: 'Create draft' }).click()
-    await expect(page.getByRole('heading', { level: 2, name: /Version 1 · Draft/ })).toBeVisible()
+    await expect(memoTypeVersion(page)).toHaveText(/Version 1 · Draft/)
     const typeUrl = page.url()
 
+    // The template is on the Form tab (redesign E07 T5).
+    await page.getByRole('tab', { name: 'Form' }).click()
     const block = page.getByRole('region', { name: 'Template' })
     await block.getByLabel('Upload a template').setInputFiles({
       name: 'letterhead.docx',
@@ -48,20 +49,14 @@ test.describe('as a tenant admin', () => {
     await expect(block.getByText('Previewed', { exact: true })).toBeVisible()
 
     await page.getByRole('button', { name: 'Submit for review' }).click()
-    await expect(page.getByRole('heading', { level: 2, name: /Version 1 · In review/ })).toBeVisible()
+    await expect(memoTypeVersion(page)).toHaveText(/Version 1 · In review/)
 
     const reviewer = await pageAs(browser, 'reviewer')
     await reviewer.goto(typeUrl)
-    // A reviewer opens the version on its changes; the template is on the Settings tab.
-    await reviewer.getByRole('tab', { name: 'Settings' }).click()
+    // A reviewer opens the version on its changes; the template is on the Form tab.
+    await reviewer.getByRole('tab', { name: 'Form' }).click()
     await expect(reviewer.getByRole('region', { name: 'Template' }).getByText(/letterhead\.docx/)).toBeVisible()
-    await reviewer.getByRole('button', { name: 'Approve and publish' }).click()
-    await confirmIfAsked(
-      reviewer,
-      demoSecret('MEMO_DEMO_TOTP_SECRET'),
-      reviewer.getByRole('heading', { level: 2, name: /Version 1 · Published/ }),
-    )
-    await expect(reviewer.getByRole('heading', { level: 2, name: /Version 1 · Published/ })).toBeVisible()
+    await publishMemoType(reviewer)
 
     const author = await pageAs(browser, 'user')
     await author.goto('/memos/new')

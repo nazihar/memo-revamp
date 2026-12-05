@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Copy } from 'lucide-react'
+import { Copy, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import {
@@ -11,8 +11,10 @@ import { previewMemoTypeTemplate, removeMemoTypeTemplate } from '@/api/generated
 import type { TemplateProblemView } from '@/api/generated/types.gen'
 import { FileUpload } from '@/components/page/FileUpload'
 import { ErrorState, LoadingState } from '@/components/page/States'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { formMessages } from '@/components/ui/form'
 import { useToast } from '@/components/ui/toast-context'
 import { FilePreviewDialog } from '@/features/memo/FilePreviewDialog'
 
@@ -69,7 +71,8 @@ const written = (tag: string) => `{{${tag}}}`
 
 /**
  * The template of a memo-type version (ADR-0048, design E03 flow A): upload, what the check found, the tags it may use,
- * a PDF preview with sample values (needed before review) and removal. Changes only while the version is a draft.
+ * a PDF preview with sample values (needed before review) and removal. Changes only while the version is a draft. On the
+ * Form tab since redesign E07 T5; a refusal shows in the block's Not done alert.
  */
 export function TemplateBlock({
   typeId,
@@ -88,6 +91,7 @@ export function TemplateBlock({
   const path = { path: { typeId, number: String(number) } }
   const info = useQuery(getMemoTypeTemplateOptions(path))
   const [busy, setBusy] = useState(false)
+  const [failure, setFailure] = useState<string>()
   const [preview, setPreview] = useState<{ fileId: string; versionId: string }>()
 
   const refresh = () =>
@@ -97,10 +101,12 @@ export function TemplateBlock({
     ])
   const run = async (call: () => Promise<void>) => {
     setBusy(true)
+    setFailure(undefined)
     try {
       await call()
     } catch (problem) {
-      toast.show((problem as { detail?: string } | undefined)?.detail ?? intl.formatMessage(m.failed), 'error')
+      // Rules §6: a refusal stays where the action was, in the block.
+      setFailure((problem as { detail?: string } | undefined)?.detail ?? intl.formatMessage(m.failed))
     } finally {
       setBusy(false)
     }
@@ -127,10 +133,10 @@ export function TemplateBlock({
   const { template, available, owner } = info.data
 
   return (
-    <section aria-labelledby="template-title" className="flex max-w-2xl flex-col gap-3 rounded-md border p-4">
-      <h3 id="template-title" className="text-base font-semibold">
+    <section aria-labelledby="template-title" className="flex flex-col gap-3 rounded-lg border bg-card p-4">
+      <h2 id="template-title" className="text-base font-semibold">
         {intl.formatMessage(m.title)}
-      </h3>
+      </h2>
       <p className="text-sm text-muted-foreground">{intl.formatMessage(mv.lead, { example: written('subject') })}</p>
       {template ? (
         <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -161,6 +167,13 @@ export function TemplateBlock({
       ) : (
         <p className="text-sm text-muted-foreground">{intl.formatMessage(m.none)}</p>
       )}
+      {failure ? (
+        <Alert variant="destructive">
+          <TriangleAlert aria-hidden="true" />
+          <AlertTitle>{intl.formatMessage(formMessages.notDone)}</AlertTitle>
+          <AlertDescription>{failure}</AlertDescription>
+        </Alert>
+      ) : null}
       {template && template.problems.length > 0 ? (
         <div role="alert" className="rounded-md border border-destructive p-3 text-sm">
           <p className="font-medium text-destructive">{intl.formatMessage(m.problems)}</p>

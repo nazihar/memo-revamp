@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from '../auth'
 import { docx } from '../docx'
 import { expect, test } from '../fixtures'
+import { chooseOption } from '../choose'
 import { chooseMemoType } from '../memo-type'
 import { chooseLanguage, chooseTheme } from '../preferences'
 
@@ -221,6 +222,82 @@ test.describe('Watching', () => {
     await app.checkA11y()
     await bar.getByRole('button', { name: 'Stop watching' }).click()
     await expect(card).toHaveCount(0)
+  })
+})
+
+/**
+ * T8, Team: the head of credit's filters are buttons that show their values and live in the address, so a reload and
+ * the Dashboard's links land on the same list; the line above the table is the server's count. At 390 px the tasks are
+ * cards behind Select. Axe and the CSP fixture on each step, in light, dark and Arabic.
+ */
+test.describe('the Team tab', () => {
+  test.use({ role: 'headCredit' })
+
+  test.describe('1280 px', () => {
+    test.use({ viewport: { width: 1280, height: 800 } })
+
+    test('Unit, Status and Person are filter buttons kept in the address, in light, dark and Arabic', async ({
+      app,
+      page,
+    }) => {
+      await app.visit('/inbox?tab=team')
+      await expect(page.getByRole('tab', { name: 'Team', selected: true })).toBeVisible()
+      const line = page.getByText(/^\d+ tasks? · \d+ overdue · overdue first, then by due time$/)
+      await expect(line).toBeVisible()
+      await expect(page.getByRole('table', { name: 'Team' }).getByRole('columnheader')).toHaveText([
+        '',
+        'Memo',
+        'Held by',
+        'Due',
+        'Waiting',
+        'Actions',
+      ])
+
+      await page.getByRole('button', { name: 'Status', exact: true }).click()
+      await page.getByRole('dialog', { name: 'Status' }).getByRole('radio', { name: 'Overdue' }).click()
+      await expect(page).toHaveURL(/[?&]status=overdue/)
+      await expect(page.getByRole('button', { name: 'Status: Overdue' })).toBeVisible()
+
+      await page.getByRole('button', { name: 'Unit', exact: true }).click()
+      await chooseOption(
+        page.getByRole('dialog', { name: 'Unit' }).getByRole('combobox', { name: 'Unit' }),
+        'Retail Credit',
+      )
+      await expect(page).toHaveURL(/[?&]unit=[\w-]+/)
+      await expect(page.getByRole('button', { name: 'Unit: Retail Credit' })).toBeVisible()
+      await expect(line).toBeVisible()
+      await app.checkA11y()
+
+      // The address keeps both.
+      await page.reload()
+      await expect(page.getByRole('button', { name: 'Status: Overdue' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Unit: Retail Credit' })).toBeVisible()
+
+      await chooseTheme(page, 'Dark')
+      await expect(page.locator('html')).toHaveClass(/dark/)
+      await app.checkA11y()
+
+      await chooseLanguage(page, 'العربية')
+      await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+      await expect(page.getByRole('tab', { name: 'الفريق', selected: true })).toBeVisible()
+      await app.checkA11y()
+    })
+  })
+
+  test.describe('390 px', () => {
+    test.use({ viewport: { width: 390, height: 844 } })
+
+    test('the tasks are cards, the filters wrap, and the page never scrolls sideways', async ({ app, page }) => {
+      await app.visit('/inbox?tab=team')
+      await expect(page.getByText(/^\d+ tasks? · \d+ overdue · overdue first, then by due time$/)).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Person', exact: true })).toBeVisible()
+      await expect(page.getByRole('table')).toHaveCount(0)
+      const cards = page.getByRole('list', { name: 'Team' })
+      const empty = page.getByText('No task matches.')
+      await expect(cards.or(empty)).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+      await app.checkA11y()
+    })
   })
 })
 

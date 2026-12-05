@@ -577,6 +577,7 @@ export type AttachmentRules = {
 };
 
 export type AttachmentView = {
+    addedAt?: string | null;
     classification?: Named | null;
     fileId?: string | null;
     id: string;
@@ -2894,6 +2895,13 @@ export type MemberSectionResponse = {
     title?: string | null;
 };
 
+export type MemoCountsView = {
+    attachments: number;
+    links: number;
+    noteRounds: number;
+    notes: number;
+};
+
 export type MemoDetailView = {
     display?: string | null;
     key: string;
@@ -3045,10 +3053,12 @@ export type MemoView = {
     classification: ClassificationView;
     closedAt?: string | null;
     coauthors: Array<Named>;
+    counts: MemoCountsView;
     createdAt: string;
     details: Array<MemoDetailView>;
     document?: DocumentView | null;
     dueAt?: string | null;
+    endedAt?: string | null;
     followsUp: Array<MemoOriginLabel>;
     holders: Array<Named>;
     id: string;
@@ -3071,6 +3081,7 @@ export type MemoView = {
     staleDetails: Array<MemoDetailView>;
     status: 'DRAFT' | 'IN_REVIEW' | 'RETURNED' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN' | 'DISCARDED' | 'CANCELLED' | 'CLOSED';
     subject: string;
+    submittedAt?: string | null;
     type: Named;
     typeVersion?: number | null;
     updatedAt: string;

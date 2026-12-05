@@ -46,6 +46,7 @@ const draft: MemoView = {
   canLink: true,
   coauthors: [],
   rendition: 'NONE',
+  counts: { notes: 0, noteRounds: 0, attachments: 0, links: 0 },
 }
 
 const form: MemoTypeForm = {

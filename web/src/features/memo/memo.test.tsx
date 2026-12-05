@@ -9,6 +9,7 @@ import { expectNoA11yViolations, renderRoute } from '@/test/render'
 const memo: MemoView = {
   origin: 'NATIVE',
   followsUp: [],
+  counts: { notes: 0, noteRounds: 0, attachments: 0, links: 0 },
   progress: [],
   id: 'm1',
   reference: 'M-2026-00042',

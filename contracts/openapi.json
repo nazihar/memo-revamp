@@ -1923,6 +1923,10 @@
       },
       "AttachmentView" : {
         "properties" : {
+          "addedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
           "classification" : {
             "oneOf" : [ {
               "$ref" : "#/components/schemas/Named"
@@ -9081,6 +9085,28 @@
         "required" : [ "id", "items", "kind", "membersOnly" ],
         "type" : "object"
       },
+      "MemoCountsView" : {
+        "properties" : {
+          "attachments" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "links" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "noteRounds" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "notes" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "attachments", "links", "noteRounds", "notes" ],
+        "type" : "object"
+      },
       "MemoDetailView" : {
         "properties" : {
           "display" : {
@@ -9566,6 +9592,9 @@
             },
             "type" : "array"
           },
+          "counts" : {
+            "$ref" : "#/components/schemas/MemoCountsView"
+          },
           "createdAt" : {
             "format" : "date-time",
             "type" : "string"
@@ -9584,6 +9613,10 @@
             } ]
           },
           "dueAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "endedAt" : {
             "format" : "date-time",
             "type" : [ "string", "null" ]
           },
@@ -9703,6 +9736,10 @@
           "subject" : {
             "type" : "string"
           },
+          "submittedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
           "type" : {
             "$ref" : "#/components/schemas/Named"
           },
@@ -9722,7 +9759,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "allowedActions", "canLink", "classification", "coauthors", "createdAt", "details", "followsUp", "holders", "id", "interests", "linkedFrom", "links", "origin", "progress", "rendition", "round", "route", "sendBackTargets", "staleDetails", "status", "subject", "type", "updatedAt", "version" ],
+        "required" : [ "allowedActions", "canLink", "classification", "coauthors", "counts", "createdAt", "details", "followsUp", "holders", "id", "interests", "linkedFrom", "links", "origin", "progress", "rendition", "round", "route", "sendBackTargets", "staleDetails", "status", "subject", "type", "updatedAt", "version" ],
         "type" : "object"
       },
       "MemoVisitRequest" : {

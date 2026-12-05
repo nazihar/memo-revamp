@@ -1974,6 +1974,12 @@
       "value": "At most 10 files.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "actions.goToMyActions": [
+    {
+      "type": 0,
+      "value": "Go to My actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "actions.how.email": [
     {
       "type": 0,
@@ -2331,6 +2337,12 @@
     {
       "type": 0,
       "value": "This action is not there, or it is not yours to see.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "actions.notFoundHint": [
+    {
+      "type": 0,
+      "value": "The actions given to you are under My actions.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actions.open": [
@@ -3216,6 +3228,12 @@
     {
       "type": 0,
       "value": "There is no action taken report for this meeting, or it is not for you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "actions.report.noneHint": [
+    {
+      "type": 0,
+      "value": "A meeting’s report is made when its agenda is published.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actions.report.of": [

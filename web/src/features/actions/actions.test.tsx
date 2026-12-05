@@ -621,6 +621,8 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
     renderRoute('/actions/a1')
     await user.click(await screen.findByRole('button', { name: 'Mark as done' }, { timeout: 5000 }))
     const dialog = await screen.findByRole('dialog', { name: 'Mark as done' })
+    // A file upload makes it a long form: a side sheet at the end (E09 decision 4), the refusal inside it.
+    expect(dialog).toHaveAttribute('data-side', 'right')
     await user.type(
       within(dialog).getByRole('textbox', { name: /What was done/ }),
       'Plan revised and approved by ALCO.',
@@ -629,6 +631,7 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
       'This committee asks for evidence: attach the files.',
     )
+    expect(dialog).toBeVisible()
 
     await user.upload(
       within(dialog).getByLabelText('Evidence'),
@@ -770,10 +773,54 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
 
   it('says an action the viewer may not see is not there (404, never 403)', async () => {
     server.use(http.get(`${API}/actions/a1`, () => HttpResponse.json({ status: 404 }, { status: 404 })))
+    const { container } = renderRoute('/actions/a1')
+    expect(
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: 'This action is not there, or it is not yours to see.' },
+        { timeout: 5000 },
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByText('The actions given to you are under My actions.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Go to My actions' })).toHaveAttribute('href', '/inbox?tab=actions')
+    await expectNoA11yViolations(container)
+  })
+
+  it('says a draft is not there to its owner, as the server answers (E09 T10)', async () => {
+    // The server answers 404 to anyone but the committee's officers while an action is a draft.
+    server.use(
+      http.get(`${API}/actions/a1`, () =>
+        HttpResponse.json({ status: 404, type: 'urn:memo:problem:not-found' }, { status: 404 }),
+      ),
+    )
     renderRoute('/actions/a1')
     expect(
       await screen.findByText('This action is not there, or it is not yours to see.', {}, { timeout: 5000 }),
     ).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'What you can do' })).toBeNull()
+  })
+
+  it('heads the viewer’s buttons “What you can do”, and puts Post an update in a side sheet (E09 T10)', async () => {
+    actionPage()
+    const user = userEvent.setup()
+    renderRoute('/actions/a1')
+    const heading = await screen.findByRole('heading', { level: 2, name: 'What you can do' }, { timeout: 5000 })
+    expect(heading).toBeVisible()
+    expect(heading).not.toHaveClass('sr-only')
+    await user.click(screen.getByRole('button', { name: 'Post an update' }))
+    expect(await screen.findByRole('dialog', { name: 'Post an update' })).toHaveAttribute('data-side', 'right')
+  })
+
+  it('puts Mark as done in a tall bottom sheet on phones (E09 T10)', async () => {
+    media.phone = true
+    actionPage()
+    const user = userEvent.setup()
+    renderRoute('/actions/a1')
+    await user.click(await screen.findByRole('button', { name: 'Mark as done' }, { timeout: 5000 }))
+    const sheet = await screen.findByRole('dialog', { name: 'Mark as done' })
+    // The phone's drawer, tall for a long form; no side sheet below 640 px.
+    expect(sheet).not.toHaveAttribute('data-side')
+    expect(sheet).toHaveClass('h-[calc(100dvh-1.5rem)]')
   })
 
   it('lets the verifier close or send back, a send-back needing a remark (flow AM’s dialog)', async () => {

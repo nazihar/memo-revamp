@@ -76,6 +76,10 @@ open class MemoNoteRecord private constructor() : UpdatableRecordImpl<MemoNoteRe
         set(value): Unit = set(13, value)
         get(): OffsetDateTime = get(13) as OffsetDateTime
 
+    open var reason: String?
+        set(value): Unit = set(14, value)
+        get(): String? = get(14) as String?
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -85,7 +89,7 @@ open class MemoNoteRecord private constructor() : UpdatableRecordImpl<MemoNoteRe
     /**
      * Create a detached, initialised MemoNoteRecord
      */
-    constructor(id: UUID, tenantId: UUID, memoId: UUID, round: Int, kind: String, authorId: UUID, actingForId: UUID? = null, actionSeq: Long? = null, actionKind: String? = null, correctsId: UUID? = null, body: JSONB, bodySchema: Int, bodyText: String, createdAt: OffsetDateTime): this() {
+    constructor(id: UUID, tenantId: UUID, memoId: UUID, round: Int, kind: String, authorId: UUID, actingForId: UUID? = null, actionSeq: Long? = null, actionKind: String? = null, correctsId: UUID? = null, body: JSONB, bodySchema: Int, bodyText: String, createdAt: OffsetDateTime, reason: String? = null): this() {
         this.id = id
         this.tenantId = tenantId
         this.memoId = memoId
@@ -100,6 +104,7 @@ open class MemoNoteRecord private constructor() : UpdatableRecordImpl<MemoNoteRe
         this.bodySchema = bodySchema
         this.bodyText = bodyText
         this.createdAt = createdAt
+        this.reason = reason
         resetTouchedOnNotNull()
     }
 }

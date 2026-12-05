@@ -85264,6 +85264,830 @@
       "value": "]"
     }
   ],
+  "memoPage.since.asked": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ȧȧşķḗḗḓ: “"
+    },
+    {
+      "type": 1,
+      "value": "remark"
+    },
+    {
+      "type": 0,
+      "value": "”"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.since.attachment": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧŧŧȧȧƈħḿḗḗƞŧ ȧȧḓḓḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.since.changes": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ƞǿǿ ƈħȧȧƞɠḗḗş"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƈħȧȧƞɠḗḗ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƈħȧȧƞɠḗḗş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.since.closed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈŀǿǿşḗḗḓ · "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.since.compare": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿḿƥȧȧřḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.since.compare.label": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿḿƥȧȧřḗḗ ṽḗḗřşīǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "from"
+    },
+    {
+      "type": 0,
+      "value": " ẇīŧħ ṽḗḗřşīǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "to"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.since.decided": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 5,
+      "value": "kind",
+      "options": {
+        "APPROVE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ȧȧƥƥřǿǿṽḗḗḓ īŧ"
+            }
+          ]
+        },
+        "RECOMMEND": {
+          "value": [
+            {
+              "type": 0,
+              "value": "řḗḗƈǿǿḿḿḗḗƞḓḗḗḓ īŧ"
+            }
+          ]
+        },
+        "RETURN": {
+          "value": [
+            {
+              "type": 0,
+              "value": "řḗḗŧŭŭřƞḗḗḓ īŧ"
+            }
+          ]
+        },
+        "REJECT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "řḗḗĵḗḗƈŧḗḗḓ īŧ"
+            }
+          ]
+        },
+        "SEND_BACK": {
+          "value": [
+            {
+              "type": 0,
+              "value": "şḗḗƞŧ īŧ ƀȧȧƈķ"
+            }
+          ]
+        },
+        "SUBMIT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "şŭŭƀḿīŧŧḗḗḓ īŧ"
+            }
+          ]
+        },
+        "WITHDRAW": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ẇīŧħḓřḗḗẇ īŧ"
+            }
+          ]
+        },
+        "RECALL": {
+          "value": [
+            {
+              "type": 0,
+              "value": "řḗḗƈȧȧŀŀḗḗḓ īŧ"
+            }
+          ]
+        },
+        "CANCEL": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ƈȧȧƞƈḗḗŀŀḗḗḓ īŧ"
+            }
+          ]
+        },
+        "FORWARD": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ħȧȧƞḓḗḗḓ īŧ ǿǿƞ"
+            }
+          ]
+        },
+        "DELEGATE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ḓḗḗŀḗḗɠȧȧŧḗḗḓ īŧ"
+            }
+          ]
+        },
+        "ASK": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ȧȧşķḗḗḓ ȧȧ ɋŭŭḗḗşŧīǿǿƞ"
+            }
+          ]
+        },
+        "ANSWER": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ȧȧƞşẇḗḗřḗḗḓ ȧȧ ɋŭŭḗḗşŧīǿǿƞ"
+            }
+          ]
+        },
+        "REFER": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ȧȧşķḗḗḓ ƒǿǿř ǿǿƥīƞīǿǿƞş"
+            }
+          ]
+        },
+        "OPINION": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ɠȧȧṽḗḗ ȧȧƞ ǿǿƥīƞīǿǿƞ"
+            }
+          ]
+        },
+        "RECUSE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "şŧḗḗƥƥḗḗḓ ȧȧşīḓḗḗ"
+            }
+          ]
+        },
+        "ESCALATE_TO_FORUM": {
+          "value": [
+            {
+              "type": 0,
+              "value": "şḗḗƞŧ īŧ ŧǿǿ ȧȧ ƈǿǿḿḿīŧŧḗḗḗḗ"
+            }
+          ]
+        },
+        "FORUM_DECIDED": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ḓḗḗƈīḓḗḗḓ īŧ īƞ ƈǿǿḿḿīŧŧḗḗḗḗ"
+            }
+          ]
+        },
+        "FORUM_DECLINED": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ḓḗḗƈŀīƞḗḗḓ īŧ īƞ ƈǿǿḿḿīŧŧḗḗḗḗ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ȧȧƈŧḗḗḓ ǿǿƞ īŧ"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.since.document": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓǿǿƈŭŭḿḗḗƞŧ: ṽḗḗřşīǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "from"
+    },
+    {
+      "type": 0,
+      "value": " → ṽḗḗřşīǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "to"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.since.document.first": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓǿǿƈŭŭḿḗḗƞŧ: ṽḗḗřşīǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "to"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.since.firstTime": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƒīřşŧ ŧīḿḗḗ ẏǿǿŭŭ ǿǿƥḗḗƞ īŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.since.header": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ", ẇħḗḗƞ ẏǿǿŭŭ "
+    },
+    {
+      "type": 5,
+      "value": "kind",
+      "options": {
+        "RETURN": {
+          "value": [
+            {
+              "type": 0,
+              "value": "řḗḗŧŭŭřƞḗḗḓ īŧ"
+            }
+          ]
+        },
+        "APPROVE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ȧȧƥƥřǿǿṽḗḗḓ īŧ"
+            }
+          ]
+        },
+        "RECOMMEND": {
+          "value": [
+            {
+              "type": 0,
+              "value": "řḗḗƈǿǿḿḿḗḗƞḓḗḗḓ īŧ"
+            }
+          ]
+        },
+        "REJECT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "řḗḗĵḗḗƈŧḗḗḓ īŧ"
+            }
+          ]
+        },
+        "SEND_BACK": {
+          "value": [
+            {
+              "type": 0,
+              "value": "şḗḗƞŧ īŧ ƀȧȧƈķ"
+            }
+          ]
+        },
+        "SUBMIT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "şŭŭƀḿīŧŧḗḗḓ īŧ"
+            }
+          ]
+        },
+        "RESUBMIT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "řḗḗşŭŭƀḿīŧŧḗḗḓ īŧ"
+            }
+          ]
+        },
+        "FORWARD": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ħȧȧƞḓḗḗḓ īŧ ǿǿƞ"
+            }
+          ]
+        },
+        "DELEGATE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ḓḗḗŀḗḗɠȧȧŧḗḗḓ īŧ"
+            }
+          ]
+        },
+        "ASK": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ȧȧşķḗḗḓ ȧȧ ɋŭŭḗḗşŧīǿǿƞ"
+            }
+          ]
+        },
+        "ANSWER": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ȧȧƞşẇḗḗřḗḗḓ ȧȧ ɋŭŭḗḗşŧīǿǿƞ"
+            }
+          ]
+        },
+        "REFER": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ȧȧşķḗḗḓ ƒǿǿř ǿǿƥīƞīǿǿƞş"
+            }
+          ]
+        },
+        "OPINION": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ɠȧȧṽḗḗ ẏǿǿŭŭř ǿǿƥīƞīǿǿƞ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ŀȧȧşŧ ǿǿƥḗḗƞḗḗḓ īŧ"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.since.new": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞḗḗẇ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.since.notes": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƞḗḗẇ ƞǿǿŧḗḗ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƞḗḗẇ ƞǿǿŧḗḗş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.since.preview": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥřḗḗṽīḗḗẇ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.since.preview.label": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥřḗḗṽīḗḗẇ "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.since.quoted": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "“"
+    },
+    {
+      "type": 1,
+      "value": "remark"
+    },
+    {
+      "type": 0,
+      "value": "”"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.since.read": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗȧȧḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.since.read.label": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Řḗḗȧȧḓ ŧħḗḗ ƞḗḗẇ ƞǿǿŧḗḗ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Řḗḗȧȧḓ ŧħḗḗ ƞḗḗẇ ƞǿǿŧḗḗş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.since.restricted": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " řḗḗşŧřīƈŧḗḗḓ ȧȧŧŧȧȧƈħḿḗḗƞŧ ȧȧḓḓḗḗḓ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " řḗḗşŧřīƈŧḗḗḓ ȧȧŧŧȧȧƈħḿḗḗƞŧş ȧȧḓḓḗḗḓ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.since.resubmitted": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗşŭŭƀḿīŧŧḗḗḓ ƀẏ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.since.step": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "step"
+    },
+    {
+      "type": 0,
+      "value": ": ẏǿǿŭŭ "
+    },
+    {
+      "type": 5,
+      "value": "verb",
+      "options": {
+        "APPROVE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ȧȧƥƥřǿǿṽḗḗ ǿǿř řḗḗŧŭŭřƞ īŧ"
+            }
+          ]
+        },
+        "RECOMMEND": {
+          "value": [
+            {
+              "type": 0,
+              "value": "řḗḗƈǿǿḿḿḗḗƞḓ īŧ ǿǿř şḗḗƞḓ īŧ ƀȧȧƈķ"
+            }
+          ]
+        },
+        "OPINION": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ɠīṽḗḗ ẏǿǿŭŭř ǿǿƥīƞīǿǿƞ"
+            }
+          ]
+        },
+        "CLARIFY": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ȧȧƞşẇḗḗř ŧħḗḗ ɋŭŭḗḗşŧīǿǿƞ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ȧȧƈŧ ǿǿƞ īŧ"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.since.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīƞƈḗḗ ẏǿǿŭŭ ŀȧȧşŧ ŀǿǿǿǿķḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "memoPage.tab.attachments": [
     {
       "type": 0,

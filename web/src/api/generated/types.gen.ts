@@ -1517,8 +1517,17 @@ export type DoaMember = {
     unit?: string | null;
 };
 
+export type DoaMemberView = {
+    holder?: Named | null;
+    id: string;
+    kind: 'POSITION' | 'ROLE';
+    onRoute: boolean;
+    title: string;
+};
+
 export type DoaPreviewGroupView = {
     covered: number;
+    members: Array<DoaMemberView>;
     needed: number;
     people: Array<Named>;
 };
@@ -1546,8 +1555,17 @@ export type DoaRuleGroup = {
 };
 
 export type DoaSimulationGroup = {
+    members: Array<DoaSimulationMember>;
     needed: number;
     people: Array<Person>;
+};
+
+export type DoaSimulationMember = {
+    holder?: Person | null;
+    id: string;
+    kind: 'POSITION' | 'ROLE';
+    onRoute: boolean;
+    title: string;
 };
 
 export type DoaSimulationRequest = {
@@ -2913,6 +2931,7 @@ export type MemoOriginLabel = {
 
 export type MemoRequest = {
     classificationId?: string | null;
+    followsUpId?: string | null;
     metadata?: {
         [key: string]: unknown;
     } | null;
@@ -3576,6 +3595,7 @@ export type NoteEntryView = {
     kind: 'REMARK' | 'COMMENT' | 'CORRECTION';
     meetingLabel?: string | null;
     readableMemos: Array<string>;
+    reason?: string | null;
     resolution?: string | null;
     resolutionId?: string | null;
     round: number;
@@ -3592,6 +3612,7 @@ export type NoteRequest = {
     attachmentIds: Array<string>;
     body: JsonNode;
     correctsId?: string | null;
+    reason?: string | null;
 };
 
 export type NoteSheetView = {

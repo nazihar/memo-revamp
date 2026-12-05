@@ -258,6 +258,7 @@ describe('note sheet (redesign E05 T16)', () => {
       kind: 'CORRECTION',
       correctsId: 'n1',
       body: text('Corrected words') as never,
+      reason: 'The cover was misread',
       createdAt: '2026-11-09T11:00:00Z',
     })
     const [[, items] = [0, []]] = roundsOf([original, later, correction], [], [])
@@ -268,6 +269,8 @@ describe('note sheet (redesign E05 T16)', () => {
     const mark = await screen.findByRole('link', { name: 'Corrected ↓' })
     expect(mark).toHaveAttribute('href', '#note-n3')
     expect(screen.getByText('Correction of an earlier note')).toBeInTheDocument()
+    // The reason is a field of its own, shown on the correction's row.
+    expect(screen.getByText('The cover was misread').closest('p')).toHaveTextContent('Reason: The cover was misread')
   })
 
   it('says when the sheet could not be loaded, and that the rest of the memo is fine', async () => {
@@ -402,7 +405,7 @@ describe('write a note (redesign E05 T16)', () => {
 
   it('Correct posts a correction under an own note, with its reason', async () => {
     const user = userEvent.setup()
-    let posted: { body: NoteDoc; correctsId: string } | undefined
+    let posted: { body: NoteDoc; correctsId: string; reason: string | null } | undefined
     const own = note({ id: 'n1', canCorrect: true, body: text('Cover of 1.2×') as never, text: 'Cover of 1.2×' })
     sheetReads({ entries: [own] })
     server.use(
@@ -434,6 +437,8 @@ describe('write a note (redesign E05 T16)', () => {
       expect(changed).toHaveBeenCalled()
     })
     expect(posted?.correctsId).toBe('n1')
-    expect(plainText(posted?.body ?? { type: 'doc', content: [] })).toContain('Reason: Wrong report')
+    // The reason goes in its own field; the corrected note is the note alone.
+    expect(posted?.reason).toBe('Wrong report')
+    expect(plainText(posted?.body ?? { type: 'doc', content: [] })).not.toContain('Reason')
   })
 })

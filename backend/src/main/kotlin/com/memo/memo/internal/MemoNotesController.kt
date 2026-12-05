@@ -41,6 +41,11 @@ data class NoteRequest(
     val correctsId: UUID? = null,
     /** Files uploaded for this note (purpose `memo.note.attachment`, owner the memo), at most five. */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val attachmentIds: List<UUID> = emptyList(),
+    /**
+     * Why the entry is corrected: required with [correctsId] (at most 500 characters), refused without it. Kept on the
+     * correction as written, like its body.
+     */
+    val reason: String? = null,
 )
 
 data class NoteDraftRequest(
@@ -74,6 +79,8 @@ data class NoteEntryView(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val text: String,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val createdAt: Instant,
     val correctsId: String? = null,
+    /** A correction's reason; null on other entries and on corrections made before it was a field of its own. */
+    val reason: String? = null,
     /** The corrections of this entry, oldest first. */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val correctedBy: List<String> = emptyList(),
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val attachments: List<NoteFileView> = emptyList(),
@@ -134,7 +141,7 @@ class MemoNotesController(
     ): ResponseEntity<NoteEntryView> {
         val view =
             transactions.inTenant(TenantContext.current()) {
-                val note = notes.post(id, body.body, body.correctsId, body.attachmentIds)
+                val note = notes.post(id, body.body, body.correctsId, body.attachmentIds, body.reason)
                 views(notes.sheet(id)).single { it.id == note.id.toString() }
             }
         return ResponseEntity.status(HttpStatus.CREATED).body(view)
@@ -207,6 +214,7 @@ class MemoNotesController(
                     text = n.text,
                     createdAt = n.createdAt,
                     correctsId = n.correctsId?.toString(),
+                    reason = n.reason,
                     correctedBy = corrections[n.id].orEmpty(),
                     attachments =
                         sheet.files[n.id].orEmpty().mapNotNull { f ->

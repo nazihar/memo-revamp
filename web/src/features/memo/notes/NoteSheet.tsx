@@ -18,8 +18,10 @@ import { Dialog } from '@/components/ui/dialog'
 import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
 import { pdm, pdmv } from '@/features/forums/papers-decision-messages'
 import { pm, pmv } from '@/features/forums/papers-messages'
+import { useSession } from '@/features/auth/session'
 import { cn } from '@/lib/utils'
 import { actionLabels } from '../memo-messages'
+import { sm as sinceMessages } from '../since/since-messages'
 import { NoteRender } from './NoteRender'
 import { roundsOf, type Item } from './note-rounds'
 import type { NoteDoc } from './note-doc'
@@ -65,6 +67,7 @@ const sm = defineMessages({
   failed: { id: 'memoPage.notes.failed', defaultMessage: 'The note sheet could not be loaded.' },
   failedRest: { id: 'memoPage.notes.failed.rest', defaultMessage: 'The rest of the memo is fine.' },
   correctHint: { id: 'memoPage.notes.correct.hint', defaultMessage: 'Post a correction under your note' },
+  reasonLead: { id: 'memoPage.notes.correct.reason.lead', defaultMessage: 'Reason:' },
   checking: { id: 'memoPage.notes.check.checking', defaultMessage: 'Checking…' },
   checkFailed: { id: 'memoPage.notes.check.failed', defaultMessage: 'The check could not be run.' },
   checkFailedRest: { id: 'memoPage.notes.check.failed.rest', defaultMessage: 'Nothing was changed. Try again.' },
@@ -108,6 +111,11 @@ export interface NoteSheetProps {
   onChanged: () => void
   /** `live` when left out. */
   stage?: NoteSheetStage
+  /**
+   * The reader's previous visit (design §9.3, T14): what others wrote after it carries "New". Left out on a first
+   * visit, and when the visit failed.
+   */
+  newSince?: string
 }
 
 /**
@@ -116,8 +124,13 @@ export interface NoteSheetProps {
  * corrections (a correction under the note it corrects), decisions as authenticated stamps (ADR-0051) with Check, and
  * the workflow's other events as small grey lines.
  */
-export function NoteSheet({ memoId, onChanged, stage = 'live' }: NoteSheetProps) {
+export function NoteSheet({ memoId, onChanged, stage = 'live', newSince }: NoteSheetProps) {
   const intl = useIntl()
+  const session = useSession()
+  const me = session.data?.user?.id
+  /** By someone else, after the previous visit. */
+  const isNew = (by: string, at: string) =>
+    newSince !== undefined && by !== me && new Date(at).getTime() > new Date(newSince).getTime()
   const notes = useQuery(listMemoNotesOptions({ path: { id: memoId } }))
   const stamps = useQuery(listMemoApprovalsOptions({ path: { id: memoId } }))
   const history = useQuery(getMemoHistoryOptions({ path: { id: memoId } }))
@@ -195,6 +208,7 @@ export function NoteSheet({ memoId, onChanged, stage = 'live' }: NoteSheetProps)
                 {item.kind === 'note' ? (
                   <NoteItem
                     note={item.note}
+                    isNew={isNew(item.note.author.id, item.note.createdAt)}
                     onCorrect={() => {
                       setWriting({ corrects: item.note })
                     }}
@@ -202,6 +216,7 @@ export function NoteSheet({ memoId, onChanged, stage = 'live' }: NoteSheetProps)
                 ) : item.kind === 'stamp' ? (
                   <Stamp
                     stamp={item.stamp}
+                    isNew={isNew(item.stamp.person.id, item.stamp.decidedAt)}
                     remark={item.remark}
                     plainRemark={item.plainRemark}
                     onCheck={() => {
@@ -322,7 +337,17 @@ function noteLabel(intl: IntlShape, note: NoteEntryView): string {
   return kind && kind in actionLabels ? intl.formatMessage(actionLabels[kind]) : intl.formatMessage(m.comment)
 }
 
-function NoteItem({ note, onCorrect }: { note: NoteEntryView; onCorrect: () => void }) {
+/** "New" on a note or decision others added since the reader's previous visit: a word, so screen readers say it. */
+function NewTag() {
+  const intl = useIntl()
+  return (
+    <span className="inline-flex min-h-[18px] items-center rounded-sm bg-info-bg px-1.5 text-[11px] font-semibold text-info-fg">
+      {intl.formatMessage(sinceMessages.newTag)}
+    </span>
+  )
+}
+
+function NoteItem({ note, isNew, onCorrect }: { note: NoteEntryView; isNew: boolean; onCorrect: () => void }) {
   const intl = useIntl()
   const corrected = note.correctedBy.length > 0
   const correction = note.kind === 'CORRECTION'
@@ -341,6 +366,7 @@ function NoteItem({ note, onCorrect }: { note: NoteEntryView; onCorrect: () => v
           at={note.createdAt}
           marks={
             <>
+              {isNew ? <NewTag /> : null}
               {correction ? <Badge tone="muted">{intl.formatMessage(m.correction)}</Badge> : null}
               {corrected ? (
                 // The mark is a link down to the correction that replaces this note.
@@ -361,6 +387,11 @@ function NoteItem({ note, onCorrect }: { note: NoteEntryView; onCorrect: () => v
         ) : null}
         <div className={cn('flex flex-col gap-1 text-sm text-text-1', corrected && 'text-muted-foreground')}>
           <NoteRender doc={note.body as unknown as NoteDoc} readableMemos={note.readableMemos} />
+          {correction && note.reason ? (
+            <p>
+              <strong>{intl.formatMessage(sm.reasonLead)}</strong> {note.reason}
+            </p>
+          ) : null}
           {note.resolution ? <ResolutionLine note={note} /> : null}
           {note.attachments.length > 0 ? (
             <ul className="flex flex-wrap gap-2 text-xs">
@@ -401,11 +432,13 @@ function Stamp({
   stamp,
   remark,
   plainRemark,
+  isNew,
   onCheck,
 }: {
   stamp: StampView
   remark?: NoteEntryView
   plainRemark?: string
+  isNew: boolean
   onCheck: () => void
 }) {
   const intl = useIntl()
@@ -423,6 +456,7 @@ function Stamp({
           position={stamp.position}
           actingFor={stamp.actingFor?.name}
           label={label}
+          marks={isNew ? <NewTag /> : null}
           at={stamp.decidedAt}
         />
         {remark ? (

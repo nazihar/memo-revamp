@@ -2,11 +2,13 @@ import { useIntl } from 'react-intl'
 import { useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
-import { im, imv } from './inbox-messages'
+import { im } from './inbox-messages'
+import { tm, tmv } from './team-messages'
 
 /**
- * Reassign the selected tasks (flow I1): the new person and a required reason, as the kit's FormDialog (redesign E02
- * T6a). The caller sends the bulk REASSIGN, which asks for step-up; the dialog stays open if that is cancelled or fails.
+ * Reassign the Team tab's tasks, one from its row or the selected ones (flow I1; redesign E04 design §4.5): the new
+ * person and a required reason, as the kit's FormDialog (redesign E02 T6a). The caller sends the bulk REASSIGN, which
+ * asks for step-up after Reassign; the dialog stays open if that is cancelled or fails.
  */
 export function ReassignDialog({
   count,
@@ -22,9 +24,9 @@ export function ReassignDialog({
   return (
     <FormDialog
       form={form}
-      title={intl.formatMessage(im.reassignTitle)}
-      description={intl.formatMessage(imv.reassignLead, { count })}
-      submitLabel={intl.formatMessage(im.reassignConfirm)}
+      title={intl.formatMessage(tm.reassignTitle)}
+      description={intl.formatMessage(tmv.reassignLead, { count })}
+      submitLabel={intl.formatMessage(tm.reassignConfirm)}
       cancelLabel={intl.formatMessage(im.cancel)}
       onSubmit={async ({ person, reason }) => {
         if (person && (await onConfirm(person, reason.trim()))) onClose()
@@ -33,10 +35,10 @@ export function ReassignDialog({
     >
       <form.AppField
         name="person"
-        validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(im.reassignPersonRequired)) }}
+        validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(tm.reassignPersonRequired)) }}
       >
         {(field) => (
-          <field.CustomField label={intl.formatMessage(im.reassignTo)} required>
+          <field.CustomField label={intl.formatMessage(tm.reassignTo)} required>
             {(p) => (
               <PeoplePicker
                 id={p.id}
@@ -56,13 +58,13 @@ export function ReassignDialog({
       <form.AppField
         name="reason"
         validators={{
-          onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(im.reassignReasonRequired)),
+          onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(tm.reassignReasonRequired)),
         }}
       >
         {(field) => (
           <field.TextareaField
-            label={intl.formatMessage(im.reassignReason)}
-            hint={intl.formatMessage(im.reassignReasonHint)}
+            label={intl.formatMessage(tm.reassignReason)}
+            hint={intl.formatMessage(tm.reassignReasonHint)}
             required
             rows={3}
             maxLength={4000}

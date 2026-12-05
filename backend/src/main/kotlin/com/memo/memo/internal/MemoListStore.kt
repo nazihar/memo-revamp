@@ -1,6 +1,8 @@
 package com.memo.memo.internal
 
 import com.memo.common.tenant.TenantDsl
+import com.memo.jooq.tables.references.MEMO_TYPE
+import com.memo.jooq.tables.references.MEMO_WATCH
 import com.memo.memo.MemoOrigin
 import com.memo.workflow.SubjectSummary
 import org.jooq.impl.DSL
@@ -23,12 +25,61 @@ data class MemoListItem(
     val instanceId: UUID? = null,
 )
 
+/** A memo as a My tasks row shows it (redesign E04 design §9.2): its reference, subject, type, and whether the reader follows it. */
+data class TaskMemoRow(
+    /** Null until the memo is numbered (ADR-0044). */
+    val reference: String?,
+    val subject: String,
+    val typeId: UUID,
+    val typeName: String,
+    val watching: Boolean,
+)
+
 /** List reads of memos (design E01 §10): one query per page, keyset on `(updated_at desc, id)`. Inside a tenant transaction. */
 @Repository
 class MemoListStore(
     private val tenantDsl: TenantDsl,
     private val readable: MemoReadable,
 ) {
+    /**
+     * The memos among [ids] that [user] may read at [clearanceRank], as My tasks rows show them, in one query (the type by
+     * its key, the watch by `memo_watch`'s); the others are absent, so the caller shows them restricted.
+     */
+    fun taskRows(
+        ids: Collection<UUID>,
+        user: UUID,
+        clearanceRank: Int,
+    ): Map<UUID, TaskMemoRow> {
+        if (ids.isEmpty()) return emptyMap()
+        val watching =
+            DSL.field(
+                DSL.exists(
+                    DSL
+                        .selectOne()
+                        .from(MEMO_WATCH)
+                        .where(MEMO_WATCH.MEMO_ID.eq(MEMO.ID), MEMO_WATCH.USER_ID.eq(user)),
+                ),
+            )
+        return tenantDsl
+            .current()
+            .select(MEMO.ID, MEMO.REFERENCE, MEMO.SUBJECT, MEMO_TYPE.ID, MEMO_TYPE.NAME, watching)
+            .from(MEMO)
+            .join(MEMO_TYPE)
+            .on(MEMO_TYPE.ID.eq(MEMO.MEMO_TYPE_ID))
+            .where(MEMO.ID.`in`(ids), readable.condition(user, clearanceRank))
+            .fetch()
+            .associate {
+                checkNotNull(it.value1()) to
+                    TaskMemoRow(
+                        reference = it.value2(),
+                        subject = checkNotNull(it.value3()),
+                        typeId = checkNotNull(it.value4()),
+                        typeName = checkNotNull(it.value5()),
+                        watching = it.value6() == true,
+                    )
+            }
+    }
+
     fun summaries(ids: Collection<UUID>): Map<UUID, SubjectSummary> {
         if (ids.isEmpty()) return emptyMap()
         return tenantDsl

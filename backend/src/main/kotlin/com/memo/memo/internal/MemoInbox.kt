@@ -8,6 +8,9 @@ import com.memo.identity.UserSummaries
 import com.memo.workflow.ActionEntry
 import com.memo.workflow.ActionKind
 import com.memo.workflow.BlockedReason
+import com.memo.workflow.MyTaskQueries
+import com.memo.workflow.TaskAction
+import com.memo.workflow.TaskItem
 import com.memo.workflow.TaskRole
 import com.memo.workflow.TaskSummaries
 import com.memo.workflow.WorkflowForums
@@ -23,6 +26,8 @@ data class InboxMemo(
     val reference: String?,
     val subject: String?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val restricted: Boolean,
+    /** The memo's type (NOTES 3); null when restricted. */
+    val type: Named? = null,
 )
 
 data class InboxItem(
@@ -43,11 +48,21 @@ data class InboxItem(
     val claimedBy: Named? = null,
     /** When the decision is due (design E05 §4.4); the inbox flags it once past. */
     val dueAt: Instant? = null,
+    /** What the holder is asked to do, in the decision dialog's word (NOTES 2). */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val action: TaskAction = TaskAction.APPROVE,
+    /** Who handed the memo on to the holder (NOTES 4): null for a task the workflow made alone, and when restricted. */
+    val from: Named? = null,
+    /** Whether the holder follows the memo; false when restricted. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val watching: Boolean = false,
 )
 
 data class InboxPage(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val items: List<InboxItem>,
     val nextCursor: String?,
+    /** Every task the query matches, on its first page only (`queryMyTasks`; never from `listMyTasks`). */
+    val total: Int? = null,
+    /** When "due soon" ends: the end of the next working day (`queryMyTasks` only). */
+    val dueSoonBefore: Instant? = null,
 )
 
 data class BoxItem(
@@ -143,41 +158,69 @@ class MemoInbox(
     private val users: UserSummaries,
     private val policy: Policy,
     private val taskSummaries: TaskSummaries,
+    private val filters: InboxQueries,
+    private val myTasks: MyTaskQueries,
 ) {
+    /** `GET /inbox/tasks`: newest first, or by due time; the rows carry the redesign's fields, never a total. */
     fun tasks(
         cursor: String?,
         limit: Int,
         byDue: Boolean = false,
     ): InboxPage {
         val page = queries.myTasks(cursor, limit, byDue)
+        return InboxPage(rows(page.items), page.nextCursor)
+    }
+
+    /**
+     * `POST /inbox/tasks/query` at [now] (redesign E04 design §9.2): the caller's own tasks under the words, types and due
+     * filter, in the query's order, with the total on the first page and when "due soon" ends.
+     */
+    fun tasks(
+        query: CheckedInboxQuery,
+        now: Instant,
+    ): InboxPage {
+        val page = myTasks.myTasks(filters.taskQuery(query, currentUser()), query.cursor, query.limit, now)
+        return InboxPage(rows(page.items), page.nextCursor, page.total, page.dueSoonBefore)
+    }
+
+    /**
+     * A page of tasks as inbox rows, in a fixed number of queries: the memos the reader may read (with type and watch), who
+     * handed each task on, and the names. A memo the reader may no longer read is a restricted row: no reference, subject,
+     * type or sender, and not watched (threat model E04 I3).
+     */
+    private fun rows(tasks: List<TaskItem>): List<InboxItem> {
         val memoIds =
-            page.items
+            tasks
                 .filter { it.subject.type == MemoWorkflowSubject.TYPE }
                 .map { it.subject.id }
                 .toSet()
-        val summaries = lists.summaries(memoIds)
-        val visible = lists.visibleAmong(memoIds, currentUser(), policy.clearanceRank())
-        val names = users.of(page.items.flatMap { listOfNotNull(it.onBehalfOf, it.claimedBy) }.toSet()).mapValues { it.value.displayName }
+        val memos = lists.taskRows(memoIds, currentUser(), policy.clearanceRank())
+        val senders = myTasks.handedBy(tasks.filter { it.subject.id in memos }.map { it.taskId })
+        val names =
+            users
+                .of(tasks.flatMap { listOfNotNull(it.onBehalfOf, it.claimedBy) }.toSet() + senders.values)
+                .mapValues { it.value.displayName }
         val named = { id: UUID? -> id?.let { Named(it, names[it].orEmpty()) } }
-        val items =
-            page.items.map { task ->
-                val id = task.subject.id
-                val summary = summaries[id]?.takeIf { id in visible }
-                InboxItem(
-                    task.taskId,
-                    InboxMemo(id, summary?.reference, summary?.title, summary == null),
-                    task.round,
-                    task.blocked,
-                    task.createdAt,
-                    task.role,
-                    task.stepName,
-                    named(task.onBehalfOf),
-                    task.shared,
-                    named(task.claimedBy),
-                    task.dueAt,
-                )
-            }
-        return InboxPage(items, page.nextCursor)
+        return tasks.map { task ->
+            val id = task.subject.id
+            val memo = memos[id]
+            InboxItem(
+                taskId = task.taskId,
+                memo = InboxMemo(id, memo?.reference, memo?.subject, memo == null, memo?.let { Named(it.typeId, it.typeName) }),
+                round = task.round,
+                blocked = task.blocked,
+                assignedAt = task.createdAt,
+                kind = task.role,
+                stepName = task.stepName,
+                actingFor = named(task.onBehalfOf),
+                shared = task.shared,
+                claimedBy = named(task.claimedBy),
+                dueAt = task.dueAt,
+                action = task.action,
+                from = memo?.let { named(senders[task.taskId]) },
+                watching = memo?.watching == true,
+            )
+        }
     }
 
     /**

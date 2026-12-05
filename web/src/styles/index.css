@@ -292,3 +292,25 @@
     display: none;
   }
 }
+
+/*
+ * Read-only mode (redesign E07 T1, Rules §9): controls stay where they are, greyed: a subtle background, quieter text
+ * and the not-allowed cursor. The text keeps 4.5:1 (--text-3 on --muted: 7:1 light, 6.8:1 dark), because a read-only
+ * value is still read. Base UI's controls take `disabled` from `useEditable()` and grey themselves.
+ */
+@layer components {
+  [data-read-only] :is(input, textarea):disabled {
+    background-color: var(--muted);
+    color: var(--text-3);
+    opacity: 1;
+    cursor: not-allowed;
+  }
+}
+
+/*
+ * A version's action bar sticks to the bottom of the window (E07 T1): what the browser scrolls to stops above it, never
+ * under it (WCAG 2.4.11 Focus Not Obscured).
+ */
+html:has([data-slot='version-action-bar']) {
+  scroll-padding-bottom: 6rem;
+}

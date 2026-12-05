@@ -9,7 +9,17 @@ import { accessHandler, API_ORIGIN, server } from '@/test/msw'
 import { renderWithProviders as renderBare } from '@/test/render'
 import { FinalRecord } from './FinalRecord'
 
-const memo = { id: 'm1', rendition: 'READY' } as unknown as MemoView
+const memo = {
+  id: 'm1',
+  reference: 'CR/2026/0142',
+  rendition: 'READY',
+  document: { number: 3 },
+  counts: { notes: 4, noteRounds: 2, attachments: 3, links: 0 },
+  progress: [
+    { ordinal: 1, of: 2, round: 2, title: 'Head of Credit', who: [], state: 'DONE' },
+    { ordinal: 2, of: 2, round: 2, title: 'Managing Director', who: [], state: 'DONE' },
+  ],
+} as unknown as MemoView
 
 const v1: RecordVersionView = {
   version: 1,
@@ -51,17 +61,37 @@ function record(view: RenditionView) {
 }
 
 describe('final record', () => {
-  it('offers the ready record for download, and says when it is being prepared or not cleared', async () => {
+  it('offers the ready record as the board draws it: the file, Download, Open, and what it combines', async () => {
+    const user = userEvent.setup()
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/files/f1/versions/fv1/renditions`, () =>
+        HttpResponse.json({ preview: 'PENDING' }),
+      ),
+    )
     record({ state: 'READY', current: v1, versions: [v1] })
     render(<FinalRecord memo={memo} onProblem={() => undefined} />)
     const box = await screen.findByRole('region', { name: 'Final record' })
-    expect(await within(box).findByText(/Version 1 · 62 pages · PDF\/A/)).toBeInTheDocument()
+    expect(await within(box).findByText('CR/2026/0142 final record')).toBeInTheDocument()
+    expect(within(box).getByText(/^Version 1 · 62 pages · PDF\/A · made /)).toBeInTheDocument()
     expect(within(box).getByRole('link', { name: 'Download' })).toHaveAttribute(
       'href',
       '/api/v1/files/f1/versions/fv1/content',
     )
+    expect(
+      within(box).getByText(
+        'Combines the approved document (version 3), the 2 approvals, the note sheet and the 3 attachments in one file. No earlier versions.',
+      ),
+    ).toBeInTheDocument()
+    // Only auditors see the check and the hash; only keepers make a new version.
     expect(within(box).queryByText('SHA-256')).not.toBeInTheDocument()
     expect(within(box).queryByRole('button', { name: 'Make a new version' })).not.toBeInTheDocument()
+
+    // Open shows the record in the preview dialog.
+    await user.click(within(box).getByRole('button', { name: 'Open' }))
+    const preview = await screen.findByRole('dialog', { name: 'CR/2026/0142 final record' })
+    expect(
+      await within(preview).findByText('The preview is being prepared. Try again in a moment.'),
+    ).toBeInTheDocument()
   })
 
   it('tells a reader not cleared to the record that it exists, without a download', async () => {
@@ -79,6 +109,7 @@ describe('final record', () => {
     expect(screen.getByText('Valid PDF/A')).toBeInTheDocument()
     expect(screen.getByText('veraPDF 1.30.3, profile 2u')).toBeInTheDocument()
     expect(screen.getByText('2 pages without text · 1 attachment kept as an original')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Copy the SHA-256' })).toBeInTheDocument()
   })
 
   it('says a pending record is being prepared', async () => {
@@ -86,7 +117,31 @@ describe('final record', () => {
     record({ state: 'PENDING', versions: [pending] })
     render(<FinalRecord memo={memo} onProblem={() => undefined} />)
     const box = await screen.findByRole('region', { name: 'Final record' })
-    expect(within(box).getByRole('status')).toHaveTextContent('The final record is being prepared.')
+    expect(within(box).getByRole('status')).toHaveTextContent(
+      'Being prepared…The final record combines the approved document, the approvals, the note sheet and the attachments in one PDF/A file. This page updates when it is ready.',
+    )
+  })
+
+  it('says a failed record could not be made, and lets a keeper retry it', async () => {
+    const user = userEvent.setup()
+    server.use(accessHandler(['memo.rendition.regenerate']))
+    const failed = { ...v1, state: 'FAILED' as const, readable: false, fileId: undefined, versionId: undefined }
+    record({ state: 'FAILED', versions: [failed] })
+    let retried = 0
+    server.use(
+      http.post(`${API_ORIGIN}/api/v1/memos/m1/rendition/retry`, () => {
+        retried += 1
+        return HttpResponse.json({ state: 'PENDING', versions: [] }, { status: 202 })
+      }),
+    )
+    render(<FinalRecord memo={memo} onProblem={() => undefined} />)
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The final record could not be made. Administrators have been told.',
+    )
+    await user.click(await screen.findByRole('button', { name: 'Retry' }))
+    await vi.waitFor(() => {
+      expect(retried).toBe(1)
+    })
   })
 
   it('lets a keeper make a new version with a reason, keeping the earlier one', async () => {

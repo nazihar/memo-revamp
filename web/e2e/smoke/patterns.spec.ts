@@ -199,3 +199,39 @@ test.describe('small screens', () => {
     await expect(page).toHaveURL(/\/status$/)
   })
 })
+
+test('admin kit: the list filters to "No … matches." and back; sending a version back needs a remark (E07 T1)', async ({
+  app,
+  page,
+}) => {
+  await app.visit('/patterns')
+  const section = page.locator('section[aria-labelledby="patterns-admin-kit"]')
+  await expect(
+    section.getByRole('navigation', { name: 'People and access' }).getByRole('link', { name: 'Users' }),
+  ).toHaveAttribute('aria-current', 'page')
+  const filter = section.getByRole('searchbox', { name: 'Filter by name or code' })
+  await filter.fill('zzz')
+  await expect(section.getByText('No memo type matches.')).toBeVisible()
+  await section.getByRole('button', { name: 'Clear the filter' }).click()
+  await expect(section.getByRole('table', { name: 'Memo types' })).toBeVisible()
+  await section.getByRole('tab', { name: /^Switched off/ }).click()
+  await expect(section.getByRole('table', { name: 'Memo types' }).getByRole('row')).toHaveCount(3)
+  await section.getByRole('button', { name: 'Actions for Staff loan' }).click()
+  await expect(page.getByRole('menuitem').last()).toContainText('Switch off')
+  await page.keyboard.press('Escape')
+
+  // In review: read-only; Send back refuses an empty remark inside the dialog.
+  await section.getByRole('tablist', { name: 'Version shown' }).getByRole('tab', { name: 'In review' }).click()
+  await expect(section.getByRole('textbox', { name: 'Name' })).toBeDisabled()
+  await section.getByRole('button', { name: 'Send back' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Send version 5 back?' })
+  await dialog.getByRole('button', { name: 'Send back' }).click()
+  await expect(dialog.getByText('Say what needs to change.')).toBeVisible()
+  await expect(dialog.getByRole('textbox', { name: /Remark/ })).toBeFocused()
+  await app.checkA11y()
+  await dialog.getByRole('textbox', { name: /Remark/ }).fill('Add two decimals.')
+  await dialog.getByRole('button', { name: 'Send back' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(section.getByRole('textbox', { name: 'Name' })).toBeEnabled()
+  await app.checkA11y()
+})

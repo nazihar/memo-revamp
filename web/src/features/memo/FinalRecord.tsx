@@ -13,14 +13,11 @@ import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { holds, useMyAccess } from '@/features/access/access'
 import { useWithStepUp } from '@/features/auth/step-up-context'
+import { FilePreviewDialog } from './FilePreviewDialog'
+import { tm } from './parts-messages'
 
 const m = defineMessages({
   title: { id: 'memo.record.title', defaultMessage: 'Final record' },
-  pending: {
-    id: 'memo.record.pending',
-    defaultMessage:
-      'The final record is being prepared. It combines the approved document, the approvals, the note sheet and the attachments in one PDF/A file.',
-  },
   failed: {
     id: 'memo.record.failed',
     defaultMessage: 'The final record could not be made. Administrators have been told.',
@@ -43,12 +40,10 @@ const m = defineMessages({
   cancel: { id: 'memo.record.cancel', defaultMessage: 'Cancel' },
   done: { id: 'memo.record.done', defaultMessage: 'A new version is being made.' },
   sha: { id: 'memo.record.sha', defaultMessage: 'SHA-256' },
-  pdfa: { id: 'memo.record.pdfa', defaultMessage: 'PDF/A' },
 })
 
 const mv = defineMessages<{
-  ready: { version: number; pages: number }
-  made: { time: string }
+  fileName: { reference: string }
   notCleared: { version: number; classification: string }
   checked: { validator: string; profile: string }
   failedRules: { count: number }
@@ -58,11 +53,7 @@ const mv = defineMessages<{
   makeVersion: { version: number }
   downloadVersion: { version: number }
 }>({
-  ready: {
-    id: 'memo.record.ready',
-    defaultMessage: 'Version {version, number} · {pages, plural, one {# page} other {# pages}} · PDF/A',
-  },
-  made: { id: 'memo.record.made', defaultMessage: 'Made {time}' },
+  fileName: { id: 'memoPage.record.fileName', defaultMessage: '{reference} final record' },
   notCleared: {
     id: 'memo.record.notCleared',
     defaultMessage: 'Version {version, number} · Classified {classification}. You are not cleared to open it.',
@@ -83,13 +74,47 @@ const mv = defineMessages<{
   downloadVersion: { id: 'memo.record.downloadVersion', defaultMessage: 'Download version {version, number}' },
 })
 
+/** The redesigned card's own words (E05 T12), in the memo page's catalogue part. */
+const rm = defineMessages({
+  preparing: { id: 'memoPage.record.preparing', defaultMessage: 'Being prepared…' },
+  preparingText: {
+    id: 'memoPage.record.preparing.text',
+    defaultMessage:
+      'The final record combines the approved document, the approvals, the note sheet and the attachments in one PDF/A file. This page updates when it is ready.',
+  },
+  open: { id: 'memoPage.record.open', defaultMessage: 'Open' },
+  copy: { id: 'memoPage.record.copy', defaultMessage: 'Copy' },
+})
+
+const rmv = defineMessages<{
+  ready: { version: number; pages: number }
+  readyMade: { version: number; pages: number; time: string }
+  combines: { version: number; approvals: number; attachments: number; earlier: string }
+}>({
+  ready: {
+    id: 'memoPage.record.ready',
+    defaultMessage: 'Version {version, number} · {pages, plural, one {# page} other {# pages}} · PDF/A',
+  },
+  readyMade: {
+    id: 'memoPage.record.readyMade',
+    defaultMessage: 'Version {version, number} · {pages, plural, one {# page} other {# pages}} · PDF/A · made {time}',
+  },
+  combines: {
+    id: 'memoPage.record.combines',
+    defaultMessage:
+      'Combines the approved document (version {version, number}), {approvals, plural, =0 {the approvals} one {the approval} other {the # approvals}}, the note sheet and {attachments, plural, =0 {no attachments} one {the attachment} other {the # attachments}} in one file.{earlier, select, none { No earlier versions.} other {}}',
+  },
+})
+
 function contentUrl(v: RecordVersionView): string | undefined {
   return v.fileId && v.versionId ? `/api/v1/files/${v.fileId}/versions/${v.versionId}/content` : undefined
 }
 
 /**
- * The memo's final record (ADR-0053, design E04 flow G): being prepared (polled), ready to download, not cleared, or
- * failed; auditors see its hash and validation; holders of `memo.rendition.regenerate` can retry or make a new version.
+ * The memo's final record (ADR-0053, design E04 flow G; redesign E05 T12, design §5.4, the `Approved` board): the file
+ * card with Download and Open, auditors' PDF/A check and SHA-256 with Copy, what it combines, and its pending (polled)
+ * and failed states. Readers not cleared for it see that it exists. Holders of `memo.rendition.regenerate` retry a failed
+ * record or make a new version with a reason; earlier versions stay listed and downloadable.
  */
 export function FinalRecord({
   memo,
@@ -104,6 +129,7 @@ export function FinalRecord({
   const access = useMyAccess()
   const withStepUp = useWithStepUp()
   const [regenerating, setRegenerating] = useState(false)
+  const [opening, setOpening] = useState<RecordVersionView>()
   const record = useQuery({
     ...getMemoRenditionOptions({ path: { id: memo.id } }),
     refetchInterval: (query) => (query.state.data?.state === 'PENDING' ? POLL_MS : false),
@@ -132,30 +158,61 @@ export function FinalRecord({
     return next?.reason ? ` · ${next.reason}` : ''
   }
   const time = (at: string) => intl.formatDate(at, { dateStyle: 'medium', timeStyle: 'short' })
+  const name = intl.formatMessage(mv.fileName, { reference: memo.reference ?? '' })
 
   return (
-    <section aria-labelledby="final-record" className="flex flex-col gap-3 rounded-md border p-4">
-      <h2 id="final-record" className="text-base font-semibold">
-        {intl.formatMessage(m.title)}
-      </h2>
+    <section
+      aria-labelledby="final-record"
+      className="flex flex-col gap-3 rounded-lg border border-border-strong bg-card px-4 py-3.5 text-card-foreground shadow-xs"
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="final-record" className="text-sm font-semibold">
+          {intl.formatMessage(m.title)}
+        </h2>
+        {intl.locale !== 'en' ? (
+          <span className="text-xs text-muted-foreground">{intl.formatMessage(m.englishOnly)}</span>
+        ) : null}
+      </div>
       {data.state === 'PENDING' ? (
-        <p role="status" className="text-sm">
-          {intl.formatMessage(m.pending)}
-        </p>
+        <div className="flex items-start gap-3">
+          <span aria-hidden="true" className="size-10 shrink-0 rounded-md bg-muted" />
+          <div role="status" className="flex flex-1 flex-col gap-2">
+            <span className="text-sm font-medium">{intl.formatMessage(rm.preparing)}</span>
+            <span className="text-[0.8125rem] text-muted-foreground">{intl.formatMessage(rm.preparingText)}</span>
+            <span aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-muted">
+              <span className="block h-full w-2/5 animate-pulse rounded-full bg-border-strong" />
+            </span>
+          </div>
+        </div>
       ) : null}
       {data.state === 'FAILED' && !current ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <p role="alert" className="text-sm">
+        <div className="flex flex-wrap items-center gap-3 rounded-md border border-status-danger-border bg-status-danger-bg px-3 py-2.5 text-[0.8125rem] text-status-danger-fg">
+          <p role="alert" className="flex-[1_1_16rem]">
             {intl.formatMessage(m.failed)}
           </p>
           {keeper ? (
-            <Button variant="outline" onClick={() => void retry()}>
+            <Button variant="outline" size="sm" onClick={() => void retry()}>
               {intl.formatMessage(m.retry)}
             </Button>
           ) : null}
         </div>
       ) : null}
-      {current ? <CurrentRecord version={current} time={time} /> : null}
+      {current ? (
+        <CurrentRecord
+          version={current}
+          name={name}
+          time={time}
+          combines={intl.formatMessage(rmv.combines, {
+            version: memo.document?.number ?? 1,
+            approvals: memo.progress.filter((p) => p.state === 'DONE').length,
+            attachments: memo.counts.attachments,
+            earlier: earlier.length > 0 ? 'some' : 'none',
+          })}
+          onOpen={() => {
+            setOpening(current)
+          }}
+        />
+      ) : null}
       {current && keeper && data.state !== 'PENDING' ? (
         <div>
           <Button
@@ -169,8 +226,8 @@ export function FinalRecord({
         </div>
       ) : null}
       {earlier.length > 0 ? (
-        <div className="text-sm">
-          <h3 className="font-medium">{intl.formatMessage(m.earlier)}</h3>
+        <div className="border-t pt-3 text-sm">
+          <h3 className="text-[0.8125rem] font-semibold">{intl.formatMessage(m.earlier)}</h3>
           <ul className="mt-1 flex flex-col gap-1">
             {earlier.map((v) => (
               <li key={v.version} className="flex flex-wrap items-center justify-between gap-2 text-muted-foreground">
@@ -184,6 +241,7 @@ export function FinalRecord({
                 {contentUrl(v) ? (
                   <Button
                     variant="ghost"
+                    size="icon-sm"
                     render={
                       <a
                         href={contentUrl(v)}
@@ -200,8 +258,16 @@ export function FinalRecord({
           </ul>
         </div>
       ) : null}
-      {intl.locale !== 'en' ? (
-        <p className="text-xs text-muted-foreground">{intl.formatMessage(m.englishOnly)}</p>
+      {opening?.fileId && opening.versionId ? (
+        <FilePreviewDialog
+          fileId={opening.fileId}
+          versionId={opening.versionId}
+          title={name}
+          mediaType="application/pdf"
+          onClose={() => {
+            setOpening(undefined)
+          }}
+        />
       ) : null}
       {regenerating ? (
         <RegenerateDialog
@@ -227,7 +293,19 @@ export function FinalRecord({
   )
 }
 
-function CurrentRecord({ version, time }: { version: RecordVersionView; time: (at: string) => string }) {
+function CurrentRecord({
+  version,
+  name,
+  time,
+  combines,
+  onOpen,
+}: {
+  version: RecordVersionView
+  name: string
+  time: (at: string) => string
+  combines: string
+  onOpen: () => void
+}) {
   const intl = useIntl()
   const toast = useToast()
   const url = contentUrl(version)
@@ -240,31 +318,57 @@ function CurrentRecord({ version, time }: { version: RecordVersionView; time: (a
     )
   }
   return (
-    <div className="flex flex-col gap-2 text-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span>
-          {intl.formatMessage(mv.ready, { version: version.version, pages: version.pages ?? 0 })}
-          {version.finishedAt ? (
-            <span className="block text-xs text-muted-foreground">
-              {intl.formatMessage(mv.made, { time: time(version.finishedAt) })}
-            </span>
-          ) : null}
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <span
+          aria-hidden="true"
+          className="flex size-10 shrink-0 items-center justify-center rounded-md bg-status-danger-bg text-[10px] font-bold tracking-wide text-status-danger-fg"
+        >
+          {intl.formatMessage(tm.kindPdf)}
         </span>
+        <div className="flex min-w-0 flex-[1_1_14rem] flex-col">
+          <span className="truncate text-sm font-medium">{name}</span>
+          <span className="text-xs text-muted-foreground">
+            {version.finishedAt
+              ? intl.formatMessage(rmv.readyMade, {
+                  version: version.version,
+                  pages: version.pages ?? 0,
+                  time: time(version.finishedAt),
+                })
+              : intl.formatMessage(rmv.ready, { version: version.version, pages: version.pages ?? 0 })}
+          </span>
+        </div>
         {url ? (
-          <Button render={<a href={url} download />}>
-            <Download aria-hidden="true" />
-            {intl.formatMessage(m.download)}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button render={<a href={url} download />}>
+              <Download aria-hidden="true" />
+              {intl.formatMessage(m.download)}
+            </Button>
+            <Button variant="outline" onClick={onOpen}>
+              {intl.formatMessage(rm.open)}
+            </Button>
+          </div>
         ) : null}
       </div>
       {audit ? (
-        <dl className="grid gap-1 rounded-md bg-muted/40 p-3 text-xs sm:grid-cols-[auto_1fr]">
-          <dt className="font-medium">{intl.formatMessage(m.sha)}</dt>
-          <dd className="flex items-center gap-1 font-mono break-all">
-            {audit.sha256}
+        <div className="flex flex-col gap-1.5 rounded-md bg-muted/40 px-3 py-2.5 text-xs">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Badge tone={audit.compliant ? 'ok' : 'danger'}>
+              {intl.formatMessage(audit.compliant ? m.valid : m.invalid)}
+            </Badge>
+            <span className="text-muted-foreground">
+              {intl.formatMessage(mv.checked, { validator: audit.validator, profile: audit.profile })}
+            </span>
+            {audit.compliant ? null : (
+              <span>{intl.formatMessage(mv.failedRules, { count: Object.keys(audit.failedRules).length })}</span>
+            )}
+          </div>
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+            <span className="text-muted-foreground">{intl.formatMessage(m.sha)}</span>
+            <span className="min-w-0 font-mono break-all text-text-2">{audit.sha256}</span>
             <Button
-              variant="ghost"
-              size="icon"
+              variant="outline"
+              size="sm"
               aria-label={intl.formatMessage(m.copy)}
               onClick={() => {
                 void navigator.clipboard.writeText(audit.sha256).then(() => {
@@ -273,26 +377,18 @@ function CurrentRecord({ version, time }: { version: RecordVersionView; time: (a
               }}
             >
               <Copy aria-hidden="true" />
+              {intl.formatMessage(rm.copy)}
             </Button>
-          </dd>
-          <dt className="font-medium">{intl.formatMessage(m.pdfa)}</dt>
-          <dd className="flex flex-wrap items-center gap-2">
-            <Badge tone={audit.compliant ? 'ok' : 'danger'}>
-              {intl.formatMessage(audit.compliant ? m.valid : m.invalid)}
-            </Badge>
-            <span>{intl.formatMessage(mv.checked, { validator: audit.validator, profile: audit.profile })}</span>
-            {audit.compliant ? null : (
-              <span>{intl.formatMessage(mv.failedRules, { count: Object.keys(audit.failedRules).length })}</span>
-            )}
-          </dd>
-          <dd className="sm:col-start-2">
-            {intl.formatMessage(mv.flags, { rasterised: audit.rasterisedPages, placeholders: audit.placeholders })}
-          </dd>
-          <dd className="text-muted-foreground sm:col-start-2">
-            {intl.formatMessage(mv.madeWith, { renderer: audit.renderer })}
-          </dd>
-        </dl>
+          </div>
+          <span className="flex flex-wrap gap-x-3 text-muted-foreground">
+            <span>
+              {intl.formatMessage(mv.flags, { rasterised: audit.rasterisedPages, placeholders: audit.placeholders })}
+            </span>
+            <span>{intl.formatMessage(mv.madeWith, { renderer: audit.renderer })}</span>
+          </span>
+        </div>
       ) : null}
+      <p className="text-xs text-muted-foreground">{combines}</p>
     </div>
   )
 }

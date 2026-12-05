@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Outlet, useRouterState } from '@tanstack/react-router'
 import { lazy, Suspense, useContext } from 'react'
 import { listMyForumsOptions } from '@/api/generated/@tanstack/react-query.gen'
+import { SectionLinks } from '@/components/admin/SectionLinks'
 import { AppShell } from '@/components/shell/AppShell'
 import { LocaleMenu } from '@/components/shell/LocaleMenu'
 import { OfflineBar } from '@/components/shell/OfflineBar'
@@ -13,6 +14,7 @@ import { BrandingApplier } from '@/features/admin/BrandingApplier'
 import { AccountMenu } from '@/features/auth/AccountMenu'
 import { useMyAccess } from '@/features/access/access'
 import { DASHBOARD_READ, useSession, viewerOf } from '@/features/auth/session'
+import { useInboxBadges } from '@/features/inbox/summary'
 import { useTeamAccess } from '@/features/inbox/team-access'
 import { NotificationBell } from '@/features/notifications/NotificationBell'
 import { partsForPath } from '@/i18n/catalogue-parts'
@@ -43,9 +45,11 @@ function ShellLayout() {
     signedIn && access.isSuccess && !access.data.permissions.some((p) => p.key === DASHBOARD_READ),
   )
   const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const viewer = viewerOf(session.data, access.data, forums.data, team.visible)
+  const badges = useInboxBadges(signedIn)
   return (
     <AppShell
-      viewer={viewerOf(session.data, access.data, forums.data, team.visible)}
+      viewer={viewer}
       // Language and theme are in the account menu for signed-in people; anonymous visitors keep the two menus (E03 T4).
       menus={
         session.data && !signedIn ? (
@@ -56,6 +60,7 @@ function ShellLayout() {
         ) : undefined
       }
       account={<AccountMenu />}
+      badges={badges}
       notices={<OfflineBar />}
       notifications={<NotificationBell />}
       search={
@@ -73,6 +78,8 @@ function ShellLayout() {
       <CatalogueGate parts={partsForPath(pathname)}>
         {page ?? (
           <PageAccessGate>
+            {/* An Administration page's section links (redesign E07 T1), above the page. */}
+            <SectionLinks viewer={viewer} />
             <Outlet />
           </PageAccessGate>
         )}

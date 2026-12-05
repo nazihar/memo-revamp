@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from '../auth'
 import { docx } from '../docx'
+import { openMemoAction } from '../decide'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
@@ -54,7 +55,7 @@ test.describe('as the initiator', () => {
 
     const head = await pageAs(browser, 'headCredit')
     await head.goto(memoUrl)
-    await head.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: 'Approve' }).click()
+    await openMemoAction(head, 'Approve')
     await head.getByRole('dialog').getByRole('button', { name: 'Approve' }).click()
     await confirmIfAsked(head, demoSecret('MEMO_DEMO_TOTP_SECRET'), head.getByText('Done.'))
     await expect(head.getByText('Done.')).toBeVisible()
@@ -63,6 +64,9 @@ test.describe('as the initiator', () => {
     await waitForRecord(page, memoUrl, 'Download')
     const box = page.getByRole('region', { name: 'Final record' })
     await expect(box.getByText(/^Version 1 ·/)).toBeVisible()
+    // The redesigned card (E05 T12): the file, Open beside Download, and what it combines.
+    await expect(box.getByRole('button', { name: 'Open' })).toBeVisible()
+    await expect(box.getByText(/^Combines the approved document \(version 1\)/)).toBeVisible()
     await app.checkA11y()
     const href = await box.getByRole('link', { name: 'Download' }).getAttribute('href')
     const pdf = await page.request.get(String(href))

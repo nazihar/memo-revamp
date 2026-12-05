@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { memoAction, memoStatus, routeTo, uploadDocument } from '../cycle'
+import { openMemoAction } from '../decide'
 import { addApprover, saveApprovers } from '../draft'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
@@ -48,11 +49,12 @@ test.describe('as the initiator', () => {
     await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Back to Inbox' })).toBeVisible()
     await expect(page.getByRole('button', { name: /^Watch/ })).toHaveAttribute('aria-pressed', /true|false/)
+    // Each tab with its count where it has one (T17).
     await expect(tabs(page).getByRole('tab')).toHaveText([
       'Overview',
-      'Note sheet',
-      'Attachments',
-      'Linked memos',
+      /^Note sheet/,
+      /^Attachments/,
+      /^Linked memos/,
       'History',
     ])
     const aside = page.getByRole('complementary', { name: 'Status and people' })
@@ -87,7 +89,7 @@ test.describe('as the initiator', () => {
     // Returned: on a phone, rows that open each part with "Back to the memo".
     const head = await pageAs(browser, 'headCredit')
     await head.goto(memoUrl)
-    await head.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: 'Return' }).click()
+    await openMemoAction(head, 'Return')
     await head
       .getByRole('dialog')
       .getByRole('textbox', { name: /Remark/ })
@@ -100,7 +102,10 @@ test.describe('as the initiator', () => {
     await expect(memoStatus(page, 'Returned')).toBeVisible()
     await expect(page.getByRole('tablist')).toHaveCount(0)
     const rows = page.getByRole('navigation', { name: 'More about this memo' })
-    await expect(rows.getByRole('link')).toHaveText(['Note sheet', 'Attachments', 'Linked memos', 'History'])
+    await expect(rows.getByRole('link')).toHaveText([/^Note sheet/, /^Attachments/, /^Linked memos/, /^History/])
+    // Each row with its summary (T17, design §4.5).
+    await expect(rows.getByRole('link', { name: 'Attachments' })).toHaveAccessibleDescription(/^(No files|\d+ files?)$/)
+    await expect(rows.getByRole('link', { name: 'History' })).toHaveAccessibleDescription(/^Returned /)
     await app.checkA11y()
     await rows.getByRole('link', { name: 'Note sheet' }).click()
     await expect(page.getByRole('heading', { level: 2, name: 'Note sheet' })).toBeVisible()

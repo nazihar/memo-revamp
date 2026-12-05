@@ -1,16 +1,16 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Link, useNavigate } from '@tanstack/react-router'
+import { useNavigate } from '@tanstack/react-router'
 import { useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { getMemoHistoryQueryKey } from '@/api/generated/@tanstack/react-query.gen'
 import { claimTask, releaseTask } from '@/api/generated/sdk.gen'
 import type { MemoView } from '@/api/generated/types.gen'
 import type { Problem } from '@/api/http'
-import { Button } from '@/components/ui/button'
 import { useToast } from '@/components/ui/toast-context'
 import { MemoOrigins } from '@/features/actions/ActionLinks'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { usePhone } from '@/lib/use-media-query'
+import { Approvers, FirstCard, PhoneDecisionBar } from '../aside/AsideSlots'
 import { PeopleWithAccess } from '../aside/PeopleWithAccess'
 import type { DecisionKind } from '../decide/decision-kinds'
 import { DoaPreviewDialog } from '../DoaPreviewDialog'
@@ -19,20 +19,27 @@ import { MemoAttachments } from '../MemoAttachments'
 import { MemoCoauthors } from '../MemoCoauthors'
 import { MemoCommittees } from '../MemoCommittees'
 import { MemoDetails } from '../MemoDetails'
+import { MemoHistory } from '../MemoHistory'
 import { MemoInterests } from '../MemoInterests'
 import { MemoLinks } from '../MemoLinks'
 import { mm } from '../memo-messages'
 import { QueuePosition } from '../next/QueuePosition'
+import { useNextTaskContext } from '../next/useNextTask'
+import type { Decided } from '../aside/DecisionBar'
 import { NoteSheet } from '../notes/NoteSheet'
+import { DocumentCard } from '../overview/DocumentCard'
+import { LatestNote } from '../overview/LatestNote'
+import { LeadCards } from '../overview/LeadCard'
+import { OutcomeBar } from '../overview/OutcomeBar'
+import { useOutcomeFacts } from '../overview/outcome-facts'
 import { SinceVisit } from '../since/SinceCard'
 import { useVisit } from '../since/useVisit'
-import { DocumentPart } from './DocumentPart'
-import { MemoAside, RouteCard, StateCard } from './MemoAside'
+import { MemoAside } from './MemoAside'
 import { MemoHeader } from './MemoHeader'
 import { ENDED, tabOf, type MemoTab, type PageModel } from './memo-page-state'
 import type { MemoSearch } from './memo-search'
 import { MemoTabs } from './MemoTabs'
-import { pm } from './page-messages'
+import { tabCounts, tabSummaries } from './tab-summaries'
 
 /** What the page's parts do through the page: the memo's refresh, refusals, and the dialogs `MemoPage` owns. */
 export interface MemoPageApi {
@@ -86,6 +93,10 @@ export function MemoReadPage({
   const tab = tabOf(model, search.tab)
   // One visit per mount (T14, design §9.1): the since card and the note sheet's New tags read the same answer.
   const visit = useVisit(view.id)
+  // Next task (T13): its offer goes into the decision dialogs of the right column and the phone bar.
+  const nextTask = useNextTaskContext()
+  // The history and the stamps the outcome bar, the lead cards and the phone rows read (T12, design §3).
+  const facts = useOutcomeFacts(view, api.me)
 
   /** Claim or release a shared task (design E04 §4.2): no remark, so no dialog. */
   const claim = async (release: boolean) => {
@@ -107,6 +118,14 @@ export function MemoReadPage({
       setClaiming(false)
     }
   }
+  /**
+   * A decision from the right column or the phone bar goes to the next task (T13): once the task has left the reader,
+   * the next one opens, the toast offers it, or the page goes back. Outside the memo page's next task, back to My tasks.
+   */
+  const decided: Decided = (taskId, next, kind) => {
+    if (nextTask) nextTask.decided(view, next, kind)
+    else if (next.myTask?.id !== taskId) void navigate({ to: '/inbox', search: { tab: 'tasks' } })
+  }
   const selectTab = (next: MemoTab) => {
     void navigate({
       search: (prev) => ({ ...prev, tab: next === 'overview' ? undefined : next }),
@@ -119,7 +138,9 @@ export function MemoReadPage({
   // Header: the queue position (T13).
   const queue: ReactNode = <QueuePosition from={search.from} />
   // Under the header: the outcome bar (T12, `overview/OutcomeBar`).
-  const outcome: ReactNode = null
+  const outcome: ReactNode = model.outcome ? (
+    <OutcomeBar view={view} model={model.outcome} facts={facts} me={api.me} />
+  ) : null
   // Overview: since you last looked (T14, `since/SinceCard`).
   const since: ReactNode = (
     <SinceVisit
@@ -131,18 +152,33 @@ export function MemoReadPage({
     />
   )
   // Overview: the lead cards of `model.lead` (T12, `overview/LeadCard`).
-  const lead: ReactNode = null
+  const lead: ReactNode = <LeadCards view={view} lead={model.lead} facts={facts} />
   // Overview: the final record of approved and closed memos (T12 restyles `FinalRecord`).
   const finalRecord: ReactNode =
     view.rendition !== 'NONE' ? <FinalRecord memo={view} onProblem={api.onProblem} /> : null
   // Overview: the document (T12, `overview/DocumentCard`).
   const document: ReactNode = (
-    <DocumentPart view={view} onReplace={api.replace} onUploaded={api.refetch} onProblem={api.onProblem} />
+    <DocumentCard
+      view={view}
+      returnedVersion={facts?.returnedVersion}
+      onReplace={api.replace}
+      onUploaded={api.refetch}
+      onProblem={api.onProblem}
+    />
   )
   // Overview: the details (T12).
-  const details: ReactNode = <MemoDetails memo={view} />
+  const details: ReactNode = (
+    <MemoDetails memo={view} onEdit={view.status === 'RETURNED' && allowed.has('EDIT') ? api.editDetails : undefined} />
+  )
   // Overview: the latest note (T12, `overview/LatestNote`).
-  const latestNote: ReactNode = null
+  const latestNote: ReactNode = ENDED.has(view.status) ? null : (
+    <LatestNote
+      memoId={view.id}
+      onOpen={() => {
+        selectTab('notes')
+      }}
+    />
+  )
   // Tab: the note sheet (T16; T14 passes `newSince`).
   const notes: ReactNode = (
     <NoteSheet
@@ -168,23 +204,38 @@ export function MemoReadPage({
     />
   )
   // Tab: history (T17, `MemoHistory`).
-  const history: ReactNode = <HistoryOnNotes />
-  // Tabs: the labels with their counts (T17).
-  const tabLabels: Partial<Record<MemoTab, ReactNode>> = {}
+  const history: ReactNode = <MemoHistory memo={view} />
+  // Tabs: the counts, and the phone rows' summaries (T17).
+  const counts = tabCounts(view)
+  const summaries = tabSummaries(intl, view, view.status === 'RETURNED' ? facts?.ending?.action.occurredAt : undefined)
   // Right column: the state's card (T11, `aside/DecisionCard`, `WaitingCard`, `BackWithYouCard`, …).
-  const stateCard: ReactNode = <StateCard view={view} onAction={api.openDialog} />
-  // Right column: Approvers (T11, `aside/RouteProgress`).
-  const approvers: ReactNode = (
-    <RouteCard
+  const stateCard: ReactNode = (
+    <FirstCard
       view={view}
-      onSaved={(saved) => {
-        toast.show(intl.formatMessage(mm.routeSaved), 'success')
-        api.replace(saved)
-      }}
+      model={model}
+      me={api.me}
+      bar={phone}
+      onAction={api.openDialog}
+      onDecided={decided}
+      nextTask={nextTask?.offer}
+    />
+  )
+  // Right column: Approvers (T11, `aside/RouteProgress`).
+  const routeSaved = (saved: MemoView) => {
+    toast.show(intl.formatMessage(mm.routeSaved), 'success')
+    api.replace(saved)
+  }
+  const preview = () => {
+    setPreviewing(true)
+  }
+  const approvers: ReactNode = (
+    <Approvers
+      view={view}
+      model={model}
+      me={api.me}
+      onSaved={routeSaved}
       onProblem={api.onProblem}
-      onPreview={() => {
-        setPreviewing(true)
-      }}
+      onPreview={preview}
     />
   )
   // Right column: committees (T11 restyles `MemoCommittees`).
@@ -200,7 +251,9 @@ export function MemoReadPage({
     <MemoInterests memo={view} editable={allowed.has('EDIT')} onChanged={api.replace} onProblem={api.onProblem} />
   )
   // Phones: the decision bar (T11, `aside/DecisionBar`).
-  const phoneBar: ReactNode = null
+  const phoneBar: ReactNode = phone ? (
+    <PhoneDecisionBar view={view} model={model} onDecided={decided} nextTask={nextTask?.offer} />
+  ) : null
   // ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
   const main = (
@@ -209,13 +262,14 @@ export function MemoReadPage({
         model={model}
         tab={tab}
         onTab={selectTab}
-        labels={tabLabels}
+        counts={counts}
+        summaries={summaries}
         panels={{
           overview: (
             <>
               {since}
-              {lead}
               {finalRecord}
+              {lead}
               {document}
               {details}
               {latestNote}
@@ -276,21 +330,5 @@ export function MemoReadPage({
         />
       ) : null}
     </section>
-  )
-}
-
-/** The History tab until T17's `MemoHistory`: the note sheet has every decision and note, by round. */
-function HistoryOnNotes() {
-  const intl = useIntl()
-  return (
-    <div className="flex flex-col items-start gap-3 rounded-md border p-4">
-      <p className="text-sm text-muted-foreground">{intl.formatMessage(pm.historyOnNotes)}</p>
-      <Button
-        variant="outline"
-        render={<Link from="/memos/$memoId" to="." search={(prev) => ({ ...prev, tab: 'notes' })} replace />}
-      >
-        {intl.formatMessage(pm.openNotes)}
-      </Button>
-    </div>
   )
 }

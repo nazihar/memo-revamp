@@ -126,15 +126,29 @@ describe('the memo page frame (redesign E05 T7)', () => {
   })
 
   it('orders the right column: the state’s card, then Approvers, then People with access', async () => {
-    server.use(...handlers())
+    server.use(
+      ...handlers({
+        ...memo,
+        progress: [
+          {
+            ordinal: 1,
+            of: 1,
+            round: 2,
+            title: 'Head of Credit',
+            who: [{ id: 'u2', name: 'Bob Approver' }],
+            state: 'CURRENT',
+          },
+        ],
+      }),
+    )
     renderRoute('/memos/m1')
     expect(await heading()).toBeInTheDocument()
     const aside = screen.getByRole('complementary', { name: 'Status and people' })
     const headings = within(aside)
       .getAllByRole('heading', { level: 2 })
       .map((h) => h.textContent)
-    expect(headings.slice(0, 2)).toEqual(['Waiting for', 'Approvers'])
-    expect(within(aside).getByRole('toolbar', { name: 'Actions' })).toBeInTheDocument()
+    expect(headings.slice(0, 3)).toEqual(['Your decision', 'Approvers', 'People with access'])
+    expect(within(aside).getByRole('toolbar', { name: 'Your decision' })).toBeInTheDocument()
   })
 
   it('names where the reader came from: an Inbox tab, Home, Notifications or the committee', async () => {
@@ -217,17 +231,34 @@ describe('the memo page frame (redesign E05 T7)', () => {
   it('on a phone, an ended memo shows rows that open each part, with Back to the memo', async () => {
     const user = userEvent.setup()
     media.phone = true
-    server.use(...handlers({ ...memo, status: 'REJECTED', myTask: null, allowedActions: [] }))
+    server.use(
+      ...handlers({
+        ...memo,
+        status: 'REJECTED',
+        myTask: null,
+        allowedActions: [],
+        counts: { notes: 5, noteRounds: 1, attachments: 3, links: 0 },
+        submittedAt: '2026-11-11T09:00:00Z',
+        endedAt: '2026-11-17T15:00:00Z',
+      }),
+    )
     const { router, container } = renderRoute('/memos/m1')
 
     expect(await heading()).toBeInTheDocument()
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
     const rows = screen.getByRole('navigation', { name: 'More about this memo' })
-    expect(
-      within(rows)
-        .getAllByRole('link')
-        .map((l) => l.textContent),
-    ).toEqual(['Note sheet', 'Attachments', 'Linked memos', 'History'])
+    const links = within(rows).getAllByRole('link')
+    expect(links.map((l) => l.getAttribute('aria-label'))).toEqual([
+      'Note sheet',
+      'Attachments',
+      'Linked memos',
+      'History',
+    ])
+    // Each row with its summary (T17, design §4.5).
+    expect(links[0]).toHaveAccessibleDescription('5 notes')
+    expect(links[1]).toHaveAccessibleDescription('3 files')
+    expect(links[2]).toHaveAccessibleDescription('None')
+    expect(links[3]).toHaveAccessibleDescription('Submitted Nov 11 · rejected Nov 17')
     await expectNoA11yViolations(container)
 
     await user.click(within(rows).getByRole('link', { name: 'Note sheet' }))

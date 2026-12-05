@@ -27,3 +27,18 @@ export function dueWords(intl: IntlShape, dueAt: string, now: Date = new Date())
   if (days < 7) return intl.formatMessage(hmv.dueInDays, { days })
   return intl.formatMessage(hmv.dueOn, { date: intl.formatDate(due, { day: 'numeric', month: 'short' }) })
 }
+
+/**
+ * The due chip's tone: solid red once overdue; amber when due before the page's `dueSoonBefore` (the server's "soon", the
+ * end of the next working day, as in My tasks); neutral otherwise. Without the server's word, today and tomorrow are soon.
+ */
+export function dueTone(
+  dueAt: string,
+  soonBefore: string | null | undefined,
+  now: Date = new Date(),
+): 'overdue' | 'warn' | 'neutral' {
+  const due = new Date(dueAt)
+  if (due.getTime() < now.getTime()) return 'overdue'
+  const soon = soonBefore ? due.getTime() < new Date(soonBefore).getTime() : daysBetween(now, due) <= 1
+  return soon ? 'warn' : 'neutral'
+}

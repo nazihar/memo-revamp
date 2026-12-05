@@ -33,8 +33,6 @@ export const pm = defineMessages<{
   release: NoMessageValues
   releaseHint: NoMessageValues
   reclassify: NoMessageValues
-  historyOnNotes: NoMessageValues
-  openNotes: NoMessageValues
 }>({
   backInbox: { id: 'memoPage.back.inbox', defaultMessage: 'Back to Inbox' },
   backSearch: { id: 'memoPage.back.search', defaultMessage: 'Back to Search' },
@@ -63,9 +61,4 @@ export const pm = defineMessages<{
   release: { id: 'memoPage.release', defaultMessage: 'Release' },
   releaseHint: { id: 'memoPage.release.hint', defaultMessage: 'Let others take it' },
   reclassify: { id: 'memoPage.reclassify', defaultMessage: 'Raise classification' },
-  historyOnNotes: {
-    id: 'memoPage.history.onNotes',
-    defaultMessage: 'Every decision and note, round by round, is on the note sheet.',
-  },
-  openNotes: { id: 'memoPage.history.openNotes', defaultMessage: 'Open note sheet' },
 })

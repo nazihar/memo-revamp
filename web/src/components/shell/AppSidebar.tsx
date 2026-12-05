@@ -1,6 +1,5 @@
 import { Link, useRouterState } from '@tanstack/react-router'
 import { X } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { useTenantBranding } from '@/app/branding'
 import { currentEntry, groupLabels, navigationGroups, type Viewer } from '@/app/navigation'
@@ -14,6 +13,7 @@ import {
   SidebarMenu,
   SidebarMenuBadge,
   SidebarMenuButton,
+  SidebarMenuDot,
   SidebarMenuItem,
   SidebarMenuLabel,
   useSidebar,
@@ -48,11 +48,21 @@ function TenantIdentity() {
 }
 
 /**
+ * A count at the end of a menu entry (the Inbox's, redesign E04 design §5): [text] is what shows ("8", "99+"), hidden
+ * from screen readers; [name] gives the entry's name with the count in words ("Inbox, 8 tasks waiting") from its label,
+ * read by screen readers and repeated by the collapsed entry's tooltip. Collapsed, the icon has a dot instead.
+ */
+export interface MenuBadge {
+  text: string
+  name: (label: string) => string
+}
+
+/**
  * The application's sidebar (E03 design §3.2): the organisation, then the menu's groups for [viewer], one entry marked
  * as the current page, [badges] at the end of their entries (by entry id: the Inbox's count, E04). In the drawer a link
  * closes it.
  */
-export function AppSidebar({ viewer, badges }: { viewer: Viewer; badges?: Partial<Record<string, ReactNode>> }) {
+export function AppSidebar({ viewer, badges }: { viewer: Viewer; badges?: Partial<Record<string, MenuBadge>> }) {
   const intl = useIntl()
   const terms = useTerms()
   const { isMobile, setOpenMobile } = useSidebar()
@@ -91,11 +101,14 @@ export function AppSidebar({ viewer, badges }: { viewer: Viewer; badges?: Partia
                 const label = intl.formatMessage(item.label, terms)
                 const isCurrent = item === current
                 const badge = badges?.[item.id]
+                // With a badge, the entry's name has the count in words; the label's words stay what shows.
+                const name = badge ? badge.name(label) : label
                 return (
                   <SidebarMenuItem key={item.id}>
                     <SidebarMenuButton
                       isActive={isCurrent}
-                      tooltip={label}
+                      tooltip={name}
+                      className={badge ? 'relative' : undefined}
                       render={
                         <Link
                           to={item.to}
@@ -106,8 +119,18 @@ export function AppSidebar({ viewer, badges }: { viewer: Viewer; badges?: Partia
                       }
                     >
                       <item.icon aria-hidden="true" />
-                      <SidebarMenuLabel>{label}</SidebarMenuLabel>
-                      {badge != null ? <SidebarMenuBadge className="ms-auto">{badge}</SidebarMenuBadge> : null}
+                      {badge ? (
+                        <>
+                          <SidebarMenuDot />
+                          <SidebarMenuLabel>
+                            <span aria-hidden="true">{label}</span>
+                            <span className="sr-only">{name}</span>
+                          </SidebarMenuLabel>
+                          <SidebarMenuBadge className="ms-auto">{badge.text}</SidebarMenuBadge>
+                        </>
+                      ) : (
+                        <SidebarMenuLabel>{label}</SidebarMenuLabel>
+                      )}
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 )

@@ -208,8 +208,9 @@ describe('next task (redesign E05 T13)', () => {
     await openFromMyTasks('m1')
     await screen.findByRole('navigation', { name: 'Your tasks' })
 
-    // Delegate keeps the task: no box.
-    await user.click(screen.getByRole('button', { name: 'Delegate' }))
+    // Delegate keeps the task: no box. It is in the Your decision card's More decisions (T11).
+    await user.click(screen.getByRole('button', { name: 'More decisions' }))
+    await user.click(await screen.findByRole('menuitem', { name: /^Delegate/ }))
     let dialog = await screen.findByRole('dialog')
     expect(within(dialog).queryByRole('checkbox', { name: 'Open my next task after this' })).toBeNull()
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))

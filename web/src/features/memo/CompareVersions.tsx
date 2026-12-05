@@ -64,7 +64,7 @@ function Spans({ spans, side }: { spans: DiffSpan[] | null; side: 'left' | 'righ
 }
 
 /**
- * Two versions of a document side by side (design E02 §3): removed text struck through on the left, added text underlined
+ * Two versions of a document side by side (design E02 §3; restyled to the `MemoDialogs` board, redesign E05 T17): removed text struck through on the left, added text underlined
  * on the right, each version named with who uploaded it. The server serves the texts; the browser compares them.
  */
 export function CompareVersions({
@@ -101,7 +101,7 @@ export function CompareVersions({
       title={intl.formatMessage(m.title)}
       size="preview"
     >
-      <div className="flex flex-wrap gap-4">
+      <div className="flex flex-wrap items-end gap-4">
         <Field label={intl.formatMessage(m.from)} className="w-40">
           {(p) => (
             <ComboboxSelect
@@ -132,22 +132,26 @@ export function CompareVersions({
         </Field>
       </div>
       {older && newer && (older.state !== 'DONE' || newer.state !== 'DONE') ? (
-        <p role="status" className="mt-3 text-sm">
+        <p role="status" className="mt-4 rounded-md bg-muted/40 px-3 py-2.5 text-sm">
           {intl.formatMessage(m.noText)}
         </p>
       ) : null}
       {diff ? (
         <>
-          <p role="status" className="mt-3 text-sm">
-            {diff.compared
-              ? intl.formatMessage(counts.changes, { count: diff.changes })
-              : intl.formatMessage(m.tooDifferent)}
-          </p>
-          {older?.truncated || newer?.truncated ? <p className="text-sm">{intl.formatMessage(m.truncated)}</p> : null}
-          <p className="text-xs text-muted-foreground">{intl.formatMessage(m.legend)}</p>
-          <TableScroll className="mt-2">
+          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p role="status" className="text-sm font-medium">
+              {diff.compared
+                ? intl.formatMessage(counts.changes, { count: diff.changes })
+                : intl.formatMessage(m.tooDifferent)}
+            </p>
+            <p className="text-xs text-muted-foreground">{intl.formatMessage(m.legend)}</p>
+          </div>
+          {older?.truncated || newer?.truncated ? (
+            <p className="text-sm text-muted-foreground">{intl.formatMessage(m.truncated)}</p>
+          ) : null}
+          <TableScroll className="mt-3 rounded-lg border">
             <table className="w-full table-fixed border-collapse text-sm" aria-label={intl.formatMessage(m.title)}>
-              <thead>
+              <thead className="bg-muted/40">
                 <tr>
                   <th scope="col" className="border-b p-2 text-start font-medium">
                     {label(older)}
@@ -159,11 +163,11 @@ export function CompareVersions({
               </thead>
               <tbody>
                 {diff.rows.map((row, i) => (
-                  <tr key={i} className={row.changed ? 'bg-muted/40' : undefined}>
-                    <td className="align-top p-2 whitespace-pre-wrap break-words">
+                  <tr key={i} className={row.changed ? 'bg-hover/40' : undefined}>
+                    <td className="border-e align-top p-2 leading-6 whitespace-pre-wrap break-words">
                       <Spans spans={row.left} side="left" />
                     </td>
-                    <td className="align-top p-2 whitespace-pre-wrap break-words">
+                    <td className="align-top p-2 leading-6 whitespace-pre-wrap break-words">
                       <Spans spans={row.right} side="right" />
                     </td>
                   </tr>
@@ -173,7 +177,7 @@ export function CompareVersions({
           </TableScroll>
         </>
       ) : older?.text != null && newer?.text != null ? (
-        <p role="status" className="mt-3 text-sm">
+        <p role="status" className="mt-4 text-sm text-muted-foreground">
           {intl.formatMessage(m.working)}
         </p>
       ) : null}

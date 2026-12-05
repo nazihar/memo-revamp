@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { SidebarInset, SidebarProvider, useSidebar } from '@/components/ui/sidebar'
 import { ToastProvider } from '@/components/ui/toast'
 import { useTerms } from '@/features/terms/terms'
-import { AppSidebar } from './AppSidebar'
+import { AppSidebar, type MenuBadge } from './AppSidebar'
 import { shellMessages, SIDEBAR_ID } from './shell-messages'
 
 const messages = shellMessages
@@ -118,8 +118,8 @@ export function AppShell({
   account?: ReactNode
   /** Bars above the page, such as the offline notice (E03 T6). */
   notices?: ReactNode
-  /** Counts at the end of menu entries, by entry id: the Inbox's (E04, NOTES 1). Part of the link's name. */
-  badges?: Partial<Record<string, ReactNode>>
+  /** Counts at the end of menu entries, by entry id: the Inbox's (E04, NOTES 1), in words in the link's name. */
+  badges?: Partial<Record<string, MenuBadge>>
 }) {
   const intl = useIntl()
   usePageTitle()

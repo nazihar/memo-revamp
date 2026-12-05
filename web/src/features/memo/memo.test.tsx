@@ -108,8 +108,11 @@ describe('memo view', () => {
     expect(
       await screen.findByRole('heading', { name: 'Budget transfer to the treasury' }, { timeout: 5000 }),
     ).toBeInTheDocument()
-    expect(screen.getByText('Version 2 · budget.docx')).toBeInTheDocument()
-    const actions = screen.getByRole('toolbar', { name: 'Actions' })
+    const document = screen.getByRole('region', { name: 'Document' })
+    expect(within(document).getByText('budget.docx')).toBeInTheDocument()
+    expect(within(document).getByText(/^Version 2 · .* · uploaded /)).toBeInTheDocument()
+    // The decisions are in the Your decision card (redesign E05 T11).
+    const actions = screen.getByRole('toolbar', { name: 'Your decision' })
     expect(
       within(actions)
         .getAllByRole('button')
@@ -176,7 +179,7 @@ describe('document editor', () => {
       ...memoHandlers({ ...memo, allowedActions: ['APPROVE', 'VIEW_DOCUMENT'] }),
     )
     renderRoute('/memos/m1')
-    const open = await screen.findByRole('link', { name: 'Open in the browser' }, { timeout: 5000 })
+    const open = await screen.findByRole('link', { name: 'Open' }, { timeout: 5000 })
     expect(open).toHaveAttribute('href', '/memos/m1/document?mode=view')
     expect(screen.queryByRole('link', { name: 'Edit in the browser' })).not.toBeInTheDocument()
   })
@@ -194,14 +197,20 @@ describe('E03 task actions', () => {
     server.use(sessionHandler(signedInSession()), accessHandler([]), ...memoHandlers(review))
     const { container } = renderRoute('/memos/m1')
 
-    const actions = await screen.findByRole('toolbar', { name: 'Actions' }, { timeout: 5000 })
+    // Recommend and Return in the card; the hand-ons in "More decisions", each with its hint (redesign E05 T11).
+    const actions = await screen.findByRole('toolbar', { name: 'Your decision' }, { timeout: 5000 })
     expect(
       within(actions)
         .getAllByRole('button')
-        .map((b) => b.textContent),
-    ).toEqual(['Recommend', 'Return', 'Send back', 'Forward'])
-    expect(screen.getByText('Step: Finance review')).toBeInTheDocument()
+        .map((b) => b.textContent || b.getAttribute('aria-label')),
+    ).toEqual(['Recommend', 'Return', 'More decisions'])
+    expect(screen.getByText('Finance review')).toBeInTheDocument()
     await expectNoA11yViolations(container)
+    await userEvent.setup().click(within(actions).getByRole('button', { name: 'More decisions' }))
+    expect((await screen.findAllByRole('menuitem')).map((i) => i.textContent)).toEqual([
+      'Send back To an earlier approver in this round',
+      'Forward Hand the decision to someone else',
+    ])
   })
 })
 
@@ -226,12 +235,13 @@ describe('E04 work', () => {
     const { container } = renderRoute('/memos/m1')
 
     expect(await screen.findByText(/Others can act on this too/, {}, { timeout: 5000 })).toBeInTheDocument()
-    const actions = screen.getByRole('toolbar', { name: 'Actions' })
+    // Declare an interest is in "More decisions" (redesign E05 T11).
+    const actions = screen.getByRole('toolbar', { name: 'Your decision' })
     expect(
       within(actions)
         .getAllByRole('button')
-        .map((b) => b.textContent),
-    ).toEqual(['Approve', 'Declare an interest'])
+        .map((b) => b.textContent || b.getAttribute('aria-label')),
+    ).toEqual(['Approve', 'More decisions'])
     await expectNoA11yViolations(container)
 
     // Claim and Release are in the header's More options, each with its hint (redesign E05 §4.1).

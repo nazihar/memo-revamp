@@ -1,8 +1,11 @@
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import type {
+  ApprovalsDashboard,
+  BoxPage,
   Health,
   InboxPage,
+  InboxSummary,
   LateRequestsResponse,
   NotificationPage,
   SavedSearchView,
@@ -166,6 +169,21 @@ export const memoVisitHandler = (body: MemoVisitView = {}) =>
  */
 export const homeReadsHandlers = () => [
   http.get(`${API_ORIGIN}/api/v1/inbox/tasks`, () => HttpResponse.json<InboxPage>({ items: [], nextCursor: null })),
+  // Your memos (E04 T11): none in any box.
+  http.get(`${API_ORIGIN}/api/v1/memos`, () => HttpResponse.json<BoxPage>({ items: [], nextCursor: null })),
+  // At a glance's age line (E04 T11): nothing waiting.
+  http.get(`${API_ORIGIN}/api/v1/dashboards/approvals`, () =>
+    HttpResponse.json<ApprovalsDashboard>({
+      scope: 'me',
+      from: '2026-08-24',
+      to: '2026-11-17',
+      overdue: 0,
+      pendingByAge: [],
+      pendingByPerson: [],
+      cycleTimes: [],
+      throughput: [],
+    }),
+  ),
   http.get(`${API_ORIGIN}/api/v1/me/notifications`, () => HttpResponse.json<NotificationPage>({ items: [] })),
   http.get(`${API_ORIGIN}/api/v1/saved-searches`, () => HttpResponse.json<SavedSearchView[]>([])),
 ]
@@ -177,9 +195,19 @@ export const homeReadsHandlers = () => [
 export const myTasksHandler = (page: InboxPage = { items: [], nextCursor: null, total: 0 }) =>
   http.post(`${API_ORIGIN}/api/v1/inbox/tasks/query`, () => HttpResponse.json<InboxPage>(page))
 
+/**
+ * The Inbox's summary (redesign E04 T11): the sidebar's badge, Home's At a glance and the My tasks tab's count read it
+ * on every signed-in page. Nothing waiting unless a test says so.
+ */
+export const inboxSummaryHandler = (body: Partial<InboxSummary> = {}) =>
+  http.get(`${API_ORIGIN}/api/v1/inbox/summary`, () =>
+    HttpResponse.json<InboxSummary>({ tasks: 0, overdue: 0, dueThisWeek: 0, inReview: 0, returned: 0, ...body }),
+  )
+
 export const server = setupServer(
   ...homeReadsHandlers(),
   myTasksHandler(),
+  inboxSummaryHandler(),
   healthHandler(),
   sessionHandler(),
   csrfHandler(),

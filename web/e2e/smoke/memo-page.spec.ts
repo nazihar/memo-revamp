@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { memoAction, memoStatus, routeTo, uploadDocument } from '../cycle'
+import { openMemoAction } from '../decide'
 import { addApprover, saveApprovers } from '../draft'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
@@ -88,7 +89,7 @@ test.describe('as the initiator', () => {
     // Returned: on a phone, rows that open each part with "Back to the memo".
     const head = await pageAs(browser, 'headCredit')
     await head.goto(memoUrl)
-    await head.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: 'Return' }).click()
+    await openMemoAction(head, 'Return')
     await head
       .getByRole('dialog')
       .getByRole('textbox', { name: /Remark/ })

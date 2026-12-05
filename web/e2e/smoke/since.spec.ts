@@ -3,6 +3,7 @@ import type { InboxPage } from '../../src/api/generated/types.gen'
 import { confirmIfAsked, demoSecret } from '../auth'
 import { memoAction, memoStatus, routeTo, uploadDocument } from '../cycle'
 import { docx } from '../docx'
+import { openMemoAction } from '../decide'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
@@ -25,7 +26,7 @@ async function unread(page: Page, memoUrl: string): Promise<boolean | undefined>
 /** [button]'s dialog on the memo at [memoUrl], with [remark], confirmed (with a step-up if asked). */
 async function decide(page: Page, memoUrl: string, button: string, remark: string) {
   await page.goto(memoUrl)
-  await page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: button }).click()
+  await openMemoAction(page, button)
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('textbox', { name: /Remark/ }).fill(remark)
   await dialog.getByRole('button', { name: button }).click()

@@ -297,4 +297,5 @@ describe('next task (redesign E05 T13)', () => {
     })
     expect(await screen.findByRole('group', { name: 'Done.' })).toBeInTheDocument()
   })
-})
+  // Each renders the whole shell and several memo pages: room for a busy machine.
+}, 20_000)

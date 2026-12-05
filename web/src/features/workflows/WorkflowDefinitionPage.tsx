@@ -1,8 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { Download, Redo2, Undo2, Upload } from 'lucide-react'
-import { useRef, useState } from 'react'
-import { useIntl, type MessageDescriptor } from 'react-intl'
+import { Download, FlaskConical, Redo2, Undo2, Upload, X } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
+import { useIntl } from 'react-intl'
 import {
   getWorkflowDefinitionOptions,
   getWorkflowDefinitionQueryKey,
@@ -19,47 +19,63 @@ import {
   submitWorkflowDefinition,
   validateWorkflowDefinition,
 } from '@/api/generated/sdk.gen'
-import type { FieldProblem, SimulationResponse, VersionResponse, VersionSummary } from '@/api/generated/types.gen'
-import { isProblem, PROBLEM, type Problem } from '@/api/http'
-import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
+import type {
+  DefinitionSummary,
+  FieldProblem,
+  SimulationResponse,
+  VersionResponse,
+  VersionSummary,
+} from '@/api/generated/types.gen'
+import { isProblem, problemType, PROBLEM, type Problem } from '@/api/http'
+import { VersionedEditor } from '@/components/admin/VersionedEditor'
 import { PageHeader } from '@/components/page/PageHeader'
 import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { useAppForm } from '@/components/ui/form'
-import { FormDialog } from '@/components/ui/form-dialog'
+import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
-import { bm, bmv } from './builder/builder-messages'
-import { DefinitionDiagram } from './builder/DefinitionDiagram'
-import { ChangesView } from './builder/ChangesView'
-import { SimulationPanel } from './builder/SimulationPanel'
-import { StepsView } from './builder/StepsView'
-import { stepName } from './builder/describe'
-import type { Command } from './builder/edit'
-import { useBuilder, useLiveValidation } from './builder/useBuilder'
-import { UnsavedBanner, UnsavedChangesGuard } from '@/components/page/FormPage'
 import { useToast } from '@/components/ui/toast-context'
 import { holds, PERMISSION, useMyAccess } from '@/features/access/access'
+import { useSession } from '@/features/auth/session'
 import { useWithStepUp } from '@/features/auth/step-up-context'
+import { usePhone } from '@/lib/use-media-query'
+import { cn } from '@/lib/utils'
+import { bm, bmv } from './builder/builder-messages'
+import { ChangesView } from './builder/ChangesView'
+import { asDefinition } from './builder/definition'
+import { DefinitionDiagram } from './builder/DefinitionDiagram'
+import { stepName } from './builder/describe'
+import { diff } from './builder/diff'
+import type { Command } from './builder/edit'
+import { SimulationPanel } from './builder/SimulationPanel'
+import { StepAside } from './builder/StepAside'
+import { StepsView } from './builder/StepsView'
+import { useBuilder, useLiveValidation } from './builder/useBuilder'
 import { DefinitionMigration } from './DefinitionMigration'
-import { stateLabels, wm, wmv } from './workflow-messages'
+import { exportUrl } from './export-url'
+import { wm, wmv } from './workflow-messages'
 
-type Decision = 'approve' | 'sendBack' | 'retire'
 type View = 'diagram' | 'steps' | 'json' | 'changes'
 
-/** Refusals that say what to do rather than 'reload'. */
-const REFUSALS: Partial<Record<string, MessageDescriptor>> = {
-  SAME_PERSON: wm.samePerson,
-  IN_USE: wm.inUse,
-  DRAFT_EXISTS: wm.draftExists,
+/**
+ * X9 (E07 T2): how many memos run on a version. Read through this shape until T2's contract is merged; the field is
+ * optional there too.
+ */
+type Counted = VersionSummary & { running?: number | null }
+
+/** The JSON text of a body, as the JSON view shows it and as the page compares it to find unsaved changes. */
+function print(body: unknown): string {
+  return JSON.stringify(body, null, 2)
 }
 
 /**
- * `/admin/workflows/$key` (design E03 §12): the versions of one definition and, for the chosen one, its body, what
- * validation finds in it and the lifecycle actions the viewer may take. E06 replaces the JSON editor with a visual one
- * on the same API.
+ * `/admin/workflows/$key` (redesign E07 T7, the WorkflowBuilder board): one definition on the versioned-editor shell.
+ * The shell has the version picker, the state's line, the bar by state and the review dialogs; the page adds the
+ * running memos (X9) to the notes, the view tabs (Diagram, Steps, JSON, Changes), the check line, the side panel (the
+ * selected step, or Simulate), the problems list and, on the published version, the memos on older versions. A
+ * concurrent save keeps the local work (`conflict="keep"`) with Reload and Copy; a built-in workflow is read-only.
  */
 export function WorkflowDefinitionPage({ definitionKey, version }: { definitionKey: string; version?: number }) {
   const intl = useIntl()
@@ -81,115 +97,29 @@ export function WorkflowDefinitionPage({ definitionKey, version }: { definitionK
   const shown = version ?? summary.openVersion?.number ?? summary.publishedVersion ?? versions[0]?.number
   const show = (number: number) => void navigate({ to: '.', search: { version: number } })
 
-  const columns: DataTableColumn<VersionSummary>[] = [
-    {
-      id: 'number',
-      phone: 'title',
-      header: intl.formatMessage(wm.colVersion),
-      cell: ({ row }) => intl.formatMessage(wmv.version, { number: row.original.number }),
-    },
-    {
-      id: 'state',
-      phone: 'badge',
-      header: intl.formatMessage(wm.colState),
-      cell: ({ row }) => (
-        <Badge tone={row.original.state === 'PUBLISHED' ? 'ok' : 'neutral'}>
-          {intl.formatMessage(stateLabels[row.original.state])}
-        </Badge>
-      ),
-    },
-    {
-      id: 'submitted',
-      header: intl.formatMessage(wm.colSubmitted),
-      cell: ({ row }) => row.original.submittedBy?.name ?? '',
-    },
-    {
-      id: 'reviewed',
-      header: intl.formatMessage(wm.colReviewed),
-      cell: ({ row }) => row.original.reviewedBy?.name ?? '',
-    },
-    {
-      id: 'show',
-      phone: 'actions',
-      header: () => <span className="sr-only">{intl.formatMessage(wm.show)}</span>,
-      cell: ({ row }) => (
-        <Button
-          variant={row.original.number === shown ? 'default' : 'outline'}
-          data-row-open=""
-          aria-pressed={row.original.number === shown}
-          onClick={() => {
-            show(row.original.number)
-          }}
-        >
-          {intl.formatMessage(wm.show)}
-        </Button>
-      ),
-    },
-  ]
-
   return (
-    <section aria-labelledby="workflow-title" className="flex flex-col gap-6">
+    <section aria-labelledby="workflow-title" className="flex flex-col">
       <PageHeader
         title={<span id="workflow-title">{summary.name}</span>}
-        description={summary.description ?? summary.key}
-        actions={
-          manage && !summary.builtIn && !summary.openVersion ? (
-            <NewDraftButton definitionKey={definitionKey} onCreated={show} />
-          ) : null
+        status={
+          <code dir="ltr" className="text-sm text-muted-foreground">
+            {summary.key}
+          </code>
         }
-      />
-      <DataTable
-        caption={intl.formatMessage(wm.versionsCaption)}
-        columns={columns}
-        rows={versions}
-        getRowId={(row) => String(row.number)}
-        state="ready"
+        description={summary.description ?? undefined}
       />
       {shown ? (
         <VersionPanel
           key={shown}
-          definitionKey={definitionKey}
+          summary={summary}
+          versions={versions}
           number={shown}
-          builtIn={summary.builtIn}
           manage={manage}
           approve={approve}
-          versions={versions.map((v) => v.number)}
-          {...(summary.publishedVersion ? { published: summary.publishedVersion } : {})}
+          onSelect={show}
         />
       ) : null}
-      {approve && summary.publishedVersion && !summary.fragment ? (
-        <DefinitionMigration definitionKey={definitionKey} />
-      ) : null}
     </section>
-  )
-}
-
-function NewDraftButton({ definitionKey, onCreated }: { definitionKey: string; onCreated: (number: number) => void }) {
-  const intl = useIntl()
-  const toast = useToast()
-  const queryClient = useQueryClient()
-  const [busy, setBusy] = useState(false)
-  return (
-    <Button
-      disabled={busy}
-      onClick={() => {
-        setBusy(true)
-        void newWorkflowDefinitionDraft({ path: { key: definitionKey }, body: {}, throwOnError: true })
-          .then(async (created) => {
-            await invalidate(queryClient, definitionKey)
-            onCreated(created.data.version.number)
-          })
-          .catch((problem: unknown) => {
-            const reason = isProblem(problem) ? problem.reason : undefined
-            toast.show(intl.formatMessage(reason === 'DRAFT_EXISTS' ? wm.draftExists : wm.failed), 'error')
-          })
-          .finally(() => {
-            setBusy(false)
-          })
-      }}
-    >
-      {intl.formatMessage(wm.newDraft)}
-    </Button>
   )
 }
 
@@ -200,96 +130,120 @@ async function invalidate(queryClient: ReturnType<typeof useQueryClient>, key: s
   ])
 }
 
-function VersionPanel({
-  definitionKey,
-  number,
-  builtIn,
-  manage,
-  approve,
-  versions,
-  published,
-}: {
-  definitionKey: string
-  number: number
-  builtIn: boolean
+interface PanelProps {
+  summary: DefinitionSummary
+  versions: VersionSummary[]
   manage: boolean
   approve: boolean
-  versions: number[]
-  published?: number
-}) {
-  const intl = useIntl()
-  const path = { key: definitionKey, number: String(number) }
+  onSelect: (number: number) => void
+}
+
+/** Loads the version shown; Reload after a conflict draws it again from the server, dropping the local work. */
+function VersionPanel({ number, ...props }: PanelProps & { number: number }) {
+  const path = { key: props.summary.key, number: String(number) }
   const version = useQuery(getWorkflowDefinitionVersionOptions({ path }))
+  const [drawn, setDrawn] = useState(0)
   if (version.isPending) return <LoadingState rows={6} />
   if (version.isError) return <ErrorState onRetry={() => void version.refetch()} />
   return (
-    <section aria-labelledby="version-title" className="rounded-md border p-4">
-      <h2 id="version-title" className="mb-3 text-base font-semibold">
-        {intl.formatMessage(wmv.versionState, {
-          number,
-          state: intl.formatMessage(stateLabels[version.data.version.state]),
-        })}
-      </h2>
-      <VersionEditor
-        key={version.data.revision}
-        definitionKey={definitionKey}
-        version={version.data}
-        builtIn={builtIn}
-        manage={manage}
-        approve={approve}
-        versions={versions}
-        {...(published ? { published } : {})}
-      />
-    </section>
+    <VersionEditor
+      key={drawn}
+      {...props}
+      data={version.data}
+      onReload={async () => {
+        await version.refetch()
+        setDrawn((n) => n + 1)
+      }}
+    />
   )
 }
 
+/** The JSON could not be read: refused before anything is sent, in the bar's words. */
+function invalidJson(): Error & Problem {
+  return Object.assign(new Error('Invalid JSON'), { status: 400, reason: 'INVALID_JSON' })
+}
+
 function VersionEditor({
-  definitionKey,
-  version,
-  builtIn,
+  summary,
+  versions,
   manage,
   approve,
-  versions,
-  published,
-}: {
-  definitionKey: string
-  version: VersionResponse
-  builtIn: boolean
-  manage: boolean
-  approve: boolean
-  versions: number[]
-  published?: number
-}) {
+  onSelect,
+  data,
+  onReload,
+}: PanelProps & { data: VersionResponse; onReload: () => Promise<void> }) {
   const intl = useIntl()
   const toast = useToast()
   const queryClient = useQueryClient()
+  const phone = usePhone()
+  const me = useSession().data?.user?.id
   const file = useRef<HTMLInputElement>(null)
-  const original = JSON.stringify(version.body, null, 2)
-  const builder = useBuilder(original)
-  const { text, setText } = builder
-  const drawable = builder.body
-  const [problems, setProblems] = useState<FieldProblem[]>(version.problems)
-  const [jsonError, setJsonError] = useState<string>()
-  const [busy, setBusy] = useState(false)
-  const [decision, setDecision] = useState<Decision>()
-  const [conflict, setConflict] = useState(false)
-  // The review compares with the published version, or else the one before (design E06 §6).
-  const thisNumber = version.version.number
-  const compareWith =
-    published !== undefined && published !== thisNumber
-      ? published
-      : versions.filter((n) => n < thisNumber).sort((a, b) => b - a)[0]
-  const [view, setView] = useState<View>(
-    approve && version.version.state === 'IN_REVIEW' && compareWith !== undefined ? 'changes' : 'diagram',
-  )
-  const state = version.version.state
-  const editable = manage && state === 'DRAFT'
-  const dirty = text !== original
-  const number = version.version.number
+  const definitionKey = summary.key
+  const state = data.version.state
+  const number = data.version.number
   const path = { key: definitionKey, number: String(number) }
-  const ifMatch = { 'If-Match': `"${version.revision}"` }
-  const checking = useLiveValidation({ path, text, original, enabled: editable, onProblems: setProblems })
+
+  // The saved version the edits started from: its revision goes in If-Match, so a save over someone else's fails.
+  const latest = print(data.body)
+  const [base, setBase] = useState({ revision: data.revision, original: latest })
+  const builder = useBuilder(base.original)
+  const { text, setText } = builder
+  const dirty = text !== base.original
+  if (data.revision !== base.revision && !dirty) {
+    // Moved on with nothing unsaved here (submitted, sent back, saved elsewhere): follow it.
+    setBase({ revision: data.revision, original: latest })
+    if (latest !== base.original) builder.reset(latest)
+  }
+  const drawable = builder.body
+
+  const editable = manage && state === 'DRAFT' && !summary.builtIn
+  const [problems, setProblems] = useState<FieldProblem[]>(data.problems)
+  const [checked, setChecked] = useState(false)
+  const [jsonError, setJsonError] = useState<string>()
+  const [retiring, setRetiring] = useState(false)
+
+  // The review compares with the published version, or else the one before (design E06 §6).
+  const published = summary.publishedVersion ?? undefined
+  const compareWith =
+    published !== undefined && published !== number
+      ? published
+      : versions
+          .map((v) => v.number)
+          .filter((n) => n < number)
+          .sort((a, b) => b - a)[0]
+  // Steps added or changed are badged while a version is open (the board); the Changes view compares any two.
+  const open = state === 'DRAFT' || state === 'IN_REVIEW'
+  const before = useQuery({
+    ...getWorkflowDefinitionVersionOptions({ path: { key: definitionKey, number: String(compareWith ?? 0) } }),
+    enabled: open && compareWith !== undefined,
+  })
+  const marks = useMemo(() => {
+    const old = before.data ? asDefinition(before.data.body) : undefined
+    if (!open || !old || !drawable) return undefined
+    const steps = diff(old, drawable).steps
+    return {
+      count: steps.length,
+      map: new Map(
+        steps.filter((s) => s.kind !== 'removed').map((s) => [s.id, s.kind as 'added' | 'changed'] as const),
+      ),
+    }
+  }, [before.data, drawable, open])
+
+  const [view, setView] = useState<View>(
+    approve && state === 'IN_REVIEW' && compareWith !== undefined ? 'changes' : phone ? 'steps' : 'diagram',
+  )
+  const [panel, setPanel] = useState<'step' | 'sim'>('step')
+  const [simulating, setSimulating] = useState(false)
+  const [selected, setSelected] = useState<string>()
+  const [removing, setRemoving] = useState<{ id: string; n: number }>()
+
+  const checking = useLiveValidation({
+    path,
+    text,
+    original: base.original,
+    enabled: editable,
+    onProblems: setProblems,
+  })
   // Structural changes are announced in the status line (design E06 §7); typing in a field is not.
   const [announcement, setAnnouncement] = useState<string>()
   const announce = (command: Command) => {
@@ -313,269 +267,414 @@ function VersionEditor({
   const [simulated, setSimulated] = useState<{ text: string; result: SimulationResponse }>()
   const simulation = simulated?.text === text ? simulated.result : undefined
   const reached = simulation ? new Set(simulation.steps.map((s) => s.stepId)) : undefined
-  const labels = { ...version.labels, ...picked }
+  const labels = { ...data.labels, ...picked }
   const onLabel = (id: string, label: string) => {
     setPicked((current) => (current[id] === label ? current : { ...current, [id]: label }))
   }
 
-  const parsed = (): Record<string, unknown> | undefined => {
+  /** The JSON as an object; otherwise the JSON view opens with the error under its field, and the bar says it too. */
+  const parsed = (): Record<string, unknown> => {
     try {
       const value = JSON.parse(text) as unknown
       if (value && typeof value === 'object' && !Array.isArray(value)) return value as Record<string, unknown>
     } catch {
-      // reported below
+      // said below
     }
     setJsonError(intl.formatMessage(wm.bodyInvalidJson))
-    return undefined
+    setView('json')
+    throw invalidJson()
   }
 
-  const refresh = async (next?: VersionResponse) => {
-    if (next) queryClient.setQueryData(getWorkflowDefinitionVersionQueryKey({ path }), next)
-    await invalidate(queryClient, definitionKey)
-    if (!next) await queryClient.invalidateQueries({ queryKey: getWorkflowDefinitionVersionQueryKey({ path }) })
-  }
+  const changed = () => invalidate(queryClient, definitionKey)
+  const ifMatch = { 'If-Match': `"${String(base.revision)}"` }
 
-  const fail = async (problem: unknown, saving = false) => {
-    const p = isProblem(problem) ? problem : undefined
-    if (saving && p?.status === 412) {
-      // Someone saved this draft meanwhile: keep the local work and let the author choose (design E06 §3).
-      setConflict(true)
-      return
-    }
-    const refusal = p?.reason ? REFUSALS[p.reason] : undefined
-    if (p?.reason === 'DEFINITION_INVALID') {
-      setProblems((p.errors ?? []).map((e) => ({ field: e.field, code: e.code ?? '', message: e.message })))
-      toast.show(intl.formatMessage(wm.invalid), 'error')
-    } else if (refusal) {
-      toast.show(intl.formatMessage(refusal), 'error')
-    } else if (p?.status === 412 || p?.type === PROBLEM.conflict) {
-      // Changed meanwhile (a stale If-Match, or a state another reviewer moved it out of): show it as it is now.
-      toast.show(intl.formatMessage(wm.conflict), 'error')
-      await refresh()
-    } else {
-      toast.show(p?.detail ?? intl.formatMessage(wm.failed), 'error')
-    }
-  }
-
-  const run = async (
-    work: () => Promise<VersionResponse | undefined>,
-    message: MessageDescriptor = wm.done,
-    saving = false,
-  ) => {
-    setBusy(true)
-    try {
-      const next = await work()
-      await refresh(next)
-      toast.show(intl.formatMessage(message), 'success')
-    } catch (problem) {
-      await fail(problem, saving)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const save = () => {
+  const save = async () => {
     const body = parsed()
-    if (!body) return
-    void run(
-      async () =>
-        (await replaceWorkflowDefinitionDraft({ path, headers: ifMatch, body: { body }, throwOnError: true })).data,
-      wm.saved,
-      true,
-    )
+    const next = (await replaceWorkflowDefinitionDraft({ path, headers: ifMatch, body: { body }, throwOnError: true }))
+      .data
+    const saved = print(next.body)
+    setBase({ revision: next.revision, original: saved })
+    builder.reset(saved)
+    setProblems(next.problems)
+    queryClient.setQueryData(getWorkflowDefinitionVersionQueryKey({ path }), next)
+  }
+
+  const submit = async () => {
+    try {
+      const next = (await submitWorkflowDefinition({ path, headers: ifMatch, throwOnError: true })).data
+      queryClient.setQueryData(getWorkflowDefinitionVersionQueryKey({ path }), next)
+    } catch (error) {
+      // Refused for its problems: they are listed, and the bar says to fix them first.
+      if (isProblem(error) && error.reason === 'DEFINITION_INVALID') {
+        setProblems((error.errors ?? []).map((e) => ({ field: e.field, code: e.code ?? '', message: e.message })))
+      }
+      throw error
+    }
   }
 
   const check = () => {
-    const body = parsed()
-    if (!body) return
-    setBusy(true)
+    let body: Record<string, unknown>
+    try {
+      body = parsed()
+    } catch {
+      return
+    }
     void validateWorkflowDefinition({ path, body: { body }, throwOnError: true })
       .then((result) => {
         setProblems(result.data.problems)
-        if (result.data.valid) toast.show(intl.formatMessage(wm.noProblems), 'success')
+        setChecked(true)
       })
-      .catch(fail)
-      .finally(() => {
-        setBusy(false)
+      .catch(() => {
+        toast.show(intl.formatMessage(wm.failed), 'error')
       })
   }
 
-  const importFile = async (picked: File | undefined) => {
-    if (!picked) return
-    setText(await picked.text())
+  const importFile = async (chosen: File | undefined) => {
+    if (!chosen) return
+    setText(await chosen.text())
     setJsonError(undefined)
   }
 
+  const status = [
+    announcement,
+    checking
+      ? intl.formatMessage(bm.checking)
+      : dirty || checked
+        ? intl.formatMessage(bmv.checked, { count: problems.length })
+        : undefined,
+  ]
+    .filter(Boolean)
+    .join(' ')
+  const tone = !checking && (dirty || checked) ? (problems.length > 0 ? 'problems' : 'clear') : undefined
+
+  const running = (versions as Counted[]).find((v) => v.number === number)?.running
+  const runningNote =
+    running != null && (running > 0 || state === 'PUBLISHED') ? (
+      <p className="text-sm text-muted-foreground">{intl.formatMessage(wmv.running, { count: running })}</p>
+    ) : null
+
+  const cannotDraw = <p className="text-sm">{intl.formatMessage(bm.notReadable)}</p>
+  const selectedStep = drawable?.steps.find((s) => s.id === selected)
+  const simulationPanel = drawable ? (
+    <SimulationPanel
+      definitionKey={definitionKey}
+      number={number}
+      body={drawable}
+      labels={labels}
+      result={simulation}
+      embedded
+      onResult={(result) => {
+        setSimulated(result ? { text, result } : undefined)
+      }}
+    />
+  ) : (
+    cannotDraw
+  )
+  // Desktop: the side panel beside the views (the selected step with the diagram, or Simulate). Phones: a sheet.
+  const aside =
+    !phone && (panel === 'sim' || view === 'diagram') ? (
+      <section aria-labelledby="builder-panel-title" className="flex flex-col gap-3 self-start rounded-lg border p-4">
+        <div className="flex items-start gap-2">
+          <h2 id="builder-panel-title" className="min-w-0 flex-1 text-base font-semibold" dir="auto">
+            {panel === 'sim'
+              ? intl.formatMessage(bm.simulate)
+              : selectedStep
+                ? stepName(selectedStep)
+                : intl.formatMessage(bm.selected)}
+          </h2>
+          {panel === 'sim' || selectedStep ? (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="-me-2 -mt-1"
+              aria-label={intl.formatMessage(bm.closePanel)}
+              onClick={() => {
+                if (panel === 'sim') setPanel('step')
+                else setSelected(undefined)
+              }}
+            >
+              <X aria-hidden="true" />
+            </Button>
+          ) : null}
+        </div>
+        {panel === 'sim' ? (
+          simulationPanel
+        ) : drawable ? (
+          <StepAside
+            body={drawable}
+            step={selected}
+            problems={problems}
+            labels={labels}
+            onLabel={onLabel}
+            onCommand={onCommand}
+            removing={removing?.id === selected ? removing?.n : 0}
+          />
+        ) : null}
+      </section>
+    ) : null
+
   return (
-    <div className="flex flex-col gap-4">
-      {version.version.reviewRemark ? (
-        <div className="rounded-md bg-muted p-3 text-sm">
-          <p className="font-medium">{intl.formatMessage(wm.reviewRemark)}</p>
-          <p className="whitespace-pre-wrap">{version.version.reviewRemark}</p>
-        </div>
-      ) : null}
-      {editable ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <div role="toolbar" aria-label={intl.formatMessage(bm.editTools)} className="flex gap-2">
+    <VersionedEditor
+      versions={versions}
+      version={data.version}
+      onSelect={onSelect}
+      canManage={manage}
+      canApprove={approve}
+      me={me}
+      locked={summary.builtIn ? intl.formatMessage(wm.locked) : undefined}
+      notes={runningNote}
+      dirty={editable && dirty}
+      onSave={save}
+      onSubmit={submit}
+      onApprove={(remark) => approveWorkflowDefinition({ path, body: { remark }, throwOnError: true })}
+      onSendBack={(remark) => sendBackWorkflowDefinition({ path, body: { remark }, throwOnError: true })}
+      onNewDraft={async () => {
+        const created = await newWorkflowDefinitionDraft({ path: { key: definitionKey }, body: {}, throwOnError: true })
+        await changed()
+        onSelect(created.data.version.number)
+      }}
+      onChanged={async () => {
+        await Promise.all([
+          changed(),
+          queryClient.invalidateQueries({ queryKey: getWorkflowDefinitionVersionQueryKey({ path }) }),
+        ])
+      }}
+      conflict="keep"
+      conflictActions={
+        <>
+          <Button variant="outline" onClick={() => void onReload()}>
+            {intl.formatMessage(bm.reload)}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => {
+              void navigator.clipboard.writeText(text).then(() => {
+                toast.show(intl.formatMessage(bm.copied), 'success')
+              })
+            }}
+          >
+            {intl.formatMessage(bm.copy)}
+          </Button>
+        </>
+      }
+      reasons={{
+        INVALID_JSON: intl.formatMessage(wm.bodyInvalidJson),
+        DEFINITION_INVALID: intl.formatMessage(wm.invalid),
+        IN_USE: intl.formatMessage(wm.inUse),
+      }}
+      approveLead={intl.formatMessage(wm.approveLead)}
+      draftActions={
+        <>
+          <Button variant="outline" onClick={check}>
+            {intl.formatMessage(wm.validate)}
+          </Button>
+          <Button variant="outline" onClick={() => file.current?.click()}>
+            <Upload aria-hidden="true" />
+            {intl.formatMessage(wm.import)}
+          </Button>
+        </>
+      }
+      publishedActions={
+        <>
+          <Button variant="outline" render={<a href={exportUrl(definitionKey, number)} download />}>
+            <Download aria-hidden="true" />
+            {intl.formatMessage(wm.export)}
+          </Button>
+          {approve && !summary.builtIn ? (
             <Button
               variant="outline"
-              disabled={!builder.canUndo}
               onClick={() => {
-                builder.undo()
-                setAnnouncement(intl.formatMessage(bm.announceUndone))
+                setRetiring(true)
               }}
             >
-              <Undo2 aria-hidden="true" />
-              {intl.formatMessage(bm.undo)}
+              {intl.formatMessage(wm.retire)}
             </Button>
-            <Button
-              variant="outline"
-              disabled={!builder.canRedo}
-              onClick={() => {
-                builder.redo()
-                setAnnouncement(intl.formatMessage(bm.announceRedone))
-              }}
-            >
-              <Redo2 aria-hidden="true" />
-              {intl.formatMessage(bm.redo)}
-            </Button>
-          </div>
-          <UnsavedBanner visible={dirty} />
-          <p role="status" className="text-sm text-muted-foreground">
-            {[
-              announcement,
-              checking
-                ? intl.formatMessage(bm.checking)
-                : dirty
-                  ? intl.formatMessage(bmv.checked, { count: problems.length })
-                  : undefined,
-            ]
-              .filter(Boolean)
-              .join(' ')}
-          </p>
-        </div>
-      ) : null}
-      {conflict ? (
-        <div role="alert" className="flex flex-col gap-2 rounded-md border border-destructive p-3 text-sm">
-          <p>{intl.formatMessage(bm.conflict)}</p>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              onClick={() => {
-                setConflict(false)
-                void refresh()
-              }}
-            >
-              {intl.formatMessage(bm.reload)}
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => {
-                void navigator.clipboard.writeText(text).then(() => {
-                  toast.show(intl.formatMessage(bm.copied), 'success')
-                })
-              }}
-            >
-              {intl.formatMessage(bm.copy)}
-            </Button>
-          </div>
-        </div>
-      ) : null}
-      <UnsavedChangesGuard when={editable && dirty} />
+          ) : null}
+        </>
+      }
+    >
       <Tabs
         value={view}
         onValueChange={(v) => {
           setView(v as View)
         }}
+        className="flex flex-col gap-3"
       >
-        <TabsList aria-label={intl.formatMessage(bm.views)}>
-          <TabsTrigger value="diagram">{intl.formatMessage(bm.viewDiagram)}</TabsTrigger>
-          <TabsTrigger value="steps">{intl.formatMessage(bm.viewSteps)}</TabsTrigger>
-          <TabsTrigger value="json">{intl.formatMessage(bm.viewJson)}</TabsTrigger>
-          {compareWith !== undefined ? (
-            <TabsTrigger value="changes">{intl.formatMessage(bm.viewChanges)}</TabsTrigger>
-          ) : null}
-        </TabsList>
-        {compareWith !== undefined ? (
-          <TabsContent value="changes" className="pt-3">
-            {drawable ? (
-              <ChangesView
-                definitionKey={definitionKey}
-                number={number}
-                body={drawable}
-                labels={labels}
-                versions={versions}
-                compareWith={compareWith}
-              />
-            ) : (
-              <p className="text-sm">{intl.formatMessage(bm.notReadable)}</p>
-            )}
-          </TabsContent>
-        ) : null}
-        <TabsContent value="diagram" className="pt-3">
-          {drawable ? (
-            <DefinitionDiagram
-              body={drawable}
-              labels={labels}
-              problems={problems}
-              onCommand={onCommand}
-              onLabel={onLabel}
-              {...(reached ? { reached } : {})}
-            />
-          ) : (
-            <p className="text-sm">{intl.formatMessage(bm.notReadable)}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <TabsList aria-label={intl.formatMessage(bm.views)}>
+            <TabsTrigger value="diagram">{intl.formatMessage(bm.viewDiagram)}</TabsTrigger>
+            <TabsTrigger value="steps">{intl.formatMessage(bm.viewSteps)}</TabsTrigger>
+            <TabsTrigger value="json">{intl.formatMessage(bm.viewJson)}</TabsTrigger>
+            {compareWith !== undefined ? (
+              <TabsTrigger value="changes">
+                {intl.formatMessage(bm.viewChanges)}
+                {marks && marks.count > 0 ? (
+                  <>
+                    {' '}
+                    <span className="rounded-full bg-chip px-1.5 text-xs tabular-nums">
+                      {intl.formatNumber(marks.count)}
+                    </span>
+                  </>
+                ) : null}
+              </TabsTrigger>
+            ) : null}
+          </TabsList>
+          <div className="ms-auto flex flex-wrap items-center gap-2">
+            {editable ? (
+              <div role="toolbar" aria-label={intl.formatMessage(bm.editTools)} className="flex gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={intl.formatMessage(bm.undo)}
+                  title={intl.formatMessage(bm.undo)}
+                  disabled={!builder.canUndo}
+                  onClick={() => {
+                    builder.undo()
+                    setAnnouncement(intl.formatMessage(bm.announceUndone))
+                  }}
+                >
+                  <Undo2 aria-hidden="true" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={intl.formatMessage(bm.redo)}
+                  title={intl.formatMessage(bm.redo)}
+                  disabled={!builder.canRedo}
+                  onClick={() => {
+                    builder.redo()
+                    setAnnouncement(intl.formatMessage(bm.announceRedone))
+                  }}
+                >
+                  <Redo2 aria-hidden="true" />
+                </Button>
+              </div>
+            ) : null}
+            <Button
+              variant={panel === 'sim' && !phone ? 'default' : 'outline'}
+              aria-pressed={phone ? undefined : panel === 'sim'}
+              onClick={() => {
+                if (phone) setSimulating(true)
+                else setPanel(panel === 'sim' ? 'step' : 'sim')
+              }}
+            >
+              <FlaskConical aria-hidden="true" />
+              {intl.formatMessage(bm.simulate)}
+            </Button>
+          </div>
+        </div>
+        <p
+          role="status"
+          data-tone={tone}
+          className={cn(
+            'text-sm empty:sr-only',
+            tone && 'rounded-md border px-3 py-2',
+            tone === 'problems' && 'border-status-danger-border bg-status-danger-bg text-status-danger-fg',
+            tone === 'clear' && 'border-status-ok-border bg-status-ok-bg text-status-ok-fg',
+            !tone && 'text-muted-foreground',
           )}
-        </TabsContent>
-        <TabsContent value="steps" className="pt-3">
-          {drawable ? (
-            <StepsView
-              body={drawable}
-              labels={labels}
-              problems={problems}
-              onCommand={onCommand}
-              onLabel={onLabel}
-              {...(reached ? { reached } : {})}
-            />
-          ) : (
-            <p className="text-sm">{intl.formatMessage(bm.notReadable)}</p>
-          )}
-        </TabsContent>
-        <TabsContent value="json" className="pt-3">
-          <Field label={intl.formatMessage(wm.body)} hint={intl.formatMessage(wm.bodyHint)} error={jsonError}>
-            {(p) => (
-              <Textarea
-                {...p}
-                dir="ltr"
-                rows={18}
-                spellCheck={false}
-                readOnly={!editable}
-                className="font-mono text-xs"
-                value={text}
-                onChange={(e) => {
-                  setText(e.target.value)
-                  setJsonError(undefined)
-                }}
-              />
-            )}
-          </Field>
-        </TabsContent>
+        >
+          {status}
+        </p>
+        <div className={cn('grid gap-4', aside && 'lg:grid-cols-[minmax(0,1fr)_22rem]')}>
+          <div className="min-w-0">
+            {compareWith !== undefined ? (
+              <TabsContent value="changes">
+                {drawable ? (
+                  <ChangesView
+                    definitionKey={definitionKey}
+                    number={number}
+                    body={drawable}
+                    labels={labels}
+                    versions={versions.map((v) => v.number)}
+                    compareWith={compareWith}
+                  />
+                ) : (
+                  cannotDraw
+                )}
+              </TabsContent>
+            ) : null}
+            <TabsContent value="diagram">
+              {phone ? (
+                <p className="text-sm text-muted-foreground">{intl.formatMessage(bm.diagramPhone)}</p>
+              ) : drawable ? (
+                <DefinitionDiagram
+                  body={drawable}
+                  labels={labels}
+                  problems={problems}
+                  selected={selected}
+                  onSelect={(id) => {
+                    setSelected(id)
+                    setRemoving(undefined)
+                    if (id !== undefined) setPanel('step')
+                  }}
+                  {...(onCommand
+                    ? {
+                        onRemove: (id: string) => {
+                          setRemoving((r) => ({ id, n: (r?.n ?? 0) + 1 }))
+                        },
+                      }
+                    : {})}
+                  {...(reached ? { reached } : {})}
+                  {...(marks ? { changes: marks.map } : {})}
+                />
+              ) : (
+                cannotDraw
+              )}
+            </TabsContent>
+            <TabsContent value="steps">
+              {drawable ? (
+                <StepsView
+                  body={drawable}
+                  labels={labels}
+                  problems={problems}
+                  onCommand={onCommand}
+                  onLabel={onLabel}
+                  {...(reached ? { reached } : {})}
+                  {...(marks ? { changes: marks.map } : {})}
+                />
+              ) : (
+                cannotDraw
+              )}
+            </TabsContent>
+            <TabsContent value="json">
+              <Field label={intl.formatMessage(wm.body)} hint={intl.formatMessage(wm.bodyHint)} error={jsonError}>
+                {(p) => (
+                  <Textarea
+                    {...p}
+                    dir="ltr"
+                    rows={18}
+                    spellCheck={false}
+                    readOnly={!editable}
+                    className="font-mono text-xs"
+                    value={text}
+                    onChange={(e) => {
+                      setText(e.target.value)
+                      setJsonError(undefined)
+                    }}
+                  />
+                )}
+              </Field>
+            </TabsContent>
+          </div>
+          {aside}
+        </div>
       </Tabs>
-      {drawable ? (
-        <SimulationPanel
-          definitionKey={definitionKey}
-          number={number}
-          body={drawable}
-          labels={labels}
-          result={simulation}
-          onResult={(result) => {
-            setSimulated(result ? { text, result } : undefined)
-          }}
+      {editable ? (
+        <input
+          ref={file}
+          type="file"
+          accept="application/json,.json"
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(e) => void importFile(e.target.files?.[0])}
         />
       ) : null}
       <section aria-labelledby="problems-title">
-        <h3 id="problems-title" className="mb-1 text-sm font-semibold">
+        <h2 id="problems-title" className="mb-1 text-sm font-semibold">
           {intl.formatMessage(wm.problems)}
-        </h3>
+        </h2>
         {problems.length === 0 ? (
           <p className="text-sm text-muted-foreground">{intl.formatMessage(wm.noProblems)}</p>
         ) : (
@@ -591,180 +690,72 @@ function VersionEditor({
           </ul>
         )}
       </section>
-      <div role="toolbar" aria-label={intl.formatMessage(wm.versions)} className="flex flex-wrap gap-2">
-        {editable ? (
-          <>
-            <Button disabled={busy || !dirty} onClick={save}>
-              {intl.formatMessage(wm.save)}
-            </Button>
-            <Button variant="outline" disabled={busy} onClick={check}>
-              {intl.formatMessage(wm.validate)}
-            </Button>
-            <Button
-              variant="outline"
-              disabled={busy || dirty}
-              onClick={() =>
-                void run(
-                  async () => (await submitWorkflowDefinition({ path, headers: ifMatch, throwOnError: true })).data,
-                )
-              }
-            >
-              {intl.formatMessage(wm.submit)}
-            </Button>
-            <Button variant="outline" disabled={busy} onClick={() => file.current?.click()}>
-              <Upload aria-hidden="true" />
-              {intl.formatMessage(wm.import)}
-            </Button>
-            <input
-              ref={file}
-              type="file"
-              accept="application/json,.json"
-              className="sr-only"
-              tabIndex={-1}
-              aria-hidden="true"
-              onChange={(e) => void importFile(e.target.files?.[0])}
-            />
-          </>
-        ) : null}
-        {approve && state === 'IN_REVIEW' ? (
-          <>
-            <Button
-              disabled={busy}
-              onClick={() => {
-                setDecision('approve')
-              }}
-            >
-              {intl.formatMessage(wm.approve)}
-            </Button>
-            <Button
-              variant="outline"
-              disabled={busy}
-              onClick={() => {
-                setDecision('sendBack')
-              }}
-            >
-              {intl.formatMessage(wm.sendBack)}
-            </Button>
-          </>
-        ) : null}
-        {approve && state === 'PUBLISHED' && !builtIn ? (
-          <Button
-            variant="outline"
-            disabled={busy}
-            onClick={() => {
-              setDecision('retire')
-            }}
-          >
-            {intl.formatMessage(wm.retire)}
-          </Button>
-        ) : null}
-        <Button
-          variant="outline"
-          render={<a href={`/api/v1/admin/workflow-definitions/${definitionKey}/versions/${number}/export`} download />}
-        >
-          <Download aria-hidden="true" />
-          {intl.formatMessage(wm.export)}
-        </Button>
-      </div>
-      {decision ? (
-        <DecisionDialog
-          kind={decision}
-          onClose={() => {
-            setDecision(undefined)
-          }}
+      {approve && state === 'PUBLISHED' && number === published && !summary.fragment ? (
+        <DefinitionMigration definitionKey={definitionKey} />
+      ) : null}
+      {phone && simulating ? (
+        <Dialog open onOpenChange={setSimulating} title={intl.formatMessage(bm.simulate)} side="end">
+          {simulationPanel}
+        </Dialog>
+      ) : null}
+      {retiring ? (
+        <RetireDialog
           definitionKey={definitionKey}
           number={number}
-          onDone={(next) => {
-            setDecision(undefined)
-            void refresh(next).then(() => {
-              toast.show(intl.formatMessage(wm.done), 'success')
-            })
+          onClose={() => {
+            setRetiring(false)
           }}
-          onProblem={(problem) => {
-            setDecision(undefined)
-            void fail(problem)
+          onDone={async () => {
+            setRetiring(false)
+            toast.show(intl.formatMessage(wm.done))
+            await Promise.all([
+              changed(),
+              queryClient.invalidateQueries({ queryKey: getWorkflowDefinitionVersionQueryKey({ path }) }),
+            ])
           }}
         />
       ) : null}
-    </div>
+    </VersionedEditor>
   )
 }
 
-/** The reviewer's decisions: approving and retiring go through step-up when the server asks; sending back needs a remark. */
-function DecisionDialog({
-  kind,
+/** Retire: no remark (the API takes none), through step-up; a refusal stays in the dialog (Rules §6). */
+function RetireDialog({
   definitionKey,
   number,
   onClose,
   onDone,
-  onProblem,
 }: {
-  kind: Decision
   definitionKey: string
   number: number
   onClose: () => void
-  onDone: (next: VersionResponse) => void
-  onProblem: (problem: Problem | undefined) => void
+  onDone: () => Promise<void>
 }) {
   const intl = useIntl()
   const withStepUp = useWithStepUp()
-  const form = useAppForm({ defaultValues: { remark: '' } })
-  const path = { key: definitionKey, number: String(number) }
-  const title = { approve: wm.approveTitle, sendBack: wm.sendBackTitle, retire: wm.retireTitle }[kind]
-  const button = { approve: wm.approve, sendBack: wm.sendBack, retire: wm.retire }[kind]
-
   return (
     <FormDialog
-      form={form}
-      title={intl.formatMessage(title)}
-      {...(kind === 'approve' ? { description: intl.formatMessage(wm.approveLead) } : {})}
-      {...(kind === 'retire' ? { description: intl.formatMessage(wm.retireLead) } : {})}
-      submitLabel={intl.formatMessage(button)}
+      title={intl.formatMessage(wm.retireTitle)}
+      description={intl.formatMessage(wm.retireLead)}
+      submitLabel={intl.formatMessage(wm.retire)}
       cancelLabel={intl.formatMessage(wm.cancel)}
-      destructive={kind === 'retire'}
-      onSubmit={async (value) => {
-        const text = value.remark.trim() || undefined
+      destructive
+      onSubmit={async () => {
         try {
-          const result =
-            kind === 'sendBack'
-              ? await sendBackWorkflowDefinition({ path, body: { remark: text }, throwOnError: true })
-              : kind === 'approve'
-                ? await withStepUp(() =>
-                    approveWorkflowDefinition({ path, body: { remark: text }, throwOnError: true }),
-                  )
-                : await withStepUp(() => retireWorkflowDefinition({ path, throwOnError: true }))
-          onDone(result.data)
-        } catch (problem) {
-          const p = isProblem(problem) ? problem : undefined
-          // A refusal in words stays in the dialog (Rules §6); an invalid body or a version changed meanwhile goes to
-          // the page, which lists the problems or shows the version as it is now.
-          const refusal = p?.reason ? REFUSALS[p.reason] : undefined
-          if (refusal) return intl.formatMessage(refusal)
-          onProblem(p)
+          await withStepUp(() =>
+            retireWorkflowDefinition({ path: { key: definitionKey, number: String(number) }, throwOnError: true }),
+          )
+        } catch (error) {
+          // A cancelled step-up does nothing; the dialog stays open.
+          if (problemType(error) === PROBLEM.stepUpRequired) return undefined
+          const reason = isProblem(error) ? error.reason : undefined
+          return intl.formatMessage(reason === 'IN_USE' ? wm.inUse : wm.failed)
         }
+        await onDone()
+        return undefined
       }}
       onClose={onClose}
-    >
-      {kind === 'retire' ? null : (
-        <form.AppField
-          name="remark"
-          validators={
-            kind === 'sendBack'
-              ? { onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(wm.remarkRequired)) }
-              : {}
-          }
-        >
-          {(field) => (
-            <field.TextareaField
-              label={intl.formatMessage(kind === 'sendBack' ? wm.remark : wm.remarkOptional)}
-              required={kind === 'sendBack'}
-              rows={4}
-              maxLength={4000}
-            />
-          )}
-        </form.AppField>
-      )}
-    </FormDialog>
+    />
   )
 }
 

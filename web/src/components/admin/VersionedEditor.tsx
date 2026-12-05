@@ -10,7 +10,7 @@
 //   reloaded (or kept, for the builder), a cancelled step-up saying nothing;
 // - the unsaved-changes guard, and `ReadOnlyProvider` around the page's tabs.
 import { CircleAlert, TriangleAlert } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useIntl } from 'react-intl'
 import { isProblem, problemType, PROBLEM } from '@/api/http'
 import { UnsavedChangesGuard } from '@/components/page/FormPage'
@@ -26,6 +26,27 @@ import { ReadOnlyNote, ReadOnlyProvider } from './read-only'
 import { openVersionOf, versionDate, versionEditable, type VersionInfo, type VersionState } from './version-model'
 import { VersionPicker, VersionStateBadge } from './VersionPicker'
 import { ProblemsContext, type VersionProblems } from './version-problems'
+
+/**
+ * Keeps the toasts above the sticky action bar while it shows: both sit at the bottom end, so a "Saved." would cover
+ * Submit for review (and, hovered, stay there). The bar's height goes to `--toast-lift`, which the toast viewport adds
+ * to its offset.
+ */
+function useToastsAbove(bar: RefObject<HTMLElement | null>, shown: boolean) {
+  useEffect(() => {
+    const element = bar.current
+    if (!shown || !element || typeof ResizeObserver === 'undefined') return
+    const root = document.documentElement
+    const observer = new ResizeObserver(() => {
+      root.style.setProperty('--toast-lift', `${String(Math.ceil(element.getBoundingClientRect().height))}px`)
+    })
+    observer.observe(element)
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty('--toast-lift')
+    }
+  }, [bar, shown])
+}
 
 /** Reasons every versioned API gives, in the same words everywhere (Rules §7). */
 const SHARED_REASONS = { SAME_PERSON: m.samePerson, DRAFT_EXISTS: m.draftExists, WRONG_STATE: m.movedOn } as const
@@ -118,6 +139,7 @@ export function VersionedEditor({
   const [alert, setAlert] = useState<{ text: string; conflict?: boolean }>()
   const [problems, setProblems] = useState<VersionProblems>({})
   const [dialog, setDialog] = useState<Dialog>()
+  const barRef = useRef<HTMLDivElement>(null)
 
   const { state } = version
   const editable = versionEditable(state, canManage, Boolean(locked))
@@ -137,7 +159,8 @@ export function VersionedEditor({
       return { fields: Object.fromEntries(problem.errors.map((e) => [e.field, e.message])) }
     }
     if (problem?.status === 412 || problem?.type === PROBLEM.conflict) {
-      return { text: intl.formatMessage(m.conflict), conflict: true }
+      // Kept work is still on screen: the page's `conflictActions` say what can be done with it.
+      return { text: intl.formatMessage(conflict === 'keep' ? m.conflictKept : m.conflict), conflict: true }
     }
     return { text: intl.formatMessage(m.failed) }
   }
@@ -304,6 +327,8 @@ export function VersionedEditor({
     return undefined
   })()
 
+  useToastsAbove(barRef, Boolean(bar ?? alert))
+
   return (
     <section
       aria-label={intl.formatMessage(m.versionPanel)}
@@ -356,6 +381,7 @@ export function VersionedEditor({
 
       {bar || alert ? (
         <div
+          ref={barRef}
           data-slot="version-action-bar"
           className="sticky bottom-0 z-10 -mx-1 flex flex-col gap-2.5 rounded-lg border bg-card px-4 py-3 shadow-[0_-4px_16px_rgb(0_0_0/0.06)] max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0"
         >

@@ -1,6 +1,7 @@
 package com.memo.workflow.internal
 
 import com.memo.common.authz.Permission
+import com.memo.common.authz.Policy
 import com.memo.common.authz.RequiresPermission
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
@@ -30,6 +31,13 @@ data class QueueMemberView(
     /** A position, by id and title, or null when the member is a person. */
     val positionId: UUID?,
     val positionTitle: String?,
+    /**
+     * Who holds the position today (redesign E07 X8); null for a person, a vacant position, or a caller who may not read
+     * the directory.
+     */
+    val holder: Person? = null,
+    /** A person's job title, the position they hold today (redesign E07 X8); null as [holder] is. */
+    val jobTitle: String? = null,
 )
 
 data class QueueResponse(
@@ -59,6 +67,7 @@ class QueuesAdminController(
     private val queues: Queues,
     private val users: UserSummaries,
     private val directory: OrgDirectory,
+    private val policy: Policy,
     private val transactions: TenantTransactions,
 ) {
     @GetMapping
@@ -113,8 +122,13 @@ class QueuesAdminController(
     }
 
     private fun responses(rows: List<QueueRow>): List<QueueResponse> {
-        val people = users.of(rows.flatMap { row -> row.members.mapNotNull { it.userId } }.toSet())
-        val positions = directory.positions(rows.flatMap { row -> row.members.mapNotNull { it.positionId } }.toSet())
+        val userIds = rows.flatMap { row -> row.members.mapNotNull { it.userId } }.toSet()
+        val positionIds = rows.flatMap { row -> row.members.mapNotNull { it.positionId } }.toSet()
+        val positions = directory.positions(positionIds)
+        val directoryShown = policy.holdsAnywhere(Permission.DIRECTORY_READ)
+        val holders = if (directoryShown) directory.holders(positionIds) else emptyMap()
+        val titles = if (directoryShown) directory.positionsOf(userIds) else emptyMap()
+        val people = users.of(userIds + holders.values)
         return rows.map { row ->
             QueueResponse(
                 key = row.key,
@@ -125,6 +139,8 @@ class QueuesAdminController(
                             user = member.userId?.let { Person(it, people[it]?.displayName.orEmpty()) },
                             positionId = member.positionId,
                             positionTitle = member.positionId?.let { positions[it]?.title },
+                            holder = member.positionId?.let(holders::get)?.let { Person(it, people[it]?.displayName.orEmpty()) },
+                            jobTitle = member.userId?.let { titles[it]?.title },
                         )
                     },
                 version = row.version,

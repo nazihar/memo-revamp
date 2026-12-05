@@ -227,6 +227,55 @@ class MemoCopiesIT : MemoIntegrationTest() {
         assertThat(get(approved, carol.session)).hasStatusOk()
     }
 
+    /**
+     * Redesign E07 X8: a position member shows its holder today or none when vacant, and a person their job title; the
+     * same on a queue's members. The list of lists reads them in one go (no query per list).
+     */
+    @Test
+    fun `list and queue members show who holds a position today, and a person's job title`() {
+        val alice = person()
+        val dave = person()
+        val erin = person()
+        val held = positionHeldBy(dave)
+        val vacant =
+            asUser(admin) {
+                val unit = positions.get(held).unitId
+                positions.create(unit, null, "Deputy Head", false, LocalDate.of(2026, 1, 1)).id
+            }
+        val session = mvc.adminSession(tenant, accounts, transactions, mfaSeeding)
+        val members =
+            """[{"kind":"POSITION","id":"$held"},{"kind":"POSITION","id":"$vacant"},""" +
+                """{"kind":"USER","id":"${dave.id}"},{"kind":"USER","id":"${erin.id}"}]"""
+        val operationsList = """{"name":"Operations","members":$members}"""
+        assertThat(post("/api/v1/distribution-lists", session, operationsList)).hasStatus(HttpStatus.CREATED)
+        assertThat(post("/api/v1/distribution-lists", session, """{"name":"Second","members":$members}""")).hasStatus(HttpStatus.CREATED)
+
+        val lists = read("/api/v1/distribution-lists", alice.session).json()
+        val operations = lists.toList().first { it["name"].asString() == "Operations" }["members"]
+        assertThat(operations[0]["name"].asString()).isEqualTo("Head of Operations")
+        assertThat(operations[0]["holder"]["id"].asString()).isEqualTo(dave.id.toString())
+        assertThat(operations[0]["holder"]["name"].asString()).isNotBlank()
+        assertThat(operations[1].absent("holder")).isTrue()
+        assertThat(operations[2]["jobTitle"].asString()).isEqualTo("Head of Operations")
+        assertThat(operations[2].absent("holder")).isTrue()
+        assertThat(operations[3].absent("jobTitle")).isTrue()
+        assertThat(lists.toList().first { it["name"].asString() == "Second" }["members"][0]["holder"]["id"].asString())
+            .isEqualTo(dave.id.toString())
+
+        val queue =
+            post(
+                "/api/v1/admin/workflow/queues",
+                session,
+                """{"key":"ops-desk","name":"Operations desk","members":""" +
+                    """[{"positionId":"$held"},{"positionId":"$vacant"},{"userId":"${dave.id}"}]}""",
+            )
+        assertThat(queue).hasStatus(HttpStatus.CREATED)
+        val queueMembers = queue.json()["members"]
+        assertThat(queueMembers[0]["holder"]["id"].asString()).isEqualTo(dave.id.toString())
+        assertThat(queueMembers[1].absent("holder")).isTrue()
+        assertThat(queueMembers[2]["jobTitle"].asString()).isEqualTo("Head of Operations")
+    }
+
     @Test
     fun `distribution lists are read by everyone and kept by their managers, never deleted`() {
         val alice = person()

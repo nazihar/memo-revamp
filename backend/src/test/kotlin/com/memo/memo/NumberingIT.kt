@@ -1,5 +1,6 @@
 package com.memo.memo
 
+import com.memo.common.tenant.TenantDsl
 import com.memo.common.web.RefusedException
 import com.memo.identity.UserAccount
 import com.memo.memo.internal.FinancialYearStyle
@@ -45,6 +46,8 @@ import java.util.UUID
  * or disagree.
  */
 class NumberingIT : MemoIntegrationTest() {
+    @Autowired lateinit var tenantDsl: TenantDsl
+
     @Autowired lateinit var types: MemoTypes
 
     @Autowired lateinit var lifecycle: MemoTypeLifecycle
@@ -183,6 +186,27 @@ class NumberingIT : MemoIntegrationTest() {
         assertThat(refusal { asUser(checker) { numbering.start(key, 10) } }).isEqualTo("ALREADY_STARTED")
         val wrong = runCatching { asUser(checker) { numbering.start(NumberKey("credit", "2027", ""), 1) } }.exceptionOrNull()
         assertThat((wrong as MemoRejectedException).problems.map { it.field }).containsExactly("period", "scope")
+    }
+
+    /** Redesign E07 X10 and E07-a: how a series counts, and its missing numbers as their memos' would read. */
+    @Test
+    fun `a series says how it counts, and missing numbers read as their memos' would`() {
+        val type = aType("Credit facility", "CR", credit)
+        val alice = seated()
+        val bob = person()
+        submit(draft(alice, type), alice, bob)
+        // Two numbers taken that no memo has (as a transaction that rolled back after taking them would leave).
+        transactions.inTenant(tenant.id) {
+            tenantDsl.current().execute("update memo_number_counter set last_number = last_number + 2 where series = 'credit'")
+        }
+        val fy = financialYear(today)
+        val register = asUser(admin) { numbering.register(NumberKey("credit", "FY$fy", unitId.toString()), 0, 50, admin.id.value) }
+        assertThat(register.missing).containsExactly(2L, 3L)
+        assertThat(register.missingFormatted).containsExactly("CR/HO-CR/$fy/0002", "CR/HO-CR/$fy/0003")
+
+        val series = asUser(admin) { numbering.series() }.single { it.series == "credit" }
+        assertThat(series.countPer).isEqualTo(NumberCountPer.UNIT)
+        assertThat(series.reset).isEqualTo(NumberReset.FINANCIAL_YEAR)
     }
 
     @Test

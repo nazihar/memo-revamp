@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-11-30
 deciders: agent (gate delegated by the product owner, redesign overview §11 Q2)
 ---
@@ -72,6 +72,16 @@ The same transaction sets the actor's own `seen_at = now()`.
 - `RlsMetaTest` (the table has RLS forced).
 - `MemoPerformanceIT`: the inbox and watching first pages within 150 ms at 10,000 tasks with unread computed.
 - `MemoVisitPerformanceIT` (load stage): a visit within 100 ms at 1,000,000 rows.
+
+### Accepted at E05 T20 (2026-12-06)
+Built in E05 T1 (the table, the visit and `MemoNews.touch`), T2 (`unread` on My tasks, the E04 query and Watching) and T14 (the card and the New tags); E04 T12 draws the dot (`docs/plan/web-redesign/epic-05-memo-pages/log.md`, `log/T2.md`, `log/T14.md`). What changed from the decision above:
+- Closing is news, so the visit's changes also carry `closedAt` (the card has a line for it); otherwise the dot and the card would disagree on an auto-closed memo.
+- The note count counts note-sheet entries, a decision's remark included, so it matches the New tags.
+- The changes are read from the workflow's existing `history(instanceId)`, filtered in memory, not from a new workflow query.
+- A person who never opened the memo and never changed it sees it as unread once it has news (`news_at` set, `seen_at` null), and their first visit lists nothing. An imported memo is never touched.
+- A restricted row (a memo the holder may no longer read) is never unread.
+- Measured: a visit at p95 38 ms at 1,000,000 rows on a busy memo (budget 100 ms); the inbox's first page 11 ms and Watching's 27 ms with unread at 10,000 tasks (budget 150 ms).
+- The reading pane (E04 T13) makes its visit through E05's `SinceCard`.
 
 ## Pros and cons of the options
 ### 1. In the GET, unread from history

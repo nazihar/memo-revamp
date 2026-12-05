@@ -30,3 +30,6 @@ export function usePhone(): boolean {
 
 /** Below 860 px the sidebar is a drawer (Rules §5; the `shell` breakpoint in index.css is the same width). */
 export const SHELL_DRAWER_QUERY = '(max-width: 859.98px)'
+
+/** 1400 px and wider: room for My tasks' reading pane beside its 380 px list (redesign E04 design §7). */
+export const WIDE_QUERY = '(min-width: 1400px)'

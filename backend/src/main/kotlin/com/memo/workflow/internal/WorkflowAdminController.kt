@@ -10,6 +10,7 @@ import com.memo.common.tenant.TenantTransactions
 import com.memo.identity.UserSummaries
 import com.memo.system.Idempotency
 import com.memo.workflow.BlockedReason
+import com.memo.workflow.ReassignBlock
 import com.memo.workflow.TaskItem
 import com.memo.workflow.WorkflowHandOns
 import com.memo.workflow.WorkflowQueries
@@ -17,6 +18,7 @@ import com.memo.workflow.WorkflowRefusedException
 import com.memo.workflow.WorkflowView
 import com.memo.workflow.Workflows
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.CacheControl
@@ -42,6 +44,8 @@ data class AdminTaskSubject(
     /** Null when [restricted]. */
     val title: String?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val restricted: Boolean,
+    /** The item's kind in its own words, a memo's type name (redesign E07 X2); null when [restricted] or it has none. */
+    val typeName: String? = null,
 )
 
 data class Person(
@@ -64,6 +68,29 @@ data class AdminTaskResponse(
 data class AdminTaskPage(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val items: List<AdminTaskResponse>,
     val nextCursor: String?,
+    /** Every open task (of the assignee asked for), whatever the filter; on the first page only (redesign E07 X1). */
+    val total: Int? = null,
+    /** How many of them wait for reassignment (blocked); on the first page only. */
+    val blocked: Int? = null,
+    /** How many of them are past their due time; on the first page only. */
+    val overdue: Int? = null,
+)
+
+data class ReassignCheckRequest(
+    /** The people to check, 1 to 20. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val candidateIds: List<UUID>,
+)
+
+data class ReassignCandidate(
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val userId: UUID,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val eligible: Boolean,
+    /** Why not, when not [eligible]. */
+    val reason: ReassignBlock? = null,
+)
+
+data class ReassignCheckResponse(
+    /** One per candidate, in the order asked. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val candidates: List<ReassignCandidate>,
 )
 
 data class ReassignRequest(
@@ -81,6 +108,7 @@ data class ReassignRequest(
 class WorkflowAdminController(
     private val queries: WorkflowQueries,
     private val workflows: Workflows,
+    private val reassignChecks: ReassignChecks,
     private val handOns: WorkflowHandOns,
     private val subjects: AdminSubjects,
     private val users: UserSummaries,
@@ -92,19 +120,28 @@ class WorkflowAdminController(
 ) {
     @GetMapping
     @RequiresPermission(Permission.WORKFLOW_TASKS_REASSIGN)
-    @Operation(operationId = "listOpenTasks", summary = "Open workflow tasks, or only the blocked or overdue ones")
+    @Operation(
+        operationId = "listOpenTasks",
+        summary = "Open workflow tasks, or only the blocked or overdue ones; newest first, or the blocked ones first",
+    )
     fun list(
         @RequestParam(defaultValue = "open") filter: String,
         @RequestParam(required = false) assignee: UUID?,
+        @Parameter(schema = Schema(allowableValues = ["newest", "blocked"]))
+        @RequestParam(defaultValue = "newest")
+        sort: String,
         @RequestParam(required = false) cursor: String?,
         @RequestParam(defaultValue = "25") limit: Int,
     ): ResponseEntity<AdminTaskPage> {
         require(filter in FILTERS) { "filter is open, blocked or overdue" }
+        require(sort in SORTS) { "sort is newest or blocked" }
         val page =
             transactions.readInTenant(TenantContext.current()) {
-                val overdueAt = if (filter == "overdue") clock.instant() else null
-                val tasks = queries.openTasks(filter == "blocked", assignee, cursor, limit, overdueAt)
-                AdminTaskPage(responses(tasks.items), tasks.nextCursor)
+                val now = clock.instant()
+                val overdueAt = if (filter == "overdue") now else null
+                val tasks = queries.openTasks(filter == "blocked", assignee, cursor, limit, overdueAt, blockedFirst = sort == "blocked")
+                val totals = if (cursor == null) queries.openTaskTotals(assignee, now) else null
+                AdminTaskPage(responses(tasks.items), tasks.nextCursor, totals?.total, totals?.blocked, totals?.overdue)
             }
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(page)
     }
@@ -128,6 +165,22 @@ class WorkflowAdminController(
             val subject = checkNotNull(queries.subjectOfTask(taskId))
             checkNotNull(queries.viewOf(subject.type, subject.id))
         }
+    }
+
+    @PostMapping("/{taskId}/reassign-check")
+    @RequiresPermission(Permission.WORKFLOW_TASKS_REASSIGN)
+    @Operation(
+        operationId = "checkReassignCandidates",
+        summary = "Whether each person may take an open task, and why not, before reassigning it",
+    )
+    fun reassignCheck(
+        @PathVariable taskId: UUID,
+        @RequestBody body: ReassignCheckRequest,
+    ): ReassignCheckResponse {
+        require(body.candidateIds.size in 1..MAX_CANDIDATES) { "candidateIds holds 1 to $MAX_CANDIDATES people" }
+        val asked = body.candidateIds.distinct()
+        val blocks = transactions.readInTenant(TenantContext.current()) { reassignChecks.check(taskId, asked) }
+        return ReassignCheckResponse(asked.map { ReassignCandidate(it, blocks[it] == null, blocks[it]) })
     }
 
     @PostMapping("/{taskId}/release")
@@ -164,6 +217,8 @@ class WorkflowAdminController(
 
     private companion object {
         val FILTERS = setOf("open", "blocked", "overdue")
+        val SORTS = setOf("newest", "blocked")
+        const val MAX_CANDIDATES = 20
     }
 }
 

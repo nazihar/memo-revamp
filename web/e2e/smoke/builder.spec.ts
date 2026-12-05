@@ -3,7 +3,7 @@ import { confirmIfAsked, demoSecret } from '../auth'
 import { docx } from '../docx'
 import { openMemoAction } from '../decide'
 import { expect, test } from '../fixtures'
-import { chooseMemoType } from '../memo-type'
+import { chooseMemoType, memoTypeVersion, publishMemoType } from '../memo-type'
 import { pageAs } from '../roles'
 import { pickInDirectory } from '../picker'
 import { chooseOption } from '../choose'
@@ -135,7 +135,8 @@ test.describe('as a tenant admin', () => {
     // Checked as it was built; the diagram draws it.
     await expect(page.getByRole('status').filter({ hasText: 'No problems found.' })).toBeVisible()
     await expect(step(/^4\. Director$/).getByText(/^Due in 2 working days/)).toBeVisible()
-    await page.getByRole('button', { name: 'Save draft' }).click()
+    // The versioned-editor shell's bar (redesign E07 T7): Save, Submit for review.
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(page.getByText('Saved.')).toBeVisible()
     await page.getByRole('tab', { name: 'Diagram' }).click()
     await expect(
@@ -143,7 +144,9 @@ test.describe('as a tenant admin', () => {
     ).toBeVisible()
     await app.checkA11y()
 
-    // Simulate both branches: nobody in the demo is cleared above rank 0, so the committee stops.
+    // Simulate both branches: nobody in the demo is cleared above rank 0, so the committee stops. Simulate opens the
+    // side panel beside the views.
+    await page.getByRole('button', { name: 'Simulate' }).click()
     const simulation = page.getByRole('region', { name: 'Simulate' })
     await pickInDirectory(simulation.getByRole('combobox', { name: /Started by/ }), 'Demo User', /Demo User/)
     await simulation.getByLabel('Classification rank').fill('0')
@@ -156,26 +159,21 @@ test.describe('as a tenant admin', () => {
     await expect(simulation.getByText(/^It would stop and wait for an administrator/)).toBeVisible()
     await expect(path.getByText('Not cleared for this classification.').first()).toBeVisible()
 
-    await page.getByRole('toolbar', { name: 'Versions' }).getByRole('button', { name: 'Submit for review' }).click()
-    await expect(page.getByRole('heading', { level: 2, name: /Version 1 · In review/ })).toBeVisible()
+    await page.getByRole('button', { name: 'Submit for review' }).click()
+    await expect(page.getByText('Submitted for review.')).toBeVisible()
+    await expect(page.getByRole('combobox', { name: 'Version' })).toHaveText(/Version 1 · In review/)
 
     // A second administrator approves and publishes it (maker-checker, with a step-up).
     const reviewer = await pageAs(browser, 'reviewer')
     await reviewer.goto(definitionUrl)
+    await reviewer.getByRole('button', { name: 'Approve and publish' }).click()
     await reviewer
-      .getByRole('toolbar', { name: 'Versions' })
+      .getByRole('dialog', { name: 'Publish version 1?' })
       .getByRole('button', { name: 'Approve and publish' })
       .click()
-    await reviewer
-      .getByRole('dialog', { name: 'Publish this version?' })
-      .getByRole('button', { name: 'Approve and publish' })
-      .click()
-    await confirmIfAsked(
-      reviewer,
-      demoSecret('MEMO_DEMO_TOTP_SECRET'),
-      reviewer.getByRole('heading', { level: 2, name: /Version 1 · Published/ }),
-    )
-    await expect(reviewer.getByRole('heading', { level: 2, name: /Version 1 · Published/ })).toBeVisible()
+    const publishedVersion = reviewer.getByRole('combobox', { name: 'Version' }).filter({ hasText: /Published/ })
+    await confirmIfAsked(reviewer, demoSecret('MEMO_DEMO_TOTP_SECRET'), publishedVersion)
+    await expect(publishedVersion).toHaveText(/Version 1 · Published/)
 
     // A memo type runs on it.
     const typeName = `E2E built ${stamp}`
@@ -186,22 +184,16 @@ test.describe('as a tenant admin', () => {
     await typeDialog.getByLabel('Name', { exact: true }).fill(typeName)
     await typeDialog.getByLabel('Code', { exact: true }).fill(`B${stamp.slice(-8)}`)
     await typeDialog.getByRole('button', { name: 'Create draft' }).click()
-    await expect(page.getByRole('heading', { level: 2, name: /Version 1 · Draft/ })).toBeVisible()
+    await expect(memoTypeVersion(page)).toHaveText(/Version 1 · Draft/)
     const typeUrl = page.url()
     await chooseOption(page.getByRole('combobox', { name: 'Workflow', exact: true }), name)
     await page.getByRole('radio', { name: 'The workflow names every step' }).check()
     await page.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(page.getByText('Saved.')).toBeVisible()
     await page.getByRole('button', { name: 'Submit for review' }).click()
-    await expect(page.getByRole('heading', { level: 2, name: /Version 1 · In review/ })).toBeVisible()
+    await expect(memoTypeVersion(page)).toHaveText(/Version 1 · In review/)
     await reviewer.goto(typeUrl)
-    await reviewer.getByRole('button', { name: 'Approve and publish' }).click()
-    await confirmIfAsked(
-      reviewer,
-      demoSecret('MEMO_DEMO_TOTP_SECRET'),
-      reviewer.getByRole('heading', { level: 2, name: /Version 1 · Published/ }),
-    )
-    await expect(reviewer.getByRole('heading', { level: 2, name: /Version 1 · Published/ })).toBeVisible()
+    await publishMemoType(reviewer)
 
     // A memo of that type goes review → branch (rank 0) → director → Approved.
     const author = await pageAs(browser, 'user')

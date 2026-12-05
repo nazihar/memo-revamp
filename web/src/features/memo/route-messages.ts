@@ -2,10 +2,8 @@ import { defineMessages } from 'react-intl'
 
 /** The route editor's words for positions and groups (design E04 §4.7, ux-review flow 6). */
 export const rm = defineMessages({
-  kind: { id: 'memo.route.kind', defaultMessage: 'Add' },
   person: { id: 'memo.route.kind.person', defaultMessage: 'A person' },
   position: { id: 'memo.route.kind.position', defaultMessage: 'A position' },
-  group: { id: 'memo.route.kind.group', defaultMessage: 'A group' },
   positionPicker: { id: 'memo.route.position', defaultMessage: 'Position' },
   positionHint: {
     id: 'memo.route.position.hint',
@@ -17,9 +15,7 @@ export const rm = defineMessages({
   memberKind: { id: 'memo.route.group.memberKind', defaultMessage: 'Member is' },
   member: { id: 'memo.route.group.member', defaultMessage: 'Member' },
   addMember: { id: 'memo.route.group.addMember', defaultMessage: 'Add member' },
-  addGroup: { id: 'memo.route.group.add', defaultMessage: 'Add group' },
   groupNeeds: { id: 'memo.route.group.needs', defaultMessage: 'A group needs at least two members.' },
-  members: { id: 'memo.route.group.members', defaultMessage: 'Members' },
 })
 
 export const rmv = defineMessages<{

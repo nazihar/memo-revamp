@@ -7646,6 +7646,12 @@
       "value": "Someone else changed this version. It has been reloaded with their changes.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "adminKit.version.conflictKept": [
+    {
+      "type": 0,
+      "value": "Someone else changed this version meanwhile. Your changes are still here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "adminKit.version.done": [
     {
       "type": 0,
@@ -14854,6 +14860,12 @@
       "value": "The Steps view shows the same workflow as a list, for keyboard and screen reader use.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "builder.diagram.phone": [
+    {
+      "type": 0,
+      "value": "The diagram needs a wider screen. The Steps view shows the same workflow as a list.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "builder.doa": [
     {
       "type": 0,
@@ -15626,6 +15638,12 @@
       "value": "OtherwiseSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "builder.panel.close": [
+    {
+      "type": 0,
+      "value": "Close the panelSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "builder.parallel.add": [
     {
       "type": 0,
@@ -16110,6 +16128,12 @@
     {
       "type": 0,
       "value": "Not setSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "builder.simulate": [
+    {
+      "type": 0,
+      "value": "SimulateSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.sla.addReminder": [
@@ -35296,6 +35320,195 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "inbox.pane.clear": [
+    {
+      "type": 0,
+      "value": "My tasks is clear.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.clearText": [
+    {
+      "type": 0,
+      "value": "Nothing is waiting for you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.dueOn": [
+    {
+      "type": 0,
+      "value": "Due "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.dueToday": [
+    {
+      "type": 0,
+      "value": "TodaySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.failed": [
+    {
+      "type": 0,
+      "value": "This memo could not be opened here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.label": [
+    {
+      "type": 0,
+      "value": "Selected memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.left": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " left"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " left"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " · J K to moveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.line": [
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "action"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.lineFrom": [
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "action"
+    },
+    {
+      "type": 0,
+      "value": " · from "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.openFull": [
+    {
+      "type": 0,
+      "value": "Open the full pageSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.overdueDays": [
+    {
+      "type": 0,
+      "value": "Overdue "
+    },
+    {
+      "type": 2,
+      "value": "days",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "dSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.overdueToday": [
+    {
+      "type": 0,
+      "value": "OverdueSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.position": [
+    {
+      "type": 2,
+      "value": "position",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 2,
+      "value": "total",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.showMore": [
+    {
+      "type": 0,
+      "value": "Show moreSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.toggle": [
+    {
+      "type": 0,
+      "value": "Reading paneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.pane.unread": [
+    {
+      "type": 0,
+      "value": "Unread:SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "inbox.reassign.confirm": [
     {
       "type": 0,
@@ -44436,20 +44649,6 @@
       "value": "Type a city, for example Dhaka or London.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.actingFor": [
-    {
-      "type": 0,
-      "value": "For "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.action.answer": [
     {
       "type": 0,
@@ -44468,12 +44667,6 @@
       "value": "Ask a questionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.action.claim": [
-    {
-      "type": 0,
-      "value": "ClaimSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.action.close": [
     {
       "type": 0,
@@ -44490,12 +44683,6 @@
     {
       "type": 0,
       "value": "Discard draftSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.action.edit": [
-    {
-      "type": 0,
-      "value": "EditSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.action.forward": [
@@ -44540,12 +44727,6 @@
       "value": "RejectSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.action.release": [
-    {
-      "type": 0,
-      "value": "ReleaseSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.action.resubmit": [
     {
       "type": 0,
@@ -44576,30 +44757,10 @@
       "value": "WithdrawSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.actions": [
-    {
-      "type": 0,
-      "value": "ActionsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.answer.text": [
     {
       "type": 0,
       "value": "Your answerSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.assignedAt": [
-    {
-      "type": 0,
-      "value": "Waiting since "
-    },
-    {
-      "type": 1,
-      "value": "time"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.attachments": [
@@ -44688,36 +44849,10 @@
       "value": "Add an attachmentSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.blocked": [
-    {
-      "type": 0,
-      "value": "Waiting for reassignmentSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.cancel": [
     {
       "type": 0,
       "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.claimed": [
-    {
-      "type": 0,
-      "value": "You claimed this task. The others cannot act until you release it.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.claimedBy": [
-    {
-      "type": 0,
-      "value": "Claimed by "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.close": [
@@ -44880,12 +45015,6 @@
     {
       "type": 0,
       "value": "You can save the draft with gaps; every field not marked optional is needed before you submit.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.create.lead": [
-    {
-      "type": 0,
-      "value": "Start with the subject and type. You add the document and the approvers next.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.create.submit": [
@@ -45444,34 +45573,6 @@
       "value": "Open in the browserSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.document.upload": [
-    {
-      "type": 0,
-      "value": "Upload the documentSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.document.version": [
-    {
-      "type": 0,
-      "value": "Version "
-    },
-    {
-      "type": 1,
-      "value": "number"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.done": [
     {
       "type": 0,
@@ -45570,22 +45671,10 @@
       "value": "Memo typeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.fields.noLevels": [
-    {
-      "type": 0,
-      "value": "No classifications found.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.fields.noTypes": [
     {
       "type": 0,
       "value": "No memo types found.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.fields.searchLevels": [
-    {
-      "type": 0,
-      "value": "Search classificationsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.fields.searchTypes": [
@@ -45618,12 +45707,6 @@
     {
       "type": 0,
       "value": "PersonSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.history": [
-    {
-      "type": 0,
-      "value": "HistorySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.history.action.answer": [
@@ -45792,154 +45875,6 @@
     {
       "type": 0,
       "value": "WithdrewSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.history.branch": [
-    {
-      "type": 0,
-      "value": "Based on "
-    },
-    {
-      "type": 1,
-      "value": "inputs"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.history.document": [
-    {
-      "type": 0,
-      "value": "Document version "
-    },
-    {
-      "type": 1,
-      "value": "number"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.history.earlier": [
-    {
-      "type": 0,
-      "value": "Earlier round: its approvals no longer count.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.history.empty": [
-    {
-      "type": 0,
-      "value": "Nothing has happened yet: the memo is a draft.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.history.migrated": [
-    {
-      "type": 0,
-      "value": "From version "
-    },
-    {
-      "type": 1,
-      "value": "from"
-    },
-    {
-      "type": 0,
-      "value": " to version "
-    },
-    {
-      "type": 1,
-      "value": "to"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.history.to": [
-    {
-      "type": 0,
-      "value": "To "
-    },
-    {
-      "type": 1,
-      "value": "names"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.holders": [
-    {
-      "type": 0,
-      "value": "Waiting forSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.inbox.empty.tasks": [
-    {
-      "type": 0,
-      "value": "Nothing is waiting for you.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.inbox.kind.clarify": [
-    {
-      "type": 0,
-      "value": "Question for youSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.inbox.kind.opinion": [
-    {
-      "type": 0,
-      "value": "Opinion askedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.inbox.shared": [
-    {
-      "type": 0,
-      "value": "SharedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.interests": [
-    {
-      "type": 0,
-      "value": "Declared interestsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.interests.add": [
-    {
-      "type": 0,
-      "value": "Declare interestSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.interests.lead": [
-    {
-      "type": 0,
-      "value": "People with an interest in this memo cannot approve it. The reason stays with the memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.interests.none": [
-    {
-      "type": 0,
-      "value": "Nobody has declared an interest.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.interests.person": [
-    {
-      "type": 0,
-      "value": "PersonSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.interests.reason": [
-    {
-      "type": 0,
-      "value": "ReasonSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.interests.reasonRequired": [
-    {
-      "type": 0,
-      "value": "Give a reason.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.links": [
@@ -46218,28 +46153,10 @@
       "value": "Distribution listsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.loadMore": [
-    {
-      "type": 0,
-      "value": "Show moreSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.new": [
     {
       "type": 0,
       "value": "New memoSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.notFound": [
-    {
-      "type": 0,
-      "value": "This memo does not exist, or you cannot see it.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.noteSheet": [
-    {
-      "type": 0,
-      "value": "Note sheetSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.notes.bold": [
@@ -47152,24 +47069,6 @@
       "value": "People (up to 10)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.referenceHolders": [
-    {
-      "type": 1,
-      "value": "reference"
-    },
-    {
-      "type": 0,
-      "value": " · With "
-    },
-    {
-      "type": 1,
-      "value": "names"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.referenceRound": [
     {
       "type": 1,
@@ -47182,24 +47081,6 @@
     {
       "type": 1,
       "value": "round"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.referenceWithForum": [
-    {
-      "type": 1,
-      "value": "reference"
-    },
-    {
-      "type": 0,
-      "value": " · With the "
-    },
-    {
-      "type": 1,
-      "value": "committee"
     },
     {
       "type": 0,
@@ -47242,12 +47123,6 @@
       "value": "A remark is required.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.required": [
-    {
-      "type": 0,
-      "value": "Required.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.restricted": [
     {
       "type": 0,
@@ -47258,20 +47133,6 @@
     {
       "type": 0,
       "value": "You are no longer cleared to read it. An administrator can reassign the task.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.round": [
-    {
-      "type": 0,
-      "value": "Round "
-    },
-    {
-      "type": 1,
-      "value": "round"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.route": [
@@ -47286,30 +47147,10 @@
       "value": "Add approverSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.route.down": [
-    {
-      "type": 0,
-      "value": "Move "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": " downSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.route.empty": [
     {
       "type": 0,
       "value": "No approvers yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.route.group.add": [
-    {
-      "type": 0,
-      "value": "Add groupSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.route.group.addMember": [
@@ -47378,12 +47219,6 @@
       "value": "Member isSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.route.group.members": [
-    {
-      "type": 0,
-      "value": "MembersSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.route.group.mode": [
     {
       "type": 0,
@@ -47410,18 +47245,6 @@
       "value": " from the groupSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.route.kind": [
-    {
-      "type": 0,
-      "value": "AddSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.route.kind.group": [
-    {
-      "type": 0,
-      "value": "A groupSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.route.kind.person": [
     {
       "type": 0,
@@ -47432,18 +47255,6 @@
     {
       "type": 0,
       "value": "A positionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.route.lead": [
-    {
-      "type": 0,
-      "value": "In order. Each approver gets the memo after the one before has approved it.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.route.picker": [
-    {
-      "type": 0,
-      "value": "ApproverSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.route.position": [
@@ -47572,20 +47383,6 @@
       "value": "Approvers saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.route.up": [
-    {
-      "type": 0,
-      "value": "Move "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": " upSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.save": [
     {
       "type": 0,
@@ -47632,12 +47429,6 @@
     {
       "type": 0,
       "value": "Send back toSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.shared": [
-    {
-      "type": 0,
-      "value": "Others can act on this too. The first decision completes the step; claim it to work on it alone.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.status.approved": [
@@ -47692,20 +47483,6 @@
     {
       "type": 0,
       "value": "WithdrawnSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.step": [
-    {
-      "type": 0,
-      "value": "Step: "
-    },
-    {
-      "type": 1,
-      "value": "step"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.task.role.clarify": [
@@ -47766,20 +47543,6 @@
     {
       "type": 0,
       "value": "UnnumberedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.updatedAt": [
-    {
-      "type": 0,
-      "value": "Changed "
-    },
-    {
-      "type": 1,
-      "value": "time"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoNumbering.caption": [
@@ -48182,6 +47945,20 @@
     {
       "type": 0,
       "value": "positionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.nobodyNamed": [
+    {
+      "type": 0,
+      "value": "Nobody is named on this memo. People cleared for "
+    },
+    {
+      "type": 1,
+      "value": "level"
+    },
+    {
+      "type": 0,
+      "value": " whose role lets them read it can open it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.access.notSent": [
@@ -54222,6 +53999,12 @@
       "value": "New memo typeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoTypes.add.lead": [
+    {
+      "type": 0,
+      "value": "It starts as a draft. You fill in its form, numbering and approval, then a second administrator publishes it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoTypes.allowed": [
     {
       "type": 0,
@@ -54290,12 +54073,6 @@
       "value": "Search rolesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoTypes.approve": [
-    {
-      "type": 0,
-      "value": "Approve and publishSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoTypes.attachments": [
     {
       "type": 0,
@@ -54326,12 +54103,6 @@
       "value": "Leave empty to close them only by hand.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoTypes.back": [
-    {
-      "type": 0,
-      "value": "Back to Memo typesSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoTypes.cancel": [
     {
       "type": 0,
@@ -54344,16 +54115,132 @@
       "value": "Memo types of the organisationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoTypes.changes.added": [
+  "memoTypes.card.approval": [
     {
       "type": 0,
-      "value": "AddedSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "ApprovalSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoTypes.changes.changed": [
+  "memoTypes.card.basics": [
     {
       "type": 0,
-      "value": "ChangedSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "BasicsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.card.records": [
+    {
+      "type": 0,
+      "value": "RecordsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.changes.anyone": [
+    {
+      "type": 0,
+      "value": "AnyoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.changes.attachments": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "At least "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " attachment"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "At least "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " attachments"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.changes.byHand": [
+    {
+      "type": 0,
+      "value": "Only by handSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.changes.days": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.changes.digits": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 1,
+      "value": "digits"
+    },
+    {
+      "type": 0,
+      "value": " digits)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.changes.field": [
@@ -54370,28 +54257,160 @@
       "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoTypes.changes.first": [
+  "memoTypes.changes.leadVersions": [
     {
       "type": 0,
-      "value": "The first version of this type: everything is new.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "What version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " changes compared with version "
+    },
+    {
+      "type": 1,
+      "value": "against"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoTypes.changes.lead": [
+  "memoTypes.changes.noTemplate": [
     {
       "type": 0,
-      "value": "What this version changes compared with the published one.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "No templateSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoTypes.changes.none": [
+  "memoTypes.changes.notRequired": [
     {
       "type": 0,
-      "value": "No changes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Not requiredSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoTypes.changes.removed": [
+  "memoTypes.changes.off": [
     {
       "type": 0,
-      "value": "RemovedSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "OffSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.changes.on": [
+    {
+      "type": 0,
+      "value": "OnSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.changes.retention": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " year"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " years"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ", counted from "
+    },
+    {
+      "type": 5,
+      "value": "from",
+      "options": {
+        "APPROVAL": {
+          "value": [
+            {
+              "type": 0,
+              "value": "approval"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "closure"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.changes.subtree": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " with the units below itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.changes.template": [
+    {
+      "type": 0,
+      "value": "TemplateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.changes.templateFile": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "size"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.changes.units": [
+    {
+      "type": 0,
+      "value": "Only people in "
+    },
+    {
+      "type": 1,
+      "value": "units"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.classification": [
@@ -54448,12 +54467,6 @@
       "value": "StatusSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoTypes.conflict": [
-    {
-      "type": 0,
-      "value": "Someone else changed this version. It has been reloaded with their changes.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoTypes.create": [
     {
       "type": 0,
@@ -54498,6 +54511,12 @@
       "value": "Use in workflow rulesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoTypes.field.attribute.hint": [
+    {
+      "type": 0,
+      "value": "Rules and the delegation of authority can test its value.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoTypes.field.choices": [
     {
       "type": 0,
@@ -54526,6 +54545,12 @@
     {
       "type": 0,
       "value": "DecimalsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.field.editShort": [
+    {
+      "type": 0,
+      "value": "EditSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.field.help": [
@@ -54588,6 +54613,18 @@
       "value": "Keep fieldSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoTypes.field.tag.inbox": [
+    {
+      "type": 0,
+      "value": "Inbox listsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.field.tag.rules": [
+    {
+      "type": 0,
+      "value": "Workflow rulesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoTypes.field.type": [
     {
       "type": 0,
@@ -54600,16 +54637,42 @@
       "value": "Add fieldSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoTypes.fields.added": [
+    {
+      "type": 0,
+      "value": "Added in this versionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoTypes.fields.edit": [
     {
       "type": 0,
       "value": "Edit fieldSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoTypes.fields.lead": [
+  "memoTypes.fields.editLead": [
     {
       "type": 0,
-      "value": "What the author fills in, in this order. The preview shows the form as they will see it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Field “"
+    },
+    {
+      "type": 1,
+      "value": "label"
+    },
+    {
+      "type": 0,
+      "value": "”. Rules use its key, so it cannot change once published.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.fields.kept": [
+    {
+      "type": 0,
+      "value": "Field kept. Save the draft to keep it for good.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.fields.leadAfterSubject": [
+    {
+      "type": 0,
+      "value": "What the author fills in, in this order, after the subject.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.fields.none": [
@@ -54624,22 +54687,112 @@
       "value": "PreviewSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoTypes.fields.previewLead": [
+    {
+      "type": 0,
+      "value": "As the author sees itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.fields.title": [
+    {
+      "type": 0,
+      "value": "FieldsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoTypes.inactive": [
     {
       "type": 0,
       "value": "Switched offSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoTypes.invalid": [
-    {
-      "type": 0,
-      "value": "Fix these before saving:SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoTypes.lead": [
     {
       "type": 0,
       "value": "What people choose when they write a memo: its form, numbering and approval. Every change is reviewed by a second administrator before it applies.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.list.all": [
+    {
+      "type": 0,
+      "value": "AllSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.list.count": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " memo type"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " memo types"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ". Every change is reviewed by a second administrator before it applies.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.list.emptyDescription": [
+    {
+      "type": 0,
+      "value": "Make the first one, so people can write memos of it. A second administrator publishes it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.list.emptyTitle": [
+    {
+      "type": 0,
+      "value": "No memo types yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.list.filter": [
+    {
+      "type": 0,
+      "value": "Filter memo typesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.list.filterPlaceholder": [
+    {
+      "type": 0,
+      "value": "Filter by name or code…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.list.noMatch": [
+    {
+      "type": 0,
+      "value": "No memo type matches.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.list.noMatchHint": [
+    {
+      "type": 0,
+      "value": "Try another name or code, or another tab.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.list.show": [
+    {
+      "type": 0,
+      "value": "Memo types to showSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.lowest": [
@@ -54694,12 +54847,6 @@
       "value": "NameSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoTypes.newDraft": [
-    {
-      "type": 0,
-      "value": "New draftSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoTypes.noChanges": [
     {
       "type": 0,
@@ -54724,10 +54871,10 @@
       "value": "Not yetSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoTypes.numbering.addText": [
+  "memoTypes.numbering.addPart": [
     {
       "type": 0,
-      "value": "TextSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Add a partSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.numbering.count.series": [
@@ -54770,6 +54917,12 @@
     {
       "type": 0,
       "value": "Search monthsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.numbering.howItCounts": [
+    {
+      "type": 0,
+      "value": "How it countsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.numbering.lead": [
@@ -54829,7 +54982,19 @@
   "memoTypes.numbering.sample": [
     {
       "type": 0,
-      "value": "SampleSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "ExampleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.numbering.sampleNote": [
+    {
+      "type": 0,
+      "value": "Made by the same rules the server uses, to show the form of the number; they are not the next numbers.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.numbering.sampleNoteRestart": [
+    {
+      "type": 0,
+      "value": "Made by the same rules the server uses, to show the form of the number; they are not the next numbers. The last one is the first after a restart.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.numbering.series": [
@@ -54966,22 +55131,10 @@
       "value": "The author chooses themSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoTypes.readOnly": [
-    {
-      "type": 0,
-      "value": "Only a draft can be changed. Start a new draft to change this type.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoTypes.reason.alreadyStarted": [
     {
       "type": 0,
       "value": "This counter has given numbers already; its first number cannot be set.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoTypes.reason.draftExists": [
-    {
-      "type": 0,
-      "value": "This type already has a draft or a version in review.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.reason.lastActive": [
@@ -54990,28 +55143,16 @@
       "value": "Keep at least one memo type in use.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoTypes.reason.samePerson": [
+  "memoTypes.reason.templateNotPreviewed": [
     {
       "type": 0,
-      "value": "Someone other than the submitter has to review it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Preview the template before submitting the version. It is on the Form tab.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoTypes.reason.wrongState": [
+  "memoTypes.reason.templateProblems": [
     {
       "type": 0,
-      "value": "This version has moved on. Reload and try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoTypes.remark": [
-    {
-      "type": 0,
-      "value": "RemarkSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoTypes.remark.hint": [
-    {
-      "type": 0,
-      "value": "Required to send it back; optional when approving.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The template has problems: fix them in Word, upload it again and preview it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.remove": [
@@ -55058,36 +55199,16 @@
       "value": "Counted fromSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoTypes.retention.hint": [
+  "memoTypes.retention.hint.years": [
     {
       "type": 0,
-      "value": "Recorded now; records management acts on it later.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Years, counted from approval or closure. Recorded now; records management acts on it later.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.retention.none": [
     {
       "type": 0,
       "value": "No policy yetSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoTypes.reviewRemark": [
-    {
-      "type": 0,
-      "value": "Reviewer’s remark: "
-    },
-    {
-      "type": 1,
-      "value": "remark"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoTypes.save": [
-    {
-      "type": 0,
-      "value": "SaveSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.scope": [
@@ -55132,28 +55253,34 @@
       "value": "Search workflowsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoTypes.sendBack": [
-    {
-      "type": 0,
-      "value": "Send backSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoTypes.stepUp": [
     {
       "type": 0,
       "value": "Approvers confirm it is them before approvingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoTypes.submit": [
+  "memoTypes.switchOff": [
     {
       "type": 0,
-      "value": "Submit for reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Switch offSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoTypes.submittedBy": [
+  "memoTypes.switchOff.keep": [
     {
       "type": 0,
-      "value": "Submitted by "
+      "value": "KeepSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.switchOff.lead": [
+    {
+      "type": 0,
+      "value": "People can no longer choose it for new memos. Memos already written keep it, and you can switch it on again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.switchOff.title": [
+    {
+      "type": 0,
+      "value": "Switch off "
     },
     {
       "type": 1,
@@ -55161,13 +55288,7 @@
     },
     {
       "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoTypes.switchOff": [
-    {
-      "type": 0,
-      "value": "Switch offSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.switchOn": [
@@ -55533,52 +55654,6 @@
     {
       "type": 0,
       "value": "UnitSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoTypes.unsaved": [
-    {
-      "type": 0,
-      "value": "Unsaved changes. Save before submitting.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoTypes.version": [
-    {
-      "type": 0,
-      "value": "Version "
-    },
-    {
-      "type": 1,
-      "value": "number"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 1,
-      "value": "state"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoTypes.version.label": [
-    {
-      "type": 0,
-      "value": "VersionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoTypes.version.none": [
-    {
-      "type": 0,
-      "value": "No versions found.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoTypes.version.search": [
-    {
-      "type": 0,
-      "value": "Search versionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.workflow": [
@@ -68967,12 +69042,6 @@
       "value": "Open tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.action.approve": [
-    {
-      "type": 0,
-      "value": "Approve and publishSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "workflows.action.export": [
     {
       "type": 0,
@@ -68985,34 +69054,10 @@
       "value": "Import a fileSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.action.newDraft": [
-    {
-      "type": 0,
-      "value": "New draftSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "workflows.action.retire": [
     {
       "type": 0,
       "value": "RetireSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.action.save": [
-    {
-      "type": 0,
-      "value": "Save draftSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.action.sendBack": [
-    {
-      "type": 0,
-      "value": "Send backSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.action.submit": [
-    {
-      "type": 0,
-      "value": "Submit for reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.action.validate": [
@@ -69031,12 +69076,6 @@
     {
       "type": 0,
       "value": "New memos use it from now on; the version published before is retired. You may be asked to confirm it is you.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.approve.title": [
-    {
-      "type": 0,
-      "value": "Publish this version?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.body": [
@@ -69060,7 +69099,7 @@
   "workflows.builtIn": [
     {
       "type": 0,
-      "value": "Built inSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Built-inSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.calendar.add": [
@@ -69381,6 +69420,12 @@
       "value": "Workflow definitions of the organisationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflows.col.actions": [
+    {
+      "type": 0,
+      "value": "ActionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflows.col.at": [
     {
       "type": 0,
@@ -69429,34 +69474,10 @@
       "value": "PublishedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.col.reviewed": [
+  "workflows.create.lead": [
     {
       "type": 0,
-      "value": "Reviewed bySSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.col.state": [
-    {
-      "type": 0,
-      "value": "StateSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.col.submitted": [
-    {
-      "type": 0,
-      "value": "Submitted bySSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.col.version": [
-    {
-      "type": 0,
-      "value": "VersionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.conflict": [
-    {
-      "type": 0,
-      "value": "Someone changed this version meanwhile. It was reloaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "It starts as a draft. Someone else reviews it before it is published.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.create.submit": [
@@ -70185,6 +70206,120 @@
       "value": "How memos move from step to step. A version is written, reviewed by someone else, then published; memos keep the version they started on.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflows.list.empty": [
+    {
+      "type": 0,
+      "value": "No workflows yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.list.empty.lead": [
+    {
+      "type": 0,
+      "value": "Make the first one. It starts as a draft; someone else reviews it before it is published.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.list.filter": [
+    {
+      "type": 0,
+      "value": "Filter by name or keySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.list.filter.placeholder": [
+    {
+      "type": 0,
+      "value": "Filter by name or key…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.list.footer": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " workflow."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " workflows."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " Memos keep the version they started on.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.list.noMatch": [
+    {
+      "type": 0,
+      "value": "No workflow matches.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.list.noMatch.lead": [
+    {
+      "type": 0,
+      "value": "Try another name or key, or another tab.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.list.open": [
+    {
+      "type": 0,
+      "value": "OpenSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.list.tab.all": [
+    {
+      "type": 0,
+      "value": "AllSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.list.tab.main": [
+    {
+      "type": 0,
+      "value": "WorkflowsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.list.tab.open": [
+    {
+      "type": 0,
+      "value": "Changes in progressSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.list.tab.sub": [
+    {
+      "type": 0,
+      "value": "Sub-workflowsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.list.tabs": [
+    {
+      "type": 0,
+      "value": "Which workflowsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.locked": [
+    {
+      "type": 0,
+      "value": "This workflow is built in and cannot change. Make a new workflow to use other steps.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflows.migration": [
     {
       "type": 0,
@@ -70515,12 +70650,6 @@
       "value": "It is not running any moreSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.refused.draftExists": [
-    {
-      "type": 0,
-      "value": "There is already a draft or a version in review.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "workflows.refused.inUse": [
     {
       "type": 0,
@@ -70531,30 +70660,6 @@
     {
       "type": 0,
       "value": "Fix the problems first.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.refused.samePerson": [
-    {
-      "type": 0,
-      "value": "Someone other than the person who submitted it has to review it.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.remark": [
-    {
-      "type": 0,
-      "value": "RemarkSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.remark.optional": [
-    {
-      "type": 0,
-      "value": "Remark (optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.remark.required": [
-    {
-      "type": 0,
-      "value": "Say what needs to change.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.restricted": [
@@ -70575,28 +70680,48 @@
       "value": "Retire this version?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.reviewRemark": [
+  "workflows.running": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "No memos run on it."
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " memo runs on it."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " memos run on it."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
     {
       "type": 0,
-      "value": "Reviewer’s remarkSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.saved": [
-    {
-      "type": 0,
-      "value": "Saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.sendBack.title": [
-    {
-      "type": 0,
-      "value": "Send this version back?SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.show": [
-    {
-      "type": 0,
-      "value": "ShowSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.state.draft": [
@@ -70907,18 +71032,6 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.versions": [
-    {
-      "type": 0,
-      "value": "VersionsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.versions.caption": [
-    {
-      "type": 0,
-      "value": "Versions, newest firstSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.yes": [

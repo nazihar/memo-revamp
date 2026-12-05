@@ -3,11 +3,17 @@ import { ArrowDown, ArrowUp, Pencil, Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import type { MemoField } from '@/api/generated/types.gen'
+import { RowMenu, type RowAction } from '@/components/admin/AdminList'
+import { EditOnly } from '@/components/admin/read-only'
+import { useEditable } from '@/components/admin/read-only-context'
+import { useVersionProblems } from '@/components/admin/version-problems'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { Input } from '@/components/ui/input'
-import { MetadataFields, type MetadataState } from '@/features/memo/MetadataFields'
+import { useToast } from '@/components/ui/toast-context'
+import { usePhone } from '@/lib/use-media-query'
 import { tm, tmv } from './messages'
 
 const TYPES: MemoField['type'][] = [
@@ -21,40 +27,41 @@ const TYPES: MemoField['type'][] = [
   'CHOICE',
   'MULTI_CHOICE',
 ]
-const SEPARATOR = ' · '
 const ATTRIBUTABLE = new Set<MemoField['type']>(['TEXT', 'NUMBER', 'AMOUNT', 'DATE', 'UNIT', 'PERSON', 'CHOICE'])
 
 /**
- * The Form tab (design E01 §10 flow A4): the fields in order, moved with buttons (no dragging), each edited in a dialog,
- * beside a live preview of the form authors will fill in. Read-only unless the version is a draft ([onChange] set).
+ * The fields of the Form tab (design E01 §10 flow A4; redesign E07 T5): in order, each with its type and tags (Required,
+ * Workflow rules, Inbox lists) and "Added in this version"; moved with buttons (no dragging), edited in a side dialog,
+ * removed. On phones the four actions are one ⋯ menu per field. Read-only outside an editable draft: no actions.
  */
 export function FieldsTab({
   fields,
   onChange,
-  errors,
+  added,
+  published,
 }: {
   fields: MemoField[]
-  onChange?: (fields: MemoField[]) => void
-  errors: Record<string, string>
+  onChange: (fields: MemoField[]) => void
+  /** Keys of the fields this version adds. */
+  added: ReadonlySet<string>
+  /** Keys of the published version's fields: rules use them, so they cannot change. */
+  published: ReadonlySet<string>
 }) {
   const intl = useIntl()
+  const toast = useToast()
+  const phone = usePhone()
+  const editable = useEditable()
+  const errors = useVersionProblems()
   const [editing, setEditing] = useState<number | 'new'>()
-  const [preview, setPreview] = useState<MetadataState>({ values: {}, labels: {} })
   const move = (from: number, to: number) => {
     const next = [...fields]
     const [item] = next.splice(from, 1)
     if (item) next.splice(to, 0, item)
-    onChange?.(next)
+    onChange(next)
   }
-  const describe = (field: MemoField) =>
-    [
-      intl.formatMessage(tm[field.type]),
-      field.key,
-      field.required ? intl.formatMessage(tm.fieldRequired) : undefined,
-      field.attribute ? intl.formatMessage(tm.fieldAttribute) : undefined,
-    ]
-      .filter(Boolean)
-      .join(SEPARATOR)
+  const remove = (i: number) => {
+    onChange(fields.filter((_, j) => j !== i))
+  }
   const fieldErrors = fields.map((_, i) =>
     Object.entries(errors)
       .filter(([k]) => k.startsWith(`fields/${String(i)}/`))
@@ -62,112 +69,145 @@ export function FieldsTab({
   )
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <section aria-labelledby="fields-title" className="flex flex-col gap-3">
-        <h2 id="fields-title" className="sr-only">
-          {intl.formatMessage(tm.tabForm)}
-        </h2>
-        <p className="text-sm text-muted-foreground">{intl.formatMessage(tm.fieldsLead)}</p>
-        {errors.fields ? <p className="text-sm text-destructive">{errors.fields}</p> : null}
-        {fields.length === 0 ? <p className="text-sm">{intl.formatMessage(tm.noFields)}</p> : null}
-        <ol className="flex flex-col gap-2">
-          {fields.map((field, i) => (
-            <li key={field.key} className="flex flex-wrap items-center gap-2 rounded-md border p-2">
-              <span className="w-6 text-center text-sm text-muted-foreground">{i + 1}</span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="font-medium">{field.label}</span>
-                <span className="text-xs text-muted-foreground">{describe(field)}</span>
+    <div className="flex flex-col gap-3">
+      {errors.fields ? <p className="text-sm text-destructive">{errors.fields}</p> : null}
+      {fields.length === 0 ? <p className="text-sm text-muted-foreground">{intl.formatMessage(tm.noFields)}</p> : null}
+      <ol className="flex flex-col gap-2">
+        {fields.map((field, i) => {
+          const actions: RowAction[] = [
+            ...(i > 0
+              ? [
+                  {
+                    label: intl.formatMessage(tm.moveUp),
+                    onSelect: () => {
+                      move(i, i - 1)
+                    },
+                  },
+                ]
+              : []),
+            ...(i < fields.length - 1
+              ? [
+                  {
+                    label: intl.formatMessage(tm.moveDown),
+                    onSelect: () => {
+                      move(i, i + 1)
+                    },
+                  },
+                ]
+              : []),
+            {
+              label: intl.formatMessage(tm.edit),
+              onSelect: () => {
+                setEditing(i)
+              },
+            },
+            {
+              label: intl.formatMessage(tm.remove),
+              destructive: true,
+              onSelect: () => {
+                remove(i)
+              },
+            },
+          ]
+          return (
+            <li key={field.key} className="flex items-start gap-2 rounded-md border bg-card p-2.5">
+              <span className="w-6 shrink-0 pt-0.5 text-center text-sm text-muted-foreground tabular-nums">
+                {i + 1}
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium">{field.label}</span>
+                  {added.has(field.key) ? <Badge tone="ok">{intl.formatMessage(tm.addedHere)}</Badge> : null}
+                </span>
+                <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                  <span>{intl.formatMessage(tm[field.type])}</span>
+                  <code className="font-mono">{field.key}</code>
+                  {field.required ? <Badge tone="neutral">{intl.formatMessage(tm.fieldRequired)}</Badge> : null}
+                  {field.attribute ? <Badge tone="neutral">{intl.formatMessage(tm.tagRules)}</Badge> : null}
+                  {field.inbox ? <Badge tone="neutral">{intl.formatMessage(tm.tagInbox)}</Badge> : null}
+                </span>
                 {fieldErrors[i]?.length ? (
                   <span className="text-xs text-destructive">{fieldErrors[i].join(' ')}</span>
                 ) : null}
               </span>
-              {onChange ? (
-                <span className="flex gap-1">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    disabled={i === 0}
-                    aria-label={intl.formatMessage(tmv.moveUp, { name: field.label })}
-                    onClick={() => {
-                      move(i, i - 1)
-                    }}
-                  >
-                    <ArrowUp aria-hidden="true" />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    disabled={i === fields.length - 1}
-                    aria-label={intl.formatMessage(tmv.moveDown, { name: field.label })}
-                    onClick={() => {
-                      move(i, i + 1)
-                    }}
-                  >
-                    <ArrowDown aria-hidden="true" />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label={intl.formatMessage(tmv.edit, { name: field.label })}
-                    onClick={() => {
-                      setEditing(i)
-                    }}
-                  >
-                    <Pencil aria-hidden="true" />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label={intl.formatMessage(tmv.remove, { name: field.label })}
-                    onClick={() => {
-                      onChange(fields.filter((_, j) => j !== i))
-                    }}
-                  >
-                    <X aria-hidden="true" />
-                  </Button>
-                </span>
+              {editable ? (
+                phone ? (
+                  <RowMenu name={field.label} actions={actions} />
+                ) : (
+                  <span className="flex shrink-0 gap-1">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      disabled={i === 0}
+                      aria-label={intl.formatMessage(tmv.moveUp, { name: field.label })}
+                      onClick={() => {
+                        move(i, i - 1)
+                      }}
+                    >
+                      <ArrowUp aria-hidden="true" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      disabled={i === fields.length - 1}
+                      aria-label={intl.formatMessage(tmv.moveDown, { name: field.label })}
+                      onClick={() => {
+                        move(i, i + 1)
+                      }}
+                    >
+                      <ArrowDown aria-hidden="true" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      aria-label={intl.formatMessage(tmv.edit, { name: field.label })}
+                      onClick={() => {
+                        setEditing(i)
+                      }}
+                    >
+                      <Pencil aria-hidden="true" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      aria-label={intl.formatMessage(tmv.remove, { name: field.label })}
+                      onClick={() => {
+                        remove(i)
+                      }}
+                    >
+                      <X aria-hidden="true" />
+                    </Button>
+                  </span>
+                )
               ) : null}
             </li>
-          ))}
-        </ol>
-        {onChange ? (
-          <Button
-            variant="outline"
-            className="self-start"
-            onClick={() => {
-              setEditing('new')
-            }}
-          >
-            <Plus aria-hidden="true" />
-            {intl.formatMessage(tm.addField)}
-          </Button>
-        ) : null}
-      </section>
-      <section aria-labelledby="preview-title" className="rounded-md border bg-muted/30 p-4">
-        <h2 id="preview-title" className="mb-3 text-base font-semibold">
-          {intl.formatMessage(tm.preview)}
-        </h2>
-        <MetadataFields
-          fields={fields}
-          state={preview}
-          onChange={(key, value, label) => {
-            setPreview((s) => ({
-              values: { ...s.values, [key]: value },
-              labels: label ? { ...s.labels, [key]: label } : s.labels,
-            }))
+          )
+        })}
+      </ol>
+      <EditOnly>
+        <Button
+          variant="outline"
+          className="self-start"
+          onClick={() => {
+            setEditing('new')
           }}
-        />
-      </section>
-      {editing !== undefined && onChange ? (
+        >
+          <Plus aria-hidden="true" />
+          {intl.formatMessage(tm.addField)}
+        </Button>
+      </EditOnly>
+      {editing !== undefined && editable ? (
         <FieldDialog
           field={editing === 'new' ? undefined : fields[editing]}
           taken={fields.filter((_, j) => j !== editing).map((f) => f.key)}
+          published={published}
           onClose={() => {
             setEditing(undefined)
           }}
           onSave={(field) => {
             onChange(editing === 'new' ? [...fields, field] : fields.map((f, j) => (j === editing ? field : f)))
             setEditing(undefined)
+            toast.show(intl.formatMessage(tm.fieldKept))
           }}
         />
       ) : null}
@@ -201,15 +241,19 @@ function decimalOrNull(text: string): number | null {
 function FieldDialog({
   field,
   taken,
+  published,
   onClose,
   onSave,
 }: {
-  field?: MemoField
+  field?: MemoField | undefined
   taken: string[]
+  published: ReadonlySet<string>
   onClose: () => void
   onSave: (field: MemoField) => void
 }) {
   const intl = useIntl()
+  // A published field's key is what rules test: it stays (Rules §9; the board's Edit field).
+  const keyLocked = field !== undefined && published.has(field.key)
   const form = useAppForm({
     defaultValues: {
       label: field?.label ?? '',
@@ -236,6 +280,7 @@ function FieldDialog({
     <FormDialog
       form={form}
       title={intl.formatMessage(field ? tm.editField : tm.addField)}
+      {...(field && keyLocked ? { description: intl.formatMessage(tmv.editLead, { label: field.label }) } : {})}
       submitLabel={intl.formatMessage(tm.saveField)}
       cancelLabel={intl.formatMessage(tm.cancel)}
       // A long form: a side sheet on desktop, a tall bottom sheet on phones (Rules §11).
@@ -245,7 +290,7 @@ function FieldDialog({
         const isText = t === 'TEXT' || t === 'LONG_TEXT'
         const isNumeric = t === 'NUMBER' || t === 'AMOUNT'
         onSave({
-          key: value.key,
+          key: keyLocked ? field.key : value.key,
           label: value.label.trim(),
           help: value.help.trim() || null,
           type: t,
@@ -297,7 +342,7 @@ function FieldDialog({
         name="key"
         validators={{
           onDynamic: ({ value }) =>
-            !/^[a-z][a-zA-Z0-9]{0,39}$/.test(value) || taken.includes(value)
+            !keyLocked && (!/^[a-z][a-zA-Z0-9]{0,39}$/.test(value) || taken.includes(value))
               ? intl.formatMessage(tm.fieldKeyHint)
               : undefined,
         }}
@@ -308,6 +353,8 @@ function FieldDialog({
             hint={intl.formatMessage(tm.fieldKeyHint)}
             required
             maxLength={40}
+            disabled={keyLocked}
+            className="font-mono"
           />
         )}
       </form.AppField>
@@ -363,7 +410,12 @@ function FieldDialog({
       </form.AppField>
       {ATTRIBUTABLE.has(type) ? (
         <form.AppField name="attribute">
-          {(f) => <f.CheckboxField label={intl.formatMessage(tm.fieldAttribute)} />}
+          {(f) => (
+            <f.CheckboxField
+              label={intl.formatMessage(tm.fieldAttribute)}
+              hint={intl.formatMessage(tm.fieldAttributeHint)}
+            />
+          )}
         </form.AppField>
       ) : null}
       <form.AppField name="inbox">{(f) => <f.CheckboxField label={intl.formatMessage(tm.fieldInbox)} />}</form.AppField>

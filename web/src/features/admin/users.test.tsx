@@ -1,16 +1,12 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import type { AdminUser } from '@/api/generated/types.gen'
 import { accessHandler, API_ORIGIN, server, sessionHandler, signedInSession } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
 import { userActionsFor } from './user-action-rules'
 import type { UserCounts } from './user-counts'
-
-// The counts come from E07 T2's endpoint; here they are given straight to the page.
-const counts = vi.hoisted(() => ({ value: undefined as UserCounts | undefined }))
-vi.mock('./user-counts', () => ({ useUserCounts: () => counts.value }))
 
 const ME = signedInSession(true).user?.id ?? ''
 
@@ -30,8 +26,11 @@ const people: AdminUser[] = [
   person({ id: 'u4', displayName: 'Lutfa Begum', status: 'INVITED', mfaEnrolled: false }),
 ]
 
-function usersBackend(onList?: (url: URL) => void) {
+function usersBackend(onList?: (url: URL) => void, counts?: UserCounts) {
   server.use(
+    http.get(`${API_ORIGIN}/api/v1/admin/users/counts`, () =>
+      counts ? HttpResponse.json(counts) : HttpResponse.json({}, { status: 500 }),
+    ),
     sessionHandler(signedInSession(true)),
     accessHandler(['identity.users.manage']),
     http.get(`${API_ORIGIN}/api/v1/admin/users`, ({ request }) => {
@@ -64,16 +63,15 @@ describe('the account actions offered', () => {
 describe('users', () => {
   it('lists people with status tabs and their counts, and asks the server for the tab and the search', async () => {
     const user = userEvent.setup()
-    counts.value = { active: 2, invited: 1, locked: 1, deactivated: 0 }
     const asked: URL[] = []
-    usersBackend((url) => asked.push(url))
+    usersBackend((url) => asked.push(url), { active: 2, invited: 1, locked: 1, deactivated: 0 })
     const { container } = renderRoute('/admin/users')
 
     const table = await screen.findByRole('table', { name: 'Users of the organisation' }, { timeout: 15_000 })
     expect(await within(table).findByRole('link', { name: 'Nadia Karim (you)' })).toBeInTheDocument()
     expect(within(table).getAllByRole('row')).toHaveLength(people.length + 1)
     const tabs = screen.getByRole('tablist', { name: 'Show users' })
-    expect(within(tabs).getByRole('tab', { name: 'All 4' })).toHaveAttribute('aria-selected', 'true')
+    expect(await within(tabs).findByRole('tab', { name: 'All 4' })).toHaveAttribute('aria-selected', 'true')
     expect(within(tabs).getByRole('tab', { name: 'Deactivated 0' })).toBeInTheDocument()
     await expectNoA11yViolations(container)
 
@@ -89,7 +87,6 @@ describe('users', () => {
     expect(asked.at(-1)?.searchParams.get('q')).toBe('zz')
     await user.click(screen.getByRole('button', { name: 'Clear the filter' }))
     expect(await screen.findByText('Kamal Hasan')).toBeInTheDocument()
-    counts.value = undefined
   })
 
   it('offers the row’s actions in a menu, Open first; one’s own row only opens, and says why', async () => {
@@ -107,6 +104,8 @@ describe('users', () => {
       'Deactivate',
     ])
     await user.keyboard('{Escape}')
+    // The counts failed to load: the tabs carry their names alone.
+    expect(screen.getByRole('tab', { name: 'All' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Actions for Nadia Karim' }))
     const own = await screen.findAllByRole('menuitem')

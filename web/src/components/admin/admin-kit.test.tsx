@@ -521,6 +521,30 @@ describe('versioned editor', () => {
     expect(onChanged).toHaveBeenCalled()
   })
 
+  it('with conflict="keep", a concurrent change keeps the edits and offers the page’s actions (the builder, E07 T7)', async () => {
+    const onReset = vi.fn()
+    const onChanged = vi.fn()
+    const user = userEvent.setup()
+    renderKit(
+      <Editor
+        version={draft}
+        dirty
+        conflict="keep"
+        conflictActions={<button type="button">Copy my changes</button>}
+        onSave={() => Promise.reject(problem(412))}
+        onSubmit={vi.fn()}
+        onReset={onReset}
+        onChanged={onChanged}
+      />,
+    )
+    await user.click(await screen.findByRole('button', { name: 'Save' }))
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Someone else changed this version meanwhile. Your changes are still here.')
+    expect(within(alert).getByRole('button', { name: 'Copy my changes' })).toBeInTheDocument()
+    expect(onReset).not.toHaveBeenCalled()
+    expect(onChanged).toHaveBeenCalled()
+  })
+
   it('field problems are listed with their labels; a cancelled step-up says nothing', async () => {
     const user = userEvent.setup()
     const onSave = vi

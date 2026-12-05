@@ -113,12 +113,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <ToastContext.Provider value={api}>{children}</ToastContext.Provider>
       <ToastPrimitive.Portal>
         {/* Base UI names the live region "Notifications" in English; ours comes from the catalogue. It is as tall as the
-            front toast (the toasts are stacked absolutely inside it), so the region is visible while one shows. */}
+            front toast (the toasts are stacked absolutely inside it), so the region is visible while one shows. It sits
+            above a sticky action bar (`--toast-lift`, set by the versioned editor's bar) so it never covers its buttons. */}
         <ToastPrimitive.Viewport
           role="status"
           data-slot="toast-viewport"
           aria-label={intl.formatMessage({ id: 'toast.region', defaultMessage: 'Messages' })}
-          className="pointer-events-none fixed inset-x-4 bottom-4 z-50 mx-auto h-(--toast-frontmost-height,0px) w-auto max-w-sm outline-none sm:start-auto sm:end-4 sm:mx-0 sm:w-full"
+          className="pointer-events-none fixed inset-x-4 bottom-[calc(1rem+var(--toast-lift,0px))] z-50 mx-auto h-(--toast-frontmost-height,0px) w-auto max-w-sm outline-none sm:start-auto sm:end-4 sm:mx-0 sm:w-full"
         >
           <ToastList />
         </ToastPrimitive.Viewport>

@@ -97,6 +97,19 @@ class UserDirectory(
         return UserPage(items, next)
     }
 
+    /** How many accounts the tenant has in each status (redesign E07-d); statuses with none are 0. One grouped count. */
+    fun counts(): Map<UserStatus, Int> {
+        val found =
+            tenantDsl
+                .current()
+                .select(IDENTITY_USER.STATUS, DSL.count())
+                .from(IDENTITY_USER)
+                .groupBy(IDENTITY_USER.STATUS)
+                .fetch()
+                .associate { UserStatus.valueOf(checkNotNull(it.value1())) to it.value2() }
+        return UserStatus.entries.associateWith { found[it] ?: 0 }
+    }
+
     private fun item(
         row: org.jooq.Record,
         admins: Set<UUID>,

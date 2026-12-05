@@ -57,6 +57,12 @@ data class AuditEventResponse(
     val objectId: String? = null,
     val before: Map<String, Any?>? = null,
     val after: Map<String, Any?>? = null,
+    @field:Schema(
+        description =
+            "What the object is called, from the entry itself (redesign E07 X11): its name, display name, title, code or " +
+                "reference after the change, else before it; null when the entry carries none",
+    )
+    val objectLabel: String? = null,
 )
 
 @Schema(name = "AuditPage")
@@ -84,6 +90,8 @@ internal object AuditViews {
     val MAX_RANGE: Duration = Duration.ofDays(366)
     private val DEFAULT_RANGE: Duration = Duration.ofDays(7)
     private const val MAX_TEXT = 200
+    private const val MAX_LABEL = 200
+    private val LABEL_KEYS = listOf("name", "displayName", "title", "subject", "code", "reference", "key")
 
     /** The filter, or the field problems; `to` defaults to now and `from` to a week before it. */
     fun filter(
@@ -132,7 +140,17 @@ internal object AuditViews {
         record.objectId,
         record.before,
         record.after,
+        labelOf(record.after) ?: labelOf(record.before),
     )
+
+    /**
+     * The object's label as an entry's payload states it (redesign E07 X11): the first of [LABEL_KEYS] that is a
+     * non-blank text, at most [MAX_LABEL] characters. Read from the entry only, never from live data.
+     */
+    fun labelOf(payload: Map<String, Any?>?): String? =
+        payload?.let { values ->
+            LABEL_KEYS.firstNotNullOfOrNull { key -> (values[key] as? String)?.trim()?.takeIf { it.isNotEmpty() } }?.take(MAX_LABEL)
+        }
 
     fun uuidOrNull(text: String): UUID? = runCatching { UUID.fromString(text) }.getOrNull()
 

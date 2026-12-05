@@ -87,15 +87,18 @@ class MemoListStore(
             }
     }
 
+    /** Each memo's reference, subject, classification and type name (the type for Open tasks, redesign E07 X2). */
     fun summaries(ids: Collection<UUID>): Map<UUID, SubjectSummary> {
         if (ids.isEmpty()) return emptyMap()
         return tenantDsl
             .current()
-            .select(MEMO.ID, MEMO.REFERENCE, MEMO.SUBJECT, MEMO.CLASSIFICATION_RANK)
+            .select(MEMO.ID, MEMO.REFERENCE, MEMO.SUBJECT, MEMO.CLASSIFICATION_RANK, MEMO_TYPE.NAME)
             .from(MEMO)
+            .leftJoin(MEMO_TYPE)
+            .on(MEMO_TYPE.ID.eq(MEMO.MEMO_TYPE_ID))
             .where(MEMO.ID.`in`(ids))
             .fetch()
-            .associate { it.value1()!! to SubjectSummary(it.value2(), it.value3()!!, it.value4()!!) }
+            .associate { it.value1()!! to SubjectSummary(it.value2(), it.value3()!!, it.value4()!!, it.value5()) }
     }
 
     /** Which of [ids] [user] takes part in and is cleared for ([clearanceRank]). */

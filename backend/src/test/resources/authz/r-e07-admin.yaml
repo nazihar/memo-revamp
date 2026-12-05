@@ -1,0 +1,11 @@
+# Redesign E07 Administration (design §5, threat model): the reads the admin pages need. The reassign check is for holders
+# of workflow.tasks.reassign, as the reassign; a random task id is 404 for them. The counts of accounts need
+# identity.users.manage. The other E07 reads are new fields and filters on endpoints other matrices hold: the open tasks'
+# totals and sort (p2-e01-memo), the simulator's acting-for and the DoA holders (DoA matrices), list and queue holders,
+# running counts, numbering, audit labels and the mail log's status (e06-notifications).
+epic: REDESIGN-E07
+endpoints:
+  - endpoint: "POST /api/v1/admin/workflow/tasks/{taskId}/reassign-check"
+    rule: tenantAdmin
+    body: { candidateIds: ["{random}"] }
+  - { endpoint: GET /api/v1/admin/users/counts, rule: tenantAdmin }

@@ -70,11 +70,20 @@ export function useBuilder(original: string) {
     show(move(h))
   }
 
+  /** Starts again from [value] (the version as saved), with no history: after a save. */
+  const reset = (value: string) => {
+    lastKey.current = undefined
+    const next = parseBody(value)
+    setHist(next ? history(next) : undefined)
+    setText(value)
+  }
+
   const pending = body !== undefined && hist !== undefined && body !== hist.present
   return {
     text,
     body,
     edit,
+    reset,
     setText: typed,
     undo: () => {
       step(undo)

@@ -1,10 +1,14 @@
 package com.memo.workflow.internal
 
 import com.memo.common.authz.RoleHolders
+import com.memo.common.tenant.TenantDsl
 import com.memo.common.web.FieldProblem
 import com.memo.identity.UserSummaries
+import com.memo.jooq.tables.references.WORKFLOW_INSTANCE
 import com.memo.org.OrgDirectory
 import com.memo.org.OrgNames
+import com.memo.workflow.InstanceStatus
+import org.jooq.impl.DSL
 import org.springframework.stereotype.Component
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
@@ -19,6 +23,7 @@ class DefinitionResponses(
     private val names: OrgNames,
     private val roles: RoleHolders,
     private val json: JsonMapper,
+    private val tenantDsl: TenantDsl,
 ) {
     fun summaries(definitions: List<Pair<DefinitionRow, List<VersionRow>>>): List<DefinitionSummary> {
         val people = people(definitions.flatMap { it.second })
@@ -41,7 +46,11 @@ class DefinitionResponses(
     fun definition(key: String): DefinitionResponse {
         val (definition, versions) = reads.definition(key)
         val people = people(versions)
-        return DefinitionResponse(summaries(listOf(definition to versions)).single(), versions.map { it.summary(people) })
+        val running = running(versions.map { it.id })
+        return DefinitionResponse(
+            summaries(listOf(definition to versions)).single(),
+            versions.map { it.summary(people).copy(running = running[it.id] ?: 0) },
+        )
     }
 
     fun version(loaded: LoadedVersion): VersionResponse {
@@ -90,6 +99,25 @@ class DefinitionResponses(
             throw DefinitionInvalidException(listOf(FieldProblem("", "TOO_LARGE", "A definition is at most 1 MiB.")))
         }
         return node
+    }
+
+    /**
+     * How many items run on each of [versionIds] (redesign E07 X9): instances RUNNING or RETURNED, pinned to the version,
+     * in one count grouped by version over the instances' definition index.
+     */
+    private fun running(versionIds: Collection<UUID>): Map<UUID, Int> {
+        if (versionIds.isEmpty()) return emptyMap()
+        val i = WORKFLOW_INSTANCE
+        return tenantDsl
+            .current()
+            .select(i.DEFINITION_VERSION_ID, DSL.count())
+            .from(i)
+            .where(
+                i.DEFINITION_VERSION_ID.`in`(versionIds),
+                i.STATUS.`in`(InstanceStatus.RUNNING.name, InstanceStatus.RETURNED.name),
+            ).groupBy(i.DEFINITION_VERSION_ID)
+            .fetch()
+            .associate { checkNotNull(it.value1()) to it.value2() }
     }
 
     private fun people(versions: List<VersionRow>): Map<UUID, Person> {

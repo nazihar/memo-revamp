@@ -46,6 +46,11 @@ data class VersionSummary(
     /** Why the reviewer sent it back, or their note when approving. */
     val reviewRemark: String?,
     val publishedAt: Instant?,
+    /**
+     * How many items run on this version now (RUNNING or RETURNED; redesign E07 X9). Only on a definition's versions
+     * (`getWorkflowDefinition`); null elsewhere.
+     */
+    val running: Int? = null,
 )
 
 data class DefinitionResponse(

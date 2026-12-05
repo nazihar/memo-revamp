@@ -22,8 +22,8 @@
     "prefixes": ["forums"]
   },
   "papers": {
-    "$comment": "A paper sent to a committee (Phase 4 E02 T4): its status and timeline, on the committee pages and on the memo page.",
-    "routes": ["/committees", "/memos"],
+    "$comment": "A paper sent to a committee (Phase 4 E02 T4): its status and timeline, on the committee pages and on the memo page (and its header in My tasks' reading pane).",
+    "routes": ["/committees", "/memos", "/inbox"],
     "prefixes": ["papers"]
   },
   "meetings": {
@@ -130,8 +130,8 @@
     "prefixes": ["legacy"]
   },
   "memoPage": {
-    "$comment": "The memo pages of the redesign (E05, research Q6): the read page, its dialogs, the draft and the new memo.",
-    "routes": ["/memos"],
+    "$comment": "The memo pages of the redesign (E05, research Q6): the read page, its dialogs, the draft and the new memo. Also My tasks' reading pane (E04 T13), which composes the memo page's parts.",
+    "routes": ["/memos", "/inbox"],
     "prefixes": ["memoPage"]
   },
   "actions": {

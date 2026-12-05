@@ -11,6 +11,7 @@ import com.memo.workflow.BlockedReason
 import com.memo.workflow.DueFilter
 import com.memo.workflow.InstanceStatus
 import com.memo.workflow.OpenTaskCount
+import com.memo.workflow.OpenTaskTotals
 import com.memo.workflow.SubjectFilter
 import com.memo.workflow.SubjectRef
 import com.memo.workflow.SubjectRun
@@ -59,6 +60,7 @@ class TaskQueryStore(
         sort: TaskSort = if (byDue) TaskSort.DUE else TaskSort.NEWEST,
         subject: SubjectFilter? = null,
         due: DueWindow? = null,
+        unblockedOnly: Boolean = false,
     ): List<TaskItem> {
         val t = WORKFLOW_TASK
         val conditions =
@@ -66,6 +68,7 @@ class TaskQueryStore(
                 t.STATE.eq(OPEN),
                 assignees?.let { t.ASSIGNEE_ID.`in`(it) },
                 t.BLOCKED_REASON.isNotNull.takeIf { blockedOnly },
+                t.BLOCKED_REASON.isNull.takeIf { unblockedOnly },
                 overdueAt?.let { t.DUE_AT.lt(it.atOffset(ZoneOffset.UTC)) },
                 after?.let { after(it, sort) },
             ) + narrowed(subject, due)
@@ -281,6 +284,28 @@ class TaskQueryStore(
                     ),
                 ).fetchSingle()
         return OpenTaskCount(row.value1(), row.value2())
+    }
+
+    /**
+     * The administrators' open-task totals (redesign E07 X1), of [assignee] or of everyone: every open task, the blocked
+     * ones and those due before [now], in one count with filters over the open-task index.
+     */
+    fun totals(
+        assignee: UUID?,
+        now: Instant,
+    ): OpenTaskTotals {
+        val t = WORKFLOW_TASK
+        val row =
+            tenantDsl
+                .current()
+                .select(
+                    DSL.count(),
+                    DSL.count().filterWhere(t.BLOCKED_REASON.isNotNull),
+                    DSL.count().filterWhere(t.DUE_AT.lt(now.atOffset(ZoneOffset.UTC))),
+                ).from(t)
+                .where(listOfNotNull(t.STATE.eq(OPEN), assignee?.let { t.ASSIGNEE_ID.eq(it) }))
+                .fetchSingle()
+        return OpenTaskTotals(row.value1(), row.value2(), row.value3())
     }
 
     /** The keyset position [after] in [sort]'s order of [open]. */

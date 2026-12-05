@@ -9,7 +9,7 @@ import { FileUpload } from '@/components/page/FileUpload'
 import { Button } from '@/components/ui/button'
 import { formMessages, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
-import { MAX_FILES, MAX_TEXT, plainText, withReason, type NoteDoc } from './note-doc'
+import { MAX_FILES, MAX_TEXT, plainText, type NoteDoc } from './note-doc'
 
 const NoteEditor = lazy(() => import('./NoteEditor'))
 
@@ -36,7 +36,6 @@ const wm = defineMessages({
   reason: { id: 'memoPage.notes.correct.reason', defaultMessage: 'Reason' },
   reasonPlaceholder: { id: 'memoPage.notes.correct.reason.placeholder', defaultMessage: 'What was wrong…' },
   reasonEmpty: { id: 'memoPage.notes.correct.reason.empty', defaultMessage: 'Give a reason.' },
-  reasonLead: { id: 'memoPage.notes.correct.reason.lead', defaultMessage: 'Reason:' },
   shareReason: { id: 'memoPage.notes.share.reason', defaultMessage: 'Reason for sharing' },
 })
 
@@ -166,13 +165,16 @@ export default function WriteNoteDialog({
 
   async function post(values: NoteValues): Promise<Refusal | undefined> {
     if (!doc) return intl.formatMessage(m.empty)
-    const body = corrects ? withReason(doc, intl.formatMessage(wm.reasonLead), values.reason.trim()) : doc
-    if (plainText(body).length > MAX_TEXT) {
-      return { fields: { [corrects ? 'reason' : 'note']: intl.formatMessage(mv.tooLong, { max: MAX_TEXT }) } }
-    }
+    if (plainText(doc).length > MAX_TEXT) return { fields: { note: intl.formatMessage(mv.tooLong, { max: MAX_TEXT }) } }
     const res = await postMemoNote({
       path: { id: memoId },
-      body: { body: body as never, correctsId: corrects?.id ?? null, attachmentIds: files.map((f) => f.fileId) },
+      body: {
+        body: doc as never,
+        correctsId: corrects?.id ?? null,
+        attachmentIds: files.map((f) => f.fileId),
+        // A correction says why in a field of its own, kept with it on the record.
+        reason: corrects ? values.reason.trim() : null,
+      },
     })
     if (res.response?.ok) {
       onPosted()

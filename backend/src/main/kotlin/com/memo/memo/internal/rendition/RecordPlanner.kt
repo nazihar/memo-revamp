@@ -19,6 +19,8 @@ import com.memo.memo.internal.MemoTypes
 import com.memo.memo.internal.NoteDoc
 import com.memo.memo.internal.NoteDocument
 import com.memo.memo.internal.NoteKind
+import com.memo.memo.internal.NoteParagraph
+import com.memo.memo.internal.NoteText
 import com.memo.workflow.ActionEntry
 import com.memo.workflow.ActionKind
 import com.memo.workflow.WorkflowForums
@@ -244,7 +246,7 @@ class RecordPlanner(
                     facts.name(n.actingForId),
                     noteLabel(n.kind, n.actionKind),
                     n.createdAt,
-                    body(n.body),
+                    withReason(body(n.body), n.reason),
                     n.id in corrected,
                     restricted(n.body, facts.memo.classificationRank),
                 )
@@ -328,6 +330,15 @@ class RecordPlanner(
     }
 
     private fun body(stored: String): NoteDocument = NoteDoc.parse(json.readTree(stored))
+
+    /** A correction on the record says why: its reason (V22) as the last paragraph, as the note sheet shows it. */
+    private fun withReason(
+        doc: NoteDocument,
+        reason: String?,
+    ): NoteDocument {
+        if (reason == null) return doc
+        return doc.copy(blocks = doc.blocks + NoteParagraph(listOf(NoteText("Reason:", bold = true), NoteText(" $reason"))))
+    }
 
     /** Memo references in a note to memos classified above this one: the record does not name them. */
     private fun restricted(

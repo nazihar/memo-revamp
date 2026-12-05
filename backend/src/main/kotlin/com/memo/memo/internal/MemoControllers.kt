@@ -7,6 +7,7 @@ import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
+import com.memo.common.web.FieldProblem
 import com.memo.common.web.etagOf
 import com.memo.common.web.ifMatchVersion
 import com.memo.identity.UserSummaries
@@ -46,6 +47,11 @@ data class MemoRequest(
      * leaves them unchanged. Required fields are checked at submit.
      */
     val metadata: Map<String, Any?>? = null,
+    /**
+     * On create only (design E05 §13, X5): the memo the new draft follows up, linked as FOLLOWS_UP in the create's
+     * transaction. A numbered memo the creator may read, never a draft or a discarded one. Refused on an edit.
+     */
+    val followsUpId: UUID? = null,
 )
 
 /**
@@ -63,6 +69,7 @@ class MemosController(
     private val routes: MemoRoutes,
     private val reviews: MemoReviews,
     private val views: MemoViews,
+    private val links: MemoLinks,
     private val idempotency: Idempotency,
     private val transactions: TenantTransactions,
     private val json: JsonMapper,
@@ -78,7 +85,12 @@ class MemosController(
             transactions.inTenant(TenantContext.current()) {
                 val id =
                     idempotency.once("memo.create", key, fingerprint(json.writeValueAsString(body))) {
-                        memos.create(MemoFields(body.subject, body.typeId, body.classificationId, body.metadata)).id.toString()
+                        // X5: the target is checked first, and the draft and its link are one transaction, so a refused
+                        // follow-up creates nothing.
+                        val target = body.followsUpId?.let(links::followUpTarget)
+                        val memo = memos.create(MemoFields(body.subject, body.typeId, body.classificationId, body.metadata))
+                        target?.let { links.followUp(memo.id, it) }
+                        memo.id.toString()
                     }
                 views.of(memos.get(UUID.fromString(id)))
             }
@@ -127,6 +139,11 @@ class MemosController(
         @RequestBody body: MemoRequest,
     ): ResponseEntity<MemoView> {
         val version = ifMatchVersion(ifMatch)
+        if (body.followsUpId != null) {
+            throw MemoRejectedException(
+                listOf(FieldProblem("followsUpId", "CREATE_ONLY", "A follow-up is set when the memo is created; add a link instead.")),
+            )
+        }
         val view =
             transactions.inTenant(TenantContext.current()) {
                 views.of(memos.update(id, version, MemoFields(body.subject, body.typeId, body.classificationId, body.metadata)))

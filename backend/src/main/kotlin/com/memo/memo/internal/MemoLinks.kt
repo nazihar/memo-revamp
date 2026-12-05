@@ -194,6 +194,42 @@ class MemoLinks(
         return id
     }
 
+    /**
+     * The memo a new draft may follow up (design E05 §13, X5): [targetId] if the actor may read it and it is numbered,
+     * neither a draft nor discarded. One that does not exist answers like one they cannot read.
+     */
+    fun followUpTarget(targetId: UUID): UUID {
+        val target =
+            memoStore.visible(targetId, actor(), policy.clearanceRank())
+                ?: throw MemoRejectedException(
+                    listOf(FieldProblem(FOLLOWS_UP, "LINK_TARGET_UNREADABLE", "No memo you can open has this id.")),
+                )
+        if (target.status in NOT_FOLLOWED_UP || target.reference == null) {
+            throw MemoRejectedException(
+                listOf(FieldProblem(FOLLOWS_UP, "FOLLOW_UP_TARGET_STATE", "Only a numbered memo, not a draft or a discarded one.")),
+            )
+        }
+        return target.id
+    }
+
+    /**
+     * Links the new draft [memoId] as a follow-up of [target] (checked by [followUpTarget]) in the create's transaction,
+     * with its `memo.link.added` entry.
+     */
+    fun followUp(
+        memoId: UUID,
+        target: UUID,
+    ): UUID {
+        val id = store.insert(memoId, target, LinkKind.FOLLOWS_UP, actor(), now())
+        audit.record(
+            "memo.link.added",
+            Memos.OBJECT_TYPE,
+            memoId.toString(),
+            after = mapOf("target" to target.toString(), "kind" to LinkKind.FOLLOWS_UP.name),
+        )
+        return id
+    }
+
     fun remove(
         memoId: UUID,
         linkId: UUID,
@@ -223,6 +259,10 @@ class MemoLinks(
 
     companion object {
         const val MAX_LINKS = 50
+        private const val FOLLOWS_UP = "followsUpId"
+
+        /** Memos a new draft cannot follow up: never numbered, or never went anywhere. */
+        private val NOT_FOLLOWED_UP = setOf(MemoStatus.DRAFT, MemoStatus.DISCARDED)
     }
 }
 

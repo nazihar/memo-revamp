@@ -29,6 +29,8 @@ data class MemoNote(
     val body: String,
     val text: String,
     val createdAt: Instant,
+    /** A correction's reason (V22); null on every other entry, and on corrections made before it. */
+    val reason: String? = null,
 )
 
 /** An entry to write. */
@@ -43,6 +45,7 @@ data class NewNote(
     val correctsId: UUID?,
     val body: String,
     val text: String,
+    val reason: String? = null,
 )
 
 data class NoteDraft(
@@ -82,6 +85,7 @@ class MemoNoteStore(
             .set(MEMO_NOTE.BODY, JSONB.valueOf(note.body))
             .set(MEMO_NOTE.BODY_SCHEMA, NoteDoc.SCHEMA)
             .set(MEMO_NOTE.BODY_TEXT, note.text)
+            .set(MEMO_NOTE.REASON, note.reason)
             .set(MEMO_NOTE.CREATED_AT, at)
             .execute()
         if (mentions.isNotEmpty()) {
@@ -132,6 +136,7 @@ class MemoNoteStore(
                     it.body.data(),
                     it.bodyText,
                     it.createdAt.toInstant(),
+                    it.reason,
                 )
             }
 

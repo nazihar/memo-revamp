@@ -158,6 +158,11 @@ open class MemoNote(
      */
     val CREATED_AT: TableField<MemoNoteRecord, OffsetDateTime?> = createField(DSL.name("created_at"), SQLDataType.TIMESTAMPWITHTIMEZONE(6).nullable(false), this, "")
 
+    /**
+     * The column <code>memo.memo_note.reason</code>.
+     */
+    val REASON: TableField<MemoNoteRecord, String?> = createField(DSL.name("reason"), SQLDataType.CLOB, this, "")
+
     private constructor(alias: Name, aliased: Table<MemoNoteRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<MemoNoteRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<MemoNoteRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)
@@ -245,6 +250,7 @@ open class MemoNote(
         Internal.createCheck(this, DSL.name("memo_note_check"), "(((kind = 'REMARK'::text) = (action_seq IS NOT NULL)))", true),
         Internal.createCheck(this, DSL.name("memo_note_check1"), "(((kind = 'CORRECTION'::text) = (corrects_id IS NOT NULL)))", true),
         Internal.createCheck(this, DSL.name("memo_note_kind_check"), "((kind = ANY (ARRAY['REMARK'::text, 'COMMENT'::text, 'CORRECTION'::text])))", true),
+        Internal.createCheck(this, DSL.name("memo_note_reason_check"), "(((reason IS NULL) OR ((kind = 'CORRECTION'::text) AND ((length(reason) >= 1) AND (length(reason) <= 500)))))", true),
         Internal.createCheck(this, DSL.name("memo_note_round_check"), "((round >= 1))", true)
     )
     override fun `as`(alias: String): MemoNote = MemoNote(DSL.name(alias), this)

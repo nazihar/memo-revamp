@@ -174,7 +174,7 @@ describe('delegation of authority', () => {
           version: 1,
           rule: 0,
           ruleName: 'Credit',
-          groups: [{ needed: 2, people: [{ id: 'u6', name: 'Dave DMD' }] }],
+          groups: [{ needed: 2, people: [{ id: 'u6', name: 'Dave DMD' }], members: [] }],
         }),
       ),
     )

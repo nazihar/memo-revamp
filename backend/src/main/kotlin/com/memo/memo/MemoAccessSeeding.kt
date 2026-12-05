@@ -69,12 +69,13 @@ class MemoAccessSeeding(
     /** Whether [memo] has any note yet (seeders fill gaps only). */
     fun hasNotes(memo: UUID): Boolean = tx { notes.sheet(memo).notes.isNotEmpty() }
 
-    /** A comment on [memo] of one paragraph, or a correction of [corrects]; returns the note's id. */
+    /** A comment on [memo] of one paragraph, or a correction of [corrects] with its [reason]; returns the note's id. */
     fun note(
         memo: UUID,
         pieces: List<NotePiece>,
         corrects: UUID? = null,
-    ): UUID = tx { notes.post(memo, doc(pieces), corrects, emptyList()).id }
+        reason: String? = null,
+    ): UUID = tx { notes.post(memo, doc(pieces), corrects, emptyList(), reason).id }
 
     /** Shares [memo] with [user] for [reason], until [until] when set. */
     fun share(

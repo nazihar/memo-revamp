@@ -246,7 +246,7 @@ class RecordPlanner(
                     facts.name(n.actingForId),
                     noteLabel(n.kind, n.actionKind),
                     n.createdAt,
-                    withReason(body(n.body), n.reason),
+                    body(n.body).withReason(n.reason),
                     n.id in corrected,
                     restricted(n.body, facts.memo.classificationRank),
                 )
@@ -331,15 +331,6 @@ class RecordPlanner(
 
     private fun body(stored: String): NoteDocument = NoteDoc.parse(json.readTree(stored))
 
-    /** A correction on the record says why: its reason (V22) as the last paragraph, as the note sheet shows it. */
-    private fun withReason(
-        doc: NoteDocument,
-        reason: String?,
-    ): NoteDocument {
-        if (reason == null) return doc
-        return doc.copy(blocks = doc.blocks + NoteParagraph(listOf(NoteText("Reason:", bold = true), NoteText(" $reason"))))
-    }
-
     /** Memo references in a note to memos classified above this one: the record does not name them. */
     private fun restricted(
         stored: String,
@@ -379,3 +370,7 @@ class RecordPlanner(
         val SYSTEM_NOTES = mapOf(MemoSystemNotes.FORUM_DECISION_CORRECTED to "The committee's decision corrected")
     }
 }
+
+/** A correction on the record says why: its reason (V22) as the last paragraph, as the note sheet shows it. */
+private fun NoteDocument.withReason(reason: String?): NoteDocument =
+    if (reason == null) this else copy(blocks = blocks + NoteParagraph(listOf(NoteText("Reason:", bold = true), NoteText(" $reason"))))

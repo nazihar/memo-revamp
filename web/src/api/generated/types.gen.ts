@@ -2161,6 +2161,7 @@ export type InboxItem = {
     shared: boolean;
     stepName?: string | null;
     taskId: string;
+    unread: boolean;
     watching: boolean;
 };
 
@@ -5555,6 +5556,7 @@ export type WatchingItem = {
     since: string;
     status: 'DRAFT' | 'IN_REVIEW' | 'RETURNED' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN' | 'DISCARDED' | 'CANCELLED' | 'CLOSED';
     subject: string;
+    unread: boolean;
 };
 
 export type WatchingPage = {

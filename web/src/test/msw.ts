@@ -170,8 +170,16 @@ export const homeReadsHandlers = () => [
   http.get(`${API_ORIGIN}/api/v1/saved-searches`, () => HttpResponse.json<SavedSearchView[]>([])),
 ]
 
+/**
+ * My tasks (redesign E04 T6): `POST /inbox/tasks/query`, answering [page] (no task by default) whatever the body. Every
+ * test that renders `/inbox` gets it.
+ */
+export const myTasksHandler = (page: InboxPage = { items: [], nextCursor: null, total: 0 }) =>
+  http.post(`${API_ORIGIN}/api/v1/inbox/tasks/query`, () => HttpResponse.json<InboxPage>(page))
+
 export const server = setupServer(
   ...homeReadsHandlers(),
+  myTasksHandler(),
   healthHandler(),
   sessionHandler(),
   csrfHandler(),

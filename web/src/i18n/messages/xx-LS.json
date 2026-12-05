@@ -33361,18 +33361,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "inbox.bulk.claim": [
-    {
-      "type": 0,
-      "value": "ClaimSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.bulk.clear": [
-    {
-      "type": 0,
-      "value": "Clear selectionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "inbox.bulk.count.changed": [
     {
       "type": 6,
@@ -33715,12 +33703,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "inbox.bulk.label": [
-    {
-      "type": 0,
-      "value": "Actions on the selected itemsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "inbox.bulk.notDone": [
     {
       "type": 0,
@@ -33731,48 +33713,6 @@
     {
       "type": 0,
       "value": "Reassign…SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.bulk.release": [
-    {
-      "type": 0,
-      "value": "ReleaseSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.bulk.selected": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " selected"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " selected"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.bulk.watch": [
@@ -33934,30 +33874,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "inbox.selectAll": [
-    {
-      "type": 0,
-      "value": "Select all shownSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.sort": [
-    {
-      "type": 0,
-      "value": "SortSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.sort.assigned": [
-    {
-      "type": 0,
-      "value": "AssignedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.sort.due": [
-    {
-      "type": 0,
-      "value": "DueSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "inbox.tab.closed": [
     {
       "type": 0,
@@ -34011,6 +33927,502 @@
     {
       "type": 0,
       "value": "WatchingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.actingFor": [
+    {
+      "type": 0,
+      "value": "Acting for "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.action.answer": [
+    {
+      "type": 0,
+      "value": "AnswerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.action.approve": [
+    {
+      "type": 0,
+      "value": "ApproveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.action.opinion": [
+    {
+      "type": 0,
+      "value": "Give opinionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.action.recommend": [
+    {
+      "type": 0,
+      "value": "RecommendSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.blocked": [
+    {
+      "type": 0,
+      "value": "Waiting for reassignmentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.claim": [
+    {
+      "type": 0,
+      "value": "ClaimSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.claimedBy": [
+    {
+      "type": 0,
+      "value": "Claimed by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.claimedByYou": [
+    {
+      "type": 0,
+      "value": "Claimed by youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.col.action": [
+    {
+      "type": 0,
+      "value": "Your actionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.col.due": [
+    {
+      "type": 0,
+      "value": "DueSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.col.from": [
+    {
+      "type": 0,
+      "value": "FromSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.col.memo": [
+    {
+      "type": 0,
+      "value": "MemoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.col.received": [
+    {
+      "type": 0,
+      "value": "ReceivedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.col.type": [
+    {
+      "type": 0,
+      "value": "TypeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.done": [
+    {
+      "type": 0,
+      "value": "Done.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.due.inDays": [
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Due in "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Due in "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.due.on": [
+    {
+      "type": 0,
+      "value": "Due "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.due.overdueDays": [
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Overdue "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Overdue "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.due.overdueSince": [
+    {
+      "type": 0,
+      "value": "Overdue since "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.due.today": [
+    {
+      "type": 0,
+      "value": "Due today, "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.due.tomorrow": [
+    {
+      "type": 0,
+      "value": "Due tomorrowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.empty": [
+    {
+      "type": 0,
+      "value": "Nothing is waiting for you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.empty.text": [
+    {
+      "type": 0,
+      "value": "Memos that need your decision, opinion or answer appear here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.filter.due": [
+    {
+      "type": 0,
+      "value": "DueSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.filter.due.later": [
+    {
+      "type": 0,
+      "value": "LaterSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.filter.due.none": [
+    {
+      "type": 0,
+      "value": "No due dateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.filter.due.overdue": [
+    {
+      "type": 0,
+      "value": "OverdueSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.filter.due.soon": [
+    {
+      "type": 0,
+      "value": "Due soonSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.filter.type": [
+    {
+      "type": 0,
+      "value": "Memo typeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.filter.type.none": [
+    {
+      "type": 0,
+      "value": "No memo types.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.filters": [
+    {
+      "type": 0,
+      "value": "FiltersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.filters.clear": [
+    {
+      "type": 0,
+      "value": "Clear filtersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.filters.count": [
+    {
+      "type": 0,
+      "value": "Filters ("
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.filters.show": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Show "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " task"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Show "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " tasks"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.filters.showAll": [
+    {
+      "type": 0,
+      "value": "Show tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.from": [
+    {
+      "type": 0,
+      "value": "from "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.noDue": [
+    {
+      "type": 0,
+      "value": "No due dateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.noMatch": [
+    {
+      "type": 0,
+      "value": "No task matches.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.noMatch.text": [
+    {
+      "type": 0,
+      "value": "Change the words, memo type or due date to see more.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.none": [
+    {
+      "type": 0,
+      "value": "—SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.noun": [
+    {
+      "type": 0,
+      "value": "tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.referenceRound": [
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": " · Round "
+    },
+    {
+      "type": 2,
+      "value": "round",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.release": [
+    {
+      "type": 0,
+      "value": "ReleaseSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.shared": [
+    {
+      "type": 0,
+      "value": "SharedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.sort.due": [
+    {
+      "type": 0,
+      "value": "Due firstSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.sort.newest": [
+    {
+      "type": 0,
+      "value": "Newest firstSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.sort.oldest": [
+    {
+      "type": 0,
+      "value": "Oldest firstSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.unwatch": [
+    {
+      "type": 0,
+      "value": "Stop watchingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.watch": [
+    {
+      "type": 0,
+      "value": "WatchSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.words": [
+    {
+      "type": 0,
+      "value": "Filter tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.words.placeholder": [
+    {
+      "type": 0,
+      "value": "Filter tasks…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.team.col.due": [

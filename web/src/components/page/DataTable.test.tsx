@@ -629,3 +629,67 @@ describe('The list kit’s additions (redesign E04 T4)', () => {
     await expectNoA11yViolations(container)
   })
 })
+
+describe('Phone lines (redesign E09 T1)', () => {
+  interface Committee {
+    id: string
+    name: string
+    code: string
+    kind: string
+    chair: string
+    members: string
+  }
+  const committees: Committee[] = [
+    { id: '1', name: 'Asset Liability Committee', code: 'ALCO', kind: 'Management', chair: 'Amina', members: '9' },
+  ]
+  const lined: DataTableColumn<Committee>[] = [
+    { id: 'name', accessorKey: 'name', header: 'Name', phone: 'title' },
+    { id: 'chair', accessorKey: 'chair', header: 'Chair', phone: { line: 2 } },
+    { id: 'members', accessorKey: 'members', header: 'Members', phone: { line: 2 } },
+    { id: 'code', accessorKey: 'code', header: 'Code', phone: { line: 1 } },
+    // An empty value is left out of its line.
+    { id: 'none', header: 'Note', phone: { line: 1 }, cell: () => null },
+    { id: 'kind', accessorKey: 'kind', header: 'Type', phone: { line: 1 } },
+  ]
+
+  it('on a phone joins the columns of each line, the lines in the order of their numbers under the title', async () => {
+    asPhone()
+    const { container } = renderWithProviders(
+      <DataTable caption="Committees" columns={lined} rows={committees} getRowId={(r) => r.id} />,
+    )
+    const card = within(screen.getByRole('list', { name: 'Committees' })).getByRole('listitem')
+    expect(card.querySelector('[data-row-title]')).toHaveTextContent(/^Asset Liability Committee$/)
+    const lines = [...card.querySelectorAll('[data-phone-line]')]
+    expect(lines.map((l) => l.getAttribute('data-phone-line'))).toEqual(['1', '2'])
+    expect([...lines[0]!.children].map((c) => c.textContent)).toEqual(['ALCO', '', 'Management'])
+    expect([...lines[1]!.children].map((c) => c.textContent)).toEqual(['Amina', '9'])
+    // The "·" goes between the values that are there (the empty one is hidden), as on the meta line.
+    expect(lines[0]).toHaveClass("[&>:not(:empty)~:not(:empty)]:before:content-['·']")
+    expect(lines[0]!.children[1]).toHaveClass('empty:hidden')
+    await expectNoA11yViolations(container)
+  })
+
+  it('leaves the desktop table as it was: one column each', () => {
+    renderWithProviders(<DataTable caption="Committees" columns={lined} rows={committees} getRowId={(r) => r.id} />)
+    const table = screen.getByRole('table', { name: 'Committees' })
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((h) => h.textContent),
+    ).toEqual(['Name', 'Chair', 'Members', 'Code', 'Note', 'Type'])
+    expect(table.querySelector('[data-phone-line]')).toBeNull()
+    expect(table.querySelector('[data-row-title]')).toHaveTextContent('Asset Liability Committee')
+  })
+
+  it('with no title column, a line column is not taken for the title', () => {
+    asPhone()
+    const untitled: DataTableColumn<Committee>[] = [
+      { id: 'code', accessorKey: 'code', header: 'Code', phone: { line: 1 } },
+      { id: 'name', accessorKey: 'name', header: 'Name' },
+    ]
+    renderWithProviders(<DataTable caption="Committees" columns={untitled} rows={committees} getRowId={(r) => r.id} />)
+    const card = screen.getByRole('listitem')
+    expect(card.querySelector('[data-row-title]')).toHaveTextContent(/^Asset Liability Committee$/)
+    expect(card.querySelector('[data-phone-line="1"]')).toHaveTextContent(/^ALCO$/)
+  })
+})

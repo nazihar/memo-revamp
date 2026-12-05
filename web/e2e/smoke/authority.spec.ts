@@ -138,10 +138,19 @@ test.describe('as a tenant admin', () => {
   test('the delegation of authority shows the published version and its rule', async ({ app, page }) => {
     await app.visit('/admin/workflow/doa')
     await expect(page.getByRole('heading', { level: 1, name: 'Delegation of authority' })).toBeVisible()
+    // Redesign E07 T8: the versions in a table; the one in force (a draft or a version in review may be shown first).
+    const inForce = page
+      .getByRole('table', { name: 'Versions, newest first' })
+      .getByRole('row')
+      .filter({ hasText: 'Published · in force' })
+    await inForce.getByRole('button', { name: /^(Open|Showing) version \d+$/ }).click()
+    await expect(page.getByText(/^In force since /)).toBeVisible()
     // Phase 3 E01 T8: the credit-proposal amount bands come first, then the rule for every memo.
     await expect(page.getByText('Rule 1 · Credit proposals of BDT 5 million or more')).toBeVisible()
     await expect(page.getByText('Rule 3 · Credit memos')).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Save draft' })).toHaveCount(0)
+    // It reads, it does not change.
+    await expect(page.getByRole('button', { name: 'Save' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /^Change Rule/ })).toHaveCount(0)
     await app.checkA11y()
   })
 })

@@ -375,6 +375,13 @@ describe('versioned editor', () => {
     await expectNoA11yViolations(container)
   })
 
+  it('a heading in place of the picker, and a suffix after the state (E07 T8)', async () => {
+    renderKit(<Editor version={published} heading={<h2>Version 4</h2>} stateSuffix="in force" />)
+    expect(await screen.findByRole('heading', { name: 'Version 4' })).toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'Version' })).not.toBeInTheDocument()
+    expect(screen.getByText('Published · in force')).toBeInTheDocument()
+  })
+
   it('a sent-back draft shows the reviewer and the remark', async () => {
     renderKit(
       <Editor

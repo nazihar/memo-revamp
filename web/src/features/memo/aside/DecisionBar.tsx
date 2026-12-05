@@ -7,21 +7,28 @@ import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/c
 import { cn } from '@/lib/utils'
 import { DecisionDialog } from '../decide/DecisionDialog'
 import { allowedKinds, type DecisionKind } from '../decide/decision-kinds'
+import type { NextTaskOffer } from '../next/useNextTask'
 import { actionButtons } from '../memo-messages'
 import { cm } from './aside-messages'
+
+/** A decision went through: the task it was on, the memo as the server answered, and the decision. */
+export type Decided = (taskId: string, next: MemoView, kind: DecisionKind) => void
 
 export interface DecisionBarProps {
   view: MemoView
   /**
-   * A decision went through: the task it was on and the memo as the server answered. The dialog has said "Done." and
-   * refreshed the memo's reads; the caller decides what opens next (the memo page goes back when the task has left the
-   * reader; E04's reading pane moves to the next row).
+   * A decision went through. The dialog has said "Done." and refreshed the memo's reads; the caller decides what opens
+   * next (the memo page hands it to T13's next task; E04's reading pane moves to the next row).
    */
-  onDecided?: (taskId: string, next: MemoView) => void
+  onDecided?: Decided
   /**
-   * No "Open my next task after this" in the dialogs (T13's box): the caller decides what opens next. E04's reading
-   * pane sets it; the memo page leaves it off. The box itself comes with T13 (`DecisionDialog`'s `nextTask`), which
-   * passes it only when this is off; until then no dialog has it.
+   * The box "Open my next task after this" for the dialogs that leave the task (T13, `DecisionDialog`'s `nextTask`):
+   * the memo page passes its next task's offer (`useNextTaskContext()?.offer`).
+   */
+  nextTask?: NextTaskOffer | undefined
+  /**
+   * No "Open my next task after this" in the dialogs, even with [nextTask]: the caller decides what opens next. E04's
+   * reading pane sets it; the memo page leaves it off.
    */
   hideNextTask?: boolean
   /** `card`: in the Your decision card, Approve on its own row. `bar`: the phone's bottom bar (design §4.5). */
@@ -54,7 +61,14 @@ const HINTS: Partial<Record<DecisionKind, MessageDescriptor>> = {
  *
  * Nothing when the reader has no task decision to make.
  */
-export function DecisionBar({ view, onDecided, layout = 'card', className }: DecisionBarProps) {
+export function DecisionBar({
+  view,
+  onDecided,
+  nextTask,
+  hideNextTask = false,
+  layout = 'card',
+  className,
+}: DecisionBarProps) {
   const intl = useIntl()
   const [open, setOpen] = useState<DecisionKind>()
   const taskId = view.myTask?.id
@@ -150,12 +164,13 @@ export function DecisionBar({ view, onDecided, layout = 'card', className }: Dec
         <DecisionDialog
           memo={view}
           kind={open}
+          nextTask={hideNextTask ? undefined : nextTask}
           onClose={() => {
             setOpen(undefined)
           }}
           onDone={(next) => {
             setOpen(undefined)
-            onDecided?.(taskId, next)
+            onDecided?.(taskId, next, open)
           }}
         />
       ) : null}

@@ -10,7 +10,8 @@ import { RouteEditor } from '../RouteEditor'
 import { ApprovalsCard } from './ApprovalsCard'
 import { cm } from './aside-messages'
 import { BackWithYouCard } from './BackWithYouCard'
-import { DecisionBar } from './DecisionBar'
+import { DecisionBar, type Decided } from './DecisionBar'
+import type { NextTaskOffer } from '../next/useNextTask'
 import { DecisionCard } from './DecisionCard'
 import { OpinionCard } from './OpinionCard'
 import { RouteProgress } from './RouteProgress'
@@ -43,17 +44,19 @@ export function FirstCard({
   bar,
   onAction,
   onDecided,
+  nextTask,
 }: SlotProps & {
   bar: boolean
   onAction: (kind: DecisionKind) => void
-  onDecided: (taskId: string, next: MemoView) => void
+  onDecided: Decided
+  nextTask?: NextTaskOffer | undefined
 }) {
   switch (model.firstCard) {
     case 'decision':
-      return <DecisionCard view={view} me={me} bar={bar} onDecided={onDecided} />
+      return <DecisionCard view={view} me={me} bar={bar} onDecided={onDecided} nextTask={nextTask} />
     case 'opinion':
     case 'answer':
-      return <OpinionCard view={view} me={me} bar={bar} onDecided={onDecided} />
+      return <OpinionCard view={view} me={me} bar={bar} onDecided={onDecided} nextTask={nextTask} />
     case 'waiting':
       return <WaitingCard view={view} onAction={onAction} />
     case 'backWithYou':
@@ -156,7 +159,8 @@ export function PhoneDecisionBar({
   view,
   model,
   onDecided,
-}: Omit<SlotProps, 'me'> & { onDecided: (taskId: string, next: MemoView) => void }) {
+  nextTask,
+}: Omit<SlotProps, 'me'> & { onDecided: Decided; nextTask?: NextTaskOffer | undefined }) {
   if (!DECIDING.has(model.firstCard)) return null
-  return <DecisionBar view={view} layout="bar" onDecided={onDecided} />
+  return <DecisionBar view={view} layout="bar" onDecided={onDecided} nextTask={nextTask} />
 }

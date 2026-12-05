@@ -23,6 +23,9 @@ import { MemoDetails } from '../MemoDetails'
 import { MemoInterests } from '../MemoInterests'
 import { MemoLinks } from '../MemoLinks'
 import { mm } from '../memo-messages'
+import { QueuePosition } from '../next/QueuePosition'
+import { useNextTaskContext } from '../next/useNextTask'
+import type { Decided } from '../aside/DecisionBar'
 import { NoteSheet } from '../notes/NoteSheet'
 import { SinceVisit } from '../since/SinceCard'
 import { useVisit } from '../since/useVisit'
@@ -86,6 +89,8 @@ export function MemoReadPage({
   const tab = tabOf(model, search.tab)
   // One visit per mount (T14, design §9.1): the since card and the note sheet's New tags read the same answer.
   const visit = useVisit(view.id)
+  // Next task (T13): its offer goes into the decision dialogs of the right column and the phone bar.
+  const nextTask = useNextTaskContext()
 
   /** Claim or release a shared task (design E04 §4.2): no remark, so no dialog. */
   const claim = async (release: boolean) => {
@@ -107,9 +112,13 @@ export function MemoReadPage({
       setClaiming(false)
     }
   }
-  /** A decision from the right column or the phone bar: once the task has left the reader, back to their tasks. */
-  const decided = (taskId: string, next: MemoView) => {
-    if (next.myTask?.id !== taskId) void navigate({ to: '/inbox', search: { tab: 'tasks' } })
+  /**
+   * A decision from the right column or the phone bar goes to the next task (T13): once the task has left the reader,
+   * the next one opens, the toast offers it, or the page goes back. Outside the memo page's next task, back to My tasks.
+   */
+  const decided: Decided = (taskId, next, kind) => {
+    if (nextTask) nextTask.decided(view, next, kind)
+    else if (next.myTask?.id !== taskId) void navigate({ to: '/inbox', search: { tab: 'tasks' } })
   }
   const selectTab = (next: MemoTab) => {
     void navigate({
@@ -121,7 +130,7 @@ export function MemoReadPage({
 
   // ── Slots ───────────────────────────────────────────────────────────────────────────────────────────────────────
   // Header: the queue position (T13).
-  const queue: ReactNode = null
+  const queue: ReactNode = <QueuePosition from={search.from} />
   // Under the header: the outcome bar (T12, `overview/OutcomeBar`).
   const outcome: ReactNode = null
   // Overview: since you last looked (T14, `since/SinceCard`).
@@ -177,7 +186,15 @@ export function MemoReadPage({
   const tabLabels: Partial<Record<MemoTab, ReactNode>> = {}
   // Right column: the state's card (T11, `aside/DecisionCard`, `WaitingCard`, `BackWithYouCard`, …).
   const stateCard: ReactNode = (
-    <FirstCard view={view} model={model} me={api.me} bar={phone} onAction={api.openDialog} onDecided={decided} />
+    <FirstCard
+      view={view}
+      model={model}
+      me={api.me}
+      bar={phone}
+      onAction={api.openDialog}
+      onDecided={decided}
+      nextTask={nextTask?.offer}
+    />
   )
   // Right column: Approvers (T11, `aside/RouteProgress`).
   const routeSaved = (saved: MemoView) => {
@@ -210,7 +227,9 @@ export function MemoReadPage({
     <MemoInterests memo={view} editable={allowed.has('EDIT')} onChanged={api.replace} onProblem={api.onProblem} />
   )
   // Phones: the decision bar (T11, `aside/DecisionBar`).
-  const phoneBar: ReactNode = phone ? <PhoneDecisionBar view={view} model={model} onDecided={decided} /> : null
+  const phoneBar: ReactNode = phone ? (
+    <PhoneDecisionBar view={view} model={model} onDecided={decided} nextTask={nextTask?.offer} />
+  ) : null
   // ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
   const main = (

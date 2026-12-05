@@ -15,6 +15,7 @@ import { StepUpProvider } from '@/features/auth/StepUpProvider'
 import { accessHandler, API_ORIGIN, server, sessionHandler, signedInSession, watchStatusHandler } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute, renderWithProviders } from '@/test/render'
 import { media } from '@/test/setup'
+import type { NextTaskOffer } from '../next/useNextTask'
 import { DecisionBar } from '../index'
 import { RouteProgress } from './RouteProgress'
 import { sinceReturn } from './steps'
@@ -250,7 +251,9 @@ describe('Your decision (redesign E05 T11, design §6)', () => {
 })
 
 describe('DecisionBar outside the memo page (E04 T13, design §8.1)', () => {
-  it('a decision calls onDecided with the task and the memo, and offers no next task', async () => {
+  const offer: NextTaskOffer = { on: true, onChange: () => undefined, target: null }
+
+  it('a decision calls onDecided with the task, the memo and the decision; hideNextTask hides the box', async () => {
     const user = userEvent.setup()
     const after: MemoView = { ...memo, version: 5, myTask: null, allowedActions: [] }
     server.use(
@@ -262,7 +265,7 @@ describe('DecisionBar outside the memo page (E04 T13, design §8.1)', () => {
     const { container } = renderWithProviders(
       <ToastProvider>
         <StepUpProvider>
-          <DecisionBar view={memo} onDecided={onDecided} hideNextTask />
+          <DecisionBar view={memo} onDecided={onDecided} nextTask={offer} hideNextTask />
         </StepUpProvider>
       </ToastProvider>,
     )
@@ -272,9 +275,28 @@ describe('DecisionBar outside the memo page (E04 T13, design §8.1)', () => {
     await user.type(await within(dialog).findByRole('textbox', { name: 'Remark' }), 'Add the valuation.')
     await user.click(within(dialog).getByRole('button', { name: 'Return' }))
     await waitFor(() => {
-      expect(onDecided).toHaveBeenCalledWith('k1', after)
+      expect(onDecided).toHaveBeenCalledWith('k1', after, 'return')
     })
     await expectNoA11yViolations(container)
+  }, 20_000)
+
+  it('on the memo page, a decision that leaves the task offers the next task (T13)', async () => {
+    const user = userEvent.setup()
+    server.use(
+      sessionHandler(signedInSession()),
+      http.get(`${API}/memos/m1/history`, () => HttpResponse.json([])),
+    )
+    renderWithProviders(
+      <ToastProvider>
+        <StepUpProvider>
+          <DecisionBar view={memo} nextTask={offer} />
+        </StepUpProvider>
+      </ToastProvider>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Return' }))
+    const dialog = await screen.findByRole('dialog', { name: /^Return / })
+    expect(within(dialog).getByRole('checkbox', { name: 'Open my next task after this' })).toBeChecked()
+    expect(within(dialog).getByText('This is your last task in My tasks.')).toBeInTheDocument()
   }, 20_000)
 
   it('draws nothing when the reader has no task', () => {

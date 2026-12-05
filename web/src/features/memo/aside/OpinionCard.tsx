@@ -2,7 +2,8 @@ import { useIntl } from 'react-intl'
 import type { MemoView } from '@/api/generated/types.gen'
 import { mm } from '../memo-messages'
 import { cm } from './aside-messages'
-import { DecisionBar } from './DecisionBar'
+import { DecisionBar, type Decided } from './DecisionBar'
+import type { NextTaskOffer } from '../next/useNextTask'
 import { TaskLines } from './DecisionCard'
 import { CardFrame, DueBadge } from './state-card'
 import { currentStep } from './steps'
@@ -17,11 +18,13 @@ export function OpinionCard({
   me,
   bar = false,
   onDecided,
+  nextTask,
 }: {
   view: MemoView
   me: string | undefined
   bar?: boolean
-  onDecided: (taskId: string, next: MemoView) => void
+  onDecided: Decided
+  nextTask?: NextTaskOffer | undefined
 }) {
   const intl = useIntl()
   const task = view.myTask
@@ -36,7 +39,7 @@ export function OpinionCard({
       strong
     >
       <TaskLines task={task} allowed={view.allowedActions} />
-      {bar ? null : <DecisionBar view={view} onDecided={onDecided} />}
+      {bar ? null : <DecisionBar view={view} onDecided={onDecided} nextTask={nextTask} />}
     </CardFrame>
   )
 }

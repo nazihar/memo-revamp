@@ -208,3 +208,87 @@ test.describe('the Team tab', () => {
     })
   })
 })
+
+/**
+ * My actions (T9, design §4.6), as the demo director: the lists are pills with their counts, To do pressed by default,
+ * each an address; the rows a table (cards on phones) with the colour in words, or the list's empty words; the key
+ * below. axe and the CSP fixture on each step, in light, dark and Arabic.
+ */
+test.describe('My actions', () => {
+  test.use({ role: 'director' })
+
+  /** The pills, each with its count. */
+  const LISTS = [/^To do \(\d+\)$/, /^To verify \(\d+\)$/, /^I’m involved \(\d+\)$/]
+
+  test.describe('1280 px', () => {
+    test.use({ viewport: { width: 1280, height: 800 } })
+
+    test('the lists are pills with counts, each an address, above a table and the key, in light, dark and Arabic', async ({
+      app,
+      page,
+    }) => {
+      await app.visit('/inbox?tab=actions')
+      const lists = page.getByRole('group', { name: 'Which actions' })
+      const pills = lists.getByRole('button')
+      await expect(pills).toHaveCount(3)
+      for (const [i, name] of LISTS.entries()) await expect(pills.nth(i)).toHaveText(name)
+      await expect(lists.getByRole('button', { name: LISTS[0], pressed: true })).toBeVisible()
+      const table = page.getByRole('table', { name: 'My actions' })
+      await expect(table.getByRole('columnheader')).toHaveText(['Status', 'Action', 'Open'])
+      const rows = table.getByRole('row').filter({ has: page.locator('[data-rag]') })
+      const empty = page.getByText('You have no actions. Actions given to you by a committee will appear here.')
+      await expect(rows.first().or(empty)).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Key' })).toBeVisible()
+      await app.checkA11y()
+
+      await lists.getByRole('button', { name: LISTS[1] }).click()
+      await expect(page).toHaveURL(/\/inbox\?tab=actions&list=verify$/)
+      await expect(lists.getByRole('button', { name: LISTS[1], pressed: true })).toBeVisible()
+      await expect(
+        rows
+          .first()
+          .or(
+            page.getByText(
+              'Nothing is waiting for you to verify. Actions marked as done that you check will appear here.',
+            ),
+          ),
+      ).toBeVisible()
+      await app.checkA11y()
+
+      await chooseTheme(page, 'Dark')
+      await expect(page.locator('html')).toHaveClass(/dark/)
+      await app.checkA11y()
+
+      await chooseLanguage(page, 'العربية')
+      await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+      await expect(page.getByRole('group', { name: 'أي الإجراءات' }).getByRole('button')).toHaveCount(3)
+      await expect(page.getByRole('heading', { name: 'مفتاح الألوان' })).toBeVisible()
+      await app.checkA11y()
+    })
+  })
+
+  test.describe('390 px', () => {
+    test.use({ viewport: { width: 390, height: 844 } })
+
+    test('the pills stay in one row and each action is a card, in light and dark', async ({ app, page }) => {
+      await app.visit('/inbox?tab=actions')
+      const lists = page.getByRole('group', { name: 'Which actions' })
+      await expect(lists.getByRole('button')).toHaveCount(3)
+      // One row: the pills share a top, and the page never scrolls sideways.
+      const tops = await lists
+        .getByRole('button')
+        .evaluateAll((pills) => pills.map((p) => p.getBoundingClientRect().top))
+      expect(new Set(tops).size).toBe(1)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+      await expect(page.getByRole('table')).toHaveCount(0)
+      const cards = page.getByRole('list', { name: 'My actions' })
+      const empty = page.getByText('You have no actions. Actions given to you by a committee will appear here.')
+      await expect(cards.or(empty)).toBeVisible()
+      await app.checkA11y()
+
+      await chooseTheme(page, 'Dark')
+      await expect(page.locator('html')).toHaveClass(/dark/)
+      await app.checkA11y()
+    })
+  })
+})

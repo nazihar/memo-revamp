@@ -76,14 +76,17 @@ for (const width of WIDTHS) {
  */
 function bigPdf(pages: number, padding: number): Buffer {
   const objects: string[] = ['<</Type/Catalog/Pages 2 0 R>>']
-  const kids = Array.from({ length: pages }, (_, i) => `${String(4 + 2 * i)} 0 R`).join(' ')
+  const kids = Array.from({ length: pages }, (_, i) => `${String(4 + i)} 0 R`).join(' ')
   objects.push(`<</Type/Pages/Kids[${kids}]/Count ${String(pages)}>>`)
   objects.push('<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>')
+  // The page dictionaries together, then the contents: PDF.js reads every page's dictionary as it opens a file.
+  for (let i = 0; i < pages; i += 1) {
+    objects.push(
+      `<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents ${String(4 + pages + i)} 0 R/Resources<</Font<</F1 3 0 R>>>>>>`,
+    )
+  }
   for (let i = 0; i < pages; i += 1) {
     const content = `%${'x'.repeat(padding)}\nBT /F1 28 Tf 72 760 Td (Page ${String(i + 1)}) Tj ET`
-    objects.push(
-      `<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents ${String(5 + 2 * i)} 0 R/Resources<</Font<</F1 3 0 R>>>>>>`,
-    )
     objects.push(`<</Length ${String(content.length)}>>\nstream\n${content}\nendstream`)
   }
   let body = '%PDF-1.4\n'

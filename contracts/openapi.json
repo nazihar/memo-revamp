@@ -6827,11 +6827,14 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "unread" : {
+            "type" : "boolean"
+          },
           "watching" : {
             "type" : "boolean"
           }
         },
-        "required" : [ "action", "assignedAt", "kind", "memo", "round", "shared", "taskId", "watching" ],
+        "required" : [ "action", "assignedAt", "kind", "memo", "round", "shared", "taskId", "unread", "watching" ],
         "type" : "object"
       },
       "InboxMemo" : {
@@ -16976,9 +16979,12 @@
           },
           "subject" : {
             "type" : "string"
+          },
+          "unread" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "memoId", "reason", "since", "status", "subject" ],
+        "required" : [ "memoId", "reason", "since", "status", "subject", "unread" ],
         "type" : "object"
       },
       "WatchingPage" : {

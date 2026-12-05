@@ -26,6 +26,9 @@ const PageStatesSection = lazy(() => import('./PageStatesSection').then((x) => (
 const OverlaysSection = lazy(() => import('./OverlaysSection').then((x) => ({ default: x.OverlaysSection })))
 const ListsSection = lazy(() => import('./ListsSection').then((x) => ({ default: x.ListsSection })))
 const AdminKitSection = lazy(() => import('./AdminKitSection').then((x) => ({ default: x.AdminKitSection })))
+const CommitteeRoomSection = lazy(() =>
+  import('./CommitteeRoomSection').then((x) => ({ default: x.CommitteeRoomSection })),
+)
 
 const m = defineMessages({
   title: { id: 'patterns.title', defaultMessage: 'Patterns' },
@@ -472,6 +475,8 @@ export function PatternsPage() {
         <PageStatesSection />
         {/* The admin kit (redesign E07 T1). */}
         <AdminKitSection />
+        {/* The committee pages' shared parts (redesign E09 T1). */}
+        <CommitteeRoomSection />
       </Suspense>
       {/* After the others, so the visual spec's section indexes (0, 2, 4) still address the same sections. */}
       <Suspense fallback={null}>

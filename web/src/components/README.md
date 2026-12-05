@@ -56,7 +56,7 @@ the gallery's Primitives, Kit, Overlays and Choosing sections open every surface
 | Sections                               | `tabs` (`Tabs`, `TabsList look`, `TabsTrigger`, `TabsContent`)           | Looks `underline` (sections), `segmented` (a list's main filter), `pills` (phones). Arrows choose (`activateOnFocus`); pass `activateOnFocus={false}` where each tab is an address                                                                                                                                                                                                                                                                       |
 | A table                                | `table`                                                                  | The parts under `DataTable`; `TableRowHead` is a cell that names its row. A hand-written `<table>` goes in `page/TableScroll`                                                                                                                                                                                                                                                                                                                            |
 | Dialogs                                | `dialog` (`Dialog`, `AlertDialog`, `Sheet`), `drawer`                    | `Dialog` `size` `form` 460 px, `list` 560, `preview` 900, `full`; `side="start" \| "end"` is a side sheet (a tall bottom sheet on phones); `form` makes the body and footer one `noValidate` form. Below 640 px a Dialog or AlertDialog is a bottom Drawer with the action first. `Sheet` `side` takes `start` / `end` by reading direction. Focus goes in, stays in, and returns to the opener; menus and pickers inside portal into it (`modal-layer`) |
-| Menus                                  | `dropdown-menu`, `responsive-menu` (`ResponsiveMenu`)                    | `DropdownMenuTrigger render={<Button … />}`; an item's `onSelect` (with `preventDefault()` to keep it open). A row's ⋯ menu is `ResponsiveMenu`: a menu on desktop, a bottom sheet of buttons on phones                                                                                                                                                                                                                                                  |
+| Menus                                  | `dropdown-menu`, `responsive-menu` (`ResponsiveMenu`)                    | `DropdownMenuTrigger render={<Button … />}`; an item's `onSelect` (with `preventDefault()` to keep it open). A row's ⋯ menu is `ResponsiveMenu`: a menu on desktop, a bottom sheet of buttons on phones, titled by its `label`; `text="Triage"` puts words and ▾ on the trigger in place of ⋯                                                                                                                                                            |
 | Forms                                  | `form` (`useAppForm`, field parts), `form-dialog` (`FormDialog`)         | See "How to write a form"                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | The frame                              | `sidebar`, `sidebar-tooltip`                                             | The shell's (E03 T1); see Frame below                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Other                                  | `popover`, `calendar`                                                    | The parts the pickers are built from                                                                                                                                                                                                                                                                                                                                                                                                                     |
@@ -72,9 +72,10 @@ closes it ("You were signed out" does not; see Frame).
 - **Lists:** `DataTable` with `DataTableColumn<T>` columns, server-side sorting, optional selection (`rowLabel`) and the
   `state` prop for loading and errors. A cursor list adds **Show more** through `useShowMore(options, page)`, 50 rows a
   batch (25 on phones); a list without it is one batch. Below 640 px the rows are cards: each column says its `phone`
-  role (`title`, `meta`, `badge`, `actions`, `hidden`). `rowHeader: true` makes a column's cells row headers. The whole
-  row opens the item through its own link. A hand-written `<table>` goes in `TableScroll`, so a wide table scrolls
-  inside it at 320 px (WCAG 1.4.10).
+  role (`title`, `meta`, `badge`, `actions`, `hidden`), or `{ line: n }` for a line of its own under the meta line, the
+  columns of one line joined by "·" ("ALCO · Management", then "Chair: Amina Rahman · 9 members"). `rowHeader: true`
+  makes a column's cells row headers. The whole row opens the item through its own link. A hand-written `<table>` goes
+  in `TableScroll`, so a wide table scrolls inside it at 320 px (WCAG 1.4.10).
 - **The list kit** (redesign E04 T4; the gallery's "Lists" section), for lists with filters and bulk actions:
   - `FilterButton` (`label`, `value`: the chosen words, `onClear`, the picker as children, or `(close) => …` for a
     picker that closes once chosen): a dashed button, "Memo type: Credit proposal" once chosen (two values, then
@@ -250,6 +251,35 @@ every admin page.
   `UnsavedChangesGuard` itself (Language and terms).
 - **Tests:** `admin/admin-kit.test.tsx` and `admin/save-bar.test.tsx`; `e2e/smoke/shell.spec.ts` (section links) and
   `patterns.spec.ts` (the kit).
+
+## Committee pages (redesign E09)
+
+The committees, meetings, minutes, registers, analytics and committee types (Rules §11). The decisions are in
+`docs/plan/web-redesign/epic-09-committee-pages/` (design §3); the gallery shows the shared look at `/patterns` →
+"Committee room".
+
+- **The room's reading size:** `text-room` (17 px on 26 px lines from 640 px, 16 on 24 on phones) on the meeting
+  page's column, the attendance and decisions panels and the minutes. Buttons there stay `size="room"` (44 px), fields
+  `size="room"` or a `large` FormDialog. `cn()` knows `text-room` as a font size (`lib/utils.ts`).
+- **Dialog or sheet:** a form is **long** when it has a file upload, a rich remark or more than four fields; a long form
+  is a side sheet (`FormDialog side`), a short one a centred dialog. Below 640 px both are bottom sheets, so the rule
+  is about desktop only.
+
+  | Side sheet (`side`)                                                                                                                                                                                                                                                                                                                                         | Centred dialog                                                                                                                                                                                                                                                                                                                                                                                  |
+  | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | New committee, Edit, Clone; Add member, Edit membership; Cover sheet; Schedule a meeting; Edit settings, Change the date and time, Reschedule; the agenda item; My declaration, Record a declaration; Correct the decision; New action, Edit action, Post an update, Mark as done, Record an update (on behalf); Ask others, Propose a correction (minutes) | Renew term, Change role, End membership, Withdraw, Dissolve; Accept, Defer, Return, Decline, Refer; Set the starting resolution number; Cancel, Start, Mark as held; the chair's ruling; Withdraw a declaration; Mark everyone who said yes as present; Verify, Change the owner, Ask for a new date, Cancel an action; the minutes' short confirmations; History of a decision (`size="list"`) |
+
+  A form not in the table follows the rule. Refusals stay in the dialog's "Not done" alert or on the page, never in a
+  toast.
+
+- **Menus from words:** `ResponsiveMenu text="Triage" label="Triage {reference}"` ("Triage ▾" on a paper's row): a
+  menu named by the trigger on desktop, a bottom sheet titled by `label` on phones. `label` starts with `text`.
+- **Cards that read as lines:** `phone: { line: n }` on `DataTable` columns (see Lists above), so a phone card says
+  "ALCO · Management" and "Chair: … · 9 members" without new desktop columns.
+- **Who sees what is the server's:** officers' tools are absent for others, not dimmed.
+- **Tests:** `e2e/smoke/committee-pages.spec.ts`, one block per page at 1280 and 390 px (each visit with axe and the
+  CSP fixture), on the helpers in `e2e/committee-pages.ts` (`as`: the MCC's people by role; `WIDTHS`, `at(width)`,
+  `isPhone`); each screen task appends its block.
 
 ## How to write a form
 

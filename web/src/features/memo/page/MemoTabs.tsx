@@ -41,6 +41,7 @@ export function MemoTabs({
   onTab,
   panels,
   labels = {},
+  names = {},
 }: {
   model: PageModel
   tab: MemoTab
@@ -49,10 +50,13 @@ export function MemoTabs({
   panels: Record<MemoTab, ReactNode>
   /** T17: the tab names with their counts ("Attachments 3"); the plain name when left out. */
   labels?: Partial<Record<MemoTab, ReactNode>>
+  /** A tab's plain name where the page calls it otherwise (the imported memo's "Original documents", T19). */
+  names?: Partial<Record<MemoTab, string>>
 }) {
   const intl = useIntl()
   const phone = usePhone()
-  const label = (t: MemoTab) => labels[t] ?? intl.formatMessage(LABELS[t])
+  const name = (t: MemoTab) => names[t] ?? intl.formatMessage(LABELS[t])
+  const label = (t: MemoTab) => labels[t] ?? name(t)
 
   if (phone && model.phone === 'rows') {
     if (tab !== 'overview') {
@@ -69,7 +73,7 @@ export function MemoTabs({
             {intl.formatMessage(pm.backToMemo)}
           </Link>
           <h2 id="memo-part" className="text-base font-semibold">
-            {intl.formatMessage(LABELS[tab])}
+            {name(tab)}
           </h2>
           {panels[tab]}
         </section>

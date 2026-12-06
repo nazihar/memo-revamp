@@ -260,6 +260,8 @@ export const fmv = defineMessages<{
   mineChair: { name: string }
   mineMembers: { count: number }
   openNamed: { name: string }
+  alternateLine: { name: string }
+  span: { from: string; to: string }
 }>({
   nameWithCode: { id: 'forums.nameWithCode', defaultMessage: '{name} ({code})' },
   reportsTo: { id: 'forums.reportsTo.named', defaultMessage: 'Reports to: {name}' },
@@ -350,6 +352,10 @@ export const fmv = defineMessages<{
   mineChair: { id: 'forums.mine.chair', defaultMessage: 'Chair: {name}' },
   mineMembers: { id: 'forums.mine.members', defaultMessage: '{count, plural, one {# member} other {# members}}' },
   openNamed: { id: 'forums.mine.openNamed', defaultMessage: 'Open {name}' },
+  // A member's card on phones (redesign E09 T4): "Member · votes · alternate Karim Reza".
+  alternateLine: { id: 'forums.member.alternateLine', defaultMessage: 'alternate {name}' },
+  // A term's card in History on phones: "1 Dec 2026 – 30 Nov 2027 (planned)".
+  span: { id: 'forums.history.span', defaultMessage: '{from} – {to}' },
 })
 
 type TermMessage =
@@ -375,6 +381,7 @@ type TermMessage =
   | 'mineEmpty'
   | 'search'
   | 'searchEmpty'
+  | 'goTo'
 
 /** Texts that name the committee: they take the organisation's terms (ADR-0032). */
 export const fmt = defineMessages<Record<TermMessage, TermValues>>({
@@ -391,6 +398,7 @@ export const fmt = defineMessages<Record<TermMessage, TermValues>>({
     defaultMessage: 'There is nothing to show yet. A {forum} appears here when you sit on it.',
   },
   back: { id: 'forums.back', defaultMessage: 'Back to {Forums}' },
+  goTo: { id: 'forums.goTo', defaultMessage: 'Go to {Forums}' },
   search: { id: 'forums.search', defaultMessage: 'Search {forums}' },
   searchEmpty: { id: 'forums.searchEmpty', defaultMessage: 'No {forums} found.' },
   tabs: { id: 'forums.tabs', defaultMessage: 'Parts of the {forum} page' },

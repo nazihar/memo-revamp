@@ -20923,12 +20923,6 @@
       "value": "Choose…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "decisions.close": [
-    {
-      "type": 0,
-      "value": "CloseSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "decisions.conditionLabel": [
     {
       "type": 0,
@@ -26067,12 +26061,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "forumMinutes.failed": [
-    {
-      "type": 0,
-      "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "forumMinutes.fyStart": [
     {
       "type": 0,
@@ -26548,12 +26536,6 @@
     {
       "type": 0,
       "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forumMinutes.templateProblems": [
-    {
-      "type": 0,
-      "value": "Fix the template’s problems first: the preview needs a template memo can fill.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.active": [
@@ -32105,12 +32087,6 @@
     {
       "type": 0,
       "value": "ShowSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forums.sub.status": [
-    {
-      "type": 0,
-      "value": "StatusSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.sub.tab": [
@@ -44024,28 +44000,10 @@
       "value": "Back to the agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "meetingPage.paper.failed": [
-    {
-      "type": 0,
-      "value": "The paper could not be shown. Try again, or ask the secretary.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetingPage.paper.loading": [
-    {
-      "type": 0,
-      "value": "Loading the paper…SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "meetingPage.paper.missing": [
     {
       "type": 0,
       "value": "That paper is not on this agenda, or it is not shown to you.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetingPage.paper.notReady": [
-    {
-      "type": 0,
-      "value": "This paper is still being prepared. Try again in a few minutes.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetingPage.paper.notReadyHint": [
@@ -58543,34 +58501,10 @@
       "value": "Everyone else — the full minutesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "minutes.copy.failed": [
-    {
-      "type": 0,
-      "value": "The copy could not be shown. Try again later.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "minutes.copy.loading": [
-    {
-      "type": 0,
-      "value": "Opening the minutes…SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "minutes.copy.making": [
-    {
-      "type": 0,
-      "value": "The copy is being made. It opens by itself when it is ready.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "minutes.copy.missing": [
     {
       "type": 0,
       "value": "This copy is not available to you.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "minutes.copy.recordMaking": [
-    {
-      "type": 0,
-      "value": "The approved minutes are being made into the record. They open by themselves when ready.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "minutes.copy.show": [

@@ -89,7 +89,7 @@ Estimates are in team-weeks and size the scope. As in Phases 0–4, the quality 
 | E08 | **Operator console** | Sign-in and enrolment in the organisation's frame, Organisations with status tabs (API 12), New organisation, Organisation detail (suspend by typing the address), Platform audit (API 13) | 1–2 wks | E03 |
 | E09 | **Committee pages** | Committees, a committee, a paper, My committees, My meetings, the meeting page, the agenda builder, minutes and the editor, resolution, decisions and declarations registers, action taken report, an action, analytics (four pages), committee types and editor, the unified document viewer. Mostly layout, phone patterns and the side-sheet convention; three behaviour changes (§3) | 4–5 wks | E02, E03; the type editor shares E07's shell |
 | E10 | **Close-out** | Every journey green on dev, visual baselines on the new design, the keyboard, axe and reflow pass, Arabic and right-to-left, the bundle budget, the moderated usability walkthrough, design docs corrected (§4), demo script, retrospective | 1–2 wks | E04–E09 |
-| E11 | **Designed improvements that need new API** (optional, §10 Q6) | API 14 and the secretary's "Your committee work" on Home (IMPROVEMENTS 58). API 15 and the committee type impact: "Who this affects" and the Committees column (IMPROVEMENTS 33, 56) | 2–3 wks | E04, E09 |
+| E11 | **Designed improvements that need new API** (optional, §10 Q6) | API 14 and the secretary's "Your committee work" on Home (IMPROVEMENTS 58). API 15 and the committee type impact: "Who this affects" and the Committees column (IMPROVEMENTS 33, 56). The first page's script back under NFR P5's 250 KB, and the Lighthouse budget back to 256,000 (Q8) | 2–3 wks | E04, E09 |
 
 ### Order and parallelism
 
@@ -307,3 +307,4 @@ Approved by the owner on 2026-11-29: "ok go with your recommendations". Q1–Q4 
 - **Q6 — E11:** in scope, as the last epic.
 - **Q7 — Fonts:** Geist for Latin script, IBM Plex Sans Arabic for Arabic, subject to R2.
 - **A1–A3** stand.
+- **Q8 — The first page's script (2026-12-06):** the redesign took it over NFR P5; #368 brings it to about 302 KB by Lighthouse's count. The owner kept P5 at 250 KB. The nightly's budget holds at 310,000 bytes (306 KB measured, plus a little room) until E11 brings the first page back under 250 KB.

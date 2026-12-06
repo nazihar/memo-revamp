@@ -76,7 +76,6 @@ export const dm = defineMessages({
   cancel: { id: 'decisions.cancel', defaultMessage: 'Cancel' },
   correct: { id: 'decisions.correct', defaultMessage: 'Correct' },
   history: { id: 'decisions.history', defaultMessage: 'History' },
-  close: { id: 'decisions.close', defaultMessage: 'Close' },
   recorded: { id: 'decisions.recorded', defaultMessage: 'The decision is recorded.' },
   corrected: { id: 'decisions.corrected', defaultMessage: 'The decision is corrected.' },
   failed: { id: 'decisions.failed', defaultMessage: 'That did not work. Try again.' },

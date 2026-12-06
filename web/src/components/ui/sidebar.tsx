@@ -134,7 +134,11 @@ function SidebarHeader({ className, ...props }: ComponentProps<'div'>) {
   return <div data-slot="sidebar-header" className={cn('flex flex-col gap-2 p-2', className)} {...props} />
 }
 
-function SidebarContent({ className, ...props }: ComponentProps<'div'>) {
+/**
+ * The entries' scrolling list. An entry taking focus is scrolled fully into view: Firefox leaves one that is already
+ * partly shown where it is, cut off at the bottom of a short drawer (400 % zoom).
+ */
+function SidebarContent({ className, onFocus, ...props }: ComponentProps<'div'>) {
   return (
     <div
       data-slot="sidebar-content"
@@ -142,6 +146,13 @@ function SidebarContent({ className, ...props }: ComponentProps<'div'>) {
         'flex min-h-0 flex-1 flex-col overflow-auto group-data-[collapsible=icon]/sidebar:overflow-x-hidden',
         className,
       )}
+      onFocus={(event) => {
+        onFocus?.(event)
+        // jsdom has no scrollIntoView.
+        if (event.target !== event.currentTarget && 'scrollIntoView' in event.target) {
+          event.target.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+        }
+      }}
       {...props}
     />
   )

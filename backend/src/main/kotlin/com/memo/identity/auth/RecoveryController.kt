@@ -11,6 +11,7 @@ import com.memo.identity.Invitations
 import com.memo.identity.PasswordRejectedException
 import com.memo.identity.PasswordReset
 import com.memo.identity.UserAccounts
+import com.memo.identity.password.PasswordPolicy
 import com.memo.identity.password.PasswordProblems
 import com.memo.identity.session.SessionRevocation
 import com.memo.identity.session.SessionStore
@@ -26,6 +27,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
 import org.springframework.security.web.csrf.CsrfTokenRepository
+import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
@@ -59,6 +61,14 @@ data class InvitationAcceptance(
     val password: String,
 )
 
+@Schema(name = "PasswordRules", description = "The organisation's password rules (E06-h): length only (ADR-0023)")
+data class PasswordRulesResponse(
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "The fewest characters a password may have", example = "12")
+    val minLength: Int,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "The most characters a password may have", example = "128")
+    val maxLength: Int,
+)
+
 @Schema(name = "Invitation")
 data class InvitationResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED)
@@ -87,7 +97,21 @@ class RecoveryController(
     private val store: SessionStore,
     private val csrfTokens: CsrfTokenRepository,
     private val views: SessionViews,
+    private val accounts: UserAccounts,
 ) {
+    @GetMapping("/password-rules")
+    @Operation(
+        operationId = "getPasswordRules",
+        summary = "The organisation's password rules",
+        description = "Anonymous, the organisation by host, rate-limited per address: what every password form's hint says.",
+    )
+    fun passwordRules(request: HttpServletRequest): ResponseEntity<PasswordRulesResponse> {
+        limiter.consume(RateLimit.PASSWORD_RULES_PER_IP, request.remoteAddr)
+        val min = transactions.readInTenant(TenantContext.current()) { accounts.minPasswordLength() }
+        val rules = PasswordRulesResponse(maxOf(PasswordPolicy.ABSOLUTE_MIN, min), PasswordPolicy.MAX)
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(rules)
+    }
+
     @PostMapping("/password-reset")
     @Operation(
         operationId = "requestPasswordReset",
@@ -136,7 +160,9 @@ class RecoveryController(
         val account = outcome.getOrNull()
         return when {
             rejected != null -> {
-                ResponseEntity.badRequest().body(ProblemTypes.validation(PasswordProblems.of("newPassword", rejected.violations)))
+                ResponseEntity.badRequest().body(
+                    ProblemTypes.validation(PasswordProblems.of("newPassword", rejected.violations, rejected.minLength)),
+                )
             }
 
             account == null -> {
@@ -215,7 +241,9 @@ class RecoveryController(
         val signedIn = outcome.getOrNull()
         return when {
             rejected != null -> {
-                ResponseEntity.badRequest().body(ProblemTypes.validation(PasswordProblems.of("password", rejected.violations)))
+                ResponseEntity.badRequest().body(
+                    ProblemTypes.validation(PasswordProblems.of("password", rejected.violations, rejected.minLength)),
+                )
             }
 
             signedIn == null -> {

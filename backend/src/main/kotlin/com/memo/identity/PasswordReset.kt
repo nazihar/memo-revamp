@@ -64,7 +64,9 @@ class PasswordReset(
         password: String,
     ): UserAccount? {
         val pending = tokens.peek(token, TokenPurpose.PASSWORD_RESET)?.let { accounts.find(it) }
-        pending?.let { accounts.passwordViolations(it, password) }?.takeIf { it.isNotEmpty() }?.let { throw PasswordRejectedException(it) }
+        pending?.let { accounts.passwordViolations(it, password) }?.takeIf { it.isNotEmpty() }?.let {
+            throw PasswordRejectedException(it, accounts.minPasswordLength())
+        }
         val account = pending?.takeIf { tokens.consume(token, TokenPurpose.PASSWORD_RESET) != null }
         account?.let { reset ->
             ActorContext.call(ActorScope(Actor.User(reset.id.value), ActorContext.currentOrNull()?.client)) {

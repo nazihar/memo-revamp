@@ -118,6 +118,26 @@ class SearchPerformanceIT : IntegrationTest() {
         }
     }
 
+    /**
+     * E06-c: with a status, type or unit chosen, the search runs once more without those three so each facet keeps its
+     * other values (design E06 §11). Both calls together stay within twice the one-search budget.
+     */
+    @Test
+    fun `a chosen facet costs one more search, within budget for every reader profile`() {
+        val chosen = SearchCriteria(text = "loan", statuses = setOf("APPROVED"))
+        profiles.forEach { (profile, scope) ->
+            val p95 =
+                p95 {
+                    transactions.readInTenant(tenant.id) {
+                        finder.find(chosen, scope)
+                        finder.find(chosen.copy(statuses = null, types = null, units = null), scope)
+                    }
+                }
+            println("SearchPerformanceIT $memos memos, $profile, \"loan\" with a status chosen (two searches): p95 $p95 ms")
+            assertThat(p95).describedAs("$profile: facet chosen").isLessThan(BUDGET_MS * 2 * 2)
+        }
+    }
+
     @Test
     fun `the candidate cap bounds the cost of a common word`() {
         val auditor = profiles.getValue("auditor")

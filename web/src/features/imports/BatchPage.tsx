@@ -11,6 +11,7 @@ import {
 import { abandonImport } from '@/api/generated/sdk.gen'
 import type { ImportBatchView } from '@/api/generated/types.gen'
 import { isProblem, type Problem } from '@/api/http'
+import { ReadOnlyNote, ReadOnlyProvider } from '@/components/admin/read-only'
 import { PageHeader } from '@/components/page/PageHeader'
 import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
@@ -32,8 +33,9 @@ import { STEPS, type StepId } from './batch-params'
 import { defaultStep, stepDone, stepLabels } from './steps'
 
 /**
- * `/admin/imports/$batchId` (ux-review L3 to N3): the batch's settings and state, and a stepper from the metadata to
- * the report. The step is in the address (`?step=`), so a link or reload opens it. The page polls while a job works.
+ * `/admin/imports/$batchId` (ux-review L3 to N3, redesign E07 T11): the batch's name, source code and state, its
+ * settings and Abandon, and the step pills from the metadata to the report. The step is in the address (`?step=`), so
+ * a link or reload opens it. The page polls while a job works. A closed or abandoned batch is read-only, with its note.
  */
 export function BatchPage({ batchId, step }: { batchId: string; step?: StepId }) {
   const intl = useIntl()
@@ -64,29 +66,48 @@ export function BatchPage({ batchId, step }: { batchId: string; step?: StepId })
     queryClient.setQueryData(key, next)
     void queryClient.invalidateQueries({ queryKey: listImportBatchesInfiniteQueryKey({ query: { limit: 50 } }) })
   }
-  /** Shows a refusal in words; a stale or moved batch is reloaded. */
-  const refused = (error: unknown) => {
+  /** A refusal in words, for a dialog's "Not done". */
+  const refusal = (error: unknown): string => {
     const problem: Problem | undefined = isProblem(error) ? error : undefined
     const code = problem?.errors?.[0]?.code ?? problem?.reason
-    if (problem?.status === 412) toast.show(intl.formatMessage(im.conflict), 'error')
-    else toast.show(code ? answerText(intl, code) : intl.formatMessage(im.failed), 'error')
+    if (problem?.status === 412) return intl.formatMessage(im.conflict)
+    return code ? answerText(intl, code) : intl.formatMessage(im.failed)
+  }
+  /** Shows a refusal in words; a stale or moved batch is reloaded. */
+  const refused = (error: unknown) => {
+    toast.show(refusal(error), 'error')
     void batch.refetch()
   }
+
+  const ended = view.state === 'ABANDONED' || view.state === 'CLOSED'
+  const endedNote =
+    view.closeReason && view.closedAt
+      ? intl.formatMessage(view.state === 'ABANDONED' ? imv.abandonedReason : imv.closedReason, {
+          date: intl.formatDate(view.closedAt, { dateStyle: 'medium' }),
+          reason: view.closeReason,
+        })
+      : null
+  const state = intl.formatMessage(stateLabels[view.state])
 
   return (
     <section aria-labelledby="batch-title">
       <PageHeader
-        title={
-          <span id="batch-title">{intl.formatMessage(imv.header, { name: view.name, source: view.sourceCode })}</span>
+        title={<span id="batch-title">{view.name}</span>}
+        status={
+          <>
+            <code dir="ltr" className="font-mono text-xs text-foreground/80">
+              {view.sourceCode}
+            </code>
+            <Badge tone={stateTone[view.state]}>
+              {/* "State: Open" for screen readers (and the journeys); the badge shows the state alone. */}
+              <span data-testid="batch-state" className="sr-only">
+                {intl.formatMessage(imv.stateLabel, { state })}
+              </span>
+              <span aria-hidden="true">{state}</span>
+            </Badge>
+          </>
         }
         description={view.timeZone}
-        status={
-          <Badge tone={stateTone[view.state]}>
-            <span data-testid="batch-state">
-              {intl.formatMessage(imv.stateLabel, { state: intl.formatMessage(stateLabels[view.state]) })}
-            </span>
-          </Badge>
-        }
         actions={
           <>
             {allowed.has('EDIT') ? (
@@ -102,6 +123,7 @@ export function BatchPage({ batchId, step }: { batchId: string; step?: StepId })
             {allowed.has('ABANDON') ? (
               <Button
                 variant="outline"
+                className="text-status-danger-fg hover:text-status-danger-fg"
                 onClick={() => {
                   setAbandoning(true)
                 }}
@@ -113,28 +135,47 @@ export function BatchPage({ batchId, step }: { batchId: string; step?: StepId })
         }
       />
       <nav aria-label={intl.formatMessage(im.steps)} className="mb-5">
-        <ol className="flex flex-wrap gap-2">
+        {/* Step pills (the boards): one line that scrolls sideways on phones rather than wrapping. */}
+        <ol className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
           {STEPS.map((id, i) => {
             const done = stepDone(view, id)
+            const on = id === current
             const label = intl.formatMessage(stepLabels[id])
             const content = (
               <>
-                <span aria-hidden="true" className="tabular-nums">
-                  {intl.formatNumber(i + 1)}
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[0.6875rem] font-semibold tabular-nums',
+                    on
+                      ? 'bg-primary-foreground/20 text-primary-foreground'
+                      : done
+                        ? 'border border-status-ok-border bg-status-ok-bg text-status-ok-fg'
+                        : 'bg-muted text-muted-foreground',
+                  )}
+                >
+                  {done && !on ? <Check className="size-3.5" /> : intl.formatNumber(i + 1)}
                 </span>
-                <span>{done ? intl.formatMessage(imv.stepDone, { step: label }) : label}</span>
-                {done ? <Check aria-hidden="true" className="size-4" /> : null}
+                {done ? (
+                  <>
+                    <span aria-hidden="true">{label}</span>
+                    <span className="sr-only">{intl.formatMessage(imv.stepDone, { step: label })}</span>
+                  </>
+                ) : (
+                  <span>{label}</span>
+                )}
               </>
             )
-            const box = 'inline-flex min-h-8 items-center gap-2 rounded-md border px-3 text-sm touch:min-h-11'
+            const pill =
+              'inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border ps-1.5 pe-3 text-[0.8125rem] font-medium touch:h-11'
             return (
-              <li key={id}>
-                {id === current ? (
+              <li key={id} className="shrink-0">
+                {on ? (
                   // The step shown is not a link to itself; aria-current says where the reader is (design E06 §16).
                   <span
                     aria-current="step"
                     data-testid={`step-${id}`}
-                    className={cn(box, 'border-primary bg-accent font-semibold text-accent-foreground')}
+                    className={cn(pill, 'border-primary bg-primary text-primary-foreground')}
                   >
                     {content}
                   </span>
@@ -144,7 +185,11 @@ export function BatchPage({ batchId, step }: { batchId: string; step?: StepId })
                     params={{ batchId }}
                     search={{ step: id }}
                     data-testid={`step-${id}`}
-                    className={cn(box, 'hover:bg-accent')}
+                    className={cn(
+                      pill,
+                      'bg-background hover:bg-hover',
+                      done ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
+                    )}
                   >
                     {content}
                   </Link>
@@ -159,24 +204,21 @@ export function BatchPage({ batchId, step }: { batchId: string; step?: StepId })
           {intl.formatMessage(im.stale)}
         </p>
       ) : null}
-      {view.state === 'ABANDONED' || view.state === 'CLOSED' ? (
-        <p role="note" className="mb-4 rounded-md bg-muted p-3 text-sm">
-          {view.closeReason && view.closedAt
-            ? intl.formatMessage(imv.closedReason, {
-                date: intl.formatDate(view.closedAt, { dateStyle: 'medium' }),
-                reason: view.closeReason,
-              })
-            : intl.formatMessage(im.readOnly)}
-        </p>
+      {ended ? (
+        <ReadOnlyNote className="mb-4 rounded-md bg-muted p-3 text-foreground">
+          {[endedNote, intl.formatMessage(im.readOnly)].filter(Boolean).join(' ')}
+        </ReadOnlyNote>
       ) : null}
-      <div>
-        {current === 'metadata' ? <MetadataStep batch={view} onChanged={() => void batch.refetch()} /> : null}
-        {current === 'originals' ? <OriginalsStep batch={view} onChanged={() => void batch.refetch()} /> : null}
-        {current === 'mappings' ? <MappingsStep batch={view} onChanged={() => void batch.refetch()} /> : null}
-        {current === 'dryRun' ? <DryRunStep batch={view} onChanged={changed} onRefused={refused} /> : null}
-        {current === 'import' ? <ImportStep batch={view} onChanged={changed} onRefused={refused} /> : null}
-        {current === 'report' ? <ReportStep batch={view} onChanged={changed} onRefused={refused} /> : null}
-      </div>
+      <ReadOnlyProvider editable={!ended}>
+        <div>
+          {current === 'metadata' ? <MetadataStep batch={view} onChanged={() => void batch.refetch()} /> : null}
+          {current === 'originals' ? <OriginalsStep batch={view} onChanged={() => void batch.refetch()} /> : null}
+          {current === 'mappings' ? <MappingsStep batch={view} onChanged={() => void batch.refetch()} /> : null}
+          {current === 'dryRun' ? <DryRunStep batch={view} onChanged={changed} onRefused={refused} /> : null}
+          {current === 'import' ? <ImportStep batch={view} onChanged={changed} onRefused={refused} /> : null}
+          {current === 'report' ? <ReportStep batch={view} onChanged={changed} onRefused={refused} /> : null}
+        </div>
+      </ReadOnlyProvider>
       {editing ? (
         <BatchSettingsDialog
           batch={view}
@@ -210,9 +252,11 @@ export function BatchPage({ batchId, step }: { batchId: string; step?: StepId })
               changed(next.data)
               toast.show(intl.formatMessage(im.abandoned), 'success')
             } catch (error) {
-              setAbandoning(false)
-              refused(error)
+              // The refusal stays in the dialog (Rules §6), with the reason kept; a stale batch is reloaded.
+              void batch.refetch()
+              return refusal(error)
             }
+            return undefined
           }}
         />
       ) : null}

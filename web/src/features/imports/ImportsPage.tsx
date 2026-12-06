@@ -12,6 +12,7 @@ import {
 import { createImportBatch, updateImportBatch } from '@/api/generated/sdk.gen'
 import type { ImportBatchSummary, ImportBatchView } from '@/api/generated/types.gen'
 import { isProblem, type Problem } from '@/api/http'
+import { AdminEmpty } from '@/components/admin/AdminList'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { useShowMore } from '@/components/page/use-show-more'
 import { PageHeader } from '@/components/page/PageHeader'
@@ -22,13 +23,15 @@ import { required, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { Input } from '@/components/ui/input'
 import { newIdempotencyKey } from '@/lib/idempotency'
+import { browserTimeZone, timeZoneOptions } from '@/lib/time-zones'
 import { answerText } from './codes'
 import { stateLabels, stateTone } from './format'
 import { im } from './messages'
 
 /**
- * `/admin/imports` (ux-review L1): the batches, newest first, each opening its page; New batch and the template. The
- * menu shows it to holders of `memo.import`; the API answers 403 to anyone else.
+ * `/admin/imports` (ux-review L1, redesign E07 T11): the batches, newest first, each opening its page; New batch and
+ * the template, which the empty box offers too. The menu shows it to holders of `memo.import`; the API answers 403 to
+ * anyone else.
  */
 export function ImportsPage() {
   const intl = useIntl()
@@ -56,7 +59,11 @@ export function ImportsPage() {
     {
       id: 'source',
       header: intl.formatMessage(im.colSource),
-      cell: ({ row }) => <code dir="ltr">{row.original.sourceCode}</code>,
+      cell: ({ row }) => (
+        <code dir="ltr" className="font-mono text-xs">
+          {row.original.sourceCode}
+        </code>
+      ),
     },
     {
       id: 'state',
@@ -69,9 +76,31 @@ export function ImportsPage() {
     {
       id: 'updated',
       header: intl.formatMessage(im.colUpdated),
-      cell: ({ row }) => intl.formatDate(row.original.updatedAt, { dateStyle: 'medium' }),
+      cell: ({ row }) => (
+        <span className="whitespace-nowrap text-muted-foreground tabular-nums">
+          {intl.formatDate(row.original.updatedAt, { dateStyle: 'medium', timeStyle: 'short' })}
+        </span>
+      ),
     },
   ]
+
+  const template = (
+    <Button variant="outline" render={<a href="/api/v1/admin/imports/template" download />}>
+      <Download aria-hidden="true" />
+      {intl.formatMessage(im.template)}
+    </Button>
+  )
+  const newBatch = (testId?: string) => (
+    <Button
+      data-testid={testId}
+      onClick={() => {
+        setAdding(true)
+      }}
+    >
+      <Plus aria-hidden="true" />
+      {intl.formatMessage(im.newBatch)}
+    </Button>
+  )
 
   return (
     <section aria-labelledby="imports-title">
@@ -80,29 +109,31 @@ export function ImportsPage() {
         description={intl.formatMessage(im.lead)}
         actions={
           <>
-            <Button variant="outline" render={<a href="/api/v1/admin/imports/template" download />}>
-              <Download aria-hidden="true" />
-              {intl.formatMessage(im.template)}
-            </Button>
-            <Button
-              data-testid="imports-new"
-              onClick={() => {
-                setAdding(true)
-              }}
-            >
-              <Plus aria-hidden="true" />
-              {intl.formatMessage(im.newBatch)}
-            </Button>
+            {template}
+            {newBatch('imports-new')}
           </>
         }
       />
-      <DataTable
-        caption={intl.formatMessage(im.caption)}
-        columns={columns}
-        getRowId={(row) => row.id}
-        {...batches.table}
-        empty={intl.formatMessage(im.empty)}
-      />
+      {batches.table.state === 'ready' && batches.rows.length === 0 ? (
+        <AdminEmpty
+          title={intl.formatMessage(im.empty)}
+          description={intl.formatMessage(im.emptyText)}
+          action={
+            <>
+              {template}
+              {newBatch()}
+            </>
+          }
+        />
+      ) : (
+        <DataTable
+          caption={intl.formatMessage(im.caption)}
+          columns={columns}
+          getRowId={(row) => row.id}
+          {...batches.table}
+          note={intl.formatMessage(im.listNote)}
+        />
+      )}
       {adding ? (
         <BatchSettingsDialog
           onClose={() => {
@@ -112,16 +143,6 @@ export function ImportsPage() {
       ) : null}
     </section>
   )
-}
-
-/** Time zones the browser knows (IANA ids), with [current] first. */
-function timeZones(current: string): string[] {
-  const all = typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : ['UTC', 'Asia/Dhaka']
-  return [current, ...all.filter((z) => z !== current)]
-}
-
-function browserZone(): string {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
 }
 
 /**
@@ -146,7 +167,7 @@ export function BatchSettingsDialog({
     defaultValues: {
       name: batch?.name ?? '',
       sourceCode: batch?.sourceCode ?? '',
-      timeZone: batch?.timeZone ?? browserZone(),
+      timeZone: batch?.timeZone ?? browserTimeZone(),
       defaultClassificationId: batch?.defaultClassificationId ?? '',
       numberPrefix: batch?.numberPrefix ?? '',
     },
@@ -195,6 +216,7 @@ export function BatchSettingsDialog({
     <FormDialog
       form={form}
       title={intl.formatMessage(batch ? im.settingsTitle : im.newTitle)}
+      description={intl.formatMessage(batch ? im.settingsLead : im.newLead)}
       submitLabel={intl.formatMessage(batch ? im.save : im.create)}
       cancelLabel={intl.formatMessage(im.cancel)}
       onSubmit={save}
@@ -229,11 +251,12 @@ export function BatchSettingsDialog({
       </form.AppField>
       <form.AppField name="timeZone" validators={{ onDynamic: required }}>
         {(field) => (
-          // Hundreds of time zones: a Combobox to type into (redesign E02 T6b, design §5).
+          // Hundreds of time zones, each with its offset: a Combobox to type into (lib/time-zones, shared with
+          // Language and terms; redesign E07 T10 and T11).
           <field.ComboboxField
             label={intl.formatMessage(im.timeZone)}
             required
-            options={timeZones(field.state.value).map((zone) => ({ value: zone, label: zone }))}
+            options={timeZoneOptions(field.state.value)}
             searchLabel={intl.formatMessage(im.searchTimeZones)}
             emptyText={intl.formatMessage(im.noTimeZones)}
           />

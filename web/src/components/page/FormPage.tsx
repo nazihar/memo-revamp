@@ -30,7 +30,13 @@ const messages = defineMessages({
 /** Asks before leaving a page with unsaved changes (router navigation and browser unload). */
 export function UnsavedChangesGuard({ when }: { when: boolean }) {
   const intl = useIntl()
-  const blocker = useBlocker({ shouldBlockFn: () => when, enableBeforeUnload: () => when, withResolver: true })
+  const blocker = useBlocker({
+    // A change of the hash alone stays on the page (the skip link's #main, redesign E07 T12): nothing is lost.
+    shouldBlockFn: ({ current, next }) =>
+      when && (current.pathname !== next.pathname || JSON.stringify(current.search) !== JSON.stringify(next.search)),
+    enableBeforeUnload: () => when,
+    withResolver: true,
+  })
   return (
     <AlertDialog
       open={blocker.status === 'blocked'}

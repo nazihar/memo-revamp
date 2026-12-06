@@ -64,7 +64,7 @@ LIST_PROW = ('<a href="WorkflowBuilderPhone.dc.html" style="flex: 1; min-width: 
 WF_LEAD = 'How memos move from step to step. A version is written, reviewed by someone else, then published; memos keep the version they started on.'
 LIST_DESK = page(nav('Workflows', False), page_head('Workflows', WF_LEAD, 'New workflow', 'openNew', False),
                  '      <div style="display: flex; flex-direction: column; gap: 8px">' + list_body(False, 'defs', [('Name', ''), ('Key', '170px'), ('Published', '120px'), ('In progress', '200px'), ('', '44px')], LIST_CELLS, '', 'Workflow definitions of the organisation')
-                 + foot(False, f'<button type="button" class="ghost" style="{OUTLINE}">Import a file</button>') + '</div>', False,
+                 + foot(False, '') + '</div>', False,
                  f'      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">{tabs_markup(False)}{SEARCH("Filter by name or key…")}</div>\n')
 PHONE_SEARCH = (f'    <div style="padding: 0 16px 8px"><label style="position: relative; display: flex; align-items: center"><span style="{SR}">Filter by name or key</span>' + svg(I["search"], 16, ' style="position: absolute; left: 12px; color: var(--muted-fg); pointer-events: none"')
                 + '<input type="search" placeholder="Filter by name or key…" value="{{q}}" onChange="{{onQ}}" style="width: 100%; height: 44px; padding: 0 12px 0 36px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-family: inherit; font-size: 16px; outline: none; box-shadow: 0 1px 2px rgba(0,0,0,0.05)"></label></div>\n')

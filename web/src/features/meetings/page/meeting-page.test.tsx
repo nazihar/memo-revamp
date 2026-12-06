@@ -33,7 +33,8 @@ vi.mock('@/features/meetings/time', async (original) => ({
   viewerZone: () => 'Europe/London',
 }))
 
-// PDF.js does not run in jsdom: the viewer's document loads, or fails with the HTTP status the test says.
+// PDF.js does not run in jsdom: the viewer's document loads (its pages are never drawn), or fails with the HTTP status
+// the test says.
 const pdf = vi.hoisted(() => ({ urls: [] as string[], status: undefined as number | undefined }))
 vi.mock('pdfjs-dist', () => ({
   GlobalWorkerOptions: { workerPort: {} },
@@ -45,6 +46,14 @@ vi.mock('pdfjs-dist', () => ({
         ? Promise.reject(Object.assign(new Error('Unexpected server response'), { status }))
         : Promise.resolve({ numPages: 9, getPage: () => new Promise(() => undefined) }),
       destroy: () => Promise.resolve(),
+    }
+  },
+  TextLayer: class {
+    render() {
+      return Promise.resolve()
+    }
+    cancel() {
+      return undefined
     }
   },
 }))
@@ -321,6 +330,7 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
       'meetingAttendance',
       'declarations',
       'minutes',
+      'docViewer',
       'actions',
       'actionLinks',
       'decisions',
@@ -425,7 +435,7 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
     expect(router.state.location.search).toEqual({ paper: 'p1', revision: 2 })
     expect(router.history.length).toBe(2)
     expect(within(viewer).getByRole('button', { name: 'Back to the agenda' })).toBeInTheDocument()
-    expect(await within(viewer).findByRole('img', { name: 'Paper: CR/HO-CR/2026-27/0042' })).toBeInTheDocument()
+    expect(await within(viewer).findByRole('group', { name: 'Page 1 of 9' })).toBeInTheDocument()
     expect(within(viewer).queryByRole('link', { name: /download/i })).toBeNull()
     expect(pdf.urls).toEqual(['/api/v1/meetings/m1/papers/p1/content?revision=2&kind=PDF'])
 
@@ -479,7 +489,7 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
     const { router } = renderRoute('/meetings/m1?paper=p1&revision=2')
 
     const viewer = await screen.findByRole('dialog', { name: 'Paper: CR/HO-CR/2026-27/0042' })
-    await within(viewer).findByRole('img', { name: 'Paper: CR/HO-CR/2026-27/0042' })
+    await within(viewer).findByRole('group', { name: 'Page 1 of 9' })
     expect(pdf.urls).toEqual(['/api/v1/meetings/m1/papers/p1/content?revision=2&kind=PDF'])
 
     await user.click(within(viewer).getByRole('button', { name: 'Back to the agenda' }))

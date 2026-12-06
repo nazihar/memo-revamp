@@ -12,6 +12,16 @@
       "path": "/meetings/01a22831-50a9-7353-b486-0bdbed836b0e"
     },
     {
+      "name": "meeting-attendance",
+      "role": "secretary",
+      "path": "/meetings/01a22831-50a9-7353-b486-0bdbed836b0e?tab=attendance"
+    },
+    {
+      "name": "meeting-replies",
+      "role": "secretary",
+      "path": "/meetings/01a22831-50a9-7353-b486-0bdbed836b0e?tab=replies"
+    },
+    {
       "name": "meeting-member",
       "role": "headFinance",
       "path": "/meetings/01a22831-50a9-7353-b486-0bdbed836b0e"
@@ -1538,6 +1548,618 @@
         "locale": "ar",
         "terms": [],
         "version": 0
+      },
+      "/meetings/01a22831-50a9-7353-b486-0bdbed836b0e/attendance": {
+        "meetingId": "01a22831-50a9-7353-b486-0bdbed836b0e",
+        "status": "MINUTES_APPROVED",
+        "canRecord": false,
+        "correcting": false,
+        "itemInProgress": {
+          "itemId": "01a22831-50d2-71be-94fb-785a4db552c2",
+          "startedAt": "2026-11-19T09:45:00Z"
+        },
+        "counts": {
+          "inPerson": 3,
+          "remote": 1,
+          "left": 1,
+          "apologies": 0,
+          "absent": 0,
+          "expected": 1,
+          "total": 6
+        },
+        "mine": {
+          "userId": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+          "name": "Demo Company Secretary",
+          "capacity": "MEMBER",
+          "role": "SECRETARY",
+          "state": "PRESENT",
+          "mode": "IN_PERSON",
+          "firstArrivedAt": "2026-11-19T07:50:00Z",
+          "joinedLate": false,
+          "leftEarly": false,
+          "counted": true,
+          "version": 1
+        },
+        "people": [
+          {
+            "userId": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+            "name": "Demo Company Secretary",
+            "capacity": "MEMBER",
+            "role": "SECRETARY",
+            "state": "PRESENT",
+            "mode": "IN_PERSON",
+            "firstArrivedAt": "2026-11-19T07:50:00Z",
+            "joinedLate": false,
+            "leftEarly": false,
+            "counted": true,
+            "version": 1
+          },
+          {
+            "userId": "01a1c9b4-9f4a-7381-99cc-5448f01e7c14",
+            "name": "Demo Director",
+            "capacity": "MEMBER",
+            "role": "CHAIR",
+            "state": "PRESENT",
+            "mode": "IN_PERSON",
+            "firstArrivedAt": "2026-11-19T07:55:00Z",
+            "joinedLate": false,
+            "leftEarly": false,
+            "counted": true,
+            "version": 1
+          },
+          {
+            "userId": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+            "name": "Demo Head of Credit",
+            "capacity": "MEMBER",
+            "role": "VICE_CHAIR",
+            "state": "PRESENT",
+            "mode": "REMOTE",
+            "firstArrivedAt": "2026-11-19T08:00:00Z",
+            "lastLeftAt": "2026-11-19T09:30:00Z",
+            "leftDuringItem": "01a22831-5222-77fe-a300-f07ba27f8a68",
+            "joinedLate": false,
+            "leftEarly": false,
+            "counted": true,
+            "version": 5
+          },
+          {
+            "userId": "01a1c9b4-9ebc-7322-882a-06cefaa5c17a",
+            "name": "Demo Head of Finance",
+            "capacity": "MEMBER",
+            "role": "MEMBER",
+            "state": "LEFT",
+            "firstArrivedAt": "2026-11-19T07:57:00Z",
+            "lastLeftAt": "2026-11-19T09:15:00Z",
+            "leftDuringItem": "01a22831-51cf-7159-85a4-fb88b9c1b3dc",
+            "joinedLate": false,
+            "leftEarly": true,
+            "counted": false,
+            "version": 2
+          },
+          {
+            "userId": "01a19aa0-7cde-7737-8f90-561aa2ce01cf",
+            "name": "Moushumi Das",
+            "capacity": "MEMBER",
+            "role": "MEMBER",
+            "state": "PRESENT",
+            "mode": "IN_PERSON",
+            "firstArrivedAt": "2026-11-19T08:20:00Z",
+            "arrivedDuringItem": "01a22831-50cd-7485-9ef9-4deaa9b5e6af",
+            "joinedLate": true,
+            "leftEarly": false,
+            "counted": true,
+            "version": 1
+          },
+          {
+            "userId": "01a19aa0-79af-7509-9163-ff40ddd57af1",
+            "name": "Demo User",
+            "capacity": "ATTENDEE",
+            "state": "EXPECTED",
+            "joinedLate": false,
+            "leftEarly": false,
+            "counted": false,
+            "version": 0
+          }
+        ],
+        "events": [
+          {
+            "id": "01a22831-5498-76c7-931c-a11953c4101d",
+            "userId": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+            "kind": "ARRIVED",
+            "mode": "IN_PERSON",
+            "at": "2026-11-19T07:50:00Z",
+            "source": "RECORDED",
+            "correction": false,
+            "voided": false,
+            "recordedBy": {
+              "userId": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+              "name": "Demo Company Secretary"
+            },
+            "recordedAt": "2026-11-29T16:44:11.288872Z"
+          },
+          {
+            "id": "01a22831-54bf-74ad-8845-c0debe8baabe",
+            "userId": "01a1c9b4-9f4a-7381-99cc-5448f01e7c14",
+            "kind": "ARRIVED",
+            "mode": "IN_PERSON",
+            "at": "2026-11-19T07:55:00Z",
+            "source": "RECORDED",
+            "correction": false,
+            "voided": false,
+            "recordedBy": {
+              "userId": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+              "name": "Demo Company Secretary"
+            },
+            "recordedAt": "2026-11-29T16:44:11.327464Z"
+          },
+          {
+            "id": "01a22831-54e3-7122-84ea-a90f638f3704",
+            "userId": "01a1c9b4-9ebc-7322-882a-06cefaa5c17a",
+            "kind": "ARRIVED",
+            "mode": "IN_PERSON",
+            "at": "2026-11-19T07:57:00Z",
+            "source": "RECORDED",
+            "correction": false,
+            "voided": false,
+            "recordedBy": {
+              "userId": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+              "name": "Demo Company Secretary"
+            },
+            "recordedAt": "2026-11-29T16:44:11.363492Z"
+          },
+          {
+            "id": "01a22831-550b-775d-8ecc-82fb869a6dad",
+            "userId": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+            "kind": "ARRIVED",
+            "mode": "REMOTE",
+            "at": "2026-11-19T08:00:00Z",
+            "source": "RECORDED",
+            "correction": false,
+            "voided": false,
+            "recordedBy": {
+              "userId": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+              "name": "Demo Company Secretary"
+            },
+            "recordedAt": "2026-11-29T16:44:11.403166Z"
+          },
+          {
+            "id": "01a22831-5662-75d7-9476-91d8e4e38106",
+            "userId": "01a19aa0-7cde-7737-8f90-561aa2ce01cf",
+            "kind": "ARRIVED",
+            "mode": "IN_PERSON",
+            "at": "2026-11-19T08:20:00Z",
+            "itemId": "01a22831-50cd-7485-9ef9-4deaa9b5e6af",
+            "source": "RECORDED",
+            "correction": false,
+            "voided": false,
+            "recordedBy": {
+              "userId": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+              "name": "Demo Company Secretary"
+            },
+            "recordedAt": "2026-11-29T16:44:11.746747Z"
+          },
+          {
+            "id": "01a22831-5701-76a8-8330-870fc9ecd3ef",
+            "userId": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+            "kind": "STEPPED_OUT",
+            "at": "2026-11-19T08:25:00Z",
+            "itemId": "01a22831-512d-774f-b7c5-cb3655eeda0e",
+            "source": "RECORDED",
+            "correction": false,
+            "voided": false,
+            "recordedBy": {
+              "userId": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+              "name": "Demo Company Secretary"
+            },
+            "recordedAt": "2026-11-29T16:44:11.905335Z"
+          },
+          {
+            "id": "01a22831-574e-776f-b24f-89cdde764b4e",
+            "userId": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+            "kind": "STEPPED_BACK",
+            "at": "2026-11-19T08:49:00Z",
+            "itemId": "01a22831-512d-774f-b7c5-cb3655eeda0e",
+            "source": "RECORDED",
+            "correction": false,
+            "voided": false,
+            "recordedBy": {
+              "userId": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+              "name": "Demo Company Secretary"
+            },
+            "recordedAt": "2026-11-29T16:44:11.982506Z"
+          },
+          {
+            "id": "01a22831-57da-70ce-9099-f8734c15d8b0",
+            "userId": "01a1c9b4-9ebc-7322-882a-06cefaa5c17a",
+            "kind": "LEFT",
+            "at": "2026-11-19T09:15:00Z",
+            "itemId": "01a22831-51cf-7159-85a4-fb88b9c1b3dc",
+            "source": "RECORDED",
+            "correction": false,
+            "voided": false,
+            "recordedBy": {
+              "userId": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+              "name": "Demo Company Secretary"
+            },
+            "recordedAt": "2026-11-29T16:44:12.122702Z"
+          },
+          {
+            "id": "01a22831-5878-7625-a038-7ee7aea760e9",
+            "userId": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+            "kind": "LEFT",
+            "at": "2026-11-19T09:30:00Z",
+            "itemId": "01a22831-5222-77fe-a300-f07ba27f8a68",
+            "source": "RECORDED",
+            "correction": false,
+            "voided": false,
+            "recordedBy": {
+              "userId": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+              "name": "Demo Company Secretary"
+            },
+            "recordedAt": "2026-11-29T16:44:12.280706Z"
+          },
+          {
+            "id": "01a22831-58df-7260-85fd-530072e29620",
+            "userId": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+            "kind": "ARRIVED",
+            "mode": "REMOTE",
+            "at": "2026-11-19T09:38:00Z",
+            "itemId": "01a22831-5222-77fe-a300-f07ba27f8a68",
+            "source": "RECORDED",
+            "correction": false,
+            "voided": false,
+            "recordedBy": {
+              "userId": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+              "name": "Demo Company Secretary"
+            },
+            "recordedAt": "2026-11-29T16:44:12.383033Z"
+          }
+        ],
+        "quorum": {
+          "quorate": true,
+          "basis": 4,
+          "needed": 3,
+          "present": 3,
+          "unmet": [],
+          "seats": [
+            {
+              "memberId": "01a22829-c597-7133-a5c7-196a35224dd0",
+              "holder": {
+                "userId": "01a1c9b4-9f4a-7381-99cc-5448f01e7c14",
+                "name": "Demo Director"
+              },
+              "role": "CHAIR",
+              "voting": true,
+              "filledBy": {
+                "userId": "01a1c9b4-9f4a-7381-99cc-5448f01e7c14",
+                "name": "Demo Director"
+              },
+              "byAlternate": false,
+              "remote": false,
+              "recused": false,
+              "steppedOut": false
+            },
+            {
+              "memberId": "01a22829-c5b3-7028-b63c-8752f7eef1e6",
+              "holder": {
+                "userId": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+                "name": "Demo Head of Credit"
+              },
+              "role": "VICE_CHAIR",
+              "voting": true,
+              "filledBy": {
+                "userId": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+                "name": "Demo Head of Credit"
+              },
+              "byAlternate": false,
+              "remote": true,
+              "recused": false,
+              "steppedOut": false
+            },
+            {
+              "memberId": "01a22829-c5d7-7691-bbf3-6342e6f90c62",
+              "holder": {
+                "userId": "01a1c9b4-9ebc-7322-882a-06cefaa5c17a",
+                "name": "Demo Head of Finance"
+              },
+              "role": "MEMBER",
+              "voting": true,
+              "byAlternate": false,
+              "remote": false,
+              "recused": false,
+              "steppedOut": false
+            },
+            {
+              "memberId": "01a22829-c5fa-70ae-bc84-e760ae461ac7",
+              "holder": {
+                "userId": "01a19aa0-7cde-7737-8f90-561aa2ce01cf",
+                "name": "Moushumi Das"
+              },
+              "role": "MEMBER",
+              "voting": true,
+              "filledBy": {
+                "userId": "01a19aa0-7cde-7737-8f90-561aa2ce01cf",
+                "name": "Moushumi Das"
+              },
+              "byAlternate": false,
+              "remote": false,
+              "recused": false,
+              "steppedOut": false
+            },
+            {
+              "memberId": "01a22829-c61f-74c0-8e49-314f2354afd5",
+              "holder": {
+                "userId": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+                "name": "Demo Company Secretary"
+              },
+              "role": "SECRETARY",
+              "voting": false,
+              "filledBy": {
+                "userId": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+                "name": "Demo Company Secretary"
+              },
+              "byAlternate": false,
+              "remote": false,
+              "recused": false,
+              "steppedOut": false
+            }
+          ]
+        }
+      },
+      "/meetings/01a22831-50a9-7353-b486-0bdbed836b0e/declarations": {
+        "meetingId": "01a22831-50a9-7353-b486-0bdbed836b0e",
+        "latestRevision": 1,
+        "canRemind": false,
+        "items": [
+          {
+            "itemId": "01a22831-512d-774f-b7c5-cb3655eeda0e",
+            "number": "5",
+            "title": "Working capital limit, Meghna Foods",
+            "recused": false,
+            "declarations": [
+              {
+                "id": "01a22831-5439-77d4-a2ab-99434f28eace",
+                "meetingId": "01a22831-50a9-7353-b486-0bdbed836b0e",
+                "itemId": "01a22831-512d-774f-b7c5-cb3655eeda0e",
+                "itemNumber": "5",
+                "itemTitle": "Working capital limit, Meghna Foods",
+                "user": {
+                  "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+                  "name": "Demo Head of Credit"
+                },
+                "nature": "My wife's family holds shares in Meghna Foods.",
+                "intent": "LEAVE",
+                "source": "SELF",
+                "how": "IN_APP",
+                "recordedBy": {
+                  "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+                  "name": "Demo Head of Credit"
+                },
+                "declaredAt": "2026-11-29T16:44:11.193510Z",
+                "atMeeting": false,
+                "correction": false,
+                "revision": 1,
+                "state": "RECUSED",
+                "version": 0
+              }
+            ],
+            "alsoReadsMemo": [
+              {
+                "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+                "name": "Demo Head of Credit"
+              }
+            ]
+          }
+        ],
+        "reviews": [
+          {
+            "user": {
+              "id": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+              "name": "Demo Company Secretary"
+            },
+            "officer": true,
+            "toReview": 3
+          },
+          {
+            "user": {
+              "id": "01a1c9b4-9f4a-7381-99cc-5448f01e7c14",
+              "name": "Demo Director"
+            },
+            "officer": true,
+            "toReview": 3
+          },
+          {
+            "user": {
+              "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+              "name": "Demo Head of Credit"
+            },
+            "officer": true,
+            "toReview": 3
+          },
+          {
+            "user": {
+              "id": "01a1c9b4-9ebc-7322-882a-06cefaa5c17a",
+              "name": "Demo Head of Finance"
+            },
+            "officer": false,
+            "toReview": 3
+          },
+          {
+            "user": {
+              "id": "01a19aa0-7cde-7737-8f90-561aa2ce01cf",
+              "name": "Moushumi Das"
+            },
+            "officer": false,
+            "toReview": 3
+          }
+        ]
+      },
+      "/meetings/01a22831-50a9-7353-b486-0bdbed836b0e/rsvps": {
+        "meetingId": "01a22831-50a9-7353-b486-0bdbed836b0e",
+        "counts": {
+          "inPerson": 2,
+          "remote": 1,
+          "apologies": 0,
+          "stale": 0,
+          "noAnswer": 2,
+          "total": 5
+        },
+        "members": {
+          "inPerson": 2,
+          "remote": 1,
+          "apologies": 0,
+          "stale": 0,
+          "noAnswer": 2,
+          "total": 5
+        },
+        "canRecord": false,
+        "people": [
+          {
+            "userId": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+            "name": "Demo Company Secretary",
+            "capacity": "MEMBER",
+            "alternateAttends": false,
+            "stale": false
+          },
+          {
+            "userId": "01a1c9b4-9f4a-7381-99cc-5448f01e7c14",
+            "name": "Demo Director",
+            "capacity": "MEMBER",
+            "answer": "IN_PERSON",
+            "alternateAttends": false,
+            "how": "IN_APP",
+            "answeredAt": "2026-11-29T16:44:11.036365Z",
+            "stale": false,
+            "version": 0
+          },
+          {
+            "userId": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+            "name": "Demo Head of Credit",
+            "capacity": "MEMBER",
+            "answer": "REMOTE",
+            "alternateAttends": false,
+            "how": "IN_APP",
+            "answeredAt": "2026-11-29T16:44:11.128058Z",
+            "stale": false,
+            "version": 0
+          },
+          {
+            "userId": "01a1c9b4-9ebc-7322-882a-06cefaa5c17a",
+            "name": "Demo Head of Finance",
+            "capacity": "MEMBER",
+            "answer": "IN_PERSON",
+            "alternateAttends": false,
+            "how": "IN_APP",
+            "answeredAt": "2026-11-29T16:44:11.082146Z",
+            "stale": false,
+            "version": 0
+          },
+          {
+            "userId": "01a19aa0-7cde-7737-8f90-561aa2ce01cf",
+            "name": "Moushumi Das",
+            "capacity": "MEMBER",
+            "alternateAttends": false,
+            "stale": false
+          }
+        ]
+      },
+      "/meetings/01a22831-50a9-7353-b486-0bdbed836b0e/invitations": {
+        "meetingId": "01a22831-50a9-7353-b486-0bdbed836b0e",
+        "created": true,
+        "sequence": 0,
+        "pending": false,
+        "reconciledAt": "2026-11-29T16:46:19.696414Z",
+        "cancelled": false,
+        "canResend": false,
+        "people": [
+          {
+            "userId": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+            "name": "Demo Company Secretary",
+            "invitable": true,
+            "guest": false,
+            "state": "NOT_INVITED",
+            "emailOff": false,
+            "reply": {
+              "userId": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+              "name": "Demo Company Secretary",
+              "capacity": "MEMBER",
+              "alternateAttends": false,
+              "stale": false
+            }
+          },
+          {
+            "userId": "01a1c9b4-9f4a-7381-99cc-5448f01e7c14",
+            "name": "Demo Director",
+            "invitable": true,
+            "guest": false,
+            "state": "NOT_INVITED",
+            "emailOff": false,
+            "reply": {
+              "userId": "01a1c9b4-9f4a-7381-99cc-5448f01e7c14",
+              "name": "Demo Director",
+              "capacity": "MEMBER",
+              "answer": "IN_PERSON",
+              "alternateAttends": false,
+              "how": "IN_APP",
+              "answeredAt": "2026-11-29T16:44:11.036365Z",
+              "stale": false,
+              "version": 0
+            }
+          },
+          {
+            "userId": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+            "name": "Demo Head of Credit",
+            "invitable": true,
+            "guest": false,
+            "state": "NOT_INVITED",
+            "emailOff": false,
+            "reply": {
+              "userId": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+              "name": "Demo Head of Credit",
+              "capacity": "MEMBER",
+              "answer": "REMOTE",
+              "alternateAttends": false,
+              "how": "IN_APP",
+              "answeredAt": "2026-11-29T16:44:11.128058Z",
+              "stale": false,
+              "version": 0
+            }
+          },
+          {
+            "userId": "01a1c9b4-9ebc-7322-882a-06cefaa5c17a",
+            "name": "Demo Head of Finance",
+            "invitable": true,
+            "guest": false,
+            "state": "NOT_INVITED",
+            "emailOff": false,
+            "reply": {
+              "userId": "01a1c9b4-9ebc-7322-882a-06cefaa5c17a",
+              "name": "Demo Head of Finance",
+              "capacity": "MEMBER",
+              "answer": "IN_PERSON",
+              "alternateAttends": false,
+              "how": "IN_APP",
+              "answeredAt": "2026-11-29T16:44:11.082146Z",
+              "stale": false,
+              "version": 0
+            }
+          },
+          {
+            "userId": "01a19aa0-7cde-7737-8f90-561aa2ce01cf",
+            "name": "Moushumi Das",
+            "invitable": false,
+            "guest": false,
+            "state": "NOT_INVITED",
+            "emailOff": false,
+            "reply": {
+              "userId": "01a19aa0-7cde-7737-8f90-561aa2ce01cf",
+              "name": "Moushumi Das",
+              "capacity": "MEMBER",
+              "alternateAttends": false,
+              "stale": false
+            }
+          }
+        ]
       }
     },
     "headFinance": {

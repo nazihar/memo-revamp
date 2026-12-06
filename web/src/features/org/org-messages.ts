@@ -1,4 +1,4 @@
-import { defineMessages, type IntlShape } from 'react-intl'
+import { defineMessages, type IntlShape, type NoMessageValues } from 'react-intl'
 import type { TermValues } from '@/features/terms/terms'
 import { isProblem } from '@/api/http'
 import { orgToday } from '@/lib/org-today'
@@ -92,6 +92,9 @@ export const om = defineMessages({
   CLOSED: { id: 'org.refused.closed', defaultMessage: 'It is closed on that date.' },
   OTHER_ENTITY: { id: 'org.refused.otherEntity', defaultMessage: 'Units can only move within their legal entity.' },
   CANCELLED: { id: 'org.refused.cancelled', defaultMessage: 'A cancelled record cannot change.' },
+  closed: { id: 'org.closed', defaultMessage: 'Closed' },
+  nobody: { id: 'org.nobody', defaultMessage: 'Nobody' },
+  lineLead: { id: 'org.lineLead', defaultMessage: 'The current line ends where the new one starts.' },
 })
 
 /** Strings with values, typed so every placeholder gets one. */
@@ -107,6 +110,10 @@ export const omv = defineMessages<{
   lineTitle: { position: string }
   backToUnit: { unit: string }
   unitWithCode: { name: string; code: string }
+  codeValue: { code: string }
+  vacantSince: { date: string }
+  cancelRecordTitle: { name: string }
+  rowActions: { name: string }
 }>({
   since: { id: 'org.since', defaultMessage: 'Since {date}' },
   closedOn: { id: 'org.closedOn', defaultMessage: 'Closed on {date}' },
@@ -119,6 +126,74 @@ export const omv = defineMessages<{
   lineTitle: { id: 'org.lineTitle', defaultMessage: 'Who does {position} report to?' },
   backToUnit: { id: 'org.backToUnit', defaultMessage: 'Back to {unit}' },
   unitWithCode: { id: 'org.unitWithCode', defaultMessage: '{name} ({code})' },
+  codeValue: { id: 'org.codeValue', defaultMessage: 'Code {code}' },
+  vacantSince: { id: 'org.vacantSince', defaultMessage: 'Vacant since {date}' },
+  cancelRecordTitle: { id: 'org.cancelRecordTitle', defaultMessage: 'Cancel {name}’s record?' },
+  rowActions: { id: 'org.rowActions', defaultMessage: 'Actions for {name}' },
+})
+
+/**
+ * Labelled counts (E06-D18): the term is the label and the number its value (formatted by the caller), never "5 {positions}" (ADR-0032 forbids
+ * counting with a term, whose plural the organisation chooses).
+ */
+export const omc = defineMessages<{
+  positionsCount: TermValues
+  vacantCount: { count: string }
+  subUnitsCount: TermValues
+}>({
+  positionsCount: { id: 'org.count.positions', defaultMessage: '{Positions}: {count}' },
+  vacantCount: { id: 'org.count.vacant', defaultMessage: 'Vacant: {count}' },
+  subUnitsCount: {
+    id: 'org.count.subUnits',
+    defaultMessage: '{unitGender, select, other {Sub-{units}}}: {count}',
+  },
+})
+
+/** The change history in words (E06-e): what happened to the unit, the position, its holders and its line. */
+export const omh = defineMessages<{
+  renamed: { old: string; new: string }
+  codeChanged: { old: string; new: string }
+  titleChanged: { old: string; new: string }
+  madeHead: NoMessageValues
+  noLongerHead: NoMessageValues
+  movedFrom: { old: string; new: string }
+  closedOn: { date: string }
+  reopened: NoMessageValues
+  assigned: { person: string; date: string }
+  assignmentEnded: { person: string; date: string }
+  assignmentDates: { person: string; from: string; until: string }
+  assignmentCancelled: { person: string }
+  lineCreated: { position: string; date: string }
+  lineEnded: { position: string; date: string }
+  lineDates: { position: string; from: string; until: string }
+  lineCancelled: { position: string }
+  someone: NoMessageValues
+  anotherPosition: NoMessageValues
+}>({
+  renamed: { id: 'org.history.renamed', defaultMessage: 'Renamed from {old} to {new}' },
+  codeChanged: { id: 'org.history.codeChanged', defaultMessage: 'Code changed from {old} to {new}' },
+  titleChanged: { id: 'org.history.titleChanged', defaultMessage: 'Title changed from {old} to {new}' },
+  madeHead: { id: 'org.history.madeHead', defaultMessage: 'Made the head of the unit' },
+  noLongerHead: { id: 'org.history.noLongerHead', defaultMessage: 'No longer the head of the unit' },
+  movedFrom: { id: 'org.history.movedFrom', defaultMessage: 'Moved from {old} to {new}' },
+  closedOn: { id: 'org.history.closedOn', defaultMessage: 'Closed on {date}' },
+  reopened: { id: 'org.history.reopened', defaultMessage: 'Reopened' },
+  assigned: { id: 'org.history.assigned', defaultMessage: '{person} assigned from {date}' },
+  assignmentEnded: { id: 'org.history.assignmentEnded', defaultMessage: '{person}’s assignment ended, until {date}' },
+  assignmentDates: {
+    id: 'org.history.assignmentDates',
+    defaultMessage: '{person}’s dates changed: from {from}, until {until}',
+  },
+  assignmentCancelled: { id: 'org.history.assignmentCancelled', defaultMessage: '{person}’s record cancelled' },
+  lineCreated: { id: 'org.history.lineCreated', defaultMessage: 'Reports to {position} from {date}' },
+  lineEnded: { id: 'org.history.lineEnded', defaultMessage: 'Reporting line to {position} ended, until {date}' },
+  lineDates: {
+    id: 'org.history.lineDates',
+    defaultMessage: 'Reporting line to {position} changed: from {from}, until {until}',
+  },
+  lineCancelled: { id: 'org.history.lineCancelled', defaultMessage: 'Reporting line to {position} cancelled' },
+  someone: { id: 'org.history.someone', defaultMessage: 'Someone' },
+  anotherPosition: { id: 'org.history.anotherPosition', defaultMessage: 'another position' },
 })
 
 const REASONS = [
@@ -146,6 +221,28 @@ export function orgProblemMessage(intl: IntlShape, error: unknown): string {
   return intl.formatMessage(om.failed)
 }
 
+export type OrgReason = (typeof REASONS)[number]
+
+/**
+ * A refusal for a dialog (Rules §6, E06-D21): a reason that names one of the dialog's fields goes under it
+ * ([fields]: reason → field name), everything else in "Not done".
+ */
+export function orgRefusal(
+  intl: IntlShape,
+  error: unknown,
+  fields: Partial<Record<OrgReason, string>> = {},
+): string | { fields: Record<string, string> } {
+  const message = orgProblemMessage(intl, error)
+  const reason = isProblem(error) ? REASONS.find((r) => r === error.reason) : undefined
+  const field = reason ? fields[reason] : undefined
+  return field ? { fields: { [field]: message } } : message
+}
+
+/** True for a lost race (412): the page reloads what it shows before it says so. */
+export function isStale(error: unknown): boolean {
+  return isProblem(error) && error.status === 412
+}
+
 /** Today on the organisation's calendar, as `YYYY-MM-DD` for date fields (the server checks dates there; from the session). */
 export function today(): string {
   return orgToday()
@@ -169,6 +266,9 @@ type OrgTermMessage =
   | 'addUnit'
   | 'addRoot'
   | 'addPosition'
+  | 'subUnits'
+  | 'moreForUnit'
+  | 'moreForPosition'
 
 export const omt = defineMessages<Record<OrgTermMessage, TermValues>>({
   lead: { id: 'org.lead', defaultMessage: '{Units}, {positions} and who holds them.' },
@@ -189,4 +289,10 @@ export const omt = defineMessages<Record<OrgTermMessage, TermValues>>({
   addUnit: { id: 'org.addUnit', defaultMessage: '{unitGender, select, other {Add sub-{unit}}}' },
   addRoot: { id: 'org.addRoot', defaultMessage: '{unitGender, select, other {Add top {unit}}}' },
   addPosition: { id: 'org.addPosition', defaultMessage: 'Add {position}' },
+  subUnits: { id: 'org.subUnits', defaultMessage: '{unitGender, select, other {Sub-{units}}}' },
+  moreForUnit: { id: 'org.moreForUnit', defaultMessage: '{unitGender, select, other {More for this {unit}}}' },
+  moreForPosition: {
+    id: 'org.moreForPosition',
+    defaultMessage: '{positionGender, select, other {More for this {position}}}',
+  },
 })

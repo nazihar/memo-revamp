@@ -64122,6 +64122,20 @@
       "value": "Cancel this record?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "org.cancelRecordTitle": [
+    {
+      "type": 0,
+      "value": "Cancel "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "’s record?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "org.cancelled": [
     {
       "type": 0,
@@ -64166,6 +64180,12 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "org.closed": [
+    {
+      "type": 0,
+      "value": "ClosedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "org.closedOn": [
     {
       "type": 0,
@@ -64184,6 +64204,20 @@
     {
       "type": 0,
       "value": "CodeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.codeValue": [
+    {
+      "type": 0,
+      "value": "Code "
+    },
+    {
+      "type": 1,
+      "value": "code"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "org.col.actions": [
@@ -64250,6 +64284,70 @@
     {
       "type": 0,
       "value": "WhenSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.count.positions": [
+    {
+      "type": 1,
+      "value": "Positions"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.count.subUnits": [
+    {
+      "type": 5,
+      "value": "unitGender",
+      "options": {
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Sub-"
+            },
+            {
+              "type": 1,
+              "value": "units"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.count.vacant": [
+    {
+      "type": 0,
+      "value": "Vacant: "
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "org.current": [
@@ -64394,6 +64492,84 @@
       "value": "Change historySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "org.history.anotherPosition": [
+    {
+      "type": 0,
+      "value": "another positionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.history.assigned": [
+    {
+      "type": 1,
+      "value": "person"
+    },
+    {
+      "type": 0,
+      "value": " assigned from "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.history.assignmentCancelled": [
+    {
+      "type": 1,
+      "value": "person"
+    },
+    {
+      "type": 0,
+      "value": "’s record cancelledSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.history.assignmentDates": [
+    {
+      "type": 1,
+      "value": "person"
+    },
+    {
+      "type": 0,
+      "value": "’s dates changed: from "
+    },
+    {
+      "type": 1,
+      "value": "from"
+    },
+    {
+      "type": 0,
+      "value": ", until "
+    },
+    {
+      "type": 1,
+      "value": "until"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.history.assignmentEnded": [
+    {
+      "type": 1,
+      "value": "person"
+    },
+    {
+      "type": 0,
+      "value": "’s assignment ended, until "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "org.history.caption": [
     {
       "type": 0,
@@ -64404,6 +64580,42 @@
     {
       "type": 0,
       "value": "ClosedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.history.closedOn": [
+    {
+      "type": 0,
+      "value": "Closed on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.history.codeChanged": [
+    {
+      "type": 0,
+      "value": "Code changed from "
+    },
+    {
+      "type": 1,
+      "value": "old"
+    },
+    {
+      "type": 0,
+      "value": " to "
+    },
+    {
+      "type": 1,
+      "value": "new"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "org.history.created": [
@@ -64418,16 +64630,194 @@
       "value": "No changes recorded.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "org.history.lineCancelled": [
+    {
+      "type": 0,
+      "value": "Reporting line to "
+    },
+    {
+      "type": 1,
+      "value": "position"
+    },
+    {
+      "type": 0,
+      "value": " cancelledSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.history.lineCreated": [
+    {
+      "type": 0,
+      "value": "Reports to "
+    },
+    {
+      "type": 1,
+      "value": "position"
+    },
+    {
+      "type": 0,
+      "value": " from "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.history.lineDates": [
+    {
+      "type": 0,
+      "value": "Reporting line to "
+    },
+    {
+      "type": 1,
+      "value": "position"
+    },
+    {
+      "type": 0,
+      "value": " changed: from "
+    },
+    {
+      "type": 1,
+      "value": "from"
+    },
+    {
+      "type": 0,
+      "value": ", until "
+    },
+    {
+      "type": 1,
+      "value": "until"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.history.lineEnded": [
+    {
+      "type": 0,
+      "value": "Reporting line to "
+    },
+    {
+      "type": 1,
+      "value": "position"
+    },
+    {
+      "type": 0,
+      "value": " ended, until "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.history.madeHead": [
+    {
+      "type": 0,
+      "value": "Made the head of the unitSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "org.history.moved": [
     {
       "type": 0,
       "value": "MovedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "org.history.movedFrom": [
+    {
+      "type": 0,
+      "value": "Moved from "
+    },
+    {
+      "type": 1,
+      "value": "old"
+    },
+    {
+      "type": 0,
+      "value": " to "
+    },
+    {
+      "type": 1,
+      "value": "new"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.history.noLongerHead": [
+    {
+      "type": 0,
+      "value": "No longer the head of the unitSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.history.renamed": [
+    {
+      "type": 0,
+      "value": "Renamed from "
+    },
+    {
+      "type": 1,
+      "value": "old"
+    },
+    {
+      "type": 0,
+      "value": " to "
+    },
+    {
+      "type": 1,
+      "value": "new"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.history.reopened": [
+    {
+      "type": 0,
+      "value": "ReopenedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.history.someone": [
+    {
+      "type": 0,
+      "value": "SomeoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "org.history.system": [
     {
       "type": 0,
       "value": "SystemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.history.titleChanged": [
+    {
+      "type": 0,
+      "value": "Title changed from "
+    },
+    {
+      "type": 1,
+      "value": "old"
+    },
+    {
+      "type": 0,
+      "value": " to "
+    },
+    {
+      "type": 1,
+      "value": "new"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "org.history.updated": [
@@ -64478,6 +64868,12 @@
       "value": " and who holds them.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "org.lineLead": [
+    {
+      "type": 0,
+      "value": "The current line ends where the new one starts.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "org.linePosition": [
     {
       "type": 0,
@@ -64496,6 +64892,54 @@
     {
       "type": 0,
       "value": " report to?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.moreForPosition": [
+    {
+      "type": 5,
+      "value": "positionGender",
+      "options": {
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "More for this "
+            },
+            {
+              "type": 1,
+              "value": "position"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.moreForUnit": [
+    {
+      "type": 5,
+      "value": "unitGender",
+      "options": {
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "More for this "
+            },
+            {
+              "type": 1,
+              "value": "unit"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "org.move": [
@@ -64574,6 +65018,12 @@
     {
       "type": 0,
       "value": "No units found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.nobody": [
+    {
+      "type": 0,
+      "value": "NobodySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "org.ongoing": [
@@ -64808,6 +65258,20 @@
       "value": "Required.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "org.rowActions": [
+    {
+      "type": 0,
+      "value": "Actions for "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "org.save": [
     {
       "type": 0,
@@ -64834,6 +65298,30 @@
     {
       "type": 1,
       "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.subUnits": [
+    {
+      "type": 5,
+      "value": "unitGender",
+      "options": {
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Sub-"
+            },
+            {
+              "type": 1,
+              "value": "units"
+            }
+          ]
+        }
+      }
     },
     {
       "type": 0,
@@ -64908,6 +65396,20 @@
     {
       "type": 0,
       "value": "VacantSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.vacantSince": [
+    {
+      "type": 0,
+      "value": "Vacant since "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "otpField.character": [

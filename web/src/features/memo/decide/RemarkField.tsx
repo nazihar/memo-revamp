@@ -3,6 +3,7 @@ import { useIntl, type MessageDescriptor } from 'react-intl'
 import type { AppForm } from '@/components/ui/form'
 import { Textarea } from '@/components/ui/textarea'
 import { mm } from '../memo-messages'
+import { NoteEditorFrame } from '../notes/NoteEditorFrame'
 import { plainText, type NoteDoc } from '../notes/note-doc'
 import { DECISION_RULES, REMARK_MAX, type DecisionKind, type DecisionValues } from './decision-kinds'
 import { dm, dmv } from './decide-messages'
@@ -76,7 +77,7 @@ export function RemarkField({
         >
           {(p) =>
             rule.rich ? (
-              <Suspense fallback={null}>
+              <Suspense fallback={<NoteEditorFrame />}>
                 <NoteEditor
                   label={label}
                   control={{

@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { formMessages, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { MAX_FILES, MAX_TEXT, plainText, type NoteDoc } from './note-doc'
+import { NoteEditorFrame } from './NoteEditorFrame'
 
 const NoteEditor = lazy(() => import('./NoteEditor'))
 
@@ -232,8 +233,10 @@ export default function WriteNoteDialog({
             hint={corrects ? intl.formatMessage(wm.correctHint) : undefined}
           >
             {(p) =>
-              draft.isPending && !corrects ? null : (
-                <Suspense fallback={null}>
+              draft.isPending && !corrects ? (
+                <NoteEditorFrame />
+              ) : (
+                <Suspense fallback={<NoteEditorFrame />}>
                   <NoteEditor
                     initial={initial}
                     label={noteLabel}

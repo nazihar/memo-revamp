@@ -73,7 +73,7 @@ test.describe('as the initiator', () => {
     await expect(page).toHaveURL((url) => url.pathname === '/search/saved')
     const row = page.getByRole('listitem').filter({ has: page.getByRole('link', { name: `Quokka ${stamp}` }) })
     await expect(row.getByText(`“${word}”`)).toBeVisible()
-    await row.getByRole('link', { name: `Quokka ${stamp}` }).click()
+    await row.getByRole('link', { name: `Quokka ${stamp}`, exact: true }).click()
     await expect(page.getByRole('link', { name: subject })).toBeVisible()
 
     // A result opens the memo, which leads back to the same results (redesign E05 §4.1): through the history, so the

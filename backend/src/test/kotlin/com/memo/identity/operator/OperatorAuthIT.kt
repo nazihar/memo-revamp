@@ -33,7 +33,12 @@ class OperatorAuthIT : IntegrationTest() {
 
     @Autowired lateinit var json: JsonMapper
 
-    private fun state(body: String) = json.readTree(body)["state"].asString()
+    /** The session's state; every state also carries the organisations' address template (E08 T2). */
+    private fun state(body: String): String {
+        val session = json.readTree(body)
+        assertThat(session["tenantAddress"].asString()).isEqualTo("https://{slug}.localhost")
+        return session["state"].asString()
+    }
 
     @Test
     fun `the enrolment link sets the password once, then TOTP enrolment is forced before the session is complete`() {

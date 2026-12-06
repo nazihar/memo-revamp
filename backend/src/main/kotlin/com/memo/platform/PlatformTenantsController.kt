@@ -7,10 +7,12 @@ import com.memo.common.web.ProblemTypes
 import com.memo.common.web.etagOf
 import com.memo.common.web.ifMatchVersion
 import com.memo.tenancy.SlugRejectedException
+import com.memo.tenancy.TenancyProperties
 import com.memo.tenancy.TenantStatus
 import com.memo.tenancy.TenantSummary
 import com.memo.tenancy.UnknownTenantException
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.media.Content
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.responses.ApiResponse
@@ -51,8 +53,14 @@ data class PlatformTenantResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED)
     val createdAt: Instant,
     val statusChangedAt: Instant? = null,
-    @field:Schema(description = "Whether the tenant has an active administrator; only on the single-tenant view")
+    @field:Schema(
+        description =
+            "Whether the tenant has an administrator: an account with the tenant administrator role that is ACTIVE or LOCKED " +
+                "(ADR-0031). Set on every response",
+    )
     val hasAdmin: Boolean? = null,
+    @field:Schema(description = "The organisation's web address, from the install's address template, without a trailing slash")
+    val address: String? = null,
 )
 
 @Schema(name = "PlatformTenantPage")
@@ -100,17 +108,28 @@ data class PlatformFirstAdmin(
 @Tag(name = "platform-tenants")
 class PlatformTenantsController(
     private val tenants: PlatformTenants,
+    private val listing: PlatformTenantList,
+    private val tenancy: TenancyProperties,
 ) {
     @GetMapping
-    @Operation(operationId = "listPlatformTenants", summary = "Tenants by slug, optionally filtered by name or slug")
+    @Operation(
+        operationId = "listPlatformTenants",
+        summary = "Tenants by slug, optionally filtered by name or slug, status and whether they have an administrator",
+        description =
+            "With hasAdmin, at most 500 tenants are checked per request: the page may be short, and nextCursor continues the walk.",
+    )
     fun list(
         @RequestParam(required = false) cursor: String?,
         @RequestParam(required = false) q: String?,
-        @RequestParam(required = false, defaultValue = "50") limit: Int,
+        @Parameter(description = "Only tenants with this status") @RequestParam(required = false) status: TenantStatus?,
+        @Parameter(description = "Only tenants with (true) or without (false) an administrator")
+        @RequestParam(required = false)
+        hasAdmin: Boolean?,
+        @Parameter(description = "At most 100") @RequestParam(required = false, defaultValue = "50") limit: Int,
     ): ResponseEntity<PlatformTenantPage> {
         val size = limit.coerceIn(1, MAX_PAGE)
-        val rows = tenants.page(cursor, q?.take(MAX_QUERY), size + 1)
-        val page = PlatformTenantPage(rows.take(size).map { it.toResponse() }, rows.getOrNull(size)?.let { rows[size - 1].slug })
+        val found = listing.page(cursor, TenantListFilter(q?.take(MAX_QUERY), status, hasAdmin), size)
+        val page = PlatformTenantPage(found.items.map { it.tenant.view(it.hasAdmin) }, found.nextCursor)
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(page)
     }
 
@@ -137,7 +156,7 @@ class PlatformTenantsController(
             tenants.create(
                 NewTenant(body.slug.trim(), body.name.trim(), body.locale, body.timeZone, body.adminEmail.trim(), body.adminName.trim()),
             )
-        return ResponseEntity.status(HttpStatus.CREATED).eTag(etagOf(created.version)).body(created.toResponse())
+        return ResponseEntity.status(HttpStatus.CREATED).eTag(etagOf(created.version)).body(created.view(hasAdmin = false))
     }
 
     @GetMapping("/{id}")
@@ -150,7 +169,7 @@ class PlatformTenantsController(
             .ok()
             .eTag(etagOf(tenant.version))
             .cacheControl(CacheControl.noStore())
-            .body(tenant.toResponse(hasAdmin = tenants.hasAdmin(tenant.id)))
+            .body(tenant.view(tenants.hasAdmin(tenant.id)))
     }
 
     @PatchMapping("/{id}")
@@ -213,10 +232,10 @@ class PlatformTenantsController(
     @PostMapping("/{id}/first-admin")
     @Operation(
         operationId = "invitePlatformTenantFirstAdmin",
-        summary = "Invite (or re-invite) the tenant's first administrator",
+        summary = "Invite (or re-invite) the tenant's first administrator; withdraws a pending invitation to another address",
         responses = [
             ApiResponse(responseCode = "204", description = "Invitation queued"),
-            ApiResponse(responseCode = "409", description = "The tenant already has an active administrator"),
+            ApiResponse(responseCode = "409", description = "The tenant already has an administrator (ACTIVE or LOCKED)"),
         ],
     )
     fun inviteFirstAdmin(
@@ -233,7 +252,10 @@ class PlatformTenantsController(
     }
 
     private fun changed(tenant: TenantSummary): ResponseEntity<Any> =
-        ResponseEntity.ok().eTag(etagOf(tenant.version)).body(tenant.toResponse())
+        ResponseEntity.ok().eTag(etagOf(tenant.version)).body(tenant.view(tenants.hasAdmin(tenant.id)))
+
+    private fun TenantSummary.view(hasAdmin: Boolean) =
+        PlatformTenantResponse(id.value, slug, name, status, version, createdAt, statusChangedAt, hasAdmin, tenancy.publicUrl(slug))
 }
 
 /** The controller's own problems as Problem Details; ahead of the global advice, whose catch-all would win otherwise. */
@@ -253,7 +275,7 @@ class PlatformTenantsProblems {
     fun hasAdmin(): ResponseEntity<Any> =
         ResponseEntity
             .status(HttpStatus.CONFLICT)
-            .body(ProblemTypes.of(HttpStatus.CONFLICT, ProblemTypes.CONFLICT, "The organisation already has an active administrator."))
+            .body(ProblemTypes.of(HttpStatus.CONFLICT, ProblemTypes.CONFLICT, "The organisation already has an administrator."))
 }
 
 private fun problems(body: PlatformTenantCreation): List<FieldProblem> =
@@ -281,10 +303,7 @@ private fun plausibleEmail(email: String): Boolean {
     return trimmed.length in MIN_EMAIL..MAX_EMAIL && at > 0 && at == trimmed.lastIndexOf('@') && at < trimmed.length - 1
 }
 
-internal fun TenantSummary.toResponse(hasAdmin: Boolean? = null) =
-    PlatformTenantResponse(id.value, slug, name, status, version, createdAt, statusChangedAt, hasAdmin)
-
-private const val MAX_PAGE = 200
+private const val MAX_PAGE = 100
 private const val MAX_QUERY = 100
 private const val MAX_NAME = 200
 private const val MAX_ZONE = 64

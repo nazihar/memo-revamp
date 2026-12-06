@@ -85,7 +85,9 @@ class PasswordRulesIT : IntegrationTest() {
         val ip = aClientIp()
         repeat(60) { assertThat(rules(tenant.slug, ip)).hasStatusOk() }
 
-        assertThat(rules(tenant.slug, ip)).hasStatus(429)
+        // The bucket refills smoothly (one a second), so a few more may pass while the first 60 were sent.
+        val refused = generateSequence { rules(tenant.slug, ip).response.status }.take(60).firstOrNull { it != 200 }
+        assertThat(refused).isEqualTo(429)
         assertThat(rules(tenant.slug)).hasStatusOk()
     }
 

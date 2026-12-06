@@ -298,8 +298,10 @@ every admin page.
   `memoAdmin`, `workflowAdmin` or `imports` catalogue part; `admin-messages.ts` holds what is left of the old pages.
 - **Tests:** `admin/admin-kit.test.tsx` and `admin/save-bar.test.tsx`; `e2e/smoke/shell.spec.ts` (section links) and
   `patterns.spec.ts` (the kit); `e2e/smoke/admin-pages.spec.ts`: each page at 1280 and 390 px with its dialogs and
-  axe, then (E07 T12) every page at 390, 800, 1280 and 1440 px in light, dark and Arabic, the keyboard order at 1280
-  px and 400 % zoom (320 × 256 px) in English and Arabic, through `e2e/focus.ts`.
+  axe, then (E07 T12) every page at 390 px light, 800 px dark Arabic and 1440 px light, the keyboard order at 1280 px
+  and 400 % zoom (320 × 256 px) in English and Arabic, through `e2e/focus.ts`. The full matrix, every page at 390,
+  800, 1280 and 1440 px in light, dark, Arabic and dark Arabic, runs only with `E2E_FULL_MATRIX=1` (about three
+  minutes a combination; for E11 or a nightly job).
 - **Known (the shell):** axe's `target-size` counts a field that sits partly under the sticky top bar as a small
   target, since it measures the part left uncovered. The page is fine. Run axe with the field clear of the bar (the
   business calendar's journey does), or put such fields in a dialog.

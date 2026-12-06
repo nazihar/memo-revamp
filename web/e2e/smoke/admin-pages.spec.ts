@@ -419,38 +419,66 @@ const DETAIL_PAGES = [
   { list: '/admin/workflows', link: 'Credit facility' },
 ] as const
 
-async function expectLook(page: Page, look: (typeof LOOKS)[number], where: string) {
+interface Look {
+  name: string
+  theme: string
+  locale: string
+}
+const DARK_ARABIC: Look = { name: 'dark Arabic', theme: 'dark', locale: 'ar' }
+
+async function expectLook(page: Page, look: Look, where: string) {
   await expect(page.locator('html')).toHaveAttribute('dir', look.locale === 'ar' ? 'rtl' : 'ltr')
   if (look.theme === 'dark') await expect(page.locator('html')).toHaveClass(/dark/)
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   expect(await sideways(page), `${where} scrolls sideways`).toBe(0)
 }
 
-test.describe('every administration page at every width (T12)', () => {
-  test.use({ role: 'tenantAdmin' })
+/** Each combination runs as two tests, the pages from A to M and from N to Z, so the CI shards can balance them. */
+const HALVES = [
+  { name: 'pages A–M', has: (address: string) => (address.split('/')[2] ?? 'a') < 'n' },
+  { name: 'pages N–Z', has: (address: string) => (address.split('/')[2] ?? 'a') >= 'n' },
+] as const
 
+function everyPage(width: number, look: Look) {
+  for (const half of HALVES) {
+    test(`${String(width)} px, ${look.name}, ${half.name}`, async ({ app, page }) => {
+      test.setTimeout(240_000)
+      await page.setViewportSize({ width, height: 900 })
+      await lookOf(page, look.theme, look.locale)
+      // Each visit runs axe and the CSP fixture once the page's reads have settled.
+      for (const address of ADMIN_PAGES.filter(half.has)) {
+        await app.visit(address)
+        await expectLook(page, look, address)
+      }
+      for (const detail of DETAIL_PAGES.filter((d) => half.has(d.list))) {
+        await app.visit(detail.list)
+        // The names are the demo's own, in every language.
+        await page.getByRole('main').getByRole('link', { name: detail.link, exact: true }).first().click()
+        await expect(page.getByRole('heading', { level: 1, name: detail.link })).toBeVisible()
+        await page.waitForLoadState('networkidle')
+        await app.checkA11y()
+        await expectLook(page, look, `${detail.list} › ${detail.link}`)
+      }
+    })
+  }
+}
+
+// The PR stage runs three combinations (a phone in light English, a tablet in dark Arabic, a wide screen in light
+// English); the full matrix, every width in every look, runs with E2E_FULL_MATRIX=1 (each combination takes about three
+// minutes, too long for the PR shards).
+const [LIGHT] = LOOKS
+test.describe('every administration page, three combinations (T12)', () => {
+  test.use({ role: 'tenantAdmin' })
+  everyPage(390, LIGHT)
+  everyPage(800, DARK_ARABIC)
+  everyPage(1440, LIGHT)
+})
+
+test.describe('every administration page at every width in every look (T12, E2E_FULL_MATRIX=1)', () => {
+  test.use({ role: 'tenantAdmin' })
+  test.skip(!process.env.E2E_FULL_MATRIX, 'The full matrix runs with E2E_FULL_MATRIX=1.')
   for (const width of [390, 800, 1280, 1440]) {
-    for (const look of LOOKS) {
-      test(`${String(width)} px, ${look.name}`, async ({ app, page }) => {
-        test.setTimeout(300_000)
-        await page.setViewportSize({ width, height: 900 })
-        await lookOf(page, look.theme, look.locale)
-        // Each visit runs axe and the CSP fixture once the page's reads have settled.
-        for (const address of ADMIN_PAGES) {
-          await app.visit(address)
-          await expectLook(page, look, address)
-        }
-        for (const detail of DETAIL_PAGES) {
-          await app.visit(detail.list)
-          // The names are the demo's own, in every language.
-          await page.getByRole('main').getByRole('link', { name: detail.link, exact: true }).first().click()
-          await expect(page.getByRole('heading', { level: 1, name: detail.link })).toBeVisible()
-          await page.waitForLoadState('networkidle')
-          await app.checkA11y()
-          await expectLook(page, look, `${detail.list} › ${detail.link}`)
-        }
-      })
-    }
+    for (const look of [...LOOKS, DARK_ARABIC]) everyPage(width, look)
   }
 })
 

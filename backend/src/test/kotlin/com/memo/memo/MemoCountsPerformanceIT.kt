@@ -6,6 +6,7 @@ import com.memo.memo.internal.MemoStore
 import com.memo.testsupport.Latency
 import com.memo.testsupport.MemoIntegrationTest
 import com.memo.testsupport.Person
+import com.memo.testsupport.TestDatabase
 import com.memo.workflow.WorkflowQueries
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -130,8 +131,8 @@ class MemoCountsPerformanceIT : MemoIntegrationTest() {
                 from generate_series(1, $ATTACHMENTS) i
                 """,
             )
-            dsl.execute("analyze memo_note, memo_attachment, memo_link")
         }
+        TestDatabase.settle("memo_note", "memo_attachment", "memo_link")
     }
 
     private companion object {

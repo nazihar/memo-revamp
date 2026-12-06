@@ -97,7 +97,42 @@ object TestDatabase {
         }
     }
 
+    /**
+     * For a timed-out test (TimeoutDump): cancels the shared database's client statements that have run for over a minute,
+     * as the container's superuser, and returns their pids. Empty when the database was never started.
+     */
+    fun cancelLongStatements(): List<Int> {
+        if (!sharedHolder.isInitialized()) return emptyList()
+        val container = shared.container
+        return java.sql.DriverManager.getConnection(container.jdbcUrl, container.username, container.password).use { connection ->
+            connection.createStatement().use { statement ->
+                statement.queryTimeout = ACTIVITY_TIMEOUT_SECONDS
+                statement.executeQuery(CANCEL_SQL).use { rows -> buildList { while (rows.next()) add(rows.getInt(1)) } }
+            }
+        }
+    }
+
+    /**
+     * VACUUM (ANALYZE) of [tables] as their owner, for a volume test once its rows are committed. The application role may
+     * not ANALYZE (it lacks MAINTAIN): PostgreSQL skips each table with only a warning, so an `analyze` through the tenant
+     * DSL changed nothing, and the planner kept the statistics from before the load until autovacuum came by (backend-hang
+     * log, 2026-12-07). Vacuuming also sets the visibility maps, so no autovacuum of the fresh rows runs beside the timing.
+     */
+    fun settle(tables: Collection<String>) {
+        java.sql.DriverManager.getConnection(jdbcUrl, "memo_migrator", migratorPassword).use { connection ->
+            connection.createStatement().use { it.execute("vacuum (analyze) ${tables.joinToString()}") }
+        }
+    }
+
+    fun settle(vararg tables: String) = settle(tables.asList())
+
     private const val ACTIVITY_TIMEOUT_SECONDS = 10
+    private val CANCEL_SQL =
+        """
+        select pid, pg_cancel_backend(pid) from pg_stat_activity
+        where datname = current_database() and pid <> pg_backend_pid() and backend_type = 'client backend'
+          and state = 'active' and query_start < now() - interval '1 minute'
+        """.trimIndent()
     private val ACTIVITY_SQL =
         """
         select pid, state, wait_event_type, wait_event, (now() - query_start)::text, pg_blocking_pids(pid)::text,

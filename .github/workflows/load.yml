@@ -23,6 +23,10 @@ concurrency:
   group: load
   cancel-in-progress: false
 
+# The backend suite's 10-minute test timeouts (junit-platform.properties) do not fit volume loads of up to an hour.
+env:
+  MEMO_TEST_TIMEOUTS: 'off'
+
 jobs:
   inbox-v2:
     name: Volume V2 + Gatling inbox, search and team (on-prem stack)

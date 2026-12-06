@@ -142,7 +142,7 @@ export function MyDeclarationSheet({
           {d.source === 'ON_BEHALF' && d.howNote ? (
             <p className="text-muted-foreground">{intl.formatMessage(dmv.howNote, { note: d.howNote })}</p>
           ) : null}
-          <blockquote dir="auto" className="whitespace-pre-line border-s-4 ps-3 text-lg">
+          <blockquote dir="auto" className="whitespace-pre-line border-s-4 ps-3 text-room">
             {intl.formatMessage(dmv.nature, { nature: d.nature })}
           </blockquote>
           <p className="font-medium">{intl.formatMessage(d.intent === 'LEAVE' ? dm.choseLeave : dm.choseAsk)}</p>

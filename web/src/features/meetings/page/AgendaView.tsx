@@ -24,6 +24,8 @@ export interface AgendaActions {
   onWithdraw?: (item: MemberItemResponse) => void
   /** The item whose request is being sent or withdrawn. */
   busyItem?: string
+  /** A refused request or withdrawal, said under its item (never in a toast, Rules §11). */
+  refused?: { itemId: string; text: string }
 }
 
 /**
@@ -32,7 +34,9 @@ export interface AgendaActions {
  * declared an interest" (E04); times on the meeting's clock, purposes in words, papers as large buttons with "Opened"
  * ticks, and "Ask to discuss" on consent items. On the meeting page (inside `DeclarationsProvider`) each item the
  * reader may declare on has "Declare an interest", a recused line says why with "My declaration", and the Declarations
- * standing item lists who declared (E04 T6, flow S1). Print shows numbers, times and purposes.
+ * standing item lists who declared (E04 T6, flow S1). Print shows numbers, times and purposes. The `Meeting` board's
+ * look (redesign E09 T5): section names small and in capitals, items at the room's size with their facts at 14 px,
+ * papers as 44 px buttons.
  */
 export function AgendaView({
   agenda,
@@ -45,9 +49,9 @@ export function AgendaView({
 }) {
   const intl = useIntl()
   const sections = agenda.sections.filter((s) => s.items.length)
-  if (!sections.length) return <p className="text-lg">{intl.formatMessage(pm.nothingShown)}</p>
+  if (!sections.length) return <p>{intl.formatMessage(pm.nothingShown)}</p>
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       {sections.map((section) => (
         <Section key={section.id} agenda={agenda} section={section} latest={latest} actions={actions} />
       ))}
@@ -69,24 +73,24 @@ function Section({
   const intl = useIntl()
   const headingId = useId()
   const items = (
-    <ul className="flex flex-col divide-y border-y">
+    <ol className="flex flex-col">
       {section.items.map((item) => (
         <Item key={item.id} agenda={agenda} item={item} latest={latest} actions={actions} />
       ))}
-    </ul>
+    </ol>
   )
   // A members-only section shown to someone outside the membership has no heading (ADR-0061 amendment).
   if (!section.title) return <div className="flex flex-col gap-2">{items}</div>
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-2 break-inside-avoid-page">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h3 id={headingId} className="text-xl font-semibold">
+    <section aria-labelledby={headingId} className="flex flex-col gap-1 break-inside-avoid-page">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1.5">
+        <h3 id={headingId} className="text-[0.8125rem] font-semibold tracking-[0.04em] text-text-2 uppercase">
           {section.title}
         </h3>
         {section.membersOnly ? <Badge tone="neutral">{intl.formatMessage(pm.membersOnly)}</Badge> : null}
       </div>
       {section.kind === 'CONSENT' ? (
-        <p className="text-muted-foreground">{intl.formatMessage(pm.consentHint)}</p>
+        <p className="text-sm text-muted-foreground">{intl.formatMessage(pm.consentHint)}</p>
       ) : null}
       {items}
     </section>
@@ -127,9 +131,9 @@ function Item({
     item.purpose && item.kind !== 'BREAK' ? intl.formatMessage(pm[item.purpose]) : undefined,
   ].filter((f): f is string => Boolean(f))
   return (
-    <li className={cn('flex flex-col gap-2 py-3 break-inside-avoid', sub && 'ps-6 sm:ps-10')}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h4 className={cn('font-semibold', sub ? 'text-lg' : 'text-xl')}>
+    <li className={cn('flex flex-col gap-1.5 border-t border-hover py-3 break-inside-avoid', sub && 'ps-6 sm:ps-10')}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+        <h4 className="font-semibold">
           {name}
           {lineNote ? (
             <>
@@ -138,23 +142,23 @@ function Item({
             </>
           ) : null}
         </h4>
-        {facts.length ? <p className="text-lg tabular-nums text-muted-foreground">{facts.join(' · ')}</p> : null}
+        {facts.length ? <p className="text-sm tabular-nums text-muted-foreground">{facts.join(' · ')}</p> : null}
       </div>
       {full ? <Details item={item} name={name} latest={latest} agenda={agenda} actions={actions} /> : null}
       {full && item.standingKind === 'DECLARATIONS' ? <StandingDeclarations agenda={agenda} /> : null}
       <ItemDeclaration item={item} name={name} latest={latest} />
       {item.access !== 'HIDDEN' ? <ItemDecisionLine itemId={item.id} /> : null}
       {changes ? (
-        <p className="w-fit rounded-md bg-status-warn-bg px-2 py-0.5 text-status-warn-fg print:hidden">
+        <p className="w-fit rounded-md bg-status-warn-bg px-2 py-0.5 text-sm text-status-warn-fg print:hidden">
           {intl.formatMessage(pmv.changed, { changes })}
         </p>
       ) : null}
       {item.subItems.length ? (
-        <ul className="flex flex-col divide-y">
+        <ol className="flex flex-col">
           {item.subItems.map((s) => (
             <Item key={s.id} agenda={agenda} item={s} latest={latest} actions={actions} sub />
           ))}
-        </ul>
+        </ol>
       ) : null}
     </li>
   )
@@ -187,9 +191,10 @@ function Details({
   ].filter((l): l is string => Boolean(l))
   const discussion = item.discussion
   const asking = actions.busyItem === item.id
+  const refused = actions.refused?.itemId === item.id ? actions.refused.text : undefined
   return (
-    <div className="flex flex-col gap-2 text-lg">
-      {lines.length ? <p>{lines.join(' · ')}</p> : null}
+    <div className="flex flex-col gap-2">
+      {lines.length ? <p className="text-sm">{lines.join(' · ')}</p> : null}
       {item.resolutionSought ? <p>{item.resolutionSought}</p> : null}
       {item.description ? <p className="whitespace-pre-line text-muted-foreground">{item.description}</p> : null}
       {item.standingKind === 'MATTERS_ARISING' ? <ActionReportLinks links={item.links} /> : null}
@@ -204,7 +209,10 @@ function Details({
         </p>
       ) : null}
       {item.papers.length ? (
-        <ul aria-label={intl.formatMessage(pmv.papersOf, { item: name })} className="flex flex-col gap-2 print:hidden">
+        <ul
+          aria-label={intl.formatMessage(pmv.papersOf, { item: name })}
+          className="flex flex-col items-start gap-1.5 print:hidden"
+        >
           {item.papers.map((paper) => (
             <Paper key={paper.id} paper={paper} item={item} actions={actions} />
           ))}
@@ -237,6 +245,11 @@ function Details({
           ) : null}
         </div>
       ) : null}
+      {refused ? (
+        <p role="alert" className="text-sm text-destructive">
+          {refused}
+        </p>
+      ) : null}
     </div>
   )
 }
@@ -257,11 +270,11 @@ function Paper({
   )
   const late = paper.late !== 'NONE' && item.late === 'NONE' ? intl.formatMessage(pm[paper.late]) : undefined
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-1">
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
       <Button
         variant="outline"
         size="room"
-        className="h-auto max-w-full justify-start whitespace-normal py-2 text-start"
+        className="h-auto max-w-full justify-start py-2 text-start whitespace-normal"
         data-paper-id={paper.id}
         disabled={!actions.onOpenPaper}
         onClick={() => actions.onOpenPaper?.(paper, item)}
@@ -271,7 +284,7 @@ function Paper({
       </Button>
       {paper.opened ? (
         <span className="inline-flex items-center gap-1 text-status-ok-fg">
-          <Check aria-hidden="true" className="size-5" />
+          <Check aria-hidden="true" className="size-4" />
           {intl.formatMessage(pm.opened)}
         </span>
       ) : null}

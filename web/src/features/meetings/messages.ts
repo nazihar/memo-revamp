@@ -244,8 +244,6 @@ export const mmv = defineMessages<{
   scheduleTitle: { name: string }
   startTitle: { name: string }
   endTitle: { name: string }
-  notScheduled: { reason: string }
-  guestsFailed: { count: number }
   nextMeeting: { when: string }
   cardChanges: { count: number }
 }>({
@@ -277,15 +275,6 @@ export const mmv = defineMessages<{
   scheduleTitle: { id: 'meetings.schedule.title', defaultMessage: 'Schedule {name}?' },
   startTitle: { id: 'meetings.start.title', defaultMessage: 'Start {name}?' },
   endTitle: { id: 'meetings.end.title', defaultMessage: 'Mark {name} as held?' },
-  notScheduled: {
-    id: 'meetings.done.notScheduled',
-    defaultMessage: 'The meeting was saved as a draft, but it could not be scheduled: {reason}',
-  },
-  guestsFailed: {
-    id: 'meetings.done.guestsFailed',
-    defaultMessage:
-      '{count, plural, one {# guest could not be added} other {# guests could not be added}}. Add them on the meeting page.',
-  },
   nextMeeting: { id: 'meetings.next', defaultMessage: 'Next meeting: {when}' },
 })
 

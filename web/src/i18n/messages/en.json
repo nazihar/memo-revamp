@@ -2797,6 +2797,7 @@
   "forumTypes.list.emptyTitle": "No {forum} types yet",
   "forumTypes.list.filter": "Filter {forum} types",
   "forumTypes.list.filterPlaceholder": "Filter by name or code…",
+  "forumTypes.list.inUse": "In use",
   "forumTypes.list.noMatch": "No {forum} type matches.",
   "forumTypes.list.noMatchHint": "Try another name or code, or another tab.",
   "forumTypes.list.show": "{Forum} types to show",

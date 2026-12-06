@@ -27711,6 +27711,12 @@
       "value": "Filter by name or code…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "forumTypes.list.inUse": [
+    {
+      "type": 0,
+      "value": "In useSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "forumTypes.list.noMatch": [
     {
       "type": 0,

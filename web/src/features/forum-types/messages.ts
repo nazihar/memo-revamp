@@ -634,6 +634,7 @@ export const ftl = defineMessages<
 /** The list's and the editor's words without the terms (redesign E09 T12). */
 export const ftw = defineMessages({
   tabAll: { id: 'forumTypes.list.all', defaultMessage: 'All' },
+  tabInUse: { id: 'forumTypes.list.inUse', defaultMessage: 'In use' },
   filterPlaceholder: { id: 'forumTypes.list.filterPlaceholder', defaultMessage: 'Filter by name or code…' },
   noMatchHint: { id: 'forumTypes.list.noMatchHint', defaultMessage: 'Try another name or code, or another tab.' },
   colActions: { id: 'forumTypes.col.actions', defaultMessage: 'Actions' },

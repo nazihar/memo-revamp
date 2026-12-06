@@ -2797,6 +2797,7 @@
   "forumTypes.list.emptyTitle": "لا أنواع {forum} بعد",
   "forumTypes.list.filter": "تصفية أنواع {forum}",
   "forumTypes.list.filterPlaceholder": "تصفية بالاسم أو الرمز…",
+  "forumTypes.list.inUse": "مستخدم",
   "forumTypes.list.noMatch": "لا يطابق أي نوع {forum}.",
   "forumTypes.list.noMatchHint": "جرّب اسمًا أو رمزًا آخر، أو تبويبًا آخر.",
   "forumTypes.list.show": "أنواع {Forum} المعروضة",

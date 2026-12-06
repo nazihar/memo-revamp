@@ -196,7 +196,7 @@ export function ForumTypesPage() {
           },
           items: [
             { value: 'all', label: intl.formatMessage(ftw.tabAll), count: all.length },
-            { value: 'on', label: intl.formatMessage(ft.active), count: all.filter((t) => t.active).length },
+            { value: 'on', label: intl.formatMessage(ftw.tabInUse), count: all.filter((t) => t.active).length },
             { value: 'off', label: intl.formatMessage(ft.inactive), count: all.filter((t) => !t.active).length },
           ],
         }}

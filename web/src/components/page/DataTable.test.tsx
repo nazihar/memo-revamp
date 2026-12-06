@@ -195,7 +195,10 @@ describe('Show more', () => {
     await waitFor(() => {
       expect(within(table).getAllByRole('row')).toHaveLength(5)
     })
-    expect(within(table).getByRole('row', { name: /Person 3/ })).toHaveFocus()
+    // The focus moves in an effect after the rows are drawn, which can run a moment later (E10 T1: flaky in CI).
+    await waitFor(() => {
+      expect(within(table).getByRole('row', { name: /Person 3/ })).toHaveFocus()
+    })
     expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent('2 more shown')
     expect(screen.getByText('4 shown')).toBeInTheDocument()
 

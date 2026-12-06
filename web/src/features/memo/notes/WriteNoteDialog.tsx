@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { X } from 'lucide-react'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import { getMemoNoteDraft, postMemoNote, saveMemoNoteDraft, shareMemo } from '@/api/generated/sdk.gen'
 import type { NoteEntryView } from '@/api/generated/types.gen'
@@ -10,8 +10,8 @@ import { Button } from '@/components/ui/button'
 import { formMessages, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { MAX_FILES, MAX_TEXT, plainText, type NoteDoc } from './note-doc'
-
-const NoteEditor = lazy(() => import('./NoteEditor'))
+import { NoteEditorFrame } from './NoteEditorFrame'
+import { NoteEditor } from './note-editor-lazy'
 
 const m = defineMessages({
   title: { id: 'memo.notes.dialog.title', defaultMessage: 'Write a note' },
@@ -232,8 +232,10 @@ export default function WriteNoteDialog({
             hint={corrects ? intl.formatMessage(wm.correctHint) : undefined}
           >
             {(p) =>
-              draft.isPending && !corrects ? null : (
-                <Suspense fallback={null}>
+              draft.isPending && !corrects ? (
+                <NoteEditorFrame />
+              ) : (
+                <Suspense fallback={<NoteEditorFrame />}>
                   <NoteEditor
                     initial={initial}
                     label={noteLabel}

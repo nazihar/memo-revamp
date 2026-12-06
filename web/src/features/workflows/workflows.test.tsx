@@ -211,10 +211,13 @@ describe('workflow definitions', () => {
     const user = userEvent.setup()
     const validated: unknown[] = []
     const saves: { ifMatch: string | null; body: unknown }[] = []
+    let answer: () => void = () => undefined
+    const answered = new Promise<void>((resolve) => (answer = resolve))
     server.use(
       ...handlers([MANAGE], version(2, 'DRAFT')),
       http.post(`${API_ORIGIN}/api/v1/admin/workflow-definitions/purchase/versions/2/validate`, async ({ request }) => {
         validated.push(await request.json())
+        await answered
         return HttpResponse.json<ValidationResponse>({
           valid: false,
           problems: [{ field: '/steps/0/assignee', code: 'REQUIRED', message: 'Say who approves.' }],
@@ -234,8 +237,17 @@ describe('workflow definitions', () => {
     const list = screen.getByRole('list', { name: 'Steps, in the order they are written' })
     expect(within(list).getAllByRole('listitem')).toHaveLength(2)
     expect(within(list).getByRole('heading', { name: '1. Approval' })).toBeInTheDocument()
+    // From the edit until its answer the status line is busy: the answer can change the page's height (E10 T1).
+    const status = screen.getByText(/^Approval added\./)
+    expect(status).toHaveAttribute('aria-busy', 'true')
+    // While the check runs, the status line keeps its box, so nothing under it moves (E10 T1).
+    const checking = await screen.findByText(/Checking…/, {}, { timeout: 3000 })
+    expect(checking).toHaveAttribute('data-tone', 'checking')
+    expect(checking).toHaveClass('border', 'px-3', 'py-2')
+    answer()
     // Checked half a second after the change, with the problem on the new step.
     expect(await screen.findByText(/1 problem found\./, {}, { timeout: 3000 })).toBeInTheDocument()
+    expect(status).toHaveAttribute('aria-busy', 'false')
     // The change is announced in the same polite status line (E06 T8).
     expect(screen.getByText(/^Approval added. /)).toHaveAttribute('role', 'status')
     expect(validated).toHaveLength(1)

@@ -57,18 +57,10 @@ export const pm = defineMessages({
   stale: { id: 'platform.stale', defaultMessage: 'Someone changed this meanwhile. The page shows the current state.' },
   back: { id: 'platform.back', defaultMessage: 'Back to Organisations' },
 
-  auditTitle: { id: 'platform.audit.title', defaultMessage: 'Platform audit' },
-  auditLead: {
-    id: 'platform.audit.lead',
-    defaultMessage:
-      'What operators and platform jobs did, newest first. Organisations also see actions that concern them.',
-  },
-  auditCaption: { id: 'platform.audit.caption', defaultMessage: 'Platform audit entries, newest first' },
   colTime: { id: 'platform.col.time', defaultMessage: 'Time' },
   colAction: { id: 'platform.col.action', defaultMessage: 'Action' },
   colActor: { id: 'platform.col.actor', defaultMessage: 'Actor' },
   colObject: { id: 'platform.col.object', defaultMessage: 'Object' },
-  auditFilter: { id: 'platform.audit.filter', defaultMessage: 'Action starts with' },
 })
 
 /** Texts with values. */

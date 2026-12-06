@@ -90,14 +90,18 @@ async function withTotp(secretBase32: string, attempt: (code: string) => Promise
   return attempt(totp(secretBase32, 1))
 }
 
-/** Signs [email] in through the API: the password, then a TOTP code. */
+/**
+ * Signs [email] in through the API: the password, then a TOTP code, typed one worker at a time for that person
+ * ([withOrderedTotp]). Workers that sign one person in at once guessed steps on their own and refused each other's codes:
+ * "second step of orgadmin@demo.example failed" against dev with two workers (E10 T5).
+ */
 export async function apiSignIn(request: APIRequestContext, baseURL: string, email: string): Promise<void> {
   const login = await request.post('/api/v1/auth/login', {
     headers: { 'X-XSRF-TOKEN': await csrf(request, baseURL) },
     data: { email, password: demoSecret('MEMO_DEMO_PASSWORD') },
   })
   if (!login.ok()) throw new Error(`sign-in of ${email} failed: ${String(login.status())} ${await login.text()}`)
-  const taken = await withTotp(demoSecret('MEMO_DEMO_TOTP_SECRET'), async (code) => {
+  const taken = await withOrderedTotp(email, demoSecret('MEMO_DEMO_TOTP_SECRET'), async (code) => {
     const mfa = await request.post('/api/v1/auth/mfa', {
       headers: { 'X-XSRF-TOKEN': await csrf(request, baseURL) },
       data: { code },
@@ -176,7 +180,7 @@ async function withOrderedTotp(
 /**
  * Enters a TOTP code where [scope] (a page, or a dialog in it) asks for one, and judges it by the server's answer to the
  * code check. With [person], that person's codes are typed one worker at a time ([withOrderedTotp]); without, it
- * falls back to other steps' codes like [apiSignIn].
+ * falls back to other steps' codes ([withTotp]).
  */
 export async function enterCode(
   scope: Page | Locator,

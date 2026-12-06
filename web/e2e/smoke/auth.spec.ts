@@ -17,7 +17,7 @@ test('an anonymous visitor is sent to sign-in, which is accessible', async ({ ap
 test.describe('as a tenant admin', () => {
   test.use({ role: 'tenantAdmin' })
 
-  test('invite a user, who accepts by email, enrols MFA and signs in; then deactivate them', async ({
+  test('invite a user, who accepts by email, enrols MFA and signs in; then deactivate them @local-stack', async ({
     app,
     page,
     browser,

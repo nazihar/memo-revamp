@@ -4,7 +4,7 @@ import { expect, test } from '../fixtures'
  * E01 app frame and page templates on the patterns gallery (development and e2e builds only). Every visit runs axe and
  * the CSP-violation fixture, so opening each modal here proves ADR-0021 (no inline styles, no aria-hidden on the root).
  */
-test('gallery renders every template accessibly in light and dark', async ({ app, page }) => {
+test('gallery renders every template accessibly in light and dark @local-stack', async ({ app, page }) => {
   await app.visit('/patterns')
   await expect(page.getByRole('heading', { level: 1, name: 'Patterns' })).toBeVisible()
   await expect(page.getByRole('table', { name: 'Users' })).toBeVisible()
@@ -16,7 +16,7 @@ test('gallery renders every template accessibly in light and dark', async ({ app
   await app.checkA11y()
 })
 
-test('list template: sorting, selection and Show more', async ({ app, page }) => {
+test('list template: sorting, selection and Show more @local-stack', async ({ app, page }) => {
   await app.visit('/patterns')
   const section = page.locator('section[aria-labelledby="patterns-list"]')
   const table = section.getByRole('table', { name: 'Users' })
@@ -44,7 +44,7 @@ test('list template: sorting, selection and Show more', async ({ app, page }) =>
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
-  test('list template: a list of cards, not a table, with Show more', async ({ app, page }) => {
+  test('list template: a list of cards, not a table, with Show more @local-stack', async ({ app, page }) => {
     await app.visit('/patterns')
     const section = page.locator('section[aria-labelledby="patterns-list"]')
     await expect(section.getByRole('table')).toHaveCount(0)
@@ -64,7 +64,7 @@ test.describe('on a phone', () => {
   })
 })
 
-test('modal dialog and confirmation: focus, Escape and no CSP violations', async ({ app, page }) => {
+test('modal dialog and confirmation: focus, Escape and no CSP violations @local-stack', async ({ app, page }) => {
   await app.visit('/patterns')
   const opener = page.getByRole('button', { name: 'Open dialog' })
   await opener.click()
@@ -84,7 +84,7 @@ test('modal dialog and confirmation: focus, Escape and no CSP violations', async
   await expect(page.getByRole('status').filter({ hasText: 'Changes saved' })).toBeVisible()
 })
 
-test('form template: server field error focuses the field; unsaved changes ask before leaving', async ({
+test('form template: server field error focuses the field; unsaved changes ask before leaving @local-stack', async ({
   app,
   page,
 }) => {
@@ -104,7 +104,7 @@ test('form template: server field error focuses the field; unsaved changes ask b
   await expect(page).toHaveURL(/\/patterns/)
 })
 
-test('form page: missing fields say "Required." and focus the first; a refusal of the whole form is "Not done"', async ({
+test('form page: missing fields say "Required." and focus the first; a refusal of the whole form is "Not done" @local-stack', async ({
   app,
   page,
 }) => {
@@ -132,7 +132,7 @@ test('form page: missing fields say "Required." and focus the first; a refusal o
   await app.checkA11y()
 })
 
-test('form dialog: "Required." under each missing field, a field refusal under its field, the rest "Not done"', async ({
+test('form dialog: "Required." under each missing field, a field refusal under its field, the rest "Not done" @local-stack', async ({
   app,
   page,
 }) => {
@@ -173,7 +173,7 @@ test('form dialog: "Required." under each missing field, a field refusal under i
   await expect(opener).toBeFocused()
 })
 
-test('tree template is keyboard operable', async ({ app, page }) => {
+test('tree template is keyboard operable @local-stack', async ({ app, page }) => {
   await app.visit('/patterns')
   const tree = page.getByRole('tree', { name: 'Units' })
   await tree.getByRole('treeitem', { name: 'Credit Risk' }).focus()
@@ -188,7 +188,7 @@ test('tree template is keyboard operable', async ({ app, page }) => {
 test.describe('small screens', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
-  test('navigation opens in a sheet from the menu button', async ({ app, page }) => {
+  test('navigation opens in a sheet from the menu button @local-stack', async ({ app, page }) => {
     await app.visit('/patterns')
     await page.getByRole('button', { name: 'Open navigation' }).click()
     const sheet = page.getByRole('dialog', { name: 'Main navigation' })
@@ -200,7 +200,7 @@ test.describe('small screens', () => {
   })
 })
 
-test('admin kit: the list filters to "No … matches." and back; sending a version back needs a remark (E07 T1)', async ({
+test('admin kit: the list filters to "No … matches." and back; sending a version back needs a remark (E07 T1) @local-stack', async ({
   app,
   page,
 }) => {

@@ -121,18 +121,26 @@ async function open(page: Page, route: PageRoute, visit: (address: string) => Pr
   return address
 }
 
-const pagesOf = (who: Who) => PAGES.filter((p) => p.who === who && p.path !== ENROLMENT)
+/** The patterns gallery is in the e2e build only, so a deployment such as dev has none: a group of its own, tagged. */
+const GALLERY = '/patterns'
+const pagesOf = (who: Who) => PAGES.filter((p) => p.who === who && p.path !== ENROLMENT && p.path !== GALLERY)
 const ADMIN = pagesOf('tenantAdmin')
 const HALF = Math.ceil(ADMIN.length / 2)
 
 /** The organisation's people, each a test per look: the administrator's pages in two halves. */
-const GROUPS: { name: string; role: Role; pages: PageRoute[] }[] = [
+const GROUPS: { name: string; role: Role; pages: PageRoute[]; tag?: string }[] = [
   { name: 'signed out', role: 'anonymous', pages: pagesOf('anonymous') },
   { name: 'Demo User', role: 'user', pages: pagesOf('user') },
   { name: 'the head of Credit', role: 'headCredit', pages: pagesOf('headCredit') },
   { name: 'the company secretary', role: 'secretary', pages: pagesOf('secretary') },
   { name: 'the administrator, first half', role: 'tenantAdmin', pages: ADMIN.slice(0, HALF) },
   { name: 'the administrator, second half', role: 'tenantAdmin', pages: ADMIN.slice(HALF) },
+  {
+    name: 'the patterns gallery',
+    role: 'anonymous',
+    pages: PAGES.filter((p) => p.path === GALLERY),
+    tag: ' @local-stack',
+  },
 ]
 
 test.describe('every page in two looks (E10 T2)', () => {
@@ -144,7 +152,7 @@ test.describe('every page in two looks (E10 T2)', () => {
         test.describe(group.name, () => {
           test.use({ role: group.role })
 
-          test(`${String(group.pages.length)} pages: axe, the CSP, the direction and theme, one h1, no sideways scroll`, async ({
+          test(`${String(group.pages.length)} pages: axe, the CSP, the direction and theme, one h1, no sideways scroll${group.tag ?? ''}`, async ({
             app,
             page,
           }) => {
@@ -360,7 +368,10 @@ test.describe('the minutes in each state at 320 px (E10 T2)', () => {
 })
 
 test.describe('the axe check leaves out only what is leaving (E10 T2)', () => {
-  test('a settled toast is checked: its words are in axe’s colour contrast results', async ({ app, page }) => {
+  test('a settled toast is checked: its words are in axe’s colour contrast results @local-stack', async ({
+    app,
+    page,
+  }) => {
     await app.visit('/patterns')
     await page.getByRole('button', { name: 'Show a confirmation', exact: true }).click()
     const toast = page.getByRole('status', { name: 'Messages' }).getByRole('group', { name: 'Saved.' })

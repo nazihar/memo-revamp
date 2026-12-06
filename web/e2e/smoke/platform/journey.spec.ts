@@ -10,7 +10,7 @@ import { freshPage, OPERATOR_EMAIL, originFor } from '../../platform'
  * in `../../platform`.
  */
 
-test('an operator creates an organisation; its first admin joins, manages sessions and confirms a sensitive action', async ({
+test('an operator creates an organisation; its first admin joins, manages sessions and confirms a sensitive action @local-stack', async ({
   browser,
   browserName,
   request,

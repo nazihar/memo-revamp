@@ -42,7 +42,10 @@ async function expectModal(page: Page, trigger: Locator, surface: Locator) {
 }
 
 for (const variant of variants) {
-  test(`every Base UI surface opens under the CSP with no axe violations — ${variant.name}`, async ({ app, page }) => {
+  test(`every Base UI surface opens under the CSP with no axe violations — ${variant.name} @local-stack`, async ({
+    app,
+    page,
+  }) => {
     // Four surfaces, each with its own axe run (the Select, Combobox, code field and calendar are in the Choosing test,
     // the dialogs, sheets and toasts in the Overlays tests).
     test.setTimeout(120_000)
@@ -112,7 +115,10 @@ for (const variant of variants) {
  * UI's in three looks.
  */
 for (const variant of variants) {
-  test(`the kit's base works under the CSP with no axe violations — ${variant.name}`, async ({ app, page }) => {
+  test(`the kit's base works under the CSP with no axe violations — ${variant.name} @local-stack`, async ({
+    app,
+    page,
+  }) => {
     const t = (id: string) => {
       const text = catalogues[variant.locale][id]
       if (text === undefined) throw new Error(`no message ${id}`)
@@ -207,7 +213,11 @@ for (const variant of variants) {
  * UI's OTP field, the date picker a Popover with react-day-picker's calendar.
  */
 for (const variant of variants) {
-  test(`choosing works under the CSP with no axe violations — ${variant.name}`, async ({ app, page, browserName }) => {
+  test(`choosing works under the CSP with no axe violations — ${variant.name} @local-stack`, async ({
+    app,
+    page,
+    browserName,
+  }) => {
     test.setTimeout(90_000)
     const t = (id: string) => {
       const text = catalogues[variant.locale][id]
@@ -324,7 +334,10 @@ for (const variant of variants) {
 test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
-  test('the Combobox opens as a bottom sheet under the CSP with no axe violations', async ({ app, page }) => {
+  test('the Combobox opens as a bottom sheet under the CSP with no axe violations @local-stack', async ({
+    app,
+    page,
+  }) => {
     const t = (id: string) => catalogues.en[id] ?? id
     await app.visit('/patterns')
     const section = page.getByRole('region', { name: t('patterns.choosing') })
@@ -361,7 +374,10 @@ test.describe('phone', () => {
  * Base UI's behind useToast.
  */
 for (const variant of variants) {
-  test(`the overlays work under the CSP with no axe violations — ${variant.name}`, async ({ app, page }) => {
+  test(`the overlays work under the CSP with no axe violations — ${variant.name} @local-stack`, async ({
+    app,
+    page,
+  }) => {
     test.setTimeout(120_000)
     const t = (id: string) => {
       const text = catalogues[variant.locale][id]
@@ -487,7 +503,7 @@ for (const variant of variants) {
 test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
-  test('below 640 px dialogs, confirmations and row menus are bottom sheets, the action first', async ({
+  test('below 640 px dialogs, confirmations and row menus are bottom sheets, the action first @local-stack', async ({
     app,
     page,
   }) => {

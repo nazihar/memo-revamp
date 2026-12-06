@@ -13,7 +13,7 @@ import { expect, test } from '../../fixtures'
 test.describe('connection lost', () => {
   test.use({ viewport: { width: 1280, height: 800 } })
 
-  test('the offline bar shows while the browser is offline and goes when it is back', async ({
+  test('the offline bar shows while the browser is offline and goes when it is back @local-stack', async ({
     app,
     page,
     context,

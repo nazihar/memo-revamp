@@ -20,7 +20,10 @@ const catalogues: Record<'en' | 'ar', Catalogue> = {
 }
 
 for (const variant of variants) {
-  test(`the list kit works under the CSP with no axe violations — ${variant.name}`, async ({ app, page }) => {
+  test(`the list kit works under the CSP with no axe violations — ${variant.name} @local-stack`, async ({
+    app,
+    page,
+  }) => {
     test.setTimeout(90_000)
     const t = (id: string, values: Record<string, string> = {}) => {
       const text = catalogues[variant.locale][id]
@@ -95,7 +98,7 @@ for (const variant of variants) {
 test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
-  test('Select shows the checkboxes; a chosen row shows the bar at the bottom of the screen; Done clears', async ({
+  test('Select shows the checkboxes; a chosen row shows the bar at the bottom of the screen; Done clears @local-stack', async ({
     app,
     page,
   }) => {

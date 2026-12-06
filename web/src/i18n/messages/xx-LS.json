@@ -16549,12 +16549,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "builder.conflict": [
-    {
-      "type": 0,
-      "value": "Someone else saved this draft while you were changing it. Your changes are still here: copy them, or reload the saved version.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "builder.copied": [
     {
       "type": 0,
@@ -16935,22 +16929,10 @@
       "value": "EndSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "builder.field.condition": [
-    {
-      "type": 0,
-      "value": "ConditionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "builder.field.name": [
     {
       "type": 0,
       "value": "NameSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "builder.field.type": [
-    {
-      "type": 0,
-      "value": "Type of stepSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.flow.controls": [

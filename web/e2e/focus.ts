@@ -48,8 +48,12 @@ export const focused = (page: Page) =>
       .map((id) => document.getElementById(id)?.textContent ?? '')
       .join(' ')
       .trim()
+    // A Select's trigger is a button labelled by its field's <label for> (redesign E07 T12).
     const label =
-      el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement
+      el instanceof HTMLInputElement ||
+      el instanceof HTMLTextAreaElement ||
+      el instanceof HTMLSelectElement ||
+      el instanceof HTMLButtonElement
         ? Array.from(el.labels ?? [], (l) => l.textContent)
             .join(' ')
             .trim()

@@ -249,9 +249,9 @@ def numbering_panel(phone):
                  + radios('Count', 'nm-count', ['One sequence for the series', 'One sequence per unit'], 0)
                  + radios('Give the number when the memo is', 'nm-moment', ['Submitted', 'Finally approved'], 0))
     sample = f'''<section aria-live="polite" style="border: 1px solid var(--border); border-radius: 10px; background: var(--subtle); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
-            <h3 style="margin: 0; font-size: 13px; font-weight: 500">Sample</h3>
+            <h3 style="margin: 0; font-size: 13px; font-weight: 500">Example</h3>
             <span style="display: flex; flex-wrap: wrap; gap: 8px">{"".join(f'<span style="display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 6px; background: var(--card); border: 1px solid var(--border); {MONO}; font-size: 13px">{x}</span>' for x in ["CR/2026/0159", "CR/2026/0160", "CR/2027/0001"])}</span>
-            <span style="font-size: 12px; color: var(--muted-fg)">The next numbers, made by the same rules the server uses. The last one shows the yearly restart.</span>
+            <span style="font-size: 12px; color: var(--muted-fg)">Made by the same rules the server uses, to show the form of the number; they are not the next numbers. The last one is the first after a restart.</span>
           </section>'''
     cols = 'display: flex; flex-direction: column; gap: 16px' if phone else 'display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: start'
     return f'<div style="{cols}"><div style="display: flex; flex-direction: column; gap: 16px; min-width: 0">{parts}{sample}</div>{rules}</div>'
@@ -394,7 +394,7 @@ EDITOR_JS = r"""
     const fdErr = (form.tried || (err === 'required' && dlg === 'field')) && !fdLabel.trim() ? 'Required.' : '';
     const vals = Object.assign(base, {
       editable: editable, ro: !editable, isDraft: isDraft, isReview: isReview, showBar: !isPub,
-      activeLabel: 'In use', activeStyle: TONE.ok, canNewDraft: isPub, newDraft: () => this.setState({ state: 'draft', toast: 'Version 5 started as a draft.' }),
+      activeLabel: 'In use', activeStyle: TONE.ok, canNewDraft: isPub, newDraft: () => this.setState({ state: 'draft', toast: 'Done.' }),
       versions: V.map((v) => ({ label: v[0], sel: v[1] })), versionState: isPub ? 'Published' : (isDraft ? 'Draft' : 'In review'), versionChip: TONE[isPub ? 'ok' : (isDraft ? 'neutral' : 'warn')],
       versionNote: isReview ? 'Submitted by Shirin Akter, 17 Nov. Check the changes, then publish it or send it back.' : (isDraft ? 'Started by Shirin Akter, 14 Nov' : 'Published 2 Sep 2026 by Arif Rahman'),
       hasRemark: isDraft, remark: 'Reviewer’s remark: Keep Branch required, and add the collateral value to the template too.',
@@ -408,8 +408,8 @@ EDITOR_JS = r"""
       save: () => this.setState({ saved: true, toast: 'Saved.' }), submitReview: () => { if (barAlert) { this.setState({ err: err }); return; } this.setState({ state: 'review', tab: 'changes', toast: 'Submitted for review.' }); },
       noop: (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); },
       bar: { hasAlert: !!barAlert, alert: barAlert },
-      rv: Object.assign({ sendBack: () => { if (!remark.trim()) { this.setState({ rv: Object.assign({}, rv, { tried: true }) }); return; } this.setState({ state: 'draft', toast: 'Sent back to Shirin Akter.' }); },
-        approve: () => { if (barAlert) { this.setState({ err: err }); return; } this.setState({ state: 'published', tab: 'settings', toast: 'Version 5 published.' }); } }, fieldVals('rv', 'remark', remark, remarkErr)),
+      rv: Object.assign({ sendBack: () => { if (!remark.trim()) { this.setState({ rv: Object.assign({}, rv, { tried: true }) }); return; } this.setState({ state: 'draft', toast: 'Done.' }); },
+        approve: () => { if (barAlert) { this.setState({ err: err }); return; } this.setState({ state: 'published', tab: 'settings', toast: 'Done.' }); } }, fieldVals('rv', 'remark', remark, remarkErr)),
       isField: dlg === 'field',
       fd: Object.assign({ on_label: setForm('label'), on_key: setForm('key'), hasAlert: false, alert: '',
         submit: (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); if (!fdLabel.trim()) { this.setState({ form: Object.assign({}, form, { label: fdLabel, tried: true }) }); return; } this.setState({ dlg: '', form: null, toast: 'Field kept. Save the draft to keep it for good.' }); } },
@@ -713,7 +713,7 @@ canvas_add(boards, {
       '• Memo types list: tabs In use / Switched off and a filter by name or code, worked out in the browser (the list is small). Switching off asks first and says memos already written keep the type.\n'
       '• Editor: one page per type with a version picker. The tweak “state” shows a draft (Save, Submit for review), a version in review (Changes tab first; remark, Send back, Approve and publish) and a published version (read-only, New draft). Only a draft can change; reviewing needs a second administrator, and publishing asks for step-up.\n'
       '• Form tab: fields in order with move, edit, remove, and the template with its tags; the preview shows the form as the author will see it.\n'
-      '• Numbering tab: number parts, series, restart, count and when the number is given, with a sample of the next numbers.\n'
+      '• Numbering tab: number parts, series, restart, count and when the number is given, with an “Example” of the number’s form; it does not read the counter, so it is not the next numbers (D5).\n'
       '• Numbering page: series on the left, the chosen counter’s register on the right, with the completeness check and void numbers. “Set a starting number” offers Unit only for series counted per unit, as a unit picker instead of a unit id.\n'
       '• Distribution lists: members as people or positions; a position reaches whoever holds it when a copy is sent. A name and at least one member are checked separately.\n'
       '• API: nothing new. The memo type filter and tabs are client-side.'},

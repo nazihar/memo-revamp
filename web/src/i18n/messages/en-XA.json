@@ -115012,6 +115012,132 @@
       "value": "]"
     }
   ],
+  "patterns.copy": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿƥẏ ȧȧƞḓ ḓǿǿẇƞŀǿǿȧȧḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.copy.codes": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗƈǿǿṽḗḗřẏ ƈǿǿḓḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.copy.copied": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿƥīḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.copy.copyAll": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿƥẏ ȧȧŀŀ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.copy.copyKey": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿƥẏ ŧħḗḗ ķḗḗẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.copy.download": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓǿǿẇƞŀǿǿȧȧḓ ȧȧş ŧḗḗẋŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.copy.failed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿŭŭŀḓ ƞǿǿŧ ƈǿǿƥẏ. Şḗḗŀḗḗƈŧ ŧħḗḗ ŧḗḗẋŧ ȧȧƞḓ ƈǿǿƥẏ īŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.copy.key": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ķḗḗẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "patterns.copy.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿƥẏ ƥŭŭŧş ŧħḗḗ ŧḗḗẋŧ ǿǿƞ ŧħḗḗ ƈŀīƥƀǿǿȧȧřḓ ȧȧƞḓ şȧȧẏş “Ƈǿǿƥīḗḗḓ” ŧǿǿ şƈřḗḗḗḗƞ řḗḗȧȧḓḗḗřş; ŧħḗḗ ƀŭŭŧŧǿǿƞ ķḗḗḗḗƥş īŧş ƞȧȧḿḗḗ ȧȧƞḓ ŧħḗḗ ƒǿǿƈŭŭş. Ḓǿǿẇƞŀǿǿȧȧḓ ȧȧş ŧḗḗẋŧ şȧȧṽḗḗş ȧȧ ƒīŀḗḗ ȧȧƞḓ ķḗḗḗḗƥş ƞǿǿŧħīƞɠ īƞ ŧħḗḗ ƀřǿǿẇşḗḗř."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "patterns.deactivate": [
     {
       "type": 0,

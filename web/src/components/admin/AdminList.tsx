@@ -121,8 +121,11 @@ export interface AdminListProps<T extends RowData> extends Omit<DataTableProps<T
   toolbar?: ReactNode
   /** The list has nothing yet: the dashed box with the action that fills it. */
   empty: { title: ReactNode; description?: ReactNode; action?: ReactNode }
-  /** The tab or filter leaves no row: "No … matches." (with Clear the filter while the filter has text). */
-  noMatch: { title: ReactNode; description?: ReactNode }
+  /**
+   * The tab or filter leaves no row: "No … matches." with Clear the filter while the filter has text, or [action] in its
+   * place (Organisations' Show all, which clears the tab as well).
+   */
+  noMatch: { title: ReactNode; description?: ReactNode; action?: ReactNode }
   /**
    * Whether a tab or the filter narrows the list, which tells "no match" from "nothing yet". By default: the filter
    * has text or a tab other than the first is chosen.
@@ -154,7 +157,8 @@ export function AdminList<T extends RowData>({
         title={noMatch.title}
         description={noMatch.description}
         action={
-          filter?.value.trim() ? (
+          noMatch.action ??
+          (filter?.value.trim() ? (
             <Button
               variant="outline"
               onClick={() => {
@@ -163,7 +167,7 @@ export function AdminList<T extends RowData>({
             >
               {intl.formatMessage(m.clearFilter)}
             </Button>
-          ) : undefined
+          ) : undefined)
         }
       />
     ) : (

@@ -17,6 +17,7 @@ import { useToast } from '@/components/ui/toast-context'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
+import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
 import { am } from '../messages'
 import { RagBadge, RagKey } from '../RagBadge'
@@ -188,7 +189,7 @@ export function Tracker({ forum }: { forum: ForumResponse }) {
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id={headingId} className="text-xl font-semibold">
+        <h2 id={headingId} className="text-base font-semibold">
           {intl.formatMessage(ao.trackerTitle, { name: forum.name })}
         </h2>
         <div className="flex flex-wrap gap-2">
@@ -211,7 +212,8 @@ export function Tracker({ forum }: { forum: ForumResponse }) {
         </div>
       </div>
 
-      <fieldset className="flex flex-wrap items-end gap-3">
+      {/* Two columns on phones, one row from 640 px (redesign E09 T4, the CommitteePhone board). */}
+      <fieldset className="grid grid-cols-2 items-end gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
         <legend className="sr-only">{intl.formatMessage(ao.filters)}</legend>
         <Labelled label={intl.formatMessage(ao.filterStatus)}>
           {(id) => (
@@ -259,7 +261,7 @@ export function Tracker({ forum }: { forum: ForumResponse }) {
           )}
         </Labelled>
         {ownerKind !== 'ANYONE' ? (
-          <Labelled label={intl.formatMessage(ao.ownerWho)} className="w-64">
+          <Labelled label={intl.formatMessage(ao.ownerWho)} className="col-span-2 sm:w-64">
             {(id) => (
               <PeoplePicker
                 key={ownerKind}
@@ -276,7 +278,7 @@ export function Tracker({ forum }: { forum: ForumResponse }) {
             // The committee's meetings, a growing list: a Combobox (redesign E02 T6c, design §5).
             <ComboboxSelect
               id={id}
-              className="w-56"
+              className="w-full sm:w-56"
               value={meetingId}
               onValueChange={(next) => {
                 setMeetingId(next ?? '')
@@ -296,7 +298,7 @@ export function Tracker({ forum }: { forum: ForumResponse }) {
             />
           )}
         </Labelled>
-        <Labelled label={intl.formatMessage(ao.search)} className="w-56">
+        <Labelled label={intl.formatMessage(ao.search)} className="sm:w-56">
           {(id) => (
             <Input
               id={id}
@@ -419,7 +421,7 @@ function Labelled({
 }) {
   const id = useId()
   return (
-    <div className={cn('flex flex-col gap-1', className)}>
+    <div className={cn('flex min-w-0 flex-col gap-1', className)}>
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
@@ -430,10 +432,12 @@ function Labelled({
 
 /**
  * The rows (reference, action, owner, due with its revisions, status); each reference opens the action page. On a
- * phone each row is a card: the reference first, the action, owner and date under it, the status at the end.
+ * phone each row is a card (redesign E09 T4): the reference, then the action, "{owner} · due {date}" and where it comes
+ * from on lines of their own, the status at the end.
  */
 function Rows({ caption, items, more }: { caption: string; items: ActionSummary[]; more: ShowMoreState }) {
   const intl = useIntl()
+  const phone = usePhone()
   const due = (a: ActionSummary) =>
     a.dueDate
       ? `${day(intl, a.dueDate, 'medium')}${a.dueRevisions ? ` ${intl.formatMessage(ao.revised, { count: a.dueRevisions })}` : ''}`
@@ -451,21 +455,38 @@ function Rows({ caption, items, more }: { caption: string; items: ActionSummary[
     { id: 'reference', phone: 'title', header: intl.formatMessage(ao.colRef), cell: ({ row }) => link(row.original) },
     {
       id: 'action',
+      phone: { line: 1 },
       header: intl.formatMessage(ao.colAction),
-      cell: ({ row }) => (
-        <>
-          {row.original.title}
-          <span className="block text-sm text-muted-foreground">{row.original.sourceLabel}</span>
-        </>
-      ),
+      cell: ({ row }) =>
+        phone ? (
+          <span className="text-sm font-medium text-foreground">{row.original.title}</span>
+        ) : (
+          <>
+            {row.original.title}
+            <span className="block text-sm text-muted-foreground">{row.original.sourceLabel}</span>
+          </>
+        ),
     },
+    // Where it comes from: under the action on desktop, a line of its own on phones.
+    ...(phone
+      ? [
+          {
+            id: 'source',
+            phone: { line: 3 },
+            header: intl.formatMessage(ao.colAction),
+            cell: ({ row }) => row.original.sourceLabel,
+          } satisfies DataTableColumn<ActionSummary>,
+        ]
+      : []),
     {
       id: 'owner',
+      phone: { line: 2 },
       header: intl.formatMessage(ao.colOwner),
       cell: ({ row }) => ownerWords(intl, row.original.owner) ?? intl.formatMessage(ao.rowNoOwner),
     },
     {
       id: 'due',
+      phone: { line: 2 },
       header: intl.formatMessage(ao.colDue),
       cell: ({ row }) => <span className="whitespace-nowrap">{due(row.original)}</span>,
     },

@@ -33,12 +33,15 @@ import com.memo.testsupport.anActiveUser
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.assertj.core.api.Assertions.catchThrowableOfType
+import org.awaitility.Awaitility.await
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.springframework.beans.factory.annotation.Autowired
 import java.nio.file.Files
+import java.nio.file.Path
 import java.security.MessageDigest
+import java.time.Duration
 import java.util.HexFormat
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
@@ -105,10 +108,14 @@ class UploadIT : FilesIntegrationTest() {
 
     private fun count(sql: String) = AppRoleJdbc.inTransaction(tenant.id) { it.long(sql) }
 
+    private fun spoolFiles(): Set<Path> = Files.list(spoolDir).use { it.toList().toSet() }
+
     @Test
     fun `an accepted record is stored encrypted under a random key, locked, versioned and audited`() {
         val pdf = Samples.pdf(pages = 2)
+        val spooledBefore = spoolFiles()
         val versionId = upload(pdf, "Board pack Q3.pdf", anUploader())
+        val spooledDuring = spoolFiles() - spooledBefore
 
         val version = version(versionId)
         assertThat(version.mediaType).isEqualTo("application/pdf")
@@ -141,7 +148,9 @@ class UploadIT : FilesIntegrationTest() {
         val actions = Audit.entries(tenant.id).map { it.action }
         assertThat(actions).contains("file.version.created", "file.retention.finalised", "files.keyset.created")
         assertThat(count("select count(*) from files_pending_upload")).isZero()
-        assertThat(Files.list(spoolDir).use { it.count() }).isZero()
+        // The spool directory is the whole test JVM's: an earlier test's background upload (a seeder, a rendition) can
+        // hold a spool file of its own meanwhile. This upload's spool is gone when it returns; another's soon after.
+        await().atMost(Duration.ofSeconds(10)).until { spoolFiles().intersect(spooledDuring).isEmpty() }
     }
 
     @Test

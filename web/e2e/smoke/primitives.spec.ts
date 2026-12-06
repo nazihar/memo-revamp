@@ -207,7 +207,7 @@ for (const variant of variants) {
  * UI's OTP field, the date picker a Popover with react-day-picker's calendar.
  */
 for (const variant of variants) {
-  test(`choosing works under the CSP with no axe violations — ${variant.name}`, async ({ app, page }) => {
+  test(`choosing works under the CSP with no axe violations — ${variant.name}`, async ({ app, page, browserName }) => {
     test.setTimeout(90_000)
     const t = (id: string) => {
       const text = catalogues[variant.locale][id]
@@ -286,14 +286,18 @@ for (const variant of variants) {
     await expect(slots.last()).toHaveValue('6')
     const lefts = await slots.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().left))
     expect(lefts).toEqual([...lefts].sort((a, b) => a - b))
-    await code.focus()
-    await page.evaluate(() => {
-      const data = new DataTransfer()
-      data.setData('text/plain', '654 321')
-      document.activeElement?.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }))
-    })
-    await expect(code).toHaveValue('6')
-    await expect(slots.last()).toHaveValue('1')
+    // Firefox hands a page-made paste event's data over in protected mode, empty, so the paste is checked in Chromium
+    // and WebKit here, and by the kit's unit test (choosing.test.tsx).
+    if (browserName !== 'firefox') {
+      await code.focus()
+      await page.evaluate(() => {
+        const data = new DataTransfer()
+        data.setData('text/plain', '654 321')
+        document.activeElement?.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }))
+      })
+      await expect(code).toHaveValue('6')
+      await expect(slots.last()).toHaveValue('1')
+    }
     await app.checkA11y()
 
     // Date picker: an ISO value shown day first; a typed date is taken; the calendar chooses with the keyboard.

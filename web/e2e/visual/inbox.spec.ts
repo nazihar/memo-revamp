@@ -372,11 +372,11 @@ for (const variant of [variants[0], variants[2]]) {
     await setUp(page, variant.theme, variant.locale)
     await app.visit('/dashboards/approvals?scope=unit%3Au1')
     await expect(page.locator('svg.recharts-surface')).toHaveCount(4)
-    for (const toggle of await page
-      .locator('figure')
-      .getByRole('button', { name: /Show as table|عرض كجدول/ })
-      .all())
-      await toggle.click()
+    // A pressed toggle is renamed "Show as chart" and leaves this list, so always press the first one left.
+    const toggles = page.locator('figure').getByRole('button', { name: /Show as table|عرض كجدول/ })
+    await expect(toggles).toHaveCount(4)
+    for (let i = 0; i < 4; i++) await toggles.first().click()
+    await expect(toggles).toHaveCount(0)
     await expect(page.getByRole('table')).toHaveCount(4)
     await app.checkA11y()
     await expect(page).toHaveScreenshot(`dashboard-tables-${variant.name}.png`, { fullPage: true })

@@ -1,5 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { test as base, expect, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { keepSession, sessionsSaved, storageStateFor, type Role } from './roles'
 
 /**
@@ -49,9 +51,38 @@ export type LeaveOut = Parameters<AxeBuilder['exclude']>[0]
  */
 export const insideFrame = (frame: string): LeaveOut => ({ fromFrames: [frame, 'body'] })
 
+/**
+ * The axe that `@axe-core/playwright` brings (axe-core 4.13), with one fix from axe-core 4.14 (#5422, "handle exponents
+ * in color strings"). Firefox writes a colour mixed in oklab with float noise as an exponent: `bg-muted/50` is
+ * `oklab(0.970151 2.98023e-8 0 / 0.5)`. axe 4.13 cannot read that, and when it meets it behind some text it skips the
+ * colour contrast rule for the whole page, reporting nothing (E10 T1: nightly 47683403376, `/patterns`, where the sweep's
+ * "a settled toast is checked" found no text checked at all). The numbers are written out in full before axe reads them,
+ * so contrast is checked in Firefox as in the other browsers (`smoke/axe-colours.spec.ts`). Take this out when
+ * `@axe-core/playwright` moves to axe-core 4.14, which reads them itself.
+ */
+function readExponents(): void {
+  type Parse = (this: unknown, colour: string) => unknown
+  const color = (
+    window as unknown as { axe?: { commons: { color: { Color: { prototype: { parseString: Parse } } } } } }
+  ).axe?.commons.color.Color
+  if (!color) return
+  const parse = color.prototype.parseString
+  color.prototype.parseString = function (colour) {
+    return parse.call(
+      this,
+      colour.replace(/[-+]?(?:\d+\.?\d*|\.\d+)e[-+]?\d+/gi, (n) => Number(n).toFixed(12)),
+    )
+  }
+}
+const AXE_SOURCE = `${readFileSync(
+  createRequire(createRequire(import.meta.url).resolve('@axe-core/playwright')).resolve('axe-core/axe.min.js'),
+  'utf8',
+)}
+;(${readExponents.toString()})();`
+
 /** axe on [page] as every check runs it: WCAG 2.2 AA, leaving elements left out, and [leaveOut] if given. */
 export function axeOn(page: Page, leaveOut: LeaveOut[] = []): AxeBuilder {
-  const builder = new AxeBuilder({ page }).withTags(AXE_TAGS).exclude(LEAVING)
+  const builder = new AxeBuilder({ page, axeSource: AXE_SOURCE }).withTags(AXE_TAGS).exclude(LEAVING)
   for (const selector of leaveOut) builder.exclude(selector)
   return builder
 }

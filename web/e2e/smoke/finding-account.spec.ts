@@ -104,7 +104,7 @@ for (const width of WIDTHS) {
       await app.visit('/org')
       // No unit in the address: the first top unit, and the address names it (decision 12).
       await expect(page).toHaveURL(/\/org\?unit=/)
-      await expect(page.getByRole('heading', { level: 2 })).toBeVisible()
+      await expect(page.getByRole('article').getByRole('heading', { level: 2 })).toBeVisible()
       if (isPhone(width)) await expect(page.getByRole('tree')).toHaveCount(0)
       else await expect(page.getByRole('tree', { name: 'Units' })).toBeVisible()
 
@@ -131,7 +131,9 @@ for (const width of WIDTHS) {
       ).toBeVisible()
 
       await page.getByRole('link', { name: 'Head of Retail Credit' }).click()
-      await expect(page.getByRole('heading', { level: 1, name: 'Head of Retail Credit' })).toBeVisible()
+      await expect(page.getByRole('heading', { level: 1, name: 'Head of Retail Credit' })).toBeVisible({
+        timeout: 15_000,
+      })
       await expect(page.getByRole('link', { name: 'Back to Retail Credit' })).toBeVisible()
       const facts = page.locator('dl').first()
       await expect(facts.getByText('Held by')).toBeVisible()

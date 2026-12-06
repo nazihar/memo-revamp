@@ -177,21 +177,21 @@ class Component extends DCLogic {
       };
     };
     const suVals = { isStepUp: dlg === 'stepUp', otp: { su_code: mkOtp('su_code', 'op-su-code', { init: err === 'wrong' ? '551203' : '55', error: err === 'wrong' }) }, codeHasErr: dlg === 'stepUp' && err === 'wrong', codeErr: 'That did not match. Try again.',
-      su: { hasAlert: err === 'tooMany', alert: 'Too many attempts. Wait a minute and try again.', submit: (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); if (err === 'wrong' || err === 'tooMany') { this.setState({ err: err }); return; } this.setState({ dlg: '', toast: 'Organisation created. The invitation is on its way.' }); } } };
+      su: { hasAlert: err === 'tooMany', alert: 'Too many attempts. Wait a minute and try again.', submit: (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); if (err === 'wrong' || err === 'tooMany') { this.setState({ err: err }); return; } this.setState({ dlg: '', toast: 'Organisation created.' }); } } };
 
     const f = (k, d) => form[k] !== undefined ? form[k] : (err === 'required' ? '' : d);
     const name = f('name', 'Karnaphuli Finance'), slug = f('slug', err === 'slugTaken' ? 'meghna-leasing' : (err === 'slugBad' ? 'Karnaphuli_Finance' : 'karnaphuli')), an = f('adminName', 'Shamima Nasrin'), ae = f('adminEmail', 's.nasrin@karnaphuli.example');
     const tried = !!form.tried || err === 'required';
-    const slugErr = tried && !slug.trim() ? 'Required.' : (err === 'slugTaken' ? 'Another organisation has this address.' : (err === 'slugBad' ? '3 to 63 lower-case letters, digits and hyphens.' : ''));
+    const slugErr = tried && !slug.trim() ? 'Required.' : (err === 'slugTaken' ? 'Another organisation uses this address.' : (err === 'slugBad' ? '3 to 63 lower-case letters, digits and hyphens.' : ''));
     const alertText = !dlg ? (({ failed: 'That did not work. Try again.' })[err] || '') : '';
     const vals = Object.assign(base, suVals, {
-      host: (slug || 'address') + '.memo.[domain]', adminEmail: ae || 'the first administrator',
+      host: (slug || 'your-organisation') + '.memo.example', adminEmail: ae || 'the first administrator',
       nt: Object.assign({ on_name: setForm('name'), on_slug: setForm('slug'), on_adminName: setForm('adminName'), on_adminEmail: setForm('adminEmail'), hasAlert: !!alertText, alert: alertText,
         submit: (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); if (!name.trim() || !slug.trim() || !an.trim() || !ae.trim() || slugErr) { this.setState({ form: Object.assign({}, form, { name: name, slug: slug, adminName: an, adminEmail: ae, tried: true }) }); return; }
           if (alertText) { this.setState({ err: err }); return; } this.setState({ dlg: 'stepUp', err: 'none' }); } },
         fieldVals('nt', 'name', name, tried && !name.trim() ? 'Required.' : ''), fieldVals('nt', 'slug', slug, slugErr), fieldVals('nt', 'adminName', an, tried && !an.trim() ? 'Required.' : ''), fieldVals('nt', 'adminEmail', ae, tried && !ae.trim() ? 'Required.' : ''))
     });
-    return Object.assign(vals, { themeClass: st.theme || this.props.theme || 'system' });
+    return Object.assign(vals, { pagesOpen: !!(st.pages !== undefined ? st.pages : (PHONE && this.props.pagesMenu)), openPages: () => this.setState({ pages: true }), closePages: () => this.setState({ pages: false }), themeClass: st.theme || this.props.theme || 'system' });
   }
 }
 </script>

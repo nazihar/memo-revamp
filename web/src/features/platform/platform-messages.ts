@@ -22,11 +22,6 @@ export const pm = defineMessages({
   cancel: { id: 'platform.cancel', defaultMessage: 'Cancel' },
   stale: { id: 'platform.stale', defaultMessage: 'Someone changed this meanwhile. The page shows the current state.' },
   back: { id: 'platform.back', defaultMessage: 'Back to Organisations' },
-
-  colTime: { id: 'platform.col.time', defaultMessage: 'Time' },
-  colAction: { id: 'platform.col.action', defaultMessage: 'Action' },
-  colActor: { id: 'platform.col.actor', defaultMessage: 'Actor' },
-  colObject: { id: 'platform.col.object', defaultMessage: 'Object' },
 })
 
 /** Texts with values. */

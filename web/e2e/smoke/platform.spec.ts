@@ -1,5 +1,5 @@
 import type { Browser, Page } from '@playwright/test'
-import { demoSecret, enterCode, latestMailText, totp } from '../auth'
+import { confirmIfAsked, demoSecret, enterCode, latestMailText, totp } from '../auth'
 import { chooseOption } from '../choose'
 import { assertNoA11yViolations, expect, test } from '../fixtures'
 
@@ -116,7 +116,13 @@ test('an operator creates an organisation; its first admin joins, manages sessio
     .filter({ hasNot: admin.getByText('This device') })
     .getByRole('button', { name: 'Sign out' })
     .click()
+  // It asks first, naming the device, and needs no step-up (redesign E06 T7).
+  await admin
+    .getByRole('alertdialog', { name: /^Sign out .+\?$/ })
+    .getByRole('button', { name: 'Sign out' })
+    .click()
   await expect(admin.getByText('The device was signed out.')).toBeVisible()
+  await expect(devices.getByRole('row')).toHaveCount(2)
   await other.reload()
   await expect(other).toHaveURL(/\/login/)
 
@@ -143,6 +149,27 @@ test('an operator creates an organisation; its first admin joins, manages sessio
     if (shown) break
   }
   await expect(codes).toBeVisible()
+  const codesDialog = admin.getByRole('dialog', { name: 'Your new recovery codes' })
+  await expect(codesDialog.getByRole('list', { name: 'Recovery codes' }).getByRole('listitem')).toHaveCount(10)
+  await codesDialog.getByRole('checkbox', { name: 'I have saved my recovery codes' }).check()
+  await codesDialog.getByRole('button', { name: 'Done' }).click()
+  await expect(codesDialog).toHaveCount(0)
+
+  // Set up a new authenticator (redesign E06 T7, E06-i): behind step-up, just confirmed above, then in a dialog on the
+  // page: the new key, a code from it, the new recovery codes. The old key stops working.
+  await admin.getByRole('button', { name: 'Set up a new authenticator' }).click()
+  const reEnrol = admin.getByRole('dialog', { name: 'Set up a new authenticator' })
+  await confirmIfAsked(admin, key, reEnrol)
+  await expect(reEnrol).toBeVisible()
+  await assertNoA11yViolations(admin)
+  const newKey = (await reEnrol.locator('code').innerText()).replace(/\s/g, '')
+  expect(newKey).not.toBe(key)
+  await enterCode(reEnrol, newKey, 'Code from the app', 'Turn on two-step sign-in')
+  const newCodes = admin.getByRole('dialog', { name: 'Save your new recovery codes' })
+  await expect(newCodes.getByRole('list', { name: 'Recovery codes' }).getByRole('listitem')).toHaveCount(10)
+  await newCodes.getByRole('checkbox', { name: 'I have saved my recovery codes' }).check()
+  await newCodes.getByRole('button', { name: 'Done' }).click()
+  await expect(admin.getByText('New authenticator set up.')).toBeVisible()
 
   // The operator suspends the organisation by typing its address: its host shows the notice; resuming brings sign-in
   // back. A wrong address is refused under the field and sends nothing.

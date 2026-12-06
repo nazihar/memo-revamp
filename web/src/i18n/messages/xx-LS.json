@@ -16549,12 +16549,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "builder.conflict": [
-    {
-      "type": 0,
-      "value": "Someone else saved this draft while you were changing it. Your changes are still here: copy them, or reload the saved version.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "builder.copied": [
     {
       "type": 0,
@@ -16935,22 +16929,10 @@
       "value": "EndSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "builder.field.condition": [
-    {
-      "type": 0,
-      "value": "ConditionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "builder.field.name": [
     {
       "type": 0,
       "value": "NameSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "builder.field.type": [
-    {
-      "type": 0,
-      "value": "Type of stepSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.flow.controls": [
@@ -25337,6 +25319,168 @@
       "value": "CloseSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "docViewer.back.agenda": [
+    {
+      "type": 0,
+      "value": "Back to the agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.back.committeeType": [
+    {
+      "type": 0,
+      "value": "Back to the "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " typeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.back.minutes": [
+    {
+      "type": 0,
+      "value": "Back to the minutesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.copy.failed": [
+    {
+      "type": 0,
+      "value": "The copy could not be shown. Try again later.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.copy.making": [
+    {
+      "type": 0,
+      "value": "The copy is being made. It opens by itself when it is ready.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.copy.missing": [
+    {
+      "type": 0,
+      "value": "This copy is not available to you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.counter": [
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": " / "
+    },
+    {
+      "type": 1,
+      "value": "pages"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.fitWidth": [
+    {
+      "type": 0,
+      "value": "Fit widthSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.minutes.loading": [
+    {
+      "type": 0,
+      "value": "Opening the minutes…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.page": [
+    {
+      "type": 0,
+      "value": "Page "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "pages"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.pages": [
+    {
+      "type": 0,
+      "value": "PagesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.paper.failed": [
+    {
+      "type": 0,
+      "value": "The paper could not be shown. Try again, or ask the secretary.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.paper.loading": [
+    {
+      "type": 0,
+      "value": "Loading the paper…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.paper.missing": [
+    {
+      "type": 0,
+      "value": "That paper is not on this agenda, or it is not shown to you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.paper.notReady": [
+    {
+      "type": 0,
+      "value": "This paper is still being prepared. Try again in a few minutes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.record.failed": [
+    {
+      "type": 0,
+      "value": "The record could not be made; the secretary has been told.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.record.making": [
+    {
+      "type": 0,
+      "value": "The approved minutes are being made into the record. They open by themselves when ready.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.template.problems": [
+    {
+      "type": 0,
+      "value": "Fix the template’s problems first: the preview needs a template memo can fill.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.tryAgain": [
+    {
+      "type": 0,
+      "value": "Try againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.zoomIn": [
+    {
+      "type": 0,
+      "value": "Zoom inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.zoomOut": [
+    {
+      "type": 0,
+      "value": "Zoom outSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "editor.back": [
     {
       "type": 0,
@@ -29682,6 +29826,20 @@
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "forums.goTo": [
+    {
+      "type": 0,
+      "value": "Go to "
+    },
+    {
+      "type": 1,
+      "value": "Forums"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "forums.history.caption": [
     {
       "type": 0,
@@ -29700,6 +29858,24 @@
     {
       "type": 0,
       "value": "Every term of office, newest first. Renewing a term or changing a role adds a row; ending a membership keeps its row. Nothing is deleted.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forums.history.span": [
+    {
+      "type": 1,
+      "value": "from"
+    },
+    {
+      "type": 0,
+      "value": " – "
+    },
+    {
+      "type": 1,
+      "value": "to"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.key": [
@@ -29802,6 +29978,20 @@
     {
       "type": 0,
       "value": "Attends and counts when the member sends apologies.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forums.member.alternateLine": [
+    {
+      "type": 0,
+      "value": "alternate "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.member.attributes": [
@@ -31658,6 +31848,20 @@
       "value": "Waiting too longSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "forums.sub.fromLine": [
+    {
+      "type": 0,
+      "value": "From "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "forums.sub.lead.infoOnly": [
     {
       "type": 0,
@@ -31674,6 +31878,20 @@
     {
       "type": 0,
       "value": "This paper does not exist or you may not see it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forums.sub.notFound.hint": [
+    {
+      "type": 0,
+      "value": "A paper sent from your memo is also shown on the memo, under "
+    },
+    {
+      "type": 1,
+      "value": "Forums"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.sub.open": [
@@ -32028,6 +32246,58 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "forums.sub.waitingLine": [
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "sent today"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "waiting "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "waiting "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "forums.tab.history": [
     {
       "type": 0,
@@ -32334,6 +32604,76 @@
       "value": "YesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "health.banner.degraded.list": [
+    {
+      "type": 0,
+      "value": "Not working: "
+    },
+    {
+      "type": 1,
+      "value": "services"
+    },
+    {
+      "type": 0,
+      "value": ". You can keep working; see below what is affected.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.banner.degraded.text": [
+    {
+      "type": 0,
+      "value": "You can keep working; see below what is affected.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.banner.degraded.title": [
+    {
+      "type": 0,
+      "value": "Some services are not workingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.banner.down.list": [
+    {
+      "type": 0,
+      "value": "Not working: "
+    },
+    {
+      "type": 1,
+      "value": "services"
+    },
+    {
+      "type": 0,
+      "value": ". Try again in a few minutes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.banner.down.text": [
+    {
+      "type": 0,
+      "value": "Try again in a few minutes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.banner.down.title": [
+    {
+      "type": 0,
+      "value": "The service is not workingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.banner.up.text": [
+    {
+      "type": 0,
+      "value": "Every service of the platform is up.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.banner.up.title": [
+    {
+      "type": 0,
+      "value": "Everything is workingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.checkAgain": [
+    {
+      "type": 0,
+      "value": "Check againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "health.checkedAt": [
     {
       "type": 0,
@@ -32354,10 +32694,34 @@
       "value": "DatabaseSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "health.component.database.impact": [
+    {
+      "type": 0,
+      "value": "Nothing can be opened or saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.component.database.what": [
+    {
+      "type": 0,
+      "value": "Memos, tasks and every recordSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "health.component.documentServer": [
     {
       "type": 0,
       "value": "Document serverSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.component.documentServer.impact": [
+    {
+      "type": 0,
+      "value": "Documents cannot be opened or edited in the browser. You can still download them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.component.documentServer.what": [
+    {
+      "type": 0,
+      "value": "Reading and editing documents in the browserSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "health.component.mail": [
@@ -32366,10 +32730,40 @@
       "value": "MailSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "health.component.mail.impact": [
+    {
+      "type": 0,
+      "value": "Emails wait and are sent when it is back. Notifications still show in memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.component.mail.off": [
+    {
+      "type": 0,
+      "value": "No email is sent; notifications show in memo only.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.component.mail.what": [
+    {
+      "type": 0,
+      "value": "Email notificationsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "health.component.malwareScanner": [
     {
       "type": 0,
       "value": "Malware scannerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.component.malwareScanner.impact": [
+    {
+      "type": 0,
+      "value": "Files cannot be uploaded until it is back. Files already uploaded still open.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.component.malwareScanner.what": [
+    {
+      "type": 0,
+      "value": "Checks every uploaded fileSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "health.component.objectStorage": [
@@ -32378,10 +32772,22 @@
       "value": "Object storageSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "health.components": [
+  "health.component.objectStorage.impact": [
     {
       "type": 0,
-      "value": "ComponentsSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Files cannot be opened or uploaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.component.objectStorage.what": [
+    {
+      "type": 0,
+      "value": "Documents, attachments and final recordsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.lead": [
+    {
+      "type": 0,
+      "value": "Whether every part of the platform is working.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "health.loading": [
@@ -32394,6 +32800,30 @@
     {
       "type": 0,
       "value": "OverallSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.services": [
+    {
+      "type": 0,
+      "value": "ServicesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.state.disabled": [
+    {
+      "type": 0,
+      "value": "Not set up on this serverSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.state.down": [
+    {
+      "type": 0,
+      "value": "Not workingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.state.up": [
+    {
+      "type": 0,
+      "value": "WorkingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "health.title": [
@@ -66098,6 +66528,60 @@
     {
       "type": 0,
       "value": "Deactivate this user?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.copy": [
+    {
+      "type": 0,
+      "value": "Copy and downloadSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.copy.codes": [
+    {
+      "type": 0,
+      "value": "Recovery codesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.copy.copied": [
+    {
+      "type": 0,
+      "value": "Copied.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.copy.copyAll": [
+    {
+      "type": 0,
+      "value": "Copy allSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.copy.copyKey": [
+    {
+      "type": 0,
+      "value": "Copy the keySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.copy.download": [
+    {
+      "type": 0,
+      "value": "Download as textSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.copy.failed": [
+    {
+      "type": 0,
+      "value": "Could not copy. Select the text and copy it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.copy.key": [
+    {
+      "type": 0,
+      "value": "KeySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.copy.lead": [
+    {
+      "type": 0,
+      "value": "Copy puts the text on the clipboard and says “Copied” to screen readers; the button keeps its name and the focus. Download as text saves a file and keeps nothing in the browser.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "patterns.deactivate": [

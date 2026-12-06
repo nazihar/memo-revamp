@@ -14,14 +14,16 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/v1/auth/session', (route) =>
     route.fulfill({ json: { state: 'ANONYMOUS', organisation: '' } }),
   )
-  // Fixed API data: component *names* come from translations, the status text too; nothing else is user-visible.
+  // Fixed API data: service names, what they do, what stops and the states in words all come from translations; one
+  // service down, so the banner's list and a row's impact line are checked too (E06 T9).
   await page.route('**/api/v1/health', (route) =>
     route.fulfill({
       json: {
-        status: 'UP',
+        status: 'DEGRADED',
         checkedAt: '2026-10-14T10:00:00Z',
         components: [
           { name: 'database', status: 'UP' },
+          { name: 'malwareScanner', status: 'DOWN' },
           { name: 'mail', status: 'DISABLED' },
         ],
       },

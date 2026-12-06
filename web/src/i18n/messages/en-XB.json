@@ -29417,20 +29417,6 @@
       "value": "‬"
     }
   ],
-  "builder.conflict": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Soɯǝouǝ ǝʅsǝ sɐʌǝp ʇɥıs pɹɐɟʇ ʍɥıʅǝ ʎon ʍǝɹǝ ɔɥɐuƃıuƃ ıʇ. ⅄onɹ ɔɥɐuƃǝs ɐɹǝ sʇıʅʅ ɥǝɹǝ: ɔodʎ ʇɥǝɯ, oɹ ɹǝʅoɐp ʇɥǝ sɐʌǝp ʌǝɹsıou."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "builder.copied": [
     {
       "type": 0,
@@ -29983,20 +29969,6 @@
       "value": "‬"
     }
   ],
-  "builder.field.condition": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ↄoupıʇıou"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "builder.field.name": [
     {
       "type": 0,
@@ -30005,20 +29977,6 @@
     {
       "type": 0,
       "value": "Nɐɯǝ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "builder.field.type": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⊥ʎdǝ oɟ sʇǝd"
     },
     {
       "type": 0,
@@ -44353,6 +44311,328 @@
       "value": "‬"
     }
   ],
+  "docViewer.back.agenda": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑɐɔʞ ʇo ʇɥǝ ɐƃǝupɐ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.back.committeeType": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑɐɔʞ ʇo ʇɥǝ "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " ʇʎdǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.back.minutes": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑɐɔʞ ʇo ʇɥǝ ɯıunʇǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.copy.failed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ ɔodʎ ɔonʅp uoʇ qǝ sɥoʍu. ⊥ɹʎ ɐƃɐıu ʅɐʇǝɹ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.copy.making": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ ɔodʎ ıs qǝıuƃ ɯɐpǝ. Iʇ odǝus qʎ ıʇsǝʅɟ ʍɥǝu ıʇ ıs ɹǝɐpʎ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.copy.missing": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs ɔodʎ ıs uoʇ ɐʌɐıʅɐqʅǝ ʇo ʎon."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.counter": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": " / "
+    },
+    {
+      "type": 1,
+      "value": "pages"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.fitWidth": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ⅎıʇ ʍıpʇɥ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.minutes.loading": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Odǝuıuƃ ʇɥǝ ɯıunʇǝs…"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.page": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁɐƃǝ "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": " oɟ "
+    },
+    {
+      "type": 1,
+      "value": "pages"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.pages": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁɐƃǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.paper.failed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ dɐdǝɹ ɔonʅp uoʇ qǝ sɥoʍu. ⊥ɹʎ ɐƃɐıu, oɹ ɐsʞ ʇɥǝ sǝɔɹǝʇɐɹʎ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.paper.loading": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅂oɐpıuƃ ʇɥǝ dɐdǝɹ…"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.paper.missing": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥɐʇ dɐdǝɹ ıs uoʇ ou ʇɥıs ɐƃǝupɐ, oɹ ıʇ ıs uoʇ sɥoʍu ʇo ʎon."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.paper.notReady": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs dɐdǝɹ ıs sʇıʅʅ qǝıuƃ dɹǝdɐɹǝp. ⊥ɹʎ ɐƃɐıu ıu ɐ ɟǝʍ ɯıunʇǝs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.record.failed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ ɹǝɔoɹp ɔonʅp uoʇ qǝ ɯɐpǝ; ʇɥǝ sǝɔɹǝʇɐɹʎ ɥɐs qǝǝu ʇoʅp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.record.making": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ ɐddɹoʌǝp ɯıunʇǝs ɐɹǝ qǝıuƃ ɯɐpǝ ıuʇo ʇɥǝ ɹǝɔoɹp. ⊥ɥǝʎ odǝu qʎ ʇɥǝɯsǝʅʌǝs ʍɥǝu ɹǝɐpʎ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.template.problems": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ⅎıx ʇɥǝ ʇǝɯdʅɐʇǝ’s dɹoqʅǝɯs ɟıɹsʇ: ʇɥǝ dɹǝʌıǝʍ uǝǝps ɐ ʇǝɯdʅɐʇǝ ɯǝɯo ɔɐu ɟıʅʅ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.tryAgain": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɹʎ ɐƃɐıu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.zoomIn": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Zooɯ ıu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.zoomOut": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Zooɯ onʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "editor.back": [
     {
       "type": 0,
@@ -52474,6 +52754,24 @@
       "value": "‬"
     }
   ],
+  "forums.goTo": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅁o ʇo "
+    },
+    {
+      "type": 1,
+      "value": "Forums"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "forums.history.caption": [
     {
       "type": 0,
@@ -52500,6 +52798,28 @@
     {
       "type": 0,
       "value": "Ǝʌǝɹʎ ʇǝɹɯ oɟ oɟɟıɔǝ, uǝʍǝsʇ ɟıɹsʇ. ᴚǝuǝʍıuƃ ɐ ʇǝɹɯ oɹ ɔɥɐuƃıuƃ ɐ ɹoʅǝ ɐpps ɐ ɹoʍ; ǝupıuƃ ɐ ɯǝɯqǝɹsɥıd ʞǝǝds ıʇs ɹoʍ. Noʇɥıuƃ ıs pǝʅǝʇǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forums.history.span": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "from"
+    },
+    {
+      "type": 0,
+      "value": " – "
+    },
+    {
+      "type": 1,
+      "value": "to"
     },
     {
       "type": 0,
@@ -52666,6 +52986,24 @@
     {
       "type": 0,
       "value": "∀ʇʇǝups ɐup ɔonuʇs ʍɥǝu ʇɥǝ ɯǝɯqǝɹ sǝups ɐdoʅoƃıǝs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forums.member.alternateLine": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ɐʅʇǝɹuɐʇǝ "
+    },
+    {
+      "type": 1,
+      "value": "name"
     },
     {
       "type": 0,
@@ -55786,6 +56124,24 @@
       "value": "‬"
     }
   ],
+  "forums.sub.fromLine": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ⅎɹoɯ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "forums.sub.lead.infoOnly": [
     {
       "type": 0,
@@ -55822,6 +56178,28 @@
     {
       "type": 0,
       "value": "⊥ɥıs dɐdǝɹ poǝs uoʇ ǝxısʇ oɹ ʎon ɯɐʎ uoʇ sǝǝ ıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forums.sub.notFound.hint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ dɐdǝɹ sǝuʇ ɟɹoɯ ʎonɹ ɯǝɯo ıs ɐʅso sɥoʍu ou ʇɥǝ ɯǝɯo, nupǝɹ "
+    },
+    {
+      "type": 1,
+      "value": "Forums"
+    },
+    {
+      "type": 0,
+      "value": "."
     },
     {
       "type": 0,
@@ -56440,6 +56818,62 @@
       "value": "‬"
     }
   ],
+  "forums.sub.waitingLine": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "sǝuʇ ʇopɐʎ"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ʍɐıʇıuƃ "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pɐʎ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ʍɐıʇıuƃ "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pɐʎs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "forums.tab.history": [
     {
       "type": 0,
@@ -56866,6 +57300,148 @@
       "value": "‬"
     }
   ],
+  "health.banner.degraded.list": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʇ ʍoɹʞıuƃ: "
+    },
+    {
+      "type": 1,
+      "value": "services"
+    },
+    {
+      "type": 0,
+      "value": ". ⅄on ɔɐu ʞǝǝd ʍoɹʞıuƃ; sǝǝ qǝʅoʍ ʍɥɐʇ ıs ɐɟɟǝɔʇǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.banner.degraded.text": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on ɔɐu ʞǝǝd ʍoɹʞıuƃ; sǝǝ qǝʅoʍ ʍɥɐʇ ıs ɐɟɟǝɔʇǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.banner.degraded.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Soɯǝ sǝɹʌıɔǝs ɐɹǝ uoʇ ʍoɹʞıuƃ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.banner.down.list": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʇ ʍoɹʞıuƃ: "
+    },
+    {
+      "type": 1,
+      "value": "services"
+    },
+    {
+      "type": 0,
+      "value": ". ⊥ɹʎ ɐƃɐıu ıu ɐ ɟǝʍ ɯıunʇǝs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.banner.down.text": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɹʎ ɐƃɐıu ıu ɐ ɟǝʍ ɯıunʇǝs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.banner.down.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ sǝɹʌıɔǝ ıs uoʇ ʍoɹʞıuƃ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.banner.up.text": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝʌǝɹʎ sǝɹʌıɔǝ oɟ ʇɥǝ dʅɐʇɟoɹɯ ıs nd."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.banner.up.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝʌǝɹʎʇɥıuƃ ıs ʍoɹʞıuƃ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.checkAgain": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɥǝɔʞ ɐƃɐıu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "health.checkedAt": [
     {
       "type": 0,
@@ -56898,6 +57474,34 @@
       "value": "‬"
     }
   ],
+  "health.component.database.impact": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʇɥıuƃ ɔɐu qǝ odǝuǝp oɹ sɐʌǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.component.database.what": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wǝɯos, ʇɐsʞs ɐup ǝʌǝɹʎ ɹǝɔoɹp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "health.component.documentServer": [
     {
       "type": 0,
@@ -56906,6 +57510,34 @@
     {
       "type": 0,
       "value": "ᗡoɔnɯǝuʇ sǝɹʌǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.component.documentServer.impact": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡoɔnɯǝuʇs ɔɐuuoʇ qǝ odǝuǝp oɹ ǝpıʇǝp ıu ʇɥǝ qɹoʍsǝɹ. ⅄on ɔɐu sʇıʅʅ poʍuʅoɐp ʇɥǝɯ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.component.documentServer.what": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɐpıuƃ ɐup ǝpıʇıuƃ poɔnɯǝuʇs ıu ʇɥǝ qɹoʍsǝɹ"
     },
     {
       "type": 0,
@@ -56926,6 +57558,48 @@
       "value": "‬"
     }
   ],
+  "health.component.mail.impact": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝɯɐıʅs ʍɐıʇ ɐup ɐɹǝ sǝuʇ ʍɥǝu ıʇ ıs qɐɔʞ. Noʇıɟıɔɐʇıous sʇıʅʅ sɥoʍ ıu ɯǝɯo."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.component.mail.off": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ǝɯɐıʅ ıs sǝuʇ; uoʇıɟıɔɐʇıous sɥoʍ ıu ɯǝɯo ouʅʎ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.component.mail.what": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝɯɐıʅ uoʇıɟıɔɐʇıous"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "health.component.malwareScanner": [
     {
       "type": 0,
@@ -56934,6 +57608,34 @@
     {
       "type": 0,
       "value": "Wɐʅʍɐɹǝ sɔɐuuǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.component.malwareScanner.impact": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ⅎıʅǝs ɔɐuuoʇ qǝ ndʅoɐpǝp nuʇıʅ ıʇ ıs qɐɔʞ. Ⅎıʅǝs ɐʅɹǝɐpʎ ndʅoɐpǝp sʇıʅʅ odǝu."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.component.malwareScanner.what": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɥǝɔʞs ǝʌǝɹʎ ndʅoɐpǝp ɟıʅǝ"
     },
     {
       "type": 0,
@@ -56954,14 +57656,42 @@
       "value": "‬"
     }
   ],
-  "health.components": [
+  "health.component.objectStorage.impact": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "Ↄoɯdouǝuʇs"
+      "value": "Ⅎıʅǝs ɔɐuuoʇ qǝ odǝuǝp oɹ ndʅoɐpǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.component.objectStorage.what": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡoɔnɯǝuʇs, ɐʇʇɐɔɥɯǝuʇs ɐup ɟıuɐʅ ɹǝɔoɹps"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɥǝʇɥǝɹ ǝʌǝɹʎ dɐɹʇ oɟ ʇɥǝ dʅɐʇɟoɹɯ ıs ʍoɹʞıuƃ."
     },
     {
       "type": 0,
@@ -56990,6 +57720,62 @@
     {
       "type": 0,
       "value": "Oʌǝɹɐʅʅ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.services": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɹʌıɔǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.state.disabled": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʇ sǝʇ nd ou ʇɥıs sǝɹʌǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.state.down": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʇ ʍoɹʞıuƃ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.state.up": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Moɹʞıuƃ"
     },
     {
       "type": 0,
@@ -115006,6 +115792,132 @@
     {
       "type": 0,
       "value": "ᗡǝɐɔʇıʌɐʇǝ ʇɥıs nsǝɹ?"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.copy": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄodʎ ɐup poʍuʅoɐp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.copy.codes": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɔoʌǝɹʎ ɔopǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.copy.copied": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄodıǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.copy.copyAll": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄodʎ ɐʅʅ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.copy.copyKey": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄodʎ ʇɥǝ ʞǝʎ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.copy.download": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡoʍuʅoɐp ɐs ʇǝxʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.copy.failed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄonʅp uoʇ ɔodʎ. Sǝʅǝɔʇ ʇɥǝ ʇǝxʇ ɐup ɔodʎ ıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.copy.key": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ӽǝʎ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.copy.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄodʎ dnʇs ʇɥǝ ʇǝxʇ ou ʇɥǝ ɔʅıdqoɐɹp ɐup sɐʎs “Ↄodıǝp” ʇo sɔɹǝǝu ɹǝɐpǝɹs; ʇɥǝ qnʇʇou ʞǝǝds ıʇs uɐɯǝ ɐup ʇɥǝ ɟoɔns. ᗡoʍuʅoɐp ɐs ʇǝxʇ sɐʌǝs ɐ ɟıʅǝ ɐup ʞǝǝds uoʇɥıuƃ ıu ʇɥǝ qɹoʍsǝɹ."
     },
     {
       "type": 0,

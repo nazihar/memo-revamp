@@ -7,7 +7,7 @@ import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
 import { useDirection } from '@base-ui/react/direction-provider'
 import { X } from 'lucide-react'
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useIntl } from 'react-intl'
 import { cn } from '@/lib/utils'
 import { Button } from './button'
@@ -168,6 +168,14 @@ interface DialogProps {
    * Enter in a field does too (ui/form-dialog).
    */
   form?: DialogForm
+  /**
+   * A document viewer's own bar (`size="full"` only): `start` before the title (its way out, such as Back), `end` after
+   * it in place of the close button, which is left out. The body is then neither padded nor scrolled: the viewer scrolls
+   * its pages itself. No description, footer or form with it.
+   */
+  bar?: { start: ReactNode; end?: ReactNode }
+  /** What takes the focus as it opens (Base UI's default: the first control in it). */
+  initialFocus?: RefObject<HTMLElement | null>
   className?: string
 }
 
@@ -181,6 +189,8 @@ export function Dialog({
   size = 'form',
   side,
   form,
+  bar,
+  initialFocus,
   className,
 }: DialogProps) {
   const closeLabel = useIntl().formatMessage({ id: 'dialog.close', defaultMessage: 'Close' })
@@ -212,7 +222,19 @@ export function Dialog({
   }
 
   const sheet = side && size !== 'full' ? physical(side, direction) : undefined
-  const content = (
+  const viewer = bar && size === 'full'
+  const content = viewer ? (
+    <ModalLayer.Provider value={layer}>
+      <div className="flex shrink-0 items-center gap-3 border-b px-3 py-2 sm:px-4">
+        {bar.start}
+        <DialogPrimitive.Title className="min-w-0 flex-1 truncate text-base font-semibold">
+          {title}
+        </DialogPrimitive.Title>
+        {bar.end}
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+    </ModalLayer.Provider>
+  ) : (
     <ModalLayer.Provider value={layer}>
       <div className="flex shrink-0 items-start gap-4 border-b px-5 py-4">
         <div className="min-w-0 flex-1">
@@ -265,6 +287,7 @@ export function Dialog({
           <DialogPrimitive.Viewport className={cn(centred, size === 'full' && 'p-0')}>
             <DialogPrimitive.Popup
               ref={attach}
+              {...(initialFocus ? { initialFocus } : {})}
               finalFocus={finalFocus}
               data-slot="dialog"
               data-size={size}

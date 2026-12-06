@@ -85,12 +85,23 @@ export async function creditMemoToCommittee(
   return { memoUrl, memoNumber }
 }
 
+/**
+ * The Triage menu of the paper [subject] on the committee's Submissions tab: "Triage ▾", named after the memo's number
+ * ("Triage CR/2026-27/0042", redesign E09 T4), so the row is found by the subject.
+ */
+export function triageMenu(page: Page, subject: string): Locator {
+  return page
+    .getByRole('row')
+    .filter({ hasText: subject })
+    .getByRole('button', { name: /^Triage / })
+}
+
 /** E02 (flow M): the secretary accepts the paper [subject] from the committee's Submissions tab, by keyboard. */
 export async function acceptPaper(secretary: Page, committee: string, subject: string): Promise<void> {
   await secretary.goto('/committees')
   await secretary.getByRole('link', { name: committee }).click()
   await secretary.getByRole('tab', { name: /^Submissions/ }).press('Enter')
-  const triage = secretary.getByRole('button', { name: subject })
+  const triage = triageMenu(secretary, subject)
   await triage.focus()
   await triage.press('Enter')
   await secretary.getByRole('menuitem', { name: 'Accept…' }).press('Enter')

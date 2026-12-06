@@ -72,6 +72,7 @@ const loaders: Record<CataloguePart, Record<string, () => Promise<Messages>>> = 
     import: 'default',
   }),
   minutes: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'minutes' }, import: 'default' }),
+  docViewer: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'docViewer' }, import: 'default' }),
   minutesToRead: import.meta.glob<Messages>('./messages/*.json', {
     query: { part: 'minutesToRead' },
     import: 'default',
@@ -111,6 +112,13 @@ const loaders: Record<CataloguePart, Record<string, () => Promise<Messages>>> = 
   }),
   forumActions: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'forumActions' }, import: 'default' }),
   adminKit: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'adminKit' }, import: 'default' }),
+  signIn: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'signIn' }, import: 'default' }),
+  org: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'org' }, import: 'default' }),
+  status: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'status' }, import: 'default' }),
+  notificationSettings: import.meta.glob<Messages>('./messages/*.json', {
+    query: { part: 'notificationSettings' },
+    import: 'default',
+  }),
 }
 
 /** [part] of [locale]'s messages; empty for English (the source locale). */

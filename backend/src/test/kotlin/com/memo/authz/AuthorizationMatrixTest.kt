@@ -54,7 +54,7 @@ class AuthorizationMatrixTest : IntegrationTest() {
     fun matrix(): List<DynamicTest> = AuthzMatrix.cells.map { cell -> DynamicTest.dynamicTest(cell.toString()) { check(cell) } }
 
     private fun check(cell: MatrixCell) {
-        val uri = cell.path.replace(PATH_VARIABLE) { UUID.randomUUID().toString() }
+        val uri = cell.path.replace(PATH_VARIABLE) { UUID.randomUUID().toString() } + cell.query?.let { "?$it" }.orEmpty()
         val body = cell.body?.let { randomised(json.writeValueAsString(it)) } ?: "{}"
         val headers = cell.headers.mapValues { randomised(it.value) }
         val method = HttpMethod.valueOf(cell.method)

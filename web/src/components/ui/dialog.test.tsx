@@ -604,3 +604,64 @@ describe('focusLost (ui/modal-layer)', () => {
     expect(focusLost()).toBe(true)
   })
 })
+
+describe('Dialog as a document viewer (redesign E09 T3)', () => {
+  function Viewer() {
+    const [open, setOpen] = useState(false)
+    const pages = useRef<HTMLDivElement>(null)
+    return (
+      <>
+        <Button
+          onClick={() => {
+            setOpen(true)
+          }}
+        >
+          open-viewer
+        </Button>
+        <Dialog
+          open={open}
+          onOpenChange={setOpen}
+          title="Credit memo"
+          size="full"
+          initialFocus={pages}
+          bar={{
+            start: (
+              <Button
+                onClick={() => {
+                  setOpen(false)
+                }}
+              >
+                Back to the agenda
+              </Button>
+            ),
+            end: <span>1 / 14</span>,
+          }}
+        >
+          <div ref={pages} tabIndex={0} role="region" aria-label="Pages" />
+        </Dialog>
+      </>
+    )
+  }
+
+  it('puts the bar around the title in place of the close button and starts on the given element', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<Viewer />)
+    const opener = screen.getByRole('button', { name: 'open-viewer' })
+    await user.click(opener)
+    const viewer = await screen.findByRole('dialog', { name: 'Credit memo' })
+    expect(viewer).toHaveAttribute('data-size', 'full')
+    expect(within(viewer).queryByRole('button', { name: 'Close' })).toBeNull()
+    const header = within(viewer).getByRole('heading', { name: 'Credit memo' }).parentElement
+    expect(header?.textContent).toBe('Back to the agendaCredit memo1 / 14')
+    await waitFor(() => {
+      expect(within(viewer).getByRole('region', { name: 'Pages' })).toHaveFocus()
+    })
+    await expectNoA11yViolations(document.body)
+
+    await user.click(within(viewer).getByRole('button', { name: 'Back to the agenda' }))
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+    expect(opener).toHaveFocus()
+  })
+})

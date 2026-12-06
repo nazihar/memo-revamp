@@ -8,6 +8,7 @@ import type {
   InboxSummary,
   LateRequestsResponse,
   NotificationPage,
+  PasswordRules,
   SavedSearchView,
   MyAccess,
   MyActionsResponse,
@@ -204,7 +205,12 @@ export const inboxSummaryHandler = (body: Partial<InboxSummary> = {}) =>
     HttpResponse.json<InboxSummary>({ tasks: 0, overdue: 0, dueThisWeek: 0, inReview: 0, returned: 0, ...body }),
   )
 
+/** The organisation's password rules (`GET /auth/password-rules`, E06-h): 12 to 128 characters unless a test says. */
+export const passwordRulesHandler = (body: PasswordRules = { minLength: 12, maxLength: 128 }) =>
+  http.get(`${API_ORIGIN}/api/v1/auth/password-rules`, () => HttpResponse.json<PasswordRules>(body))
+
 export const server = setupServer(
+  passwordRulesHandler(),
   ...homeReadsHandlers(),
   myTasksHandler(),
   inboxSummaryHandler(),

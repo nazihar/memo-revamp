@@ -31,7 +31,7 @@ export interface Problem {
   title?: string
   status?: number
   detail?: string
-  errors?: { field: string; code?: string; message: string }[]
+  errors?: { field: string; code?: string; message: string; minLength?: number | null }[]
   stepUpWindowSeconds?: number
   reason?: string
   /** The request's correlation id from `X-Request-Id` (`api/correlation.ts`), the reference shown for support. */

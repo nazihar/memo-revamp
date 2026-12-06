@@ -1,13 +1,13 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 import { useIntl, type MessageDescriptor } from 'react-intl'
 import type { AppForm } from '@/components/ui/form'
 import { Textarea } from '@/components/ui/textarea'
 import { mm } from '../memo-messages'
+import { NoteEditorFrame } from '../notes/NoteEditorFrame'
+import { NoteEditor } from '../notes/note-editor-lazy'
 import { plainText, type NoteDoc } from '../notes/note-doc'
 import { DECISION_RULES, REMARK_MAX, type DecisionKind, type DecisionValues } from './decision-kinds'
 import { dm, dmv } from './decide-messages'
-
-const NoteEditor = lazy(() => import('../notes/NoteEditor'))
 
 /** The field's label: an answer and an opinion are what the person writes; a few optional remarks have their own name. */
 function labelOf(kind: DecisionKind): MessageDescriptor {
@@ -76,7 +76,7 @@ export function RemarkField({
         >
           {(p) =>
             rule.rich ? (
-              <Suspense fallback={null}>
+              <Suspense fallback={<NoteEditorFrame />}>
                 <NoteEditor
                   label={label}
                   control={{

@@ -239,7 +239,7 @@ function VersionEditor({
   const [selected, setSelected] = useState<string>()
   const [removing, setRemoving] = useState<{ id: string; n: number }>()
 
-  const checking = useLiveValidation({
+  const { checking, due } = useLiveValidation({
     path,
     text,
     original: base.original,
@@ -347,7 +347,9 @@ function VersionEditor({
   ]
     .filter(Boolean)
     .join(' ')
-  const tone = !checking && (dirty || checked) ? (problems.length > 0 ? 'problems' : 'clear') : undefined
+  // "Checking…" keeps the line's box (E10 T1): without it the line lost 18 px while each check ran, and everything
+  // under it jumped up and back half a second after an edit, under a click on "Add" or in an open list.
+  const tone = checking ? 'checking' : dirty || checked ? (problems.length > 0 ? 'problems' : 'clear') : undefined
 
   const running = (versions as Counted[]).find((v) => v.number === number)?.running
   const runningNote =
@@ -567,13 +569,14 @@ function VersionEditor({
         </div>
         <p
           role="status"
+          aria-busy={due}
           data-tone={tone}
           className={cn(
             'text-sm empty:sr-only',
             tone && 'rounded-md border px-3 py-2',
             tone === 'problems' && 'border-status-danger-border bg-status-danger-bg text-status-danger-fg',
             tone === 'clear' && 'border-status-ok-border bg-status-ok-bg text-status-ok-fg',
-            !tone && 'text-muted-foreground',
+            (!tone || tone === 'checking') && 'text-muted-foreground',
           )}
         >
           {status}

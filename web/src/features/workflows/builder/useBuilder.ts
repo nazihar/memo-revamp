@@ -98,7 +98,9 @@ export function useBuilder(original: string) {
 
 /**
  * Validation as you edit (design E06 §3): half a second after the last change, the unsaved body goes to the server's
- * `validate`; only the newest answer counts. The body the page opened with is not sent again.
+ * `validate`; only the newest answer counts. The body the page opened with is not sent again. [checking] is true while
+ * the request runs; [due] from the edit until its answer (E10 T1: the answer can change the page's height, so the status
+ * line is `aria-busy` until then).
  */
 export function useLiveValidation({
   path,
@@ -114,6 +116,7 @@ export function useLiveValidation({
   onProblems: (problems: FieldProblem[]) => void
 }) {
   const [checking, setChecking] = useState(false)
+  const [answered, setAnswered] = useState<string>()
   const latest = useRef(0)
   useEffect(() => {
     if (!enabled || text === original) return undefined
@@ -130,7 +133,10 @@ export function useLiveValidation({
           // A failed check changes nothing: the next edit, Check or Submit asks again.
         })
         .finally(() => {
-          if (id === latest.current) setChecking(false)
+          if (id === latest.current) {
+            setChecking(false)
+            setAnswered(text)
+          }
         })
     }, DEBOUNCE_MS)
     return () => {
@@ -139,7 +145,8 @@ export function useLiveValidation({
     // path is a fresh object each render; key and number say the same.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, enabled, original, path.key, path.number, onProblems])
-  return checking
+  const parses = useMemo(() => parseBody(text) !== undefined, [text])
+  return { checking, due: enabled && text !== original && text !== answered && parses }
 }
 
 export const DEBOUNCE_MS = 500

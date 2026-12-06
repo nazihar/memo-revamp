@@ -162,7 +162,7 @@ test.describe('as the tenant administrator', () => {
     await page.getByTestId('mappings-tab-UNIT').click()
     const unit = page.getByTestId('mapping-UNIT-HO-FINANCE')
     await unit.getByRole('combobox', { name: 'Ours for “HO-FINANCE”' }).click()
-    await page.getByRole('option', { name: 'Finance Division (FIN)' }).click()
+    await page.getByRole('option', { name: 'Finance Division (FIN)', exact: true }).click()
     await unit.getByLabel('Confirm “HO-FINANCE”').check()
     const unitSaved = saved('UNIT')
     await page.getByRole('button', { name: 'Save mappings' }).click()

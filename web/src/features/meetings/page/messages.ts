@@ -80,6 +80,11 @@ export const pm = defineMessages({
     defaultMessage: 'Only the members and guests of the meeting can ask for an item to be discussed.',
   },
   failed: { id: 'meetingPage.problem.failed', defaultMessage: 'That did not work. Try again in a moment.' },
+  // The page's frame (redesign E09 T5)
+  about: { id: 'meetingPage.about', defaultMessage: 'About this meeting' },
+  builder: { id: 'meetingPage.builder', defaultMessage: 'Agenda builder' },
+  notScheduledTitle: { id: 'meetingPage.notice.notScheduledTitle', defaultMessage: 'Saved as a draft, not scheduled' },
+  guestsFailedTitle: { id: 'meetingPage.notice.guestsFailedTitle', defaultMessage: 'Not every guest was added' },
 })
 
 /** Words for what a revision changed on an item, after a colon ("Changed: paper replaced"). */
@@ -128,6 +133,7 @@ export const pmv = defineMessages<{
   withdrawNamed: { item: string }
   askTitle: { number: string }
   printedRevision: { number: number; date: string }
+  guestsFailed: { count: number }
 }>({
   yourTimes: { id: 'meetingPage.when.yours', defaultMessage: '({times} your time, {city})' },
   revisionOption: { id: 'meetingPage.revision.option', defaultMessage: 'Revision {number}, {date}' },
@@ -171,5 +177,10 @@ export const pmv = defineMessages<{
   printedRevision: {
     id: 'meetingPage.printed',
     defaultMessage: 'Agenda, revision {number}, published on {date}',
+  },
+  guestsFailed: {
+    id: 'meetingPage.notice.guestsFailed',
+    defaultMessage:
+      '{count, plural, one {# guest could not be added} other {# guests could not be added}}. Add them under Guests below.',
   },
 })

@@ -32334,6 +32334,76 @@
       "value": "YesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "health.banner.degraded.list": [
+    {
+      "type": 0,
+      "value": "Not working: "
+    },
+    {
+      "type": 1,
+      "value": "services"
+    },
+    {
+      "type": 0,
+      "value": ". You can keep working; see below what is affected.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.banner.degraded.text": [
+    {
+      "type": 0,
+      "value": "You can keep working; see below what is affected.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.banner.degraded.title": [
+    {
+      "type": 0,
+      "value": "Some services are not workingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.banner.down.list": [
+    {
+      "type": 0,
+      "value": "Not working: "
+    },
+    {
+      "type": 1,
+      "value": "services"
+    },
+    {
+      "type": 0,
+      "value": ". Try again in a few minutes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.banner.down.text": [
+    {
+      "type": 0,
+      "value": "Try again in a few minutes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.banner.down.title": [
+    {
+      "type": 0,
+      "value": "The service is not workingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.banner.up.text": [
+    {
+      "type": 0,
+      "value": "Every service of the platform is up.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.banner.up.title": [
+    {
+      "type": 0,
+      "value": "Everything is workingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.checkAgain": [
+    {
+      "type": 0,
+      "value": "Check againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "health.checkedAt": [
     {
       "type": 0,
@@ -32354,10 +32424,34 @@
       "value": "DatabaseSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "health.component.database.impact": [
+    {
+      "type": 0,
+      "value": "Nothing can be opened or saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.component.database.what": [
+    {
+      "type": 0,
+      "value": "Memos, tasks and every recordSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "health.component.documentServer": [
     {
       "type": 0,
       "value": "Document serverSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.component.documentServer.impact": [
+    {
+      "type": 0,
+      "value": "Documents cannot be opened or edited in the browser. You can still download them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.component.documentServer.what": [
+    {
+      "type": 0,
+      "value": "Reading and editing documents in the browserSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "health.component.mail": [
@@ -32366,10 +32460,40 @@
       "value": "MailSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "health.component.mail.impact": [
+    {
+      "type": 0,
+      "value": "Emails wait and are sent when it is back. Notifications still show in memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.component.mail.off": [
+    {
+      "type": 0,
+      "value": "No email is sent; notifications show in memo only.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.component.mail.what": [
+    {
+      "type": 0,
+      "value": "Email notificationsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "health.component.malwareScanner": [
     {
       "type": 0,
       "value": "Malware scannerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.component.malwareScanner.impact": [
+    {
+      "type": 0,
+      "value": "Files cannot be uploaded until it is back. Files already uploaded still open.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.component.malwareScanner.what": [
+    {
+      "type": 0,
+      "value": "Checks every uploaded fileSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "health.component.objectStorage": [
@@ -32378,10 +32502,22 @@
       "value": "Object storageSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "health.components": [
+  "health.component.objectStorage.impact": [
     {
       "type": 0,
-      "value": "ComponentsSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Files cannot be opened or uploaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.component.objectStorage.what": [
+    {
+      "type": 0,
+      "value": "Documents, attachments and final recordsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.lead": [
+    {
+      "type": 0,
+      "value": "Whether every part of the platform is working.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "health.loading": [
@@ -32394,6 +32530,30 @@
     {
       "type": 0,
       "value": "OverallSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.services": [
+    {
+      "type": 0,
+      "value": "ServicesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.state.disabled": [
+    {
+      "type": 0,
+      "value": "Not set up on this serverSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.state.down": [
+    {
+      "type": 0,
+      "value": "Not workingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.state.up": [
+    {
+      "type": 0,
+      "value": "WorkingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "health.title": [

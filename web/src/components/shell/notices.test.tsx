@@ -48,7 +48,7 @@ describe('You were signed out', () => {
   it('shows once over an opaque cover however many requests fail, and Escape does not close it', async () => {
     const user = userEvent.setup()
     renderRoute('/status')
-    await screen.findByText('Overall')
+    await screen.findByRole('status', { name: 'Overall' })
 
     act(() => {
       signalSessionEnded('/status')
@@ -77,7 +77,7 @@ describe('You were signed out', () => {
   it('"Sign in again" goes to sign-in with the page to come back to, and the notice is gone', async () => {
     const user = userEvent.setup()
     const { router } = renderRoute('/status')
-    await screen.findByText('Overall')
+    await screen.findByRole('status', { name: 'Overall' })
     act(() => {
       signalSessionEnded('/status')
     })
@@ -101,7 +101,7 @@ describe('You were signed out', () => {
   it('on a phone it is a bottom sheet with the one button', async () => {
     media.phone = true
     renderRoute('/status')
-    await screen.findByText('Overall')
+    await screen.findByRole('status', { name: 'Overall' })
     act(() => {
       signalSessionEnded('/status')
     })
@@ -153,7 +153,7 @@ describe('the offline bar', () => {
   it('shows while the browser is offline and goes when it is back', async () => {
     online.mockReturnValue(true)
     const { container } = renderRoute('/status')
-    await screen.findByText('Overall')
+    await screen.findByRole('status', { name: 'Overall' })
     expect(screen.queryByText(/You are offline/)).not.toBeInTheDocument()
 
     online.mockReturnValue(false)
@@ -218,7 +218,7 @@ describe('the offline bar', () => {
       expect(screen.queryByText('You are offline.')).not.toBeInTheDocument()
     })
     // The status page's failed read runs again; the session, read fine meanwhile, is not asked again.
-    expect(await screen.findByText('Overall')).toBeInTheDocument()
+    expect(await screen.findByRole('status', { name: 'Overall' })).toBeInTheDocument()
     expect(sessionReads).toBe(reads)
   })
 

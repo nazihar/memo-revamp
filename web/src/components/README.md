@@ -155,7 +155,7 @@ mirrors in Arabic. The decisions are in `docs/plan/web-redesign/epic-03-shell-an
   "Memo & Meetings · Platform administration", Organisations and Platform audit, the operator's name and email,
   language, theme and Sign out; from 640 to 1023 px the links in a row under it, on phones a ⋯ sheet. Pages are full
   width.
-- **Tests:** `components/shell/*.test.tsx` and `app/navigation.test.ts` for the parts; `e2e/smoke/shell.spec.ts` for
+- **Tests:** `components/shell/*.test.tsx` and `app/navigation.test.ts` for the parts; `e2e/smoke/shell/` for
   the frame in a browser (390, 800, 1280 and 1440 px in light, dark and Arabic, the keyboard order and 400 % zoom).
   Unit tests choose the window with `media.narrow` and `media.phone` (`test/setup.ts`).
 
@@ -296,8 +296,8 @@ every admin page.
 - **The pages** (E07 T3–T11): every Administration page but committee types (E09) is on the kit. A page keeps its
   messages in a file of its own (`users-messages.ts`, `settings-messages.ts`, `audit-messages.ts`, …) in the `admin`,
   `memoAdmin`, `workflowAdmin` or `imports` catalogue part; `admin-messages.ts` holds what is left of the old pages.
-- **Tests:** `admin/admin-kit.test.tsx` and `admin/save-bar.test.tsx`; `e2e/smoke/shell.spec.ts` (section links) and
-  `patterns.spec.ts` (the kit); `e2e/smoke/admin-pages.spec.ts`: each page at 1280 and 390 px with its dialogs and
+- **Tests:** `admin/admin-kit.test.tsx` and `admin/save-bar.test.tsx`; `e2e/smoke/shell/administration-sections.spec.ts` (section
+  links) and `patterns.spec.ts` (the kit); `e2e/smoke/admin-pages/`, a spec file per task: each page at 1280 and 390 px with its dialogs and
   axe, then (E07 T12) every page at 390 px light, 800 px dark Arabic and 1440 px light, the keyboard order at 1280 px
   and 400 % zoom (320 × 256 px) in English and Arabic, through `e2e/focus.ts`. The full matrix, every page at 390,
   800, 1280 and 1440 px in light, dark, Arabic and dark Arabic, runs only with `E2E_FULL_MATRIX=1` (about three
@@ -341,9 +341,9 @@ The committees, meetings, minutes, registers, analytics and committee types (Rul
   device's pixel ratio), with PDF.js's text layer (`doc-viewer.css`); PDF.js reads them through HTTP ranges. Keys:
   PageUp, PageDown, Home, End, +, −, 0 (fit), Escape (Back). No download and no print. `PaperViewer` and
   `CopyViewer` are its wrappers; `features/memo/PdfViewer` stays for the memo pages.
-- **Tests:** `e2e/smoke/committee-pages.spec.ts`, one block per page at 1280 and 390 px (each visit with axe and the
+- **Tests:** `e2e/smoke/committee-pages/`, a spec file per task, one block per page at 1280 and 390 px (each visit with axe and the
   CSP fixture), on the helpers in `e2e/committee-pages.ts` (`as`: the MCC's people by role; `WIDTHS`, `at(width)`,
-  `isPhone`); each screen task appends its block. The close (T13) adds every committee page at 390, 800 and
+  `isPhone`). The close (T13) adds every committee page at 390, 800 and
   1440 px (the full matrix of four widths in light, dark, Arabic and dark Arabic with `E2E_FULL_MATRIX=1`), and the
   keyboard and 400 % pass over the pages and the viewer (`e2e/focus.ts`). The nightly's `e2e/visual/committees.spec.ts`
   replays the demo's answers per role (`committees.json`): re-capture them when a page reads a new endpoint.
@@ -400,10 +400,9 @@ at `/patterns` → "Copy and download".
 - **Organisation and Position** (`features/org/`): the first top unit when the address names none; refusals under
   their fields through `orgRefusal`, the rest in "Not done"; a 412 reloads the page's queries before it says so; the
   history in words (`HistoryList`, the paged endpoint, E06-e/f), shown only with `audit.read` or `org.manage` there.
-- **Tests:** `e2e/smoke/finding-account.spec.ts`, one block per page at 1280 and 390 px (each visit with axe and the
+- **Tests:** `e2e/smoke/finding-account/`, a spec file per task, one block per page at 1280 and 390 px (each visit with axe and the
   CSP fixture), on the helpers in `e2e/finding-account.ts` (`as`: a head of a unit, an approver, the organisation
-  administrator, a branch administrator; `WIDTHS`, `at(width)`, `isPhone`); each screen task appended its block, and
-  the close (T10) added every E06 page at 390, 800, 1280 and 1440 px in light, dark and Arabic (three combinations in
+  administrator, a branch administrator; `WIDTHS`, `at(width)`, `isPhone`); the close (T10) added every E06 page at 390, 800, 1280 and 1440 px in light, dark and Arabic (three combinations in
   the PR stage, the rest with `E2E_FULL_MATRIX=1`), the keyboard order and 400 % zoom with `e2e/focus.ts`, signed in
   and signed out. The journeys `search`, `notifications`, `auth`, `security`, `health` and `org` follow the pages. The
   nightly's `e2e/visual/account.spec.ts` (Notifications, settings, the dashboard, sign-in's screens, My security),

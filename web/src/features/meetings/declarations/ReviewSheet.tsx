@@ -13,7 +13,8 @@ import { declaredWords, isOpen, refusal, reviewItemName } from './words'
  * "Review the agenda for 12 December — declarations of interest" (flow S3): the items to review — every item before a
  * first confirmation, then only those added since — each with "I have an interest" (the declaration sheet), or what
  * the member declared; and "I have declared my interests in this agenda", recorded against the latest revision. If the
- * agenda changed meanwhile (409 `STALE_REVISION`), the new list is read and the member confirms again.
+ * agenda changed meanwhile (409 `STALE_REVISION`), the new list is read and the member confirms again. A list with one
+ * confirmation, not a long form: a centred 560 px dialog (redesign E09 design §3.2; a bottom sheet on phones).
  */
 export function ReviewSheet({
   mine,
@@ -57,8 +58,8 @@ export function ReviewSheet({
 
   return (
     <FormDialog
-      side
       large
+      size="list"
       title={intl.formatMessage(dmv.reviewTitle, { date })}
       description={intl.formatMessage(dm.reviewExplain)}
       submitLabel={intl.formatMessage(dm.confirm)}

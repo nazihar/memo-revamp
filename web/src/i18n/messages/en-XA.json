@@ -36767,6 +36767,20 @@
       "value": "]"
     }
   ],
+  "decisions.close": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈŀǿǿşḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "decisions.conditionLabel": [
     {
       "type": 0,
@@ -37755,20 +37769,6 @@
       "value": "]"
     }
   ],
-  "decisions.hideHistory": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ħīḓḗḗ ŧħḗḗ ħīşŧǿǿřẏ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "decisions.history": [
     {
       "type": 0,
@@ -37855,6 +37855,24 @@
     {
       "type": 1,
       "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "decisions.historyTitle": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ħīşŧǿǿřẏ ǿǿƒ ŧħḗḗ ḓḗḗƈīşīǿǿƞ ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "item"
     },
     {
       "type": 0,

@@ -133,7 +133,7 @@ function Row({ item, current, onSelect }: { item: InboxItem; current: boolean; o
         onSelect(item.taskId)
       }}
       className={cn(
-        'flex w-full items-start gap-2 px-3 py-2.5 text-start outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default disabled:opacity-70',
+        'flex w-full items-start gap-2 px-3 py-2.5 text-start hover:bg-muted/60 focus-visible:outline-offset-[-2px] disabled:cursor-default disabled:opacity-70',
         current && 'bg-active hover:bg-active',
       )}
     >
@@ -147,7 +147,13 @@ function Row({ item, current, onSelect }: { item: InboxItem; current: boolean; o
       )}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-start gap-2">
-          <span className={cn('min-w-0 flex-1 truncate text-sm', item.unread ? 'font-semibold' : 'font-medium')}>
+          <span
+            dir="auto"
+            className={cn(
+              'min-w-0 flex-1 truncate text-sm [text-align:match-parent]',
+              item.unread ? 'font-semibold' : 'font-medium',
+            )}
+          >
             {subject}
           </span>
           {due ? (

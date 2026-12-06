@@ -1,0 +1,96 @@
+import { expect, type Page } from '@playwright/test'
+
+/**
+ * The keyboard and reflow pass of the redesign's closes (E05 T20, E04 T14): the looks each page is checked in, the
+ * sideways scroll (WCAG 1.4.10), and the focus stops through a page's own content with their outlines (WCAG 2.4.7) and
+ * nothing covering them (WCAG 2.4.11). 400 % zoom of a 1280 px window is a 320 × 256 CSS px viewport.
+ */
+export const LOOKS = [
+  { name: 'light', theme: 'light', locale: 'en' },
+  { name: 'dark', theme: 'dark', locale: 'en' },
+  { name: 'Arabic', theme: 'light', locale: 'ar' },
+] as const
+
+/** Opens the app in [theme] and [locale] (the preferences' keys), before the first visit. */
+export async function lookOf(page: Page, theme: string, locale: string) {
+  await page.addInitScript(
+    (look) => {
+      localStorage.setItem('memo.theme', look.theme)
+      localStorage.setItem('memo.locale', look.locale)
+    },
+    { theme, locale },
+  )
+}
+
+/** How far the page scrolls sideways (it must not, at any width: WCAG 1.4.10). */
+export const sideways = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+
+/**
+ * The focused element: its name and role, where it sits, whether its focus outline shows, whether any of it is on
+ * screen, and what covers the middle of its visible part, if anything (the sticky top bar, the phone's decision bar).
+ */
+export const focused = (page: Page) =>
+  page.evaluate(() => {
+    const el = document.activeElement
+    if (!(el instanceof HTMLElement) || el === document.body) return null
+    const style = getComputedStyle(el)
+    const box = el.getBoundingClientRect()
+    const top = Math.max(box.top, 0)
+    const bottom = Math.min(box.bottom, window.innerHeight)
+    const left = Math.max(box.left, 0)
+    const right = Math.min(box.right, window.innerWidth)
+    const onScreen = bottom > top && right > left
+    const over = onScreen ? document.elementFromPoint((left + right) / 2, (top + bottom) / 2) : null
+    // The accessible name, roughly: aria-label, aria-labelledby, a field's <label>, then the text.
+    const labelledBy = (el.getAttribute('aria-labelledby') ?? '')
+      .split(' ')
+      .map((id) => document.getElementById(id)?.textContent ?? '')
+      .join(' ')
+      .trim()
+    const label =
+      el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement
+        ? Array.from(el.labels ?? [], (l) => l.textContent)
+            .join(' ')
+            .trim()
+        : ''
+    return {
+      name: (el.getAttribute('aria-label') ?? (labelledBy || label || el.textContent)).trim(),
+      role: el.getAttribute('role') ?? el.tagName.toLowerCase(),
+      where: el.closest('aside') ? 'aside' : el.closest('main') ? 'main' : 'frame',
+      outline: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2,
+      onScreen,
+      coveredBy: over && !el.contains(over) && !over.contains(el) ? over.tagName.toLowerCase() : '',
+    }
+  })
+
+export type Stop = NonNullable<Awaited<ReturnType<typeof focused>>>
+
+/** Tab from the skip link through the page's own content (main), up to [max] stops. */
+export async function stopsInMain(page: Page, max = 60): Promise<Stop[]> {
+  await page.locator('a[href="#main"]').focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('main')).toBeFocused()
+  const stops: Stop[] = []
+  for (let i = 0; i < max; i++) {
+    await page.keyboard.press('Tab')
+    const stop = await focused(page)
+    if (!stop || stop.where === 'frame') break
+    stops.push(stop)
+  }
+  return stops
+}
+
+/**
+ * Each stop is named, shows its outline, is on screen and is not covered. At least [min] stops: an empty list (the
+ * Inbox's Watching with nothing watched) leaves only New memo, the tab and the panel.
+ */
+export function expectVisibleFocus(stops: Stop[], min = 4) {
+  expect(stops.length).toBeGreaterThanOrEqual(min)
+  for (const stop of stops) {
+    expect(stop.name, `a ${stop.role} without a name`).not.toBe('')
+    expect(stop.outline, `focus outline on ${stop.name}`).toBe(true)
+    expect(stop.onScreen, `${stop.name} on screen`).toBe(true)
+    expect(stop.coveredBy, `${stop.name} not covered`).toBe('')
+  }
+}

@@ -89,6 +89,18 @@ class RoleGrants(
         return roles.tenantWideHolders(roleId) - except
     }
 
+    override fun tenantAdminHolders(): Set<UUID> =
+        tenantDsl
+            .current()
+            .select(AUTHZ_GRANT.USER_ID)
+            .from(AUTHZ_GRANT)
+            .join(AUTHZ_ROLE)
+            .on(AUTHZ_ROLE.TENANT_ID.eq(AUTHZ_GRANT.TENANT_ID), AUTHZ_ROLE.ID.eq(AUTHZ_GRANT.ROLE_ID))
+            .where(AUTHZ_GRANT.SCOPE_UNIT_ID.isNull, AUTHZ_ROLE.KEY.eq(BuiltInRole.TENANT_ADMIN.key))
+            .fetchSet(AUTHZ_GRANT.USER_ID)
+            .filterNotNull()
+            .toSet()
+
     override fun tenantWideHolders(permission: Permission): Set<UUID> {
         val builtIn = BuiltInRole.entries.filter { permission in it.permissions && it != BuiltInRole.USER }.map { it.key }
         val custom =

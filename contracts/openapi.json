@@ -12468,7 +12468,15 @@
           "action" : {
             "type" : "string"
           },
+          "actorEmail" : {
+            "description" : "The operator's email, for PLATFORM_OPERATOR entries whose operator exists; looked up when read",
+            "type" : [ "string", "null" ]
+          },
           "actorId" : {
+            "type" : [ "string", "null" ]
+          },
+          "actorName" : {
+            "description" : "The operator's name, for PLATFORM_OPERATOR entries whose operator exists; looked up when read",
             "type" : [ "string", "null" ]
           },
           "actorType" : {
@@ -12479,6 +12487,10 @@
             "type" : [ "object", "null" ]
           },
           "objectId" : {
+            "type" : [ "string", "null" ]
+          },
+          "objectLabel" : {
+            "description" : "The object's current name when read: the organisation's registry name for tenant, the operator's email for platform.operator; absent otherwise",
             "type" : [ "string", "null" ]
           },
           "objectType" : {
@@ -12569,6 +12581,10 @@
           "state" : {
             "enum" : [ "ANONYMOUS", "MFA_REQUIRED", "MFA_ENROLMENT_REQUIRED", "AUTHENTICATED" ],
             "type" : "string"
+          },
+          "tenantAddress" : {
+            "description" : "An organisation's web address with {slug} in place of its slug, for example https://{slug}.memo.example; in every state",
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "state" ],
@@ -12577,12 +12593,16 @@
       "PlatformTenant" : {
         "description" : "A tenant's registry entry: metadata only, never tenant data (ADR-0031).",
         "properties" : {
+          "address" : {
+            "description" : "The organisation's web address, from the install's address template, without a trailing slash",
+            "type" : [ "string", "null" ]
+          },
           "createdAt" : {
             "format" : "date-time",
             "type" : "string"
           },
           "hasAdmin" : {
-            "description" : "Whether the tenant has an active administrator; only on the single-tenant view",
+            "description" : "Whether the tenant has an administrator: an account with the tenant administrator role that is ACTIVE or LOCKED (ADR-0031). Set on every response",
             "type" : [ "boolean", "null" ]
           },
           "id" : {
@@ -33727,6 +33747,7 @@
     },
     "/api/v1/platform/tenants" : {
       "get" : {
+        "description" : "With hasAdmin, at most 500 tenants are checked per request: the page may be short, and nextCursor continues the walk.",
         "operationId" : "listPlatformTenants",
         "parameters" : [ {
           "in" : "query",
@@ -33743,6 +33764,24 @@
             "type" : "string"
           }
         }, {
+          "description" : "Only tenants with this status",
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "ACTIVE", "SUSPENDED" ],
+            "type" : "string"
+          }
+        }, {
+          "description" : "Only tenants with (true) or without (false) an administrator",
+          "in" : "query",
+          "name" : "hasAdmin",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "At most 100",
           "in" : "query",
           "name" : "limit",
           "required" : false,
@@ -33764,7 +33803,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Tenants by slug, optionally filtered by name or slug",
+        "summary" : "Tenants by slug, optionally filtered by name or slug, status and whether they have an administrator",
         "tags" : [ "platform-tenants" ]
       },
       "post" : {
@@ -33927,10 +33966,10 @@
                 }
               }
             },
-            "description" : "The tenant already has an active administrator"
+            "description" : "The tenant already has an administrator (ACTIVE or LOCKED)"
           }
         },
-        "summary" : "Invite (or re-invite) the tenant's first administrator",
+        "summary" : "Invite (or re-invite) the tenant's first administrator; withdraws a pending invitation to another address",
         "tags" : [ "platform-tenants" ]
       }
     },

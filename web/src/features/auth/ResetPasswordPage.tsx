@@ -1,11 +1,11 @@
 import { Link } from '@tanstack/react-router'
-import { useState, type SyntheticEvent } from 'react'
+import { useRef, useState, type SyntheticEvent } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import { completePasswordReset, requestPasswordReset } from '@/api/generated/sdk.gen'
 import { isProblem, problemType, PROBLEM } from '@/api/http'
 import { AuthHeading, FormAlert } from './AuthLayout'
 import { takeLinkToken } from './link-token'
-import { passwordProblemMessage } from './password-messages'
+import { passwordLead, passwordMissing, passwordProblemMessage, usePasswordRules } from './password-messages'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -17,6 +17,7 @@ const messages = defineMessages({
     defaultMessage: 'Enter your work email. If it has an account, we will email you a link.',
   },
   email: { id: 'reset.email', defaultMessage: 'Email' },
+  emailMissing: { id: 'signIn.email.missing', defaultMessage: 'Enter your email.' },
   send: { id: 'reset.send', defaultMessage: 'Email me a link' },
   sentTitle: { id: 'reset.sent.title', defaultMessage: 'Check your email' },
   sentLead: {
@@ -27,10 +28,6 @@ const messages = defineMessages({
   tooMany: { id: 'reset.tooMany', defaultMessage: 'Too many requests. Wait a while and try again.' },
   failed: { id: 'reset.failed', defaultMessage: 'That did not work. Try again.' },
   newTitle: { id: 'reset.new.title', defaultMessage: 'Choose a new password' },
-  newLead: {
-    id: 'reset.new.lead',
-    defaultMessage: 'Use at least 12 characters. A long phrase is easier to remember than a complex word.',
-  },
   newPassword: { id: 'reset.newPassword', defaultMessage: 'New password' },
   save: { id: 'reset.save', defaultMessage: 'Set password' },
   doneTitle: { id: 'reset.done.title', defaultMessage: 'Password changed' },
@@ -43,7 +40,10 @@ const messages = defineMessages({
   back: { id: 'reset.back', defaultMessage: 'Back to sign in' },
 })
 
-/** Password reset (design E03 §3): ask for a link, or with a link's token choose a new password. */
+/**
+ * Password reset (redesign E06 T6, the SignIn boards' reset, sent, newpw and done screens): ask for a link, or with a
+ * link's token (in the fragment, `link-token`) choose a new password against the organisation's minimum (E06-h).
+ */
 export function ResetPasswordPage() {
   const [token] = useState(takeLinkToken)
   return token ? <NewPassword token={token} /> : <RequestLink />
@@ -52,12 +52,20 @@ export function ResetPasswordPage() {
 function RequestLink({ notice }: { notice?: string }) {
   const intl = useIntl()
   const [email, setEmail] = useState('')
+  const [missing, setMissing] = useState(false)
   const [sent, setSent] = useState(false)
   const [error, setError] = useState<string>()
   const [busy, setBusy] = useState(false)
+  const field = useRef<HTMLInputElement>(null)
 
   const submit = async (e: SyntheticEvent) => {
     e.preventDefault()
+    if (busy) return
+    setMissing(email.trim() === '')
+    if (email.trim() === '') {
+      field.current?.focus()
+      return
+    }
     setBusy(true)
     setError(undefined)
     try {
@@ -83,10 +91,15 @@ function RequestLink({ notice }: { notice?: string }) {
       <AuthHeading title={intl.formatMessage(messages.requestTitle)} lead={intl.formatMessage(messages.requestLead)} />
       <FormAlert>{error ?? notice}</FormAlert>
       <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
-        <Field label={intl.formatMessage(messages.email)} required>
+        <Field
+          label={intl.formatMessage(messages.email)}
+          required
+          error={missing ? intl.formatMessage(messages.emailMissing) : undefined}
+        >
           {(p) => (
             <Input
               {...p}
+              ref={field}
               name="email"
               type="email"
               autoComplete="username"
@@ -97,7 +110,7 @@ function RequestLink({ notice }: { notice?: string }) {
             />
           )}
         </Field>
-        <Button type="submit" disabled={busy || email.trim() === ''}>
+        <Button type="submit" size="lg" aria-busy={busy || undefined}>
           {intl.formatMessage(messages.send)}
         </Button>
         <BackToSignIn />
@@ -108,14 +121,24 @@ function RequestLink({ notice }: { notice?: string }) {
 
 function NewPassword({ token }: { token: string }) {
   const intl = useIntl()
+  const rules = usePasswordRules()
   const [password, setPassword] = useState('')
   const [fieldError, setFieldError] = useState<string>()
+  const [alert, setAlert] = useState<string>()
   const [linkInvalid, setLinkInvalid] = useState(false)
   const [done, setDone] = useState(false)
   const [busy, setBusy] = useState(false)
+  const field = useRef<HTMLInputElement>(null)
 
   const submit = async (e: SyntheticEvent) => {
     e.preventDefault()
+    if (busy) return
+    setAlert(undefined)
+    if (password.length === 0) {
+      setFieldError(passwordMissing(intl))
+      field.current?.focus()
+      return
+    }
     setBusy(true)
     setFieldError(undefined)
     try {
@@ -123,7 +146,10 @@ function NewPassword({ token }: { token: string }) {
       setDone(true)
     } catch (err) {
       const fieldProblem = isProblem(err) ? err.errors?.find((f) => f.field === 'newPassword') : undefined
-      if (fieldProblem) setFieldError(passwordProblemMessage(intl, fieldProblem.code))
+      if (fieldProblem) {
+        setFieldError(passwordProblemMessage(intl, fieldProblem, rules))
+        field.current?.focus()
+      } else if (problemType(err) === PROBLEM.rateLimited) setAlert(intl.formatMessage(messages.tooMany))
       else setLinkInvalid(true)
     } finally {
       setBusy(false)
@@ -135,7 +161,7 @@ function NewPassword({ token }: { token: string }) {
     return (
       <>
         <AuthHeading title={intl.formatMessage(messages.doneTitle)} lead={intl.formatMessage(messages.doneLead)} />
-        <Button className="w-full" render={<Link to="/login" />}>
+        <Button size="lg" className="w-full" render={<Link to="/login" />}>
           {intl.formatMessage(messages.signIn)}
         </Button>
       </>
@@ -143,12 +169,14 @@ function NewPassword({ token }: { token: string }) {
   }
   return (
     <>
-      <AuthHeading title={intl.formatMessage(messages.newTitle)} lead={intl.formatMessage(messages.newLead)} />
+      <AuthHeading title={intl.formatMessage(messages.newTitle)} lead={passwordLead(intl, rules)} />
+      <FormAlert>{alert}</FormAlert>
       <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
         <Field label={intl.formatMessage(messages.newPassword)} required error={fieldError}>
           {(p) => (
             <Input
               {...p}
+              ref={field}
               name="newPassword"
               type="password"
               autoComplete="new-password"
@@ -159,7 +187,7 @@ function NewPassword({ token }: { token: string }) {
             />
           )}
         </Field>
-        <Button type="submit" disabled={busy || password === ''}>
+        <Button type="submit" size="lg" aria-busy={busy || undefined}>
           {intl.formatMessage(messages.save)}
         </Button>
       </form>

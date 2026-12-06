@@ -1443,13 +1443,11 @@ describe('notification settings', () => {
 
     const auto = await screen.findByRole('switch', { name: 'Follow memos I create or act on' }, { timeout: 5000 })
     expect(auto).toBeChecked()
-    const email = screen.getByRole('group', { name: 'Email me about followed memos' })
-    expect(within(email).getByRole('radio', { name: 'Daily digest (default)' })).toBeChecked()
-    expect(
-      within(email)
-        .getAllByRole('radio')
-        .map((r) => r.closest('label')?.textContent),
-    ).toEqual(['Daily digest (default)', 'At once', 'Never'])
+    // The kit's RadioField (E06 T4): a radiogroup whose choices carry a hint after their name.
+    const email = screen.getByRole('radiogroup', { name: 'Email me about followed memos' })
+    expect(within(email).getByRole('radio', { name: /^Daily digest \(default\)/ })).toBeChecked()
+    expect(within(email).getAllByRole('radio')).toHaveLength(3)
+    expect(within(email).getByRole('radio', { name: /^Never/ })).not.toBeChecked()
     await expectNoA11yViolations(container)
 
     await user.click(auto)
@@ -1459,10 +1457,10 @@ describe('notification settings', () => {
     await waitFor(() => {
       expect(auto).not.toBeChecked()
     })
-    await user.click(within(email).getByRole('radio', { name: 'At once' }))
+    await user.click(within(email).getByRole('radio', { name: /^At once/ }))
     await waitFor(() => {
       expect(saved.at(-1)).toEqual({ autoWatch: false, email: 'IMMEDIATE' })
     })
-    expect(within(email).getByRole('radio', { name: 'At once' })).toBeChecked()
+    expect(within(email).getByRole('radio', { name: /^At once/ })).toBeChecked()
   })
 })

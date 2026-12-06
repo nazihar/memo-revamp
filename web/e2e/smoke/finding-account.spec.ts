@@ -157,9 +157,11 @@ for (const width of WIDTHS) {
       }
       const digits = ((await unreadTab.textContent()) ?? '').replace(/\D/g, '')
       const before = digits ? Number(digits) : 0
-      const row = page.getByRole('main').getByRole('listitem').filter({ has: mark })
+      // `mark` is the first such button, so after the press it is the next row's: count the dots instead.
+      const dots = page.getByRole('main').locator('[data-unread]')
+      const dotsBefore = await dots.count()
       await mark.click()
-      await expect(row.locator('[data-unread]')).toHaveCount(0)
+      await expect(dots).toHaveCount(dotsBefore - 1)
       await expect(unreadTab).toHaveText(before > 1 ? `Unread ${String(before - 1)}` : 'Unread')
     })
   })

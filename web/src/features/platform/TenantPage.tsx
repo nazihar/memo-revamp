@@ -1,194 +1,245 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import {
   getPlatformTenantOptions,
   getPlatformTenantQueryKey,
   listPlatformTenantsQueryKey,
 } from '@/api/generated/@tanstack/react-query.gen'
-import {
-  invitePlatformTenantFirstAdmin,
-  renamePlatformTenant,
-  resumePlatformTenant,
-  suspendPlatformTenant,
-} from '@/api/generated/sdk.gen'
+import { invitePlatformTenantFirstAdmin } from '@/api/generated/sdk.gen'
 import type { PlatformTenant } from '@/api/generated/types.gen'
-import { problemType, PROBLEM, type Problem } from '@/api/http'
+import { isProblem, PROBLEM, problemType } from '@/api/http'
+import { BackLink } from '@/components/page/BackLink'
 import { FormPage } from '@/components/page/FormPage'
 import { PageHeader } from '@/components/page/PageHeader'
-import { ErrorState, LoadingState } from '@/components/page/States'
-import { Badge } from '@/components/ui/badge'
+import { ErrorState, LoadingState, NotFoundState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
-import { AlertDialog } from '@/components/ui/dialog'
+import { CopyButton } from '@/components/ui/copy-button'
 import { defaultRefusal, required, useAppForm } from '@/components/ui/form'
+import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
-import { pm, statusMessage } from './platform-messages'
+import { usePhone } from '@/lib/use-media-query'
+import { pm } from './platform-messages'
+import { RenameDialog, ResumeDialog, SuspendDialog, type TenantDialog } from './TenantDialogs'
+import { AdminPresence, TenantStatusBadge } from './TenantsPage'
+import { hostOf, tm, tmr, tmv } from './tenants-messages'
 
-/** `/platform/tenants/$tenantId` (design E07 §7): status, name and the first administrator of one organisation. */
+/**
+ * `/platform/tenants/$tenantId` (redesign E08 T3, design §4.4, board `OpTenant`): one organisation's registry entry.
+ * Rename, then Suspend or Resume, each in its dialog (the "⋯" sheet on phones); the address with Copy; the invitation
+ * while there is no administrator; and the note that this is the registry entry only. An unknown id is not found.
+ */
 export function TenantPage({ tenantId }: { tenantId: string }) {
   const intl = useIntl()
   const tenant = useQuery(getPlatformTenantOptions({ path: { id: tenantId } }))
+  const status = isProblem(tenant.error) ? tenant.error.status : undefined
+  if (tenant.isError && (status === 404 || status === 400)) {
+    return <NotFoundState home={{ to: '/platform', label: intl.formatMessage(tm.notFoundHome) }} />
+  }
   return (
-    <section aria-labelledby="tenant-title" className="flex flex-col gap-6">
-      <Link to="/platform" className="text-sm text-primary underline-offset-4 hover:underline">
+    <section aria-labelledby="tenant-title" className="flex flex-col">
+      <BackLink to="/platform" className="self-start">
         {intl.formatMessage(pm.back)}
-      </Link>
+      </BackLink>
       {tenant.isPending ? (
         <LoadingState rows={3} />
       ) : tenant.isError ? (
         <ErrorState onRetry={() => void tenant.refetch()} />
       ) : (
-        <TenantDetail key={tenant.data.version} tenant={tenant.data} />
+        <TenantDetail tenant={tenant.data} />
       )}
     </section>
   )
 }
 
+function Fact({ term, children }: { term: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1 py-3 not-first:border-t sm:flex-row sm:items-center sm:gap-6">
+      <dt className="text-sm text-muted-foreground sm:w-40 sm:shrink-0">{term}</dt>
+      <dd className="flex min-w-0 flex-wrap items-center gap-2 text-sm">{children}</dd>
+    </div>
+  )
+}
+
 function TenantDetail({ tenant }: { tenant: PlatformTenant }) {
   const intl = useIntl()
+  const phone = usePhone()
   const queryClient = useQueryClient()
-  const toast = useToast()
-  const withStepUp = useWithStepUp()
-  const renameForm = useAppForm({ defaultValues: { name: tenant.name } })
-  const [confirmSuspend, setConfirmSuspend] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const ifMatch = { 'If-Match': `"${String(tenant.version)}"` }
+  // Not keyed by the version: a dialog that says "Someone changed this meanwhile" stays open over the reloaded page.
+  const [dialog, setDialog] = useState<TenantDialog>()
+  // Once the invitation was refused because an administrator exists, the section stays with its "Not done".
+  const [keepInvite, setKeepInvite] = useState(false)
   const path = { id: tenant.id }
+  const address = tenant.address ?? tenant.slug
+  const suspended = tenant.status === 'SUSPENDED'
+  const dateTime = (iso: string) => intl.formatDate(iso, { dateStyle: 'medium', timeStyle: 'short' })
 
   const refresh = async () => {
-    await queryClient.invalidateQueries({ queryKey: getPlatformTenantQueryKey({ path }) })
-    await queryClient.invalidateQueries({ queryKey: listPlatformTenantsQueryKey() })
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: getPlatformTenantQueryKey({ path }) }),
+      queryClient.invalidateQueries({ queryKey: listPlatformTenantsQueryKey() }),
+    ])
   }
-  const run = async (action: () => Promise<unknown>, done: string) => {
-    setBusy(true)
-    try {
-      await withStepUp(action)
-      toast.show(done)
-    } catch (err) {
-      toast.show(intl.formatMessage(problemType(err) === PROBLEM.conflict ? pm.stale : pm.failed), 'error')
-    } finally {
-      setBusy(false)
-      await refresh()
-    }
+  const close = () => {
+    setDialog(undefined)
   }
+
+  const statusAction: TenantDialog = suspended ? 'resume' : 'suspend'
+  const actions = phone ? (
+    <ResponsiveMenu label={intl.formatMessage(tmv.actions, { name: tenant.name })} size="icon">
+      <ResponsiveMenuItem
+        onSelect={() => {
+          setDialog('rename')
+        }}
+      >
+        {intl.formatMessage(tm.rename)}
+      </ResponsiveMenuItem>
+      {suspended ? null : <ResponsiveMenuSeparator />}
+      <ResponsiveMenuItem
+        destructive={!suspended}
+        onSelect={() => {
+          setDialog(statusAction)
+        }}
+      >
+        {intl.formatMessage(suspended ? tm.resume : tm.suspend)}
+      </ResponsiveMenuItem>
+    </ResponsiveMenu>
+  ) : (
+    <>
+      <Button
+        variant="outline"
+        onClick={() => {
+          setDialog('rename')
+        }}
+      >
+        {intl.formatMessage(tm.rename)}
+      </Button>
+      {suspended ? (
+        <Button
+          onClick={() => {
+            setDialog('resume')
+          }}
+        >
+          {intl.formatMessage(tm.resume)}
+        </Button>
+      ) : (
+        <Button
+          variant="outline"
+          className="text-status-danger-fg hover:text-status-danger-fg"
+          onClick={() => {
+            setDialog('suspend')
+          }}
+        >
+          {intl.formatMessage(tm.suspend)}
+        </Button>
+      )}
+    </>
+  )
 
   return (
     <>
       <PageHeader
         title={<span id="tenant-title">{tenant.name}</span>}
-        status={
-          <Badge tone={tenant.status === 'ACTIVE' ? 'ok' : 'warn'}>
-            {intl.formatMessage(statusMessage(tenant.status))}
-          </Badge>
-        }
-        description={<code>{tenant.slug}</code>}
-        actions={
-          tenant.status === 'ACTIVE' ? (
-            <Button
-              variant="destructive"
-              disabled={busy}
-              onClick={() => {
-                setConfirmSuspend(true)
-              }}
-            >
-              {intl.formatMessage(pm.suspend)}
-            </Button>
-          ) : (
-            <Button
-              disabled={busy}
-              onClick={() =>
-                void run(
-                  () => resumePlatformTenant({ path, headers: ifMatch, throwOnError: true }),
-                  intl.formatMessage(pm.resumed),
-                )
-              }
-            >
-              {intl.formatMessage(pm.resume)}
-            </Button>
-          )
-        }
+        status={<TenantStatusBadge status={tenant.status} />}
+        actions={actions}
+        className="items-center"
       />
-      <dl className="grid max-w-2xl grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-        <dt className="text-muted-foreground">{intl.formatMessage(pm.createdAt)}</dt>
-        <dd>{intl.formatDate(tenant.createdAt, { dateStyle: 'medium', timeStyle: 'short' })}</dd>
-        {tenant.statusChangedAt ? (
-          <>
-            <dt className="text-muted-foreground">{intl.formatMessage(pm.statusChangedAt)}</dt>
-            <dd>{intl.formatDate(tenant.statusChangedAt, { dateStyle: 'medium', timeStyle: 'short' })}</dd>
-          </>
+      <div className="flex max-w-3xl flex-col gap-6">
+        {suspended && tenant.statusChangedAt ? (
+          <p className="rounded-lg border border-status-warn-border bg-status-warn-bg px-4 py-3 text-sm text-status-warn-fg">
+            {intl.formatMessage(tmv.suspendedSince, { date: dateTime(tenant.statusChangedAt) })}
+          </p>
         ) : null}
-        <dt className="text-muted-foreground">{intl.formatMessage(pm.admin)}</dt>
-        <dd>{intl.formatMessage(tenant.hasAdmin ? pm.adminYes : pm.adminNo)}</dd>
-      </dl>
 
-      <FormPage
-        form={renameForm}
-        className="flex max-w-md flex-col gap-3"
-        submitLabel={intl.formatMessage(pm.rename)}
-        discard={false}
-        problemMessage={(err) => {
-          void refresh()
-          return intl.formatMessage(problemType(err) === PROBLEM.conflict ? pm.stale : pm.failed)
-        }}
-        onSubmit={async (value) => {
-          const next = value.name.trim()
-          if (next === tenant.name) return
-          await withStepUp(() =>
-            renamePlatformTenant({ path, headers: ifMatch, body: { name: next }, throwOnError: true }),
-          )
-          toast.show(intl.formatMessage(pm.renamed))
-          await refresh()
-        }}
-      >
-        <renameForm.AppField name="name" validators={{ onDynamic: required }}>
-          {(field) => <field.TextField label={intl.formatMessage(pm.name)} required />}
-        </renameForm.AppField>
-      </FormPage>
+        <dl className="rounded-lg border bg-card px-5">
+          <Fact term={intl.formatMessage(tm.address)}>
+            <span dir="ltr" className="font-mono text-[0.8125rem] break-all">
+              {hostOf(address)}
+            </span>
+            <CopyButton
+              value={address}
+              label={intl.formatMessage(tm.copyAddress)}
+              copied={intl.formatMessage(tm.copied)}
+              failed={intl.formatMessage(tm.copyFailed)}
+              variant="ghost"
+            />
+          </Fact>
+          <Fact term={intl.formatMessage(tm.admin)}>
+            <AdminPresence hasAdmin={tenant.hasAdmin} />
+          </Fact>
+          <Fact term={intl.formatMessage(tm.createdAt)}>{dateTime(tenant.createdAt)}</Fact>
+          <Fact term={intl.formatMessage(tm.statusChangedAt)}>
+            {tenant.statusChangedAt ? dateTime(tenant.statusChangedAt) : intl.formatMessage(tm.never)}
+          </Fact>
+        </dl>
 
-      {tenant.hasAdmin ? null : <FirstAdminForm tenant={tenant} onDone={refresh} />}
+        {tenant.hasAdmin && !keepInvite ? null : (
+          <FirstAdminForm
+            tenant={tenant}
+            onDone={refresh}
+            onHasAdmin={() => {
+              setKeepInvite(true)
+            }}
+          />
+        )}
 
-      <AlertDialog
-        open={confirmSuspend}
-        onOpenChange={setConfirmSuspend}
-        title={intl.formatMessage(pm.suspendTitle)}
-        description={intl.formatMessage(pm.suspendEffects)}
-        confirmLabel={intl.formatMessage(pm.suspend)}
-        cancelLabel={intl.formatMessage(pm.cancel)}
-        destructive
-        onConfirm={() =>
-          void run(
-            () => suspendPlatformTenant({ path, headers: ifMatch, throwOnError: true }),
-            intl.formatMessage(pm.suspended),
-          )
-        }
-      />
+        <p className="text-sm text-muted-foreground">
+          {intl.formatMessage(tmr.registryNote, {
+            link: (chunks: ReactNode[]) => (
+              <Link to="/platform/audit" className="text-primary underline underline-offset-4">
+                {chunks}
+              </Link>
+            ),
+          })}
+        </p>
+      </div>
+
+      {dialog === 'rename' ? <RenameDialog tenant={tenant} onChanged={refresh} onClose={close} /> : null}
+      {dialog === 'suspend' ? <SuspendDialog tenant={tenant} onChanged={refresh} onClose={close} /> : null}
+      {dialog === 'resume' ? <ResumeDialog tenant={tenant} onChanged={refresh} onClose={close} /> : null}
     </>
   )
 }
 
-function FirstAdminForm({ tenant, onDone }: { tenant: PlatformTenant; onDone: () => Promise<void> }) {
+/**
+ * "Invite the first administrator", only while the organisation has none (an ACTIVE or LOCKED one counts, decision 2).
+ * A new invitation replaces the one sent before (T2, decision 3). Send invitation asks for step-up.
+ */
+function FirstAdminForm({
+  tenant,
+  onDone,
+  onHasAdmin,
+}: {
+  tenant: PlatformTenant
+  onDone: () => Promise<void>
+  onHasAdmin: () => void
+}) {
   const intl = useIntl()
   const toast = useToast()
   const withStepUp = useWithStepUp()
   const form = useAppForm({ defaultValues: { displayName: '', email: '' } })
   return (
-    <section aria-labelledby="invite-title" className="flex max-w-md flex-col gap-3">
-      <h2 id="invite-title" className="text-lg font-semibold">
-        {intl.formatMessage(pm.inviteTitle)}
+    <section aria-labelledby="invite-title" className="flex flex-col gap-3 rounded-lg border bg-card p-5">
+      <h2 id="invite-title" className="text-base font-semibold">
+        {intl.formatMessage(tm.inviteTitle)}
       </h2>
-      <p className="text-sm text-muted-foreground">{intl.formatMessage(pm.inviteLead)}</p>
+      <p className="text-sm text-muted-foreground">{intl.formatMessage(tm.inviteLead)}</p>
       <FormPage
         form={form}
-        className="flex flex-col gap-3"
-        submitLabel={intl.formatMessage(pm.invite)}
+        className="flex flex-col gap-4"
+        submitLabel={intl.formatMessage(tm.invite)}
         discard={false}
+        guard={false}
         problemMessage={(err) => {
-          void onDone()
-          if ((err as Problem).status === 409) return intl.formatMessage(pm.hasAdmin)
-          const refusal = defaultRefusal(intl, err)
-          return typeof refusal === 'string' ? refusal : { ...refusal, message: intl.formatMessage(pm.invalidForm) }
+          if (problemType(err) === PROBLEM.stepUpRequired) return {}
+          if (isProblem(err) && err.status === 409) {
+            onHasAdmin()
+            void onDone()
+            return intl.formatMessage(tm.hasAdmin)
+          }
+          return defaultRefusal(intl, err)
         }}
         onSubmit={async (value) => {
           await withStepUp(() =>
@@ -198,17 +249,20 @@ function FirstAdminForm({ tenant, onDone }: { tenant: PlatformTenant; onDone: ()
               throwOnError: true,
             }),
           )
-          toast.show(intl.formatMessage(pm.invited))
-          // The organisation now has an administrator, so this form goes with the refresh.
+          toast.show(intl.formatMessage(tm.invited))
           await onDone()
         }}
       >
-        <form.AppField name="displayName" validators={{ onDynamic: required }}>
-          {(field) => <field.TextField label={intl.formatMessage(pm.adminName)} required />}
-        </form.AppField>
-        <form.AppField name="email" validators={{ onDynamic: required }}>
-          {(field) => <field.TextField label={intl.formatMessage(pm.adminEmail)} required type="email" />}
-        </form.AppField>
+        <div className="grid gap-4 md:grid-cols-2">
+          <form.AppField name="displayName" validators={{ onDynamic: required }}>
+            {(field) => <field.TextField label={intl.formatMessage(tm.adminName)} required autoComplete="off" />}
+          </form.AppField>
+          <form.AppField name="email" validators={{ onDynamic: required }}>
+            {(field) => (
+              <field.TextField label={intl.formatMessage(tm.adminEmail)} required type="email" autoComplete="off" />
+            )}
+          </form.AppField>
+        </div>
       </FormPage>
     </section>
   )

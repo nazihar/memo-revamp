@@ -1,7 +1,8 @@
-import type { Locator, Page } from '@playwright/test'
+import type { Browser, Locator, Page } from '@playwright/test'
 import { dhaka } from '../actions'
 import { as, at, isPhone, WIDTHS } from '../committee-pages'
 import { assertNoA11yViolations, expect, test } from '../fixtures'
+import { pdf } from '../legacy'
 import { committeeId, dayFromNow, MeetingApi, myId, type Draft } from '../meetings'
 import { pageAs } from '../roles'
 
@@ -434,6 +435,312 @@ for (const width of WIDTHS) {
   })
 }
 
+// E09 T7: decisions, declarations and actions at the meeting (design §4.4). A Management Credit Committee meeting the
+// company secretary prepares through the API, as `meeting-decisions.spec` does: an item for decision and one for
+// noting, published (Demo Head of Finance asks the chair about the second), started with three members present, the
+// first item's decision recorded.
+const T7_LIMIT = 'Working capital limit, Meghna Agro'
+const T7_REPORT = 'Watch list movements, October'
+
+/** The meeting's id, in progress, with [T7_LIMIT] decided and a declaration on [T7_REPORT] waiting for the chair. */
+async function meetingWithDecision(page: Page, browser: Browser, title: string): Promise<string> {
+  const api = new MeetingApi(page)
+  const mcc = await committeeId(api, 'MCC')
+  const created = await api.send<{ id: string }>(`/forums/${mcc}/meetings`, {
+    kind: 'ORDINARY',
+    title,
+    startsAt: dhaka(-20),
+    endsAt: dhaka(100),
+    timeZone: 'Asia/Dhaka',
+    mode: 'IN_PERSON',
+    location: 'Credit Committee Room, Level 9',
+  })
+  let draft = await api.send<Draft>(`/meetings/${created.id}/agenda`, { from: 'TEMPLATE' })
+  const sectionOf = (name: string) => draft.sections.find((s) => s.title === name)?.id ?? ''
+  for (const [section, name, purpose] of [
+    ['For decision', T7_LIMIT, 'DECISION'],
+    ['For noting', T7_REPORT, 'INFORMATION'],
+  ] as const) {
+    draft = await api.send<Draft>(
+      `/meetings/${created.id}/agenda/items`,
+      { kind: 'ITEM', sectionId: sectionOf(section), title: name, purpose, minutes: 10 },
+      { version: draft.version },
+    )
+  }
+  const itemOf = (name: string) => draft.sections.flatMap((s) => s.items).find((i) => i.title === name)?.id ?? ''
+  draft = await api.send<Draft>(
+    `/meetings/${created.id}/agenda/chair-agreement`,
+    { onBehalf: true, note: 'In person' },
+    { version: draft.version },
+  )
+  let current = await api.get<{ version: number }>(`/meetings/${created.id}`)
+  await api.send(`/meetings/${created.id}/schedule`, {}, { version: current.version })
+  await api.send<Draft>(`/meetings/${created.id}/agenda/publish`, {}, { version: draft.version })
+
+  const members: string[] = []
+  for (const role of [as.chair, 'headCredit', as.member] as const) {
+    const member = await pageAs(browser, role)
+    members.push(await myId(member))
+    if (role === as.member) {
+      await new MeetingApi(member).send(`/meetings/${created.id}/items/${itemOf(T7_REPORT)}/declarations`, {
+        nature: 'My brother-in-law sits on the borrower’s board.',
+        intent: 'ASK_CHAIR',
+      })
+    }
+    await member.context().close()
+  }
+  current = await api.get<{ version: number }>(`/meetings/${created.id}`)
+  await api.send(`/meetings/${created.id}/start`, {}, { version: current.version })
+  await api.send(`/meetings/${created.id}/attendance/arrivals`, { userIds: members, mode: 'IN_PERSON' })
+  await api.send(
+    `/meetings/${created.id}/items/${itemOf(T7_LIMIT)}/decision`,
+    { outcome: 'APPROVED', text: 'It was RESOLVED that the working capital limit be renewed for a year.' },
+    { method: 'PUT' },
+  )
+  return created.id
+}
+
+/** A short form: a centred dialog on desktop (clear of both edges), a bottom sheet on phones. */
+async function expectShortForm(dialog: Locator, width: number, wide: number) {
+  await expect(dialog).toBeVisible()
+  const box = await dialog.boundingBox()
+  if (isPhone(width)) {
+    expect(box?.width).toBeCloseTo(width, 0)
+  } else {
+    expect(box?.width).toBeCloseTo(wide, 0)
+    expect(box?.x ?? 0).toBeGreaterThan(0)
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThan(width)
+  }
+}
+
+for (const width of WIDTHS) {
+  test.describe(`decisions, declarations and actions at the meeting at ${String(width)} px`, () => {
+    test.use({ ...at(width), role: as.secretary })
+
+    test('Correct is a side sheet with every field, History a dialog; the declarations’ forms by length', async ({
+      app,
+      page,
+      browser,
+    }) => {
+      test.setTimeout(180_000)
+      const id = await meetingWithDecision(page, browser, `E2E decisions room ${String(width)} ${String(Date.now())}`)
+
+      await app.visit(`/meetings/${id}`)
+      await page.getByRole('tab', { name: 'Decisions' }).click()
+      await page.getByRole('navigation', { name: 'Agenda' }).getByRole('button', { name: T7_LIMIT }).click()
+      const panel = page.getByRole('region', { name: ` — ${T7_LIMIT}` })
+      await expect(panel.getByText(/^APPROVED/)).toBeVisible()
+      // The room's reading size on the panel: 17 px from 640 px, 16 on phones.
+      await expect(panel).toHaveCSS('font-size', isPhone(width) ? '16px' : '17px')
+
+      // Correct the decision: a side sheet (a tall bottom sheet on phones) with the whole form.
+      const correct = panel.getByRole('button', { name: 'Correct', exact: true })
+      await correct.click()
+      const sheet = page.getByRole('dialog', { name: /^Correct the decision on Item \d+$/ })
+      await expectLongForm(sheet, width)
+      await expect(sheet.getByRole('radio', { name: 'Approved', exact: true })).toBeChecked()
+      await expect(sheet.getByRole('button', { name: /^Record a vote/ })).toBeVisible()
+      await expect(sheet.getByLabel(/^Why are you correcting it\?/)).toBeVisible()
+      await app.checkA11y()
+      await page.keyboard.press('Escape')
+      await expect(sheet).toBeHidden()
+      await expect(correct).toBeFocused()
+
+      // History: a 560 px dialog.
+      const history = panel.getByRole('button', { name: 'History', exact: true })
+      await history.click()
+      const versions = page.getByRole('dialog', { name: /^History of the decision on Item \d+$/ })
+      await expectShortForm(versions, width, 560)
+      await expect(versions.getByText(/^Recorded .+ by /)).toBeVisible()
+      await app.checkA11y()
+      await versions.getByRole('button', { name: 'Close' }).last().click()
+      await expect(versions).toBeHidden()
+      await expect(history).toBeFocused()
+
+      // The officers' declarations: Record the chair's decision is centred (three fields), Record a declaration a
+      // side sheet.
+      await page.getByRole('tab', { name: 'Declarations' }).click()
+      const item = page.getByRole('region', { name: new RegExp(`^Item \\d+ ${T7_REPORT}$`) })
+      await expect(item.getByText('Waiting for a decision')).toBeVisible()
+      await item
+        .getByRole('button', { name: /^Record the chair’s decision on Demo Head of Finance’s declaration/ })
+        .click()
+      const ruling = page.getByRole('dialog', { name: /^Record the chair’s decision — Demo Head of Finance, item / })
+      await expectShortForm(ruling, width, 560)
+      await app.checkA11y()
+      await page.keyboard.press('Escape')
+      await expect(ruling).toBeHidden()
+
+      await page.getByRole('button', { name: 'Record a declaration…' }).click()
+      const record = page.getByRole('dialog', { name: 'Record a declaration of interest' })
+      await expectLongForm(record, width)
+      await app.checkA11y()
+      await page.keyboard.press('Escape')
+      await expect(record).toBeHidden()
+
+      // Actions from the meeting: one card of rows, with Add an action for the meeting (the action form a side sheet).
+      const actions = page.getByRole('region', { name: 'Actions from this meeting' })
+      await actions.getByRole('button', { name: 'Add an action for the meeting' }).click()
+      const form = page.getByRole('dialog', { name: /^New action/ })
+      await expectLongForm(form, width)
+      await page.keyboard.press('Escape')
+      await expect(form).toBeHidden()
+    })
+  })
+}
+
+// E09 T5: the meeting page and My meetings (design §4.2). The company secretary sets up a Management Credit Committee
+// meeting through the API (a published agenda with one item and its paper); Demo Head of Finance, a member, reads it.
+/**
+ * A scheduled MCC meeting [days] from now with a published agenda: one item with a paper. Its id, and its full name
+ * ("Management Credit Committee — MCC 13/2026") once scheduling has numbered it.
+ */
+async function publishedMccMeeting(
+  browser: Browser,
+  title: string,
+  days: number,
+): Promise<{ id: string; name: string }> {
+  const secretary = await pageAs(browser, as.secretary)
+  const api = new MeetingApi(secretary)
+  const mcc = await committeeId(api, 'MCC')
+  const day = dayFromNow(days)
+  const meeting = await api.send<{ id: string; version: number }>(`/forums/${mcc}/meetings`, {
+    kind: 'ORDINARY',
+    title,
+    startsAt: `${day}T09:00:00`,
+    endsAt: `${day}T10:30:00`,
+    timeZone: 'Asia/Dhaka',
+    mode: 'IN_PERSON',
+    location: 'Board room, 7th floor',
+  })
+  let draft = await api.send<Draft>(`/meetings/${meeting.id}/agenda`, { from: 'TEMPLATE' })
+  const section = draft.sections[0]
+  if (!section) throw new Error('the MCC agenda has no section')
+  draft = await api.send<Draft>(
+    `/meetings/${meeting.id}/agenda/items`,
+    { kind: 'ITEM', sectionId: section.id, title: 'Credit line renewal', purpose: 'DECISION', minutes: 30 },
+    { version: draft.version },
+  )
+  const itemId = draft.sections.flatMap((s) => s.items).find((i) => i.title === 'Credit line renewal')?.id
+  if (!itemId) throw new Error('no item')
+  const paper = await api.upload(meeting.id, 'credit-line.pdf', pdf('Credit line renewal'))
+  draft = await api.send<Draft>(
+    `/meetings/${meeting.id}/agenda/items/${itemId}/papers`,
+    { fileId: paper },
+    {
+      version: draft.version,
+    },
+  )
+  draft = await api.send<Draft>(
+    `/meetings/${meeting.id}/agenda/chair-agreement`,
+    { onBehalf: true, note: 'By email' },
+    { version: draft.version },
+  )
+  const current = await api.get<{ version: number }>(`/meetings/${meeting.id}`)
+  await api.send<unknown>(`/meetings/${meeting.id}/schedule`, {}, { version: current.version })
+  await api.send<Draft>(`/meetings/${meeting.id}/agenda/publish`, {}, { version: draft.version })
+  // Scheduling numbers the meeting ("MCC 13/2026"); the meeting itself says so.
+  const scheduled = await api.get<{ label: string | null }>(`/meetings/${meeting.id}`)
+  await secretary.context().close()
+  return { id: meeting.id, name: `Management Credit Committee — ${scheduled.label ?? title}` }
+}
+
+/** The meeting page's buttons smaller than 44 by 44 CSS pixels (Rules §11, decision 7; `smallTargets`). */
+async function smallTargets(page: Page): Promise<string[]> {
+  const small: string[] = []
+  for (const target of await page.locator('main section').getByRole('button').all()) {
+    if (!(await target.isVisible())) continue
+    const box = await target.boundingBox()
+    if (box && (box.height < 44 || box.width < 44)) {
+      small.push(
+        `${(await target.getAttribute('aria-label')) ?? (await target.innerText())}: ${String(box.width)}×${String(box.height)}`,
+      )
+    }
+  }
+  return small
+}
+
+for (const width of WIDTHS) {
+  test.describe(`the meeting page and My meetings at ${String(width)} px`, () => {
+    test.use({ ...at(width), role: as.member })
+
+    test('a member reads one column: Will you attend, the agenda, a paper in the viewer; My meetings lists it', async ({
+      app,
+      page,
+      browser,
+    }) => {
+      test.setTimeout(240_000)
+      const title = `E2E room ${String(width)} ${String(Date.now())}`
+      const meeting = await publishedMccMeeting(browser, title, 30)
+
+      await app.visit(`/meetings/${meeting.id}`)
+      const heading = page.getByRole('heading', { level: 1, name: meeting.name })
+      await expect(heading).toBeVisible()
+      // "Back to the committee" above the title; one column at the room's size; no officer's tab for a member.
+      const back = page.getByRole('link', { name: 'Back to Management Credit Committee' })
+      expect((await back.boundingBox())?.y ?? 0).toBeLessThan((await heading.boundingBox())?.y ?? 0)
+      await expect(page.getByText(/Dhaka time$/).first()).toHaveCSS('font-size', isPhone(width) ? '16px' : '17px')
+      await expect(page.getByRole('region', { name: 'Will you attend?' })).toBeVisible()
+      await expect(page.getByRole('heading', { level: 2, name: 'Agenda' })).toBeVisible()
+      await expect(page.getByRole('tablist')).toHaveCount(0)
+      await expect(page.getByRole('region', { name: 'About this meeting' })).toContainText('Ordinary')
+      expect(await smallTargets(page)).toEqual([])
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+      ).toBe(0)
+
+      // A paper opens the viewer with "Back to the agenda", and the paper is in the address.
+      const paper = page.getByRole('button', { name: /^credit-line\.pdf/ })
+      await paper.click()
+      await expect(page).toHaveURL(/[?&]paper=/)
+      const back2 = page.getByRole('button', { name: 'Back to the agenda' })
+      await expect(back2).toBeVisible({ timeout: 30_000 })
+      await app.checkA11y()
+      await back2.click()
+      await expect(page).not.toHaveURL(/[?&]paper=/)
+      await expect(paper).toBeFocused()
+
+      // My meetings: the meeting under Coming up, with the answer asked for.
+      await app.visit('/me/meetings')
+      const coming = page.getByRole('region', { name: 'Coming up' })
+      const card = coming.getByRole('article', { name: `${meeting.name} · In person` })
+      await expect(card).toBeVisible()
+      await expect(card.getByRole('link', { name: /^Open the meeting / })).toBeVisible()
+    })
+  })
+}
+
+for (const width of WIDTHS) {
+  test.describe(`the meeting page for its secretary at ${String(width)} px`, () => {
+    test.use({ ...at(width), role: as.secretary })
+
+    test('the officers’ tabs: underlined on desktop, pills on a phone; the ⋯ menu by state', async ({
+      app,
+      page,
+      browser,
+    }) => {
+      test.setTimeout(240_000)
+      const title = `E2E room officers ${String(width)} ${String(Date.now())}`
+      const meeting = await publishedMccMeeting(browser, title, 31)
+
+      await app.visit(`/meetings/${meeting.id}`)
+      const tabs = page.getByRole('tablist', { name: 'Parts of the meeting page' })
+      await expect(tabs).toHaveAttribute('data-look', isPhone(width) ? 'pills' : 'underline')
+      await expect(tabs.getByRole('tab')).toHaveText(['Agenda', 'Invitations and replies', 'Declarations'])
+      expect(await smallTargets(page)).toEqual([])
+      const menu = page.getByRole('button', { name: `Actions for ${meeting.name}` })
+      await menu.click()
+      const items = isPhone(width)
+        ? page.getByRole('dialog', { name: `Actions for ${meeting.name}` })
+        : page.getByRole('menu', { name: `Actions for ${meeting.name}` })
+      await expect(items).toContainText('Start the meeting…')
+      await app.checkA11y()
+      await page.keyboard.press('Escape')
+      await expect(menu).toBeFocused()
+    })
+  })
+}
+
 // E09 T9: the minutes. A meeting of the Management Credit Committee that has minutes (the demo's "Monthly credit
 // review", approved by circulation, on a fresh stack; another held one on an older stack), as its secretary and as a
 // member.
@@ -498,6 +805,252 @@ for (const width of WIDTHS) {
         ).toBeVisible()
         await app.checkA11y()
       })
+    })
+  })
+}
+
+// E09 T11: a resolution, the decisions and declarations registers, and committee analytics (design §4.6, §4.7), with
+// the demo's held meetings and numbered resolutions.
+
+/** The colour `--series-1` resolves to on this page (light or dark), as the browser writes a computed colour. */
+async function seriesOne(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const probe = document.createElement('span')
+    probe.style.color = 'var(--series-1)'
+    document.body.append(probe)
+    const colour = getComputedStyle(probe).color
+    probe.remove()
+    return colour
+  })
+}
+
+/** [above] is drawn higher on the page than [below]. */
+async function expectAbove(above: Locator, below: Locator) {
+  const [a, b] = [await above.boundingBox(), await below.boundingBox()]
+  expect(a?.y ?? 0).toBeLessThan(b?.y ?? 0)
+}
+
+for (const width of WIDTHS) {
+  test.describe(`the registers and committee analytics at ${String(width)} px`, () => {
+    test.use(at(width))
+
+    test.describe('as the company secretary', () => {
+      test.use({ role: as.secretary })
+
+      test('analytics: cards on phones, bars in the first series colour, “All committee analytics” at the top', async ({
+        app,
+        page,
+      }) => {
+        await app.visit('/analytics/committees')
+        const credit = page.getByRole('figure', { name: 'Management Credit Committee' })
+        await expect(credit).toBeVisible()
+        if (isPhone(width)) {
+          await expect(credit.getByRole('table')).toHaveCount(0)
+          const cards = credit.getByRole('list', { name: 'Management Credit Committee' }).getByRole('listitem')
+          await expect(cards).toHaveCount(6)
+          await expect(cards.first()).toContainText('Attendance')
+        } else {
+          await expect(credit.getByRole('table', { name: 'Management Credit Committee' })).toBeVisible()
+        }
+        const fill = credit.locator('[data-bar] .memo-bar').first()
+        if ((await fill.count()) > 0) await expect(fill).toHaveCSS('background-color', await seriesOne(page))
+
+        await credit.getByRole('link', { name: 'Committee detail' }).click()
+        // The detail is one larger read over the period: give it the time a loaded stack takes.
+        const heading = page.getByRole('heading', { level: 1, name: 'Management Credit Committee' })
+        await expect(heading).toBeVisible({ timeout: 20_000 })
+        await expect(page.getByRole('link', { name: 'All committee analytics' })).toBeVisible()
+        await expect(page.getByRole('figure', { name: 'Papers on time' })).toBeVisible()
+        await app.checkA11y()
+
+        await page.getByRole('link', { name: 'Attendance per member' }).first().click()
+        const caption = 'Management Credit Committee — attendance'
+        await expect(page.getByRole('heading', { level: 1, name: caption })).toBeVisible()
+        if (isPhone(width)) {
+          await expect(page.getByRole('list', { name: caption })).toBeVisible()
+          await expect(page.getByRole('combobox', { name: 'Order' })).toBeVisible()
+        } else {
+          await expect(page.getByRole('table', { name: caption })).toBeVisible()
+        }
+        await app.checkA11y()
+      })
+
+      test('the decisions register has Export in its header; a resolution has its one way back above the title', async ({
+        app,
+        page,
+      }) => {
+        await app.visit('/decisions')
+        const exportButton = page.getByRole('button', { name: 'Export…' })
+        await expect(exportButton).toBeVisible()
+        await expectAbove(exportButton, page.getByRole('search', { name: 'Decisions' }))
+        await expect(page.getByRole('heading', { level: 2, name: /^(Showing|No decisions)/ })).toBeVisible()
+
+        const resolution = page.locator('a[href^="/resolutions/"]').first()
+        await expect(resolution).toBeVisible()
+        const href = await resolution.getAttribute('href')
+        await app.visit(href ?? '/decisions')
+        const title = page.getByRole('heading', { level: 1, name: /^Resolution / })
+        await expect(title).toBeVisible()
+        const back = page.getByRole('link', { name: 'Back to the meeting' })
+        if ((await back.count()) > 0) await expectAbove(back, title)
+        await expect(page.getByText(/^(Minutes|Memo)$/).first()).toBeVisible()
+      })
+    })
+
+    test.describe('as the organisation administrator', () => {
+      test.use({ role: as.admin })
+
+      test('the declarations register: cards titled “{member} · {state}” on phones, a table on desktop', async ({
+        app,
+        page,
+      }) => {
+        await app.visit('/declarations')
+        await expect(
+          page.getByRole('heading', { level: 1, name: 'Register of declarations of interest' }),
+        ).toBeVisible()
+        await expect(
+          page.getByRole('search', { name: 'Filters' }).getByRole('button', { name: 'Search', exact: true }),
+        ).toBeVisible()
+        const caption = 'Declarations of interest, newest first'
+        const empty = page.getByText('No declarations match these filters.')
+        if (isPhone(width)) {
+          const list = page.getByRole('list', { name: caption })
+          await expect(list.or(empty).first()).toBeVisible()
+          await expect(page.getByRole('table')).toHaveCount(0)
+          if ((await list.count()) > 0) {
+            await expect(list.locator('[data-row-title]').first()).toHaveText(
+              /^.+ · (Leaving the room|Waiting for a decision|Taking part|Withdrawn)$/,
+            )
+          }
+        } else {
+          await expect(page.getByRole('table', { name: caption }).or(empty).first()).toBeVisible()
+        }
+      })
+    })
+  })
+}
+
+// E09 T6: attendance, invitations and the quorum on the meeting page, for its secretary.
+
+/** The buttons in [scope] smaller than 44 by 44 CSS pixels (the attendance page's targets, Rules §11). */
+async function smallIn(scope: Locator): Promise<string[]> {
+  const small: string[] = []
+  for (const target of await scope.getByRole('button').all()) {
+    if (!(await target.isVisible())) continue
+    const box = await target.boundingBox()
+    if (box && (box.height < 44 || box.width < 44)) {
+      small.push(
+        `${(await target.getAttribute('aria-label')) ?? (await target.innerText())}: ${String(box.width)}×${String(box.height)}`,
+      )
+    }
+  }
+  return small
+}
+
+/** An MCC meeting that began 20 minutes ago in Dhaka, with a published agenda, still scheduled; its id. */
+async function mccMeetingNow(page: Page, title: string): Promise<{ id: string; version: number }> {
+  const api = new MeetingApi(page)
+  const mcc = await committeeId(api, 'MCC')
+  const created = await api.send<{ id: string; version: number }>(`/forums/${mcc}/meetings`, {
+    kind: 'ORDINARY',
+    title,
+    startsAt: dhaka(-20),
+    endsAt: dhaka(100),
+    timeZone: 'Asia/Dhaka',
+    mode: 'IN_PERSON',
+    location: 'Credit Committee Room, Level 9',
+  })
+  let draft = await api.send<Draft>(`/meetings/${created.id}/agenda`, { from: 'TEMPLATE' })
+  const section = draft.sections[0]
+  if (!section) throw new Error('the MCC agenda has no section')
+  draft = await api.send<Draft>(
+    `/meetings/${created.id}/agenda/items`,
+    { kind: 'ITEM', sectionId: section.id, title: 'Credit line renewal', purpose: 'DECISION', minutes: 30 },
+    { version: draft.version },
+  )
+  draft = await api.send<Draft>(
+    `/meetings/${created.id}/agenda/chair-agreement`,
+    { onBehalf: true, note: 'In person' },
+    { version: draft.version },
+  )
+  const current = await api.get<{ version: number }>(`/meetings/${created.id}`)
+  await api.send<unknown>(`/meetings/${created.id}/schedule`, {}, { version: current.version })
+  await api.send<Draft>(`/meetings/${created.id}/agenda/publish`, {}, { version: draft.version })
+  return api.get<{ id: string; version: number }>(`/meetings/${created.id}`)
+}
+
+for (const width of WIDTHS) {
+  test.describe(`attendance, invitations and the quorum at ${String(width)} px`, () => {
+    test.use({ ...at(width), role: as.secretary })
+
+    test('the replies and the register as a table or cards, one-press arrivals, the quorum banner, 44 px targets', async ({
+      app,
+      page,
+    }) => {
+      test.setTimeout(240_000)
+      const phone = isPhone(width)
+      const meeting = await mccMeetingNow(page, `E2E attendance room ${String(width)} ${String(Date.now())}`)
+      const member = 'Demo Head of Finance'
+
+      // Invitations and replies: a table in a card on desktop, one card per person on a phone.
+      await app.visit(`/meetings/${meeting.id}?tab=replies`)
+      const replies = page.getByRole('tabpanel', { name: 'Invitations and replies' })
+      await expect(replies.getByText(/^Replies:/)).toBeVisible()
+      if (phone) {
+        await expect(replies.getByRole('list', { name: 'Invitations and replies' })).toBeVisible()
+        await expect(replies.getByRole('table')).toHaveCount(0)
+      } else {
+        await expect(replies.getByRole('table', { name: 'Invitations and replies' })).toBeVisible()
+      }
+      expect(await smallIn(replies)).toEqual([])
+      const actions = replies.getByRole('button', { name: `Actions for ${member}` })
+      await actions.click()
+      const sheet = phone
+        ? page.getByRole('dialog', { name: `Actions for ${member}` })
+        : page.getByRole('menu', { name: `Actions for ${member}` })
+      await expect(sheet).toContainText('Record an answer…')
+      await app.checkA11y()
+      await page.keyboard.press('Escape')
+      await expect(sheet).toBeHidden()
+
+      // The meeting starts: the register is the tab the secretary lands on, with the live quorum above the tabs.
+      await new MeetingApi(page).send<unknown>(`/meetings/${meeting.id}/start`, {}, { version: meeting.version })
+      await app.visit(`/meetings/${meeting.id}`)
+      await expect(page.getByRole('tab', { name: 'Attendance' })).toHaveAttribute('aria-selected', 'true')
+      const register = page.getByRole('tabpanel', { name: 'Attendance' })
+      await expect(register.getByRole('heading', { name: /^Attendance — MCC \d+\/\d{4}$/ })).toBeVisible()
+      const banner = page.getByRole('region', { name: 'Quorum' })
+      await expect(banner).toContainText('Not quorate — the meeting is waiting for quorum')
+      await expect(banner).toContainText('No decision can be recorded until quorum is restored.')
+      const members = phone
+        ? register.getByRole('list', { name: 'Members' })
+        : register.getByRole('table', { name: 'Members' })
+      await expect(members).toBeVisible()
+      if (phone) await expect(register.getByRole('table')).toHaveCount(0)
+
+      // One press records an arrival; the person's buttons become Left.
+      await members.getByRole('button', { name: `In person: ${member}` }).click()
+      await expect(page.getByText(`${member} is present in person.`)).toBeAttached()
+      await expect(members.getByRole('button', { name: `Left: ${member}` })).toBeVisible()
+      await expect(members.getByText(/^In person since /).first()).toBeVisible()
+      expect(await smallIn(banner)).toEqual([])
+      expect(await smallIn(register)).toEqual([])
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+      ).toBe(0)
+      await app.checkA11y()
+
+      // The row's ⋯: a menu on desktop, a bottom sheet titled by it on a phone.
+      const more = members.getByRole('button', { name: `More for ${member}` })
+      await more.click()
+      const menu = phone
+        ? page.getByRole('dialog', { name: `More for ${member}` })
+        : page.getByRole('menu', { name: `More for ${member}` })
+      await expect(menu).toContainText('Left at another time…')
+      await app.checkA11y()
+      await page.keyboard.press('Escape')
+      await expect(menu).toBeHidden()
+      await expect(more).toBeFocused()
     })
   })
 }

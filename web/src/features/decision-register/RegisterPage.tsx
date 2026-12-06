@@ -1,7 +1,7 @@
 import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { FileDown, X } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { getDecisionRegisterScopeOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { searchDecisionRegister } from '@/api/generated/sdk.gen'
@@ -53,7 +53,8 @@ const sortLabels = {
  * `/decisions` (Phase 4 E08 T6, flow AS): the decision register across the committees the reader may see. The filters
  * are in the query string and the words in the fragment; the search is a POST, so words never reach a server log. Rows
  * the reader may not see in full are restricted lines that say why; rows above their clearance or outside their scope are
- * neither shown nor counted (the server decides).
+ * neither shown nor counted (the server decides). Export is in the page's header (redesign E09 T11, the Decisions
+ * board), for those who may export; the "By outcome" counts are by outcome kind, as the Outcome filter (E09-D9).
  */
 export function RegisterPage({ search, q }: { search: RegisterSearch; q: string }) {
   const intl = useIntl()
@@ -63,22 +64,23 @@ export function RegisterPage({ search, q }: { search: RegisterSearch; q: string 
 
   return (
     <section aria-labelledby="register-title" className="flex flex-col gap-4">
-      <PageHeader
-        className="mb-0"
-        title={<span id="register-title">{intl.formatMessage(drm.title)}</span>}
-        description={intl.formatMessage(drm.lead, terms)}
-      />
       {scope.isPending ? (
-        <LoadingState />
+        <>
+          <RegisterHeader terms={terms} />
+          <LoadingState />
+        </>
       ) : scope.isError ? (
-        isProblem(scope.error) && scope.error.status === 403 ? (
-          <EmptyState
-            title={intl.formatMessage(drm.noScope, terms)}
-            description={intl.formatMessage(drm.noScopeHint, terms)}
-          />
-        ) : (
-          <ErrorState onRetry={() => void scope.refetch()} />
-        )
+        <>
+          <RegisterHeader terms={terms} />
+          {isProblem(scope.error) && scope.error.status === 403 ? (
+            <EmptyState
+              title={intl.formatMessage(drm.noScope, terms)}
+              description={intl.formatMessage(drm.noScopeHint, terms)}
+            />
+          ) : (
+            <ErrorState onRetry={() => void scope.refetch()} />
+          )}
+        </>
       ) : (
         <Register
           search={search}
@@ -91,6 +93,19 @@ export function RegisterPage({ search, q }: { search: RegisterSearch; q: string 
         />
       )}
     </section>
+  )
+}
+
+/** The page's one h1, its lead and, once the search has its first page, Export (the board's place for it). */
+function RegisterHeader({ terms, actions }: { terms: TermValues; actions?: ReactNode }) {
+  const intl = useIntl()
+  return (
+    <PageHeader
+      className="mb-0"
+      title={<span id="register-title">{intl.formatMessage(drm.title)}</span>}
+      description={intl.formatMessage(drm.lead, terms)}
+      actions={actions}
+    />
   )
 }
 
@@ -182,32 +197,33 @@ function Register({
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0 flex-[1_1_40rem]">
-          <SearchForm
-            key={`${JSON.stringify(search)}|${q}`}
-            search={search}
-            q={q}
-            scope={scope}
-            refusal={{ text: refusal?.text, dates: refusal?.dates }}
-            onSearch={(next, words) => {
-              apply(next, words)
-            }}
-          />
-        </div>
-        {scope.canExport ? (
-          <Button
-            variant="outline"
-            disabled={!first || first.total === 0}
-            onClick={() => {
-              setExporting(true)
-            }}
-          >
-            <FileDown aria-hidden="true" />
-            {intl.formatMessage(drm.export)}
-          </Button>
-        ) : null}
-      </div>
+      <RegisterHeader
+        terms={terms}
+        actions={
+          scope.canExport ? (
+            <Button
+              variant="outline"
+              disabled={!first || first.total === 0}
+              onClick={() => {
+                setExporting(true)
+              }}
+            >
+              <FileDown aria-hidden="true" />
+              {intl.formatMessage(drm.export)}
+            </Button>
+          ) : undefined
+        }
+      />
+      <SearchForm
+        key={`${JSON.stringify(search)}|${q}`}
+        search={search}
+        q={q}
+        scope={scope}
+        refusal={{ text: refusal?.text, dates: refusal?.dates }}
+        onSearch={(next, words) => {
+          apply(next, words)
+        }}
+      />
 
       <div className="flex flex-col gap-3 border-t pt-4">
         <div className="flex flex-wrap items-end gap-3">

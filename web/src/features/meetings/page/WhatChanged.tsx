@@ -33,7 +33,7 @@ export function WhatChangedDialog({ changes, onClose }: { changes: WhatChangedRe
         </Button>
       }
     >
-      <div className="flex flex-col gap-5 text-lg">
+      <div className="flex flex-col gap-5 text-room">
         {changes.revisions.map((revision) => (
           <section
             key={revision.number}

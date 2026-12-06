@@ -60,7 +60,8 @@ function actionLabel(action: MeetingAction, status: MeetingStatus) {
 
 /**
  * The meeting's ⋯ menu for its secretaries: the actions its state allows. With a full [meeting] the dialogs open at
- * once; from a list row ([status] and [meetingId] only) they load the meeting first, for its version (If-Match).
+ * once; from a list row ([status] and [meetingId] only) they load the meeting first, for its version (If-Match). On the
+ * meeting page (with [meeting]) its trigger is the room's 44 px (decision 7); in a row, 28 px.
  */
 export function MeetingMenu({
   meetingId,
@@ -82,7 +83,7 @@ export function MeetingMenu({
   }
   return (
     <>
-      <ResponsiveMenu size={meeting ? 'icon' : 'icon-sm'} label={intl.formatMessage(mmv.actionsFor, { name })}>
+      <ResponsiveMenu size={meeting ? 'room' : 'icon-sm'} label={intl.formatMessage(mmv.actionsFor, { name })}>
         {actions.map((action) => (
           <ResponsiveMenuItem
             key={action}

@@ -74,8 +74,9 @@ closes it ("You were signed out" does not; see Frame).
   batch (25 on phones); a list without it is one batch. Below 640 px the rows are cards: each column says its `phone`
   role (`title`, `meta`, `badge`, `actions`, `hidden`), or `{ line: n }` for a line of its own under the meta line, the
   columns of one line joined by "·" ("ALCO · Management", then "Chair: Amina Rahman · 9 members"). `rowHeader: true`
-  makes a column's cells row headers. The whole row opens the item through its own link. A hand-written `<table>` goes
-  in `TableScroll`, so a wide table scrolls inside it at 320 px (WCAG 1.4.10).
+  makes a column's cells row headers; `grow: true` makes one column take the room the others leave, its truncated
+  content never widening the table (the Memo column of a table with many columns). The whole row opens the item through
+  its own link. A hand-written `<table>` goes in `TableScroll`, so a wide table scrolls inside it at 320 px (WCAG 1.4.10).
 - **The list kit** (redesign E04 T4; the gallery's "Lists" section), for lists with filters and bulk actions:
   - `FilterButton` (`label`, `value`: the chosen words, `onClear`, the picker as children, or `(close) => …` for a
     picker that closes once chosen): a dashed button, "Memo type: Credit proposal" once chosen (two values, then
@@ -209,6 +210,41 @@ states, `Draft`, `NewMemo`, `Imported`, `Document`, `MemoParts` and `MemoDialogs
   `since.spec.ts`. Journeys act through `e2e/decide.ts` `openMemoAction` (the state's card or its "More decisions"
   menu), `e2e/cycle.ts` `memoAction`, and `e2e/draft.ts` for the draft's upload and approvers.
 
+## Home and the Inbox (redesign E04)
+
+`/` (Home) lives in `features/home/`, `/inbox` in `features/inbox/`. The decisions are in
+`docs/plan/web-redesign/epic-04-home-and-inbox/` (design and log); the boards are `Home`, `HomePhone`, `Main`, `Phone`,
+`InboxWatching`, `InboxTeam`, `InboxActions` (with their phone boards) and `InboxReading`.
+
+- **The address** (`inbox-params.ts`): every parameter is defined there once, and each belongs to one tab (`tab`, My
+  tasks' `sort`, `type` and `due`, Sent's `status`, Team's `unit`, `status` and `person`, My actions' `list`, the
+  pane's `task`). Build addresses with `inboxSearch`. My tasks' words are only in the fragment (`#q=`) and the body of
+  `POST /inbox/tasks/query`, never in a query string, a log or Web Storage.
+- **The tabs** (`tabs.tsx`): one entry per tab, a lazy chunk of the route, with its audience (everyone, people with
+  actions, people with a team view). `InboxPage` is the frame: segmented tabs (pills on phones), each an address, the
+  arrow keys moving and Enter opening (`activateOnFocus={false}`, so the arrows do not load every list).
+- **The lists** use `InboxList` (the list kit above) with `SubjectCell` for the memo: the subject is the row's link, in
+  its own direction (`dir="auto"`, so a cut English subject keeps its start in Arabic), with the unread dot and
+  "Unread: " in its name; a restricted row is selectable but not a link. My tasks' and Team's Memo column is `grow`.
+  Due words come from the server's `dueSoonBefore`; never re-sort the server's order on the client.
+- **The queue** (`queue.ts`): My tasks' view travels to the memo page in history state (`queueState`), so next task and
+  the reading pane follow the list the person had; `actionable` skips restricted and blocked tasks.
+- **The figures** (`summary.ts`): one `GET /inbox/summary` query serves the sidebar's badge, Home's At a glance and
+  Needs your decision, and My tasks' count; it is read every minute while the page is visible and after any successful
+  change (`refreshSummaryOnChanges`, installed in `main.tsx`). A POST that only reads goes in its `UNCHANGED` list.
+- **The reading pane** (`ReadingPane`, `PaneList`): only from 1400 px (`WIDE_QUERY`), off by default and remembered as
+  `memo.readingPane`; it loads a memo once the selection rests for 300 ms and mounts E05's parts (`MemoHeader`,
+  `SinceCard`, `DecisionBar`); J, K and the arrows follow `use-pane-keys.ts`' guards.
+- **Home** (`HomePage`): the date and the greeting at once from the session, then each card reading on its own with its
+  skeleton, error (`CardError`) and empty; Your unit only with a team view; on phones the HomePhone order, without
+  Saved searches. The meetings card is a lazy chunk, loaded only for someone with a meeting.
+- **Messages:** each tab its own `*-messages.ts` (the `inbox` catalogue part); Home's are the `home` part; the badge's
+  words are core (`nav.*`), as it shows on every page.
+- **Tests:** `inbox.test.tsx` (one `describe` per tab), `InboxList.test.tsx`, `queue.test.ts`, `reading-pane.test.tsx`,
+  `home.test.tsx`; in the browser `e2e/smoke/inbox.spec.ts` and `home.spec.ts` (every tab and Home at 390, 800, 1280
+  and 1440 px in light, dark and Arabic, the keyboard order and 400 % zoom, with `e2e/focus.ts`), `inbox-team.spec.ts`
+  and `next-task.spec.ts`; the nightly's `e2e/visual/inbox.spec.ts`, `home.spec.ts` and `memo.spec.ts`' reading pane.
+
 ## Admin kit (`admin/`, redesign E07)
 
 The parts every Administration page is built from (Rules §9). The decisions are in
@@ -290,6 +326,32 @@ The committees, meetings, minutes, registers, analytics and committee types (Rul
 - **Tests:** `e2e/smoke/committee-pages.spec.ts`, one block per page at 1280 and 390 px (each visit with axe and the
   CSP fixture), on the helpers in `e2e/committee-pages.ts` (`as`: the MCC's people by role; `WIDTHS`, `at(width)`,
   `isPhone`); each screen task appends its block.
+
+## Finding things and account (redesign E06)
+
+Search, Notifications, the Approvals dashboard, sign-in, My security, Platform status, Organisation and Position. The
+decisions are in `docs/plan/web-redesign/epic-06-finding-account-org/` (design §3); the gallery shows the shared parts
+at `/patterns` → "Copy and download".
+
+- **`CopyButton`** (`ui/copy-button`): writes `value` (a string, or a function read when pressed) to the clipboard and
+  says `copied` in a polite live region beside it; the icon turns to a tick for two seconds, the name (`label`) and
+  the focus stay. `failed` is said when the browser refuses. `iconOnly` keeps `label` as the name; `toast` says it in
+  a toast instead, on a page that already confirms with toasts. It has no words of its own (the page passes them from
+  its part) and reads nothing of the organisation, so the operator console uses it too.
+- **`downloadText(name, text)`** (`lib/download-text`): "Download as text" (recovery codes). A Blob, a click on an
+  `<a download>`, the object URL revoked at once; nothing is stored.
+- **Day groups** (`lib/day-groups`): `groupByDay(items, when, { timeZone, now })` gives Today, Yesterday, Earlier this
+  week (the five days before yesterday) and Older, in calendar days of the person's time zone (the browser's unless
+  given), empty groups left out. The words are the page's; times use `shortWhen` / `relativeWhen`
+  (`features/inbox/when.ts`).
+- **Catalogue parts:** sign-in's words are the `signIn` part (`login`, `reset`, `enrol`, `invitation`, `password`,
+  `recoveryCodes`, `signIn`), Organisation's `org`, Platform status' `status` (`health`), Notification settings'
+  `notificationSettings`, the notification page's `notificationsPage` (in `notificationKinds`). The sign-in frame
+  (`routes/_auth.tsx`) gates its page on core and its route's parts like the shell; a part that fails to load is asked
+  for once more, then its pages show English rather than wait. E06 adds nothing to core.
+- **Tests:** `e2e/smoke/finding-account.spec.ts`, one block per page at 1280 and 390 px (each visit with axe and the
+  CSP fixture), on the helpers in `e2e/finding-account.ts` (`as`: a head of a unit, an approver, the organisation
+  administrator, a branch administrator; `WIDTHS`, `at(width)`, `isPhone`); each screen task appends its block.
 
 ## How to write a form
 

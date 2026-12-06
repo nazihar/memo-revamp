@@ -150,9 +150,10 @@ test.describe('replies to an invitation', () => {
     await expect(row(table, 'Demo Board Member')).toContainText('by phone')
     await expect(row(table, 'Demo Board Member')).toContainText('Recorded by Demo Company Secretary')
     await checkPageA11y(secretary)
-    // At 400 % zoom (320 CSS pixels wide) only the table scrolls sideways, not the page (WCAG 1.4.10).
+    // At 400 % zoom (320 CSS pixels wide) each person is a card (E09 T6) and the page does not scroll sideways
+    // (WCAG 1.4.10).
     await secretary.setViewportSize({ width: 320, height: 800 })
-    await expect(table).toBeVisible()
+    await expect(secretary.getByRole('list', { name: 'Invitations and replies' })).toBeVisible()
     expect(
       await secretary.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
     ).toBe(0)

@@ -11,8 +11,10 @@ import { ComboboxSelect } from '@/components/ui/combobox'
 import { Field } from '@/components/ui/field'
 import { Figure } from '@/features/dashboard/Figure'
 import { useTerms, type TermValues } from '@/features/terms/terms'
+import { usePhone } from '@/lib/use-media-query'
 import { periodOf, type OverviewSearch, type PeriodSearch } from './analytics-params'
 import { DataBar } from './bars'
+import { MeasureCards } from './cards'
 import { am, amt, amv } from './messages'
 import { PeriodPicker } from './PeriodPicker'
 import { formatDay, formatPercent, periodQuery } from './period'
@@ -21,8 +23,9 @@ import { LINK, rateWords, summarySentence } from './words'
 
 /**
  * `/analytics/committees` (Phase 4 E08 T7, flow AU): one block per committee in the viewer's scope, by name, each a
- * sentence and the table of the five measures (ADR-0070) with bars beside the shares. Every number leads to its list
- * (design §2.6); a member's block has no late-paper counts. A select narrows the page to one committee.
+ * sentence and the table of the five measures (ADR-0070) with bars beside the shares, in `--series-1` (redesign E09
+ * T11); on phones the table is a list of cards, the measure, its value and its detail with the bar. Every number leads
+ * to its list (design §2.6); a member's block has no late-paper counts. A select narrows the page to one committee.
  */
 export function OverviewPage({ search }: { search: OverviewSearch }) {
   const intl = useIntl()
@@ -107,6 +110,7 @@ function CommitteeBlock({
   terms: TermValues
 }) {
   const intl = useIntl()
+  const phone = usePhone()
   const forumId = c.forumId
   const detail = (hash: string, text: string) => (
     <Link
@@ -146,7 +150,7 @@ function CommitteeBlock({
         c.attendance.ratePercent == null ? (
           intl.formatMessage(am.noMeetings)
         ) : (
-          <Detail bar={c.attendance.ratePercent}>
+          <Detail stacked={phone} bar={c.attendance.ratePercent}>
             {intl.formatMessage(amv.atMeetings, { meetings: c.attendance.heldMeetings })}
           </Detail>
         ),
@@ -169,7 +173,7 @@ function CommitteeBlock({
         a.closed === 0 ? (
           intl.formatMessage(am.noActionsClosed)
         ) : (
-          <Detail bar={a.closedByOriginalPercent}>
+          <Detail stacked={phone} bar={a.closedByOriginalPercent}>
             {intl.formatMessage(amv.closedDetail, {
               percent: rateWords(intl, a.closedByOriginalPercent),
               agreed: a.closedByAgreedDate,
@@ -204,7 +208,7 @@ function CommitteeBlock({
         d.decisions === 0 ? (
           intl.formatMessage(am.noDecisions)
         ) : (
-          <Detail bar={d.deferredPercent}>
+          <Detail stacked={phone} bar={d.deferredPercent}>
             {intl.formatMessage(amv.deferredDetail, {
               percent: rateWords(intl, d.deferredPercent),
               twice: d.deferredTwice,
@@ -220,7 +224,7 @@ function CommitteeBlock({
         p.withDeadline === 0 ? (
           intl.formatMessage(am.noDeadline)
         ) : (
-          <Detail bar={p.onTimePercent}>
+          <Detail stacked={phone} bar={p.onTimePercent}>
             {p.lateItems != null && p.latePapers != null
               ? intl.formatMessage(amv.papersDetailLate, {
                   percent: rateWords(intl, p.onTimePercent),
@@ -239,35 +243,47 @@ function CommitteeBlock({
       summary={summarySentence(intl, c)}
       basis={intl.formatMessage(amv.basis, { count: d.decisions })}
       table={
-        <TableScroll>
-          <table className="w-full text-sm">
-            <caption className="sr-only">{c.name}</caption>
-            <thead>
-              <tr className="border-b">
-                <th scope="col" className="px-2 py-1.5 text-start font-medium">
-                  {intl.formatMessage(am.colMeasure)}
-                </th>
-                <th scope="col" className="px-2 py-1.5 text-end font-medium">
-                  {intl.formatMessage(am.colValue)}
-                </th>
-                <th scope="col" className="px-2 py-1.5 text-start font-medium">
-                  {intl.formatMessage(am.colDetail)}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.key} className="border-b last:border-b-0">
-                  <th scope="row" className="px-2 py-2 text-start font-normal">
-                    {r.measure}
+        phone ? (
+          <MeasureCards
+            label={c.name}
+            columns={[
+              intl.formatMessage(am.colMeasure),
+              intl.formatMessage(am.colValue),
+              intl.formatMessage(am.colDetail),
+            ]}
+            rows={rows.map((r) => ({ key: r.key, cells: [r.measure, r.value, r.detail] }))}
+          />
+        ) : (
+          <TableScroll>
+            <table className="w-full text-sm">
+              <caption className="sr-only">{c.name}</caption>
+              <thead>
+                <tr className="border-b">
+                  <th scope="col" className="px-2 py-1.5 text-start font-medium">
+                    {intl.formatMessage(am.colMeasure)}
                   </th>
-                  <td className="whitespace-nowrap px-2 py-2 text-end font-medium tabular-nums">{r.value}</td>
-                  <td className="min-w-64 px-2 py-2 text-muted-foreground">{r.detail}</td>
+                  <th scope="col" className="px-2 py-1.5 text-end font-medium">
+                    {intl.formatMessage(am.colValue)}
+                  </th>
+                  <th scope="col" className="px-2 py-1.5 text-start font-medium">
+                    {intl.formatMessage(am.colDetail)}
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </TableScroll>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.key} className="border-b last:border-b-0">
+                    <th scope="row" className="px-2 py-2 text-start font-normal">
+                      {r.measure}
+                    </th>
+                    <td className="whitespace-nowrap px-2 py-2 text-end font-medium tabular-nums">{r.value}</td>
+                    <td className="min-w-64 px-2 py-2 text-muted-foreground">{r.detail}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TableScroll>
+        )
       }
       link={
         <>
@@ -287,13 +303,23 @@ function CommitteeBlock({
 
 /**
  * A detail cell: the share's bar, then its words, which begin with the share itself (the bar's value label). The bar is
- * hidden from assistive technology: the words say everything it shows.
+ * hidden from assistive technology: the words say everything it shows. On a phone's card the bar sits above the words.
  */
-function Detail({ bar, children }: { bar: number | null | undefined; children: ReactNode }) {
+function Detail({
+  bar,
+  stacked = false,
+  children,
+}: {
+  bar: number | null | undefined
+  stacked?: boolean
+  children: ReactNode
+}) {
   return (
-    <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+    <span
+      className={stacked ? 'flex flex-col items-start gap-2 text-start' : 'flex flex-wrap items-center gap-x-3 gap-y-1'}
+    >
       {bar != null ? <DataBar value={bar} className="w-32 min-w-32 flex-none" /> : null}
-      <span className="min-w-40 flex-1">{children}</span>
+      <span className={stacked ? undefined : 'min-w-40 flex-1'}>{children}</span>
     </span>
   )
 }

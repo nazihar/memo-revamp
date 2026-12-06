@@ -500,7 +500,7 @@ describe('Recording decisions (Phase 4 E06 T10, flow AA)', () => {
     ).toBeInTheDocument()
   }, 30_000)
 
-  it('corrects a released decision: the outcome stays, a reason is asked, the version goes as If-Match; FROZEN and MINUTES_IN_REVIEW in words', async () => {
+  it('corrects a released decision in a side sheet: the outcome stays, a reason is asked, the version goes as If-Match; FROZEN and MINUTES_IN_REVIEW in words', async () => {
     const user = userEvent.setup()
     const { sent } = setup({
       meeting: { ...meeting, status: 'HELD' },
@@ -518,30 +518,59 @@ describe('Recording decisions (Phase 4 E06 T10, flow AA)', () => {
     renderRoute('/meetings/m1?tab=decisions')
     const p = await panel()
     expect(await within(p).findByText('APPROVED WITH CONDITIONS — Resolution BRC/2026/014')).toBeInTheDocument()
-    await user.click(within(p).getByRole('button', { name: 'History' }))
+    // History: a 560 px dialog (E09 decision 5) with the entries in words; Close gives the focus back.
+    const historyButton = within(p).getByRole('button', { name: 'History' })
+    await user.click(historyButton)
+    const history = await screen.findByRole('dialog', { name: 'History of the decision on Item 5' })
+    expect(history).toHaveAttribute('data-size', 'list')
     expect(
-      await within(p).findByText(/^Corrected .+ by K\. Secretary: Condition wording agreed with the chair$/),
+      await within(history).findByText(/^Corrected .+ by K\. Secretary: Condition wording agreed with the chair$/),
     ).toBeInTheDocument()
-    await user.click(within(p).getByRole('button', { name: 'Correct' }))
-    // Base UI keeps a disabled radio in the group focusable and says so with aria-disabled.
-    expect(within(p).getByRole('radio', { name: 'Approved' })).toHaveAttribute('aria-disabled', 'true')
-    expect(within(p).getByText(/^The memo has already moved on with this outcome\./)).toBeInTheDocument()
-    expect(within(p).getByLabelText(/^When was this item taken\?/)).toHaveValue('11:00')
+    expect(within(history).getByText(/^Recorded .+ by K\. Secretary$/)).toBeInTheDocument()
+    await expectNoA11yViolations(history)
+    // The footer's Close (the header has its ✕ too).
+    const closes = within(history).getAllByRole('button', { name: 'Close' })
+    expect(closes).toHaveLength(2)
+    await user.click(closes[1] ?? history)
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+    await waitFor(() => {
+      expect(historyButton).toHaveFocus()
+    })
 
-    await user.click(within(p).getByRole('button', { name: 'Correct the decision' }))
-    expect(await within(p).findByText('Give a reason.')).toBeInTheDocument()
-    await user.type(within(p).getByLabelText(/^Why are you correcting it\?/), 'Condition wording agreed with the chair')
-    await user.click(within(p).getByRole('button', { name: 'Correct the decision' }))
+    // Correct: a side sheet at the end with every field of the form, the panel unchanged under it (decision 5).
+    await user.click(within(p).getByRole('button', { name: 'Correct' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Correct the decision on Item 5' })
+    expect(sheet).toHaveAttribute('data-side', 'right')
+    // Base UI keeps a disabled radio in the group focusable and says so with aria-disabled.
+    expect(within(sheet).getByRole('radio', { name: 'Approved' })).toHaveAttribute('aria-disabled', 'true')
+    expect(within(sheet).getByText(/^The memo has already moved on with this outcome\./)).toBeInTheDocument()
+    expect(within(sheet).getByLabelText(/^When was this item taken\?/)).toHaveValue('11:00')
+    expect(within(sheet).getByRole('button', { name: /^Record a vote/ })).toBeInTheDocument()
+    expect(within(sheet).getByRole('button', { name: /^Dissent and abstentions/ })).toBeInTheDocument()
+    await expectNoA11yViolations(sheet)
+
+    await user.click(within(sheet).getByRole('button', { name: 'Correct the decision' }))
+    expect(await within(sheet).findByText('Give a reason.')).toBeInTheDocument()
+    await user.type(
+      within(sheet).getByLabelText(/^Why are you correcting it\?/),
+      'Condition wording agreed with the chair',
+    )
+    await user.click(within(sheet).getByRole('button', { name: 'Correct the decision' }))
     expect(
       (
-        await within(p).findAllByText(
+        await within(sheet).findAllByText(
           'The minutes are with the chair or the members. Correcting this decision sends them back to the draft.',
         )
       ).length,
     ).toBeGreaterThan(0)
-    await user.click(within(p).getByRole('button', { name: 'Correct the decision' }))
+    await user.click(within(sheet).getByRole('button', { name: 'Correct the decision' }))
     await waitFor(() => {
       expect(sent).toHaveLength(2)
+    })
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Correct the decision on Item 5' })).not.toBeInTheDocument()
     })
     expect(sent[0]?.ifMatch).toBe('"3"')
     expect(sent[0]?.body).not.toHaveProperty('returnMinutesToDraft')
@@ -567,6 +596,43 @@ describe('Recording decisions (Phase 4 E06 T10, flow AA)', () => {
       expect(sent.map((s) => s.path)).toEqual(['/sections/s2/decision'])
     })
     expect(await screen.findByText('The consent items are decided.')).toBeInTheDocument()
+  }, 30_000)
+
+  it('Referred: the committee picker lists the refer targets, committees the secretary does not sit on included (E09-a)', async () => {
+    const user = userEvent.setup()
+    const { sent } = setup({
+      policy: {
+        ...policy,
+        outcomes: [...policy.outcomes, { kind: 'REFERRED', label: 'Referred', resolution: false }],
+      },
+    })
+    const asked: string[] = []
+    server.use(
+      http.get(`${API}/forums/:forumId/refer-targets`, ({ params }) => {
+        asked.push(String(params.forumId))
+        return HttpResponse.json([
+          { id: 'f2', name: 'Management Credit Committee', code: 'MCC' },
+          { id: 'f3', name: 'Asset Liability Committee', code: 'ALCO' },
+        ])
+      }),
+    )
+    renderRoute('/meetings/m1?tab=decisions')
+    const p = await panel()
+    await user.click(await within(p).findByRole('radio', { name: 'Referred' }))
+    await user.click(await within(p).findByRole('combobox', { name: /^Referred to which committee\?/ }))
+    expect(await screen.findByRole('option', { name: 'Management Credit Committee' })).toBeInTheDocument()
+    await user.click(screen.getByRole('option', { name: 'Asset Liability Committee' }))
+    expect(asked).toEqual(['f1'])
+    await user.type(within(p).getByLabelText(/^Why it is referred/), 'Liquidity is ALCO’s to decide.')
+    await user.click(within(p).getByRole('button', { name: 'Record the decision' }))
+    await waitFor(() => {
+      expect(sent.filter((s) => s.path === '/items/i5/decision')).toHaveLength(1)
+    })
+    expect(sent.find((s) => s.path === '/items/i5/decision')?.body).toMatchObject({
+      outcome: 'REFERRED',
+      referToForumId: 'f3',
+      referReason: 'Liquidity is ALCO’s to decide.',
+    })
   }, 30_000)
 
   it('saves the notes when the box is left, with If-Match on the version read; another secretary’s newer notes win', async () => {

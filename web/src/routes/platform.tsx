@@ -10,11 +10,10 @@ const messages = defineMessages({
 
 /** The operator console (ADR-0031), served on its own host; its pages never touch the tenant API. */
 export const Route = createFileRoute('/platform')({
+  // The bar is the signed-in pages' (`_operator`); sign-in and the link page use the sign-in frame (redesign E08 T1).
   component: () => (
     <CatalogueGate parts={['platform']}>
-      <PlatformFrame>
-        <Outlet />
-      </PlatformFrame>
+      <Outlet />
     </CatalogueGate>
   ),
   // An address under /platform the console does not know (redesign E03 T5): in the console's frame, back to its start.

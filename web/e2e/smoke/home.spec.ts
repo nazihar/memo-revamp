@@ -58,6 +58,28 @@ test.describe('Home as the demo approver', () => {
       expect(await sideways(page)).toBe(0)
       await app.checkA11y()
     })
+
+    // Redesign E06 T3: the card's links still open Search (`locationOf`) and the redesigned Saved searches page.
+    test('Saved searches: one opens Search with its words in the fragment; All opens the page', async ({
+      app,
+      page,
+    }) => {
+      await app.visit('/')
+      const card = page.getByRole('region', { name: 'Saved searches' })
+      await expect(card.getByRole('link', { name: 'All' })).toBeVisible()
+      const first = card.getByRole('listitem').first().getByRole('link')
+      if ((await first.count()) > 0) {
+        await first.click()
+        await expect(page).toHaveURL((url) => url.pathname === '/search' && url.hash.startsWith('#q='))
+        await expect(page.getByRole('heading', { level: 1, name: 'Search' })).toBeVisible()
+        await expect(page.getByRole('list', { name: 'Results' }).or(page.getByText(/^No memos match\./))).toBeVisible()
+        await page.goBack()
+      }
+      await card.getByRole('link', { name: 'All' }).click()
+      await expect(page.getByRole('heading', { level: 1, name: 'Saved searches' })).toBeVisible()
+      await expect(page.getByRole('main').getByRole('link', { name: 'New search' })).toHaveAttribute('href', '/search')
+      await app.checkA11y()
+    })
   })
 
   test.describe('390 px', () => {

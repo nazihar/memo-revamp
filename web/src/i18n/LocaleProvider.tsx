@@ -60,6 +60,25 @@ function initialLocale(): AppLocale {
   return isAppLocale(browser) ? browser : DEFAULT_LOCALE
 }
 
+/**
+ * [part] of [locale]'s catalogue, asked for again once if it fails to load (a dropped connection, a chunk gone after a
+ * release). If it fails again the part is taken as empty, so its pages show the source messages (English) instead of
+ * waiting for ever behind a gate: sign-in must never hang on a part (redesign E06 threat model). It is not asked for
+ * again until another language is chosen.
+ */
+async function loadPart(locale: AppLocale, part: CataloguePart): Promise<Messages> {
+  try {
+    return await loadMessages(locale, part)
+  } catch {
+    try {
+      return await loadMessages(locale, part)
+    } catch (error) {
+      if (import.meta.env.DEV) console.error(`The ${part} messages of ${locale} did not load`, error)
+      return {}
+    }
+  }
+}
+
 interface Catalogue {
   locale: AppLocale
   parts: Partial<Record<CataloguePart, Messages>>
@@ -91,7 +110,7 @@ export function LocaleProvider({ children, locale: forced }: { children: ReactNo
     if (locale === DEFAULT_LOCALE) return
     const missing = [...wanted].filter((part) => catalogue.locale !== locale || !(part in catalogue.parts))
     if (missing.length === 0) return
-    void Promise.all(missing.map(async (part) => [part, await loadMessages(locale, part)] as const)).then((loaded) => {
+    void Promise.all(missing.map(async (part) => [part, await loadPart(locale, part)] as const)).then((loaded) => {
       if (cancelled) return
       setCatalogue((current) => ({
         locale,

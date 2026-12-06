@@ -44,6 +44,10 @@ export type CataloguePart =
   | 'actionsOfficer'
   | 'forumActions'
   | 'adminKit'
+  | 'signIn'
+  | 'org'
+  | 'status'
+  | 'notificationSettings'
 
 const routes = Object.entries(definition)
   .filter(([name]) => !name.startsWith('$'))

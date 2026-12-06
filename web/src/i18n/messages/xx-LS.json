@@ -66260,6 +66260,60 @@
       "value": "Deactivate this user?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "patterns.copy": [
+    {
+      "type": 0,
+      "value": "Copy and downloadSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.copy.codes": [
+    {
+      "type": 0,
+      "value": "Recovery codesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.copy.copied": [
+    {
+      "type": 0,
+      "value": "Copied.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.copy.copyAll": [
+    {
+      "type": 0,
+      "value": "Copy allSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.copy.copyKey": [
+    {
+      "type": 0,
+      "value": "Copy the keySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.copy.download": [
+    {
+      "type": 0,
+      "value": "Download as textSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.copy.failed": [
+    {
+      "type": 0,
+      "value": "Could not copy. Select the text and copy it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.copy.key": [
+    {
+      "type": 0,
+      "value": "KeySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.copy.lead": [
+    {
+      "type": 0,
+      "value": "Copy puts the text on the clipboard and says “Copied” to screen readers; the button keeps its name and the focus. Download as text saves a file and keeps nothing in the browser.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "patterns.deactivate": [
     {
       "type": 0,

@@ -34,12 +34,6 @@ class PlatformTenants(
     private val audit: AuditLog,
     private val stepUp: OperatorStepUp,
 ) {
-    fun page(
-        afterSlug: String?,
-        query: String?,
-        limit: Int,
-    ): List<TenantSummary> = registry.page(afterSlug, query, limit)
-
     fun get(id: TenantId): TenantSummary? = registry.summary(id)
 
     fun hasAdmin(id: TenantId): Boolean = provisioning.hasAdmin(id)

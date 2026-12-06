@@ -92,6 +92,12 @@ interface AccessAdministration {
     fun otherTenantAdminsLocked(except: UUID): Set<UUID>
 
     /**
+     * Holders of a tenant-wide tenant admin grant, read without a lock and without writing, so it runs in a read-only
+     * transaction (the operator console's administrator column, E08 T2). Empty in a tenant without the built-in roles.
+     */
+    fun tenantAdminHolders(): Set<UUID>
+
+    /**
      * Users who hold [permission] tenant-wide through a grant (not the implicit user role), for example the people to tell
      * that a workflow task waits for reassignment.
      */

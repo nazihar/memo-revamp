@@ -53,7 +53,7 @@ test.describe('as the initiator', () => {
     await searchFor(page, word)
     const result = page.getByRole('listitem').filter({ has: page.getByRole('link', { name: subject }) })
     await expect(result).toBeVisible()
-    await expect(result.getByText(/^Found in: note by /)).toBeVisible()
+    await expect(result.getByText(/^Found in: a note by /)).toBeVisible()
     await expect(result.locator('mark', { hasText: word })).toBeVisible()
     expect(
       requests.filter((url) => url.includes(word)),
@@ -61,14 +61,19 @@ test.describe('as the initiator', () => {
     ).toEqual([])
     await app.checkA11y()
 
+    // Saving says what is saved (redesign E06 §4.1); the toast leads to Saved searches, where the row shows the words.
     await page.getByRole('button', { name: 'Save this search' }).click()
     const save = page.getByRole('dialog', { name: 'Save this search' })
+    await expect(save.getByRole('list', { name: 'What is saved' })).toContainText(`“${word}”`)
     await save.getByLabel('Name').fill(`Quokka ${stamp}`)
+    await expect(save.getByText(`${String(`Quokka ${stamp}`.length)} / 100`)).toBeVisible()
     await save.getByRole('button', { name: 'Save' }).click()
     await expect(page.getByText('Search saved.')).toBeVisible()
-
-    await app.visit('/search/saved')
-    await page.getByRole('link', { name: `Quokka ${stamp}` }).click()
+    await page.getByRole('button', { name: 'View saved searches' }).click()
+    await expect(page).toHaveURL((url) => url.pathname === '/search/saved')
+    const row = page.getByRole('listitem').filter({ has: page.getByRole('link', { name: `Quokka ${stamp}` }) })
+    await expect(row.getByText(`“${word}”`)).toBeVisible()
+    await row.getByRole('link', { name: `Quokka ${stamp}` }).click()
     await expect(page.getByRole('link', { name: subject })).toBeVisible()
 
     // A result opens the memo, which leads back to the same results (redesign E05 §4.1): through the history, so the
@@ -117,7 +122,7 @@ test.describe('as the initiator', () => {
       await searchFor(page, word)
       await expect(page.getByRole('link', { name: subject })).toBeVisible({ timeout: 3000 })
     }).toPass({ timeout: 120_000, intervals: [3000] })
-    await expect(page.getByText('Found in: attachment “rent-schedule.txt”')).toBeVisible()
+    await expect(page.getByText('Found in: an attachment, rent-schedule.txt')).toBeVisible()
   })
 })
 

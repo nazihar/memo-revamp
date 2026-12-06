@@ -65,8 +65,9 @@ describe('the Origin filter and the Imported badge (Phase 3 E06 T9, flow O2)', (
       q: 'credit',
       origin: ['IMPORTED'],
       sort: 'relevance',
-      limit: 20,
+      limit: 50,
     })
+    expect(searchBody({}, 'credit', 25).limit).toBe(25)
     expect(searchBody({ origin: 'native' }, 'x').origin).toEqual(['NATIVE'])
     expect(searchBody({}, 'x')).not.toHaveProperty('origin')
     expect(filterCount({ origin: 'native' })).toBe(1)
@@ -76,7 +77,7 @@ describe('the Origin filter and the Imported badge (Phase 3 E06 T9, flow O2)', (
     expect(locationOf({ q: 'credit', origins: ['IMPORTED', 'NATIVE'] }).search).toEqual({})
   })
 
-  it('shows "Imported" after an imported memo’s number, and filters by origin from the panel', async () => {
+  it('shows "Imported" after an imported memo’s status, and filters by origin from the column', async () => {
     const bodies = handlers()
     const user = userEvent.setup()
     const { container, router } = renderRoute('/search#q=credit')
@@ -91,7 +92,6 @@ describe('the Origin filter and the Imported badge (Phase 3 E06 T9, flow O2)', (
     const origin = within(filters).getByRole('group', { name: 'Origin' })
     expect(within(origin).getByRole('radio', { name: 'All memos' })).toBeChecked()
     await user.click(within(origin).getByRole('radio', { name: 'Imported' }))
-    await user.click(within(filters).getByRole('button', { name: 'Apply filters' }))
     await vi.waitFor(() => {
       expect(bodies.at(-1)?.origin).toEqual(['IMPORTED'])
     })

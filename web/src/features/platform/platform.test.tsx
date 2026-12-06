@@ -22,6 +22,17 @@ const acme: PlatformTenant = {
   hasAdmin: false,
 }
 
+/**
+ * Waits until the router has finished loading: a navigation still running when the test ends would reach React after
+ * the environment is torn down ("window is not defined" in Vitest's unhandled errors).
+ */
+async function settled(router: ReturnType<typeof renderRoute>['router']) {
+  await waitFor(() => {
+    expect(router.state.status).toBe('idle')
+    expect(router.state.isLoading).toBe(false)
+  })
+}
+
 const platformCsrf = http.get(`${API_ORIGIN}/api/v1/platform/auth/csrf`, () => {
   document.cookie = 'XSRF-TOKEN=test-csrf-token; path=/'
   return new HttpResponse(null, { status: 204 })
@@ -40,7 +51,7 @@ describe('the operator bar (redesign E03 T7)', () => {
 
   it('says "Memo & Meetings · Platform administration", marks the current page and shows the operator', async () => {
     signedIn()
-    const { container } = renderRoute('/platform/tenants/t-1')
+    const { container, router } = renderRoute('/platform/tenants/t-1')
     expect(await screen.findByRole('heading', { level: 1, name: 'Acme Bank' })).toBeInTheDocument()
 
     const bar = screen.getByRole('banner')
@@ -59,12 +70,13 @@ describe('the operator bar (redesign E03 T7)', () => {
     // Full width: the page is no longer capped.
     expect(screen.getByRole('main').className).not.toMatch(/max-w-/)
     await expectNoA11yViolations(container)
+    await settled(router)
   })
 
   // Sign-in and the link page have the organisation's sign-in frame instead (redesign E08 T1, signin.test.tsx).
   it('signed out, the bar keeps the name, language and theme, and nothing else', async () => {
     server.use(platformCsrf, platformSessionHandler({ state: 'ANONYMOUS' }))
-    renderRoute('/platform/no-such-page')
+    const { router } = renderRoute('/platform/no-such-page')
     const bar = await screen.findByRole('banner')
     expect(bar).toHaveClass('platform-bar')
     expect(await screen.findByRole('link', { name: 'Go to Organisations' })).toBeInTheDocument()
@@ -72,6 +84,7 @@ describe('the operator bar (redesign E03 T7)', () => {
     expect(within(bar).queryByRole('navigation')).not.toBeInTheDocument()
     expect(within(bar).queryByRole('button', { name: /Sign out/ })).not.toBeInTheDocument()
     expect(within(bar).getByRole('button', { name: /Change language/ })).toBeInTheDocument()
+    await settled(router)
   })
 
   it('on a phone the pages, language and theme are in the ⋯ sheet, and Sign out names the operator', async () => {
@@ -93,5 +106,10 @@ describe('the operator bar (redesign E03 T7)', () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/platform/audit')
     })
+    // The audit route loads its page lazily: the test ends only once it is on screen.
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Platform audit' }, { timeout: 5000 }),
+    ).toBeInTheDocument()
+    await settled(router)
   })
 })

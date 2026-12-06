@@ -121187,34 +121187,6 @@
       "value": "]"
     }
   ],
-  "platform.col.action": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ȧƈŧīǿǿƞ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "platform.col.actor": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ȧƈŧǿǿř"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "platform.col.admin": [
     {
       "type": 0,
@@ -121257,20 +121229,6 @@
       "value": "]"
     }
   ],
-  "platform.col.object": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ǿƀĵḗḗƈŧ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "platform.col.slug": [
     {
       "type": 0,
@@ -121293,20 +121251,6 @@
     {
       "type": 0,
       "value": "Şŧȧȧŧŭŭş"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "platform.col.time": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ŧīḿḗḗ"
     },
     {
       "type": 0,

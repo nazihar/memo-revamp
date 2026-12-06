@@ -70,6 +70,28 @@ export const focused = (page: Page) =>
 
 export type Stop = NonNullable<Awaited<ReturnType<typeof focused>>>
 
+/**
+ * Waits until the focused element stays put for three frames (at most half a second): WebKit scrolls a newly focused
+ * element into view after the key press has returned, so read at once it can still be below the window.
+ */
+export const settled = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const started = performance.now()
+        let last = Number.NaN
+        let still = 0
+        const check = () => {
+          const top = document.activeElement?.getBoundingClientRect().top ?? 0
+          still = top === last ? still + 1 : 0
+          last = top
+          if (still >= 3 || performance.now() - started > 500) resolve()
+          else requestAnimationFrame(check)
+        }
+        requestAnimationFrame(check)
+      }),
+  )
+
 /** Tab from the skip link through the page's own content (main), up to [max] stops. */
 export async function stopsInMain(page: Page, max = 60): Promise<Stop[]> {
   await page.locator('a[href="#main"]').focus()
@@ -78,6 +100,7 @@ export async function stopsInMain(page: Page, max = 60): Promise<Stop[]> {
   const stops: Stop[] = []
   for (let i = 0; i < max; i++) {
     await page.keyboard.press('Tab')
+    await settled(page)
     const stop = await focused(page)
     if (!stop || stop.where === 'frame') break
     stops.push(stop)

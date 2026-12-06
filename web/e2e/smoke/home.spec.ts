@@ -24,8 +24,9 @@ test.describe('Home as the demo approver', () => {
       await expect(
         page.getByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), Demo$/ }),
       ).toBeVisible()
+      // The comma after the weekday is optional: WebKit on Linux formats with the system's ICU, which may leave it out.
       await expect(
-        page.getByText(/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), \d{1,2} \w+ \d{4}$/),
+        page.getByText(/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),? \d{1,2} \w+ \d{4}$/),
       ).toBeVisible()
       await expect(page.getByRole('main').getByRole('link', { name: 'New memo' })).toHaveAttribute('href', '/memos/new')
 

@@ -170,7 +170,9 @@ class GrantAdmin(
             notifications.notify(
                 it.recipient(),
                 NotificationKind.ROLE_GRANTED,
-                mapOf("role" to role.name, "organisation" to registry.current()?.name.orEmpty()),
+                // A role for a unit names it by id, so the list shows its name now (ADR-0074).
+                mapOf("role" to role.name, "organisation" to registry.current()?.name.orEmpty()) +
+                    scopeUnit?.let { mapOf(RoleNotificationContexts.UNIT_ID to it.toString()) }.orEmpty(),
             )
         }
         return grants.grantsOf(user).first { it.id == id }

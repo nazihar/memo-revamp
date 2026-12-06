@@ -9,9 +9,13 @@ import com.memo.common.tenant.TenantTransactions
 import com.memo.jooq.tables.references.NOTIFICATION_ITEM
 import com.memo.notification.NotificationCategory
 import com.memo.notification.NotificationChannel
+import com.memo.notification.NotificationContext
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.Parameter
+import io.swagger.v3.oas.annotations.media.ArraySchema
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.tags.Tag
+import org.jooq.Condition
 import org.jooq.impl.DSL
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Component
@@ -38,6 +42,12 @@ data class NotificationView(
     val link: String?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val createdAt: Instant,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val read: Boolean,
+    @field:Schema(
+        description =
+            "The second line (ADR-0074): what the reader may read now of the notice's object, worked out when the list is " +
+                "read. Absent when nothing is readable (old notices, access taken away, a recused reader)",
+    )
+    val context: NotificationContext? = null,
 )
 
 data class NotificationPage(
@@ -63,11 +73,32 @@ data class PreferenceChange(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val enabled: Boolean,
 )
 
+/** Which of the user's notifications a page lists (E06-a): unread only, and some categories (none: every category). */
+internal data class NotificationFilter(
+    val unreadOnly: Boolean = false,
+    val categories: Set<NotificationCategory> = emptySet(),
+) {
+    companion object {
+        /** The filter from the query: [categories] must each be a [NotificationCategory] name, else 400. */
+        fun of(
+            unread: Boolean?,
+            categories: List<String>?,
+        ): NotificationFilter {
+            val parsed =
+                categories.orEmpty().flatMap { it.split(',') }.map { it.trim() }.filter { it.isNotEmpty() }.map { name ->
+                    NotificationCategory.entries.firstOrNull { it.name == name } ?: throw IllegalArgumentException("unknown category")
+                }
+            return NotificationFilter(unread == true, parsed.toSet())
+        }
+    }
+}
+
 /** The signed-in user's own notifications (ADR-0030): every query is limited to the actor, on top of tenant RLS. */
 @Component
 internal class Inbox(
     private val tenantDsl: TenantDsl,
     private val json: JsonMapper,
+    private val contexts: NotificationContexts,
     private val clock: Clock,
 ) {
     private val dsl get() = tenantDsl.current()
@@ -76,19 +107,22 @@ internal class Inbox(
         user: UUID,
         cursor: String?,
         limit: Int,
+        filter: NotificationFilter = NotificationFilter(),
     ): NotificationPage {
         val after = cursor?.let(::decode)
+        val n = NOTIFICATION_ITEM
         val rows =
             dsl
-                .selectFrom(NOTIFICATION_ITEM)
-                .where(NOTIFICATION_ITEM.USER_ID.eq(user))
+                .selectFrom(n)
+                .where(n.USER_ID.eq(user))
+                .and(filter.condition())
                 .and(
                     if (after == null) {
                         DSL.noCondition()
                     } else {
-                        DSL.row(NOTIFICATION_ITEM.CREATED_AT, NOTIFICATION_ITEM.ID).lt(after.first.atOffset(ZoneOffset.UTC), after.second)
+                        DSL.row(n.CREATED_AT, n.ID).lt(after.first.atOffset(ZoneOffset.UTC), after.second)
                     },
-                ).orderBy(NOTIFICATION_ITEM.CREATED_AT.desc(), NOTIFICATION_ITEM.ID.desc())
+                ).orderBy(n.CREATED_AT.desc(), n.ID.desc())
                 .limit(limit + 1)
                 .fetch()
         val items =
@@ -98,7 +132,7 @@ internal class Inbox(
                 NotificationView(it.id, it.kind, it.category, params, it.link, it.createdAt.toInstant(), it.readAt != null)
             }
         val next = if (rows.size > limit) items.last().let { encode(it.createdAt, it.id) } else null
-        return NotificationPage(items, next)
+        return NotificationPage(contexts.withContext(user, items), next)
     }
 
     fun unread(user: UUID): Int =
@@ -130,6 +164,18 @@ internal class Inbox(
             .and(NOTIFICATION_ITEM.READ_AT.isNull)
             .execute()
 
+    private fun NotificationFilter.condition(): Condition {
+        val n = NOTIFICATION_ITEM
+        val unread = if (unreadOnly) n.READ_AT.isNull else DSL.noCondition()
+        val category =
+            when (categories.size) {
+                0 -> DSL.noCondition()
+                1 -> n.CATEGORY.eq(categories.single().name)
+                else -> n.CATEGORY.`in`(categories.map { it.name })
+            }
+        return unread.and(category)
+    }
+
     private fun now() = OffsetDateTime.now(clock).withOffsetSameInstant(ZoneOffset.UTC)
 
     private fun encode(
@@ -157,11 +203,25 @@ internal class NotificationsController(
 ) {
     @GetMapping("/api/v1/me/notifications")
     @SignedIn
-    @Operation(operationId = "listMyNotifications", summary = "My notifications, newest first")
+    @Operation(
+        operationId = "listMyNotifications",
+        summary = "My notifications, newest first",
+        description = "Optionally unread only and of some categories (both kept by the cursor); each with its context (ADR-0074).",
+    )
     fun list(
         @RequestParam(required = false) cursor: String?,
         @RequestParam(defaultValue = "20") limit: Int,
-    ): NotificationPage = read { inbox.page(me(), cursor, limit.coerceIn(1, MAX_PAGE)) }
+        @Parameter(description = "Only unread notifications") @RequestParam(required = false) unread: Boolean?,
+        @Parameter(
+            description = "Only these categories (repeat the parameter); an unknown one is a 400",
+            array = ArraySchema(schema = Schema(implementation = NotificationCategory::class)),
+        )
+        @RequestParam(required = false)
+        category: List<String>?,
+    ): NotificationPage {
+        val filter = NotificationFilter.of(unread, category)
+        return read { inbox.page(me(), cursor, limit.coerceIn(1, MAX_PAGE), filter) }
+    }
 
     @GetMapping("/api/v1/me/notifications/unread-count")
     @SignedIn

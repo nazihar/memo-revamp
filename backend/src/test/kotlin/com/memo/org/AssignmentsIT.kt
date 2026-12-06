@@ -13,6 +13,7 @@ import com.memo.org.internal.Assignment
 import com.memo.org.internal.Assignments
 import com.memo.org.internal.LegalEntities
 import com.memo.org.internal.OrgCalendar
+import com.memo.org.internal.OrgHistory
 import com.memo.org.internal.OrgPosition
 import com.memo.org.internal.OrgUnits
 import com.memo.org.internal.OrgViews
@@ -66,6 +67,8 @@ class AssignmentsIT : IntegrationTest() {
     @Autowired lateinit var lines: ReportingLines
 
     @Autowired lateinit var views: OrgViews
+
+    @Autowired lateinit var orgHistory: OrgHistory
 
     private val jan1: LocalDate = LocalDate.of(2026, 1, 1)
     private val jun1: LocalDate = LocalDate.of(2026, 6, 1)
@@ -216,7 +219,7 @@ class AssignmentsIT : IntegrationTest() {
         val seat = aPosition("Analyst")
         asAdmin { positions.update(seat.id, seat.version, null, "Senior analyst", false) }
 
-        val history = asAdmin { views.history("position", seat.id, 10) }
+        val history = asAdmin { orgHistory.list("position", seat.id, 10) }
 
         assertThat(history.map { it.action }).containsExactly("org.position.updated", "org.position.created")
         assertThat(history.first().before?.get("title")).isEqualTo("Analyst")

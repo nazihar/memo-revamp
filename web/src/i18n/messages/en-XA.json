@@ -124071,14 +124071,84 @@
       "value": "]"
     }
   ],
-  "security.codes.done": [
+  "security.authenticator.codesLead": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ī ħȧȧṽḗḗ şȧȧṽḗḗḓ ŧħḗḗḿ"
+      "value": "Ẏǿǿŭŭř ǿǿŀḓ ȧȧŭŭŧħḗḗƞŧīƈȧȧŧǿǿř ȧȧƞḓ řḗḗƈǿǿṽḗḗřẏ ƈǿǿḓḗḗş ƞǿǿ ŀǿǿƞɠḗḗř ẇǿǿřķ. Şŧǿǿřḗḗ ŧħḗḗşḗḗ şǿǿḿḗḗẇħḗḗřḗḗ şȧȧƒḗḗ; ŧħḗḗẏ ȧȧřḗḗ şħǿǿẇƞ ǿǿƞŀẏ ƞǿǿẇ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "security.authenticator.codesTitle": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şȧȧṽḗḗ ẏǿǿŭŭř ƞḗḗẇ řḗḗƈǿǿṽḗḗřẏ ƈǿǿḓḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "security.authenticator.done": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞḗḗẇ ȧȧŭŭŧħḗḗƞŧīƈȧȧŧǿǿř şḗḗŧ ŭŭƥ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "security.authenticator.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şƈȧȧƞ ŧħḗḗ ɊŘ ƈǿǿḓḗḗ ẇīŧħ ŧħḗḗ ƞḗḗẇ ȧȧƥƥ, ŧħḗḗƞ ḗḗƞŧḗḗř ŧħḗḗ ƈǿǿḓḗḗ īŧ şħǿǿẇş. Ẏǿǿŭŭř ƈŭŭřřḗḗƞŧ ȧȧƥƥ ȧȧƞḓ řḗḗƈǿǿṽḗḗřẏ ƈǿǿḓḗḗş ķḗḗḗḗƥ ẇǿǿřķīƞɠ ŭŭƞŧīŀ ŧħḗḗƞ; ȧȧƒŧḗḗř ŧħȧȧŧ ŧħḗḗẏ şŧǿǿƥ ẇǿǿřķīƞɠ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "security.cancel": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈȧȧƞƈḗḗŀ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "security.codes.close": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓǿǿƞḗḗ"
     },
     {
       "type": 0,
@@ -124267,6 +124337,20 @@
       "value": "]"
     }
   ],
+  "security.password.current.missing": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḗƞŧḗḗř ẏǿǿŭŭř ƈŭŭřřḗḗƞŧ ƥȧȧşşẇǿǿřḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "security.password.lead": [
     {
       "type": 0,
@@ -124289,20 +124373,6 @@
     {
       "type": 0,
       "value": "Ƞḗḗẇ ƥȧȧşşẇǿǿřḓ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "security.password.new.hint": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ȧŧ ŀḗḗȧȧşŧ 12 ƈħȧȧřȧȧƈŧḗḗřş. Ȧ ŀǿǿƞɠ ƥħřȧȧşḗḗ īş ḗḗȧȧşīḗḗř ŧǿǿ řḗḗḿḗḗḿƀḗḗř ŧħȧȧƞ ȧȧ ƈǿǿḿƥŀḗḗẋ ẇǿǿřḓ."
     },
     {
       "type": 0,
@@ -124345,6 +124415,56 @@
     {
       "type": 0,
       "value": "Ȧḓḓřḗḗşş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "security.sessions.alreadyOut": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħȧȧŧ ḓḗḗṽīƈḗḗ ẇȧȧş ȧȧŀřḗḗȧȧḓẏ şīɠƞḗḗḓ ǿǿŭŭŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "security.sessions.confirm.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħǿǿḗḗṽḗḗř ŭŭşḗḗş īŧ ẇīŀŀ ħȧȧṽḗḗ ŧǿǿ şīɠƞ īƞ ȧȧɠȧȧīƞ. Ẏǿǿŭŭř ƥȧȧşşẇǿǿřḓ şŧȧȧẏş ŧħḗḗ şȧȧḿḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "security.sessions.confirm.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞ ǿǿŭŭŧ "
+    },
+    {
+      "type": 1,
+      "value": "device"
+    },
+    {
+      "type": 0,
+      "value": "?"
     },
     {
       "type": 0,
@@ -124429,6 +124549,24 @@
       "value": "]"
     }
   ],
+  "security.sessions.phoneLine": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŀȧȧşŧ ȧȧƈŧīṽḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "security.sessions.signOut": [
     {
       "type": 0,
@@ -124507,6 +124645,52 @@
     {
       "type": 0,
       "value": "Ḿẏ şḗḗƈŭŭřīŧẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "security.tooMany": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧǿǿǿǿ ḿȧȧƞẏ ȧȧŧŧḗḗḿƥŧş. Ẇȧȧīŧ ȧȧ ƒḗḗẇ ḿīƞŭŭŧḗḗş ȧȧƞḓ ŧřẏ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "security.when.now": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿẇ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "security.when.yesterday": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏḗḗşŧḗḗřḓȧȧẏ, "
+    },
+    {
+      "type": 1,
+      "value": "time"
     },
     {
       "type": 0,

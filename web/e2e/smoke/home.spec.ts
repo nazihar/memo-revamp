@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from '../fixtures'
+import { expectVisibleFocus, LOOKS, lookOf, sideways, stopsInMain } from '../focus'
 import { chooseLanguage, chooseTheme } from '../preferences'
 
 /**
@@ -8,10 +9,6 @@ import { chooseLanguage, chooseTheme } from '../preferences'
  * order, without Saved searches). Every visit runs axe and the CSP fixture, in light, dark and Arabic. T11 appends At a
  * glance, Your memos and the sidebar's badge below.
  */
-
-/** How far the page scrolls sideways (it must not: WCAG 1.4.10). */
-const sideways = (page: Page) =>
-  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 
 /** The cards' headings, in the page's order. */
 const cards = (page: Page) => page.getByRole('main').getByRole('heading', { level: 2 }).allTextContents()
@@ -223,4 +220,70 @@ test.describe('Home’s counts and the Inbox badge', () => {
       await app.checkA11y()
     })
   })
+})
+
+/**
+ * The close of E04 (T14): Home at 390, 800, 1280 and 1440 px in light, dark and Arabic, with axe and the CSP fixture;
+ * the keyboard order through it in English and Arabic; and 400 % zoom (320 × 256 CSS px, WCAG 1.4.10). Each focused
+ * control must show its outline and not sit under the top bar (WCAG 2.4.7, 2.4.11). As the head of credit, so Your
+ * unit shows.
+ */
+const homeWords = {
+  en: { newMemo: 'New memo', openInbox: 'Open Inbox', unit: /^Your unit/ },
+  ar: { newMemo: 'مذكرة جديدة', openInbox: 'افتح صندوق الوارد', unit: /^وحدتك/ },
+}
+
+test.describe('Home at every width (T14)', () => {
+  test.use({ role: 'headCredit' })
+
+  for (const width of [390, 800, 1280, 1440]) {
+    for (const look of LOOKS) {
+      test(`${String(width)} px, ${look.name}`, async ({ app, page }) => {
+        await page.setViewportSize({ width, height: 900 })
+        await lookOf(page, look.theme, look.locale)
+        await app.visit('/')
+        const w = homeWords[look.locale]
+        await expect(page.locator('html')).toHaveAttribute('dir', look.locale === 'ar' ? 'rtl' : 'ltr')
+        if (look.theme === 'dark') await expect(page.locator('html')).toHaveClass(/dark/)
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+        await expect(page.getByRole('main').getByRole('link', { name: w.openInbox, exact: true })).toBeVisible()
+        // The phone's Your unit is one compact card; from 640 px it has its own heading.
+        await expect(page.getByRole('main').getByRole('heading', { level: 2, name: w.unit })).toBeVisible()
+        expect(await sideways(page)).toBe(0)
+      })
+    }
+  }
+})
+
+test.describe('Home by keyboard (T14)', () => {
+  test.use({ role: 'headCredit', viewport: { width: 1280, height: 900 } })
+
+  for (const locale of ['en', 'ar'] as const) {
+    test(`New memo first, then each card’s links in the page’s order, each with its outline (${locale})`, async ({
+      app,
+      page,
+    }) => {
+      const w = homeWords[locale]
+      await lookOf(page, 'light', locale)
+      await app.visit('/')
+      const stops = await stopsInMain(page)
+      expectVisibleFocus(stops)
+      expect(stops[0]?.name).toBe(w.newMemo)
+      expect(stops.some((s) => s.name === w.openInbox)).toBe(true)
+    })
+  }
+})
+
+test.describe('Home at 400 % zoom (T14)', () => {
+  test.use({ role: 'headCredit', viewport: { width: 320, height: 256 } })
+
+  for (const locale of ['en', 'ar'] as const) {
+    test(`Home reflows to 320 px, each control focusable in view (${locale})`, async ({ app, page }) => {
+      await lookOf(page, 'light', locale)
+      await app.visit('/')
+      expect(await sideways(page)).toBe(0)
+      expectVisibleFocus(await stopsInMain(page))
+      expect(await sideways(page)).toBe(0)
+    })
+  }
 })

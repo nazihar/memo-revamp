@@ -69,7 +69,13 @@ export const gm = defineMessages({
 export const gmv = defineMessages<{
   details: { member: string; item: string }
   meetingOf: { committee: string }
+  cardTitle: { member: string; state: string }
+  cardMeeting: { meeting: string; date: string }
+  cardItem: { item: string }
 }>({
   details: { id: 'declarations.register.detailsNamed', defaultMessage: 'Details: {member}, item {item}' },
   meetingOf: { id: 'declarations.register.meetingOf', defaultMessage: '{committee} meeting' },
+  cardTitle: { id: 'declarations.register.cardTitle', defaultMessage: '{member} · {state}' },
+  cardMeeting: { id: 'declarations.register.cardMeeting', defaultMessage: '{meeting}, {date}' },
+  cardItem: { id: 'declarations.register.cardItem', defaultMessage: 'item {item}' },
 })

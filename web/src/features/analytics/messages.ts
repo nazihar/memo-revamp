@@ -114,6 +114,9 @@ export const am = defineMessages({
   colRate: { id: 'analytics.col.rate', defaultMessage: 'Rate' },
   sortByName: { id: 'analytics.sort.name', defaultMessage: 'Sort by name' },
   sortByRate: { id: 'analytics.sort.rate', defaultMessage: 'Sort by rate' },
+  order: { id: 'analytics.attendance.order', defaultMessage: 'Order' },
+  orderName: { id: 'analytics.attendance.orderName', defaultMessage: 'By name' },
+  orderRate: { id: 'analytics.attendance.orderRate', defaultMessage: 'By rate, highest first' },
   altNote: {
     id: 'analytics.attendance.altNote',
     defaultMessage:
@@ -183,6 +186,8 @@ export const amv = defineMessages<{
   attendanceLead: { meetings: number; rate: string }
   ownRow: { forum: string; attended: number; expected: number; rate: string; overall: string }
   expectedFrom: { expected: number; from: string }
+  expectedTo: { expected: number; to: string }
+  expectedFromTo: { expected: number; from: string; to: string }
   apologiesAlt: { apologies: number; alternate: number }
   memberHeading: { name: string }
   memberLead: { attended: number; expected: number; rate: string }
@@ -306,6 +311,8 @@ export const amv = defineMessages<{
       'Your attendance: {attended} of {expected, plural, one {# meeting} other {# meetings}} ({rate}). The {forum}’s overall attendance: {overall}.',
   },
   expectedFrom: { id: 'analytics.attendance.expectedFrom', defaultMessage: '{expected} (from {from})' },
+  expectedTo: { id: 'analytics.attendance.expectedTo', defaultMessage: '{expected} (to {to})' },
+  expectedFromTo: { id: 'analytics.attendance.expectedFromTo', defaultMessage: '{expected} (from {from} to {to})' },
   apologiesAlt: { id: 'analytics.attendance.apologiesAlt', defaultMessage: '{apologies} ({alternate} by alternate)' },
   memberHeading: { id: 'analytics.member.heading', defaultMessage: '{name}' },
   memberLead: {
@@ -321,7 +328,6 @@ type TermMessage =
   | 'noScope'
   | 'notFound'
   | 'toOverview'
-  | 'backToOverview'
   | 'committee'
   | 'allCommittees'
   | 'searchCommittees'
@@ -344,7 +350,6 @@ export const amt = defineMessages<Record<TermMessage, TermValues>>({
       '{forumGender, select, other {This {forum} is not in your analytics. Choose one from the overview.}}',
   },
   toOverview: { id: 'analytics.toOverview', defaultMessage: 'All {forum} analytics' },
-  backToOverview: { id: 'analytics.link.backToOverview', defaultMessage: 'Back to {Forum} analytics' },
   committee: { id: 'analytics.committee', defaultMessage: '{Forum}' },
   allCommittees: { id: 'analytics.allCommittees', defaultMessage: 'All my {forums}' },
   searchCommittees: { id: 'analytics.searchCommittees', defaultMessage: 'Search {forums}' },

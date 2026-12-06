@@ -1,8 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ChevronDown, Plus, X } from 'lucide-react'
-import { useId, useRef, useState, type ReactNode } from 'react'
+import { useId, useRef, useState, type ReactNode, type SyntheticEvent } from 'react'
 import { useIntl } from 'react-intl'
-import { listForumMeetingsOptions, listForumsOptions } from '@/api/generated/@tanstack/react-query.gen'
+import { listForumMeetingsOptions, listReferTargetsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { recordItemDecision } from '@/api/generated/sdk.gen'
 import type {
   DecisionRequest,
@@ -15,6 +15,7 @@ import { isProblem } from '@/api/http'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Dialog } from '@/components/ui/dialog'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { DatePicker } from '@/components/ui/date-picker'
 import { Input } from '@/components/ui/input'
@@ -122,6 +123,11 @@ function draftOf(item: PanelItem, decision: DecisionResponse | undefined, timeZo
  * meeting is held, and for a correction its reason. Not quorate ([quorum]): the button gives way to "Record without a
  * quorum…" (E05's dialog). After the memo has moved on the outcome stays as it is ([decision] RELEASED). Refusals are
  * said in words, at the field when they are about one.
+ *
+ * A first record sits in the item's panel; a correction ([sheet]) is a side sheet on desktop and a tall bottom sheet on
+ * phones (redesign E09 decision 5), with every field as above, its buttons in the sheet's footer and [lead] (the item's
+ * quorum) above the fields. Referred lists the committee's refer targets (E09-a): every active committee the
+ * secretary is cleared for, not only the ones they sit on.
  */
 export function DecisionForm({
   meeting,
@@ -135,6 +141,8 @@ export function DecisionForm({
   minutesInReview,
   onDone,
   onCancel,
+  sheet = false,
+  lead,
 }: {
   meeting: MeetingResponse
   item: PanelItem
@@ -148,6 +156,10 @@ export function DecisionForm({
   minutesInReview: boolean
   onDone: (decision: DecisionResponse) => void
   onCancel?: () => void
+  /** The form in a side sheet titled "Correct the decision on {item}" (a correction; [onCancel] closes it). */
+  sheet?: boolean
+  /** Shown above the fields in the sheet: the item's quorum and what changed since. */
+  lead?: ReactNode
 }) {
   const intl = useIntl()
   const terms = useTerms()
@@ -187,8 +199,13 @@ export function DecisionForm({
     enabled: draft.outcome === 'DEFERRED',
   })
   const laterMeetings = (later.data?.items ?? []).filter((m) => m.startsAt > meeting.startsAt && m.id !== meeting.id)
-  const forums = useQuery({ ...listForumsOptions(), enabled: draft.outcome === 'REFERRED' })
-  const otherForums = (forums.data ?? []).filter((f) => f.id !== meeting.forumId && f.status === 'ACTIVE')
+  // The server lists only active committees other than this one, that the caller is cleared for (E09-a).
+  const forums = useQuery({
+    ...listReferTargetsOptions({ path: { forumId: meeting.forumId } }),
+    enabled: draft.outcome === 'REFERRED',
+    retry: false,
+  })
+  const otherForums = (forums.data ?? []).filter((f) => f.id !== meeting.forumId)
 
   const totalVotes = [draft.votesFor, draft.votesAgainst, draft.votesAbstain].reduce((a, v) => a + (count(v) ?? 0), 0)
   const voting = draft.voteOpen && [draft.votesFor, draft.votesAgainst, draft.votesAbstain].some((v) => v.trim())
@@ -375,414 +392,405 @@ export function DecisionForm({
 
   const name = itemShort(intl, item)
 
-  return (
+  const submit = (e: SyntheticEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    void send()
+  }
+  const fields = (
     <>
-      <form
-        ref={formRef}
-        noValidate
-        aria-labelledby={`${formId}-title`}
-        className="flex flex-col gap-5"
-        onSubmit={(e) => {
-          e.preventDefault()
-          void send()
-        }}
-      >
-        <h3 id={`${formId}-title`} className="sr-only">
-          {correcting ? intl.formatMessage(dmv.correctTitle, { item: name }) : intl.formatMessage(dm.decision)}
-        </h3>
-        <fieldset className="flex flex-col gap-2" aria-describedby={released ? `${formId}-released` : undefined}>
-          <legend id={`${formId}-outcome`} className="mb-1 text-base font-semibold">
-            {intl.formatMessage(dm.decision)}
-          </legend>
-          <RadioGroup
-            aria-labelledby={`${formId}-outcome`}
-            className="grid gap-2 sm:grid-cols-2"
-            data-error={errors.outcome ? 'true' : undefined}
-            value={draft.outcome ?? null}
-            disabled={released}
-            onValueChange={(value) => {
-              const next = outcomes.find((o) => o.kind === value)
-              if (next) set({ outcome: next.kind })
-            }}
-          >
-            {outcomes.map((o) => (
-              <label
-                key={o.kind}
-                className={cn(
-                  'flex cursor-pointer items-center gap-3 rounded-md border px-3 py-2.5 text-base',
-                  draft.outcome === o.kind && 'border-primary bg-primary/5 font-semibold',
-                  released && 'cursor-not-allowed opacity-70',
-                )}
-              >
-                <RadioGroupItem value={o.kind} aria-invalid={errors.outcome ? true : undefined} />
-                {o.label}
-              </label>
-            ))}
-          </RadioGroup>
-          {errors.outcome ? <p className="text-sm text-destructive">{errors.outcome}</p> : null}
-          {released ? (
-            <p id={`${formId}-released`} className="rounded-md bg-muted/50 p-3 text-base">
-              {intl.formatMessage(dm.RELEASED)} {intl.formatMessage(dm.releasedOutcome)}
-            </p>
-          ) : null}
-        </fieldset>
+      <fieldset className="flex flex-col gap-2" aria-describedby={released ? `${formId}-released` : undefined}>
+        <legend id={`${formId}-outcome`} className="mb-1 text-base font-semibold">
+          {intl.formatMessage(dm.decision)}
+        </legend>
+        <RadioGroup
+          aria-labelledby={`${formId}-outcome`}
+          className="grid gap-2 sm:grid-cols-2"
+          data-error={errors.outcome ? 'true' : undefined}
+          value={draft.outcome ?? null}
+          disabled={released}
+          onValueChange={(value) => {
+            const next = outcomes.find((o) => o.kind === value)
+            if (next) set({ outcome: next.kind })
+          }}
+        >
+          {outcomes.map((o) => (
+            <label
+              key={o.kind}
+              className={cn(
+                'flex cursor-pointer items-center gap-3 rounded-md border px-3 py-2.5 text-base',
+                draft.outcome === o.kind && 'border-primary bg-primary/5 font-semibold',
+                released && 'cursor-not-allowed opacity-70',
+              )}
+            >
+              <RadioGroupItem value={o.kind} aria-invalid={errors.outcome ? true : undefined} />
+              {o.label}
+            </label>
+          ))}
+        </RadioGroup>
+        {errors.outcome ? <p className="text-sm text-destructive">{errors.outcome}</p> : null}
+        {released ? (
+          <p id={`${formId}-released`} className="rounded-md bg-muted/50 p-3 text-base">
+            {intl.formatMessage(dm.RELEASED)} {intl.formatMessage(dm.releasedOutcome)}
+          </p>
+        ) : null}
+      </fieldset>
 
+      <Field
+        label={intl.formatMessage(chosen?.resolution === false ? dm.decisionText : dm.resolutionText)}
+        optionalLabel={intl.formatMessage(dm.optional)}
+        required={chosen?.resolution ?? true}
+        error={errors.text}
+      >
+        {(p) => (
+          <Textarea
+            {...p}
+            dir="auto"
+            rows={4}
+            maxLength={MAX_TEXT}
+            className="field-sizing-content min-h-24 text-base"
+            value={draft.text}
+            onChange={(e) => {
+              set({ text: e.target.value })
+            }}
+          />
+        )}
+      </Field>
+
+      {draft.outcome === 'APPROVED_WITH_CONDITIONS' ? (
+        <Conditions
+          conditions={draft.conditions}
+          error={errors.conditions}
+          onChange={(conditions) => {
+            set({ conditions })
+          }}
+        />
+      ) : null}
+
+      {approval ? (
         <Field
-          label={intl.formatMessage(chosen?.resolution === false ? dm.decisionText : dm.resolutionText)}
+          label={intl.formatMessage(dm.validUntil)}
           optionalLabel={intl.formatMessage(dm.optional)}
-          required={chosen?.resolution ?? true}
-          error={errors.text}
+          error={errors.validUntil}
+          className="max-w-xs"
         >
           {(p) => (
-            <Textarea
+            <DatePicker
               {...p}
-              dir="auto"
-              rows={4}
-              maxLength={MAX_TEXT}
-              className="field-sizing-content min-h-24 text-base"
-              value={draft.text}
-              onChange={(e) => {
-                set({ text: e.target.value })
+              value={draft.validUntil}
+              onChange={(value) => {
+                set({ validUntil: value })
               }}
             />
           )}
         </Field>
+      ) : null}
 
-        {draft.outcome === 'APPROVED_WITH_CONDITIONS' ? (
-          <Conditions
-            conditions={draft.conditions}
-            error={errors.conditions}
-            onChange={(conditions) => {
-              set({ conditions })
+      {draft.outcome === 'DEFERRED' ? (
+        <fieldset className="flex flex-col gap-2" data-error={errors.deferTo ? 'true' : undefined}>
+          <legend id={`${formId}-defer`} className="mb-1 text-sm font-medium">
+            {intl.formatMessage(dm.deferTo)}
+          </legend>
+          <RadioGroup
+            aria-labelledby={`${formId}-defer`}
+            value={draft.deferMode}
+            onValueChange={(value) => {
+              const mode = DEFER_MODES.find((m) => m === value)
+              if (mode) set({ deferMode: mode })
             }}
-          />
-        ) : null}
-
-        {approval ? (
-          <Field
-            label={intl.formatMessage(dm.validUntil)}
-            optionalLabel={intl.formatMessage(dm.optional)}
-            error={errors.validUntil}
-            className="max-w-xs"
           >
-            {(p) => (
-              <DatePicker
-                {...p}
-                value={draft.validUntil}
-                onChange={(value) => {
-                  set({ validUntil: value })
-                }}
-              />
-            )}
-          </Field>
-        ) : null}
-
-        {draft.outcome === 'DEFERRED' ? (
-          <fieldset className="flex flex-col gap-2" data-error={errors.deferTo ? 'true' : undefined}>
-            <legend id={`${formId}-defer`} className="mb-1 text-sm font-medium">
-              {intl.formatMessage(dm.deferTo)}
-            </legend>
-            <RadioGroup
-              aria-labelledby={`${formId}-defer`}
-              value={draft.deferMode}
-              onValueChange={(value) => {
-                const mode = DEFER_MODES.find((m) => m === value)
-                if (mode) set({ deferMode: mode })
-              }}
-            >
-              {DEFER_MODES.map((mode) => (
-                <label key={mode} className="flex cursor-pointer items-center gap-3 py-1 text-base">
-                  <RadioGroupItem value={mode} />
-                  {intl.formatMessage(
-                    mode === 'next' ? dm.deferNext : mode === 'date' ? dm.deferDate : dm.deferMeeting,
-                  )}
-                </label>
-              ))}
-            </RadioGroup>
-            {draft.deferMode === 'date' ? (
-              <Field label={intl.formatMessage(dm.deferDateLabel)} error={errors.deferTo} required className="max-w-xs">
-                {(p) => (
-                  <DatePicker
-                    {...p}
-                    value={draft.deferDate}
-                    onChange={(value) => {
-                      set({ deferDate: value })
-                    }}
-                  />
-                )}
-              </Field>
-            ) : null}
-            {draft.deferMode === 'meeting' ? (
-              laterMeetings.length ? (
-                <Field label={intl.formatMessage(dm.deferMeetingLabel)} error={errors.deferTo} required>
-                  {(p) => (
-                    <ComboboxSelect
-                      {...p}
-                      value={draft.deferMeetingId || null}
-                      onValueChange={(next) => {
-                        set({ deferMeetingId: next ?? '' })
-                      }}
-                      placeholder={intl.formatMessage(dm.chooseCommittee)}
-                      options={laterMeetings.map((m) => ({
-                        value: m.id,
-                        label: [m.label, intl.formatDate(m.startsAt, { dateStyle: 'long', timeZone: m.timeZone })]
-                          .filter(Boolean)
-                          .join(' · '),
-                      }))}
-                      searchLabel={intl.formatMessage(dm.searchMeetings)}
-                      emptyText={intl.formatMessage(dm.noMeetingsFound)}
-                    />
-                  )}
-                </Field>
-              ) : (
-                <p className="text-base text-muted-foreground">{intl.formatMessage(dm.noLaterMeetings)}</p>
-              )
-            ) : null}
-            {errors.deferTo && draft.deferMode === 'next' ? (
-              <p className="text-sm text-destructive">{errors.deferTo}</p>
-            ) : null}
-          </fieldset>
-        ) : null}
-
-        {draft.outcome === 'REFERRED' ? (
-          <div className="flex flex-col gap-3">
-            {otherForums.length || forums.isPending ? (
-              <Field label={intl.formatMessage(dmt.referTo, terms)} error={errors.referToForumId} required>
+            {DEFER_MODES.map((mode) => (
+              <label key={mode} className="flex cursor-pointer items-center gap-3 py-1 text-base">
+                <RadioGroupItem value={mode} />
+                {intl.formatMessage(mode === 'next' ? dm.deferNext : mode === 'date' ? dm.deferDate : dm.deferMeeting)}
+              </label>
+            ))}
+          </RadioGroup>
+          {draft.deferMode === 'date' ? (
+            <Field label={intl.formatMessage(dm.deferDateLabel)} error={errors.deferTo} required className="max-w-xs">
+              {(p) => (
+                <DatePicker
+                  {...p}
+                  value={draft.deferDate}
+                  onChange={(value) => {
+                    set({ deferDate: value })
+                  }}
+                />
+              )}
+            </Field>
+          ) : null}
+          {draft.deferMode === 'meeting' ? (
+            laterMeetings.length ? (
+              <Field label={intl.formatMessage(dm.deferMeetingLabel)} error={errors.deferTo} required>
                 {(p) => (
                   <ComboboxSelect
                     {...p}
-                    value={draft.referToForumId || null}
+                    value={draft.deferMeetingId || null}
                     onValueChange={(next) => {
-                      set({ referToForumId: next ?? '' })
+                      set({ deferMeetingId: next ?? '' })
                     }}
                     placeholder={intl.formatMessage(dm.chooseCommittee)}
-                    options={otherForums.map((f) => ({ value: f.id, label: f.name }))}
-                    searchLabel={intl.formatMessage(dmt.searchCommittees, terms)}
-                    emptyText={intl.formatMessage(dmt.noCommitteesFound, terms)}
+                    options={laterMeetings.map((m) => ({
+                      value: m.id,
+                      label: [m.label, intl.formatDate(m.startsAt, { dateStyle: 'long', timeZone: m.timeZone })]
+                        .filter(Boolean)
+                        .join(' · '),
+                    }))}
+                    searchLabel={intl.formatMessage(dm.searchMeetings)}
+                    emptyText={intl.formatMessage(dm.noMeetingsFound)}
                   />
                 )}
               </Field>
             ) : (
-              <p className="text-base text-muted-foreground">{intl.formatMessage(dmt.noCommittees, terms)}</p>
-            )}
-            <Field label={intl.formatMessage(dm.referReason)} error={errors.referReason} required>
-              {(p) => (
-                <Textarea
-                  {...p}
-                  dir="auto"
-                  rows={2}
-                  maxLength={MAX_REASON}
-                  className="field-sizing-content min-h-16 text-base"
-                  value={draft.referReason}
-                  onChange={(e) => {
-                    set({ referReason: e.target.value })
-                  }}
-                />
-              )}
-            </Field>
-          </div>
-        ) : null}
-
-        {ratifiable && others.length ? (
-          <Field
-            label={intl.formatMessage(dm.ratifies)}
-            hint={intl.formatMessage(dm.ratifiesHint)}
-            error={errors.ratifiesDecisionId}
-          >
-            {(p) => (
-              <ComboboxSelect
-                {...p}
-                value={draft.ratifiesDecisionId}
-                onValueChange={(next) => {
-                  set({ ratifiesDecisionId: next ?? '' })
-                }}
-                options={[
-                  { value: '', label: intl.formatMessage(dm.ratifiesNone) },
-                  ...others.map((r) => ({
-                    value: r.decisionId,
-                    label: intl.formatMessage(dmv.ratifiesItem, {
-                      meeting: r.meetingLabel ?? '',
-                      item: r.itemNumber ?? '',
-                      outcome: r.outcomeLabel,
-                    }),
-                  })),
-                ]}
-                searchLabel={intl.formatMessage(dm.searchDecisions)}
-                emptyText={intl.formatMessage(dm.noDecisionsFound)}
-              />
-            )}
-          </Field>
-        ) : null}
-
-        {held ? (
-          <Field
-            label={intl.formatMessage(dm.whenTaken)}
-            hint={intl.formatMessage(dm.whenTakenHint)}
-            error={errors.decidedAt}
-            className="max-w-xs"
-          >
-            {(p) => (
-              <TimeInput
-                {...p}
-                value={draft.time}
-                onChange={(next) => {
-                  set({ time: next })
-                }}
-              />
-            )}
-          </Field>
-        ) : null}
-
-        <Disclosure
-          label={`${intl.formatMessage(dm.recordVote)} ${intl.formatMessage(dm.optional)}`}
-          open={draft.voteOpen}
-          onToggle={() => {
-            set({ voteOpen: !draft.voteOpen })
-          }}
-        >
-          <fieldset className="flex flex-col gap-2" data-error={errors.votes ? 'true' : undefined}>
-            <legend className="sr-only">{intl.formatMessage(dm.recordVote)}</legend>
-            <div className="flex flex-wrap gap-3">
-              {(
-                [
-                  ['votesFor', dm.votesFor],
-                  ['votesAgainst', dm.votesAgainst],
-                  ['votesAbstain', dm.votesAbstain],
-                ] as const
-              ).map(([key, label]) => (
-                <Field key={key} label={intl.formatMessage(label)} className="w-28">
-                  {(p) => (
-                    <Input
-                      {...p}
-                      inputMode="numeric"
-                      className="text-base tabular-nums"
-                      aria-invalid={errors.votes ? true : undefined}
-                      value={draft[key]}
-                      onChange={(e) => {
-                        set({ [key]: e.target.value })
-                      }}
-                    />
-                  )}
-                </Field>
-              ))}
-            </div>
-            {seats ? (
-              <p className="text-base">{intl.formatMessage(dmv.votersLine, { count: eligible.length })}</p>
-            ) : null}
-            {errors.votes ? (
-              <p role="alert" className="text-sm text-destructive">
-                {errors.votes}
-              </p>
-            ) : forNotMore ? (
-              <p className="text-sm text-status-warn-fg">{intl.formatMessage(dmv.forNotMore, {})}</p>
-            ) : null}
-          </fieldset>
-        </Disclosure>
-
-        <Disclosure
-          label={`${intl.formatMessage(dm.people)} ${intl.formatMessage(dm.optional)}`}
-          open={draft.peopleOpen}
-          onToggle={() => {
-            set({ peopleOpen: !draft.peopleOpen })
-          }}
-        >
-          <People
-            formId={formId}
-            eligible={eligible}
-            kept={[...keptDissent, ...keptAbstain]}
-            named={draft.named}
-            errors={errors}
-            onChange={(named) => {
-              set({ named })
-            }}
-          />
-        </Disclosure>
-
-        <TookNoPart decision={decision} recused={recused} steppedOut={steppedOut} />
-
-        {correcting ? (
-          <>
-            <Field label={intl.formatMessage(dm.correctReason)} error={errors.reason} required>
-              {(p) => (
-                <Textarea
-                  {...p}
-                  dir="auto"
-                  rows={2}
-                  maxLength={MAX_REASON}
-                  className="field-sizing-content min-h-16 text-base"
-                  value={draft.reason}
-                  onChange={(e) => {
-                    set({ reason: e.target.value })
-                  }}
-                />
-              )}
-            </Field>
-            {decision.drifted ? (
-              <label className="flex cursor-pointer items-center gap-3 text-base">
-                <Checkbox
-                  checked={draft.recheck}
-                  onCheckedChange={(checked) => {
-                    set({ recheck: checked })
-                  }}
-                />
-                {intl.formatMessage(dm.recheck)}
-              </label>
-            ) : null}
-          </>
-        ) : null}
-
-        {returnToDraft && correcting ? (
-          <p className="rounded-md border border-status-warn-fg/40 bg-status-warn-bg p-3 text-base">
-            {intl.formatMessage(dm.minutesInReview)}
-          </p>
-        ) : null}
-
-        {refusal ? (
-          <p
-            ref={refusalRef}
-            tabIndex={-1}
-            role="alert"
-            className="rounded-md border border-destructive/40 p-3 text-base"
-          >
-            {refusal}
-          </p>
-        ) : null}
-
-        {shortBy ? <NotQuorateNotice quorum={shortBy} /> : null}
-
-        <div className="flex flex-wrap justify-end gap-2">
-          {onCancel ? (
-            <Button type="button" variant="outline" size="room" onClick={onCancel}>
-              {intl.formatMessage(dm.cancel)}
-            </Button>
+              <p className="text-base text-muted-foreground">{intl.formatMessage(dm.noLaterMeetings)}</p>
+            )
           ) : null}
-          {shortBy ? (
-            quorumOverride !== 'NEVER' ? (
-              <Button
-                type="button"
-                size="room"
-                disabled={busy}
-                onClick={() => {
-                  const local = validate()
-                  if (Object.keys(local).length) {
-                    setErrors(local)
-                    setRefusal(intl.formatMessage(dm.checkForm))
-                    focusFirstError()
-                    return
-                  }
-                  setOverriding(true)
-                }}
-              >
-                {intl.formatMessage(dm.recordWithoutQuorum)}
-              </Button>
-            ) : null
+          {errors.deferTo && draft.deferMode === 'next' ? (
+            <p className="text-sm text-destructive">{errors.deferTo}</p>
+          ) : null}
+        </fieldset>
+      ) : null}
+
+      {draft.outcome === 'REFERRED' ? (
+        <div className="flex flex-col gap-3">
+          {otherForums.length || forums.isPending ? (
+            <Field label={intl.formatMessage(dmt.referTo, terms)} error={errors.referToForumId} required>
+              {(p) => (
+                <ComboboxSelect
+                  {...p}
+                  value={draft.referToForumId || null}
+                  onValueChange={(next) => {
+                    set({ referToForumId: next ?? '' })
+                  }}
+                  placeholder={intl.formatMessage(dm.chooseCommittee)}
+                  options={otherForums.map((f) => ({ value: f.id, label: f.name }))}
+                  searchLabel={intl.formatMessage(dmt.searchCommittees, terms)}
+                  emptyText={intl.formatMessage(dmt.noCommitteesFound, terms)}
+                />
+              )}
+            </Field>
           ) : (
-            <Button type="submit" size="room" disabled={busy}>
-              {intl.formatMessage(correcting ? dm.correctSubmit : dm.record)}
-            </Button>
+            <p className="text-base text-muted-foreground">{intl.formatMessage(dmt.noCommittees, terms)}</p>
           )}
+          <Field label={intl.formatMessage(dm.referReason)} error={errors.referReason} required>
+            {(p) => (
+              <Textarea
+                {...p}
+                dir="auto"
+                rows={2}
+                maxLength={MAX_REASON}
+                className="field-sizing-content min-h-16 text-base"
+                value={draft.referReason}
+                onChange={(e) => {
+                  set({ referReason: e.target.value })
+                }}
+              />
+            )}
+          </Field>
         </div>
-      </form>
+      ) : null}
+
+      {ratifiable && others.length ? (
+        <Field
+          label={intl.formatMessage(dm.ratifies)}
+          hint={intl.formatMessage(dm.ratifiesHint)}
+          error={errors.ratifiesDecisionId}
+        >
+          {(p) => (
+            <ComboboxSelect
+              {...p}
+              value={draft.ratifiesDecisionId}
+              onValueChange={(next) => {
+                set({ ratifiesDecisionId: next ?? '' })
+              }}
+              options={[
+                { value: '', label: intl.formatMessage(dm.ratifiesNone) },
+                ...others.map((r) => ({
+                  value: r.decisionId,
+                  label: intl.formatMessage(dmv.ratifiesItem, {
+                    meeting: r.meetingLabel ?? '',
+                    item: r.itemNumber ?? '',
+                    outcome: r.outcomeLabel,
+                  }),
+                })),
+              ]}
+              searchLabel={intl.formatMessage(dm.searchDecisions)}
+              emptyText={intl.formatMessage(dm.noDecisionsFound)}
+            />
+          )}
+        </Field>
+      ) : null}
+
+      {held ? (
+        <Field
+          label={intl.formatMessage(dm.whenTaken)}
+          hint={intl.formatMessage(dm.whenTakenHint)}
+          error={errors.decidedAt}
+          className="max-w-xs"
+        >
+          {(p) => (
+            <TimeInput
+              {...p}
+              value={draft.time}
+              onChange={(next) => {
+                set({ time: next })
+              }}
+            />
+          )}
+        </Field>
+      ) : null}
+
+      <Disclosure
+        label={`${intl.formatMessage(dm.recordVote)} ${intl.formatMessage(dm.optional)}`}
+        open={draft.voteOpen}
+        onToggle={() => {
+          set({ voteOpen: !draft.voteOpen })
+        }}
+      >
+        <fieldset className="flex flex-col gap-2" data-error={errors.votes ? 'true' : undefined}>
+          <legend className="sr-only">{intl.formatMessage(dm.recordVote)}</legend>
+          <div className="flex flex-wrap gap-3">
+            {(
+              [
+                ['votesFor', dm.votesFor],
+                ['votesAgainst', dm.votesAgainst],
+                ['votesAbstain', dm.votesAbstain],
+              ] as const
+            ).map(([key, label]) => (
+              <Field key={key} label={intl.formatMessage(label)} className="w-28">
+                {(p) => (
+                  <Input
+                    {...p}
+                    inputMode="numeric"
+                    className="text-base tabular-nums"
+                    aria-invalid={errors.votes ? true : undefined}
+                    value={draft[key]}
+                    onChange={(e) => {
+                      set({ [key]: e.target.value })
+                    }}
+                  />
+                )}
+              </Field>
+            ))}
+          </div>
+          {seats ? <p className="text-base">{intl.formatMessage(dmv.votersLine, { count: eligible.length })}</p> : null}
+          {errors.votes ? (
+            <p role="alert" className="text-sm text-destructive">
+              {errors.votes}
+            </p>
+          ) : forNotMore ? (
+            <p className="text-sm text-status-warn-fg">{intl.formatMessage(dmv.forNotMore, {})}</p>
+          ) : null}
+        </fieldset>
+      </Disclosure>
+
+      <Disclosure
+        label={`${intl.formatMessage(dm.people)} ${intl.formatMessage(dm.optional)}`}
+        open={draft.peopleOpen}
+        onToggle={() => {
+          set({ peopleOpen: !draft.peopleOpen })
+        }}
+      >
+        <People
+          formId={formId}
+          eligible={eligible}
+          kept={[...keptDissent, ...keptAbstain]}
+          named={draft.named}
+          errors={errors}
+          onChange={(named) => {
+            set({ named })
+          }}
+        />
+      </Disclosure>
+
+      <TookNoPart decision={decision} recused={recused} steppedOut={steppedOut} />
+
+      {correcting ? (
+        <>
+          <Field label={intl.formatMessage(dm.correctReason)} error={errors.reason} required>
+            {(p) => (
+              <Textarea
+                {...p}
+                dir="auto"
+                rows={2}
+                maxLength={MAX_REASON}
+                className="field-sizing-content min-h-16 text-base"
+                value={draft.reason}
+                onChange={(e) => {
+                  set({ reason: e.target.value })
+                }}
+              />
+            )}
+          </Field>
+          {decision.drifted ? (
+            <label className="flex cursor-pointer items-center gap-3 text-base">
+              <Checkbox
+                checked={draft.recheck}
+                onCheckedChange={(checked) => {
+                  set({ recheck: checked })
+                }}
+              />
+              {intl.formatMessage(dm.recheck)}
+            </label>
+          ) : null}
+        </>
+      ) : null}
+
+      {returnToDraft && correcting ? (
+        <p className="rounded-md border border-status-warn-fg/40 bg-status-warn-bg p-3 text-base">
+          {intl.formatMessage(dm.minutesInReview)}
+        </p>
+      ) : null}
+
+      {refusal ? (
+        <p
+          ref={refusalRef}
+          tabIndex={-1}
+          role="alert"
+          className="rounded-md border border-destructive/40 p-3 text-base"
+        >
+          {refusal}
+        </p>
+      ) : null}
+
+      {shortBy ? <NotQuorateNotice quorum={shortBy} /> : null}
+    </>
+  )
+  const buttons = (
+    <>
+      {onCancel ? (
+        <Button type="button" variant="outline" size="room" onClick={onCancel}>
+          {intl.formatMessage(dm.cancel)}
+        </Button>
+      ) : null}
+      {shortBy ? (
+        quorumOverride !== 'NEVER' ? (
+          <Button
+            type="button"
+            size="room"
+            disabled={busy}
+            onClick={() => {
+              const local = validate()
+              if (Object.keys(local).length) {
+                setErrors(local)
+                setRefusal(intl.formatMessage(dm.checkForm))
+                focusFirstError()
+                return
+              }
+              setOverriding(true)
+            }}
+          >
+            {intl.formatMessage(dm.recordWithoutQuorum)}
+          </Button>
+        ) : null
+      ) : (
+        <Button type="submit" size="room" disabled={busy}>
+          {intl.formatMessage(correcting ? dm.correctSubmit : dm.record)}
+        </Button>
+      )}
+    </>
+  )
+  const overrideDialog = (
+    <>
       {overriding && shortBy ? (
         <QuorumOverrideDialog
           quorum={shortBy}
@@ -793,6 +801,48 @@ export function DecisionForm({
           }}
         />
       ) : null}
+    </>
+  )
+
+  if (sheet) {
+    return (
+      <>
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open) onCancel?.()
+          }}
+          side="end"
+          title={intl.formatMessage(dmv.correctTitle, { item: name })}
+          form={{ ref: formRef, onSubmit: submit }}
+          footer={buttons}
+        >
+          <div className="flex flex-col gap-5 text-base">
+            {lead}
+            {fields}
+          </div>
+        </Dialog>
+        {overrideDialog}
+      </>
+    )
+  }
+
+  return (
+    <>
+      <form
+        ref={formRef}
+        noValidate
+        aria-labelledby={`${formId}-title`}
+        className="flex flex-col gap-5"
+        onSubmit={submit}
+      >
+        <h3 id={`${formId}-title`} className="sr-only">
+          {correcting ? intl.formatMessage(dmv.correctTitle, { item: name }) : intl.formatMessage(dm.decision)}
+        </h3>
+        {fields}
+        <div className="flex flex-wrap justify-end gap-2">{buttons}</div>
+      </form>
+      {overrideDialog}
     </>
   )
 }

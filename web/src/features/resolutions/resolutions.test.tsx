@@ -308,6 +308,12 @@ describe('One resolution and its extracts (flow AC2, AC3)', () => {
     expect(screen.getByRole('link', { name: 'CR/HO-CR/2026-27/0042 (moved on December 12, 2026)' })).toBeInTheDocument()
     expect(screen.getByText('not yet approved')).toBeInTheDocument()
     expect(await screen.findByText('Extracts issued: none.')).toBeInTheDocument()
+    // The one way back is above the title (redesign E09 T11, the frame's place for it).
+    const back = screen.getByRole('link', { name: 'Back to the meeting' })
+    expect(back).toHaveAttribute('href', '/meetings/m1')
+    expect(back.compareDocumentPosition(screen.getByRole('heading', { level: 1 }))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
     await expectNoA11yViolations(container)
 
     await user.click(screen.getByRole('button', { name: 'Issue a certified extract' }))
@@ -359,5 +365,26 @@ describe('One resolution and its extracts (flow AC2, AC3)', () => {
       expect(screen.queryByRole('heading', { name: 'المستخرجات المصدّقة' })).not.toBeInTheDocument()
     })
     expect(screen.queryByRole('link', { name: 'العودة إلى الاجتماع' })).not.toBeInTheDocument()
+  }, 30_000)
+
+  it('a resolution that is not there, or not the reader’s, reads the same, with the way to the register', async () => {
+    server.use(
+      sessionHandler(signedInSession()),
+      accessHandler([]),
+      http.get(`${API}/resolutions/r14`, () =>
+        HttpResponse.json({ type: 'about:blank', status: 403, title: 'Forbidden' }, { status: 403 }),
+      ),
+    )
+    const { container } = renderRoute('/resolutions/r14')
+    expect(
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: 'This resolution is not there, or it is not yours to see.' },
+        { timeout: 8000 },
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByText('The decisions and resolutions you may see are in the register.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Go to Decisions' })).toHaveAttribute('href', '/decisions')
+    await expectNoA11yViolations(container)
   }, 30_000)
 })

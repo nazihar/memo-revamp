@@ -3,8 +3,8 @@ import { useIntl } from 'react-intl'
 import { PageHeader } from '@/components/page/PageHeader'
 import { EmptyState } from '@/components/page/States'
 import { TableScroll } from '@/components/page/TableScroll'
-import { DataTableOf } from '@/features/dashboard/Figure'
 import { periodOf, type PeriodSearch } from './analytics-params'
+import { MeasureTable } from './cards'
 import { am, amv } from './messages'
 import { formatDay } from './period'
 import { Arrow, Loaded } from './shared'
@@ -13,7 +13,8 @@ import { LINK, nameOf, rateWords, roleWords, seatWords, useCommitteeDetail } fro
 /**
  * `/analytics/committees/$forumId/attendance/$userId` (Phase 4 E08 T7, design §2.6 "a member's row"): the held meetings
  * of the period during the person's seat, each with their attendance in words and a link to the meeting's page. From the
- * committee's detail, so a member reaches their own row only (another person's is not in their answer).
+ * committee's detail, so a member reaches their own row only (another person's is not in their answer). On phones the
+ * meetings are cards (redesign E09 T11).
  */
 export function MemberPage({ forumId, userId, search }: { forumId: string; userId: string; search: PeriodSearch }) {
   const intl = useIntl()
@@ -57,7 +58,7 @@ export function MemberPage({ forumId, userId, search }: { forumId: string; userI
               </p>
               {row.meetings.length > 0 ? (
                 <TableScroll className="rounded-md border bg-card p-2">
-                  <DataTableOf
+                  <MeasureTable
                     caption={title}
                     columns={[
                       intl.formatMessage(am.colMeeting),

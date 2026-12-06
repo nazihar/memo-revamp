@@ -33,26 +33,24 @@ export interface ScopeOption {
 }
 
 /**
- * The scopes the viewer may choose (design E05 §6): Me, the units they oversee (heads, from the team view), and the
- * units of their `memo.dashboard.read` grants. Grant units are named from the org tree when the viewer may read it,
- * or from the team view; a unit with no name in reach is shown as "Unit 1", "Unit 2"…, and the server checks the scope
- * either way.
+ * The scopes the viewer may choose (design E05 §6): the units they oversee (heads, from the team view) and the units of
+ * their `memo.dashboard.read` grants, by name, then Me last (redesign E06 §4.3). Grant units are named from the org tree
+ * when the viewer may read it, or from the team view; a unit with no name in reach is shown as "Unit 1", "Unit 2"…, and
+ * the server checks the scope either way. The first unit is the dashboard's default and Home's Your unit (E04).
+ * [pending] while the team view, the access or the tree needed to list them is still on its way.
  */
 export function useScopeOptions(
   intl: IntlShape,
   current?: Named | null,
-): { options: ScopeOption[]; teamUnits: Named[] } {
+): { options: ScopeOption[]; teamUnits: Named[]; pending: boolean } {
   const team = useTeamAccess()
   const access = useMyAccess()
   const grant = access.data?.permissions.find((p) => p.key === DASHBOARD_READ)
   const known = new Map<string, string>(team.units.map((u) => [u.id, u.name]))
   if (current) known.set(current.id, current.name)
   const needsTree = grant != null && (grant.tenantWide || grant.scopeUnitIds.some((id) => !known.has(id)))
-  const tree = useQuery({
-    ...listOrgUnitsOptions(),
-    enabled: needsTree && holds(access.data, PERMISSION.directoryRead),
-    staleTime: 5 * 60_000,
-  })
+  const treeEnabled = needsTree && holds(access.data, PERMISSION.directoryRead)
+  const tree = useQuery({ ...listOrgUnitsOptions(), enabled: treeEnabled, staleTime: 5 * 60_000 })
   for (const unit of tree.data ?? []) if (!known.has(unit.id)) known.set(unit.id, unit.name)
 
   const ids = [
@@ -65,5 +63,9 @@ export function useScopeOptions(
   const units = unique
     .map((id) => ({ value: `unit:${id}`, label: known.get(id) ?? intl.formatMessage(dmv.unit, { number: ++unnamed }) }))
     .sort((a, b) => a.label.localeCompare(b.label, intl.locale))
-  return { options: [{ value: 'me', label: intl.formatMessage(dm.scopeMe) }, ...units], teamUnits: team.units }
+  return {
+    options: [...units, { value: 'me', label: intl.formatMessage(dm.scopeMe) }],
+    teamUnits: team.units,
+    pending: team.pending || access.isPending || (treeEnabled && tree.isPending),
+  }
 }

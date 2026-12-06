@@ -68991,18 +68991,6 @@
       "value": "Enter your codeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "platform.col.action": [
-    {
-      "type": 0,
-      "value": "ActionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "platform.col.actor": [
-    {
-      "type": 0,
-      "value": "ActorSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "platform.col.admin": [
     {
       "type": 0,
@@ -69021,12 +69009,6 @@
       "value": "NameSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "platform.col.object": [
-    {
-      "type": 0,
-      "value": "ObjectSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "platform.col.slug": [
     {
       "type": 0,
@@ -69037,12 +69019,6 @@
     {
       "type": 0,
       "value": "StatusSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "platform.col.time": [
-    {
-      "type": 0,
-      "value": "TimeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.console": [

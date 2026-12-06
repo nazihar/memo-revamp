@@ -11,14 +11,6 @@ export const tm = defineMessages({
     id: 'agendaBuilder.template.chairAgreementHint',
     defaultMessage: 'The secretary can record an agreement the chair gave by email or in person.',
   },
-  chairAgreesOn: {
-    id: 'agendaBuilder.template.chairAgreesOn',
-    defaultMessage: 'The chair agrees the agenda before it is first published.',
-  },
-  chairAgreesOff: {
-    id: 'agendaBuilder.template.chairAgreesOff',
-    defaultMessage: 'The agenda is published without the chair’s agreement.',
-  },
   standard: { id: 'agendaBuilder.template.standard', defaultMessage: 'Standard agenda' },
   standardHint: {
     id: 'agendaBuilder.template.standardHint',

@@ -1,36 +1,33 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
-import { useState, type SyntheticEvent, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { defineMessages, useIntl, type NoMessageValues } from 'react-intl'
 import { getMeQueryKey, listMySessionsOptions, listMySessionsQueryKey } from '@/api/generated/@tanstack/react-query.gen'
-import { changeMyPassword, regenerateMyRecoveryCodes, revokeMySession } from '@/api/generated/sdk.gen'
-import type { MySession } from '@/api/generated/types.gen'
-import { isProblem } from '@/api/http'
-import { passwordProblemMessage } from '@/features/auth/password-messages'
-import { RecoveryCodeList } from '@/features/auth/RecoveryCodeList'
+import { regenerateMyRecoveryCodes, revokeMySession, startMfaEnrolment } from '@/api/generated/sdk.gen'
+import type { MfaEnrolment, MySession } from '@/api/generated/types.gen'
+import { isProblem, problemType, PROBLEM } from '@/api/http'
+import { RecoveryCodesStep } from '@/features/auth/EnrolMfaPage'
 import { useMe } from '@/features/auth/session'
 import { useWithStepUp } from '@/features/auth/step-up-context'
+import { shortWhen } from '@/features/inbox/when'
+import { ChangePasswordDialog } from './ChangePasswordDialog'
 import { deviceLabel } from './device-label'
+import { lastActiveWhen } from './last-active'
+import { NewAuthenticatorDialog } from './NewAuthenticatorDialog'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { LoadingState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Dialog } from '@/components/ui/dialog'
-import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { AlertDialog, Dialog } from '@/components/ui/dialog'
 import { useToast } from '@/components/ui/toast-context'
+import { usePhone } from '@/lib/use-media-query'
 
 const m = defineMessages<{
   title: NoMessageValues
   lead: NoMessageValues
   password: NoMessageValues
   passwordLead: NoMessageValues
-  current: NoMessageValues
-  new: NoMessageValues
-  newHint: NoMessageValues
   change: NoMessageValues
-  changed: NoMessageValues
   failed: NoMessageValues
   mfa: NoMessageValues
   mfaOn: NoMessageValues
@@ -39,7 +36,7 @@ const m = defineMessages<{
   newDevice: NoMessageValues
   codesTitle: NoMessageValues
   codesLead: NoMessageValues
-  done: NoMessageValues
+  codesClose: NoMessageValues
   sessions: NoMessageValues
   sessionsLead: NoMessageValues
   device: NoMessageValues
@@ -52,23 +49,18 @@ const m = defineMessages<{
   on: { browser: string; os: string }
   signOut: NoMessageValues
   signedOut: NoMessageValues
+  alreadyOut: NoMessageValues
   notRecorded: NoMessageValues
+  phoneLine: { when: string }
+  confirmTitle: { device: string }
+  confirmLead: NoMessageValues
+  cancel: NoMessageValues
 }>({
   title: { id: 'security.title', defaultMessage: 'My security' },
   lead: { id: 'security.lead', defaultMessage: 'How you sign in, and where you are signed in.' },
   password: { id: 'security.password', defaultMessage: 'Password' },
-  passwordLead: {
-    id: 'security.password.lead',
-    defaultMessage: 'Changing it signs you out on every other device.',
-  },
-  current: { id: 'security.password.current', defaultMessage: 'Current password' },
-  new: { id: 'security.password.new', defaultMessage: 'New password' },
-  newHint: {
-    id: 'security.password.new.hint',
-    defaultMessage: 'At least 12 characters. A long phrase is easier to remember than a complex word.',
-  },
+  passwordLead: { id: 'security.password.lead', defaultMessage: 'Changing it signs you out on every other device.' },
   change: { id: 'security.password.change', defaultMessage: 'Change password' },
-  changed: { id: 'security.password.changed', defaultMessage: 'Password changed. Other devices were signed out.' },
   failed: { id: 'security.failed', defaultMessage: 'That did not work. Try again.' },
   mfa: { id: 'security.mfa', defaultMessage: 'Two-step sign-in' },
   mfaOn: {
@@ -83,7 +75,7 @@ const m = defineMessages<{
     id: 'security.codes.lead',
     defaultMessage: 'Your previous codes no longer work. Store these somewhere safe; they are shown only now.',
   },
-  done: { id: 'security.codes.done', defaultMessage: 'I have saved them' },
+  codesClose: { id: 'security.codes.close', defaultMessage: 'Done' },
   sessions: { id: 'security.sessions', defaultMessage: 'Signed-in devices' },
   sessionsLead: { id: 'security.sessions.lead', defaultMessage: 'Sign out any device you do not recognise.' },
   device: { id: 'security.sessions.device', defaultMessage: 'Device' },
@@ -96,10 +88,22 @@ const m = defineMessages<{
   on: { id: 'security.sessions.on', defaultMessage: '{browser} on {os}' },
   signOut: { id: 'security.sessions.signOut', defaultMessage: 'Sign out' },
   signedOut: { id: 'security.sessions.signedOut', defaultMessage: 'The device was signed out.' },
+  alreadyOut: { id: 'security.sessions.alreadyOut', defaultMessage: 'That device was already signed out.' },
   notRecorded: { id: 'security.sessions.notRecorded', defaultMessage: 'Not recorded' },
+  phoneLine: { id: 'security.sessions.phoneLine', defaultMessage: 'Last active {when}' },
+  confirmTitle: { id: 'security.sessions.confirm.title', defaultMessage: 'Sign out {device}?' },
+  confirmLead: {
+    id: 'security.sessions.confirm.lead',
+    defaultMessage: 'Whoever uses it will have to sign in again. Your password stays the same.',
+  },
+  cancel: { id: 'security.cancel', defaultMessage: 'Cancel' },
 })
 
-/** `/me/security` (E03 design §11): password, two-step sign-in and signed-in devices. */
+/**
+ * `/me/security` (E03 design §11; redesign E06 T7, design §4.5): the password with Change password in a dialog,
+ * two-step sign-in with New recovery codes and Set up a new authenticator (both behind step-up), and the signed-in
+ * devices, cards on phones.
+ */
 export function MySecurityPage() {
   const intl = useIntl()
   return (
@@ -112,89 +116,55 @@ export function MySecurityPage() {
   )
 }
 
-function Section({ id, title, lead, children }: { id: string; title: string; lead?: string; children: ReactNode }) {
+function Section({
+  id,
+  title,
+  lead,
+  action,
+  children,
+}: {
+  id: string
+  title: string
+  lead?: string
+  action?: ReactNode
+  children?: ReactNode
+}) {
   return (
     <section aria-labelledby={id} className="rounded-lg border bg-card p-5 text-card-foreground">
-      <h2 id={id} className="text-lg font-semibold">
-        {title}
-      </h2>
-      {lead ? <p className="mt-1 text-sm text-muted-foreground">{lead}</p> : null}
-      <div className="mt-4">{children}</div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <h2 id={id} className="text-lg font-semibold">
+            {title}
+          </h2>
+          {lead ? <p className="mt-1 text-sm text-muted-foreground">{lead}</p> : null}
+        </div>
+        {action ? <div className="flex shrink-0 flex-wrap gap-2">{action}</div> : null}
+      </div>
+      {children ? <div className="mt-4">{children}</div> : null}
     </section>
   )
 }
 
 function PasswordSection() {
   const intl = useIntl()
-  const toast = useToast()
-  const withStepUp = useWithStepUp()
-  const [current, setCurrent] = useState('')
-  const [next, setNext] = useState('')
-  const [errors, setErrors] = useState<{ currentPassword?: string; newPassword?: string }>({})
-  const [busy, setBusy] = useState(false)
-
-  const submit = async (e: SyntheticEvent) => {
-    e.preventDefault()
-    setBusy(true)
-    setErrors({})
-    try {
-      await withStepUp(() =>
-        changeMyPassword({ body: { currentPassword: current, newPassword: next }, throwOnError: true }),
-      )
-      setCurrent('')
-      setNext('')
-      toast.show(intl.formatMessage(m.changed))
-    } catch (err) {
-      const fieldErrors = isProblem(err) ? (err.errors ?? []) : []
-      if (fieldErrors.length === 0) toast.show(intl.formatMessage(m.failed), 'error')
-      setErrors(Object.fromEntries(fieldErrors.map((f) => [f.field, passwordProblemMessage(intl, f.code)])))
-    } finally {
-      setBusy(false)
-    }
-  }
-
+  const [open, setOpen] = useState(false)
   return (
-    <Section id="security-password" title={intl.formatMessage(m.password)} lead={intl.formatMessage(m.passwordLead)}>
-      <form noValidate onSubmit={(e) => void submit(e)} className="grid gap-4 md:grid-cols-2">
-        <Field label={intl.formatMessage(m.current)} required error={errors.currentPassword}>
-          {(p) => (
-            <Input
-              {...p}
-              name="currentPassword"
-              type="password"
-              autoComplete="current-password"
-              value={current}
-              onChange={(e) => {
-                setCurrent(e.target.value)
-              }}
-            />
-          )}
-        </Field>
-        <Field
-          label={intl.formatMessage(m.new)}
-          hint={intl.formatMessage(m.newHint)}
-          required
-          error={errors.newPassword}
+    <Section
+      id="security-password"
+      title={intl.formatMessage(m.password)}
+      lead={intl.formatMessage(m.passwordLead)}
+      action={
+        <Button
+          variant="outline"
+          onClick={() => {
+            setOpen(true)
+          }}
         >
-          {(p) => (
-            <Input
-              {...p}
-              name="newPassword"
-              type="password"
-              autoComplete="new-password"
-              value={next}
-              onChange={(e) => {
-                setNext(e.target.value)
-              }}
-            />
-          )}
-        </Field>
-        <div className="md:col-span-2">
-          <Button type="submit" disabled={busy || current === '' || next === ''}>
-            {intl.formatMessage(m.change)}
-          </Button>
-        </div>
-      </form>
+          {intl.formatMessage(m.change)}
+        </Button>
+      }
+    >
+      <ChangePasswordDialog open={open} onOpenChange={setOpen} />
     </Section>
   )
 }
@@ -202,19 +172,27 @@ function PasswordSection() {
 function MfaSection() {
   const intl = useIntl()
   const toast = useToast()
-  const navigate = useNavigate()
   const withStepUp = useWithStepUp()
   const me = useMe()
   const [codes, setCodes] = useState<string[]>()
+  const [enrolment, setEnrolment] = useState<MfaEnrolment>()
+  // A cancelled step-up changes nothing and says nothing; anything else says it did not work.
+  const failed = (err: unknown) => {
+    if (problemType(err) !== PROBLEM.stepUpRequired) toast.show(intl.formatMessage(m.failed), 'error')
+  }
   const regenerate = useMutation({
     mutationFn: () =>
       withStepUp(() => regenerateMyRecoveryCodes({ throwOnError: true }).then((r) => r.data.recoveryCodes)),
     onSuccess: setCodes,
-    onError: () => {
-      toast.show(intl.formatMessage(m.failed), 'error')
-    },
+    onError: failed,
+  })
+  const start = useMutation({
+    mutationFn: () => withStepUp(() => startMfaEnrolment({ throwOnError: true }).then((r) => r.data)),
+    onSuccess: setEnrolment,
+    onError: failed,
   })
   const enrolled = me.data?.mfaEnrolled
+  const busy = regenerate.isPending || start.isPending
   return (
     <Section id="security-mfa" title={intl.formatMessage(m.mfa)}>
       {me.isPending ? (
@@ -226,14 +204,20 @@ function MfaSection() {
             <div className="mt-4 flex flex-wrap gap-2">
               <Button
                 variant="outline"
-                disabled={regenerate.isPending}
+                aria-busy={regenerate.isPending || undefined}
                 onClick={() => {
-                  regenerate.mutate()
+                  if (!busy) regenerate.mutate()
                 }}
               >
                 {intl.formatMessage(m.newCodes)}
               </Button>
-              <Button variant="outline" onClick={() => void navigate({ to: '/login/enrol-mfa' })}>
+              <Button
+                variant="outline"
+                aria-busy={start.isPending || undefined}
+                onClick={() => {
+                  if (!busy) start.mutate()
+                }}
+              >
                 {intl.formatMessage(m.newDevice)}
               </Button>
             </div>
@@ -245,20 +229,26 @@ function MfaSection() {
         onOpenChange={(open) => {
           if (!open) setCodes(undefined)
         }}
+        size="list"
         title={intl.formatMessage(m.codesTitle)}
         description={intl.formatMessage(m.codesLead)}
-        footer={
-          <Button
-            onClick={() => {
+      >
+        {codes ? (
+          <RecoveryCodesStep
+            codes={codes}
+            finishLabel={intl.formatMessage(m.codesClose)}
+            onFinish={() => {
               setCodes(undefined)
             }}
-          >
-            {intl.formatMessage(m.done)}
-          </Button>
-        }
-      >
-        {codes ? <RecoveryCodeList codes={codes} /> : null}
+          />
+        ) : null}
       </Dialog>
+      <NewAuthenticatorDialog
+        enrolment={enrolment}
+        onClose={() => {
+          setEnrolment(undefined)
+        }}
+      />
     </Section>
   )
 }
@@ -266,27 +256,37 @@ function MfaSection() {
 function SessionsSection() {
   const intl = useIntl()
   const toast = useToast()
+  const phone = usePhone()
   const queryClient = useQueryClient()
   const sessions = useQuery(listMySessionsOptions())
+  const [asking, setAsking] = useState<MySession>()
+  const refresh = async () => {
+    await queryClient.invalidateQueries({ queryKey: listMySessionsQueryKey() })
+    await queryClient.invalidateQueries({ queryKey: getMeQueryKey() })
+  }
   const revoke = useMutation({
     mutationFn: (id: string) => revokeMySession({ path: { id }, throwOnError: true }),
     onSuccess: async () => {
       toast.show(intl.formatMessage(m.signedOut))
-      await queryClient.invalidateQueries({ queryKey: listMySessionsQueryKey() })
-      await queryClient.invalidateQueries({ queryKey: getMeQueryKey() })
+      await refresh()
     },
-    onError: () => {
-      toast.show(intl.formatMessage(m.failed), 'error')
+    onError: async (err) => {
+      // Ended already (expired, or signed out elsewhere): the list catches up.
+      if (isProblem(err) && err.status === 404) {
+        toast.show(intl.formatMessage(m.alreadyOut))
+        await refresh()
+      } else {
+        toast.show(intl.formatMessage(m.failed), 'error')
+      }
     },
   })
-  const when = (value: string | undefined | null) =>
-    value ? intl.formatDate(value, { dateStyle: 'medium', timeStyle: 'short' }) : '—'
   const device = (s: MySession) => {
     const d = deviceLabel(s.userAgent)
     return d.browser && d.os
       ? intl.formatMessage(m.on, { browser: d.browser, os: d.os })
       : (d.browser ?? d.os ?? intl.formatMessage(m.unknownDevice))
   }
+  const address = (s: MySession) => <span dir="ltr">{s.ipAddress ?? intl.formatMessage(m.notRecorded)}</span>
 
   const columns: DataTableColumn<MySession>[] = [
     {
@@ -300,13 +300,31 @@ function SessionsSection() {
         </span>
       ),
     },
+    { id: 'address', phone: 'hidden', header: intl.formatMessage(m.address), cell: ({ row }) => address(row.original) },
     {
-      id: 'address',
-      header: intl.formatMessage(m.address),
-      cell: ({ row }) => <span dir="ltr">{row.original.ipAddress ?? intl.formatMessage(m.notRecorded)}</span>,
+      id: 'signedIn',
+      phone: 'hidden',
+      header: intl.formatMessage(m.signedIn),
+      cell: ({ row }) => (row.original.signedInAt ? shortWhen(intl, row.original.signedInAt) : '—'),
     },
-    { id: 'signedIn', header: intl.formatMessage(m.signedIn), cell: ({ row }) => when(row.original.signedInAt) },
-    { id: 'lastActive', header: intl.formatMessage(m.lastActive), cell: ({ row }) => when(row.original.lastActiveAt) },
+    {
+      id: 'lastActive',
+      phone: 'meta',
+      header: intl.formatMessage(m.lastActive),
+      cell: ({ row }) => {
+        const when = lastActiveWhen(intl, row.original.lastActiveAt)
+        // On a phone the card's line says it in words, with the address: "Last active Now · 10.0.0.7".
+        return phone ? (
+          <span className="inline-flex flex-wrap gap-x-1">
+            <span>{intl.formatMessage(m.phoneLine, { when })}</span>
+            {/* The card's own separator, as DataTable joins a line's values. */}
+            <span className="before:me-1 before:content-['·']">{address(row.original)}</span>
+          </span>
+        ) : (
+          when
+        )
+      },
+    },
     {
       id: 'actions',
       phone: 'actions',
@@ -316,9 +334,9 @@ function SessionsSection() {
           <Button
             variant="outline"
             size="sm"
-            disabled={revoke.isPending}
+            aria-busy={(revoke.isPending && revoke.variables === row.original.id) || undefined}
             onClick={() => {
-              revoke.mutate(row.original.id)
+              setAsking(row.original)
             }}
           >
             {intl.formatMessage(m.signOut)}
@@ -337,6 +355,22 @@ function SessionsSection() {
         getRowId={(s) => s.id}
         state={sessions.isPending ? 'loading' : sessions.isError ? 'error' : 'ready'}
         error={{ onRetry: () => void sessions.refetch() }}
+      />
+      {/* Signing a device out only removes access, so it asks once and needs no step-up. */}
+      <AlertDialog
+        open={asking !== undefined}
+        onOpenChange={(open) => {
+          if (!open) setAsking(undefined)
+        }}
+        title={intl.formatMessage(m.confirmTitle, { device: asking ? device(asking) : '' })}
+        description={intl.formatMessage(m.confirmLead)}
+        confirmLabel={intl.formatMessage(m.signOut)}
+        cancelLabel={intl.formatMessage(m.cancel)}
+        destructive
+        onConfirm={() => {
+          if (asking) revoke.mutate(asking.id)
+          setAsking(undefined)
+        }}
       />
     </Section>
   )

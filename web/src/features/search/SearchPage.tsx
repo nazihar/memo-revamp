@@ -1,91 +1,68 @@
 import { keepPreviousData, useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Bookmark, BookmarkPlus, SlidersHorizontal, X } from 'lucide-react'
-import { Fragment, useEffect, useId, useState, type SyntheticEvent } from 'react'
+import { ArrowUpDown, Bookmark, BookmarkPlus, Search, SlidersHorizontal, X } from 'lucide-react'
+import { Fragment, useEffect, useId, useState, type ReactNode, type SyntheticEvent } from 'react'
 import { useIntl, type IntlShape, type MessageDescriptor } from 'react-intl'
 import { search } from '@/api/generated/sdk.gen'
-import type { FacetView, SearchFacetsView, SearchPageView, SearchResultView } from '@/api/generated/types.gen'
+import type { SearchPageView, SearchResultView } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { PageHeader } from '@/components/page/PageHeader'
 import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
+import { useListBatch } from '@/components/page/use-show-more'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Sheet } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { Checkbox } from '@/components/ui/checkbox'
-import { DatePicker } from '@/components/ui/date-picker'
 import { Input } from '@/components/ui/input'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { SimpleSelect } from '@/components/ui/select'
 import { useSession } from '@/features/auth/session'
-import { statusLabels } from '@/features/memo/memo-messages'
 import { statusTone, type MemoStatus } from '@/features/memo/memo-status'
+import { usePhone } from '@/lib/use-media-query'
+import { cn } from '@/lib/utils'
 import { rememberSearch } from './recent-searches'
 import { SaveSearchDialog } from './SaveSearchDialog'
+import { chipsOf, statusLabel, type Chip, type NameOf } from './search-chips'
+import { FilterFields, FilterSheet, SourcePills } from './search-filters'
 import { sm, smv } from './search-messages'
-import {
-  filterCount,
-  hashOf,
-  ORIGINS,
-  searchBody,
-  SOURCES,
-  withoutFilters,
-  type Origin,
-  type SearchParams,
-  type Source,
-} from './search-params'
+import { filterCount, hashOf, searchBody, withoutFilters, type SearchParams } from './search-params'
 import { searchFailure, type FieldErrors } from './search-problems'
-
-const originLabels: Record<Origin, MessageDescriptor> = { native: sm.originNative, imported: sm.originImported }
-
-const sourceLabels: Record<Source, MessageDescriptor> = {
-  metadata: sm.sourceMetadata,
-  notes: sm.sourceNotes,
-  documents: sm.sourceDocuments,
-}
-
-type Facet = 'status' | 'type' | 'unit'
-const FACETS: Facet[] = ['status', 'type', 'unit']
-const facetLabels: Record<Facet, MessageDescriptor> = { status: sm.facetStatus, type: sm.facetType, unit: sm.facetUnit }
-
-/** Names of type and unit ids seen in this session's results, so a chip still has a name when no memo matches. */
-type Labels = ReadonlyMap<string, string>
+import { useFilterDraft } from './use-filter-draft'
 
 /** Query key of a search; the words are in it in memory only, never in a URL. */
 const SEARCH_KEY = 'memoSearch'
 
-function statusLabel(intl: IntlShape, status: string): string {
-  return status in statusLabels ? intl.formatMessage(statusLabels[status as MemoStatus]) : status
-}
-
-function valueLabel(intl: IntlShape, facet: Facet, value: string, labels: Labels): string {
-  return facet === 'status' ? statusLabel(intl, value) : (labels.get(value) ?? value)
-}
-
-function dateLabel(intl: IntlShape, date: string): string {
-  return intl.formatDate(`${date}T00:00:00Z`, { dateStyle: 'medium', timeZone: 'UTC' })
-}
+/** The meta line's parts, with a "·" between them drawn by CSS (no literal punctuation in the markup). */
+const META = "flex flex-wrap items-center gap-x-1.5 gap-y-0.5 [&>*+*]:before:me-1.5 [&>*+*]:before:content-['·']"
 
 /**
- * `/search` (flow H2): the filters live in the query string and the words in the fragment, and the search itself is a
- * POST, so the words never reach a server log or a query string. The results show where each memo matched, with the
- * matches marked. Only memos the reader may read are found or counted (the server decides).
+ * `/search` (flow H2, redesign E06 §4.1): the filters live in the query string and the words in the fragment, and the
+ * search itself is a POST, so the words never reach a server log or a query string. On desktop the filters are a
+ * column that searches after a 300 ms pause; below 1024 px they are a sheet with Show results. The results show where
+ * each memo matched, with the matches marked. Only memos the reader may read are found or counted (the server decides).
  */
 export function SearchPage({ params, q = '' }: { params: SearchParams; q?: string }) {
   const intl = useIntl()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const session = useSession()
+  const phone = usePhone()
+  const batch = useListBatch()
   const userId = session.data?.user?.id
   const [saving, setSaving] = useState(false)
   const [filtersOpen, setFiltersOpen] = useState(false)
   const go = (next: SearchParams, words = q) => void navigate({ to: '/search', search: next, hash: hashOf(words) })
+  const live = useFilterDraft(
+    params,
+    (next) => {
+      go(next)
+    },
+    true,
+  )
 
   useEffect(() => {
     if (q && userId) rememberSearch(userId, q)
   }, [q, userId])
 
-  const body = searchBody(params, q)
+  const body = searchBody(params, q, batch)
   const results = useInfiniteQuery({
     queryKey: [SEARCH_KEY, body],
     queryFn: async ({ pageParam, signal }) => {
@@ -105,121 +82,123 @@ export function SearchPage({ params, q = '' }: { params: SearchParams; q?: strin
   const failure = results.isError ? searchFailure(results.error) : undefined
   const fieldErrors: FieldErrors = failure?.kind === 'invalid' ? failure.fields : {}
 
+  // Names of type and unit ids seen in this session's results, so a chip keeps its name when no memo matches.
   const labels = new Map<string, string>()
   for (const [, data] of queryClient.getQueriesData<InfiniteData<SearchPageView>>({ queryKey: [SEARCH_KEY] })) {
     for (const p of data?.pages ?? [])
       for (const f of [...p.facets.type, ...p.facets.unit]) labels.set(f.value, f.label)
   }
+  const nameOf: NameOf = (_facet, id) => labels.get(id) ?? id
 
   const count = filterCount(params)
-  const panel = (onApplied?: () => void) => (
-    <FilterPanel
-      key={JSON.stringify(params)}
-      params={params}
-      facets={first?.facets}
-      labels={labels}
-      errors={fieldErrors}
-      onApply={(next) => {
-        go(next)
-        onApplied?.()
-      }}
-    />
-  )
+  const chips = chipsOf(intl, params, nameOf)
+  const clearFilters = () => {
+    go(withoutFilters(params))
+  }
+  const openSave = () => {
+    setSaving(true)
+  }
+  const openFilters = () => {
+    setFiltersOpen(true)
+  }
+  const countLine = first ? (
+    <h2 className="text-sm font-semibold max-sm:text-xs max-sm:font-medium max-sm:text-muted-foreground">
+      {first.capped
+        ? intl.formatMessage(smv.countCapped, { count: first.count })
+        : intl.formatMessage(smv.count, { count: first.count })}
+    </h2>
+  ) : results.isFetching ? (
+    <h2 className="text-sm font-semibold">{intl.formatMessage(sm.searching)}</h2>
+  ) : null
 
   return (
-    <section aria-labelledby="search-title">
+    <section aria-labelledby="search-title" className="flex flex-col gap-4">
       <PageHeader
         title={<span id="search-title">{intl.formatMessage(sm.title)}</span>}
+        description={intl.formatMessage(sm.prompt)}
         actions={
-          <>
-            <Button variant="outline" render={<Link to="/search/saved" />}>
-              <Bookmark aria-hidden="true" />
-              {intl.formatMessage(sm.savedLink)}
-            </Button>
-            {q ? (
-              <Button
-                onClick={() => {
-                  setSaving(true)
-                }}
-              >
-                <BookmarkPlus aria-hidden="true" />
-                {intl.formatMessage(sm.saveThis)}
+          phone ? undefined : (
+            <>
+              <Button variant="ghost" render={<Link to="/search/saved" />}>
+                <Bookmark aria-hidden="true" />
+                {intl.formatMessage(sm.savedLink)}
               </Button>
-            ) : null}
-          </>
+              {q ? (
+                <Button variant="outline" aria-haspopup="dialog" onClick={openSave}>
+                  <BookmarkPlus aria-hidden="true" />
+                  {intl.formatMessage(sm.saveThis)}
+                </Button>
+              ) : null}
+            </>
+          )
         }
       />
-      <QueryForm
+      <QueryBar
         key={q}
         initial={q}
+        phone={phone}
         error={fieldErrors.q}
+        sources={phone ? undefined : <SourcePills filter={live} server={fieldErrors} />}
+        onSave={q && phone ? openSave : undefined}
         onSearch={(text) => {
           go(params, text)
         }}
       />
       {q ? (
-        <div className="mt-5 grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
-          <aside aria-labelledby="search-filters" className="hidden lg:block">
-            <h2 id="search-filters" className="mb-3 text-base font-semibold">
-              {intl.formatMessage(sm.filters)}
-            </h2>
-            {panel()}
-          </aside>
+        <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
+          {phone ? null : (
+            <aside aria-labelledby="search-filters" className="hidden lg:block">
+              <h2 id="search-filters" className="sr-only">
+                {intl.formatMessage(sm.filters)}
+              </h2>
+              <FilterFields filter={live} facets={first?.facets} nameOf={nameOf} server={fieldErrors} />
+            </aside>
+          )}
           <div className="flex min-w-0 flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <div aria-live="polite" aria-atomic="true" className="me-2">
-                {first ? (
-                  <h2 className="text-base font-semibold">
-                    {first.capped
-                      ? intl.formatMessage(smv.countCapped, { count: first.count })
-                      : intl.formatMessage(smv.count, { count: first.count })}
-                  </h2>
-                ) : results.isFetching ? (
-                  <h2 className="text-base font-semibold">{intl.formatMessage(sm.searching)}</h2>
+            {phone ? (
+              <>
+                <PhoneBar params={params} count={count} chips={chips} onFilters={openFilters} onChange={go} />
+                <div aria-live="polite" aria-atomic="true">
+                  {countLine}
+                </div>
+              </>
+            ) : (
+              <div className="flex flex-wrap items-center gap-2">
+                <Button variant="outline" className="lg:hidden" aria-haspopup="dialog" onClick={openFilters}>
+                  <SlidersHorizontal aria-hidden="true" />
+                  {intl.formatMessage(smv.filtersButton, { count })}
+                </Button>
+                <div aria-live="polite" aria-atomic="true" className="me-1">
+                  {countLine}
+                </div>
+                <Chips chips={chips} onChange={go} />
+                {chips.length > 0 ? (
+                  <Button variant="ghost" size="sm" onClick={clearFilters}>
+                    {intl.formatMessage(sm.clearFilters)}
+                  </Button>
                 ) : null}
+                <Field label={intl.formatMessage(sm.sort)} className="ms-auto w-40">
+                  {(p) => (
+                    <SimpleSelect<'relevance' | 'newest'>
+                      {...p}
+                      value={params.sort ?? 'relevance'}
+                      onValueChange={(next) => {
+                        go({ ...params, sort: next === 'newest' ? 'newest' : undefined })
+                      }}
+                      options={[
+                        { value: 'relevance', label: intl.formatMessage(sm.sortRelevance) },
+                        { value: 'newest', label: intl.formatMessage(sm.sortNewest) },
+                      ]}
+                    />
+                  )}
+                </Field>
               </div>
-              <Chips
-                params={params}
-                labels={labels}
-                onChange={go}
-                onClear={() => {
-                  go(withoutFilters(params))
-                }}
-              />
-            </div>
+            )}
             {first?.capped ? (
               <p className="text-sm text-muted-foreground">
                 {intl.formatMessage(smv.cappedHint, { count: first.count })}
               </p>
             ) : null}
-            <div className="flex flex-wrap items-end gap-3">
-              <Button
-                variant="outline"
-                className="lg:hidden"
-                aria-haspopup="dialog"
-                onClick={() => {
-                  setFiltersOpen(true)
-                }}
-              >
-                <SlidersHorizontal aria-hidden="true" />
-                {intl.formatMessage(smv.filtersButton, { count })}
-              </Button>
-              <Field label={intl.formatMessage(sm.sort)} className="ms-auto w-44">
-                {(p) => (
-                  <SimpleSelect<'relevance' | 'newest'>
-                    {...p}
-                    value={params.sort ?? 'relevance'}
-                    onValueChange={(next) => {
-                      go({ ...params, sort: next === 'newest' ? 'newest' : undefined })
-                    }}
-                    options={[
-                      { value: 'relevance', label: intl.formatMessage(sm.sortRelevance) },
-                      { value: 'newest', label: intl.formatMessage(sm.sortNewest) },
-                    ]}
-                  />
-                )}
-              </Field>
-            </div>
             <Results
               items={items}
               pending={results.isPending}
@@ -227,31 +206,31 @@ export function SearchPage({ params, q = '' }: { params: SearchParams; q?: strin
               failure={failure?.kind}
               filtered={count > 0}
               onRetry={() => void results.refetch()}
-              onClear={() => {
-                go(withoutFilters(params))
-              }}
+              onClear={clearFilters}
               more={results.hasNextPage ? () => void results.fetchNextPage() : undefined}
               loadingMore={results.isFetchingNextPage}
             />
           </div>
         </div>
-      ) : (
-        <EmptyState title={intl.formatMessage(sm.prompt)} />
-      )}
-      <Sheet open={filtersOpen} onOpenChange={setFiltersOpen} label={intl.formatMessage(sm.filters)}>
-        {filtersOpen ? (
-          <div className="flex flex-col gap-3 p-4">
-            <h2 className="text-base font-semibold">{intl.formatMessage(sm.filters)}</h2>
-            {panel(() => {
-              setFiltersOpen(false)
-            })}
-          </div>
-        ) : null}
-      </Sheet>
+      ) : null}
+      {filtersOpen ? (
+        <FilterSheet
+          params={params}
+          facets={first?.facets}
+          nameOf={nameOf}
+          server={fieldErrors}
+          withSources={phone}
+          onApply={go}
+          onClose={() => {
+            setFiltersOpen(false)
+          }}
+        />
+      ) : null}
       {saving ? (
         <SaveSearchDialog
           params={params}
           q={q}
+          nameOf={nameOf}
           onClose={() => {
             setSaving(false)
           }}
@@ -261,13 +240,23 @@ export function SearchPage({ params, q = '' }: { params: SearchParams; q?: strin
   )
 }
 
-function QueryForm({
+/**
+ * The words (design §4.1): on desktop a bar with the field, Search in as pills and Search; on a phone the field fills
+ * the width with Save beside it, and Enter searches.
+ */
+function QueryBar({
   initial,
+  phone,
   error,
+  sources,
+  onSave,
   onSearch,
 }: {
   initial: string
+  phone: boolean
   error?: MessageDescriptor
+  sources?: ReactNode
+  onSave?: () => void
   onSearch: (text: string) => void
 }) {
   const intl = useIntl()
@@ -277,363 +266,148 @@ function QueryForm({
     e.preventDefault()
     if (text.trim()) onSearch(text.trim())
   }
-  return (
-    <form noValidate onSubmit={submit} className="flex flex-col gap-1.5">
+  const field = (
+    <div className="relative flex min-w-0 flex-[1_1_22rem] items-center">
       <label htmlFor={id} className="sr-only">
         {intl.formatMessage(sm.queryLabel)}
       </label>
-      <div className="flex gap-2">
-        <Input
-          id={id}
-          type="search"
-          name="q"
-          value={text}
-          autoComplete="off"
-          enterKeyHint="search"
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${id}-error` : undefined}
-          className="max-w-2xl"
-          onChange={(e) => {
-            setText(e.target.value)
-          }}
-        />
-        <Button type="submit">{intl.formatMessage(sm.submit)}</Button>
+      <Search aria-hidden="true" className="pointer-events-none absolute start-3 size-4 text-muted-foreground" />
+      <Input
+        id={id}
+        type="search"
+        name="q"
+        value={text}
+        autoComplete="off"
+        enterKeyHint="search"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
+        className="ps-9"
+        onChange={(e) => {
+          setText(e.target.value)
+        }}
+      />
+    </div>
+  )
+  const problem = error ? (
+    <p id={`${id}-error`} className="basis-full text-xs font-medium text-destructive">
+      {intl.formatMessage(error)}
+    </p>
+  ) : null
+  if (phone) {
+    return (
+      <div className="flex flex-wrap items-center gap-1">
+        <form role="search" noValidate onSubmit={submit} className="flex min-w-0 flex-1">
+          {field}
+        </form>
+        {onSave ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-haspopup="dialog"
+            aria-label={intl.formatMessage(sm.saveThis)}
+            onClick={onSave}
+          >
+            <BookmarkPlus aria-hidden="true" />
+          </Button>
+        ) : null}
+        {problem}
       </div>
-      {error ? (
-        <p id={`${id}-error`} className="text-xs font-medium text-destructive">
-          {intl.formatMessage(error)}
-        </p>
-      ) : null}
+    )
+  }
+  return (
+    <form
+      role="search"
+      noValidate
+      onSubmit={submit}
+      className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border bg-card p-3"
+    >
+      {field}
+      {sources}
+      <Button type="submit">{intl.formatMessage(sm.submit)}</Button>
+      {problem}
     </form>
   )
 }
 
-/** The active filters, each removable, and Clear filters. */
-function Chips({
+/** The phone's scrolling row (design §4.1): Filters · n, the chosen values as removable chips, and the order. */
+function PhoneBar({
   params,
-  labels,
+  count,
+  chips,
+  onFilters,
   onChange,
-  onClear,
 }: {
   params: SearchParams
-  labels: Labels
+  count: number
+  chips: Chip[]
+  onFilters: () => void
   onChange: (next: SearchParams) => void
-  onClear: () => void
 }) {
   const intl = useIntl()
-  const chips: { key: string; name: string; value: string; without: SearchParams }[] = []
-  for (const facet of FACETS) {
-    for (const value of params[facet] ?? []) {
-      const rest = params[facet]?.filter((v) => v !== value)
-      chips.push({
-        key: `${facet}:${value}`,
-        name: intl.formatMessage(facetLabels[facet]),
-        value: valueLabel(intl, facet, value, labels),
-        without: { ...params, [facet]: rest?.length ? rest : undefined },
-      })
-    }
-  }
-  const single = (key: 'from' | 'to' | 'amountMin' | 'amountMax', name: MessageDescriptor, value: string) => {
-    chips.push({ key, name: intl.formatMessage(name), value, without: { ...params, [key]: undefined } })
-  }
-  if (params.from) single('from', sm.from, dateLabel(intl, params.from))
-  if (params.to) single('to', sm.to, dateLabel(intl, params.to))
-  if (params.amountMin !== undefined) single('amountMin', sm.amountMin, intl.formatNumber(params.amountMin))
-  if (params.amountMax !== undefined) single('amountMax', sm.amountMax, intl.formatNumber(params.amountMax))
-  if (params.origin) {
-    chips.push({
-      key: 'origin',
-      name: intl.formatMessage(sm.origin),
-      value: intl.formatMessage(originLabels[params.origin]),
-      without: { ...params, origin: undefined },
-    })
-  }
-  if (params.in) {
-    chips.push({
-      key: 'in',
-      name: intl.formatMessage(sm.searchIn),
-      value: intl.formatList(params.in.map((s) => intl.formatMessage(sourceLabels[s]))),
-      without: { ...params, in: undefined },
-    })
-  }
+  const sortName = intl.formatMessage(params.sort === 'newest' ? sm.sortNewest : sm.sortRelevance)
+  return (
+    <div className="-mx-4 flex items-center gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+      <Button
+        variant={count > 0 ? 'default' : 'outline'}
+        className="shrink-0 rounded-full"
+        aria-haspopup="dialog"
+        onClick={onFilters}
+      >
+        <SlidersHorizontal aria-hidden="true" />
+        {intl.formatMessage(smv.filtersButton, { count })}
+      </Button>
+      <Chips chips={chips} onChange={onChange} nowrap />
+      <Button
+        variant="outline"
+        className="shrink-0 rounded-full"
+        aria-label={intl.formatMessage(smv.chip, { name: intl.formatMessage(sm.sort), value: sortName })}
+        onClick={() => {
+          onChange({ ...params, sort: params.sort === 'newest' ? undefined : 'newest' })
+        }}
+      >
+        <ArrowUpDown aria-hidden="true" />
+        {sortName}
+      </Button>
+    </div>
+  )
+}
+
+/** The chosen filters, each a button that removes it. */
+function Chips({
+  chips,
+  onChange,
+  nowrap = false,
+}: {
+  chips: Chip[]
+  onChange: (next: SearchParams) => void
+  nowrap?: boolean
+}) {
+  const intl = useIntl()
   if (chips.length === 0) return null
   return (
-    <>
-      <ul aria-label={intl.formatMessage(sm.activeFilters)} className="flex flex-wrap gap-2">
-        {chips.map((chip) => {
-          const text = intl.formatMessage(smv.chip, { name: chip.name, value: chip.value })
-          return (
-            <li key={chip.key}>
-              <button
-                type="button"
-                aria-label={intl.formatMessage(smv.removeFilter, { filter: text })}
-                onClick={() => {
-                  onChange(chip.without)
-                }}
-                className="inline-flex min-h-8 items-center gap-1.5 rounded-full border bg-card px-3 text-xs hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                {text}
-                <X aria-hidden="true" className="size-3.5" />
-              </button>
-            </li>
-          )
-        })}
-      </ul>
-      <Button variant="link" onClick={onClear}>
-        {intl.formatMessage(sm.clearFilters)}
-      </Button>
-    </>
-  )
-}
-
-interface Draft {
-  status: string[]
-  type: string[]
-  unit: string[]
-  from: string
-  to: string
-  amountMin: string
-  amountMax: string
-  in: Source[]
-  origin: Origin | ''
-}
-
-function draftOf(params: SearchParams): Draft {
-  return {
-    status: params.status ?? [],
-    type: params.type ?? [],
-    unit: params.unit ?? [],
-    from: params.from ?? '',
-    to: params.to ?? '',
-    amountMin: params.amountMin === undefined ? '' : String(params.amountMin),
-    amountMax: params.amountMax === undefined ? '' : String(params.amountMax),
-    in: params.in ?? [...SOURCES],
-    origin: params.origin ?? '',
-  }
-}
-
-function amountOf(value: string): number | undefined {
-  const n = value.trim() ? Number(value) : NaN
-  return Number.isFinite(n) && n >= 0 ? n : undefined
-}
-
-/** The same checks the server makes, so a plain mistake is shown at its field without a round trip. */
-function checkDraft(draft: Draft): FieldErrors {
-  const errors: FieldErrors = {}
-  if (draft.from && draft.to && draft.to < draft.from) errors.to = sm.toBeforeFrom
-  if (draft.amountMin.trim() && amountOf(draft.amountMin) === undefined) errors.amountMin = sm.badFilter
-  if (draft.amountMax.trim() && amountOf(draft.amountMax) === undefined) errors.amountMax = sm.badFilter
-  const min = amountOf(draft.amountMin)
-  const max = amountOf(draft.amountMax)
-  if (min !== undefined && max !== undefined && max < min) errors.amountMax = sm.maxBelowMin
-  if (draft.in.length === 0) errors.in = sm.inRequired
-  return errors
-}
-
-/** The filter panel (flow H2): facets with counts from the results, dates, amounts and where to look; Apply filters. */
-function FilterPanel({
-  params,
-  facets,
-  labels,
-  errors,
-  onApply,
-}: {
-  params: SearchParams
-  facets?: SearchFacetsView
-  labels: Labels
-  errors: FieldErrors
-  onApply: (next: SearchParams) => void
-}) {
-  const intl = useIntl()
-  const [draft, setDraft] = useState(() => draftOf(params))
-  const [local, setLocal] = useState<FieldErrors>({})
-  const shown = Object.keys(local).length > 0 ? local : errors
-  const message = (field: keyof FieldErrors) => {
-    const m = shown[field]
-    return m ? intl.formatMessage(m) : undefined
-  }
-  const toggle = <K extends 'status' | 'type' | 'unit' | 'in'>(key: K, value: Draft[K][number], on: boolean) => {
-    setDraft((d) => ({
-      ...d,
-      [key]: on ? [...(d[key] as string[]), value] : (d[key] as string[]).filter((v) => v !== value),
-    }))
-  }
-  const apply = (e: SyntheticEvent) => {
-    e.preventDefault()
-    const problems = checkDraft(draft)
-    setLocal(problems)
-    if (Object.keys(problems).length > 0) return
-    onApply({
-      sort: params.sort,
-      status: draft.status.length ? draft.status : undefined,
-      type: draft.type.length ? draft.type : undefined,
-      unit: draft.unit.length ? draft.unit : undefined,
-      from: draft.from || undefined,
-      to: draft.to || undefined,
-      amountMin: amountOf(draft.amountMin),
-      amountMax: amountOf(draft.amountMax),
-      in: draft.in.length < SOURCES.length ? SOURCES.filter((s) => draft.in.includes(s)) : undefined,
-      origin: draft.origin || undefined,
-    })
-  }
-
-  return (
-    <form noValidate onSubmit={apply} className="flex flex-col gap-5">
-      {shown.filters ? (
-        <p role="alert" className="text-xs font-medium text-destructive">
-          {intl.formatMessage(shown.filters)}
-        </p>
-      ) : null}
-      {FACETS.map((facet) => {
-        const options = facetOptions(facets?.[facet] ?? [], draft[facet])
-        if (options.length === 0) return null
-        return (
-          <Group key={facet} legend={intl.formatMessage(facetLabels[facet])} error={message(facet)}>
-            {options.map((o) => (
-              <CheckRow
-                key={o.value}
-                checked={draft[facet].includes(o.value)}
-                onChange={(on) => {
-                  toggle(facet, o.value, on)
-                }}
-              >
-                {o.count === undefined
-                  ? valueLabel(intl, facet, o.value, labels)
-                  : intl.formatMessage(smv.facetOption, {
-                      label: facet === 'status' ? statusLabel(intl, o.value) : o.label,
-                      count: o.count,
-                    })}
-              </CheckRow>
-            ))}
-          </Group>
-        )
-      })}
-      <Group legend={intl.formatMessage(sm.date)}>
-        <Field label={intl.formatMessage(sm.from)} error={message('from')}>
-          {(p) => (
-            <DatePicker
-              {...p}
-              value={draft.from}
-              onChange={(from) => {
-                setDraft((d) => ({ ...d, from }))
-              }}
-            />
-          )}
-        </Field>
-        <Field label={intl.formatMessage(sm.to)} error={message('to')}>
-          {(p) => (
-            <DatePicker
-              {...p}
-              value={draft.to}
-              onChange={(to) => {
-                setDraft((d) => ({ ...d, to }))
-              }}
-            />
-          )}
-        </Field>
-      </Group>
-      <Group legend={intl.formatMessage(sm.amount)}>
-        <Field label={intl.formatMessage(sm.amountMin)} error={message('amountMin')}>
-          {(p) => (
-            <Input
-              {...p}
-              type="number"
-              name="amountMin"
-              inputMode="decimal"
-              min={0}
-              value={draft.amountMin}
-              onChange={(e) => {
-                setDraft((d) => ({ ...d, amountMin: e.target.value }))
-              }}
-            />
-          )}
-        </Field>
-        <Field label={intl.formatMessage(sm.amountMax)} error={message('amountMax')}>
-          {(p) => (
-            <Input
-              {...p}
-              type="number"
-              name="amountMax"
-              inputMode="decimal"
-              min={0}
-              value={draft.amountMax}
-              onChange={(e) => {
-                setDraft((d) => ({ ...d, amountMax: e.target.value }))
-              }}
-            />
-          )}
-        </Field>
-      </Group>
-      <Group legend={intl.formatMessage(sm.searchIn)} error={message('in')}>
-        {SOURCES.map((source) => (
-          <CheckRow
-            key={source}
-            checked={draft.in.includes(source)}
-            onChange={(on) => {
-              toggle('in', source, on)
+    <ul
+      aria-label={intl.formatMessage(sm.activeFilters)}
+      className={cn('flex gap-1.5', nowrap ? 'shrink-0 flex-nowrap' : 'flex-wrap')}
+    >
+      {chips.map((chip) => (
+        <li key={chip.key} className="shrink-0">
+          <button
+            type="button"
+            aria-label={intl.formatMessage(smv.removeFilter, { filter: chip.text })}
+            onClick={() => {
+              onChange(chip.without)
             }}
+            className={cn(
+              'inline-flex items-center gap-1 rounded-full border bg-muted ps-2.5 pe-1.5 font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+              nowrap ? 'h-9 text-[0.8125rem]' : 'h-6 text-xs touch:h-11',
+            )}
           >
-            {intl.formatMessage(sourceLabels[source])}
-          </CheckRow>
-        ))}
-      </Group>
-      <Group legend={intl.formatMessage(sm.origin)}>
-        <RadioGroup
-          aria-label={intl.formatMessage(sm.origin)}
-          name="origin"
-          value={draft.origin}
-          onValueChange={(origin: '' | Origin) => {
-            setDraft((d) => ({ ...d, origin }))
-          }}
-        >
-          {(['', ...ORIGINS] as const).map((origin) => (
-            <label key={origin || 'all'} className="flex min-h-8 items-center gap-2 text-sm">
-              <RadioGroupItem value={origin} />
-              {origin ? intl.formatMessage(originLabels[origin]) : intl.formatMessage(sm.originAll)}
-            </label>
-          ))}
-        </RadioGroup>
-      </Group>
-      <Button type="submit">{intl.formatMessage(sm.apply)}</Button>
-    </form>
-  )
-}
-
-/** The facet's values with their counts, plus values chosen earlier that no longer match anything (no count). */
-function facetOptions(values: FacetView[], chosen: string[]): { value: string; label: string; count?: number }[] {
-  const listed = new Set(values.map((v) => v.value))
-  return [...values, ...chosen.filter((c) => !listed.has(c)).map((value) => ({ value, label: value }))]
-}
-
-function Group({ legend, error, children }: { legend: string; error?: string; children: React.ReactNode }) {
-  const id = useId()
-  return (
-    <fieldset aria-describedby={error ? id : undefined} className="flex min-w-0 flex-col gap-2">
-      <legend className="mb-1 text-sm font-semibold">{legend}</legend>
-      {children}
-      {error ? (
-        <p id={id} className="text-xs font-medium text-destructive">
-          {error}
-        </p>
-      ) : null}
-    </fieldset>
-  )
-}
-
-function CheckRow({
-  checked,
-  onChange,
-  children,
-}: {
-  checked: boolean
-  onChange: (checked: boolean) => void
-  children: React.ReactNode
-}) {
-  return (
-    <label className="flex min-h-8 items-center gap-2 text-sm">
-      <Checkbox checked={checked} onCheckedChange={onChange} />
-      <span className="min-w-0 break-words">{children}</span>
-    </label>
+            {chip.text}
+            <X aria-hidden="true" className="size-3.5" />
+          </button>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -683,9 +457,10 @@ function Results({
       <ul
         aria-label={intl.formatMessage(sm.results)}
         aria-busy={stale || undefined}
-        className={
-          stale ? 'flex flex-col divide-y rounded-md border opacity-60' : 'flex flex-col divide-y rounded-md border'
-        }
+        className={cn(
+          'flex flex-col divide-y overflow-hidden rounded-lg border bg-card max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0',
+          stale && 'opacity-60',
+        )}
       >
         {items.map((item) => (
           <li key={item.memoId}>
@@ -693,13 +468,14 @@ function Results({
           </li>
         ))}
       </ul>
-      {more ? (
-        <div className="flex justify-center">
-          <Button variant="outline" disabled={loadingMore} onClick={more}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-muted-foreground">{intl.formatMessage(sm.footnote)}</p>
+        {more ? (
+          <Button variant="outline" size="sm" disabled={loadingMore} onClick={more}>
             {intl.formatMessage(sm.loadMore)}
           </Button>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </>
   )
 }
@@ -720,42 +496,44 @@ function foundIn(intl: IntlShape, item: SearchResultView): string {
   }
 }
 
+/**
+ * One result (design §4.1): the subject as the link, the status and Imported badges, then the number · type · unit ·
+ * Updated; the snippet with its matches (two lines on a phone); where it was found.
+ */
 function ResultRow({ item }: { item: SearchResultView }) {
   const intl = useIntl()
-  const updated = intl.formatMessage(smv.updated, {
-    date: intl.formatDate(item.updatedAt, { dateStyle: 'medium' }),
-  })
   return (
     <article className="flex flex-col gap-1 px-4 py-3">
-      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-        <h3 className="min-w-0 flex-[1_1_16rem] font-medium">
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+        <h3 className="min-w-0 text-[0.9375rem] font-medium">
           <Link
             to="/memos/$memoId"
             params={{ memoId: item.memoId }}
             search={{ from: 'search' }}
-            className="text-primary underline-offset-4 hover:underline"
+            className="underline-offset-4 hover:underline"
           >
-            {[item.number, item.subject].filter(Boolean).join(' · ')}
+            {item.subject}
           </Link>
-          {item.origin === 'IMPORTED' ? (
-            <Badge tone="neutral" className="ms-2 align-middle">
-              {intl.formatMessage(sm.imported)}
-            </Badge>
-          ) : null}
         </h3>
         <Badge tone={item.status in statusTone ? statusTone[item.status as MemoStatus] : 'neutral'}>
           {statusLabel(intl, item.status)}
         </Badge>
+        {item.origin === 'IMPORTED' ? <Badge tone="neutral">{intl.formatMessage(sm.imported)}</Badge> : null}
       </div>
-      <p className="text-xs text-muted-foreground">
-        {[item.unitName, item.typeName, updated].filter(Boolean).join(' · ')}
+      <p className={cn(META, 'text-xs text-muted-foreground')}>
+        {item.number ? <span className="font-mono text-foreground/80">{item.number}</span> : null}
+        <span>{item.typeName}</span>
+        {item.unitName ? <span>{item.unitName}</span> : null}
+        <span>
+          {intl.formatMessage(smv.updated, { date: intl.formatDate(item.updatedAt, { dateStyle: 'medium' }) })}
+        </span>
       </p>
       {item.snippet.length > 0 ? (
-        <p className="text-sm">
+        <p className="text-[0.8125rem] leading-5 max-sm:line-clamp-2">
           {/* Each part is text; the server marks matches with a flag, never with HTML (design E05 §3). */}
           {item.snippet.map((part, i) =>
             part.match ? (
-              <mark key={i} className="rounded-sm bg-status-warn-bg px-0.5 text-status-warn-fg">
+              <mark key={i} className="rounded-sm bg-status-warn-bg px-0.5 font-semibold text-foreground">
                 {part.text}
               </mark>
             ) : (

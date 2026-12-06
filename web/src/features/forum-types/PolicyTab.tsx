@@ -1,3 +1,4 @@
+import { ReadOnlyFieldset } from '@/components/admin/read-only'
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useIntl } from 'react-intl'
@@ -37,7 +38,7 @@ export function PolicyTab({
   const intl = useIntl()
   const set = (next: Partial<TypeSettings>) => onChange?.(next)
   return (
-    <fieldset disabled={!onChange} className="flex max-w-2xl flex-col gap-4">
+    <ReadOnlyFieldset className="flex max-w-2xl flex-col gap-4">
       <Field label={intl.formatMessage(ft.name)} required error={errors.name}>
         {(p) => (
           <Input
@@ -110,7 +111,7 @@ export function PolicyTab({
         }
         errors={errors}
       />
-    </fieldset>
+    </ReadOnlyFieldset>
   )
 }
 
@@ -125,7 +126,8 @@ function Attributes({
 }) {
   const intl = useIntl()
   const [adding, setAdding] = useState(false)
-  const offered = SUGGESTED.filter((s) => !attributes.some((a) => a.key === s.key))
+  // The suggestions are for adding: a version that cannot change lists only its own attributes.
+  const offered = onChange ? SUGGESTED.filter((s) => !attributes.some((a) => a.key === s.key)) : []
   const full = attributes.length >= MAX_ATTRIBUTES
   const relabel = (index: number, label: string) => {
     onChange?.(attributes.map((a, i) => (i === index ? { ...a, label } : a)))

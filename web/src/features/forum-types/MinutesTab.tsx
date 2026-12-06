@@ -1,20 +1,22 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowDown, ArrowUp, Copy, Plus, X } from 'lucide-react'
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 import {
   getForumTypeMinutesTemplateOptions,
   getForumTypeMinutesTemplateQueryKey,
   getForumTypeVersionQueryKey,
 } from '@/api/generated/@tanstack/react-query.gen'
-import { previewForumTypeMinutesTemplate, previewResolutionNumbering } from '@/api/generated/sdk.gen'
+import { previewResolutionNumbering } from '@/api/generated/sdk.gen'
 import type {
+  ForumTypeVersionResponse,
   MinutesPolicy,
   MinutesTemplateProblemView,
   ResolutionNumberPart,
   ResolutionNumbering,
 } from '@/api/generated/types.gen'
-import { isProblem } from '@/api/http'
+import { ReadOnlyFieldset } from '@/components/admin/read-only'
+import { DocViewer } from '@/components/doc-viewer/DocViewer'
 import { FileUpload } from '@/components/page/FileUpload'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
@@ -25,10 +27,11 @@ import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { SimpleSelect } from '@/components/ui/select'
 import { useToast } from '@/components/ui/toast-context'
-import { FilePreviewDialog } from '@/features/memo/FilePreviewDialog'
 import { useTerms } from '@/features/terms/terms'
+import { ftl } from './messages'
 import { fmm, fmmt, fmmv } from './minutes-messages'
 import { NumberInput } from './NumberInput'
+import { templatePreview } from './template-preview'
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx'
 const MAX_BYTES = 10 * 1024 * 1024
@@ -68,6 +71,7 @@ export function MinutesTab({
   errors,
   typeId,
   number,
+  state,
   unsaved,
 }: {
   minutes: MinutesPolicy
@@ -75,6 +79,8 @@ export function MinutesTab({
   errors: Record<string, string>
   typeId: string
   number: number
+  /** The version's state: a sample preview is made from a draft only (the server's rule). */
+  state: ForumTypeVersionResponse['state']
   unsaved: boolean
 }) {
   const intl = useIntl()
@@ -85,7 +91,7 @@ export function MinutesTab({
   const off = !onChange
   return (
     <div className="flex max-w-3xl flex-col gap-6">
-      <fieldset disabled={!onChange} className="flex flex-col gap-5">
+      <ReadOnlyFieldset className="flex flex-col gap-5">
         <legend className="sr-only">{intl.formatMessage(fmm.tab)}</legend>
         <fieldset className="flex flex-col gap-2">
           <legend id={`${id}-approval`} className="text-base font-semibold">
@@ -170,11 +176,12 @@ export function MinutesTab({
               }
             : {})}
         />
-      </fieldset>
+      </ReadOnlyFieldset>
       <Template
         typeId={typeId}
         number={number}
         draft={Boolean(onChange)}
+        state={state}
         unsaved={unsaved}
         error={errors['minutes/templateFileId']}
       />
@@ -463,49 +470,39 @@ function Numbering({
 /**
  * The minutes template of the version: the built-in one or the upload, its problems in words ("word/document.xml,
  * paragraph 12: … is not a known tag. Did you mean {{item.notes}}?"), deprecated tags as warnings, refusals, upload on a
- * draft, a preview with the sample meeting, and the list of tags.
+ * saved draft, a preview with the sample meeting in the document viewer, and the list of tags with Copy. The preview
+ * stays enabled while the template has problems: the viewer says they must be fixed first (decision 3, Rules §6). The
+ * tags and Copy work on every version; a sample is made from a draft only (the server's rule).
  */
 function Template({
   typeId,
   number,
   draft,
+  state,
   unsaved,
   error,
 }: {
   typeId: string
   number: number
   draft: boolean
+  state: ForumTypeVersionResponse['state']
   unsaved: boolean
   error?: string
 }) {
   const intl = useIntl()
+  const terms = useTerms()
   const toast = useToast()
   const queryClient = useQueryClient()
   const path = { path: { typeId, number: String(number) } }
   const info = useQuery(getForumTypeMinutesTemplateOptions(path))
-  const [busy, setBusy] = useState(false)
-  const [preview, setPreview] = useState<{ fileId: string; versionId: string }>()
+  const [previewing, setPreviewing] = useState(false)
+  const previewButton = useRef<HTMLButtonElement>(null)
+  // After an upload the draft's revision has moved on: the version is read again so the next Save's If-Match is current.
   const refresh = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: getForumTypeMinutesTemplateQueryKey(path) }),
       queryClient.invalidateQueries({ queryKey: getForumTypeVersionQueryKey(path) }),
     ])
-  const showPreview = async () => {
-    setBusy(true)
-    try {
-      const res = await previewForumTypeMinutesTemplate({ ...path, throwOnError: true })
-      setPreview(res.data)
-    } catch (problem) {
-      toast.show(
-        intl.formatMessage(
-          isProblem(problem) && problem.reason === 'TEMPLATE_PROBLEMS' ? fmm.TEMPLATE_PROBLEMS : fmm.failed,
-        ),
-        'error',
-      )
-    } finally {
-      setBusy(false)
-    }
-  }
   const copy = (tag: string) => {
     void navigator.clipboard.writeText(written(tag)).then(() => {
       toast.show(intl.formatMessage(fmm.copied), 'success')
@@ -529,11 +526,20 @@ function Template({
             : intl.formatMessage(fmm.builtIn)}
         </span>
         {draft ? (
-          <Button variant="outline" disabled={busy || problems.length > 0} onClick={() => void showPreview()}>
+          <Button
+            ref={previewButton}
+            variant="outline"
+            onClick={() => {
+              setPreviewing(true)
+            }}
+          >
             {intl.formatMessage(fmm.preview)}
           </Button>
         ) : null}
       </div>
+      {state !== 'DRAFT' ? (
+        <p className="text-sm text-muted-foreground">{intl.formatMessage(ftl.previewOnDraft, terms)}</p>
+      ) : null}
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
       {refusals.length ? (
         <div role="alert" className="rounded-md border border-destructive p-3 text-sm">
@@ -615,14 +621,14 @@ function Template({
           ))}
         </ul>
       </details>
-      {preview ? (
-        <FilePreviewDialog
-          fileId={preview.fileId}
-          versionId={preview.versionId}
+      {previewing ? (
+        <DocViewer
+          use="template"
           title={intl.formatMessage(fmm.previewTitle)}
-          mediaType="application/pdf"
+          open={templatePreview(typeId, number)}
           onClose={() => {
-            setPreview(undefined)
+            setPreviewing(false)
+            previewButton.current?.focus()
           }}
         />
       ) : null}

@@ -11329,18 +11329,6 @@
       "value": "The secretary can record an agreement the chair gave by email or in person.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.template.chairAgreesOff": [
-    {
-      "type": 0,
-      "value": "The agenda is published without the chair’s agreement.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.template.chairAgreesOn": [
-    {
-      "type": 0,
-      "value": "The chair agrees the agenda before it is first published.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "agendaBuilder.template.consent": [
     {
       "type": 0,
@@ -26602,12 +26590,6 @@
       "value": " of this type from its next meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "forumTypes.approve": [
-    {
-      "type": 0,
-      "value": "Approve and publishSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "forumTypes.attribute.add": [
     {
       "type": 0,
@@ -26726,20 +26708,6 @@
     {
       "type": 0,
       "value": "Used in quorum rules and shown on the roster.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forumTypes.back": [
-    {
-      "type": 0,
-      "value": "Back to "
-    },
-    {
-      "type": 1,
-      "value": "Forum"
-    },
-    {
-      "type": 0,
-      "value": " typesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.cancel": [
@@ -26952,12 +26920,6 @@
     {
       "type": 0,
       "value": "A secretarySSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forumTypes.changes.added": [
-    {
-      "type": 0,
-      "value": "AddedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.changes.agendaItem": [
@@ -27203,10 +27165,26 @@
       "value": "Invitation title in calendarsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "forumTypes.changes.lead": [
+  "forumTypes.changes.leadVersions": [
     {
       "type": 0,
-      "value": "What this version changes compared with the published one.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "What version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " changes compared with version "
+    },
+    {
+      "type": 1,
+      "value": "against"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.changes.list": [
@@ -27281,12 +27259,6 @@
       "value": "An uploaded templateSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "forumTypes.changes.none": [
-    {
-      "type": 0,
-      "value": "No changes.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "forumTypes.changes.outcome": [
     {
       "type": 0,
@@ -27359,12 +27331,6 @@
       "value": "Reminders (days before a term ends)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "forumTypes.changes.removed": [
-    {
-      "type": 0,
-      "value": "RemovedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "forumTypes.changes.replyDeadline": [
     {
       "type": 0,
@@ -27427,22 +27393,6 @@
       "value": "starting again every calendar yearSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "forumTypes.changes.to": [
-    {
-      "type": 0,
-      "value": "changes toSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forumTypes.changes.what": [
-    {
-      "type": 1,
-      "value": "what"
-    },
-    {
-      "type": 0,
-      "value": ":SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "forumTypes.classification": [
     {
       "type": 0,
@@ -27493,6 +27443,12 @@
       "value": " type has this code.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "forumTypes.col.actions": [
+    {
+      "type": 0,
+      "value": "ActionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "forumTypes.col.changes": [
     {
       "type": 0,
@@ -27523,12 +27479,6 @@
       "value": "StatusSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "forumTypes.conflict": [
-    {
-      "type": 0,
-      "value": "Someone else changed this version. It has been reloaded with their changes.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "forumTypes.create": [
     {
       "type": 0,
@@ -27539,12 +27489,6 @@
     {
       "type": 0,
       "value": "DescriptionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forumTypes.done": [
-    {
-      "type": 0,
-      "value": "Saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.effect.approved": [
@@ -27617,16 +27561,28 @@
       "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "forumTypes.fieldInTab": [
+    {
+      "type": 1,
+      "value": "tab"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "field"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "forumTypes.inactive": [
     {
       "type": 0,
       "value": "Switched offSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forumTypes.invalid": [
-    {
-      "type": 0,
-      "value": "Fix these before saving:SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.lead": [
@@ -27641,6 +27597,148 @@
     {
       "type": 0,
       "value": ": who makes a quorum, the decisions it records and how long members serve. Every change is reviewed by a second administrator before it applies.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.list.all": [
+    {
+      "type": 0,
+      "value": "AllSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.list.count": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            },
+            {
+              "type": 0,
+              "value": " type"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            },
+            {
+              "type": 0,
+              "value": " types"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ". Every change is reviewed by a second administrator before it applies.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.list.emptyDescription": [
+    {
+      "type": 0,
+      "value": "Create the first so "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " can be set up from it. A second administrator publishes it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.list.emptyTitle": [
+    {
+      "type": 0,
+      "value": "No "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " types yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.list.filter": [
+    {
+      "type": 0,
+      "value": "Filter "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " typesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.list.filterPlaceholder": [
+    {
+      "type": 0,
+      "value": "Filter by name or code…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.list.inUse": [
+    {
+      "type": 0,
+      "value": "In useSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.list.noMatch": [
+    {
+      "type": 0,
+      "value": "No "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " type matches.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.list.noMatchHint": [
+    {
+      "type": 0,
+      "value": "Try another name or code, or another tab.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.list.show": [
+    {
+      "type": 1,
+      "value": "Forum"
+    },
+    {
+      "type": 0,
+      "value": " types to showSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.lowest": [
@@ -27753,30 +27851,6 @@
       "value": "NameSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "forumTypes.nameWithCode": [
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": " ("
-    },
-    {
-      "type": 1,
-      "value": "code"
-    },
-    {
-      "type": 0,
-      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forumTypes.newDraft": [
-    {
-      "type": 0,
-      "value": "New draftSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "forumTypes.no": [
     {
       "type": 0,
@@ -27793,6 +27867,12 @@
     {
       "type": 0,
       "value": "Not yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.open": [
+    {
+      "type": 0,
+      "value": "OpenSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.outcome.approved": [
@@ -28097,20 +28177,6 @@
     {
       "type": 0,
       "value": "Management committeeSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forumTypes.published": [
-    {
-      "type": 0,
-      "value": "Published: v"
-    },
-    {
-      "type": 1,
-      "value": "number"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.quorum.alternates.no": [
@@ -28833,42 +28899,6 @@
       "value": "Who countsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "forumTypes.readOnly": [
-    {
-      "type": 0,
-      "value": "Only a draft can be changed. Start a new draft to change this type.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forumTypes.reason.draftExists": [
-    {
-      "type": 0,
-      "value": "This type already has a draft or a version in review.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forumTypes.reason.samePerson": [
-    {
-      "type": 0,
-      "value": "Someone other than the submitter has to review it.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forumTypes.reason.wrongState": [
-    {
-      "type": 0,
-      "value": "This version has moved on. Reload and try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forumTypes.remark": [
-    {
-      "type": 0,
-      "value": "RemarkSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forumTypes.remark.hint": [
-    {
-      "type": 0,
-      "value": "Required to send it back; optional when approving.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "forumTypes.removeNamed": [
     {
       "type": 0,
@@ -28901,20 +28931,6 @@
       "value": "Kept now, acted on later by records management. Leave it empty for no policy yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "forumTypes.reviewRemark": [
-    {
-      "type": 0,
-      "value": "Reviewer’s remark: "
-    },
-    {
-      "type": 1,
-      "value": "remark"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "forumTypes.role.chair": [
     {
       "type": 0,
@@ -28939,18 +28955,6 @@
       "value": "Vice-chairSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "forumTypes.save": [
-    {
-      "type": 0,
-      "value": "SaveSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forumTypes.sendBack": [
-    {
-      "type": 0,
-      "value": "Send backSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "forumTypes.startFrom": [
     {
       "type": 0,
@@ -28963,16 +28967,36 @@
       "value": "An example to edit, taken from published charters. Nothing applies until it is reviewed.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "forumTypes.submit": [
+  "forumTypes.switchOff": [
     {
       "type": 0,
-      "value": "Submit for reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Switch offSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "forumTypes.submittedBy": [
+  "forumTypes.switchOff.keep": [
     {
       "type": 0,
-      "value": "Submitted by "
+      "value": "KeepSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.switchOff.lead": [
+    {
+      "type": 0,
+      "value": "New "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " cannot use this type. Those that do keep working.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.switchOff.title": [
+    {
+      "type": 0,
+      "value": "Switch off "
     },
     {
       "type": 1,
@@ -28980,21 +29004,7 @@
     },
     {
       "type": 0,
-      "value": ", "
-    },
-    {
-      "type": 1,
-      "value": "when"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forumTypes.switchOff": [
-    {
-      "type": 0,
-      "value": "Switch offSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.switchOn": [
@@ -29015,43 +29025,6 @@
     {
       "type": 0,
       "value": " cannot use this type. Those that do keep working.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forumTypes.tab.changes": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "=0": {
-          "value": [
-            {
-              "type": 0,
-              "value": "Changes"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 0,
-              "value": "Changes ("
-            },
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": ")"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.tab.meetings": [
@@ -29096,6 +29069,12 @@
     {
       "type": 0,
       "value": " typeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.template.previewOnDraft": [
+    {
+      "type": 0,
+      "value": "A sample preview is made from a draft: open the draft, or start one, to preview.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.terms.daysBefore": [
@@ -29320,52 +29299,6 @@
     {
       "type": 0,
       "value": " typesSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forumTypes.unsaved": [
-    {
-      "type": 0,
-      "value": "Unsaved changes. Save before submitting.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forumTypes.version": [
-    {
-      "type": 0,
-      "value": "v"
-    },
-    {
-      "type": 1,
-      "value": "number"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 1,
-      "value": "state"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forumTypes.version.label": [
-    {
-      "type": 0,
-      "value": "VersionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forumTypes.version.search": [
-    {
-      "type": 0,
-      "value": "Search versionsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forumTypes.version.searchEmpty": [
-    {
-      "type": 0,
-      "value": "No versions found.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.version.short": [
@@ -70408,12 +70341,6 @@
       "value": "MinimumSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "search.apply": [
-    {
-      "type": 0,
-      "value": "Apply filtersSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "search.cancel": [
     {
       "type": 0,
@@ -70453,57 +70380,16 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "search.clear": [
+    {
+      "type": 0,
+      "value": "ClearSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "search.clearFilters": [
     {
       "type": 0,
       "value": "Clear filtersSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "search.count": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " memo"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " memos"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "search.countCapped": [
-    {
-      "type": 2,
-      "value": "count",
-      "style": null
-    },
-    {
-      "type": 0,
-      "value": "+ memosSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "search.date": [
@@ -70657,24 +70543,55 @@
       "value": "FiltersSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "search.filtersButton": [
+  "search.filtersCount": [
     {
-      "type": 0,
-      "value": "Filters ("
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Filters"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Filters · "
+            },
+            {
+              "type": 7
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
     },
     {
-      "type": 1,
-      "value": "count"
-    },
-    {
       "type": 0,
-      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "search.foundIn.attachment": [
+  "search.footnote": [
     {
       "type": 0,
-      "value": "Found in: attachment “"
+      "value": "Only memos you are cleared to read are shown.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.foundIn.attachmentAny": [
+    {
+      "type": 0,
+      "value": "Found in: an attachmentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.foundIn.attachmentNamed": [
+    {
+      "type": 0,
+      "value": "Found in: an attachment, "
     },
     {
       "type": 1,
@@ -70682,13 +70599,7 @@
     },
     {
       "type": 0,
-      "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "search.foundIn.attachmentAny": [
-    {
-      "type": 0,
-      "value": "Found in: an attachmentSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "search.foundIn.details": [
@@ -70703,10 +70614,16 @@
       "value": "Found in: the documentSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "search.foundIn.note": [
+  "search.foundIn.noteAnyone": [
     {
       "type": 0,
-      "value": "Found in: note by "
+      "value": "Found in: a noteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.foundIn.noteBy": [
+    {
+      "type": 0,
+      "value": "Found in: a note by "
     },
     {
       "type": 1,
@@ -70715,12 +70632,6 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "search.foundIn.noteAnyone": [
-    {
-      "type": 0,
-      "value": "Found in: a noteSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "search.foundIn.number": [
@@ -70827,6 +70738,53 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "search.resultCount": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " result"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " results"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.resultCountCapped": [
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "+ resultsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "search.results": [
     {
       "type": 0,
@@ -70837,6 +70795,26 @@
     {
       "type": 0,
       "value": "Save this searchSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.saveDialog.counter": [
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " / "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "search.saveDialog.name": [
@@ -70863,6 +70841,18 @@
       "value": "Save this searchSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "search.saveDialog.whatIsSaved": [
+    {
+      "type": 0,
+      "value": "What is savedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.saveDialog.whatIsSavedHint": [
+    {
+      "type": 0,
+      "value": "The words, filters and sort, not the results: they are worked out again each time you open it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "search.saved": [
     {
       "type": 0,
@@ -70873,6 +70863,20 @@
     {
       "type": 0,
       "value": "Saved searchesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.savedPage.actionsFor": [
+    {
+      "type": 0,
+      "value": "Actions for "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "search.savedPage.delete": [
@@ -70921,46 +70925,28 @@
       "value": "Saved search deleted.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "search.savedPage.empty": [
+  "search.savedPage.emptyHint": [
     {
       "type": 0,
-      "value": "No saved searches yet. Run a search and choose Save this search.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Run a search and choose Save this search.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "search.savedPage.filterCount": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " filter"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " filters"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
+  "search.savedPage.emptyTitle": [
     {
       "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "No saved searches yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.savedPage.foot": [
+    {
+      "type": 0,
+      "value": "Newest first. Each saved search keeps its words, filters and sort; results are worked out again when you open it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.savedPage.goToSearch": [
+    {
+      "type": 0,
+      "value": "Go to SearchSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "search.savedPage.keep": [
@@ -70973,6 +70959,32 @@
     {
       "type": 0,
       "value": "Only you see these. Each one shows what you may read when you open it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.savedPage.newSearch": [
+    {
+      "type": 0,
+      "value": "New searchSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.savedPage.open": [
+    {
+      "type": 0,
+      "value": "OpenSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.savedPage.openFor": [
+    {
+      "type": 0,
+      "value": "Open "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "search.savedPage.rename": [
@@ -70995,6 +71007,12 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "search.savedPage.renameLead": [
+    {
+      "type": 0,
+      "value": "Only the name changes; the words, filters and sort stay as they are.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "search.savedPage.renameTitle": [
     {
       "type": 0,
@@ -71007,10 +71025,58 @@
       "value": "Saved search renamed.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "search.savedPage.savedChanged": [
+    {
+      "type": 0,
+      "value": "Saved "
+    },
+    {
+      "type": 1,
+      "value": "created"
+    },
+    {
+      "type": 0,
+      "value": " · changed "
+    },
+    {
+      "type": 1,
+      "value": "updated"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.savedPage.savedOn": [
+    {
+      "type": 0,
+      "value": "Saved "
+    },
+    {
+      "type": 1,
+      "value": "created"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "search.savedPage.title": [
     {
       "type": 0,
       "value": "Saved searchesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.savedPage.typeGone": [
+    {
+      "type": 0,
+      "value": "A type no longer in useSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.savedPage.unitGone": [
+    {
+      "type": 0,
+      "value": "A unit no longer in useSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "search.savedPage.words": [
@@ -71033,6 +71099,12 @@
       "value": "Searching…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "search.showResults": [
+    {
+      "type": 0,
+      "value": "Show resultsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "search.sort": [
     {
       "type": 0,
@@ -71043,6 +71115,12 @@
     {
       "type": 0,
       "value": "NewestSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.sort.newestFirst": [
+    {
+      "type": 0,
+      "value": "Newest firstSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "search.sort.relevance": [
@@ -71057,6 +71135,20 @@
       "value": "SearchSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "search.summary.sources": [
+    {
+      "type": 0,
+      "value": "In: "
+    },
+    {
+      "type": 1,
+      "value": "sources"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "search.timeout": [
     {
       "type": 0,
@@ -71069,10 +71161,10 @@
       "value": "SearchSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "search.updated": [
+  "search.updatedOn": [
     {
       "type": 0,
-      "value": "updated "
+      "value": "Updated "
     },
     {
       "type": 1,
@@ -71081,6 +71173,12 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.viewSaved": [
+    {
+      "type": 0,
+      "value": "View saved searchesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "searchBox.allSaved": [
@@ -71211,10 +71309,40 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "security.codes.done": [
+  "security.authenticator.codesLead": [
     {
       "type": 0,
-      "value": "I have saved themSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Your old authenticator and recovery codes no longer work. Store these somewhere safe; they are shown only now.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "security.authenticator.codesTitle": [
+    {
+      "type": 0,
+      "value": "Save your new recovery codesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "security.authenticator.done": [
+    {
+      "type": 0,
+      "value": "New authenticator set up.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "security.authenticator.lead": [
+    {
+      "type": 0,
+      "value": "Scan the QR code with the new app, then enter the code it shows. Your current app and recovery codes keep working until then; after that they stop working.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "security.cancel": [
+    {
+      "type": 0,
+      "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "security.codes.close": [
+    {
+      "type": 0,
+      "value": "DoneSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "security.codes.lead": [
@@ -71295,6 +71423,12 @@
       "value": "Current passwordSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "security.password.current.missing": [
+    {
+      "type": 0,
+      "value": "Enter your current password.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "security.password.lead": [
     {
       "type": 0,
@@ -71305,12 +71439,6 @@
     {
       "type": 0,
       "value": "New passwordSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "security.password.new.hint": [
-    {
-      "type": 0,
-      "value": "At least 12 characters. A long phrase is easier to remember than a complex word.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "security.sessions": [
@@ -71329,6 +71457,32 @@
     {
       "type": 0,
       "value": "AddressSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "security.sessions.alreadyOut": [
+    {
+      "type": 0,
+      "value": "That device was already signed out.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "security.sessions.confirm.lead": [
+    {
+      "type": 0,
+      "value": "Whoever uses it will have to sign in again. Your password stays the same.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "security.sessions.confirm.title": [
+    {
+      "type": 0,
+      "value": "Sign out "
+    },
+    {
+      "type": 1,
+      "value": "device"
+    },
+    {
+      "type": 0,
+      "value": "?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "security.sessions.device": [
@@ -71373,6 +71527,20 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "security.sessions.phoneLine": [
+    {
+      "type": 0,
+      "value": "Last active "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "security.sessions.signOut": [
     {
       "type": 0,
@@ -71407,6 +71575,32 @@
     {
       "type": 0,
       "value": "My securitySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "security.tooMany": [
+    {
+      "type": 0,
+      "value": "Too many attempts. Wait a few minutes and try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "security.when.now": [
+    {
+      "type": 0,
+      "value": "NowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "security.when.yesterday": [
+    {
+      "type": 0,
+      "value": "Yesterday, "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "shell.back": [

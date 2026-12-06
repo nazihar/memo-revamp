@@ -19,6 +19,11 @@ export const dm = defineMessages({
   },
   showMine: { id: 'dashboard.showMine', defaultMessage: 'Show my figures' },
   showTable: { id: 'dashboard.showTable', defaultMessage: 'Show as table' },
+  showChart: { id: 'dashboard.showChart', defaultMessage: 'Show as chart' },
+
+  tilePending: { id: 'dashboard.tile.pending', defaultMessage: 'Pending now' },
+  tileDecided: { id: 'dashboard.tile.decided', defaultMessage: 'Decided' },
+  tileCreated: { id: 'dashboard.tile.created', defaultMessage: 'Created' },
 
   ageTitle: { id: 'dashboard.age.title', defaultMessage: 'Pending by age' },
   ageNone: { id: 'dashboard.age.none', defaultMessage: 'Nothing is pending.' },
@@ -28,6 +33,7 @@ export const dm = defineMessages({
   bucket3: { id: 'dashboard.age.bucket3', defaultMessage: '3–5 days' },
   bucket6: { id: 'dashboard.age.bucket6', defaultMessage: '6–10 days' },
   bucket10: { id: 'dashboard.age.bucket10', defaultMessage: 'Over 10 days' },
+  ageBasis: { id: 'dashboard.age.basis', defaultMessage: 'Working days waiting' },
 
   overdueTitle: { id: 'dashboard.overdue.title', defaultMessage: 'Overdue' },
   viewList: { id: 'dashboard.overdue.viewList', defaultMessage: 'View list' },
@@ -37,6 +43,7 @@ export const dm = defineMessages({
   colPerson: { id: 'dashboard.person.colPerson', defaultMessage: 'Person' },
   colPending: { id: 'dashboard.person.colPending', defaultMessage: 'Pending' },
   colOverdue: { id: 'dashboard.person.colOverdue', defaultMessage: 'Overdue' },
+  onTime: { id: 'dashboard.person.onTime', defaultMessage: 'On time' },
 
   cycleTitle: { id: 'dashboard.cycle.title', defaultMessage: 'Cycle time by memo type' },
   cycleNone: { id: 'dashboard.cycle.none', defaultMessage: 'No memo was decided in this period.' },
@@ -46,6 +53,8 @@ export const dm = defineMessages({
   colP90: { id: 'dashboard.cycle.colP90', defaultMessage: 'P90 (days)' },
   seriesMedian: { id: 'dashboard.cycle.median', defaultMessage: 'Median' },
   seriesP90: { id: 'dashboard.cycle.p90', defaultMessage: 'P90' },
+  p90Legend: { id: 'dashboard.cycle.p90Legend', defaultMessage: 'P90 (9 in 10 within)' },
+  cycleBasis: { id: 'dashboard.cycle.basis', defaultMessage: 'Days from submission to decision' },
 
   throughputTitle: { id: 'dashboard.throughput.title', defaultMessage: 'Throughput per week' },
   colWeek: { id: 'dashboard.throughput.colWeek', defaultMessage: 'Week of' },
@@ -60,8 +69,15 @@ export const dmv = defineMessages<{
   unit: { number: number }
   bucket: { bucket: string }
   ageSummary: { total: number; older: number }
-  overdueCount: { count: number }
-  overdueSummary: { count: number }
+  ageTasks: { basis: string; total: number }
+  pendingSub: { count: number }
+  overdueSub: { count: number }
+  inPeriod: { weeks: number }
+  createdMore: { period: string; count: number }
+  createdFewer: { period: string; count: number }
+  createdSame: { period: string }
+  dayCount: { days: number }
+  weekOf: { week: string }
   personSummary: { people: number; top: string; count: number }
   personLabel: { pending: number; overdue: number }
   cycleSummary: { types: number; type: string; days: string }
@@ -77,12 +93,30 @@ export const dmv = defineMessages<{
     defaultMessage:
       '{total, plural, one {# task is pending} other {# tasks are pending}}; {older, plural, =0 {none has} one {# has} other {# have}} waited more than 5 working days.',
   },
-  overdueCount: { id: 'dashboard.overdue.count', defaultMessage: '{count, plural, one {# task} other {# tasks}}' },
-  overdueSummary: {
-    id: 'dashboard.overdue.summary',
-    defaultMessage:
-      '{count, plural, =0 {Nothing is past its due time.} one {# task is past its due time.} other {# tasks are past their due time.}}',
+  ageTasks: { id: 'dashboard.age.tasks', defaultMessage: '{basis} · {total, plural, one {# task} other {# tasks}}' },
+  pendingSub: {
+    id: 'dashboard.tile.pendingSub',
+    defaultMessage: '{count, plural, one {task waiting for a decision} other {tasks waiting for a decision}}',
   },
+  overdueSub: {
+    id: 'dashboard.tile.overdueSub',
+    defaultMessage: '{count, plural, one {past its due time} other {past their due time}}',
+  },
+  inPeriod: {
+    id: 'dashboard.tile.inPeriod',
+    defaultMessage: '{weeks, plural, one {in the last week} other {in the last # weeks}}',
+  },
+  createdMore: {
+    id: 'dashboard.tile.createdMore',
+    defaultMessage: '{period} · {count, plural, one {# more than decided} other {# more than decided}}',
+  },
+  createdFewer: {
+    id: 'dashboard.tile.createdFewer',
+    defaultMessage: '{period} · {count, plural, one {# fewer than decided} other {# fewer than decided}}',
+  },
+  createdSame: { id: 'dashboard.tile.createdSame', defaultMessage: '{period} · as many as decided' },
+  dayCount: { id: 'dashboard.cycle.dayCount', defaultMessage: '{days, plural, one {# day} other {# days}}' },
+  weekOf: { id: 'dashboard.throughput.weekOf', defaultMessage: 'Week of {week}' },
   personSummary: {
     id: 'dashboard.person.summary',
     defaultMessage:
@@ -90,7 +124,7 @@ export const dmv = defineMessages<{
   },
   personLabel: {
     id: 'dashboard.person.label',
-    defaultMessage: '{pending} ({overdue, plural, =0 {none overdue} other {# overdue}})',
+    defaultMessage: '{overdue, plural, =0 {{pending}} other {{pending} (# overdue)}}',
   },
   cycleSummary: {
     id: 'dashboard.cycle.summary',

@@ -27,7 +27,7 @@ import { useChairSeat } from './declarations/chair-seat'
 import { LateRequests } from './declarations/LateRequests'
 import { OfficerDeclarations } from './declarations/OfficerDeclarations'
 import { AddGuestDialog, MeetingMenu, RemoveGuestDialog } from './MeetingDialogs'
-import { mm, mmv } from './messages'
+import { mm, mms, mmv } from './messages'
 import { MeetingAgenda } from './page/MeetingAgenda'
 import { pm, pmv } from './page/messages'
 import { ROOM_HEADING } from './page/room'
@@ -315,14 +315,14 @@ function Place({ meeting: m }: { meeting: MeetingResponse }) {
     return (
       <p className="text-sm text-muted-foreground">
         {intl.formatMessage(mmv.dot, {
-          first: intl.formatMessage(mm[m.mode]),
+          first: intl.formatMessage(mms[m.mode]),
           second: intl.formatMessage(mm.placeHidden),
         })}
       </p>
     )
   }
   const rows: Fact[] = [
-    { term: intl.formatMessage(mm.how), value: intl.formatMessage(mm[m.mode]) },
+    { term: intl.formatMessage(mm.how), value: intl.formatMessage(mms[m.mode]) },
     ...(m.location ? [{ term: intl.formatMessage(mm.where), value: m.location }] : []),
     ...(m.joinDetails
       ? [

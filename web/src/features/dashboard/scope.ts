@@ -5,7 +5,7 @@ import type { Named } from '@/api/generated/types.gen'
 import { holds, PERMISSION, useMyAccess } from '@/features/access/access'
 import { orgTodayDate } from '@/lib/org-today'
 import { useTeamAccess } from '@/features/inbox/team'
-import { dm, dmv } from './dashboard-messages'
+import { scopeNames, scopeNamesv } from './dashboard-messages'
 import type { Weeks } from './dashboard-params'
 
 export const DASHBOARD_READ = 'memo.dashboard.read'
@@ -61,10 +61,13 @@ export function useScopeOptions(
   const unique = [...new Set(ids)]
   let unnamed = 0
   const units = unique
-    .map((id) => ({ value: `unit:${id}`, label: known.get(id) ?? intl.formatMessage(dmv.unit, { number: ++unnamed }) }))
+    .map((id) => ({
+      value: `unit:${id}`,
+      label: known.get(id) ?? intl.formatMessage(scopeNamesv.unit, { number: ++unnamed }),
+    }))
     .sort((a, b) => a.label.localeCompare(b.label, intl.locale))
   return {
-    options: [...units, { value: 'me', label: intl.formatMessage(dm.scopeMe) }],
+    options: [...units, { value: 'me', label: intl.formatMessage(scopeNames.scopeMe) }],
     teamUnits: team.units,
     pending: team.pending || access.isPending || (treeEnabled && tree.isPending),
   }

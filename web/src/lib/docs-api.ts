@@ -27,23 +27,6 @@ export function loadEditorScript(src: string): Promise<void> {
 }
 
 /**
- * Opens the editor in place of the element [placeholderId], which the editor script replaces with its frame, and names
- * that frame by the page's heading [labelledBy]: the script gives its frame no name (axe `frame-title`, WCAG 4.1.2;
- * found by the nightly's app sweep with the document server, E10 T5).
- */
-export function openDocEditor(
-  api: DocsApi,
-  placeholderId: string,
-  config: object,
-  labelledBy: string,
-): { destroyEditor: () => void } {
-  const holder = document.getElementById(placeholderId)?.parentElement
-  const editor = withoutInlineHandlers(() => new api.DocEditor(placeholderId, config))
-  holder?.querySelector('iframe')?.setAttribute('aria-labelledby', labelledBy)
-  return editor
-}
-
-/**
  * Runs [create] without inline event-handler attributes: the editor script sets an empty `onmousewheel` on its frame (a
  * Safari workaround) that our CSP refuses anyway. Skipping it keeps the CSP free of `unsafe-hashes` and the console clean.
  */
@@ -57,5 +40,27 @@ export function withoutInlineHandlers<T>(create: () => T): T {
     return create()
   } finally {
     Element.prototype.setAttribute = setAttribute
+  }
+}
+
+/**
+ * Names the editor's frame for assistive technology (WCAG 4.1.2, axe `frame-title`): the editor script replaces its
+ * placeholder in [host] with an `<iframe>` that has no title. Set now if the frame is there, or as soon as it appears;
+ * the returned function stops watching.
+ */
+export function titleEditorFrame(host: HTMLElement | null, title: string): () => void {
+  if (!host) return () => undefined
+  const apply = () => {
+    const frame = host.querySelector('iframe')
+    if (frame) frame.title = title
+    return frame !== null
+  }
+  if (apply()) return () => undefined
+  const observer = new MutationObserver(() => {
+    if (apply()) observer.disconnect()
+  })
+  observer.observe(host, { childList: true, subtree: true })
+  return () => {
+    observer.disconnect()
   }
 }

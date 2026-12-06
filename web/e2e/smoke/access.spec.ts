@@ -5,12 +5,20 @@ import { expect, test } from '../fixtures'
 test.describe('as a tenant admin', () => {
   test.use({ role: 'tenantAdmin' })
 
-  test('gives the demo user the auditor role, then revokes it', async ({ app, page }) => {
+  /**
+   * A seeded member of staff nobody signs in as (`DemoOrg.STAFF`, invited, no other spec uses them). Not Demo User: when
+   * an organisation asks MFA of administrators only (dev's demo organisation does), gaining a privileged role ends the
+   * person's sessions (`PrivilegeChanges`), and the specs running beside this one are signed in as Demo User (E10 T5:
+   * `access-and-copies` signed out mid-test against dev).
+   */
+  const PERSON = 'Tariq Aziz'
+
+  test('gives a member of staff the auditor role, then revokes it', async ({ app, page }) => {
     const secret = demoSecret('MEMO_DEMO_TOTP_SECRET')
     await app.visit('/admin/users')
-    await page.getByRole('link', { name: 'Demo User' }).click()
-    await expect(page.getByRole('heading', { level: 1, name: 'Demo User' })).toBeVisible()
-    await expect(page.getByRole('table', { name: 'Positions held, newest first' })).toContainText('Credit Officer')
+    await page.getByRole('searchbox', { name: 'Search by name or email' }).fill(PERSON)
+    await page.getByRole('link', { name: PERSON }).click()
+    await expect(page.getByRole('heading', { level: 1, name: PERSON })).toBeVisible()
 
     await page.getByRole('button', { name: 'Give a role' }).click()
     const dialog = page.getByRole('dialog', { name: 'Give a role' })

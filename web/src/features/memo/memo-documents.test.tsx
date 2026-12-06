@@ -196,23 +196,16 @@ describe('the document page (Phase 3 E02 T5; redesign E05 T9, the Document board
   const editable: MemoView = { ...numbered, allowedActions: ['UPLOAD_DOCUMENT', 'EDIT_DOCUMENT', 'VIEW_DOCUMENT'] }
 
   /** The document server's script is not loaded in tests: stand in for its global, as if it had loaded. */
-  function fakeEditorScript({ frame = false } = {}) {
+  function fakeEditorScript() {
     const tag = document.createElement('script')
     tag.dataset.editor = script
     document.head.append(tag)
     window.DocsAPI = {
       DocEditor: class {
         entry: { config: object; destroyed: boolean }
-        constructor(element: string, config: object) {
+        constructor(_element: string, config: object) {
           this.entry = { config, destroyed: false }
           editors.push(this.entry)
-          // As the real script does: its frame, with no name, in place of the placeholder (axe in jsdom cannot enter
-          // a frame, so only where asked).
-          if (frame) {
-            const made = document.createElement('iframe')
-            made.name = 'frameEditor'
-            document.getElementById(element)?.replaceWith(made)
-          }
         }
         destroyEditor() {
           this.entry.destroyed = true
@@ -287,19 +280,6 @@ describe('the document page (Phase 3 E02 T5; redesign E05 T9, the Document board
       await screen.findByRole('heading', { level: 1, name: 'Branch refurbishment' }, { timeout: 5000 }),
     ).toBeInTheDocument()
     expect(editors.at(-1)?.destroyed).toBe(true)
-  }, 20_000)
-
-  it('names the editor’s frame by the page’s heading (axe frame-title, E10 T5)', async () => {
-    fakeEditorScript({ frame: true })
-    server.use(...handlers(editable), ...editorHandlers('SAVED'))
-    const { container } = renderRoute('/memos/m1/document?mode=edit')
-    await vi.waitFor(
-      () => {
-        expect(container.querySelector('iframe[name="frameEditor"]')).toHaveAttribute('aria-labelledby', 'editor-title')
-      },
-      { timeout: 5000 },
-    )
-    expect(document.getElementById('editor-title')).toHaveTextContent(/^Editing .?M-2026-00042.?$/)
   }, 20_000)
 
   it('says so when the save could not land, from Back to the memo too', async () => {

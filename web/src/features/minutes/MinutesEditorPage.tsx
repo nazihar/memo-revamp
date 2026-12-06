@@ -8,7 +8,7 @@ import { getEditSession, openEditor } from '@/api/generated/sdk.gen'
 import { BackLink } from '@/components/page/BackLink'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { loadEditorScript, openDocEditor } from '@/lib/docs-api'
+import { loadEditorScript, titleEditorFrame, withoutInlineHandlers } from '@/lib/docs-api'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { refreshMinutes, useMinutes } from './data'
 import { mn, mnv } from './messages'
@@ -34,6 +34,8 @@ export function MinutesEditorPage({ meetingId }: { meetingId: string }) {
   const [session, setSession] = useState<string>()
   const [state, setState] = useState<'loading' | 'ready' | 'failed' | 'saving' | 'notSaved'>('loading')
   const editor = useRef<{ destroyEditor: () => void } | undefined>(undefined)
+  const frameHost = useRef<HTMLDivElement>(null)
+  const frameTitle = intl.formatMessage(mn.editorFrame)
   const page = minutes.data
   // The file is taken once: the page reading itself again (a version being checked) must not close the editor.
   const [fileId, setFileId] = useState<string>()
@@ -42,7 +44,7 @@ export function MinutesEditorPage({ meetingId }: { meetingId: string }) {
 
   useEffect(() => {
     if (!fileId) return
-    const run = { cancelled: false }
+    const run: { cancelled: boolean; untitle: () => void } = { cancelled: false, untitle: () => undefined }
     void (async () => {
       try {
         const opened = await openEditor({
@@ -54,7 +56,8 @@ export function MinutesEditorPage({ meetingId }: { meetingId: string }) {
         await loadEditorScript(opened.data.scriptUrl)
         if (run.cancelled || !window.DocsAPI) return
         const api = window.DocsAPI
-        editor.current = openDocEditor(api, 'minutes-editor', opened.data.config, 'minutes-editor-title')
+        editor.current = withoutInlineHandlers(() => new api.DocEditor('minutes-editor', opened.data.config))
+        run.untitle = titleEditorFrame(frameHost.current, frameTitle)
         setSession(opened.data.sessionId)
         setState('ready')
       } catch {
@@ -63,10 +66,11 @@ export function MinutesEditorPage({ meetingId }: { meetingId: string }) {
     })()
     return () => {
       run.cancelled = true
+      run.untitle()
       editor.current?.destroyEditor()
       editor.current = undefined
     }
-  }, [fileId, intl.locale])
+  }, [fileId, intl.locale, frameTitle])
 
   /** Closing the editor makes the document server send the save; wait for it before going back. */
   const leave = async () => {
@@ -148,7 +152,7 @@ export function MinutesEditorPage({ meetingId }: { meetingId: string }) {
       {!fileId ? <ErrorState title={intl.formatMessage(mn.editorUnavailable)} /> : null}
       {fileId && state === 'failed' ? <ErrorState title={intl.formatMessage(mn.editorFailed)} /> : null}
       {fileId && state === 'loading' ? <LoadingState rows={3} /> : null}
-      <div className="min-h-0 flex-1 overflow-hidden rounded-md border" hidden={state !== 'ready'}>
+      <div ref={frameHost} className="min-h-0 flex-1 overflow-hidden rounded-md border" hidden={state !== 'ready'}>
         <div id="minutes-editor" />
       </div>
     </section>

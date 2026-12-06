@@ -48,16 +48,16 @@ The two measures differ by the headers (about 0.9 KB a script) and the chunking:
 |---|---|---|
 | `ci` | 47684286509 on 29efb6ab (#378) | Green |
 | `deploy-dev` | 47685593856 on 29efb6ab | Green |
-| nightly | 47677833515 on #378's head | Lighthouse, visual and pseudo-locale green; Firefox and WebKit 1/3 failed in `app-sweep` (the editor pages; the Firefox toast), fixed by E10 T5. **To run on `master` after E10 T5 merges.** The last on `master`, 47635866497, predates #378 |
+| nightly | 47677833515 on #378's head | Lighthouse, visual and pseudo-locale green; Firefox and WebKit 1/3 failed in `app-sweep` (the editor pages; the Firefox toast), fixed by #382 and E10 T5. **To run on `master` after E10 T5 merges.** The last on `master`, 47635866497, predates #378 |
 | `load` | 47646962376 on e11d29e3 | Green (second attempt; Gradle's configuration cache failed the first). **To run on `master` after E10 T5 merges** |
 
 ## Dev
 
 - **Demo data (item 31):** every seat as `DemoOrg.SEATS` seeds it; Head of Credit Risk corrected; no head seat held twice (read only, 2026-12-07).
-- **The smoke suite without `@local-stack`** (508 tests, two workers, `web/e2e/README.md` "Against dev"): 350 passed, 144 skipped, 14 failed. Each was fixed or routed (`epic-10-close-out/log/T05.md`, "Dev run"):
-  - 12 on the two editor pages: three test faults met first on dev (the editor never idles, its frame hidden at 400 %, ONLYOFFICE's own markup) fixed in the sweep, and the frame without a name fixed in the page (`openDocEditor`). After the fixes, only `frame-title` is left, which this PR's deploy brings to dev;
+- **The smoke suite without `@local-stack`** (508 tests, two workers, `web/e2e/README.md` "Against dev"): 350 passed, 144 skipped, 14 failed. Each was fixed (`epic-10-close-out/log/T05.md`, "Dev run"):
+  - 12 on the two editor pages: the editor never lets the network idle and its frame is hidden at 400 %, fixed in the sweep (E10 T5); ONLYOFFICE's own markup and the untitled frame, fixed by #382, which dev did not have yet;
   - 1 Home by keyboard in Arabic: a test fault on a wrapped link, fixed in `e2e/focus.ts`;
-  - 1 `access-and-copies`: signed out by `access.spec`'s role grant running beside it, because dev's organisation requires MFA of administrators only. It passes alone. Routed to the owner: the setting is the organisation's.
+  - 1 `access-and-copies`: a test fault. `access.spec`, running beside it, gave Demo User a privileged role, which ends the person's sessions where MFA is asked of administrators only (dev's setting). `access.spec` now uses a seeded member of staff nobody signs in as;
 - **Left:** `app-sweep.spec` against dev once more after this PR's `deploy-dev`.
 
 ## What changed versus the plan

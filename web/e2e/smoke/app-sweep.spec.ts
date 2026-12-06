@@ -1,6 +1,6 @@
 import type { Browser, Page } from '@playwright/test'
 import { consoleGet, operatorPage, visitorPage, watchCsp } from '../console'
-import { assertNoA11yViolations, axeOn, expect, LEAVING, test } from '../fixtures'
+import { assertNoA11yViolations, axeOn, expect, insideFrame, LEAVING, test } from '../fixtures'
 import { expectVisibleFocus, lookOf, sideways, stopsFromTop, stopsInMain } from '../focus'
 import { addressOf, PAGES, type Api, type PageRoute, type Who } from '../routes'
 import { storageStateFor, type Role } from '../roles'
@@ -115,28 +115,31 @@ async function enrolmentPage(
 const ENROLMENT = '/login/enrol-mfa'
 
 /**
- * The pages that hold the document server's editor. Against dev the editor's connection never lets the network go
- * idle (E10 T5: both pages ran out of time in `networkidle`), so they are checked once the editor's frame has loaded, or
- * once the page has said why it has none.
+ * Opens [route] on [page] (the test's own, as [who]) and runs axe on it; the address it opened. A third-party frame in
+ * it (`embedded`, the document server's editor) is checked as a frame, and what is inside it left out. Against dev the
+ * editor's connection never lets the network go idle (E10 T5: both editor pages ran out of time in `networkidle`), so
+ * such a page is checked once the frame's body is there (attached: at 400 % it is not visible), or once the page has
+ * said why it has no editor.
  */
-const EDITOR_PAGES = new Set(['/memos/$memoId/document', '/meetings/$meetingId/minutes/edit'])
-
-/** Opens [route] on [page] (the test's own, as [who]) and runs axe on it; the address it opened. */
 async function open(page: Page, route: PageRoute, visit: (address: string) => Promise<void>): Promise<string> {
   const address = await addressOf(route, apiOf(page))
-  if (!EDITOR_PAGES.has(route.path)) {
+  if (!route.embedded) {
     await visit(address)
     return address
   }
   await page.goto(address)
-  const frame = page.locator('iframe[name="frameEditor"]')
+  const frame = page.locator(route.embedded)
   const refused = page.locator('main').getByRole('alert')
   await expect(frame.or(refused).first(), `${address}: the editor or the reason it is not there`).toBeAttached({
     timeout: 30_000,
   })
-  if (await frame.count())
-    await page.frameLocator('iframe[name="frameEditor"]').locator('body').waitFor({ state: 'attached' })
-  await assertNoA11yViolations(page)
+  if (await frame.count()) {
+    await page.frameLocator(route.embedded).locator('body').waitFor({ state: 'attached' })
+    // Where the network does go idle (the local stack, CI), the editor has loaded by then, so it does not take the focus
+    // in the middle of the keyboard walk; on dev it never does, so the wait is short and its end not an error.
+    await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => undefined)
+  }
+  await assertNoA11yViolations(page, [insideFrame(route.embedded)])
   return address
 }
 
@@ -266,7 +269,9 @@ for (const locale of ['en', 'ar'] as const) {
               const address = await open(page, route, app.visit)
               await expect(page.getByRole('heading', { level: 1 }).first(), address).toBeVisible({ timeout: 20_000 })
               if (zoom) expect(await sideways(page), `${address} scrolls sideways`).toBe(0)
-              const stops = inSignInFrame(route) ? await stopsFromTop(page, 80) : await stopsInMain(page, 80)
+              const stops = inSignInFrame(route)
+                ? await stopsFromTop(page, 80)
+                : await stopsInMain(page, 80, route.embedded)
               expectVisibleFocus(stops, 1)
               if (zoom) expect(await sideways(page), `${address} scrolls sideways once tabbed through`).toBe(0)
             }
@@ -390,12 +395,7 @@ test.describe('the axe check leaves out only what is leaving (E10 T2)', () => {
   test('a settled toast is checked: its words are in axe’s colour contrast results @local-stack', async ({
     app,
     page,
-    browserName,
   }) => {
-    // Firefox computes a half-transparent white on the page as `oklab(0.970151 2.98023e-8 0 / 0.5)`, which axe-core 4.14
-    // cannot parse, so it skips the colour contrast rule on the whole page, the toast with it: the nightly
-    // on #378's branch, run 47677833515 (E10 T5). The rule runs in Chromium (the PR stage) and WebKit (the nightly).
-    test.skip(browserName === 'firefox', 'axe-core cannot parse the oklab colour Firefox computes')
     await app.visit('/patterns')
     await page.getByRole('button', { name: 'Show a confirmation', exact: true }).click()
     const toast = page.getByRole('status', { name: 'Messages' }).getByRole('group', { name: 'Saved.' })

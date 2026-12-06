@@ -26,22 +26,11 @@ export const mm = defineMessages({
   emptyCancelled: { id: 'meetings.empty.cancelled', defaultMessage: 'No meetings have been cancelled.' },
   showEarlier: { id: 'meetings.showEarlier', defaultMessage: 'Show earlier meetings' },
   // How and what kind
-  IN_PERSON: { id: 'meetings.mode.inPerson', defaultMessage: 'In person' },
-  ONLINE: { id: 'meetings.mode.online', defaultMessage: 'Online' },
-  HYBRID: { id: 'meetings.mode.hybrid', defaultMessage: 'Hybrid' },
   hybridChoice: { id: 'meetings.mode.hybridChoice', defaultMessage: 'Both (hybrid)' },
   ORDINARY: { id: 'meetings.kind.ordinary', defaultMessage: 'Ordinary' },
   SPECIAL: { id: 'meetings.kind.special', defaultMessage: 'Special' },
   special: { id: 'meetings.kind.specialMeeting', defaultMessage: 'Special meeting' },
   // States
-  DRAFT: { id: 'meetings.status.draft', defaultMessage: 'Draft' },
-  SCHEDULED: { id: 'meetings.status.scheduled', defaultMessage: 'Scheduled' },
-  IN_PROGRESS: { id: 'meetings.status.inProgress', defaultMessage: 'In progress' },
-  HELD: { id: 'meetings.status.held', defaultMessage: 'Held' },
-  MINUTES_APPROVED: { id: 'meetings.status.minutesApproved', defaultMessage: 'Minutes approved' },
-  CLOSED: { id: 'meetings.status.closed', defaultMessage: 'Closed' },
-  CANCELLED: { id: 'meetings.status.cancelled', defaultMessage: 'Cancelled' },
-  notHeld: { id: 'meetings.status.notHeld', defaultMessage: 'Not marked as held' },
   draftHint: { id: 'meetings.draftHint', defaultMessage: 'Only the secretaries and the chair see a draft.' },
   // The meeting's page
   where: { id: 'meetings.where', defaultMessage: 'Where' },
@@ -55,7 +44,6 @@ export const mm = defineMessages({
   },
   joinDetails: { id: 'meetings.joinDetails', defaultMessage: 'Joining instructions' },
   classification: { id: 'meetings.classification', defaultMessage: 'Classification' },
-  cardAgenda: { id: 'meetings.card.agenda', defaultMessage: 'Agenda published' },
   guests: { id: 'meetings.guests', defaultMessage: 'Guests' },
   guestsHint: {
     id: 'meetings.guests.hint',
@@ -81,7 +69,6 @@ export const mm = defineMessages({
   end: { id: 'meetings.action.end', defaultMessage: 'Mark as held…' },
   cancel: { id: 'meetings.action.cancel', defaultMessage: 'Cancel the meeting…' },
   discard: { id: 'meetings.action.discard', defaultMessage: 'Discard the draft…' },
-  openMeeting: { id: 'meetings.open', defaultMessage: 'Open meeting' },
   // The forms
   kindLegend: { id: 'meetings.form.kind', defaultMessage: 'Kind of meeting' },
   title: { id: 'meetings.form.title', defaultMessage: 'Title' },
@@ -209,15 +196,39 @@ export const mm = defineMessages({
   forbidden: { id: 'meetings.problem.forbidden', defaultMessage: 'You cannot change this meeting.' },
   failed: { id: 'meetings.problem.failed', defaultMessage: 'That did not work. Try again.' },
   // My meetings
+  // The kit's pickers (redesign E02 T6c)
+  searchClassifications: { id: 'meetings.searchClassifications', defaultMessage: 'Search classifications' },
+  noClassifications: { id: 'meetings.noClassifications', defaultMessage: 'No classifications found.' },
+})
+
+/** How a meeting is held, and its states (`StatusBadge`): apart from `mm`, as `mym`. */
+export const mms = defineMessages({
+  IN_PERSON: { id: 'meetings.mode.inPerson', defaultMessage: 'In person' },
+  ONLINE: { id: 'meetings.mode.online', defaultMessage: 'Online' },
+  HYBRID: { id: 'meetings.mode.hybrid', defaultMessage: 'Hybrid' },
+  DRAFT: { id: 'meetings.status.draft', defaultMessage: 'Draft' },
+  SCHEDULED: { id: 'meetings.status.scheduled', defaultMessage: 'Scheduled' },
+  IN_PROGRESS: { id: 'meetings.status.inProgress', defaultMessage: 'In progress' },
+  HELD: { id: 'meetings.status.held', defaultMessage: 'Held' },
+  MINUTES_APPROVED: { id: 'meetings.status.minutesApproved', defaultMessage: 'Minutes approved' },
+  CLOSED: { id: 'meetings.status.closed', defaultMessage: 'Closed' },
+  CANCELLED: { id: 'meetings.status.cancelled', defaultMessage: 'Cancelled' },
+  notHeld: { id: 'meetings.status.notHeld', defaultMessage: 'Not marked as held' },
+})
+
+/**
+ * The texts of "My meetings" and its cards (flow N3): apart from `mm` because the home page shows them, and the build
+ * gives a page only the groups of texts it uses (NFR P5).
+ */
+export const mym = defineMessages({
+  cardAgenda: { id: 'meetings.card.agenda', defaultMessage: 'Agenda published' },
+  openMeeting: { id: 'meetings.open', defaultMessage: 'Open meeting' },
   myTitle: { id: 'meetings.mine.title', defaultMessage: 'My meetings' },
   myUpcoming: { id: 'meetings.mine.upcoming', defaultMessage: 'Coming up' },
   myRecent: { id: 'meetings.mine.recent', defaultMessage: 'Recent' },
   myEmpty: { id: 'meetings.mine.empty', defaultMessage: 'No meetings coming up.' },
   myAll: { id: 'meetings.mine.all', defaultMessage: 'All my meetings' },
   asGuest: { id: 'meetings.mine.asGuest', defaultMessage: 'You attend as a guest.' },
-  // The kit's pickers (redesign E02 T6c)
-  searchClassifications: { id: 'meetings.searchClassifications', defaultMessage: 'Search classifications' },
-  noClassifications: { id: 'meetings.noClassifications', defaultMessage: 'No classifications found.' },
 })
 
 /** Messages with values. */

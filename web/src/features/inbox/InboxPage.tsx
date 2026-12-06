@@ -7,7 +7,7 @@ import { LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useMyActionCounts } from '@/features/actions/my-actions'
-import { mm } from '@/features/memo/memo-messages'
+import { memoTitles } from '@/features/memo/memo-messages'
 import { usePhone } from '@/lib/use-media-query'
 import { fm, fmv } from './inbox-messages'
 import { INBOX_TABS, inboxSearch, tabOf, type InboxSearch, type InboxTab } from './inbox-params'
@@ -57,7 +57,7 @@ export function InboxPage({ search, hash }: { search: InboxSearch; hash: string 
         actions={
           <Button render={<Link to="/memos/new" />}>
             <FilePlus2 aria-hidden="true" />
-            {intl.formatMessage(mm.newMemo)}
+            {intl.formatMessage(memoTitles.newMemo)}
           </Button>
         }
       />

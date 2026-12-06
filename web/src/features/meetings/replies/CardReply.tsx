@@ -1,13 +1,19 @@
-import { useId, useState } from 'react'
+import { lazy, Suspense, useId, useState } from 'react'
 import { useIntl } from 'react-intl'
 import type { MeetingSummaryResponse, MyRsvpResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/components/ui/toast-context'
 import { useTerms } from '@/features/terms/terms'
-import { ApologiesDialog } from './ApologiesDialog'
 import { rm, rmv } from './messages'
 import { useAnswer, useMyAnswer } from './useAnswer'
 import { answerRefusal, offeredFor, type Answer } from './words'
+
+/**
+ * The apologies dialog brings the form kit (TanStack Form, the fields and their popups): it loads when someone chooses
+ * to send apologies, while their answer is read, not with Home (NFR P5).
+ */
+const loadApologies = () => import('./ApologiesDialog')
+const ApologiesDialog = lazy(async () => ({ default: (await loadApologies()).ApologiesDialog }))
 
 /**
  * The answer on a "My meetings" card (flow V6): "You said: Yes, in person", "You sent your apologies", "Please reply" or
@@ -45,7 +51,8 @@ export function CardReply({ meeting: m, titleId }: { meeting: MeetingSummaryResp
     setRefusal(undefined)
     try {
       if (choice === 'APOLOGIES') {
-        setApologizing(await loadMine())
+        const [mine] = await Promise.all([loadMine(), loadApologies()])
+        setApologizing(mine)
         return
       }
       const result = await answer({ answer: choice })
@@ -88,25 +95,27 @@ export function CardReply({ meeting: m, titleId }: { meeting: MeetingSummaryResp
         </p>
       ) : null}
       {apologizing ? (
-        <ApologiesDialog
-          mine={apologizing}
-          onSend={async (alternateAttends, note) => {
-            const result = await answer({ answer: 'APOLOGIES', alternateAttends, note }, apologizing)
-            if (result.refusal !== undefined) return result.refusal
-            const alternate = result.mine.alternateStandingIn ? result.mine.alternate?.name : undefined
-            toast.show(
-              alternate
-                ? intl.formatMessage(rmv.alternateAsked, { name: alternate })
-                : intl.formatMessage(rm.apologiesSaved),
-              'success',
-            )
-            setApologizing(undefined)
-            return undefined
-          }}
-          onClose={() => {
-            setApologizing(undefined)
-          }}
-        />
+        <Suspense fallback={null}>
+          <ApologiesDialog
+            mine={apologizing}
+            onSend={async (alternateAttends, note) => {
+              const result = await answer({ answer: 'APOLOGIES', alternateAttends, note }, apologizing)
+              if (result.refusal !== undefined) return result.refusal
+              const alternate = result.mine.alternateStandingIn ? result.mine.alternate?.name : undefined
+              toast.show(
+                alternate
+                  ? intl.formatMessage(rmv.alternateAsked, { name: alternate })
+                  : intl.formatMessage(rm.apologiesSaved),
+                'success',
+              )
+              setApologizing(undefined)
+              return undefined
+            }}
+            onClose={() => {
+              setApologizing(undefined)
+            }}
+          />
+        </Suspense>
       ) : null}
     </div>
   )

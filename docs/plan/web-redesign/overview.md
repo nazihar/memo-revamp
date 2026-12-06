@@ -262,7 +262,7 @@ Numbers are given when written, from ADR-0071.
 | 2 | **Met.** The kit guards and "no Previous / Next" are tests, with no exception (E10 T2) |
 | 3 | **Met.** The CSP is unchanged; every route passes axe, the CSP fixture, Arabic right-to-left and the reflow check in E10 T2's sweep; the full matrix ran once |
 | 4 | **Met.** API 1–13 and X1–X12 built, each with its PR in NOTES (X11 limited, X13 waits, Q5) |
-| 5 | **Met, except NFR P5, once three runs are green.** `ci` and `deploy-dev` green on `master`; the nightly and `load` to run on `master` after E10 T5 merges. Every journey against dev without the `@local-stack` tests (which CI runs) passes or is routed, except the editor pages' frame name, fixed in E10 T5 and checked on dev after its deploy. The baselines are re-rendered. The first page is held at 310,000 bytes by Lighthouse until E11 (Q8) |
+| 5 | **Met, except NFR P5, once three runs are green.** `ci` and `deploy-dev` green on `master`; the nightly and `load` to run on `master` after E10 T5 merges. Every journey against dev without the `@local-stack` tests (which CI runs) passes, or failed on a test fault fixed in E10 T5; the editor pages (their frame titled by #382, their wait by E10 T5) are checked on dev once more after E10 T5's deploy. The baselines are re-rendered. The first page is held at 310,000 bytes by Lighthouse until E11 (Q8) |
 | 6 | **The agent's part is met; the owner's walkthrough waits** (`epic-10-close-out/ux-review.md`). The docs, runbooks, demo script and retrospective are written |
 
 ---
@@ -320,4 +320,4 @@ Approved by the owner on 2026-11-29: "ok go with your recommendations". Q1–Q4 
 - **Q6 — E11:** in scope, as the last epic.
 - **Q7 — Fonts:** Geist for Latin script, IBM Plex Sans Arabic for Arabic, subject to R2.
 - **A1–A3** stand.
-- **Q8 — The first page's script (2026-12-06):** the redesign took it over NFR P5; #368 brings it to about 302 KB by Lighthouse's count. The owner kept P5 at 250 KB. The nightly's budget holds at 310,000 bytes (306 KB measured, plus a little room) until E11 brings the first page back under 250 KB.
+- **Q8 — The first page's script (2026-12-06):** the redesign took it over NFR P5; #368 brings it to about 302 KB by Lighthouse's count. The owner kept P5 at 250 KB. The nightly's budget holds at 310,000 bytes (306 KB measured, plus a little room) until E11 brings the first page back under 250 KB. **Done in E11 T5:** about 226 KB on `/`, 204 KB on `/login` and 238 KB on Home signed in, by Lighthouse's count; a PR-stage check (E11 T4) fails over 256,000 bytes, and the nightly's budget is back to 256,000, on `/` and `/login`.

@@ -113,8 +113,11 @@ export const settled = (page: Page) =>
       }),
   )
 
-/** Tab from the skip link through the page's own content (main), up to [max] stops. */
-export async function stopsInMain(page: Page, max = 60): Promise<Stop[]> {
+/**
+ * Tab from the skip link through the page's own content (main), up to [max] stops, or until the focus reaches [until]
+ * (a third-party frame whose stops are not ours: the document server's editor, E10 T1).
+ */
+export async function stopsInMain(page: Page, max = 60, until?: string): Promise<Stop[]> {
   await page.locator('a[href="#main"]').focus()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('main')).toBeFocused()
@@ -122,8 +125,13 @@ export async function stopsInMain(page: Page, max = 60): Promise<Stop[]> {
   for (let i = 0; i < max; i++) {
     await page.keyboard.press('Tab')
     await settled(page)
+    const inUntil = async () =>
+      !!until && (await page.evaluate((selector) => document.activeElement?.matches(selector) ?? false, until))
+    if (await inUntil()) break
     const stop = await focused(page)
-    if (!stop || stop.where === 'frame') break
+    // Asked again: the document server's editor takes the focus into its frame when it has loaded, which can fall
+    // between the two reads (E10 T5, the memo's document in Arabic).
+    if (!stop || stop.where === 'frame' || (await inUntil())) break
     stops.push(stop)
   }
   return stops

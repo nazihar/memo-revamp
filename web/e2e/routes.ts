@@ -37,7 +37,16 @@ export interface PageRoute {
   keyboard?: string
   /** How the sweep opens it, when not simply by its address. */
   note?: string
+  /**
+   * A third-party frame in the page: the document server's editor (ONLYOFFICE, ADR-0037), on the nightly's full stack.
+   * Its insides are its own markup, which we cannot change, so axe leaves them out and the keyboard pass stops at it.
+   * The frame element is ours and stays checked: it has a title (`frame-title`). E10 T1, nightly 47677833515.
+   */
+  embedded?: string
 }
+
+/** The document server's editor frame, as its script names it (`document-editing.spec.ts` finds it the same way). */
+export const EDITOR_FRAME = 'iframe[name="frameEditor"]'
 
 export interface OtherRoute {
   /** A layout (it frames other routes and has no page) or a redirect (it sends the visitor to another route). */
@@ -183,6 +192,7 @@ export const ROUTES: Route[] = [
     who: 'user',
     example: async (api) => `/memos/${await aMemo(api)}/document?mode=view`,
     note: 'Read-only: the PR stack has no document server, so the page says the editor is not available.',
+    embedded: EDITOR_FRAME,
   },
   { kind: 'page', file: '_shell/_signedIn/search.tsx', path: '/search', who: 'user', keyboard: E06 },
   { kind: 'page', file: '_shell/_signedIn/search_.saved.tsx', path: '/search/saved', who: 'user', keyboard: E06 },
@@ -278,6 +288,7 @@ export const ROUTES: Route[] = [
     who: 'secretary',
     example: async (api) => `/meetings/${await heldMeeting(api)}/minutes/edit`,
     note: 'The held meeting’s minutes are approved, so the editor reads them; without a document server it says so.',
+    embedded: EDITOR_FRAME,
   },
   {
     kind: 'page',

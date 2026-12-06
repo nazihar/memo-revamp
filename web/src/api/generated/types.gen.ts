@@ -1060,6 +1060,39 @@ export type CommitteeSummaryResponse = {
     timeToDecision: TimingSummary;
 };
 
+export type CommitteeWorkCounts = {
+    actionsToVerify: number;
+    draftActions: number;
+    invitationsUndelivered: number;
+    lateAwaitingChair: number;
+    minutesToCirculate: number;
+    suggestionsToAnswer: number;
+    triage: number;
+    unpublishedAgenda: number;
+};
+
+export type CommitteeWorkForum = {
+    code: string;
+    id: string;
+    name: string;
+};
+
+export type CommitteeWorkItem = {
+    counts: CommitteeWorkCounts;
+    forum: CommitteeWorkForum;
+    nextMeeting?: CommitteeWorkMeeting | null;
+};
+
+export type CommitteeWorkMeeting = {
+    id: string;
+    startsAt: string;
+    timeZone: string;
+};
+
+export type CommitteeWorkResponse = {
+    committees: Array<CommitteeWorkItem>;
+};
+
 export type ComponentHealth = {
     name: string;
     status: 'UP' | 'DOWN' | 'DISABLED';
@@ -10570,6 +10603,22 @@ export type GetMyActionsResponses = {
 };
 
 export type GetMyActionsResponse = GetMyActionsResponses[keyof GetMyActionsResponses];
+
+export type GetMyCommitteeWorkData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/committee-work';
+};
+
+export type GetMyCommitteeWorkResponses = {
+    /**
+     * OK
+     */
+    200: CommitteeWorkResponse;
+};
+
+export type GetMyCommitteeWorkResponse = GetMyCommitteeWorkResponses[keyof GetMyCommitteeWorkResponses];
 
 export type ListMyForumsData = {
     body?: never;

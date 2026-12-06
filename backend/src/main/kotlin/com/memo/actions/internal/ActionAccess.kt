@@ -198,36 +198,12 @@ class ActionAccess(
         val tasks = viewer.tasks().intersect(actionIds.toSet())
         if (tasks.isEmpty()) return emptySet()
         val a = ACTIONS_ITEM
-        val c = ACTIONS_CONTRIBUTOR
-        val contributes =
-            DSL.exists(
-                DSL
-                    .selectOne()
-                    .from(c)
-                    .where(c.TENANT_ID.eq(a.TENANT_ID), c.ACTION_ID.eq(a.ID), c.USER_ID.eq(viewer.userId), c.REMOVED_AT.isNull),
-            )
-        // Null-safe, so that NOT of it holds for an action without a holder or a person owner.
-        val owns =
-            DSL.or(
-                listOfNotNull(
-                    a.HOLDER_USER_ID.isNotDistinctFrom(viewer.userId),
-                    a.OWNER_USER_ID.isNotDistinctFrom(viewer.userId),
-                    viewer.positions.takeIf { it.isNotEmpty() }?.let { a.OWNER_POSITION_ID.isNotNull.and(a.OWNER_POSITION_ID.`in`(it)) },
-                ),
-            )
-        val recused = a.ITEM_ID.isNotNull.and(exclusions.excluded(viewer.userId, a.ITEM_ID, a.ITEM_PARENT_ID))
         return tenantDsl
             .current()
             .select(a.ID)
             .from(a)
-            .where(
-                a.ID.`in`(tasks),
-                a.STATUS.eq(ActionStatus.DONE_PENDING.name),
-                seen(viewer, forumId),
-                owns.not(),
-                contributes.not(),
-                recused.not(),
-            ).fetchSet(a.ID)
+            .where(a.ID.`in`(tasks), seen(viewer, forumId), verifiableBy(viewer, exclusions))
+            .fetchSet(a.ID)
             .filterNotNull()
             .toSet()
     }

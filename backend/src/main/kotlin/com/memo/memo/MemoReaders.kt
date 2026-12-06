@@ -11,6 +11,9 @@ import com.memo.memo.internal.MemoStore
 import com.memo.memo.internal.MemoWorkflowSubject
 import com.memo.memo.internal.Memos
 import com.memo.memo.internal.ParticipantKind
+import org.jooq.Condition
+import org.jooq.Field
+import org.jooq.impl.DSL
 import org.springframework.stereotype.Service
 import java.time.Clock
 import java.time.OffsetDateTime
@@ -59,6 +62,15 @@ class MemoReaders(
             .fetch()
             .associate { it.value1()!! to MemoBrief(it.value1()!!, it.value2(), it.value3().orEmpty(), it.value4().orEmpty()) }
     }
+
+    /**
+     * Whether the memo whose id is [memoId] (a column of the caller's query) is classified at or below [clearanceRank]: the
+     * clearance part of the read rule, for a count that must not reveal papers above it (redesign E11 T2).
+     */
+    fun withinClearance(
+        memoId: Field<UUID?>,
+        clearanceRank: Int,
+    ): Condition = DSL.exists(DSL.selectOne().from(MEMO).where(MEMO.ID.eq(memoId), MEMO.CLASSIFICATION_RANK.le(clearanceRank)))
 
     /**
      * The status of each memo of [memoIds] that exists, whoever reads it (design E07 §1.11): for a module that shows the

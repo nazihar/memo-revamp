@@ -3276,6 +3276,108 @@
         "required" : [ "access", "actions", "attendance", "code", "deferrals", "forumId", "name", "papers", "shortName", "timeToDecision" ],
         "type" : "object"
       },
+      "CommitteeWorkCounts" : {
+        "properties" : {
+          "actionsToVerify" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "draftActions" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "invitationsUndelivered" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "lateAwaitingChair" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "minutesToCirculate" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "suggestionsToAnswer" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "triage" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "unpublishedAgenda" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "actionsToVerify", "draftActions", "invitationsUndelivered", "lateAwaitingChair", "minutesToCirculate", "suggestionsToAnswer", "triage", "unpublishedAgenda" ],
+        "type" : "object"
+      },
+      "CommitteeWorkForum" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "id", "name" ],
+        "type" : "object"
+      },
+      "CommitteeWorkItem" : {
+        "properties" : {
+          "counts" : {
+            "$ref" : "#/components/schemas/CommitteeWorkCounts"
+          },
+          "forum" : {
+            "$ref" : "#/components/schemas/CommitteeWorkForum"
+          },
+          "nextMeeting" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/CommitteeWorkMeeting"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "counts", "forum" ],
+        "type" : "object"
+      },
+      "CommitteeWorkMeeting" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "startsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "timeZone" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "startsAt", "timeZone" ],
+        "type" : "object"
+      },
+      "CommitteeWorkResponse" : {
+        "properties" : {
+          "committees" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CommitteeWorkItem"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "committees" ],
+        "type" : "object"
+      },
       "ComponentHealth" : {
         "properties" : {
           "name" : {
@@ -26597,6 +26699,25 @@
           }
         },
         "summary" : "My actions: those I own or hold, by due date",
+        "tags" : [ "actions" ]
+      }
+    },
+    "/api/v1/me/committee-work" : {
+      "get" : {
+        "operationId" : "getMyCommitteeWork",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommitteeWorkResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My committee work: for each committee I run as secretary, the next meeting and what waits for me",
         "tags" : [ "actions" ]
       }
     },

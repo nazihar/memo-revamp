@@ -17,7 +17,7 @@ describe('account menu', () => {
     expect(trigger).toHaveTextContent('NK')
     expect(trigger).toHaveTextContent('nadia@bank.example')
     // Axe before opening: in jsdom it reports Base UI's focus guards beside an open menu (ui/dropdown-menu.test);
-    // shell.spec runs axe with the menu open in the browser.
+    // e2e/smoke/shell/account-menu.spec runs axe with the menu open in the browser.
     await expectNoA11yViolations(container)
     await user.click(trigger)
 

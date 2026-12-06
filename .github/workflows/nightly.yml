@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: '0 2 * * *'
   workflow_dispatch:
+    inputs:
+      backend-tests:
+        description: Run the backend suite with long property runs (off builds only the jar, for a quick browser rerun)
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -29,7 +34,10 @@ jobs:
         with:
           cache-read-only: true
       # Long property runs (TESTING_STRATEGY §2): properties without an explicit `tries` use 1000 instead of the default.
-      - run: ./gradlew :backend:bootJar :backend:test -PjqwikTries=1000 -PauditVolume=200000 --console=plain
+      - if: ${{ github.event_name != 'workflow_dispatch' || inputs.backend-tests }}
+        run: ./gradlew :backend:bootJar :backend:test -PjqwikTries=1000 -PauditVolume=200000 --console=plain
+      - if: ${{ github.event_name == 'workflow_dispatch' && !inputs.backend-tests }}
+        run: ./gradlew :backend:bootJar --console=plain
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: backend-jar
@@ -58,11 +66,29 @@ jobs:
           path: web/playwright-report/
           retention-days: 14
 
+  # Firefox and WebKit run the PR stage's smoke specs in three shards each, every shard on its own stack: both browsers in
+  # one job outgrew its 45 minutes as the redesign's journeys grew (run 47606381257 was cancelled with WebKit half done).
+  # The seventh leg runs on Chromium what needs the documents stack: in-browser editing, search finding words in an
+  # attachment (Tika), and a legacy import with a Word 97 .doc, which only the Tika server can type (ADR-0055).
   cross-browser:
-    name: e2e smoke on Firefox + WebKit, in-browser editing on all three (real stack with ONLYOFFICE)
+    name: e2e smoke on ${{ matrix.name }} (real stack with ONLYOFFICE)
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Firefox 1/3, project: firefox, browser: firefox, args: --shard=1/3 }
+          - { name: Firefox 2/3, project: firefox, browser: firefox, args: --shard=2/3 }
+          - { name: Firefox 3/3, project: firefox, browser: firefox, args: --shard=3/3 }
+          - { name: WebKit 1/3, project: webkit, browser: webkit, args: --shard=1/3 }
+          - { name: WebKit 2/3, project: webkit, browser: webkit, args: --shard=2/3 }
+          - { name: WebKit 3/3, project: webkit, browser: webkit, args: --shard=3/3 }
+          - name: Chromium, in-browser editing, attachment search, legacy import
+            project: smoke
+            browser: chromium
+            args: e2e/smoke/document-editing.spec.ts e2e/smoke/search.spec.ts e2e/smoke/legacy-import.spec.ts
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
@@ -83,20 +109,15 @@ jobs:
       - run: ci/e2e-stack.sh start
         env:
           E2E_DOCUMENTS: '1'
-      - run: pnpm --filter web exec playwright install --with-deps chromium firefox webkit
-      - run: pnpm --filter web exec playwright test --project=firefox --project=webkit --retries=1
-      # With the documents stack: in-browser editing, search finding words in an attachment (Tika), and a legacy import
-      # with a Word 97 .doc, which only the Tika server can type (ADR-0055).
-      - run: >-
-          pnpm --filter web exec playwright test --project=smoke --retries=1 e2e/smoke/document-editing.spec.ts
-          e2e/smoke/search.spec.ts e2e/smoke/legacy-import.spec.ts
+      - run: pnpm --filter web exec playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm --filter web exec playwright test --project=${{ matrix.project }} --retries=1 ${{ matrix.args }}
       - if: always()
         run: ci/e2e-stack.sh logs
       # Screenshots, traces and error context of failed journeys, so a browser-only failure can be read afterwards.
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: cross-browser-playwright-report
+          name: cross-browser-playwright-report-${{ strategy.job-index }}
           path: |
             web/playwright-report/
             web/test-results/

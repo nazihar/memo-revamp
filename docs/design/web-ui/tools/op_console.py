@@ -4,9 +4,15 @@ console's overview), New organisation, Organisation detail, Platform audit. Desk
 Copy from web/src/features/platform (platform-messages.ts and the pages) and features/auth/StepUpProvider.tsx; audit
 action names from the backend. A separate app from the organisations' one, so it has its own top bar, which stays dark
 in both themes and says Memo & Meetings · Platform administration on every page. Sign-in and two-step setup use the
-organisation app's sign-in frame (the platform pages use the same AuthLayout). Lists are full width and use the admin
+organisation app's sign-in frame without the organisation's reads (`AuthFrame`). Lists are full width and use the admin
 patterns: status tabs and search in one row, "N shown" and Show more, an empty state for "none yet" (`empty`) and one for
-"no match" (`noMatch`). Builds the Op* boards and places them on the Operator canvas page; safe to rerun.
+"no match" (`noMatch`). Builds the Op* boards and places them on the Operator canvas page; safe to rerun, then run
+combobox.py and card_surface.py (New organisation's time zone and the card surfaces).
+
+Redesign E08 T5 brought the boards to what E08 built (design E08-D1 to D8): a placeholder address in the sign-in footer,
+addresses as the configured host (`*.memo.example`, without https://), "administrator" (a locked one counts), the platform audit's "System" and
+capitalised objects with no "No entries yet" state, the "Resume this organisation?" dialog, and on phones the bar's "⋯"
+sheet instead of a row of links under it.
 
 Not named operator.py, which would hide Python's own `operator` module.
 """
@@ -36,10 +42,25 @@ def topbar(active, phone):
                 f'border-bottom: 2px solid {"var(--bar-fg)" if on else "transparent"}; color: {"var(--bar-fg)" if on else "var(--bar-muted)"}; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap">{l}</a>')
     bar = 'flex-shrink: 0; background: var(--bar-bg); color: var(--bar-fg); border-bottom: 1px solid var(--bar-line)'
     if phone:
+        # The bar E03 T7 built (E08-D7): on phones the two pages, then language and theme, are in the "⋯" sheet, not a row.
+        ib = 'display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--bar-fg)'
+        row = 'display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 4px; border: 0; background: transparent; color: var(--fg); font-size: 15px; text-align: left; text-decoration: none'
+        tick = svg(I['check'], 16, ' style="margin-left: auto"') + '<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">, current</span>'
+        page = lambda l, b: f'<a href="{b}Phone.dc.html" style="{row}">{l}{tick if l == active else ""}</a>'
+        opt = lambda l, on, lang='': f'<button type="button"{" lang=" + chr(34) + lang + chr(34) if lang else ""} style="{row}">{l}{tick if on else ""}</button>'
+        group = lambda t: f'<p style="margin: 0; padding: 12px 4px 4px; border-top: 1px solid var(--hover); font-size: 12px; font-weight: 500; color: var(--muted-fg)">{t}</p>'
+        sheet = (f'  <sc-if value="{{{{pagesOpen}}}}" hint-placeholder-val="{{{{false}}}}">\n'
+                 f'    <button type="button" tabIndex="-1" aria-label="Close" onClick="{{{{closePages}}}}" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 30; border: 0; padding: 0; background: rgba(0,0,0,0.5)"></button>\n'
+                 f'    <div role="dialog" aria-modal="true" aria-labelledby="op-pages" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 31; display: flex; flex-direction: column; padding: 8px 16px 16px; border-radius: 16px 16px 0 0; background: var(--card); color: var(--fg); box-shadow: 0 -8px 32px rgba(0,0,0,0.2)">'
+                 '<span aria-hidden="true" style="align-self: center; width: 40px; height: 4px; margin-bottom: 8px; border-radius: 2px; background: var(--chip)"></span>'
+                 '<h2 id="op-pages" style="margin: 0 4px 6px; font-size: 16px; font-weight: 600">Pages, language and theme</h2>'
+                 + ''.join(page(*x) for x in links) + group('Language') + opt('English', True, 'en') + opt('العربية', False, 'ar')
+                 + group('Theme') + opt('Light', False) + opt('Dark', False) + opt('System', True)
+                 + f'<button type="button" onClick="{{{{closePages}}}}" style="margin-top: 8px; height: 44px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-size: 15px; font-weight: 500">Close</button></div>\n  </sc-if>\n')
         return (f'  <header style="{bar}">\n'
                 f'    <div style="display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 4px 0 16px">{MARK(28, 14)}<span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 12px; color: var(--bar-muted)">{PRODUCT}</span><span style="font-weight: 600; line-height: 18px">Platform administration</span></span>'
-                f'<button type="button" class="ghost" aria-label="Sign out, {WHO}" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--bar-fg)">{svg(I["out"], 18)}</button></div>\n'
-                f'    <nav aria-label="Platform administration" style="display: flex; padding: 0 4px; border-top: 1px solid var(--bar-line)">{"".join(link(*x) for x in links)}</nav>\n  </header>\n')
+                f'<button type="button" class="ghost" aria-haspopup="dialog" aria-label="Pages, language and theme" onClick="{{{{openPages}}}}" style="{ib}">{svg(I["dots"], 20)}</button>'
+                f'<button type="button" class="ghost" aria-label="Sign out, {WHO}" style="{ib}">{svg(I["out"], 18)}</button></div>\n  </header>\n' + sheet)
     return (f'  <header style="{bar}">\n'
             f'    <div style="display: flex; align-items: center; gap: 28px; height: 56px; padding: 0 24px">'
             f'<span style="display: inline-flex; align-items: center; gap: 10px">{MARK(28, 14)}<span style="font-weight: 600">{PRODUCT}</span><span aria-hidden="true" style="width: 1px; height: 16px; background: var(--bar-line)"></span><span style="font-weight: 500; color: var(--bar-muted)">Platform administration</span></span>'
@@ -91,7 +112,7 @@ def auth_frame(phone):
     f = f.replace('>N</span>', '>M</span>').replace('<span style="font-weight: 600">[Organisation name]</span>', f'<span style="font-weight: 600">{PRODUCT}</span>')
     return f.replace(f'<span style="font-size: 12px; color: var(--muted-fg)">{PRODUCT}</span>', '<span style="font-size: 12px; color: var(--muted-fg)">Platform administration</span>')
 AUTH_FOOT = ('      <p style="margin: 24px 0 0; padding-top: 16px; border-top: 1px solid var(--hover); font-size: 12px; color: var(--muted-fg)">For the people who run the platform. '
-             'Organisations sign in at their own address, such as <span style="white-space: nowrap">meghna-leasing.memo.[domain]</span>.</p>\n')
+             'Organisations sign in at their own address, such as <span style="white-space: nowrap">your-organisation.memo.example</span>.</p>\n')
 def auth_page(card, phone): return card + '\n' + AUTH_FOOT + '    </div>\n  </main>\n'
 
 def card_head(title, lead): return f'        <div style="display: flex; flex-direction: column; gap: 6px"><h1 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">{title}</h1><p style="margin: 0; font-size: 14px; color: var(--muted-fg)">{lead}</p></div>'
@@ -168,14 +189,14 @@ ENROL_PROPS = '"screen":{"editor":"enum","options":["newpw","enrol","expired"],"
 # ================================================================ Organisations (the console's overview)
 TEN_JS = r"""
     const O = (id, name, slug, status, admin, created) => ({ id: id, name: name, slug: slug, status: status, admin: admin, created: created });
-    const ALL = [O('t1', '[Organisation name]', 'organisation', 'Active', true, '2 Jan 2026'), O('t2', 'Meghna Leasing', 'meghna-leasing', 'Active', true, '14 Mar 2026'),
+    const ALL = [O('t1', '[Organisation name]', 'Organisation', 'Active', true, '2 Jan 2026'), O('t2', 'Meghna Leasing', 'meghna-leasing', 'Active', true, '14 Mar 2026'),
       O('t3', 'Padma Insurance', 'padma-insurance', 'Active', true, '9 Jun 2026'), O('t4', 'Rupsha Cooperative', 'rupsha', 'Active', false, '15 Nov 2026'),
       O('t5', 'Surma Microfinance', 'surma-mf', 'Suspended', true, '20 Apr 2026'), O('t6', 'Teesta Logistics', 'teesta', 'Active', true, '3 Aug 2026'), O('t7', 'Training', 'training', 'Active', true, '2 Jan 2026')];
     const q = (st.q !== undefined ? st.q : (this.props.noMatch ? 'karnaphuli' : '')).toLowerCase();
     const tab = st.tab || '';
     const pass = (o) => !tab || (tab === 'noAdmin' ? !o.admin : o.status === tab);
     const shown = this.props.empty ? [] : ALL.filter((o) => pass(o) && (!q || (o.name + ' ' + o.slug).toLowerCase().indexOf(q) >= 0));
-    const rows = shown.map((o) => ({ name: o.name, slug: o.slug, host: o.slug + '.memo.[domain]', status: o.status, statusStyle: TONE[o.status === 'Active' ? 'ok' : 'warn'],
+    const rows = shown.map((o) => ({ name: o.name, slug: o.slug, host: o.slug + '.memo.example', status: o.status, statusStyle: TONE[o.status === 'Active' ? 'ok' : 'warn'],
       admin: o.admin ? 'Yes' : 'No administrator yet', adminStyle: o.admin ? 'color: var(--text-2)' : 'color: var(--warn-fg); font-weight: 500' }));
     const TABS = [['', 'All'], ['Active', 'Active'], ['Suspended', 'Suspended'], ['noAdmin', 'No administrator']];
     const tabBase = 'display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 7px; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; ';
@@ -215,14 +236,14 @@ def tenants(phone):
     return topbar('Organisations', False) + main(body, False)
 
 # ================================================================ New organisation
-NEW_JS = STEPUP_JS("this.setState({ dlg: '', toast: 'Organisation created. The invitation is on its way.' });") + r"""
+NEW_JS = STEPUP_JS("this.setState({ dlg: '', toast: 'Organisation created.' });") + r"""
     const f = (k, d) => form[k] !== undefined ? form[k] : (err === 'required' ? '' : d);
     const name = f('name', 'Karnaphuli Finance'), slug = f('slug', err === 'slugTaken' ? 'meghna-leasing' : (err === 'slugBad' ? 'Karnaphuli_Finance' : 'karnaphuli')), an = f('adminName', 'Shamima Nasrin'), ae = f('adminEmail', 's.nasrin@karnaphuli.example');
     const tried = !!form.tried || err === 'required';
-    const slugErr = tried && !slug.trim() ? 'Required.' : (err === 'slugTaken' ? 'Another organisation has this address.' : (err === 'slugBad' ? '3 to 63 lower-case letters, digits and hyphens.' : ''));
+    const slugErr = tried && !slug.trim() ? 'Required.' : (err === 'slugTaken' ? 'Another organisation uses this address.' : (err === 'slugBad' ? '3 to 63 lower-case letters, digits and hyphens.' : ''));
     const alertText = !dlg ? (({ failed: 'That did not work. Try again.' })[err] || '') : '';
     const vals = Object.assign(base, suVals, {
-      host: (slug || 'address') + '.memo.[domain]', adminEmail: ae || 'the first administrator',
+      host: (slug || 'your-organisation') + '.memo.example', adminEmail: ae || 'the first administrator',
       nt: Object.assign({ on_name: setForm('name'), on_slug: setForm('slug'), on_adminName: setForm('adminName'), on_adminEmail: setForm('adminEmail'), hasAlert: !!alertText, alert: alertText,
         submit: (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); if (!name.trim() || !slug.trim() || !an.trim() || !ae.trim() || slugErr) { this.setState({ form: Object.assign({}, form, { name: name, slug: slug, adminName: an, adminEmail: ae, tried: true }) }); return; }
           if (alertText) { this.setState({ err: err }); return; } this.setState({ dlg: 'stepUp', err: 'none' }); } },
@@ -262,7 +283,7 @@ ONE_JS = STEPUP_JS("const next = st.pending || 'suspend'; const T = { suspend: '
     const isSusp = O.status === 'Suspended';
     const typed = form.typed !== undefined ? form.typed : (err === 'typedWrong' ? 'rupsa' : '');
     const typedErr = (form.tried || err === 'typedWrong') && typed.trim() !== O.slug ? 'Type the address exactly: ' + O.slug + '.' : '';
-    const ALERTS = { stale: 'Someone changed this meanwhile. The page shows the current state.', hasAdmin: 'The organisation already has an active administrator.', failed: 'That did not work. Try again.' };
+    const ALERTS = { stale: 'Someone changed this meanwhile. The page shows the current state.', hasAdmin: 'The organisation already has an administrator.', failed: 'That did not work. Try again.' };
     const a = ALERTS[err] || '';
     const ai = f0 => form[f0] !== undefined ? form[f0] : (err === 'required' ? '' : (f0 === 'name' ? 'Rafiqul Islam' : 'r.islam@rupsha.example'));
     const iname = ai('name'), iemail = ai('email');
@@ -271,8 +292,8 @@ ONE_JS = STEPUP_JS("const next = st.pending || 'suspend'; const T = { suspend: '
     const stepUp = (what) => this.setState({ dlg: 'stepUp', pending: what, err: 'none', more: false });
     const openSuspend = () => this.setState({ dlg: 'suspend', form: {}, err: 'none', more: false }), openResume = () => this.setState({ dlg: 'resume', err: 'none', more: false }), openRename = () => this.setState({ dlg: 'rename', form: {}, err: 'none', more: false });
     const vals = Object.assign(base, suVals, {
-      o: { name: O.name, host: O.slug + '.memo.[domain]', slug: O.slug, status: O.status, statusStyle: TONE[isSusp ? 'warn' : 'ok'], created: O.created, changed: O.changed || 'Never',
-           admin: O.admin ? 'Has an active administrator' : 'No administrator yet', adminStyle: O.admin ? 'color: var(--fg)' : 'color: var(--warn-fg); font-weight: 600' },
+      o: { name: O.name, host: O.slug + '.memo.example', slug: O.slug, status: O.status, statusStyle: TONE[isSusp ? 'warn' : 'ok'], created: O.created, changed: O.changed || 'Never',
+           admin: O.admin ? 'Yes' : 'No administrator yet', adminStyle: O.admin ? 'color: var(--fg)' : 'color: var(--warn-fg); font-weight: 600' },
       noAdmin: !O.admin, isSusp: isSusp, isActive: !isSusp, suspNote: 'Nobody can sign in. Its background work waits until you resume it. Its data stays as it is.',
       openSuspend: openSuspend, openResume: openResume, openRename: openRename,
       acts: [item('Rename', openRename, false), isSusp ? item('Resume', openResume, false) : item('Suspend', openSuspend, true)],
@@ -281,7 +302,7 @@ ONE_JS = STEPUP_JS("const next = st.pending || 'suspend'; const T = { suspend: '
       sd: Object.assign({ slug: O.slug, on_typed: setForm('typed'), hasAlert: !!a && dlg === 'suspend', alert: a,
         submit: (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); if (typed.trim() !== O.slug) { this.setState({ form: Object.assign({}, form, { typed: typed, tried: true }) }); return; } if (a) { this.setState({ err: err }); return; } stepUp('suspend'); } },
         fieldVals('sd', 'typed', typed, typedErr)),
-      cf: { title: 'Resume ' + O.name + '?', explain: 'People can sign in again, and its background work continues.', confirm: 'Resume', cancel: 'Cancel', btnStyle: okStyle(false), hasDetail: false, detail: '', detailSub: '', hasAlert: !!a && dlg === 'resume', alert: a,
+      cf: { title: 'Resume this organisation?', explain: 'People can sign in again, and its background work continues.', confirm: 'Resume', cancel: 'Cancel', btnStyle: okStyle(false), hasDetail: false, detail: '', detailSub: '', hasAlert: !!a && dlg === 'resume', alert: a,
         submit: (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); if (a) { this.setState({ err: err }); return; } stepUp('resume'); } },
       rn: Object.assign({ on_rename: setForm('rename'), hasAlert: !!a && dlg === 'rename', alert: a,
         submit: (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); if (!nm.trim()) { this.setState({ form: Object.assign({}, form, { rename: nm, tried: true }) }); return; } if (a) { this.setState({ err: err }); return; } this.setState({ dlg: '', toast: 'Name saved.' }); } },
@@ -305,7 +326,7 @@ def tenant(phone):
     susp = '<sc-if value="{{isSusp}}" hint-placeholder-val="{{false}}"><div role="status" style="padding: 10px 12px; border: 1px solid var(--warn-border); border-radius: 8px; background: var(--warn-bg); color: var(--warn-fg); font-size: 13px"><strong style="font-weight: 600">Suspended since {{o.changed}}.</strong> {{suspNote}}</div></sc-if>'
     g = f'display: grid; grid-template-columns: {"1fr" if phone else "1fr 1fr"}; gap: 14px'
     invite = (f'<sc-if value="{{{{noAdmin}}}}" hint-placeholder-val="{{{{true}}}}"><form novalidate onSubmit="{{{{iv.submit}}}}" style="{CARD}; padding: {"16px" if phone else "20px"}; display: flex; flex-direction: column; gap: 14px; max-width: 760px">'
-              '<div style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 15px; font-weight: 600">Invite the first administrator</h2><span style="font-size: 13px; color: var(--muted-fg)">Only possible while the organisation has no active administrator. A new invitation replaces the one sent before.</span></div>'
+              '<div style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 15px; font-weight: 600">Invite the first administrator</h2><span style="font-size: 13px; color: var(--muted-fg)">Only possible while the organisation has no administrator. A new invitation replaces the one sent before.</span></div>'
               + f'<div style="{g}">' + text_field('iv', 'name', 'First administrator’s name', 'text', phone) + text_field('iv', 'email', 'First administrator’s email', 'email', phone) + '</div>' + alert('iv')
               + f'<div style="display: flex; justify-content: flex-end"><button type="submit" style="{primary(phone)}{"; flex: 1" if phone else ""}">Send invitation</button></div></form></sc-if>')
     sees = ('<p style="margin: 0; font-size: 13px; color: var(--muted-fg)">You see the registry entry only. What happens inside the organisation is for its own administrators; '
@@ -346,16 +367,15 @@ def tenant_dialogs(phone):
 AUD_JS = r"""
     const E = (time, who, action, type, label, link, kind) => ({ time: time, who: who, action: action, type: type, label: label, link: link, kind: kind });
     const ORG = 'OpTenant' + (PHONE ? 'Phone' : '') + '.dc.html';
-    const ALL = [E('Today, 10:02', 'Tahmid Chowdhury', 'tenant.first_admin.invited', 'organisation', 'Rupsha Cooperative', ORG, ''), E('Today, 09:58', 'Tahmid Chowdhury', 'platform.operator.signed_in', 'operator', 't.chowdhury@[platform]', '', ''),
-      E('Today, 09:41', 'Not signed in', 'platform.operator.sign_in_failed', 'operator', 't.chowdhury@[platform]', '', 'anon'), E('Yesterday, 11:40', 'Tahmid Chowdhury', 'tenant.renamed', 'organisation', '[Organisation name]', ORG, ''),
-      E('16 Nov, 09:12', 'Tahmid Chowdhury', 'platform.operator.mfa_enrolled', 'operator', 't.chowdhury@[platform]', '', ''), E('15 Nov, 16:20', 'Nadia Karim', 'tenant.created', 'organisation', 'Rupsha Cooperative', ORG, ''),
-      E('12 Nov, 18:05', 'Nadia Karim', 'tenant.suspended', 'organisation', 'Surma Microfinance', ORG, ''), E('3 Aug, 10:12', 'Nadia Karim', 'tenant.created', 'organisation', 'Teesta Logistics', ORG, '')];
+    const ALL = [E('Today, 10:02', 'Tahmid Chowdhury', 'tenant.first_admin.invited', 'Organisation', 'Rupsha Cooperative', ORG, ''), E('Today, 09:58', 'Tahmid Chowdhury', 'platform.operator.signed_in', 'Operator', 't.chowdhury@[platform]', '', ''),
+      E('Today, 09:41', 'Not signed in', 'platform.operator.sign_in_failed', 'Operator', 't.chowdhury@[platform]', '', 'anon'), E('Yesterday, 11:40', 'Tahmid Chowdhury', 'tenant.renamed', 'Organisation', '[Organisation name]', ORG, ''),
+      E('16 Nov, 09:05', 'System', 'platform.operator.invited', 'Operator', 'a.sultana@[platform]', '', 'system'), E('16 Nov, 09:12', 'Tahmid Chowdhury', 'platform.operator.mfa_enrolled', 'Operator', 't.chowdhury@[platform]', '', ''), E('15 Nov, 16:20', 'Nadia Karim', 'tenant.created', 'Organisation', 'Rupsha Cooperative', ORG, ''),
+      E('12 Nov, 18:05', 'Nadia Karim', 'tenant.suspended', 'Organisation', 'Surma Microfinance', ORG, ''), E('3 Aug, 10:12', 'Nadia Karim', 'tenant.created', 'Organisation', 'Teesta Logistics', ORG, '')];
     const filtered = !!this.props.filtered || !!this.props.noMatch;
     const q = (st.q !== undefined ? st.q : (this.props.noMatch ? 'platform.job.' : (filtered ? 'tenant.' : ''))).toLowerCase();
     const rows = this.props.empty ? [] : ALL.filter((e) => !q || e.action.indexOf(q) === 0).map((e) => ({ time: e.time, who: e.who, action: e.action, type: e.type, label: e.label, href: e.link, isLink: !!e.link, isText: !e.link,
       whoStyle: e.kind ? 'color: var(--muted-fg); font-style: italic' : 'color: var(--fg)' }));
-    const none = !!this.props.empty;
-    const vals = Object.assign(base, { rows: rows, hasRows: rows.length > 0, noRows: rows.length === 0 && !none, noneYet: none, q: q, from: filtered && st.q === undefined ? '1 Nov 2026' : '',
+    const vals = Object.assign(base, { rows: rows, hasRows: rows.length > 0, noRows: rows.length === 0, q: q, from: filtered && st.q === undefined ? '1 Nov 2026' : '',
       onQ: (ev) => this.setState({ q: ev && ev.target ? ev.target.value : '' }), clearFilters: () => this.setState({ q: '' }) });
 """
 AUD_PROPS = '"filtered":{"editor":"boolean","default":false},"noMatch":{"editor":"boolean","default":false},"empty":{"editor":"boolean","default":false},'
@@ -369,13 +389,12 @@ def audit(phone):
     obj = ('<span style="color: var(--muted-fg)">{{r.type}} · </span><sc-if value="{{r.isLink}}" hint-placeholder-val="{{true}}"><a href="{{r.href}}" style="color: var(--fg)">{{r.label}}</a></sc-if>'
            '<sc-if value="{{r.isText}}" hint-placeholder-val="{{false}}"><span style="color: var(--text-2)">{{r.label}}</span></sc-if>')
     nomatch = empty_state('Nothing in this period.', 'Try a longer period, or clear the filters.', OB('Clear filters', 'clearFilters', phone), phone)
-    none = empty_state('No entries yet.', 'Operator sign-ins and changes to organisations appear here as they happen.', '', phone)
     foot = 'Times are in Asia/Dhaka. Organisations also see the actions that concern them, in their own audit.'
     if phone:
         lst = ('<ul aria-label="Platform audit entries, newest first" style="list-style: none; margin: 0 -16px; padding: 0; border-top: 1px solid var(--hover)"><sc-for list="{{rows}}" as="r" hint-placeholder-count="8"><li style="display: flex; flex-direction: column; gap: 3px; padding: 10px 16px; border-bottom: 1px solid var(--hover)">'
                f'<span style="{MONO}; font-size: 12px; font-weight: 500">{{{{r.action}}}}</span><span style="font-size: 14px">{obj}</span><span style="font-size: 12px; color: var(--muted-fg)"><span style="{{{{r.whoStyle}}}}">{{{{r.who}}}}</span> · {{{{r.time}}}}</span></li></sc-for></ul>')
         listing = (f'<sc-if value="{{{{hasRows}}}}" hint-placeholder-val="{{{{true}}}}">{lst}<span style="font-size: 12px; color: var(--muted-fg); margin-top: 8px">{foot}</span>{SHOW_MORE(True)}</sc-if>'
-                   f'<sc-if value="{{{{noRows}}}}" hint-placeholder-val="{{{{false}}}}">{nomatch}</sc-if><sc-if value="{{{{noneYet}}}}" hint-placeholder-val="{{{{false}}}}">{none}</sc-if>')
+                   f'<sc-if value="{{{{noRows}}}}" hint-placeholder-val="{{{{false}}}}">{nomatch}</sc-if>')
         body = '\n'.join([title_row('Platform audit', 'What operators and platform jobs did, newest first.', True), '    ' + filters, '    ' + listing])
         return topbar('Platform audit', True) + main(body, True)
     th = TH
@@ -384,7 +403,7 @@ def audit(phone):
              '<tbody><sc-for list="{{rows}}" as="r" hint-placeholder-count="8"><tr class="lrow" style="border-bottom: 1px solid var(--hover)"><td style="height: 44px; padding: 0 16px; color: var(--muted-fg); white-space: nowrap">{{r.time}}</td><td style="padding: 0 12px"><span style="{{r.whoStyle}}">{{r.who}}</span></td>'
              f'<td style="padding: 0 12px; {MONO}; font-size: 12px">{{{{r.action}}}}</td><td style="padding: 0 12px">{obj}</td></tr></sc-for></tbody></table></div>')
     listing = (f'<sc-if value="{{{{hasRows}}}}" hint-placeholder-val="{{{{true}}}}"><div style="display: flex; flex-direction: column; gap: 8px">{table}<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px"><span style="font-size: 13px; color: var(--muted-fg)">{foot}</span>{SHOW_MORE(False)}</div></div></sc-if>'
-               f'<sc-if value="{{{{noRows}}}}" hint-placeholder-val="{{{{false}}}}">{nomatch}</sc-if><sc-if value="{{{{noneYet}}}}" hint-placeholder-val="{{{{false}}}}">{none}</sc-if>')
+               f'<sc-if value="{{{{noRows}}}}" hint-placeholder-val="{{{{false}}}}">{nomatch}</sc-if>')
     body = '\n'.join([title_row('Platform audit', 'What operators and platform jobs did, newest first. Organisations also see actions that concern them.', False), '    ' + filters, '    ' + listing])
     return topbar('Platform audit', False) + main(body, False)
 
@@ -393,11 +412,15 @@ JS_PRE = "    const st = this.state || {};\n    const PHONE = /*P*/;\n" + BASE_J
 def board(name, title, html_fn, js, props, dialogs=lambda p: toast(p), h=1000, auth=False):
     for phone in (False, True):
         pre = JS_PRE.replace('/*P*/', 'true' if phone else 'false')
-        body = js + "    return Object.assign(vals, { themeClass: st.theme || this.props.theme || 'system' });\n"
+        # The phone bar's "⋯" sheet (E08-D7); the `pagesMenu` tweak shows it open.
+        pages = ("pagesOpen: !!(st.pages !== undefined ? st.pages : (PHONE && this.props.pagesMenu)), openPages: () => this.setState({ pages: true }), closePages: () => this.setState({ pages: false }), "
+                 if not auth else '')
+        body = js + "    return Object.assign(vals, { " + pages + "themeClass: st.theme || this.props.theme || 'system' });\n"
+        tweaks = props + ('"pagesMenu":{"editor":"boolean","default":false},' if phone and not auth else '')
         hd = head(title + (' on a phone' if phone else ''))
         root = auth_frame(phone) if auth else ROOT(phone) + '\n'
         (proj / f'{name}{"Phone" if phone else ""}.dc.html').write_text(hd + root + html_fn(phone) + dialogs(phone) + '</div>\n</x-dc>\n'
-                                                                        + script(props, 390 if phone else 1440, 844 if phone else h, pre + body))
+                                                                        + script(tweaks, 390 if phone else 1440, 844 if phone else h, pre + body))
 
 board('OpSignIn', 'Operator sign-in', lambda p: auth_page(signin_card(p), p), SIGNIN_JS, SIGNIN_PROPS, h=900, auth=True)
 board('OpEnrol', 'Operator two-step setup', lambda p: auth_page(enrol_card(p), p), ENROL_JS, ENROL_PROPS, h=900, auth=True)
@@ -425,13 +448,13 @@ todo = d['notes'].get('operatorTodo')
 if todo:
     todo.update({'x': 2030, 'y': 260, 'fill': 'blue', 'text':
         'Operator console: all six pages designed\n\n'
-        '• A separate app for the people who run the platform. Its top bar stays dark in both themes and says Memo & Meetings · Platform administration, with its two pages (Organisations, Platform audit), the operator and Sign out. Pages are full width, like the admin pages.\n'
-        '• Sign-in and two-step setup use the organisation sign-in frame (the platform pages share its AuthLayout): language and theme at the top, the product inside the card. A new operator arrives through a one-time link from the server: choose a password, then set up two-step sign-in. An expired link says what to do. Operators have no recovery codes, so the code screen says who can reset it.\n'
-        '• Organisations: status tabs (All, Active, Suspended, No administrator) and search, like Users; the registry table; “N shown” and Show more. Operators see registry entries only, never what is inside an organisation.\n'
+        '• A separate app for the people who run the platform. Its top bar stays dark in both themes and says Memo & Meetings · Platform administration, with its two pages (Organisations, Platform audit), the operator and Sign out; on phones the pages, language and theme are in its “⋯” sheet. Pages are full width, like the admin pages.\n'
+        '• Sign-in and two-step setup use the organisation sign-in frame without the organisation’s reads: language and theme at the top, the product inside the card, and an example address that names no organisation. A new operator arrives through a one-time link from the server: choose a password, then set up two-step sign-in. An expired link says what to do. Operators have no recovery codes, so the code screen says who can reset it. “Sign in as someone else” ends the half-finished sign-in.\n'
+        '• Organisations: status tabs (All, Active, Suspended, No administrator) and search, like Users; the registry table; “N shown” and Show more. Operators see registry entries only, never what is inside an organisation. Addresses show as the configured host; Copy copies the full address.\n'
         '• New organisation is a page with “What happens” beside the form, and shows the web address as it is typed.\n'
         '• Suspending asks for the organisation’s address to be typed (new): it locks everyone out at once. Resume asks first. Suspended is a warning (amber), like a locked account.\n'
         '• Create, Suspend, Resume and Send invitation ask “Confirm it is you” with a code first, as the server requires (the `stepUp` dialog tweak on New organisation and Organisation detail).\n'
-        '• Platform audit has the same filters and columns as the organisation’s Audit (From, To, Action starts with; Time, Who, Action, Object). Organisations in it link to their page.\n'
-        '• API: the Administrator column and the Suspended and No administrator tabs need hasAdmin and a status filter on the list (today hasAdmin is only on the single view); audit entries need the organisation’s name. Everything else exists.'})
+        '• Platform audit has the same filters and columns as the organisation’s Audit (From, To, Action starts with; Time, Who, Action, Object). Who is a name, or “Not signed in” or “System” in muted italics; organisations in it link to their page.\n'
+        '• API: built in redesign E08 T2 (hasAdmin and the status filter on the list, the full address, names on platform audit entries).'})
 c.write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')))
 print('ok', y)

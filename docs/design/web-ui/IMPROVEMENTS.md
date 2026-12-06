@@ -36,10 +36,10 @@ Priority: **High** = do first; **Medium** = worth doing; **Low** = nice to have.
 
 | # | Improvement | Why | Needs | Priority | Status |
 |---|---|---|---|---|---|
-| 14 | **⌘K for actions:** jump to a page, start a new memo, open a recently viewed memo. | One place to go for anything. | Frontend only; recently viewed can be kept in the browser. | Medium | Idea |
-| 15 | **Alerts on saved searches:** "tell me when a new memo matches". | Keep up without searching again. | New. | Low | Idea |
-| 16 | **Notifications grouped by memo** ("3 updates on CR/2026/0142"), and a **daily digest** with quiet hours. | Less noise. | Grouping: frontend only. Digest and quiet hours: backend. | Medium | Idea |
-| 17 | **Snooze a task:** "remind me tomorrow at 9" hides it from My tasks until then. | Keeps My tasks to what you can act on now. | New. Must not change the step's due date. | Low | Idea |
+| 14 | **⌘K for actions:** jump to a page, start a new memo, open a recently viewed memo. | One place to go for anything. | Frontend only; recently viewed can be kept in the browser. | Medium | Idea (⌘K searches memos and keeps recent searches since redesign E03; pages, actions and recently viewed memos are not built; E06 left it out) |
+| 15 | **Alerts on saved searches:** "tell me when a new memo matches". | Keep up without searching again. | New. | Low | Idea (left out of redesign E06: needs new API) |
+| 16 | **Notifications grouped by memo** ("3 updates on CR/2026/0142"), and a **daily digest** with quiet hours. | Less noise. | Grouping: frontend only. Digest and quiet hours: backend. | Medium | Idea (redesign E06 T4 groups notifications by day, not by memo; followed memos already have a daily digest; quiet hours not built) |
+| 17 | **Snooze a task:** "remind me tomorrow at 9" hides it from My tasks until then. | Keeps My tasks to what you can act on now. | New. Must not change the step's due date. | Low | Idea (left out of redesign E06: needs new API) |
 
 ## Away and acting for others
 
@@ -52,7 +52,7 @@ Priority: **High** = do first; **Medium** = worth doing; **Low** = nice to have.
 
 | # | Improvement | Why | Needs | Priority | Status |
 |---|---|---|---|---|---|
-| 20 | **Text size and a comfortable density setting**, plus a high-contrast theme. | The compact default suits daily users but not occasional senior readers (`AGENTS.md` §3.7). | Frontend only. | Medium | Idea |
+| 20 | **Text size and a comfortable density setting**, plus a high-contrast theme. | The compact default suits daily users but not occasional senior readers (`AGENTS.md` §3.7). | Frontend only. | Medium | Idea (left out of the redesign, overview R7) |
 | 21 | **Explain every blocked state** with a next step and a contact ("Your administrator, Arif Rahman, can reassign it"). | No dead ends. | Partly frontend; needs who to contact. | Medium | Idea |
 
 ## Small wins
@@ -107,7 +107,7 @@ Proposed while designing the operator console (2026-11-18).
 
 | # | Improvement | Why | Needs | Priority | Status |
 |---|---|---|---|---|---|
-| 46 | **One job each for Home and the Approvals dashboard.** Home is where everyone starts and acts; its counts gain the age of what waits, and people who oversee a unit get a “Your unit” card (waiting, overdue, over 10 days, most overdue) linking to the dashboard for that unit. The dashboard shows in the sidebar only to people with a unit scope and opens on their first unit. | Most people never need the report, but everyone needs to know how old their own work is; heads see their unit without opening a report. | Frontend only: the existing dashboard endpoint with `scope=me` and `scope=unit:<id>`, and a new navigation audience from the team view and the dashboard grant. | High | Designed |
+| 46 | **One job each for Home and the Approvals dashboard.** Home is where everyone starts and acts; its counts gain the age of what waits, and people who oversee a unit get a “Your unit” card (waiting, overdue, over 10 days, most overdue) linking to the dashboard for that unit. The dashboard shows in the sidebar only to people with a unit scope and opens on their first unit. | Most people never need the report, but everyone needs to know how old their own work is; heads see their unit without opening a report. | Frontend only: the existing dashboard endpoint with `scope=me` and `scope=unit:<id>`, and a new navigation audience from the team view and the dashboard grant. | High | Built (redesign E04: Home's age line, Your unit and the Dashboard link for people with a unit scope; E06 T5: the dashboard opens on the first unit, Me last) |
 
 ## Components
 

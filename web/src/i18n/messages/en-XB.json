@@ -112487,20 +112487,6 @@
       "value": "‬"
     }
   ],
-  "org.cancel": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ↄɐuɔǝʅ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "org.cancelAssignment": [
     {
       "type": 0,
@@ -112523,20 +112509,6 @@
     {
       "type": 0,
       "value": "∩sǝ ʇɥıs ɟoɹ ɐu ɐssıƃuɯǝuʇ ǝuʇǝɹǝp qʎ ɯısʇɐʞǝ. Iʇ sʇɐʎs ʌısıqʅǝ ɐs ɔɐuɔǝʅʅǝp."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "org.cancelAssignmentTitle": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ↄɐuɔǝʅ ʇɥıs ɹǝɔoɹp?"
     },
     {
       "type": 0,
@@ -113069,20 +113041,6 @@
     {
       "type": 0,
       "value": "’s ɐssıƃuɯǝuʇ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "org.entityName": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⅂ǝƃɐʅ ǝuʇıʇʎ uɐɯǝ"
     },
     {
       "type": 0,
@@ -114081,46 +114039,6 @@
       "value": "‬"
     }
   ],
-  "org.pickUnit": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 5,
-      "value": "unitGender",
-      "options": {
-        "other": {
-          "value": [
-            {
-              "type": 0,
-              "value": "Ↄɥoosǝ ɐ "
-            },
-            {
-              "type": 1,
-              "value": "unit"
-            },
-            {
-              "type": 0,
-              "value": " ʇo sǝǝ ıʇs "
-            },
-            {
-              "type": 1,
-              "value": "positions"
-            },
-            {
-              "type": 0,
-              "value": "."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "org.positionCode": [
     {
       "type": 0,
@@ -114449,20 +114367,6 @@
       "value": "‬"
     }
   ],
-  "org.required": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "ᴚǝbnıɹǝp."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "org.rowActions": [
     {
       "type": 0,
@@ -114611,20 +114515,6 @@
       "value": "‬"
     }
   ],
-  "org.unitDialog": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "∩uıʇ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "org.unitPath": [
     {
       "type": 0,
@@ -114659,20 +114549,6 @@
     {
       "type": 0,
       "value": ")"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "org.untilDate": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "∩uʇıʅ (odʇıouɐʅ)"
     },
     {
       "type": 0,

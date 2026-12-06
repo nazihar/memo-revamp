@@ -61,7 +61,7 @@ button,input{font-family:inherit}
         <sc-for list="{{k.cells}}" as="c" hint-placeholder-count="2">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 12px; border-top: 1px solid var(--hover)">
             <span style="font-size: 15px">{{c.channel}}</span>
-            <button type="button" role="switch" aria-checked="{{c.aria}}" aria-label="{{c.label}}" disabled="{{c.locked}}" onClick="{{c.toggle}}" style="{{c.track}}"><span aria-hidden="true" style="{{c.knob}}"></span></button>
+            <sc-if value="{{c.isSwitch}}" hint-placeholder-val="{{true}}"><button type="button" role="switch" aria-checked="{{c.aria}}" aria-label="{{c.label}}" disabled="{{c.locked}}" onClick="{{c.toggle}}" style="{{c.track}}"><span aria-hidden="true" style="{{c.knob}}"></span></button></sc-if><sc-if value="{{c.isLink}}" hint-placeholder-val="{{false}}"><a href="#{{c.target}}" style="font-size: 13px; font-weight: 500; color: var(--fg); text-decoration: underline; text-underline-offset: 3px">{{c.linkText}}</a></sc-if>
           </div>
         </sc-for>
       </section>
@@ -73,10 +73,10 @@ button,input{font-family:inherit}
         <span style="font-size: 12px; line-height: 16px; color: var(--muted-fg)">Anything that needs you always reaches you at once.</span>
       </div>
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 0 12px; border-top: 1px solid var(--hover)">
-        <span id="pnp-auto" style="font-size: 15px">Watch memos I create or act on</span>
+        <span id="pnp-auto" style="font-size: 15px">Follow memos I create or act on</span>
         <button type="button" role="switch" aria-checked="{{auto.aria}}" aria-labelledby="pnp-auto" onClick="{{auto.toggle}}" style="{{auto.track}}"><span aria-hidden="true" style="{{auto.knob}}"></span></button>
       </div>
-      <fieldset style="margin: 0; padding: 8px 12px 12px; border: 0; border-top: 1px solid var(--hover)">
+      <fieldset id="pnp-email-choices" style="margin: 0; padding: 8px 12px 12px; border: 0; border-top: 1px solid var(--hover)">
         <legend style="float: left; width: 100%; padding: 4px 0 6px; font-size: 15px">Email me about followed memos</legend>
         <div style="clear: both; display: flex; flex-direction: column">
           <sc-for list="{{emailOpts}}" as="o" hint-placeholder-count="3">
@@ -167,12 +167,13 @@ class Component extends DCLogic {
       knob: 'display: block; width: 20px; height: 20px; border-radius: 50%; background: var(--bg); box-shadow: 0 1px 2px rgba(0,0,0,0.2); transform: translateX(' + (on ? '18px' : '0') + '); transition: transform 0.15s'
     });
     const defs = [
-      { id: 'WORKFLOW', label: 'Memo approvals', desc: 'Tasks for you, reminders, your memos being decided, and committee papers and actions' },
-      { id: 'WATCHING', label: 'Memos you follow', desc: 'Steps decided, notes added and memos closed' },
-      { id: 'CALENDAR', label: 'Meeting invitations', desc: 'Invitations to meetings and changes to them' },
-      { id: 'ADMINISTRATION', label: 'Access and administration', desc: 'Roles given to you, committee seats, and changes to your account' },
-      { id: 'SECURITY', label: 'Security', desc: 'Always on, to protect your account', mandatory: true }
+      { id: 'WORKFLOW', label: 'Memo approvals', desc: 'Tasks for you, reminders and overdue tasks, your memos being decided, returned or rejected, mentions, and committee papers, agendas, minutes and actions' },
+      { id: 'WATCHING', label: 'Memos you follow', desc: 'Steps decided, notes added and memos closed on memos you follow' },
+      { id: 'CALENDAR', label: 'Meeting invitations', desc: 'Invitations to committee meetings and changes to them; the email carries a calendar entry' },
+      { id: 'ADMINISTRATION', label: 'Access and administration', desc: 'Roles given to you, and your committee seats and terms of office' },
+      { id: 'SECURITY', label: 'Security', desc: 'New sign-ins, and changes to your password and two-step sign-in. Always on, to protect your account', mandatory: true }
     ];
+    const emailLabels = { DIGEST: 'Daily digest (default)', IMMEDIATE: 'At once', OFF: 'Never' };
     const kinds = defs.map((d) => ({
       label: d.label, desc: d.desc, mandatory: !!d.mandatory,
       cells: ['In memo', 'Email'].map((ch, j) => {
@@ -180,6 +181,7 @@ class Component extends DCLogic {
         const s = sw(on, !!d.mandatory);
         return {
           channel: ch, aria: on ? 'true' : 'false', locked: !!d.mandatory, label: d.label + ': ' + ch,
+          isSwitch: !(d.id === 'WATCHING' && j === 1), isLink: d.id === 'WATCHING' && j === 1, target: 'pnp-email-choices', linkText: emailLabels[email] + ', set below',
           track: s.track, knob: s.knob,
           toggle: () => { if (d.mandatory) return; const n = JSON.parse(JSON.stringify(prefs)); n[d.id][j] = !on; this.setState({ prefs: n }); }
         };

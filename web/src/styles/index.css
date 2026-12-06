@@ -173,8 +173,9 @@
 .memo-chart .series-2 {
   color: var(--chart-2);
 }
+/* Grid lines are 1px hairlines in --hover (Rules §2), quieter than the axis. */
 .memo-chart .recharts-cartesian-grid line {
-  stroke: var(--border);
+  stroke: var(--hover);
 }
 .memo-chart .recharts-cartesian-axis-line,
 .memo-chart .recharts-cartesian-axis-tick-line {

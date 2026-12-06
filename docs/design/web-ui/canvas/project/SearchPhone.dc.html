@@ -143,7 +143,7 @@ button,input,select{font-family:inherit}
           </div>
         </fieldset>
         <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
-          <legend style="padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 600">Amount (BDT)</legend>
+          <legend style="padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 600">Amount</legend>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
             <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted-fg)">Minimum<input type="text" inputmode="decimal" placeholder="0" style="width: 100%; height: 44px; padding: 0 10px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-family: inherit; font-size: 16px; outline: none"></label>
             <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted-fg)">Maximum<input type="text" inputmode="decimal" placeholder="Any" style="width: 100%; height: 44px; padding: 0 10px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-family: inherit; font-size: 16px; outline: none"></label>
@@ -382,7 +382,7 @@ class Component extends DCLogic {
       },
       savedToast: !!st.savedToast,
       hideToast: () => this.setState({ savedToast: false }),
-      showLabel: 'Show ' + shown.length + (shown.length === 1 ? ' result' : ' results')
+      showLabel: 'Show results'
     };
   }
 }

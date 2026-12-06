@@ -12,8 +12,8 @@ Inbox (GET /api/v1/inbox/tasks)
 5. Filters — text (subject or reference), memo type, due (overdue / due soon / none), working with sort and the cursor. Built in redesign E04 T2: `POST /api/v1/inbox/tasks/query` with `q` (in the body, never the address; rate limited), `types`, `due` (OVERDUE, SOON, LATER, NONE, with `dueSoonBefore` from the business calendar) and `sort` (DUE, NEWEST, OLDEST), paged by cursor.
 
 Notifications (GET /api/v1/me/notifications)
-6. Filters — unread only, and category (approvals, following, security, administration), working with the cursor.
-7. Context — the second line needs a little more in params: the memo subject, a snippet of the note that mentions you, the sign-in place and browser.
+6. Filters — unread only, and category (approvals, following, security, administration), working with the cursor. Built in redesign E06 T2: `GET /api/v1/me/notifications?unread=true&category=…` (one or more `NotificationCategory` names, repeated or comma-separated; an unknown name is 400), both kept across the cursor. The page keeps them in its address (`?show=unread&category=…`, E06 T4).
+7. Context — the second line needs a little more in params: the memo subject, a snippet of the note that mentions you, the sign-in place and browser. Built in redesign E06 T2 (ADR-0074), worked out when the list is read rather than stored in params: `NotificationView.context` (`subject`, `step`, `dueAt`, `excerpt`, `excerptBy`, `meeting`, `startsAt`, `timeZone`, `guest`, `actionTitle`, `unit`, each optional), from a source per module that checks the reader's access at that moment; nothing when the reader may not read the object now. `params` gain ids only (`noteId` on a mention, `unitId` on a role), so no text reaches the email outbox. The sign-in notice names the browser and system from its stored device line, not a place (no GeoIP; E06 decision 2).
 
 Watching (GET /api/v1/inbox/watching)
 8. Status — add the memo's status to WatchingItem, so the list can show In review / Approved / Closed without opening each memo. Built in redesign E04 T1: `WatchingItem.status`, with `total` on the first page; the Team view got `total` and `overdue` too.
@@ -73,6 +73,21 @@ Use shadcn/ui components for everything: Button, Input, InputOTP, Select, Combob
 - API: nothing new.
 - Every sidebar’s Dashboard link, and the desktop Saved searches link, pointed nowhere; they now open the page (`tools/home_dash.py`).
 - Farhana has 8 tasks waiting on Home and in the Inbox badge; the dashboard said 9 for her. It now says 8 (and “2 others” 3, so Credit Risk still has 38).
+
+
+## Finding things, account and organisation
+
+The E06 boards (Search, Saved, Notifications, Dashboard, Prefs, Security, SignIn, Status, Org, Position) were checked against the app at redesign E06's close (T10) and corrected where they drew something the app does not do (E06-D1 to E06-D23, `tools/e06_close.py`).
+- Search: on desktop a filter change searches after a 300 ms pause, with no Apply button; on phones the Filters sheet keeps "Show results" without a number, since a live count would need a search per tick (E06 decision 6, E06-D2). The facets list every value with its count while one is chosen (built in E06 T2). "Amount" has no currency: the contract carries none, and a saved search names it "Minimum: …" (E06-D1). Clear filters shows only while filters are on (E06-D3).
+- Saved searches: types and units are named from `SavedSearchView.labels` (E06 T2). The limit alert shows when the server refuses a 51st search (decision 8). Phones get the desktop's empty state with Go to Search (E06-D4; tweak `empty`).
+- Notifications: All and Unread are tabs and the five categories chips (pills on phones, in one scrolling row after the tabs), both kept in the address and combined (E06-D5). Day groups Today, Yesterday, Earlier this week and Older, then Show more (E06-D6). Meeting invitations have their own tile and label (E06-D7). Mentions and a memo's news are Memo approvals, as the server files them; Memos you follow holds the followed memos' batched updates (decision 3, E06-D23).
+- Notification settings: for Memos you follow the radios (Daily digest, At once, Never) are the email setting, and the Email cell names the choice and leads to them (decision 9, E06-D8). "Follow memos I create or act on", as the app says; Access and administration's description leaves out the account changes that are Security's (E06-D9).
+- Sign in: the password minimum in every hint comes from the organisation (`GET /api/v1/auth/password-rules`); the boards' "12" is an example. Recovery codes are `XXXXX-XXXXX` (E06-D14). The invitation shows the address masked, as the lookup answers (E06-D15). The `alert` tweak (wrong, too many attempts, failed) and the `loading` tweak show the app's alerts on the sign-in, code, recovery and setup screens (E06-D13).
+- My security: Set up a new authenticator asks to confirm it is you first; the server requires it since E06 T2.
+- Platform status: a service the server does not have is "Not set up on this server", and Mail's line says no email is sent (E06-D16). What stops when a service is down follows the backend (the scanner refuses uploads; it does not hold them).
+- Approvals dashboard on a phone: the scope is a Combobox, the period a Select in the order 4, 12, 26 weeks, with the Showing line under both and Overdue's View list (E06-D10, E06-D11); every figure has Show as table, and a tap on a bar or a point shows its tooltip (E06-D12).
+- Organisation: counts are labelled values ("Positions: 5 · Vacant: 1", "Sub-units: 2"), never counted terms (ADR-0032, E06-D18). Change history shows only to someone with `audit.read`, or `org.manage` there (E06-D19; tweak `canEdit`). Move picks the new parent with a Combobox limited to the legal entity (E06-D20). A refusal that belongs to no field, a 403 included, goes in "Not done" (E06-D21).
+- Position: Reports to links to that position; End is offered on current and upcoming records, as the app does; the unreachable "forbidden" alert is gone (E06-D22). The history reads in words ("Nusrat Jahan assigned from 15 Aug 2024").
 
 ## Admin · User detail
 

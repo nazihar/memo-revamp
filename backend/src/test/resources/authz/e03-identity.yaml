@@ -12,8 +12,9 @@ endpoints:
   - { endpoint: POST /api/v1/auth/logout, rule: anySession }
   - { endpoint: POST /api/v1/auth/mfa, rule: anySession }
   # A partial session may enrol only an account without MFA (E03 T5); the partial subject is enrolled.
-  - { endpoint: POST /api/v1/auth/mfa/enrolment, rule: anySession, expect: { partial: 403 } }
-  - { endpoint: POST /api/v1/auth/mfa/enrolment/confirm, rule: anySession }
+  # Replacing an enrolled authenticator from a complete session needs a fresh step-up (E06-i): stale is 401.
+  - { endpoint: POST /api/v1/auth/mfa/enrolment, rule: anySession, expect: { partial: 403, tenantAdminStale: 401 } }
+  - { endpoint: POST /api/v1/auth/mfa/enrolment/confirm, rule: anySession, expect: { tenantAdminStale: 401 } }
   - { endpoint: POST /api/v1/auth/step-up, rule: signedIn }
   - { endpoint: GET /api/v1/me, rule: signedIn }
   - { endpoint: GET /api/v1/me/sessions, rule: signedIn }

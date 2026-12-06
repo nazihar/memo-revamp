@@ -155,32 +155,6 @@
     "shared" : false,
     "type" : "closed"
   },
-  "authz" : {
-    "basePackage" : "com.memo.authz",
-    "dependencies" : [ {
-      "target" : "audit",
-      "types" : [ "USES_COMPONENT" ]
-    }, {
-      "target" : "common",
-      "types" : [ "USES_COMPONENT" ]
-    }, {
-      "target" : "identity",
-      "types" : [ "USES_COMPONENT" ]
-    }, {
-      "target" : "notification",
-      "types" : [ "USES_COMPONENT" ]
-    }, {
-      "target" : "system",
-      "types" : [ "USES_COMPONENT" ]
-    }, {
-      "target" : "tenancy",
-      "types" : [ "EVENT_LISTENER", "USES_COMPONENT" ]
-    } ],
-    "displayName" : "Authorization",
-    "nested" : [ ],
-    "shared" : false,
-    "type" : "closed"
-  },
   "docedit" : {
     "basePackage" : "com.memo.docedit",
     "dependencies" : [ {
@@ -246,6 +220,35 @@
       "types" : [ "USES_COMPONENT" ]
     } ],
     "displayName" : "Platform console",
+    "nested" : [ ],
+    "shared" : false,
+    "type" : "closed"
+  },
+  "authz" : {
+    "basePackage" : "com.memo.authz",
+    "dependencies" : [ {
+      "target" : "audit",
+      "types" : [ "USES_COMPONENT" ]
+    }, {
+      "target" : "common",
+      "types" : [ "USES_COMPONENT" ]
+    }, {
+      "target" : "identity",
+      "types" : [ "USES_COMPONENT" ]
+    }, {
+      "target" : "notification",
+      "types" : [ "USES_COMPONENT" ]
+    }, {
+      "target" : "org",
+      "types" : [ "USES_COMPONENT" ]
+    }, {
+      "target" : "system",
+      "types" : [ "USES_COMPONENT" ]
+    }, {
+      "target" : "tenancy",
+      "types" : [ "EVENT_LISTENER", "USES_COMPONENT" ]
+    } ],
+    "displayName" : "Authorization",
     "nested" : [ ],
     "shared" : false,
     "type" : "closed"

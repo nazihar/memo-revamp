@@ -140,6 +140,11 @@ data class PositionDetailResponse(
         description = "The organisation's date today, in its time zone: the default for new dates and what \"current\" means",
     )
     val today: LocalDate,
+    @field:Schema(
+        requiredMode = Schema.RequiredMode.REQUIRED,
+        description = "The unit's ancestors, the top unit first (the unit itself is `unit`), as `OrgUnitDetail.path`",
+    )
+    val unitPath: List<OrgUnitResponse> = emptyList(),
 )
 
 @Schema(name = "PositionRequest")
@@ -178,6 +183,20 @@ data class HistoryEntryResponse(
     @field:Schema(description = "Display name of the person who made the change; absent for the system") val actor: String? = null,
     val before: Map<String, Any?>? = null,
     val after: Map<String, Any?>? = null,
+    @field:Schema(
+        requiredMode = Schema.RequiredMode.REQUIRED,
+        description = "What the entry is about: `org.unit`, `org.position`, `org.assignment` or `org.reporting_line`",
+        example = "org.assignment",
+    )
+    val objectType: String = "",
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "The id of the object the entry is about")
+    val objectId: String = "",
+)
+
+@Schema(name = "OrgHistoryPage")
+data class HistoryPageResponse(
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Newest first") val items: List<HistoryEntryResponse>,
+    @field:Schema(description = "Pass as `cursor` for older entries; absent at the end") val next: String? = null,
 )
 
 fun OrgPosition.toResponse() = PositionResponse(id, unitId, code, title, head, validFrom, validTo, version)

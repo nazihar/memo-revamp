@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-06
 deciders: agent (gate delegated by the product owner, redesign overview §11 Q2)
 ---
@@ -38,6 +38,13 @@ Chosen option: **2**.
 
 ### Confirmation
 `NotificationContextIT` (each source; access taken away after the notice; a corrected note; a failing source; the outbox rows hold no text), `RecusalLeakIT` extended to `context`, `NotificationPerformanceIT`, the matrix `r-e06-finding.yaml`.
+
+### Implementation notes (E06 T2)
+- `NotificationContexts` asks each source for the kinds it names, once per page, and merges the answers. Each source runs inside a JDBC savepoint: a failed statement is rolled back to it, so the page and the other sources go on.
+- A task's step and due time come only from the reader's own open tasks (`WorkflowQueries.myTasks`); a task the reader no longer holds shows the subject only.
+- A mention reads its note by `noteId`, or the newest correction of it, and the author's name now. A mention written before E06 has no `noteId` and shows the subject only.
+- Meetings and minutes read the meeting through `meeting.MeetingNotices`, which applies the meeting page's rule (`MeetingAccess.relations`); the minutes notices name the meeting only. Actions apply the tracker's rule per committee.
+- A role names its unit through `org.OrgNames`; a role for the whole organisation has no second line.
 
 ## Pros and cons of the options
 ### 1. Snapshot

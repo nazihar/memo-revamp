@@ -5343,6 +5343,10 @@
           },
           "message" : {
             "type" : "string"
+          },
+          "minLength" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
           }
         },
         "type" : "object"
@@ -11561,6 +11565,61 @@
         "required" : [ "canWrite", "entries" ],
         "type" : "object"
       },
+      "NotificationContext" : {
+        "properties" : {
+          "actionTitle" : {
+            "description" : "The action's title, when the reader may read the action",
+            "type" : [ "string", "null" ]
+          },
+          "dueAt" : {
+            "description" : "When the task or action is due",
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "empty" : {
+            "type" : "boolean"
+          },
+          "excerpt" : {
+            "description" : "The mentioning note's current text, at most 140 characters",
+            "type" : [ "string", "null" ]
+          },
+          "excerptBy" : {
+            "description" : "The display name of the note's author",
+            "type" : [ "string", "null" ]
+          },
+          "guest" : {
+            "description" : "True when the reader is invited as a guest, not a member",
+            "type" : [ "boolean", "null" ]
+          },
+          "meeting" : {
+            "description" : "The meeting's title (the committee's name and number)",
+            "type" : [ "string", "null" ]
+          },
+          "startsAt" : {
+            "description" : "When the meeting starts",
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "step" : {
+            "description" : "The workflow step the task is at (its name)",
+            "type" : [ "string", "null" ]
+          },
+          "subject" : {
+            "description" : "The memo's subject, when the reader may read the memo",
+            "type" : [ "string", "null" ]
+          },
+          "timeZone" : {
+            "description" : "The meeting's time zone (IANA)",
+            "example" : "Asia/Dhaka",
+            "type" : [ "string", "null" ]
+          },
+          "unit" : {
+            "description" : "The unit's name (a role granted for a unit)",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "NotificationPage" : {
         "properties" : {
           "items" : {
@@ -11580,6 +11639,14 @@
         "properties" : {
           "category" : {
             "type" : "string"
+          },
+          "context" : {
+            "description" : "The second line (ADR-0074): what the reader may read now of the notice's object, worked out when the list is read. Absent when nothing is readable (old notices, access taken away, a recused reader)",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/NotificationContext"
+            }, {
+              "type" : "null"
+            } ]
           },
           "createdAt" : {
             "format" : "date-time",
@@ -11887,12 +11954,38 @@
             "additionalProperties" : { },
             "type" : [ "object", "null" ]
           },
+          "objectId" : {
+            "description" : "The id of the object the entry is about",
+            "type" : "string"
+          },
+          "objectType" : {
+            "description" : "What the entry is about: `org.unit`, `org.position`, `org.assignment` or `org.reporting_line`",
+            "example" : "org.assignment",
+            "type" : "string"
+          },
           "occurredAt" : {
             "format" : "date-time",
             "type" : "string"
           }
         },
-        "required" : [ "action", "occurredAt" ],
+        "required" : [ "action", "objectId", "objectType", "occurredAt" ],
+        "type" : "object"
+      },
+      "OrgHistoryPage" : {
+        "properties" : {
+          "items" : {
+            "description" : "Newest first",
+            "items" : {
+              "$ref" : "#/components/schemas/OrgHistoryEntry"
+            },
+            "type" : "array"
+          },
+          "next" : {
+            "description" : "Pass as `cursor` for older entries; absent at the end",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
         "type" : "object"
       },
       "OrgPerson" : {
@@ -11978,9 +12071,16 @@
           },
           "unit" : {
             "$ref" : "#/components/schemas/OrgUnit"
+          },
+          "unitPath" : {
+            "description" : "The unit's ancestors, the top unit first (the unit itself is `unit`), as `OrgUnitDetail.path`",
+            "items" : {
+              "$ref" : "#/components/schemas/OrgUnit"
+            },
+            "type" : "array"
           }
         },
-        "required" : [ "assignments", "canManage", "position", "reportingLines", "today", "unit" ],
+        "required" : [ "assignments", "canManage", "position", "reportingLines", "today", "unit", "unitPath" ],
         "type" : "object"
       },
       "OrgPositionWithHolder" : {
@@ -12350,6 +12450,25 @@
           }
         },
         "required" : [ "email" ],
+        "type" : "object"
+      },
+      "PasswordRules" : {
+        "description" : "The organisation's password rules (E06-h): length only (ADR-0023)",
+        "properties" : {
+          "maxLength" : {
+            "description" : "The most characters a password may have",
+            "example" : 128,
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "minLength" : {
+            "description" : "The fewest characters a password may have",
+            "example" : 12,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "maxLength", "minLength" ],
         "type" : "object"
       },
       "PendingVersion" : {
@@ -15100,6 +15219,37 @@
         "required" : [ "at", "how", "outcome" ],
         "type" : "object"
       },
+      "SavedSearchLabel" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ],
+        "type" : "object"
+      },
+      "SavedSearchLabels" : {
+        "properties" : {
+          "types" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SavedSearchLabel"
+            },
+            "type" : "array"
+          },
+          "units" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SavedSearchLabel"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "types", "units" ],
+        "type" : "object"
+      },
       "SavedSearchRequest" : {
         "properties" : {
           "criteria" : {
@@ -15125,6 +15275,10 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "labels" : {
+            "$ref" : "#/components/schemas/SavedSearchLabels",
+            "description" : "The names of the criteria's types and units as they are now; an id no longer known is left out"
+          },
           "name" : {
             "type" : "string"
           },
@@ -15137,7 +15291,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "createdAt", "criteria", "id", "name", "updatedAt", "version" ],
+        "required" : [ "createdAt", "criteria", "id", "labels", "name", "updatedAt", "version" ],
         "type" : "object"
       },
       "ScopeUnit" : {
@@ -22826,7 +22980,7 @@
     },
     "/api/v1/auth/mfa/enrolment" : {
       "post" : {
-        "description" : "During sign-in when enrolment is required, or from a complete session to switch devices. Confirm with a code to activate.",
+        "description" : "During sign-in when enrolment is required, or from a complete session to switch devices. Confirm with a code to activate. Replacing an authenticator from a complete session needs a fresh step-up (401 `step-up-required` otherwise, E06-i).",
         "operationId" : "startMfaEnrolment",
         "responses" : {
           "200" : {
@@ -22849,7 +23003,7 @@
     },
     "/api/v1/auth/mfa/enrolment/confirm" : {
       "post" : {
-        "description" : "Activates MFA, returns recovery codes once, and completes the sign-in step.",
+        "description" : "Activates MFA, returns recovery codes once, and completes the sign-in step. Replacing an authenticator from a complete session needs a fresh step-up (401 `step-up-required` otherwise, E06-i).",
         "operationId" : "confirmMfaEnrolment",
         "requestBody" : {
           "content" : {
@@ -22940,6 +23094,26 @@
           }
         },
         "summary" : "Set a new password from a reset link",
+        "tags" : [ "auth" ]
+      }
+    },
+    "/api/v1/auth/password-rules" : {
+      "get" : {
+        "description" : "Anonymous, the organisation by host, rate-limited per address: what every password form's hint says.",
+        "operationId" : "getPasswordRules",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PasswordRules"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The organisation's password rules",
         "tags" : [ "auth" ]
       }
     },
@@ -26442,6 +26616,7 @@
     },
     "/api/v1/me/notifications" : {
       "get" : {
+        "description" : "Optionally unread only and of some categories (both kept by the cursor); each with its context (ADR-0074).",
         "operationId" : "listMyNotifications",
         "parameters" : [ {
           "in" : "query",
@@ -26458,6 +26633,26 @@
             "default" : 20,
             "format" : "int32",
             "type" : "integer"
+          }
+        }, {
+          "description" : "Only unread notifications",
+          "in" : "query",
+          "name" : "unread",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Only these categories (repeat the parameter); an unknown one is a 400",
+          "in" : "query",
+          "name" : "category",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "enum" : [ "SECURITY", "ADMINISTRATION", "WORKFLOW", "WATCHING", "CALENDAR" ],
+              "type" : "string"
+            },
+            "type" : "array"
           }
         } ],
         "responses" : {
@@ -32502,6 +32697,8 @@
     },
     "/api/v1/org/history/{type}/{id}" : {
       "get" : {
+        "deprecated" : true,
+        "description" : "Deprecated: use getOrgHistoryPage, which also lists a position's holders and reporting lines and pages.",
         "operationId" : "getOrgHistory",
         "parameters" : [ {
           "in" : "path",
@@ -32544,6 +32741,58 @@
           }
         },
         "summary" : "Change history of a unit or position, newest first",
+        "tags" : [ "org" ]
+      }
+    },
+    "/api/v1/org/history/{type}/{id}/page" : {
+      "get" : {
+        "description" : "For a position, also its assignments' and reporting lines' entries (see `objectType`).",
+        "operationId" : "getOrgHistoryPage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "default" : 50,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrgHistoryPage"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change history of a unit or position, newest first, by cursor",
         "tags" : [ "org" ]
       }
     },

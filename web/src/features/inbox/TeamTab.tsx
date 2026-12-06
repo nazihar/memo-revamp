@@ -138,6 +138,7 @@ function TeamTable({ units, search, go }: { units: Named[]; search: TabProps['se
   const columns: DataTableColumn<TeamTask>[] = [
     {
       id: 'memo',
+      grow: true,
       phone: 'title',
       header: intl.formatMessage(tm.colMemo),
       cell: ({ row }) => {
@@ -187,8 +188,15 @@ function TeamTable({ units, search, go }: { units: Named[]; search: TabProps['se
       header: intl.formatMessage(tm.colDue),
       cell: ({ row }) => {
         const due = teamDue(intl, row.original)
-        if (due) return <Badge tone={due.tone}>{due.words}</Badge>
-        return phone ? null : <span className="text-muted-foreground">{intl.formatMessage(tm.noDue)}</span>
+        if (due)
+          return (
+            <Badge tone={due.tone} className={phone ? undefined : 'whitespace-nowrap'}>
+              {due.words}
+            </Badge>
+          )
+        return phone ? null : (
+          <span className="whitespace-nowrap text-muted-foreground">{intl.formatMessage(tm.noDue)}</span>
+        )
       },
     },
     {

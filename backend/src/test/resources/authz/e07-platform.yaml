@@ -26,6 +26,9 @@ endpoints:
   - { endpoint: POST /api/v1/platform/auth/logout, rule: operatorAnySession }
   # Tenants: registry metadata only. Creating a tenant, cutting access and reaching into a tenant need step-up.
   - { endpoint: GET /api/v1/platform/tenants, rule: operator }
+  # E08 T2: the status and administrator filters, the cursor and an over-large limit (clamped to 100).
+  - { endpoint: GET /api/v1/platform/tenants, rule: operator, query: "status=SUSPENDED&hasAdmin=false&limit=500" }
+  - { endpoint: GET /api/v1/platform/tenants, rule: operator, query: "status=ACTIVE&hasAdmin=true&q=matrix&cursor=m" }
   - endpoint: POST /api/v1/platform/tenants
     rule: operatorStepUp
     body:

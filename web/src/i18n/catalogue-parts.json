@@ -180,8 +180,8 @@
     "prefixes": ["forumActions"]
   },
   "adminKit": {
-    "$comment": "The admin kit (redesign E07 T1): section links, admin lists, the versioned-editor shell and read-only mode, on every Administration page and in the gallery.",
-    "routes": ["/admin", "/patterns"],
+    "$comment": "The admin kit (redesign E07 T1): section links, admin lists, the versioned-editor shell and read-only mode, on every Administration page and in the gallery; also the operator console's Organisations (E08 T3).",
+    "routes": ["/admin", "/patterns", "/platform"],
     "prefixes": ["adminKit"]
   },
   "signIn": {

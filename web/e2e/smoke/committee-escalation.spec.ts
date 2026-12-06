@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from '../auth'
+import { triageMenu } from '../cycle'
 import { docx } from '../docx'
 import { openMemoAction } from '../decide'
 import { expect, test } from '../fixtures'
@@ -91,8 +92,8 @@ test.describe('as the initiator', () => {
     await secretary.goto('/committees')
     await secretary.getByRole('link', { name: 'Management Credit Committee' }).click()
     await secretary.getByRole('tab', { name: /^Submissions/ }).press('Enter')
-    // The Triage menu button is named after the paper: "Triage CR/… <subject>" (a substring match).
-    const triage = secretary.getByRole('button', { name: subject })
+    // The Triage menu button is named after the memo's number ("Triage CR/…"): its row is found by the subject.
+    const triage = triageMenu(secretary, subject)
     await triage.focus()
     await triage.press('Enter')
     await secretary.getByRole('menuitem', { name: 'Accept…' }).press('Enter')

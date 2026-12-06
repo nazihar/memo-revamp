@@ -735,6 +735,31 @@ describe('my meetings (flow N3)', () => {
     const next = await within(card).findByRole('link', { name: /^Next meeting: / })
     expect(next).toHaveAttribute('href', '/meetings/a')
   }, 20_000)
+
+  it('names the scheduled meeting as My committees’ next, not a secretary’s draft before it (E09 T4)', async () => {
+    const membership: MyForumResponse = {
+      forumId: 'f1',
+      name: 'Board Risk Committee',
+      code: 'BRC',
+      status: 'ACTIVE',
+      role: 'SECRETARY',
+      voting: false,
+      attributes: [],
+      state: 'IN_OFFICE',
+      startsOn: '2024-01-01',
+      termNumber: 1,
+      canOpen: true,
+    }
+    const list = [
+      mine('d', 2, here, { status: 'DRAFT', relation: 'OFFICER' }),
+      mine('s', 9, here, { relation: 'OFFICER' }),
+    ]
+    server.use(...handlers(), myMeetingsHandler(list), myForumsHandler([membership]))
+    renderRoute('/me/committees')
+    const card = await screen.findByRole('article', { name: 'Board Risk Committee' }, { timeout: 5000 })
+    const next = await within(card).findByRole('link', { name: /^Next meeting: / })
+    expect(next).toHaveAttribute('href', '/meetings/s')
+  }, 20_000)
 })
 
 describe('the time-zone picker by city', () => {

@@ -8,6 +8,7 @@ import com.memo.common.context.ActorContext
 import com.memo.common.context.ActorScope
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
+import com.memo.identity.MfaSeeding
 import com.memo.identity.UserAccount
 import com.memo.identity.UserAccounts
 import com.memo.org.internal.Assignments
@@ -25,6 +26,7 @@ import com.memo.testsupport.IntegrationTest
 import com.memo.testsupport.TestTenant
 import com.memo.testsupport.aPassword
 import com.memo.testsupport.aTestTenant
+import com.memo.testsupport.adminSession
 import com.memo.testsupport.anActiveUser
 import com.memo.testsupport.onHost
 import com.memo.testsupport.signIn
@@ -70,6 +72,8 @@ class OrgHistoryPageIT : IntegrationTest() {
 
     @Autowired lateinit var mvc: MockMvcTester
 
+    @Autowired lateinit var mfaSeeding: MfaSeeding
+
     private val jan1: LocalDate = LocalDate.of(2026, 1, 1)
     private val jun1: LocalDate = LocalDate.of(2026, 6, 1)
 
@@ -105,8 +109,8 @@ class OrgHistoryPageIT : IntegrationTest() {
         asUser(admin) {
             val unit = tree.second
             val seat = positions.create(unit, code(), "Analyst", false, jan1)
-            val boss = positions.create(unit, code(), "Head of credit", true, jan1)
-            val other = positions.create(tree.first, code(), "Chief risk officer", true, jan1)
+            val boss = positions.create(unit, code(), "Head of credit", false, jan1)
+            val other = positions.create(tree.first, code(), "Chief risk officer", false, jan1)
             val first = assignments.assign(seat.id, aPerson().id.value, Period(jan1, null))
             assignments.changeDates(first.id, first.version, Period(jan1, jun1))
             assignments.assign(seat.id, aPerson().id.value, Period(jun1, null))
@@ -187,11 +191,9 @@ class OrgHistoryPageIT : IntegrationTest() {
         val seat = aBusyPosition()
         val password = aPassword()
         val reader = accounts.anActiveUser(transactions, tenant, password)
-        val adminPassword = aPassword()
-        val boss = accounts.anActiveUser(transactions, tenant, adminPassword, tenantAdmin = true)
         val uri = "/api/v1/org/history/position/$seat/page"
         val readerSession = mvc.signIn(tenant, reader.email, password)
-        val adminSession = mvc.signIn(tenant, boss.email, adminPassword)
+        val adminSession = mvc.adminSession(tenant, accounts, transactions, mfaSeeding)
 
         assertThat(
             mvc

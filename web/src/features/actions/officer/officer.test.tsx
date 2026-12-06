@@ -1412,7 +1412,13 @@ describe('The committee type’s Actions tab (flow AQ)', () => {
     await user.clear(amber)
     await user.type(amber, '5')
     await user.click(screen.getByRole('tab', { name: /Changes/ }))
-    expect(document.body.textContent).toContain('Actions: evidence required when marked as done:Nochanges toYes')
+    // The editor's Changes tab (redesign E09 T12, E07's ChangesTable): what, the change, before and this version.
+    const evidence = screen.getByText('Actions: evidence required when marked as done').closest('tr')!
+    expect(
+      within(evidence)
+        .getAllByRole('cell')
+        .map((cell) => cell.textContent),
+    ).toEqual(['Changed', 'No', 'Yes'])
     await user.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => {
       expect(sent.filter((s) => s.path === 'save')).toHaveLength(2)

@@ -1,3 +1,4 @@
+import { ReadOnlyFieldset } from '@/components/admin/read-only'
 import { Plus, Trash2 } from 'lucide-react'
 import { useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
@@ -31,7 +32,7 @@ export function TermsTab({
     set({ submissionPolicy: { ...papers, ...next } })
   }
   return (
-    <fieldset disabled={!onChange} className="flex max-w-2xl flex-col gap-4">
+    <ReadOnlyFieldset className="flex max-w-2xl flex-col gap-4">
       <legend className="sr-only">{intl.formatMessage(ft.tabTerms)}</legend>
       <Field
         label={intl.formatMessage(ft.termMonths)}
@@ -187,6 +188,6 @@ export function TermsTab({
           )}
         </Field>
       </fieldset>
-    </fieldset>
+    </ReadOnlyFieldset>
   )
 }

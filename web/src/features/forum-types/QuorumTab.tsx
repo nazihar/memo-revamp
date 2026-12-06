@@ -1,3 +1,4 @@
+import { EditOnly, ReadOnlyFieldset } from '@/components/admin/read-only'
 import { Check, Plus, Trash2, X } from 'lucide-react'
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
@@ -382,7 +383,7 @@ function Builder({
   const off = !onChange
 
   return (
-    <fieldset disabled={!onChange} className="flex min-w-0 flex-col gap-4">
+    <ReadOnlyFieldset className="flex min-w-0 flex-col gap-4">
       <legend className="sr-only">{intl.formatMessage(ft.quorumBuilder)}</legend>
       <Row
         legend={intl.formatMessage(ft.whoCounts)}
@@ -516,6 +517,14 @@ function Builder({
               <div className="flex flex-wrap items-center gap-2">
                 {roles.map((role) => {
                   const name = intl.formatMessage(roleLabel(role))
+                  // Read-only: the role as text; removing it is an edit (EditOnly, Rules §9).
+                  if (off) {
+                    return (
+                      <span key={role} className="rounded-md border px-2.5 py-1 text-sm">
+                        {name}
+                      </span>
+                    )
+                  }
                   return (
                     <Button
                       key={role}
@@ -530,7 +539,7 @@ function Builder({
                     </Button>
                   )
                 })}
-                {left.length ? (
+                {left.length && !off ? (
                   // Nothing stays chosen: choosing a role adds it to the requirement.
                   <SimpleSelect<Role>
                     className="w-auto"
@@ -545,16 +554,18 @@ function Builder({
                   />
                 ) : null}
                 <span className="text-sm text-muted-foreground">{intl.formatMessage(ft.anyOne)}</span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={intl.formatMessage(ftv.requirementRemove, { n })}
-                  onClick={() => {
-                    setRequired(rule.required.filter((_, j) => j !== i))
-                  }}
-                >
-                  <Trash2 aria-hidden="true" />
-                </Button>
+                <EditOnly>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={intl.formatMessage(ftv.requirementRemove, { n })}
+                    onClick={() => {
+                      setRequired(rule.required.filter((_, j) => j !== i))
+                    }}
+                  >
+                    <Trash2 aria-hidden="true" />
+                  </Button>
+                </EditOnly>
               </div>
               {error ? <p className="text-xs font-medium text-destructive">{error}</p> : null}
             </div>
@@ -633,16 +644,18 @@ function Builder({
                   searchLabel={intl.formatMessage(ft.searchAttributes)}
                   emptyText={intl.formatMessage(ft.noAttributes)}
                 />
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={intl.formatMessage(ftv.conditionRemove, { n })}
-                  onClick={() => {
-                    setComposition(rule.composition.filter((_, j) => j !== i))
-                  }}
-                >
-                  <Trash2 aria-hidden="true" />
-                </Button>
+                <EditOnly>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={intl.formatMessage(ftv.conditionRemove, { n })}
+                    onClick={() => {
+                      setComposition(rule.composition.filter((_, j) => j !== i))
+                    }}
+                  >
+                    <Trash2 aria-hidden="true" />
+                  </Button>
+                </EditOnly>
               </div>
               {error ? <p className="text-xs font-medium text-destructive">{error}</p> : null}
             </div>
@@ -684,6 +697,6 @@ function Builder({
           </Label>
         ))}
       </Row>
-    </fieldset>
+    </ReadOnlyFieldset>
   )
 }

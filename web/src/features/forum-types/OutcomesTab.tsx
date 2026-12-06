@@ -1,3 +1,4 @@
+import { ReadOnlyFieldset } from '@/components/admin/read-only'
 import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -56,7 +57,7 @@ export function OutcomesTab({
   }
 
   return (
-    <fieldset disabled={!onChange} className="flex max-w-4xl flex-col gap-3">
+    <ReadOnlyFieldset className="flex max-w-4xl flex-col gap-3">
       <legend className="sr-only">{intl.formatMessage(ft.tabOutcomes)}</legend>
       <p className="text-sm text-muted-foreground">{intl.formatMessage(ftt.outcomesLead, terms)}</p>
       {errors.outcomes ? (
@@ -64,8 +65,14 @@ export function OutcomesTab({
           {errors.outcomes}
         </p>
       ) : null}
-      <TableScroll>
-        <table className="w-full min-w-[36rem] text-sm">
+      {/* On phones the four columns share the width (no sideways scroll); wider, the table keeps 36rem and its scroll area can take the focus. */}
+      <TableScroll
+        role="region"
+        aria-label={intl.formatMessage(ft.outcomesCaption)}
+        tabIndex={0}
+        className="outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      >
+        <table className="w-full text-sm sm:min-w-[36rem]">
           <caption className="sr-only">{intl.formatMessage(ft.outcomesCaption)}</caption>
           <thead>
             <tr className="text-start text-muted-foreground">
@@ -147,6 +154,6 @@ export function OutcomesTab({
           ))}
         </dl>
       </details>
-    </fieldset>
+    </ReadOnlyFieldset>
   )
 }

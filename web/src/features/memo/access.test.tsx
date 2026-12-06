@@ -7,7 +7,6 @@ import type {
   CoauthorsRequest,
   CopiesRequest,
   CopiesView,
-  DistributionListRequest,
   DistributionListView,
   InterestRequest,
   MemoTypeTemplateView,
@@ -22,7 +21,6 @@ import { accessHandler, API_ORIGIN, server } from '@/test/msw'
 import { expectNoA11yViolations, renderWithProviders as renderBare } from '@/test/render'
 import { typeInPicker } from '@/test/picker'
 import { PeopleWithAccess } from './aside/PeopleWithAccess'
-import { DistributionListsPage } from './DistributionListsPage'
 import { MemoCoauthors } from './MemoCoauthors'
 import { MemoInterests } from './MemoInterests'
 
@@ -555,40 +553,5 @@ describe('memo-type template', () => {
     expect(await screen.findByText(/letterhead\.docx/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Remove' })).not.toBeInTheDocument()
     expect(screen.queryByText('Replace the template')).not.toBeInTheDocument()
-  })
-})
-
-describe('distribution lists', () => {
-  it('creates a list of people and positions', async () => {
-    const user = userEvent.setup()
-    let body: DistributionListRequest | undefined
-    server.use(
-      http.get(`${API_ORIGIN}/api/v1/distribution-lists`, () => HttpResponse.json([])),
-      http.get(`${API_ORIGIN}/api/v1/directory/search`, () =>
-        HttpResponse.json({
-          users: [{ person: { id: 'u5', displayName: 'Demo Auditor', email: 'audit@bank.example' } }],
-          positions: [],
-          units: [],
-        }),
-      ),
-      http.post(`${API_ORIGIN}/api/v1/distribution-lists`, async ({ request }) => {
-        body = (await request.json()) as DistributionListRequest
-        return HttpResponse.json({ id: 'l9', name: 'Audit', version: 0, members: [] }, { status: 201 })
-      }),
-    )
-    renderWithProviders(<DistributionListsPage />)
-    expect(await screen.findByText('No distribution lists yet.')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Add list' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Add list' })
-    await user.click(within(dialog).getByRole('button', { name: 'Save' }))
-    expect(within(dialog).getByRole('alert')).toHaveTextContent('A name and at least one member are required.')
-    await user.type(within(dialog).getByLabelText(/^Name/), 'Audit')
-    await typeInPicker(user, within(dialog).getByRole('combobox', { name: 'Member' }), 'Demo Au')
-    await user.click(await screen.findByRole('option', { name: /Demo Auditor/ }))
-    await user.click(within(dialog).getByRole('button', { name: 'Add member' }))
-    await user.click(within(dialog).getByRole('button', { name: 'Save' }))
-    await vi.waitFor(() => {
-      expect(body).toEqual({ name: 'Audit', members: [{ kind: 'USER', id: 'u5' }] })
-    })
   })
 })

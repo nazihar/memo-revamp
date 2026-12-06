@@ -1,12 +1,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { ArrowLeft } from 'lucide-react'
+import { CircleAlert, LoaderCircle } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { getMeetingOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { getEditSession, openEditor } from '@/api/generated/sdk.gen'
+import { BackLink } from '@/components/page/BackLink'
 import { ErrorState, LoadingState } from '@/components/page/States'
-import { Button } from '@/components/ui/button'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { loadEditorScript, withoutInlineHandlers } from '@/lib/docs-api'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { refreshMinutes, useMinutes } from './data'
@@ -18,7 +19,8 @@ const POLL_MS = 1_500
 
 /**
  * `/meetings/$meetingId/minutes/edit` (flow AD2): the draft minutes in the browser editor (ONLYOFFICE through docedit's
- * edit sessions, ADR-0047), full screen with "Back to the minutes" always in view. Each item is a framed block that
+ * edit sessions, ADR-0047), full screen with "Back to the minutes" above the title and always in view, on phones too
+ * (the editor takes what is left of the window; redesign E09 T9, the `MinutesEdit` boards). Each item is a framed block that
  * cannot be deleted. The secretaries edit (several share one room); the chair reviewing it opens it in review mode, the
  * server making every change a tracked suggestion. Leaving waits for the save to land, then the minutes page checks the
  * new version's blocks.
@@ -88,28 +90,60 @@ export function MinutesEditorPage({ meetingId }: { meetingId: string }) {
     await navigate({ to: '/meetings/$meetingId/minutes', params: { meetingId } })
   }
 
-  if (minutes.isPending) return <LoadingState />
-  if (minutes.isError) return <ErrorState onRetry={() => void minutes.refetch()} />
+  // Leaving an open editor waits for its save; with nothing open (or the save refused) Back simply goes back.
+  const back = (
+    <BackLink
+      to={`/meetings/${meetingId}/minutes`}
+      className="mb-0 self-start"
+      onClick={(event) => {
+        if (state === 'saving' || (state === 'ready' && session)) event.preventDefault()
+        if (state === 'ready' && session) void leave()
+      }}
+    >
+      {intl.formatMessage(mn.backToMinutes)}
+    </BackLink>
+  )
+  if (minutes.isPending) {
+    return (
+      <div className="flex flex-col gap-3">
+        {back}
+        <LoadingState />
+      </div>
+    )
+  }
+  if (minutes.isError) {
+    return (
+      <div className="flex flex-col gap-3">
+        {back}
+        <ErrorState onRetry={() => void minutes.refetch()} />
+      </div>
+    )
+  }
   const name = meetingWords(intl, meeting.data)
   return (
     <section aria-labelledby="minutes-editor-title" className="flex h-[calc(100dvh-8rem)] flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-3">
-        <Button variant="outline" onClick={() => void leave()} disabled={state === 'saving'}>
-          <ArrowLeft aria-hidden="true" className="rtl:rotate-180" />
-          {intl.formatMessage(mn.backToMinutes)}
-        </Button>
-        <h1 id="minutes-editor-title" className="text-lg font-semibold">
-          {intl.formatMessage(reviewing ? mnv.reviewing : mnv.editing, { meeting: name })}
-        </h1>
-      </div>
-      {reviewing ? <p className="text-muted-foreground">{intl.formatMessage(mn.suggestHint)}</p> : null}
-      <p role="status" className="text-sm text-muted-foreground">
-        {state === 'saving' ? intl.formatMessage(mn.editorSaving) : ''}
-      </p>
-      {state === 'notSaved' ? (
-        <p role="alert" className="text-destructive">
-          {intl.formatMessage(mn.editorNotSaved)}
+      {back}
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b pb-3">
+        <div className="flex min-w-0 flex-[1_1_20rem] flex-col gap-0.5">
+          <h1 id="minutes-editor-title" className="text-lg font-semibold">
+            {intl.formatMessage(reviewing ? mnv.reviewing : mnv.editing, { meeting: name })}
+          </h1>
+          {reviewing ? <p className="text-sm text-muted-foreground">{intl.formatMessage(mn.suggestHint)}</p> : null}
+        </div>
+        <p role="status" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+          {state === 'saving' ? (
+            <>
+              <LoaderCircle aria-hidden="true" className="size-3.5 animate-spin motion-reduce:animate-none" />
+              {intl.formatMessage(mn.editorSaving)}
+            </>
+          ) : null}
         </p>
+      </header>
+      {state === 'notSaved' ? (
+        <Alert variant="destructive">
+          <CircleAlert aria-hidden="true" />
+          <AlertDescription>{intl.formatMessage(mn.editorNotSaved)}</AlertDescription>
+        </Alert>
       ) : null}
       {!fileId ? <ErrorState title={intl.formatMessage(mn.editorUnavailable)} /> : null}
       {fileId && state === 'failed' ? <ErrorState title={intl.formatMessage(mn.editorFailed)} /> : null}

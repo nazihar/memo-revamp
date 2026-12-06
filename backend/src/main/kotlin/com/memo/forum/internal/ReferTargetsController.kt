@@ -9,6 +9,7 @@ import com.memo.common.review.ReviewState
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
 import com.memo.forum.ForumStatus
+import com.memo.org.OrgDirectory
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -51,10 +52,13 @@ class ReferTargets(
     private val types: ForumTypeVersionStore,
     private val clearances: Clearances,
     private val policy: Policy,
+    private val org: OrgDirectory,
 ) {
+    /**
+     * As [ForumAccess.requireVisible] then [SubmissionSupport.triageable]'s officer check, with what both read (today,
+     * the caller's rows in the committee, the levels and the types' defaults) read once for the request.
+     */
     fun of(forumId: UUID): List<ForumRow> {
-        val forum = access.requireVisible(forumId)
-        if (!access.managesAll() && !access.isSecretary(forum)) throw ForbiddenException(Permission.FORUMS_MANAGE)
         val defaults =
             types
                 .current()
@@ -62,7 +66,13 @@ class ReferTargets(
                 .associate { it.typeId to it.settings.defaultClassificationId }
         val ranks = clearances.levels().associate { it.id to it.rank }
         val clearance = policy.clearanceRank()
-        return referTargets(store.all(), forum.id) { clearance >= access.rank(it, defaults::get, ranks::get) }
+        val cleared = { forum: ForumRow -> clearance >= access.rank(forum, defaults::get, ranks::get) }
+        val today = org.today()
+        val found = store.find(forumId)
+        val own = lazy { found?.let { access.ownRows(it, today) }.orEmpty() }
+        val forum = found?.takeIf { access.visible(it, own, cleared(it)) } ?: throw ForumNotFoundException()
+        if (!access.managesAll() && !access.isSecretary(forum, today, own.value)) throw ForbiddenException(Permission.FORUMS_MANAGE)
+        return referTargets(store.all(), forum.id, cleared)
     }
 }
 

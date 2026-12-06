@@ -16,8 +16,22 @@ export const im = defineMessages({
   colState: { id: 'imports.col.state', defaultMessage: 'State' },
   colUpdated: { id: 'imports.col.updated', defaultMessage: 'Updated' },
   empty: { id: 'imports.empty', defaultMessage: 'No import batches yet.' },
+  emptyText: {
+    id: 'imports.empty.text',
+    defaultMessage:
+      'Download the template and fill it in from the earlier system. Then start a batch: nothing is imported until you have checked a dry run.',
+  },
+  listNote: {
+    id: 'imports.list.note',
+    defaultMessage: 'Each batch goes through metadata, originals, mappings, a dry run, the import and a report.',
+  },
   // New batch and settings (L2)
   newTitle: { id: 'imports.new.title', defaultMessage: 'New import batch' },
+  newLead: { id: 'imports.new.lead', defaultMessage: 'You can change these until the import starts.' },
+  settingsLead: {
+    id: 'imports.settings.lead',
+    defaultMessage: 'You can change these until the import starts. A change asks for a new dry run.',
+  },
   settingsTitle: { id: 'imports.settings.title', defaultMessage: 'Batch settings' },
   editSettings: { id: 'imports.settings.edit', defaultMessage: 'Settings' },
   name: { id: 'imports.field.name', defaultMessage: 'Name' },
@@ -39,7 +53,7 @@ export const im = defineMessages({
   numberPrefix: { id: 'imports.field.numberPrefix', defaultMessage: 'Number prefix' },
   numberPrefixHint: {
     id: 'imports.field.numberPrefix.hint',
-    defaultMessage: 'Optional. Added before every legacy number, for example "LEG-", if they clash with ours.',
+    defaultMessage: 'Added before every legacy number, for example "LEG-", if they clash with ours.',
   },
   optional: { id: 'imports.optional', defaultMessage: '(optional)' },
   create: { id: 'imports.create', defaultMessage: 'Create' },
@@ -252,7 +266,6 @@ export const im = defineMessages({
 
 /** Texts with values. */
 export const imv = defineMessages<{
-  header: { name: string; source: string }
   replaceTable: { table: string }
   stateLabel: { state: string }
   stepDone: { step: string }
@@ -313,8 +326,8 @@ export const imv = defineMessages<{
   classified: { level: string }
   download: { part: string }
   closedReason: { date: string; reason: string }
+  abandonedReason: { date: string; reason: string }
 }>({
-  header: { id: 'imports.batch.header', defaultMessage: '{name} · {source}' },
   replaceTable: { id: 'imports.metadata.replace', defaultMessage: 'Replace: {table}' },
   stateLabel: { id: 'imports.batch.state', defaultMessage: 'State: {state}' },
   stepDone: { id: 'imports.step.doneLabel', defaultMessage: '{step} (done)' },
@@ -454,4 +467,5 @@ export const imv = defineMessages<{
   },
   download: { id: 'imports.report.download', defaultMessage: 'Download {part}' },
   closedReason: { id: 'imports.closedReason', defaultMessage: 'Closed {date}: {reason}' },
+  abandonedReason: { id: 'imports.abandonedReason', defaultMessage: 'Abandoned {date}: {reason}' },
 })

@@ -25,6 +25,7 @@ function memo(id: string, over: Partial<MemoView> = {}): MemoView {
   return {
     origin: 'NATIVE',
     followsUp: [],
+    interestDetails: [],
     counts: { notes: 0, noteRounds: 0, attachments: 0, links: 0 },
     progress: [],
     id,

@@ -3134,6 +3134,22 @@
         "required" : [ "results" ],
         "type" : "object"
       },
+      "CoauthorView" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "position" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "id", "name" ],
+        "type" : "object"
+      },
       "CoauthorsRequest" : {
         "properties" : {
           "userIds" : {
@@ -9197,6 +9213,29 @@
         "required" : [ "id", "items", "kind", "membersOnly" ],
         "type" : "object"
       },
+      "MemoClosingView" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "automatic" : {
+            "type" : "boolean"
+          },
+          "by" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Named"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "remark" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "at", "automatic" ],
+        "type" : "object"
+      },
       "MemoCountsView" : {
         "properties" : {
           "attachments" : {
@@ -9268,6 +9307,25 @@
           }
         },
         "required" : [ "attribute", "inbox", "key", "label", "required", "rules", "type" ],
+        "type" : "object"
+      },
+      "MemoInterestView" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "person" : {
+            "$ref" : "#/components/schemas/Named"
+          },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          },
+          "stoodAside" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "at", "person", "stoodAside" ],
         "type" : "object"
       },
       "MemoLinkView" : {
@@ -9691,6 +9749,9 @@
           "canLink" : {
             "type" : "boolean"
           },
+          "changedSinceReturn" : {
+            "type" : [ "boolean", "null" ]
+          },
           "classification" : {
             "$ref" : "#/components/schemas/ClassificationView"
           },
@@ -9698,9 +9759,16 @@
             "format" : "date-time",
             "type" : [ "string", "null" ]
           },
+          "closing" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MemoClosingView"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "coauthors" : {
             "items" : {
-              "$ref" : "#/components/schemas/Named"
+              "$ref" : "#/components/schemas/CoauthorView"
             },
             "type" : "array"
           },
@@ -9754,6 +9822,12 @@
             }, {
               "type" : "null"
             } ]
+          },
+          "interestDetails" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MemoInterestView"
+            },
+            "type" : "array"
           },
           "interests" : {
             "items" : {
@@ -9871,7 +9945,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "allowedActions", "canLink", "classification", "coauthors", "counts", "createdAt", "details", "followsUp", "holders", "id", "interests", "linkedFrom", "links", "origin", "progress", "rendition", "round", "route", "sendBackTargets", "staleDetails", "status", "subject", "type", "updatedAt", "version" ],
+        "required" : [ "allowedActions", "canLink", "classification", "coauthors", "counts", "createdAt", "details", "followsUp", "holders", "id", "interestDetails", "interests", "linkedFrom", "links", "origin", "progress", "rendition", "round", "route", "sendBackTargets", "staleDetails", "status", "subject", "type", "updatedAt", "version" ],
         "type" : "object"
       },
       "MemoVisitRequest" : {
@@ -13844,7 +13918,7 @@
             "type" : "string"
           },
           "trigger" : {
-            "enum" : [ "APPROVED", "BACKFILL", "REGENERATE", "RETRY" ],
+            "enum" : [ "APPROVED", "BACKFILL", "REGENERATE", "RETRY", "CLOSED" ],
             "type" : "string"
           },
           "version" : {

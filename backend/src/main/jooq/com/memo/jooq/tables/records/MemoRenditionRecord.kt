@@ -112,6 +112,10 @@ open class MemoRenditionRecord private constructor() : UpdatableRecordImpl<MemoR
         set(value): Unit = set(22, value)
         get(): OffsetDateTime? = get(22) as OffsetDateTime?
 
+    open var closeQueued: Boolean?
+        set(value): Unit = set(23, value)
+        get(): Boolean? = get(23) as Boolean?
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -121,7 +125,7 @@ open class MemoRenditionRecord private constructor() : UpdatableRecordImpl<MemoR
     /**
      * Create a detached, initialised MemoRenditionRecord
      */
-    constructor(id: UUID, tenantId: UUID, memoId: UUID, version: Int, state: String, trigger: String, reason: String? = null, requestedBy: UUID? = null, fileId: UUID? = null, fileVersionId: UUID? = null, sha256: String? = null, sizeBytes: Long? = null, pages: Int? = null, classificationId: UUID? = null, classificationRank: Int? = null, compliant: Boolean? = null, validation: JSONB? = null, flags: JSONB? = null, renderer: JSONB? = null, attempts: Int? = null, error: String? = null, createdAt: OffsetDateTime, finishedAt: OffsetDateTime? = null): this() {
+    constructor(id: UUID, tenantId: UUID, memoId: UUID, version: Int, state: String, trigger: String, reason: String? = null, requestedBy: UUID? = null, fileId: UUID? = null, fileVersionId: UUID? = null, sha256: String? = null, sizeBytes: Long? = null, pages: Int? = null, classificationId: UUID? = null, classificationRank: Int? = null, compliant: Boolean? = null, validation: JSONB? = null, flags: JSONB? = null, renderer: JSONB? = null, attempts: Int? = null, error: String? = null, createdAt: OffsetDateTime, finishedAt: OffsetDateTime? = null, closeQueued: Boolean? = null): this() {
         this.id = id
         this.tenantId = tenantId
         this.memoId = memoId
@@ -145,6 +149,7 @@ open class MemoRenditionRecord private constructor() : UpdatableRecordImpl<MemoR
         this.error = error
         this.createdAt = createdAt
         this.finishedAt = finishedAt
+        this.closeQueued = closeQueued
         resetTouchedOnNotNull()
     }
 }

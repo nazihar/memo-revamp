@@ -35,6 +35,7 @@ class RecordBuilder(
     private val audit: AuditLog,
     private val clock: Clock,
     private val news: MemoWatchNews,
+    private val lifecycle: RecordLifecycle,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -70,6 +71,8 @@ class RecordBuilder(
                             "placeholders" to built.flags["placeholders"],
                         ),
                 )
+                // A close that came while this version was made asks for its own version now (E11 decision 9).
+                lifecycle.finished(rendition, made = true)
             }
             if (!built.compliant) log.warn("Final record {} of memo {} is not valid PDF/A", rendition.version, rendition.memoId)
         } catch (e: RecordPlanException) {
@@ -204,6 +207,8 @@ class RecordBuilder(
                     rendition.memoId.toString(),
                     after = mapOf("version" to rendition.version, "code" to code),
                 )
+                // A failed version does not hold back the close's (E11 decision 9).
+                lifecycle.finished(rendition, made = false)
             }
         }
     }

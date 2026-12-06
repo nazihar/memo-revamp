@@ -5020,6 +5020,7 @@
   "memo.record.retry": "Retry",
   "memo.record.sha": "SHA-256",
   "memo.record.title": "Final record",
+  "memo.record.triggerClosed": "Made again when the memo closed",
   "memo.record.valid": "Valid PDF/A",
   "memo.refer.peopleRequired": "Choose at least one person.",
   "memo.refer.to": "People (up to 10)",

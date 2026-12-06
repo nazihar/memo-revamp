@@ -23,9 +23,29 @@ import java.util.UUID
 /**
  * A correction's reason as a field of its own (E05 T16's follow-up, `V22`): required on a correction, refused on a
  * comment, at most 500 characters; stored with the entry and shown to the memo's readers on `NoteEntryView`; never
- * changed afterwards; and invisible to another tenant.
+ * changed afterwards; and invisible to another tenant. Search finds a correction by its reason (redesign E11 T1).
  */
 class NoteReasonIT : MemoIntegrationTest() {
+    @Test
+    fun `search finds a correction by its reason, with the snippet from it, for readers of the memo only`() {
+        val alice = person()
+        val bob = person()
+        val memo = shared(alice, bob)
+        val first = comment(memo, alice, "Annex B attached.")
+        assertThat(
+            post(memo, alice, doc("Annex B and C attached."), correctsId = first, reason = "wrong limit"),
+        ).hasStatus(HttpStatus.CREATED)
+
+        val found = post("/api/v1/search", bob.session, """{"q":"wrong limit"}""").json()["results"]
+        assertThat(found.size()).describedAs(found.toString()).isEqualTo(1)
+        assertThat(found[0]["memoId"].asString()).isEqualTo(memo)
+        assertThat(found[0]["foundIn"]["kind"].asString()).isEqualTo("NOTE")
+        val snippet = found[0]["snippet"].toList()
+        assertThat(snippet.filter { it["match"].asBoolean() }.map { it["text"].asString().lowercase() }).contains("wrong", "limit")
+
+        assertThat(post("/api/v1/search", person().session, """{"q":"wrong limit"}""").json()["results"].size()).isZero()
+    }
+
     @Test
     fun `a correction carries its reason, apart from its body, and every reader of the memo sees it`() {
         val alice = person()

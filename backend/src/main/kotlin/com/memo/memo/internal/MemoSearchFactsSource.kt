@@ -13,6 +13,7 @@ import com.memo.memo.MemoSearchSummary
 import com.memo.memo.internal.legacy.LegacySearchSource
 import org.jooq.Record3
 import org.jooq.Record4
+import org.jooq.impl.DSL
 import org.springframework.stereotype.Component
 import java.math.BigDecimal
 import java.util.UUID
@@ -62,7 +63,7 @@ class MemoSearchFactsSource(
     override fun note(noteId: UUID): MemoNoteText? =
         tenantDsl
             .current()
-            .select(MEMO_NOTE.ID, MEMO_NOTE.MEMO_ID, MEMO_NOTE.AUTHOR_ID, MEMO_NOTE.BODY_TEXT)
+            .select(MEMO_NOTE.ID, MEMO_NOTE.MEMO_ID, MEMO_NOTE.AUTHOR_ID, NOTE_TEXT)
             .from(MEMO_NOTE)
             .where(MEMO_NOTE.ID.eq(noteId))
             .fetchOne(::noteText)
@@ -70,7 +71,7 @@ class MemoSearchFactsSource(
     override fun notes(memoId: UUID): List<MemoNoteText> =
         tenantDsl
             .current()
-            .select(MEMO_NOTE.ID, MEMO_NOTE.MEMO_ID, MEMO_NOTE.AUTHOR_ID, MEMO_NOTE.BODY_TEXT)
+            .select(MEMO_NOTE.ID, MEMO_NOTE.MEMO_ID, MEMO_NOTE.AUTHOR_ID, NOTE_TEXT)
             .from(MEMO_NOTE)
             .where(MEMO_NOTE.MEMO_ID.eq(memoId))
             .orderBy(MEMO_NOTE.CREATED_AT, MEMO_NOTE.ID)
@@ -184,3 +185,9 @@ private object MemoFieldText {
         }?.takeIf { it.isNotBlank() }
     }
 }
+
+/**
+ * A note as search text: its body, then a correction's reason (redesign E11 T1), so "wrong limit" finds the correction
+ * that says so. `concat_ws` skips the reason when there is none. Not backfilled: the index takes it as notes are indexed.
+ */
+private val NOTE_TEXT = DSL.function("concat_ws", String::class.java, DSL.inline("\n"), MEMO_NOTE.BODY_TEXT, MEMO_NOTE.REASON)

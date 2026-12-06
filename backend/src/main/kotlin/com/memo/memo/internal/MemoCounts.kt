@@ -44,14 +44,25 @@ class MemoCounts(
     private val tenantDsl: TenantDsl,
     private val workflows: WorkflowQueries,
 ) {
-    /** [view] of [memo] with its counts and dates; its links are the lists already in it. */
+    /**
+     * [view] of [memo] with its counts and dates; its links are the lists already in it. While the memo is returned, also
+     * whether its details, approvers or interests changed after the latest return (E11 T1), from the same history read.
+     */
     fun fill(
         view: MemoView,
         memo: Memo,
     ): MemoView {
         val history = memo.workflowInstanceId?.let(workflows::history).orEmpty()
         val facts = of(memo, history, view.links.size + view.linkedFrom.size)
-        return view.copy(counts = facts.counts, submittedAt = facts.submittedAt, endedAt = facts.endedAt)
+        val changed =
+            if (memo.status == MemoStatus.RETURNED) {
+                val returnedAt = history.lastOrNull { it.kind in RETURNING }?.occurredAt
+                val edited = memo.editedAt
+                returnedAt != null && edited != null && edited.isAfter(returnedAt)
+            } else {
+                null
+            }
+        return view.copy(counts = facts.counts, submittedAt = facts.submittedAt, endedAt = facts.endedAt, changedSinceReturn = changed)
     }
 
     fun of(
@@ -147,6 +158,9 @@ class MemoCounts(
     private companion object {
         /** The actions that end a memo other than by approval; a committee's decision may reject it (ADR-0058). */
         val ENDING = setOf(ActionKind.REJECT, ActionKind.WITHDRAW, ActionKind.CANCEL, ActionKind.FORUM_DECIDED, ActionKind.FORUM_DECLINED)
+
+        /** The actions that leave a memo RETURNED: an approver's return, the initiator's recall, a committee's return. */
+        val RETURNING = setOf(ActionKind.RETURN, ActionKind.SEND_BACK, ActionKind.RECALL, ActionKind.FORUM_DECIDED)
     }
 }
 

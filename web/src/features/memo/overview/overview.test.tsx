@@ -25,6 +25,7 @@ const carol = { id: 'u3', name: 'Carol Approver' }
 const base: MemoView = {
   origin: 'NATIVE',
   followsUp: [],
+  interestDetails: [],
   counts: { notes: 3, noteRounds: 1, attachments: 0, links: 0 },
   progress: [],
   id: 'm1',

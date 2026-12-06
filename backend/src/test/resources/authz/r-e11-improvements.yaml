@@ -1,0 +1,13 @@
+# Redesign E11 lane A, the API (design E11 §3, threat-model.md). T1 adds no endpoint: the memo gaps are fields of the
+# memo view and the close's remark, so who may call is unchanged (signed in; an unknown memo is 404 for everyone). The
+# per-reader rows (the reason to full readers only, a second tenant) are MemoInterestsIT, MemoLifecycleIT and
+# MemoReturnEditsIT.
+epic: REDESIGN-E11
+endpoints:
+  # T1: the close keeps its remark and who closed it (decision 4). A remark over 2,000 characters is 422 `remark: TOO_LONG`.
+  - endpoint: "POST /api/v1/memos/{id}/close"
+    rule: signedIn
+    body: { remark: "Matrix" }
+    headers: { Idempotency-Key: "{random}" }
+  # T1: closing, changedSinceReturn, interestDetails and the co-authors' positions are on the view.
+  - { endpoint: "GET /api/v1/memos/{id}", rule: signedIn }

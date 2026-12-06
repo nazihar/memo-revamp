@@ -26,6 +26,7 @@ const sadia = { id: 'u4', name: 'Sadia Islam' }
 const memo: MemoView = {
   origin: 'NATIVE',
   followsUp: [],
+  interestDetails: [],
   progress: [],
   counts: { notes: 0, noteRounds: 0, attachments: 0, links: 0 },
   id: 'm1',

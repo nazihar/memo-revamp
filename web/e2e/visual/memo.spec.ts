@@ -40,6 +40,7 @@ function step(
 const memo: MemoView = {
   origin: 'NATIVE',
   followsUp: [],
+  interestDetails: [],
   // Redesign E05 (T3, T4): the tab counts, the first submission and the route with its states.
   counts: { notes: 3, noteRounds: 2, attachments: 2, links: 1 },
   submittedAt: '2026-11-08T08:05:00Z',

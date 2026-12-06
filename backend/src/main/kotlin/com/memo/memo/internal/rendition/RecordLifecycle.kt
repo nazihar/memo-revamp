@@ -34,8 +34,9 @@ data class RecordRetentionTask(
 
 /**
  * What happens to a final record after it is made (ADR-0053, design E04 §6): a new version on purpose (permission, the
- * caller's step-up, a reason), another try of a failed one, and its lock extended to closure plus the type's years when
- * the memo closes. Inside a tenant transaction, except [extendRetention], which talks to storage.
+ * caller's step-up, a reason), another try of a failed one, and, when the memo closes, a new version that holds the close
+ * (E11 decision 9) and its lock extended to closure plus the type's years. Inside a tenant transaction, except
+ * [extendRetention], which talks to storage.
  */
 @Service
 class RecordLifecycle(
@@ -44,6 +45,7 @@ class RecordLifecycle(
     private val types: MemoTypes,
     private val store: MemoRenditionStore,
     private val renditions: MemoRenditions,
+    private val atClose: RecordAtClose,
     private val policy: Policy,
     private val retentions: RecordRetentions,
     private val audit: AuditLog,
@@ -92,12 +94,40 @@ class RecordLifecycle(
         return reopened
     }
 
-    /** The memo closed: its record's lock is extended by a task, outside the closing transaction. */
-    fun closed(memoId: UUID) {
+    /**
+     * The memo closed, [by] a person or (null) the system: a new version of its record that holds the close (queued behind
+     * one being made, E11 decision 9), and its lock extended by a task, outside the closing transaction.
+     */
+    fun closed(
+        memoId: UUID,
+        by: UUID?,
+    ) {
+        atClose.closed(memoId, by)
+        extendLater(memoId, "$memoId")
+    }
+
+    /**
+     * A version finished, [made] or failed for good (the build's transaction): the close's version if it was queued behind
+     * it, and a version made after the close is kept until the closure too.
+     */
+    fun finished(
+        rendition: MemoRendition,
+        made: Boolean,
+    ) {
+        atClose.finished(rendition)
+        if (made && memoStore.find(rendition.memoId)?.status == MemoStatus.CLOSED) {
+            extendLater(rendition.memoId, "${rendition.memoId}:${rendition.version}")
+        }
+    }
+
+    private fun extendLater(
+        memoId: UUID,
+        key: String,
+    ) {
         val client = scheduler.ifAvailable?.takeIf { renditions.jobs }
         val extend = task.ifAvailable
         if (client != null && extend != null) {
-            client.scheduleIfNotExists(extend.schedulableInstance("$memoId", RecordRetentionTask(tenantDsl.tenant().value, memoId)))
+            client.scheduleIfNotExists(extend.schedulableInstance(key, RecordRetentionTask(tenantDsl.tenant().value, memoId)))
         }
     }
 

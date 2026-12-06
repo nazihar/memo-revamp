@@ -40,6 +40,8 @@ const m = defineMessages({
   cancel: { id: 'memo.record.cancel', defaultMessage: 'Cancel' },
   done: { id: 'memo.record.done', defaultMessage: 'A new version is being made.' },
   sha: { id: 'memo.record.sha', defaultMessage: 'SHA-256' },
+  // Why an earlier version was replaced when the next was made at the close (redesign E11 decision 9).
+  triggerClosed: { id: 'memo.record.triggerClosed', defaultMessage: 'Made again when the memo closed' },
 })
 
 const mv = defineMessages<{
@@ -150,11 +152,12 @@ export function FinalRecord({
   if (!data || data.state === 'NONE') return null
   const current = data.current
   const earlier = data.versions.filter((v) => v.state === 'READY' && v.version !== current?.version)
-  // An earlier version is listed with the reason it was replaced: the reason given for the next version.
+  // An earlier version is listed with the reason it was replaced: the reason given for the next version, or the close.
   const replacedBecause = (version: number) => {
     const next = data.versions
       .filter((v) => v.version > version)
       .reduce<(typeof data.versions)[number] | undefined>((a, v) => (!a || v.version < a.version ? v : a), undefined)
+    if (next?.trigger === 'CLOSED') return ` · ${intl.formatMessage(m.triggerClosed)}`
     return next?.reason ? ` · ${next.reason}` : ''
   }
   const time = (at: string) => intl.formatDate(at, { dateStyle: 'medium', timeStyle: 'short' })

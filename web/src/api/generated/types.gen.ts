@@ -1009,6 +1009,12 @@ export type CloseResultsResponse = {
     results: Array<CloseResult>;
 };
 
+export type CoauthorView = {
+    id: string;
+    name: string;
+    position?: string | null;
+};
+
 export type CoauthorsRequest = {
     userIds: Array<string>;
 };
@@ -2931,6 +2937,13 @@ export type MemberSectionResponse = {
     title?: string | null;
 };
 
+export type MemoClosingView = {
+    at: string;
+    automatic: boolean;
+    by?: Named | null;
+    remark?: string | null;
+};
+
 export type MemoCountsView = {
     attachments: number;
     links: number;
@@ -2955,6 +2968,13 @@ export type MemoField = {
     required: boolean;
     rules: FieldRules;
     type: 'TEXT' | 'LONG_TEXT' | 'NUMBER' | 'AMOUNT' | 'DATE' | 'UNIT' | 'PERSON' | 'CHOICE' | 'MULTI_CHOICE';
+};
+
+export type MemoInterestView = {
+    at: string;
+    person: Named;
+    reason?: string | null;
+    stoodAside: boolean;
 };
 
 export type MemoLinkView = {
@@ -3086,9 +3106,11 @@ export type MemoTypeVersionResponse = {
 export type MemoView = {
     allowedActions: Array<'EDIT' | 'UPLOAD_DOCUMENT' | 'EDIT_ROUTE' | 'SUBMIT' | 'DISCARD' | 'RESUBMIT' | 'WITHDRAW' | 'APPROVE' | 'RETURN' | 'REJECT' | 'EDIT_DOCUMENT' | 'VIEW_DOCUMENT' | 'FILL_FROM_TEMPLATE' | 'EDIT_COPIES' | 'ADD_COPIES' | 'CORRECT_LEGACY' | 'RECLASSIFY' | 'RECOMMEND' | 'SEND_BACK' | 'FORWARD' | 'DELEGATE' | 'ASK' | 'REFER' | 'ANSWER' | 'OPINION' | 'RECALL' | 'CLAIM' | 'RELEASE' | 'RECUSE' | 'CLOSE'>;
     canLink: boolean;
+    changedSinceReturn?: boolean | null;
     classification: ClassificationView;
     closedAt?: string | null;
-    coauthors: Array<Named>;
+    closing?: MemoClosingView | null;
+    coauthors: Array<CoauthorView>;
     counts: MemoCountsView;
     createdAt: string;
     details: Array<MemoDetailView>;
@@ -3099,6 +3121,7 @@ export type MemoView = {
     holders: Array<Named>;
     id: string;
     initiator?: Named | null;
+    interestDetails: Array<MemoInterestView>;
     interests: Array<Named>;
     legacy?: LegacyMemoView | null;
     linkedFrom: Array<MemoLinkView>;
@@ -4565,7 +4588,7 @@ export type RecordVersionView = {
     reason?: string | null;
     sizeBytes?: number | null;
     state: 'PENDING' | 'BUILDING' | 'READY' | 'FAILED';
-    trigger: 'APPROVED' | 'BACKFILL' | 'REGENERATE' | 'RETRY';
+    trigger: 'APPROVED' | 'BACKFILL' | 'REGENERATE' | 'RETRY' | 'CLOSED';
     version: number;
     versionId?: string | null;
 };

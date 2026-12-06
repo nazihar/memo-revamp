@@ -382,6 +382,7 @@ type TermMessage =
   | 'search'
   | 'searchEmpty'
   | 'goTo'
+  | 'notFound'
 
 /** Texts that name the committee: they take the organisation's terms (ADR-0032). */
 export const fmt = defineMessages<Record<TermMessage, TermValues>>({
@@ -399,6 +400,7 @@ export const fmt = defineMessages<Record<TermMessage, TermValues>>({
   },
   back: { id: 'forums.back', defaultMessage: 'Back to {Forums}' },
   goTo: { id: 'forums.goTo', defaultMessage: 'Go to {Forums}' },
+  notFound: { id: 'forums.notFound', defaultMessage: 'This {forum} does not exist, or you may not see it.' },
   search: { id: 'forums.search', defaultMessage: 'Search {forums}' },
   searchEmpty: { id: 'forums.searchEmpty', defaultMessage: 'No {forums} found.' },
   tabs: { id: 'forums.tabs', defaultMessage: 'Parts of the {forum} page' },

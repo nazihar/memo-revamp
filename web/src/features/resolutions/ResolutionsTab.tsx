@@ -54,7 +54,7 @@ export function ResolutionsTab({ forum }: { forum: ForumResponse }) {
   })
 
   if (register.isPending) return <LoadingState rows={3} />
-  if (register.isError) return <ErrorState onRetry={() => void register.refetch()} />
+  if (register.isError) return <ErrorState error={register.error} onRetry={() => void register.refetch()} />
   const first = register.data.pages[0]
   const rows = register.data.pages.flatMap((p) => p.entries)
   const periods = first?.periods ?? []

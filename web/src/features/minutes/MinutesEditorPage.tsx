@@ -115,7 +115,7 @@ export function MinutesEditorPage({ meetingId }: { meetingId: string }) {
     return (
       <div className="flex flex-col gap-3">
         {back}
-        <ErrorState onRetry={() => void minutes.refetch()} />
+        <ErrorState error={minutes.error} onRetry={() => void minutes.refetch()} />
       </div>
     )
   }

@@ -8,6 +8,8 @@ import type { TermValues } from '@/features/terms/terms'
  * the committee take the organisation's terms (ADR-0032).
  */
 export const mm = defineMessages({
+  notFound: { id: 'meetings.notFound', defaultMessage: 'This meeting does not exist, or you may not see it.' },
+  goToMine: { id: 'meetings.goToMine', defaultMessage: 'Go to My meetings' },
   tab: { id: 'meetings.tab', defaultMessage: 'Meetings' },
   lists: { id: 'meetings.lists', defaultMessage: 'Which meetings' },
   upcoming: { id: 'meetings.list.upcoming', defaultMessage: 'Upcoming' },

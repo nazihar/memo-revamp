@@ -513,7 +513,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
-    include: ['src/**/*.test.{ts,tsx}'],
+    // The app sweep's route list is checked against the route files (e2e/routes.test.ts, redesign E10 T2).
+    include: ['src/**/*.test.{ts,tsx}', 'e2e/**/*.test.ts'],
     restoreMocks: true,
     css: false,
     // The first test of a file that renders the route tree loads every route's module; with one worker per core that

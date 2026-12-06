@@ -28,7 +28,7 @@ export function Timeline({ action }: { action: ActionResponse }) {
       {entries.isPending ? (
         <LoadingState rows={3} />
       ) : entries.isError ? (
-        <ErrorState onRetry={() => void entries.refetch()} />
+        <ErrorState error={entries.error} onRetry={() => void entries.refetch()} />
       ) : entries.data.entries.length === 0 ? (
         <p className="text-sm text-muted-foreground">{intl.formatMessage(am.timelineEmpty)}</p>
       ) : (

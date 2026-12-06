@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { UserPlus } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useIntl } from 'react-intl'
@@ -9,7 +10,7 @@ import {
 } from '@/api/generated/@tanstack/react-query.gen'
 import type { ForumPolicyResponse, ForumResponse, MemberResponse } from '@/api/generated/types.gen'
 import { PageHeader } from '@/components/page/PageHeader'
-import { ErrorState, LoadingState } from '@/components/page/States'
+import { ErrorState, LoadingState, pageStateFor } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
@@ -77,7 +78,15 @@ export function ForumPage({
   }, [])
 
   if (forum.isPending) return <LoadingState />
-  if (forum.isError) return <ErrorState onRetry={() => void forum.refetch()} />
+  if (forum.isError) {
+    return pageStateFor(forum.error, {
+      onRetry: () => void forum.refetch(),
+      missing: {
+        title: intl.formatMessage(fmt.notFound, terms),
+        actions: <Button render={<Link to="/committees" />}>{intl.formatMessage(fmt.goTo, terms)}</Button>,
+      },
+    })
+  }
   const f = forum.data
   const close = () => {
     setOpen(undefined)
@@ -209,7 +218,7 @@ export function ForumPage({
           {policy.isPending ? (
             <LoadingState />
           ) : policy.isError ? (
-            <ErrorState onRetry={() => void policy.refetch()} />
+            <ErrorState error={policy.error} onRetry={() => void policy.refetch()} />
           ) : (
             <PolicyTab policy={policy.data} />
           )}

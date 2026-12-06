@@ -88,7 +88,11 @@ function PreviewDialog({ person, onClose }: { person: Person; onClose: () => voi
       </p>
       {preview.isPending ? <LoadingState rows={4} /> : null}
       {preview.isError ? (
-        <ErrorState title={agendaRefusal(intl, terms, preview.error)} onRetry={() => void preview.refetch()} />
+        <ErrorState
+          title={agendaRefusal(intl, terms, preview.error)}
+          error={preview.error}
+          onRetry={() => void preview.refetch()}
+        />
       ) : null}
       {preview.data ? (
         <div className="flex flex-col gap-4">

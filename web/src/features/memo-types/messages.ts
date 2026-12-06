@@ -5,6 +5,8 @@ import { defineMessages } from 'react-intl'
  * (the `memoAdmin` part). The version bar, the review dialogs and the changes table use the admin kit's words.
  */
 export const tm = defineMessages({
+  notFound: { id: 'memoTypes.notFound', defaultMessage: 'This memo type does not exist, or you may not see it.' },
+  goToTypes: { id: 'memoTypes.goToTypes', defaultMessage: 'Go to Memo types' },
   title: { id: 'memoTypes.title', defaultMessage: 'Memo types' },
   lead: {
     id: 'memoTypes.lead',

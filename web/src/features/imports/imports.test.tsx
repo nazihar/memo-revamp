@@ -230,6 +230,8 @@ describe('the batch stepper (flow L3)', () => {
         .map((l) => l.textContent),
     ).toEqual(['1MetadataMetadata (done)', 'OriginalsOriginals (done)', '3Mappings', '4Dry run', '5Import', '6Report'])
     expect(screen.getByTestId('step-metadata')).toHaveAttribute('aria-current', 'step')
+    // The done steps' words are placed absolutely (sr-only): the scroller holds them, or they widen a phone's page (E10 T2).
+    expect(screen.getByTestId('batch-steps')).toHaveClass('relative', 'overflow-x-auto')
     expect(within(steps).getAllByRole('link')).toHaveLength(5)
     // A done step is named so; its pill shows a tick in place of its number.
     expect(within(steps).getByRole('link', { name: 'Originals (done)' })).toBe(screen.getByTestId('step-originals'))

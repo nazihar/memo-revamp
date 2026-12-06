@@ -509,7 +509,7 @@ function Template({
     })
   }
   if (info.isPending) return <LoadingState rows={2} />
-  if (info.isError) return <ErrorState onRetry={() => void info.refetch()} />
+  if (info.isError) return <ErrorState error={info.error} onRetry={() => void info.refetch()} />
   const { template, problems, warnings, refusals, available, tags, owner } = info.data
   return (
     <section aria-labelledby="minutes-template" className="flex flex-col gap-3 border-t pt-4">

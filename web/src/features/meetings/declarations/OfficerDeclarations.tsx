@@ -134,7 +134,11 @@ export function OfficerDeclarations({ meeting }: { meeting: MeetingResponse }) {
     return isProblem(register.error) && register.error.status === 403 ? (
       <p className="text-lg">{intl.formatMessage(om.forbidden)}</p>
     ) : (
-      <ErrorState title={intl.formatMessage(om.loadFailed)} onRetry={() => void register.refetch()} />
+      <ErrorState
+        title={intl.formatMessage(om.loadFailed)}
+        error={register.error}
+        onRetry={() => void register.refetch()}
+      />
     )
   }
   const data = register.data

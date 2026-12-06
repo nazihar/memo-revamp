@@ -2351,6 +2351,20 @@
       "value": "‬"
     }
   ],
+  "access.user.goToUsers": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅁o ʇo ∩sǝɹs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "access.user.lastSignIn": [
     {
       "type": 0,
@@ -2415,6 +2429,20 @@
     {
       "type": 0,
       "value": "Noʇ sǝʇ nd"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.user.notFound": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs nsǝɹ poǝs uoʇ ǝxısʇ, oɹ ʎon ɯɐʎ uoʇ sǝǝ ʇɥǝɯ."
     },
     {
       "type": 0,
@@ -48513,6 +48541,28 @@
       "value": "‬"
     }
   ],
+  "forumTypes.goToTypes": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅁o ʇo "
+    },
+    {
+      "type": 1,
+      "value": "Forum"
+    },
+    {
+      "type": 0,
+      "value": " ʇʎdǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "forumTypes.inactive": [
     {
       "type": 0,
@@ -49039,6 +49089,28 @@
     {
       "type": 0,
       "value": "Nouǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.notFound": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " ʇʎdǝ poǝs uoʇ ǝxısʇ, oɹ ʎon ɯɐʎ uoʇ sǝǝ ıʇ."
     },
     {
       "type": 0,
@@ -53939,6 +54011,28 @@
     {
       "type": 0,
       "value": "Nouǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forums.notFound": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " poǝs uoʇ ǝxısʇ, oɹ ʎon ɯɐʎ uoʇ sǝǝ ıʇ."
     },
     {
       "type": 0,
@@ -61735,6 +61829,20 @@
     {
       "type": 0,
       "value": "Ⅎıuısɥ ʍıʇɥonʇ ʇɥǝ ɹǝsʇ?"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "imports.goToImports": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅁o ʇo Iɯdoɹʇ ʅǝƃɐɔʎ ɯǝɯos"
     },
     {
       "type": 0,
@@ -81256,6 +81364,20 @@
       "value": "‬"
     }
   ],
+  "meetings.goToMine": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅁o ʇo Wʎ ɯǝǝʇıuƃs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "meetings.guests": [
     {
       "type": 0,
@@ -81878,6 +82000,20 @@
     {
       "type": 0,
       "value": "No ɔʅɐssıɟıɔɐʇıous ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetings.notFound": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs ɯǝǝʇıuƃ poǝs uoʇ ǝxısʇ, oɹ ʎon ɯɐʎ uoʇ sǝǝ ıʇ."
     },
     {
       "type": 0,
@@ -100064,6 +100200,20 @@
       "value": "‬"
     }
   ],
+  "memoTypes.goToTypes": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅁o ʇo Wǝɯo ʇʎdǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "memoTypes.inactive": [
     {
       "type": 0,
@@ -100384,6 +100534,20 @@
     {
       "type": 0,
       "value": "No ʍoɹʞɟʅoʍs ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "memoTypes.notFound": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs ɯǝɯo ʇʎdǝ poǝs uoʇ ǝxısʇ, oɹ ʎon ɯɐʎ uoʇ sǝǝ ıʇ."
     },
     {
       "type": 0,
@@ -110867,6 +111031,20 @@
     {
       "type": 1,
       "value": "device"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "notificationKinds.signInAlertUnknown": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Nǝʍ sıƃu-ıu ʇo ʎonɹ ɐɔɔonuʇ"
     },
     {
       "type": 0,
@@ -132818,6 +132996,20 @@
     {
       "type": 0,
       "value": "Snq-ʍoɹʞɟʅoʍ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "workflows.goToWorkflows": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅁o ʇo Moɹʞɟʅoʍs"
     },
     {
       "type": 0,

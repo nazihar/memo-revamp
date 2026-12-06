@@ -181,7 +181,7 @@ export function OrgPage({ selected }: { selected?: string }) {
       {units.isPending ? (
         <LoadingState />
       ) : units.isError ? (
-        <ErrorState onRetry={() => void units.refetch()} />
+        <ErrorState error={units.error} onRetry={() => void units.refetch()} />
       ) : tree.length === 0 ? (
         <EmptyState title={intl.formatMessage(omt.empty, terms)} description={intl.formatMessage(om.emptyLead)} />
       ) : phone ? (
@@ -280,7 +280,7 @@ function UnitPanel({
   const detail = useQuery(getOrgUnitOptions({ path: { id } }))
   const positions = useQuery(listUnitPositionsOptions({ path: { id } }))
   if (detail.isPending) return <LoadingState rows={3} />
-  if (detail.isError) return <ErrorState onRetry={() => void detail.refetch()} />
+  if (detail.isError) return <ErrorState error={detail.error} onRetry={() => void detail.refetch()} />
   const { unit, path, canManage } = detail.data
   const open = !unit.validTo
   const manage = canManage && open
@@ -432,7 +432,7 @@ function UnitPanel({
           rows={rows}
           getRowId={(p) => p.position.id}
           state={positions.isPending ? 'loading' : positions.isError ? 'error' : 'ready'}
-          error={{ onRetry: () => void positions.refetch() }}
+          error={{ error: positions.error, onRetry: () => void positions.refetch() }}
           empty={intl.formatMessage(omt.noPositions, terms)}
         />
       </section>

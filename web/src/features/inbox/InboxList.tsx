@@ -263,8 +263,10 @@ export function SubjectCell({ memoId, subject, detail, note, unread, restricted,
           {...(state ? { state } : {})}
           // The marker in words, before the subject (colour is never the only signal).
           {...(unread ? { 'aria-label': intl.formatMessage(messages.unread, { subject: subject ?? '' }) } : {})}
+          // The subject's own direction, so a cut English subject in Arabic keeps its start (aligned as the page).
+          dir="auto"
           className={cn(
-            'min-w-0 truncate text-foreground underline-offset-3 hover:underline',
+            'min-w-0 truncate text-foreground [text-align:match-parent] underline-offset-3 hover:underline',
             unread ? 'font-semibold' : 'font-medium',
           )}
         >

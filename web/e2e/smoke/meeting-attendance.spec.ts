@@ -122,9 +122,10 @@ test.describe('attendance and quorum at the meeting', () => {
     await expect(banner.getByRole('status')).toHaveText('Quorum restored: 3 of 4 present, 3 needed.')
     await expect(banner).toContainText('Quorate — meeting: 3 of 4 present, 3 needed.')
 
-    // At 400 % zoom (320 CSS pixels wide) only the register's table scrolls sideways, not the page (WCAG 1.4.10).
+    // At 400 % zoom (320 CSS pixels wide) each person is a card (E09 T6) and the page does not scroll sideways
+    // (WCAG 1.4.10).
     await page.setViewportSize({ width: 320, height: 800 })
-    await expect(page.getByRole('table', { name: 'Members' })).toBeVisible()
+    await expect(page.getByRole('list', { name: 'Members' })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
       0,
     )

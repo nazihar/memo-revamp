@@ -22,6 +22,30 @@ ktlint {
     }
 }
 
+// The ktlint CLI for the pre-commit hook (ci/hooks/ktlint-staged.sh), which lints only the staged files: the version
+// `ktlintCheck` uses (libs.versions.ktlint), its graph locked like every other configuration. The plugin's own `ktlint`
+// configuration cannot run the CLI (it lacks clikt-core and mordant). Not part of the build or the SBOM.
+val ktlintCli: Configuration by configurations.creating {
+    isCanBeConsumed = false
+    attributes {
+        attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+        attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category.LIBRARY))
+        attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements.JAR))
+        attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.EXTERNAL))
+        attribute(TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE, objects.named(TargetJvmEnvironment.STANDARD_JVM))
+    }
+}
+
+tasks.register("printKtlintCliClasspath") {
+    description = "Prints the ktlint CLI's classpath, one file a line, for the pre-commit hook."
+    group = "verification"
+    val classpath: FileCollection = ktlintCli
+    inputs.files(classpath)
+    doLast {
+        classpath.files.forEach { println(it.absolutePath) }
+    }
+}
+
 tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
     exclude {
         it.file.path
@@ -31,6 +55,7 @@ tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
 }
 
 dependencies {
+    ktlintCli(libs.ktlint.cli)
     implementation(project(":shared"))
     implementation(platform(libs.aws.sdk.bom))
 

@@ -204,7 +204,7 @@
 
 ## 10. Test hygiene
 
-- **Flaky tests are bugs.** A flaky test is quarantined (with a linked issue) within 24 hours and fixed or deleted within the next iteration. PR-stage tests may not use automatic retries; nightly e2e may retry once, and every retry is reported.
+- **Flaky tests are bugs.** A flaky test is fixed the same day with a small PR, not rerun around (2026-12-06). PR-stage tests may not use automatic retries; nightly e2e may retry once, and every retry is reported.
 - **Isolation:** unique tenant per test class; no shared mutable fixtures; tests runnable in any order and in parallel.
 - **Time:** controlled `Clock` in backend, fake timers in web tests; never `sleep` — wait on conditions with timeouts.
 - **Naming:** test names state behaviour (`returned memo restarts round from first approver`), so failures read as specifications.

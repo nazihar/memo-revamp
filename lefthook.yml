@@ -16,7 +16,8 @@ pre-commit:
 
     - name: kotlin-lint
       glob: '*.{kt,kts}'
-      run: ./gradlew ktlintCheck --quiet
+      # The staged files only, with the build's own ktlint (version and rules); CI runs the full ktlintCheck.
+      run: sh ci/hooks/ktlint-staged.sh {staged_files}
 
     - name: secrets
       run: sh ci/hooks/secrets.sh

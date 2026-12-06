@@ -212,8 +212,9 @@ jobs:
           retention-days: 14
 
   # Needs only the backend jar (Playwright builds and serves the SPA itself), so it starts as soon as the jar is built,
-  # alongside the web job and the backend's tests. Two shards, each on its own stack (Playwright's --shard splits the
-  # files); one run had reached 17 of its 20 minutes as the redesign's journeys grew.
+  # alongside the web job and the backend's tests. Four shards, each on its own stack. fullyParallel is on, so
+  # Playwright's --shard splits the tests (not the files) into equal counts, skipped tests left out; two shards had
+  # grown to 14 and 16 minutes by 2026-12-06.
   e2e-shard:
     name: e2e smoke # GitHub adds the shard, "e2e smoke (1)"
     needs: [changes, backend-build]
@@ -223,7 +224,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3, 4]
     steps:
       - name: Needed jobs passed
         env:
@@ -249,7 +250,7 @@ jobs:
       - name: Start core stack + backend
         run: ci/e2e-stack.sh start
       - run: pnpm --filter web exec playwright install --with-deps chromium
-      - run: pnpm --filter web e2e --shard=${{ matrix.shard }}/2
+      - run: pnpm --filter web e2e --shard=${{ matrix.shard }}/4
       - if: always()
         run: ci/e2e-stack.sh logs
       - if: failure()

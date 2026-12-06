@@ -161,7 +161,7 @@ const notifications: NotificationPage = {
       id: 'n2',
       category: 'SECURITY',
       kind: 'SIGN_IN_ALERT',
-      params: { device: 'Firefox on Windows' },
+      params: { device: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0' },
       link: null,
       read: true,
       createdAt: '2026-11-01T09:00:00Z',

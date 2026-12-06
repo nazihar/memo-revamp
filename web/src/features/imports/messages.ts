@@ -67,6 +67,7 @@ export const im = defineMessages({
   saved: { id: 'imports.saved', defaultMessage: 'Saved.' },
   rerun: { id: 'imports.rerun', defaultMessage: 'Run the dry run again before importing.' },
   notFound: { id: 'imports.notFound', defaultMessage: 'This batch does not exist, or it is not yours to see.' },
+  goToImports: { id: 'imports.goToImports', defaultMessage: 'Go to Import legacy memos' },
   // Batch page and stepper (L3)
   steps: { id: 'imports.steps', defaultMessage: 'Steps of the import' },
   stepMetadata: { id: 'imports.step.metadata', defaultMessage: 'Metadata' },

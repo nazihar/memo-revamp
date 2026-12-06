@@ -112,6 +112,22 @@ describe('errors', () => {
     await user.click(within(alert).getByRole('button', { name: 'Try again' }))
     expect(retry).toHaveBeenCalledOnce()
   })
+
+  it('given the failed read, both show the reference its problem carries (E10 T2)', () => {
+    const failed = { status: 500, title: 'Internal Server Error', correlationId: '0b1c2d3e' }
+    renderWithProviders(
+      <div>
+        <ErrorState error={failed} />
+        <SectionError title="The approvals could not be loaded." error={failed} />
+        <ErrorState error={new TypeError('Failed to fetch')} />
+      </div>,
+    )
+    const [page, section, network] = screen.getAllByRole('alert')
+    expect(within(page!).getByText('Reference: 0b1c2d3e')).toBeInTheDocument()
+    expect(within(section!).getByText('The rest of the page is fine. Reference: 0b1c2d3e')).toBeInTheDocument()
+    // A network failure has no reference to give.
+    expect(within(network!).queryByText(/Reference/)).not.toBeInTheDocument()
+  })
 })
 
 describe('missing, not found, no access', () => {

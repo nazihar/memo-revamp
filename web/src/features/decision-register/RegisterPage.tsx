@@ -78,7 +78,7 @@ export function RegisterPage({ search, q }: { search: RegisterSearch; q: string 
               description={intl.formatMessage(drm.noScopeHint, terms)}
             />
           ) : (
-            <ErrorState onRetry={() => void scope.refetch()} />
+            <ErrorState error={scope.error} onRetry={() => void scope.refetch()} />
           )}
         </>
       ) : (
@@ -290,6 +290,7 @@ function Register({
           pending={results.isPending}
           stale={results.isPlaceholderData}
           refusal={refusal?.kind}
+          error={results.error}
           filtered={filtered}
           today={today}
           terms={terms}
@@ -450,6 +451,7 @@ function Results({
   pending,
   stale,
   refusal,
+  error,
   filtered,
   today,
   terms,
@@ -464,6 +466,8 @@ function Results({
   pending: boolean
   stale: boolean
   refusal?: ReturnType<typeof searchRefusal>['kind']
+  /** The failed read, for the reference its error state shows. */
+  error?: unknown
   filtered: boolean
   today: string
   terms: TermValues
@@ -477,9 +481,9 @@ function Results({
   const intl = useIntl()
   const problem =
     refusal === 'rateLimited' ? (
-      <ErrorState title={intl.formatMessage(drm.rateLimited)} onRetry={onRetry} />
+      <ErrorState title={intl.formatMessage(drm.rateLimited)} error={error} onRetry={onRetry} />
     ) : refusal === 'timeout' ? (
-      <ErrorState title={intl.formatMessage(drm.timeout)} />
+      <ErrorState title={intl.formatMessage(drm.timeout)} error={error} />
     ) : refusal === 'cursor' ? (
       <div role="alert" className="flex flex-col items-center gap-2 py-6 text-center">
         <p className="font-medium">{intl.formatMessage(drm.cursorInvalid)}</p>
@@ -488,7 +492,7 @@ function Results({
         </Button>
       </div>
     ) : refusal === 'other' || refusal === 'noScope' ? (
-      <ErrorState onRetry={onRetry} />
+      <ErrorState error={error} onRetry={onRetry} />
     ) : null
   // A refused first page has nothing to show; a refused next page keeps the rows already shown.
   if (problem && rows.length === 0) return problem

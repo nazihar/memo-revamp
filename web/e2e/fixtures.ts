@@ -30,6 +30,20 @@ interface Fixtures {
   cspViolations: string[]
 }
 
+/**
+ * What Base UI marks as leaving: every popup of the kit (dialog, drawer, popover, select, combobox, menu, tooltip,
+ * toast) carries `data-ending-style` from the moment it starts to close until it is gone. A leaving element is not
+ * part of the state being checked, and axe reads it half-faded: the toast at `meeting-agenda.spec.ts:152` ("Paper
+ * accepted.") was read as #bbbbbb on white in #377's shard 3, its trace showing `data-ending-style` on it. A popup
+ * that stays never carries it, so it is checked (`smoke/app-sweep.spec.ts`, "a settled toast is checked").
+ */
+export const LEAVING = '[data-ending-style]'
+
+/** axe on [page] as every check runs it: WCAG 2.2 AA, leaving elements left out. */
+export function axeOn(page: Page): AxeBuilder {
+  return new AxeBuilder({ page }).withTags(AXE_TAGS).exclude(LEAVING)
+}
+
 export async function assertNoA11yViolations(page: Page): Promise<void> {
   // Let enter/exit animations settle: axe measures contrast on what is rendered, and a half-faded menu reports
   // false contrast failures (observed in CI).
@@ -46,7 +60,7 @@ export async function assertNoA11yViolations(page: Page): Promise<void> {
       document.querySelector('[data-starting-style]') === null &&
       document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
   )
-  const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()
+  const results = await axeOn(page).analyze()
   const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
   expect(
     serious.map((v) => `${v.id}: ${v.help} → ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),

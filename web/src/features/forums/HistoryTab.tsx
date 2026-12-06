@@ -124,7 +124,7 @@ export function HistoryTab({
         rows={rows.data ?? []}
         getRowId={(row) => row.id}
         state={rows.isPending ? 'loading' : rows.isError ? 'error' : 'ready'}
-        error={{ onRetry: () => void rows.refetch() }}
+        error={{ error: rows.error, onRetry: () => void rows.refetch() }}
       />
     </div>
   )

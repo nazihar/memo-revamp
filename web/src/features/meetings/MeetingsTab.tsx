@@ -184,7 +184,7 @@ function MeetingList({
         rows={rows}
         getRowId={(row) => row.id}
         state={meetings.isPending ? 'loading' : meetings.isError ? 'error' : 'ready'}
-        error={{ onRetry: () => void meetings.refetch() }}
+        error={{ error: meetings.error, onRetry: () => void meetings.refetch() }}
         empty={<EmptyState title={empty} />}
         more={
           more

@@ -37,7 +37,9 @@ const buttonVariants = cva(
         lg: 'min-h-9 px-4 [&_svg]:size-4 touch:min-h-11',
         icon: 'size-8 touch:size-11',
         'icon-sm': 'size-7 touch:size-11',
-        room: 'min-h-11 px-5 text-base [&_svg]:size-5 touch:[&_svg]:size-5',
+        // A room's label is long and large ("Ask someone else for comments…" is 298 px): at 320 px it wraps inside the
+        // button rather than push the page sideways (WCAG 1.4.10; E10 T2, the circulated minutes on dev).
+        room: 'max-w-full min-h-11 px-5 py-2 text-base text-center whitespace-normal [&_svg]:size-5 touch:[&_svg]:size-5',
       } satisfies Record<ButtonSize, string>,
     },
     defaultVariants: { variant: 'default', size: 'default' },

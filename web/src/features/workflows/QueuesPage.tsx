@@ -180,7 +180,7 @@ export function QueuesPage() {
         rows={rows}
         getRowId={(row) => row.key}
         state={list.isPending ? 'loading' : list.isError ? 'error' : 'ready'}
-        error={{ onRetry: () => void list.refetch() }}
+        error={{ error: list.error, onRetry: () => void list.refetch() }}
         note={rows.length > 0 ? intl.formatMessage(mv.footer, { count: rows.length }) : undefined}
         empty={{
           title: intl.formatMessage(m.emptyTitle),

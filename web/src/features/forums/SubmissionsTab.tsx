@@ -158,7 +158,7 @@ export function SubmissionsTab({ forum, policy }: { forum: ForumResponse; policy
         rows={rows}
         getRowId={(row) => row.id}
         state={query.isPending ? 'loading' : query.isError ? 'error' : 'ready'}
-        error={{ onRetry: () => void query.refetch() }}
+        error={{ error: query.error, onRetry: () => void query.refetch() }}
         empty={<EmptyState title={empties[filter]} />}
       />
       {open ? (

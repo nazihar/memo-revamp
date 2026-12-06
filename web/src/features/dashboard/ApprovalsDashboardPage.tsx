@@ -131,7 +131,7 @@ function Dashboard({ scope, search, weeks, go }: { scope: string; search: Dashbo
       }
     />
   ) : dashboard.isError ? (
-    <ErrorState onRetry={() => void dashboard.refetch()} />
+    <ErrorState error={dashboard.error} onRetry={() => void dashboard.refetch()} />
   ) : (
     <Figures data={dashboard.data} weeks={weeks} teamUnitIds={new Set(teamUnits.map((u) => u.id))} phone={phone} />
   )

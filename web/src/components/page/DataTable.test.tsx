@@ -355,6 +355,9 @@ describe('Phone cards (below 640 px)', () => {
     expect(first.querySelector('[data-row-title]')).toHaveClass('line-clamp-2')
     expect(first).toHaveTextContent('Admin')
     expect(first.lastElementChild).toHaveTextContent('Active')
+    // A long badge wraps below a title kept at least 6rem wide, not squeezing it at 320 px (E10 T2).
+    expect(first).toHaveClass('flex-wrap')
+    expect(first.querySelector('[data-phone-main]')).toHaveClass('min-w-0', 'flex-1', 'basis-16')
     expect(within(first).getByRole('checkbox', { name: 'Select row Amina' })).toBeInTheDocument()
     expect(screen.getByRole('checkbox', { name: 'Select all rows' })).toBeInTheDocument()
     await expectNoA11yViolations(container)

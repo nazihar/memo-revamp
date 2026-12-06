@@ -128,7 +128,11 @@ function LoadedAction({
       }}
       title={intl.formatMessage(mm.actions)}
     >
-      {meeting.isError ? <ErrorState onRetry={() => void meeting.refetch()} /> : <LoadingState rows={2} />}
+      {meeting.isError ? (
+        <ErrorState error={meeting.error} onRetry={() => void meeting.refetch()} />
+      ) : (
+        <LoadingState rows={2} />
+      )}
     </Dialog>
   )
 }

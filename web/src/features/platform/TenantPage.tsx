@@ -46,7 +46,7 @@ export function TenantPage({ tenantId }: { tenantId: string }) {
       {tenant.isPending ? (
         <LoadingState rows={3} />
       ) : tenant.isError ? (
-        <ErrorState onRetry={() => void tenant.refetch()} />
+        <ErrorState error={tenant.error} onRetry={() => void tenant.refetch()} />
       ) : (
         <TenantDetail tenant={tenant.data} />
       )}

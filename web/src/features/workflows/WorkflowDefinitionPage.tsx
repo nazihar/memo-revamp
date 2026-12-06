@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { Download, FlaskConical, Redo2, Undo2, Upload, X } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
@@ -29,7 +29,7 @@ import type {
 import { isProblem, problemType, PROBLEM, type Problem } from '@/api/http'
 import { VersionedEditor } from '@/components/admin/VersionedEditor'
 import { PageHeader } from '@/components/page/PageHeader'
-import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
+import { ErrorState, LoadingState, pageStateFor } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
@@ -87,11 +87,13 @@ export function WorkflowDefinitionPage({ definitionKey, version }: { definitionK
 
   if (definition.isPending) return <LoadingState />
   if (definition.isError) {
-    return (definition.error as Problem | undefined)?.status === 404 ? (
-      <EmptyState title={intl.formatMessage(wm.notFound)} />
-    ) : (
-      <ErrorState onRetry={() => void definition.refetch()} />
-    )
+    return pageStateFor(definition.error, {
+      onRetry: () => void definition.refetch(),
+      missing: {
+        title: intl.formatMessage(wm.notFound),
+        actions: <Button render={<Link to="/admin/workflows" />}>{intl.formatMessage(wm.goToWorkflows)}</Button>,
+      },
+    })
   }
   const { definition: summary, versions } = definition.data
   const shown = version ?? summary.openVersion?.number ?? summary.publishedVersion ?? versions[0]?.number
@@ -144,7 +146,7 @@ function VersionPanel({ number, ...props }: PanelProps & { number: number }) {
   const version = useQuery(getWorkflowDefinitionVersionOptions({ path }))
   const [drawn, setDrawn] = useState(0)
   if (version.isPending) return <LoadingState rows={6} />
-  if (version.isError) return <ErrorState onRetry={() => void version.refetch()} />
+  if (version.isError) return <ErrorState error={version.error} onRetry={() => void version.refetch()} />
   return (
     <VersionEditor
       key={drawn}

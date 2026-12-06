@@ -146,7 +146,7 @@ export function MonthCard({ week }: { week: Week }) {
           </Button>
         </div>
         {days.isError ? (
-          <ErrorState onRetry={() => void days.refetch()} />
+          <ErrorState error={days.error} onRetry={() => void days.refetch()} />
         ) : (
           <>
             <TableScroll className="max-w-xl">

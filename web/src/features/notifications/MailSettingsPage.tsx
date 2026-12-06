@@ -88,7 +88,7 @@ export function MailSettingsPage() {
       {settings.isPending ? (
         <LoadingState rows={3} />
       ) : settings.isError ? (
-        <ErrorState onRetry={() => void settings.refetch()} />
+        <ErrorState error={settings.error} onRetry={() => void settings.refetch()} />
       ) : (
         <ServerCard current={stored(settings.data)} />
       )}

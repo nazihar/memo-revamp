@@ -79,7 +79,7 @@ export function DoaPage({ version }: { version?: number }) {
     return (
       <section aria-labelledby="doa-title">
         {header}
-        <ErrorState onRetry={() => void list.refetch()} />
+        <ErrorState error={list.error} onRetry={() => void list.refetch()} />
       </section>
     )
   }
@@ -153,7 +153,7 @@ function VersionPanel(props: PanelProps) {
   const path = { path: { number: String(props.number) } }
   const version = useQuery(getDoaVersionOptions(path))
   if (version.isPending) return <LoadingState />
-  if (version.isError) return <ErrorState onRetry={() => void version.refetch()} />
+  if (version.isError) return <ErrorState error={version.error} onRetry={() => void version.refetch()} />
   return <VersionEditor {...props} data={version.data} />
 }
 

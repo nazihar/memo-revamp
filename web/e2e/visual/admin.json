@@ -1,0 +1,4883 @@
+{
+  "at": "2026-12-06T15:27:36.727Z",
+  "pages": [
+    {
+      "name": "overview",
+      "role": "tenantAdmin",
+      "path": "/admin"
+    },
+    {
+      "name": "users",
+      "role": "tenantAdmin",
+      "path": "/admin/users"
+    },
+    {
+      "name": "security",
+      "role": "tenantAdmin",
+      "path": "/admin/security"
+    },
+    {
+      "name": "open-tasks",
+      "role": "tenantAdmin",
+      "path": "/admin/workflow/tasks"
+    }
+  ],
+  "answers": {
+    "tenantAdmin": {
+      "/auth/session": {
+        "state": "AUTHENTICATED",
+        "organisation": "Demo Organization",
+        "user": {
+          "id": "01a19aa0-7829-739e-8cf5-652daebb0920",
+          "email": "admin@demo.example",
+          "displayName": "Demo Admin",
+          "tenantAdmin": true
+        },
+        "today": "2026-12-06"
+      },
+      "/branding": {
+        "organisation": "Demo Organization",
+        "version": 0
+      },
+      "/terms?locale=en": {
+        "locale": "en",
+        "terms": [],
+        "version": 0
+      },
+      "/me/notifications/unread-count": {
+        "count": 63
+      },
+      "/inbox/summary": {
+        "tasks": 0,
+        "overdue": 0,
+        "dueThisWeek": 0,
+        "inReview": 0,
+        "returned": 0
+      },
+      "/me/forums": [
+        {
+          "forumId": "01a22829-c33f-7722-a590-c5f6f136bcd2",
+          "name": "Executive Committee",
+          "code": "EXCO",
+          "status": "ACTIVE",
+          "role": "MEMBER",
+          "voting": true,
+          "attributes": ["management"],
+          "state": "IN_OFFICE",
+          "startsOn": "2026-01-01",
+          "termNumber": 1,
+          "canOpen": true
+        }
+      ],
+      "/me/access": {
+        "permissions": [
+          {
+            "key": "audit.read",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "authz.classifications.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "authz.roles.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "directory.read",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "forum.types.approve",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "forum.types.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "forums.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "identity.users.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "memo.create",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "memo.distribution.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "memo.import",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "memo.rendition.regenerate",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "memo.types.approve",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "memo.types.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "notification.settings.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "org.legal_entities.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "org.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "tenant.settings.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "workflow.calendar.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "workflow.definitions.approve",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "workflow.definitions.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "workflow.doa.approve",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "workflow.doa.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "workflow.instances.cancel",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "workflow.queues.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "workflow.tasks.reassign",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          }
+        ],
+        "clearance": {
+          "rank": 2,
+          "name": "Confidential"
+        }
+      },
+      "/admin/workflow/doa": [
+        {
+          "number": 1,
+          "state": "PUBLISHED",
+          "effectiveFrom": "2026-11-29",
+          "revision": 2,
+          "submittedBy": {
+            "id": "01a19aa0-7829-739e-8cf5-652daebb0920",
+            "name": "Demo Admin"
+          },
+          "submittedAt": "2026-11-29T16:35:54.974042Z",
+          "reviewedBy": {
+            "id": "01a19aa0-78fd-7200-b2a0-2d0c6656e643",
+            "name": "Demo Org Admin"
+          },
+          "reviewedAt": "2026-11-29T16:35:55.000533Z",
+          "publishedAt": "2026-11-29T16:35:55.000533Z",
+          "positions": {},
+          "holders": {}
+        }
+      ],
+      "/admin/forum-types": [
+        {
+          "id": "01a22829-c28f-77cb-9127-1a1ff28bfcfe",
+          "code": "BC",
+          "active": true,
+          "name": "Board committee",
+          "publishedVersion": 1
+        },
+        {
+          "id": "01a22829-c233-73a6-a724-8fc8ac3370e0",
+          "code": "BOARD",
+          "active": true,
+          "name": "Board",
+          "publishedVersion": 1
+        },
+        {
+          "id": "01a22829-c2a7-7748-a05b-df30180fd075",
+          "code": "MC",
+          "active": true,
+          "name": "Management committee",
+          "publishedVersion": 2
+        }
+      ],
+      "/admin/memo-types": [
+        {
+          "id": "01a1cdf3-0f3b-75e5-96e4-1670128506a1",
+          "name": "Credit facility",
+          "code": "CF",
+          "publishedVersion": 2,
+          "routePolicy": "FIXED",
+          "definitionKey": "credit-facility",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a22829-bf5e-71e4-9eb2-88b4756cab03",
+          "name": "Credit proposal",
+          "code": "CP",
+          "publishedVersion": 2,
+          "routePolicy": "FIXED",
+          "definitionKey": "credit-authority",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a22829-bea4-70a2-9b8f-c7d77213cc22",
+          "name": "Credit under authority",
+          "code": "CUA",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "credit-authority",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 0,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a22831-78f0-74d4-b8e2-be3cb0dae71c",
+          "name": "E2E built 1795970640733",
+          "code": "B70640733",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1795970640733",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a2283a-82b8-71c3-b7b2-6eca310b9425",
+          "name": "E2E built 1795971240075",
+          "code": "B71240075",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1795971240075",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a2283b-cea4-7199-9cc5-249f1099067b",
+          "name": "E2E built 1795971324979",
+          "code": "B71324979",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1795971324979",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a2283c-2af7-725c-8ba4-541547da77ee",
+          "name": "E2E built 1795971349263",
+          "code": "B71349263",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1795971349263",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a2283e-0238-74f8-8be5-c3dc742a0d44",
+          "name": "E2E built 1795971468867",
+          "code": "B71468867",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1795971468867",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a228e8-4ade-74f9-af42-9a6ea2449a0f",
+          "name": "E2E built 1795982625872",
+          "code": "B82625872",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1795982625872",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a22956-9c50-7192-930e-cff3f5bf95cd",
+          "name": "E2E built 1795989849057",
+          "code": "B89849057",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1795989849057",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a22957-2791-77fd-9cf2-9b860b18bf6f",
+          "name": "E2E built 1795989888430",
+          "code": "B89888430",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1795989888430",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a22957-a9c8-700f-b9fa-07df10c01fc6",
+          "name": "E2E built 1795989920875",
+          "code": "B89920875",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1795989920875",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a22958-24c9-75e9-b1f2-aca45e7c660e",
+          "name": "E2E built 1795989953297",
+          "code": "B89953297",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1795989953297",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a22958-a254-72f3-bff3-0b657db4a39f",
+          "name": "E2E built 1795989984863",
+          "code": "B89984863",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1795989984863",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a22965-5794-76f1-a787-50b10e7976e1",
+          "name": "E2E built 1795990819196",
+          "code": "B90819196",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1795990819196",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a22965-d0bb-7631-a9b9-2ce450694b23",
+          "name": "E2E built 1795990849618",
+          "code": "B90849618",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1795990849618",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a22966-44f2-7021-b3d3-33be6a13311b",
+          "name": "E2E built 1795990880112",
+          "code": "B90880112",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1795990880112",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a22966-bb91-73c2-b070-74041fda2ee5",
+          "name": "E2E built 1795990910152",
+          "code": "B90910152",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1795990910152",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a22967-2f3c-7650-8cc9-ec6324dfb5c9",
+          "name": "E2E built 1795990940430",
+          "code": "B90940430",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1795990940430",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a22986-fe42-71d8-a1a4-ca7b4cf3410c",
+          "name": "E2E built 1795993008469",
+          "code": "B93008469",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1795993008469",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a2467d-5e47-75be-adcc-5341998a4bb5",
+          "name": "E2E built 1796478918973",
+          "code": "B78918973",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796478918973",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a246e8-e0e3-7797-b554-ba324b292690",
+          "name": "E2E built 1796485973594",
+          "code": "B85973594",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796485973594",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24763-8b00-74a3-80ea-d5063b1ce9a5",
+          "name": "E2E built 1796494000742",
+          "code": "B94000742",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796494000742",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24770-7ad3-7569-902d-14aa34f4af9b",
+          "name": "E2E built 1796494864119",
+          "code": "B94864119",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796494864119",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24799-b36e-708a-942a-1c1468463668",
+          "name": "E2E built 1796497556927",
+          "code": "B97556927",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796497556927",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24a45-19ec-73be-94be-eee87f1f50e0",
+          "name": "E2E built 1796542293207",
+          "code": "B42293207",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796542293207",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b22-f41f-70b3-91eb-ec5f5d12ffc7",
+          "name": "E2E built 1796556862023",
+          "code": "B56862023",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796556862023",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b2d-622b-724b-8695-ba78d814ce1e",
+          "name": "E2E built 1796557448454",
+          "code": "B57448454",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796557448454",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b32-0901-7308-8761-bb7e9cca6dfa",
+          "name": "E2E built 1796557698363",
+          "code": "B57698363",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796557698363",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b35-b8b9-76cb-9f3d-ed2cae8dbbcd",
+          "name": "E2E built 1796558014612",
+          "code": "B58014612",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796558014612",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b38-7661-7460-986b-9a05f565c884",
+          "name": "E2E built 1796558254836",
+          "code": "B58254836",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796558254836",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b39-6b79-778e-8cf2-bd818bb935e0",
+          "name": "E2E built 1796558337384",
+          "code": "B58337384",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796558337384",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b3b-516d-75c2-b650-36eb65e3f057",
+          "name": "E2E built 1796558462805",
+          "code": "B58462805",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796558462805",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b3c-a3c0-72e1-87f8-805a86cca836",
+          "name": "E2E built 1796558525317",
+          "code": "B58525317",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796558525317",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b3d-80dd-7704-99a9-9aa8579d764b",
+          "name": "E2E built 1796558606253",
+          "code": "B58606253",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796558606253",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b3e-5354-73d3-8ec1-918fa5b7ef7d",
+          "name": "E2E built 1796558660396",
+          "code": "B58660396",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796558660396",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b3f-8877-77e0-a96e-409ee33c568b",
+          "name": "E2E built 1796558711805",
+          "code": "B58711805",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796558711805",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b42-665e-7245-a88f-8c81a8705759",
+          "name": "E2E built 1796558817500",
+          "code": "B58817500",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796558817500",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b44-1d30-7227-8f9a-21f2876ea1c2",
+          "name": "E2E built 1796559002300",
+          "code": "B59002300",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796559002300",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b45-22f7-7370-b28b-86f58dfc6af7",
+          "name": "E2E built 1796559107780",
+          "code": "B59107780",
+          "routePolicy": "INITIATOR_DEFINED",
+          "definitionKey": "sequential-approval",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 0,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {},
+          "pending": {
+            "number": 1,
+            "state": "DRAFT"
+          }
+        },
+        {
+          "id": "01a24b4d-ffc8-723e-9cae-080c95af80e3",
+          "name": "E2E built 1796559671862",
+          "code": "B59671862",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796559671862",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b58-02f3-774c-a207-08cf7c52da06",
+          "name": "E2E built 1796560345705",
+          "code": "B60345705",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796560345705",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b59-6ddd-721b-8487-ba62a336b59d",
+          "name": "E2E built 1796560440136",
+          "code": "B60440136",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796560440136",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b5a-2774-711f-a324-915a71e3eb7d",
+          "name": "E2E built 1796560486945",
+          "code": "B60486945",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796560486945",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b5c-7708-7299-8b92-548cfdc57012",
+          "name": "E2E built 1796560638370",
+          "code": "B60638370",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796560638370",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b5d-5f7b-7701-b3e7-8c86e4d1a494",
+          "name": "E2E built 1796560686030",
+          "code": "B60686030",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796560686030",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b5f-423c-7618-8f1d-09507b3a6339",
+          "name": "E2E built 1796560747323",
+          "code": "B60747323",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796560747323",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b60-8e39-705e-9721-6773bb51d826",
+          "name": "E2E built 1796560893214",
+          "code": "B60893214",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796560893214",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b61-a837-765c-97f5-02e653c901e8",
+          "name": "E2E built 1796560962987",
+          "code": "B60962987",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796560962987",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b63-fd4d-75a0-a8db-d4c1c6db930b",
+          "name": "E2E built 1796561117285",
+          "code": "B61117285",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796561117285",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b65-83ae-74c9-b9ab-e8c20681db36",
+          "name": "E2E built 1796561224144",
+          "code": "B61224144",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796561224144",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b68-6daa-7770-ba47-847366ce7299",
+          "name": "E2E built 1796561347744",
+          "code": "B61347744",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796561347744",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b6a-1ee7-7455-bd9a-07dc3de2101d",
+          "name": "E2E built 1796561532087",
+          "code": "B61532087",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796561532087",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b6d-2336-7091-b4da-c9a59ed41815",
+          "name": "E2E built 1796561723518",
+          "code": "B61723518",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796561723518",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b70-4247-716f-a8ee-d9759cbb8266",
+          "name": "E2E built 1796561875703",
+          "code": "B61875703",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796561875703",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b72-7352-759c-8ee2-ed319e790e95",
+          "name": "E2E built 1796562063195",
+          "code": "B62063195",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796562063195",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b73-ea16-7005-a986-71e3e0e7764f",
+          "name": "E2E built 1796562161711",
+          "code": "B62161711",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796562161711",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b76-70bb-711b-b82d-d89446b2ea86",
+          "name": "E2E built 1796562262471",
+          "code": "B62262471",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796562262471",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b82-997a-778e-aeff-3c90c6756963",
+          "name": "E2E built 1796563132406",
+          "code": "B63132406",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796563132406",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b83-67c5-74ca-9806-0696a31d3eba",
+          "name": "E2E built 1796563183959",
+          "code": "B63183959",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796563183959",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b84-3538-702c-80aa-d9e7043dd67c",
+          "name": "E2E built 1796563238085",
+          "code": "B63238085",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796563238085",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b84-fc64-705b-93e9-8945772f809d",
+          "name": "E2E built 1796563288512",
+          "code": "B63288512",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796563288512",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b85-cd37-7207-8e66-c2d525e96cb8",
+          "name": "E2E built 1796563340567",
+          "code": "B63340567",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796563340567",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b86-9575-75df-912a-8044a45a889f",
+          "name": "E2E built 1796563392638",
+          "code": "B63392638",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796563392638",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b87-613a-72ba-ad21-8ebe4b65bdb3",
+          "name": "E2E built 1796563444720",
+          "code": "B63444720",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796563444720",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b88-3143-7240-a07a-d0a6ffb5dfe3",
+          "name": "E2E built 1796563497347",
+          "code": "B63497347",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796563497347",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b89-0012-7747-83b3-4e7254d91a15",
+          "name": "E2E built 1796563550197",
+          "code": "B63550197",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796563550197",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24b89-d0f8-7677-9769-1db5dbc83c1b",
+          "name": "E2E built 1796563602476",
+          "code": "B63602476",
+          "publishedVersion": 1,
+          "routePolicy": "FIXED",
+          "definitionKey": "e2e-1796563602476",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24778-797a-7738-be45-5dd4f08ffcf2",
+          "name": "E2E diag 1796495401901",
+          "code": "D95401901",
+          "routePolicy": "INITIATOR_DEFINED",
+          "definitionKey": "sequential-approval",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 0,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {},
+          "pending": {
+            "number": 1,
+            "state": "DRAFT"
+          }
+        },
+        {
+          "id": "01a2477a-4d8e-74f7-bab9-52a924feb4d1",
+          "name": "E2E diag 1796495522852",
+          "code": "D95522852",
+          "routePolicy": "INITIATOR_DEFINED",
+          "definitionKey": "sequential-approval",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 0,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {},
+          "pending": {
+            "number": 1,
+            "state": "DRAFT"
+          }
+        },
+        {
+          "id": "01a2477c-f1b5-737b-9023-55ce7f24b357",
+          "name": "E2E diag 1796495691374",
+          "code": "D95691374",
+          "routePolicy": "INITIATOR_DEFINED",
+          "definitionKey": "sequential-approval",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 0,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {},
+          "pending": {
+            "number": 1,
+            "state": "DRAFT"
+          }
+        },
+        {
+          "id": "01a22846-3171-77a5-92a5-bf5ce73dd0eb",
+          "name": "E2E template 1795972016399",
+          "code": "L72016399",
+          "publishedVersion": 1,
+          "routePolicy": "INITIATOR_DEFINED",
+          "definitionKey": "sequential-approval",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a2288f-7c20-7089-9c8a-858ba6b2a155",
+          "name": "E2E template 1795976816528",
+          "code": "L76816528",
+          "publishedVersion": 1,
+          "routePolicy": "INITIATOR_DEFINED",
+          "definitionKey": "sequential-approval",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a228d9-09de-728c-b59f-657474de14c4",
+          "name": "E2E template 1795981639560",
+          "code": "L81639560",
+          "publishedVersion": 1,
+          "routePolicy": "INITIATOR_DEFINED",
+          "definitionKey": "sequential-approval",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a228e1-1464-7122-9efa-bd88be04ff4f",
+          "name": "E2E template 1795982160120",
+          "code": "L82160120",
+          "publishedVersion": 1,
+          "routePolicy": "INITIATOR_DEFINED",
+          "definitionKey": "sequential-approval",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a228e6-42cf-774b-966a-adb8519c8bf3",
+          "name": "E2E template 1795982506464",
+          "code": "L82506464",
+          "publishedVersion": 1,
+          "routePolicy": "INITIATOR_DEFINED",
+          "definitionKey": "sequential-approval",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a22998-3af1-75ca-88fb-817bbaef1424",
+          "name": "E2E template 1795994160779",
+          "code": "L94160779",
+          "publishedVersion": 1,
+          "routePolicy": "INITIATOR_DEFINED",
+          "definitionKey": "sequential-approval",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24772-eed5-745f-ba21-9dcbbb37e636",
+          "name": "E2E template 1796495037795",
+          "code": "L95037795",
+          "publishedVersion": 1,
+          "routePolicy": "INITIATOR_DEFINED",
+          "definitionKey": "sequential-approval",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a2479a-631b-77d2-bc7b-cd8d66bb1aa0",
+          "name": "E2E template 1796497625239",
+          "code": "L97625239",
+          "publishedVersion": 1,
+          "routePolicy": "INITIATOR_DEFINED",
+          "definitionKey": "sequential-approval",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a22842-2e3f-714e-a8fc-0b9a5e7f9926",
+          "name": "E2E typed 1795971752873",
+          "code": "T71752873",
+          "publishedVersion": 1,
+          "routePolicy": "INITIATOR_DEFINED",
+          "definitionKey": "sequential-approval",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a228e1-1479-713c-8d14-be5fa451f3b5",
+          "name": "E2E typed 1795982161695",
+          "code": "T82161695",
+          "publishedVersion": 1,
+          "routePolicy": "INITIATOR_DEFINED",
+          "definitionKey": "sequential-approval",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a228e4-c3c2-7732-abcc-8831880b10ee",
+          "name": "E2E typed 1795982408609",
+          "code": "T82408609",
+          "publishedVersion": 1,
+          "routePolicy": "INITIATOR_DEFINED",
+          "definitionKey": "sequential-approval",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a2296a-9718-728d-98fc-a295510c4ece",
+          "name": "E2E typed 1795991178686",
+          "code": "T91178686",
+          "publishedVersion": 1,
+          "routePolicy": "INITIATOR_DEFINED",
+          "definitionKey": "sequential-approval",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a2298f-c8fd-75a0-96af-6145a8c85da1",
+          "name": "E2E typed 1795993606238",
+          "code": "T93606238",
+          "publishedVersion": 1,
+          "routePolicy": "INITIATOR_DEFINED",
+          "definitionKey": "sequential-approval",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a24770-d147-73a5-92aa-a22dd1ae2cc3",
+          "name": "E2E typed 1796494901860",
+          "code": "T94901860",
+          "routePolicy": "INITIATOR_DEFINED",
+          "definitionKey": "sequential-approval",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 0,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {},
+          "pending": {
+            "number": 1,
+            "state": "DRAFT"
+          }
+        },
+        {
+          "id": "01a24775-9392-74e5-8029-27f0b1c15990",
+          "name": "E2E typed 1796495211356",
+          "code": "T95211356",
+          "routePolicy": "INITIATOR_DEFINED",
+          "definitionKey": "sequential-approval",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 0,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {},
+          "pending": {
+            "number": 1,
+            "state": "DRAFT"
+          }
+        },
+        {
+          "id": "01a24787-1b22-773c-9ef1-808b83f9de00",
+          "name": "E2E typed 1796496356821",
+          "code": "T96356821",
+          "routePolicy": "INITIATOR_DEFINED",
+          "definitionKey": "sequential-approval",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 0,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {},
+          "pending": {
+            "number": 1,
+            "state": "DRAFT"
+          }
+        },
+        {
+          "id": "01a2479a-0f54-77a9-bc2d-f6ed9a76a903",
+          "name": "E2E typed 1796497604266",
+          "code": "T97604266",
+          "publishedVersion": 1,
+          "routePolicy": "INITIATOR_DEFINED",
+          "definitionKey": "sequential-approval",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a22829-c023-72ec-a374-1bda6e9b2b76",
+          "name": "Expense approval",
+          "code": "EXP",
+          "publishedVersion": 2,
+          "routePolicy": "INITIATOR_DEFINED",
+          "definitionKey": "sequential-approval",
+          "stepUpOnApprove": false,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a1c9b4-9a04-77df-9120-d74494976c5d",
+          "key": "general",
+          "name": "General memo",
+          "code": "GM",
+          "publishedVersion": 1,
+          "routePolicy": "INITIATOR_DEFINED",
+          "definitionKey": "sequential-approval",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 0,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a22829-c129-7730-95f2-cf179ee9adfb",
+          "name": "Policy approval",
+          "code": "POL",
+          "publishedVersion": 2,
+          "routePolicy": "INITIATOR_DEFINED",
+          "definitionKey": "sequential-approval",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        },
+        {
+          "id": "01a22829-c0a5-72a9-a880-bf62421b1e9d",
+          "name": "Procurement",
+          "code": "PRC",
+          "publishedVersion": 2,
+          "routePolicy": "INITIATOR_DEFINED",
+          "definitionKey": "sequential-approval",
+          "stepUpOnApprove": true,
+          "active": true,
+          "version": 1,
+          "allowedApprovers": {
+            "people": [],
+            "positions": [],
+            "roles": []
+          },
+          "doaCheck": false,
+          "allowedNames": {}
+        }
+      ],
+      "/admin/mail-log?status=FAILED&limit=1": {
+        "entries": [],
+        "total": 0
+      },
+      "/admin/workflow/tasks?limit=1": {
+        "items": [
+          {
+            "taskId": "01a24be3-6863-7541-b2cf-9a0d1fb0f466",
+            "subject": {
+              "type": "action-item",
+              "id": "01a24be3-64bf-7683-a084-ef2564d8cf58",
+              "reference": "BRC A26/2026",
+              "title": "E2E new date 1796569521376",
+              "restricted": false
+            },
+            "assignee": {
+              "id": "01a1c9b4-9f4a-7381-99cc-5448f01e7c14",
+              "name": "Demo Director"
+            },
+            "round": 1,
+            "createdAt": "2026-12-06T15:05:24.344877Z",
+            "dueAt": "2027-02-04T18:00:00Z"
+          }
+        ],
+        "nextCursor": "MjAyNi0xMi0wNlQxNTowNToyNC4zNDQ4NzdafDAxYTI0YmUzLTY4NjMtNzU0MS1iMmNmLTlhMGQxZmIwZjQ2Ng",
+        "total": 218,
+        "blocked": 26,
+        "overdue": 107
+      },
+      "/admin/workflow-definitions": [
+        {
+          "key": "action-item",
+          "name": "Action items",
+          "description": "Built in: the owner's step, due on the action's date with reminders and escalation, then verification by someone else.",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "credit-facility",
+          "name": "Credit facility",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 2
+        },
+        {
+          "key": "credit-authority",
+          "name": "Credit under authority",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 2
+        },
+        {
+          "key": "e2e-1795970436476",
+          "name": "E2E builder 1795970436476",
+          "fragment": false,
+          "builtIn": false,
+          "openVersion": {
+            "number": 1,
+            "state": "DRAFT"
+          }
+        },
+        {
+          "key": "e2e-1795970640733",
+          "name": "E2E builder 1795970640733",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1795970879350",
+          "name": "E2E builder 1795970879350",
+          "fragment": false,
+          "builtIn": false,
+          "openVersion": {
+            "number": 1,
+            "state": "DRAFT"
+          }
+        },
+        {
+          "key": "e2e-1795971240075",
+          "name": "E2E builder 1795971240075",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1795971324979",
+          "name": "E2E builder 1795971324979",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1795971349263",
+          "name": "E2E builder 1795971349263",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1795971468867",
+          "name": "E2E builder 1795971468867",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1795982398732",
+          "name": "E2E builder 1795982398732",
+          "fragment": false,
+          "builtIn": false,
+          "openVersion": {
+            "number": 1,
+            "state": "DRAFT"
+          }
+        },
+        {
+          "key": "e2e-1795982625872",
+          "name": "E2E builder 1795982625872",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1795989849057",
+          "name": "E2E builder 1795989849057",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1795989888430",
+          "name": "E2E builder 1795989888430",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1795989920875",
+          "name": "E2E builder 1795989920875",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1795989953297",
+          "name": "E2E builder 1795989953297",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1795989984863",
+          "name": "E2E builder 1795989984863",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1795990819196",
+          "name": "E2E builder 1795990819196",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1795990849618",
+          "name": "E2E builder 1795990849618",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1795990880112",
+          "name": "E2E builder 1795990880112",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1795990910152",
+          "name": "E2E builder 1795990910152",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1795990940430",
+          "name": "E2E builder 1795990940430",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1795993008469",
+          "name": "E2E builder 1795993008469",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796478918973",
+          "name": "E2E builder 1796478918973",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796485973594",
+          "name": "E2E builder 1796485973594",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796494000742",
+          "name": "E2E builder 1796494000742",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796494584296",
+          "name": "E2E builder 1796494584296",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796494864119",
+          "name": "E2E builder 1796494864119",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796497556927",
+          "name": "E2E builder 1796497556927",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796542293207",
+          "name": "E2E builder 1796542293207",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796556811256",
+          "name": "E2E builder 1796556811256",
+          "fragment": false,
+          "builtIn": false,
+          "openVersion": {
+            "number": 1,
+            "state": "DRAFT"
+          }
+        },
+        {
+          "key": "e2e-1796556835190",
+          "name": "E2E builder 1796556835190",
+          "fragment": false,
+          "builtIn": false,
+          "openVersion": {
+            "number": 1,
+            "state": "DRAFT"
+          }
+        },
+        {
+          "key": "e2e-1796556862023",
+          "name": "E2E builder 1796556862023",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796557448454",
+          "name": "E2E builder 1796557448454",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796557698363",
+          "name": "E2E builder 1796557698363",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796558014612",
+          "name": "E2E builder 1796558014612",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796558254836",
+          "name": "E2E builder 1796558254836",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796558337384",
+          "name": "E2E builder 1796558337384",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796558462805",
+          "name": "E2E builder 1796558462805",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796558525317",
+          "name": "E2E builder 1796558525317",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796558606253",
+          "name": "E2E builder 1796558606253",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796558660396",
+          "name": "E2E builder 1796558660396",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796558711805",
+          "name": "E2E builder 1796558711805",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796558817500",
+          "name": "E2E builder 1796558817500",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796559002300",
+          "name": "E2E builder 1796559002300",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796559107780",
+          "name": "E2E builder 1796559107780",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796559671862",
+          "name": "E2E builder 1796559671862",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796560345705",
+          "name": "E2E builder 1796560345705",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796560408525",
+          "name": "E2E builder 1796560408525",
+          "fragment": false,
+          "builtIn": false,
+          "openVersion": {
+            "number": 1,
+            "state": "DRAFT"
+          }
+        },
+        {
+          "key": "e2e-1796560440136",
+          "name": "E2E builder 1796560440136",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796560486945",
+          "name": "E2E builder 1796560486945",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796560542558",
+          "name": "E2E builder 1796560542558",
+          "fragment": false,
+          "builtIn": false,
+          "openVersion": {
+            "number": 1,
+            "state": "DRAFT"
+          }
+        },
+        {
+          "key": "e2e-1796560638370",
+          "name": "E2E builder 1796560638370",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796560686030",
+          "name": "E2E builder 1796560686030",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796560747323",
+          "name": "E2E builder 1796560747323",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796560874616",
+          "name": "E2E builder 1796560874616",
+          "fragment": false,
+          "builtIn": false,
+          "openVersion": {
+            "number": 1,
+            "state": "DRAFT"
+          }
+        },
+        {
+          "key": "e2e-1796560893214",
+          "name": "E2E builder 1796560893214",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796560962987",
+          "name": "E2E builder 1796560962987",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796561117285",
+          "name": "E2E builder 1796561117285",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796561224144",
+          "name": "E2E builder 1796561224144",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796561347744",
+          "name": "E2E builder 1796561347744",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796561532087",
+          "name": "E2E builder 1796561532087",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796561723518",
+          "name": "E2E builder 1796561723518",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796561833414",
+          "name": "E2E builder 1796561833414",
+          "fragment": false,
+          "builtIn": false,
+          "openVersion": {
+            "number": 1,
+            "state": "DRAFT"
+          }
+        },
+        {
+          "key": "e2e-1796561875703",
+          "name": "E2E builder 1796561875703",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796562063195",
+          "name": "E2E builder 1796562063195",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796562161711",
+          "name": "E2E builder 1796562161711",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796562262471",
+          "name": "E2E builder 1796562262471",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796563132406",
+          "name": "E2E builder 1796563132406",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796563183959",
+          "name": "E2E builder 1796563183959",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796563238085",
+          "name": "E2E builder 1796563238085",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796563288512",
+          "name": "E2E builder 1796563288512",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796563340567",
+          "name": "E2E builder 1796563340567",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796563392638",
+          "name": "E2E builder 1796563392638",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796563444720",
+          "name": "E2E builder 1796563444720",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796563497347",
+          "name": "E2E builder 1796563497347",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796563550197",
+          "name": "E2E builder 1796563550197",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796563602476",
+          "name": "E2E builder 1796563602476",
+          "fragment": false,
+          "builtIn": false,
+          "publishedVersion": 1
+        },
+        {
+          "key": "e2e-1796562685127",
+          "name": "E2E probe 1796562685127",
+          "fragment": false,
+          "builtIn": false,
+          "openVersion": {
+            "number": 1,
+            "state": "DRAFT"
+          }
+        },
+        {
+          "key": "e2e-1796562697049",
+          "name": "E2E probe 1796562697049",
+          "fragment": false,
+          "builtIn": false,
+          "openVersion": {
+            "number": 1,
+            "state": "DRAFT"
+          }
+        },
+        {
+          "key": "e2e-1796562708348",
+          "name": "E2E probe 1796562708348",
+          "fragment": false,
+          "builtIn": false,
+          "openVersion": {
+            "number": 1,
+            "state": "DRAFT"
+          }
+        },
+        {
+          "key": "e2e-1796562719126",
+          "name": "E2E probe 1796562719126",
+          "fragment": false,
+          "builtIn": false,
+          "openVersion": {
+            "number": 1,
+            "state": "DRAFT"
+          }
+        },
+        {
+          "key": "e2e-1796562730729",
+          "name": "E2E probe 1796562730729",
+          "fragment": false,
+          "builtIn": false,
+          "openVersion": {
+            "number": 1,
+            "state": "DRAFT"
+          }
+        },
+        {
+          "key": "e2e-1796562741876",
+          "name": "E2E probe 1796562741876",
+          "fragment": false,
+          "builtIn": false,
+          "openVersion": {
+            "number": 1,
+            "state": "DRAFT"
+          }
+        },
+        {
+          "key": "sequential-approval",
+          "name": "Sequential approval",
+          "fragment": false,
+          "builtIn": true,
+          "publishedVersion": 1
+        }
+      ],
+      "/admin/users/counts": {
+        "invited": 44,
+        "active": 12,
+        "locked": 0,
+        "deactivated": 18
+      },
+      "/admin/imports?limit=50": {
+        "batches": [
+          {
+            "id": "01a24bec-25f1-769e-8bd2-506255becfeb",
+            "name": "E2E probe 1796570097109",
+            "sourceCode": "SWEEP",
+            "state": "ABANDONED",
+            "createdBy": "01a19aa0-7829-739e-8cf5-652daebb0920",
+            "createdAt": "2026-12-06T15:14:57.138412Z",
+            "updatedAt": "2026-12-06T15:14:58.850569Z"
+          },
+          {
+            "id": "01a2298a-d36d-72e8-81d6-d1f5e056d428",
+            "name": "E2E import 1795993290142",
+            "sourceCode": "E2E-1795993290142",
+            "state": "OPEN",
+            "createdBy": "01a19aa0-7829-739e-8cf5-652daebb0920",
+            "createdAt": "2026-11-29T23:01:33.679063Z",
+            "updatedAt": "2026-11-29T23:01:34.490608Z"
+          },
+          {
+            "id": "01a228ec-ee1c-76af-a640-9a31902050c2",
+            "name": "E2E import 1795982943938",
+            "sourceCode": "E2E-1795982943938",
+            "state": "ABANDONED",
+            "createdBy": "01a19aa0-7829-739e-8cf5-652daebb0920",
+            "createdAt": "2026-11-29T20:09:05.821524Z",
+            "updatedAt": "2026-11-29T23:01:30.364421Z"
+          },
+          {
+            "id": "01a22856-ba60-734a-b144-277c8ecbe7c9",
+            "name": "E2E import 1795973100207",
+            "sourceCode": "E2E-1795973100207",
+            "state": "ABANDONED",
+            "createdBy": "01a19aa0-7829-739e-8cf5-652daebb0920",
+            "createdAt": "2026-11-29T17:25:02.176954Z",
+            "updatedAt": "2026-11-29T20:09:04.014377Z"
+          },
+          {
+            "id": "01a2284d-8089-7744-a56f-397f17176573",
+            "name": "E2E import 1795972495436",
+            "sourceCode": "E2E-1795972495436",
+            "state": "ABANDONED",
+            "createdBy": "01a19aa0-7829-739e-8cf5-652daebb0920",
+            "createdAt": "2026-11-29T17:14:57.546356Z",
+            "updatedAt": "2026-11-29T17:25:00.277681Z"
+          },
+          {
+            "id": "01a22840-e55a-715a-80f8-f0caf61b4c85",
+            "name": "E2E import 1795971668897",
+            "sourceCode": "E2E-1795971668897",
+            "state": "ABANDONED",
+            "createdBy": "01a19aa0-7829-739e-8cf5-652daebb0920",
+            "createdAt": "2026-11-29T17:01:11.386035Z",
+            "updatedAt": "2026-11-29T17:14:55.523833Z"
+          },
+          {
+            "id": "01a22831-152c-70a7-8cd7-1897b9bb6d57",
+            "name": "Legacy DMS sample, 2019–2021",
+            "sourceCode": "LEGACY-DMS",
+            "state": "COMPLETED",
+            "createdBy": "01a19aa0-7829-739e-8cf5-652daebb0920",
+            "createdAt": "2026-11-29T16:43:55.053310Z",
+            "updatedAt": "2026-11-29T16:45:30.970396Z"
+          }
+        ]
+      },
+      "/inbox/team?limit=1": {
+        "items": [],
+        "units": [
+          {
+            "id": "b26cb752-ddea-30c9-a57f-079b65f72fcb",
+            "name": "Applications"
+          },
+          {
+            "id": "70741962-5315-3112-a516-57fce6b915b1",
+            "name": "Information Security"
+          },
+          {
+            "id": "01be2b2c-ce38-322a-918d-289eaa5bad82",
+            "name": "Information Technology"
+          },
+          {
+            "id": "6d74a03d-3dd9-340e-8bd6-a0e099f56d56",
+            "name": "Infrastructure"
+          }
+        ],
+        "total": 0,
+        "overdue": 0
+      },
+      "/admin/users?limit=50": {
+        "items": [
+          {
+            "id": "01a19aa0-7d05-730a-ae5f-0851606786e6",
+            "email": "anisur.rahman@demo.example",
+            "displayName": "Anisur Rahman",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7cb6-7276-a5d4-3f2e8c372bdb",
+            "email": "arif.mahmud@demo.example",
+            "displayName": "Arif Mahmud",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7d2d-70e3-81da-7b2959c119da",
+            "email": "asif.iqbal@demo.example",
+            "displayName": "Asif Iqbal",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7c9a-77af-9d32-921981b362a1",
+            "email": "ayesha.siddiqua@demo.example",
+            "displayName": "Ayesha Siddiqua",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7d4f-76a1-90e1-009dbf1201c4",
+            "email": "bilkis.banu@demo.example",
+            "displayName": "Bilkis Banu",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7d23-77f4-8c0f-d1b45bb66351",
+            "email": "delwar.hossain@demo.example",
+            "displayName": "Delwar Hossain",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7829-739e-8cf5-652daebb0920",
+            "email": "admin@demo.example",
+            "displayName": "Demo Admin",
+            "status": "ACTIVE",
+            "tenantAdmin": true,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-12-06T15:05:37.953196Z",
+            "version": 1
+          },
+          {
+            "id": "01a19aa0-7977-7196-9eb6-82d16b6f565c",
+            "email": "auditor@demo.example",
+            "displayName": "Demo Auditor",
+            "status": "ACTIVE",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-12-06T03:24:44.119754Z",
+            "version": 1
+          },
+          {
+            "id": "01a22829-b881-7231-80e1-983a64b44484",
+            "email": "board.member@demo.example",
+            "displayName": "Demo Board Member",
+            "status": "ACTIVE",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "version": 1
+          },
+          {
+            "id": "01a19aa0-793b-72b3-9e9a-2524a9d4744a",
+            "email": "branchadmin@demo.example",
+            "displayName": "Demo Branch Admin",
+            "status": "ACTIVE",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-12-06T07:45:21.066836Z",
+            "version": 1
+          },
+          {
+            "id": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+            "email": "secretary@demo.example",
+            "displayName": "Demo Company Secretary",
+            "status": "ACTIVE",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-12-06T15:10:03.126586Z",
+            "version": 1
+          },
+          {
+            "id": "01a1c9b4-9f4a-7381-99cc-5448f01e7c14",
+            "email": "director@demo.example",
+            "displayName": "Demo Director",
+            "status": "ACTIVE",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-12-06T15:05:34.850569Z",
+            "version": 1
+          },
+          {
+            "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+            "email": "head.credit@demo.example",
+            "displayName": "Demo Head of Credit",
+            "status": "ACTIVE",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-12-06T15:23:20.034483Z",
+            "version": 1
+          },
+          {
+            "id": "01a1c9b4-9ebc-7322-882a-06cefaa5c17a",
+            "email": "head.finance@demo.example",
+            "displayName": "Demo Head of Finance",
+            "status": "ACTIVE",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-12-06T15:05:37.142858Z",
+            "version": 1
+          },
+          {
+            "id": "01a1c9b4-a40b-7244-a196-77bc030fd61d",
+            "email": "leaver@demo.example",
+            "displayName": "Demo Leaver",
+            "status": "DEACTIVATED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 2
+          },
+          {
+            "id": "01a19aa0-78fd-7200-b2a0-2d0c6656e643",
+            "email": "orgadmin@demo.example",
+            "displayName": "Demo Org Admin",
+            "status": "ACTIVE",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-12-06T07:45:07.233368Z",
+            "version": 1
+          },
+          {
+            "id": "01a19aa0-79af-7509-9163-ff40ddd57af1",
+            "email": "user@demo.example",
+            "displayName": "Demo User",
+            "status": "ACTIVE",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-12-06T15:13:25.076573Z",
+            "version": 1
+          },
+          {
+            "id": "01a22829-b595-7274-935b-b8232d95310b",
+            "email": "reviewer@demo.example",
+            "displayName": "Demo Workflow Reviewer",
+            "status": "ACTIVE",
+            "tenantAdmin": true,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-12-06T13:19:32.660912Z",
+            "version": 1
+          },
+          {
+            "id": "01a19aa0-7d0e-7100-bf58-cdb0657f5804",
+            "email": "faisal.ahmed@demo.example",
+            "displayName": "Faisal Ahmed",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7c78-73a3-9e0f-274fb2a6531b",
+            "email": "farhana.rahman@demo.example",
+            "displayName": "Farhana Rahman",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7cf8-7481-aacb-d215d4694004",
+            "email": "fatema.khatun@demo.example",
+            "displayName": "Fatema Khatun",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7d39-74e0-9dd8-7b7c56a76565",
+            "email": "golam.mostafa@demo.example",
+            "displayName": "Golam Mostafa",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7cd9-709f-a2a6-0394549d7550",
+            "email": "habibur.rahman@demo.example",
+            "displayName": "Habibur Rahman",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7c8a-71c2-8926-348df9676b96",
+            "email": "imran.hossain@demo.example",
+            "displayName": "Imran Hossain",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7d27-753e-8483-b2663c3ba7e7",
+            "email": "ishrat.jahan@demo.example",
+            "displayName": "Ishrat Jahan",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7d52-7440-9d8c-bf38f4bd90b8",
+            "email": "jamal.uddin@demo.example",
+            "displayName": "Jamal Uddin",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7cff-71ac-a710-e2aa8533cce6",
+            "email": "jannatul.ferdous@demo.example",
+            "displayName": "Jannatul Ferdous",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7c9f-7194-a900-469d05db0e0f",
+            "email": "kamal.hasan@demo.example",
+            "displayName": "Kamal Hasan",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7cd4-74d1-b246-1dadc4c2d1ae",
+            "email": "laila.arjumand@demo.example",
+            "displayName": "Laila Arjumand",
+            "status": "ACTIVE",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "version": 1
+          },
+          {
+            "id": "01a19aa1-0fb7-741a-b3a6-bc578ea21efd",
+            "email": "e2e-1793595600049@demo.example",
+            "displayName": "Leila Nasser 1793595600049",
+            "status": "DEACTIVATED",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-11-02T05:00:12.600207Z",
+            "version": 2
+          },
+          {
+            "id": "01a19aa6-15c0-7415-88da-d698221f9c18",
+            "email": "e2e-1793595929060@demo.example",
+            "displayName": "Leila Nasser 1793595929060",
+            "status": "DEACTIVATED",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-11-02T05:05:42.007698Z",
+            "version": 2
+          },
+          {
+            "id": "01a1cdf3-ab71-7418-9578-53140cc80a19",
+            "email": "e2e-1794456651107@demo.example",
+            "displayName": "Leila Nasser 1794456651107",
+            "status": "DEACTIVATED",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-11-12T04:11:11.184632Z",
+            "version": 2
+          },
+          {
+            "id": "01a1cdf6-1c78-7188-af96-47df27fa74dd",
+            "email": "e2e-1794456812062@demo.example",
+            "displayName": "Leila Nasser 1794456812062",
+            "status": "DEACTIVATED",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-11-12T04:13:50.031589Z",
+            "version": 2
+          },
+          {
+            "id": "01a1cdf8-5732-7799-a83f-f090b5f0fd27",
+            "email": "e2e-1794456957394@demo.example",
+            "displayName": "Leila Nasser 1794456957394",
+            "status": "DEACTIVATED",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-11-12T04:16:10.961336Z",
+            "version": 2
+          },
+          {
+            "id": "01a1cdfa-2213-73dc-9fbb-73163d39e5c8",
+            "email": "e2e-1794457076776@demo.example",
+            "displayName": "Leila Nasser 1794457076776",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a2283d-40b5-74e0-b0e3-8449b0a20f2f",
+            "email": "e2e-1795971426097@demo.example",
+            "displayName": "Leila Nasser 1795971426097",
+            "status": "DEACTIVATED",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-11-29T16:57:22.035218Z",
+            "version": 2
+          },
+          {
+            "id": "01a2288e-946f-701e-b9f9-91b70a6c1457",
+            "email": "e2e-1795976748647@demo.example",
+            "displayName": "Leila Nasser 1795976748647",
+            "status": "DEACTIVATED",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-11-29T18:26:11.243452Z",
+            "version": 2
+          },
+          {
+            "id": "01a228d5-ee0b-7426-8cc3-01218a9054f4",
+            "email": "e2e-1795981430634@demo.example",
+            "displayName": "Leila Nasser 1795981430634",
+            "status": "DEACTIVATED",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-11-29T19:44:03.248950Z",
+            "version": 2
+          },
+          {
+            "id": "01a228e4-6000-748f-b43b-a6635d16b93a",
+            "email": "e2e-1795982380755@demo.example",
+            "displayName": "Leila Nasser 1795982380755",
+            "status": "DEACTIVATED",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-11-29T19:59:53.144416Z",
+            "version": 2
+          },
+          {
+            "id": "01a22936-7c28-7033-a267-1f89b8ed1aa0",
+            "email": "e2e-1795987762442@demo.example",
+            "displayName": "Leila Nasser 1795987762442",
+            "status": "DEACTIVATED",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-11-29T21:29:28.078948Z",
+            "version": 2
+          },
+          {
+            "id": "01a22985-8d18-71f4-b2f9-d11ac4a5d3f1",
+            "email": "e2e-1795992940299@demo.example",
+            "displayName": "Leila Nasser 1795992940299",
+            "status": "DEACTIVATED",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-11-29T22:55:50.743083Z",
+            "version": 2
+          },
+          {
+            "id": "01a229b1-dfb9-75a2-a624-7a5af62e67f2",
+            "email": "e2e-1795995842522@demo.example",
+            "displayName": "Leila Nasser 1795995842522",
+            "status": "DEACTIVATED",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-11-29T23:44:15.817688Z",
+            "version": 2
+          },
+          {
+            "id": "01a229cc-36fa-709d-a8d7-93d4af926e51",
+            "email": "e2e-1795997575163@demo.example",
+            "displayName": "Leila Nasser 1795997575163",
+            "status": "DEACTIVATED",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-11-30T00:13:00.815951Z",
+            "version": 2
+          },
+          {
+            "id": "01a22a70-ba37-70a6-8ffc-4800df2bd4d6",
+            "email": "e2e-1796008356552@demo.example",
+            "displayName": "Leila Nasser 1796008356552",
+            "status": "DEACTIVATED",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-11-30T03:12:44.265545Z",
+            "version": 2
+          },
+          {
+            "id": "01a247cd-9521-7274-8d8d-394cb9655d86",
+            "email": "e2e-1796500980261@demo.example",
+            "displayName": "Leila Nasser 1796500980261",
+            "status": "DEACTIVATED",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-12-05T20:03:13.187884Z",
+            "version": 2
+          },
+          {
+            "id": "01a2497b-eb49-7002-a55b-1807f3b7cbff",
+            "email": "e2e-1796529175612@demo.example",
+            "displayName": "Leila Nasser 1796529175612",
+            "status": "DEACTIVATED",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-12-06T03:53:16.689512Z",
+            "version": 2
+          },
+          {
+            "id": "01a24beb-5c04-7182-a3b7-6d07dbbcb9a6",
+            "email": "e2e-1796570035748@demo.example",
+            "displayName": "Leila Nasser 1796570035748",
+            "status": "DEACTIVATED",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-12-06T15:14:08.523032Z",
+            "version": 3
+          },
+          {
+            "id": "01a19aa0-7d58-714e-a165-2320855b2cc4",
+            "email": "lubna.yasmin@demo.example",
+            "displayName": "Lubna Yasmin",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7caa-7449-a408-d30aa8c9b2ed",
+            "email": "mahmudul.karim@demo.example",
+            "displayName": "Mahmudul Karim",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7d33-7764-ae87-70c72c89bd12",
+            "email": "marium.begum@demo.example",
+            "displayName": "Marium Begum",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          }
+        ],
+        "nextCursor": "MDFhMTlhYTAtN2QzMy03NzY0LWFlODctNzBjNzJjODliZDEyAG1hcml1bSBiZWd1bQ"
+      },
+      "/admin/security-settings": {
+        "settings": {
+          "mfaRequired": "all",
+          "idleMinutes": 30,
+          "absoluteHours": 12,
+          "stepUpMinutes": 5,
+          "passwordMinLength": 12,
+          "throttleAfter": 5,
+          "lockAfter": 20,
+          "lockMinutes": 30
+        },
+        "limits": [
+          {
+            "field": "idleMinutes",
+            "min": 5,
+            "max": 480,
+            "default": 30
+          },
+          {
+            "field": "absoluteHours",
+            "min": 1,
+            "max": 24,
+            "default": 12
+          },
+          {
+            "field": "stepUpMinutes",
+            "min": 1,
+            "max": 30,
+            "default": 5
+          },
+          {
+            "field": "passwordMinLength",
+            "min": 12,
+            "max": 128,
+            "default": 12
+          },
+          {
+            "field": "throttleAfter",
+            "min": 3,
+            "max": 10,
+            "default": 5
+          },
+          {
+            "field": "lockAfter",
+            "min": 5,
+            "max": 50,
+            "default": 20
+          },
+          {
+            "field": "lockMinutes",
+            "min": 5,
+            "max": 1440,
+            "default": 30
+          }
+        ],
+        "version": 0
+      },
+      "/admin/workflow/tasks?filter=open&sort=blocked&limit=50": {
+        "items": [
+          {
+            "taskId": "01a2491c-8995-7757-82f4-fcde34172da3",
+            "subject": {
+              "type": "memo",
+              "id": "01a2491b-fa1e-72e1-931f-63467ba77074",
+              "reference": "CR/2026-27/0029",
+              "title": "E2E committee 1796522895316",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-12-06T02:08:56.742506Z",
+            "dueAt": "2026-12-08T03:00:00Z"
+          },
+          {
+            "taskId": "01a246e9-6c6f-73be-97ad-263bb91cdbd6",
+            "subject": {
+              "type": "memo",
+              "id": "01a246e9-2252-7434-af78-a5d6681a3fa6",
+              "reference": "CR/2026-27/0028",
+              "title": "E2E committee 1796486010707",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-12-05T15:53:52.515090Z",
+            "dueAt": "2026-12-08T03:00:00Z"
+          },
+          {
+            "taskId": "01a2467e-52cd-7384-a54d-6ba70cf80010",
+            "subject": {
+              "type": "memo",
+              "id": "01a2467d-c9be-70fc-9f4e-21c45e94c151",
+              "reference": "CR/2026-27/0027",
+              "title": "E2E committee 1796478973478",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-12-05T13:56:53.627902Z",
+            "dueAt": "2026-12-08T03:00:00Z"
+          },
+          {
+            "taskId": "01a22988-edee-736f-8507-e520d829ba92",
+            "subject": {
+              "type": "memo",
+              "id": "01a22988-8f1e-7234-9647-d28b4a644512",
+              "reference": "CR/2026-27/0025",
+              "title": "E2E committee 1795993141116",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T22:59:29.402748Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a22988-a09d-7250-807f-5664ffa7b5c2",
+            "subject": {
+              "type": "memo",
+              "id": "01a22987-d1e8-772a-8578-b980c0171c9b",
+              "reference": "CR/2026-27/0024",
+              "title": "Term loan, Jamuna Rice Mills 1795993093069",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T22:59:09.615007Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a22985-e169-7660-989d-25ccd672e93a",
+            "subject": {
+              "type": "memo",
+              "id": "01a22985-c0fc-7066-8a14-d63e0902ee69",
+              "reference": "CR/2026-27/0023",
+              "title": "E2E band 2000000 1795992956364",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7cb0-72c7-a9ec-7376fe9961e0",
+              "name": "Rumana Chowdhury"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T22:56:09.602022Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a22985-e168-7406-9e3a-0cdddedf3b71",
+            "subject": {
+              "type": "memo",
+              "id": "01a22985-b26c-756c-812a-3780d0ecfcfa",
+              "reference": "M-2026-00083",
+              "title": "E2E authority 1795992954028",
+              "restricted": false,
+              "typeName": "Credit under authority"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T22:56:09.601Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a22964-408e-71d7-adf2-a48713e85e31",
+            "subject": {
+              "type": "memo",
+              "id": "01a22963-9ceb-712c-a0dd-e38aca7a9235",
+              "reference": "CR/2026-27/0022",
+              "title": "Term loan, Jamuna Rice Mills 1795990722170",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T22:19:25.721295Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a2295f-5d18-75e7-834d-624f9b737e35",
+            "subject": {
+              "type": "memo",
+              "id": "01a2295e-c2cd-7130-a1f4-b2006f6a1b16",
+              "reference": "CR/2026-27/0020",
+              "title": "Term loan, Jamuna Rice Mills 1795990404459",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T22:14:05.347418Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a22910-f52b-761d-9e53-f216758c6d7d",
+            "subject": {
+              "type": "memo",
+              "id": "01a2290f-9bed-747f-9d02-91f9a8e8fd80",
+              "reference": "CR/2026-27/0017",
+              "title": "Term loan, Jamuna Rice Mills 1795985215998",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T20:48:26.951014Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a22910-316f-7168-8949-9b8a3a465fdc",
+            "subject": {
+              "type": "memo",
+              "id": "01a2290f-a60d-74b8-bb36-f8f2750e9c32",
+              "reference": "CR/2026-27/0018",
+              "title": "E2E committee 1795985217456",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T20:47:36.845772Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a228ea-29ad-715b-9fa2-ec5f4a85f121",
+            "subject": {
+              "type": "memo",
+              "id": "01a228ea-209e-74e3-ab77-9aef0ac65ef1",
+              "reference": "CR/2026-27/0016",
+              "title": "E2E band 2000000 1795982759998",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7cb0-72c7-a9ec-7376fe9961e0",
+              "name": "Rumana Chowdhury"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T20:06:04.468332Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a228e9-b421-73d1-8f26-6efdaa4498c5",
+            "subject": {
+              "type": "memo",
+              "id": "01a228e9-a289-742a-90ce-b11b75399c7d",
+              "reference": "M-2026-00060",
+              "title": "E2E authority 1795982728217",
+              "restricted": false,
+              "typeName": "Credit under authority"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T20:05:34.380364Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a228e1-5f6f-7429-af28-5d21949c0e96",
+            "subject": {
+              "type": "memo",
+              "id": "01a228e1-3b87-756c-95bb-f9d1465ddf9b",
+              "reference": "CR/2026-27/0015",
+              "title": "E2E band 2000000 1795982163669",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7cb0-72c7-a9ec-7376fe9961e0",
+              "name": "Rumana Chowdhury"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T19:56:28.423835Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a22855-cb1c-775c-a1a4-01afeb6a9dd8",
+            "subject": {
+              "type": "memo",
+              "id": "01a22855-5ae2-72db-8f0b-2d86f8ab182f",
+              "reference": "CR/2026-27/0014",
+              "title": "Term loan, Jamuna Rice Mills 1795973011295",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T17:24:00.931839Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a22852-9a4b-7480-836c-743784c5b2f6",
+            "subject": {
+              "type": "memo",
+              "id": "01a22852-8f5f-7668-aa6e-a4db12c1a022",
+              "reference": "CR/2026-27/0013",
+              "title": "E2E band 2000000 1795972827069",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7cb0-72c7-a9ec-7376fe9961e0",
+              "name": "Rumana Chowdhury"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T17:20:31.827984Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a22852-25bc-74d9-b2c5-3928026166ff",
+            "subject": {
+              "type": "memo",
+              "id": "01a22852-13f8-74e5-a6aa-35fd10c41da9",
+              "reference": "M-2026-00042",
+              "title": "E2E authority 1795972795792",
+              "restricted": false,
+              "typeName": "Credit under authority"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T17:20:01.990598Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a2284c-7b94-77e6-a725-753732ebe80e",
+            "subject": {
+              "type": "memo",
+              "id": "01a2284c-075b-7641-9d9f-2cd9df8bb174",
+              "reference": "CR/2026-27/0012",
+              "title": "Term loan, Jamuna Rice Mills 1795972400192",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T17:13:50.750608Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a22849-479d-75e5-b623-e7ea0f5fd508",
+            "subject": {
+              "type": "memo",
+              "id": "01a22849-3dff-7231-98db-5905913d24b4",
+              "reference": "CR/2026-27/0011",
+              "title": "E2E band 2000000 1795972216344",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7cb0-72c7-a9ec-7376fe9961e0",
+              "name": "Rumana Chowdhury"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T17:10:20.843027Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a22848-d2ae-70de-ba8d-66ffffa72043",
+            "subject": {
+              "type": "memo",
+              "id": "01a22848-c083-73a4-bc6b-54d066f8c4f6",
+              "reference": "M-2026-00039",
+              "title": "E2E authority 1795972184697",
+              "restricted": false,
+              "typeName": "Credit under authority"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T17:09:50.906061Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a2283f-cfc2-7632-a8a5-b9b28010fe7a",
+            "subject": {
+              "type": "memo",
+              "id": "01a2283f-98ac-759e-a544-b85db80b84e7",
+              "reference": "CR/2026-27/0009",
+              "title": "E2E committee 1795971583887",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T17:00:00.335351Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a2283e-e4ed-7374-8303-eecd88a044e2",
+            "subject": {
+              "type": "memo",
+              "id": "01a2283e-5033-70fa-9d9a-b713797c82e4",
+              "reference": "CR/2026-27/0008",
+              "title": "Term loan, Jamuna Rice Mills 1795971501182",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T16:59:00.209814Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a2283d-869a-75c3-b18c-c820e96b8e48",
+            "subject": {
+              "type": "memo",
+              "id": "01a2283d-7bc3-708f-962f-4cdc1e881874",
+              "reference": "CR/2026-27/0007",
+              "title": "E2E band 2000000 1795971445377",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7cb0-72c7-a9ec-7376fe9961e0",
+              "name": "Rumana Chowdhury"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T16:57:30.535694Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a2283d-5ee2-724c-bdb3-e2f1be8930e8",
+            "subject": {
+              "type": "memo",
+              "id": "01a2283d-4d2e-723a-89c9-ef43428d1e55",
+              "reference": "M-2026-00032",
+              "title": "E2E authority 1795971434100",
+              "restricted": false,
+              "typeName": "Credit under authority"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T16:57:20.364056Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a22831-5ee8-7641-8ed1-6a8328db5997",
+            "subject": {
+              "type": "memo",
+              "id": "01a22831-4e66-702f-b306-5796e77b1636",
+              "reference": "CR/2026-27/0002",
+              "title": "Working capital limit, Meghna Foods",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T16:44:13.942841Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a1c9b4-b75e-72fd-8253-71349f792974",
+            "subject": {
+              "type": "memo",
+              "id": "01a1c9b4-b61c-72f6-94c1-8a494fba8843",
+              "reference": "M-2026-00009",
+              "title": "Replacement of the branch generator",
+              "restricted": false,
+              "typeName": "General memo"
+            },
+            "assignee": {
+              "id": "01a1c9b4-a40b-7244-a196-77bc030fd61d",
+              "name": "Demo Leaver"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-11T08:23:46.277250Z"
+          },
+          {
+            "taskId": "01a24be3-6863-7541-b2cf-9a0d1fb0f466",
+            "subject": {
+              "type": "action-item",
+              "id": "01a24be3-64bf-7683-a084-ef2564d8cf58",
+              "reference": "BRC A26/2026",
+              "title": "E2E new date 1796569521376",
+              "restricted": false
+            },
+            "assignee": {
+              "id": "01a1c9b4-9f4a-7381-99cc-5448f01e7c14",
+              "name": "Demo Director"
+            },
+            "round": 1,
+            "createdAt": "2026-12-06T15:05:24.344877Z",
+            "dueAt": "2027-02-04T18:00:00Z"
+          },
+          {
+            "taskId": "01a24b8c-1a7c-744d-bee0-a15ec09abc7e",
+            "subject": {
+              "type": "memo",
+              "id": "01a24b8c-0edc-738e-b203-9eaecb225126",
+              "reference": "M-2026-00273",
+              "title": "E2E memo page at every width 1796563784281",
+              "restricted": false,
+              "typeName": "General memo"
+            },
+            "assignee": {
+              "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+              "name": "Demo Head of Credit"
+            },
+            "round": 1,
+            "createdAt": "2026-12-06T13:30:02.755009Z"
+          },
+          {
+            "taskId": "01a24b8b-f000-7418-81be-6f37dfbace3c",
+            "subject": {
+              "type": "memo",
+              "id": "01a24b8b-e44e-7255-a322-c97b16ef2896",
+              "reference": "M-2026-00272",
+              "title": "E2E memo page at every width 1796563787198",
+              "restricted": false,
+              "typeName": "General memo"
+            },
+            "assignee": {
+              "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+              "name": "Demo Head of Credit"
+            },
+            "round": 1,
+            "createdAt": "2026-12-06T13:29:51.878493Z"
+          },
+          {
+            "taskId": "01a24b8b-c49a-776b-a00f-38c54f4740c3",
+            "subject": {
+              "type": "memo",
+              "id": "01a24b8b-b839-744d-b90b-89f0a0e85043",
+              "reference": "M-2026-00271",
+              "title": "E2E memo page at every width 1796563761990",
+              "restricted": false,
+              "typeName": "General memo"
+            },
+            "assignee": {
+              "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+              "name": "Demo Head of Credit"
+            },
+            "round": 1,
+            "createdAt": "2026-12-06T13:29:40.772248Z"
+          },
+          {
+            "taskId": "01a24b8b-97fa-76fd-adf4-9f42d6dc6603",
+            "subject": {
+              "type": "memo",
+              "id": "01a24b8b-8d09-76da-b5cc-5fa356d9fbdc",
+              "reference": "M-2026-00270",
+              "title": "E2E memo page at every width 1796563751171",
+              "restricted": false,
+              "typeName": "General memo"
+            },
+            "assignee": {
+              "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+              "name": "Demo Head of Credit"
+            },
+            "round": 1,
+            "createdAt": "2026-12-06T13:29:29.344363Z"
+          },
+          {
+            "taskId": "01a24b8b-6dd3-7469-97f6-15abe7c81628",
+            "subject": {
+              "type": "memo",
+              "id": "01a24b8b-62f8-716c-9b51-b91f877c60a2",
+              "reference": "M-2026-00269",
+              "title": "E2E memo page at every width 1796563740284",
+              "restricted": false,
+              "typeName": "General memo"
+            },
+            "assignee": {
+              "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+              "name": "Demo Head of Credit"
+            },
+            "round": 1,
+            "createdAt": "2026-12-06T13:29:18.556455Z"
+          },
+          {
+            "taskId": "01a24b8b-4386-76aa-90ba-b9177b962598",
+            "subject": {
+              "type": "memo",
+              "id": "01a24b8b-3904-7460-a918-fb4b68166905",
+              "reference": "M-2026-00268",
+              "title": "E2E memo page at every width 1796563729508",
+              "restricted": false,
+              "typeName": "General memo"
+            },
+            "assignee": {
+              "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+              "name": "Demo Head of Credit"
+            },
+            "round": 1,
+            "createdAt": "2026-12-06T13:29:07.724872Z"
+          },
+          {
+            "taskId": "01a24b8b-18d7-7376-9aff-aa76b9e84bcc",
+            "subject": {
+              "type": "memo",
+              "id": "01a24b8b-0e39-737a-bf76-627c180e2b53",
+              "reference": "M-2026-00267",
+              "title": "E2E memo page at every width 1796563732266",
+              "restricted": false,
+              "typeName": "General memo"
+            },
+            "assignee": {
+              "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+              "name": "Demo Head of Credit"
+            },
+            "round": 1,
+            "createdAt": "2026-12-06T13:28:56.797308Z"
+          },
+          {
+            "taskId": "01a24b8a-ed5c-720e-8a5b-9bbf5e566e7f",
+            "subject": {
+              "type": "memo",
+              "id": "01a24b8a-e2cd-7144-837a-e1d5704dc04b",
+              "reference": "M-2026-00266",
+              "title": "E2E memo page at every width 1796563707464",
+              "restricted": false,
+              "typeName": "General memo"
+            },
+            "assignee": {
+              "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+              "name": "Demo Head of Credit"
+            },
+            "round": 1,
+            "createdAt": "2026-12-06T13:28:45.671971Z"
+          },
+          {
+            "taskId": "01a24b8a-c2dd-75f5-b2d1-8bb7403e77a1",
+            "subject": {
+              "type": "memo",
+              "id": "01a24b8a-b6f5-7782-8fc6-78493511ed95",
+              "reference": "M-2026-00265",
+              "title": "E2E memo page at every width 1796563695798",
+              "restricted": false,
+              "typeName": "General memo"
+            },
+            "assignee": {
+              "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+              "name": "Demo Head of Credit"
+            },
+            "round": 1,
+            "createdAt": "2026-12-06T13:28:34.791295Z"
+          },
+          {
+            "taskId": "01a24b8a-924d-7337-afe4-b284c1d4a57a",
+            "subject": {
+              "type": "memo",
+              "id": "01a24b8a-845b-73f6-a0ae-d6188ec37609",
+              "reference": "M-2026-00264",
+              "title": "E2E memo page at every width 1796563697085",
+              "restricted": false,
+              "typeName": "General memo"
+            },
+            "assignee": {
+              "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+              "name": "Demo Head of Credit"
+            },
+            "round": 1,
+            "createdAt": "2026-12-06T13:28:22.356981Z"
+          },
+          {
+            "taskId": "01a24b72-ebeb-760d-9cce-458b6debeb82",
+            "subject": {
+              "type": "memo",
+              "id": "01a24b72-d1ad-76a4-8287-5edecb469699",
+              "reference": "M-2026-00251",
+              "title": "E2E built workflow 1796562063195",
+              "restricted": false,
+              "typeName": "E2E built 1796562063195"
+            },
+            "assignee": {
+              "id": "01a1c9b4-9f4a-7381-99cc-5448f01e7c14",
+              "name": "Demo Director"
+            },
+            "round": 1,
+            "createdAt": "2026-12-06T13:02:32.434439Z",
+            "dueAt": "2026-12-09T03:00:00Z"
+          },
+          {
+            "taskId": "01a24b6d-58a6-7106-9aa1-df74248d6d80",
+            "subject": {
+              "type": "memo",
+              "id": "01a24b6d-4214-77b7-9702-e86c82edcc9e",
+              "reference": "M-2026-00249",
+              "title": "E2E built workflow 1796561723518",
+              "restricted": false,
+              "typeName": "E2E built 1796561723518"
+            },
+            "assignee": {
+              "id": "01a1c9b4-9f4a-7381-99cc-5448f01e7c14",
+              "name": "Demo Director"
+            },
+            "round": 1,
+            "createdAt": "2026-12-06T12:56:27.052176Z",
+            "dueAt": "2026-12-09T03:00:00Z"
+          },
+          {
+            "taskId": "01a24b5a-56fa-760c-97f1-8d0976144333",
+            "subject": {
+              "type": "memo",
+              "id": "01a24b5a-4333-75c4-accf-7adea762feb1",
+              "reference": "M-2026-00239",
+              "title": "E2E built workflow 1796560486945",
+              "restricted": false,
+              "typeName": "E2E built 1796560486945"
+            },
+            "assignee": {
+              "id": "01a1c9b4-9f4a-7381-99cc-5448f01e7c14",
+              "name": "Demo Director"
+            },
+            "round": 1,
+            "createdAt": "2026-12-06T12:35:41.438365Z",
+            "dueAt": "2026-12-09T03:00:00Z"
+          },
+          {
+            "taskId": "01a24b4f-cabb-76e9-8196-35223820963e",
+            "subject": {
+              "type": "memo",
+              "id": "01a24b4f-c02b-7271-b9a5-cb3fd93b2ea4",
+              "reference": "M-2026-00234",
+              "title": "E2E memo page at every width 1796559832059",
+              "restricted": false,
+              "typeName": "General memo"
+            },
+            "assignee": {
+              "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+              "name": "Demo Head of Credit"
+            },
+            "round": 1,
+            "createdAt": "2026-12-06T12:24:10.176718Z"
+          },
+          {
+            "taskId": "01a24b4f-b73b-72d6-ad93-b94b3ddc37c7",
+            "subject": {
+              "type": "memo",
+              "id": "01a24b4f-a2e4-71af-99f2-0079088fbc8e",
+              "reference": "M-2026-00233",
+              "title": "E2E draft page 1796559823443",
+              "restricted": false,
+              "typeName": "General memo"
+            },
+            "assignee": {
+              "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+              "name": "Demo Head of Credit"
+            },
+            "round": 1,
+            "createdAt": "2026-12-06T12:24:05.193109Z"
+          },
+          {
+            "taskId": "01a24b48-eadc-779e-9142-5dbe8b8b583e",
+            "subject": {
+              "type": "memo",
+              "id": "01a24b48-dd32-75b9-8d7e-1a77d16171c5",
+              "reference": "M-2026-00230",
+              "title": "E2E memo page at every width 1796559379740",
+              "restricted": false,
+              "typeName": "General memo"
+            },
+            "assignee": {
+              "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+              "name": "Demo Head of Credit"
+            },
+            "round": 1,
+            "createdAt": "2026-12-06T12:16:39.653687Z"
+          },
+          {
+            "taskId": "01a24b48-b510-7249-b814-646aa3aec987",
+            "subject": {
+              "type": "memo",
+              "id": "01a24b48-a60d-7391-af9b-444d7afea2a8",
+              "reference": "M-2026-00229",
+              "title": "E2E memo page at every width 1796559365519",
+              "restricted": false,
+              "typeName": "General memo"
+            },
+            "assignee": {
+              "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+              "name": "Demo Head of Credit"
+            },
+            "round": 1,
+            "createdAt": "2026-12-06T12:16:25.882363Z"
+          },
+          {
+            "taskId": "01a24b48-7862-7709-9393-02d6e81ea16b",
+            "subject": {
+              "type": "memo",
+              "id": "01a24b48-6a0f-73ef-a109-b887c628cc4b",
+              "reference": "M-2026-00228",
+              "title": "E2E memo page at every width 1796559350130",
+              "restricted": false,
+              "typeName": "General memo"
+            },
+            "assignee": {
+              "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+              "name": "Demo Head of Credit"
+            },
+            "round": 1,
+            "createdAt": "2026-12-06T12:16:10.348026Z"
+          },
+          {
+            "taskId": "01a24b48-411e-706e-916a-77c772baec48",
+            "subject": {
+              "type": "memo",
+              "id": "01a24b48-307e-746f-87d9-b7323acc05c1",
+              "reference": "M-2026-00227",
+              "title": "E2E memo page at every width 1796559335092",
+              "restricted": false,
+              "typeName": "General memo"
+            },
+            "assignee": {
+              "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+              "name": "Demo Head of Credit"
+            },
+            "round": 1,
+            "createdAt": "2026-12-06T12:15:56.202267Z"
+          },
+          {
+            "taskId": "01a24b47-fa6a-71b4-a17f-04b9381ef5da",
+            "subject": {
+              "type": "memo",
+              "id": "01a24b47-e887-749d-a980-b365992f0234",
+              "reference": "M-2026-00226",
+              "title": "E2E memo page at every width 1796559317392",
+              "restricted": false,
+              "typeName": "General memo"
+            },
+            "assignee": {
+              "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+              "name": "Demo Head of Credit"
+            },
+            "round": 1,
+            "createdAt": "2026-12-06T12:15:38.099870Z"
+          },
+          {
+            "taskId": "01a24b47-3178-7585-b735-50d8bfd88999",
+            "subject": {
+              "type": "memo",
+              "id": "01a24b47-1de3-7478-8063-615716b94d04",
+              "reference": "M-2026-00225",
+              "title": "E2E memo page at every width 1796559278725",
+              "restricted": false,
+              "typeName": "General memo"
+            },
+            "assignee": {
+              "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+              "name": "Demo Head of Credit"
+            },
+            "round": 1,
+            "createdAt": "2026-12-06T12:14:46.657752Z"
+          },
+          {
+            "taskId": "01a24b46-ef5f-70f9-952e-9e8754b32f36",
+            "subject": {
+              "type": "memo",
+              "id": "01a24b46-e1bc-719f-847c-32cf6f0b4349",
+              "reference": "M-2026-00224",
+              "title": "E2E memo page at every width 1796559249899",
+              "restricted": false,
+              "typeName": "General memo"
+            },
+            "assignee": {
+              "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+              "name": "Demo Head of Credit"
+            },
+            "round": 1,
+            "createdAt": "2026-12-06T12:14:29.740780Z"
+          },
+          {
+            "taskId": "01a24b46-b8e7-707d-97a6-c1ddff6ec5dd",
+            "subject": {
+              "type": "memo",
+              "id": "01a24b46-a9a0-77ab-92ca-c1bb07b6b53e",
+              "reference": "M-2026-00223",
+              "title": "E2E memo page at every width 1796559235794",
+              "restricted": false,
+              "typeName": "General memo"
+            },
+            "assignee": {
+              "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+              "name": "Demo Head of Credit"
+            },
+            "round": 1,
+            "createdAt": "2026-12-06T12:14:15.790749Z"
+          }
+        ],
+        "nextCursor": "u.MjAyNi0xMi0wNlQxMjoxNDoxNS43OTA3NDlafDAxYTI0YjQ2LWI4ZTctNzA3ZC05N2E2LWMxZGRmZjZlYzVkZA",
+        "total": 218,
+        "blocked": 26,
+        "overdue": 107
+      },
+      "/terms?locale=ar": {
+        "locale": "ar",
+        "terms": [],
+        "version": 0
+      },
+      "/admin/users?limit=25": {
+        "items": [
+          {
+            "id": "01a19aa0-7d05-730a-ae5f-0851606786e6",
+            "email": "anisur.rahman@demo.example",
+            "displayName": "Anisur Rahman",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7cb6-7276-a5d4-3f2e8c372bdb",
+            "email": "arif.mahmud@demo.example",
+            "displayName": "Arif Mahmud",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7d2d-70e3-81da-7b2959c119da",
+            "email": "asif.iqbal@demo.example",
+            "displayName": "Asif Iqbal",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7c9a-77af-9d32-921981b362a1",
+            "email": "ayesha.siddiqua@demo.example",
+            "displayName": "Ayesha Siddiqua",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7d4f-76a1-90e1-009dbf1201c4",
+            "email": "bilkis.banu@demo.example",
+            "displayName": "Bilkis Banu",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7d23-77f4-8c0f-d1b45bb66351",
+            "email": "delwar.hossain@demo.example",
+            "displayName": "Delwar Hossain",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7829-739e-8cf5-652daebb0920",
+            "email": "admin@demo.example",
+            "displayName": "Demo Admin",
+            "status": "ACTIVE",
+            "tenantAdmin": true,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-12-06T15:05:37.953196Z",
+            "version": 1
+          },
+          {
+            "id": "01a19aa0-7977-7196-9eb6-82d16b6f565c",
+            "email": "auditor@demo.example",
+            "displayName": "Demo Auditor",
+            "status": "ACTIVE",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-12-06T03:24:44.119754Z",
+            "version": 1
+          },
+          {
+            "id": "01a22829-b881-7231-80e1-983a64b44484",
+            "email": "board.member@demo.example",
+            "displayName": "Demo Board Member",
+            "status": "ACTIVE",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "version": 1
+          },
+          {
+            "id": "01a19aa0-793b-72b3-9e9a-2524a9d4744a",
+            "email": "branchadmin@demo.example",
+            "displayName": "Demo Branch Admin",
+            "status": "ACTIVE",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-12-06T07:45:21.066836Z",
+            "version": 1
+          },
+          {
+            "id": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+            "email": "secretary@demo.example",
+            "displayName": "Demo Company Secretary",
+            "status": "ACTIVE",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-12-06T15:10:03.126586Z",
+            "version": 1
+          },
+          {
+            "id": "01a1c9b4-9f4a-7381-99cc-5448f01e7c14",
+            "email": "director@demo.example",
+            "displayName": "Demo Director",
+            "status": "ACTIVE",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-12-06T15:05:34.850569Z",
+            "version": 1
+          },
+          {
+            "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+            "email": "head.credit@demo.example",
+            "displayName": "Demo Head of Credit",
+            "status": "ACTIVE",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-12-06T15:23:20.034483Z",
+            "version": 1
+          },
+          {
+            "id": "01a1c9b4-9ebc-7322-882a-06cefaa5c17a",
+            "email": "head.finance@demo.example",
+            "displayName": "Demo Head of Finance",
+            "status": "ACTIVE",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-12-06T15:05:37.142858Z",
+            "version": 1
+          },
+          {
+            "id": "01a1c9b4-a40b-7244-a196-77bc030fd61d",
+            "email": "leaver@demo.example",
+            "displayName": "Demo Leaver",
+            "status": "DEACTIVATED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 2
+          },
+          {
+            "id": "01a19aa0-78fd-7200-b2a0-2d0c6656e643",
+            "email": "orgadmin@demo.example",
+            "displayName": "Demo Org Admin",
+            "status": "ACTIVE",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-12-06T07:45:07.233368Z",
+            "version": 1
+          },
+          {
+            "id": "01a19aa0-79af-7509-9163-ff40ddd57af1",
+            "email": "user@demo.example",
+            "displayName": "Demo User",
+            "status": "ACTIVE",
+            "tenantAdmin": false,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-12-06T15:13:25.076573Z",
+            "version": 1
+          },
+          {
+            "id": "01a22829-b595-7274-935b-b8232d95310b",
+            "email": "reviewer@demo.example",
+            "displayName": "Demo Workflow Reviewer",
+            "status": "ACTIVE",
+            "tenantAdmin": true,
+            "mfaEnrolled": true,
+            "lastLoginAt": "2026-12-06T13:19:32.660912Z",
+            "version": 1
+          },
+          {
+            "id": "01a19aa0-7d0e-7100-bf58-cdb0657f5804",
+            "email": "faisal.ahmed@demo.example",
+            "displayName": "Faisal Ahmed",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7c78-73a3-9e0f-274fb2a6531b",
+            "email": "farhana.rahman@demo.example",
+            "displayName": "Farhana Rahman",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7cf8-7481-aacb-d215d4694004",
+            "email": "fatema.khatun@demo.example",
+            "displayName": "Fatema Khatun",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7d39-74e0-9dd8-7b7c56a76565",
+            "email": "golam.mostafa@demo.example",
+            "displayName": "Golam Mostafa",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7cd9-709f-a2a6-0394549d7550",
+            "email": "habibur.rahman@demo.example",
+            "displayName": "Habibur Rahman",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7c8a-71c2-8926-348df9676b96",
+            "email": "imran.hossain@demo.example",
+            "displayName": "Imran Hossain",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          },
+          {
+            "id": "01a19aa0-7d27-753e-8483-b2663c3ba7e7",
+            "email": "ishrat.jahan@demo.example",
+            "displayName": "Ishrat Jahan",
+            "status": "INVITED",
+            "tenantAdmin": false,
+            "mfaEnrolled": false,
+            "version": 0
+          }
+        ],
+        "nextCursor": "MDFhMTlhYTAtN2QyNy03NTNlLTg0ODMtYjI2NjNjM2JhN2U3AGlzaHJhdCBqYWhhbg"
+      },
+      "/admin/workflow/tasks?filter=open&sort=blocked&limit=25": {
+        "items": [
+          {
+            "taskId": "01a2491c-8995-7757-82f4-fcde34172da3",
+            "subject": {
+              "type": "memo",
+              "id": "01a2491b-fa1e-72e1-931f-63467ba77074",
+              "reference": "CR/2026-27/0029",
+              "title": "E2E committee 1796522895316",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-12-06T02:08:56.742506Z",
+            "dueAt": "2026-12-08T03:00:00Z"
+          },
+          {
+            "taskId": "01a246e9-6c6f-73be-97ad-263bb91cdbd6",
+            "subject": {
+              "type": "memo",
+              "id": "01a246e9-2252-7434-af78-a5d6681a3fa6",
+              "reference": "CR/2026-27/0028",
+              "title": "E2E committee 1796486010707",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-12-05T15:53:52.515090Z",
+            "dueAt": "2026-12-08T03:00:00Z"
+          },
+          {
+            "taskId": "01a2467e-52cd-7384-a54d-6ba70cf80010",
+            "subject": {
+              "type": "memo",
+              "id": "01a2467d-c9be-70fc-9f4e-21c45e94c151",
+              "reference": "CR/2026-27/0027",
+              "title": "E2E committee 1796478973478",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-12-05T13:56:53.627902Z",
+            "dueAt": "2026-12-08T03:00:00Z"
+          },
+          {
+            "taskId": "01a22988-edee-736f-8507-e520d829ba92",
+            "subject": {
+              "type": "memo",
+              "id": "01a22988-8f1e-7234-9647-d28b4a644512",
+              "reference": "CR/2026-27/0025",
+              "title": "E2E committee 1795993141116",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T22:59:29.402748Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a22988-a09d-7250-807f-5664ffa7b5c2",
+            "subject": {
+              "type": "memo",
+              "id": "01a22987-d1e8-772a-8578-b980c0171c9b",
+              "reference": "CR/2026-27/0024",
+              "title": "Term loan, Jamuna Rice Mills 1795993093069",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T22:59:09.615007Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a22985-e169-7660-989d-25ccd672e93a",
+            "subject": {
+              "type": "memo",
+              "id": "01a22985-c0fc-7066-8a14-d63e0902ee69",
+              "reference": "CR/2026-27/0023",
+              "title": "E2E band 2000000 1795992956364",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7cb0-72c7-a9ec-7376fe9961e0",
+              "name": "Rumana Chowdhury"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T22:56:09.602022Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a22985-e168-7406-9e3a-0cdddedf3b71",
+            "subject": {
+              "type": "memo",
+              "id": "01a22985-b26c-756c-812a-3780d0ecfcfa",
+              "reference": "M-2026-00083",
+              "title": "E2E authority 1795992954028",
+              "restricted": false,
+              "typeName": "Credit under authority"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T22:56:09.601Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a22964-408e-71d7-adf2-a48713e85e31",
+            "subject": {
+              "type": "memo",
+              "id": "01a22963-9ceb-712c-a0dd-e38aca7a9235",
+              "reference": "CR/2026-27/0022",
+              "title": "Term loan, Jamuna Rice Mills 1795990722170",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T22:19:25.721295Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a2295f-5d18-75e7-834d-624f9b737e35",
+            "subject": {
+              "type": "memo",
+              "id": "01a2295e-c2cd-7130-a1f4-b2006f6a1b16",
+              "reference": "CR/2026-27/0020",
+              "title": "Term loan, Jamuna Rice Mills 1795990404459",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T22:14:05.347418Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a22910-f52b-761d-9e53-f216758c6d7d",
+            "subject": {
+              "type": "memo",
+              "id": "01a2290f-9bed-747f-9d02-91f9a8e8fd80",
+              "reference": "CR/2026-27/0017",
+              "title": "Term loan, Jamuna Rice Mills 1795985215998",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T20:48:26.951014Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a22910-316f-7168-8949-9b8a3a465fdc",
+            "subject": {
+              "type": "memo",
+              "id": "01a2290f-a60d-74b8-bb36-f8f2750e9c32",
+              "reference": "CR/2026-27/0018",
+              "title": "E2E committee 1795985217456",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T20:47:36.845772Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a228ea-29ad-715b-9fa2-ec5f4a85f121",
+            "subject": {
+              "type": "memo",
+              "id": "01a228ea-209e-74e3-ab77-9aef0ac65ef1",
+              "reference": "CR/2026-27/0016",
+              "title": "E2E band 2000000 1795982759998",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7cb0-72c7-a9ec-7376fe9961e0",
+              "name": "Rumana Chowdhury"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T20:06:04.468332Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a228e9-b421-73d1-8f26-6efdaa4498c5",
+            "subject": {
+              "type": "memo",
+              "id": "01a228e9-a289-742a-90ce-b11b75399c7d",
+              "reference": "M-2026-00060",
+              "title": "E2E authority 1795982728217",
+              "restricted": false,
+              "typeName": "Credit under authority"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T20:05:34.380364Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a228e1-5f6f-7429-af28-5d21949c0e96",
+            "subject": {
+              "type": "memo",
+              "id": "01a228e1-3b87-756c-95bb-f9d1465ddf9b",
+              "reference": "CR/2026-27/0015",
+              "title": "E2E band 2000000 1795982163669",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7cb0-72c7-a9ec-7376fe9961e0",
+              "name": "Rumana Chowdhury"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T19:56:28.423835Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a22855-cb1c-775c-a1a4-01afeb6a9dd8",
+            "subject": {
+              "type": "memo",
+              "id": "01a22855-5ae2-72db-8f0b-2d86f8ab182f",
+              "reference": "CR/2026-27/0014",
+              "title": "Term loan, Jamuna Rice Mills 1795973011295",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T17:24:00.931839Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a22852-9a4b-7480-836c-743784c5b2f6",
+            "subject": {
+              "type": "memo",
+              "id": "01a22852-8f5f-7668-aa6e-a4db12c1a022",
+              "reference": "CR/2026-27/0013",
+              "title": "E2E band 2000000 1795972827069",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7cb0-72c7-a9ec-7376fe9961e0",
+              "name": "Rumana Chowdhury"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T17:20:31.827984Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a22852-25bc-74d9-b2c5-3928026166ff",
+            "subject": {
+              "type": "memo",
+              "id": "01a22852-13f8-74e5-a6aa-35fd10c41da9",
+              "reference": "M-2026-00042",
+              "title": "E2E authority 1795972795792",
+              "restricted": false,
+              "typeName": "Credit under authority"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T17:20:01.990598Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a2284c-7b94-77e6-a725-753732ebe80e",
+            "subject": {
+              "type": "memo",
+              "id": "01a2284c-075b-7641-9d9f-2cd9df8bb174",
+              "reference": "CR/2026-27/0012",
+              "title": "Term loan, Jamuna Rice Mills 1795972400192",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T17:13:50.750608Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a22849-479d-75e5-b623-e7ea0f5fd508",
+            "subject": {
+              "type": "memo",
+              "id": "01a22849-3dff-7231-98db-5905913d24b4",
+              "reference": "CR/2026-27/0011",
+              "title": "E2E band 2000000 1795972216344",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7cb0-72c7-a9ec-7376fe9961e0",
+              "name": "Rumana Chowdhury"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T17:10:20.843027Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a22848-d2ae-70de-ba8d-66ffffa72043",
+            "subject": {
+              "type": "memo",
+              "id": "01a22848-c083-73a4-bc6b-54d066f8c4f6",
+              "reference": "M-2026-00039",
+              "title": "E2E authority 1795972184697",
+              "restricted": false,
+              "typeName": "Credit under authority"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T17:09:50.906061Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a2283f-cfc2-7632-a8a5-b9b28010fe7a",
+            "subject": {
+              "type": "memo",
+              "id": "01a2283f-98ac-759e-a544-b85db80b84e7",
+              "reference": "CR/2026-27/0009",
+              "title": "E2E committee 1795971583887",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T17:00:00.335351Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a2283e-e4ed-7374-8303-eecd88a044e2",
+            "subject": {
+              "type": "memo",
+              "id": "01a2283e-5033-70fa-9d9a-b713797c82e4",
+              "reference": "CR/2026-27/0008",
+              "title": "Term loan, Jamuna Rice Mills 1795971501182",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T16:59:00.209814Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a2283d-869a-75c3-b18c-c820e96b8e48",
+            "subject": {
+              "type": "memo",
+              "id": "01a2283d-7bc3-708f-962f-4cdc1e881874",
+              "reference": "CR/2026-27/0007",
+              "title": "E2E band 2000000 1795971445377",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7cb0-72c7-a9ec-7376fe9961e0",
+              "name": "Rumana Chowdhury"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T16:57:30.535694Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a2283d-5ee2-724c-bdb3-e2f1be8930e8",
+            "subject": {
+              "type": "memo",
+              "id": "01a2283d-4d2e-723a-89c9-ef43428d1e55",
+              "reference": "M-2026-00032",
+              "title": "E2E authority 1795971434100",
+              "restricted": false,
+              "typeName": "Credit under authority"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T16:57:20.364056Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          },
+          {
+            "taskId": "01a22831-5ee8-7641-8ed1-6a8328db5997",
+            "subject": {
+              "type": "memo",
+              "id": "01a22831-4e66-702f-b306-5796e77b1636",
+              "reference": "CR/2026-27/0002",
+              "title": "Working capital limit, Meghna Foods",
+              "restricted": false,
+              "typeName": "Credit proposal"
+            },
+            "assignee": {
+              "id": "01a19aa0-7c83-70de-ac5b-2f07cf8f3943",
+              "name": "Nusrat Jahan"
+            },
+            "round": 1,
+            "blocked": "INACTIVE",
+            "createdAt": "2026-11-29T16:44:13.942841Z",
+            "dueAt": "2026-12-02T03:00:00Z"
+          }
+        ],
+        "nextCursor": "b.MjAyNi0xMS0yOVQxNjo0NDoxMy45NDI4NDFafDAxYTIyODMxLTVlZTgtNzY0MS04ZWQxLTZhODMyOGRiNTk5Nw",
+        "total": 218,
+        "blocked": 26,
+        "overdue": 107
+      }
+    }
+  }
+}

@@ -224,7 +224,7 @@ export function MyMeetingsPage() {
       {mine.isPending ? (
         <LoadingState rows={3} />
       ) : mine.isError ? (
-        <ErrorState onRetry={() => void mine.refetch()} />
+        <ErrorState error={mine.error} onRetry={() => void mine.refetch()} />
       ) : (
         <>
           <MinutesToRead meetings={mine.data} />

@@ -14,6 +14,7 @@ import { navigationGroups } from '@/app/navigation'
 import { holdsCommitteeSeat, viewerOf } from '@/features/auth/session'
 import { API_ORIGIN, myForumsHandler, server, sessionHandler, signedInSession } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
+import { media } from '@/test/setup'
 import { presetRange } from './period'
 import { sortMembers } from './words'
 
@@ -571,6 +572,103 @@ describe('attendance per member (flow AV)', () => {
     ])
     expect(within(table).getByRole('link', { name: 'BRC 1/2026' })).toHaveAttribute('href', '/meetings/m1')
     await expectNoA11yViolations(container)
+  })
+})
+
+describe('the redesign (E09 T11, design §4.7)', () => {
+  it('a committee’s detail leads back to the overview from the top, in the board’s words', async () => {
+    detailHandler()
+    renderRoute(`/analytics/committees/${BRC}?period=2y`)
+    await screen.findByRole('figure', { name: 'Time from submission to decision' }, { timeout: 5000 })
+    const overview = screen.getByRole('link', { name: 'All committee analytics' })
+    expect(overview).toHaveAttribute('href', '/analytics/committees?period=2y')
+    expect(overview.compareDocumentPosition(figure('Time from submission to decision'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
+    // The bars beside a table: the name above each bar, its value past the bar's end.
+    const chart = figure('Time from submission to decision').querySelector('[data-bar-list]')
+    const first = chart?.querySelector('li')
+    expect(first?.firstElementChild).toHaveTextContent('Q1 2026')
+    expect(first?.querySelector('[data-bar]')?.lastElementChild).toHaveTextContent('21 days')
+  })
+
+  it('says “(to {date})” for a seat that ended in the period, and puts the rate’s bar before its value', async () => {
+    detailHandler({
+      ...detail,
+      attendance: {
+        ...detail.attendance,
+        members: [
+          member({
+            userId: 'u4',
+            name: 'Mr K. Reza',
+            role: 'MEMBER',
+            seatTo: '2026-06-30',
+            expected: 6,
+            ratePercent: 83,
+          }),
+          member({
+            userId: 'u5',
+            name: 'Ms S. Akter',
+            role: 'MEMBER',
+            seatFrom: '2026-01-10',
+            seatTo: '2026-06-30',
+            expected: 5,
+          }),
+        ],
+      },
+    })
+    renderRoute(`/analytics/committees/${BRC}/attendance`)
+    const table = await screen.findByRole('table', { name: 'Board Risk Committee — attendance' }, { timeout: 5000 })
+    const reza = within(table).getByRole('row', { name: /Mr K. Reza/ })
+    expect(reza).toHaveTextContent('6 (to Jun 30)')
+    expect(within(table).getByRole('row', { name: /Ms S. Akter/ })).toHaveTextContent('5 (from Jan 10 to Jun 30)')
+    const rate = within(reza).getAllByRole('cell').at(-1)
+    const [bar, value] = Array.from(rate?.firstElementChild?.children ?? [])
+    expect(bar).toHaveAttribute('data-bar')
+    expect(bar).toHaveAttribute('aria-hidden', 'true')
+    expect(value).toHaveTextContent('83%')
+  })
+
+  it('on a phone, each committee is a list of cards with the value and the bar', async () => {
+    media.phone = true
+    summaryHandler()
+    const { container } = renderRoute('/analytics/committees')
+    const block = await screen.findByRole('figure', { name: 'Board Risk Committee' }, { timeout: 5000 })
+    expect(within(block).queryByRole('table')).not.toBeInTheDocument()
+    const cards = within(within(block).getByRole('list', { name: 'Board Risk Committee' })).getAllByRole('listitem')
+    expect(cards).toHaveLength(6)
+    expect(cards[0]).toHaveTextContent('AttendanceValue92%Detailat 12 meetings')
+    expect(within(cards[0]!).getByRole('link', { name: '92%' })).toHaveAttribute(
+      'href',
+      `/analytics/committees/${BRC}/attendance`,
+    )
+    expect(cards[0]?.querySelector('[data-bar]')).toHaveAttribute('aria-hidden', 'true')
+    await expectNoA11yViolations(container)
+  })
+
+  it('on a phone, the detail’s tables and attendance per member are cards; the order is a select', async () => {
+    const user = userEvent.setup()
+    media.phone = true
+    detailHandler()
+    const { router } = renderRoute(`/analytics/committees/${BRC}/attendance`)
+    const list = await screen.findByRole('list', { name: 'Board Risk Committee — attendance' }, { timeout: 5000 })
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    const cards = within(list).getAllByRole('listitem')
+    expect(cards.map((c) => c.firstElementChild?.textContent)).toEqual(['Dr F. Karim', 'Mr R. Ahmed', 'Ms N. Haque'])
+    expect(cards[1]).toHaveTextContent('Expected6 (from Jul 1)')
+    expect(cards[2]).toHaveTextContent('Apologies1 (1 by alternate)')
+    expect(cards[2]).toHaveTextContent('Rate83%')
+    await user.click(screen.getByRole('combobox', { name: 'Order' }))
+    await user.click(await screen.findByRole('option', { name: 'By rate, highest first' }))
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ sort: 'rate' })
+    })
+
+    await router.navigate({ to: '/analytics/committees/$forumId', params: { forumId: BRC } })
+    const quarters = await screen.findByRole('list', { name: 'Time from submission to decision' })
+    expect(within(quarters).getAllByRole('listitem')[0]).toHaveTextContent(
+      'Q1 2026Decisions11Median21 days9 in 10 within44 days',
+    )
   })
 })
 

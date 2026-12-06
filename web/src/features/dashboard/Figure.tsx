@@ -6,11 +6,12 @@ import { cn } from '@/lib/utils'
 import { dm } from './dashboard-messages'
 
 /**
- * A figure (flow K; Phase 4 E08 flows AU–AW): a `<figure>` whose caption is its title and a one-line summary, then the
- * chart and its data as a table.
+ * A figure (flow K; Phase 4 E08 flows AU–AW): a `<figure>` named by its title and described by a one-line summary.
  *
- * - **Chart first** (the default, the Approvals dashboard): the table is always in the page for screen readers, and
- *   "Show as table" makes it visible too.
+ * - **Chart first** (the default, the Approvals dashboard, redesign E06 §4.3): a card whose caption is the title, a
+ *   sub-line ([basis]: what is counted, or the legend) and "Show as table", which puts the table in the chart's place
+ *   and becomes "Show as chart". The summary sentence sits under the chart and describes the figure, so a screen reader
+ *   never needs the chart. A figure without a chart shows its table, if any, with no button.
  * - **Table first** (`tableFirst`, committee analytics, ADR-0070): the summary sentence, the table visible by default,
  *   and the chart beside it (below it on narrow screens). The chart repeats the table, so it is hidden from the
  *   accessibility tree: a screen reader reads the sentence and the table, never the bars as well. Draw horizontal bars
@@ -41,7 +42,7 @@ export function Figure({
   className?: string
   /** The table is the figure: visible by default, with the chart beside it, hidden from assistive technology. */
   tableFirst?: boolean
-  /** What the figure counts, under the summary. */
+  /** What the figure counts, under the title (chart first) or the summary (table first). */
   basis?: ReactNode
   /** Controls that change how the table reads (a toggle), between the caption and the table. */
   controls?: ReactNode
@@ -54,16 +55,44 @@ export function Figure({
   /** The figure's element id, for a link to it from another page (`#timing`). */
   id?: string
 }) {
-  const intl = useIntl()
   const id = useId()
-  const [shown, setShown] = useState(false)
   const Heading = headingLevel === 3 ? 'h3' : 'h2'
+  const labelled = {
+    id: anchor,
+    tabIndex: anchor ? -1 : undefined,
+    'aria-labelledby': `${id}-title`,
+    'aria-describedby': `${id}-summary`,
+  }
+  const after = (
+    <>
+      {notes}
+      {link ? <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">{link}</div> : null}
+    </>
+  )
+  if (!tableFirst) {
+    return (
+      <ChartFirst
+        {...labelled}
+        ids={id}
+        className={cn(anchor && 'scroll-mt-20 focus:outline-none', className)}
+        heading={
+          <Heading id={`${id}-title`} className="text-sm font-semibold">
+            {title}
+          </Heading>
+        }
+        summary={summary}
+        basis={basis}
+        controls={controls}
+        table={table}
+        after={after}
+      >
+        {children}
+      </ChartFirst>
+    )
+  }
   return (
     <figure
-      id={anchor}
-      tabIndex={anchor ? -1 : undefined}
-      aria-labelledby={`${id}-title`}
-      aria-describedby={`${id}-summary`}
+      {...labelled}
       className={cn(
         'flex min-w-0 flex-col gap-3 rounded-md border bg-card p-4',
         anchor && 'scroll-mt-20 focus:outline-none',
@@ -74,47 +103,91 @@ export function Figure({
         <Heading id={`${id}-title`} className="text-base font-semibold">
           {title}
         </Heading>
-        <p id={`${id}-summary`} className={tableFirst ? 'text-sm' : 'text-sm text-muted-foreground'}>
+        <p id={`${id}-summary`} className="text-sm">
           {summary}
         </p>
         {basis ? <p className="text-sm text-muted-foreground">{basis}</p> : null}
       </figcaption>
       {controls}
-      {tableFirst ? (
-        <div className={cn('grid min-w-0 gap-4', children ? 'xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : undefined)}>
-          {table ? <TableScroll>{table}</TableScroll> : null}
-          {children ? (
-            <div aria-hidden="true" data-figure-chart="" className="min-w-0">
-              {children}
-            </div>
-          ) : null}
+      <div className={cn('grid min-w-0 gap-4', children ? 'xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : undefined)}>
+        {table ? <TableScroll>{table}</TableScroll> : null}
+        {children ? (
+          <div aria-hidden="true" data-figure-chart="" className="min-w-0">
+            {children}
+          </div>
+        ) : null}
+      </div>
+      {after}
+    </figure>
+  )
+}
+
+/** The chart-first card (the Approvals dashboard's board): caption and toggle, the chart or its table, the summary. */
+function ChartFirst({
+  ids,
+  heading,
+  summary,
+  basis,
+  controls,
+  table,
+  after,
+  children,
+  className,
+  ...labelled
+}: {
+  ids: string
+  heading: ReactNode
+  summary: string
+  basis?: ReactNode
+  controls?: ReactNode
+  table?: ReactNode
+  after: ReactNode
+  children?: ReactNode
+  className?: string
+  id?: string
+  tabIndex?: number
+  'aria-labelledby': string
+  'aria-describedby': string
+}) {
+  const intl = useIntl()
+  const [tableShown, setTableShown] = useState(false)
+  const toggles = table != null && children != null
+  const body = children == null ? table : tableShown ? table : children
+  return (
+    <figure
+      {...labelled}
+      data-table-shown={toggles && tableShown ? '' : undefined}
+      className={cn('flex min-w-0 flex-col gap-3 rounded-[10px] border bg-card px-4 py-3.5', className)}
+    >
+      <figcaption className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          {heading}
+          {basis ? <div className="text-xs text-muted-foreground">{basis}</div> : null}
         </div>
-      ) : (
-        <>
-          {children}
-          {table ? (
-            <>
-              <div>
-                <Button
-                  variant={shown ? 'default' : 'outline'}
-                  aria-pressed={shown}
-                  aria-controls={`${id}-table`}
-                  onClick={() => {
-                    setShown((s) => !s)
-                  }}
-                >
-                  {intl.formatMessage(dm.showTable)}
-                </Button>
-              </div>
-              <div id={`${id}-table`} className={shown ? 'relative overflow-x-auto' : 'sr-only'}>
-                {table}
-              </div>
-            </>
-          ) : null}
-        </>
-      )}
-      {notes}
-      {link ? <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">{link}</div> : null}
+        {toggles ? (
+          <Button
+            variant="outline"
+            size="sm"
+            className="shrink-0"
+            aria-controls={`${ids}-body`}
+            onClick={() => {
+              setTableShown((shown) => !shown)
+            }}
+          >
+            {intl.formatMessage(tableShown ? dm.showChart : dm.showTable)}
+          </Button>
+        ) : null}
+      </figcaption>
+      {controls}
+      {body != null ? (
+        <div id={`${ids}-body`} className="min-w-0">
+          {body === table ? <TableScroll>{table}</TableScroll> : body}
+        </div>
+      ) : null}
+      <p id={`${ids}-summary`} className="text-xs text-muted-foreground">
+        {summary}
+      </p>
+      {after}
     </figure>
   )
 }

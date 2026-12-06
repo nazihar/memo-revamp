@@ -11,6 +11,7 @@ import type {
 import { partsForPath } from '@/i18n/catalogue-parts'
 import { accessHandler, API_ORIGIN, csrfHandler, server, sessionHandler, signedInSession } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
+import { media } from '@/test/setup'
 
 const API = `${API_ORIGIN}/api/v1`
 
@@ -315,5 +316,35 @@ describe('the register of declarations (Phase 4 E04 T8, flow U)', () => {
     expect((await within(table).findAllByText('سيغادر القاعة')).length).toBeGreaterThan(0)
     expect(screen.getByRole('button', { name: 'تصدير إلى Excel' })).toBeInTheDocument()
     await expectNoA11yViolations(container)
+  }, 30_000)
+
+  it('on a phone, each row is a card titled “{member} · {state}”, with Search and Show more (E09 T11)', async () => {
+    const user = userEvent.setup()
+    media.phone = true
+    const state = setup()
+    const { container } = renderRoute('/declarations')
+    const list = await screen.findByRole('list', { name: 'Declarations of interest, newest first' })
+    expect(screen.queryByRole('table')).toBeNull()
+    const cards = await within(list).findAllByRole('listitem')
+    const titles = cards.map((c) => c.querySelector('[data-row-title]')?.textContent)
+    expect(titles).toEqual(['Demo Director · Leaving the room', 'R. Khan · Taking part'])
+    const [first, second] = cards
+    // The meeting and the item on one line, joined by "·" (drawn by the stylesheet, so not in the text).
+    expect(Array.from(first?.querySelector('[data-phone-line="1"]')?.children ?? []).map((c) => c.textContent)).toEqual(
+      ['BRC 3/2026, Dec 12, 2026', 'item 5 Term loan, Delta Textiles'],
+    )
+    expect(first?.querySelector('[data-phone-line="2"]')).toHaveTextContent(
+      'Brother-in-law is a director of Delta Textiles.',
+    )
+    expect(first?.querySelector('[data-phone-line="3"]')).toHaveTextContent(/^By email, recorded by Company Secretary/)
+    expect(second?.querySelector('[data-phone-line="4"]')).toHaveTextContent(
+      /^S\. Ali decided: may take part, .*Note: “Shareholding below 0\.1%\.”$/,
+    )
+    expect(screen.getByRole('button', { name: 'Search' })).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
+    expect(await within(list).findByText('T. Islam · Leaving the room')).toBeInTheDocument()
+    expect(state.reads.at(-1)?.get('cursor')).toBe('c2')
   }, 30_000)
 })

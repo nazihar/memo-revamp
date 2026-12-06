@@ -3,6 +3,7 @@ import { useId } from 'react'
 import { useIntl } from 'react-intl'
 import { getMeetingAttendanceOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { MeetingResponse } from '@/api/generated/types.gen'
+import { ROOM_CARD, ROOM_HEADING } from '../page/room'
 import { am, amv } from './messages'
 import { clock, LIVE_REFRESH_MS, type Person } from './words'
 
@@ -10,7 +11,8 @@ import { clock, LIVE_REFRESH_MS, type Person } from './words'
  * The meeting page during the meeting for its audience (flows V2 and Y1): how the secretary has recorded the viewer
  * ("You are recorded as present (online)", "You sent your apologies") and, for members and alternates, whether the
  * meeting is quorate, in a sentence ("The meeting is quorate." or "The meeting is waiting for quorum."); refreshed every
- * 15 seconds. Nothing to do here: the secretary records who attends.
+ * 15 seconds. Nothing to do here: the secretary records who attends. The column's card (redesign E09 T6, the `Meeting`
+ * boards), in place of "Will you attend?".
  */
 export function AtTheMeeting({ meeting: m }: { meeting: MeetingResponse }) {
   const intl = useIntl()
@@ -22,11 +24,8 @@ export function AtTheMeeting({ meeting: m }: { meeting: MeetingResponse }) {
   const mine = register.data?.mine
   const quorum = register.data?.quorum
   return (
-    <section
-      aria-labelledby={titleId}
-      className="flex flex-col gap-2 rounded-md border bg-card p-4 text-lg text-card-foreground print:hidden"
-    >
-      <h2 id={titleId} className="text-xl font-semibold">
+    <section aria-labelledby={titleId} className={`${ROOM_CARD} print:hidden`}>
+      <h2 id={titleId} className={ROOM_HEADING}>
         {intl.formatMessage(am.atTheMeeting)}
       </h2>
       {register.isPending ? (

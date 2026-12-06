@@ -76,7 +76,7 @@ test.describe('phone', () => {
 
   test('inputs are 40 px with 16 px text', async ({ app, page }) => {
     await app.visit('/patterns')
-    const filter = page.getByRole('searchbox', { name: 'Filter' })
+    const filter = page.getByRole('searchbox', { name: 'Filter', exact: true })
     expect((await filter.boundingBox())?.height).toBe(40)
     await expect(filter).toHaveCSS('font-size', '16px')
     // The kit's Input (redesign E02 T1).
@@ -131,7 +131,7 @@ test('desktop controls are compact: buttons and inputs 32 px, tabs 36 px, dialog
   const height = async (locator: import('@playwright/test').Locator) => (await locator.boundingBox())?.height
   expect(await height(page.getByRole('button', { name: 'Invite user' }))).toBe(32)
   expect(await height(page.getByRole('button', { name: 'Export' }))).toBe(32)
-  expect(await height(page.getByRole('searchbox', { name: 'Filter' }))).toBe(32)
+  expect(await height(page.getByRole('searchbox', { name: 'Filter', exact: true }))).toBe(32)
   expect(await height(page.getByRole('tab', { name: 'Details' }))).toBe(36)
   await page.getByRole('button', { name: 'Open dialog' }).click()
   const dialog = page.getByRole('dialog', { name: 'Rename unit' })

@@ -30,8 +30,19 @@ def save_bar(phone, note, label='Save', click='save'):
     pos = ('flex-shrink: 0; padding: 12px 16px 16px; border-top: 1px solid var(--border); background: var(--card)' if phone else
            'position: sticky; bottom: 0; z-index: 3; padding: 12px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); box-shadow: 0 -4px 16px rgba(0,0,0,0.06)')
     row = 'display: flex; flex-direction: column; gap: 8px' if phone else 'display: flex; align-items: center; gap: 12px'
-    return (f'<div style="{pos}; display: flex; flex-direction: column; gap: 10px">{alert("bar")}<div style="{row}">'
-            f'<span style="flex: 1; font-size: 13px; color: {{{{barNoteColor}}}}">{{{{barNote}}}}</span><button type="button" onClick="{{{{{click}}}}}" style="{primary(phone)}">{label}</button></div></div>')
+    return (f'<sc-if value="{{{{barShown}}}}" hint-placeholder-val="{{{{true}}}}"><div style="{pos}; display: flex; flex-direction: column; gap: 10px">{alert("bar")}<div style="{row}">'
+            f'<span style="flex: 1; font-size: 13px; color: {{{{barNoteColor}}}}">{{{{barNote}}}}</span>{discard_btn(phone)}<button type="button" onClick="{{{{{click}}}}}" style="{primary(phone)}">{label}</button></div></div></sc-if>')
+
+# Discard changes beside Save, the same size, as a ghost button (the app's SaveBar).
+def discard_btn(phone):
+    return f'<button type="button" class="ghost" onClick="{{{{discard}}}}" style="{primary(phone).replace("background: var(--primary); color: var(--primary-fg)", "background: transparent; color: var(--fg)")}">Discard changes</button>'
+
+# One Save bar per section on Language and terms (D6), shown while there are changes.
+def section_bar(phone, label, note, click, shown, save_label):
+    pos = 'position: sticky; bottom: 0; z-index: 3; padding: 12px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); box-shadow: 0 -4px 16px rgba(0,0,0,0.06); display: flex; flex-direction: column; gap: 10px'
+    row = 'display: flex; flex-direction: column; gap: 8px' if phone else 'display: flex; align-items: center; gap: 12px'
+    return (f'<sc-if value="{{{{{shown}}}}}" hint-placeholder-val="{{{{true}}}}"><div role="region" aria-label="{label}" style="{pos}"><div style="{row}">'
+            f'<span style="flex: 1; font-size: 13px; color: var(--warn-fg)">Unsaved changes. {note}</span>{discard_btn(phone)}<button type="button" onClick="{{{{{click}}}}}" style="{primary(phone)}">{save_label}</button></div></div></sc-if>')
 
 def head(title, lead, phone):
     if phone:
@@ -49,7 +60,7 @@ BAR_JS = r"""
     const dirty = !!st.dirty || this.props.unsaved === true || err !== 'none';
     const BAR = { stale: 'Someone changed these settings meanwhile. The page now shows their version.', failed: 'That did not work. Try again.', invalid: 'Check the highlighted fields.' };
     const barAlert = BAR[err] || '';
-    const barVals = { bar: { hasAlert: !!barAlert, alert: barAlert }, barNote: dirty ? 'Unsaved changes. ' + SAVE_NOTE : SAVE_NOTE, barNoteColor: dirty ? 'var(--warn-fg)' : 'var(--muted-fg)',
+    const barVals = { bar: { hasAlert: !!barAlert, alert: barAlert }, barNote: 'Unsaved changes. ' + SAVE_NOTE, barNoteColor: 'var(--warn-fg)', barShown: dirty, discard: () => this.setState({ dirty: false, err: 'none', form: {}, noLogo: false }),
       save: () => { if (barAlert && err !== 'stale') { this.setState({ err: err }); return; } this.setState({ dirty: false, err: 'none', toast: 'Saved.' }); } };
 """
 
@@ -153,7 +164,7 @@ def mail_body(phone):
                 f'<thead><tr style="border-bottom: 1px solid var(--border)"><th scope="col" style="height: 40px; {th.replace("0 12px", "0 16px", 1)}">To</th><th scope="col" style="{th}">Email</th><th scope="col" style="{th}; width: 110px">Status</th><th scope="col" style="{th}; width: 90px">Attempts</th><th scope="col" style="{th}; width: 150px">Queued</th></tr></thead>'
                 '<tbody><sc-for list="{{log}}" as="l" hint-placeholder-count="8"><tr class="lrow" style="border-bottom: 1px solid var(--hover)"><td style="height: 44px; padding: 0 16px; ' + MONO + '; font-size: 13px">{{l.to}}</td><td style="padding: 0 12px">{{l.tpl}}</td><td style="padding: 0 12px"><span style="{{l.statusStyle}}">{{l.status}}</span></td><td style="padding: 0 12px; font-variant-numeric: tabular-nums; color: var(--text-2)">{{l.att}}</td><td style="padding: 0 12px; color: var(--muted-fg); white-space: nowrap">{{l.when}}</td></tr></sc-for></tbody></table></div>')
     log = (f'<section aria-labelledby="ml-title" style="display: flex; flex-direction: column; gap: 10px"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px"><h2 id="ml-title" style="margin: 0; font-size: 15px; font-weight: 600">Recent emails</h2>{tabs_markup(phone)}</div>{logl}'
-           f'<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px"><span style="font-size: 13px; color: var(--muted-fg)">Failed emails are tried again up to five times.</span><button type="button" class="ghost" style="{OUTLINE}">Show more</button></div></section>')
+           f'<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px"><span style="font-size: 13px; color: var(--muted-fg)">A failed email is tried again, up to 8 attempts in all.</span><button type="button" class="ghost" style="{OUTLINE}">Show more</button></div></section>')
     return status + log
 def mail_dialogs(phone):
     sel = (f'<div style="display: flex; flex-direction: column; gap: 6px"><label for="md-tls" style="font-size: 14px; font-weight: 500">Encryption <span aria-hidden="true" style="color: var(--danger-fg)">*</span></label><span style="position: relative; display: flex; align-items: center">'
@@ -165,7 +176,7 @@ def mail_dialogs(phone):
     body = '\n'.join([g + text_field('md', 'host', 'Mail server', 'text', phone) + text_field('md', 'port', 'Port', 'text', phone).replace('type="text"', 'type="text" inputmode="numeric"', 1) + '</div>', sel,
                       g2 + text_field('md', 'from', 'Sender address', 'email', phone) + opt_field('md', 'fromName', 'Sender name (optional)', phone, required=False) + '</div>',
                       g2 + opt_field('md', 'user', 'User name (optional)', phone, required=False) + pw + '</div>', alert('md')])
-    md = frame_scroll('<div style="display: flex; flex-direction: column; gap: 6px"><h2 id="md-title" style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 600">{{md.title}}</h2><p style="margin: 0; font-size: 14px; color: var(--muted-fg)">The server checks the settings when you save. Saving asks you to confirm it is you.</p></div>',
+    md = frame_scroll('<div style="display: flex; flex-direction: column; gap: 6px"><h2 id="md-title" style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 600">{{md.title}}</h2><p style="margin: 0; font-size: 14px; color: var(--muted-fg)">Saving checks that the settings are complete and asks you to confirm it is you. Then send a test email to check that the server accepts them.</p></div>',
                       body, buttons('Save', primary(phone), phone), 'md-title', 'dialog', 'md.submit', phone, width=560)
     return f'''
   <sc-if value="{{{{isServer}}}}" hint-placeholder-val="{{{{false}}}}">
@@ -184,8 +195,8 @@ BRAND_JS = r"""
     const low = err === 'contrast';
     const light = low ? '#5b9bd5' : '#0f6b4f', dark = '#7fd1b0';
     const CH = (ok, ratio, min, against) => ({ ok: ok, bad: !ok, label: ok ? 'Readable' : 'Too little contrast', style: TONE[ok ? 'ok' : 'danger'], text: ratio + ':1 (at least ' + min + ':1)', against: against });
-    const lightChecks = low ? [CH(false, '2.96', '4.5', 'On the page'), CH(false, '2.76', '3', 'On panels')] : [CH(true, '6.49', '4.5', 'On the page'), CH(true, '6.05', '3', 'On panels')];
-    const darkChecks = [CH(true, '9.98', '4.5', 'On the page'), CH(true, '10.16', '3', 'On panels')];
+    const lightChecks = low ? [CH(false, '2.84', '4.5', 'Text on the colour'), CH(false, '2.96', '4.5', 'Links on the page'), CH(false, '2.96', '3', 'On the sidebar and panels')] : [CH(true, '6.22', '4.5', 'Text on the colour'), CH(true, '6.49', '4.5', 'Links on the page'), CH(true, '6.49', '3', 'On the sidebar and panels')];
+    const darkChecks = [CH(true, '11.04', '4.5', 'Text on the colour'), CH(true, '11.04', '4.5', 'Links on the page'), CH(true, '10.38', '3', 'On the sidebar and panels')];
     const logoErr = err === 'logoSize' ? 'The file is larger than 512 KB.' : '';
     const vals = Object.assign(base, barVals, {
       light: light, dark: dark, lightChecks: lightChecks, darkChecks: darkChecks, lightBorder: low ? 'var(--destructive)' : 'var(--border)', lightInvalid: low ? 'true' : 'false',
@@ -216,7 +227,7 @@ def brand_body(phone):
         return (f'<div style="display: flex; flex-direction: column; gap: 8px"><label for="br-{k}" style="font-size: 14px; font-weight: 500">{label}</label>'
                 f'<span style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="{{{{{sw}}}}}"></span><input id="br-{k}" type="text" value="{{{{{value}}}}}" aria-invalid="{{{{{invalid}}}}}" style="width: 140px; height: {H(phone)}; padding: 0 10px; box-sizing: border-box; border-radius: 8px; background: var(--bg); color: var(--fg); {MONO}; font-size: {FS(phone)}; outline: none; border: 1px solid {{{{{border}}}}}"></span>'
                 '<span style="font-size: 12px; color: var(--muted-fg)">As #rrggbb. Leave empty for the default.</span>'
-                f'<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px"><sc-for list="{{{{{checks}}}}}" as="c" hint-placeholder-count="2"><li style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px"><span style="width: 84px; color: var(--muted-fg)">{{{{c.against}}}}</span><span style="{{{{c.style}}}}">{{{{c.label}}}}</span><span style="color: var(--text-2); font-variant-numeric: tabular-nums">{{{{c.text}}}}</span></li></sc-for></ul></div>')
+                f'<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px"><sc-for list="{{{{{checks}}}}}" as="c" hint-placeholder-count="3"><li style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px"><span style="width: 168px; color: var(--muted-fg)">{{{{c.against}}}}</span><span style="{{{{c.style}}}}">{{{{c.label}}}}</span><span style="color: var(--text-2); font-variant-numeric: tabular-nums">{{{{c.text}}}}</span></li></sc-for></ul></div>')
     colours = section('Colours', 'Colours must stay readable for everyone. They mark links, the logo tile and the sign-in button.',
                       f'<div style="display: grid; grid-template-columns: {"1fr" if phone else "1fr 1fr"}; gap: 20px">' + colour('light', 'Colour, light theme', 'light', 'swLight', 'lightChecks', 'lightBorder', 'lightInvalid')
                       + colour('dark', 'Colour, dark theme', 'dark', 'swDark', 'darkChecks', 'border', 'false').replace('{{border}}', 'var(--border)').replace('{{false}}', 'false') + '</div>', phone)
@@ -245,7 +256,9 @@ LANG_JS = r"""
       oneLabel: t[0] + ': One', otherLabel: t[0] + ': Several', genderLabel: t[0] + ': Grammatical gender' }));
     const vals = Object.assign(base, barVals, {
       tabs: tabs, terms: terms, isAr: isAr, dir: isAr ? 'rtl' : 'ltr', example: isAr ? '' : 'Nusrat Jahan moved to the Credit Risk department.', hasExample: !isAr,
-      saveTerms: () => this.setState({ toast: 'Saved.' }), save: () => this.setState({ toast: 'Saved.' })
+      defaultsShown: dirty || !!st.dirtyDefaults, termsShown: dirty || !!st.dirtyTerms,
+      saveTerms: () => this.setState({ toast: 'Saved.', dirty: false, dirtyTerms: false }), save: () => this.setState({ toast: 'Saved.', dirty: false, dirtyDefaults: false }),
+      discard: () => this.setState({ dirty: false, dirtyDefaults: false, dirtyTerms: false, err: 'none' })
     });
 """
 LANG_PROPS = '"terms":{"editor":"enum","options":["en","ar"],"default":"en"},"unsaved":{"editor":"boolean","default":false},"error":{"editor":"enum","options":["none","stale","failed"],"default":"none"},'
@@ -256,7 +269,7 @@ def lang_body(phone):
                                 + ''.join(f'<option{" selected" if i == 0 else ""}>{o}</option>' for i, o in enumerate(opts)) + '</select>' + svg(I['chev'], 14, ' style="position: absolute; right: 10px; color: var(--muted-fg); pointer-events: none"') + '</span></div>')
     defaults = section('Defaults', 'For people who join from now on. Everyone can change their own language and time zone.',
                        f'<div style="display: grid; grid-template-columns: {"1fr" if phone else "1fr 1fr"}; gap: 16px">' + sel('lg-lang', 'Default language', ['English', 'العربية (Arabic)']) + sel('lg-tz', 'Time zone', ['Asia/Dhaka (GMT+6)', 'Asia/Kolkata (GMT+5:30)', 'Asia/Dubai (GMT+4)', 'Europe/London (GMT)']) + '</div>'
-                       + f'<div style="display: flex; justify-content: flex-end"><button type="button" onClick="{{{{save}}}}" style="{primary(phone)}{"; flex: 1" if phone else ""}">Save</button></div>', phone)
+                       + section_bar(phone, 'Save the defaults', 'New people get these defaults; everyone can change their own language.', 'save', 'defaultsShown', 'Save'), phone)
     inp = lambda v, ph, lbl: f'<input type="text" dir="{{{{dir}}}}" aria-label="{{{{t.{lbl}}}}}" value="{{{{t.{v}}}}}" placeholder="{{{{t.{ph}}}}}" style="width: 100%; height: {H(phone)}; padding: 0 10px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-family: inherit; font-size: {FS(phone)}; outline: none">'
     gender = (f'<span style="position: relative; display: flex; align-items: center"><select aria-label="{{{{t.genderLabel}}}}" style="width: 100%; height: {H(phone)}; padding: 0 30px 0 10px; box-sizing: border-box; appearance: none; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-family: inherit; font-size: {FS(phone)}">'
               '<option selected="{{t.masc}}">Masculine</option><option selected="{{t.fem}}">Feminine</option></select>' + svg(I['chev'], 14, ' style="position: absolute; right: 10px; color: var(--muted-fg); pointer-events: none"') + '</span>')
@@ -273,7 +286,7 @@ def lang_body(phone):
     terms = section('Your terms', 'Write the words as they appear in a sentence. Empty rows use the standard words.',
                     f'<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: 14px; font-weight: 500">Language</span>{tabs_markup(phone, "tabs", "Language")}</div>{rows}'
                     '<sc-if value="{{hasExample}}" hint-placeholder-val="{{true}}"><div style="padding: 10px 12px; border-radius: 8px; background: var(--subtle); font-size: 13px; color: var(--text-2)">For example: “{{example}}”</div></sc-if>'
-                    f'<div style="display: flex; justify-content: flex-end"><button type="button" onClick="{{{{saveTerms}}}}" style="{primary(phone)}{"; flex: 1" if phone else ""}">Save terms</button></div>', phone)
+                    + section_bar(phone, 'Save your terms', 'The words change across the app for everyone who uses this language.', 'saveTerms', 'termsShown', 'Save terms'), phone)
     return defaults + terms
 LANG = page('Language and terms', 'Language and terms', 'The defaults for new people, and the words your organisation uses for some things.', 'Defaults and your own words.', lang_body(False), lang_body(True))
 
@@ -305,11 +318,11 @@ for n, t in [('OrgSecurity', 'Security (sign-in policy)'), ('OrgEmail', 'Email d
 notes['settingsNote'] = {'page': 'admin', 'x': 2030, 'y': 21060, 'w': 620, 'fill': 'blue', 'size': 'm', 'text':
   'Organisation-wide settings: Security, Email, Branding, Language and terms\n\n'
   '• The four pages share a row of section links; the sidebar’s Administration › Security entry opens them.\n'
-  '• Settings pages are forms on the page with a Save bar that stays at the bottom and says when there are unsaved changes. Saving asks for step-up, as the app does. “Someone changed these settings meanwhile” shows in the bar.\n'
+  '• Settings pages are forms on the page with a Save bar at the bottom of the part it saves. It shows only while there are unsaved changes (or a refusal to show): “Unsaved changes.” and the page’s sentence, Discard changes and Save; the “unsaved” tweak shows it. Saving Security and the mail server asks for step-up, as the app does. “Someone changed these settings meanwhile” shows in the bar.\n'
   '• Security: each number shows the range the server allows (for example 5–480); errors sit under the field, including “Lock after more failures than the waiting starts.” A side panel says in plain words what people will notice (new copy).\n'
-  '• Email: the mail server is a summary card with Change (a dialog), Send a test email, and Use the platform’s server (asks first). A failed test shows on the card. The delivery log has All / Failed tabs.\n'
-  '• Branding: logo shown on light and dark, colours with live contrast checks from lib/contrast.ts, and a sign-in preview in both themes.\n'
-  '• Language and terms: default language and time zone; the organisation’s own words per language, with grammatical gender for Arabic and right-to-left fields.\n'
+  '• Email: the mail server is a summary card with Change (a dialog), Send a test email, and Use the platform’s server (asks first). A failed test shows on the card. The Change dialog says saving checks the settings are complete and the test email checks the server accepts them; the delivery log has All / Failed tabs and says a failed email is tried again, up to 8 attempts in all (D4).\n'
+  '• Branding: logo shown on light and dark, colours with the three contrast checks of lib/contrast.ts that the server enforces (text on the colour, links on the page, the sidebar and panels; D9), and a sign-in preview in both themes.\n'
+  '• Language and terms: Defaults (language and time zone) and Your terms, each with its own Save bar (D6); the organisation’s own words per language, with grammatical gender for Arabic and right-to-left fields.\n'
   '• API: nothing new.'}
 canvas_add(boards, notes, done=('Security (sign-in policy)', 'Email', 'Branding', 'Language and terms'))
 print('ok', y)

@@ -64745,12 +64745,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "org.cancel": [
-    {
-      "type": 0,
-      "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "org.cancelAssignment": [
     {
       "type": 0,
@@ -64761,12 +64755,6 @@
     {
       "type": 0,
       "value": "Use this for an assignment entered by mistake. It stays visible as cancelled.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "org.cancelAssignmentTitle": [
-    {
-      "type": 0,
-      "value": "Cancel this record?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "org.cancelRecordTitle": [
@@ -65059,12 +65047,6 @@
     {
       "type": 0,
       "value": "’s assignmentSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "org.entityName": [
-    {
-      "type": 0,
-      "value": "Legal entity nameSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "org.failed": [
@@ -65691,42 +65673,6 @@
       "value": "PersonSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "org.pickUnit": [
-    {
-      "type": 5,
-      "value": "unitGender",
-      "options": {
-        "other": {
-          "value": [
-            {
-              "type": 0,
-              "value": "Choose a "
-            },
-            {
-              "type": 1,
-              "value": "unit"
-            },
-            {
-              "type": 0,
-              "value": " to see its "
-            },
-            {
-              "type": 1,
-              "value": "positions"
-            },
-            {
-              "type": 0,
-              "value": "."
-            }
-          ]
-        }
-      }
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "org.positionCode": [
     {
       "type": 0,
@@ -65899,12 +65845,6 @@
       "value": "Reports to nobodySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "org.required": [
-    {
-      "type": 0,
-      "value": "Required.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "org.rowActions": [
     {
       "type": 0,
@@ -65997,12 +65937,6 @@
       "value": "UnitSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "org.unitDialog": [
-    {
-      "type": 0,
-      "value": "UnitSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "org.unitPath": [
     {
       "type": 0,
@@ -66025,12 +65959,6 @@
     {
       "type": 0,
       "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "org.untilDate": [
-    {
-      "type": 0,
-      "value": "Until (optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "org.upcoming": [

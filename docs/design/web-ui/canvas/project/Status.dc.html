@@ -201,9 +201,9 @@ class Component extends DCLogic {
     const comps = [
       { id: 'db', name: 'Database', what: 'Memos, tasks and every record', impact: 'Nothing can be opened or saved.' },
       { id: 'store', name: 'Object storage', what: 'Documents, attachments and final records', impact: 'Files cannot be opened or uploaded.' },
-      { id: 'doc', name: 'Document server', what: 'Reading and editing documents in the browser', impact: 'Documents cannot be opened in the browser. You can still download them.' },
-      { id: 'scan', name: 'Malware scanner', what: 'Checks every uploaded file', impact: 'Uploads wait until it is back.' },
-      { id: 'mail', name: 'Mail', what: 'Email notifications', disabled: true, offText: 'Not in use for your organisation; notifications stay in memo.' }
+      { id: 'doc', name: 'Document server', what: 'Reading and editing documents in the browser', impact: 'Documents cannot be opened or edited in the browser. You can still download them.' },
+      { id: 'scan', name: 'Malware scanner', what: 'Checks every uploaded file', impact: 'Files cannot be uploaded until it is back. Files already uploaded still open.' },
+      { id: 'mail', name: 'Mail', what: 'Email notifications', disabled: true, offText: 'No email is sent; notifications show in memo only.' }
     ];
     const chip = 'flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 500; white-space: nowrap; ';
     const dot = 'width: 8px; height: 8px; border-radius: 50%; background: currentColor';
@@ -213,7 +213,7 @@ class Component extends DCLogic {
       return {
         name: c.name, what: c.what,
         hasImpact: kind !== 'up', impact: kind === 'down' ? c.impact : (c.offText || ''),
-        label: kind === 'up' ? 'Working' : (kind === 'down' ? 'Not working' : 'Not in use'),
+        label: kind === 'up' ? 'Working' : (kind === 'down' ? 'Not working' : 'Not set up on this server'),
         dotStyle: dot,
         chipStyle: chip + (kind === 'up' ? 'border: 1px solid var(--ok-border); background: var(--ok-bg); color: var(--ok-fg)' : (kind === 'down' ? 'border: 1px solid var(--danger-border); background: var(--danger-bg); color: var(--danger-fg)' : 'border: 1px solid var(--border); background: var(--muted); color: var(--text-2)')),
         rowStyle: 'display: flex; align-items: center; gap: 16px; padding: 12px 16px' + (i > 0 ? '; border-top: 1px solid var(--hover)' : '') + (kind === 'down' ? '; background: var(--subtle)' : '')
@@ -221,8 +221,8 @@ class Component extends DCLogic {
     });
     const ov = {
       up: { title: 'Everything is working', text: 'All parts of the platform are up.', box: 'border: 1px solid var(--ok-border); background: var(--ok-bg); color: var(--ok-fg)' },
-      degraded: { title: 'Some parts are not working', text: 'You can keep working; see below what is affected.', box: 'border: 1px solid var(--warn-border); background: var(--warn-bg); color: var(--warn-fg)' },
-      down: { title: 'The platform is not working', text: 'Try again in a few minutes.', box: 'border: 1px solid var(--danger-border); background: var(--danger-bg); color: var(--danger-fg)' }
+      degraded: { title: 'Some services are not working', text: 'You can keep working; see below what is affected.', box: 'border: 1px solid var(--warn-border); background: var(--warn-bg); color: var(--warn-fg)' },
+      down: { title: 'The service is not working', text: 'Try again in a few minutes.', box: 'border: 1px solid var(--danger-border); background: var(--danger-bg); color: var(--danger-fg)' }
     }[state];
     const navOpen = !!st.navOpen, collapsed = !!st.collapsed;
     const closeNav = () => this.setState({ navOpen: false });

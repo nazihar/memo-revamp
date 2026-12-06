@@ -130,7 +130,7 @@ export function Tracker({ forum }: { forum: ForumResponse }) {
     return (rows.error as Problem | undefined)?.status === 404 ? (
       <EmptyState title={intl.formatMessage(ao.notYours)} />
     ) : (
-      <ErrorState onRetry={() => void rows.refetch()} />
+      <ErrorState error={rows.error} onRetry={() => void rows.refetch()} />
     )
   }
   const first = rows.data.pages[0]

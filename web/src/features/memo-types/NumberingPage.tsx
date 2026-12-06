@@ -129,7 +129,7 @@ export function NumberingPage() {
   const approve = holds(access.data, PERMISSION.memoTypesApprove)
 
   if (series.isPending) return <LoadingState />
-  if (series.isError) return <ErrorState onRetry={() => void series.refetch()} />
+  if (series.isError) return <ErrorState error={series.error} onRetry={() => void series.refetch()} />
 
   const first = series.data.find((s) => s.counters.length > 0)
   const shown: Shown | undefined =

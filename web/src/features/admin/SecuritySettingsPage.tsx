@@ -54,7 +54,7 @@ export function SecuritySettingsPage() {
       {settings.isPending ? (
         <LoadingState rows={4} />
       ) : settings.isError ? (
-        <ErrorState onRetry={() => void settings.refetch()} />
+        <ErrorState error={settings.error} onRetry={() => void settings.refetch()} />
       ) : (
         <SecurityForm key={settings.data.version} view={settings.data} />
       )}

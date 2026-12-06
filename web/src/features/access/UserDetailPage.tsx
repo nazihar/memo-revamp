@@ -16,7 +16,7 @@ import {
 import { grantRole, revokeGrant, setClearance } from '@/api/generated/sdk.gen'
 import type { AdminUser, Grant, OrgUserPosition } from '@/api/generated/types.gen'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
-import { ErrorState, LoadingState } from '@/components/page/States'
+import { LoadingState, pageStateFor } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { required, useAppForm } from '@/components/ui/form'
@@ -62,7 +62,16 @@ export function UserDetailPage({ userId }: { userId: string }) {
   const [dialog, setDialog] = useState<'grant' | 'clearance'>()
   const [revoking, setRevoking] = useState<Grant>()
   if (user.isPending) return <LoadingState />
-  if (user.isError) return <ErrorState onRetry={() => void user.refetch()} />
+  if (user.isError) {
+    // Not there and not the viewer's to see read the same (E10 T2, the page states).
+    return pageStateFor(user.error, {
+      onRetry: () => void user.refetch(),
+      missing: {
+        title: intl.formatMessage(am.userNotFound),
+        actions: <Button render={<Link to="/admin/users" />}>{intl.formatMessage(am.goToUsers)}</Button>,
+      },
+    })
+  }
   const person = user.data
   const self = session.data?.user?.id === person.id
   const unitName = (id?: string | null) =>
@@ -233,7 +242,7 @@ export function UserDetailPage({ userId }: { userId: string }) {
           rows={assignments.data?.filter((a) => a.status === 'ACTIVE') ?? []}
           getRowId={(a) => a.id}
           state={assignments.isPending ? 'loading' : assignments.isError ? 'error' : 'ready'}
-          error={{ onRetry: () => void assignments.refetch() }}
+          error={{ error: assignments.error, onRetry: () => void assignments.refetch() }}
           empty={intl.formatMessage(am.noPositions)}
         />
       </section>
@@ -261,7 +270,7 @@ export function UserDetailPage({ userId }: { userId: string }) {
             rows={access.data?.grants ?? []}
             getRowId={(g) => g.id}
             state={access.isPending ? 'loading' : access.isError ? 'error' : 'ready'}
-            error={{ onRetry: () => void access.refetch() }}
+            error={{ error: access.error, onRetry: () => void access.refetch() }}
             empty={intl.formatMessage(am.noRoles)}
             note={intl.formatMessage(am.userRolesNote)}
           />

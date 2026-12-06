@@ -61,7 +61,7 @@ export function BrandingPage() {
       {branding.isPending ? (
         <LoadingState rows={3} />
       ) : branding.isError ? (
-        <ErrorState onRetry={() => void branding.refetch()} />
+        <ErrorState error={branding.error} onRetry={() => void branding.refetch()} />
       ) : (
         <BrandingForm key={branding.data.version} view={branding.data} />
       )}

@@ -59,7 +59,7 @@ export function ReportStep({
       problem?.status === 403 || problem?.status === 409 ? (
         <p className="text-sm">{answerText(intl, problem.reason ?? 'IMPORTER_NOT_CLEARED')}</p>
       ) : (
-        <ErrorState onRetry={() => void report.refetch()} />
+        <ErrorState error={report.error} onRetry={() => void report.refetch()} />
       )
   } else {
     const r = report.data

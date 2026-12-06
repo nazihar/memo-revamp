@@ -167,7 +167,7 @@ export function RolesPage() {
         rows={roles.data ?? []}
         getRowId={(r) => r.id}
         state={roles.isPending ? 'loading' : roles.isError ? 'error' : 'ready'}
-        error={{ onRetry: () => void roles.refetch() }}
+        error={{ error: roles.error, onRetry: () => void roles.refetch() }}
         note={intl.formatMessage(am.rolesNote)}
       />
       {editing && (editing.mode === 'new' || editingRole) ? (

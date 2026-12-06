@@ -284,7 +284,7 @@ export function SubstitutionsPage() {
         rows={rows}
         getRowId={(row) => row.id}
         state={list.isPending ? 'loading' : list.isError ? 'error' : 'ready'}
-        error={{ onRetry: () => void list.refetch() }}
+        error={{ error: list.error, onRetry: () => void list.refetch() }}
         note={rows.length > 0 ? intl.formatMessage(m.footer) : undefined}
         tabs={{
           label: intl.formatMessage(m.show),

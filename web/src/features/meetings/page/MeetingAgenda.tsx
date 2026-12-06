@@ -165,7 +165,7 @@ export function MeetingAgenda({ meetingId, relation }: { meetingId: string; rela
   const [refused, setRefused] = useState<{ itemId: string; text: string }>()
 
   if (agenda.isPending) return <LoadingState rows={4} />
-  if (agenda.isError || !data) return <ErrorState onRetry={() => void agenda.refetch()} />
+  if (agenda.isError || !data) return <ErrorState error={agenda.error} onRetry={() => void agenda.refetch()} />
 
   const markOpened = (paperId: string) => {
     queryClient.setQueriesData<MemberAgendaResponse>(

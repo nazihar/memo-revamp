@@ -28,7 +28,7 @@ export function DoaPreviewDialog({
 
   const body = () => {
     if (preview.isPending) return <LoadingState />
-    if (preview.isError) return <ErrorState onRetry={() => void preview.refetch()} />
+    if (preview.isError) return <ErrorState error={preview.error} onRetry={() => void preview.refetch()} />
     const data = preview.data
     if (data.reason === 'NO_DOA') return <p className="text-sm">{intl.formatMessage(mm.doaNone)}</p>
     if (data.reason === 'NO_RULE' || data.groups.length === 0)

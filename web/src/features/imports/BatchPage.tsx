@@ -13,7 +13,7 @@ import type { ImportBatchView } from '@/api/generated/types.gen'
 import { isProblem, type Problem } from '@/api/http'
 import { ReadOnlyNote, ReadOnlyProvider } from '@/components/admin/read-only'
 import { PageHeader } from '@/components/page/PageHeader'
-import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
+import { LoadingState, pageStateFor } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/components/ui/toast-context'
@@ -51,12 +51,13 @@ export function BatchPage({ batchId, step }: { batchId: string; step?: StepId })
 
   if (batch.isPending) return <LoadingState />
   if (batch.isError) {
-    const status = (batch.error as Problem | undefined)?.status
-    return status === 404 || status === 403 ? (
-      <EmptyState title={intl.formatMessage(im.notFound)} />
-    ) : (
-      <ErrorState onRetry={() => void batch.refetch()} />
-    )
+    return pageStateFor(batch.error, {
+      onRetry: () => void batch.refetch(),
+      missing: {
+        title: intl.formatMessage(im.notFound),
+        actions: <Button render={<Link to="/admin/imports" />}>{intl.formatMessage(im.goToImports)}</Button>,
+      },
+    })
   }
   const view = batch.data
   const allowed = new Set(view.allowedActions)
@@ -135,8 +136,10 @@ export function BatchPage({ batchId, step }: { batchId: string; step?: StepId })
         }
       />
       <nav aria-label={intl.formatMessage(im.steps)} className="mb-5">
-        {/* Step pills (the boards): one line that scrolls sideways on phones rather than wrapping. */}
-        <ol className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
+        {/* Step pills (the boards): one line that scrolls sideways on phones rather than wrapping. `relative`: the pills'
+            "(done)" words are `sr-only`, placed absolutely; without it they sit past the scroller's end and widen the page
+            (180 px at 390 px, E10 T2). */}
+        <ol data-testid="batch-steps" className="relative flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
           {STEPS.map((id, i) => {
             const done = stepDone(view, id)
             const on = id === current

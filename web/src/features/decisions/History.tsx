@@ -40,7 +40,7 @@ export function HistoryDialog({
       {history.isPending ? (
         <LoadingState rows={2} />
       ) : history.isError ? (
-        <ErrorState onRetry={() => void history.refetch()} />
+        <ErrorState error={history.error} onRetry={() => void history.refetch()} />
       ) : (
         <ol className="flex flex-col text-base">
           {history.data.entries.map((e) => (

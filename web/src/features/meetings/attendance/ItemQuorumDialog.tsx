@@ -94,7 +94,7 @@ function ItemQuorum({ meeting: m, item, items }: { meeting: MeetingResponse; ite
   const register = useQuery(getMeetingAttendanceOptions(path))
   const { labels, rule } = useQuorumPolicy(m)
   if (quorum.isPending) return <LoadingState rows={3} />
-  if (quorum.isError) return <ErrorState onRetry={() => void quorum.refetch()} />
+  if (quorum.isError) return <ErrorState error={quorum.error} onRetry={() => void quorum.refetch()} />
   const q = quorum.data
   const ctx: Context = { items, timeZone: m.timeZone, events: register.data?.events ?? [] }
   return (

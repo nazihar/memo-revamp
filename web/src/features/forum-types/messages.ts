@@ -531,9 +531,16 @@ type TermMessage =
   | 'WITHDRAWN_effect'
   | 'invitationName'
   | 'meetingsNeutralLead'
+  | 'notFound'
+  | 'goToTypes'
 
 /** Texts that name the committee: they take the organisation's terms (ADR-0032). */
 export const ftt = defineMessages<Record<TermMessage, TermValues>>({
+  notFound: {
+    id: 'forumTypes.notFound',
+    defaultMessage: 'This {forum} type does not exist, or you may not see it.',
+  },
+  goToTypes: { id: 'forumTypes.goToTypes', defaultMessage: 'Go to {Forum} types' },
   meetingsNeutralLead: {
     id: 'forumTypes.meetings.neutral.lead',
     defaultMessage: 'Use a neutral title for {forums} whose name should not appear in people’s calendars.',

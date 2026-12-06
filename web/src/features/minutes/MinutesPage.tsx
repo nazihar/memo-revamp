@@ -67,7 +67,7 @@ export function MinutesPage({ meetingId }: { meetingId: string }) {
       return (
         <div className={COLUMN}>
           {back}
-          <ErrorState onRetry={() => void minutes.refetch()} />
+          <ErrorState error={minutes.error} onRetry={() => void minutes.refetch()} />
         </div>
       )
     }

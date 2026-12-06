@@ -36,7 +36,7 @@ export function AnalyticsProblem({ error, onRetry }: { error: unknown; onRetry: 
       </p>
     )
   }
-  return <ErrorState onRetry={onRetry} />
+  return <ErrorState error={error} onRetry={onRetry} />
 }
 
 /** Loading, the problem, or the page once the query has its data. */

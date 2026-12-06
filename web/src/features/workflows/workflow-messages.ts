@@ -18,6 +18,7 @@ export const wm = defineMessages({
   builtIn: { id: 'workflows.builtIn', defaultMessage: 'Built-in' },
   fragment: { id: 'workflows.fragment', defaultMessage: 'Sub-workflow' },
   notFound: { id: 'workflows.notFound', defaultMessage: 'This workflow does not exist.' },
+  goToWorkflows: { id: 'workflows.goToWorkflows', defaultMessage: 'Go to Workflows' },
 
   createTitle: { id: 'workflows.create.title', defaultMessage: 'New workflow' },
   key: { id: 'workflows.field.key', defaultMessage: 'Key' },

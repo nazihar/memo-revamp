@@ -71,7 +71,7 @@ export function WillYouAttend({ meeting: m }: { meeting: MeetingResponse }) {
           <h2 id={titleId} className={ROOM_HEADING}>
             {intl.formatMessage(rm.title)}
           </h2>
-          <ErrorState onRetry={() => void mine.refetch()} />
+          <ErrorState error={mine.error} onRetry={() => void mine.refetch()} />
         </>
       ) : (
         <Question meeting={m} mine={mine.data} titleId={titleId} />

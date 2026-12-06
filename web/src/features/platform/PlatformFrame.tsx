@@ -200,6 +200,13 @@ export function PlatformFrame({ children }: { children: ReactNode }) {
     <ToastProvider>
       <StepUpProvider platform>
         <div className="flex min-h-dvh flex-col bg-background">
+          {/* As the app shell's (E10 T2): past the bar's six stops to the page. */}
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground"
+          >
+            {intl.formatMessage(shellMessages.skipToContent)}
+          </a>
           <header className="platform-bar shrink-0 border-b border-(--bar-line) bg-(--bar-bg) text-(--bar-fg)">
             <div
               className={cn(
@@ -238,7 +245,7 @@ export function PlatformFrame({ children }: { children: ReactNode }) {
               </span>
             </div>
           </header>
-          <main id="main" className="w-full flex-1 px-4 pt-5 pb-8 sm:px-6">
+          <main id="main" tabIndex={-1} className="w-full flex-1 px-4 pt-5 pb-8 focus:outline-none sm:px-6">
             <OfflineBar />
             {notServed ? <p>{intl.formatMessage(pm.notServed)}</p> : children}
           </main>

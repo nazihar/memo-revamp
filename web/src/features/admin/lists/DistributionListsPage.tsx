@@ -129,7 +129,7 @@ export function DistributionListsPage() {
         rows={rows}
         getRowId={(row) => row.id}
         state={lists.isPending ? 'loading' : lists.isError ? 'error' : 'ready'}
-        error={{ onRetry: () => void lists.refetch() }}
+        error={{ error: lists.error, onRetry: () => void lists.refetch() }}
         note={rows.length > 0 ? intl.formatMessage(mv.footer, { count: rows.length }) : undefined}
         empty={{
           title: intl.formatMessage(m.emptyTitle),

@@ -73,7 +73,7 @@ export function LanguagePage() {
       {preferences.isPending ? (
         <LoadingState rows={2} />
       ) : preferences.isError ? (
-        <ErrorState onRetry={() => void preferences.refetch()} />
+        <ErrorState error={preferences.error} onRetry={() => void preferences.refetch()} />
       ) : (
         <DefaultsForm key={preferences.data.version} view={preferences.data} onDirtyChange={setDefaultsDirty} />
       )}
@@ -109,7 +109,7 @@ export function LanguagePage() {
             {terms.isPending ? (
               <LoadingState rows={3} />
             ) : terms.isError ? (
-              <ErrorState onRetry={() => void terms.refetch()} />
+              <ErrorState error={terms.error} onRetry={() => void terms.refetch()} />
             ) : (
               <TermsForm
                 key={`${language}-${String(terms.data.version)}`}

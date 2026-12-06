@@ -1,4 +1,5 @@
 import type { SearchParams as SearchBody, SearchQuery } from '@/api/generated/types.gen'
+import { BATCH } from '@/components/page/use-show-more'
 
 /** Where a search looks (flow H2 "Search in"); all three unless the reader narrows it. */
 export type Source = 'metadata' | 'notes' | 'documents'
@@ -90,17 +91,18 @@ export function hashOf(q: string | undefined): string {
   return clean ? `q=${encodeURIComponent(clean)}` : ''
 }
 
-export const PAGE_SIZE = 20
-
-/** The body of `POST /search` for [q] and [params], without the cursor (each page adds its own). */
-export function searchBody(params: SearchParams, q: string): SearchBody {
+/**
+ * The body of `POST /search` for [q] and [params], without the cursor (each page adds its own): [limit] results a
+ * batch, 50 on desktop and 25 on phones (`useListBatch`).
+ */
+export function searchBody(params: SearchParams, q: string, limit: number = BATCH.desktop): SearchBody {
   const { origin, ...rest } = params
   const body: SearchBody = {
     q,
     ...(compact(rest) as Omit<SearchParams, 'origin'>),
     ...(origin ? { origin: [origin === 'imported' ? ('IMPORTED' as const) : ('NATIVE' as const)] } : {}),
     sort: params.sort ?? 'relevance',
-    limit: PAGE_SIZE,
+    limit,
   }
   return body
 }
@@ -115,6 +117,12 @@ export function filterCount(params: SearchParams): number {
       (v) => v !== undefined,
     ).length
   )
+}
+
+/** Whether [a] and [b] are the same search in the address (the same filters and order, whatever the key order). */
+export function sameParams(a: SearchParams, b: SearchParams): boolean {
+  const key = (p: SearchParams) => JSON.stringify(parseSearchParams(p as Record<string, unknown>))
+  return key(a) === key(b)
 }
 
 /** [params] without any filter: the same order. */

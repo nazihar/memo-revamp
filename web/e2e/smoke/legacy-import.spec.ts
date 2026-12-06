@@ -209,8 +209,9 @@ test.describe('as the tenant administrator', () => {
     await box.fill(surname)
     await box.press('Enter')
     await expect(reader).toHaveURL((url) => url.pathname === '/search')
-    await reader.getByRole('radio', { name: 'Imported' }).check()
-    await reader.getByRole('button', { name: 'Apply filters' }).click()
+    // The filters apply as they change (redesign E06 §4.1): no Apply button.
+    await reader.getByRole('complementary', { name: 'Filters' }).getByRole('radio', { name: 'Imported' }).check()
+    await expect(reader).toHaveURL(/[?&]origin=/)
     const result = reader.getByRole('listitem').filter({ has: reader.getByRole('link', { name: subject }) })
     await expect(result).toBeVisible()
     await expect(result.getByText('Imported', { exact: true })).toBeVisible()

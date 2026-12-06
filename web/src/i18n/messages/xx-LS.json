@@ -70775,12 +70775,6 @@
       "value": "MinimumSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "search.apply": [
-    {
-      "type": 0,
-      "value": "Apply filtersSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "search.cancel": [
     {
       "type": 0,
@@ -70820,57 +70814,16 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "search.clear": [
+    {
+      "type": 0,
+      "value": "ClearSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "search.clearFilters": [
     {
       "type": 0,
       "value": "Clear filtersSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "search.count": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " memo"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " memos"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "search.countCapped": [
-    {
-      "type": 2,
-      "value": "count",
-      "style": null
-    },
-    {
-      "type": 0,
-      "value": "+ memosSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "search.date": [
@@ -71024,24 +70977,55 @@
       "value": "FiltersSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "search.filtersButton": [
+  "search.filtersCount": [
     {
-      "type": 0,
-      "value": "Filters ("
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Filters"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Filters · "
+            },
+            {
+              "type": 7
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
     },
     {
-      "type": 1,
-      "value": "count"
-    },
-    {
       "type": 0,
-      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "search.foundIn.attachment": [
+  "search.footnote": [
     {
       "type": 0,
-      "value": "Found in: attachment “"
+      "value": "Only memos you are cleared to read are shown.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.foundIn.attachmentAny": [
+    {
+      "type": 0,
+      "value": "Found in: an attachmentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.foundIn.attachmentNamed": [
+    {
+      "type": 0,
+      "value": "Found in: an attachment, "
     },
     {
       "type": 1,
@@ -71049,13 +71033,7 @@
     },
     {
       "type": 0,
-      "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "search.foundIn.attachmentAny": [
-    {
-      "type": 0,
-      "value": "Found in: an attachmentSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "search.foundIn.details": [
@@ -71070,10 +71048,16 @@
       "value": "Found in: the documentSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "search.foundIn.note": [
+  "search.foundIn.noteAnyone": [
     {
       "type": 0,
-      "value": "Found in: note by "
+      "value": "Found in: a noteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.foundIn.noteBy": [
+    {
+      "type": 0,
+      "value": "Found in: a note by "
     },
     {
       "type": 1,
@@ -71082,12 +71066,6 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "search.foundIn.noteAnyone": [
-    {
-      "type": 0,
-      "value": "Found in: a noteSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "search.foundIn.number": [
@@ -71194,6 +71172,53 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "search.resultCount": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " result"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " results"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.resultCountCapped": [
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "+ resultsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "search.results": [
     {
       "type": 0,
@@ -71204,6 +71229,26 @@
     {
       "type": 0,
       "value": "Save this searchSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.saveDialog.counter": [
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " / "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "search.saveDialog.name": [
@@ -71230,6 +71275,18 @@
       "value": "Save this searchSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "search.saveDialog.whatIsSaved": [
+    {
+      "type": 0,
+      "value": "What is savedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.saveDialog.whatIsSavedHint": [
+    {
+      "type": 0,
+      "value": "The words, filters and sort, not the results: they are worked out again each time you open it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "search.saved": [
     {
       "type": 0,
@@ -71240,6 +71297,20 @@
     {
       "type": 0,
       "value": "Saved searchesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.savedPage.actionsFor": [
+    {
+      "type": 0,
+      "value": "Actions for "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "search.savedPage.delete": [
@@ -71288,46 +71359,28 @@
       "value": "Saved search deleted.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "search.savedPage.empty": [
+  "search.savedPage.emptyHint": [
     {
       "type": 0,
-      "value": "No saved searches yet. Run a search and choose Save this search.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Run a search and choose Save this search.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "search.savedPage.filterCount": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " filter"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " filters"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
+  "search.savedPage.emptyTitle": [
     {
       "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "No saved searches yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.savedPage.foot": [
+    {
+      "type": 0,
+      "value": "Newest first. Each saved search keeps its words, filters and sort; results are worked out again when you open it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.savedPage.goToSearch": [
+    {
+      "type": 0,
+      "value": "Go to SearchSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "search.savedPage.keep": [
@@ -71340,6 +71393,32 @@
     {
       "type": 0,
       "value": "Only you see these. Each one shows what you may read when you open it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.savedPage.newSearch": [
+    {
+      "type": 0,
+      "value": "New searchSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.savedPage.open": [
+    {
+      "type": 0,
+      "value": "OpenSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.savedPage.openFor": [
+    {
+      "type": 0,
+      "value": "Open "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "search.savedPage.rename": [
@@ -71362,6 +71441,12 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "search.savedPage.renameLead": [
+    {
+      "type": 0,
+      "value": "Only the name changes; the words, filters and sort stay as they are.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "search.savedPage.renameTitle": [
     {
       "type": 0,
@@ -71374,10 +71459,58 @@
       "value": "Saved search renamed.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "search.savedPage.savedChanged": [
+    {
+      "type": 0,
+      "value": "Saved "
+    },
+    {
+      "type": 1,
+      "value": "created"
+    },
+    {
+      "type": 0,
+      "value": " · changed "
+    },
+    {
+      "type": 1,
+      "value": "updated"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.savedPage.savedOn": [
+    {
+      "type": 0,
+      "value": "Saved "
+    },
+    {
+      "type": 1,
+      "value": "created"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "search.savedPage.title": [
     {
       "type": 0,
       "value": "Saved searchesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.savedPage.typeGone": [
+    {
+      "type": 0,
+      "value": "A type no longer in useSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.savedPage.unitGone": [
+    {
+      "type": 0,
+      "value": "A unit no longer in useSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "search.savedPage.words": [
@@ -71400,6 +71533,12 @@
       "value": "Searching…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "search.showResults": [
+    {
+      "type": 0,
+      "value": "Show resultsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "search.sort": [
     {
       "type": 0,
@@ -71410,6 +71549,12 @@
     {
       "type": 0,
       "value": "NewestSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.sort.newestFirst": [
+    {
+      "type": 0,
+      "value": "Newest firstSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "search.sort.relevance": [
@@ -71424,6 +71569,20 @@
       "value": "SearchSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "search.summary.sources": [
+    {
+      "type": 0,
+      "value": "In: "
+    },
+    {
+      "type": 1,
+      "value": "sources"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "search.timeout": [
     {
       "type": 0,
@@ -71436,10 +71595,10 @@
       "value": "SearchSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "search.updated": [
+  "search.updatedOn": [
     {
       "type": 0,
-      "value": "updated "
+      "value": "Updated "
     },
     {
       "type": 1,
@@ -71448,6 +71607,12 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.viewSaved": [
+    {
+      "type": 0,
+      "value": "View saved searchesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "searchBox.allSaved": [

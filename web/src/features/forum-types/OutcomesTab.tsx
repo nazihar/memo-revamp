@@ -65,7 +65,13 @@ export function OutcomesTab({
           {errors.outcomes}
         </p>
       ) : null}
-      <TableScroll>
+      {/* Wider than a phone, and read-only on a published type: the scroll area itself takes the focus (axe scrollable-region-focusable). */}
+      <TableScroll
+        role="region"
+        aria-label={intl.formatMessage(ft.outcomesCaption)}
+        tabIndex={0}
+        className="outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      >
         <table className="w-full min-w-[36rem] text-sm">
           <caption className="sr-only">{intl.formatMessage(ft.outcomesCaption)}</caption>
           <thead>

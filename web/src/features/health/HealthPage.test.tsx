@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
+import { CatalogueGate } from '@/i18n/CatalogueGate'
 import { API_ORIGIN, healthHandler, healthyResponse, server } from '@/test/msw'
 import { expectNoA11yViolations, renderWithProviders } from '@/test/render'
 import { HealthPage } from './HealthPage'
@@ -38,7 +39,13 @@ describe('HealthPage', () => {
   })
 
   it('is fully translated in Arabic', async () => {
-    renderWithProviders(<HealthPage />, { locale: 'ar' })
+    // Its words are the status part (redesign E06 T1), which the shell's gate loads on /status.
+    renderWithProviders(
+      <CatalogueGate parts={['status']}>
+        <HealthPage />
+      </CatalogueGate>,
+      { locale: 'ar' },
+    )
     expect(await screen.findByRole('heading', { level: 1, name: 'حالة المنصة' })).toBeInTheDocument()
     expect(await screen.findByText('قاعدة البيانات')).toBeInTheDocument()
   })

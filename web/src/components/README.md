@@ -335,6 +335,32 @@ The committees, meetings, minutes, registers, analytics and committee types (Rul
   CSP fixture), on the helpers in `e2e/committee-pages.ts` (`as`: the MCC's people by role; `WIDTHS`, `at(width)`,
   `isPhone`); each screen task appends its block.
 
+## Finding things and account (redesign E06)
+
+Search, Notifications, the Approvals dashboard, sign-in, My security, Platform status, Organisation and Position. The
+decisions are in `docs/plan/web-redesign/epic-06-finding-account-org/` (design §3); the gallery shows the shared parts
+at `/patterns` → "Copy and download".
+
+- **`CopyButton`** (`ui/copy-button`): writes `value` (a string, or a function read when pressed) to the clipboard and
+  says `copied` in a polite live region beside it; the icon turns to a tick for two seconds, the name (`label`) and
+  the focus stay. `failed` is said when the browser refuses. `iconOnly` keeps `label` as the name; `toast` says it in
+  a toast instead, on a page that already confirms with toasts. It has no words of its own (the page passes them from
+  its part) and reads nothing of the organisation, so the operator console uses it too.
+- **`downloadText(name, text)`** (`lib/download-text`): "Download as text" (recovery codes). A Blob, a click on an
+  `<a download>`, the object URL revoked at once; nothing is stored.
+- **Day groups** (`lib/day-groups`): `groupByDay(items, when, { timeZone, now })` gives Today, Yesterday, Earlier this
+  week (the five days before yesterday) and Older, in calendar days of the person's time zone (the browser's unless
+  given), empty groups left out. The words are the page's; times use `shortWhen` / `relativeWhen`
+  (`features/inbox/when.ts`).
+- **Catalogue parts:** sign-in's words are the `signIn` part (`login`, `reset`, `enrol`, `invitation`, `password`,
+  `recoveryCodes`, `signIn`), Organisation's `org`, Platform status' `status` (`health`), Notification settings'
+  `notificationSettings`, the notification page's `notificationsPage` (in `notificationKinds`). The sign-in frame
+  (`routes/_auth.tsx`) gates its page on core and its route's parts like the shell; a part that fails to load is asked
+  for once more, then its pages show English rather than wait. E06 adds nothing to core.
+- **Tests:** `e2e/smoke/finding-account.spec.ts`, one block per page at 1280 and 390 px (each visit with axe and the
+  CSP fixture), on the helpers in `e2e/finding-account.ts` (`as`: a head of a unit, an approver, the organisation
+  administrator, a branch administrator; `WIDTHS`, `at(width)`, `isPhone`); each screen task appends its block.
+
 ## How to write a form
 
 Every form is TanStack Form through `ui/form`, in a `FormDialog` (`ui/form-dialog`) or a `FormPage` (`page/FormPage`).

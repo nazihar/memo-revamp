@@ -29,6 +29,9 @@ const AdminKitSection = lazy(() => import('./AdminKitSection').then((x) => ({ de
 const CommitteeRoomSection = lazy(() =>
   import('./CommitteeRoomSection').then((x) => ({ default: x.CommitteeRoomSection })),
 )
+const CopyDownloadSection = lazy(() =>
+  import('./CopyDownloadSection').then((x) => ({ default: x.CopyDownloadSection })),
+)
 
 const m = defineMessages({
   title: { id: 'patterns.title', defaultMessage: 'Patterns' },
@@ -477,6 +480,8 @@ export function PatternsPage() {
         <AdminKitSection />
         {/* The committee pages' shared parts (redesign E09 T1). */}
         <CommitteeRoomSection />
+        {/* Copy and download (redesign E06 T1). */}
+        <CopyDownloadSection />
       </Suspense>
       {/* After the others, so the visual spec's section indexes (0, 2, 4) still address the same sections. */}
       <Suspense fallback={null}>

@@ -52,16 +52,19 @@ test.describe('as a user', () => {
   test('security notices cannot be turned off', async ({ app, page }) => {
     await app.visit('/me/notifications')
     await expect(page.getByRole('heading', { level: 1, name: 'Notification settings' })).toBeVisible()
-    await expect(page.getByRole('checkbox', { name: 'Security: Email' })).toBeDisabled()
-    const adminEmail = page.getByRole('checkbox', { name: 'Access and administration: Email' })
+    // Switches since redesign E06 T4; Security is locked on and says why.
+    const securityEmail = page.getByRole('switch', { name: 'Security: Email' })
+    await expect(securityEmail).toBeDisabled()
+    await expect(securityEmail).toHaveAccessibleDescription('Always on, to protect your account')
+    const adminEmail = page.getByRole('switch', { name: 'Access and administration: Email' })
     const before = await adminEmail.isChecked()
     await adminEmail.click()
     await expect(page.getByText('Notification settings saved.')).toBeVisible()
     await page.reload()
-    await expect(page.getByRole('checkbox', { name: 'Access and administration: Email' })).toBeChecked({
+    await expect(page.getByRole('switch', { name: 'Access and administration: Email' })).toBeChecked({
       checked: !before,
     })
-    await page.getByRole('checkbox', { name: 'Access and administration: Email' }).click()
+    await page.getByRole('switch', { name: 'Access and administration: Email' }).click()
     await app.checkA11y()
   })
 })

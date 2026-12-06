@@ -1,36 +1,193 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useIntl } from 'react-intl'
+import { Lock } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { useIntl, type MessageDescriptor } from 'react-intl'
 import {
   getMyNotificationPreferencesOptions,
   getMyNotificationPreferencesQueryKey,
+  getWatchSettingsOptions,
 } from '@/api/generated/@tanstack/react-query.gen'
 import { setMyNotificationPreferences } from '@/api/generated/sdk.gen'
 import type { PreferenceView } from '@/api/generated/types.gen'
 import { PageHeader } from '@/components/page/PageHeader'
-import { ErrorState, LoadingState } from '@/components/page/States'
-import { Checkbox } from '@/components/ui/checkbox'
-import { useToast } from '@/components/ui/toast-context'
-import { categoryLabel, nm, nmv } from './notification-messages'
-import { WatchSettings } from './WatchSettings'
+import { LoadingState, pageStateFor } from '@/components/page/States'
 import { TableScroll } from '@/components/page/TableScroll'
+import { Button } from '@/components/ui/button'
+import { Switch } from '@/components/ui/switch'
+import { useToast } from '@/components/ui/toast-context'
+import { useMe } from '@/features/auth/session'
+import { usePhone } from '@/lib/use-media-query'
+import { categoryLabel, EMAIL_LABEL, nm, nmv, ns, nsv, WATCH_EMAIL_ID } from './notification-messages'
+import { WatchSettings } from './WatchSettings'
 
 const CHANNELS = ['IN_APP', 'EMAIL'] as const
+type Channel = (typeof CHANNELS)[number]
 
-/** `/me/notifications` (design E06 §8): channels per category; security notices are always on and cannot be changed. */
+/** The board's order; a category the web does not know yet goes last, without a description. */
+const ORDER = ['WORKFLOW', 'WATCHING', 'CALENDAR', 'ADMINISTRATION', 'SECURITY']
+const rank = (category: string) => {
+  const at = ORDER.indexOf(category)
+  return at < 0 ? ORDER.length : at
+}
+
+const DESCRIPTIONS: Record<string, MessageDescriptor | undefined> = {
+  WORKFLOW: ns.descWORKFLOW,
+  WATCHING: ns.descWATCHING,
+  CALENDAR: ns.descCALENDAR,
+  ADMINISTRATION: ns.descADMINISTRATION,
+  SECURITY: ns.descSECURITY,
+}
+
+const key = (category: string, channel: string) => `${category}:${channel}`
+
+/**
+ * `/me/notifications` (redesign E06 §4.2): In memo and Email per category as switches, each category with its
+ * description; Security always on, locked and saying why. A switch saves at once ("Notification settings saved."); a
+ * failure turns it back and says so in its row. Memos you follow take their email from the radios below (decision 9,
+ * E06-D8): their Email cell leads there. On phones, one card per category.
+ */
 export function NotificationPreferencesPage() {
   const intl = useIntl()
   const queryClient = useQueryClient()
   const toast = useToast()
+  const phone = usePhone()
+  const me = useMe()
   const prefs = useQuery(getMyNotificationPreferencesOptions())
-  const categories = [...new Set((prefs.data ?? []).map((p) => p.category))]
+  const watch = useQuery(getWatchSettingsOptions())
+  // A switch shows its new value while it saves; a failure drops it, so the switch turns back.
+  const [pending, setPending] = useState<Record<string, boolean>>({})
+  const [failed, setFailed] = useState<Record<string, boolean>>({})
+
+  const categories = [...new Set((prefs.data ?? []).map((p) => p.category))].sort((a, b) => rank(a) - rank(b))
   const find = (category: string, channel: string): PreferenceView | undefined =>
     prefs.data?.find((p) => p.category === category && p.channel === channel)
-  const change = async (category: string, channel: string, enabled: boolean) => {
-    const updated = await setMyNotificationPreferences({ body: [{ category, channel, enabled }], throwOnError: true })
-    queryClient.setQueryData(getMyNotificationPreferencesQueryKey(), updated.data)
-    toast.show(intl.formatMessage(nm.saved))
+  const mandatory = (category: string) => find(category, 'IN_APP')?.mandatory ?? false
+  const change = async (category: string, channel: Channel, enabled: boolean) => {
+    const k = key(category, channel)
+    setPending((p) => ({ ...p, [k]: enabled }))
+    setFailed((f) => ({ ...f, [category]: false }))
+    try {
+      const updated = await setMyNotificationPreferences({ body: [{ category, channel, enabled }], throwOnError: true })
+      queryClient.setQueryData(getMyNotificationPreferencesQueryKey(), updated.data)
+      toast.show(intl.formatMessage(nm.saved))
+    } catch {
+      setFailed((f) => ({ ...f, [category]: true }))
+    } finally {
+      setPending((p) => Object.fromEntries(Object.entries(p).filter(([at]) => at !== k)))
+    }
   }
-  const channelLabel = (channel: string) => intl.formatMessage(channel === 'EMAIL' ? nm.channelEmail : nm.channelInApp)
+  const channelLabel = (channel: Channel) => intl.formatMessage(channel === 'EMAIL' ? nm.channelEmail : nm.channelInApp)
+  const lead = me.data?.email
+    ? intl.formatMessage(nsv.emailsGoTo, { email: me.data.email })
+    : intl.formatMessage(ns.savesAsYouGo)
+
+  /** One channel's control: a switch, or for Memos you follow's email the way to the radios that decide it. */
+  const control = (category: string, channel: Channel): ReactNode => {
+    if (category === 'WATCHING' && channel === 'EMAIL') {
+      const choice = intl.formatMessage(EMAIL_LABEL[watch.data?.email ?? 'DIGEST'])
+      return (
+        <Button
+          variant="link"
+          className="text-sm whitespace-normal"
+          onClick={() => {
+            const group = document.getElementById(WATCH_EMAIL_ID)
+            group?.querySelector<HTMLElement>('[data-checked]')?.focus()
+          }}
+        >
+          {intl.formatMessage(nsv.watchEmailCell, { choice })}
+        </Button>
+      )
+    }
+    const pref = find(category, channel)
+    const locked = pref?.mandatory ?? false
+    return (
+      <Switch
+        aria-label={intl.formatMessage(nmv.prefCell, {
+          category: categoryLabel(intl, category),
+          channel: channelLabel(channel),
+        })}
+        aria-describedby={locked ? `pref-${category}-hint` : undefined}
+        checked={pending[key(category, channel)] ?? pref?.enabled ?? true}
+        disabled={locked}
+        onCheckedChange={(checked) => void change(category, channel, checked)}
+      />
+    )
+  }
+
+  /** The category's name, lock and description and, after a failed save, the refusal. */
+  const heading = (category: string, Tag: 'span' | 'h2') => {
+    const description = DESCRIPTIONS[category]
+    return (
+      <>
+        <Tag className="flex items-center gap-1.5 text-sm font-medium">
+          {categoryLabel(intl, category)}
+          {mandatory(category) ? <Lock aria-hidden="true" className="size-3.5 text-muted-foreground" /> : null}
+        </Tag>
+        {description ? (
+          <span className="block text-xs leading-4 text-muted-foreground">{intl.formatMessage(description)}</span>
+        ) : null}
+        {mandatory(category) ? (
+          <span id={`pref-${category}-hint`} className="block text-xs leading-4 text-muted-foreground">
+            {intl.formatMessage(nm.mandatory)}
+          </span>
+        ) : null}
+        {failed[category] ? (
+          <span role="alert" className="block text-xs leading-4 text-destructive">
+            {intl.formatMessage(nm.saveFailed)}
+          </span>
+        ) : null}
+      </>
+    )
+  }
+
+  const table = (
+    <TableScroll className="rounded-[10px] border bg-card">
+      <table className="w-full text-sm">
+        <caption className="sr-only">{intl.formatMessage(nm.prefsCaption)}</caption>
+        <thead>
+          <tr className="border-b bg-muted/50">
+            <th scope="col" className="px-4 py-2 text-start font-medium">
+              {intl.formatMessage(nm.colCategory)}
+            </th>
+            {CHANNELS.map((channel) => (
+              <th key={channel} scope="col" className="w-40 px-4 py-2 text-center font-medium">
+                {channelLabel(channel)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {categories.map((category) => (
+            <tr key={category} className="border-b last:border-b-0">
+              <th scope="row" className="px-4 py-3 text-start font-normal">
+                <span className="flex flex-col gap-0.5">{heading(category, 'span')}</span>
+              </th>
+              {CHANNELS.map((channel) => (
+                <td key={channel} className="px-4 py-3 text-center">
+                  {control(category, channel)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </TableScroll>
+  )
+  const cards = (
+    <div className="flex flex-col gap-3">
+      {categories.map((category) => (
+        <section key={category} className="flex flex-col gap-2 rounded-[10px] border bg-card p-4">
+          <div className="flex flex-col gap-0.5">{heading(category, 'h2')}</div>
+          {CHANNELS.map((channel) => (
+            <div key={channel} className="flex min-h-11 items-center justify-between gap-3 border-t pt-2">
+              <span className="text-sm">{channelLabel(channel)}</span>
+              {control(category, channel)}
+            </div>
+          ))}
+        </section>
+      ))}
+    </div>
+  )
 
   return (
     <section aria-labelledby="prefs-title">
@@ -38,65 +195,24 @@ export function NotificationPreferencesPage() {
         title={<span id="prefs-title">{intl.formatMessage(nm.prefsTitle)}</span>}
         description={intl.formatMessage(nm.prefsLead)}
       />
-      {prefs.isPending ? (
-        <LoadingState rows={2} />
-      ) : prefs.isError ? (
-        <ErrorState onRetry={() => void prefs.refetch()} />
-      ) : (
-        <TableScroll className="rounded-md border">
-          <table className="w-full text-sm">
-            <caption className="sr-only">{intl.formatMessage(nm.prefsCaption)}</caption>
-            <thead>
-              <tr className="border-b bg-muted/50">
-                <th scope="col" className="px-4 py-2 text-start font-medium">
-                  {intl.formatMessage(nm.colCategory)}
-                </th>
-                {CHANNELS.map((channel) => (
-                  <th key={channel} scope="col" className="px-4 py-2 text-center font-medium">
-                    {channelLabel(channel)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {categories.map((category) => {
-                const mandatory = find(category, 'IN_APP')?.mandatory ?? false
-                const hintId = `pref-${category}-hint`
-                return (
-                  <tr key={category} className="border-b last:border-b-0">
-                    <th scope="row" className="px-4 py-3 text-start font-normal">
-                      <span className="block font-medium">{categoryLabel(intl, category)}</span>
-                      {mandatory ? (
-                        <span id={hintId} className="block text-xs text-muted-foreground">
-                          {intl.formatMessage(nm.mandatory)}
-                        </span>
-                      ) : null}
-                    </th>
-                    {CHANNELS.map((channel) => {
-                      const pref = find(category, channel)
-                      return (
-                        <td key={channel} className="px-4 py-3 text-center">
-                          <Checkbox
-                            aria-label={intl.formatMessage(nmv.prefCell, {
-                              category: categoryLabel(intl, category),
-                              channel: channelLabel(channel),
-                            })}
-                            aria-describedby={mandatory ? hintId : undefined}
-                            checked={pref?.enabled ?? true}
-                            disabled={mandatory}
-                            onCheckedChange={(checked) => void change(category, channel, checked)}
-                          />
-                        </td>
-                      )
-                    })}
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </TableScroll>
-      )}
-      <WatchSettings />
+      <section aria-labelledby="prefs-kinds" className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 id="prefs-kinds" className={phone ? 'sr-only' : 'text-base font-semibold'}>
+            {intl.formatMessage(ns.byKind)}
+          </h2>
+          <p className="text-sm text-muted-foreground">{lead}</p>
+        </div>
+        {prefs.isPending ? (
+          <LoadingState rows={5} />
+        ) : prefs.isError ? (
+          pageStateFor(prefs.error, { onRetry: () => void prefs.refetch() })
+        ) : phone ? (
+          cards
+        ) : (
+          table
+        )}
+      </section>
+      <WatchSettings phone={phone} />
     </section>
   )
 }

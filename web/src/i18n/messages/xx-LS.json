@@ -64059,6 +64059,96 @@
       "value": "Something changed in your accountSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "notificationSettings.byKind": [
+    {
+      "type": 0,
+      "value": "By kindSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationSettings.desc.administration": [
+    {
+      "type": 0,
+      "value": "Roles given to you, and your committee seats and terms of officeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationSettings.desc.calendar": [
+    {
+      "type": 0,
+      "value": "Invitations to committee meetings and changes to them; the email carries a calendar entrySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationSettings.desc.security": [
+    {
+      "type": 0,
+      "value": "New sign-ins, and changes to your password and two-step sign-inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationSettings.desc.watching": [
+    {
+      "type": 0,
+      "value": "Steps decided, notes added and memos closed on memos you followSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationSettings.desc.workflow": [
+    {
+      "type": 0,
+      "value": "Tasks for you, reminders and overdue tasks, your memos being decided, returned or rejected, mentions, and committee papers, agendas, minutes and actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationSettings.emailsGoTo": [
+    {
+      "type": 0,
+      "value": "Emails go to "
+    },
+    {
+      "type": 1,
+      "value": "email"
+    },
+    {
+      "type": 0,
+      "value": ". Changes save as you make them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationSettings.savesAsYouGo": [
+    {
+      "type": 0,
+      "value": "Changes save as you make them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationSettings.watch.digestHint": [
+    {
+      "type": 0,
+      "value": "One email a daySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationSettings.watch.immediateHint": [
+    {
+      "type": 0,
+      "value": "An email for each updateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationSettings.watch.offHint": [
+    {
+      "type": 0,
+      "value": "Only in memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationSettings.watch.short": [
+    {
+      "type": 0,
+      "value": "Anything that needs you always reaches you at once.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationSettings.watchEmailCell": [
+    {
+      "type": 1,
+      "value": "choice"
+    },
+    {
+      "type": 0,
+      "value": ", set belowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "notifications.bell": [
     {
       "type": 6,
@@ -64345,6 +64435,278 @@
     {
       "type": 0,
       "value": "Memos you followSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.all": [
+    {
+      "type": 0,
+      "value": "AllSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.allKinds": [
+    {
+      "type": 0,
+      "value": "All kindsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.context.checkDevices": [
+    {
+      "type": 0,
+      "value": "Check your devicesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.context.device": [
+    {
+      "type": 1,
+      "value": "browser"
+    },
+    {
+      "type": 0,
+      "value": " on "
+    },
+    {
+      "type": 1,
+      "value": "system"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.context.due": [
+    {
+      "type": 0,
+      "value": "Due "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.context.meeting": [
+    {
+      "type": 1,
+      "value": "meeting"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "starts"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.context.meetingGuest": [
+    {
+      "type": 1,
+      "value": "meeting"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "starts"
+    },
+    {
+      "type": 0,
+      "value": " · as a guestSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.context.mention": [
+    {
+      "type": 1,
+      "value": "author"
+    },
+    {
+      "type": 0,
+      "value": ": “"
+    },
+    {
+      "type": 1,
+      "value": "excerpt"
+    },
+    {
+      "type": 0,
+      "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.context.mentionAnonymous": [
+    {
+      "type": 0,
+      "value": "“"
+    },
+    {
+      "type": 1,
+      "value": "excerpt"
+    },
+    {
+      "type": 0,
+      "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.context.role": [
+    {
+      "type": 0,
+      "value": "For "
+    },
+    {
+      "type": 1,
+      "value": "unit"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.context.signIn": [
+    {
+      "type": 1,
+      "value": "device"
+    },
+    {
+      "type": 0,
+      "value": " · Check your devicesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.context.task": [
+    {
+      "type": 1,
+      "value": "subject"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "step"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.empty.all": [
+    {
+      "type": 0,
+      "value": "Nothing here yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.empty.category": [
+    {
+      "type": 0,
+      "value": "No "
+    },
+    {
+      "type": 1,
+      "value": "category"
+    },
+    {
+      "type": 0,
+      "value": " notifications.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.empty.lead": [
+    {
+      "type": 0,
+      "value": "Notifications about your account and work appear here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.empty.unread": [
+    {
+      "type": 0,
+      "value": "Nothing unread.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.group.older": [
+    {
+      "type": 0,
+      "value": "OlderSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.group.thisWeek": [
+    {
+      "type": 0,
+      "value": "Earlier this weekSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.group.today": [
+    {
+      "type": 0,
+      "value": "TodaySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.group.yesterday": [
+    {
+      "type": 0,
+      "value": "YesterdaySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.kind": [
+    {
+      "type": 0,
+      "value": "KindSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.markRead": [
+    {
+      "type": 0,
+      "value": "Mark as read: "
+    },
+    {
+      "type": 1,
+      "value": "text"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.meta": [
+    {
+      "type": 1,
+      "value": "category"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.settings": [
+    {
+      "type": 0,
+      "value": "SettingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.show": [
+    {
+      "type": 0,
+      "value": "ShowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.unread": [
+    {
+      "type": 0,
+      "value": "UnreadSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "org.addEntity": [

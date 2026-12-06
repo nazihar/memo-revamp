@@ -1,5 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { test as base, expect, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { keepSession, sessionsSaved, storageStateFor, type Role } from './roles'
 
 /**
@@ -39,12 +41,53 @@ interface Fixtures {
  */
 export const LEAVING = '[data-ending-style]'
 
-/** axe on [page] as every check runs it: WCAG 2.2 AA, leaving elements left out. */
-export function axeOn(page: Page): AxeBuilder {
-  return new AxeBuilder({ page }).withTags(AXE_TAGS).exclude(LEAVING)
+/** What axe leaves out besides leaving elements: a selector, or a frame's selector followed by one inside it. */
+export type LeaveOut = Parameters<AxeBuilder['exclude']>[0]
+
+/**
+ * What is inside a third-party frame (the document server's editor, E10 T1): its own markup, which we cannot change. The
+ * frame element itself stays checked (it is ours: its title, `frame-title`). Its `body`, not `html`: axe 4.13 does not
+ * leave out a frame's root element (checked in `smoke/axe-frames.spec.ts`).
+ */
+export const insideFrame = (frame: string): LeaveOut => ({ fromFrames: [frame, 'body'] })
+
+/**
+ * The axe that `@axe-core/playwright` brings (axe-core 4.13), with one fix from axe-core 4.14 (#5422, "handle exponents
+ * in color strings"). Firefox writes a colour mixed in oklab with float noise as an exponent: `bg-muted/50` is
+ * `oklab(0.970151 2.98023e-8 0 / 0.5)`. axe 4.13 cannot read that, and when it meets it behind some text it skips the
+ * colour contrast rule for the whole page, reporting nothing (E10 T1: nightly 47683403376, `/patterns`, where the sweep's
+ * "a settled toast is checked" found no text checked at all). The numbers are written out in full before axe reads them,
+ * so contrast is checked in Firefox as in the other browsers (`smoke/axe-colours.spec.ts`). Take this out when
+ * `@axe-core/playwright` moves to axe-core 4.14, which reads them itself.
+ */
+function readExponents(): void {
+  type Parse = (this: unknown, colour: string) => unknown
+  const color = (
+    window as unknown as { axe?: { commons: { color: { Color: { prototype: { parseString: Parse } } } } } }
+  ).axe?.commons.color.Color
+  if (!color) return
+  const parse = color.prototype.parseString
+  color.prototype.parseString = function (colour) {
+    return parse.call(
+      this,
+      colour.replace(/[-+]?(?:\d+\.?\d*|\.\d+)e[-+]?\d+/gi, (n) => Number(n).toFixed(12)),
+    )
+  }
+}
+const AXE_SOURCE = `${readFileSync(
+  createRequire(createRequire(import.meta.url).resolve('@axe-core/playwright')).resolve('axe-core/axe.min.js'),
+  'utf8',
+)}
+;(${readExponents.toString()})();`
+
+/** axe on [page] as every check runs it: WCAG 2.2 AA, leaving elements left out, and [leaveOut] if given. */
+export function axeOn(page: Page, leaveOut: LeaveOut[] = []): AxeBuilder {
+  const builder = new AxeBuilder({ page, axeSource: AXE_SOURCE }).withTags(AXE_TAGS).exclude(LEAVING)
+  for (const selector of leaveOut) builder.exclude(selector)
+  return builder
 }
 
-export async function assertNoA11yViolations(page: Page): Promise<void> {
+export async function assertNoA11yViolations(page: Page, leaveOut: LeaveOut[] = []): Promise<void> {
   // Let enter/exit animations settle: axe measures contrast on what is rendered, and a half-faded menu reports
   // false contrast failures (observed in CI).
   // Infinite animations (loading skeletons) never finish and are ignored. Base UI marks a popup that has just mounted
@@ -60,7 +103,7 @@ export async function assertNoA11yViolations(page: Page): Promise<void> {
       document.querySelector('[data-starting-style]') === null &&
       document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
   )
-  const results = await axeOn(page).analyze()
+  const results = await axeOn(page, leaveOut).analyze()
   const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
   expect(
     serious.map((v) => `${v.id}: ${v.help} → ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),

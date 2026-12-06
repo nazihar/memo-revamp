@@ -16,7 +16,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { Field } from '@/components/ui/field'
-import { loadEditorScript, withoutInlineHandlers } from '@/lib/docs-api'
+import { loadEditorScript, titleEditorFrame, withoutInlineHandlers } from '@/lib/docs-api'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { CompareVersions } from './CompareVersions'
 import { documentLines, documentMessages as dm } from './document-messages'
@@ -33,6 +33,7 @@ const m = defineMessages({
       'Your changes could not be saved: the memo can no longer be changed, or a newer version was uploaded.',
   },
   failed: { id: 'editor.failed', defaultMessage: 'The editor could not be opened.' },
+  frame: { id: 'editor.frame', defaultMessage: 'Document editor' },
 })
 
 const titles = defineMessages<{ editing: { reference: string }; viewing: { reference: string } }>({
@@ -72,6 +73,8 @@ export function DocumentEditorPage({ memoId, mode }: { memoId: string; mode: 'ed
   const [chosen, setChosen] = useState<string>()
   const [comparing, setComparing] = useState(false)
   const editor = useRef<{ destroyEditor: () => void } | undefined>(undefined)
+  const frameHost = useRef<HTMLDivElement>(null)
+  const frameTitle = intl.formatMessage(m.frame)
   const doc = memo.data?.document
   const fileId = doc?.fileId
   const reading = mode === 'view'
@@ -80,7 +83,7 @@ export function DocumentEditorPage({ memoId, mode }: { memoId: string; mode: 'ed
   useEffect(() => {
     if (!fileId) return
     // An object, not a `let`: the cleanup flips it while the request is in flight.
-    const run = { cancelled: false }
+    const run: { cancelled: boolean; untitle: () => void } = { cancelled: false, untitle: () => undefined }
     void (async () => {
       try {
         const opened = await openEditor({
@@ -102,6 +105,7 @@ export function DocumentEditorPage({ memoId, mode }: { memoId: string; mode: 'ed
           },
         }
         editor.current = withoutInlineHandlers(() => new api.DocEditor('memo-document-editor', config))
+        run.untitle = titleEditorFrame(frameHost.current, frameTitle)
         setSession(opened.data.sessionId)
         setState('ready')
       } catch {
@@ -110,10 +114,11 @@ export function DocumentEditorPage({ memoId, mode }: { memoId: string; mode: 'ed
     })()
     return () => {
       run.cancelled = true
+      run.untitle()
       editor.current?.destroyEditor()
       editor.current = undefined
     }
-  }, [fileId, mode, intl.locale, attempt])
+  }, [fileId, mode, intl.locale, attempt, frameTitle])
 
   const back = () => navigate({ to: '/memos/$memoId', params: { memoId } })
 
@@ -287,7 +292,11 @@ export function DocumentEditorPage({ memoId, mode }: { memoId: string; mode: 'ed
       ) : null}
       {older ? <OlderVersion fileId={fileId} version={older} /> : null}
       {state === 'loading' && !older ? <LoadingState rows={3} /> : null}
-      <div className="min-h-0 flex-1 overflow-hidden rounded-md border" hidden={state !== 'ready' || !!older}>
+      <div
+        ref={frameHost}
+        className="min-h-0 flex-1 overflow-hidden rounded-md border"
+        hidden={state !== 'ready' || !!older}
+      >
         <div id="memo-document-editor" />
       </div>
       {comparing ? (

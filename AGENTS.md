@@ -175,6 +175,7 @@ CLAUDE.md           One-line pointer to this file (for agents that read CLAUDE.m
 
 ### Git and CI
 - Small, reviewable PRs, one vertical slice each. Conventional commit messages.
+- **Flaky tests:** a flaky test is fixed the same day with a small PR, not rerun around.
 - CI gates: build, tests, Modulith verify, lint, type-check, OpenAPI drift check, dependency/license scan, SBOM, container scan, secret scan, axe checks, migrations apply cleanly on an empty and on a seeded database. Stages (PR / nightly / release) are defined in `TESTING_STRATEGY.md`.
 - All versions pinned (Gradle version catalog `gradle/libs.versions.toml`, pnpm lockfile). Automated update PRs (Renovate or Dependabot) must pass every gate; security updates are merged within the SLA set in `TESTING_STRATEGY.md`.
 
@@ -217,6 +218,8 @@ Keep `STATUS.md` pointing at the current phase, epic and slice.
 ### Step 5 — Task breakdown (`tasks.md`)
 - Ordered **vertical slices** (each delivers working, tested behaviour from DB to UI). Each task has: goal, files/modules touched, acceptance criteria (Given/When/Then), tests to write, and estimated size (S/M/L; split anything larger than L).
 - Mark dependencies between tasks and what can run in parallel.
+- **Lanes** (from 2026-12-06): an epic has at most 3 PRs. Tasks stay the size of one builder session but are grouped into lanes. A lane's tasks run one after another on one branch and become one PR; each builder leaves a short handoff note for the next in the lane's log (`log/<lane>.md`).
+- **E2E tests:** each task adds its e2e tests in a spec file of its own (e.g. `e2e/smoke/<area>/<task>.spec.ts`), never by appending to a shared one.
 
 ### Step 6 — Test plan (`test-plan.md`)
 - Follow the template and mandatory layers in `docs/plan/TESTING_STRATEGY.md`. For each slice, list the tests per layer (unit, property, integration, persistence/RLS, authorization matrix, contract, end-to-end, security, performance, accessibility, i18n, resilience/migration where relevant), the seed data needed, and which CI stage runs them.

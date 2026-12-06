@@ -64,7 +64,7 @@ Column meanings:
 |---|---|---|---|---|---|---|
 | Gradle (wrapper) | 9.8.1 | Apache-2.0 | dev-only | Build | 2026-10-07; active | Maven (no KMP) |
 | foojay toolchain resolver | 1.0.0 | Apache-2.0 | dev-only | Provisions JDK 25 | 2025-05; stable | Preinstalled JDKs only |
-| ktlint (via org.jlleitschuh.gradle.ktlint 14.2.0) | 1.8.0 | MIT | dev-only | Kotlin formatting and style | 2025-12 / 2026-03; active | Spotless + ktlint |
+| ktlint (via org.jlleitschuh.gradle.ktlint 14.2.0) | 1.8.0 | MIT | dev-only | Kotlin formatting and style. The same version's CLI (`com.pinterest.ktlint:ktlint-cli`, the backend's locked `ktlintCli` configuration) lints the staged files in the pre-commit hook (2026-12-06) | 2025-12 / 2026-03; active | Spotless + ktlint |
 | detekt | **2.0.0-alpha.6** (pre-release, pinned) | Apache-2.0 | dev-only | Kotlin static analysis | 2026-08-04; active | detekt 1.23.8 (Feb 2025) embeds Kotlin compiler 2.0.21 and cannot analyse Kotlin 2.4 code. The 2.0 alpha embeds 2.4.10. Justification: dev-only, pinned, does not affect the shipped artifact; move to 2.0.0 GA when released |
 
 ## Web

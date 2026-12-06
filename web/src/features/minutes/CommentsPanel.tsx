@@ -6,8 +6,10 @@ import { respondToMinutesComment } from '@/api/generated/sdk.gen'
 import type { MinutesCommentResponse } from '@/api/generated/types.gen'
 import { LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
+import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { useMinutesWrite } from './data'
+import { BOX, CARD, CARD_TITLE, REFUSAL } from './look'
 import { mn, mnv } from './messages'
 import { moment, refusal, type Minutes } from './words'
 
@@ -27,14 +29,14 @@ export function CommentsPanel({ page, respond, timeZone }: { page: Minutes; resp
   const suggestions = all.filter((c) => c.kind === 'SUGGESTION')
   const a = page.answers
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-3">
-      <h2 id={titleId} className="text-xl font-semibold">
+    <section aria-labelledby={titleId} className={CARD}>
+      <h2 id={titleId} className={CARD_TITLE}>
         {intl.formatMessage(mn.commentsTitle)}
       </h2>
-      {a ? <p className="text-lg">{intl.formatMessage(mnv.answers, { ...a })}</p> : null}
+      {a ? <p>{intl.formatMessage(mnv.answers, { ...a })}</p> : null}
       {comments.isPending ? <LoadingState rows={2} /> : null}
       {none.length ? (
-        <p>
+        <p className="text-sm text-muted-foreground">
           {intl.formatMessage(mnv.noCommentsFrom, {
             names: intl.formatList(
               none.map((c) => c.by.name),
@@ -67,7 +69,6 @@ function Suggestion({
   timeZone?: string
 }) {
   const intl = useIntl()
-  const noteId = useId()
   const write = useMinutesWrite()
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
@@ -93,15 +94,15 @@ function Suggestion({
     }
   }
   return (
-    <li className="flex flex-col gap-2 rounded-md border p-3">
-      <p className="text-base text-muted-foreground">
+    <li className={BOX}>
+      <p className="text-sm text-muted-foreground">
         {intl.formatMessage(mnv.commentLine, { name: c.by.name, part, date: moment(intl, c.at, timeZone) })}
       </p>
-      <p dir="auto" className="whitespace-pre-line text-lg">
+      <p dir="auto" className="whitespace-pre-line">
         {c.text}
       </p>
       {c.response && c.respondedBy ? (
-        <p className="text-base">
+        <p className="text-sm">
           {c.responseNote
             ? intl.formatMessage(mnv.responseLineNote, {
                 response: intl.formatMessage(mn[c.response]),
@@ -115,20 +116,23 @@ function Suggestion({
         </p>
       ) : respond ? (
         <div className="flex flex-wrap items-end gap-2">
-          <div className="flex min-w-48 flex-1 flex-col gap-1">
-            <label htmlFor={noteId} className="text-sm font-medium">
-              {intl.formatMessage(mn.responseNote)}
-              <span className="ms-1 font-normal text-muted-foreground">{intl.formatMessage(mn.optional)}</span>
-            </label>
-            <Input
-              id={noteId}
-              maxLength={MAX_NOTE}
-              value={note}
-              onChange={(e) => {
-                setNote(e.target.value)
-              }}
-            />
-          </div>
+          <Field
+            size="room"
+            className="min-w-48 flex-1"
+            label={intl.formatMessage(mn.responseNote)}
+            optionalLabel={intl.formatMessage(mn.optional)}
+          >
+            {(p) => (
+              <Input
+                {...p}
+                maxLength={MAX_NOTE}
+                value={note}
+                onChange={(e) => {
+                  setNote(e.target.value)
+                }}
+              />
+            )}
+          </Field>
           <Button
             variant="outline"
             size="room"
@@ -157,10 +161,10 @@ function Suggestion({
           </Button>
         </div>
       ) : (
-        <p className="text-base text-muted-foreground">{intl.formatMessage(mn.awaitingReply)}</p>
+        <p className="text-sm text-muted-foreground">{intl.formatMessage(mn.awaitingReply)}</p>
       )}
       {refused ? (
-        <p role="alert" className="text-base text-destructive">
+        <p role="alert" className={REFUSAL}>
           {refused}
         </p>
       ) : null}

@@ -272,7 +272,8 @@ for (const [width, height] of [
       const first = page.locator('main a[href^="/admin/committee-types/"]').first()
       const name = (await first.textContent()) ?? ''
       await page.getByRole('button', { name: `Actions for ${name}` }).click()
-      await page.getByRole('menuitem', { name: 'Switch off' }).click()
+      // On phones the row menu is a bottom sheet of buttons (ResponsiveMenu); on desktop a menu.
+      await page.getByRole(width < 860 ? 'button' : 'menuitem', { name: 'Switch off', exact: true }).click()
       const confirm = page.getByRole('dialog', { name: `Switch off ${name}?` })
       await expect(confirm.getByText('New committees cannot use this type. Those that do keep working.')).toBeVisible()
       await app.checkA11y()

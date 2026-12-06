@@ -20,7 +20,8 @@ import { notEnded, yourTimes } from './time'
  * One meeting as a card (flow N3): the date and times in the meeting's zone and the viewer's own when it differs, the
  * committee and the meeting's number, how it is held, "Agenda published · 2 changes since you last looked", and
  * "Open meeting". Above the button, the viewer's answer to "Will you attend?" and, while one is wanted, the answers
- * themselves (Phase 4 E05 T7, flow V6).
+ * themselves (Phase 4 E05 T7, flow V6). The `MyMeetings` board's card (redesign E09 T5): the date line, the meeting
+ * and how in 16 px, the agenda's state small and quiet, the answer, then the button.
  */
 export function MeetingCard({ meeting: m }: { meeting: MeetingSummaryResponse }) {
   const intl = useIntl()
@@ -32,20 +33,20 @@ export function MeetingCard({ meeting: m }: { meeting: MeetingSummaryResponse })
     <li>
       <article
         aria-labelledby={titleId}
-        className="flex flex-col gap-2 rounded-lg border bg-card p-4 text-card-foreground"
+        className="flex flex-col gap-1.5 rounded-[10px] border bg-card p-4 text-card-foreground sm:px-[18px]"
       >
-        <p className="flex flex-wrap gap-x-1 font-semibold">
+        <p className="flex flex-wrap gap-x-1 text-sm font-semibold">
           <span>{when}</span>
           {mine ? <span className="font-normal">{intl.formatMessage(mmv.yourTimes, { times: mine })}</span> : null}
         </p>
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <h3 id={titleId} className="text-base font-medium">
+          <h3 id={titleId} className="text-base font-semibold">
             {intl.formatMessage(mmv.dot, { first: name, second: intl.formatMessage(mm[m.mode]) })}
           </h3>
           {m.status !== 'SCHEDULED' ? <StatusBadge meeting={m} officer={m.relation === 'OFFICER'} /> : null}
         </div>
         {m.agendaRevision ? (
-          <p className="text-sm">
+          <p className="text-[0.8125rem] text-muted-foreground">
             {m.changesSinceSeen
               ? intl.formatMessage(mmv.dot, {
                   first: intl.formatMessage(mm.cardAgenda),
@@ -55,10 +56,10 @@ export function MeetingCard({ meeting: m }: { meeting: MeetingSummaryResponse })
           </p>
         ) : null}
         {m.relation === 'GUEST' ? (
-          <p className="text-sm text-muted-foreground">{intl.formatMessage(mm.asGuest)}</p>
+          <p className="text-[0.8125rem] text-muted-foreground">{intl.formatMessage(mm.asGuest)}</p>
         ) : null}
         <CardReply meeting={m} titleId={titleId} />
-        <div>
+        <div className="mt-1">
           <Button
             variant="outline"
             size="room"
@@ -203,8 +204,9 @@ function replyOf(m: MeetingSummaryResponse) {
 }
 
 /**
- * `/me/meetings` (flow N3): meetings coming up, the soonest first (a cancelled one says so), then those of the last 30
- * days, the latest first.
+ * `/me/meetings` (flow N3; redesign E09 T5, the `MyMeetings` boards): Minutes to read, then the meetings coming up,
+ * the soonest first (a cancelled one says so), then those of the last 30 days, the latest first; one column up to
+ * 760 px. Home's `MyMeetingsCard` and My committees' `NextMeeting` are exported from here.
  */
 export function MyMeetingsPage() {
   const intl = useIntl()
@@ -213,7 +215,7 @@ export function MyMeetingsPage() {
   const coming = (mine.data ?? []).filter((m) => notEnded(m))
   const recent = (mine.data ?? []).filter((m) => !notEnded(m)).reverse()
   return (
-    <section aria-labelledby="my-meetings-title" className="flex max-w-3xl flex-col gap-6">
+    <section aria-labelledby="my-meetings-title" className="flex max-w-[760px] flex-col gap-5">
       <PageHeader
         className="mb-0"
         title={<span id="my-meetings-title">{intl.formatMessage(mm.myTitle)}</span>}
@@ -226,8 +228,8 @@ export function MyMeetingsPage() {
       ) : (
         <>
           <MinutesToRead meetings={mine.data} />
-          <section aria-labelledby="my-meetings-upcoming" className="flex flex-col gap-3">
-            <h2 id="my-meetings-upcoming" className="text-lg font-semibold">
+          <section aria-labelledby="my-meetings-upcoming" className="flex flex-col gap-2.5">
+            <h2 id="my-meetings-upcoming" className="text-base font-semibold">
               {intl.formatMessage(mm.myUpcoming)}
             </h2>
             {coming.length ? (
@@ -241,8 +243,8 @@ export function MyMeetingsPage() {
             )}
           </section>
           {recent.length ? (
-            <section aria-labelledby="my-meetings-recent" className="flex flex-col gap-3">
-              <h2 id="my-meetings-recent" className="text-lg font-semibold">
+            <section aria-labelledby="my-meetings-recent" className="flex flex-col gap-2.5">
+              <h2 id="my-meetings-recent" className="text-base font-semibold">
                 {intl.formatMessage(mm.myRecent)}
               </h2>
               <ul className="flex flex-col gap-3">

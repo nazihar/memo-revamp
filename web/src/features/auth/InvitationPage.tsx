@@ -6,7 +6,7 @@ import { acceptInvitation, lookUpInvitation } from '@/api/generated/sdk.gen'
 import { isProblem, problemType, PROBLEM } from '@/api/http'
 import { AuthHeading, FormAlert } from './AuthLayout'
 import { takeLinkToken } from './link-token'
-import { passwordProblemMessage } from './password-messages'
+import { passwordHint, passwordMissing, passwordProblemMessage, usePasswordRules } from './password-messages'
 import { pathForState, refreshSession } from './session'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
@@ -19,7 +19,6 @@ const messages = defineMessages<{
   invalidTitle: NoMessageValues
   invalidLead: NoMessageValues
   password: NoMessageValues
-  passwordHint: NoMessageValues
   accept: NoMessageValues
   tooMany: NoMessageValues
   signIn: NoMessageValues
@@ -33,25 +32,28 @@ const messages = defineMessages<{
     defaultMessage: 'It was already used or has expired. Ask your administrator to send a new one.',
   },
   password: { id: 'invitation.password', defaultMessage: 'Password' },
-  passwordHint: {
-    id: 'invitation.password.hint',
-    defaultMessage: 'At least 12 characters. A long phrase is easier to remember than a complex word.',
-  },
   accept: { id: 'invitation.accept', defaultMessage: 'Set password and continue' },
   tooMany: { id: 'invitation.tooMany', defaultMessage: 'Too many attempts. Wait a while and try again.' },
   signIn: { id: 'invitation.signIn', defaultMessage: 'Go to sign in' },
 })
 
-/** Invitation acceptance (design E03 §3): the invitee sets a password and is signed in; MFA enrolment may follow. */
+/**
+ * An invitation (redesign E06 T6, the SignIn boards' invite and expired screens): the invitee, named with the address
+ * masked as the lookup answers it (E06-D15), sets a password against the organisation's minimum and is signed in;
+ * enrolment may follow.
+ */
 export function InvitationPage() {
   const intl = useIntl()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const rules = usePasswordRules()
   const [token] = useState(takeLinkToken)
   const [password, setPassword] = useState('')
   const [fieldError, setFieldError] = useState<string>()
   const [alert, setAlert] = useState<string>()
   const [expired, setExpired] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const field = useRef<HTMLInputElement>(null)
   const lookup = useMutation({
     mutationFn: (value: string) => lookUpInvitation({ body: { token: value }, throwOnError: true }).then((r) => r.data),
   })
@@ -66,18 +68,28 @@ export function InvitationPage() {
 
   const submit = async (e: SyntheticEvent) => {
     e.preventDefault()
-    if (!token) return
-    setFieldError(undefined)
+    if (!token || busy) return
     setAlert(undefined)
+    if (password.length === 0) {
+      setFieldError(passwordMissing(intl))
+      field.current?.focus()
+      return
+    }
+    setFieldError(undefined)
+    setBusy(true)
     try {
       const { data } = await acceptInvitation({ body: { token, password }, throwOnError: true })
       await refreshSession(queryClient, data)
       await navigate({ to: pathForState(data.state) ?? '/login' })
     } catch (err) {
       const fieldProblem = isProblem(err) ? err.errors?.find((f) => f.field === 'password') : undefined
-      if (fieldProblem) setFieldError(passwordProblemMessage(intl, fieldProblem.code))
-      else if (problemType(err) === PROBLEM.rateLimited) setAlert(intl.formatMessage(messages.tooMany))
+      if (fieldProblem) {
+        setFieldError(passwordProblemMessage(intl, fieldProblem, rules))
+        field.current?.focus()
+      } else if (problemType(err) === PROBLEM.rateLimited) setAlert(intl.formatMessage(messages.tooMany))
       else setExpired(true)
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -92,7 +104,7 @@ export function InvitationPage() {
           title={intl.formatMessage(messages.invalidTitle)}
           lead={intl.formatMessage(messages.invalidLead)}
         />
-        <Button variant="outline" className="w-full" render={<Link to="/login" />}>
+        <Button variant="outline" size="lg" className="w-full" render={<Link to="/login" />}>
           {intl.formatMessage(messages.signIn)}
         </Button>
       </>
@@ -116,13 +128,14 @@ export function InvitationPage() {
       <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
         <Field
           label={intl.formatMessage(messages.password)}
-          hint={intl.formatMessage(messages.passwordHint)}
+          hint={passwordHint(intl, rules)}
           required
           error={fieldError}
         >
           {(p) => (
             <Input
               {...p}
+              ref={field}
               name="password"
               type="password"
               autoComplete="new-password"
@@ -133,7 +146,7 @@ export function InvitationPage() {
             />
           )}
         </Field>
-        <Button type="submit" disabled={password === ''}>
+        <Button type="submit" size="lg" aria-busy={busy || undefined}>
           {intl.formatMessage(messages.accept)}
         </Button>
       </form>

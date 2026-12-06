@@ -50,6 +50,8 @@ test.describe('as a tenant admin', () => {
     await inviteePage.goto(`/invitation#${token ?? ''}`)
     await expect(inviteePage.getByRole('heading', { level: 1, name: /^Join / })).toBeVisible()
     await expect(inviteePage).toHaveURL(/\/invitation$/) // the token left the address bar
+    // The organisation's minimum, from the password rules (redesign E06 T6).
+    await expect(inviteePage.getByText(/^At least \d+ characters\. A long phrase/)).toBeVisible()
     await inviteePage.getByLabel('Password').fill('violet harbour lantern sixteen e2e')
     await inviteePage.getByRole('button', { name: 'Set password and continue' }).click()
 
@@ -57,15 +59,40 @@ test.describe('as a tenant admin', () => {
     const key = (await inviteePage.locator('code').innerText()).replace(/\s/g, '')
     await enterCode(inviteePage, key, 'Code from the app', 'Turn on two-step sign-in')
     await expect(inviteePage.getByRole('heading', { level: 1, name: 'Save your recovery codes' })).toBeVisible()
-    await expect(inviteePage.getByRole('list', { name: 'Recovery codes' }).getByRole('listitem')).toHaveCount(10)
+    const codes = inviteePage.getByRole('list', { name: 'Recovery codes' }).getByRole('listitem')
+    await expect(codes).toHaveCount(10)
+    // Redesign E06 T6: Continue waits for "I have saved them"; Download as text saves the ten; nothing in Web Storage.
+    await expect(inviteePage.getByRole('button', { name: 'Continue' })).toBeDisabled()
+    const download = inviteePage.waitForEvent('download')
+    await inviteePage.getByRole('button', { name: 'Download as text' }).click()
+    expect((await download).suggestedFilename()).toBe('memo-recovery-codes.txt')
+    const first = (await codes.first().innerText()).trim()
+    const stored = await inviteePage.evaluate(() =>
+      JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)]),
+    )
+    expect(stored).not.toContain(first)
     await inviteePage.getByRole('checkbox', { name: 'I have saved my recovery codes' }).check()
     await inviteePage.getByRole('button', { name: 'Continue' }).click()
     await expect(
       inviteePage.getByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), Leila$/ }),
     ).toBeVisible()
 
+    // The last step lands on My security (redesign E06 T7): two-step sign-in on, this device active now; the
+    // password changes in a dialog that names the organisation's minimum.
     await inviteePage.goto('/me/security')
-    await expect(inviteePage.getByText('This device')).toBeVisible()
+    await expect(inviteePage.getByText(/^On: you confirm each sign-in/)).toBeVisible()
+    const devices = inviteePage.getByRole('table', { name: 'Signed-in devices' })
+    await expect(devices.getByRole('row').filter({ hasText: 'This device' })).toContainText('Now')
+    await inviteePage.getByRole('button', { name: 'Change password' }).click()
+    const change = inviteePage.getByRole('dialog', { name: 'Change password' })
+    await expect(change.getByText(/^At least \d+ characters\./)).toBeVisible()
+    await change.getByLabel('Current password').fill('violet harbour lantern sixteen e2e')
+    await change.getByLabel('New password').fill('amber meadow compass nineteen e2e')
+    await change.getByRole('button', { name: 'Change password' }).click()
+    const changed = inviteePage.getByText('Password changed. Other devices were signed out.')
+    await confirmIfAsked(inviteePage, key, changed)
+    await expect(changed).toBeVisible()
+    await expect(devices.getByRole('row')).toHaveCount(2) // header + this device
 
     // Back to the admin: deactivation signs the invitee out.
     await page.reload()

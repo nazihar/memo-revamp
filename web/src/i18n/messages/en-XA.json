@@ -21453,34 +21453,6 @@
       "value": "]"
     }
   ],
-  "agendaBuilder.template.chairAgreesOff": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ŧħḗḗ ȧȧɠḗḗƞḓȧȧ īş ƥŭŭƀŀīşħḗḗḓ ẇīŧħǿǿŭŭŧ ŧħḗḗ ƈħȧȧīř’ş ȧȧɠřḗḗḗḗḿḗḗƞŧ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.template.chairAgreesOn": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ŧħḗḗ ƈħȧȧīř ȧȧɠřḗḗḗḗş ŧħḗḗ ȧȧɠḗḗƞḓȧȧ ƀḗḗƒǿǿřḗḗ īŧ īş ƒīřşŧ ƥŭŭƀŀīşħḗḗḓ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "agendaBuilder.template.consent": [
     {
       "type": 0,
@@ -27558,20 +27530,6 @@
     {
       "type": 0,
       "value": "Ḿḗḗḿǿǿ & Ḿḗḗḗḗŧīƞɠş"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "app.product": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "ḿḗḗḿǿǿ"
     },
     {
       "type": 0,
@@ -46832,20 +46790,6 @@
       "value": "]"
     }
   ],
-  "forumTypes.approve": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ȧƥƥřǿǿṽḗḗ ȧȧƞḓ ƥŭŭƀŀīşħ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "forumTypes.attribute.add": [
     {
       "type": 0,
@@ -47076,28 +47020,6 @@
     {
       "type": 0,
       "value": "Ŭşḗḗḓ īƞ ɋŭŭǿǿřŭŭḿ řŭŭŀḗḗş ȧȧƞḓ şħǿǿẇƞ ǿǿƞ ŧħḗḗ řǿǿşŧḗḗř."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "forumTypes.back": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ɓȧȧƈķ ŧǿǿ "
-    },
-    {
-      "type": 1,
-      "value": "Forum"
-    },
-    {
-      "type": 0,
-      "value": " ŧẏƥḗḗş"
     },
     {
       "type": 0,
@@ -47464,20 +47386,6 @@
       "value": "]"
     }
   ],
-  "forumTypes.changes.added": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ȧḓḓḗḗḓ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "forumTypes.changes.agendaItem": [
     {
       "type": 0,
@@ -47821,14 +47729,30 @@
       "value": "]"
     }
   ],
-  "forumTypes.changes.lead": [
+  "forumTypes.changes.leadVersions": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ẇħȧȧŧ ŧħīş ṽḗḗřşīǿǿƞ ƈħȧȧƞɠḗḗş ƈǿǿḿƥȧȧřḗḗḓ ẇīŧħ ŧħḗḗ ƥŭŭƀŀīşħḗḗḓ ǿǿƞḗḗ."
+      "value": "Ẇħȧȧŧ ṽḗḗřşīǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " ƈħȧȧƞɠḗḗş ƈǿǿḿƥȧȧřḗḗḓ ẇīŧħ ṽḗḗřşīǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "against"
+    },
+    {
+      "type": 0,
+      "value": "."
     },
     {
       "type": 0,
@@ -48003,20 +47927,6 @@
       "value": "]"
     }
   ],
-  "forumTypes.changes.none": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƞǿǿ ƈħȧȧƞɠḗḗş."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "forumTypes.changes.outcome": [
     {
       "type": 0,
@@ -48153,20 +48063,6 @@
       "value": "]"
     }
   ],
-  "forumTypes.changes.removed": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Řḗḗḿǿǿṽḗḗḓ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "forumTypes.changes.replyDeadline": [
     {
       "type": 0,
@@ -48271,38 +48167,6 @@
     {
       "type": 0,
       "value": "şŧȧȧřŧīƞɠ ȧȧɠȧȧīƞ ḗḗṽḗḗřẏ ƈȧȧŀḗḗƞḓȧȧř ẏḗḗȧȧř"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "forumTypes.changes.to": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "ƈħȧȧƞɠḗḗş ŧǿǿ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "forumTypes.changes.what": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 1,
-      "value": "what"
-    },
-    {
-      "type": 0,
-      "value": ":"
     },
     {
       "type": 0,
@@ -48415,6 +48279,20 @@
       "value": "]"
     }
   ],
+  "forumTypes.col.actions": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧƈŧīǿǿƞş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "forumTypes.col.changes": [
     {
       "type": 0,
@@ -48485,20 +48363,6 @@
       "value": "]"
     }
   ],
-  "forumTypes.conflict": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Şǿǿḿḗḗǿǿƞḗḗ ḗḗŀşḗḗ ƈħȧȧƞɠḗḗḓ ŧħīş ṽḗḗřşīǿǿƞ. Īŧ ħȧȧş ƀḗḗḗḗƞ řḗḗŀǿǿȧȧḓḗḗḓ ẇīŧħ ŧħḗḗīř ƈħȧȧƞɠḗḗş."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "forumTypes.create": [
     {
       "type": 0,
@@ -48521,20 +48385,6 @@
     {
       "type": 0,
       "value": "Ḓḗḗşƈřīƥŧīǿǿƞ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "forumTypes.done": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Şȧȧṽḗḗḓ."
     },
     {
       "type": 0,
@@ -48683,6 +48533,28 @@
       "value": "]"
     }
   ],
+  "forumTypes.fieldInTab": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "tab"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "field"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "forumTypes.inactive": [
     {
       "type": 0,
@@ -48691,20 +48563,6 @@
     {
       "type": 0,
       "value": "Şẇīŧƈħḗḗḓ ǿǿƒƒ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "forumTypes.invalid": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƒīẋ ŧħḗḗşḗḗ ƀḗḗƒǿǿřḗḗ şȧȧṽīƞɠ:"
     },
     {
       "type": 0,
@@ -48727,6 +48585,228 @@
     {
       "type": 0,
       "value": ": ẇħǿǿ ḿȧȧķḗḗş ȧȧ ɋŭŭǿǿřŭŭḿ, ŧħḗḗ ḓḗḗƈīşīǿǿƞş īŧ řḗḗƈǿǿřḓş ȧȧƞḓ ħǿǿẇ ŀǿǿƞɠ ḿḗḗḿƀḗḗřş şḗḗřṽḗḗ. Ḗṽḗḗřẏ ƈħȧȧƞɠḗḗ īş řḗḗṽīḗḗẇḗḗḓ ƀẏ ȧȧ şḗḗƈǿǿƞḓ ȧȧḓḿīƞīşŧřȧȧŧǿǿř ƀḗḗƒǿǿřḗḗ īŧ ȧȧƥƥŀīḗḗş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.list.all": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧŀŀ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.list.count": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            },
+            {
+              "type": 0,
+              "value": " ŧẏƥḗḗ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            },
+            {
+              "type": 0,
+              "value": " ŧẏƥḗḗş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ". Ḗṽḗḗřẏ ƈħȧȧƞɠḗḗ īş řḗḗṽīḗḗẇḗḗḓ ƀẏ ȧȧ şḗḗƈǿǿƞḓ ȧȧḓḿīƞīşŧřȧȧŧǿǿř ƀḗḗƒǿǿřḗḗ īŧ ȧȧƥƥŀīḗḗş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.list.emptyDescription": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈřḗḗȧȧŧḗḗ ŧħḗḗ ƒīřşŧ şǿǿ "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " ƈȧȧƞ ƀḗḗ şḗḗŧ ŭŭƥ ƒřǿǿḿ īŧ. Ȧ şḗḗƈǿǿƞḓ ȧȧḓḿīƞīşŧřȧȧŧǿǿř ƥŭŭƀŀīşħḗḗş īŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.list.emptyTitle": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " ŧẏƥḗḗş ẏḗḗŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.list.filter": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƒīŀŧḗḗř "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " ŧẏƥḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.list.filterPlaceholder": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƒīŀŧḗḗř ƀẏ ƞȧȧḿḗḗ ǿǿř ƈǿǿḓḗḗ…"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.list.inUse": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īƞ ŭŭşḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.list.noMatch": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " ŧẏƥḗḗ ḿȧȧŧƈħḗḗş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.list.noMatchHint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧřẏ ȧȧƞǿǿŧħḗḗř ƞȧȧḿḗḗ ǿǿř ƈǿǿḓḗḗ, ǿǿř ȧȧƞǿǿŧħḗḗř ŧȧȧƀ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.list.show": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "Forum"
+    },
+    {
+      "type": 0,
+      "value": " ŧẏƥḗḗş ŧǿǿ şħǿǿẇ"
     },
     {
       "type": 0,
@@ -48979,46 +49059,6 @@
       "value": "]"
     }
   ],
-  "forumTypes.nameWithCode": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": " ("
-    },
-    {
-      "type": 1,
-      "value": "code"
-    },
-    {
-      "type": 0,
-      "value": ")"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "forumTypes.newDraft": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƞḗḗẇ ḓřȧȧƒŧ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "forumTypes.no": [
     {
       "type": 0,
@@ -49055,6 +49095,20 @@
     {
       "type": 0,
       "value": "Ƞǿǿŧ ẏḗḗŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.open": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƥḗḗƞ"
     },
     {
       "type": 0,
@@ -49631,24 +49685,6 @@
     {
       "type": 0,
       "value": "Ḿȧȧƞȧȧɠḗḗḿḗḗƞŧ ƈǿǿḿḿīŧŧḗḗḗḗ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "forumTypes.published": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƥŭŭƀŀīşħḗḗḓ: ṽ"
-    },
-    {
-      "type": 1,
-      "value": "number"
     },
     {
       "type": 0,
@@ -50923,90 +50959,6 @@
       "value": "]"
     }
   ],
-  "forumTypes.readOnly": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ǿƞŀẏ ȧȧ ḓřȧȧƒŧ ƈȧȧƞ ƀḗḗ ƈħȧȧƞɠḗḗḓ. Şŧȧȧřŧ ȧȧ ƞḗḗẇ ḓřȧȧƒŧ ŧǿǿ ƈħȧȧƞɠḗḗ ŧħīş ŧẏƥḗḗ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "forumTypes.reason.draftExists": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ŧħīş ŧẏƥḗḗ ȧȧŀřḗḗȧȧḓẏ ħȧȧş ȧȧ ḓřȧȧƒŧ ǿǿř ȧȧ ṽḗḗřşīǿǿƞ īƞ řḗḗṽīḗḗẇ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "forumTypes.reason.samePerson": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Şǿǿḿḗḗǿǿƞḗḗ ǿǿŧħḗḗř ŧħȧȧƞ ŧħḗḗ şŭŭƀḿīŧŧḗḗř ħȧȧş ŧǿǿ řḗḗṽīḗḗẇ īŧ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "forumTypes.reason.wrongState": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ŧħīş ṽḗḗřşīǿǿƞ ħȧȧş ḿǿǿṽḗḗḓ ǿǿƞ. Řḗḗŀǿǿȧȧḓ ȧȧƞḓ ŧřẏ ȧȧɠȧȧīƞ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "forumTypes.remark": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Řḗḗḿȧȧřķ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "forumTypes.remark.hint": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Řḗḗɋŭŭīřḗḗḓ ŧǿǿ şḗḗƞḓ īŧ ƀȧȧƈķ; ǿǿƥŧīǿǿƞȧȧŀ ẇħḗḗƞ ȧȧƥƥřǿǿṽīƞɠ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "forumTypes.removeNamed": [
     {
       "type": 0,
@@ -51061,24 +51013,6 @@
     {
       "type": 0,
       "value": "Ķḗḗƥŧ ƞǿǿẇ, ȧȧƈŧḗḗḓ ǿǿƞ ŀȧȧŧḗḗř ƀẏ řḗḗƈǿǿřḓş ḿȧȧƞȧȧɠḗḗḿḗḗƞŧ. Ŀḗḗȧȧṽḗḗ īŧ ḗḗḿƥŧẏ ƒǿǿř ƞǿǿ ƥǿǿŀīƈẏ ẏḗḗŧ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "forumTypes.reviewRemark": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Řḗḗṽīḗḗẇḗḗř’ş řḗḗḿȧȧřķ: "
-    },
-    {
-      "type": 1,
-      "value": "remark"
     },
     {
       "type": 0,
@@ -51141,34 +51075,6 @@
       "value": "]"
     }
   ],
-  "forumTypes.save": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Şȧȧṽḗḗ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "forumTypes.sendBack": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Şḗḗƞḓ ƀȧȧƈķ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "forumTypes.startFrom": [
     {
       "type": 0,
@@ -51197,46 +51103,6 @@
       "value": "]"
     }
   ],
-  "forumTypes.submit": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Şŭŭƀḿīŧ ƒǿǿř řḗḗṽīḗḗẇ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "forumTypes.submittedBy": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Şŭŭƀḿīŧŧḗḗḓ ƀẏ "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": ", "
-    },
-    {
-      "type": 1,
-      "value": "when"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "forumTypes.switchOff": [
     {
       "type": 0,
@@ -51245,6 +51111,64 @@
     {
       "type": 0,
       "value": "Şẇīŧƈħ ǿǿƒƒ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.switchOff.keep": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ķḗḗḗḗƥ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.switchOff.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞḗḗẇ "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " ƈȧȧƞƞǿǿŧ ŭŭşḗḗ ŧħīş ŧẏƥḗḗ. Ŧħǿǿşḗḗ ŧħȧȧŧ ḓǿǿ ķḗḗḗḗƥ ẇǿǿřķīƞɠ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.switchOff.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şẇīŧƈħ ǿǿƒƒ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "?"
     },
     {
       "type": 0,
@@ -51281,47 +51205,6 @@
     {
       "type": 0,
       "value": " ƈȧȧƞƞǿǿŧ ŭŭşḗḗ ŧħīş ŧẏƥḗḗ. Ŧħǿǿşḗḗ ŧħȧȧŧ ḓǿǿ ķḗḗḗḗƥ ẇǿǿřķīƞɠ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "forumTypes.tab.changes": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "=0": {
-          "value": [
-            {
-              "type": 0,
-              "value": "Ƈħȧȧƞɠḗḗş"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 0,
-              "value": "Ƈħȧȧƞɠḗḗş ("
-            },
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": ")"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
     },
     {
       "type": 0,
@@ -51414,6 +51297,20 @@
     {
       "type": 0,
       "value": " ŧẏƥḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.template.previewOnDraft": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧ şȧȧḿƥŀḗḗ ƥřḗḗṽīḗḗẇ īş ḿȧȧḓḗḗ ƒřǿǿḿ ȧȧ ḓřȧȧƒŧ: ǿǿƥḗḗƞ ŧħḗḗ ḓřȧȧƒŧ, ǿǿř şŧȧȧřŧ ǿǿƞḗḗ, ŧǿǿ ƥřḗḗṽīḗḗẇ."
     },
     {
       "type": 0,
@@ -51810,88 +51707,6 @@
     {
       "type": 0,
       "value": " ŧẏƥḗḗş"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "forumTypes.unsaved": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ŭƞşȧȧṽḗḗḓ ƈħȧȧƞɠḗḗş. Şȧȧṽḗḗ ƀḗḗƒǿǿřḗḗ şŭŭƀḿīŧŧīƞɠ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "forumTypes.version": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "ṽ"
-    },
-    {
-      "type": 1,
-      "value": "number"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 1,
-      "value": "state"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "forumTypes.version.label": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ṽḗḗřşīǿǿƞ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "forumTypes.version.search": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Şḗḗȧȧřƈħ ṽḗḗřşīǿǿƞş"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "forumTypes.version.searchEmpty": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƞǿǿ ṽḗḗřşīǿǿƞş ƒǿǿŭŭƞḓ."
     },
     {
       "type": 0,
@@ -68568,20 +68383,6 @@
     {
       "type": 0,
       "value": "Ƥȧȧşşẇǿǿřḓ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "invitation.password.hint": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ȧŧ ŀḗḗȧȧşŧ 12 ƈħȧȧřȧȧƈŧḗḗřş. Ȧ ŀǿǿƞɠ ƥħřȧȧşḗḗ īş ḗḗȧȧşīḗḗř ŧǿǿ řḗḗḿḗḗḿƀḗḗř ŧħȧȧƞ ȧȧ ƈǿǿḿƥŀḗḗẋ ẇǿǿřḓ."
     },
     {
       "type": 0,
@@ -114604,6 +114405,42 @@
       "value": "]"
     }
   ],
+  "password.hint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧŧ ŀḗḗȧȧşŧ "
+    },
+    {
+      "type": 1,
+      "value": "min"
+    },
+    {
+      "type": 0,
+      "value": " ƈħȧȧřȧȧƈŧḗḗřş. Ȧ ŀǿǿƞɠ ƥħřȧȧşḗḗ īş ḗḗȧȧşīḗḗř ŧǿǿ řḗḗḿḗḗḿƀḗḗř ŧħȧȧƞ ȧȧ ƈǿǿḿƥŀḗḗẋ ẇǿǿřḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "password.hint.any": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧ ŀǿǿƞɠ ƥħřȧȧşḗḗ īş ḗḗȧȧşīḗḗř ŧǿǿ řḗḗḿḗḗḿƀḗḗř ŧħȧȧƞ ȧȧ ƈǿǿḿƥŀḗḗẋ ẇǿǿřḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "password.incorrect": [
     {
       "type": 0,
@@ -114612,6 +114449,42 @@
     {
       "type": 0,
       "value": "Ŧħḗḗ ƈŭŭřřḗḗƞŧ ƥȧȧşşẇǿǿřḓ īş ƞǿǿŧ ƈǿǿřřḗḗƈŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "password.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŭşḗḗ ȧȧŧ ŀḗḗȧȧşŧ "
+    },
+    {
+      "type": 1,
+      "value": "min"
+    },
+    {
+      "type": 0,
+      "value": " ƈħȧȧřȧȧƈŧḗḗřş. Ȧ ŀǿǿƞɠ ƥħřȧȧşḗḗ īş ḗḗȧȧşīḗḗř ŧǿǿ řḗḗḿḗḗḿƀḗḗř ŧħȧȧƞ ȧȧ ƈǿǿḿƥŀḗḗẋ ẇǿǿřḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "password.missing": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḗƞŧḗḗř ȧȧ ƥȧȧşşẇǿǿřḓ."
     },
     {
       "type": 0,
@@ -114639,7 +114512,29 @@
     },
     {
       "type": 0,
-      "value": "Ŭşḗḗ ȧȧŧ ḿǿǿşŧ 128 ƈħȧȧřȧȧƈŧḗḗřş."
+      "value": "Ŭşḗḗ ȧȧŧ ḿǿǿşŧ "
+    },
+    {
+      "type": 1,
+      "value": "max"
+    },
+    {
+      "type": 0,
+      "value": " ƈħȧȧřȧȧƈŧḗḗřş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "password.tooLong.any": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŭşḗḗ ȧȧ şħǿǿřŧḗḗř ƥȧȧşşẇǿǿřḓ."
     },
     {
       "type": 0,
@@ -114653,7 +114548,29 @@
     },
     {
       "type": 0,
-      "value": "Ŭşḗḗ ȧȧŧ ŀḗḗȧȧşŧ 12 ƈħȧȧřȧȧƈŧḗḗřş."
+      "value": "Ŭşḗḗ ȧȧŧ ŀḗḗȧȧşŧ "
+    },
+    {
+      "type": 1,
+      "value": "min"
+    },
+    {
+      "type": 0,
+      "value": " ƈħȧȧřȧȧƈŧḗḗřş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "password.tooShort.any": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŭşḗḗ ȧȧ ŀǿǿƞɠḗḗř ƥȧȧşşẇǿǿřḓ."
     },
     {
       "type": 0,
@@ -121740,6 +121657,62 @@
       "value": "]"
     }
   ],
+  "recoveryCodes.copied": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗƈǿǿṽḗḗřẏ ƈǿǿḓḗḗş ƈǿǿƥīḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "recoveryCodes.copyAll": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿƥẏ ȧȧŀŀ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "recoveryCodes.copyFailed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿŭŭŀḓ ƞǿǿŧ ƈǿǿƥẏ. Şḗḗŀḗḗƈŧ ŧħḗḗ ƈǿǿḓḗḗş ȧȧƞḓ ƈǿǿƥẏ ŧħḗḗḿ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "recoveryCodes.download": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓǿǿẇƞŀǿǿȧȧḓ ȧȧş ŧḗḗẋŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "recoveryCodes.label": [
     {
       "type": 0,
@@ -121896,20 +121869,6 @@
     {
       "type": 0,
       "value": "Ŧħīş ŀīƞķ īş ƞǿǿ ŀǿǿƞɠḗḗř ṽȧȧŀīḓ. Ȧşķ ƒǿǿř ȧȧ ƞḗḗẇ ǿǿƞḗḗ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "reset.new.lead": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ŭşḗḗ ȧȧŧ ŀḗḗȧȧşŧ 12 ƈħȧȧřȧȧƈŧḗḗřş. Ȧ ŀǿǿƞɠ ƥħřȧȧşḗḗ īş ḗḗȧȧşīḗḗř ŧǿǿ řḗḗḿḗḗḿƀḗḗř ŧħȧȧƞ ȧȧ ƈǿǿḿƥŀḗḗẋ ẇǿǿřḓ."
     },
     {
       "type": 0,
@@ -125302,14 +125261,84 @@
       "value": "]"
     }
   ],
-  "security.codes.done": [
+  "security.authenticator.codesLead": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ī ħȧȧṽḗḗ şȧȧṽḗḗḓ ŧħḗḗḿ"
+      "value": "Ẏǿǿŭŭř ǿǿŀḓ ȧȧŭŭŧħḗḗƞŧīƈȧȧŧǿǿř ȧȧƞḓ řḗḗƈǿǿṽḗḗřẏ ƈǿǿḓḗḗş ƞǿǿ ŀǿǿƞɠḗḗř ẇǿǿřķ. Şŧǿǿřḗḗ ŧħḗḗşḗḗ şǿǿḿḗḗẇħḗḗřḗḗ şȧȧƒḗḗ; ŧħḗḗẏ ȧȧřḗḗ şħǿǿẇƞ ǿǿƞŀẏ ƞǿǿẇ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "security.authenticator.codesTitle": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şȧȧṽḗḗ ẏǿǿŭŭř ƞḗḗẇ řḗḗƈǿǿṽḗḗřẏ ƈǿǿḓḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "security.authenticator.done": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞḗḗẇ ȧȧŭŭŧħḗḗƞŧīƈȧȧŧǿǿř şḗḗŧ ŭŭƥ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "security.authenticator.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şƈȧȧƞ ŧħḗḗ ɊŘ ƈǿǿḓḗḗ ẇīŧħ ŧħḗḗ ƞḗḗẇ ȧȧƥƥ, ŧħḗḗƞ ḗḗƞŧḗḗř ŧħḗḗ ƈǿǿḓḗḗ īŧ şħǿǿẇş. Ẏǿǿŭŭř ƈŭŭřřḗḗƞŧ ȧȧƥƥ ȧȧƞḓ řḗḗƈǿǿṽḗḗřẏ ƈǿǿḓḗḗş ķḗḗḗḗƥ ẇǿǿřķīƞɠ ŭŭƞŧīŀ ŧħḗḗƞ; ȧȧƒŧḗḗř ŧħȧȧŧ ŧħḗḗẏ şŧǿǿƥ ẇǿǿřķīƞɠ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "security.cancel": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈȧȧƞƈḗḗŀ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "security.codes.close": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓǿǿƞḗḗ"
     },
     {
       "type": 0,
@@ -125498,6 +125527,20 @@
       "value": "]"
     }
   ],
+  "security.password.current.missing": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḗƞŧḗḗř ẏǿǿŭŭř ƈŭŭřřḗḗƞŧ ƥȧȧşşẇǿǿřḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "security.password.lead": [
     {
       "type": 0,
@@ -125520,20 +125563,6 @@
     {
       "type": 0,
       "value": "Ƞḗḗẇ ƥȧȧşşẇǿǿřḓ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "security.password.new.hint": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ȧŧ ŀḗḗȧȧşŧ 12 ƈħȧȧřȧȧƈŧḗḗřş. Ȧ ŀǿǿƞɠ ƥħřȧȧşḗḗ īş ḗḗȧȧşīḗḗř ŧǿǿ řḗḗḿḗḗḿƀḗḗř ŧħȧȧƞ ȧȧ ƈǿǿḿƥŀḗḗẋ ẇǿǿřḓ."
     },
     {
       "type": 0,
@@ -125576,6 +125605,56 @@
     {
       "type": 0,
       "value": "Ȧḓḓřḗḗşş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "security.sessions.alreadyOut": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħȧȧŧ ḓḗḗṽīƈḗḗ ẇȧȧş ȧȧŀřḗḗȧȧḓẏ şīɠƞḗḗḓ ǿǿŭŭŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "security.sessions.confirm.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħǿǿḗḗṽḗḗř ŭŭşḗḗş īŧ ẇīŀŀ ħȧȧṽḗḗ ŧǿǿ şīɠƞ īƞ ȧȧɠȧȧīƞ. Ẏǿǿŭŭř ƥȧȧşşẇǿǿřḓ şŧȧȧẏş ŧħḗḗ şȧȧḿḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "security.sessions.confirm.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞ ǿǿŭŭŧ "
+    },
+    {
+      "type": 1,
+      "value": "device"
+    },
+    {
+      "type": 0,
+      "value": "?"
     },
     {
       "type": 0,
@@ -125660,6 +125739,24 @@
       "value": "]"
     }
   ],
+  "security.sessions.phoneLine": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŀȧȧşŧ ȧȧƈŧīṽḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "security.sessions.signOut": [
     {
       "type": 0,
@@ -125738,6 +125835,52 @@
     {
       "type": 0,
       "value": "Ḿẏ şḗḗƈŭŭřīŧẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "security.tooMany": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧǿǿǿǿ ḿȧȧƞẏ ȧȧŧŧḗḗḿƥŧş. Ẇȧȧīŧ ȧȧ ƒḗḗẇ ḿīƞŭŭŧḗḗş ȧȧƞḓ ŧřẏ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "security.when.now": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿẇ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "security.when.yesterday": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏḗḗşŧḗḗřḓȧȧẏ, "
+    },
+    {
+      "type": 1,
+      "value": "time"
     },
     {
       "type": 0,
@@ -125932,6 +126075,118 @@
     {
       "type": 0,
       "value": "Ŧǿǿɠɠŀḗḗ ƞȧȧṽīɠȧȧŧīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signIn.code.missing": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḗƞŧḗḗř ŧħḗḗ 6-ḓīɠīŧ ƈǿǿḓḗḗ ƒřǿǿḿ ẏǿǿŭŭř ȧȧƥƥ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signIn.email.missing": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḗƞŧḗḗř ẏǿǿŭŭř ḗḗḿȧȧīŀ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signIn.key.copied": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ķḗḗẏ ƈǿǿƥīḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signIn.key.copy": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿƥẏ ŧħḗḗ ķḗḗẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signIn.key.copyFailed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿŭŭŀḓ ƞǿǿŧ ƈǿǿƥẏ. Şḗḗŀḗḗƈŧ ŧħḗḗ ķḗḗẏ ȧȧƞḓ ƈǿǿƥẏ īŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signIn.password.missing": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḗƞŧḗḗř ẏǿǿŭŭř ƥȧȧşşẇǿǿřḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signIn.recovery.invalid": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħȧȧŧ řḗḗƈǿǿṽḗḗřẏ ƈǿǿḓḗḗ īş ƞǿǿŧ ṽȧȧŀīḓ, ǿǿř īŧ ẇȧȧş ŭŭşḗḗḓ ȧȧŀřḗḗȧȧḓẏ. Ƈħḗḗƈķ īŧ ȧȧƞḓ ŧřẏ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signIn.recovery.missing": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḗƞŧḗḗř ǿǿƞḗḗ ǿǿƒ ẏǿǿŭŭř řḗḗƈǿǿṽḗḗřẏ ƈǿǿḓḗḗş."
     },
     {
       "type": 0,

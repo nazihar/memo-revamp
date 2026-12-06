@@ -11,8 +11,9 @@ import {
 import { issueResolutionExtract } from '@/api/generated/sdk.gen'
 import type { ResolutionExtractResponse, ResolutionResponse } from '@/api/generated/types.gen'
 import { isProblem, problemType, PROBLEM } from '@/api/http'
+import { BackLink } from '@/components/page/BackLink'
 import { PageHeader } from '@/components/page/PageHeader'
-import { ErrorState, LoadingState } from '@/components/page/States'
+import { LoadingState, pageStateFor } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useWithStepUp } from '@/features/auth/step-up-context'
@@ -32,13 +33,24 @@ const date = (intl: ReturnType<typeof useIntl>, d: string) =>
  * `/resolutions/$resolutionId` (flow AC2): the number and whether it is in force, the committee, meeting, date and item,
  * the outcome in capitals, the text, conditions and validity, the memo and when it moved on, whether the minutes are
  * approved, and the certified extracts (AC3). A reader recused from the item, or a reader of its memo, gets the outcome,
- * number, text and conditions only (the server leaves the rest out).
+ * number, text and conditions only (the server leaves the rest out). Laid out as the Resolution board (redesign E09
+ * T11): one 760 px column, "Back to the meeting" above the title for readers of the meeting (the frame's one way back),
+ * the facts as rows under hairlines, and the extracts as a bordered list.
  */
 export function ResolutionPage({ resolutionId }: { resolutionId: string }) {
   const intl = useIntl()
   const resolution = useQuery(getResolutionOptions({ path: { resolutionId } }))
   if (resolution.isPending) return <LoadingState />
-  if (resolution.isError) return <ErrorState onRetry={() => void resolution.refetch()} />
+  if (resolution.isError) {
+    return pageStateFor(resolution.error, {
+      onRetry: () => void resolution.refetch(),
+      missing: {
+        title: intl.formatMessage(rsm.missing),
+        description: intl.formatMessage(rsm.missingHint),
+        actions: <Button render={<Link to="/decisions" />}>{intl.formatMessage(rsm.goToDecisions)}</Button>,
+      },
+    })
+  }
   const r = resolution.data
   const item = r.itemNumber
     ? r.itemTitle
@@ -46,7 +58,12 @@ export function ResolutionPage({ resolutionId }: { resolutionId: string }) {
       : intl.formatMessage(rsmv.itemNumber, { number: r.itemNumber })
     : ''
   return (
-    <section aria-labelledby="resolution-title" className="flex max-w-3xl flex-col gap-5">
+    <section aria-labelledby="resolution-title" className="flex max-w-190 flex-col gap-3.5">
+      {r.full ? (
+        <BackLink to={`/meetings/${r.meetingId}`} className="mb-0 self-start">
+          {intl.formatMessage(rsm.backToMeeting)}
+        </BackLink>
+      ) : null}
       <PageHeader
         className="mb-0"
         title={<span id="resolution-title">{intl.formatMessage(rsmv.numberTitle, { number: r.number })}</span>}
@@ -56,7 +73,7 @@ export function ResolutionPage({ resolutionId }: { resolutionId: string }) {
           </Badge>
         }
       />
-      <p className="text-lg">
+      <p className="text-room">
         {intl.formatMessage(rsmv.meetingLine, {
           committee: r.forumName,
           meeting: r.meetingLabel ?? '',
@@ -64,32 +81,32 @@ export function ResolutionPage({ resolutionId }: { resolutionId: string }) {
           item,
         })}
       </p>
-      {r.viewerRecused ? <p className="text-lg font-medium">{intl.formatMessage(rsm.recused)}</p> : null}
+      {r.viewerRecused ? <p className="text-[15px] font-medium">{intl.formatMessage(rsm.recused)}</p> : null}
       {r.state === 'VOID' && r.voidReason && r.voidedAt ? (
-        <p role="status" className="rounded-md border p-3 text-lg">
+        <p role="status" className="rounded-md border px-3 py-2.5 text-sm">
           {intl.formatMessage(rsmv.voidedOn, { date: day(intl, r.voidedAt), reason: r.voidReason })}
         </p>
       ) : null}
-      <div className="flex flex-col gap-2 text-lg">
-        <p className="text-xl font-semibold">{r.outcomeLabel.toLocaleUpperCase(intl.locale)}</p>
-        {r.text ? <p className="whitespace-pre-line">{r.text}</p> : null}
-        {r.conditions.length ? (
-          <div>
-            <p className="font-medium">{intl.formatMessage(rsm.conditions)}</p>
-            <ol className="list-decimal ps-8">
-              {r.conditions.map((c, i) => (
-                <li key={i}>{c}</li>
-              ))}
-            </ol>
-          </div>
-        ) : null}
-        {r.validUntil ? <p>{intl.formatMessage(rsmv.validUntil, { date: date(intl, r.validUntil) })}</p> : null}
-      </div>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-lg">
+      <p className="text-xl font-semibold tracking-[0.02em]">{r.outcomeLabel.toLocaleUpperCase(intl.locale)}</p>
+      {r.text ? <p className="whitespace-pre-line text-[15px] leading-[22px]">{r.text}</p> : null}
+      {r.conditions.length ? (
+        <div className="flex flex-col gap-1 text-[15px]">
+          <p className="font-medium">{intl.formatMessage(rsm.conditions)}</p>
+          <ol className="flex list-decimal flex-col gap-0.5 ps-5.5">
+            {r.conditions.map((c, i) => (
+              <li key={i}>{c}</li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
+      {r.validUntil ? (
+        <p className="text-[15px]">{intl.formatMessage(rsmv.validUntil, { date: date(intl, r.validUntil) })}</p>
+      ) : null}
+      <dl className="flex flex-col [&>div+div]:border-t [&>div+div]:border-hover">
         {r.memo ? (
-          <>
-            <dt className="font-medium">{intl.formatMessage(rsm.memo)}</dt>
-            <dd>
+          <div className="grid gap-1 py-2 sm:grid-cols-[140px_1fr] sm:gap-3">
+            <dt className="text-sm text-muted-foreground">{intl.formatMessage(rsm.memo)}</dt>
+            <dd className="text-[15px]">
               <Link to="/memos/$memoId" params={{ memoId: r.memo.id }} className="underline underline-offset-4">
                 {r.releasedAt
                   ? intl.formatMessage(rsmv.memoMoved, {
@@ -99,29 +116,26 @@ export function ResolutionPage({ resolutionId }: { resolutionId: string }) {
                   : (r.memo.reference ?? intl.formatMessage(rsm.memo))}
               </Link>
             </dd>
-          </>
+          </div>
         ) : null}
-        <dt className="font-medium">{intl.formatMessage(rsm.minutes)}</dt>
-        <dd>
-          {r.minutesApprovedAt
-            ? intl.formatMessage(rsmv.minutesApproved, { date: day(intl, r.minutesApprovedAt) })
-            : intl.formatMessage(rsm.minutesNotApproved)}
-        </dd>
+        <div className="grid gap-1 py-2 sm:grid-cols-[140px_1fr] sm:gap-3">
+          <dt className="text-sm text-muted-foreground">{intl.formatMessage(rsm.minutes)}</dt>
+          <dd className="text-[15px]">
+            {r.minutesApprovedAt
+              ? intl.formatMessage(rsmv.minutesApproved, { date: day(intl, r.minutesApprovedAt) })
+              : intl.formatMessage(rsm.minutesNotApproved)}
+          </dd>
+        </div>
       </dl>
-      {r.full ? (
-        <Link
-          to="/meetings/$meetingId"
-          params={{ meetingId: r.meetingId }}
-          className="w-fit underline-offset-4 hover:underline"
-        >
-          {intl.formatMessage(rsm.backToMeeting)}
-        </Link>
-      ) : null}
-      <InTheRegisterLink forumId={r.forumId} resolutionNumber={r.number} />
+      <InTheRegisterLink forumId={r.forumId} resolutionNumber={r.number} className={REGISTER_LINK} />
       <Extracts resolution={r} />
     </section>
   )
 }
+
+/** "In the register" under the facts, at the board's size. */
+const REGISTER_LINK =
+  'inline-flex min-h-8 w-fit items-center gap-1.5 text-sm underline underline-offset-4 touch:min-h-11 hover:decoration-2'
 
 /**
  * The certified extracts (flow AC3): each with who issued it, when, what it says about the minutes and its
@@ -176,9 +190,9 @@ function Extracts({ resolution: r }: { resolution: ResolutionResponse }) {
   }
 
   return (
-    <section aria-labelledby="extracts-title" className="flex flex-col gap-3 border-t pt-4">
+    <section aria-labelledby="extracts-title" className="flex flex-col gap-2.5 border-t pt-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="extracts-title" className="text-xl font-semibold">
+        <h2 id="extracts-title" className="text-base font-semibold">
           {intl.formatMessage(rsm.extracts)}
         </h2>
         {r.mayIssueExtract ? (
@@ -192,14 +206,14 @@ function Extracts({ resolution: r }: { resolution: ResolutionResponse }) {
         ) : null}
       </div>
       {issued && !ready ? (
-        <p role="status" className="text-base">
+        <p role="status" className="text-sm text-muted-foreground">
           {intl.formatMessage(rsm.issued)}
         </p>
       ) : null}
       {list.length === 0 ? (
-        <p className="text-base">{intl.formatMessage(rsm.extractsNone)}</p>
+        <p className="text-sm text-muted-foreground">{intl.formatMessage(rsm.extractsNone)}</p>
       ) : (
-        <ul className="flex flex-col divide-y rounded-md border">
+        <ul className="flex flex-col divide-y rounded-lg border bg-card">
           {list.map((e) => (
             <ExtractRow key={e.id} extract={e} resolutionId={r.id} {...(e.id === issued ? { openRef } : {})} />
           ))}
@@ -239,16 +253,18 @@ function ExtractRow({
   const intl = useIntl()
   const url = `/api/v1/resolutions/${resolutionId}/extracts/${e.id}/content`
   return (
-    <li className="flex flex-col gap-1 p-3 text-base">
-      <span className="font-medium">
+    <li className="flex flex-col gap-1 px-3.5 py-3">
+      <span className="text-sm font-medium">
         {intl.formatMessage(rsmv.extractLine, {
           time: intl.formatDate(e.issuedAt, { dateStyle: 'medium', timeStyle: 'short' }),
           name: e.issuedBy.name,
         })}
       </span>
-      <span>{intl.formatMessage(rsmv.extractMinutes, { approved: e.minutesApproved ? 'yes' : 'no' })}</span>
+      <span className="text-[13px] text-muted-foreground">
+        {intl.formatMessage(rsmv.extractMinutes, { approved: e.minutesApproved ? 'yes' : 'no' })}
+      </span>
       {e.sha256 ? (
-        <span className="break-all font-mono text-sm text-muted-foreground" dir="ltr">
+        <span className="break-all font-mono text-[11px] text-muted-foreground" dir="ltr">
           {intl.formatMessage(rsmv.fingerprint, { hash: e.sha256 })}
         </span>
       ) : null}
@@ -258,9 +274,11 @@ function ExtractRow({
           {intl.formatMessage(rsm.open)}
         </Button>
       ) : e.state === 'FAILED' ? (
-        <span role="alert">{intl.formatMessage(e.error === 'CHANGED' ? rsm.changedExtract : rsm.failedExtract)}</span>
+        <span role="alert" className="rounded-md border border-destructive/40 px-3 py-2.5 text-sm">
+          {intl.formatMessage(e.error === 'CHANGED' ? rsm.changedExtract : rsm.failedExtract)}
+        </span>
       ) : (
-        <span>{intl.formatMessage(rsm.pending)}</span>
+        <span className="text-[13px] text-muted-foreground">{intl.formatMessage(rsm.pending)}</span>
       )}
     </li>
   )

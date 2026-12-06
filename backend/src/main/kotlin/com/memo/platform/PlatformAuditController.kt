@@ -2,10 +2,15 @@ package com.memo.platform
 
 import com.memo.audit.AuditFilter
 import com.memo.audit.AuditQuery
+import com.memo.audit.AuditRecord
 import com.memo.common.authz.OperatorOnly
 import com.memo.common.tenant.PlatformTransactions
+import com.memo.common.tenant.TenantId
 import com.memo.common.web.FieldProblem
 import com.memo.common.web.ProblemTypes
+import com.memo.identity.operator.OperatorAccounts
+import com.memo.identity.operator.OperatorDirectory
+import com.memo.tenancy.TenantRegistry
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.Content
 import io.swagger.v3.oas.annotations.media.Schema
@@ -21,6 +26,7 @@ import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.format.DateTimeParseException
+import java.util.UUID
 
 @Schema(name = "PlatformAuditEvent", description = "One entry of the platform chain (ADR-0031, ADR-0033).")
 data class PlatformAuditEventResponse(
@@ -37,6 +43,16 @@ data class PlatformAuditEventResponse(
     val objectType: String,
     val objectId: String? = null,
     val after: Map<String, Any?>? = null,
+    @field:Schema(description = "The operator's name, for PLATFORM_OPERATOR entries whose operator exists; looked up when read")
+    val actorName: String? = null,
+    @field:Schema(description = "The operator's email, for PLATFORM_OPERATOR entries whose operator exists; looked up when read")
+    val actorEmail: String? = null,
+    @field:Schema(
+        description =
+            "The object's current name when read: the organisation's registry name for tenant, the operator's email for " +
+                "platform.operator; absent otherwise",
+    )
+    val objectLabel: String? = null,
 )
 
 @Schema(name = "PlatformAuditPage")
@@ -55,6 +71,8 @@ class PlatformAuditController(
     private val query: AuditQuery,
     private val platform: PlatformTransactions,
     private val clock: Clock,
+    private val registry: TenantRegistry,
+    private val operators: OperatorDirectory,
 ) {
     @GetMapping
     @Operation(
@@ -85,24 +103,49 @@ class PlatformAuditController(
         val size = limit.coerceIn(1, MAX_PAGE)
         val rows = platform.read { query.page(AuditFilter(start, end, action?.trim()?.ifEmpty { null }), cursor, size + 1) }
         val shown = rows.take(size)
-        val page =
-            PlatformAuditPageResponse(
-                shown.map {
-                    PlatformAuditEventResponse(
-                        it.seq,
-                        it.occurredAt,
-                        it.actorType,
-                        it.actorId,
-                        it.action,
-                        it.objectType,
-                        it.objectId,
-                        it.after,
-                    )
-                },
-                shown.lastOrNull()?.seq?.takeIf { rows.size > size },
-            )
+        val page = PlatformAuditPageResponse(labelled(shown), shown.lastOrNull()?.seq?.takeIf { rows.size > size })
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(page)
     }
+
+    /**
+     * Names resolved at read time (design E08 §5, E08-d): two set reads, the registry by ids and the operators by ids,
+     * both in platform scope. Nothing is read from inside a tenant, and the hash-chained entries do not change.
+     */
+    private fun labelled(rows: List<AuditRecord>): List<PlatformAuditEventResponse> {
+        val operatorIds =
+            rows.filter { it.actorType == OPERATOR_ACTOR }.mapNotNull { it.actorId } +
+                rows.filter { it.objectType == OperatorAccounts.OBJECT_TYPE }.mapNotNull { it.objectId }
+        val names = operators.names(operatorIds.mapNotNull(::uuid))
+        val tenants = registry.names(rows.filter { it.objectType == TENANT_OBJECT }.mapNotNull { uuid(it.objectId)?.let(::TenantId) })
+        return rows.map { row ->
+            val actor =
+                row.actorId
+                    .takeIf { row.actorType == OPERATOR_ACTOR }
+                    ?.let(::uuid)
+                    ?.let(names::get)
+            val label =
+                when (row.objectType) {
+                    TENANT_OBJECT -> uuid(row.objectId)?.let { tenants[TenantId(it)] }
+                    OperatorAccounts.OBJECT_TYPE -> uuid(row.objectId)?.let { names[it]?.email }
+                    else -> null
+                }
+            PlatformAuditEventResponse(
+                row.seq,
+                row.occurredAt,
+                row.actorType,
+                row.actorId,
+                row.action,
+                row.objectType,
+                row.objectId,
+                row.after,
+                actor?.displayName,
+                actor?.email,
+                label,
+            )
+        }
+    }
+
+    private fun uuid(text: String?): UUID? = text?.let { runCatching { UUID.fromString(it) }.getOrNull() }
 
     private fun parse(text: String?): Instant? =
         text?.let {
@@ -118,5 +161,7 @@ class PlatformAuditController(
         val MAX_RANGE: Duration = Duration.ofDays(366)
         const val MAX_PAGE = 200
         const val MAX_TEXT = 200
+        const val OPERATOR_ACTOR = "PLATFORM_OPERATOR"
+        const val TENANT_OBJECT = "tenant"
     }
 }

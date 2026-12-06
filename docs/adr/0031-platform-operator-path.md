@@ -51,9 +51,17 @@ Chosen option: **2**, because it gives host, credential and database separation 
 - `PlatformScopeIT` (extended): platform scope reads zero rows and is refused writes on every tenant table, including those added in E05–E07.
 - `OperatorPathIT`: platform endpoints 404 on a tenant host; tenant endpoints 404 on the operator host; a tenant session cookie gets 401 on the operator host and an operator session gets 401 on a tenant host.
 - `OperatorAuthIT`: TOTP enrolment forced, lockout, step-up for suspend.
-- `TenantProvisioningIT`: refuses when an active admin exists; both chains record the invitation.
+- `TenantProvisioningIT`: refuses when an administrator (ACTIVE or LOCKED, amendment below) exists; both chains record the invitation.
 - `SuspendedTenantIT`: every tenant endpoint (from the handler mappings) answers 403; sessions deleted; one-off tasks paused and resumed.
 - ArchUnit: in the platform module only `TenantProvisioning` uses `TenantTransactions` or `TenantDsl`.
+
+### Amendment 2026-12-06 (web redesign E08 T2)
+Decided under the delegated gate, as the E08 plan recommended (`docs/plan/web-redesign/epic-08-operator-console/log/plan.md`, decisions 1–3). No table, no migration, no new permission.
+- **Administrator presence on the list.** The console shows on every row whether the tenant has an administrator, and filters by it. That can only be seen from inside the tenant (the role and account tables have forced RLS; a cross-tenant definer function is refused by the RLS meta-test), so `TenantProvisioning.adminPresence` opens one **read-only, non-locking** tenant transaction per listed tenant and returns one Boolean, nothing else. `status` and `q` still filter in SQL over the registry in platform scope. With the administrator filter, the list walks the registry in slug order and checks at most 500 tenants per request, returning a cursor where it stopped (the page may be short); `limit` is at most 100. Revisit past about 1,000 tenants, with a stored flag on the registry kept by the paths that change an administrator's standing.
+- **What counts as an administrator.** An account holding the tenant administrator role whose status is ACTIVE **or LOCKED**. A lockout after wrong passwords is temporary, so the platform must not invite a second administrator past it. INVITED and DEACTIVATED holders do not count. One rule, in `TenantProvisioning`, for the list, the single view and the invitation guard (409).
+- **One first-administrator invitation at a time.** An invitation to a different address withdraws, in the same tenant transaction, every pending (INVITED) holder of the role: the account is deactivated and its links stop working, recorded in the tenant's chain with the operator as actor (`identity.user.deactivated`, `reason: FIRST_ADMIN_REPLACED`). The same address is re-sent as before; an address whose invitation was withdrawn (never accepted) is invited again. The platform chain records `tenant.first_admin.invited` as before, naming no person.
+- **Names on platform audit entries** are looked up when read (the organisation's current registry name, the operator's name and email) in platform scope; the hash-chained entries do not change and no tenant table is read.
+- Confirmation: `PlatformTenantsIT` (filters, presence with ACTIVE, LOCKED, INVITED-only and DEACTIVATED administrators, one invitation at a time, the list item's fields), `TenantProvisioningIT` (the rule on the guard), `PlatformAuditIT` (names, and no tenant user's name or email in any field), `PlatformTenantsPerformanceIT` (500 tenants); the ArchUnit rule above is unchanged.
 
 ## Pros and cons of the options
 ### Separate application

@@ -144,11 +144,15 @@ class TenantRegistry(
                 }
             }
 
-    /** Registry rows by slug after [afterSlug], optionally matching [query] in name or slug (platform scope). */
+    /**
+     * Registry rows by slug after [afterSlug], optionally matching [query] in name or slug and with [status] (platform
+     * scope). Keyset on the unique slug index.
+     */
     fun page(
         afterSlug: String?,
         query: String?,
         limit: Int,
+        status: TenantStatus? = null,
     ): List<TenantSummary> =
         platformTransactions.read {
             val pattern =
@@ -166,7 +170,8 @@ class TenantRegistry(
                 .and(
                     pattern?.let { DSL.lower(TENANCY_TENANT.NAME).like(it, '\\').or(TENANCY_TENANT.SLUG.like(it, '\\')) }
                         ?: DSL.noCondition(),
-                ).orderBy(TENANCY_TENANT.SLUG)
+                ).and(status?.let { TENANCY_TENANT.STATUS.eq(it.name) } ?: DSL.noCondition())
+                .orderBy(TENANCY_TENANT.SLUG)
                 .limit(limit)
                 .fetch { it.toSummary() }
         }
@@ -181,6 +186,21 @@ class TenantRegistry(
                 ?.toSummary()
         }
 
+    /** The current names of the tenants in [ids] that exist, in one read (platform scope; the platform audit's labels). */
+    fun names(ids: Collection<TenantId>): Map<TenantId, String> =
+        if (ids.isEmpty()) {
+            emptyMap()
+        } else {
+            platformTransactions.read {
+                dsl
+                    .select(TENANCY_TENANT.ID, TENANCY_TENANT.NAME)
+                    .from(TENANCY_TENANT)
+                    .where(TENANCY_TENANT.ID.`in`(ids.map { it.value }.toSet()))
+                    .fetch { TenantId(it.value1()!!) to it.value2()!! }
+                    .toMap()
+            }
+        }
+
     /** The tenant of the current tenant transaction. */
     fun current(): Tenant? =
         tenantDsl
@@ -189,24 +209,24 @@ class TenantRegistry(
             .where(TENANCY_TENANT.ID.eq(tenantDsl.tenant().value))
             .fetchOne()
             ?.toTenant()
-
-    private fun TenancyTenantRecord.toSummary() =
-        TenantSummary(
-            id = TenantId(id),
-            slug = slug,
-            name = name,
-            status = TenantStatus.valueOf(status!!),
-            version = version!!,
-            createdAt = createdAt.toInstant(),
-            statusChangedAt = statusChangedAt?.toInstant(),
-        )
-
-    private fun TenancyTenantRecord.toTenant() =
-        Tenant(
-            id = TenantId(id),
-            slug = slug,
-            name = name,
-            status = TenantStatus.valueOf(status!!),
-            version = version!!,
-        )
 }
+
+private fun TenancyTenantRecord.toSummary() =
+    TenantSummary(
+        id = TenantId(id),
+        slug = slug,
+        name = name,
+        status = TenantStatus.valueOf(status!!),
+        version = version!!,
+        createdAt = createdAt.toInstant(),
+        statusChangedAt = statusChangedAt?.toInstant(),
+    )
+
+private fun TenancyTenantRecord.toTenant() =
+    Tenant(
+        id = TenantId(id),
+        slug = slug,
+        name = name,
+        status = TenantStatus.valueOf(status!!),
+        version = version!!,
+    )

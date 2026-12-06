@@ -3645,7 +3645,9 @@ export const platformStepUp = <ThrowOnError extends boolean = false>(options: Op
 });
 
 /**
- * Tenants by slug, optionally filtered by name or slug
+ * Tenants by slug, optionally filtered by name or slug, status and whether they have an administrator
+ *
+ * With hasAdmin, at most 500 tenants are checked per request: the page may be short, and nextCursor continues the walk.
  */
 export const listPlatformTenants = <ThrowOnError extends boolean = false>(options?: Options<ListPlatformTenantsData, ThrowOnError>): RequestResult<ListPlatformTenantsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListPlatformTenantsResponses, unknown, ThrowOnError>({ url: '/api/v1/platform/tenants', ...options });
 
@@ -3679,7 +3681,7 @@ export const renamePlatformTenant = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
- * Invite (or re-invite) the tenant's first administrator
+ * Invite (or re-invite) the tenant's first administrator; withdraws a pending invitation to another address
  */
 export const invitePlatformTenantFirstAdmin = <ThrowOnError extends boolean = false>(options: Options<InvitePlatformTenantFirstAdminData, ThrowOnError>): RequestResult<InvitePlatformTenantFirstAdminResponses, InvitePlatformTenantFirstAdminErrors, ThrowOnError> => (options.client ?? client).post<InvitePlatformTenantFirstAdminResponses, InvitePlatformTenantFirstAdminErrors, ThrowOnError>({
     url: '/api/v1/platform/tenants/{id}/first-admin',

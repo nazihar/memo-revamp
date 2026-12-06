@@ -8302,7 +8302,9 @@ export const platformStepUpMutation = (options?: Partial<Options<PlatformStepUpD
 export const listPlatformTenantsQueryKey = (options?: Options<ListPlatformTenantsData>) => createQueryKey('listPlatformTenants', options);
 
 /**
- * Tenants by slug, optionally filtered by name or slug
+ * Tenants by slug, optionally filtered by name or slug, status and whether they have an administrator
+ *
+ * With hasAdmin, at most 500 tenants are checked per request: the page may be short, and nextCursor continues the walk.
  */
 export const listPlatformTenantsOptions = (options?: Options<ListPlatformTenantsData>) => queryOptions<ListPlatformTenantsResponse, DefaultError, ListPlatformTenantsResponse, ReturnType<typeof listPlatformTenantsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -8320,7 +8322,9 @@ export const listPlatformTenantsOptions = (options?: Options<ListPlatformTenants
 export const listPlatformTenantsInfiniteQueryKey = (options?: Options<ListPlatformTenantsData>): QueryKey<Options<ListPlatformTenantsData>> => createQueryKey('listPlatformTenants', options, true);
 
 /**
- * Tenants by slug, optionally filtered by name or slug
+ * Tenants by slug, optionally filtered by name or slug, status and whether they have an administrator
+ *
+ * With hasAdmin, at most 500 tenants are checked per request: the page may be short, and nextCursor continues the walk.
  */
 export const listPlatformTenantsInfiniteOptions = (options?: Options<ListPlatformTenantsData>) => {
     const opts = infiniteQueryOptions<ListPlatformTenantsResponse, DefaultError, InfiniteData<ListPlatformTenantsResponse>, QueryKey<Options<ListPlatformTenantsData>>, string | Pick<QueryKey<Options<ListPlatformTenantsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
@@ -8400,7 +8404,7 @@ export const renamePlatformTenantMutation = (options?: Partial<Options<RenamePla
 };
 
 /**
- * Invite (or re-invite) the tenant's first administrator
+ * Invite (or re-invite) the tenant's first administrator; withdraws a pending invitation to another address
  */
 export const invitePlatformTenantFirstAdminMutation = (options?: Partial<Options<InvitePlatformTenantFirstAdminData>>): UseMutationOptions<InvitePlatformTenantFirstAdminResponse, InvitePlatformTenantFirstAdminError, Options<InvitePlatformTenantFirstAdminData>> => {
     const mutationOptions: UseMutationOptions<InvitePlatformTenantFirstAdminResponse, InvitePlatformTenantFirstAdminError, Options<InvitePlatformTenantFirstAdminData>> = {

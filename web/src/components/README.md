@@ -331,6 +331,16 @@ The committees, meetings, minutes, registers, analytics and committee types (Rul
 - **Cards that read as lines:** `phone: { line: n }` on `DataTable` columns (see Lists above), so a phone card says
   "ALCO · Management" and "Chair: … · 9 members" without new desktop columns.
 - **Who sees what is the server's:** officers' tools are absent for others, not dimmed.
+- **The document viewer** (`doc-viewer/DocViewer`, T3): papers, the minutes' copies and record, and the committee
+  type's template preview open in one full-window viewer. Give it `use` (`paper`, `copy`, `record`, `template`:
+  its words for Back, opening, being made, not available and failing), `title`, `open` (where the bytes are: an
+  `Opening`, `{ state: 'ready', url }` or `making` with the `Retry-After` seconds, asked again by itself at most
+  every 30 s, `notReady` with Try again, `notAvailable`, `failed` with an optional `reason`) and `onClose`;
+  `onOpened` runs once the PDF has loaded. The bar is `Dialog`'s `bar`: Back, the title, "n / m", and zoom −, Fit
+  width and + on desktop. Pages scroll as one column and draw near the view only (at most eight canvases, at the
+  device's pixel ratio), with PDF.js's text layer (`doc-viewer.css`); PDF.js reads them through HTTP ranges. Keys:
+  PageUp, PageDown, Home, End, +, −, 0 (fit), Escape (Back). No download and no print. `PaperViewer` and
+  `CopyViewer` are its wrappers; `features/memo/PdfViewer` stays for the memo pages.
 - **Tests:** `e2e/smoke/committee-pages.spec.ts`, one block per page at 1280 and 390 px (each visit with axe and the
   CSP fixture), on the helpers in `e2e/committee-pages.ts` (`as`: the MCC's people by role; `WIDTHS`, `at(width)`,
   `isPhone`); each screen task appends its block.

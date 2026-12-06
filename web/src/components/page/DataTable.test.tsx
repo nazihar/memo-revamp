@@ -195,7 +195,10 @@ describe('Show more', () => {
     await waitFor(() => {
       expect(within(table).getAllByRole('row')).toHaveLength(5)
     })
-    expect(within(table).getByRole('row', { name: /Person 3/ })).toHaveFocus()
+    // The focus moves in an effect after the rows are drawn, which can run a moment later (E10 T1: flaky in CI).
+    await waitFor(() => {
+      expect(within(table).getByRole('row', { name: /Person 3/ })).toHaveFocus()
+    })
     expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent('2 more shown')
     expect(screen.getByText('4 shown')).toBeInTheDocument()
 
@@ -352,6 +355,9 @@ describe('Phone cards (below 640 px)', () => {
     expect(first.querySelector('[data-row-title]')).toHaveClass('line-clamp-2')
     expect(first).toHaveTextContent('Admin')
     expect(first.lastElementChild).toHaveTextContent('Active')
+    // A long badge wraps below a title kept at least 6rem wide, not squeezing it at 320 px (E10 T2).
+    expect(first).toHaveClass('flex-wrap')
+    expect(first.querySelector('[data-phone-main]')).toHaveClass('min-w-0', 'flex-1', 'basis-16')
     expect(within(first).getByRole('checkbox', { name: 'Select row Amina' })).toBeInTheDocument()
     expect(screen.getByRole('checkbox', { name: 'Select all rows' })).toBeInTheDocument()
     await expectNoA11yViolations(container)

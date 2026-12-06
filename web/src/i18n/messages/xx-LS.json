@@ -1115,6 +1115,12 @@
       "value": "CurrentSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.user.goToUsers": [
+    {
+      "type": 0,
+      "value": "Go to UsersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.user.lastSignIn": [
     {
       "type": 0,
@@ -1143,6 +1149,12 @@
     {
       "type": 0,
       "value": "Not set upSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.notFound": [
+    {
+      "type": 0,
+      "value": "This user does not exist, or you may not see them.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.user.openInOrganisation": [
@@ -25483,6 +25495,12 @@
       "value": "The editor could not be opened.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "editor.frame": [
+    {
+      "type": 0,
+      "value": "Document editorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "editor.notSaved": [
     {
       "type": 0,
@@ -27561,6 +27579,20 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "forumTypes.goToTypes": [
+    {
+      "type": 0,
+      "value": "Go to "
+    },
+    {
+      "type": 1,
+      "value": "Forum"
+    },
+    {
+      "type": 0,
+      "value": " typesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "forumTypes.inactive": [
     {
       "type": 0,
@@ -27843,6 +27875,20 @@
     {
       "type": 0,
       "value": "NoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.notFound": [
+    {
+      "type": 0,
+      "value": "This "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " type does not exist, or you may not see it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.notPublished": [
@@ -30567,6 +30613,20 @@
     {
       "type": 0,
       "value": "NoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forums.notFound": [
+    {
+      "type": 0,
+      "value": "This "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " does not exist, or you may not see it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.openEnded": [
@@ -35155,6 +35215,12 @@
     {
       "type": 0,
       "value": "Finish without the rest?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "imports.goToImports": [
+    {
+      "type": 0,
+      "value": "Go to Import legacy memosSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "imports.hide": [
@@ -46312,6 +46378,12 @@
       "value": "ToSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "meetings.goToMine": [
+    {
+      "type": 0,
+      "value": "Go to My meetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "meetings.guests": [
     {
       "type": 0,
@@ -46622,6 +46694,12 @@
     {
       "type": 0,
       "value": "No classifications found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetings.notFound": [
+    {
+      "type": 0,
+      "value": "This meeting does not exist, or you may not see it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.open": [
@@ -57238,6 +57316,12 @@
       "value": "FieldsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoTypes.goToTypes": [
+    {
+      "type": 0,
+      "value": "Go to Memo typesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoTypes.inactive": [
     {
       "type": 0,
@@ -57402,6 +57486,12 @@
     {
       "type": 0,
       "value": "No workflows found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.notFound": [
+    {
+      "type": 0,
+      "value": "This memo type does not exist, or you may not see it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.notPublished": [
@@ -58661,6 +58751,12 @@
     {
       "type": 0,
       "value": "The editor could not be opened.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "minutes.editor.frame": [
+    {
+      "type": 0,
+      "value": "Minutes editorSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "minutes.editor.notSaved": [
@@ -63921,6 +64017,12 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationKinds.signInAlertUnknown": [
+    {
+      "type": 0,
+      "value": "New sign-in to your accountSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "notificationKinds.taskAssigned": [
@@ -75196,6 +75298,12 @@
     {
       "type": 0,
       "value": "Sub-workflowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.goToWorkflows": [
+    {
+      "type": 0,
+      "value": "Go to WorkflowsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.keyTaken": [

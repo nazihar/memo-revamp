@@ -1,4 +1,5 @@
 import { defineMessages, type IntlShape, type MessageDescriptor } from 'react-intl'
+import { deviceLabel } from '@/features/me/device-label'
 
 /** Strings of the notification centre, preferences and the email settings (design E06 §8). */
 export const nm = defineMessages({
@@ -595,6 +596,7 @@ const kindsWithValues = defineMessages<{
 })
 
 const kinds = defineMessages({
+  signInAlertUnknown: { id: 'notificationKinds.signInAlertUnknown', defaultMessage: 'New sign-in to your account' },
   passwordChanged: { id: 'notificationKinds.passwordChanged', defaultMessage: 'Your password was changed' },
   mfaReset: { id: 'notificationKinds.mfaReset', defaultMessage: 'An administrator reset your two-step sign-in' },
   unknown: { id: 'notificationKinds.unknown', defaultMessage: 'Something changed in your account' },
@@ -626,12 +628,26 @@ function declarationValues(params: Record<string, string>): {
   }
 }
 
+/**
+ * A device as people say it, "Chrome on Windows" (or only the browser or the system), from the user agent the server
+ * stored with a sign-in; undefined when neither is known.
+ */
+export function deviceName(intl: IntlShape, userAgent: string | undefined): string | undefined {
+  const { browser, os } = deviceLabel(userAgent)
+  return browser && os ? intl.formatMessage(npv.device, { browser, system: os }) : (browser ?? os)
+}
+
 /** The text of a notification of [kind] (ADR-0030); unknown kinds (a newer server) fall back to a generic text. */
 export function notificationText(intl: IntlShape, kind: string, params: Record<string, string>): string {
   const reference = { reference: params.reference ?? '' }
   switch (kind) {
-    case 'SIGN_IN_ALERT':
-      return intl.formatMessage(kindsWithValues.signInAlert, { device: params.device ?? '' })
+    case 'SIGN_IN_ALERT': {
+      // The server keeps the whole user agent; the reader sees "Chrome on Windows", as on the second line (E10 T2).
+      const device = deviceName(intl, params.device)
+      return device
+        ? intl.formatMessage(kindsWithValues.signInAlert, { device })
+        : intl.formatMessage(kinds.signInAlertUnknown)
+    }
     case 'ROLE_GRANTED':
       return intl.formatMessage(kindsWithValues.roleGranted, { role: params.role ?? '' })
     case 'TASK_ASSIGNED':

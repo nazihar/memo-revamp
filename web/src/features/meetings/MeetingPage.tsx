@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useNavigate, useSearch } from '@tanstack/react-router'
+import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { CircleAlert, ExternalLink, UserPlus } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
@@ -7,7 +7,7 @@ import { getMeetingOptions, listClassificationLevelsOptions } from '@/api/genera
 import type { MeetingGuestResponse, MeetingResponse } from '@/api/generated/types.gen'
 import { BackLink } from '@/components/page/BackLink'
 import { PageHeader } from '@/components/page/PageHeader'
-import { ErrorState, LoadingState } from '@/components/page/States'
+import { LoadingState, pageStateFor } from '@/components/page/States'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -27,7 +27,7 @@ import { useChairSeat } from './declarations/chair-seat'
 import { LateRequests } from './declarations/LateRequests'
 import { OfficerDeclarations } from './declarations/OfficerDeclarations'
 import { AddGuestDialog, MeetingMenu, RemoveGuestDialog } from './MeetingDialogs'
-import { mm, mmv } from './messages'
+import { mm, mms, mmv } from './messages'
 import { MeetingAgenda } from './page/MeetingAgenda'
 import { pm, pmv } from './page/messages'
 import { ROOM_HEADING } from './page/room'
@@ -67,7 +67,15 @@ export function MeetingPage({ meetingId }: { meetingId: string }) {
   const meeting = useQuery(getMeetingOptions({ path: { meetingId } }))
   const chairSeat = useChairSeat(meeting.data)
   if (meeting.isPending) return <LoadingState />
-  if (meeting.isError) return <ErrorState onRetry={() => void meeting.refetch()} />
+  if (meeting.isError) {
+    return pageStateFor(meeting.error, {
+      onRetry: () => void meeting.refetch(),
+      missing: {
+        title: intl.formatMessage(mm.notFound),
+        actions: <Button render={<Link to="/me/meetings" />}>{intl.formatMessage(mm.goToMine)}</Button>,
+      },
+    })
+  }
   const m = meeting.data
   const name = fullName(intl, m)
   const officer = m.relation === 'OFFICER'
@@ -307,14 +315,14 @@ function Place({ meeting: m }: { meeting: MeetingResponse }) {
     return (
       <p className="text-sm text-muted-foreground">
         {intl.formatMessage(mmv.dot, {
-          first: intl.formatMessage(mm[m.mode]),
+          first: intl.formatMessage(mms[m.mode]),
           second: intl.formatMessage(mm.placeHidden),
         })}
       </p>
     )
   }
   const rows: Fact[] = [
-    { term: intl.formatMessage(mm.how), value: intl.formatMessage(mm[m.mode]) },
+    { term: intl.formatMessage(mm.how), value: intl.formatMessage(mms[m.mode]) },
     ...(m.location ? [{ term: intl.formatMessage(mm.where), value: m.location }] : []),
     ...(m.joinDetails
       ? [

@@ -14,7 +14,7 @@ import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { referenceOf } from '@/features/memo/memo-fields'
-import { mm } from '@/features/memo/memo-messages'
+import { memoTitles, mm } from '@/features/memo/memo-messages'
 import { SEARCH_PAUSE_MS } from '@/features/org/PeoplePicker'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { tm, tmv } from './tasks-messages'
@@ -152,7 +152,7 @@ export function ReassignDialog({
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-md bg-muted/50 px-3 py-2 text-sm">
         <dt className="text-muted-foreground">{intl.formatMessage(tm.factMemo)}</dt>
         <dd className="min-w-0" dir="auto">
-          {s.restricted ? intl.formatMessage(mm.restricted) : s.title}
+          {s.restricted ? intl.formatMessage(memoTitles.restricted) : s.title}
         </dd>
         <dt className="text-muted-foreground">{intl.formatMessage(tm.factNowWith)}</dt>
         <dd>

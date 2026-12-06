@@ -72,7 +72,7 @@ export function SavedSearchesPage() {
       {saved.isPending ? (
         <LoadingState />
       ) : saved.isError ? (
-        <ErrorState onRetry={() => void saved.refetch()} />
+        <ErrorState error={saved.error} onRetry={() => void saved.refetch()} />
       ) : items.length === 0 ? (
         <EmptyState
           icon={Bookmark}

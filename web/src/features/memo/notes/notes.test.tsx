@@ -301,6 +301,29 @@ describe('write a note (redesign E05 T16)', () => {
     expect(editor).toHaveAttribute('aria-invalid', 'true')
   })
 
+  it('keeps the editor’s place while the draft loads, so the buttons do not move (E10 T1)', async () => {
+    const user = userEvent.setup()
+    let answer: () => void = () => undefined
+    const answered = new Promise<void>((resolve) => (answer = resolve))
+    sheetReads()
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/memos/m1/notes/draft`, async () => {
+        await answered
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    renderWithProviders(<NoteSheet memoId="m1" onChanged={() => undefined} />)
+    await user.click(await screen.findByRole('button', { name: 'Write a note' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Write a note' })
+    // The editor's empty frame, hidden from assistive technology: its toolbar row, its box and its count line.
+    const frame = () => dialog.querySelector('[aria-hidden="true"]:has(> .min-h-28)')
+    expect(frame()?.children).toHaveLength(3)
+    expect(within(dialog).queryByRole('textbox', { name: 'Note' })).not.toBeInTheDocument()
+    answer()
+    expect(await within(dialog).findByRole('textbox', { name: 'Note' })).toBeInTheDocument()
+    expect(frame()).toBeNull()
+  })
+
   it('starts from the saved draft, which posts unchanged', async () => {
     const user = userEvent.setup()
     let posted: unknown

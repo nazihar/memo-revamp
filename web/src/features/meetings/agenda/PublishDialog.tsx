@@ -99,7 +99,7 @@ export function PublishDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
     >
       {preview.isPending ? <LoadingState rows={3} /> : null}
-      {preview.isError ? <ErrorState onRetry={() => void preview.refetch()} /> : null}
+      {preview.isError ? <ErrorState error={preview.error} onRetry={() => void preview.refetch()} /> : null}
       {p ? (
         <>
           {stops.length ? (

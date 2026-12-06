@@ -134,7 +134,7 @@ export function SaveBarForm<TValues>({
           role="region"
           aria-label={label}
           data-slot="save-bar"
-          className="sticky bottom-0 z-10 -mx-1 flex flex-col gap-2.5 rounded-lg border bg-card px-4 py-3 shadow-[0_-4px_16px_rgb(0_0_0/0.06)] max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0"
+          className="sticky bottom-0 z-10 -mx-1 flex [@media(max-height:30rem)]:static flex-col gap-2.5 rounded-lg border bg-card px-4 py-3 shadow-[0_-4px_16px_rgb(0_0_0/0.06)] max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0"
         >
           {conflict ? (
             <FormRefusal sentences={[intl.formatMessage(m.saveBarConflict)]} />

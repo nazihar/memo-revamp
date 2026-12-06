@@ -237,17 +237,24 @@ export function EmptyState({
   )
 }
 
+/** The correlation id a thrown API problem carries (`api/correlation.ts`), if [error] is one. */
+function correlationOf(error: unknown): string | undefined {
+  return isProblem(error) ? error.correlationId : undefined
+}
+
 /**
  * The page could not load: a plain title, the reference for support (the request's correlation id) and "Try again";
  * never technical details (threat model S1). [title] is a sentence from the page's catalogue, or "Something went
- * wrong".
+ * wrong". The reference is [correlationId], or the one [error] (the failed read's) carries.
  */
 export function ErrorState({
   title,
-  correlationId,
+  error,
+  correlationId = correlationOf(error),
   onRetry,
 }: {
   title?: string | undefined
+  error?: unknown
   correlationId?: string | undefined
   onRetry?: (() => void) | undefined
 }) {
@@ -282,12 +289,15 @@ export function ErrorState({
 export function SectionError({
   title,
   description,
-  correlationId,
+  error,
+  correlationId = correlationOf(error),
   onRetry,
   className,
 }: {
   title: ReactNode
   description?: string
+  /** The failed read: its problem's correlation id is the reference, unless [correlationId] is given. */
+  error?: unknown
   correlationId?: string | undefined
   onRetry?: (() => void) | undefined
   className?: string

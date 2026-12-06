@@ -5,7 +5,13 @@ import { defineConfig, devices } from '@playwright/test'
  * CSP are exercised exactly as shipped. `/api` is proxied to the backend (MEMO_API_ORIGIN, default the `pnpm dev` stack).
  * Projects (TESTING_STRATEGY §9): smoke = PR; firefox/webkit/pseudo/visual = nightly.
  */
-const PORT = 4173
+/**
+ * The first page's script count (`budget`, NFR P5) measures the production build (`pnpm build`), not the e2e one, with
+ * no backend as the nightly's Lighthouse does: its own preview port and an API origin nothing listens on, so a running
+ * preview or local stack cannot leak into the figure.
+ */
+const budget = Boolean(process.env.E2E_BUDGET)
+const PORT = budget ? 4174 : 4173
 const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${String(PORT)}`
 const ci = Boolean(process.env.CI)
 const externalServer = Boolean(process.env.E2E_BASE_URL)
@@ -34,6 +40,8 @@ export default defineConfig({
     { name: 'smoke', testMatch: /smoke\/.*\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
     { name: 'firefox', testMatch: /smoke\/.*\.spec\.ts/, use: { ...devices['Desktop Firefox'] } },
     { name: 'webkit', testMatch: /smoke\/.*\.spec\.ts/, use: { ...devices['Desktop Safari'] } },
+    // NFR P5 (PR stage, `E2E_BUDGET=1` after `pnpm build`): the first page's script as Lighthouse counts it.
+    { name: 'budget', testMatch: /budget\/.*\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
     { name: 'pseudo', testMatch: /pseudo\/.*\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
     // Baselines are Linux-rendered: generate them in the Playwright container (see web/e2e/README.md).
     {
@@ -45,10 +53,20 @@ export default defineConfig({
   ],
   webServer: externalServer
     ? undefined
-    : {
-        command: 'pnpm build:e2e && pnpm preview',
-        url: baseURL,
-        reuseExistingServer: !ci,
-        timeout: 180_000,
-      },
+    : budget
+      ? {
+          command: `pnpm preview --port ${String(PORT)}`,
+          url: baseURL,
+          reuseExistingServer: false,
+          // Every API call fails here, on purpose: the proxy's errors are noise.
+          stderr: 'ignore',
+          env: { MEMO_API_ORIGIN: 'http://127.0.0.1:9', MEMO_OFFICE_ORIGIN: 'http://127.0.0.1:9' },
+          timeout: 60_000,
+        }
+      : {
+          command: 'pnpm build:e2e && pnpm preview',
+          url: baseURL,
+          reuseExistingServer: !ci,
+          timeout: 180_000,
+        },
 })

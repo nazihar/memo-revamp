@@ -29,6 +29,13 @@ describe('Button sizes (ADR-0072, Rules §4)', () => {
     expect(classes('Small icon')).toContain('size-7')
   })
 
+  it('wraps a room button’s label inside its box rather than push a 320 px page sideways (E10 T2)', () => {
+    render(<Button size="room">Ask someone else for comments…</Button>)
+    const room = classes('Ask someone else for comments…')
+    expect(room).toEqual(expect.arrayContaining(['max-w-full', 'whitespace-normal']))
+    expect(room).not.toContain('whitespace-nowrap')
+  })
+
   it('grows every size to the 44 px touch target on phones and touch screens', () => {
     render(
       <>

@@ -42,3 +42,25 @@ export function withoutInlineHandlers<T>(create: () => T): T {
     Element.prototype.setAttribute = setAttribute
   }
 }
+
+/**
+ * Names the editor's frame for assistive technology (WCAG 4.1.2, axe `frame-title`): the editor script replaces its
+ * placeholder in [host] with an `<iframe>` that has no title. Set now if the frame is there, or as soon as it appears;
+ * the returned function stops watching.
+ */
+export function titleEditorFrame(host: HTMLElement | null, title: string): () => void {
+  if (!host) return () => undefined
+  const apply = () => {
+    const frame = host.querySelector('iframe')
+    if (frame) frame.title = title
+    return frame !== null
+  }
+  if (apply()) return () => undefined
+  const observer = new MutationObserver(() => {
+    if (apply()) observer.disconnect()
+  })
+  observer.observe(host, { childList: true, subtree: true })
+  return () => {
+    observer.disconnect()
+  }
+}

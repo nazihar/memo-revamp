@@ -29,7 +29,7 @@ export function Tray({ ask }: { ask: (s: SubmissionResponse) => void }) {
         {intl.formatMessage(apv.trayTitle, { count: list.length })}
       </h2>
       {tray.isPending ? <LoadingState rows={2} /> : null}
-      {tray.isError ? <ErrorState onRetry={() => void tray.refetch()} /> : null}
+      {tray.isError ? <ErrorState error={tray.error} onRetry={() => void tray.refetch()} /> : null}
       {tray.isSuccess && !list.length ? (
         <p className="text-sm text-muted-foreground">{intl.formatMessage(ap.trayEmpty)}</p>
       ) : null}

@@ -3,7 +3,7 @@
     "collect": {
       "startServerCommand": "pnpm preview",
       "startServerReadyPattern": "Local",
-      "url": ["http://localhost:4173/"],
+      "url": ["http://localhost:4173/", "http://localhost:4173/login"],
       "numberOfRuns": 3,
       "settings": { "preset": "desktop", "chromeFlags": "--headless=new --no-sandbox" }
     },
@@ -14,7 +14,7 @@
         "largest-contentful-paint": ["error", { "maxNumericValue": 2500 }],
         "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }],
         "total-blocking-time": ["warn", { "maxNumericValue": 200 }],
-        "resource-summary:script:size": ["error", { "maxNumericValue": 310000 }],
+        "resource-summary:script:size": ["error", { "maxNumericValue": 256000 }],
         "resource-summary:third-party:count": ["error", { "maxNumericValue": 0 }]
       }
     },

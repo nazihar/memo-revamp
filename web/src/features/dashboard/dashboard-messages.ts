@@ -1,5 +1,18 @@
 import { defineMessages } from 'react-intl'
 
+/**
+ * The scopes' names (`useScopeOptions`): apart from `dm` and `dmv` because the home page's "Your unit" card names its
+ * scopes too, and the build gives a page only the groups of texts it uses (NFR P5).
+ */
+export const scopeNames = defineMessages({
+  scopeMe: { id: 'dashboard.scope.me', defaultMessage: 'Me' },
+})
+
+/** The scopes' names with values. */
+export const scopeNamesv = defineMessages<{ unit: { number: number } }>({
+  unit: { id: 'dashboard.scope.unit', defaultMessage: 'Unit {number}' },
+})
+
 /** The Approvals dashboard (flow K); it loads with `/dashboards` (the `dashboard` catalogue part). */
 export const dm = defineMessages({
   title: { id: 'dashboard.title', defaultMessage: 'Approvals dashboard' },
@@ -9,7 +22,6 @@ export const dm = defineMessages({
       'How approvals are moving: what is waiting and for how long, how long decisions take, and the flow per week.',
   },
   scope: { id: 'dashboard.scope', defaultMessage: 'Scope' },
-  scopeMe: { id: 'dashboard.scope.me', defaultMessage: 'Me' },
   searchScope: { id: 'dashboard.scope.search', defaultMessage: 'Search units' },
   noScope: { id: 'dashboard.scope.none', defaultMessage: 'No units found.' },
   period: { id: 'dashboard.period', defaultMessage: 'Period' },
@@ -66,7 +78,6 @@ export const dm = defineMessages({
 export const dmv = defineMessages<{
   weeks: { count: number }
   showing: { scope: string; from: string; to: string }
-  unit: { number: number }
   bucket: { bucket: string }
   ageSummary: { total: number; older: number }
   ageTasks: { basis: string; total: number }
@@ -86,7 +97,6 @@ export const dmv = defineMessages<{
 }>({
   weeks: { id: 'dashboard.period.weeks', defaultMessage: '{count, plural, one {Last week} other {Last # weeks}}' },
   showing: { id: 'dashboard.showing', defaultMessage: 'Showing: {scope}, {from} – {to}' },
-  unit: { id: 'dashboard.scope.unit', defaultMessage: 'Unit {number}' },
   bucket: { id: 'dashboard.age.bucket', defaultMessage: '{bucket} days' },
   ageSummary: {
     id: 'dashboard.age.summary',

@@ -558,6 +558,8 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
     // Submitted by someone else: Send back and Approve and publish are in the bar.
     const bar = container.querySelector<HTMLElement>('[data-slot="version-action-bar"]')!
     expect(within(bar).getByRole('button', { name: 'Send back' })).toBeEnabled()
+    // Sticky, except in a window under 30rem high (400 % zoom), where it would hide most of the page (E10 T2).
+    expect(bar).toHaveClass('sticky', '[@media(max-height:30rem)]:static')
     await expectNoA11yViolations(container)
 
     await user.click(within(bar).getByRole('button', { name: 'Approve and publish' }))

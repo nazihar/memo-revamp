@@ -105,7 +105,7 @@ export function AttendancePanel({ meeting: m }: { meeting: MeetingResponse }) {
   })
 
   if (register.isPending) return <LoadingState rows={5} />
-  if (register.isError) return <ErrorState onRetry={() => void register.refetch()} />
+  if (register.isError) return <ErrorState error={register.error} onRetry={() => void register.refetch()} />
   const data = register.data
   const items = agendaItems(agenda.data)
   const people = data.people ?? []

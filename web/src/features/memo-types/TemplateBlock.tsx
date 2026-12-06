@@ -129,7 +129,7 @@ export function TemplateBlock({
   }
 
   if (info.isPending) return <LoadingState />
-  if (info.isError) return <ErrorState onRetry={() => void info.refetch()} />
+  if (info.isError) return <ErrorState error={info.error} onRetry={() => void info.refetch()} />
   const { template, available, owner } = info.data
 
   return (

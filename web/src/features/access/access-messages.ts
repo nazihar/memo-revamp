@@ -4,6 +4,8 @@ import type { Refusal } from '@/components/ui/form'
 
 /** Strings of the access screens: user detail, roles, classification (design E04 §13). */
 export const am = defineMessages({
+  userNotFound: { id: 'access.user.notFound', defaultMessage: 'This user does not exist, or you may not see them.' },
+  goToUsers: { id: 'access.user.goToUsers', defaultMessage: 'Go to Users' },
   userLead: { id: 'access.user.lead', defaultMessage: 'Positions, roles and clearance of this person.' },
   positions: { id: 'access.positions', defaultMessage: 'Positions' },
   positionsCaption: { id: 'access.positions.caption', defaultMessage: 'Positions held, newest first' },

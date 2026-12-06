@@ -14,6 +14,7 @@ import com.memo.tenancy.TenantRegistry
 import com.memo.tenancy.TenantSettings
 import com.memo.testsupport.IntegrationTest
 import com.memo.testsupport.Latency
+import com.memo.testsupport.TestDatabase
 import com.memo.testsupport.TestTenant
 import com.memo.testsupport.aPassword
 import com.memo.testsupport.aTestTenant
@@ -53,12 +54,12 @@ class NumberingPerformanceIT : IntegrationTest() {
     fun volume() {
         tenant = registry.aTestTenant(transactions, settings, "numberperf")
         reader = accounts.anActiveUser(transactions, tenant, aPassword()).id.value
+        val at = "now() - (i || ' seconds')::interval"
         transactions.inTenant(tenant.id) {
             val dsl = tenantDsl.current()
             val t = tenant.id.value
             val type = dsl.fetchValue("select id from memo_type where key = 'general'") as UUID
             val level = dsl.fetchValue("select id from authz_classification_level where rank = 0") as UUID
-            val at = "now() - (i || ' seconds')::interval"
             dsl.execute(
                 """
                 insert into memo (id, tenant_id, reference, number_series, number_period, number_scope, number_sequence,
@@ -70,6 +71,14 @@ class NumberingPerformanceIT : IntegrationTest() {
                 from generate_series(1, $NUMBERS) i
                 """,
             )
+        }
+        // The memos commit and are analysed before 100,000 participants check a foreign key against them: in one
+        // transaction, an autovacuum ANALYZE during the load counted none of them, and this load once took 5 minutes in CI
+        // (backend-hang log, 2026-12-07).
+        TestDatabase.settle("memo")
+        transactions.inTenant(tenant.id) {
+            val dsl = tenantDsl.current()
+            val t = tenant.id.value
             dsl.execute(
                 """
                 insert into memo_participant (tenant_id, memo_id, user_id, kind, created_at)
@@ -83,8 +92,8 @@ class NumberingPerformanceIT : IntegrationTest() {
                 values ('$t', '$SERIES', '$PERIOD', '', $NUMBERS)
                 """,
             )
-            dsl.execute("analyze memo, memo_participant, memo_number_counter")
         }
+        TestDatabase.settle("memo", "memo_participant", "memo_number_counter")
     }
 
     @Test

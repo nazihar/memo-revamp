@@ -218,7 +218,7 @@ export function WorkflowDefinitionsPage() {
         getRowId={(row) => row.key}
         note={intl.formatMessage(wmv.footer, { count: all.length })}
         state={definitions.isPending ? 'loading' : definitions.isError ? 'error' : 'ready'}
-        error={{ onRetry: () => void definitions.refetch() }}
+        error={{ error: definitions.error, onRetry: () => void definitions.refetch() }}
       />
       {creating ? (
         <CreateDialog

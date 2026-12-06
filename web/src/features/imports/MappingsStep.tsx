@@ -76,7 +76,7 @@ export function MappingsStep({ batch, onChanged }: { batch: ImportBatchView; onC
   // would carry the old version and be refused as changed meanwhile.
   const [saving, setSaving] = useState(false)
   if (mappings.isPending) return <LoadingState />
-  if (mappings.isError) return <ErrorState onRetry={() => void mappings.refetch()} />
+  if (mappings.isError) return <ErrorState error={mappings.error} onRetry={() => void mappings.refetch()} />
   const view = mappings.data
   return (
     <section aria-labelledby="step-mappings" className="flex flex-col gap-4 rounded-md border p-4">

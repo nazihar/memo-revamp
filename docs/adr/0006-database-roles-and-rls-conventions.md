@@ -27,7 +27,7 @@ Chosen option: **3** (already locked by AGENTS.md). The concrete conventions:
 | Role | Rights |
 |---|---|
 | `memo_migrator` | Owns schema `memo`; used only by Flyway. |
-| `memo_app` | `LOGIN NOSUPERUSER NOBYPASSRLS`; DML only, granted through default privileges; owns nothing. |
+| `memo_app` | `LOGIN NOSUPERUSER NOBYPASSRLS`; DML only, granted through default privileges; owns nothing. Role settings: `search_path = memo`, `jit = off` (short reads; set on the role so it holds behind PgBouncer). |
 | read-only ops role | Not created in Phase 0. It needs a justified use case (Phase 7 support tooling) and will come with its own ADR. |
 
 **Tenant tables:**

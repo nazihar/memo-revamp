@@ -92,8 +92,11 @@ export const settled = (page: Page) =>
       }),
   )
 
-/** Tab from the skip link through the page's own content (main), up to [max] stops. */
-export async function stopsInMain(page: Page, max = 60): Promise<Stop[]> {
+/**
+ * Tab from the skip link through the page's own content (main), up to [max] stops, or until the focus reaches [until]
+ * (a third-party frame whose stops are not ours: the document server's editor, E10 T1).
+ */
+export async function stopsInMain(page: Page, max = 60, until?: string): Promise<Stop[]> {
   await page.locator('a[href="#main"]').focus()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('main')).toBeFocused()
@@ -101,6 +104,7 @@ export async function stopsInMain(page: Page, max = 60): Promise<Stop[]> {
   for (let i = 0; i < max; i++) {
     await page.keyboard.press('Tab')
     await settled(page)
+    if (until && (await page.evaluate((selector) => document.activeElement?.matches(selector) ?? false, until))) break
     const stop = await focused(page)
     if (!stop || stop.where === 'frame') break
     stops.push(stop)
@@ -120,4 +124,33 @@ export function expectVisibleFocus(stops: Stop[], min = 4) {
     expect(stop.onScreen, `${stop.name} on screen`).toBe(true)
     expect(stop.coveredBy, `${stop.name} not covered`).toBe('')
   }
+}
+
+/**
+ * Every stop of the page from its start, until the focus leaves the page or comes back round, up to [max] (redesign
+ * E10 T2): for the frames without a skip link, the sign-in frame and the console's sign-in pages, whose first stops are
+ * the frame's own language and theme menus.
+ */
+export async function stopsFromTop(page: Page, max = 60): Promise<Stop[]> {
+  await page.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    window.scrollTo(0, 0)
+  })
+  const stops: Stop[] = []
+  for (let i = 0; i < max; i++) {
+    await page.keyboard.press('Tab')
+    await settled(page)
+    const round = await page.evaluate(() => {
+      const el = document.activeElement
+      if (!(el instanceof HTMLElement) || el === document.body) return true
+      if (el.dataset.e2eStop) return true
+      el.dataset.e2eStop = '1'
+      return false
+    })
+    if (round) break
+    const stop = await focused(page)
+    if (!stop) break
+    stops.push(stop)
+  }
+  return stops
 }

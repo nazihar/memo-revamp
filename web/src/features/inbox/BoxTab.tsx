@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { referenceOf } from '@/features/memo/memo-fields'
-import { mm, mmv, statusLabels } from '@/features/memo/memo-messages'
+import { memoTitles, mmv, statusLabels } from '@/features/memo/memo-messages'
 import { statusTone } from '@/features/memo/memo-status'
 import { usePhone } from '@/lib/use-media-query'
 import { fm, fmv } from './inbox-messages'
@@ -139,7 +139,7 @@ export function BoxTab({
             newMemo ? (
               <Button variant="outline" render={<Link to="/memos/new" />}>
                 <FilePlus2 aria-hidden="true" />
-                {intl.formatMessage(mm.newMemo)}
+                {intl.formatMessage(memoTitles.newMemo)}
               </Button>
             ) : undefined
           }

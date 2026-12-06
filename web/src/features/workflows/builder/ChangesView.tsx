@@ -159,7 +159,7 @@ export function ChangesView({
       {query.isPending ? (
         <LoadingState rows={4} />
       ) : query.isError ? (
-        <ErrorState onRetry={() => void query.refetch()} />
+        <ErrorState error={query.error} onRetry={() => void query.refetch()} />
       ) : !result ? (
         <p className="text-sm">{intl.formatMessage(vm.unreadable)}</p>
       ) : isEmpty(result) ? (

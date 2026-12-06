@@ -1,10 +1,16 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
+import { lazy, Suspense } from 'react'
 import { createPortal } from 'react-dom'
 import { useIntl } from 'react-intl'
-import { AlertDialog } from '@/components/ui/dialog'
 import { noticeMessages as messages } from './notice-messages'
 import { clearSessionEnded, signInAgain, useSessionEnded } from './signed-out'
+
+/**
+ * The dialog (Base UI's AlertDialog and the modal layer) loads when a session ends, not with every page (NFR P5). The
+ * opaque cover shows at once, and the notice over it as soon as its code arrives.
+ */
+const AlertDialog = lazy(async () => ({ default: (await import('@/components/ui/dialog')).AlertDialog }))
 
 /**
  * "You were signed out" (redesign E03 design §7, the Signed out board): when the session ended mid-task, one notice over
@@ -31,14 +37,16 @@ export function SignedOutDialog() {
         <div aria-hidden="true" data-slot="signed-out-cover" className="fixed inset-0 z-40 bg-background" />,
         document.body,
       )}
-      <AlertDialog
-        open
-        onOpenChange={() => undefined}
-        title={intl.formatMessage(messages.signedOutTitle)}
-        description={intl.formatMessage(messages.signedOutText)}
-        confirmLabel={intl.formatMessage(messages.signInAgain)}
-        onConfirm={signIn}
-      />
+      <Suspense fallback={null}>
+        <AlertDialog
+          open
+          onOpenChange={() => undefined}
+          title={intl.formatMessage(messages.signedOutTitle)}
+          description={intl.formatMessage(messages.signedOutText)}
+          confirmLabel={intl.formatMessage(messages.signInAgain)}
+          onConfirm={signIn}
+        />
+      </Suspense>
     </>
   )
 }

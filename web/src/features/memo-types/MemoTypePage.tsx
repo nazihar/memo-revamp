@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import {
@@ -26,7 +26,7 @@ import { TabCount } from '@/components/admin/AdminList'
 import { useAdminTabsLook } from '@/components/admin/admin-list-utils'
 import { VersionedEditor } from '@/components/admin/VersionedEditor'
 import { PageHeader } from '@/components/page/PageHeader'
-import { ErrorState, LoadingState } from '@/components/page/States'
+import { ErrorState, LoadingState, MissingState, pageStateFor } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -68,9 +68,18 @@ export function MemoTypePage({ typeId, version }: { typeId: string; version?: nu
   const manage = holds(access.data, PERMISSION.memoTypesManage)
 
   if (types.isPending || versions.isPending) return <LoadingState />
-  if (types.isError || versions.isError || !type) {
-    return <ErrorState onRetry={() => void Promise.all([types.refetch(), versions.refetch()])} />
+  const missing = {
+    title: intl.formatMessage(tm.notFound),
+    actions: <Button render={<Link to="/admin/memo-types" />}>{intl.formatMessage(tm.goToTypes)}</Button>,
   }
+  if (types.isError || versions.isError) {
+    return pageStateFor(types.error ?? versions.error, {
+      onRetry: () => void Promise.all([types.refetch(), versions.refetch()]),
+      missing,
+    })
+  }
+  // A type not in the organisation's list reads as one that is not there (E10 T2).
+  if (!type) return <MissingState {...missing} />
 
   const open = (number: number) =>
     navigate({ to: '/admin/memo-types/$typeId', params: { typeId }, search: { version: number } })
@@ -161,7 +170,7 @@ function MemoTypeEditor({
   const [tab, setTab] = useState<string>()
 
   if (version.isPending) return <LoadingState />
-  if (version.isError) return <ErrorState onRetry={() => void version.refetch()} />
+  if (version.isError) return <ErrorState error={version.error} onRetry={() => void version.refetch()} />
   const v = version.data
   const base = settingsOf(v)
   const settings = edited ?? base

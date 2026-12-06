@@ -22,7 +22,13 @@ export function ApprovalsCard({ view }: { view: MemoView }) {
   const intl = useIntl()
   const stamps = useQuery(listMemoApprovalsOptions({ path: { id: view.id } }))
   if (stamps.isError) {
-    return <SectionError title={intl.formatMessage(cm.approvalsFailed)} onRetry={() => void stamps.refetch()} />
+    return (
+      <SectionError
+        title={intl.formatMessage(cm.approvalsFailed)}
+        error={stamps.error}
+        onRetry={() => void stamps.refetch()}
+      />
+    )
   }
   const round = stamps.data?.filter((s) => s.round === view.round && APPROVING.has(s.decision)) ?? []
   const number = round.find((s) => s.documentNumber != null)?.documentNumber ?? view.document?.number

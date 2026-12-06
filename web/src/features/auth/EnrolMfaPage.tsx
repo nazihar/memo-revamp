@@ -182,7 +182,7 @@ export function TotpKey({
       <div className="flex min-w-0 flex-1 flex-col gap-2 self-stretch text-sm">
         <p className="text-muted-foreground">{w.manual}</p>
         <div className="flex items-start gap-2">
-          <code dir="ltr" className="min-w-0 flex-1 break-all rounded-md bg-muted px-3 py-2 font-mono tracking-wider">
+          <code dir="ltr" className="min-w-0 flex-1 break-words rounded-md bg-muted px-3 py-2 font-mono tracking-wider">
             {secret.replace(/(.{4})/g, '$1 ').trim()}
           </code>
           <CopyButton value={secret} iconOnly size="default" label={w.copyKey} copied={w.copied} failed={w.failed} />

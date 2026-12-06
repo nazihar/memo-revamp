@@ -274,6 +274,20 @@ describe('the second line (redesign E06 §4.2, ADR-0074)', () => {
     expect(contextLine(arabic, { ...signIn, params: { device: chrome } })).toBe('Chrome على Windows · راجع أجهزتك')
   })
 
+  it('names a sign-in’s device in its first line too, never the whole user agent (E10 T2)', () => {
+    const chrome = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36'
+    expect(notificationText(english, 'SIGN_IN_ALERT', { device: chrome })).toBe(
+      'New sign-in to your account from Chrome on Windows',
+    )
+    expect(notificationText(english, 'SIGN_IN_ALERT', { device: 'an unknown device' })).toBe(
+      'New sign-in to your account',
+    )
+    expect(notificationText(english, 'SIGN_IN_ALERT', {})).toBe('New sign-in to your account')
+    expect(notificationText(arabic, 'SIGN_IN_ALERT', { device: chrome })).toBe(
+      'تسجيل دخول جديد إلى حسابك من Chrome على Windows',
+    )
+  })
+
   it('marks overdue tasks and lost edits urgent', () => {
     expect(isUrgent('TASK_OVERDUE')).toBe(true)
     expect(isUrgent('ACTION_OVERDUE')).toBe(true)

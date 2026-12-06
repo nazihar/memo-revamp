@@ -2,7 +2,7 @@ import type { IntlShape } from 'react-intl'
 import type { MemoDetailView } from '@/api/generated/types.gen'
 import type { MetadataState, MetadataValue } from './MetadataFields'
 
-import { mm } from './memo-messages'
+import { memoTitles } from './memo-messages'
 
 export const SUBJECT_MAX = 300
 
@@ -22,7 +22,7 @@ export function isolated(reference: string | null | undefined): string {
  * submit or at final approval, as their type says).
  */
 export function referenceOf(intl: IntlShape, reference: string | null | undefined): string {
-  return reference ? isolated(reference) : intl.formatMessage(mm.unnumbered)
+  return reference ? isolated(reference) : intl.formatMessage(memoTitles.unnumbered)
 }
 
 /** The values a memo request carries: the filled fields only. */

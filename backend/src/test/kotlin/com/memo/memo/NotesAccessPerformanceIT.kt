@@ -15,6 +15,7 @@ import com.memo.tenancy.TenantRegistry
 import com.memo.tenancy.TenantSettings
 import com.memo.testsupport.IntegrationTest
 import com.memo.testsupport.Latency
+import com.memo.testsupport.TestDatabase
 import com.memo.testsupport.TestTenant
 import com.memo.testsupport.aPassword
 import com.memo.testsupport.aTestTenant
@@ -59,14 +60,14 @@ class NotesAccessPerformanceIT : IntegrationTest() {
     fun volume() {
         tenant = registry.aTestTenant(transactions, settings, "notesperf")
         reader = accounts.anActiveUser(transactions, tenant, aPassword()).id.value
+        val t = tenant.id.value
+        val at = "now() - (i || ' seconds')::interval"
+        // Memo 1 is the reader's, with the note sheet; memo 2 has the receipts. The rest belong to 50 other people.
+        val initiator = "case when i <= 2 then '$reader'::uuid else md5('nau' || (i % 50))::uuid end"
         transactions.inTenant(tenant.id) {
             val dsl = tenantDsl.current()
-            val t = tenant.id.value
             val type = dsl.fetchValue("select id from memo_type where key = 'general'") as UUID
             val level = dsl.fetchValue("select id from authz_classification_level where rank = 0") as UUID
-            val at = "now() - (i || ' seconds')::interval"
-            // Memo 1 is the reader's, with the note sheet; memo 2 has the receipts. The rest belong to 50 other people.
-            val initiator = "case when i <= 2 then '$reader'::uuid else md5('nau' || (i % 50))::uuid end"
             dsl.execute(
                 """
                 insert into memo (id, tenant_id, reference, memo_type_id, subject, classification_id, classification_rank,
@@ -76,6 +77,13 @@ class NotesAccessPerformanceIT : IntegrationTest() {
                 from generate_series(1, $MEMOS) i
                 """,
             )
+        }
+        // The memos commit and are analysed before 120,000 participants check a foreign key against them: in one
+        // transaction, an autovacuum ANALYZE during the load counted none of them, and CI ran this load into its
+        // 10-minute timeout (backend-hang log, 2026-12-07).
+        TestDatabase.settle("memo")
+        transactions.inTenant(tenant.id) {
+            val dsl = tenantDsl.current()
             dsl.execute(
                 """
                 insert into memo_participant (tenant_id, memo_id, user_id, kind, created_at)
@@ -102,10 +110,10 @@ class NotesAccessPerformanceIT : IntegrationTest() {
                 """,
             )
             notesAndReceipts(dsl, t)
-            dsl.execute("analyze memo, memo_participant, memo_note, memo_receipt")
             sheetMemo = dsl.fetchValue("select md5('nam1')::uuid") as UUID
             receiptMemo = dsl.fetchValue("select md5('nam2')::uuid") as UUID
         }
+        TestDatabase.settle("memo", "memo_participant", "memo_note", "memo_receipt")
     }
 
     /** 200 notes on memo 1 and 500 receipts on memo 2. */

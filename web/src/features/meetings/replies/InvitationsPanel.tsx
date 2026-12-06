@@ -97,6 +97,7 @@ export function InvitationsPanel({ meeting: m }: { meeting: MeetingResponse }) {
   if (panel.isError || replies.isError) {
     return (
       <ErrorState
+        error={panel.error ?? replies.error}
         onRetry={() => {
           void panel.refetch()
           void replies.refetch()

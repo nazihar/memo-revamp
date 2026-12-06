@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { as, at, isPhone } from '../../finding-account'
-import { expectVisibleFocus, focused, LOOKS, lookOf, sideways, type Stop, stopsInMain } from '../../focus'
+import { expectVisibleFocus, focused, LOOKS, lookOf, settled, sideways, type Stop, stopsInMain } from '../../focus'
 import { expect, test } from '../../fixtures'
 
 /**
@@ -108,6 +108,8 @@ async function stopsInCard(page: Page, max = 30): Promise<Stop[]> {
   const stops: Stop[] = []
   for (let i = 0; i < max; i++) {
     await page.keyboard.press('Tab')
+    // WebKit scrolls the focused field into view after the key press has returned (as in `stopsInMain`; E10 T1).
+    await settled(page)
     const stop = await focused(page)
     if (!stop) break
     if (stop.where === 'main') stops.push(stop)

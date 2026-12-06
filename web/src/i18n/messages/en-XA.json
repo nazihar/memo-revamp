@@ -2351,6 +2351,20 @@
       "value": "]"
     }
   ],
+  "access.user.goToUsers": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ɠǿǿ ŧǿǿ Ŭşḗḗřş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "access.user.lastSignIn": [
     {
       "type": 0,
@@ -2415,6 +2429,20 @@
     {
       "type": 0,
       "value": "Ƞǿǿŧ şḗḗŧ ŭŭƥ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.user.notFound": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş ŭŭşḗḗř ḓǿǿḗḗş ƞǿǿŧ ḗḗẋīşŧ, ǿǿř ẏǿǿŭŭ ḿȧȧẏ ƞǿǿŧ şḗḗḗḗ ŧħḗḗḿ."
     },
     {
       "type": 0,
@@ -44623,6 +44651,20 @@
       "value": "]"
     }
   ],
+  "editor.frame": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓǿǿƈŭŭḿḗḗƞŧ ḗḗḓīŧǿǿř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "editor.notSaved": [
     {
       "type": 0,
@@ -48513,6 +48555,28 @@
       "value": "]"
     }
   ],
+  "forumTypes.goToTypes": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ɠǿǿ ŧǿǿ "
+    },
+    {
+      "type": 1,
+      "value": "Forum"
+    },
+    {
+      "type": 0,
+      "value": " ŧẏƥḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "forumTypes.inactive": [
     {
       "type": 0,
@@ -49039,6 +49103,28 @@
     {
       "type": 0,
       "value": "Ƞǿǿƞḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.notFound": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " ŧẏƥḗḗ ḓǿǿḗḗş ƞǿǿŧ ḗḗẋīşŧ, ǿǿř ẏǿǿŭŭ ḿȧȧẏ ƞǿǿŧ şḗḗḗḗ īŧ."
     },
     {
       "type": 0,
@@ -53939,6 +54025,28 @@
     {
       "type": 0,
       "value": "Ƞǿǿƞḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forums.notFound": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " ḓǿǿḗḗş ƞǿǿŧ ḗḗẋīşŧ, ǿǿř ẏǿǿŭŭ ḿȧȧẏ ƞǿǿŧ şḗḗḗḗ īŧ."
     },
     {
       "type": 0,
@@ -61735,6 +61843,20 @@
     {
       "type": 0,
       "value": "Ƒīƞīşħ ẇīŧħǿǿŭŭŧ ŧħḗḗ řḗḗşŧ?"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "imports.goToImports": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ɠǿǿ ŧǿǿ Īḿƥǿǿřŧ ŀḗḗɠȧȧƈẏ ḿḗḗḿǿǿş"
     },
     {
       "type": 0,
@@ -81256,6 +81378,20 @@
       "value": "]"
     }
   ],
+  "meetings.goToMine": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ɠǿǿ ŧǿǿ Ḿẏ ḿḗḗḗḗŧīƞɠş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "meetings.guests": [
     {
       "type": 0,
@@ -81878,6 +82014,20 @@
     {
       "type": 0,
       "value": "Ƞǿǿ ƈŀȧȧşşīƒīƈȧȧŧīǿǿƞş ƒǿǿŭŭƞḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "meetings.notFound": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş ḿḗḗḗḗŧīƞɠ ḓǿǿḗḗş ƞǿǿŧ ḗḗẋīşŧ, ǿǿř ẏǿǿŭŭ ḿȧȧẏ ƞǿǿŧ şḗḗḗḗ īŧ."
     },
     {
       "type": 0,
@@ -100078,6 +100228,20 @@
       "value": "]"
     }
   ],
+  "memoTypes.goToTypes": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ɠǿǿ ŧǿǿ Ḿḗḗḿǿǿ ŧẏƥḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "memoTypes.inactive": [
     {
       "type": 0,
@@ -100398,6 +100562,20 @@
     {
       "type": 0,
       "value": "Ƞǿǿ ẇǿǿřķƒŀǿǿẇş ƒǿǿŭŭƞḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoTypes.notFound": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş ḿḗḗḿǿǿ ŧẏƥḗḗ ḓǿǿḗḗş ƞǿǿŧ ḗḗẋīşŧ, ǿǿř ẏǿǿŭŭ ḿȧȧẏ ƞǿǿŧ şḗḗḗḗ īŧ."
     },
     {
       "type": 0,
@@ -103061,6 +103239,20 @@
     {
       "type": 0,
       "value": "Ŧħḗḗ ḗḗḓīŧǿǿř ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ǿǿƥḗḗƞḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "minutes.editor.frame": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿīƞŭŭŧḗḗş ḗḗḓīŧǿǿř"
     },
     {
       "type": 0,
@@ -110881,6 +111073,20 @@
     {
       "type": 1,
       "value": "device"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "notificationKinds.signInAlertUnknown": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞḗḗẇ şīɠƞ-īƞ ŧǿǿ ẏǿǿŭŭř ȧȧƈƈǿǿŭŭƞŧ"
     },
     {
       "type": 0,
@@ -132832,6 +133038,20 @@
     {
       "type": 0,
       "value": "Şŭŭƀ-ẇǿǿřķƒŀǿǿẇ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "workflows.goToWorkflows": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ɠǿǿ ŧǿǿ Ẇǿǿřķƒŀǿǿẇş"
     },
     {
       "type": 0,

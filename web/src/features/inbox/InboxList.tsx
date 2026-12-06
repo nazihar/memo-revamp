@@ -8,7 +8,7 @@ import { DataTable, type DataTableColumn, type RowState, type ShowMoreState } fr
 import { EmptyState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { ResponsiveMenu } from '@/components/ui/responsive-menu'
-import { mm } from '@/features/memo/memo-messages'
+import { memoTitles, mm } from '@/features/memo/memo-messages'
 import { cn } from '@/lib/utils'
 import { failuresOf, summaryOf, useBulk, useSelection, type BulkAction } from './bulk'
 import { im, imv } from './inbox-messages'
@@ -244,7 +244,7 @@ export function SubjectCell({ memoId, subject, detail, note, unread, restricted,
       <div className="flex min-w-0 flex-col gap-0.5">
         <div className="flex flex-wrap items-center gap-1.5 font-medium text-text-3">
           <Lock aria-hidden="true" className="size-3.5 shrink-0" />
-          {intl.formatMessage(mm.restricted)}
+          {intl.formatMessage(memoTitles.restricted)}
           {restricted.badge}
         </div>
         <div className="text-xs text-muted-foreground">

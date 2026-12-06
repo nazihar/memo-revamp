@@ -317,7 +317,7 @@ function RefusedList({
         getRowId={(entry) => entry.intakeId}
         rows={shown}
         state={refused.isPending ? 'loading' : refused.isError && !refused.data ? 'error' : 'ready'}
-        error={{ onRetry: () => void refused.refetch() }}
+        error={{ error: refused.error, onRetry: () => void refused.refetch() }}
         // The first ten, then every refused file in batches once the reader asks for them all.
         {...(all
           ? {

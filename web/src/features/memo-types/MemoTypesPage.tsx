@@ -179,7 +179,7 @@ export function MemoTypesPage() {
         rows={rows}
         getRowId={(row) => row.id}
         state={types.isPending ? 'loading' : types.isError ? 'error' : 'ready'}
-        error={{ onRetry: () => void types.refetch() }}
+        error={{ error: types.error, onRetry: () => void types.refetch() }}
         note={all.length > 0 ? intl.formatMessage(tmv.count, { count: all.length }) : undefined}
         tabs={{
           label: intl.formatMessage(tm.show),

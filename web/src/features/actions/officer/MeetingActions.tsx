@@ -217,7 +217,7 @@ export function ItemActions({
       {list.isPending ? (
         <LoadingState rows={1} />
       ) : list.isError ? (
-        <ErrorState onRetry={() => void list.refetch()} />
+        <ErrorState error={list.error} onRetry={() => void list.refetch()} />
       ) : actions.length ? (
         <ul className="flex flex-col divide-y rounded-lg border bg-background">
           {actions.map((a) => (
@@ -265,7 +265,7 @@ export function MeetingActions({ meeting: m }: { meeting: MeetingResponse }) {
   const [sending, setSending] = useState(false)
   const raising = m.canManage && RAISING.includes(m.status)
   if (list.isPending) return <LoadingState rows={2} />
-  if (list.isError) return <ErrorState onRetry={() => void list.refetch()} />
+  if (list.isError) return <ErrorState error={list.error} onRetry={() => void list.refetch()} />
   const actions = list.data.actions
   const drafts = list.data.drafts
   const sent = actions.filter((a) => a.status !== 'DRAFT' && a.status !== 'CANCELLED').length

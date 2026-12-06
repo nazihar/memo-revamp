@@ -50,7 +50,11 @@ test.describe('as a tenant admin', () => {
     const steps = page.getByRole('list', { name: 'Steps, in the order they are written' })
     const step = (heading: RegExp) =>
       steps.getByRole('listitem').filter({ has: page.getByRole('heading', { name: heading }) })
+    // The builder checks each edit half a second later, and the answer can change the page's height; at the foot of the
+    // page the browser then scrolls everything down, under the next click (E10 T1). The status line is busy until then.
+    const checked = () => expect(page.locator('[role="status"][aria-busy="true"]')).toHaveCount(0)
     const addFirst = async (type: string) => {
+      await checked()
       await chooseOption(page.getByRole('combobox', { name: 'Add a step at the start' }), type)
       await page.getByRole('button', { name: 'Add', exact: true }).click()
     }
@@ -73,9 +77,12 @@ test.describe('as a tenant admin', () => {
     panel = step(/^1\. Director$/)
     await chooseOption(panel.getByRole('combobox', { name: 'Goes to', exact: true }), 'A person')
     await pickInDirectory(panel.getByRole('combobox', { name: 'Person' }), 'Director', /Demo Director/)
+    await checked()
     await panel.getByRole('checkbox', { name: 'This step has a deadline' }).check()
     await panel.getByLabel('Amount', { exact: true }).fill('2')
+    await checked()
     await panel.getByRole('radio', { name: 'Tell the holder’s supervisor' }).check()
+    await checked()
     await panel.getByRole('button', { name: 'Close' }).click()
 
     // The credit committee: the director and the head of finance, all of them.
@@ -96,8 +103,10 @@ test.describe('as a tenant admin', () => {
       const group = panel.getByRole('group', { name: `Person or group ${String(n)}` })
       await chooseOption(group.getByRole('combobox', { name: 'Goes to', exact: true }), 'A person')
       await pickInDirectory(group.getByRole('combobox', { name: 'Person' }), who, option)
+      await checked()
     }
     await chooseOption(panel.getByRole('combobox', { name: 'Leads to', exact: true }), 'End')
+    await checked()
     await panel.getByRole('button', { name: 'Close' }).click()
 
     // The branch: classification rank 2 or more goes to the committee, anything else to the director.
@@ -117,6 +126,7 @@ test.describe('as a tenant admin', () => {
       'Credit committee',
     )
     await chooseOption(panel.getByRole('combobox', { name: 'Otherwise', exact: true }), 'Director')
+    await checked()
     await panel.getByRole('button', { name: 'Close' }).click()
 
     // The review by the head of credit, first.
@@ -130,6 +140,8 @@ test.describe('as a tenant admin', () => {
     panel = step(/^1\. Credit review$/)
     await chooseOption(panel.getByRole('combobox', { name: 'Goes to', exact: true }), 'A person')
     await pickInDirectory(panel.getByRole('combobox', { name: 'Person' }), 'Credit', /Demo Head of Credit/)
+    await checked()
+    await checked()
     await panel.getByRole('button', { name: 'Close' }).click()
 
     // Checked as it was built; the diagram draws it.

@@ -131,6 +131,28 @@ export default defineConfig({
     sourcemap: 'hidden',
     // Fonts are never inlined as data: URIs: the CSP allows fonts from the app origin only (font-src 'self').
     assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf)$/.test(file) ? false : undefined),
+    // The first page loaded 89 scripts, 61 of them under 1.5 KB (a router hook, an icon, a Base UI helper each), and every
+    // response carries about 0.9 KB of headers, the security headers included, which Lighthouse counts against NFR P5.
+    // The libraries every page needs, the generated API client and Base UI's shared helpers are one chunk each instead.
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'framework',
+              test: /node_modules[\\/](react|react-dom|scheduler|use-sync-external-store|@tanstack[\\/](react-router|router-core|history|store|react-store|query-core|react-query)|react-intl|@formatjs[\\/][^\\/]+|intl-messageformat|tailwind-merge|clsx|class-variance-authority|lucide-react)[\\/]/,
+              priority: 20,
+            },
+            { name: 'api', test: /[\\/]src[\\/]api[\\/]/, priority: 10 },
+            {
+              name: 'base-ui',
+              test: /node_modules[\\/](@base-ui[\\/](utils|react[\\/](utils|direction-provider|csp-provider|merge-props|use-render))|@floating-ui[\\/]utils)[\\/]/,
+              priority: 15,
+            },
+          ],
+        },
+      },
+    },
   },
   test: {
     environment: 'jsdom',

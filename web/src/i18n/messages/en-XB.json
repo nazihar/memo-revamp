@@ -120336,14 +120336,42 @@
       "value": "‬"
     }
   ],
-  "platform.enrol.key": [
+  "platform.enrol.copyFailed": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "Ӽǝʎ"
+      "value": "Ↄonʅp uoʇ ɔodʎ. Sǝʅǝɔʇ ʇɥǝ ʞǝʎ ɐup ɔodʎ ıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.enrol.copyKey": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄodʎ ʇɥǝ ʞǝʎ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.enrol.keyCopied": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ӽǝʎ ɔodıǝp."
     },
     {
       "type": 0,
@@ -120358,6 +120386,20 @@
     {
       "type": 0,
       "value": "Sɔɐu ʇɥǝ ɔopǝ ʍıʇɥ ɐu ɐnʇɥǝuʇıɔɐʇoɹ ɐdd, oɹ ʇʎdǝ ʇɥǝ ʞǝʎ, ʇɥǝu ǝuʇǝɹ ʇɥǝ 6-pıƃıʇ ɔopǝ ıʇ sɥoʍs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.enrol.manual": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɐuuoʇ sɔɐu? ⊥ʎdǝ ʇɥıs ʞǝʎ ıu ʇɥǝ ɐdd ıusʇǝɐp:"
     },
     {
       "type": 0,
@@ -120386,6 +120428,34 @@
     {
       "type": 0,
       "value": "Sǝʇ nd ʇʍo-sʇǝd sıƃu-ıu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.link.expired.note": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ ʅıuʞ ʍoɹʞs ouɔǝ, ɐup ouʅʎ ɟoɹ ɐ sɥoɹʇ ʇıɯǝ. Mɥoǝʌǝɹ ɹnus ʇɥǝ dʅɐʇɟoɹɯ’s sǝɹʌǝɹs ɔɐu ɯɐʞǝ ɐ uǝʍ ouǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.link.expired.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs ʅıuʞ uo ʅouƃǝɹ ʍoɹʞs"
     },
     {
       "type": 0,
@@ -120444,6 +120514,20 @@
     {
       "type": 0,
       "value": "Nǝʍ dɐssʍoɹp (ɐʇ ʅǝɐsʇ 15 ɔɥɐɹɐɔʇǝɹs)"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.link.signIn": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅁o ʇo sıƃu ıu"
     },
     {
       "type": 0,
@@ -121006,6 +121090,70 @@
     {
       "type": 0,
       "value": "Sıƃu onʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.signin.footer": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ⅎoɹ ʇɥǝ dǝodʅǝ ʍɥo ɹnu ʇɥǝ dʅɐʇɟoɹɯ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.signin.footerExample": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Oɹƃɐuısɐʇıous sıƃu ıu ɐʇ ʇɥǝıɹ oʍu ɐppɹǝss, snɔɥ ɐs "
+    },
+    {
+      "type": 1,
+      "value": "example"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.signin.lost": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅂osʇ ʎonɹ ɐnʇɥǝuʇıɔɐʇoɹ ɐdd? Odǝɹɐʇoɹs ɥɐʌǝ uo ɹǝɔoʌǝɹʎ ɔopǝs. ∀sʞ ʍɥoǝʌǝɹ ɹnus ʇɥǝ dʅɐʇɟoɹɯ’s sǝɹʌǝɹs ʇo ɹǝsǝʇ ʎonɹ ʇʍo-sʇǝd sıƃu-ıu."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.signin.startOver": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sıƃu ıu ɐs soɯǝouǝ ǝʅsǝ"
     },
     {
       "type": 0,

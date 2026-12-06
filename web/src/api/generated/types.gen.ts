@@ -4483,6 +4483,12 @@ export type ReferSubmissionRequest = {
     reason?: string | null;
 };
 
+export type ReferTargetView = {
+    code: string;
+    id: string;
+    name: string;
+};
+
 export type RegenerateRequest = {
     reason: string;
 };
@@ -9942,6 +9948,24 @@ export type GetForumPolicyResponses = {
 };
 
 export type GetForumPolicyResponse = GetForumPolicyResponses[keyof GetForumPolicyResponses];
+
+export type ListReferTargetsData = {
+    body?: never;
+    path: {
+        forumId: string;
+    };
+    query?: never;
+    url: '/api/v1/forums/{forumId}/refer-targets';
+};
+
+export type ListReferTargetsResponses = {
+    /**
+     * OK
+     */
+    200: Array<ReferTargetView>;
+};
+
+export type ListReferTargetsResponse = ListReferTargetsResponses[keyof ListReferTargetsResponses];
 
 export type StartResolutionCounterData = {
     body: ResolutionCounterRequest;

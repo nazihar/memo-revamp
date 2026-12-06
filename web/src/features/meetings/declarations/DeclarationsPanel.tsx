@@ -1,5 +1,6 @@
 import { useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
+import { ROOM_CARD, ROOM_HEADING } from '../page/room'
 import { PANEL_TITLE_ID, useDeclarations } from './context'
 import { dm, dmv } from './messages'
 import { declarationItem, isOpen, standingLine } from './words'
@@ -8,7 +9,7 @@ import { declarationItem, isOpen, standingLine } from './words'
  * The Declarations panel above the agenda (flow S1): while items wait for review, "Please read the agenda and tell us
  * about any interest. 9 items to review [Review and declare]" ("2 new items to review" after a confirmation); once
  * confirmed, which revision was confirmed; and the member's own declarations in this meeting, each with "My
- * declaration". Nothing at all when there is nothing to say.
+ * declaration". Nothing at all when there is nothing to say. The `Meeting` board's card (redesign E09 T5).
  */
 export function DeclarationsPanel() {
   const intl = useIntl()
@@ -20,18 +21,15 @@ export function DeclarationsPanel() {
   if (!asking && !declarations.length && mine.reviewedRevision == null) return null
   const count = mine.toReview.length
   return (
-    <section
-      aria-labelledby={PANEL_TITLE_ID}
-      className="flex flex-col gap-3 rounded-md border bg-card p-4 text-lg print:hidden"
-    >
-      <h2 id={PANEL_TITLE_ID} tabIndex={-1} className="text-xl font-semibold">
+    <section aria-labelledby={PANEL_TITLE_ID} className={`${ROOM_CARD} print:hidden`}>
+      <h2 id={PANEL_TITLE_ID} tabIndex={-1} className={ROOM_HEADING}>
         {intl.formatMessage(dm.panelTitle)}
       </h2>
       {asking ? (
         <>
           <p>{intl.formatMessage(dm.prompt)}</p>
           <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <span className="font-medium">
+            <span className="font-semibold">
               {intl.formatMessage(mine.reviewedRevision == null ? dmv.toReview : dmv.newToReview, { count })}
             </span>
             <Button

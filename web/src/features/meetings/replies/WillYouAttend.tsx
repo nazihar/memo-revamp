@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { useAppForm, useFormSubmit } from '@/components/ui/form'
 import { NoteField } from '@/features/meetings/declarations/fields'
 import { atMost } from '@/features/meetings/declarations/validators'
+import { ROOM_CARD, ROOM_HEADING, ROOM_WARN } from '../page/room'
 import { ApologiesDialog, MAX_NOTE } from './ApologiesDialog'
 import { rm, rmv } from './messages'
 import { useAnswer } from './useAnswer'
@@ -24,7 +25,7 @@ export function CalendarLink({ meeting: m }: { meeting: Pick<MeetingSummaryRespo
   const hintId = useId()
   if (!calendarOffered(m)) return null
   return (
-    <div className="flex flex-col gap-1 print:hidden">
+    <div className="flex flex-col gap-1.5 print:hidden">
       <div>
         <Button
           variant="outline"
@@ -48,7 +49,7 @@ export function CalendarLink({ meeting: m }: { meeting: Pick<MeetingSummaryRespo
  * apologies through their dialog (V3, with the alternate); then "You said: Yes, online (12 Nov, 10:14)" with "Change my
  * answer" and a note for the secretary. After a new date or time, the old answer is shown "for the old time" and the
  * question is asked again (V4). From the start of the meeting the answer is shown without changes. "Add to my calendar"
- * closes the card.
+ * closes the card. The `Meeting` board's card (redesign E09 T5): an 18 px heading, the room's size, 44 px answers.
  */
 export function WillYouAttend({ meeting: m }: { meeting: MeetingResponse }) {
   const intl = useIntl()
@@ -57,20 +58,17 @@ export function WillYouAttend({ meeting: m }: { meeting: MeetingResponse }) {
   const titleId = useId()
   if (!shown) return null
   return (
-    <section
-      aria-labelledby={titleId}
-      className="flex flex-col gap-4 rounded-md border bg-card p-4 text-lg text-card-foreground print:hidden"
-    >
+    <section aria-labelledby={titleId} className={`${ROOM_CARD} print:hidden`}>
       {mine.isPending ? (
         <>
-          <h2 id={titleId} className="text-xl font-semibold">
+          <h2 id={titleId} className={ROOM_HEADING}>
             {intl.formatMessage(rm.title)}
           </h2>
           <LoadingState rows={1} />
         </>
       ) : mine.isError ? (
         <>
-          <h2 id={titleId} className="text-xl font-semibold">
+          <h2 id={titleId} className={ROOM_HEADING}>
             {intl.formatMessage(rm.title)}
           </h2>
           <ErrorState onRetry={() => void mine.refetch()} />
@@ -158,15 +156,17 @@ function Question({ meeting: m, mine, titleId }: { meeting: MeetingResponse; min
   return (
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id={titleId} className="text-xl font-semibold">
+        <h2 id={titleId} className={ROOM_HEADING}>
           {intl.formatMessage(rm.title)}
         </h2>
-        {asking && replyBy ? <p className="text-base">{intl.formatMessage(rmv.replyBy, { date: replyBy })}</p> : null}
+        {asking && replyBy ? (
+          <p className="text-sm text-muted-foreground">{intl.formatMessage(rmv.replyBy, { date: replyBy })}</p>
+        ) : null}
       </div>
       {mine.standingInFor ? <p>{intl.formatMessage(rmv.standingInFor, { name: mine.standingInFor.name })}</p> : null}
       {mine.answer && mine.stale && mine.forStartsAt ? (
-        <div className="flex gap-2 rounded-md bg-status-warn-bg p-3 text-status-warn-fg">
-          <TriangleAlert aria-hidden="true" className="mt-1 size-5 shrink-0" />
+        <div role="note" className={ROOM_WARN}>
+          <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           <div className="flex flex-col gap-1">
             <p>
               {intl.formatMessage(rmv.staleWas, {
@@ -182,7 +182,7 @@ function Question({ meeting: m, mine, titleId }: { meeting: MeetingResponse; min
       ) : null}
       {asking ? (
         <>
-          <div ref={answersRef} role="group" aria-labelledby={titleId} className="flex flex-wrap gap-3">
+          <div ref={answersRef} role="group" aria-labelledby={titleId} className="flex flex-wrap gap-2">
             {offered.map((choice) => (
               <Button
                 key={choice}
@@ -220,7 +220,7 @@ function Question({ meeting: m, mine, titleId }: { meeting: MeetingResponse; min
         </p>
       )}
       {!mine.canAnswer && m.status === 'IN_PROGRESS' ? (
-        <p className="text-base text-muted-foreground">{intl.formatMessage(rm.closed)}</p>
+        <p className="text-sm text-muted-foreground">{intl.formatMessage(rm.closed)}</p>
       ) : null}
       {mine.canAnswer && mine.answer && !mine.stale && !changing ? (
         <div className="flex flex-col gap-3">
@@ -252,12 +252,12 @@ function Question({ meeting: m, mine, titleId }: { meeting: MeetingResponse; min
       {refusal ? (
         <p
           role="alert"
-          className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-base text-destructive"
+          className="rounded-lg border border-status-danger-border bg-status-danger-bg px-3 py-2.5 text-sm text-status-danger-fg"
         >
           {refusal}
         </p>
       ) : null}
-      <p role="status" className="text-base empty:hidden">
+      <p role="status" className="text-sm text-status-ok-fg empty:hidden">
         {done}
       </p>
       {apologizing ? (
@@ -296,8 +296,8 @@ function Answered({ mine, resultRef }: { mine: MyRsvpResponse; resultRef: RefObj
         : intl.formatMessage(rmv.youSaid, { answer: intl.formatMessage(rm[answer]) })
   return (
     <div className="flex flex-col gap-1">
-      <p ref={resultRef} tabIndex={-1} className="flex items-center gap-2 font-medium">
-        <Check aria-hidden="true" className="size-5 shrink-0" />
+      <p ref={resultRef} tabIndex={-1} className="flex items-start gap-2">
+        <Check aria-hidden="true" className="mt-1 size-4 shrink-0 text-status-ok-fg" />
         {said}
       </p>
       {answer === 'APOLOGIES' && mine.alternateAttends ? (
@@ -308,7 +308,7 @@ function Answered({ mine, resultRef }: { mine: MyRsvpResponse; resultRef: RefObj
         )
       ) : null}
       {mine.recordedBy && mine.how && mine.how !== 'IN_APP' ? (
-        <p className="text-base text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {intl.formatMessage(rmv.recordedBy, { name: mine.recordedBy.name, how: howWords(intl, mine.how) })}
         </p>
       ) : null}

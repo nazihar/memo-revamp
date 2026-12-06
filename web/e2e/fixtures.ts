@@ -30,7 +30,8 @@ interface Fixtures {
   cspViolations: string[]
 }
 
-export async function assertNoA11yViolations(page: Page): Promise<void> {
+/** Serious and critical violations on [page] once its enter and exit animations have ended. */
+async function seriousViolations(page: Page) {
   // Let enter/exit animations settle: axe measures contrast on what is rendered, and a half-faded menu reports
   // false contrast failures (observed in CI).
   // Infinite animations (loading skeletons) never finish and are ignored.
@@ -38,7 +39,15 @@ export async function assertNoA11yViolations(page: Page): Promise<void> {
     document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
   )
   const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()
-  const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+  return results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+}
+
+export async function assertNoA11yViolations(page: Page): Promise<void> {
+  let serious = await seriousViolations(page)
+  // A transition can start while axe runs: a toast's time ends and it fades out, read half-faded as low contrast
+  // (#377: "Paper accepted." at #bbbbbb on white, its toast marked data-ending-style). Once that has settled, the page
+  // is checked again; a real violation is in both checks.
+  if (serious.length > 0) serious = await seriousViolations(page)
   expect(
     serious.map((v) => `${v.id}: ${v.help} → ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
     'axe serious/critical violations',

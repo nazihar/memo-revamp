@@ -5,7 +5,11 @@ import { describe, expect, it } from 'vitest'
 import type {
   DirectorySearchResult,
   LegalEntity,
+  OrgAssignment,
+  OrgHistoryEntry,
+  OrgHistoryPage,
   OrgPosition,
+  OrgPositionDetail,
   OrgPositionWithHolder,
   OrgUnit,
   OrgUnitDetail,
@@ -109,9 +113,248 @@ describe('org directory', () => {
     orgBackend(true)
     renderRoute('/org?unit=crd')
 
-    await user.click(await screen.findByRole('button', { name: 'Close' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'More for this unit' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Close' }))
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByLabelText(/Closes on/)).toHaveValue('9 Nov 2026')
+  })
+})
+
+describe('organisation (redesign E06 T8)', () => {
+  const sub = unit('crd-rtl', 'Retail Credit', 'crd')
+  const subSub = unit('crd-rtl-a', 'Retail Credit North', 'crd-rtl')
+
+  function moreBackend(canManage: boolean) {
+    orgBackend(canManage)
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/org/units`, () => HttpResponse.json<OrgUnit[]>([head, credit, sub, subSub])),
+      http.get(`${API_ORIGIN}/api/v1/org/units/hq`, () =>
+        HttpResponse.json<OrgUnitDetail>({ unit: head, path: [], canManage, today: '2026-11-09' }),
+      ),
+      http.get(`${API_ORIGIN}/api/v1/org/units/hq/positions`, () => HttpResponse.json<OrgPositionWithHolder[]>([])),
+    )
+  }
+
+  it('opens the first top unit when the address names none, and the address says so', async () => {
+    moreBackend(false)
+    const { router } = renderRoute('/org')
+    expect(await screen.findByRole('heading', { level: 2, name: /Head Office/ }, { timeout: 5000 })).toBeInTheDocument()
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ unit: 'hq' })
+    })
+  })
+
+  it('shows the unit as labelled values, its sub-units and the ⋯ menu with Move', async () => {
+    const user = userEvent.setup()
+    moreBackend(true)
+    renderRoute('/org?unit=crd')
+    const headingEl = await screen.findByRole('heading', { level: 2, name: /Credit Division/ }, { timeout: 5000 })
+    const panel = headingEl.closest('article')!
+    // E06-D18: no counted terms.
+    await waitFor(() => {
+      expect(within(panel).getByText('Positions: 1')).toBeInTheDocument()
+      expect(within(panel).getByText('Code CRD')).toBeInTheDocument()
+    })
+    const subUnits = screen.getByRole('heading', { level: 3, name: 'Sub-units' }).closest('section')!
+    expect(within(subUnits).getByRole('button', { name: /Retail Credit/ })).toHaveTextContent('CRD-RTLSub-units: 1')
+
+    await user.click(screen.getByRole('button', { name: 'More for this unit' }))
+    const menu = await screen.findByRole('menu')
+    expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((m) => m.textContent),
+    ).toEqual(['Add sub-unit', 'Rename', 'Move', 'Close'])
+  })
+
+  it('puts a duplicate code under Code', async () => {
+    const user = userEvent.setup()
+    moreBackend(true)
+    server.use(
+      http.put(`${API_ORIGIN}/api/v1/org/units/crd`, () =>
+        HttpResponse.json({ status: 409, reason: 'DUPLICATE_CODE', title: 'Conflict' }, { status: 409 }),
+      ),
+    )
+    renderRoute('/org?unit=crd')
+    await user.click(await screen.findByRole('button', { name: 'More for this unit' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Rename' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Rename' })
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }))
+    const code = within(dialog).getByLabelText(/Code/)
+    await waitFor(() => {
+      expect(code).toHaveAccessibleDescription(/Another open unit or position has this code\./)
+    })
+    expect(code).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('reloads the organisation after a 412 and says so', async () => {
+    const user = userEvent.setup()
+    moreBackend(true)
+    let reads = 0
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/org/units`, () => {
+        reads += 1
+        return HttpResponse.json<OrgUnit[]>([head, credit, sub, subSub])
+      }),
+      http.put(`${API_ORIGIN}/api/v1/org/units/crd`, () =>
+        HttpResponse.json({ status: 412, title: 'Precondition failed' }, { status: 412 }),
+      ),
+    )
+    renderRoute('/org?unit=crd')
+    await user.click(await screen.findByRole('button', { name: 'More for this unit' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Rename' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Rename' })
+    const before = reads
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }))
+    expect(await within(dialog).findByText('Someone changed this meanwhile. It was reloaded.')).toBeInTheDocument()
+    expect(reads).toBeGreaterThan(before)
+  })
+
+  it('on a phone: no tree, the sub-units to drill into, the ⋯ as a sheet and Add position by the heading', async () => {
+    media.phone = true
+    const user = userEvent.setup()
+    moreBackend(true)
+    const { router } = renderRoute('/org?unit=crd')
+    await screen.findByRole('heading', { level: 2, name: /Credit Division/ }, { timeout: 5000 })
+    expect(screen.queryByRole('tree')).not.toBeInTheDocument()
+    expect(screen.getByRole('searchbox', { name: 'Find a unit' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Head Office' })).toHaveAttribute('href', '/org?unit=hq')
+    const positions = screen.getByRole('heading', { level: 3, name: 'Positions' }).parentElement!
+    expect(within(positions).getByRole('button', { name: 'Add position' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'More for this unit' }))
+    expect(await screen.findByRole('dialog', { name: 'More for this unit' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+
+    await user.click(screen.getByRole('button', { name: /Retail Credit/ }))
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ unit: 'crd-rtl' })
+    })
+  })
+})
+
+describe('position (redesign E06 T8)', () => {
+  const managing: OrgPosition = { ...officer, code: 'CR-M1', title: 'Credit Risk Manager' }
+  const boss: OrgPosition = { ...officer, id: 'p9', title: 'Head of Credit', head: true }
+  const detail = (canManage: boolean, assignments: OrgAssignment[]): OrgPositionDetail => ({
+    position: managing,
+    unit: credit,
+    unitPath: [head],
+    assignments,
+    reportingLines: [
+      {
+        id: 'l1',
+        positionId: 'p1',
+        reportsTo: boss,
+        status: 'ACTIVE',
+        validFrom: '2026-03-01',
+        version: 0,
+      },
+    ],
+    canManage,
+    today: '2026-11-09',
+  })
+  const rezaul: OrgAssignment = {
+    id: 'a1',
+    person: { id: 'u1', displayName: 'Rezaul Karim', email: 'r@bank.example' },
+    positionId: 'p1',
+    status: 'ACTIVE',
+    validFrom: '2026-01-01',
+    validTo: '2026-11-01',
+    version: 1,
+  }
+
+  function positionBackend(canManage: boolean, assignments: OrgAssignment[], history: OrgHistoryEntry[] = []) {
+    server.use(
+      sessionHandler(signedInSession()),
+      accessHandler(canManage ? ['org.manage'] : []),
+      http.get(`${API_ORIGIN}/api/v1/org/positions/p1`, () =>
+        HttpResponse.json<OrgPositionDetail>(detail(canManage, assignments)),
+      ),
+      http.get(`${API_ORIGIN}/api/v1/org/history/position/p1/page`, ({ request }) => {
+        const cursor = new URL(request.url).searchParams.get('cursor')
+        return HttpResponse.json<OrgHistoryPage>(
+          cursor ? { items: history.slice(1) } : { items: history.slice(0, 1), next: 'c1' },
+        )
+      }),
+    )
+  }
+
+  it('shows the code, the unit path, Vacant since, and Reports to as a link', async () => {
+    positionBackend(false, [rezaul])
+    const { container } = renderRoute('/org/positions/p1')
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Credit Risk Manager' }, { timeout: 5000 }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/^Code CR-M1 · Since .*2026$/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to Credit Division' })).toHaveAttribute('href', '/org?unit=crd')
+    expect(screen.getByText(/^Vacant since .*2026$/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Head of Credit' })).toHaveAttribute('href', '/org/positions/p9')
+    expect(screen.getByText('Head Office › Credit Division')).toBeInTheDocument()
+    // A reader without audit.read or org.manage there sees no history (E06-D19).
+    expect(screen.queryByRole('button', { name: 'Change history' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Assign person' })).not.toBeInTheDocument()
+    await expectNoA11yViolations(container)
+  })
+
+  it('tells the history in words, with Show more', async () => {
+    const user = userEvent.setup()
+    positionBackend(
+      true,
+      [rezaul],
+      [
+        {
+          occurredAt: '2026-11-01T10:00:00Z',
+          action: 'org.assignment.ended',
+          actor: 'Rafiq Chowdhury',
+          objectType: 'org.assignment',
+          objectId: 'a1',
+          before: { validFrom: '2026-01-01', validTo: null, status: 'ACTIVE' },
+          after: { validFrom: '2026-01-01', validTo: '2026-11-01', status: 'ACTIVE' },
+        },
+        {
+          occurredAt: '2026-03-01T10:00:00Z',
+          action: 'org.reporting_line.created',
+          objectType: 'org.reporting_line',
+          objectId: 'l1',
+          after: { validFrom: '2026-03-01', validTo: null, status: 'ACTIVE' },
+        },
+        {
+          occurredAt: '2026-02-01T10:00:00Z',
+          action: 'org.position.updated',
+          actor: 'Rafiq Chowdhury',
+          objectType: 'org.position',
+          objectId: 'p1',
+          before: { title: 'Risk Manager', code: 'CR-M1', head: false },
+          after: { title: 'Credit Risk Manager', code: 'CR-M1', head: false },
+        },
+      ],
+    )
+    renderRoute('/org/positions/p1')
+    await user.click(await screen.findByRole('button', { name: 'Change history' }, { timeout: 5000 }))
+    const table = await screen.findByRole('table', { name: 'Changes, newest first' })
+    expect(await within(table).findByText(/^Rezaul Karim’s assignment ended, until .*2026$/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
+    expect(await within(table).findByText(/^Reports to Head of Credit from .*2026$/)).toBeInTheDocument()
+    expect(within(table).getByText('Title changed from Risk Manager to Credit Risk Manager')).toBeInTheDocument()
+    expect(within(table).getByText('System')).toBeInTheDocument()
+  })
+
+  it('cancels a record in a dialog that names the person, and keeps a refusal inside it', async () => {
+    const user = userEvent.setup()
+    const current: OrgAssignment = { ...rezaul, validTo: null }
+    positionBackend(true, [current])
+    server.use(
+      http.post(`${API_ORIGIN}/api/v1/org/assignments/a1/cancel`, () =>
+        HttpResponse.json({ status: 409, reason: 'CANCELLED', title: 'Conflict' }, { status: 409 }),
+      ),
+    )
+    renderRoute('/org/positions/p1')
+    const row = (await screen.findByRole('cell', { name: 'Rezaul Karim' }, { timeout: 5000 })).closest('tr')!
+    await user.click(within(row).getByRole('button', { name: 'Cancel record' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Cancel Rezaul Karim’s record?' })
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel record' }))
+    expect(await within(dialog).findByText('A cancelled record cannot change.')).toBeInTheDocument()
   })
 })
 

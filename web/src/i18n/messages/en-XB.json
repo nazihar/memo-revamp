@@ -27564,20 +27564,6 @@
       "value": "‬"
     }
   ],
-  "app.product": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "ɯǝɯo"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "builder.action.approve": [
     {
       "type": 0,
@@ -68568,20 +68554,6 @@
     {
       "type": 0,
       "value": "Ԁɐssʍoɹp"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "invitation.password.hint": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "∀ʇ ʅǝɐsʇ 12 ɔɥɐɹɐɔʇǝɹs. ∀ ʅouƃ dɥɹɐsǝ ıs ǝɐsıǝɹ ʇo ɹǝɯǝɯqǝɹ ʇɥɐu ɐ ɔoɯdʅǝx ʍoɹp."
     },
     {
       "type": 0,
@@ -115274,6 +115246,42 @@
       "value": "‬"
     }
   ],
+  "password.hint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ʇ ʅǝɐsʇ "
+    },
+    {
+      "type": 1,
+      "value": "min"
+    },
+    {
+      "type": 0,
+      "value": " ɔɥɐɹɐɔʇǝɹs. ∀ ʅouƃ dɥɹɐsǝ ıs ǝɐsıǝɹ ʇo ɹǝɯǝɯqǝɹ ʇɥɐu ɐ ɔoɯdʅǝx ʍoɹp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "password.hint.any": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ ʅouƃ dɥɹɐsǝ ıs ǝɐsıǝɹ ʇo ɹǝɯǝɯqǝɹ ʇɥɐu ɐ ɔoɯdʅǝx ʍoɹp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "password.incorrect": [
     {
       "type": 0,
@@ -115282,6 +115290,42 @@
     {
       "type": 0,
       "value": "⊥ɥǝ ɔnɹɹǝuʇ dɐssʍoɹp ıs uoʇ ɔoɹɹǝɔʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "password.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∩sǝ ɐʇ ʅǝɐsʇ "
+    },
+    {
+      "type": 1,
+      "value": "min"
+    },
+    {
+      "type": 0,
+      "value": " ɔɥɐɹɐɔʇǝɹs. ∀ ʅouƃ dɥɹɐsǝ ıs ǝɐsıǝɹ ʇo ɹǝɯǝɯqǝɹ ʇɥɐu ɐ ɔoɯdʅǝx ʍoɹp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "password.missing": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝuʇǝɹ ɐ dɐssʍoɹp."
     },
     {
       "type": 0,
@@ -115309,7 +115353,29 @@
     },
     {
       "type": 0,
-      "value": "∩sǝ ɐʇ ɯosʇ 128 ɔɥɐɹɐɔʇǝɹs."
+      "value": "∩sǝ ɐʇ ɯosʇ "
+    },
+    {
+      "type": 1,
+      "value": "max"
+    },
+    {
+      "type": 0,
+      "value": " ɔɥɐɹɐɔʇǝɹs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "password.tooLong.any": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∩sǝ ɐ sɥoɹʇǝɹ dɐssʍoɹp."
     },
     {
       "type": 0,
@@ -115323,7 +115389,29 @@
     },
     {
       "type": 0,
-      "value": "∩sǝ ɐʇ ʅǝɐsʇ 12 ɔɥɐɹɐɔʇǝɹs."
+      "value": "∩sǝ ɐʇ ʅǝɐsʇ "
+    },
+    {
+      "type": 1,
+      "value": "min"
+    },
+    {
+      "type": 0,
+      "value": " ɔɥɐɹɐɔʇǝɹs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "password.tooShort.any": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∩sǝ ɐ ʅouƃǝɹ dɐssʍoɹp."
     },
     {
       "type": 0,
@@ -122410,6 +122498,62 @@
       "value": "‬"
     }
   ],
+  "recoveryCodes.copied": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɔoʌǝɹʎ ɔopǝs ɔodıǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "recoveryCodes.copyAll": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄodʎ ɐʅʅ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "recoveryCodes.copyFailed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄonʅp uoʇ ɔodʎ. Sǝʅǝɔʇ ʇɥǝ ɔopǝs ɐup ɔodʎ ʇɥǝɯ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "recoveryCodes.download": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡoʍuʅoɐp ɐs ʇǝxʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "recoveryCodes.label": [
     {
       "type": 0,
@@ -122566,20 +122710,6 @@
     {
       "type": 0,
       "value": "⊥ɥıs ʅıuʞ ıs uo ʅouƃǝɹ ʌɐʅıp. ∀sʞ ɟoɹ ɐ uǝʍ ouǝ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "reset.new.lead": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "∩sǝ ɐʇ ʅǝɐsʇ 12 ɔɥɐɹɐɔʇǝɹs. ∀ ʅouƃ dɥɹɐsǝ ıs ǝɐsıǝɹ ʇo ɹǝɯǝɯqǝɹ ʇɥɐu ɐ ɔoɯdʅǝx ʍoɹp."
     },
     {
       "type": 0,
@@ -126313,6 +126443,118 @@
     {
       "type": 0,
       "value": "⊥oƃƃʅǝ uɐʌıƃɐʇıou"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "signIn.code.missing": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝuʇǝɹ ʇɥǝ 6-pıƃıʇ ɔopǝ ɟɹoɯ ʎonɹ ɐdd."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "signIn.email.missing": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝuʇǝɹ ʎonɹ ǝɯɐıʅ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "signIn.key.copied": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ӽǝʎ ɔodıǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "signIn.key.copy": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄodʎ ʇɥǝ ʞǝʎ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "signIn.key.copyFailed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄonʅp uoʇ ɔodʎ. Sǝʅǝɔʇ ʇɥǝ ʞǝʎ ɐup ɔodʎ ıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "signIn.password.missing": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝuʇǝɹ ʎonɹ dɐssʍoɹp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "signIn.recovery.invalid": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥɐʇ ɹǝɔoʌǝɹʎ ɔopǝ ıs uoʇ ʌɐʅıp, oɹ ıʇ ʍɐs nsǝp ɐʅɹǝɐpʎ. Ↄɥǝɔʞ ıʇ ɐup ʇɹʎ ɐƃɐıu."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "signIn.recovery.missing": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝuʇǝɹ ouǝ oɟ ʎonɹ ɹǝɔoʌǝɹʎ ɔopǝs."
     },
     {
       "type": 0,

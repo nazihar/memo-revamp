@@ -50,6 +50,8 @@ test.describe('as a tenant admin', () => {
     await inviteePage.goto(`/invitation#${token ?? ''}`)
     await expect(inviteePage.getByRole('heading', { level: 1, name: /^Join / })).toBeVisible()
     await expect(inviteePage).toHaveURL(/\/invitation$/) // the token left the address bar
+    // The organisation's minimum, from the password rules (redesign E06 T6).
+    await expect(inviteePage.getByText(/^At least \d+ characters\. A long phrase/)).toBeVisible()
     await inviteePage.getByLabel('Password').fill('violet harbour lantern sixteen e2e')
     await inviteePage.getByRole('button', { name: 'Set password and continue' }).click()
 
@@ -57,7 +59,18 @@ test.describe('as a tenant admin', () => {
     const key = (await inviteePage.locator('code').innerText()).replace(/\s/g, '')
     await enterCode(inviteePage, key, 'Code from the app', 'Turn on two-step sign-in')
     await expect(inviteePage.getByRole('heading', { level: 1, name: 'Save your recovery codes' })).toBeVisible()
-    await expect(inviteePage.getByRole('list', { name: 'Recovery codes' }).getByRole('listitem')).toHaveCount(10)
+    const codes = inviteePage.getByRole('list', { name: 'Recovery codes' }).getByRole('listitem')
+    await expect(codes).toHaveCount(10)
+    // Redesign E06 T6: Continue waits for "I have saved them"; Download as text saves the ten; nothing in Web Storage.
+    await expect(inviteePage.getByRole('button', { name: 'Continue' })).toBeDisabled()
+    const download = inviteePage.waitForEvent('download')
+    await inviteePage.getByRole('button', { name: 'Download as text' }).click()
+    expect((await download).suggestedFilename()).toBe('memo-recovery-codes.txt')
+    const first = (await codes.first().innerText()).trim()
+    const stored = await inviteePage.evaluate(() =>
+      JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)]),
+    )
+    expect(stored).not.toContain(first)
     await inviteePage.getByRole('checkbox', { name: 'I have saved my recovery codes' }).check()
     await inviteePage.getByRole('button', { name: 'Continue' }).click()
     await expect(

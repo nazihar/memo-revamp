@@ -15552,12 +15552,6 @@
       "value": "Memo & MeetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "app.product": [
-    {
-      "type": 0,
-      "value": "memoSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "builder.action.approve": [
     {
       "type": 0,
@@ -39204,12 +39198,6 @@
     {
       "type": 0,
       "value": "PasswordSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "invitation.password.hint": [
-    {
-      "type": 0,
-      "value": "At least 12 characters. A long phrase is easier to remember than a complex word.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "invitation.signIn": [
@@ -66514,10 +66502,50 @@
       "value": "Do not use your name or email in the password.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "password.hint": [
+    {
+      "type": 0,
+      "value": "At least "
+    },
+    {
+      "type": 1,
+      "value": "min"
+    },
+    {
+      "type": 0,
+      "value": " characters. A long phrase is easier to remember than a complex word.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "password.hint.any": [
+    {
+      "type": 0,
+      "value": "A long phrase is easier to remember than a complex word.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "password.incorrect": [
     {
       "type": 0,
       "value": "The current password is not correct.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "password.lead": [
+    {
+      "type": 0,
+      "value": "Use at least "
+    },
+    {
+      "type": 1,
+      "value": "min"
+    },
+    {
+      "type": 0,
+      "value": " characters. A long phrase is easier to remember than a complex word.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "password.missing": [
+    {
+      "type": 0,
+      "value": "Enter a password.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "password.other": [
@@ -66529,13 +66557,41 @@
   "password.tooLong": [
     {
       "type": 0,
-      "value": "Use at most 128 characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Use at most "
+    },
+    {
+      "type": 1,
+      "value": "max"
+    },
+    {
+      "type": 0,
+      "value": " characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "password.tooLong.any": [
+    {
+      "type": 0,
+      "value": "Use a shorter password.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "password.tooShort": [
     {
       "type": 0,
-      "value": "Use at least 12 characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Use at least "
+    },
+    {
+      "type": 1,
+      "value": "min"
+    },
+    {
+      "type": 0,
+      "value": " characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "password.tooShort.any": [
+    {
+      "type": 0,
+      "value": "Use a longer password.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "patterns.adminKit": [
@@ -69758,6 +69814,30 @@
       "value": "OrganisationsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "recoveryCodes.copied": [
+    {
+      "type": 0,
+      "value": "Recovery codes copied.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "recoveryCodes.copyAll": [
+    {
+      "type": 0,
+      "value": "Copy allSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "recoveryCodes.copyFailed": [
+    {
+      "type": 0,
+      "value": "Could not copy. Select the codes and copy them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "recoveryCodes.download": [
+    {
+      "type": 0,
+      "value": "Download as textSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "recoveryCodes.label": [
     {
       "type": 0,
@@ -69842,12 +69922,6 @@
     {
       "type": 0,
       "value": "This link is no longer valid. Ask for a new one.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "reset.new.lead": [
-    {
-      "type": 0,
-      "value": "Use at least 12 characters. A long phrase is easier to remember than a complex word.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "reset.new.title": [
@@ -71865,6 +71939,54 @@
     {
       "type": 0,
       "value": "Toggle navigationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signIn.code.missing": [
+    {
+      "type": 0,
+      "value": "Enter the 6-digit code from your app.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signIn.email.missing": [
+    {
+      "type": 0,
+      "value": "Enter your email.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signIn.key.copied": [
+    {
+      "type": 0,
+      "value": "Key copied.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signIn.key.copy": [
+    {
+      "type": 0,
+      "value": "Copy the keySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signIn.key.copyFailed": [
+    {
+      "type": 0,
+      "value": "Could not copy. Select the key and copy it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signIn.password.missing": [
+    {
+      "type": 0,
+      "value": "Enter your password.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signIn.recovery.invalid": [
+    {
+      "type": 0,
+      "value": "That recovery code is not valid, or it was used already. Check it and try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signIn.recovery.missing": [
+    {
+      "type": 0,
+      "value": "Enter one of your recovery codes.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "state.empty.clearFilters": [

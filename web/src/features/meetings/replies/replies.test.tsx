@@ -25,6 +25,7 @@ import {
   signedInSession,
 } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
+import { media } from '@/test/setup'
 
 const API = `${API_ORIGIN}/api/v1`
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
@@ -708,4 +709,40 @@ describe('Invitations and replies (Phase 4 E05 T7, flow W)', () => {
     expect(document.documentElement).toHaveAttribute('dir', 'rtl')
     await expectNoA11yViolations(container)
   }, 20_000)
+})
+
+describe('Invitations and replies on the redesigned meeting page (E09 T6)', () => {
+  it('shows each person as a card on a phone, with the row’s actions in a bottom sheet', async () => {
+    media.phone = true
+    const user = userEvent.setup()
+    server.use(...panelHandlers({ records: [], resends: [] }))
+    const { container } = renderRoute('/meetings/m1?tab=replies')
+    const list = await screen.findByRole('list', { name: 'Invitations and replies' })
+    expect(screen.queryByRole('table')).toBeNull()
+    const cards = within(list).getAllByRole('listitem')
+    expect(cards).toHaveLength(6)
+    const ali = cards[4]
+    if (!ali) throw new Error('no card')
+    expect(ali).toHaveTextContent('S. Ali')
+    expect(ali).toHaveTextContent('Yes, online')
+    expect(ali).toHaveTextContent('by phone · Recorded by Nadia Karim on')
+    expect(cards[3]).toHaveTextContent('Not delivered: the update of')
+    await user.click(within(ali).getByRole('button', { name: 'Actions for S. Ali' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Actions for S. Ali' })
+    expect(within(sheet).getByRole('button', { name: 'Record an answer…' })).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+  }, 30_000)
+
+  it('records an answer in a centred dialog (four fields at most, design §3.2)', async () => {
+    const user = userEvent.setup()
+    server.use(...panelHandlers({ records: [], resends: [] }))
+    renderRoute('/meetings/m1?tab=replies')
+    const table = await screen.findByRole('table', { name: 'Invitations and replies' })
+    const row = within(table).getByRole('rowheader', { name: 'M. Hossain' }).closest('tr')
+    if (!row) throw new Error('no row')
+    await user.click(within(row).getByRole('button', { name: 'Actions for M. Hossain' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Record an answer…' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Record an answer for M. Hossain' })
+    expect(dialog).not.toHaveAttribute('data-side')
+  }, 30_000)
 })

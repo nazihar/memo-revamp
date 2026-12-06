@@ -12,6 +12,8 @@ import { isProblem, problemType, PROBLEM } from '@/api/http'
 import { Button } from '@/components/ui/button'
 import { AlertDialog } from '@/components/ui/dialog'
 import { pm } from '../page/messages'
+import { cn } from '@/lib/utils'
+import { ROOM_CARD } from '../page/room'
 import { lm, lmv } from './late-messages'
 import { itemName } from './words'
 
@@ -99,11 +101,8 @@ export function LateRequests({ meeting }: { meeting: MeetingResponse }) {
 
   const deadline = requests.data?.paperDeadline
   return (
-    <section
-      aria-labelledby={TITLE_ID}
-      className="flex flex-col gap-3 rounded-md border border-status-warn-fg/40 p-4 text-lg print:hidden"
-    >
-      <h2 id={TITLE_ID} tabIndex={-1} className="text-xl font-semibold">
+    <section aria-labelledby={TITLE_ID} className={cn(ROOM_CARD, 'border-status-warn-border print:hidden')}>
+      <h2 id={TITLE_ID} tabIndex={-1} className="text-base font-semibold outline-none sm:text-lg">
         {intl.formatMessage(lm.title)}
       </h2>
       {status ? (
@@ -116,9 +115,9 @@ export function LateRequests({ meeting }: { meeting: MeetingResponse }) {
       ) : null}
       {list.length ? (
         <>
-          <p>{intl.formatMessage(lm.lead)}</p>
+          <p className="text-sm text-muted-foreground">{intl.formatMessage(lm.lead)}</p>
           {deadline ? (
-            <p className="text-base">
+            <p>
               {intl.formatMessage(lmv.dueOn, {
                 date: intl.formatDate(`${deadline}T12:00:00Z`, { dateStyle: 'medium', timeZone: 'UTC' }),
               })}
@@ -132,11 +131,11 @@ export function LateRequests({ meeting }: { meeting: MeetingResponse }) {
                   key={r.paperId ?? r.itemId}
                   className="flex flex-col gap-2 border-t pt-3 first:border-t-0 first:pt-0"
                 >
-                  <p dir="auto" className="font-medium">
+                  <p dir="auto" className="font-semibold">
                     {name}
                   </p>
                   {r.purpose ? (
-                    <p className="text-base text-muted-foreground">{intl.formatMessage(pm[r.purpose])}</p>
+                    <p className="text-sm text-muted-foreground">{intl.formatMessage(pm[r.purpose])}</p>
                   ) : null}
                   <div className="flex flex-wrap gap-2">
                     <Button

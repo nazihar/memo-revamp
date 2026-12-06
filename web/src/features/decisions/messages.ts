@@ -76,7 +76,7 @@ export const dm = defineMessages({
   cancel: { id: 'decisions.cancel', defaultMessage: 'Cancel' },
   correct: { id: 'decisions.correct', defaultMessage: 'Correct' },
   history: { id: 'decisions.history', defaultMessage: 'History' },
-  hideHistory: { id: 'decisions.hideHistory', defaultMessage: 'Hide the history' },
+  close: { id: 'decisions.close', defaultMessage: 'Close' },
   recorded: { id: 'decisions.recorded', defaultMessage: 'The decision is recorded.' },
   corrected: { id: 'decisions.corrected', defaultMessage: 'The decision is corrected.' },
   failed: { id: 'decisions.failed', defaultMessage: 'That did not work. Try again.' },
@@ -263,6 +263,7 @@ export const dmv = defineMessages<{
   historyCorrected: { time: string; name: string; reason: string }
   historyEntry: { outcome: string }
   correctTitle: { item: string }
+  historyTitle: { item: string }
   saved: { time: string }
   consentWill: { items: string; outcome: string; count: number }
   consentLifted: { items: string; count: number }
@@ -337,6 +338,7 @@ export const dmv = defineMessages<{
   historyCorrected: { id: 'decisions.history.corrected', defaultMessage: 'Corrected {time} by {name}: {reason}' },
   historyEntry: { id: 'decisions.history.entry', defaultMessage: 'Decision: {outcome}' },
   correctTitle: { id: 'decisions.correctTitle', defaultMessage: 'Correct the decision on {item}' },
+  historyTitle: { id: 'decisions.historyTitle', defaultMessage: 'History of the decision on {item}' },
   saved: { id: 'decisions.notes.savedAt', defaultMessage: 'Saved at {time}' },
   consentWill: {
     id: 'decisions.consent.will',

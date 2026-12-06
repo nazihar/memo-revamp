@@ -10,6 +10,7 @@ import type {
   ForumPolicyResponse,
   InvitationsResponse,
   LiveQuorumResponse,
+  MeetingDeclarationRegisterResponse,
   MeetingResponse,
   MemberAgendaResponse,
   MemberItemResponse,
@@ -23,6 +24,7 @@ import { getMeetingQuorumSnapshot } from '@/api/generated/sdk.gen'
 import { partsForPath } from '@/i18n/catalogue-parts'
 import { accessHandler, API_ORIGIN, csrfHandler, server, sessionHandler, signedInSession } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute, renderWithProviders } from '@/test/render'
+import { media } from '@/test/setup'
 import { QuorumOverrideDialog } from './QuorumOverrideDialog'
 
 const API = `${API_ORIGIN}/api/v1`
@@ -282,6 +284,8 @@ interface Setup {
   register?: AttendanceResponse
   itemQuorum?: (itemId: string) => LiveQuorumResponse
   changes?: QuorumChangeResponse[]
+  /** The meeting's declaration register (E09 T6: "Declared an interest in item n"); empty by default. */
+  declarations?: MeetingDeclarationRegisterResponse
   /** Answers a write instead of the default (the register changed as asked); undefined: the default. */
   answer?: (sent: Sent) => Response | undefined
 }
@@ -314,6 +318,11 @@ function setup(options: Setup = {}) {
     http.get(`${API}/meetings/m1/agenda`, () => HttpResponse.json<MemberAgendaResponse>(agenda)),
     http.get(`${API}/forums/f1/policy`, () => HttpResponse.json<ForumPolicyResponse>(policy)),
     http.get(`${API}/meetings/m1/attendance`, () => HttpResponse.json<AttendanceResponse>(state.register)),
+    http.get(`${API}/meetings/m1/declarations`, () =>
+      HttpResponse.json<MeetingDeclarationRegisterResponse>(
+        options.declarations ?? { meetingId: 'm1', canRemind: false, latestRevision: 1, items: [], reviews: [] },
+      ),
+    ),
     http.get(`${API}/meetings/m1/rsvps`, () => HttpResponse.json<RepliesResponse>(replies)),
     http.get(`${API}/meetings/m1/quorum/changes`, () =>
       HttpResponse.json<QuorumChangeResponse[]>(options.changes ?? []),
@@ -609,8 +618,11 @@ describe('The attendance register (Phase 4 E05 T8, flow X)', () => {
       expect(screen.queryByRole('dialog')).toBeNull()
     })
 
-    // The history keeps the wrong entry, struck through, with who voided it and why.
-    await user.click(screen.getByRole('button', { name: /^History: arrivals, departures and corrections/ }))
+    // The history opens by itself (E09 T6) and keeps the wrong entry, struck through, with who voided it and why.
+    expect(screen.getByRole('button', { name: /^History: arrivals, departures and corrections/ })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
     const struck = await screen.findByText(
       (_, el) => el?.tagName === 'S' && el.textContent.includes('R. Das: Arrived in person at 10:40 AM'),
     )
@@ -920,6 +932,147 @@ describe('The meeting page’s tabs', () => {
     const members = await screen.findByRole('table', { name: 'Members' })
     const box = members.closest('[data-table-scroll]')
     expect(box).toHaveClass('relative', 'overflow-x-auto')
+  }, 30_000)
+})
+
+describe('The register and the quorum on the redesigned meeting page (E09 T6)', () => {
+  it('shows each person as a card on a phone, with one-press arrivals and departures and the ⋯ as a sheet', async () => {
+    media.phone = true
+    const user = userEvent.setup()
+    const { sent } = setup()
+    renderRoute('/meetings/m1')
+    const members = await screen.findByRole('list', { name: 'Members' })
+    expect(screen.queryByRole('table')).toBeNull()
+    const cards = within(members).getAllByRole('listitem')
+    expect(cards.map((c) => c.firstElementChild?.firstElementChild?.textContent)).toEqual([
+      'Dr F. Karim',
+      'Demo Director',
+      'A. Rahman',
+      'S. Ali',
+      'N. Chowdhury',
+      'R. Das',
+      'M. Hossain',
+    ])
+    const chowdhury = cards[4]
+    if (!chowdhury) throw new Error('no card')
+    expect(within(chowdhury).getByRole('button', { name: 'In person: N. Chowdhury' })).toBeInTheDocument()
+    expect(within(chowdhury).getByRole('button', { name: 'Apologies: N. Chowdhury' })).toBeInTheDocument()
+    expect(within(screen.getByRole('list', { name: 'In attendance' })).getByText('J. Begum')).toBeInTheDocument()
+
+    const karim = cards[0]
+    if (!karim) throw new Error('no card')
+    expect(within(karim).getByText('In person since 10:02 AM')).toBeInTheDocument()
+    await user.click(within(karim).getByRole('button', { name: 'Left: Dr F. Karim' }))
+    await waitFor(() => {
+      expect(sent[0]).toMatchObject({ body: { userId: 'u1', kind: 'LEFT' }, ifMatch: '"1"' })
+    })
+
+    await user.click(within(cards[3] ?? document.body).getByRole('button', { name: 'More for S. Ali' }))
+    const sheet = await screen.findByRole('dialog', { name: 'More for S. Ali' })
+    expect(within(sheet).getByRole('button', { name: 'Left at another time…' })).toBeInTheDocument()
+    await expectNoA11yViolations(document.body)
+  }, 30_000)
+
+  it('turns the banner red when quorum is lost and says what is missing', async () => {
+    media.phone = true
+    setup({
+      register: register({
+        quorum: {
+          quorate: false,
+          basis: 7,
+          needed: 4,
+          present: 3,
+          unmet: [
+            { kind: 'COUNT', needed: 4, actual: 3 },
+            { kind: 'ROLE', roles: ['CHAIR', 'VICE_CHAIR'] },
+          ],
+          seats,
+        },
+      }),
+    })
+    renderRoute('/meetings/m1')
+    const banner = await screen.findByRole('region', { name: 'Quorum' })
+    expect(
+      await within(banner).findByText('Not quorate — the meeting is waiting for quorum: 3 of 7 present, 4 needed.'),
+    ).toBeInTheDocument()
+    expect(within(banner).getByText('Needs the chair or a vice-chair present.')).toBeInTheDocument()
+    expect(within(banner).getByText('No decision can be recorded until quorum is restored.')).toBeInTheDocument()
+    // Red, and never by colour alone: the words above and the ✕ say it too.
+    expect(banner).toHaveClass('bg-status-danger-bg', 'border-status-danger-border')
+  }, 30_000)
+
+  it('says on a person’s row which other items they declared an interest in, from the declaration register', async () => {
+    const declaration = (itemId: string, number: string, userId: string, name: string, state = 'RECUSED') => ({
+      id: `d-${itemId}-${userId}`,
+      meetingId: 'm1',
+      itemId,
+      itemNumber: number,
+      user: { id: userId, name },
+      nature: 'A director of the borrower',
+      intent: 'LEAVE' as const,
+      state: state as 'RECUSED' | 'WITHDRAWN',
+      source: 'SELF' as const,
+      how: 'IN_APP' as const,
+      atMeeting: false,
+      correction: false,
+      declaredAt: '2026-12-10T04:00:00Z',
+      version: 0,
+    })
+    setup({
+      declarations: {
+        meetingId: 'm1',
+        canRemind: false,
+        latestRevision: 1,
+        reviews: [],
+        items: [
+          {
+            itemId: 'i5',
+            number: '5',
+            title: 'Term loan, Delta Textiles',
+            recused: false,
+            alsoReadsMemo: [],
+            declarations: [declaration('i5', '5', 'u4', 'S. Ali'), declaration('i5', '5', 'u6', 'R. Das', 'WITHDRAWN')],
+          },
+          // The item in progress: its own line comes from the item's quorum, not repeated here.
+          {
+            itemId: 'i3',
+            number: '3',
+            title: 'Minutes of the last meeting',
+            recused: false,
+            alsoReadsMemo: [],
+            declarations: [declaration('i3', '3', 'u1', 'Dr F. Karim')],
+          },
+        ],
+      },
+    })
+    renderRoute('/meetings/m1')
+    expect(await within(await rowOf('S. Ali')).findByText('Declared an interest in item 5')).toBeInTheDocument()
+    expect(within(await rowOf('R. Das')).queryByText(/Declared an interest/)).toBeNull()
+    expect(within(await rowOf('Dr F. Karim')).queryByText(/Declared an interest in item/)).toBeNull()
+  }, 30_000)
+
+  it('asks for another time in a centred dialog, and for a correction once held in a side sheet', async () => {
+    const user = userEvent.setup()
+    setup()
+    const view = renderRoute('/meetings/m1')
+    await user.click(within(await rowOf('Dr F. Karim')).getByRole('button', { name: 'More for Dr F. Karim' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Left at another time…' }))
+    const later = await screen.findByRole('dialog', { name: 'At another time — Dr F. Karim' })
+    expect(later).not.toHaveAttribute('data-side')
+    await user.click(within(later).getByRole('button', { name: 'Cancel' }))
+    view.unmount()
+
+    setup({
+      meeting: { ...meeting, status: 'HELD' },
+      register: register({ status: 'HELD', correcting: true, itemInProgress: null }),
+    })
+    renderRoute('/meetings/m1?tab=attendance')
+    await user.click(within(await rowOf('M. Hossain')).getByRole('button', { name: 'More for M. Hossain' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Record a missed entry…' }))
+    expect(await screen.findByRole('dialog', { name: 'Record a missed entry for M. Hossain' })).toHaveAttribute(
+      'data-side',
+      'right',
+    )
   }, 30_000)
 })
 

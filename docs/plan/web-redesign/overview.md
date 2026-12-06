@@ -166,20 +166,20 @@ What each screen epic must get right. The detail goes into its own `design.md`.
 
 The boards are the source of truth, but these contradict the code or each other. Each is fixed in the design files (`.dc.html` or `NOTES.md`) in the epic that builds the page, and recorded in its log.
 
-| # | Where | Problem | Fix |
-|---|---|---|---|
-| D1 | Every board | Product shown as "Memo & Meetings"; the app shows `memo` and "Memo & Meeting Management" | "Memo & Meetings" everywhere on screen (§11 Q4); the app changes, not the boards |
-| D2 | Inbox boards vs about 65 others | The bell is a dropdown on the Inbox, a link everywhere else | Rules §5 says dropdown on desktop, page on phones: apply that everywhere |
-| D3 | NOTES, Branding | "Saving asks for step-up, as the app does": neither the app nor the backend does | Correct NOTES; no step-up added |
-| D4 | OrgEmail | "Tried again up to five times" (the backend allows 8); "the server checks on save" (it does not) | Follow the backend |
-| D5 | AdminOverview | 18 entries in five groups; the app has 19 in six; Audit missing on desktop | Follow `navigation.ts` |
-| D6 | OrgLanguage | `unsaved` and `error` tweaks render nothing | Each Save gets its own bar state |
-| D7 | Notifications | "Show older" breaks the Show more rule; NOTES 6 lists four categories, the board five (Meeting invitations) | Show more; five categories |
-| D8 | Sent vs Returned | Two wordings of Withdraw | One wording, from the app's catalogue |
-| D9 | MemoParts vs state boards | People with access grouped two ways; Co-authors and Declared interests shown only on MemoParts | One grouping (Authors, Copies, Shared); both panels in the right column when they have entries |
-| D10 | Sent, Closed, Draft | The sidebar's persona doesn't match the viewer | Boards only; no code impact |
-| D11 | Rules §11 vs Action / Minutes | Long forms drawn as 560 px dialogs | Side sheets (§3 E09) |
-| D12 | Analytics | The committee select shows for oversight only on the board; the app shows it whenever there is more than one committee | Keep the app's rule |
+| # | Where | Problem | Fix | Fixed in (checked at E10 T4) |
+|---|---|---|---|---|
+| D1 | Every board | Product shown as "Memo & Meetings"; the app shows `memo` and "Memo & Meeting Management" | "Memo & Meetings" everywhere on screen (§11 Q4); the app changes, not the boards | E01 T2 (#271): `app.name` and the page title are "Memo & Meetings" in English and Arabic |
+| D2 | Inbox boards vs about 65 others | The bell is a dropdown on the Inbox, a link everywhere else | Rules §5 says dropdown on desktop, page on phones: apply that everywhere | E03 T4 (#286): the bell panel on desktop, the Notifications page on phones; the behaviour note in NOTES at E03 T9 (#291) |
+| D3 | NOTES, Branding | "Saving asks for step-up, as the app does": neither the app nor the backend does | Correct NOTES; no step-up added | E07 T10 (#333): Branding saves without step-up, as before; NOTES corrected at E07 T12 (#358) |
+| D4 | OrgEmail | "Tried again up to five times" (the backend allows 8); "the server checks on save" (it does not) | Follow the backend | E07 T10 (#333): Email follows the backend (8 attempts, the test email checks the server); `OrgEmail` boards at E07 T12 (#358) |
+| D5 | AdminOverview | 18 entries in five groups; the app has 19 in six; Audit missing on desktop | Follow `navigation.ts` | E07 T3 (#334): 19 entries in the seven sections of `adminSections`; `AdminOverview` boards at E07 T12 (#358) |
+| D6 | OrgLanguage | `unsaved` and `error` tweaks render nothing | Each Save gets its own bar state | E07 T10 (#333): a Save bar for the defaults and one for the terms; `OrgLanguage` boards at E07 T12 (#358) |
+| D7 | Notifications | "Show older" breaks the Show more rule; NOTES 6 lists four categories, the board five (Meeting invitations) | Show more; five categories | E06 T2 (#365) and T4 (#361): five categories and Show more in the app; NOTES 6 at E10 T4. The `Notifications` boards still say "Show older" on `master` at E10 T4: E06's close (T10) redraws them |
+| D8 | Sent vs Returned | Two wordings of Withdraw | One wording, from the app's catalogue | E05 T20 (#332): "Withdraw" on `Returned`, "Reason (optional)" on `Sent`, as the catalogue |
+| D9 | MemoParts vs state boards | People with access grouped two ways; Co-authors and Declared interests shown only on MemoParts | One grouping (Authors, Copies, Shared); both panels in the right column when they have entries | E05 T15 (#305) in the app; `MemoParts` and the state boards at E05 T20 (#332) |
+| D10 | Sent, Closed, Draft | The sidebar's persona doesn't match the viewer | Boards only; no code impact | E10 T4: `Sent`, `Closed` and `Draft` show their initiator, Tanvir Ahmed, in the account menu and his sidebar (`tools/e10_persona.py`; NOTES, consistency pass). Their phone boards draw neither |
+| D11 | Rules §11 vs Action / Minutes | Long forms drawn as 560 px dialogs | Side sheets (§3 E09) | E09 T4 (#354), T7 (#348) and T10 (#341): New committee, Edit, Clone, Cover sheet, Correct the decision, New action and Action edit as side sheets; the committee boards at E09's close (T13, #370) |
+| D12 | Analytics | The committee select shows for oversight only on the board; the app shows it whenever there is more than one committee | Keep the app's rule | E09 T11 (#349) keeps the app's rule; NOTES at E10 T4: the board's member sits on one committee, so it draws no select |
 
 ---
 

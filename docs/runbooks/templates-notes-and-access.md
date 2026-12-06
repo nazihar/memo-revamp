@@ -50,8 +50,8 @@
 | Audit `memo.approval.checked` with problems | A stamp no longer matches what was approved | Treat as an incident: the approval record is append-only and hash-chained, so a mismatch means a change outside the application |
 
 ## Answering questions
-- **"Who could read this memo?"** Open People with access on the memo. It lists approvers, copies (with who has read them), and shares (with who gave them, why, and until when). Unit readers are not listed per memo; list the grants of `memo.read.unit` under Access.
-- **"Did they see it?"** Open the receipts from the copies count. It shows when each copy recipient and approver first opened the memo, and which document version they saw.
+- **"Who could read this memo?"** Open People with access on the memo. It lists approvers, copies (with who has read them), and shares (with who gave them, why, and until when). Unit readers are not listed per memo; look for the roles that carry `memo.read.unit` under Administration → Roles, and who holds them on each person's page (Administration → Users).
+- **"Did they see it?"** Open "Copies and receipts" under People with access. It shows when each copy recipient and approver first opened the memo, and which document version they saw.
 - **"Was this approval really theirs?"** Use Check on the stamp. It re-computes the record's hash, its link to the previous approval, and the document hash.
 
 ## Known limits

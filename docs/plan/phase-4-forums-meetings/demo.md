@@ -109,7 +109,7 @@ The demo data is seeded at start-up and only fills gaps. Dates are relative to t
 | 39 | A committee's detail | → MCC → the committee's detail | Time from submission to decision ("too few" below five decisions), items deferred, actions overdue by owner with ageing and closed on time, papers on time per held meeting |
 
 ## 9. The committee cycle end to end
-The exit journey `committee-cycle.spec` in fifteen legs, through the screens only (overview §5, exit criteria 1 and 3). Use a borrower name and amount not used before, e.g. "Term loan, Titas Poultry", BDT 25 million (above the BDT 10 million limit). Each leg is also an earlier journey. The owner's walk with its checklist is in `epic-08-register-analytics-close/ux-review.md`.
+The exit journey `committee-cycle.spec` in fifteen legs, through the screens only (overview §5, exit criteria 1 and 3). Use a borrower name and amount not used before, e.g. "Term loan, Titas Poultry", BDT 25 million (above the BDT 10 million limit). Each leg is also an earlier journey. The owner walks it on the redesigned screens as Part 1 of one sitting, with its checklist in `../web-redesign/epic-10-close-out/ux-review.md` (web redesign E10 decision 3).
 
 | # | Leg (epic) | Who, where | What to point out |
 |---|---|---|---|

@@ -5,33 +5,33 @@ The three notes beside the screens on the canvas, kept here so they can be read 
 ## API changes this design needs
 
 Inbox (GET /api/v1/inbox/tasks)
-1. Counts — total open tasks for the My tasks tab, the sidebar Inbox badge and the "x of N selected" footer. Built in redesign E04 T2 and T3: `InboxPage.total` on My tasks' first page (`POST /api/v1/inbox/tasks/query`), and `GET /api/v1/inbox/summary` (open tasks, overdue, due this week, memos in review, returned) for the badge, Home and the tab's count.
-2. Action per task — DECIDE does not say whether the step is Approve or Recommend. Built in redesign E04 T2: `InboxItem.action` (APPROVE, RECOMMEND, GIVE_OPINION, ANSWER), from the step's kind.
-3. Memo type — add the memo type's name to InboxMemo. Built in redesign E04 T2: `InboxMemo.type` (null on a restricted row).
-4. Sender — who sent the task (previous holder or author). Built in redesign E04 T2: `InboxItem.from`, the last person to act on the memo before the task (null on a restricted row or an engine-made task).
-5. Filters — text (subject or reference), memo type, due (overdue / due soon / none), working with sort and the cursor. Built in redesign E04 T2: `POST /api/v1/inbox/tasks/query` with `q` (in the body, never the address; rate limited), `types`, `due` (OVERDUE, SOON, LATER, NONE, with `dueSoonBefore` from the business calendar) and `sort` (DUE, NEWEST, OLDEST), paged by cursor.
+1. Counts — total open tasks for the My tasks tab, the sidebar Inbox badge and the "x of N selected" footer. Built in redesign E04 T2 (#297) and T3 (#311): `InboxPage.total` on My tasks' first page (`POST /api/v1/inbox/tasks/query`), and `GET /api/v1/inbox/summary` (open tasks, overdue, due this week, memos in review, returned) for the badge, Home and the tab's count.
+2. Action per task — DECIDE does not say whether the step is Approve or Recommend. Built in redesign E04 T2 (#297): `InboxItem.action` (APPROVE, RECOMMEND, GIVE_OPINION, ANSWER), from the step's kind.
+3. Memo type — add the memo type's name to InboxMemo. Built in redesign E04 T2 (#297): `InboxMemo.type` (null on a restricted row).
+4. Sender — who sent the task (previous holder or author). Built in redesign E04 T2 (#297): `InboxItem.from`, the last person to act on the memo before the task (null on a restricted row or an engine-made task).
+5. Filters — text (subject or reference), memo type, due (overdue / due soon / none), working with sort and the cursor. Built in redesign E04 T2 (#297): `POST /api/v1/inbox/tasks/query` with `q` (in the body, never the address; rate limited), `types`, `due` (OVERDUE, SOON, LATER, NONE, with `dueSoonBefore` from the business calendar) and `sort` (DUE, NEWEST, OLDEST), paged by cursor.
 
 Notifications (GET /api/v1/me/notifications)
-6. Filters — unread only, and category (approvals, following, security, administration), working with the cursor.
-7. Context — the second line needs a little more in params: the memo subject, a snippet of the note that mentions you, the sign-in place and browser.
+6. Filters — unread only, and category (approvals, following, security, administration), working with the cursor. Built in redesign E06 T2 (#365, E06-a) with five categories (D7: Meeting invitations too): `GET /api/v1/me/notifications?unread=true&category=…`, both holding across the cursor; the page is E06 T4 (#361).
+7. Context — the second line needs a little more in params: the memo subject, a snippet of the note that mentions you, the sign-in place and browser. Built in redesign E06 T2 (#365, E06-b, ADR-0074): `NotificationView.context`, read when the list is read and only where the reader may still read the object; the sign-in line names the browser and system, not the place (E06 decision 2).
 
 Watching (GET /api/v1/inbox/watching)
-8. Status — add the memo's status to WatchingItem, so the list can show In review / Approved / Closed without opening each memo. Built in redesign E04 T1: `WatchingItem.status`, with `total` on the first page; the Team view got `total` and `overdue` too.
+8. Status — add the memo's status to WatchingItem, so the list can show In review / Approved / Closed without opening each memo. Built in redesign E04 T1 (#292): `WatchingItem.status`, with `total` on the first page; the Team view got `total` and `overdue` too.
 
 Any request (all of /api/v1)
-9. Session ended — when a session has ended (timed out, signed out elsewhere, or ended from My security), answer 401 with a problem reason that says so, e.g. SESSION_ENDED, so the app shows “You were signed out” instead of “Something went wrong”. Built in redesign E03 T6: `urn:memo:problem:session-ended`, reason SESSION_ENDED.
+9. Session ended — when a session has ended (timed out, signed out elsewhere, or ended from My security), answer 401 with a problem reason that says so, e.g. SESSION_ENDED, so the app shows “You were signed out” instead of “Something went wrong”. Built in redesign E03 T6 (#290): `urn:memo:problem:session-ended`, reason SESSION_ENDED.
 
 Last seen (memo view, inbox, watching)
-10. Last seen — record when a person opens a memo (per person, per memo). The memo view returns lastSeenAt and what changed since: resubmission and its remark, document versions, attachments added, notes added, and the person's own last action (e.g. their return remark). Built in redesign E05 T1 (ADR-0073): `POST /api/v1/memos/{id}/visits` answers `MemoVisitView` with `previousSeenAt` and `changes` (resubmissions, decisions, the document versions, attachments, a count of restricted ones, notes, the reader's own last action, closing); `memo.news_at` and `memo_last_seen`.
-11. Unread — inbox task and watching items carry unread: true when the memo has news since the person last opened it. Opening the memo clears it. Built in redesign E05 T2: `InboxItem.unread` and `WatchingItem.unread` on My tasks (both lists) and Watching; the dot is E04 T12's.
+10. Last seen — record when a person opens a memo (per person, per memo). The memo view returns lastSeenAt and what changed since: resubmission and its remark, document versions, attachments added, notes added, and the person's own last action (e.g. their return remark). Built in redesign E05 T1 (#304, ADR-0073): `POST /api/v1/memos/{id}/visits` answers `MemoVisitView` with `previousSeenAt` and `changes` (resubmissions, decisions, the document versions, attachments, a count of restricted ones, notes, the reader's own last action, closing); `memo.news_at` and `memo_last_seen`.
+11. Unread — inbox task and watching items carry unread: true when the memo has news since the person last opened it. Opening the memo clears it. Built in redesign E05 T2 (#319): `InboxItem.unread` and `WatchingItem.unread` on My tasks (both lists) and Watching; the dot is E04 T12's (#322).
 Next task and the reading pane need nothing new: they follow the inbox order the client already has, fetching the next page by cursor when needed.
 
 Admin pages (/api/v1/admin)
 Nothing new. Each area note says what it reads; the overview’s “Waiting for you” reads existing lists, in several calls.
 
 Operator console (/api/v1/platform)
-12. Organisations list — hasAdmin on each row (today only the single view has it), and status and hasAdmin filters, for the Administrator column and the All / Active / Suspended / No administrator tabs.
-13. Platform audit — the organisation’s name with each entry that concerns one, so the Object column can name it and link to it.
+12. Organisations list — hasAdmin on each row (today only the single view has it), and status and hasAdmin filters, for the Administrator column and the All / Active / Suspended / No administrator tabs. Built in redesign E08 T2 (#359, E08-a): `hasAdmin` on every row, `status` and `hasAdmin` filters on `GET /api/v1/platform/tenants`; the tabs are E08 T3 (#363).
+13. Platform audit — the organisation’s name with each entry that concerns one, so the Object column can name it and link to it. Built in redesign E08 T2 (#359, E08-d): `objectLabel` (the organisation's current name), with `actorName` and `actorEmail` (X12); the page is E08 T4 (#364).
 
 
 Committee pages (/api/v1/forums, meetings, resolutions, decisions, declarations, actions, analytics, admin/forum-types)
@@ -39,7 +39,23 @@ Nothing new: the boards show what the app reads today. Each page’s note in NOT
 
 For a later version (improvements designed on the canvas, not needed for this version)
 14. My committee work — one summary for Home’s “Your committee work” (IMPROVEMENTS 58): for each committee the person runs, papers waiting for triage, changes not published on the next agenda, suggestions on draft minutes to answer, invitations not delivered, actions to verify, late papers waiting for the chair, draft actions not sent.
-15. Impact of a committee type draft — for “Who this affects” (IMPROVEMENTS 33, 56): the committees using the type, their next meetings and new papers deadlines, whether each stays quorate under the new rule, and the open actions affected; and the count of committees on the list of types.
+15. Impact of a committee type draft — for “Who this affects” (IMPROVEMENTS 33, 56): the committees using the type, their next meetings and new papers deadlines, whether each stays quorate under the new rule, and the open actions affected; and the count of committees on the list of types. Items 14 and 15 are redesign E11's.
+
+Reads the boards needed beyond items 1–13 (redesign overview §5, X1–X14; checked at redesign E10 T4)
+- X1 Totals — Built: Watching and Team totals in redesign E04 T1 (#292); Home's "Returned to you" and "Your memos in review" in `GET /api/v1/inbox/summary`, E04 T3 (#311); Open tasks' `total`, `blocked` and `overdue` in E07 T2 (#330).
+- X2 Open tasks: the memo type's name and blocked first — Built in E07 T2 (#330): `AdminTaskSubject.typeName`, `sort=blocked`; the page is E07 T3 (#334).
+- X3 Reassign eligibility per candidate — Built in E07 T2 (#330): `POST /api/v1/admin/workflow/tasks/{taskId}/reassign-check`, on the same rule as the reassign.
+- X4 The route with a committee step and its meeting — Built in E05 T3 (#303): `MemoView.progress`, every step's state, a committee step with its committee's id, by which the page finds the paper and its meeting in the memo's submissions.
+- X5 A follow-up memo linked on creation — Built in E05 T5 (#315): `MemoRequest.followsUpId`, the draft and its link in one transaction.
+- X6 Who the delegation of authority still needs, and acting-for in the simulator — Built in E05 T6 (#315, `DoaPreviewGroup.members`) and E07 T2 (#330, `DoaSimulationMember.substitute`).
+- X7 Memo tab counts — Built in E05 T4 (#310): `MemoView.counts`, `submittedAt`, `endedAt`.
+- X8 List and queue members' holder or "Vacant" — Built in E07 T2 (#330): `ListMemberView.holder`, `QueueMemberView.holder`, with job titles.
+- X9 Memos running on each workflow version — Built in E07 T2 (#330): `VersionSummary.running`.
+- X10 `countPer` on the numbering series — Built in E07 T2 (#330): `NumberSeriesView.countPer` and `.reset`.
+- X11 Audit labels — Built as limited by the redesign's Q5: a label only where the entry carries a name, `AuditEventResponse.objectLabel` in E07 T2 (#330) and the platform audit's `objectLabel` in E08 T2 (#359). Sentences stay IMPROVEMENTS 37 and 43.
+- X12 The organisation's full web address; the operator's name and email on platform audit — Built in E08 T2 (#359): `PlatformTenant.address`, `PlatformSession.tenantAddress`, `actorName`, `actorEmail`.
+- X13 Who else is editing (co-editor avatars) — Not built, as decided (Q5; IMPROVEMENTS 13).
+- X14 Sign-in with single sign-on — Not built: hidden until Phase 1b E01; its place on the sign-in screen is in redesign E06 `design.md §4.4`.
 
 ## Behaviour notes
 
@@ -158,7 +174,7 @@ Use shadcn/ui components for everything: Button, Input, InputOTP, Select, Combob
 
 ## Consistency pass (admin against user pages)
 
-- Who is signed in: user boards are seen by Farhana Rahman (Head of Credit; roles Auditor and Dashboard viewer), so her sidebar and drawer show only Overview and Audit under Administration, as `app/navigation.ts` would. Admin boards are seen by Arif Rahman, organisation administrator (he is "(you)" on Users).
+- Who is signed in: user boards are seen by Farhana Rahman (Head of Credit; roles Auditor and Dashboard viewer), so her sidebar and drawer show only Overview and Audit under Administration, as `app/navigation.ts` would. Admin boards are seen by Arif Rahman, organisation administrator (he is "(you)" on Users). The initiator's boards, `Sent`, `Closed` and `Draft`, are seen by Tanvir Ahmed, the credit officer who raised the memo: his account menu, and a sidebar without Dashboard, Decisions, Committee analytics or Administration (overview D10, fixed in redesign E10 T4 by `tools/e10_persona.py`; their phone boards draw neither).
 - Empty states on the admin lists, each saying what to do and offering the action: Queues, Distribution lists, Substitutions, Import, Audit (the `empty` tweak), and "No … matches." with Clear the filter on Memo types and Workflows (the `noMatch` tweak).
 - The numbering register now matches the user boards: credit numbers run to CR/2026/0158 (Limit increase for Rupali Foods), with 0151 Covenant waiver: Padma Textiles. Policy counters are IT and RSK. The Memo type editor's sample numbers continue from 0158.
 - Dialogs are 460 or 560px wide (no 520). Filter placeholders end with "…". Back links say "Back to …". The Workflows phone page has the filter field. Inbox phone titles are 18px.
@@ -245,7 +261,7 @@ On the Committees canvas page, below the meeting pages. Wording, rules and vocab
 On the Committees canvas page, below the outcome pages. Wording, rules and measures are the app's (`features/analytics`). The period is the last 12 months to the boards' today: 18 Nov 2025 – 17 Nov 2026.
 
 - No KPI tiles, trends, arrows or rank numbers, as in the app. Each measure is a sentence first, then a table, then one-series horizontal bars that repeat the table (hidden from screen readers). Bars use the shell's chart hue (`--series-1`) on a light track with a 4px rounded end, and the value is written past the bar's end; shares are on a 0–100 scale, counts and days on the largest value.
-- Overview: the period (Last 12 months, Last 2 years, Last 5 years, This year so far, Last calendar year, Choose dates with From, To and Show), "Showing …", then one card per committee: the sentence ("86% attendance at 12 meetings · 1 action overdue · decisions took a median of 41 days"), the basis, the six measures with their value linking to the detail, and the links. The committee select appears only with more than one committee.
+- Overview: the period (Last 12 months, Last 2 years, Last 5 years, This year so far, Last calendar year, Choose dates with From, To and Show), "Showing …", then one card per committee: the sentence ("86% attendance at 12 meetings · 1 action overdue · decisions took a median of 41 days"), the basis, the six measures with their value linking to the detail, and the links. The committee select appears only with more than one committee. The `member` viewer sits on one committee, so the board draws no select for her; the `oversight` viewer sees every committee, so it does (overview D12: the app's rule, kept in redesign E09 T11, #349).
 - A committee's detail: time from submission to decision by quarter (median and "9 in 10 within", with "Count working days" and the memo types below), items deferred by quarter, actions overdue by owner with their ageing, and papers on time per held meeting (On time, Late, No deadline; late counts for officers and oversight only).
 - Attendance per member: expected, attended, of which remote, apologies (with "by alternate"), absent and the rate with its bar; Member and Rate sort; "Export for the annual report" for officers and oversight. A member sees their own row and the committee's total. Over 5 years the per-member table is replaced by a note.
 - One member's attendance: each held meeting during their seat, in words ("Attended remotely (joined late)").

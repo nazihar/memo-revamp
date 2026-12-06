@@ -16,7 +16,7 @@ Tenant administrators hold all of these by default.
    - its **approval groups** in order: each needs a number of approvals from the holders of positions or roles.
 
    Rules are tried from the top, and the first that fits applies, so put the most specific first.
-3. Set **Takes effect on** (today or later), then **Save draft** and **Submit for review**.
+3. Set **Takes effect on** (today or later), then **Save** and **Submit for review**.
 4. A second person reviews it. **Approve and publish** needs a step-up; **Send back** needs a remark. The new version applies to memos started on or after its date. Memos already running keep the version they started with.
 5. Before submitting, **Who approves this?** on the same page shows who a memo would go to under any version.
 

@@ -44,7 +44,7 @@
 
 **Someone may be harvesting by search** (threat model D2).
 - Each person may search 30 times a minute (429 above), and every search is audited.
-- In Administration → Audit, filter on `search.performed` and the person. Many distinct searches, or long runs of "Load more", in a short time are worth asking about. The audit shows the words; treat the export as being as confidential as the memos.
+- In Administration → Audit, filter on `search.performed` and the person. Many distinct searches, or long runs of "Show more", in a short time are worth asking about. The audit shows the words; treat the export as being as confidential as the memos.
 
 **Rebuild a tenant's search index** (after a PostgreSQL major upgrade, or if the index is suspected wrong):
 1. As the schema owner, delete the tenant's rows (the owner is not bound by the search tables' row security):
@@ -62,10 +62,10 @@
 3. Recompute the decision register's vectors (below, "The decision register").
 
 **Someone gets no digest.**
-1. Check their choice: the notification preferences page, "Memos you follow" (`GET /api/v1/me/watch-settings` as them).
+1. Check their choice: Notification settings in the account menu (`/me/notifications`), "Memos you follow" (`GET /api/v1/me/watch-settings` as them).
 2. Check that they follow memos with news since their last digest.
 3. Check the mail outbox for `WATCH_DIGEST`.
-- Digests go at 08:00 in the tenant's time zone (Organisation → calendar).
+- Digests go at 08:00 in the tenant's time zone (Administration → Language and terms, Time zone).
 
 **A follow disappeared.** The daily sweep drops follows of memos the person may no longer read (a share ended, a clearance lowered). That is intended.
 

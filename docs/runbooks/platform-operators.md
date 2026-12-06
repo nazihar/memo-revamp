@@ -44,7 +44,7 @@ What operators see: the registry entry (name, address, status, dates, whether an
 
 ## Audit
 - Every operator action is in the **platform audit** (console → Platform audit). Actions that concern an organisation (created, renamed, suspended, resumed, first administrator invited) are also in that organisation's own audit, with the actor `Platform operator`.
-- Organisations export their audit as a verifiable ZIP (Admin → Audit → Export). The file contains `VERIFY.md` with the steps; anchors live in the `records` bucket under `audit-anchors/<tenant id>/`.
+- Organisations export their audit as a verifiable ZIP (Administration → Audit → Export). The file contains `VERIFY.md` with the steps; anchors live in the `records` bucket under `audit-anchors/<tenant id>/`.
 
 ## Troubleshooting
 | Symptom | Cause | Fix |
@@ -52,5 +52,5 @@ What operators see: the registry entry (name, address, status, dates, whether an
 | Console shows "not available at this address" | Host is not `MEMO_PLATFORM_HOST`, or the console is off | Check the variable and DNS; restart the backend after changing it |
 | Enrolment link says it is no longer valid | Used, older than 24 hours, or a newer link was printed | Run `operator-invite` again |
 | Operator locked | Five wrong passwords | Wait 30 minutes, or reset with `operator-invite` |
-| Invitation mail never arrives | No platform relay | Set `MEMO_SMTP_*`; check the organisation's Admin → Email delivery log once it has an administrator |
+| Invitation mail never arrives | No platform relay | Set `MEMO_SMTP_*`; check the organisation's Administration → Email (`/admin/email`), Recent emails (Failed tab), once it has an administrator |
 | Organisation still reachable right after suspension | Another node cached the host for up to a minute while the database notification was delayed | Wait a minute; check the backend log for the cache listener |

@@ -1,6 +1,6 @@
 import type { Browser, Page } from '@playwright/test'
 import { consoleGet, operatorPage, visitorPage, watchCsp } from '../console'
-import { assertNoA11yViolations, expect, test } from '../fixtures'
+import { assertNoA11yViolations, axeOn, expect, LEAVING, test } from '../fixtures'
 import { expectVisibleFocus, lookOf, sideways, stopsFromTop, stopsInMain } from '../focus'
 import { addressOf, PAGES, type Api, type PageRoute, type Who } from '../routes'
 import { storageStateFor, type Role } from '../roles'
@@ -357,4 +357,27 @@ test.describe('the minutes in each state at 320 px (E10 T2)', () => {
       }
     })
   }
+})
+
+test.describe('the axe check leaves out only what is leaving (E10 T2)', () => {
+  test('a settled toast is checked: its words are in axe’s colour contrast results', async ({ app, page }) => {
+    await app.visit('/patterns')
+    await page.getByRole('button', { name: 'Show a confirmation', exact: true }).click()
+    const toast = page.getByRole('status', { name: 'Messages' }).getByRole('group', { name: 'Saved.' })
+    await expect(toast).toBeVisible()
+    // Held while pointed at (a toast's time stops under the pointer), so it stays for the check.
+    await toast.hover()
+    await page.waitForFunction(() =>
+      document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
+    )
+    await expect(page.locator(LEAVING)).toHaveCount(0)
+    const results = await axeOn(page).withRules(['color-contrast']).analyze()
+    const checked = [...results.passes, ...results.violations, ...results.incomplete].flatMap((r) =>
+      r.nodes.map((n) => n.html),
+    )
+    expect(
+      checked.some((html) => html.includes('Saved.')),
+      'the toast’s words were checked',
+    ).toBe(true)
+  })
 })

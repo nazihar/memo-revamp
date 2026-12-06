@@ -29759,6 +29759,20 @@
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "forums.goTo": [
+    {
+      "type": 0,
+      "value": "Go to "
+    },
+    {
+      "type": 1,
+      "value": "Forums"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "forums.history.caption": [
     {
       "type": 0,
@@ -29777,6 +29791,24 @@
     {
       "type": 0,
       "value": "Every term of office, newest first. Renewing a term or changing a role adds a row; ending a membership keeps its row. Nothing is deleted.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forums.history.span": [
+    {
+      "type": 1,
+      "value": "from"
+    },
+    {
+      "type": 0,
+      "value": " – "
+    },
+    {
+      "type": 1,
+      "value": "to"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.key": [
@@ -29879,6 +29911,20 @@
     {
       "type": 0,
       "value": "Attends and counts when the member sends apologies.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forums.member.alternateLine": [
+    {
+      "type": 0,
+      "value": "alternate "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.member.attributes": [
@@ -31735,6 +31781,20 @@
       "value": "Waiting too longSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "forums.sub.fromLine": [
+    {
+      "type": 0,
+      "value": "From "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "forums.sub.lead.infoOnly": [
     {
       "type": 0,
@@ -31751,6 +31811,20 @@
     {
       "type": 0,
       "value": "This paper does not exist or you may not see it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forums.sub.notFound.hint": [
+    {
+      "type": 0,
+      "value": "A paper sent from your memo is also shown on the memo, under "
+    },
+    {
+      "type": 1,
+      "value": "Forums"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.sub.open": [
@@ -32099,6 +32173,58 @@
     {
       "type": 1,
       "value": "memo"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forums.sub.waitingLine": [
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "sent today"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "waiting "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "waiting "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
     },
     {
       "type": 0,

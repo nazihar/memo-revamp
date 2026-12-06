@@ -97,7 +97,12 @@ export const smt = defineMessages<{
   SAME_FORUM: TermValues
   unknownForum: TermValues
   resolutionHint: TermValues
+  notFoundHint: TermValues
 }>({
+  notFoundHint: {
+    id: 'forums.sub.notFound.hint',
+    defaultMessage: 'A paper sent from your memo is also shown on the memo, under {Forums}.',
+  },
   refer: { id: 'forums.sub.refer', defaultMessage: '{forumGender, select, other {Refer to another {forum}…}}' },
   referTitle: {
     id: 'forums.sub.refer.title',
@@ -153,6 +158,8 @@ export const smv = defineMessages<{
   deadline: { days: number; mode: string }
   remindedAt: { date: string }
   back: { name: string }
+  fromLine: { name: string }
+  waitingLine: { days: number }
 }>({
   // The committee's page, at its papers (Rules §7: "Back to" and the page's name).
   back: { id: 'forums.sub.back', defaultMessage: 'Back to {name}' },
@@ -170,5 +177,11 @@ export const smv = defineMessages<{
   remindedAt: {
     id: 'forums.sub.remindedAt',
     defaultMessage: 'Waiting too long: the secretaries were reminded on {date}.',
+  },
+  // A paper's card on phones (redesign E09 T4): "From Tanvir Ahmed · waiting 6 days".
+  fromLine: { id: 'forums.sub.fromLine', defaultMessage: 'From {name}' },
+  waitingLine: {
+    id: 'forums.sub.waitingLine',
+    defaultMessage: '{days, plural, =0 {sent today} one {waiting # day} other {waiting # days}}',
   },
 })

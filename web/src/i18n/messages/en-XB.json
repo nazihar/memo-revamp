@@ -52583,6 +52583,24 @@
       "value": "‬"
     }
   ],
+  "forums.goTo": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅁o ʇo "
+    },
+    {
+      "type": 1,
+      "value": "Forums"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "forums.history.caption": [
     {
       "type": 0,
@@ -52609,6 +52627,28 @@
     {
       "type": 0,
       "value": "Ǝʌǝɹʎ ʇǝɹɯ oɟ oɟɟıɔǝ, uǝʍǝsʇ ɟıɹsʇ. ᴚǝuǝʍıuƃ ɐ ʇǝɹɯ oɹ ɔɥɐuƃıuƃ ɐ ɹoʅǝ ɐpps ɐ ɹoʍ; ǝupıuƃ ɐ ɯǝɯqǝɹsɥıd ʞǝǝds ıʇs ɹoʍ. Noʇɥıuƃ ıs pǝʅǝʇǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forums.history.span": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "from"
+    },
+    {
+      "type": 0,
+      "value": " – "
+    },
+    {
+      "type": 1,
+      "value": "to"
     },
     {
       "type": 0,
@@ -52775,6 +52815,24 @@
     {
       "type": 0,
       "value": "∀ʇʇǝups ɐup ɔonuʇs ʍɥǝu ʇɥǝ ɯǝɯqǝɹ sǝups ɐdoʅoƃıǝs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forums.member.alternateLine": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ɐʅʇǝɹuɐʇǝ "
+    },
+    {
+      "type": 1,
+      "value": "name"
     },
     {
       "type": 0,
@@ -55895,6 +55953,24 @@
       "value": "‬"
     }
   ],
+  "forums.sub.fromLine": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ⅎɹoɯ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "forums.sub.lead.infoOnly": [
     {
       "type": 0,
@@ -55931,6 +56007,28 @@
     {
       "type": 0,
       "value": "⊥ɥıs dɐdǝɹ poǝs uoʇ ǝxısʇ oɹ ʎon ɯɐʎ uoʇ sǝǝ ıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forums.sub.notFound.hint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ dɐdǝɹ sǝuʇ ɟɹoɯ ʎonɹ ɯǝɯo ıs ɐʅso sɥoʍu ou ʇɥǝ ɯǝɯo, nupǝɹ "
+    },
+    {
+      "type": 1,
+      "value": "Forums"
+    },
+    {
+      "type": 0,
+      "value": "."
     },
     {
       "type": 0,
@@ -56543,6 +56641,62 @@
     {
       "type": 1,
       "value": "memo"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forums.sub.waitingLine": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "sǝuʇ ʇopɐʎ"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ʍɐıʇıuƃ "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pɐʎ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ʍɐıʇıuƃ "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pɐʎs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
     },
     {
       "type": 0,

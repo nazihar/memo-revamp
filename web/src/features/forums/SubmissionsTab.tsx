@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
-import { ChevronDown } from 'lucide-react'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { listForumSubmissionsOptions } from '@/api/generated/@tanstack/react-query.gen'
@@ -9,10 +8,10 @@ import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { EmptyState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
 import { useTerms } from '@/features/terms/terms'
-import { cn } from '@/lib/utils'
-import { openPapersOptions, paperName, paperTone, type Submission, type SubmissionStatus } from './papers'
+import { usePhone } from '@/lib/use-media-query'
+import { openPapersOptions, paperTone, triageName, type Submission, type SubmissionStatus } from './papers'
 import { pm } from './papers-messages'
 import { sm, smt, smv } from './submission-messages'
 import { actionsFor, ageInDays, triages, waitingTooLong, type TriageAction } from './submissions'
@@ -30,7 +29,8 @@ const CLOSED: SubmissionStatus[] = ['DECIDED', 'RETURNED', 'DECLINED', 'WITHDRAW
 /**
  * The Submissions tab (flow M1, design E02 §10): the committee's papers, oldest first, by Waiting, Accepted, Deferred
  * and Closed, with purpose, memo (or "Restricted"), sender, age, flags and status. Secretaries and administrators get a
- * Triage menu per open paper; the chair reads.
+ * Triage menu per open paper ("Triage ▾", a bottom sheet titled "Triage {reference}" on phones); the chair reads. On
+ * phones each paper is a card (redesign E09 T4): the memo, the purpose, "From {name} · waiting {n} days" and the flags.
  */
 export function SubmissionsTab({ forum, policy }: { forum: ForumResponse; policy?: ForumPolicyResponse }) {
   const intl = useIntl()
@@ -42,6 +42,7 @@ export function SubmissionsTab({ forum, policy }: { forum: ForumResponse; policy
     enabled: filter === 'closed',
   })
   const canTriage = triages(forum)
+  const phone = usePhone()
   const query = filter === 'closed' ? closed : openPapers
   const rows =
     filter === 'closed' ? (closed.data ?? []) : (openPapers.data ?? []).filter((s) => s.status === OF_FILTER[filter])
@@ -65,6 +66,7 @@ export function SubmissionsTab({ forum, policy }: { forum: ForumResponse; policy
     (): DataTableColumn<Submission>[] => [
       {
         id: 'purpose',
+        phone: 'meta',
         header: intl.formatMessage(sm.colPurpose),
         cell: ({ row }) => intl.formatMessage(pm[row.original.purpose]),
       },
@@ -74,20 +76,37 @@ export function SubmissionsTab({ forum, policy }: { forum: ForumResponse; policy
         header: intl.formatMessage(sm.colMemo),
         cell: ({ row }) => <MemoCell submission={row.original} />,
       },
-      { id: 'from', header: intl.formatMessage(sm.colFrom), cell: ({ row }) => row.original.submittedBy.name },
+      {
+        id: 'from',
+        phone: { line: 1 },
+        header: intl.formatMessage(sm.colFrom),
+        cell: ({ row }) =>
+          phone
+            ? intl.formatMessage(smv.fromLine, { name: row.original.submittedBy.name })
+            : row.original.submittedBy.name,
+      },
       {
         id: 'waiting',
+        phone: { line: 1 },
         header: intl.formatMessage(sm.colWaiting),
-        cell: ({ row }) => (
-          <time
-            dateTime={row.original.submittedAt}
-            title={intl.formatDate(row.original.submittedAt, { dateStyle: 'medium' })}
-          >
-            {intl.formatMessage(smv.age, { days: ageInDays(row.original.submittedAt) })}
-          </time>
-        ),
+        cell: ({ row }) => {
+          const days = ageInDays(row.original.submittedAt)
+          return (
+            <time
+              dateTime={row.original.submittedAt}
+              title={intl.formatDate(row.original.submittedAt, { dateStyle: 'medium' })}
+            >
+              {intl.formatMessage(phone ? smv.waitingLine : smv.age, { days })}
+            </time>
+          )
+        },
       },
-      { id: 'flags', header: intl.formatMessage(sm.colFlags), cell: ({ row }) => <Flags submission={row.original} /> },
+      {
+        id: 'flags',
+        phone: { line: 2 },
+        header: intl.formatMessage(sm.colFlags),
+        cell: ({ row }) => <Flags submission={row.original} />,
+      },
       {
         id: 'status',
         phone: 'badge',
@@ -111,7 +130,7 @@ export function SubmissionsTab({ forum, policy }: { forum: ForumResponse; policy
         ),
       },
     ],
-    [intl, canTriage],
+    [intl, canTriage, phone],
   )
 
   return (
@@ -209,7 +228,10 @@ function Flags({ submission }: { submission: Submission }) {
   return flags.length ? <span className="flex flex-wrap gap-1">{flags}</span> : null
 }
 
-/** The Triage menu (flow M1) for those who triage; otherwise a link to the paper. */
+/**
+ * The Triage menu (flow M1) for those who triage: "Triage ▾" named "Triage {reference}", a menu on desktop and a bottom
+ * sheet on phones (redesign E09 T4); otherwise a link to the paper.
+ */
 function RowActions({
   submission,
   canTriage,
@@ -221,17 +243,19 @@ function RowActions({
 }) {
   const intl = useIntl()
   const terms = useTerms()
+  const navigate = useNavigate()
   const actions = canTriage ? actionsFor(submission) : []
-  const open = (
-    <Link
-      to="/committees/$forumId/submissions/$submissionId"
-      params={{ forumId: submission.forumId, submissionId: submission.id }}
-    >
-      {intl.formatMessage(sm.openPaper)}
-    </Link>
-  )
+  const params = { forumId: submission.forumId, submissionId: submission.id }
   if (actions.length === 0) {
-    return <Button variant="outline" size="sm" render={open} />
+    return (
+      <Button
+        variant="outline"
+        size="sm"
+        render={<Link to="/committees/$forumId/submissions/$submissionId" params={params} />}
+      >
+        {intl.formatMessage(sm.openPaper)}
+      </Button>
+    )
   }
   const labels: Record<TriageAction, string> = {
     accept: intl.formatMessage(sm.accept),
@@ -242,33 +266,29 @@ function RowActions({
     cover: intl.formatMessage(sm.coverSheet),
   }
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant="outline"
-            size="sm"
-            aria-label={intl.formatMessage(smv.triageFor, { memo: paperName(intl, submission) })}
-          />
-        }
+    <ResponsiveMenu
+      text={intl.formatMessage(sm.triage)}
+      label={intl.formatMessage(smv.triageFor, { memo: triageName(intl, submission) })}
+    >
+      {actions.map((action) => (
+        <ResponsiveMenuItem
+          key={action}
+          destructive={action === 'decline'}
+          onSelect={() => {
+            onAction(action)
+          }}
+        >
+          {labels[action]}
+        </ResponsiveMenuItem>
+      ))}
+      <ResponsiveMenuSeparator />
+      <ResponsiveMenuItem
+        onSelect={() => {
+          void navigate({ to: '/committees/$forumId/submissions/$submissionId', params })
+        }}
       >
-        {intl.formatMessage(sm.triage)}
-        <ChevronDown aria-hidden="true" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {actions.map((action) => (
-          <DropdownMenuItem
-            key={action}
-            className={cn(action === 'decline' && 'text-destructive')}
-            onSelect={() => {
-              onAction(action)
-            }}
-          >
-            {labels[action]}
-          </DropdownMenuItem>
-        ))}
-        <DropdownMenuItem render={open} />
-      </DropdownMenuContent>
-    </DropdownMenu>
+        {intl.formatMessage(sm.openPaper)}
+      </ResponsiveMenuItem>
+    </ResponsiveMenu>
   )
 }

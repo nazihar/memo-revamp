@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { chooseOption } from '../choose'
+import { triageMenu } from '../cycle'
 import { expect, test } from '../fixtures'
 import { pdf } from '../legacy'
 import { checkPageA11y, creditProposalToCommittee, dayFromNow } from '../meetings'
@@ -50,7 +51,7 @@ test.describe('as the company secretary', () => {
     await page.goto('/committees')
     await page.getByRole('link', { name: 'Management Credit Committee' }).click()
     await page.getByRole('tab', { name: /^Submissions/ }).press('Enter')
-    const triage = page.getByRole('button', { name: subject })
+    const triage = triageMenu(page, subject)
     await triage.focus()
     await triage.press('Enter')
     await page.getByRole('menuitem', { name: 'Accept…' }).press('Enter')

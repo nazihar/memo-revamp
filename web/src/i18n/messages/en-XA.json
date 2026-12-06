@@ -112543,6 +112543,28 @@
       "value": "]"
     }
   ],
+  "org.cancelRecordTitle": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈȧȧƞƈḗḗŀ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "’ş řḗḗƈǿǿřḓ?"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "org.cancelled": [
     {
       "type": 0,
@@ -112631,6 +112653,20 @@
       "value": "]"
     }
   ],
+  "org.closed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈŀǿǿşḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "org.closedOn": [
     {
       "type": 0,
@@ -112657,6 +112693,24 @@
     {
       "type": 0,
       "value": "Ƈǿǿḓḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "org.codeValue": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿḓḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "code"
     },
     {
       "type": 0,
@@ -112811,6 +112865,82 @@
     {
       "type": 0,
       "value": "Ẇħḗḗƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "org.count.positions": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "Positions"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "org.count.subUnits": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 5,
+      "value": "unitGender",
+      "options": {
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Şŭŭƀ-"
+            },
+            {
+              "type": 1,
+              "value": "units"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "org.count.vacant": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ṽȧȧƈȧȧƞŧ: "
+    },
+    {
+      "type": 1,
+      "value": "count"
     },
     {
       "type": 0,
@@ -113079,6 +113209,112 @@
       "value": "]"
     }
   ],
+  "org.history.anotherPosition": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "ȧȧƞǿǿŧħḗḗř ƥǿǿşīŧīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "org.history.assigned": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "person"
+    },
+    {
+      "type": 0,
+      "value": " ȧȧşşīɠƞḗḗḓ ƒřǿǿḿ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "org.history.assignmentCancelled": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "person"
+    },
+    {
+      "type": 0,
+      "value": "’ş řḗḗƈǿǿřḓ ƈȧȧƞƈḗḗŀŀḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "org.history.assignmentDates": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "person"
+    },
+    {
+      "type": 0,
+      "value": "’ş ḓȧȧŧḗḗş ƈħȧȧƞɠḗḗḓ: ƒřǿǿḿ "
+    },
+    {
+      "type": 1,
+      "value": "from"
+    },
+    {
+      "type": 0,
+      "value": ", ŭŭƞŧīŀ "
+    },
+    {
+      "type": 1,
+      "value": "until"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "org.history.assignmentEnded": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "person"
+    },
+    {
+      "type": 0,
+      "value": "’ş ȧȧşşīɠƞḿḗḗƞŧ ḗḗƞḓḗḗḓ, ŭŭƞŧīŀ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "org.history.caption": [
     {
       "type": 0,
@@ -113101,6 +113337,50 @@
     {
       "type": 0,
       "value": "Ƈŀǿǿşḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "org.history.closedOn": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈŀǿǿşḗḗḓ ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "org.history.codeChanged": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿḓḗḗ ƈħȧȧƞɠḗḗḓ ƒřǿǿḿ "
+    },
+    {
+      "type": 1,
+      "value": "old"
+    },
+    {
+      "type": 0,
+      "value": " ŧǿǿ "
+    },
+    {
+      "type": 1,
+      "value": "new"
     },
     {
       "type": 0,
@@ -113135,6 +113415,128 @@
       "value": "]"
     }
   ],
+  "org.history.lineCancelled": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗƥǿǿřŧīƞɠ ŀīƞḗḗ ŧǿǿ "
+    },
+    {
+      "type": 1,
+      "value": "position"
+    },
+    {
+      "type": 0,
+      "value": " ƈȧȧƞƈḗḗŀŀḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "org.history.lineCreated": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗƥǿǿřŧş ŧǿǿ "
+    },
+    {
+      "type": 1,
+      "value": "position"
+    },
+    {
+      "type": 0,
+      "value": " ƒřǿǿḿ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "org.history.lineDates": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗƥǿǿřŧīƞɠ ŀīƞḗḗ ŧǿǿ "
+    },
+    {
+      "type": 1,
+      "value": "position"
+    },
+    {
+      "type": 0,
+      "value": " ƈħȧȧƞɠḗḗḓ: ƒřǿǿḿ "
+    },
+    {
+      "type": 1,
+      "value": "from"
+    },
+    {
+      "type": 0,
+      "value": ", ŭŭƞŧīŀ "
+    },
+    {
+      "type": 1,
+      "value": "until"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "org.history.lineEnded": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗƥǿǿřŧīƞɠ ŀīƞḗḗ ŧǿǿ "
+    },
+    {
+      "type": 1,
+      "value": "position"
+    },
+    {
+      "type": 0,
+      "value": " ḗḗƞḓḗḗḓ, ŭŭƞŧīŀ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "org.history.madeHead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿȧȧḓḗḗ ŧħḗḗ ħḗḗȧȧḓ ǿǿƒ ŧħḗḗ ŭŭƞīŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "org.history.moved": [
     {
       "type": 0,
@@ -113149,6 +113551,100 @@
       "value": "]"
     }
   ],
+  "org.history.movedFrom": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿǿǿṽḗḗḓ ƒřǿǿḿ "
+    },
+    {
+      "type": 1,
+      "value": "old"
+    },
+    {
+      "type": 0,
+      "value": " ŧǿǿ "
+    },
+    {
+      "type": 1,
+      "value": "new"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "org.history.noLongerHead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ ŀǿǿƞɠḗḗř ŧħḗḗ ħḗḗȧȧḓ ǿǿƒ ŧħḗḗ ŭŭƞīŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "org.history.renamed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗƞȧȧḿḗḗḓ ƒřǿǿḿ "
+    },
+    {
+      "type": 1,
+      "value": "old"
+    },
+    {
+      "type": 0,
+      "value": " ŧǿǿ "
+    },
+    {
+      "type": 1,
+      "value": "new"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "org.history.reopened": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗǿǿƥḗḗƞḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "org.history.someone": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şǿǿḿḗḗǿǿƞḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "org.history.system": [
     {
       "type": 0,
@@ -113157,6 +113653,32 @@
     {
       "type": 0,
       "value": "Şẏşŧḗḗḿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "org.history.titleChanged": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧīŧŀḗḗ ƈħȧȧƞɠḗḗḓ ƒřǿǿḿ "
+    },
+    {
+      "type": 1,
+      "value": "old"
+    },
+    {
+      "type": 0,
+      "value": " ŧǿǿ "
+    },
+    {
+      "type": 1,
+      "value": "new"
     },
     {
       "type": 0,
@@ -113259,6 +113781,20 @@
       "value": "]"
     }
   ],
+  "org.lineLead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƈŭŭřřḗḗƞŧ ŀīƞḗḗ ḗḗƞḓş ẇħḗḗřḗḗ ŧħḗḗ ƞḗḗẇ ǿǿƞḗḗ şŧȧȧřŧş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "org.linePosition": [
     {
       "type": 0,
@@ -113289,6 +113825,62 @@
     {
       "type": 0,
       "value": " řḗḗƥǿǿřŧ ŧǿǿ?"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "org.moreForPosition": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 5,
+      "value": "positionGender",
+      "options": {
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ḿǿǿřḗḗ ƒǿǿř ŧħīş "
+            },
+            {
+              "type": 1,
+              "value": "position"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "org.moreForUnit": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 5,
+      "value": "unitGender",
+      "options": {
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ḿǿǿřḗḗ ƒǿǿř ŧħīş "
+            },
+            {
+              "type": 1,
+              "value": "unit"
+            }
+          ]
+        }
+      }
     },
     {
       "type": 0,
@@ -113427,6 +114019,20 @@
     {
       "type": 0,
       "value": "Ƞǿǿ ŭŭƞīŧş ƒǿǿŭŭƞḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "org.nobody": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿƀǿǿḓẏ"
     },
     {
       "type": 0,
@@ -113857,6 +114463,24 @@
       "value": "]"
     }
   ],
+  "org.rowActions": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧƈŧīǿǿƞş ƒǿǿř "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "org.save": [
     {
       "type": 0,
@@ -113911,6 +114535,34 @@
     {
       "type": 1,
       "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "org.subUnits": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 5,
+      "value": "unitGender",
+      "options": {
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Şŭŭƀ-"
+            },
+            {
+              "type": 1,
+              "value": "units"
+            }
+          ]
+        }
+      }
     },
     {
       "type": 0,
@@ -114049,6 +114701,24 @@
     {
       "type": 0,
       "value": "Ṽȧȧƈȧȧƞŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "org.vacantSince": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ṽȧȧƈȧȧƞŧ şīƞƈḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "date"
     },
     {
       "type": 0,

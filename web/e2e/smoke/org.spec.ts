@@ -3,7 +3,7 @@ import { expect, test } from '../fixtures'
 import { pickInDirectory } from '../picker'
 
 /**
- * Org directory journeys (E04 test plan T10) on the real stack with the Demo Bank: the org administrator builds a unit
+ * Org directory journeys (E04 test plan T10; the redesigned pages, E06 T8) on the real stack with the Demo Bank: the org administrator builds a unit
  * and a position and places a new joiner; a branch administrator can change their region only; a user reads.
  */
 
@@ -28,7 +28,8 @@ test.describe('as the org administrator', () => {
     await app.visit('/org')
     await expect(page.getByRole('tree', { name: 'Units' })).toBeVisible()
     await openUnit(page, 'Credit Division', 'CRD')
-    await page.getByRole('button', { name: 'Add sub-unit' }).click()
+    await page.getByRole('button', { name: 'More for this unit' }).click()
+    await page.getByRole('menuitem', { name: 'Add sub-unit' }).click()
     const unitDialog = page.getByRole('dialog', { name: 'New unit under Credit Division' })
     await unitDialog.getByLabel('Name').fill(unitName)
     await unitDialog.getByLabel('Code').fill(`SME-${run}`)
@@ -58,13 +59,17 @@ test.describe('as the org administrator', () => {
       .getByRole('button', { name: 'Cancel record' })
       .click()
     await page
-      .getByRole('alertdialog', { name: 'Cancel this record?' })
+      .getByRole('dialog', { name: 'Cancel Sohel Rana’s record?' })
       .getByRole('button', { name: 'Cancel record' })
       .click()
     await expect(holders.getByRole('row', { name: /Sohel Rana/ })).toContainText('Cancelled')
 
-    await page.getByText('Change history').click()
-    await expect(page.getByRole('table', { name: 'Changes, newest first' })).toContainText('Created')
+    // The history in words, with the holder's records (E06-e).
+    await page.getByRole('button', { name: 'Change history' }).click()
+    const history = page.getByRole('table', { name: 'Changes, newest first' })
+    await expect(history).toContainText('Created')
+    await expect(history).toContainText('Sohel Rana assigned from')
+    await expect(history).toContainText('Sohel Rana’s record cancelled')
   })
 })
 

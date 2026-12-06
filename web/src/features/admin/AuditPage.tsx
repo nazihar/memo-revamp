@@ -17,28 +17,12 @@ import { FormDialog } from '@/components/ui/form-dialog'
 import { Input } from '@/components/ui/input'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
+import { instant, lastSevenDays, period, periodProblem } from '@/lib/audit-period'
 import { browserTimeZone } from '@/lib/time-zones'
 import { cn } from '@/lib/utils'
 import { am } from './admin-messages'
 import { auditChanges, type AuditChange } from './audit-changes'
 import { aum, auv, objectTypeName } from './audit-messages'
-
-const DAY = 24 * 60 * 60 * 1000
-/** The server answers at most a year at a time (`AuditViews.MAX_RANGE`). */
-const MAX_DAYS = 366
-
-/** `yyyy-mm-dd` of [date] in local time, for the date pickers. */
-function day(date: Date): string {
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
-  return local.toISOString().slice(0, 10)
-}
-
-/** Start of the local day [value] as an ISO instant; the end date includes its whole day. */
-function instant(value: string, endOfDay = false): string | undefined {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined
-  const start = new Date(`${value}T00:00:00`)
-  return new Date(start.getTime() + (endOfDay ? DAY : 0)).toISOString()
-}
 
 interface Filters {
   from: string
@@ -49,31 +33,11 @@ interface Filters {
 
 /** The page opens on the last seven days, with nothing else narrowing it. */
 function defaults(): Filters {
-  return { from: day(new Date(Date.now() - 7 * DAY)), to: day(new Date()), action: '', objectType: '' }
+  return { ...lastSevenDays(), action: '', objectType: '' }
 }
 
 const same = (a: Filters, b: Filters) =>
   a.from === b.from && a.to === b.to && a.action === b.action && a.objectType === b.objectType
-
-/**
- * The days the server reads for [filters]: an empty To is today, an empty From the week before To (as the server
- * defaults them), so the export says and sends exactly what the list shows.
- */
-function period(filters: Filters): { from: string; to: string } {
-  const to = instant(filters.to) ? filters.to : day(new Date())
-  const from = instant(filters.from) ? filters.from : day(new Date(Date.parse(`${to}T00:00:00`) - 6 * DAY))
-  return { from, to }
-}
-
-/** What is wrong with the period, said under From before the server is asked (it refuses the same). */
-function periodProblem(from: string, to: string): 'afterTo' | 'tooLong' | undefined {
-  const start = instant(from)
-  const end = instant(to, true)
-  if (!start || !end) return undefined
-  const days = (Date.parse(end) - Date.parse(start)) / DAY
-  if (days <= 0) return 'afterTo'
-  return days > MAX_DAYS ? 'tooLong' : undefined
-}
 
 /** The Change column's one line: the field with its values, or the names of the fields changed. */
 function changeSummary(intl: IntlShape, changes: AuditChange[]): string | null {
@@ -373,7 +337,7 @@ function ExportDialog({ filters, onClose }: { filters: Filters; onClose: () => v
   const intl = useIntl()
   const toast = useToast()
   const withStepUp = useWithStepUp()
-  const days = period(filters)
+  const days = period(filters.from, filters.to)
   const narrowing = [
     filters.action ? intl.formatMessage(auv.actionFilter, { value: filters.action }) : null,
     filters.objectType ? intl.formatMessage(auv.objectTypeFilter, { value: filters.objectType }) : null,

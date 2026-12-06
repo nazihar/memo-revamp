@@ -52,13 +52,26 @@ class SearchResults(
         }
     }
 
-    fun facets(candidates: List<SearchCandidate>): SearchFacetsView {
-        val types = source.typeNames(candidates.map { it.typeId }.toSet())
-        val unitNames = units.units(candidates.mapNotNull { it.originUnitId }.toSet())
+    /**
+     * The facets (E06-c): each counted with every filter but its own, so the values not chosen stay listed with their
+     * counts. [broad] is the candidate set without the status, type and unit filters (null when none of them is set: then
+     * [candidates] is that set); [criteria] says which of the three are set.
+     */
+    fun facets(
+        candidates: List<SearchCandidate>,
+        broad: List<SearchCandidate>? = null,
+        criteria: SearchCriteria = SearchCriteria(),
+    ): SearchFacetsView {
+        val base = broad ?: candidates
+        val byStatus = base.filter { criteria.keepsType(it) && criteria.keepsUnit(it) }
+        val byType = base.filter { criteria.keepsStatus(it) && criteria.keepsUnit(it) }
+        val byUnit = base.filter { criteria.keepsStatus(it) && criteria.keepsType(it) }
+        val types = source.typeNames(byType.map { it.typeId }.toSet())
+        val unitNames = units.units(byUnit.mapNotNull { it.originUnitId }.toSet())
         return SearchFacetsView(
-            status = facet(candidates.groupingBy { it.status }.eachCount()) { it },
-            type = facet(candidates.groupingBy { it.typeId }.eachCount()) { types[it].orEmpty() },
-            unit = facet(candidates.mapNotNull { it.originUnitId }.groupingBy { it }.eachCount()) { unitNames[it]?.name.orEmpty() },
+            status = facet(byStatus.groupingBy { it.status }.eachCount()) { it },
+            type = facet(byType.groupingBy { it.typeId }.eachCount()) { types[it].orEmpty() },
+            unit = facet(byUnit.mapNotNull { it.originUnitId }.groupingBy { it }.eachCount()) { unitNames[it]?.name.orEmpty() },
         )
     }
 
@@ -100,3 +113,12 @@ class SearchResults(
         return if (file == null || file.document) FoundInView(FoundInKind.DOCUMENT) else FoundInView(FoundInKind.ATTACHMENT, version.name)
     }
 }
+
+/** True when the criteria's status filter (if any) keeps [c]. */
+private fun SearchCriteria.keepsStatus(c: SearchCandidate) = statuses?.let { c.status in it } ?: true
+
+/** True when the criteria's type filter (if any) keeps [c]. */
+private fun SearchCriteria.keepsType(c: SearchCandidate) = types?.let { c.typeId in it } ?: true
+
+/** True when the criteria's unit filter (if any) keeps [c]. */
+private fun SearchCriteria.keepsUnit(c: SearchCandidate) = units?.let { c.originUnitId in it } ?: true

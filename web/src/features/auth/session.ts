@@ -50,11 +50,36 @@ export function refreshSession(queryClient: QueryClient, next?: Session) {
   return queryClient.invalidateQueries({ queryKey: getSessionQueryKey() })
 }
 
+/**
+ * [next] if it is a path on this site, else undefined: it starts with one "/" and is not a path the browser would read
+ * as another host, written plainly or encoded (`//evil.example`, `/\evil.example`, `/%2F%2Fevil.example`), and it
+ * names no scheme. An open redirect after sign-in is refused (E06 threat model, ASVS V3.7).
+ */
+export function safeNext(next: string | undefined): string | undefined {
+  if (!next?.startsWith('/')) return undefined
+  let decoded: string
+  try {
+    decoded = decodeURIComponent(next)
+  } catch {
+    return undefined
+  }
+  // Control characters too: browsers drop tabs and newlines from addresses, so "/\t/evil.example" is "//evil.example".
+  for (const path of [next, decoded]) {
+    if (/^\/[/\\]/.test(path) || /\p{Cc}/u.test(path)) return undefined
+  }
+  try {
+    if (new URL(next, window.location.origin).origin !== window.location.origin) return undefined
+  } catch {
+    return undefined
+  }
+  return next
+}
+
 /** Where a session in [state] belongs: the sign-in steps until it is AUTHENTICATED. */
 export function pathForState(state: Session['state'], next?: string): string | undefined {
   switch (state) {
     case 'AUTHENTICATED':
-      return next && next.startsWith('/') && !next.startsWith('//') ? next : '/'
+      return safeNext(next) ?? '/'
     case 'MFA_ENROLMENT_REQUIRED':
       return '/login/enrol-mfa'
     case 'MFA_REQUIRED':

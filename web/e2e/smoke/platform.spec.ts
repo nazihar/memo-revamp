@@ -1,5 +1,6 @@
 import type { Browser, Page } from '@playwright/test'
 import { demoSecret, enterCode, latestMailText, totp } from '../auth'
+import { chooseOption } from '../choose'
 import { assertNoA11yViolations, expect, test } from '../fixtures'
 
 /**
@@ -53,13 +54,20 @@ test('an operator creates an organisation; its first admin joins, manages sessio
   await operator.getByRole('link', { name: 'New organisation' }).click()
   await operator.getByLabel('Name', { exact: true }).fill(`Acme Bank ${run}`)
   await operator.getByLabel('Address', { exact: true }).fill(slug)
-  await operator.getByLabel('Time zone', { exact: true }).fill('Asia/Dhaka')
+  // The hint and "What happens" show the address as it is typed (redesign E08 T3).
+  await expect(operator.getByRole('complementary', { name: 'What happens' })).toContainText(`${slug}.`)
+  await chooseOption(operator.getByRole('combobox', { name: /^Time zone/ }), /^Asia\/Dhaka/, {
+    label: 'Search time zones',
+    text: 'Dhaka',
+  })
   await operator.getByLabel('First administrator’s name').fill(adminName)
   await operator.getByLabel('First administrator’s email').fill(adminEmail)
   await assertNoA11yViolations(operator)
   await operator.getByRole('button', { name: 'Create and invite' }).click()
   await expect(operator.getByRole('heading', { level: 1, name: `Acme Bank ${run}` })).toBeVisible()
+  await expect(operator.getByText('Organisation created.')).toBeVisible()
   await expect(operator.getByText('No administrator yet')).toBeVisible()
+  await expect(operator.getByText('Never', { exact: true })).toBeVisible()
 
   // The first administrator, on the new organisation's host.
   const tenantOrigin = originFor(base, slug)
@@ -136,19 +144,31 @@ test('an operator creates an organisation; its first admin joins, manages sessio
   }
   await expect(codes).toBeVisible()
 
-  // The operator suspends the organisation: its host shows the notice; resuming brings sign-in back.
+  // The operator suspends the organisation by typing its address: its host shows the notice; resuming brings sign-in
+  // back. A wrong address is refused under the field and sends nothing.
   await operator.reload()
+  await expect(operator.getByText('Yes', { exact: true })).toBeVisible() // it has an administrator now
+  await expect(operator.getByRole('heading', { name: 'Invite the first administrator' })).toHaveCount(0)
   await operator.getByRole('button', { name: 'Suspend' }).click()
-  await operator
-    .getByRole('alertdialog', { name: 'Suspend this organisation?' })
-    .getByRole('button', { name: 'Suspend' })
-    .click()
+  const suspend = operator.getByRole('dialog', { name: 'Suspend this organisation?' })
+  const typed = suspend.getByLabel(`Type its address to confirm (${slug})`)
+  await typed.fill('not-the-address')
+  await suspend.getByRole('button', { name: 'Suspend' }).click()
+  await expect(suspend.getByText(`Type the address exactly: ${slug}.`)).toBeVisible()
+  await assertNoA11yViolations(operator)
+  await typed.fill(slug)
+  await suspend.getByRole('button', { name: 'Suspend' }).click()
   await expect(operator.getByText('Organisation suspended.')).toBeVisible()
+  await expect(operator.getByText(/^Suspended since /)).toBeVisible()
   await admin.goto('/')
   await expect(admin.getByRole('heading', { name: 'This organisation is suspended' })).toBeVisible()
   await assertNoA11yViolations(admin)
 
   await operator.getByRole('button', { name: 'Resume' }).click()
+  await operator
+    .getByRole('dialog', { name: 'Resume this organisation?' })
+    .getByRole('button', { name: 'Resume' })
+    .click()
   await expect(operator.getByText('Organisation resumed.')).toBeVisible()
   await admin.goto('/')
   await expect(admin).toHaveURL(/\/login/) // suspension ended the session
@@ -207,5 +227,128 @@ test('the operator bar stays dark in both themes, and its pages move into the �
   await assertNoA11yViolations(operator)
   await pages[0]?.click()
   await expect(operator.getByRole('heading', { level: 1, name: 'Organisations' })).toBeVisible()
+  await operator.context().close()
+})
+
+/**
+ * Organisations' tabs and an organisation on a phone (redesign E08 T3, design §4.2 and §4.4): No administrator lives
+ * in the address; a search that finds nothing offers Show all, which clears the tab and the search; at 390 px the
+ * organisations are cards and Rename and Suspend are in the ⋯ sheet named for the organisation, at 44 px.
+ */
+test('Organisations: the tabs in the address, Show all, and an organisation on a phone', async ({
+  browser,
+  browserName,
+  baseURL,
+}) => {
+  test.skip(browserName === 'webkit', 'WebKit on Linux does not resolve *.localhost')
+  const operator = await freshPage(browser, originFor(baseURL ?? 'http://localhost:4173', 'admin'))
+  await operator.setViewportSize({ width: 1280, height: 800 })
+  await operator.goto('/platform/login')
+  await operator.getByLabel('Email').fill(OPERATOR_EMAIL)
+  await operator.getByLabel('Password').fill(demoSecret('MEMO_DEMO_PASSWORD'))
+  await operator.getByRole('button', { name: 'Sign in' }).click()
+  await enterCode(operator, demoSecret('MEMO_DEMO_TOTP_SECRET'), 'Code', 'Continue')
+  await expect(operator.getByRole('heading', { level: 1, name: 'Organisations' })).toBeVisible()
+  const table = operator.getByRole('table', { name: 'Organisations, by address' })
+  await expect(table).toBeVisible()
+
+  await operator.getByRole('tab', { name: 'No administrator' }).click()
+  await expect(operator).toHaveURL(/\?tab=no-admin$/)
+  // Whatever the stack holds: no organisation listed here has an administrator.
+  await expect(table.or(operator.getByText('No organisations match.'))).toBeVisible()
+  await expect(table.getByRole('cell', { name: 'Yes', exact: true })).toHaveCount(0)
+  await assertNoA11yViolations(operator)
+
+  const search = operator.getByRole('searchbox', { name: 'Search by name or address' })
+  await search.fill('zz-no-such-organisation')
+  await expect(operator.getByText('No organisations match.')).toBeVisible()
+  await operator.getByRole('button', { name: 'Show all' }).click()
+  await expect(operator).not.toHaveURL(/tab=/)
+  await expect(search).toHaveValue('')
+  await expect(operator.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true')
+  await expect(table.getByRole('link').first()).toBeVisible()
+
+  await operator.setViewportSize({ width: 390, height: 844 })
+  const cards = operator.getByRole('list', { name: 'Organisations, by address' })
+  await expect(cards).toBeVisible()
+  await expect(cards.getByText(/^Administrator: /).first()).toBeVisible()
+  await expect(operator.getByRole('link', { name: 'New organisation' })).toHaveText('New')
+  const first = cards.getByRole('link').first()
+  const name = (await first.innerText()).trim()
+  await first.click()
+  await expect(operator.getByRole('heading', { level: 1, name })).toBeVisible()
+  await expect(operator.getByRole('button', { name: 'Rename' })).toHaveCount(0)
+  await operator.getByRole('button', { name: `Actions for ${name}` }).click()
+  const sheet = operator.getByRole('dialog', { name: `Actions for ${name}` })
+  await expect(sheet).toBeVisible()
+  const rename = sheet.getByRole('button', { name: 'Rename' })
+  const status = sheet.getByRole('button', { name: /^(Suspend|Resume)$/ })
+  for (const action of [rename, status]) {
+    expect(Math.round((await action.boundingBox())?.height ?? 0)).toBeGreaterThanOrEqual(44)
+  }
+  await assertNoA11yViolations(operator)
+  await rename.click()
+  const dialog = operator.getByRole('dialog', { name: 'Rename' })
+  await expect(dialog.getByText('The address stays the same.')).toBeVisible()
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect(dialog).toHaveCount(0)
+  await operator.context().close()
+})
+
+/**
+ * The platform audit (redesign E08 T4, design §4.5): the operator's own sign-in is an entry by name, organisations'
+ * entries link to their pages, the period is checked before the server is asked, and Clear filters goes back to the
+ * last seven days.
+ */
+test('the platform audit names who acted, links organisations and checks the period', async ({
+  browser,
+  browserName,
+  baseURL,
+}) => {
+  test.skip(browserName === 'webkit', 'WebKit on Linux does not resolve *.localhost')
+  const operator = await freshPage(browser, originFor(baseURL ?? 'http://localhost:4173', 'admin'))
+  await operator.goto('/platform/login')
+  await operator.getByLabel('Email').fill(OPERATOR_EMAIL)
+  await operator.getByLabel('Password').fill(demoSecret('MEMO_DEMO_PASSWORD'))
+  await operator.getByRole('button', { name: 'Sign in' }).click()
+  await enterCode(operator, demoSecret('MEMO_DEMO_TOTP_SECRET'), 'Code', 'Continue')
+  await expect(operator.getByRole('heading', { level: 1, name: 'Organisations' })).toBeVisible()
+
+  await operator.goto('/platform/audit')
+  await expect(operator.getByRole('heading', { level: 1, name: 'Platform audit' })).toBeVisible()
+  const table = operator.getByRole('table', { name: 'Platform audit entries, newest first' })
+  await expect(table.getByRole('columnheader')).toHaveText(['Time', 'Who', 'Action', 'Object'])
+  // The sign-in just made is an operator's entry, named (not an id) and not in muted italics.
+  const who = table.locator('[data-actor="PLATFORM_OPERATOR"]').first()
+  await expect(who).toBeVisible()
+  await expect(who).not.toHaveText(/^[0-9a-f-]{36}$/)
+  await expect(operator.getByText(/^Times are in .+\. Organisations also see the actions/)).toBeVisible()
+  await assertNoA11yViolations(operator)
+
+  // Organisations' entries link to their pages (the demo organisation's, or one made by another journey).
+  await operator.getByRole('textbox', { name: 'Action starts with' }).fill('tenant.')
+  const from = operator.getByRole('textbox', { name: 'From' })
+  await from.fill('2020-01-01')
+  await from.press('Tab')
+  await expect(operator.getByText('At most one year at a time.')).toBeVisible()
+  await operator.getByRole('button', { name: 'Clear filters' }).first().click()
+  await expect(operator.getByText('At most one year at a time.')).toBeHidden()
+  await expect(operator.getByRole('textbox', { name: 'Action starts with' })).toHaveValue('')
+
+  const to = operator.getByRole('textbox', { name: 'To' })
+  const today = await to.inputValue()
+  await from.fill('2999-01-01')
+  await from.press('Tab')
+  await expect(operator.getByText('Choose a day on or before the To day.')).toBeVisible()
+  await expect(to).toHaveValue(today)
+  await operator.getByRole('button', { name: 'Clear filters' }).first().click()
+
+  await operator.getByRole('textbox', { name: 'Action starts with' }).fill('tenant.')
+  const organisation = table.getByRole('link').first()
+  if (await organisation.isVisible()) {
+    const name = (await organisation.textContent()) ?? ''
+    await organisation.click()
+    await expect(operator.getByRole('heading', { level: 1, name })).toBeVisible()
+  }
   await operator.context().close()
 })

@@ -43,6 +43,24 @@ Four changes, one PR (`ci/speed-ups`). None removes or weakens a check: CI runs 
 
 Not done in this PR. #372 (E08 close, `platform.spec.ts`) was still open, and E06's close (`redesign/e06-t10-close`, `finding-account.spec.ts`) had no PR yet. Splitting the shared specs before they merge would cause the conflicts the split removes. Before the split: `playwright test --list --project=smoke` lists 446 tests in 47 files.
 
+**Done in its own PR (`ci/split-specs`), after #374 and #375 (the E06 close) merged:**
+
+- The five shared specs are now folders of one spec file per task or area:
+  - `finding-account/`: 9 files;
+  - `committee-pages/`: 11;
+  - `admin-pages/`: 10;
+  - `platform/`: 5;
+  - `shell/`: 6.
+- Every test moved unchanged, each with its comment. The only edits are imports, the files' doc comments (they said "append, don't reorder") and the paths one folder deeper (`../../src/i18n`).
+- Helpers used by more than one new file moved to the area's helper module:
+  - `expectLongForm`, `heldMeetingOfMcc` and `bigPdf` to `e2e/committee-pages.ts`;
+  - the console's host, sign-in and `operatorPage` to a new `e2e/platform.ts`;
+  - `nav` to a new `e2e/shell.ts`.
+- The operator's lock and shared session (#374) work across the new files: `operatorPage` and the code lock live in modules, and the session file is still `e2e/.auth/<project>/operator.json`.
+- **Count:** `playwright test --list --project=smoke` on `master` (with #375) gives 515 tests in 46 files. After the split it gives 515 tests in 82 files, with the same titles (sorted lists compared), and the same count per area (74, 126, 80, 27, 30).
+- A check that every old line is in a new file found only imports, doc comments, `export`s and the adjusted paths.
+- Not run against a local stack: E10 T1 held the stack lock. The PR's CI runs every file.
+
 ### 4. The rules, written down
 
 - `AGENTS.md` §5 Step 5: **Lanes** (an epic has at most 3 PRs; a lane's tasks run one after another on one branch as one PR, with a handoff note in the lane's log) and **E2E tests** (a spec file per task). §4 Git and CI: **Flaky tests** are fixed the same day with a small PR, not rerun around.

@@ -1,8 +1,9 @@
 import type { SignedInRole } from './roles'
 
 /**
- * Helpers of `smoke/finding-account.spec.ts` (redesign E06 T1, design §3.2): Search, Notifications, the Approvals
- * dashboard, sign-in, My security, Platform status, Organisation and Position, by role at a desktop and a phone width.
+ * Helpers of the E06 pages' specs (`smoke/finding-account/`, redesign E06 T1, design §3.2): Search, Notifications, the
+ * Approvals dashboard, sign-in, My security, Platform status, Organisation and Position, by role at a desktop and a
+ * phone width.
  */
 
 /**

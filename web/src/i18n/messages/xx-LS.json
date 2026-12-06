@@ -25495,6 +25495,12 @@
       "value": "The editor could not be opened.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "editor.frame": [
+    {
+      "type": 0,
+      "value": "Document editorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "editor.notSaved": [
     {
       "type": 0,
@@ -58739,6 +58745,12 @@
     {
       "type": 0,
       "value": "The editor could not be opened.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "minutes.editor.frame": [
+    {
+      "type": 0,
+      "value": "Minutes editorSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "minutes.editor.notSaved": [

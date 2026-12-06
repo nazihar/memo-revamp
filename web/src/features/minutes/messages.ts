@@ -318,6 +318,7 @@ export const mn = defineMessages({
     id: 'minutes.editor.notSaved',
     defaultMessage: 'Your changes could not be saved: the minutes can no longer be changed at this stage.',
   },
+  editorFrame: { id: 'minutes.editor.frame', defaultMessage: 'Minutes editor' },
   editorUnavailable: {
     id: 'minutes.editor.unavailable',
     defaultMessage: 'The draft cannot be opened in the editor now.',

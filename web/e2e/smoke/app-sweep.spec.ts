@@ -1,6 +1,6 @@
 import type { Browser, Page } from '@playwright/test'
 import { consoleGet, operatorPage, visitorPage, watchCsp } from '../console'
-import { assertNoA11yViolations, axeOn, expect, LEAVING, test } from '../fixtures'
+import { assertNoA11yViolations, axeOn, expect, insideFrame, LEAVING, test } from '../fixtures'
 import { expectVisibleFocus, lookOf, sideways, stopsFromTop, stopsInMain } from '../focus'
 import { addressOf, PAGES, type Api, type PageRoute, type Who } from '../routes'
 import { storageStateFor, type Role } from '../roles'
@@ -114,10 +114,19 @@ async function enrolmentPage(
 
 const ENROLMENT = '/login/enrol-mfa'
 
-/** Opens [route] on [page] (the test's own, as [who]) and runs axe on it; the address it opened. */
+/**
+ * Opens [route] on [page] (the test's own, as [who]) and runs axe on it; the address it opened. A third-party frame in
+ * it (`embedded`, the document server's editor) is checked as a frame, and what is inside it left out.
+ */
 async function open(page: Page, route: PageRoute, visit: (address: string) => Promise<void>): Promise<string> {
   const address = await addressOf(route, apiOf(page))
-  await visit(address)
+  if (route.embedded) {
+    await page.goto(address)
+    await page.waitForLoadState('networkidle')
+    await assertNoA11yViolations(page, [insideFrame(route.embedded)])
+  } else {
+    await visit(address)
+  }
   return address
 }
 
@@ -239,7 +248,9 @@ for (const locale of ['en', 'ar'] as const) {
               const address = await open(page, route, app.visit)
               await expect(page.getByRole('heading', { level: 1 }).first(), address).toBeVisible({ timeout: 20_000 })
               if (zoom) expect(await sideways(page), `${address} scrolls sideways`).toBe(0)
-              const stops = inSignInFrame(route) ? await stopsFromTop(page, 80) : await stopsInMain(page, 80)
+              const stops = inSignInFrame(route)
+                ? await stopsFromTop(page, 80)
+                : await stopsInMain(page, 80, route.embedded)
               expectVisibleFocus(stops, 1)
               if (zoom) expect(await sideways(page), `${address} scrolls sideways once tabbed through`).toBe(0)
             }

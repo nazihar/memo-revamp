@@ -371,7 +371,12 @@ test.describe('the axe check leaves out only what is leaving (E10 T2)', () => {
   test('a settled toast is checked: its words are in axe’s colour contrast results @local-stack', async ({
     app,
     page,
+    browserName,
   }) => {
+    // Firefox computes a half-transparent white on the page as `oklab(0.970151 2.98023e-8 0 / 0.5)`, which axe-core 4.14
+    // cannot parse, so it skips the colour contrast rule on the whole page, the toast with it: the nightly
+    // on #378's branch, run 47677833515 (E10 T5). The rule runs in Chromium (the PR stage) and WebKit (the nightly).
+    test.skip(browserName === 'firefox', 'axe-core cannot parse the oklab colour Firefox computes')
     await app.visit('/patterns')
     await page.getByRole('button', { name: 'Show a confirmation', exact: true }).click()
     const toast = page.getByRole('status', { name: 'Messages' }).getByRole('group', { name: 'Saved.' })

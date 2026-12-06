@@ -27,6 +27,23 @@ export function loadEditorScript(src: string): Promise<void> {
 }
 
 /**
+ * Opens the editor in place of the element [placeholderId], which the editor script replaces with its frame, and names
+ * that frame by the page's heading [labelledBy]: the script gives its frame no name (axe `frame-title`, WCAG 4.1.2;
+ * found by the nightly's app sweep with the document server, E10 T5).
+ */
+export function openDocEditor(
+  api: DocsApi,
+  placeholderId: string,
+  config: object,
+  labelledBy: string,
+): { destroyEditor: () => void } {
+  const holder = document.getElementById(placeholderId)?.parentElement
+  const editor = withoutInlineHandlers(() => new api.DocEditor(placeholderId, config))
+  holder?.querySelector('iframe')?.setAttribute('aria-labelledby', labelledBy)
+  return editor
+}
+
+/**
  * Runs [create] without inline event-handler attributes: the editor script sets an empty `onmousewheel` on its frame (a
  * Safari workaround) that our CSP refuses anyway. Skipping it keeps the CSP free of `unsafe-hashes` and the console clean.
  */

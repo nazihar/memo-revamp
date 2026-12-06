@@ -39,9 +39,17 @@ interface Fixtures {
  */
 export const LEAVING = '[data-ending-style]'
 
-/** axe on [page] as every check runs it: WCAG 2.2 AA, leaving elements left out. */
+/**
+ * Inside the document server's editor frame (ONLYOFFICE, ADR-0037): the editor's own toolbar and panels, its markup
+ * and not ours. Where the document server runs (the nightly, dev), axe found its tab lists, list items, menu buttons and
+ * fields without the parts or names it wants (E10 T5); they are the vendor's to fix. The frame itself stays checked: the
+ * page names it by its heading (`openDocEditor`).
+ */
+export const EDITOR_FRAME_CONTENT = ['iframe[name="frameEditor"]', 'html']
+
+/** axe on [page] as every check runs it: WCAG 2.2 AA, leaving elements and the editor's own frame content left out. */
 export function axeOn(page: Page): AxeBuilder {
-  return new AxeBuilder({ page }).withTags(AXE_TAGS).exclude(LEAVING)
+  return new AxeBuilder({ page }).withTags(AXE_TAGS).exclude(LEAVING).exclude(EDITOR_FRAME_CONTENT)
 }
 
 export async function assertNoA11yViolations(page: Page): Promise<void> {

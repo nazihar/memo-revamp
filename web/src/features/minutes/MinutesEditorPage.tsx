@@ -8,7 +8,7 @@ import { getEditSession, openEditor } from '@/api/generated/sdk.gen'
 import { BackLink } from '@/components/page/BackLink'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { loadEditorScript, withoutInlineHandlers } from '@/lib/docs-api'
+import { loadEditorScript, openDocEditor } from '@/lib/docs-api'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { refreshMinutes, useMinutes } from './data'
 import { mn, mnv } from './messages'
@@ -54,7 +54,7 @@ export function MinutesEditorPage({ meetingId }: { meetingId: string }) {
         await loadEditorScript(opened.data.scriptUrl)
         if (run.cancelled || !window.DocsAPI) return
         const api = window.DocsAPI
-        editor.current = withoutInlineHandlers(() => new api.DocEditor('minutes-editor', opened.data.config))
+        editor.current = openDocEditor(api, 'minutes-editor', opened.data.config, 'minutes-editor-title')
         setSession(opened.data.sessionId)
         setState('ready')
       } catch {

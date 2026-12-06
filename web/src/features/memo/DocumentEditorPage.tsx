@@ -16,7 +16,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { Field } from '@/components/ui/field'
-import { loadEditorScript, withoutInlineHandlers } from '@/lib/docs-api'
+import { loadEditorScript, openDocEditor } from '@/lib/docs-api'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { CompareVersions } from './CompareVersions'
 import { documentLines, documentMessages as dm } from './document-messages'
@@ -101,7 +101,7 @@ export function DocumentEditorPage({ memoId, mode }: { memoId: string; mode: 'ed
             },
           },
         }
-        editor.current = withoutInlineHandlers(() => new api.DocEditor('memo-document-editor', config))
+        editor.current = openDocEditor(api, 'memo-document-editor', config, 'editor-title')
         setSession(opened.data.sessionId)
         setState('ready')
       } catch {

@@ -24,6 +24,16 @@ async function freshPage(browser: Browser, origin: string): Promise<Page> {
   return context.newPage()
 }
 
+/** The operator signs in on the console's host: the password, then the code; Organisations opens (redesign E08 T1). */
+async function signInOperator(operator: Page): Promise<void> {
+  await operator.goto('/platform/login')
+  await operator.getByLabel('Email').fill(OPERATOR_EMAIL)
+  await operator.getByLabel('Password').fill(demoSecret('MEMO_DEMO_PASSWORD'))
+  await operator.getByRole('button', { name: 'Sign in' }).click()
+  await enterCode(operator, demoSecret('MEMO_DEMO_TOTP_SECRET'), 'Code', 'Continue')
+  await expect(operator.getByRole('heading', { level: 1, name: 'Organisations' })).toBeVisible()
+}
+
 test('an operator creates an organisation; its first admin joins, manages sessions and confirms a sensitive action', async ({
   browser,
   browserName,
@@ -41,14 +51,34 @@ test('an operator creates an organisation; its first admin joins, manages sessio
 
   // The operator, on the console's host.
   const operator = await freshPage(browser, originFor(base, 'admin'))
+  // The sign-in is in the organisation's sign-in frame (redesign E08 T1): no dark bar, the console's brand, the footer's
+  // example on the configured address; it asks nothing outside the platform API. Empty fields say "Required.". "Sign in
+  // as someone else" is in the component test: one more sign-in here would bring the operator near its login limit
+  // (10 in 15 minutes) when the nightly runs this file in two browsers.
+  const asked: string[] = []
+  operator.on('request', (r) => {
+    const path = new URL(r.url()).pathname
+    if (path.startsWith('/api/')) asked.push(path)
+  })
   await operator.goto('/platform/login')
   await expect(operator.getByRole('heading', { level: 1, name: 'Operator sign-in' })).toBeVisible()
+  await expect(operator.getByRole('banner')).not.toHaveClass(/platform-bar/)
+  await expect(operator.getByRole('main').getByText('Platform administration', { exact: true })).toBeVisible()
+  await expect(operator.getByText(/^For the people who run the platform\. .*your-organisation\./)).toBeVisible()
+  await operator.getByRole('button', { name: 'Sign in' }).click()
+  await expect(operator.getByLabel('Email')).toHaveAccessibleDescription('Required.')
+  await expect(operator.getByLabel('Password')).toHaveAccessibleDescription('Required.')
   await assertNoA11yViolations(operator)
   await operator.getByLabel('Email').fill(OPERATOR_EMAIL)
   await operator.getByLabel('Password').fill(demoSecret('MEMO_DEMO_PASSWORD'))
   await operator.getByRole('button', { name: 'Sign in' }).click()
+  await expect(operator.getByRole('heading', { level: 1, name: 'Enter your code' })).toBeVisible()
+  await expect(operator.getByText(/^Lost your authenticator app\? Operators have no recovery codes\./)).toBeVisible()
+  await expect(operator.getByRole('button', { name: 'Sign in as someone else' })).toBeVisible()
+  await assertNoA11yViolations(operator)
   await enterCode(operator, secret, 'Code', 'Continue')
   await expect(operator.getByRole('heading', { level: 1, name: 'Organisations' })).toBeVisible()
+  expect(asked.filter((p) => !p.startsWith('/api/v1/platform/') && p !== '/api/v1/health')).toEqual([])
   await assertNoA11yViolations(operator)
 
   await operator.getByRole('link', { name: 'New organisation' }).click()
@@ -214,12 +244,7 @@ test('the operator bar stays dark in both themes, and its pages move into the â‹
   test.skip(browserName === 'webkit', 'WebKit on Linux does not resolve *.localhost')
   const operator = await freshPage(browser, originFor(baseURL ?? 'http://localhost:4173', 'admin'))
   await operator.setViewportSize({ width: 1280, height: 800 })
-  await operator.goto('/platform/login')
-  await operator.getByLabel('Email').fill(OPERATOR_EMAIL)
-  await operator.getByLabel('Password').fill(demoSecret('MEMO_DEMO_PASSWORD'))
-  await operator.getByRole('button', { name: 'Sign in' }).click()
-  await enterCode(operator, demoSecret('MEMO_DEMO_TOTP_SECRET'), 'Code', 'Continue')
-  await expect(operator.getByRole('heading', { level: 1, name: 'Organisations' })).toBeVisible()
+  await signInOperator(operator)
 
   const bar = operator.getByRole('banner')
   const nav = bar.getByRole('navigation', { name: 'Platform administration' })
@@ -270,12 +295,7 @@ test('Organisations: the tabs in the address, Show all, and an organisation on a
   test.skip(browserName === 'webkit', 'WebKit on Linux does not resolve *.localhost')
   const operator = await freshPage(browser, originFor(baseURL ?? 'http://localhost:4173', 'admin'))
   await operator.setViewportSize({ width: 1280, height: 800 })
-  await operator.goto('/platform/login')
-  await operator.getByLabel('Email').fill(OPERATOR_EMAIL)
-  await operator.getByLabel('Password').fill(demoSecret('MEMO_DEMO_PASSWORD'))
-  await operator.getByRole('button', { name: 'Sign in' }).click()
-  await enterCode(operator, demoSecret('MEMO_DEMO_TOTP_SECRET'), 'Code', 'Continue')
-  await expect(operator.getByRole('heading', { level: 1, name: 'Organisations' })).toBeVisible()
+  await signInOperator(operator)
   const table = operator.getByRole('table', { name: 'Organisations, by address' })
   await expect(table).toBeVisible()
 
@@ -334,12 +354,7 @@ test('the platform audit names who acted, links organisations and checks the per
 }) => {
   test.skip(browserName === 'webkit', 'WebKit on Linux does not resolve *.localhost')
   const operator = await freshPage(browser, originFor(baseURL ?? 'http://localhost:4173', 'admin'))
-  await operator.goto('/platform/login')
-  await operator.getByLabel('Email').fill(OPERATOR_EMAIL)
-  await operator.getByLabel('Password').fill(demoSecret('MEMO_DEMO_PASSWORD'))
-  await operator.getByRole('button', { name: 'Sign in' }).click()
-  await enterCode(operator, demoSecret('MEMO_DEMO_TOTP_SECRET'), 'Code', 'Continue')
-  await expect(operator.getByRole('heading', { level: 1, name: 'Organisations' })).toBeVisible()
+  await signInOperator(operator)
 
   await operator.goto('/platform/audit')
   await expect(operator.getByRole('heading', { level: 1, name: 'Platform audit' })).toBeVisible()

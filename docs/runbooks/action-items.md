@@ -51,7 +51,7 @@ Everyone else gets 404. An owner outside the committee sees their own action and
 ## Re-dating
 
 - The committee type's `dueChange` decides:
-  - `SECRETARY_AGREES` (default; the board and board committee presets): the owner asks with a reason; until a secretary agrees, the action keeps its date and shows "New date requested: …; until it is agreed the action stays due …". One request at a time (409 `PENDING_REQUEST`); marking done or cancelling withdraws it.
+  - `SECRETARY_AGREES` (default; the board and board committee presets): the owner asks with a reason; until a secretary agrees, the action keeps its date and shows "New date requested: …. Until it is agreed, the action stays due …". One request at a time (409 `PENDING_REQUEST`); marking done or cancelling withdraws it.
   - `CHAIR_AGREES`: the same, answered by the chair (or the vice-chair).
   - `OWNER_WITH_REASON` (the management committee presets): the owner changes the date with a reason; the secretaries are told.
 - A secretary not recused may always change the date directly, with a reason.
@@ -67,9 +67,9 @@ Everyone else gets 404. An owner outside the committee sees their own action and
 ## The action taken report and held-back rows
 
 - **Built** when an agenda revision with a "Matters arising" item is published, in the same transaction, and **frozen**: a later revision gets a report of its own, and the earlier one never changes. The item shows "Action taken report (as published on …)" with each reader's counts and "Open the report"; "Print" gives the reader's rows as a PDF.
-- **Sections:** proposed to close (done, to be verified), overdue, open (by due date), closed since the last meeting, cancelled since the last meeting, corrections to earlier minutes. "Since the last meeting" is from the start of the committee's latest meeting that took place before this one. At most 500 rows; then "and n more open actions; see the committee's tracker".
+- **Sections:** proposed to close (done, to be verified), overdue, open (by due date), closed since the last meeting, cancelled since the last meeting, corrections to earlier minutes. "Since the last meeting" is from the start of the committee's latest meeting that took place before this one. At most 500 rows; then "And n more open actions: see the committee's tracker".
 - **Each reader sees their own rows:** a recused member none of the item's; follow-up memos only those the reader may open, as they stand now (said so on the screen).
-- **Held back:** a secretary may keep an action out of the next meeting's reports ("Keep out of the next report", a reason). It stays open on the tracker; officers see "1 action held back by the secretary" on the report. It applies to reports built afterwards: to change a published report, publish a new revision.
+- **Held back:** a secretary may keep an action out of the next meeting's reports ("Keep out of the next report", a reason). It stays open on the tracker; officers see "1 action was held back by the secretary" on the report. It applies to reports built afterwards: to change a published report, publish a new revision.
 - **"Why is this action missing?"** It was held back; it is another committee's; it was closed or cancelled before the last meeting started; the reader declared an interest in its item; or the report was built before the action changed (open the latest revision's report, or publish a new revision).
 - **Asking for updates:** owners of open actions with no update since the last meeting are asked `updateRequestWorkingDays` (default 5) before the next meeting's paper deadline, once per meeting; "Ask owners for an update" on the tracker asks at once, once a day per committee (409 `ALREADY_ASKED`).
 - **Closing at the meeting:** on the report of a meeting that runs or is held, "Close the actions the committee agreed" closes the ticked ones, each with "Agreed at {meeting}, item {n}" unless a remark is given; the ones the officer may not close (they own one, or are involved) are listed with why.

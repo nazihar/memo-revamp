@@ -6958,10 +6958,22 @@
       "value": "Action starts withSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.audit.action.placeholder": [
+    {
+      "type": 0,
+      "value": "for example authz.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.audit.after": [
     {
       "type": 0,
       "value": "AfterSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.afterTo": [
+    {
+      "type": 0,
+      "value": "Choose a day on or before the To day.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.audit.anonymous": [
@@ -6980,6 +6992,98 @@
     {
       "type": 0,
       "value": "Audit entries, newest firstSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.change.many": [
+    {
+      "type": 6,
+      "value": "more",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 1,
+              "value": "fields"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 1,
+              "value": "fields"
+            },
+            {
+              "type": 0,
+              "value": " and "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " more"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 1,
+              "value": "fields"
+            },
+            {
+              "type": 0,
+              "value": " and "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " more"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.change.one": [
+    {
+      "type": 1,
+      "value": "field"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "before"
+    },
+    {
+      "type": 0,
+      "value": " → "
+    },
+    {
+      "type": 1,
+      "value": "after"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.clearFilters": [
+    {
+      "type": 0,
+      "value": "Clear filtersSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.audit.col.action": [
@@ -7018,10 +7122,22 @@
       "value": "DetailsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.audit.diff.caption": [
+    {
+      "type": 0,
+      "value": "What changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.audit.empty": [
     {
       "type": 0,
       "value": "Nothing in this period.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.empty.text": [
+    {
+      "type": 0,
+      "value": "Try a longer period, or clear the filters.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.audit.export": [
@@ -7030,10 +7146,52 @@
       "value": "ExportSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.audit.export.filtered": [
+    {
+      "type": 0,
+      "value": "Filtered: "
+    },
+    {
+      "type": 1,
+      "value": "filters"
+    },
+    {
+      "type": 0,
+      "value": ". Only the matching entries are exported, so the export cannot prove that nothing is missing.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.audit.export.hint": [
     {
       "type": 0,
       "value": "A ZIP file with the entries, a manifest and the steps to verify it. Without filters it proves nothing is missing.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.export.period": [
+    {
+      "type": 0,
+      "value": "Entries from "
+    },
+    {
+      "type": 1,
+      "value": "from"
+    },
+    {
+      "type": 0,
+      "value": " to "
+    },
+    {
+      "type": 1,
+      "value": "to"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.export.title": [
+    {
+      "type": 0,
+      "value": "Export audit entriesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.audit.exported": [
@@ -7042,10 +7200,56 @@
       "value": "Export downloaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.audit.field": [
+    {
+      "type": 0,
+      "value": "FieldSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.filter.action": [
+    {
+      "type": 0,
+      "value": "Action starts with “"
+    },
+    {
+      "type": 1,
+      "value": "value"
+    },
+    {
+      "type": 0,
+      "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.filter.objectType": [
+    {
+      "type": 0,
+      "value": "Object type “"
+    },
+    {
+      "type": 1,
+      "value": "value"
+    },
+    {
+      "type": 0,
+      "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.filters": [
+    {
+      "type": 0,
+      "value": "Filter the entriesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.audit.from": [
     {
       "type": 0,
       "value": "FromSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.hide": [
+    {
+      "type": 0,
+      "value": "HideSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.audit.lead": [
@@ -7054,10 +7258,34 @@
       "value": "Every change in your organisation, newest first. The record cannot be altered without it showing.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.audit.object": [
+    {
+      "type": 1,
+      "value": "type"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "label"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.audit.objectType": [
     {
       "type": 0,
       "value": "Object typeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.objectType.placeholder": [
+    {
+      "type": 0,
+      "value": "for example userSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.audit.platform": [
@@ -7072,6 +7300,20 @@
       "value": "SystemSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.audit.times": [
+    {
+      "type": 0,
+      "value": "Times are in "
+    },
+    {
+      "type": 1,
+      "value": "zone"
+    },
+    {
+      "type": 0,
+      "value": ". Older entries load as you ask for them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.audit.title": [
     {
       "type": 0,
@@ -7084,10 +7326,250 @@
       "value": "ToSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.audit.tooLong": [
+    {
+      "type": 0,
+      "value": "At most one year at a time.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.audit.tooMany": [
     {
       "type": 0,
       "value": "Too many exports this hour. Try again later.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.actionItem": [
+    {
+      "type": 0,
+      "value": "Action itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.assignment": [
+    {
+      "type": 0,
+      "value": "AssignmentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.audit": [
+    {
+      "type": 0,
+      "value": "AuditSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.calendar": [
+    {
+      "type": 0,
+      "value": "Business calendarSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.classification": [
+    {
+      "type": 0,
+      "value": "ClassificationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.clearance": [
+    {
+      "type": 0,
+      "value": "ClearanceSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.committee": [
+    {
+      "type": 0,
+      "value": "CommitteeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.committeeMember": [
+    {
+      "type": 0,
+      "value": "Committee memberSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.committeeType": [
+    {
+      "type": 0,
+      "value": "Committee typeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.distributionList": [
+    {
+      "type": 0,
+      "value": "Distribution listSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.doa": [
+    {
+      "type": 0,
+      "value": "Delegation of authoritySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.editing": [
+    {
+      "type": 0,
+      "value": "Editing sessionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.file": [
+    {
+      "type": 0,
+      "value": "FileSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.grant": [
+    {
+      "type": 0,
+      "value": "Role givenSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.importBatch": [
+    {
+      "type": 0,
+      "value": "Import batchSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.legalEntity": [
+    {
+      "type": 0,
+      "value": "Legal entitySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.mailServer": [
+    {
+      "type": 0,
+      "value": "Mail serverSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.meeting": [
+    {
+      "type": 0,
+      "value": "MeetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.memo": [
+    {
+      "type": 0,
+      "value": "MemoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.memoType": [
+    {
+      "type": 0,
+      "value": "Memo typeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.minutes": [
+    {
+      "type": 0,
+      "value": "MinutesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.numbering": [
+    {
+      "type": 0,
+      "value": "NumberingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.operator": [
+    {
+      "type": 0,
+      "value": "Platform operatorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.paper": [
+    {
+      "type": 0,
+      "value": "PaperSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.position": [
+    {
+      "type": 0,
+      "value": "PositionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.queue": [
+    {
+      "type": 0,
+      "value": "QueueSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.reportingLine": [
+    {
+      "type": 0,
+      "value": "Reporting lineSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.role": [
+    {
+      "type": 0,
+      "value": "RoleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.route": [
+    {
+      "type": 0,
+      "value": "RouteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.savedSearch": [
+    {
+      "type": 0,
+      "value": "Saved searchSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.search": [
+    {
+      "type": 0,
+      "value": "SearchSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.setting": [
+    {
+      "type": 0,
+      "value": "SettingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.substitution": [
+    {
+      "type": 0,
+      "value": "SubstitutionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.task": [
+    {
+      "type": 0,
+      "value": "TaskSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.tenant": [
+    {
+      "type": 0,
+      "value": "OrganisationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.term": [
+    {
+      "type": 0,
+      "value": "TermSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.unit": [
+    {
+      "type": 0,
+      "value": "UnitSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.user": [
+    {
+      "type": 0,
+      "value": "UserSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.workflow": [
+    {
+      "type": 0,
+      "value": "WorkflowSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.branding.bar": [
@@ -32535,6 +33017,28 @@
       "value": "The batch was abandoned.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "imports.abandonedReason": [
+    {
+      "type": 0,
+      "value": "Abandoned "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "reason"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "imports.answer.anotherRunning": [
     {
       "type": 0,
@@ -32677,24 +33181,6 @@
     {
       "type": 0,
       "value": "The batch has moved on in the meantime. It has been reloaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "imports.batch.header": [
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 1,
-      "value": "source"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "imports.batch.state": [
@@ -33800,6 +34286,12 @@
       "value": "No import batches yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "imports.empty.text": [
+    {
+      "type": 0,
+      "value": "Download the template and fill it in from the earlier system. Then start a batch: nothing is imported until you have checked a dry run.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "imports.failed": [
     {
       "type": 0,
@@ -33845,7 +34337,7 @@
   "imports.field.numberPrefix.hint": [
     {
       "type": 0,
-      "value": "Optional. Added before every legacy number, for example \"LEG-\", if they clash with ours.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Added before every legacy number, for example \"LEG-\", if they clash with ours.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "imports.field.sourceCode": [
@@ -34033,6 +34525,12 @@
     {
       "type": 0,
       "value": "WarningsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "imports.list.note": [
+    {
+      "type": 0,
+      "value": "Each batch goes through metadata, originals, mappings, a dry run, the import and a report.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "imports.mappings.confirm": [
@@ -34333,6 +34831,12 @@
     {
       "type": 0,
       "value": "One workbook (.xlsx) with sheets Memos, Files, ApprovalsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "imports.new.lead": [
+    {
+      "type": 0,
+      "value": "You can change these until the import starts.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "imports.new.title": [
@@ -35551,6 +36055,12 @@
     {
       "type": 0,
       "value": "SettingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "imports.settings.lead": [
+    {
+      "type": 0,
+      "value": "You can change these until the import starts. A change asks for a new dry run.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "imports.settings.title": [

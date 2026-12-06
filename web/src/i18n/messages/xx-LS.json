@@ -20654,6 +20654,12 @@
       "value": "Choose…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "decisions.close": [
+    {
+      "type": 0,
+      "value": "CloseSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "decisions.conditionLabel": [
     {
       "type": 0,
@@ -21322,12 +21328,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "decisions.hideHistory": [
-    {
-      "type": 0,
-      "value": "Hide the historySSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "decisions.history": [
     {
       "type": 0,
@@ -21394,6 +21394,20 @@
     {
       "type": 1,
       "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "decisions.historyTitle": [
+    {
+      "type": 0,
+      "value": "History of the decision on "
+    },
+    {
+      "type": 1,
+      "value": "item"
     },
     {
       "type": 0,

@@ -9,6 +9,7 @@ import { Field } from '@/components/ui/field'
 import { DatePicker } from '@/components/ui/date-picker'
 import { quorumSentence } from '@/features/forum-types/quorum-words'
 import { ruleOf } from '@/features/forum-types/settings'
+import { usePhone } from '@/lib/use-media-query'
 import type { MemberAction } from './ForumPage'
 import { NameCell, RowMenu, TermCell } from './MemberRow'
 import { fm, fmv } from './messages'
@@ -16,7 +17,9 @@ import { attributeLabels, attributeNames, formatDay, today } from './shared'
 
 /**
  * Members on a date (flow K2): the members in office that day, the quorum that day ("Quorum today: 3 of 5 voting
- * members") with the rule in words, and a row menu for those who manage members.
+ * members") with the rule in words, and a row menu for those who manage members. On phones each member is a card
+ * (redesign E09 T4): the name (with who holds a position seat), "Member · votes · alternate {name}", the attributes when
+ * the type has any, and the term.
  */
 export function MembersTab({
   forum,
@@ -42,6 +45,7 @@ export function MembersTab({
   })
   const date = on ? formatDay(intl, on) : ''
   const labels = attributeNames(policy)
+  const phone = usePhone()
 
   // Memoised: a cell function is a component to the table, so new functions would remount the row menus.
   const columns = useMemo(
@@ -52,27 +56,44 @@ export function MembersTab({
         header: intl.formatMessage(fm.colName),
         cell: ({ row }) => <NameCell member={row.original} />,
       },
+      // On a phone's card the role, the vote and the alternate read as one line, and an empty value is left out.
       {
         id: 'role',
+        phone: { line: 1 },
         header: intl.formatMessage(fm.colRole),
         cell: ({ row }) => intl.formatMessage(fm[row.original.role]),
       },
       {
         id: 'votes',
+        phone: { line: 1 },
         header: intl.formatMessage(fm.colVotes),
-        cell: ({ row }) => intl.formatMessage(row.original.voting ? fm.yes : fm.no),
+        cell: ({ row }) =>
+          intl.formatMessage(
+            phone ? (row.original.voting ? fm.votesYes : fm.votesNo) : row.original.voting ? fm.yes : fm.no,
+          ),
       },
       {
         id: 'attributes',
+        phone: { line: 2 },
         header: intl.formatMessage(fm.colAttributes),
-        cell: ({ row }) => intl.formatList(attributeLabels(row.original, policy)) || '—',
+        cell: ({ row }) => intl.formatList(attributeLabels(row.original, policy)) || (phone ? '' : '—'),
       },
       {
         id: 'alternate',
+        phone: { line: 1 },
         header: intl.formatMessage(fm.colAlternate),
-        cell: ({ row }) => row.original.alternate?.name ?? '—',
+        cell: ({ row }) => {
+          const name = row.original.alternate?.name
+          if (phone) return name ? intl.formatMessage(fmv.alternateLine, { name }) : ''
+          return name ?? '—'
+        },
       },
-      { id: 'term', header: intl.formatMessage(fm.colTerm), cell: ({ row }) => <TermCell member={row.original} /> },
+      {
+        id: 'term',
+        phone: { line: 3 },
+        header: intl.formatMessage(fm.colTerm),
+        cell: ({ row }) => <TermCell member={row.original} />,
+      },
       ...(forum.canManageMembers
         ? [
             {
@@ -84,14 +105,14 @@ export function MembersTab({
           ]
         : []),
     ],
-    [intl, forum, policy, onAction],
+    [intl, forum, policy, onAction, phone],
   )
 
   const who = policy?.quorum.basis === 'SEATS' ? 'seats' : policy?.quorum.counts === 'ALL' ? 'all' : 'voting'
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <Field label={intl.formatMessage(fm.membersOn)} className="w-52">
+        <Field label={intl.formatMessage(fm.membersOn)} className="w-full sm:w-52">
           {(p) => <DatePicker {...p} value={on} onChange={onDate} />}
         </Field>
         {policy && on ? (

@@ -30,7 +30,7 @@ import { checkWords } from './register'
  * resolution; a row the reader may not see in full says "Restricted"; a void number says why. "Check the register"
  * answers whether every number from the first to the last is accounted for. Administrators (`forums.manage`) set the
  * starting number for going live (flow AI, with a step-up). The list grows with Show more and is a list of cards on
- * phones (redesign E02 T6c).
+ * phones (redesign E02 T6c): the number, the item, the meeting and the memo, then the outcome (redesign E09 T4).
  */
 export function ResolutionsTab({ forum }: { forum: ForumResponse }) {
   const intl = useIntl()
@@ -64,14 +64,14 @@ export function ResolutionsTab({ forum }: { forum: ForumResponse }) {
     <section aria-labelledby={titleId} className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h2 id={titleId} className="text-lg font-semibold">
+          <h2 id={titleId} className="text-base font-semibold">
             {caption}
           </h2>
           <p className="text-sm text-muted-foreground">{intl.formatMessage(rsmt.lead, terms)}</p>
         </div>
         <div className="flex flex-wrap items-end gap-2">
           {periods.length > 1 ? (
-            <Field label={intl.formatMessage(rsm.year)} className="w-40">
+            <Field label={intl.formatMessage(rsm.year)} className="w-32 sm:w-40">
               {(p) => (
                 // The years grow with the register: a Combobox (redesign E02 design §5).
                 <ComboboxSelect
@@ -113,7 +113,7 @@ export function ResolutionsTab({ forum }: { forum: ForumResponse }) {
         </div>
       </div>
       {checking && check.data ? (
-        <div role="status" className="rounded-md border p-3 text-base">
+        <div role="status" className="rounded-lg border bg-muted/50 px-3 py-2.5 text-sm">
           {checkWords(intl, check.data).map((line) => (
             <p key={line}>{line}</p>
           ))}
@@ -170,6 +170,7 @@ function useColumns(): DataTableColumn<ResolutionEntryResponse>[] {
     },
     {
       id: 'meeting',
+      phone: { line: 2 },
       header: intl.formatMessage(rsm.colMeeting),
       cell: ({ row: { original: r } }) =>
         r.meetingLabel ? (
@@ -184,12 +185,14 @@ function useColumns(): DataTableColumn<ResolutionEntryResponse>[] {
     },
     {
       id: 'item',
+      phone: { line: 1 },
       header: intl.formatMessage(rsm.colItem),
       cell: ({ row: { original: r } }) =>
         [r.itemNumber, r.restricted ? restricted : r.itemTitle].filter(Boolean).join('  '),
     },
     {
       id: 'outcome',
+      phone: { line: 3 },
       header: intl.formatMessage(rsm.colOutcome),
       cell: ({ row: { original: r } }) => {
         const outcome =
@@ -209,6 +212,7 @@ function useColumns(): DataTableColumn<ResolutionEntryResponse>[] {
     },
     {
       id: 'memo',
+      phone: { line: 2 },
       header: intl.formatMessage(rsm.colMemo),
       cell: ({ row: { original: r } }) =>
         r.restricted ? (

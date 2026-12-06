@@ -181,7 +181,10 @@ function namesBody(v: ForumValues) {
   }
 }
 
-/** "New committee" (flow K1): type, name, short name, code, workflow key, reports to and classification. */
+/**
+ * "New committee" (flow K1), a side sheet (a long form, redesign E09 design §3.2): type, name, short name, code,
+ * workflow key, reports to and classification.
+ */
 export function NewForumDialog({ onClose }: { onClose: () => void }) {
   const intl = useIntl()
   const terms = useTerms()
@@ -195,6 +198,7 @@ export function NewForumDialog({ onClose }: { onClose: () => void }) {
   return (
     <FormDialog
       form={form}
+      side
       title={intl.formatMessage(fmt.add, terms)}
       submitLabel={intl.formatMessage(fm.create)}
       onSubmit={async (v) => {
@@ -232,7 +236,7 @@ export function NewForumDialog({ onClose }: { onClose: () => void }) {
   )
 }
 
-/** "Edit" (K2 menu): names, code, reports to and classification; the key and type never change. */
+/** "Edit" (K2 menu), a side sheet: names, code, reports to and classification; the key and type never change. */
 export function EditForumDialog({ forum, onClose }: { forum: ForumResponse; onClose: () => void }) {
   const intl = useIntl()
   const terms = useTerms()
@@ -252,6 +256,7 @@ export function EditForumDialog({ forum, onClose }: { forum: ForumResponse; onCl
   return (
     <FormDialog
       form={form}
+      side
       title={intl.formatMessage(fmv.editForumTitle, { name: forum.name })}
       submitLabel={intl.formatMessage(fm.save)}
       onSubmit={async (v) => {
@@ -282,7 +287,9 @@ export function EditForumDialog({ forum, onClose }: { forum: ForumResponse; onCl
   )
 }
 
-/** "Clone" (flow K5): a new name, short name, code and key; optionally the current members from a date. */
+/**
+ * "Clone" (flow K5), a side sheet: a new name, short name, code and key; optionally the current members from a date.
+ */
 export function CloneForumDialog({ forum, onClose }: { forum: ForumResponse; onClose: () => void }) {
   const intl = useIntl()
   const terms = useTerms()
@@ -295,6 +302,7 @@ export function CloneForumDialog({ forum, onClose }: { forum: ForumResponse; onC
   return (
     <FormDialog
       form={form}
+      side
       title={intl.formatMessage(fmv.cloneTitle, { name: forum.name })}
       description={intl.formatMessage(fmt.cloneLead, terms)}
       submitLabel={intl.formatMessage(fm.cloneSubmit)}

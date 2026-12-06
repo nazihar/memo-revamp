@@ -12,12 +12,15 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { PERMISSION, holds, useMyAccess } from '@/features/access/access'
 import { useTerms } from '@/features/terms/terms'
+import { usePhone } from '@/lib/use-media-query'
 import { NewForumDialog } from './ForumDialogs'
 import { fm, fmt, fmv } from './messages'
 
 /**
  * `/committees` (flow K1, ADR-0056): the committees the user may see, with their type, chair today, members in office
- * and terms that need attention. Administrators (`forums.manage`) see every committee and start new ones.
+ * and terms that need attention. Administrators (`forums.manage`) see every committee and start new ones (a side sheet).
+ * On phones each committee is a card (redesign E09 T4, the CommitteesPhone board): the name and status, "{code} ·
+ * {type}", "Chair: {name} · {n} members", then the term warning on a line of its own.
  */
 export function ForumsPage() {
   const intl = useIntl()
@@ -25,6 +28,9 @@ export function ForumsPage() {
   const forums = useQuery(listForumsOptions())
   const access = useMyAccess()
   const [adding, setAdding] = useState(false)
+  const phone = usePhone()
+  const warning = (f: ForumResponse) =>
+    f.termWarnings > 0 ? <Badge tone="warn">{intl.formatMessage(fmv.warnings, { count: f.termWarnings })}</Badge> : null
 
   const columns: DataTableColumn<ForumResponse>[] = [
     {
@@ -41,25 +47,52 @@ export function ForumsPage() {
         </Link>
       ),
     },
-    { id: 'code', header: intl.formatMessage(fm.colCode), cell: ({ row }) => <code>{row.original.code}</code> },
-    { id: 'type', header: intl.formatMessage(fm.colType), cell: ({ row }) => row.original.typeName },
+    {
+      id: 'code',
+      phone: { line: 1 },
+      header: intl.formatMessage(fm.colCode),
+      cell: ({ row }) => <code className="text-[0.8125rem]">{row.original.code}</code>,
+    },
+    {
+      id: 'type',
+      phone: { line: 1 },
+      header: intl.formatMessage(fm.colType),
+      cell: ({ row }) => row.original.typeName,
+    },
     {
       id: 'chair',
+      phone: { line: 2 },
       header: intl.formatMessage(fm.colChair),
-      cell: ({ row }) => row.original.chair?.name ?? intl.formatMessage(fm.none),
+      cell: ({ row }) => {
+        const name = row.original.chair?.name ?? intl.formatMessage(fm.none)
+        return phone ? intl.formatMessage(fmv.mineChair, { name }) : name
+      },
     },
     {
       id: 'members',
+      phone: { line: 2 },
       header: intl.formatMessage(fm.colMembers),
-      cell: ({ row }) => (
-        <span className="flex flex-wrap items-center gap-2">
-          <span>{intl.formatNumber(row.original.memberCount)}</span>
-          {row.original.termWarnings > 0 ? (
-            <Badge tone="warn">{intl.formatMessage(fmv.warnings, { count: row.original.termWarnings })}</Badge>
-          ) : null}
-        </span>
-      ),
+      cell: ({ row }) =>
+        phone ? (
+          intl.formatMessage(fmv.mineMembers, { count: row.original.memberCount })
+        ) : (
+          <span className="flex flex-wrap items-center gap-2">
+            <span>{intl.formatNumber(row.original.memberCount)}</span>
+            {warning(row.original)}
+          </span>
+        ),
     },
+    // On phones the term warning is a line of its own under the card's lines; on desktop it is in Members.
+    ...(phone
+      ? [
+          {
+            id: 'warnings',
+            phone: { line: 3 },
+            header: intl.formatMessage(fm.colMembers),
+            cell: ({ row }) => warning(row.original),
+          } satisfies DataTableColumn<ForumResponse>,
+        ]
+      : []),
     {
       id: 'status',
       phone: 'badge',

@@ -28,6 +28,7 @@ import {
 } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
 import { typeInPicker } from '@/test/picker'
+import { media } from '@/test/setup'
 import { termEnd, today } from './shared'
 
 const API = `${API_ORIGIN}/api/v1`
@@ -233,6 +234,8 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
 
     await user.click(await screen.findByRole('button', { name: 'New committee' }, { timeout: 5000 }))
     const dialog = await screen.findByRole('dialog', { name: 'New committee' })
+    // A long form: a side sheet (redesign E09 design §3.2).
+    expect(dialog).toHaveAttribute('data-side', 'right')
     await user.click(await within(dialog).findByRole('combobox', { name: /Type/ }))
     await user.click(await screen.findByRole('option', { name: 'Board committee' }))
     await user.type(within(dialog).getByRole('textbox', { name: /^Name/ }), 'Board Audit Committee')
@@ -662,6 +665,77 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
     expect(matches).toEqual(['"3"'])
   }, 20_000)
 
+  it('makes each committee a card on phones: the code and type, then the chair and size, then the warning (E09 T4)', async () => {
+    media.phone = true
+    server.use(...handlers())
+    const { container } = renderRoute('/committees')
+    const list = await screen.findByRole('list', { name: 'Committees you may see' }, { timeout: 5000 })
+    const card = (await within(list).findByRole('link', { name: 'Board Risk Committee' })).closest('li') as HTMLElement
+    const line = (n: number) =>
+      Array.from(card.querySelector(`[data-phone-line="${String(n)}"]`)?.children ?? [], (c) => c.textContent)
+    expect(line(1)).toEqual(['BRC', 'Board committee'])
+    expect(line(2)).toEqual(['Chair: S. Ali', '4 members'])
+    expect(line(3)).toEqual(['1 term ends soon or has ended'])
+    expect(within(card).getByText('Active')).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+  })
+
+  it('puts the way back above the title, and gives a dissolved committee only Clone (E09 T4)', async () => {
+    const user = userEvent.setup()
+    server.use(
+      ...handlers({
+        ...brc,
+        status: 'DISSOLVED',
+        dissolvedOn: '2026-06-30',
+        dissolvedReason: 'Merged',
+        canManageMembers: false,
+      }),
+    )
+    renderRoute('/committees/f1')
+    const title = await screen.findByRole(
+      'heading',
+      { level: 1, name: 'Board Risk Committee (BRC)' },
+      { timeout: 5000 },
+    )
+    const back = screen.getByRole('link', { name: 'Back to Committees' })
+    expect(back).toHaveAttribute('href', '/committees')
+    expect(back.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'More actions' }))
+    const menu = await screen.findByRole('menu')
+    expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((i) => i.textContent),
+    ).toEqual(['Clone'])
+  }, 20_000)
+
+  it('on phones puts the tabs in pills, the ⋯ menu in a bottom sheet and each member on a card (E09 T4)', async () => {
+    media.phone = true
+    const user = userEvent.setup()
+    server.use(...handlers())
+    const { container } = renderRoute('/committees/f1')
+    expect(
+      await screen.findByRole('tablist', { name: 'Parts of the committee page' }, { timeout: 5000 }),
+    ).toHaveAttribute('data-look', 'pills')
+    const list = await screen.findByRole('list', { name: /^Members on / })
+    const card = (await within(list).findByText('Demo Director')).closest('li') as HTMLElement
+    expect(Array.from(card.querySelector('[data-phone-line="1"]')?.children ?? [], (c) => c.textContent)).toEqual([
+      'Member',
+      'votes',
+      'alternate F. Rahman',
+    ])
+    expect(card.querySelector('[data-phone-line="3"]')).toHaveTextContent('Ends in 43 days')
+    await expectNoA11yViolations(container)
+
+    await user.click(screen.getByRole('button', { name: 'More actions' }))
+    const sheet = await screen.findByRole('dialog', { name: 'More actions' })
+    expect(
+      within(sheet)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['Clone', 'Edit', 'Dissolve', 'Close'])
+  }, 20_000)
+
   it('reads in Arabic, right to left, with the quorum sentence translated', async () => {
     server.use(...handlers())
     const { container } = renderRoute('/committees/f1', { locale: 'ar' })
@@ -725,6 +799,24 @@ describe('my committees (Phase 4 E01 T5, flow L1)', () => {
     expect(within(former).getByText('Ended on Dec 31, 2023')).toBeInTheDocument()
     expect(within(former).queryByRole('link')).toBeNull()
     await expectNoA11yViolations(container)
+  }, 20_000)
+
+  it('shows only the person’s own membership on a former committee’s card, even one the list has (E09-D6)', async () => {
+    const old: ForumResponse = { ...brc, id: 'f5', code: 'OCC', name: 'Old Credit Committee' }
+    server.use(
+      ...handlers(brc, []),
+      http.get(`${API}/forums`, () => HttpResponse.json<ForumResponse[]>([brc, old])),
+      myForumsHandler(mine),
+    )
+    renderRoute('/me/committees')
+    const card = await screen.findByRole('article', { name: 'Board Risk Committee' }, { timeout: 5000 })
+    expect(await within(card).findByText('Chair: S. Ali')).toBeInTheDocument()
+    const former = screen.getByRole('article', { name: 'Old Credit Committee' })
+    expect(
+      within(former).getByText('You no longer sit on it, so only your own membership is shown.'),
+    ).toBeInTheDocument()
+    expect(within(former).queryByText('Chair: S. Ali')).toBeNull()
+    expect(within(former).queryByText(/members$/)).toBeNull()
   }, 20_000)
 
   it('puts a card on the home page while the user sits on a committee', async () => {

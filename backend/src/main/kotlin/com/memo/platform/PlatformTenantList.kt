@@ -79,7 +79,7 @@ class PlatformTenantList(
             items += taken.map { ListedTenant(it, wanted) }
             val used = if (items.size == limit) chunk.indexOf(taken.last()) + 1 else chunk.size
             consumed += used
-            cursor = chunk.getOrNull(used - 1)?.slug ?: cursor
+            chunk.getOrNull(used - 1)?.let { cursor = it.slug }
             more = used < chunk.size || rows.size > size
         }
         return TenantListPage(items, cursor.takeIf { more })

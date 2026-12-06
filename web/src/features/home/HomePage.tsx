@@ -3,7 +3,8 @@ import { Link } from '@tanstack/react-router'
 import { ChevronRight, FilePlus2, UsersRound } from 'lucide-react'
 import { lazy, Suspense } from 'react'
 import { useIntl } from 'react-intl'
-import { listMyForumsOptions } from '@/api/generated/@tanstack/react-query.gen'
+import { getMyCommitteeWorkOptions, listMyForumsOptions } from '@/api/generated/@tanstack/react-query.gen'
+import type { CommitteeWorkItem } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { useSession } from '@/features/auth/session'
 import { upcoming, useMyMeetings } from '@/features/meetings/mine'
@@ -25,10 +26,13 @@ import { YourUnit } from './YourUnit'
 // for everyone else (NFR P5).
 const MyMeetingsCard = lazy(() => import('@/features/meetings/MyMeetings').then((m) => ({ default: m.MyMeetingsCard })))
 
+// The same for Your committee work (E11 T7): its card and words load only for a secretary with work waiting.
+const CommitteeWork = lazy(() => import('./CommitteeWork').then((m) => ({ default: m.CommitteeWork })))
+
 /**
  * Home (redesign E04 T10, design §3; the Home and HomePhone boards): the organisation's date and "Good morning,
  * {first}" at once, from the session, then each card reading on its own. Desktop: At a glance across the top; a main
- * column of Needs your decision, My meetings, My committees and Your memos; a 360 px column of Your unit, Notifications
+ * column of Needs your decision, Your committee work, My meetings, My committees and Your memos; a 360 px column of Your unit, Notifications
  * and Saved searches from 1024 px, below the main one under it. Phones: one column in the HomePhone order, without
  * Saved searches (it is in the sidebar).
  */
@@ -57,6 +61,7 @@ export function HomePage() {
       {phone ? (
         <>
           <NeedsDecision />
+          <Work />
           <Seat />
           <YourUnit compact />
           <YourMemos />
@@ -66,6 +71,7 @@ export function HomePage() {
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22.5rem]">
           <div className="flex min-w-0 flex-col gap-5">
             <NeedsDecision />
+            <Work />
             <Seat />
             <YourMemos />
           </div>
@@ -135,5 +141,27 @@ function CommitteesLine({ names }: { names: string[] }) {
       </span>
       <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground rtl:rotate-180" />
     </Link>
+  )
+}
+
+/** Whether [committee] has any work waiting: a committee with none is left out of the card. */
+function hasWork(committee: CommitteeWorkItem): boolean {
+  return Object.values(committee.counts).some((count) => count > 0)
+}
+
+/**
+ * Your committee work (E11 T7), for a secretary: `GET /me/committee-work`, read again each time Home opens, so
+ * a paper triaged a moment ago is no longer counted. Nothing until the answer is in, and nothing when no committee the person
+ * runs has work waiting (everyone else gets an empty list) or when the read fails: the card is extra to Home, and
+ * someone who runs no committee should not be told that it could not be loaded.
+ */
+function Work() {
+  const work = useQuery({ ...getMyCommitteeWorkOptions(), staleTime: 0 })
+  const committees = (work.data?.committees ?? []).filter(hasWork)
+  if (!committees.length) return null
+  return (
+    <Suspense fallback={null}>
+      <CommitteeWork committees={committees} />
+    </Suspense>
   )
 }

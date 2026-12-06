@@ -59135,6 +59135,350 @@
       "value": "]"
     }
   ],
+  "home.work.actionsToVerify": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ȧȧƈŧīǿǿƞ ŧǿǿ ṽḗḗřīƒẏ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ȧȧƈŧīǿǿƞş ŧǿǿ ṽḗḗřīƒẏ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.work.draftActions": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ḓřȧȧƒŧ ȧȧƈŧīǿǿƞ ƞǿǿŧ şḗḗƞŧ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ḓřȧȧƒŧ ȧȧƈŧīǿǿƞş ƞǿǿŧ şḗḗƞŧ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.work.invitationsUndelivered": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "īƞṽīŧȧȧŧīǿǿƞ ƞǿǿŧ ḓḗḗŀīṽḗḗřḗḗḓ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "īƞṽīŧȧȧŧīǿǿƞş ƞǿǿŧ ḓḗḗŀīṽḗḗřḗḗḓ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.work.lateAwaitingChair": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ŀȧȧŧḗḗ ƥȧȧƥḗḗř ẇȧȧīŧīƞɠ ƒǿǿř ŧħḗḗ ƈħȧȧīř"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ŀȧȧŧḗḗ ƥȧȧƥḗḗřş ẇȧȧīŧīƞɠ ƒǿǿř ŧħḗḗ ƈħȧȧīř"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.work.minutesToCirculate": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ḿīƞŭŭŧḗḗş řḗḗȧȧḓẏ ŧǿǿ ƈīřƈŭŭŀȧȧŧḗḗ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ḿīƞŭŭŧḗḗş řḗḗȧȧḓẏ ŧǿǿ ƈīřƈŭŭŀȧȧŧḗḗ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.work.next": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞḗḗẋŧ ḿḗḗḗḗŧīƞɠ: "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.work.open": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƥḗḗƞ ŧħḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.work.secretary": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ȧȧřḗḗ īŧş şḗḗƈřḗḗŧȧȧřẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.work.suggestionsToAnswer": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "şŭŭɠɠḗḗşŧīǿǿƞ ǿǿƞ ŧħḗḗ ḿīƞŭŭŧḗḗş ŧǿǿ ȧȧƞşẇḗḗř"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "şŭŭɠɠḗḗşŧīǿǿƞş ǿǿƞ ŧħḗḗ ḿīƞŭŭŧḗḗş ŧǿǿ ȧȧƞşẇḗḗř"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.work.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " ẇǿǿřķ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.work.triage": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ƥȧȧƥḗḗř ẇȧȧīŧīƞɠ ƒǿǿř ŧřīȧȧɠḗḗ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ƥȧȧƥḗḗřş ẇȧȧīŧīƞɠ ƒǿǿř ŧřīȧȧɠḗḗ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.work.unpublishedAgenda": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ȧȧɠḗḗƞḓȧȧ ŧǿǿ ƥŭŭƀŀīşħ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ȧȧɠḗḗƞḓȧȧş ŧǿǿ ƥŭŭƀŀīşħ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "imports.abandon": [
     {
       "type": 0,

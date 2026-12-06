@@ -3,6 +3,7 @@ import { setupServer } from 'msw/node'
 import type {
   ApprovalsDashboard,
   BoxPage,
+  CommitteeWorkResponse,
   Health,
   InboxPage,
   InboxSummary,
@@ -117,6 +118,10 @@ export const watchSettingsHandler = (body: WatchSettings = { autoWatch: true, em
 export const myForumsHandler = (body: MyForumResponse[] = []) =>
   http.get(`${API_ORIGIN}/api/v1/me/forums`, () => HttpResponse.json<MyForumResponse[]>(body))
 
+/** The committees the user runs as secretary, with their work (web redesign E11 T7): none, unless a test says so. */
+export const myCommitteeWorkHandler = (body: CommitteeWorkResponse = { committees: [] }) =>
+  http.get(`${API_ORIGIN}/api/v1/me/committee-work`, () => HttpResponse.json<CommitteeWorkResponse>(body))
+
 /** A memo's committee papers (Phase 4 E02): none, unless a test says so; the memo page asks for them. */
 export const memoPapersHandler = (body: SubmissionResponse[] = []) =>
   http.get(`${API_ORIGIN}/api/v1/memos/:memoId/forum-submissions`, () => HttpResponse.json<SubmissionResponse[]>(body))
@@ -226,6 +231,7 @@ export const server = setupServer(
   watchStatusHandler(),
   watchSettingsHandler(),
   myForumsHandler(),
+  myCommitteeWorkHandler(),
   memoPapersHandler(),
   myMeetingsHandler(),
   lateRequestsHandler(),

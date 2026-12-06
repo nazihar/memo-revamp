@@ -7,6 +7,8 @@ import type {
   ApprovalsDashboard,
   BoxItem,
   BoxPage,
+  CommitteeWorkItem,
+  CommitteeWorkResponse,
   InboxItem,
   InboxPage,
   InboxSummary,
@@ -15,7 +17,14 @@ import type {
   SavedSearchView,
   TeamPage,
 } from '@/api/generated/types.gen'
-import { API_ORIGIN, myForumsHandler, server, sessionHandler, signedInSession } from '@/test/msw'
+import {
+  API_ORIGIN,
+  myCommitteeWorkHandler,
+  myForumsHandler,
+  server,
+  sessionHandler,
+  signedInSession,
+} from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
 import { media } from '@/test/setup'
 import { dueWords } from './due'
@@ -701,5 +710,135 @@ describe('Home’s counts', () => {
       expect(router.state.location.pathname).toBe('/memos/m1')
     })
     expect((router.state.location.state as { queue?: unknown }).queue).toEqual({ sort: 'due', types: [] })
+  })
+})
+
+/** Your committee work (web redesign E11 T7, design §5): the secretary's card under Needs your decision. */
+describe('Your committee work', () => {
+  const none = {
+    triage: 0,
+    unpublishedAgenda: 0,
+    suggestionsToAnswer: 0,
+    invitationsUndelivered: 0,
+    actionsToVerify: 0,
+    lateAwaitingChair: 0,
+    draftActions: 0,
+    minutesToCirculate: 0,
+  }
+  const mcc: CommitteeWorkItem = {
+    forum: { id: 'f1', name: 'Management Credit Committee', code: 'MCC' },
+    nextMeeting: { id: 'g1', startsAt: '2026-11-18T03:00:00Z', timeZone: 'Asia/Dhaka' },
+    counts: { ...none, triage: 1, unpublishedAgenda: 1, invitationsUndelivered: 2, actionsToVerify: 3 },
+  }
+  const quiet: CommitteeWorkItem = {
+    forum: { id: 'f2', name: 'Board Risk Committee', code: 'BRC' },
+    counts: none,
+  }
+  const work = (...committees: CommitteeWorkItem[]) => myCommitteeWorkHandler({ committees })
+  /** A line's name, from the parts it is labelled by (the count, the words, the next meeting). */
+  const named = (link: Element) =>
+    (link.getAttribute('aria-labelledby') ?? '')
+      .split(' ')
+      .map((id) => document.getElementById(id)?.textContent ?? '')
+      .join(' ')
+
+  it('lists a line per count above zero, each a link to where it is done, under Needs your decision', async () => {
+    homeHandlers()
+    server.use(work(mcc, quiet))
+    const { container } = renderRoute('/')
+
+    const card = await screen.findByRole('region', { name: 'Your committee work' })
+    const main = within(screen.getByRole('main')).getAllByRole('heading', { level: 2 })
+    expect(main.map((h) => h.textContent).indexOf('Your committee work')).toBe(
+      main.map((h) => h.textContent).indexOf('Needs your decision') + 1,
+    )
+    // One committee with work: the header opens it; the committee with none is left out.
+    expect(within(card).getByRole('link', { name: 'Open the committee' })).toHaveAttribute('href', '/committees/f1')
+    expect(within(card).getByRole('heading', { level: 3 })).toHaveTextContent('Management Credit Committee')
+    expect(card).toHaveTextContent('You are its secretary')
+    expect(card).not.toHaveTextContent('Board Risk Committee')
+    expect(card).not.toHaveTextContent(/nothing/i)
+
+    const list = within(card).getByRole('list', { name: 'Management Credit Committee' })
+    expect(within(list).getByRole('link', { name: '1 paper waiting for triage' })).toBeInTheDocument()
+    const lines = within(list).getAllByRole('link')
+    expect(lines.map((l) => named(l).replace(/Next meeting: .*/, 'Next meeting'))).toEqual([
+      '1 paper waiting for triage',
+      '1 agenda to publish Next meeting',
+      '2 invitations not delivered Next meeting',
+      '3 actions to verify',
+    ])
+    expect(lines.map((l) => l.getAttribute('href'))).toEqual([
+      '/committees/f1?tab=submissions',
+      '/meetings/g1/agenda',
+      '/meetings/g1?tab=replies',
+      '/committees/f1?tab=actions',
+    ])
+    await expectNoA11yViolations(container)
+  })
+
+  it('names each committee with work and gives no header link for more than one; a meeting line without a next meeting opens the committee’s meetings', async () => {
+    homeHandlers()
+    server.use(
+      work(mcc, {
+        ...quiet,
+        counts: { ...none, lateAwaitingChair: 1, draftActions: 2, minutesToCirculate: 1, suggestionsToAnswer: 4 },
+      }),
+    )
+    renderRoute('/')
+
+    const card = await screen.findByRole('region', { name: 'Your committee work' })
+    expect(within(card).queryByRole('link', { name: 'Open the committee' })).toBeNull()
+    expect(
+      within(card)
+        .getAllByRole('heading', { level: 3 })
+        .map((h) => h.textContent),
+    ).toEqual(['Management Credit Committee', 'Board Risk Committee'])
+    const brc = within(within(card).getByRole('list', { name: 'Board Risk Committee' })).getAllByRole('link')
+    expect(brc.map((l) => [named(l), l.getAttribute('href')])).toEqual([
+      ['4 suggestions on the minutes to answer', '/committees/f2?tab=meetings'],
+      ['1 late paper waiting for the chair', '/committees/f2?tab=meetings'],
+      ['2 draft actions not sent', '/committees/f2?tab=actions'],
+      ['1 minutes ready to circulate', '/committees/f2?tab=meetings'],
+    ])
+  })
+
+  it('is not shown to someone who runs no committee, when every count is zero, or when the read fails', async () => {
+    const calls: string[] = []
+    homeHandlers()
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/me/committee-work`, () => {
+        calls.push('read')
+        return HttpResponse.json<CommitteeWorkResponse>({ committees: [] })
+      }),
+    )
+    const first = renderRoute('/')
+    await screen.findByRole('region', { name: 'Needs your decision' })
+    await waitFor(() => {
+      expect(calls).toEqual(['read'])
+    })
+    expect(screen.queryByRole('region', { name: 'Your committee work' })).toBeNull()
+    first.unmount()
+
+    server.use(work(quiet))
+    const second = renderRoute('/')
+    await screen.findByRole('region', { name: 'Needs your decision' })
+    await screen.findByRole('link', { name: /^Unread: / })
+    expect(screen.queryByRole('region', { name: 'Your committee work' })).toBeNull()
+    second.unmount()
+
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/me/committee-work`, () => {
+        calls.push('failed')
+        return HttpResponse.json({ type: 'about:blank', title: 'Forbidden', status: 403 }, { status: 403 })
+      }),
+    )
+    renderRoute('/')
+    await screen.findByRole('link', { name: /^Unread: / })
+    await waitFor(() => {
+      expect(calls).toContain('failed')
+    })
+    expect(screen.queryByRole('region', { name: 'Your committee work' })).toBeNull()
+    expect(screen.queryByText(/committee work could not/i)).toBeNull()
   })
 })

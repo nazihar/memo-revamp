@@ -160,6 +160,11 @@ test('Home signed in, the answers mocked, a secretary with committee work', asyn
       },
     }),
   )
-  const scripts = await measure(page, '/', () => homeCardsShown(page))
+  const scripts = await measure(page, '/', async () => {
+    await homeCardsShown(page)
+    await expect(page.getByRole('heading', { level: 2, name: 'Your committee work' })).toBeVisible()
+  })
   await check('Home', scripts)
+  // The card is its own chunk, loaded only for a secretary with work waiting (E11 T7): not in Home's start-up script.
+  expect(scripts.map((s) => s.name).filter((name) => /\/CommitteeWork-[\w-]+\.js$/.test(name))).toHaveLength(1)
 })

@@ -16,6 +16,7 @@ import com.memo.tenancy.TenantRegistry
 import com.memo.tenancy.TenantSettings
 import com.memo.testsupport.IntegrationTest
 import com.memo.testsupport.Latency
+import com.memo.testsupport.TestDatabase
 import com.memo.testsupport.TestTenant
 import com.memo.testsupport.aPassword
 import com.memo.testsupport.aTestTenant
@@ -91,8 +92,8 @@ class OrgPerformanceIT : IntegrationTest() {
                     (1..2_000).map { i -> listOf(unitIds[i % unitIds.size], "${TITLES[i % TITLES.size]} $i", day) },
                 )
             insert(ASSIGNMENT_SQL, positions.take(1_800).mapIndexed { i, p -> listOf(users[i], p, day) })
-            tenantDsl.current().execute("analyze org_unit, org_position, org_assignment, identity_user")
         }
+        TestDatabase.settle("org_unit", "org_position", "org_assignment", "identity_user")
     }
 
     /** A tree of 1 + 10 + 100 + 1,500 units. */
@@ -166,13 +167,15 @@ class OrgPerformanceIT : IntegrationTest() {
             transactions.readInTenant(tenant.id) {
                 // identity_user is shared by every test tenant, so its statistics drift as the suite grows and the planner
                 // may prefer a sequential or bitmap scan for a one-row estimate. What must hold is that the query can use the
-                // index that serves both the prefix filter and the order.
+                // index that serves both the prefix filter and the order. The prefix is one the volume has (500 people):
+                // "person 4" matched nobody, and once the volume's statistics were real (TestDatabase.settle), the planner
+                // rightly sorted the one row it expected instead of walking the name index (backend-hang log, 2026-12-07).
                 tenantDsl.current().execute("set local enable_seqscan = off")
                 tenantDsl.current().execute("set local enable_bitmapscan = off")
                 tenantDsl
                     .current()
                     .fetch(
-                        "explain select id from identity_user where tenant_id = ? and lower(display_name) like 'person 4%' " +
+                        "explain select id from identity_user where tenant_id = ? and lower(display_name) like 'person ahmed%' " +
                             "order by lower(display_name) limit 20",
                         tenant.id.value,
                     ).map { it.get(0).toString() }

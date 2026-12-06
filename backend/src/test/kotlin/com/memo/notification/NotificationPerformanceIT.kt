@@ -7,6 +7,7 @@ import com.memo.tenancy.TenantRegistry
 import com.memo.tenancy.TenantSettings
 import com.memo.testsupport.IntegrationTest
 import com.memo.testsupport.Latency
+import com.memo.testsupport.TestDatabase
 import com.memo.testsupport.TestTenant
 import com.memo.testsupport.aPassword
 import com.memo.testsupport.aTestTenant
@@ -113,8 +114,8 @@ class NotificationPerformanceIT : IntegrationTest() {
                 join (values $links) l(kind, link) on l.kind = k.kind
                 """,
             )
-            dsl.execute("analyze notification_item")
         }
+        TestDatabase.settle("notification_item")
     }
 
     private companion object {

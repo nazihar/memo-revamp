@@ -5,6 +5,7 @@ import com.memo.identity.MfaSeeding
 import com.memo.testsupport.Latency
 import com.memo.testsupport.MemoIntegrationTest
 import com.memo.testsupport.SqlRecorder
+import com.memo.testsupport.TestDatabase
 import com.memo.testsupport.aPassword
 import com.memo.testsupport.aSetting
 import com.memo.testsupport.adminSession
@@ -81,8 +82,8 @@ class AdminReadsPerformanceIT : MemoIntegrationTest() {
             substitutions("current_date - 10", "null", 21..30)
             substitutions("current_date - 30", "current_date - 5", 31..50)
             substitutions("current_date + 5", "current_date + 30", 51..70)
-            dsl.execute("analyze workflow_substitution")
         }
+        TestDatabase.settle("workflow_substitution")
 
         val acting = asUser(admin) { substitutes.inForce(people) }
         assertThat(acting).hasSize(IN_FORCE)
@@ -121,8 +122,8 @@ class AdminReadsPerformanceIT : MemoIntegrationTest() {
                 from v, generate_series(1, $INSTANCES) i
                 """,
             )
-            dsl.execute("analyze workflow_definition_version, workflow_instance")
         }
+        TestDatabase.settle("workflow_definition_version", "workflow_instance")
         val session = mvc.adminSession(tenant, accounts, transactions, mfaSeeding)
         val path = "/api/v1/admin/workflow-definitions/sequential-approval"
 
@@ -159,8 +160,8 @@ class AdminReadsPerformanceIT : MemoIntegrationTest() {
                 from generate_series(1, $LISTS) l, generate_series(1, $LIST_MEMBERS) j
                 """,
             )
-            dsl.execute("analyze memo_distribution_list, memo_distribution_member")
         }
+        TestDatabase.settle("memo_distribution_list", "memo_distribution_member")
         val session = mvc.adminSession(tenant, accounts, transactions, mfaSeeding)
         val path = "/api/v1/distribution-lists"
 

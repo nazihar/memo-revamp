@@ -25,6 +25,7 @@ import com.memo.tenancy.TenantSettings
 import com.memo.testsupport.IntegrationTest
 import com.memo.testsupport.Latency
 import com.memo.testsupport.SqlRecorder
+import com.memo.testsupport.TestDatabase
 import com.memo.testsupport.TestTenant
 import com.memo.testsupport.aPassword
 import com.memo.testsupport.aTestTenant
@@ -89,103 +90,16 @@ class MemoPerformanceIT : IntegrationTest() {
     fun volume() {
         tenant = registry.aTestTenant(transactions, settings, "memoperf")
         reader = accounts.anActiveUser(transactions, tenant, aPassword()).id.value
-        transactions.inTenant(tenant.id) {
-            val dsl = tenantDsl.current()
-            val t = tenant.id.value
-            val type = dsl.fetchValue("select id from memo_type where key = 'general'") as UUID
-            val level = dsl.fetchValue("select id from authz_classification_level where rank = 0") as UUID
-            val definition = dsl.fetchValue(SEQUENTIAL_VERSION) as UUID
-            // Memo i: sent by the reader for i <= 500, else by one of 50 others; its open task is the reader's for i <= 300.
-            val initiator = "case when i <= $SENT then '$reader'::uuid else md5('u' || (i % 50))::uuid end"
-            val assignee = "case when i <= $MINE then '$reader'::uuid else md5('a' || (i % 97))::uuid end"
-            val at = "now() - (i || ' seconds')::interval"
-            dsl.execute(
-                """
-                insert into memo (id, tenant_id, reference, memo_type_id, subject, classification_id, classification_rank,
-                                  initiator_id, status, workflow_instance_id, current_round, created_at, updated_at, news_at)
-                select md5('m' || i)::uuid, '$t', 'M-2025-' || lpad(i::text, 5, '0'), '$type', 'Performance memo ' || i, '$level', 0,
-                       $initiator, 'IN_REVIEW', md5('i' || i)::uuid, 1, $at, $at, $at
-                from generate_series(1, $MEMOS) i
-                """,
-            )
-            dsl.execute(
-                """
-                insert into memo_participant (tenant_id, memo_id, user_id, kind, created_at)
-                select '$t', md5('m' || i)::uuid, $assignee, 'APPROVER', $at from generate_series(1, $MEMOS) i
-                on conflict do nothing
-                """,
-            )
-            dsl.execute(
-                """
-                insert into workflow_instance (id, tenant_id, subject_type, subject_id, definition_version_id, initiator_id, status,
-                                               current_round, current_step_id, current_assignees, created_at, updated_at)
-                select md5('i' || i)::uuid, '$t', 'memo', md5('m' || i)::uuid, '$definition', $initiator, 'RUNNING', 1,
-                       md5('s' || i)::uuid, array[$assignee], $at, $at
-                from generate_series(1, $MEMOS) i
-                """,
-            )
-            dsl.execute(
-                """
-                insert into workflow_round (id, tenant_id, instance_id, number, outcome, started_by, started_at)
-                select md5('r' || i)::uuid, '$t', md5('i' || i)::uuid, 1, 'OPEN', $initiator, $at from generate_series(1, $MEMOS) i
-                """,
-            )
-            dsl.execute(
-                """
-                insert into workflow_step (id, tenant_id, instance_id, round_id, ordinal, type, assignee_id, state, node_id, route_index)
-                select md5('s' || i)::uuid, '$t', md5('i' || i)::uuid, md5('r' || i)::uuid, 1, 'APPROVE', $assignee, 'ACTIVE', 'route', 0
-                from generate_series(1, $MEMOS) i
-                """,
-            )
-            dsl.execute(
-                """
-                insert into workflow_task (id, tenant_id, instance_id, step_id, assignee_id, state, created_at)
-                select md5('k' || i)::uuid, '$t', md5('i' || i)::uuid, md5('s' || i)::uuid, $assignee, 'OPEN', $at
-                from generate_series(1, $MEMOS) i
-                """,
-            )
-            seenRows("unnest(array[$initiator, $assignee])", at)
-        }
-    }
-
-    /**
-     * Every table the volume loads, so the planner has current statistics for all of the inbox query's joins: without
-     * workflow_round and workflow_step, CI once planned the first page at 321 ms against 11 ms locally (#243).
-     */
-    private fun analyzeVolume() {
-        tenantDsl
-            .current()
-            .execute("analyze memo, memo_participant, memo_last_seen, workflow_instance, workflow_round, workflow_step, workflow_task")
-    }
-
-    /**
-     * Seen rows (redesign E05 T2): every memo has news at its time ([at]); the people of [people] (its initiator and its
-     * holder) looked after it. The reader then looked before the news on every third memo, so those are unread to them.
-     * The last load of the volume, so it ends by refreshing the statistics.
-     */
-    private fun seenRows(
-        people: String,
-        at: String,
-    ) {
-        val dsl = tenantDsl.current()
-        val t = tenant.id.value
-        dsl.execute(
-            """
-            insert into memo_last_seen (tenant_id, user_id, memo_id, seen_at)
-            select '$t', u, md5('m' || i)::uuid, $at + interval '1 second'
-            from generate_series(1, $MEMOS) i, $people u
-            on conflict do nothing
-            """,
-        )
-        dsl.execute(
-            """
-            insert into memo_last_seen (tenant_id, user_id, memo_id, seen_at)
-            select '$t', '$reader', md5('m' || i)::uuid, $at - interval '1 minute'
-            from generate_series(1, $MEMOS) i where i % $UNREAD_EVERY = 0
-            on conflict (tenant_id, user_id, memo_id) do update set seen_at = excluded.seen_at
-            """,
-        )
-        analyzeVolume()
+        val (type, level, definition) =
+            transactions.inTenant(tenant.id) {
+                val dsl = tenantDsl.current()
+                Triple(
+                    dsl.fetchValue("select id from memo_type where key = 'general'") as UUID,
+                    dsl.fetchValue("select id from authz_classification_level where rank = 0") as UUID,
+                    dsl.fetchValue(SEQUENTIAL_VERSION) as UUID,
+                )
+            }
+        MemoPerformanceVolume(transactions, tenantDsl, tenant, reader).load(type, level, definition)
     }
 
     @Test
@@ -215,10 +129,8 @@ class MemoPerformanceIT : IntegrationTest() {
         val blocked =
             "update workflow_task set blocked_reason = 'INACTIVE' where id in " +
                 "(select md5('k' || i)::uuid from generate_series($MINE + 1, $MEMOS) i where i % $BLOCKED_EVERY = 0)"
-        transactions.inTenant(tenant.id) {
-            tenantDsl.current().execute(blocked)
-            tenantDsl.current().execute("analyze workflow_task")
-        }
+        transactions.inTenant(tenant.id) { tenantDsl.current().execute(blocked) }
+        TestDatabase.settle("workflow_task")
         try {
             fun page(blockedFirst: Boolean) =
                 workflowQueries.openTasks(false, null, null, PAGE, blockedFirst = blockedFirst).also { tasks ->
@@ -433,8 +345,8 @@ class MemoPerformanceIT : IntegrationTest() {
                 from generate_series(1, $total) i where $returned
                 """,
             )
-            dsl.execute("analyze memo, workflow_instance, workflow_round, workflow_step, workflow_task, workflow_action")
         }
+        TestDatabase.settle("memo", "workflow_instance", "workflow_round", "workflow_step", "workflow_task", "workflow_action")
         user
     }
 
@@ -460,8 +372,8 @@ class MemoPerformanceIT : IntegrationTest() {
                 from generate_series(1, ${WATCHED + UNREADABLE_WATCHES}) i
                 """,
             )
-            dsl.execute("analyze memo_participant, memo_watch")
         }
+        TestDatabase.settle("memo_participant", "memo_watch")
         WATCHED
     }
 
@@ -498,10 +410,10 @@ class MemoPerformanceIT : IntegrationTest() {
                         from generate_series(1, ${TEAM - 1}) n
                         """,
                     )
-                    dsl.execute("analyze org_position, org_assignment")
                 }
             }
         }
+        TestDatabase.settle("org_position", "org_assignment")
         head
     }
 
@@ -651,11 +563,19 @@ class MemoPerformanceIT : IntegrationTest() {
                 select md5('ha' || i)::uuid, '$t', md5('hi' || i)::uuid, 1, 1, 'SUBMIT', $initiator, $at from generate_series(1, $HEAVY) i
                 """,
             )
-            dsl.execute(
-                "analyze memo, memo_type, memo_participant, memo_watch, workflow_instance, workflow_round, workflow_step, " +
-                    "workflow_task, workflow_action",
-            )
         }
+        // Settled after the commit (MemoPerformanceVolume.stage): the first query was otherwise planned on old statistics.
+        TestDatabase.settle(
+            "memo",
+            "memo_type",
+            "memo_participant",
+            "memo_watch",
+            "workflow_instance",
+            "workflow_round",
+            "workflow_step",
+            "workflow_task",
+            "workflow_action",
+        )
         approver to types[1]
     }
 
@@ -704,9 +624,9 @@ class MemoPerformanceIT : IntegrationTest() {
         const val SEQUENTIAL_VERSION =
             "select v.id from workflow_definition_version v join workflow_definition d on d.id = v.definition_id " +
                 "where d.key = 'sequential-approval'"
-        const val MEMOS = 10_000
-        const val MINE = 300
-        const val SENT = 500
+        const val MEMOS = MemoPerformanceVolume.MEMOS
+        const val MINE = MemoPerformanceVolume.MINE
+        const val SENT = MemoPerformanceVolume.SENT
         const val PAGE = 25
         const val WARM_UP = 5
         const val RUNS = 20
@@ -723,7 +643,7 @@ class MemoPerformanceIT : IntegrationTest() {
         const val HEAVY = 2_000
         const val MEGHNA_EVERY = 50
         const val QUERY_BUDGET_MS = 150L
-        const val UNREAD_EVERY = 3
+        const val UNREAD_EVERY = MemoPerformanceVolume.UNREAD_EVERY
         const val BLOCKED = 500
         const val BLOCKED_EVERY = 19
         const val OPEN_TASKS_BUDGET_MS = 150L

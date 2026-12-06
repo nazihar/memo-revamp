@@ -192,6 +192,15 @@ tasks.withType<Test>().configureEach {
     systemProperty("repo.root", repoRoot.asFile.absolutePath)
     // The stall watchdog's quiet period (testsupport/StallWatchdog), e.g. -Pmemo.test.stall-minutes=1 to try it.
     providers.gradleProperty("memo.test.stall-minutes").orNull?.let { systemProperty("memo.test.stall-minutes", it) }
+    // The suite's timeouts (junit-platform.properties) are for the suite: the volume runs (load.yml) take an hour to load.
+    if (providers.environmentVariable("MEMO_TEST_TIMEOUTS").orNull == "off") {
+        systemProperty("junit.jupiter.execution.timeout.mode", "disabled")
+    }
+    // CI logs each test class as it starts and ends, so a job cancelled at its time limit shows the class it was running
+    // (Gradle prints no test otherwise, and a cancelled job keeps no reports). -Pmemo.test.log-classes does it locally.
+    if (providers.environmentVariable("CI").isPresent || providers.gradleProperty("memo.test.log-classes").isPresent) {
+        addTestListener(TestClassLog())
+    }
     inputs.dir(repoRoot.dir("deploy/db")).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir(repoRoot.dir("deploy/seaweedfs")).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.files(repoRoot.file("contracts/openapi.json")).withPathSensitivity(PathSensitivity.RELATIVE).optional()

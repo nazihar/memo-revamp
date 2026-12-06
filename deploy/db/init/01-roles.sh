@@ -25,6 +25,10 @@ CREATE SCHEMA memo AUTHORIZATION memo_migrator;
 GRANT USAGE ON SCHEMA memo TO memo_app;
 ALTER ROLE memo_app      SET search_path = memo;
 ALTER ROLE memo_migrator SET search_path = memo;
+-- No JIT for the application's short reads: a plan over jit_above_cost compiled for 405 ms around a 48 ms query. A role
+-- setting, not a connection option, so it holds behind PgBouncer. Flyway cannot set it: memo_migrator neither owns the
+-- database nor may alter memo_app. Existing databases: a DBA runs this line once.
+ALTER ROLE memo_app      SET jit = off;
 
 -- Everything Flyway creates is usable (DML only) by the app role; no DDL, no TRUNCATE, no ownership.
 ALTER DEFAULT PRIVILEGES FOR ROLE memo_migrator IN SCHEMA memo GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO memo_app;

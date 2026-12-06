@@ -119423,6 +119423,34 @@
       "value": "]"
     }
   ],
+  "platform.audit.afterTo": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈħǿǿǿǿşḗḗ ȧȧ ḓȧȧẏ ǿǿƞ ǿǿř ƀḗḗƒǿǿřḗḗ ŧħḗḗ Ŧǿǿ ḓȧȧẏ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.audit.anonymous": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧ şīɠƞḗḗḓ īƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "platform.audit.caption": [
     {
       "type": 0,
@@ -119431,6 +119459,104 @@
     {
       "type": 0,
       "value": "Ƥŀȧȧŧƒǿǿřḿ ȧȧŭŭḓīŧ ḗḗƞŧřīḗḗş, ƞḗḗẇḗḗşŧ ƒīřşŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.audit.clearFilters": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈŀḗḗȧȧř ƒīŀŧḗḗřş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.audit.col.action": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧƈŧīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.audit.col.object": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƀĵḗḗƈŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.audit.col.time": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧīḿḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.audit.col.who": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħǿǿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.audit.empty": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧħīƞɠ īƞ ŧħīş ƥḗḗřīǿǿḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.audit.empty.text": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧřẏ ȧȧ ŀǿǿƞɠḗḗř ƥḗḗřīǿǿḓ, ǿǿř ƈŀḗḗȧȧř ŧħḗḗ ƒīŀŧḗḗřş."
     },
     {
       "type": 0,
@@ -119451,6 +119577,62 @@
       "value": "]"
     }
   ],
+  "platform.audit.filter.placeholder": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "ƒǿǿř ḗḗẋȧȧḿƥŀḗḗ ŧḗḗƞȧȧƞŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.audit.filters": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƒīŀŧḗḗř ŧħḗḗ ḗḗƞŧřīḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.audit.formerOperator": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧƞ ǿǿƥḗḗřȧȧŧǿǿř ƞǿǿ ŀǿǿƞɠḗḗř ħḗḗřḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.audit.from": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƒřǿǿḿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "platform.audit.lead": [
     {
       "type": 0,
@@ -119465,6 +119647,92 @@
       "value": "]"
     }
   ],
+  "platform.audit.object": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "type"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "label"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.audit.object.operator": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƥḗḗřȧȧŧǿǿř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.audit.object.tenant": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿřɠȧȧƞīşȧȧŧīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.audit.system": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şẏşŧḗḗḿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.audit.times": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧīḿḗḗş ȧȧřḗḗ īƞ "
+    },
+    {
+      "type": 1,
+      "value": "zone"
+    },
+    {
+      "type": 0,
+      "value": ". Ǿřɠȧȧƞīşȧȧŧīǿǿƞş ȧȧŀşǿǿ şḗḗḗḗ ŧħḗḗ ȧȧƈŧīǿǿƞş ŧħȧȧŧ ƈǿǿƞƈḗḗřƞ ŧħḗḗḿ, īƞ ŧħḗḗīř ǿǿẇƞ ȧȧŭŭḓīŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "platform.audit.title": [
     {
       "type": 0,
@@ -119473,6 +119741,34 @@
     {
       "type": 0,
       "value": "Ƥŀȧȧŧƒǿǿřḿ ȧȧŭŭḓīŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.audit.to": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧǿǿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.audit.tooLong": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧŧ ḿǿǿşŧ ǿǿƞḗḗ ẏḗḗȧȧř ȧȧŧ ȧȧ ŧīḿḗḗ."
     },
     {
       "type": 0,
@@ -119663,6 +119959,20 @@
     {
       "type": 0,
       "value": "Ȧƈŧǿǿř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.col.admin": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧḓḿīƞīşŧřȧȧŧǿǿř"
     },
     {
       "type": 0,
@@ -120112,21 +120422,35 @@
     },
     {
       "type": 0,
-      "value": "Ǿřɠȧȧƞīşȧȧŧīǿǿƞ ƈřḗḗȧȧŧḗḗḓ. Ŧħḗḗ īƞṽīŧȧȧŧīǿǿƞ īş ǿǿƞ īŧş ẇȧȧẏ."
+      "value": "Ǿřɠȧȧƞīşȧȧŧīǿǿƞ ƈřḗḗȧȧŧḗḗḓ."
     },
     {
       "type": 0,
       "value": "]"
     }
   ],
-  "platform.new.invalid": [
+  "platform.new.group.admin": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ƈħḗḗƈķ ŧħḗḗ ħīɠħŀīɠħŧḗḗḓ ƒīḗḗŀḓş."
+      "value": "Īŧş ƒīřşŧ ȧȧḓḿīƞīşŧřȧȧŧǿǿř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.new.group.tenant": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ǿǿřɠȧȧƞīşȧȧŧīǿǿƞ"
     },
     {
       "type": 0,
@@ -120189,6 +120513,20 @@
       "value": "]"
     }
   ],
+  "platform.new.slug.format": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŭşḗḗ 3 ŧǿǿ 63 ŀǿǿẇḗḗř-ƈȧȧşḗḗ ŀḗḗŧŧḗḗřş, ḓīɠīŧş ȧȧƞḓ ħẏƥħḗḗƞş, ƞǿǿŧ şŧȧȧřŧīƞɠ ǿǿř ḗḗƞḓīƞɠ ẇīŧħ ȧȧ ħẏƥħḗḗƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "platform.new.slug.hint": [
     {
       "type": 0,
@@ -120196,7 +120534,11 @@
     },
     {
       "type": 0,
-      "value": "3 ŧǿǿ 63 ŀǿǿẇḗḗř-ƈȧȧşḗḗ ŀḗḗŧŧḗḗřş, ḓīɠīŧş ȧȧƞḓ ħẏƥħḗḗƞş. Ɓḗḗƈǿǿḿḗḗş ŧħḗḗ şŧȧȧřŧ ǿǿƒ ŧħḗḗ ǿǿřɠȧȧƞīşȧȧŧīǿǿƞ’ş ẇḗḗƀ ȧȧḓḓřḗḗşş."
+      "value": "3 ŧǿǿ 63 ŀǿǿẇḗḗř-ƈȧȧşḗḗ ŀḗḗŧŧḗḗřş, ḓīɠīŧş ȧȧƞḓ ħẏƥħḗḗƞş. Ɓḗḗƈǿǿḿḗḗş ŧħḗḗ şŧȧȧřŧ ǿǿƒ ŧħḗḗ ǿǿřɠȧȧƞīşȧȧŧīǿǿƞ’ş ẇḗḗƀ ȧȧḓḓřḗḗşş: "
+    },
+    {
+      "type": 1,
+      "value": "host"
     },
     {
       "type": 0,
@@ -120217,6 +120559,34 @@
       "value": "]"
     }
   ],
+  "platform.new.timeZone.none": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ ŧīḿḗḗ ẑǿǿƞḗḗş ƒǿǿŭŭƞḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.new.timeZone.search": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗȧȧřƈħ ŧīḿḗḗ ẑǿǿƞḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "platform.new.title": [
     {
       "type": 0,
@@ -120225,6 +120595,116 @@
     {
       "type": 0,
       "value": "Ƞḗḗẇ ǿǿřɠȧȧƞīşȧȧŧīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.new.what.created": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ǿǿřɠȧȧƞīşȧȧŧīǿǿƞ īş ƈřḗḗȧȧŧḗḗḓ ȧȧŧ "
+    },
+    {
+      "type": 1,
+      "value": "host"
+    },
+    {
+      "type": 0,
+      "value": ", ẇīŧħ īŧş ǿǿẇƞ ḓȧȧŧȧȧ. Ƞǿǿƀǿǿḓẏ ḗḗŀşḗḗ ƈȧȧƞ şḗḗḗḗ īŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.new.what.invite": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "email"
+    },
+    {
+      "type": 0,
+      "value": " ɠḗḗŧş ȧȧƞ īƞṽīŧȧȧŧīǿǿƞ ŧǿǿ şḗḗŧ ȧȧ ƥȧȧşşẇǿǿřḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.new.what.inviteSomeone": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƒīřşŧ ȧȧḓḿīƞīşŧřȧȧŧǿǿř ɠḗḗŧş ȧȧƞ īƞṽīŧȧȧŧīǿǿƞ ŧǿǿ şḗḗŧ ȧȧ ƥȧȧşşẇǿǿřḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.new.what.registry": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ şḗḗḗḗ ǿǿƞŀẏ īŧş řḗḗɠīşŧřẏ ḗḗƞŧřẏ: ƞȧȧḿḗḗ, ȧȧḓḓřḗḗşş, şŧȧȧŧŭŭş, ȧȧƞḓ ẇħḗḗŧħḗḗř īŧ ħȧȧş ȧȧƞ ȧȧḓḿīƞīşŧřȧȧŧǿǿř."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.new.what.setUp": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗẏ şḗḗŧ ŭŭƥ ŧẇǿǿ-şŧḗḗƥ şīɠƞ-īƞ, ŧħḗḗƞ īƞṽīŧḗḗ ḗḗṽḗḗřẏǿǿƞḗḗ ḗḗŀşḗḗ ȧȧƞḓ şḗḗŧ ŧħḗḗ ǿǿřɠȧȧƞīşȧȧŧīǿǿƞ ŭŭƥ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.new.what.stepUp": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ƈǿǿƞƒīřḿ īŧ īş ẏǿǿŭŭ ẇīŧħ ȧȧ ƈǿǿḓḗḗ ƒřǿǿḿ ẏǿǿŭŭř ȧȧŭŭŧħḗḗƞŧīƈȧȧŧǿǿř ȧȧƥƥ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.new.what.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħȧȧŧ ħȧȧƥƥḗḗƞş"
     },
     {
       "type": 0,
@@ -120315,6 +120795,80 @@
       "value": "]"
     }
   ],
+  "platform.tenant.actions": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧƈŧīǿǿƞş ƒǿǿř "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.tenant.address": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧḓḓřḗḗşş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.tenant.address.copied": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿƥīḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.tenant.address.copy": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿƥẏ ŧħḗḗ ȧȧḓḓřḗḗşş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.tenant.address.copyFailed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿŭŭŀḓ ƞǿǿŧ ƈǿǿƥẏ. Şḗḗŀḗḗƈŧ ŧħḗḗ ŧḗḗẋŧ ȧȧƞḓ ƈǿǿƥẏ īŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "platform.tenant.admin": [
     {
       "type": 0,
@@ -120350,7 +120904,7 @@
     },
     {
       "type": 0,
-      "value": "Ħȧȧş ȧȧƞ ȧȧƈŧīṽḗḗ ȧȧḓḿīƞīşŧřȧȧŧǿǿř"
+      "value": "Ẏḗḗş"
     },
     {
       "type": 0,
@@ -120371,6 +120925,20 @@
       "value": "]"
     }
   ],
+  "platform.tenant.gone": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş ǿǿřɠȧȧƞīşȧȧŧīǿǿƞ ẇȧȧş ƞǿǿŧ ƒǿǿŭŭƞḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "platform.tenant.hasAdmin": [
     {
       "type": 0,
@@ -120378,7 +120946,7 @@
     },
     {
       "type": 0,
-      "value": "Ŧħḗḗ ǿǿřɠȧȧƞīşȧȧŧīǿǿƞ ȧȧŀřḗḗȧȧḓẏ ħȧȧş ȧȧƞ ȧȧƈŧīṽḗḗ ȧȧḓḿīƞīşŧřȧȧŧǿǿř."
+      "value": "Ŧħḗḗ ǿǿřɠȧȧƞīşȧȧŧīǿǿƞ ȧȧŀřḗḗȧȧḓẏ ħȧȧş ȧȧƞ ȧȧḓḿīƞīşŧřȧȧŧǿǿř."
     },
     {
       "type": 0,
@@ -120406,7 +120974,7 @@
     },
     {
       "type": 0,
-      "value": "Ǿƞŀẏ ƥǿǿşşīƀŀḗḗ ẇħīŀḗḗ ŧħḗḗ ǿǿřɠȧȧƞīşȧȧŧīǿǿƞ ħȧȧş ƞǿǿ ȧȧƈŧīṽḗḗ ȧȧḓḿīƞīşŧřȧȧŧǿǿř."
+      "value": "Ǿƞŀẏ ƥǿǿşşīƀŀḗḗ ẇħīŀḗḗ ŧħḗḗ ǿǿřɠȧȧƞīşȧȧŧīǿǿƞ ħȧȧş ƞǿǿ ȧȧḓḿīƞīşŧřȧȧŧǿǿř. Ȧ ƞḗḗẇ īƞṽīŧȧȧŧīǿǿƞ řḗḗƥŀȧȧƈḗḗş ŧħḗḗ ǿǿƞḗḗ şḗḗƞŧ ƀḗḗƒǿǿřḗḗ."
     },
     {
       "type": 0,
@@ -120441,6 +121009,62 @@
       "value": "]"
     }
   ],
+  "platform.tenant.never": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞḗḗṽḗḗř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.tenant.notFound.home": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ɠǿǿ ŧǿǿ Ǿřɠȧȧƞīşȧȧŧīǿǿƞş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.tenant.registryNote": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ şḗḗḗḗ ŧħḗḗ řḗḗɠīşŧřẏ ḗḗƞŧřẏ ǿǿƞŀẏ. Ẇħȧȧŧ ħȧȧƥƥḗḗƞş īƞşīḓḗḗ ŧħḗḗ ǿǿřɠȧȧƞīşȧȧŧīǿǿƞ īş ƒǿǿř īŧş ǿǿẇƞ ȧȧḓḿīƞīşŧřȧȧŧǿǿřş; ƥŀȧȧŧƒǿǿřḿ ȧȧƈŧīǿǿƞş ȧȧřḗḗ īƞ ŧħḗḗ "
+    },
+    {
+      "type": 8,
+      "value": "link",
+      "children": [
+        {
+          "type": 0,
+          "value": "ƥŀȧȧŧƒǿǿřḿ ȧȧŭŭḓīŧ"
+        }
+      ]
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "platform.tenant.rename": [
     {
       "type": 0,
@@ -120449,6 +121073,34 @@
     {
       "type": 0,
       "value": "Řḗḗƞȧȧḿḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.tenant.rename.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ȧȧḓḓřḗḗşş şŧȧȧẏş ŧħḗḗ şȧȧḿḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.tenant.rename.save": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şȧȧṽḗḗ"
     },
     {
       "type": 0,
@@ -120477,6 +121129,34 @@
     {
       "type": 0,
       "value": "Řḗḗşŭŭḿḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.tenant.resume.effects": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥḗḗǿǿƥŀḗḗ ƈȧȧƞ şīɠƞ īƞ ȧȧɠȧȧīƞ, ȧȧƞḓ īŧş ƀȧȧƈķɠřǿǿŭŭƞḓ ẇǿǿřķ ƈǿǿƞŧīƞŭŭḗḗş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.tenant.resume.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗşŭŭḿḗḗ ŧħīş ǿǿřɠȧȧƞīşȧȧŧīǿǿƞ?"
     },
     {
       "type": 0,
@@ -120553,6 +121233,50 @@
       "value": "]"
     }
   ],
+  "platform.tenant.suspend.type": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧẏƥḗḗ īŧş ȧȧḓḓřḗḗşş ŧǿǿ ƈǿǿƞƒīřḿ ("
+    },
+    {
+      "type": 1,
+      "value": "slug"
+    },
+    {
+      "type": 0,
+      "value": ")"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.tenant.suspend.typeExactly": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧẏƥḗḗ ŧħḗḗ ȧȧḓḓřḗḗşş ḗḗẋȧȧƈŧŀẏ: "
+    },
+    {
+      "type": 1,
+      "value": "slug"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "platform.tenant.suspended": [
     {
       "type": 0,
@@ -120561,6 +121285,46 @@
     {
       "type": 0,
       "value": "Ǿřɠȧȧƞīşȧȧŧīǿǿƞ şŭŭşƥḗḗƞḓḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.tenant.suspendedSince": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şŭŭşƥḗḗƞḓḗḗḓ şīƞƈḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ". Ƞǿǿƀǿǿḓẏ ƈȧȧƞ şīɠƞ īƞ. Īŧş ƀȧȧƈķɠřǿǿŭŭƞḓ ẇǿǿřķ ẇȧȧīŧş ŭŭƞŧīŀ ẏǿǿŭŭ řḗḗşŭŭḿḗḗ īŧ. Īŧş ḓȧȧŧȧȧ şŧȧȧẏş ȧȧş īŧ īş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.tenants.adminLine": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧḓḿīƞīşŧřȧȧŧǿǿř: "
+    },
+    {
+      "type": 1,
+      "value": "admin"
     },
     {
       "type": 0,
@@ -120581,14 +121345,28 @@
       "value": "]"
     }
   ],
-  "platform.tenants.empty": [
+  "platform.tenants.empty.lead": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ƞǿǿ ǿǿřɠȧȧƞīşȧȧŧīǿǿƞş ḿȧȧŧƈħ."
+      "value": "Ƈřḗḗȧȧŧḗḗ ŧħḗḗ ƒīřşŧ ǿǿƞḗḗ. Īŧş ȧȧḓḿīƞīşŧřȧȧŧǿǿř ɠḗḗŧş ȧȧƞ īƞṽīŧȧȧŧīǿǿƞ ƀẏ ḗḗḿȧȧīŀ ȧȧƞḓ şḗḗŧş ḗḗṽḗḗřẏŧħīƞɠ ḗḗŀşḗḗ ŭŭƥ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.tenants.empty.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ ǿǿřɠȧȧƞīşȧȧŧīǿǿƞş ẏḗḗŧ."
     },
     {
       "type": 0,
@@ -120623,6 +121401,48 @@
       "value": "]"
     }
   ],
+  "platform.tenants.new.short": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞḗḗẇ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.tenants.noMatch": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ ǿǿřɠȧȧƞīşȧȧŧīǿǿƞş ḿȧȧŧƈħ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.tenants.noMatch.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧřẏ ȧȧƞǿǿŧħḗḗř ƞȧȧḿḗḗ ǿǿř ȧȧḓḓřḗḗşş, ǿǿř şħǿǿẇ ȧȧŀŀ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "platform.tenants.search": [
     {
       "type": 0,
@@ -120631,6 +121451,104 @@
     {
       "type": 0,
       "value": "Şḗḗȧȧřƈħ ƀẏ ƞȧȧḿḗḗ ǿǿř ȧȧḓḓřḗḗşş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.tenants.search.placeholder": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗȧȧřƈħ ƀẏ ƞȧȧḿḗḗ ǿǿř ȧȧḓḓřḗḗşş…"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.tenants.showAll": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şħǿǿẇ ȧȧŀŀ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.tenants.tab.active": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧƈŧīṽḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.tenants.tab.all": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧŀŀ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.tenants.tab.noAdmin": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ ȧȧḓḿīƞīşŧřȧȧŧǿǿř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.tenants.tab.suspended": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şŭŭşƥḗḗƞḓḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "platform.tenants.tabs": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şħǿǿẇ ǿǿřɠȧȧƞīşȧȧŧīǿǿƞş"
     },
     {
       "type": 0,

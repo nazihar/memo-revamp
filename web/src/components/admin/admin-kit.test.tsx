@@ -118,7 +118,16 @@ const ROWS: Row[] = [
   { id: '3', name: 'Staff loan', code: 'SL', active: false },
 ]
 
-function List({ rows = ROWS, onSwitchOff = vi.fn() }: { rows?: Row[]; onSwitchOff?: (row: Row) => void }) {
+function List({
+  rows = ROWS,
+  onSwitchOff = vi.fn(),
+  showAll = false,
+}: {
+  rows?: Row[]
+  onSwitchOff?: (row: Row) => void
+  /** The no-match box offers Show all, which clears the tab and the filter (Organisations, redesign E08 T3). */
+  showAll?: boolean
+}) {
   const [tab, setTab] = useState('all')
   const [filter, setFilter] = useState('')
   const shown = rows.filter(
@@ -177,7 +186,25 @@ function List({ rows = ROWS, onSwitchOff = vi.fn() }: { rows?: Row[]; onSwitchOf
         description: 'Add one.',
         action: <button type="button">New memo type</button>,
       }}
-      noMatch={{ title: 'No memo type matches.', description: 'Try another name or code, or another tab.' }}
+      noMatch={{
+        title: 'No memo type matches.',
+        description: 'Try another name or code, or another tab.',
+        ...(showAll
+          ? {
+              action: (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTab('all')
+                    setFilter('')
+                  }}
+                >
+                  Show all
+                </button>
+              ),
+            }
+          : {}),
+      }}
     />
   )
 }
@@ -214,6 +241,18 @@ describe('admin list', () => {
     await user.click(await screen.findByRole('tab', { name: 'Switched off' }))
     expect(screen.getByText('No memo type matches.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Clear the filter' })).not.toBeInTheDocument()
+  })
+
+  it('a no-match action of its own replaces Clear the filter (redesign E08 T3)', async () => {
+    const user = userEvent.setup()
+    renderKit(<List rows={ROWS.filter((r) => r.active)} showAll />)
+    await user.click(await screen.findByRole('tab', { name: 'Switched off' }))
+    await user.type(screen.getByRole('searchbox', { name: 'Filter by name or code' }), 'zzz')
+    expect(screen.queryByRole('button', { name: 'Clear the filter' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Show all' }))
+    expect(screen.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('searchbox', { name: 'Filter by name or code' })).toHaveValue('')
+    expect(screen.getByRole('table', { name: 'Memo types' })).toBeInTheDocument()
   })
 
   it('an empty list is the dashed box with the action that fills it', async () => {

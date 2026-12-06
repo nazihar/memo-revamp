@@ -10,7 +10,10 @@ import com.memo.common.web.FieldProblem
 import com.memo.common.web.refuseIf
 import com.memo.jooq.tables.records.SearchSavedRecord
 import com.memo.jooq.tables.references.SEARCH_SAVED
+import com.memo.memo.MemoSearchSource
+import com.memo.org.OrgUnitDirectory
 import org.jooq.JSONB
+import org.springframework.stereotype.Component
 import org.springframework.stereotype.Repository
 import org.springframework.stereotype.Service
 import tools.jackson.databind.json.JsonMapper
@@ -207,5 +210,33 @@ class SavedSearches(
         const val MAX_PER_PERSON = 50
         const val MAX_NAME = 100
         const val OBJECT_TYPE = "search.saved"
+    }
+}
+
+/**
+ * The names of saved searches' memo types and units (E06-d), as they are now: one query per kind for a whole list.
+ * Memo type and unit names are directory data every signed-in person reads; an id no longer known is left out.
+ */
+@Component
+class SavedSearchLabelling(
+    private val types: MemoSearchSource,
+    private val units: OrgUnitDirectory,
+) {
+    fun of(searches: List<SavedSearch>): Map<UUID, SavedSearchLabels> {
+        val typeNames = types.typeNames(searches.flatMap { it.query.types }.toSet())
+        val unitNames = units.units(searches.flatMap { it.query.units }.toSet())
+        return searches.associate { s ->
+            s.id to
+                SavedSearchLabels(
+                    types =
+                        s.query.types
+                            .distinct()
+                            .mapNotNull { id -> typeNames[id]?.let { SavedSearchLabel(id, it) } },
+                    units =
+                        s.query.units
+                            .distinct()
+                            .mapNotNull { id -> unitNames[id]?.let { SavedSearchLabel(id, it.name) } },
+                )
+        }
     }
 }

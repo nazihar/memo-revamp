@@ -378,6 +378,9 @@ class RecusalLeakIT : RecusalActionsFixture() {
         mapOf(
             Channel.IN_APP to { p, v ->
                 clean(v.person(), read("/api/v1/me/notifications?limit=100", v.person().session))
+                // The second lines (E06-a, ADR-0074) through the filters too: the meeting and minutes notices name only the meeting.
+                clean(v.person(), read("/api/v1/me/notifications?limit=100&category=CALENDAR,WORKFLOW", v.person().session))
+                clean(v.person(), read("/api/v1/me/notifications?limit=100&unread=true", v.person().session))
                 // Nobody told them of anything on the items once they had declared: no declaration of someone else, no
                 // ruling asked, no request to discuss.
                 assertThat(officerKinds(v.person())).isEqualTo(p.officerKindsAfterDeclaring.getValue(v.person()))

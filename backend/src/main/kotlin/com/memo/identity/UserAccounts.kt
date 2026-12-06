@@ -57,6 +57,8 @@ fun UserAccount.recipient(): com.memo.notification.Recipient = com.memo.notifica
 /** The proposed password breaks the policy; [violations] say why (mapped to messages by the client). */
 class PasswordRejectedException(
     val violations: List<PasswordViolation>,
+    /** The tenant's minimum the password was measured against, for `TOO_SHORT` (E06-h); null where there is none. */
+    val minLength: Int? = null,
 ) : IllegalArgumentException("Password rejected: $violations")
 
 /** An account with this email already exists in the tenant. */
@@ -133,7 +135,7 @@ class UserAccounts(
     fun passwordViolations(
         account: UserAccount,
         password: String,
-    ): List<PasswordViolation> = policy.violations(password, account.email, account.displayName, minLength())
+    ): List<PasswordViolation> = policy.violations(password, account.email, account.displayName, minPasswordLength())
 
     /** Sets the password (activating an INVITED account) after checking the policy. */
     fun setPassword(
@@ -142,7 +144,7 @@ class UserAccounts(
     ): UserAccount {
         val account = requireNotNull(find(id)) { "unknown user" }
         val violations = passwordViolations(account, password)
-        if (violations.isNotEmpty()) throw PasswordRejectedException(violations)
+        if (violations.isNotEmpty()) throw PasswordRejectedException(violations, minPasswordLength())
         val status = if (account.status == UserStatus.INVITED) UserStatus.ACTIVE else account.status
         val updated =
             tenantDsl
@@ -188,7 +190,8 @@ class UserAccounts(
         return matches
     }
 
-    private fun minLength(): Int = securitySettings.int(SecurityLimit.PASSWORD_MIN_LENGTH)
+    /** The tenant's minimum password length (E06-h), as [passwordViolations] measures it. */
+    fun minPasswordLength(): Int = securitySettings.int(SecurityLimit.PASSWORD_MIN_LENGTH)
 
     private fun record(id: UserId): IdentityUserRecord? =
         tenantDsl

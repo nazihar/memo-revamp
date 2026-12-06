@@ -13329,6 +13329,50 @@
       "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "analytics.attendance.expectedFromTo": [
+    {
+      "type": 1,
+      "value": "expected"
+    },
+    {
+      "type": 0,
+      "value": " (from "
+    },
+    {
+      "type": 1,
+      "value": "from"
+    },
+    {
+      "type": 0,
+      "value": " to "
+    },
+    {
+      "type": 1,
+      "value": "to"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.attendance.expectedTo": [
+    {
+      "type": 1,
+      "value": "expected"
+    },
+    {
+      "type": 0,
+      "value": " (to "
+    },
+    {
+      "type": 1,
+      "value": "to"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "analytics.attendance.export": [
     {
       "type": 0,
@@ -13437,6 +13481,24 @@
     {
       "type": 0,
       "value": "Nobody held a seat at a meeting in this period.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.attendance.order": [
+    {
+      "type": 0,
+      "value": "OrderSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.attendance.orderName": [
+    {
+      "type": 0,
+      "value": "By nameSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.attendance.orderRate": [
+    {
+      "type": 0,
+      "value": "By rate, highest firstSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "analytics.attendance.ownRow": [
@@ -14075,20 +14137,6 @@
     {
       "type": 0,
       "value": " detailSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "analytics.link.backToOverview": [
-    {
-      "type": 0,
-      "value": "Back to "
-    },
-    {
-      "type": 1,
-      "value": "Forum"
-    },
-    {
-      "type": 0,
-      "value": " analyticsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "analytics.link.decisions": [
@@ -24242,6 +24290,56 @@
     {
       "type": 0,
       "value": "Declarations of interest, newest firstSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "declarations.register.cardItem": [
+    {
+      "type": 0,
+      "value": "item "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "declarations.register.cardMeeting": [
+    {
+      "type": 1,
+      "value": "meeting"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "declarations.register.cardTitle": [
+    {
+      "type": 1,
+      "value": "member"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "state"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "declarations.register.col.decision": [
@@ -68721,6 +68819,12 @@
       "value": "ConditionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "resolutions.page.goToDecisions": [
+    {
+      "type": 0,
+      "value": "Go to DecisionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "resolutions.page.memo": [
     {
       "type": 0,
@@ -68737,6 +68841,18 @@
     {
       "type": 0,
       "value": "not yet approvedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "resolutions.page.missing": [
+    {
+      "type": 0,
+      "value": "This resolution is not there, or it is not yours to see.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "resolutions.page.missingHint": [
+    {
+      "type": 0,
+      "value": "The decisions and resolutions you may see are in the register.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "resolutions.page.recused": [

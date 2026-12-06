@@ -24213,6 +24213,66 @@
       "value": "‬"
     }
   ],
+  "analytics.attendance.expectedFromTo": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "expected"
+    },
+    {
+      "type": 0,
+      "value": " (ɟɹoɯ "
+    },
+    {
+      "type": 1,
+      "value": "from"
+    },
+    {
+      "type": 0,
+      "value": " ʇo "
+    },
+    {
+      "type": 1,
+      "value": "to"
+    },
+    {
+      "type": 0,
+      "value": ")"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "analytics.attendance.expectedTo": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "expected"
+    },
+    {
+      "type": 0,
+      "value": " (ʇo "
+    },
+    {
+      "type": 1,
+      "value": "to"
+    },
+    {
+      "type": 0,
+      "value": ")"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "analytics.attendance.export": [
     {
       "type": 0,
@@ -24397,6 +24457,48 @@
     {
       "type": 0,
       "value": "Noqopʎ ɥǝʅp ɐ sǝɐʇ ɐʇ ɐ ɯǝǝʇıuƃ ıu ʇɥıs dǝɹıop."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "analytics.attendance.order": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Oɹpǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "analytics.attendance.orderName": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑʎ uɐɯǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "analytics.attendance.orderRate": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑʎ ɹɐʇǝ, ɥıƃɥǝsʇ ɟıɹsʇ"
     },
     {
       "type": 0,
@@ -25367,28 +25469,6 @@
     {
       "type": 0,
       "value": " pǝʇɐıʅ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "analytics.link.backToOverview": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ԑɐɔʞ ʇo "
-    },
-    {
-      "type": 1,
-      "value": "Forum"
-    },
-    {
-      "type": 0,
-      "value": " ɐuɐʅʎʇıɔs"
     },
     {
       "type": 0,
@@ -42482,6 +42562,68 @@
     {
       "type": 0,
       "value": "ᗡǝɔʅɐɹɐʇıous oɟ ıuʇǝɹǝsʇ, uǝʍǝsʇ ɟıɹsʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "declarations.register.cardItem": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ıʇǝɯ "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "declarations.register.cardMeeting": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "meeting"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "declarations.register.cardTitle": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "member"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "state"
     },
     {
       "type": 0,
@@ -120649,6 +120791,20 @@
       "value": "‬"
     }
   ],
+  "resolutions.page.goToDecisions": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅁o ʇo ᗡǝɔısıous"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "resolutions.page.memo": [
     {
       "type": 0,
@@ -120685,6 +120841,34 @@
     {
       "type": 0,
       "value": "uoʇ ʎǝʇ ɐddɹoʌǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "resolutions.page.missing": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs ɹǝsoʅnʇıou ıs uoʇ ʇɥǝɹǝ, oɹ ıʇ ıs uoʇ ʎonɹs ʇo sǝǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "resolutions.page.missingHint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ pǝɔısıous ɐup ɹǝsoʅnʇıous ʎon ɯɐʎ sǝǝ ɐɹǝ ıu ʇɥǝ ɹǝƃısʇǝɹ."
     },
     {
       "type": 0,

@@ -249,8 +249,24 @@ every admin page.
   their fields, other refusals in "Not done" in the bar, a 412 says the settings changed and offers Reload, a cancelled
   step-up says nothing. A page with two bars passes `guard={false}` and `onDirtyChange`, and keeps one
   `UnsavedChangesGuard` itself (Language and terms).
+- **Phones:** section links are at least 44 × 44 px (`touch:min-h-11 touch:min-w-11`). A row's name in an admin list
+  is an inline link (exempt from the target size as text in a line); if it must be a button, give it `min-h-6` and
+  `touch:min-h-11`, as the gallery's does.
+- **Sticky bars and the focus:** the version bar (`data-slot="version-action-bar"`) and the Save bar
+  (`data-slot="save-bar"`) give the page 6 rem of scroll padding at the bottom (`styles/index.css`), so a focused field
+  is never under them (WCAG 2.4.11). The version bar also lifts the toasts above it (`--toast-lift`).
+- **Editor extras** (E07 T5, T8): `TabCount` (the count chip of a tab, also the admin list's), `heading` in place of
+  the picker (the delegation of authority's versions table), `stateSuffix` after the state badge ("in force").
+- **The pages** (E07 T3–T11): every Administration page but committee types (E09) is on the kit. A page keeps its
+  messages in a file of its own (`users-messages.ts`, `settings-messages.ts`, `audit-messages.ts`, …) in the `admin`,
+  `memoAdmin`, `workflowAdmin` or `imports` catalogue part; `admin-messages.ts` holds what is left of the old pages.
 - **Tests:** `admin/admin-kit.test.tsx` and `admin/save-bar.test.tsx`; `e2e/smoke/shell.spec.ts` (section links) and
-  `patterns.spec.ts` (the kit).
+  `patterns.spec.ts` (the kit); `e2e/smoke/admin-pages.spec.ts`: each page at 1280 and 390 px with its dialogs and
+  axe, then (E07 T12) every page at 390, 800, 1280 and 1440 px in light, dark and Arabic, the keyboard order at 1280
+  px and 400 % zoom (320 × 256 px) in English and Arabic, through `e2e/focus.ts`.
+- **Known (the shell):** axe's `target-size` counts a field that sits partly under the sticky top bar as a small
+  target, since it measures the part left uncovered. The page is fine. Run axe with the field clear of the bar (the
+  business calendar's journey does), or put such fields in a dialog.
 
 ## Committee pages (redesign E09)
 

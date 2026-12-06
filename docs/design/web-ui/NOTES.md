@@ -89,7 +89,7 @@ Use shadcn/ui components for everything: Button, Input, InputOTP, Select, Combob
 - Users, Roles and Classification share a row of section links under the top bar. The sidebar's Users entry opens the section until the full, grouped Administration menu exists.
 - Roles: open a role to see its permissions; built-in roles are read-only. New and Edit list every permission in five groups (Organisation, People and access, Memos, Workflows, Records and settings) with an "Admin" tag (administrator permission: always needs two-step sign-in) and a "Per unit" tag (can be limited to a unit). Remove only works for roles nobody holds.
 - Editing a role that people hold says that changes apply to them at once (new copy).
-- Classification: the up and down buttons move a level one place, and the arrows point where the row goes. In the app today the arrow icons point the other way: ArrowUp makes a level more sensitive, which moves it down the list.
+- Classification: the up and down buttons move a level one place, and the arrows point where the row goes: Move up shows the up arrow and makes the level less sensitive (D3; the app was fixed to match in E07 T4).
 - A new level goes in as the most sensitive, as the API does, and the Add level dialog says so (new copy).
 - Refusals show inside the dialog: name taken, still in use (with what to do first, new copy), last level, at most 20 levels, changed meanwhile.
 - Web catalogue gap: `tenant.settings.manage` has no label in `access-messages.ts`; the boards call it "Manage organisation settings".
@@ -102,7 +102,7 @@ Use shadcn/ui components for everything: Button, Input, InputOTP, Select, Combob
 - Editor: one page per type, with a version picker and the four tabs from the app (Settings, Form, Numbering, Changes). The `state` tweak shows a draft that was sent back (Save, Submit for review), a version in review (opens on Changes; remark, Send back, Approve and publish) and a published version (read-only, New draft). The actions sit in a bar that stays at the bottom. Only a draft can change; publishing needs a second administrator and step-up.
 - Settings are grouped in four cards: Basics, Approval, Who may raise it, Records. In read-only states the controls are greyed, and the unit Remove and "Add a unit" buttons are hidden.
 - Form tab: fields in order (move, edit, remove; on phones one ⋯ menu per field), fields added in this version are marked, the template with its tags, and a preview of the form as the author sees it. Edit field is a dialog.
-- Numbering tab: number parts, series, restart, count, when the number is given, and a sample of the next numbers.
+- Numbering tab: number parts, series, restart, count, when the number is given, and an "Example" of the number's form, made by the server's rules; it does not read the counter, so it is not the next numbers (D5, built in E07 T5).
 - Numbering page: series on the left; the chosen counter's register on the right, with the completeness check, void numbers and "Not visible to you". "Set a starting number" asks for a Unit only for a series counted per unit, with a unit picker instead of the app's "Unit id" text field.
 - Distribution lists: members are people or positions, and a position reaches whoever holds it when a copy is sent. The app's single "A name and at least one member are required." becomes two field errors: Name "Required." and "Add at least one member." (new copy). Switch off sits in the edit dialog and the row menu.
 - API: nothing new.
@@ -130,24 +130,24 @@ Use shadcn/ui components for everything: Button, Input, InputOTP, Select, Combob
 ## Admin · Organisation-wide settings (Security, Email, Branding, Language and terms)
 
 - The four pages share a row of section links. The sidebar's Administration › Security entry opens them.
-- Security, Branding: forms on the page with a Save bar that stays at the bottom and says when there are unsaved changes. Saving asks for step-up, as the app does. "Someone changed these settings meanwhile…" shows in the bar.
+- Security, Branding: forms on the page with a Save bar that sticks to the bottom of the section it saves. The bar shows only while the form has unsaved changes (or something to say: a refusal, "Someone changed these settings meanwhile…"), with "Unsaved changes." and the page's sentence, Discard changes and Save (the kit's `SaveBar`, E07 T10). The `unsaved` tweak shows it. Saving asks for step-up on Security, as the app does; Branding does not.
 - Security: each number shows the range the server allows (`SecurityLimit`: idle 5–480 minutes, longest session 1–24 hours, confirmation 1–30 minutes, password 12–128, waiting after 3–10, lock after 5–50, lock 5–1440 minutes).
   - Errors sit under the field: "Between 5 and 480." (new copy) and the server's "Lock after more failures than the waiting starts."
   - "What people will notice" sums the settings up in plain words (new copy).
   - The longer confirmation for approving memos (`security.stepup.approval.minutes`, 5–240) is not on the app's page, and not on this board either. Add it to the page if administrators should be able to change it.
 - Email: the mail server is a summary card. Change opens a dialog with the server, port, encryption, sender, user name and password, where an empty password keeps the stored one.
   - "Send a test email to me" shows a failure on the card. "Use the platform's server" asks first (new copy).
-  - The delivery log has All / Failed tabs (new; client-side over the page of entries) and "Failed emails are tried again up to five times." (new copy; check it against the retry policy).
-- Branding: the logo on light and dark, and both colours with the contrast checks from `lib/contrast.ts` (4.5:1 on the page, 3:1 on panels) shown as "Readable" or "Too little contrast" with the ratio. A preview of the top bar and sign-in in both themes. The error example uses #5b9bd5, which fails (2.96:1).
-- Language and terms: Defaults (language, time zone) and Your terms each save on their own, as in the app. Terms per language; Arabic adds grammatical gender and right-to-left fields. An example sentence shows the English terms in use (new copy).
+  - The Change dialog says "Saving checks that the settings are complete and asks you to confirm it is you. Then send a test email to check that the server accepts them." Saving checks the format only; only the test email reaches the server (D4).
+  - The delivery log has All / Failed tabs (Failed reads `status=FAILED` with its total, E07-c) and "A failed email is tried again, up to 8 attempts in all." (`MailDelivery.MAX_ATTEMPTS`, D4).
+- Branding: the logo on light and dark, and both colours with the three contrast checks of `BRAND_CHECKS` in `lib/contrast.ts`, which the server enforces (D9): "Text on the colour" (4.5:1 against the primary text), "Links on the page" (4.5:1) and "On the sidebar and panels" (3:1), each shown as "Readable" or "Too little contrast" with the ratio. A preview of the top bar and sign-in in both themes. The error example uses #5b9bd5, which fails all three.
+- Language and terms: Defaults (language, time zone) and Your terms each have their own Save bar ("Save the defaults", "Save your terms"), shown while that part has changes (D6). Terms per language; Arabic adds grammatical gender and right-to-left fields. An example sentence shows the English terms in use (new copy).
 - API: nothing new.
 
 ## Admin · Overview, Audit, Import
 
-- Administration overview: the full Administration menu. All 18 admin entries of `app/navigation.ts` are listed in five groups (People and access, Memos, Workflows, Organisation-wide settings, Records), each with one line on what it is for. People see only the entries their roles allow.
-  - "Waiting for you" lists what needs an administrator now: tasks waiting for reassignment, versions to review, failed email, locked accounts. The same counts show as small badges on the entries.
-  - This needs no new API, but several calls, since it reads existing lists. The section is new; the badges and descriptions for entries the app has no description for are new copy.
-- Sidebar proposal (not applied to the boards): the Administration group becomes Overview, People and access, Memos, Workflows, Open tasks, Settings, Records, each opening the first page of its section. The boards still show today's six entries.
+- Administration overview: the full Administration menu. All 19 admin entries of `app/navigation.ts` are listed in the seven sections of `adminSections` (People and access, Memos, Committee types, Workflows, Open tasks, Organisation-wide settings, Records), each with one line on what it is for; Audit and Import are under Records (D1, D2). People see only the entries their roles allow.
+  - "Waiting for you" lists what needs an administrator now: tasks waiting for reassignment, versions to review, failed email, locked accounts, imports in progress. The same counts show as small badges on the entries. Built in E07 T3 from the open tasks' totals, the version lists, the mail log's Failed total, the users' counts and the import batches.
+- Sidebar: the Administration group has one entry per section, each opening the first page of its section (built in E07 T1). The boards still show the six entries they were drawn with.
 - Audit: the app's filters (From, To, Action starts with, Object type). Details shows Field / Before / After for one entry. Export asks first; when filters are on, it warns that the export cannot prove that nothing is missing (new copy, from the app's hint).
 - Import: the batches with their state. One batch is a six-step page (Metadata, Originals, Mappings, Dry run, Import, Report) with done steps ticked.
   - The `run` tweak shows a batch ready to import, importing, stopped, and completed with its reconciliation report.
@@ -191,7 +191,7 @@ Committees and meetings arrived in the app after this design started (master, 20
 - Memo page: the route shows a committee step ("Management Credit Committee · Waits for the committee's decision"); once a paper exists, a Committees panel in the right column gives each paper's status, "Decided at MCC 12/2026 — Approved with conditions — MCC/2026/031" when decided, and its timeline; while the committee has it the reference reads "… · With the Management Credit Committee"; a memo raised from a committee action says "Raised from action MCC A12/2026 (Management Credit Committee)" at the top. History gains "sent the memo to the committee" and "decided" entries. See Approved and Memo page parts, section 10.
 - Workflow builder: the sample's committee step is now an "Escalate to a committee" step: the committee (only active committees are listed) and whether the memo waits for the decision (yes: it waits here; no: sent for information, the route continues).
 - Notifications: committee and meeting notices in the app's words (agenda changed, an action given, comments asked on draft minutes: Memo approvals; an invitation: Meeting invitations, new). Notification settings gain Meeting invitations; Memo approvals and Access and administration name the committee events they cover.
-- Language and terms: the committee term (one, several; Arabic لجنة / لجان). Administration overview: a Committees group with Committee types.
+- Language and terms: the committee term (one, several; Arabic لجنة / لجان). Administration overview: a Committee types section.
 - The story the samples tell: CR/2026/0142 is a large credit; after the Chief Risk Officer the workflow sends it to the Management Credit Committee, which decides it at MCC 12/2026 on Wednesday 18 November (approved with conditions, MCC/2026/031) before the Managing Director approves.
 - New links go to the boards of the Committees page still to design: Committees, Decisions, Declarations, CommitteeAnalytics, CommitteeTypes, MyCommittees, MyMeetings, Meeting, Paper, Action, Minutes (each with its phone board).
 - API: nothing new for these changes.

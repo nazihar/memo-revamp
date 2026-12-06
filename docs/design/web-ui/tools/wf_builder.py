@@ -156,7 +156,7 @@ KEYCHIP = f'<span style="display: inline-flex; align-items: center; height: 22px
 
 def builder_bar(phone):
     g1, g2 = ('; flex: 1', '; flex: 2') if phone else ('', '')
-    draft = (f'<button type="button" class="ghost" onClick="{{{{save}}}}" style="{obtn(phone, g1)}">Save draft</button>'
+    draft = (f'<button type="button" class="ghost" onClick="{{{{save}}}}" style="{obtn(phone, g1)}">Save</button>'
              + ('' if phone else f'<button type="button" class="ghost" onClick="{{{{check}}}}" style="{obtn(phone)}">Check</button>')
              + f'<button type="button" onClick="{{{{submit}}}}" style="{primary(phone)}{g2}">Submit for review</button>')
     pub = (f'<button type="button" class="ghost" style="{obtn(phone, g1)}">Export</button>'
@@ -276,7 +276,7 @@ BUILDER_JS = r"""
       checkStyle: 'margin: 0; padding: 8px 12px; font-size: 13px; ' + (err === 'invalid' ? 'background: var(--danger-bg); color: var(--danger-fg); border-bottom: 1px solid var(--danger-border)' : 'background: var(--ok-bg); color: var(--ok-fg); border-bottom: 1px solid var(--ok-border)') + (PHONE ? '; border-radius: 8px' : ''),
       draftNote: 'Unsaved changes. Save the draft to keep them.', reviewNote: 'Check the changes and simulate it, then publish it or send it back.', publishedNote: 'Only a draft can change. Start a new draft to change this workflow.',
       save: () => this.setState({ toast: 'Saved.' }), submit: () => { if (barAlert) { this.setState({ err: err }); return; } this.setState({ state: 'review', toast: 'Submitted for review.' }); },
-      newDraft: () => this.setState({ state: 'draft', toast: 'Version 7 started as a draft.' }),
+      newDraft: () => this.setState({ state: 'draft', toast: 'Done.' }),
       openApprove: () => this.setState({ dlg: 'approve', err: this.props.error || 'none', form: {} }), openSendBack: () => this.setState({ dlg: 'sendBack', err: 'none', form: {} }), openRetire: () => this.setState({ dlg: 'retire', err: this.props.error || 'none', form: {} }),
       openRemoveStep: () => this.setState({ dlg: 'removeStep' }),
       isRemark: dlg === 'approve' || dlg === 'sendBack' || dlg === 'retire', isConfirm: dlg === 'removeStep',
@@ -348,7 +348,7 @@ def doa_main(phone):
 
 def doa_bar(phone):
     g1, g2 = ('; flex: 1', '; flex: 2') if phone else ('', '')
-    return review_bar(phone, f'<button type="button" class="ghost" onClick="{{{{save}}}}" style="{obtn(phone, g1)}">Save draft</button><button type="button" onClick="{{{{submit}}}}" style="{primary(phone)}{g2}">Submit for review</button>',
+    return review_bar(phone, f'<button type="button" class="ghost" onClick="{{{{save}}}}" style="{obtn(phone, g1)}">Save</button><button type="button" onClick="{{{{submit}}}}" style="{primary(phone)}{g2}">Submit for review</button>',
                       f'<button type="button" onClick="{{{{newDraft}}}}" style="{primary(phone)}{g1}">New draft</button>')
 
 DOA_LEAD = 'Rules say who must approve which memos, group by group. A new version takes effect on its date once someone other than its author approves it; memos keep the version in force when they started.'

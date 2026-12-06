@@ -599,7 +599,15 @@ describe('exporting for auditors (flow AT)', () => {
     renderRoute(`/decisions?committee=${BRC}&from=2026-01-01&to=2026-12-31&flag=WITH_DISSENT`)
     await count('Showing 2 decisions')
 
-    await user.click(screen.getByRole('button', { name: 'Export…' }))
+    // Export is in the page's header, beside the title (redesign E09 T11, the Decisions board), before the search.
+    const exportButton = screen.getByRole('button', { name: 'Export…' })
+    expect(screen.getByRole('heading', { level: 1, name: 'Decisions' }).compareDocumentPosition(exportButton)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
+    expect(exportButton.compareDocumentPosition(screen.getByRole('search', { name: 'Decisions' }))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
+    await user.click(exportButton)
     const dialog = await screen.findByRole('dialog', { name: 'Export decisions' })
     expect(dialog).toHaveTextContent('2 decisions match your filters:')
     expect(dialog).toHaveTextContent('Board Risk Committee · Jan 1, 2026 – Dec 31, 2026 · With dissent')

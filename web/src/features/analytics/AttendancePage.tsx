@@ -1,17 +1,22 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ArrowDownWideNarrow, ArrowUpDown, FileSpreadsheet } from 'lucide-react'
 import { useState } from 'react'
-import { useIntl } from 'react-intl'
+import { useIntl, type IntlShape } from 'react-intl'
 import { exportCommitteeAttendance } from '@/api/generated/sdk.gen'
+import type { MemberAttendanceResponse } from '@/api/generated/types.gen'
 import { isProblem, problemType, PROBLEM } from '@/api/http'
 import { PageHeader } from '@/components/page/PageHeader'
 import { EmptyState } from '@/components/page/States'
 import { TableScroll } from '@/components/page/TableScroll'
 import { Button } from '@/components/ui/button'
+import { Field } from '@/components/ui/field'
+import { SimpleSelect } from '@/components/ui/select'
 import { useToast } from '@/components/ui/toast-context'
 import { useTerms } from '@/features/terms/terms'
+import { usePhone } from '@/lib/use-media-query'
 import { periodOf, type AttendanceSearch, type PeriodSearch } from './analytics-params'
 import { DataBar } from './bars'
+import { MeasureCards } from './cards'
 import { am, amt, amv } from './messages'
 import { PeriodPicker } from './PeriodPicker'
 import { formatDay, periodQuery } from './period'
@@ -22,7 +27,9 @@ import { LINK, nameOf, rateWords, roleWords, sortMembers, useCommitteeDetail } f
  * `/analytics/committees/$forumId/attendance` (Phase 4 E08 T7, flow AV): attendance per seat holder over the period for
  * officers and oversight, with the export for the annual report; a member reads their own row and the committee's
  * total. An alternate's attendance is shown as "by alternate" and never counted as the member's. Sorted by name; the
- * Member and Rate headers sort.
+ * Member and Rate headers sort. A seat that began or ended inside the period says so beside the meetings expected
+ * ("(from 15 Dec)", "(to 30 Jun)", E09-D12). The rate's bar comes before its value, as the board draws it; on phones
+ * each person is a card and the order is a select (redesign E09 T11).
  */
 export function AttendancePage({ forumId, search }: { forumId: string; search: AttendanceSearch }) {
   const intl = useIntl()
@@ -137,6 +144,18 @@ function AttendanceTable({
   const rows = sortMembers(a.members, sort, intl.locale)
   const own = a.ownRowOnly ? a.members[0] : undefined
   const anyAlternate = rows.some((r) => r.byAlternate > 0)
+  const phone = usePhone()
+  const caption = intl.formatMessage(amv.attendanceHeading, { committee: data.name })
+  const memberLink = (r: MemberAttendanceResponse) => (
+    <Link
+      to="/analytics/committees/$forumId/attendance/$userId"
+      params={{ forumId: data.forumId, userId: r.userId }}
+      search={period}
+      className={LINK}
+    >
+      {nameOf(intl, r)}
+    </Link>
+  )
   return (
     <>
       <p className="text-sm font-medium" aria-live="polite">
@@ -168,10 +187,56 @@ function AttendanceTable({
         a.ownRowOnly ? null : (
           <EmptyState title={intl.formatMessage(am.noRows)} />
         )
+      ) : phone ? (
+        <div className="flex flex-col gap-2">
+          <Field label={intl.formatMessage(am.order)} className="w-full">
+            {(p) => (
+              <SimpleSelect
+                {...p}
+                value={sort ?? 'name'}
+                onValueChange={(value) => {
+                  onSort(value === 'rate' ? 'rate' : undefined)
+                }}
+                options={[
+                  { value: 'name', label: intl.formatMessage(am.orderName) },
+                  { value: 'rate', label: intl.formatMessage(am.orderRate) },
+                ]}
+              />
+            )}
+          </Field>
+          <div className="rounded-md border bg-card px-4 py-1">
+            <MeasureCards
+              label={caption}
+              columns={[
+                intl.formatMessage(am.colMember),
+                intl.formatMessage(am.colRole),
+                intl.formatMessage(am.colExpected),
+                intl.formatMessage(am.colAttended),
+                intl.formatMessage(am.colRemote),
+                intl.formatMessage(am.colApologies),
+                intl.formatMessage(am.colAbsent),
+                intl.formatMessage(am.colRate),
+              ]}
+              rows={rows.map((r) => ({
+                key: r.userId,
+                cells: [
+                  memberLink(r),
+                  roleWords(intl, r.role),
+                  expectedWords(intl, r, data),
+                  r.attended,
+                  r.remote,
+                  apologiesWords(intl, r),
+                  r.absent,
+                  rateWords(intl, r.ratePercent),
+                ],
+              }))}
+            />
+          </div>
+        </div>
       ) : (
         <TableScroll className="rounded-md border bg-card">
           <table className="w-full text-sm">
-            <caption className="sr-only">{intl.formatMessage(amv.attendanceHeading, { committee: data.name })}</caption>
+            <caption className="sr-only">{caption}</caption>
             <thead>
               <tr className="border-b">
                 <SortHeader
@@ -196,7 +261,7 @@ function AttendanceTable({
                   onSort={() => {
                     onSort('rate')
                   }}
-                  align="start"
+                  align="end"
                   descending
                 />
               </tr>
@@ -205,38 +270,22 @@ function AttendanceTable({
               {rows.map((r) => (
                 <tr key={r.userId} className="border-b last:border-b-0">
                   <th scope="row" className="px-3 py-2 text-start font-normal">
-                    <Link
-                      to="/analytics/committees/$forumId/attendance/$userId"
-                      params={{ forumId: data.forumId, userId: r.userId }}
-                      search={period}
-                      className={LINK}
-                    >
-                      {nameOf(intl, r)}
-                    </Link>
+                    {memberLink(r)}
                   </th>
                   <td className="px-3 py-2">{roleWords(intl, r.role)}</td>
-                  <td className="whitespace-nowrap px-3 py-2 text-end tabular-nums">
-                    {r.seatFrom > data.from
-                      ? intl.formatMessage(amv.expectedFrom, {
-                          expected: r.expected,
-                          from: formatDay(intl, r.seatFrom, { day: 'numeric', month: 'short' }),
-                        })
-                      : intl.formatNumber(r.expected)}
-                  </td>
+                  <td className="whitespace-nowrap px-3 py-2 text-end tabular-nums">{expectedWords(intl, r, data)}</td>
                   <td className="px-3 py-2 text-end tabular-nums">{intl.formatNumber(r.attended)}</td>
                   <td className="px-3 py-2 text-end tabular-nums">{intl.formatNumber(r.remote)}</td>
-                  <td className="whitespace-nowrap px-3 py-2 text-end tabular-nums">
-                    {r.byAlternate > 0
-                      ? intl.formatMessage(amv.apologiesAlt, { apologies: r.apologies, alternate: r.byAlternate })
-                      : intl.formatNumber(r.apologies)}
-                  </td>
+                  <td className="whitespace-nowrap px-3 py-2 text-end tabular-nums">{apologiesWords(intl, r)}</td>
                   <td className="px-3 py-2 text-end tabular-nums">{intl.formatNumber(r.absent)}</td>
                   <td className="px-3 py-2">
-                    <span className="flex min-w-40 items-center gap-3">
-                      <span className="w-12 shrink-0 text-end font-medium tabular-nums">
+                    <span className="flex min-w-44 items-center justify-end gap-2">
+                      {r.ratePercent != null ? (
+                        <DataBar value={r.ratePercent} className="w-30 min-w-30 flex-none" />
+                      ) : null}
+                      <span className="min-w-13 shrink-0 font-medium tabular-nums">
                         {rateWords(intl, r.ratePercent)}
                       </span>
-                      {r.ratePercent != null ? <DataBar value={r.ratePercent} className="min-w-20" /> : null}
                     </span>
                   </td>
                 </tr>
@@ -248,6 +297,24 @@ function AttendanceTable({
       {anyAlternate ? <p className="text-sm text-muted-foreground">{intl.formatMessage(am.altNote)}</p> : null}
     </>
   )
+}
+
+/** The meetings a seat holder was expected at, with the day their seat began or ended inside the period (E09-D12). */
+function expectedWords(intl: IntlShape, r: MemberAttendanceResponse, data: Detail) {
+  const short = (day: string) => formatDay(intl, day, { day: 'numeric', month: 'short' })
+  const from = r.seatFrom > data.from ? short(r.seatFrom) : undefined
+  const to = r.seatTo < data.to ? short(r.seatTo) : undefined
+  if (from && to) return intl.formatMessage(amv.expectedFromTo, { expected: r.expected, from, to })
+  if (from) return intl.formatMessage(amv.expectedFrom, { expected: r.expected, from })
+  if (to) return intl.formatMessage(amv.expectedTo, { expected: r.expected, to })
+  return intl.formatNumber(r.expected)
+}
+
+/** Apologies, with how many of them an alternate attended for. */
+function apologiesWords(intl: IntlShape, r: MemberAttendanceResponse) {
+  return r.byAlternate > 0
+    ? intl.formatMessage(amv.apologiesAlt, { apologies: r.apologies, alternate: r.byAlternate })
+    : intl.formatNumber(r.apologies)
 }
 
 function Th({ children, end = false }: { children: React.ReactNode; end?: boolean }) {

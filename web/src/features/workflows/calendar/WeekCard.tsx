@@ -81,9 +81,9 @@ export function WeekCard({ calendar, onSaved }: { calendar: CalendarResponse; on
             const name = weekdayName(intl.locale, index)
             const periods = week[day] ?? []
             return (
-              <li key={day} className="flex items-start gap-3 border-t px-3 py-2 first:border-t-0">
+              <li key={day} className="flex flex-wrap items-start gap-3 border-t px-3 py-2 first:border-t-0">
                 <span className="w-24 shrink-0 pt-2 text-sm font-medium">{name}</span>
-                <span className="flex min-w-0 flex-1 flex-col gap-2">
+                <span className="flex min-w-min flex-1 flex-col gap-2">
                   {periods.length === 0 ? (
                     <span className="pt-2 text-sm text-muted-foreground">{intl.formatMessage(m.notWorked)}</span>
                   ) : null}

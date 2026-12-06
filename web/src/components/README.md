@@ -285,8 +285,26 @@ every admin page.
   their fields, other refusals in "Not done" in the bar, a 412 says the settings changed and offers Reload, a cancelled
   step-up says nothing. A page with two bars passes `guard={false}` and `onDirtyChange`, and keeps one
   `UnsavedChangesGuard` itself (Language and terms).
+- **Phones:** section links are at least 44 × 44 px (`touch:min-h-11 touch:min-w-11`). A row's name in an admin list
+  is an inline link (exempt from the target size as text in a line); if it must be a button, give it `min-h-6` and
+  `touch:min-h-11`, as the gallery's does.
+- **Sticky bars and the focus:** the version bar (`data-slot="version-action-bar"`) and the Save bar
+  (`data-slot="save-bar"`) give the page 6 rem of scroll padding at the bottom (`styles/index.css`), so a focused field
+  is never under them (WCAG 2.4.11). The version bar also lifts the toasts above it (`--toast-lift`).
+- **Editor extras** (E07 T5, T8): `TabCount` (the count chip of a tab, also the admin list's), `heading` in place of
+  the picker (the delegation of authority's versions table), `stateSuffix` after the state badge ("in force").
+- **The pages** (E07 T3–T11): every Administration page but committee types (E09) is on the kit. A page keeps its
+  messages in a file of its own (`users-messages.ts`, `settings-messages.ts`, `audit-messages.ts`, …) in the `admin`,
+  `memoAdmin`, `workflowAdmin` or `imports` catalogue part; `admin-messages.ts` holds what is left of the old pages.
 - **Tests:** `admin/admin-kit.test.tsx` and `admin/save-bar.test.tsx`; `e2e/smoke/shell.spec.ts` (section links) and
-  `patterns.spec.ts` (the kit).
+  `patterns.spec.ts` (the kit); `e2e/smoke/admin-pages.spec.ts`: each page at 1280 and 390 px with its dialogs and
+  axe, then (E07 T12) every page at 390 px light, 800 px dark Arabic and 1440 px light, the keyboard order at 1280 px
+  and 400 % zoom (320 × 256 px) in English and Arabic, through `e2e/focus.ts`. The full matrix, every page at 390,
+  800, 1280 and 1440 px in light, dark, Arabic and dark Arabic, runs only with `E2E_FULL_MATRIX=1` (about three
+  minutes a combination; for E11 or a nightly job).
+- **Known (the shell):** axe's `target-size` counts a field that sits partly under the sticky top bar as a small
+  target, since it measures the part left uncovered. The page is fine. Run axe with the field clear of the bar (the
+  business calendar's journey does), or put such fields in a dialog.
 
 ## Committee pages (redesign E09)
 
@@ -313,9 +331,45 @@ The committees, meetings, minutes, registers, analytics and committee types (Rul
 - **Cards that read as lines:** `phone: { line: n }` on `DataTable` columns (see Lists above), so a phone card says
   "ALCO · Management" and "Chair: … · 9 members" without new desktop columns.
 - **Who sees what is the server's:** officers' tools are absent for others, not dimmed.
+- **The document viewer** (`doc-viewer/DocViewer`, T3): papers, the minutes' copies and record, and the committee
+  type's template preview open in one full-window viewer. Give it `use` (`paper`, `copy`, `record`, `template`:
+  its words for Back, opening, being made, not available and failing), `title`, `open` (where the bytes are: an
+  `Opening`, `{ state: 'ready', url }` or `making` with the `Retry-After` seconds, asked again by itself at most
+  every 30 s, `notReady` with Try again, `notAvailable`, `failed` with an optional `reason`) and `onClose`;
+  `onOpened` runs once the PDF has loaded. The bar is `Dialog`'s `bar`: Back, the title, "n / m", and zoom −, Fit
+  width and + on desktop. Pages scroll as one column and draw near the view only (at most eight canvases, at the
+  device's pixel ratio), with PDF.js's text layer (`doc-viewer.css`); PDF.js reads them through HTTP ranges. Keys:
+  PageUp, PageDown, Home, End, +, −, 0 (fit), Escape (Back). No download and no print. `PaperViewer` and
+  `CopyViewer` are its wrappers; `features/memo/PdfViewer` stays for the memo pages.
 - **Tests:** `e2e/smoke/committee-pages.spec.ts`, one block per page at 1280 and 390 px (each visit with axe and the
   CSP fixture), on the helpers in `e2e/committee-pages.ts` (`as`: the MCC's people by role; `WIDTHS`, `at(width)`,
   `isPhone`); each screen task appends its block.
+
+## Finding things and account (redesign E06)
+
+Search, Notifications, the Approvals dashboard, sign-in, My security, Platform status, Organisation and Position. The
+decisions are in `docs/plan/web-redesign/epic-06-finding-account-org/` (design §3); the gallery shows the shared parts
+at `/patterns` → "Copy and download".
+
+- **`CopyButton`** (`ui/copy-button`): writes `value` (a string, or a function read when pressed) to the clipboard and
+  says `copied` in a polite live region beside it; the icon turns to a tick for two seconds, the name (`label`) and
+  the focus stay. `failed` is said when the browser refuses. `iconOnly` keeps `label` as the name; `toast` says it in
+  a toast instead, on a page that already confirms with toasts. It has no words of its own (the page passes them from
+  its part) and reads nothing of the organisation, so the operator console uses it too.
+- **`downloadText(name, text)`** (`lib/download-text`): "Download as text" (recovery codes). A Blob, a click on an
+  `<a download>`, the object URL revoked at once; nothing is stored.
+- **Day groups** (`lib/day-groups`): `groupByDay(items, when, { timeZone, now })` gives Today, Yesterday, Earlier this
+  week (the five days before yesterday) and Older, in calendar days of the person's time zone (the browser's unless
+  given), empty groups left out. The words are the page's; times use `shortWhen` / `relativeWhen`
+  (`features/inbox/when.ts`).
+- **Catalogue parts:** sign-in's words are the `signIn` part (`login`, `reset`, `enrol`, `invitation`, `password`,
+  `recoveryCodes`, `signIn`), Organisation's `org`, Platform status' `status` (`health`), Notification settings'
+  `notificationSettings`, the notification page's `notificationsPage` (in `notificationKinds`). The sign-in frame
+  (`routes/_auth.tsx`) gates its page on core and its route's parts like the shell; a part that fails to load is asked
+  for once more, then its pages show English rather than wait. E06 adds nothing to core.
+- **Tests:** `e2e/smoke/finding-account.spec.ts`, one block per page at 1280 and 390 px (each visit with axe and the
+  CSP fixture), on the helpers in `e2e/finding-account.ts` (`as`: a head of a unit, an approver, the organisation
+  administrator, a branch administrator; `WIDTHS`, `at(width)`, `isPhone`); each screen task appends its block.
 
 ## How to write a form
 

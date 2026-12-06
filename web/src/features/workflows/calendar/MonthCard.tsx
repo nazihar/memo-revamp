@@ -180,7 +180,7 @@ export function MonthCard({ week }: { week: Week }) {
                               aria-current={iso === today ? 'date' : undefined}
                               data-kind={kind}
                               className={cn(
-                                'flex h-11 w-full items-center justify-center rounded-md border border-transparent tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                                'flex h-11 w-full items-center justify-center rounded-md border border-transparent tabular-nums focus-visible:-outline-offset-2',
                                 CELL[kind],
                                 iso === today && 'ring-1 ring-foreground',
                               )}

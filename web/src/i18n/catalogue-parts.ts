@@ -20,6 +20,7 @@ export type CataloguePart =
   | 'meetingAttendance'
   | 'declarations'
   | 'minutes'
+  | 'docViewer'
   | 'minutesToRead'
   | 'mySecurity'
   | 'notificationKinds'
@@ -44,6 +45,10 @@ export type CataloguePart =
   | 'actionsOfficer'
   | 'forumActions'
   | 'adminKit'
+  | 'signIn'
+  | 'org'
+  | 'status'
+  | 'notificationSettings'
 
 const routes = Object.entries(definition)
   .filter(([name]) => !name.startsWith('$'))

@@ -13329,6 +13329,50 @@
       "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "analytics.attendance.expectedFromTo": [
+    {
+      "type": 1,
+      "value": "expected"
+    },
+    {
+      "type": 0,
+      "value": " (from "
+    },
+    {
+      "type": 1,
+      "value": "from"
+    },
+    {
+      "type": 0,
+      "value": " to "
+    },
+    {
+      "type": 1,
+      "value": "to"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.attendance.expectedTo": [
+    {
+      "type": 1,
+      "value": "expected"
+    },
+    {
+      "type": 0,
+      "value": " (to "
+    },
+    {
+      "type": 1,
+      "value": "to"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "analytics.attendance.export": [
     {
       "type": 0,
@@ -13437,6 +13481,24 @@
     {
       "type": 0,
       "value": "Nobody held a seat at a meeting in this period.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.attendance.order": [
+    {
+      "type": 0,
+      "value": "OrderSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.attendance.orderName": [
+    {
+      "type": 0,
+      "value": "By nameSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.attendance.orderRate": [
+    {
+      "type": 0,
+      "value": "By rate, highest firstSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "analytics.attendance.ownRow": [
@@ -14075,20 +14137,6 @@
     {
       "type": 0,
       "value": " detailSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "analytics.link.backToOverview": [
-    {
-      "type": 0,
-      "value": "Back to "
-    },
-    {
-      "type": 1,
-      "value": "Forum"
-    },
-    {
-      "type": 0,
-      "value": " analyticsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "analytics.link.decisions": [
@@ -16501,12 +16549,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "builder.conflict": [
-    {
-      "type": 0,
-      "value": "Someone else saved this draft while you were changing it. Your changes are still here: copy them, or reload the saved version.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "builder.copied": [
     {
       "type": 0,
@@ -16887,22 +16929,10 @@
       "value": "EndSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "builder.field.condition": [
-    {
-      "type": 0,
-      "value": "ConditionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "builder.field.name": [
     {
       "type": 0,
       "value": "NameSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "builder.field.type": [
-    {
-      "type": 0,
-      "value": "Type of stepSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.flow.controls": [
@@ -18299,6 +18329,12 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "dashboard.age.basis": [
+    {
+      "type": 0,
+      "value": "Working days waitingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "dashboard.age.bucket": [
     {
       "type": 1,
@@ -18429,10 +18465,60 @@
       "value": " waited more than 5 working days.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "dashboard.age.tasks": [
+    {
+      "type": 1,
+      "value": "basis"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 6,
+      "value": "total",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " task"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " tasks"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "dashboard.age.title": [
     {
       "type": 0,
       "value": "Pending by ageSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.cycle.basis": [
+    {
+      "type": 0,
+      "value": "Days from submission to decisionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.cycle.colDecided": [
@@ -18459,6 +18545,42 @@
       "value": "Memo typeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "dashboard.cycle.dayCount": [
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "dashboard.cycle.median": [
     {
       "type": 0,
@@ -18475,6 +18597,12 @@
     {
       "type": 0,
       "value": "P90SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.cycle.p90Legend": [
+    {
+      "type": 0,
+      "value": "P90 (9 in 10 within)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.cycle.summary": [
@@ -18573,86 +18701,6 @@
       "value": "How approvals are moving: what is waiting and for how long, how long decisions take, and the flow per week.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "dashboard.overdue.count": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " task"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " tasks"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "dashboard.overdue.summary": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "=0": {
-          "value": [
-            {
-              "type": 0,
-              "value": "Nothing is past its due time."
-            }
-          ]
-        },
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " task is past its due time."
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " tasks are past their due time."
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "dashboard.overdue.title": [
     {
       "type": 0,
@@ -18728,33 +18776,33 @@
   ],
   "dashboard.person.label": [
     {
-      "type": 1,
-      "value": "pending"
-    },
-    {
-      "type": 0,
-      "value": " ("
-    },
-    {
       "type": 6,
       "value": "overdue",
       "options": {
         "=0": {
           "value": [
             {
-              "type": 0,
-              "value": "none overdue"
+              "type": 1,
+              "value": "pending"
             }
           ]
         },
         "other": {
           "value": [
             {
+              "type": 1,
+              "value": "pending"
+            },
+            {
+              "type": 0,
+              "value": " ("
+            },
+            {
               "type": 7
             },
             {
               "type": 0,
-              "value": " overdue"
+              "value": " overdue)"
             }
           ]
         }
@@ -18764,13 +18812,19 @@
     },
     {
       "type": 0,
-      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.person.none": [
     {
       "type": 0,
       "value": "Nobody in this scope has pending tasks.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.person.onTime": [
+    {
+      "type": 0,
+      "value": "On timeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.person.summary": [
@@ -18867,6 +18921,12 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.showChart": [
+    {
+      "type": 0,
+      "value": "Show as chartSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.showMine": [
@@ -19037,6 +19097,233 @@
     {
       "type": 0,
       "value": "Throughput per weekSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.throughput.weekOf": [
+    {
+      "type": 0,
+      "value": "Week of "
+    },
+    {
+      "type": 1,
+      "value": "week"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.tile.created": [
+    {
+      "type": 0,
+      "value": "CreatedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.tile.createdFewer": [
+    {
+      "type": 1,
+      "value": "period"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " fewer than decided"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " fewer than decided"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.tile.createdMore": [
+    {
+      "type": 1,
+      "value": "period"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " more than decided"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " more than decided"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.tile.createdSame": [
+    {
+      "type": 1,
+      "value": "period"
+    },
+    {
+      "type": 0,
+      "value": " · as many as decidedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.tile.decided": [
+    {
+      "type": 0,
+      "value": "DecidedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.tile.inPeriod": [
+    {
+      "type": 6,
+      "value": "weeks",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "in the last week"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "in the last "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " weeks"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.tile.overdueSub": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "past its due time"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "past their due time"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.tile.pending": [
+    {
+      "type": 0,
+      "value": "Pending nowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.tile.pendingSub": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "task waiting for a decision"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "tasks waiting for a decision"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.title": [
@@ -24244,6 +24531,56 @@
       "value": "Declarations of interest, newest firstSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "declarations.register.cardItem": [
+    {
+      "type": 0,
+      "value": "item "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "declarations.register.cardMeeting": [
+    {
+      "type": 1,
+      "value": "meeting"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "declarations.register.cardTitle": [
+    {
+      "type": 1,
+      "value": "member"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "state"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "declarations.register.col.decision": [
     {
       "type": 0,
@@ -24980,6 +25317,168 @@
     {
       "type": 0,
       "value": "CloseSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.back.agenda": [
+    {
+      "type": 0,
+      "value": "Back to the agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.back.committeeType": [
+    {
+      "type": 0,
+      "value": "Back to the "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " typeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.back.minutes": [
+    {
+      "type": 0,
+      "value": "Back to the minutesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.copy.failed": [
+    {
+      "type": 0,
+      "value": "The copy could not be shown. Try again later.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.copy.making": [
+    {
+      "type": 0,
+      "value": "The copy is being made. It opens by itself when it is ready.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.copy.missing": [
+    {
+      "type": 0,
+      "value": "This copy is not available to you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.counter": [
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": " / "
+    },
+    {
+      "type": 1,
+      "value": "pages"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.fitWidth": [
+    {
+      "type": 0,
+      "value": "Fit widthSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.minutes.loading": [
+    {
+      "type": 0,
+      "value": "Opening the minutes…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.page": [
+    {
+      "type": 0,
+      "value": "Page "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "pages"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.pages": [
+    {
+      "type": 0,
+      "value": "PagesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.paper.failed": [
+    {
+      "type": 0,
+      "value": "The paper could not be shown. Try again, or ask the secretary.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.paper.loading": [
+    {
+      "type": 0,
+      "value": "Loading the paper…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.paper.missing": [
+    {
+      "type": 0,
+      "value": "That paper is not on this agenda, or it is not shown to you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.paper.notReady": [
+    {
+      "type": 0,
+      "value": "This paper is still being prepared. Try again in a few minutes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.record.failed": [
+    {
+      "type": 0,
+      "value": "The record could not be made; the secretary has been told.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.record.making": [
+    {
+      "type": 0,
+      "value": "The approved minutes are being made into the record. They open by themselves when ready.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.template.problems": [
+    {
+      "type": 0,
+      "value": "Fix the template’s problems first: the preview needs a template memo can fill.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.tryAgain": [
+    {
+      "type": 0,
+      "value": "Try againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.zoomIn": [
+    {
+      "type": 0,
+      "value": "Zoom inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.zoomOut": [
+    {
+      "type": 0,
+      "value": "Zoom outSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "editor.back": [
@@ -31979,6 +32478,76 @@
       "value": "YesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "health.banner.degraded.list": [
+    {
+      "type": 0,
+      "value": "Not working: "
+    },
+    {
+      "type": 1,
+      "value": "services"
+    },
+    {
+      "type": 0,
+      "value": ". You can keep working; see below what is affected.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.banner.degraded.text": [
+    {
+      "type": 0,
+      "value": "You can keep working; see below what is affected.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.banner.degraded.title": [
+    {
+      "type": 0,
+      "value": "Some services are not workingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.banner.down.list": [
+    {
+      "type": 0,
+      "value": "Not working: "
+    },
+    {
+      "type": 1,
+      "value": "services"
+    },
+    {
+      "type": 0,
+      "value": ". Try again in a few minutes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.banner.down.text": [
+    {
+      "type": 0,
+      "value": "Try again in a few minutes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.banner.down.title": [
+    {
+      "type": 0,
+      "value": "The service is not workingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.banner.up.text": [
+    {
+      "type": 0,
+      "value": "Every service of the platform is up.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.banner.up.title": [
+    {
+      "type": 0,
+      "value": "Everything is workingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.checkAgain": [
+    {
+      "type": 0,
+      "value": "Check againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "health.checkedAt": [
     {
       "type": 0,
@@ -31999,10 +32568,34 @@
       "value": "DatabaseSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "health.component.database.impact": [
+    {
+      "type": 0,
+      "value": "Nothing can be opened or saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.component.database.what": [
+    {
+      "type": 0,
+      "value": "Memos, tasks and every recordSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "health.component.documentServer": [
     {
       "type": 0,
       "value": "Document serverSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.component.documentServer.impact": [
+    {
+      "type": 0,
+      "value": "Documents cannot be opened or edited in the browser. You can still download them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.component.documentServer.what": [
+    {
+      "type": 0,
+      "value": "Reading and editing documents in the browserSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "health.component.mail": [
@@ -32011,10 +32604,40 @@
       "value": "MailSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "health.component.mail.impact": [
+    {
+      "type": 0,
+      "value": "Emails wait and are sent when it is back. Notifications still show in memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.component.mail.off": [
+    {
+      "type": 0,
+      "value": "No email is sent; notifications show in memo only.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.component.mail.what": [
+    {
+      "type": 0,
+      "value": "Email notificationsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "health.component.malwareScanner": [
     {
       "type": 0,
       "value": "Malware scannerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.component.malwareScanner.impact": [
+    {
+      "type": 0,
+      "value": "Files cannot be uploaded until it is back. Files already uploaded still open.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.component.malwareScanner.what": [
+    {
+      "type": 0,
+      "value": "Checks every uploaded fileSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "health.component.objectStorage": [
@@ -32023,10 +32646,22 @@
       "value": "Object storageSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "health.components": [
+  "health.component.objectStorage.impact": [
     {
       "type": 0,
-      "value": "ComponentsSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Files cannot be opened or uploaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.component.objectStorage.what": [
+    {
+      "type": 0,
+      "value": "Documents, attachments and final recordsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.lead": [
+    {
+      "type": 0,
+      "value": "Whether every part of the platform is working.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "health.loading": [
@@ -32039,6 +32674,30 @@
     {
       "type": 0,
       "value": "OverallSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.services": [
+    {
+      "type": 0,
+      "value": "ServicesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.state.disabled": [
+    {
+      "type": 0,
+      "value": "Not set up on this serverSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.state.down": [
+    {
+      "type": 0,
+      "value": "Not workingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "health.state.up": [
+    {
+      "type": 0,
+      "value": "WorkingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "health.title": [
@@ -65745,6 +66404,60 @@
       "value": "Deactivate this user?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "patterns.copy": [
+    {
+      "type": 0,
+      "value": "Copy and downloadSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.copy.codes": [
+    {
+      "type": 0,
+      "value": "Recovery codesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.copy.copied": [
+    {
+      "type": 0,
+      "value": "Copied.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.copy.copyAll": [
+    {
+      "type": 0,
+      "value": "Copy allSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.copy.copyKey": [
+    {
+      "type": 0,
+      "value": "Copy the keySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.copy.download": [
+    {
+      "type": 0,
+      "value": "Download as textSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.copy.failed": [
+    {
+      "type": 0,
+      "value": "Could not copy. Select the text and copy it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.copy.key": [
+    {
+      "type": 0,
+      "value": "KeySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.copy.lead": [
+    {
+      "type": 0,
+      "value": "Copy puts the text on the clipboard and says “Copied” to screen readers; the button keeps its name and the focus. Download as text saves a file and keeps nothing in the browser.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "patterns.deactivate": [
     {
       "type": 0,
@@ -68721,6 +69434,12 @@
       "value": "ConditionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "resolutions.page.goToDecisions": [
+    {
+      "type": 0,
+      "value": "Go to DecisionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "resolutions.page.memo": [
     {
       "type": 0,
@@ -68737,6 +69456,18 @@
     {
       "type": 0,
       "value": "not yet approvedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "resolutions.page.missing": [
+    {
+      "type": 0,
+      "value": "This resolution is not there, or it is not yours to see.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "resolutions.page.missingHint": [
+    {
+      "type": 0,
+      "value": "The decisions and resolutions you may see are in the register.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "resolutions.page.recused": [

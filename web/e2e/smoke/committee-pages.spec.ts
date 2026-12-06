@@ -1,7 +1,7 @@
 import type { Browser, Locator, Page } from '@playwright/test'
 import { dhaka } from '../actions'
 import { as, at, isPhone, WIDTHS } from '../committee-pages'
-import { expect, test } from '../fixtures'
+import { assertNoA11yViolations, expect, test } from '../fixtures'
 import { pdf } from '../legacy'
 import { committeeId, dayFromNow, MeetingApi, myId, type Draft } from '../meetings'
 import { pageAs } from '../roles'
@@ -69,6 +69,165 @@ for (const width of WIDTHS) {
       await sheet.getByRole('button', { name: 'Record' }).click()
       await expect(sheet).toBeHidden()
       await expect(page.getByText('Recorded.')).toBeVisible()
+    })
+  })
+}
+
+/**
+ * A PDF of [pages] pages, each saying "Page n" and carrying [padding] bytes of comment in its content stream, so the file
+ * is large enough for PDF.js to read it in ranges (more than two 64 KiB chunks).
+ */
+function bigPdf(pages: number, padding: number): Buffer {
+  const objects: string[] = ['<</Type/Catalog/Pages 2 0 R>>']
+  const kids = Array.from({ length: pages }, (_, i) => `${String(4 + i)} 0 R`).join(' ')
+  objects.push(`<</Type/Pages/Kids[${kids}]/Count ${String(pages)}>>`)
+  objects.push('<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>')
+  // The page dictionaries together, then the contents: PDF.js reads every page's dictionary as it opens a file.
+  for (let i = 0; i < pages; i += 1) {
+    objects.push(
+      `<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents ${String(4 + pages + i)} 0 R/Resources<</Font<</F1 3 0 R>>>>>>`,
+    )
+  }
+  for (let i = 0; i < pages; i += 1) {
+    const content = `%${'x'.repeat(padding)}\nBT /F1 28 Tf 72 760 Td (Page ${String(i + 1)}) Tj ET`
+    objects.push(`<</Length ${String(content.length)}>>\nstream\n${content}\nendstream`)
+  }
+  let body = '%PDF-1.4\n'
+  const offsets: number[] = []
+  objects.forEach((object, i) => {
+    offsets.push(body.length)
+    body += `${String(i + 1)} 0 obj\n${object}\nendobj\n`
+  })
+  const xref = body.length
+  body +=
+    `xref\n0 ${String(objects.length + 1)}\n0000000000 65535 f \n` +
+    offsets.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('') +
+    `trailer\n<</Size ${String(objects.length + 1)}/Root 1 0 R>>\nstartxref\n${String(xref)}\n%%EOF\n`
+  return Buffer.from(body, 'latin1')
+}
+
+// E09 T3: the document viewer on a paper of the agenda: a 40-page paper read in ranges, "n / m", the keys, the zoom on
+// desktop, Back and Escape back to the paper's button, no download or print; axe and the CSP fixture (the text layer).
+for (const width of WIDTHS) {
+  test.describe(`the document viewer at ${String(width)} px`, () => {
+    test.use({ ...at(width), role: 'director' })
+
+    test('a 40-page paper opens on page 1, reads in ranges, moves by pages and zooms, and closes back to its button', async ({
+      app,
+      page,
+      browser,
+    }) => {
+      test.setTimeout(180_000)
+      // The secretary publishes a Board Risk Committee agenda with the paper, through the API.
+      const secretary = await pageAs(browser, 'secretary')
+      const api = new MeetingApi(secretary)
+      const brc = await committeeId(api, 'BRC')
+      const day = dayFromNow(28)
+      const meeting = await api.send<{ id: string }>(`/forums/${brc}/meetings`, {
+        kind: 'ORDINARY',
+        title: `E2E viewer ${String(width)} ${String(Date.now())}`,
+        startsAt: `${day}T10:00:00`,
+        endsAt: `${day}T12:00:00`,
+        timeZone: 'Asia/Dhaka',
+        mode: 'IN_PERSON',
+        location: 'Board Room, Level 12',
+      })
+      let draft = await api.send<Draft>(`/meetings/${meeting.id}/agenda`, { from: 'TEMPLATE' })
+      const section = draft.sections.find((s) => s.title === 'For decision')
+      if (!section) throw new Error('no For decision section')
+      draft = await api.send<Draft>(
+        `/meetings/${meeting.id}/agenda/items`,
+        { kind: 'ITEM', sectionId: section.id, title: 'Liquidity plan', purpose: 'DECISION', minutes: 30 },
+        { version: draft.version },
+      )
+      const item = draft.sections.flatMap((s) => s.items).find((i) => i.title === 'Liquidity plan')
+      if (!item) throw new Error('no item')
+      const bytes = bigPdf(40, 40_000)
+      const file = await api.upload(meeting.id, 'liquidity-plan.pdf', bytes)
+      draft = await api.send<Draft>(
+        `/meetings/${meeting.id}/agenda/items/${item.id}/papers`,
+        { fileId: file },
+        {
+          version: draft.version,
+        },
+      )
+      draft = await api.send<Draft>(
+        `/meetings/${meeting.id}/agenda/chair-agreement`,
+        { onBehalf: true, note: 'By email' },
+        { version: draft.version },
+      )
+      const current = await api.get<{ version: number }>(`/meetings/${meeting.id}`)
+      await api.send(`/meetings/${meeting.id}/schedule`, {}, { version: current.version })
+      await api.send(`/meetings/${meeting.id}/agenda/publish`, {}, { version: draft.version })
+      await secretary.context().close()
+
+      // The director opens the paper from the agenda.
+      const reads: (string | null)[] = []
+      page.on('request', (request) => {
+        if (/\/papers\/[^/]+\/content/.test(request.url())) reads.push(request.headers().range ?? null)
+      })
+      await app.visit(`/meetings/${meeting.id}`)
+      const open = page.getByRole('button', { name: /^liquidity-plan\.pdf/ })
+      await open.focus()
+      await open.press('Enter')
+      const viewer = page.getByRole('dialog', { name: 'liquidity-plan.pdf' })
+      await expect(viewer.getByRole('group', { name: 'Page 1 of 40' }).locator('canvas')).toBeVisible({
+        timeout: 30_000,
+      })
+      await expect(viewer.getByText('1 / 40', { exact: true })).toBeVisible()
+      await expect(page).toHaveURL(/[?&]paper=/)
+      // The text layer: page 1's words can be read and selected.
+      await expect(viewer.getByRole('group', { name: 'Page 1 of 40' })).toContainText('Page 1')
+      // Ranges, not the whole file: only the chunks the pages in view need.
+      await expect.poll(() => reads.filter((r) => r?.startsWith('bytes=')).length).toBeGreaterThan(0)
+      expect(reads.length).toBeLessThan(Math.ceil(bytes.length / 65_536))
+      // No canvases far from the view.
+      expect(await viewer.locator('canvas').count()).toBeLessThanOrEqual(8)
+      await expect(viewer.getByRole('button', { name: /download|print/i })).toHaveCount(0)
+      await expect(viewer.getByRole('link')).toHaveCount(0)
+      await assertNoA11yViolations(page)
+
+      // The keys: to the last page and back, said on request.
+      const pages = viewer.getByRole('region', { name: 'Pages' })
+      await expect(pages).toBeFocused()
+      await page.keyboard.press('End')
+      await expect(viewer.getByText('40 / 40', { exact: true })).toBeVisible()
+      await expect(viewer.getByRole('group', { name: 'Page 40 of 40' })).toContainText('Page 40', { timeout: 30_000 })
+      await page.keyboard.press('PageUp')
+      await expect(viewer.getByText('39 / 40', { exact: true })).toBeVisible()
+      await page.keyboard.press('Home')
+      await expect(viewer.getByText('1 / 40', { exact: true })).toBeVisible()
+      await page.keyboard.press('PageDown')
+      await expect(viewer.getByText('2 / 40', { exact: true })).toBeVisible()
+
+      // The zoom: + makes the pages wider than the window fits, 0 fits them again; on desktop the buttons too.
+      const first = viewer.getByRole('group', { name: 'Page 1 of 40' })
+      const fitted = (await first.boundingBox())?.width ?? 0
+      await page.keyboard.type('+')
+      await expect.poll(async () => (await first.boundingBox())?.width ?? 0).toBeGreaterThan(fitted)
+      await page.keyboard.type('0')
+      await expect.poll(async () => (await first.boundingBox())?.width ?? 0).toBeCloseTo(fitted, 0)
+      if (isPhone(width)) {
+        await expect(viewer.getByRole('button', { name: 'Zoom in' })).toHaveCount(0)
+      } else {
+        await viewer.getByRole('button', { name: 'Zoom out' }).click()
+        await expect.poll(async () => (await first.boundingBox())?.width ?? 0).toBeLessThan(fitted)
+        await expect(viewer.getByRole('button', { name: 'Fit width' })).toHaveAttribute('aria-pressed', 'false')
+        await viewer.getByRole('button', { name: 'Fit width' }).click()
+        await expect.poll(async () => (await first.boundingBox())?.width ?? 0).toBeCloseTo(fitted, 0)
+      }
+      // Nothing scrolls sideways at the fitted width.
+      expect(await pages.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true)
+
+      // Escape is Back: the viewer closes and the paper's button has the focus again.
+      await page.keyboard.press('Escape')
+      await expect(viewer).toBeHidden()
+      await expect(open).toBeFocused()
+      // Back to the agenda does the same.
+      await open.press('Enter')
+      await viewer.getByRole('button', { name: 'Back to the agenda' }).click()
+      await expect(viewer).toBeHidden()
+      await expect(open).toBeFocused()
     })
   })
 }
@@ -645,6 +804,127 @@ for (const width of WIDTHS) {
           page.getByRole('navigation', { name: 'Steps' }).or(page.getByText('This copy is not available to you.')),
         ).toBeVisible()
         await app.checkA11y()
+      })
+    })
+  })
+}
+
+// E09 T11: a resolution, the decisions and declarations registers, and committee analytics (design §4.6, §4.7), with
+// the demo's held meetings and numbered resolutions.
+
+/** The colour `--series-1` resolves to on this page (light or dark), as the browser writes a computed colour. */
+async function seriesOne(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const probe = document.createElement('span')
+    probe.style.color = 'var(--series-1)'
+    document.body.append(probe)
+    const colour = getComputedStyle(probe).color
+    probe.remove()
+    return colour
+  })
+}
+
+/** [above] is drawn higher on the page than [below]. */
+async function expectAbove(above: Locator, below: Locator) {
+  const [a, b] = [await above.boundingBox(), await below.boundingBox()]
+  expect(a?.y ?? 0).toBeLessThan(b?.y ?? 0)
+}
+
+for (const width of WIDTHS) {
+  test.describe(`the registers and committee analytics at ${String(width)} px`, () => {
+    test.use(at(width))
+
+    test.describe('as the company secretary', () => {
+      test.use({ role: as.secretary })
+
+      test('analytics: cards on phones, bars in the first series colour, “All committee analytics” at the top', async ({
+        app,
+        page,
+      }) => {
+        await app.visit('/analytics/committees')
+        const credit = page.getByRole('figure', { name: 'Management Credit Committee' })
+        await expect(credit).toBeVisible()
+        if (isPhone(width)) {
+          await expect(credit.getByRole('table')).toHaveCount(0)
+          const cards = credit.getByRole('list', { name: 'Management Credit Committee' }).getByRole('listitem')
+          await expect(cards).toHaveCount(6)
+          await expect(cards.first()).toContainText('Attendance')
+        } else {
+          await expect(credit.getByRole('table', { name: 'Management Credit Committee' })).toBeVisible()
+        }
+        const fill = credit.locator('[data-bar] .memo-bar').first()
+        if ((await fill.count()) > 0) await expect(fill).toHaveCSS('background-color', await seriesOne(page))
+
+        await credit.getByRole('link', { name: 'Committee detail' }).click()
+        // The detail is one larger read over the period: give it the time a loaded stack takes.
+        const heading = page.getByRole('heading', { level: 1, name: 'Management Credit Committee' })
+        await expect(heading).toBeVisible({ timeout: 20_000 })
+        await expect(page.getByRole('link', { name: 'All committee analytics' })).toBeVisible()
+        await expect(page.getByRole('figure', { name: 'Papers on time' })).toBeVisible()
+        await app.checkA11y()
+
+        await page.getByRole('link', { name: 'Attendance per member' }).first().click()
+        const caption = 'Management Credit Committee — attendance'
+        await expect(page.getByRole('heading', { level: 1, name: caption })).toBeVisible()
+        if (isPhone(width)) {
+          await expect(page.getByRole('list', { name: caption })).toBeVisible()
+          await expect(page.getByRole('combobox', { name: 'Order' })).toBeVisible()
+        } else {
+          await expect(page.getByRole('table', { name: caption })).toBeVisible()
+        }
+        await app.checkA11y()
+      })
+
+      test('the decisions register has Export in its header; a resolution has its one way back above the title', async ({
+        app,
+        page,
+      }) => {
+        await app.visit('/decisions')
+        const exportButton = page.getByRole('button', { name: 'Export…' })
+        await expect(exportButton).toBeVisible()
+        await expectAbove(exportButton, page.getByRole('search', { name: 'Decisions' }))
+        await expect(page.getByRole('heading', { level: 2, name: /^(Showing|No decisions)/ })).toBeVisible()
+
+        const resolution = page.locator('a[href^="/resolutions/"]').first()
+        await expect(resolution).toBeVisible()
+        const href = await resolution.getAttribute('href')
+        await app.visit(href ?? '/decisions')
+        const title = page.getByRole('heading', { level: 1, name: /^Resolution / })
+        await expect(title).toBeVisible()
+        const back = page.getByRole('link', { name: 'Back to the meeting' })
+        if ((await back.count()) > 0) await expectAbove(back, title)
+        await expect(page.getByText(/^(Minutes|Memo)$/).first()).toBeVisible()
+      })
+    })
+
+    test.describe('as the organisation administrator', () => {
+      test.use({ role: as.admin })
+
+      test('the declarations register: cards titled “{member} · {state}” on phones, a table on desktop', async ({
+        app,
+        page,
+      }) => {
+        await app.visit('/declarations')
+        await expect(
+          page.getByRole('heading', { level: 1, name: 'Register of declarations of interest' }),
+        ).toBeVisible()
+        await expect(
+          page.getByRole('search', { name: 'Filters' }).getByRole('button', { name: 'Search', exact: true }),
+        ).toBeVisible()
+        const caption = 'Declarations of interest, newest first'
+        const empty = page.getByText('No declarations match these filters.')
+        if (isPhone(width)) {
+          const list = page.getByRole('list', { name: caption })
+          await expect(list.or(empty).first()).toBeVisible()
+          await expect(page.getByRole('table')).toHaveCount(0)
+          if ((await list.count()) > 0) {
+            await expect(list.locator('[data-row-title]').first()).toHaveText(
+              /^.+ · (Leaving the room|Waiting for a decision|Taking part|Withdrawn)$/,
+            )
+          }
+        } else {
+          await expect(page.getByRole('table', { name: caption }).or(empty).first()).toBeVisible()
+        }
       })
     })
   })

@@ -9,6 +9,7 @@ import { media } from '@/test/setup'
 import { Alert, AlertDescription, AlertTitle } from './alert'
 import { Badge, StatusPill } from './badge'
 import { Checkbox } from './checkbox'
+import { CopyButton } from './copy-button'
 import { Field } from './field'
 import { Input } from './input'
 import { Label } from './label'
@@ -18,6 +19,7 @@ import { Skeleton } from './skeleton'
 import { Switch } from './switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger, type TabsLook } from './tabs'
 import { Textarea } from './textarea'
+import { ToastProvider } from './toast'
 
 /** As in the app: Base UI under `CSPProvider disableStyleElements` (ADR-0071). */
 function renderKit(ui: ReactElement, options: { locale?: 'en' | 'ar' } = {}) {
@@ -374,5 +376,57 @@ describe('text-room (redesign E09 T1)', () => {
     expect(cn('text-room', 'text-muted-foreground')).toBe('text-room text-muted-foreground')
     expect(cn('text-sm', 'text-room')).toBe('text-room')
     expect(cn('text-room', 'text-lg')).toBe('text-lg')
+  })
+})
+
+describe('CopyButton (redesign E06 T1)', () => {
+  const words = { label: 'Copy all', copied: 'Copied.', failed: 'Could not copy. Select the codes and copy them.' }
+
+  it('puts the value on the clipboard, says "Copied" politely, keeps its name and the focus, and passes axe', async () => {
+    const user = userEvent.setup()
+    const { container } = renderKit(<CopyButton value={() => 'AAAAA-BBBBB\nCCCCC-DDDDD'} {...words} />)
+    const button = screen.getByRole('button', { name: 'Copy all' })
+    const said = screen.getByRole('status')
+    expect(said).toHaveAttribute('aria-live', 'polite')
+    expect(said).toHaveTextContent('')
+    await user.click(button)
+    expect(await navigator.clipboard.readText()).toBe('AAAAA-BBBBB\nCCCCC-DDDDD')
+    await waitFor(() => {
+      expect(said).toHaveTextContent('Copied.')
+    })
+    expect(button).toHaveAccessibleName('Copy all')
+    expect(button).toHaveAttribute('data-copied')
+    expect(button).toHaveFocus()
+    await expectNoA11yViolations(container)
+  })
+
+  it('with only its icon is still named by its label', () => {
+    renderKit(<CopyButton value="JBSW Y3DP EHPK 3PXP" iconOnly {...words} label="Copy the key" />)
+    const button = screen.getByRole('button', { name: 'Copy the key' })
+    expect(button).toHaveTextContent('')
+  })
+
+  it('says so when the browser refuses, without the tick', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValueOnce(new Error('denied'))
+    renderKit(<CopyButton value="x" {...words} />)
+    const button = screen.getByRole('button', { name: 'Copy all' })
+    await user.click(button)
+    await waitFor(() => {
+      expect(screen.getByRole('status')).toHaveTextContent('Could not copy. Select the codes and copy them.')
+    })
+    expect(button).not.toHaveAttribute('data-copied')
+  })
+
+  it('with `toast` says it once, in the toast, on a page that confirms with toasts', async () => {
+    const user = userEvent.setup()
+    renderKit(
+      <ToastProvider>
+        <CopyButton value="x" toast {...words} />
+      </ToastProvider>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Copy all' }))
+    expect(await screen.findByText('Copied.')).toBeInTheDocument()
+    expect(screen.getAllByText('Copied.')).toHaveLength(1)
   })
 })

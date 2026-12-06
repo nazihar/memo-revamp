@@ -32,11 +32,12 @@ def wrap_phone(body): return f'  <main class="ed-main" style="flex: 1; min-heigh
 I.setdefault('landmark', '<line x1="3" x2="21" y1="22" y2="22"></line><line x1="6" x2="6" y1="18" y2="11"></line><line x1="10" x2="10" y1="18" y2="11"></line><line x1="14" x2="14" y1="18" y2="11"></line><line x1="18" x2="18" y1="18" y2="11"></line><polygon points="12 2 20 7 4 7"></polygon>')
 GROUPS = [
     ('People and access', 'users', [('Users', 'Users', 'Invite people, reset sign-in, end sessions.', '{{w.users}}'), ('Roles', 'Roles', 'Who may do what, for the whole organisation or one part.', ''), ('Classification', 'Classifications', 'Classification levels and clearances.', '')]),
-    ('Memos', 'file', [('Memo types', 'MemoTypes', 'Forms, numbering and approval of each kind of memo.', '{{w.types}}'), ('Memo numbering', 'MemoNumbering', 'Every number given, by series and period.', ''), ('Distribution lists', 'DistributionLists', 'Groups to copy memos to.', ''), ('Import', 'Imports', 'Bring memos from an earlier system.', '{{w.imports}}')]),
-    ('Committees', 'landmark', [('Committee types', 'CommitteeTypes', 'Policy for each kind of committee: quorum, meetings, outcomes and terms of office.', '')]),
-    ('Workflows', 'flow', [('Workflows', 'Workflows', 'How memos move from step to step.', '{{w.workflows}}'), ('Delegation of authority', 'Doa', 'Who must approve which memos.', ''), ('Queues', 'Queues', 'Steps that go to a team; one member claims.', ''), ('Substitutions', 'Substitutions', 'Who acts for people who are away.', ''), ('Business calendar', 'BusinessCalendar', 'Working hours and holidays for deadlines.', ''), ('Open tasks', 'Tasks', 'Give a task to someone else when its approver cannot act.', '{{w.tasks}}')]),
+    ('Memos', 'file', [('Memo types', 'MemoTypes', 'Forms, numbering and approval of each kind of memo.', '{{w.types}}'), ('Memo numbering', 'MemoNumbering', 'Every number given, by series and period.', ''), ('Distribution lists', 'DistributionLists', 'Groups to copy memos to.', '')]),
+    ('Committee types', 'landmark', [('Committee types', 'CommitteeTypes', 'Policy for each kind of committee: quorum, meetings, outcomes and terms of office.', '')]),
+    ('Workflows', 'flow', [('Workflows', 'Workflows', 'How memos move from step to step.', '{{w.workflows}}'), ('Delegation of authority', 'Doa', 'Who must approve which memos.', ''), ('Queues', 'Queues', 'Steps that go to a team; one member claims.', ''), ('Substitutions', 'Substitutions', 'Who acts for people who are away.', ''), ('Business calendar', 'BusinessCalendar', 'Working hours and holidays for deadlines.', '')]),
+    ('Open tasks', 'flow', [('Open tasks', 'Tasks', 'Give a task to someone else when its approver cannot act.', '{{w.tasks}}')]),
     ('Organisation-wide settings', 'gear', [('Security', 'OrgSecurity', 'Two-step sign-in, session length, passwords and lockout.', ''), ('Email', 'OrgEmail', 'Your mail server and the delivery log.', '{{w.email}}'), ('Branding', 'OrgBranding', 'Logo and colours.', ''), ('Language and terms', 'OrgLanguage', 'Default language, time zone and your own words.', '')]),
-    ('Records', 'archive', [('Audit', 'Audit', 'Who changed what, and a verifiable export.', '')]),
+    ('Records', 'archive', [('Audit', 'Audit', 'Who changed what, and a verifiable export.', ''), ('Import', 'Imports', 'Bring memos from an earlier system.', '{{w.imports}}')]),
 ]
 def overview(phone):
     def item(label, board, desc, badge):
@@ -55,12 +56,12 @@ def overview(phone):
     cols = 'display: flex; flex-direction: column; gap: 12px' if phone else 'display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start'
     if phone:
         return wrap_phone(head('Administration', 'Settings for your whole organisation. You see the parts you may change.', True) + f'\n    <div style="display: flex; flex-direction: column; gap: 12px; padding: 4px 16px 24px">{waiting}<div style="{cols}">{groups}</div></div>')
-    # three columns, packed by hand so the long Workflows group has a column of its own
+    # three columns, packed by hand: the seven sections of adminSections in their order (D1, D2)
     sec = groups.split('</section>')[:-1]
     sec = [s + '</section>' for s in sec]
-    colhtml = (f'<div style="display: flex; flex-direction: column; gap: 16px; min-width: 0">{sec[0]}{sec[1]}</div>'
-               f'<div style="display: flex; flex-direction: column; gap: 16px; min-width: 0">{sec[2]}</div>'
-               f'<div style="display: flex; flex-direction: column; gap: 16px; min-width: 0">{sec[3]}{sec[4]}</div>')
+    colhtml = (f'<div style="display: flex; flex-direction: column; gap: 16px; min-width: 0">{sec[0]}{sec[1]}{sec[2]}</div>'
+               f'<div style="display: flex; flex-direction: column; gap: 16px; min-width: 0">{sec[3]}{sec[4]}</div>'
+               f'<div style="display: flex; flex-direction: column; gap: 16px; min-width: 0">{sec[5]}{sec[6]}</div>')
     return wrap_desk(head('Administration', 'Settings for your whole organisation. You see the parts you may change.', False) + f'\n      {waiting}\n      <div style="{cols}">{colhtml}</div>'
                      + '\n      <p style="margin: 0; font-size: 13px; color: var(--muted-fg)">You see only the parts your roles let you change.</p>')
 OV_JS = r"""
@@ -74,7 +75,7 @@ OV_JS = r"""
 """
 OV_PROPS = '"viewer":{"editor":"enum","options":["admin","tasksOnly"],"default":"admin"},'
 def ov_badges(s):
-    return (s.replace('{{w.users}}', '1 locked').replace('{{w.types}}', '1 to review').replace('{{w.imports}}', 'Importing').replace('{{w.workflows}}', '1 to review')
+    return (s.replace('{{w.users}}', '1 locked').replace('{{w.types}}', '1 to review').replace('{{w.imports}}', '1 in progress').replace('{{w.workflows}}', '1 to review')
              .replace('{{w.tasks}}', '3 waiting').replace('{{w.email}}', '1 failed'))
 
 # ================================================================ Audit
@@ -386,10 +387,10 @@ notes['recordsNote'] = {'page': 'admin', 'x': 2030, 'y': 26500, 'w': 620, 'fill'
   '• API: nothing new.'}
 notes['overviewNote'] = {'page': 'admin', 'x': 2030, 'y': -1100, 'w': 620, 'fill': 'blue', 'size': 'm', 'text':
   'Administration overview and the grouped menu\n\n'
-  '• The overview is the full Administration menu: all 18 entries of app/navigation.ts in five groups (People and access, Memos, Workflows, Organisation-wide settings, Records), each with one line saying what it is for. People see only the entries their roles allow; the “viewer” tweak shows someone who can only reassign tasks.\n'
+  '• The overview is the full Administration menu: all 19 entries of app/navigation.ts in the seven sections of adminSections (People and access, Memos, Committee types, Workflows, Open tasks, Organisation-wide settings, Records; Audit and Import under Records), each with one line saying what it is for. People see only the entries their roles allow; the “viewer” tweak shows someone who can only reassign tasks.\n'
   '• Each section page has a row of links to its siblings, so the sidebar can stay short.\n'
-  '• Proposal for the sidebar’s Administration group: Overview, People and access, Memos, Workflows, Open tasks, Settings, Records, each opening the first page of its section. The boards still show today’s six entries (Overview, Users, Memo types, Workflows, Open tasks, Security).\n'
-  '• “Waiting for you” lists what needs an administrator now: tasks waiting for reassignment, versions to review, failed email, locked accounts. New: it reads existing lists (open tasks, memo types, workflows, mail log, users); no new API, but several calls.'}
+  '• The sidebar’s Administration group has one entry per section, each opening the first page of its section (built, E07 T1). The boards still show the six entries they were drawn with.\n'
+  '• “Waiting for you” lists what needs an administrator now: tasks waiting for reassignment, versions to review, failed email, locked accounts, imports in progress. Built (E07 T3) from the open tasks’ totals, the version lists, the mail log’s Failed total, the users’ counts and the import batches.'}
 canvas_add(boards, notes, done=('Admin overview', 'Audit log', 'Imports', 'Import batch'))
 # All admin pages are designed: the to-do note says so
 c = proj / 'canvas.json'; d = json.loads(c.read_text())

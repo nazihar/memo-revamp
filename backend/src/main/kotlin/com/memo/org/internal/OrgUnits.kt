@@ -30,6 +30,12 @@ class OrgUnits(
 ) {
     fun unit(id: UUID): OrgUnit = store.unit(id) ?: throw OrgNotFoundException("unit")
 
+    /** The ancestors of [id], the top unit first (the unit itself left out). */
+    fun pathOf(id: UUID): List<OrgUnitResponse> {
+        val all = store.units().associateBy { it.id }
+        return all[id]?.ancestors.orEmpty().mapNotNull { all[it]?.toResponse() }
+    }
+
     /** Names of [ids] (from the cached-free store; one query). */
     fun namesOf(ids: Set<UUID>): Map<UUID, String> = store.units().filter { it.id in ids }.associate { it.id to it.name }
 

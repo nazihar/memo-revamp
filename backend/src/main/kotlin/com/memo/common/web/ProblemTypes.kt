@@ -33,7 +33,13 @@ object ProblemTypes {
     /** 400 `validation` with `errors: [{field, code, message}]`, the shape the web forms consume (E01 design §3). */
     fun validation(errors: List<FieldProblem>): ProblemDetail =
         of(HttpStatus.BAD_REQUEST, VALIDATION, "Some fields need attention.").apply {
-            setProperty("errors", errors.map { mapOf("field" to it.field, "code" to it.code, "message" to it.message) })
+            setProperty(
+                "errors",
+                errors.map { e ->
+                    val base = mapOf("field" to e.field, "code" to e.code, "message" to e.message)
+                    e.minLength?.let { base + ("minLength" to it) } ?: base
+                },
+            )
         }
 
     fun of(
@@ -53,6 +59,8 @@ data class FieldProblem(
     val field: String,
     val code: String,
     val message: String,
+    /** The minimum a `TOO_SHORT` password was measured against (E06-h); absent otherwise. */
+    val minLength: Int? = null,
 )
 
 /** A signed-in user as the security chain sees it; implemented by the identity module's session principal. */

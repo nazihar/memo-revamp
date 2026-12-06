@@ -28,16 +28,20 @@ class SearchService(
     ): SearchPageView {
         SearchQueries.check(query)
         val scope = scopes.of(reader())
-        val found = finder.find(criteria(query, org.zone()), scope, CAP + 1)
+        val criteria = criteria(query, org.zone())
+        val found = finder.find(criteria, scope, CAP + 1)
         val candidates = found.take(CAP).sortedWith(SearchOrder.of(query.sort))
         val rest = SearchCursor.after(cursor, query.sort, candidates)
         val page = rest.take(limit.coerceIn(1, MAX_PAGE))
+        // E06-c: with a status, type or unit chosen, one more call without those three so each facet keeps its other values.
+        val faceted = criteria.statuses != null || criteria.types != null || criteria.units != null
+        val broad = if (faceted) finder.find(criteria.copy(statuses = null, types = null, units = null), scope, CAP).take(CAP) else null
         val view =
             SearchPageView(
                 results = results.views(page, query.q, scope),
                 count = candidates.size,
                 capped = found.size > CAP,
-                facets = results.facets(candidates),
+                facets = results.facets(candidates, broad, criteria),
                 cursor = page.lastOrNull()?.takeIf { rest.size > page.size }?.let { SearchCursor.encode(query.sort, it) },
             )
         record("search", query, view.count, view.capped, page.map { it.memoId })

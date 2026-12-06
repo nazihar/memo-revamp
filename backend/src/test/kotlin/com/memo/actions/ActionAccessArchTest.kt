@@ -51,11 +51,11 @@ class ActionAccessArchTest {
                 // T4: the date requests' store, and the columns the red-amber-green rule reads in SQL; T5: the digest's keys.
                 // T6: the memo links. T7: the reports' store, what the reports and update requests list, and the rule's parts
                 // as conditions. T8: the tracker's and E08's statistics' reads, every one on ActionAccess.seen (the one rule) and
-                // RagRule.shows.
+                // RagRule.shows. Redesign E06 T2: the notices' second line (ADR-0074), the title only, on ActionAccess.seen.
                 """com\.memo\.actions\.internal\.""" +
                     """(ActionAccess|ActionStore|ActionStoreKt|ActionLines|ActionTracking|ActionDueRequests|RagColumns|""" +
                     """ActionDigestStore|ActionMemoStore|ActionTrackerReads|ActionReportStore|ActionReportCandidates|""" +
-                    """ActionRuleConditions)(\$.*)?""",
+                    """ActionRuleConditions|ActionNotificationContexts)(\$.*)?""",
             ).and()
             .resideOutsideOfPackage("com.memo.jooq..")
             .should()

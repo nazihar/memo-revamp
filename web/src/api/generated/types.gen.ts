@@ -1709,6 +1709,7 @@ export type FieldProblem = {
     code?: string;
     field?: string;
     message?: string;
+    minLength?: number | null;
 };
 
 export type FieldRules = {
@@ -3668,6 +3669,54 @@ export type NoteSheetView = {
     entries: Array<NoteEntryView>;
 };
 
+export type NotificationContext = {
+    /**
+     * The action's title, when the reader may read the action
+     */
+    actionTitle?: string | null;
+    /**
+     * When the task or action is due
+     */
+    dueAt?: string | null;
+    empty?: boolean;
+    /**
+     * The mentioning note's current text, at most 140 characters
+     */
+    excerpt?: string | null;
+    /**
+     * The display name of the note's author
+     */
+    excerptBy?: string | null;
+    /**
+     * True when the reader is invited as a guest, not a member
+     */
+    guest?: boolean | null;
+    /**
+     * The meeting's title (the committee's name and number)
+     */
+    meeting?: string | null;
+    /**
+     * When the meeting starts
+     */
+    startsAt?: string | null;
+    /**
+     * The workflow step the task is at (its name)
+     */
+    step?: string | null;
+    /**
+     * The memo's subject, when the reader may read the memo
+     */
+    subject?: string | null;
+    /**
+     * The meeting's time zone (IANA)
+     */
+    timeZone?: string | null;
+    /**
+     * The unit's name (a role granted for a unit)
+     */
+    unit?: string | null;
+};
+
 export type NotificationPage = {
     items: Array<NotificationView>;
     nextCursor?: string | null;
@@ -3675,6 +3724,10 @@ export type NotificationPage = {
 
 export type NotificationView = {
     category: string;
+    /**
+     * The second line (ADR-0074): what the reader may read now of the notice's object, worked out when the list is read. Absent when nothing is readable (old notices, access taken away, a recused reader)
+     */
+    context?: NotificationContext | null;
     createdAt: string;
     id: string;
     kind: string;
@@ -3784,7 +3837,26 @@ export type OrgHistoryEntry = {
     before?: {
         [key: string]: unknown;
     } | null;
+    /**
+     * The id of the object the entry is about
+     */
+    objectId: string;
+    /**
+     * What the entry is about: `org.unit`, `org.position`, `org.assignment` or `org.reporting_line`
+     */
+    objectType: string;
     occurredAt: string;
+};
+
+export type OrgHistoryPage = {
+    /**
+     * Newest first
+     */
+    items: Array<OrgHistoryEntry>;
+    /**
+     * Pass as `cursor` for older entries; absent at the end
+     */
+    next?: string | null;
 };
 
 export type OrgPerson = {
@@ -3829,6 +3901,10 @@ export type OrgPositionDetail = {
      */
     today: string;
     unit: OrgUnit;
+    /**
+     * The unit's ancestors, the top unit first (the unit itself is `unit`), as `OrgUnitDetail.path`
+     */
+    unitPath: Array<OrgUnit>;
 };
 
 export type OrgPositionWithHolder = {
@@ -3971,6 +4047,20 @@ export type PasswordResetCompletion = {
 
 export type PasswordResetRequest = {
     email: string;
+};
+
+/**
+ * The organisation's password rules (E06-h): length only (ADR-0023)
+ */
+export type PasswordRules = {
+    /**
+     * The most characters a password may have
+     */
+    maxLength: number;
+    /**
+     * The fewest characters a password may have
+     */
+    minLength: number;
 };
 
 export type PendingVersion = {
@@ -4924,6 +5014,16 @@ export type RulingResponse = {
     outcome: 'LEAVE' | 'TAKE_PART';
 };
 
+export type SavedSearchLabel = {
+    id: string;
+    name: string;
+};
+
+export type SavedSearchLabels = {
+    types: Array<SavedSearchLabel>;
+    units: Array<SavedSearchLabel>;
+};
+
 export type SavedSearchRequest = {
     criteria: SearchQuery;
     name: string;
@@ -4933,6 +5033,10 @@ export type SavedSearchView = {
     createdAt: string;
     criteria: SearchQuery;
     id: string;
+    /**
+     * The names of the criteria's types and units as they are now; an id no longer known is left out
+     */
+    labels: SavedSearchLabels;
     name: string;
     updatedAt: string;
     version: number;
@@ -8718,6 +8822,22 @@ export type CompletePasswordResetResponses = {
 
 export type CompletePasswordResetResponse = CompletePasswordResetResponses[keyof CompletePasswordResetResponses];
 
+export type GetPasswordRulesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/password-rules';
+};
+
+export type GetPasswordRulesResponses = {
+    /**
+     * OK
+     */
+    200: PasswordRules;
+};
+
+export type GetPasswordRulesResponse = GetPasswordRulesResponses[keyof GetPasswordRulesResponses];
+
 export type GetSessionData = {
     body?: never;
     path?: never;
@@ -10500,6 +10620,14 @@ export type ListMyNotificationsData = {
     query?: {
         cursor?: string;
         limit?: number;
+        /**
+         * Only unread notifications
+         */
+        unread?: boolean;
+        /**
+         * Only these categories (repeat the parameter); an unknown one is a 400
+         */
+        category?: Array<'SECURITY' | 'ADMINISTRATION' | 'WORKFLOW' | 'WATCHING' | 'CALENDAR'>;
     };
     url: '/api/v1/me/notifications';
 };
@@ -13651,6 +13779,28 @@ export type GetOrgHistoryResponses = {
 };
 
 export type GetOrgHistoryResponse = GetOrgHistoryResponses[keyof GetOrgHistoryResponses];
+
+export type GetOrgHistoryPageData = {
+    body?: never;
+    path: {
+        type: string;
+        id: string;
+    };
+    query?: {
+        cursor?: string;
+        limit?: number;
+    };
+    url: '/api/v1/org/history/{type}/{id}/page';
+};
+
+export type GetOrgHistoryPageResponses = {
+    /**
+     * OK
+     */
+    200: OrgHistoryPage;
+};
+
+export type GetOrgHistoryPageResponse = GetOrgHistoryPageResponses[keyof GetOrgHistoryPageResponses];
 
 export type ListLegalEntitiesData = {
     body?: never;

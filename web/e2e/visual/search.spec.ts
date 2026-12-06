@@ -236,7 +236,7 @@ test.describe('phone', () => {
       await app.visit(withFilters)
       await expect(page.getByRole('link', { name: /Office lease extension/ })).toBeVisible()
       await expect(page).toHaveScreenshot(`phone-search-${variant.name}.png`)
-      await page.getByRole('button', { name: /\(2\)/ }).click()
+      await page.getByRole('button', { name: /·/ }).click()
       await expect(page.getByRole('dialog')).toBeVisible()
       await expect(page).toHaveScreenshot(`phone-search-filters-${variant.name}.png`)
     })

@@ -1,4 +1,5 @@
 import type { IntlShape } from 'react-intl'
+import type { VersionChange } from '@/components/admin/ChangesTable'
 import type { TermValues } from '@/features/terms/terms'
 import { meaningLabels } from './labels'
 import { ft, ftt, ftv } from './messages'
@@ -368,4 +369,29 @@ function agendaChanges(
       after: intl.formatList(order(b, a)),
     })
   }
+}
+
+/**
+ * The version [shown] is compared with (design §3.5, as memo types): the published one when it is older, else the
+ * version just before; none for the first.
+ */
+export function againstVersion(
+  versions: readonly { number: number; state: string }[],
+  shown: number,
+): number | undefined {
+  const published = versions.find((v) => v.state === 'PUBLISHED')
+  if (published && published.number < shown) return published.number
+  const earlier = versions.filter((v) => v.number < shown).map((v) => v.number)
+  return earlier.length > 0 ? Math.max(...earlier) : undefined
+}
+
+/** A change in the kit's words: both sides changed, only the new side added, only the old one removed. */
+export function versionChanges(changes: readonly Change[]): VersionChange[] {
+  return changes.map((c) => ({
+    id: c.id,
+    what: c.what,
+    kind: c.before != null && c.after != null ? 'changed' : c.after != null ? 'added' : 'removed',
+    ...(c.before != null ? { before: c.before } : {}),
+    ...(c.after != null ? { after: c.after } : {}),
+  }))
 }

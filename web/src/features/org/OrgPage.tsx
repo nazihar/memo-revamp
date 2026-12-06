@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Plus } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { ChevronRight, Plus, Search } from 'lucide-react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import {
   getOrgUnitOptions,
@@ -25,13 +25,14 @@ import { TreePanel, type TreeNode } from '@/components/page/TreePanel'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Breadcrumbs } from '@/components/ui/breadcrumbs'
+import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
 import { holds, PERMISSION, useMyAccess } from '@/features/access/access'
-import { HistoryList } from './HistoryList'
-import { DateDialog, MoveUnitDialog, PositionFormDialog, UnitFormDialog } from './OrgDialogs'
-import { om, omt, omv } from './org-messages'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
+import { usePhone } from '@/lib/use-media-query'
+import { HistoryList } from './HistoryList'
+import { DateDialog, MoveUnitDialog, PositionFormDialog, UnitFormDialog } from './OrgDialogs'
+import { isStale, om, omc, omt, omv } from './org-messages'
 
 type Pending = 'addUnit' | 'addRoot' | 'addEntity' | 'rename' | 'move' | 'close' | 'addPosition'
 
@@ -44,10 +45,27 @@ function buildTree(units: OrgUnit[]): TreeNode[] {
   return units.filter((u) => !u.parentId || !known.has(u.parentId)).map(node)
 }
 
-/** `/org` (design E04 §13): the units tree, and for the selected unit its path, positions, holders and actions. */
+/** After a lost race (412) the page reloads what it shows, then the dialog says so (research Q8). */
+async function reloading<T>(call: Promise<T>, reload: () => Promise<unknown>): Promise<T> {
+  try {
+    const result = await call
+    await reload()
+    return result
+  } catch (error) {
+    if (isStale(error)) await reload()
+    throw error
+  }
+}
+
+/**
+ * `/org` (redesign E06 T8, design §4.7; the `Org` and `OrgPhone` boards): the units tree beside the chosen unit's panel.
+ * With no unit in the address it opens the first top unit (decision 12). On phones there is no tree: Find a unit, the
+ * unit's path as links and its sub-units to drill into.
+ */
 export function OrgPage({ selected }: { selected?: string }) {
   const intl = useIntl()
   const terms = useTerms()
+  const phone = usePhone()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const units = useQuery(listOrgUnitsOptions())
@@ -64,8 +82,17 @@ export function OrgPage({ selected }: { selected?: string }) {
     return open
   }, [tree, units.data, selected])
   const tenantWideManage = access.data?.permissions.some((p) => p.key === PERMISSION.orgManage && p.tenantWide) ?? false
-  const select = (id: string) => void navigate({ to: '/org', search: { unit: id } })
+  const select = (id: string) => {
+    setFilter('')
+    void navigate({ to: '/org', search: { unit: id } })
+  }
   const refresh = () => queryClient.invalidateQueries()
+
+  // No unit in the address: the first top unit, and the address says so (replaced, so Back leaves the page).
+  const first = tree[0]?.id
+  useEffect(() => {
+    if (!selected && first) void navigate({ to: '/org', search: { unit: first }, replace: true })
+  }, [selected, first, navigate])
 
   const matches = filter.trim()
     ? (units.data ?? []).filter((u) =>
@@ -100,6 +127,50 @@ export function OrgPage({ selected }: { selected?: string }) {
     </>
   )
 
+  const find = (
+    <label className="relative block">
+      <span className="sr-only">{intl.formatMessage(omt.filter, terms)}</span>
+      <Search
+        aria-hidden="true"
+        className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
+      />
+      <Input
+        type="search"
+        placeholder={intl.formatMessage(omt.filter, terms)}
+        value={filter}
+        onChange={(e) => {
+          setFilter(e.target.value)
+        }}
+        className="ps-8"
+      />
+    </label>
+  )
+  const found = matches ? (
+    matches.length === 0 ? (
+      <p className="px-2 py-1 text-sm text-muted-foreground">{intl.formatMessage(omt.noMatch, terms)}</p>
+    ) : (
+      <ul className="flex flex-col gap-0.5">
+        {matches.map((u) => (
+          <li key={u.id}>
+            <button
+              type="button"
+              onClick={() => {
+                select(u.id)
+              }}
+              className="w-full rounded-md px-2 py-1.5 text-start text-sm hover:bg-accent/60 touch:min-h-11"
+            >
+              {intl.formatMessage(omv.unitWithCode, { name: u.name, code: u.code })}
+            </button>
+          </li>
+        ))}
+      </ul>
+    )
+  ) : null
+
+  const panel = selected ? (
+    <UnitPanel id={selected} units={units.data ?? []} phone={phone} onAction={setPending} onPick={select} />
+  ) : null
+
   return (
     <section aria-labelledby="org-title">
       <PageHeader
@@ -113,40 +184,17 @@ export function OrgPage({ selected }: { selected?: string }) {
         <ErrorState onRetry={() => void units.refetch()} />
       ) : tree.length === 0 ? (
         <EmptyState title={intl.formatMessage(omt.empty, terms)} description={intl.formatMessage(om.emptyLead)} />
+      ) : phone ? (
+        <div className="flex flex-col gap-4">
+          {find}
+          {found}
+          {panel}
+        </div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[minmax(16rem,22rem)_1fr]">
-          <aside className="rounded-md border p-3">
-            <Input
-              type="search"
-              aria-label={intl.formatMessage(omt.filter, terms)}
-              placeholder={intl.formatMessage(omt.filter, terms)}
-              value={filter}
-              onChange={(e) => {
-                setFilter(e.target.value)
-              }}
-              className="mb-3"
-            />
-            {matches ? (
-              matches.length === 0 ? (
-                <p className="px-2 text-sm text-muted-foreground">{intl.formatMessage(omt.noMatch, terms)}</p>
-              ) : (
-                <ul className="flex flex-col gap-0.5">
-                  {matches.map((u) => (
-                    <li key={u.id}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          select(u.id)
-                        }}
-                        className="w-full rounded-md px-2 py-1.5 text-start text-sm hover:bg-accent/60"
-                      >
-                        {intl.formatMessage(omv.unitWithCode, { name: u.name, code: u.code })}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )
-            ) : (
+        <div className="grid gap-6 lg:grid-cols-[minmax(15rem,17.5rem)_1fr]">
+          <aside className="flex flex-col gap-3 self-start rounded-lg border p-3">
+            {find}
+            {found ?? (
               <TreePanel
                 key={selected}
                 label={intl.formatMessage(omt.treeLabel, terms)}
@@ -157,13 +205,7 @@ export function OrgPage({ selected }: { selected?: string }) {
               />
             )}
           </aside>
-          <div className="min-w-0">
-            {selected ? (
-              <UnitPanel id={selected} onAction={setPending} />
-            ) : (
-              <p className="text-sm text-muted-foreground">{intl.formatMessage(omt.pickUnit, terms)}</p>
-            )}
-          </div>
+          <div className="min-w-0">{panel}</div>
         </div>
       )}
       {pending ? (
@@ -183,14 +225,69 @@ export function OrgPage({ selected }: { selected?: string }) {
   )
 }
 
-function UnitPanel({ id, onAction }: { id: string; onAction: (action: Pending) => void }) {
+/** The unit's ancestors as links, then its own name (the board's "Head Office › Credit Risk"). */
+function UnitPath({ path, name }: { path: OrgUnit[]; name: string }) {
+  const intl = useIntl()
+  return (
+    <nav aria-label={intl.formatMessage(om.unitPath)} className="mb-1">
+      <ol className="flex flex-wrap items-center gap-1.5 text-[0.8125rem] text-muted-foreground">
+        {path.map((p) => (
+          <li key={p.id} className="flex items-center gap-1.5 after:content-['›'] rtl:after:content-['‹']">
+            <Link to="/org" search={{ unit: p.id }} className="hover:text-foreground hover:underline touch:py-2">
+              {p.name}
+            </Link>
+          </li>
+        ))}
+        <li>
+          <span aria-current="page" className="text-foreground">
+            {name}
+          </span>
+        </li>
+      </ol>
+    </nav>
+  )
+}
+
+/** Labelled values joined by "·" (E06-D18: no counted terms), the dot drawn by CSS as in `DataTable`'s lines. */
+const JOINED = "flex flex-wrap items-center gap-x-1.5 gap-y-0.5 [&>*~*]:before:me-1.5 [&>*~*]:before:content-['·']"
+
+function MetaLine({ items }: { items: ReactNode[] }) {
+  return (
+    <p className={`${JOINED} text-[0.8125rem] text-muted-foreground`}>
+      {items.map((item, i) => (
+        <span key={i}>{item}</span>
+      ))}
+    </p>
+  )
+}
+
+function UnitPanel({
+  id,
+  units,
+  phone,
+  onAction,
+  onPick,
+}: {
+  id: string
+  units: OrgUnit[]
+  phone: boolean
+  onAction: (action: Pending) => void
+  onPick: (id: string) => void
+}) {
   const intl = useIntl()
   const terms = useTerms()
+  const access = useMyAccess()
   const detail = useQuery(getOrgUnitOptions({ path: { id } }))
   const positions = useQuery(listUnitPositionsOptions({ path: { id } }))
   if (detail.isPending) return <LoadingState rows={3} />
   if (detail.isError) return <ErrorState onRetry={() => void detail.refetch()} />
   const { unit, path, canManage } = detail.data
+  const open = !unit.validTo
+  const manage = canManage && open
+  const rows = positions.data ?? []
+  const vacant = rows.filter((p) => !p.holder).length
+  const subUnits = units.filter((u) => u.parentId === unit.id)
+  const byId = new Map(units.map((u) => [u.id, u.name]))
 
   const columns: DataTableColumn<OrgPositionWithHolder>[] = [
     {
@@ -198,20 +295,26 @@ function UnitPanel({ id, onAction }: { id: string; onAction: (action: Pending) =
       phone: 'title',
       header: intl.formatMessage(om.colPosition),
       cell: ({ row }) => (
-        <span className="flex flex-wrap items-center gap-2">
-          <Link
-            to="/org/positions/$positionId"
-            params={{ positionId: row.original.position.id }}
-            className="font-medium hover:underline"
-          >
-            {row.original.position.title}
-          </Link>
-          {row.original.position.head ? <Badge tone="neutral">{intl.formatMessage(om.head)}</Badge> : null}
+        <span className="flex flex-col gap-0.5">
+          <span className="flex flex-wrap items-center gap-2">
+            <Link
+              to="/org/positions/$positionId"
+              params={{ positionId: row.original.position.id }}
+              className="font-medium hover:underline"
+            >
+              {row.original.position.title}
+            </Link>
+            {row.original.position.head ? <Badge tone="neutral">{intl.formatMessage(om.head)}</Badge> : null}
+          </span>
+          {row.original.position.code ? (
+            <span className="text-xs text-muted-foreground">{row.original.position.code}</span>
+          ) : null}
         </span>
       ),
     },
     {
       id: 'holder',
+      phone: 'meta',
       header: intl.formatMessage(om.colHolder),
       cell: ({ row }) =>
         row.original.holder ? (
@@ -222,80 +325,162 @@ function UnitPanel({ id, onAction }: { id: string; onAction: (action: Pending) =
     },
     {
       id: 'since',
+      phone: 'meta',
       header: intl.formatMessage(om.colSince),
       cell: ({ row }) =>
-        row.original.holderSince ? intl.formatDate(row.original.holderSince, { dateStyle: 'medium' }) : '–',
+        row.original.holderSince
+          ? intl.formatMessage(omv.since, { date: intl.formatDate(row.original.holderSince, { dateStyle: 'medium' }) })
+          : '–',
     },
   ]
 
-  return (
-    <article aria-labelledby="unit-title">
-      <Breadcrumbs
-        className="mb-2"
-        label={intl.formatMessage(om.unitPath)}
-        items={[...path.map((p) => ({ label: p.name, href: `/org?unit=${p.id}` })), { label: unit.name }]}
-      />
-      <UnitHeader detail={detail.data} canManage={canManage} onAction={onAction} />
-      <h3 className="mb-2 mt-6 text-base font-semibold">{intl.formatMessage(omt.positions, terms)}</h3>
-      <DataTable
-        caption={intl.formatMessage(omt.positionsCaption, terms)}
-        columns={columns}
-        rows={positions.data ?? []}
-        getRowId={(p) => p.position.id}
-        state={positions.isPending ? 'loading' : positions.isError ? 'error' : 'ready'}
-        error={{ onRetry: () => void positions.refetch() }}
-        empty={intl.formatMessage(omt.noPositions, terms)}
-      />
-      <HistoryList type="unit" id={unit.id} />
-    </article>
-  )
-}
-
-function UnitHeader({
-  detail,
-  canManage,
-  onAction,
-}: {
-  detail: OrgUnitDetail
-  canManage: boolean
-  onAction: (action: Pending) => void
-}) {
-  const intl = useIntl()
-  const terms = useTerms()
-  const { unit, path } = detail
-  const action = (key: Pending, label: string, variant: 'outline' | 'default' = 'outline') => (
+  const addPosition = (
     <Button
-      variant={variant}
+      size={phone ? 'sm' : 'default'}
+      variant={phone ? 'outline' : 'default'}
       onClick={() => {
-        onAction(key)
+        onAction('addPosition')
       }}
     >
-      {label}
+      <Plus aria-hidden="true" />
+      {intl.formatMessage(omt.addPosition, terms)}
     </Button>
   )
-  return (
-    <div className="flex flex-wrap items-end gap-3">
-      <div className="min-w-0 flex-[1_1_16rem]">
-        <h2 id="unit-title" className="flex flex-wrap items-center gap-2 text-lg font-semibold">
-          {unit.name}
-          <Badge tone="neutral">{unit.code}</Badge>
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          {unit.validTo
-            ? intl.formatMessage(omv.closedOn, { date: intl.formatDate(unit.validTo, { dateStyle: 'medium' }) })
-            : intl.formatMessage(omv.since, { date: intl.formatDate(unit.validFrom, { dateStyle: 'medium' }) })}
-        </p>
-      </div>
-      {canManage && !unit.validTo ? (
-        <div className="flex flex-wrap gap-2">
-          {action('addPosition', intl.formatMessage(omt.addPosition, terms), 'default')}
-          {action('addUnit', intl.formatMessage(omt.addUnit, terms))}
-          {action('rename', intl.formatMessage(om.rename))}
-          {path.length > 0 ? action('move', intl.formatMessage(om.move)) : null}
-          {action('close', intl.formatMessage(om.close))}
-        </div>
+  const more = (
+    <ResponsiveMenu label={intl.formatMessage(omt.moreForUnit, terms)} size="icon">
+      <ResponsiveMenuItem
+        onSelect={() => {
+          onAction('addUnit')
+        }}
+      >
+        {intl.formatMessage(omt.addUnit, terms)}
+      </ResponsiveMenuItem>
+      <ResponsiveMenuItem
+        onSelect={() => {
+          onAction('rename')
+        }}
+      >
+        {intl.formatMessage(om.rename)}
+      </ResponsiveMenuItem>
+      {path.length > 0 ? (
+        <ResponsiveMenuItem
+          onSelect={() => {
+            onAction('move')
+          }}
+        >
+          {intl.formatMessage(om.move)}
+        </ResponsiveMenuItem>
       ) : null}
-    </div>
+      <ResponsiveMenuItem
+        onSelect={() => {
+          onAction('close')
+        }}
+      >
+        {intl.formatMessage(om.close)}
+      </ResponsiveMenuItem>
+    </ResponsiveMenu>
+  )
+
+  return (
+    <article aria-labelledby="unit-title" className="flex flex-col gap-6">
+      <div>
+        <UnitPath path={path} name={unit.name} />
+        <div className="flex flex-wrap items-start gap-3">
+          <div className="min-w-0 flex-[1_1_16rem]">
+            <h2 id="unit-title" className="flex flex-wrap items-center gap-2 text-lg font-semibold">
+              {unit.name}
+              {open ? null : <Badge tone="neutral">{intl.formatMessage(om.closed)}</Badge>}
+            </h2>
+            <MetaLine
+              items={[
+                intl.formatMessage(omv.codeValue, { code: unit.code }),
+                open
+                  ? intl.formatMessage(omv.since, { date: intl.formatDate(unit.validFrom, { dateStyle: 'medium' }) })
+                  : intl.formatMessage(omv.closedOn, {
+                      date: intl.formatDate(unit.validTo ?? unit.validFrom, { dateStyle: 'medium' }),
+                    }),
+                ...(positions.data
+                  ? [
+                      intl.formatMessage(omc.positionsCount, { ...terms, count: intl.formatNumber(rows.length) }),
+                      ...(vacant > 0
+                        ? [intl.formatMessage(omc.vacantCount, { count: intl.formatNumber(vacant) })]
+                        : []),
+                    ]
+                  : []),
+              ]}
+            />
+          </div>
+          {manage ? (
+            <div className="flex items-center gap-2">
+              {phone ? null : addPosition}
+              {more}
+            </div>
+          ) : null}
+        </div>
+      </div>
+
+      <section aria-labelledby="unit-positions">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <h3 id="unit-positions" className="text-sm font-semibold">
+            {intl.formatMessage(omt.positions, terms)}
+          </h3>
+          {manage && phone ? addPosition : null}
+        </div>
+        <DataTable
+          caption={intl.formatMessage(omt.positionsCaption, terms)}
+          columns={columns}
+          rows={rows}
+          getRowId={(p) => p.position.id}
+          state={positions.isPending ? 'loading' : positions.isError ? 'error' : 'ready'}
+          error={{ onRetry: () => void positions.refetch() }}
+          empty={intl.formatMessage(omt.noPositions, terms)}
+        />
+      </section>
+
+      {subUnits.length > 0 ? (
+        <section aria-labelledby="unit-subunits">
+          <h3 id="unit-subunits" className="mb-2 text-sm font-semibold">
+            {intl.formatMessage(omt.subUnits, terms)}
+          </h3>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {subUnits.map((s) => {
+              const inside = units.filter((u) => u.parentId === s.id).length
+              return (
+                <li key={s.id}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onPick(s.id)
+                    }}
+                    className="flex w-full items-center gap-3 rounded-lg border px-3.5 py-2.5 text-start hover:bg-muted touch:min-h-11"
+                  >
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="text-sm font-medium">{s.name}</span>
+                      <span className={`${JOINED} text-xs text-muted-foreground`}>
+                        <span>{s.code}</span>
+                        {inside > 0 ? (
+                          <span>
+                            {intl.formatMessage(omc.subUnitsCount, { ...terms, count: intl.formatNumber(inside) })}
+                          </span>
+                        ) : null}
+                      </span>
+                    </span>
+                    <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground rtl:rotate-180" />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ) : null}
+
+      <HistoryList
+        type="unit"
+        id={unit.id}
+        visible={canManage || holds(access.data, PERMISSION.auditRead)}
+        names={{ unit: (unitId) => byId.get(unitId) }}
+      />
+    </article>
   )
 }
 
@@ -319,15 +504,15 @@ function UnitActions({
   const intl = useIntl()
   const unit = units.find((u) => u.id === selected)
   // The organisation's today (the unit panel has read it): the browser's calendar may be a day off.
-  const orgToday = useQuery({ ...getOrgUnitOptions({ path: { id: selected ?? '' } }), enabled: !!selected }).data?.today
+  const detail: OrgUnitDetail | undefined = useQuery({
+    ...getOrgUnitOptions({ path: { id: selected ?? '' } }),
+    enabled: !!selected,
+  }).data
+  const orgToday = detail?.today
   const ifMatch = unit ? { 'If-Match': `"${String(unit.version)}"` } : undefined
   // One key per dialog: a double click or a retry after a lost response creates the object once.
   const [key] = useState(() => ({ 'Idempotency-Key': newIdempotencyKey() }))
-  const after = async <T,>(call: Promise<T>) => {
-    const result = await call
-    await onDone()
-    return result
-  }
+  const after = <T,>(call: Promise<T>) => reloading(call, onDone)
 
   switch (pending) {
     case 'addEntity':

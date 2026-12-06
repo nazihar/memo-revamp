@@ -27,36 +27,6 @@ const platformCsrf = http.get(`${API_ORIGIN}/api/v1/platform/auth/csrf`, () => {
   return new HttpResponse(null, { status: 204 })
 })
 
-describe('operator sign-in', () => {
-  it('asks for the code after the password, then lands on the organisations', async () => {
-    const user = userEvent.setup()
-    let session: PlatformSession = { state: 'ANONYMOUS' }
-    server.use(
-      platformCsrf,
-      http.get(`${API_ORIGIN}/api/v1/platform/auth/session`, () => HttpResponse.json(session)),
-      http.post(`${API_ORIGIN}/api/v1/platform/auth/login`, () => {
-        session = { state: 'MFA_REQUIRED', operator: operator.operator }
-        return HttpResponse.json(session)
-      }),
-      http.post(`${API_ORIGIN}/api/v1/platform/auth/mfa`, () => {
-        session = operator
-        return HttpResponse.json(session)
-      }),
-      http.get(`${API_ORIGIN}/api/v1/platform/tenants`, () => HttpResponse.json<PlatformTenantPage>({ items: [acme] })),
-    )
-    const { container } = renderRoute('/platform/login')
-
-    await user.type(await screen.findByLabelText(/Email/), 'owner@memo.example')
-    await user.type(screen.getByLabelText(/Password/), 'a long operator password')
-    await user.click(screen.getByRole('button', { name: 'Sign in' }))
-    await user.type(await screen.findByLabelText(/Code/), '123456')
-    await expectNoA11yViolations(container)
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
-
-    expect(await screen.findByRole('link', { name: 'Acme Bank' }, { timeout: 5000 })).toBeInTheDocument()
-  })
-})
-
 describe('the operator bar (redesign E03 T7)', () => {
   const signedIn = () => {
     server.use(
@@ -91,11 +61,13 @@ describe('the operator bar (redesign E03 T7)', () => {
     await expectNoA11yViolations(container)
   })
 
+  // Sign-in and the link page have the organisation's sign-in frame instead (redesign E08 T1, signin.test.tsx).
   it('signed out, the bar keeps the name, language and theme, and nothing else', async () => {
     server.use(platformCsrf, platformSessionHandler({ state: 'ANONYMOUS' }))
-    renderRoute('/platform/login')
+    renderRoute('/platform/no-such-page')
     const bar = await screen.findByRole('banner')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Operator sign-in' })).toBeInTheDocument()
+    expect(bar).toHaveClass('platform-bar')
+    expect(await screen.findByRole('link', { name: 'Go to Organisations' })).toBeInTheDocument()
     expect(within(bar).getByText('Platform administration')).toBeInTheDocument()
     expect(within(bar).queryByRole('navigation')).not.toBeInTheDocument()
     expect(within(bar).queryByRole('button', { name: /Sign out/ })).not.toBeInTheDocument()

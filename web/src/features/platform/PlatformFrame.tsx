@@ -16,6 +16,7 @@ import { themeIcons, themeMessages } from '@/components/shell/theme-menu'
 import { Button } from '@/components/ui/button'
 import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
 import { ToastProvider } from '@/components/ui/toast'
+import { AuthBrand, AuthFrame } from '@/features/auth/AuthLayout'
 import { StepUpProvider } from '@/features/auth/StepUpProvider'
 import { useLocale } from '@/i18n/LocaleProvider'
 import { availableLocales, directionOf } from '@/i18n/locales'
@@ -24,6 +25,8 @@ import { cn } from '@/lib/utils'
 import { THEMES, useTheme } from '@/theme/ThemeProvider'
 import { pm, pmv } from './platform-messages'
 import { refreshPlatformSession, usePlatformSession } from './platform-session'
+import { sm, smv } from './signin-messages'
+import { EXAMPLE_SLUG, hostFor } from './tenants-messages'
 
 type Section = 'tenants' | 'audit'
 
@@ -246,11 +249,36 @@ export function PlatformFrame({ children }: { children: ReactNode }) {
   )
 }
 
-/** The sign-in card of the console (sign-in, enrolment link). */
-export function PlatformCard({ children }: { children: ReactNode }) {
+/**
+ * The console's sign-in and link pages (redesign E08 T1, design §3.1): the organisation's sign-in frame (E06's
+ * [AuthFrame], which reads nothing) with the console's brand ("M", "Memo & Meetings", "Platform administration") and
+ * its footer, whose example is the configured address with `your-organisation` in it, never a real organisation's
+ * (E08-D1). It asks only the platform API, for the session; on a host that does not serve the console it says so.
+ */
+export function PlatformAuthFrame({ children }: { children: ReactNode }) {
+  const intl = useIntl()
+  const session = usePlatformSession()
+  const notServed = isProblem(session.error) && session.error.status === 404
+  const template = session.data?.tenantAddress
+  const app = intl.formatMessage(shellMessages.appName)
   return (
-    <div className="mx-auto mt-4 w-full max-w-md rounded-lg border bg-card p-6 text-card-foreground shadow-sm sm:mt-12">
-      {children}
-    </div>
+    <AuthFrame
+      brand={<AuthBrand initial={app.charAt(0)} name={app} line={intl.formatMessage(pm.console)} />}
+      footer={
+        <p data-testid="platform-signin-footer">
+          {intl.formatMessage(sm.footer)}
+          {template ? (
+            <>
+              {' '}
+              {intl.formatMessage(smv.footerExample, {
+                example: hostFor(template, EXAMPLE_SLUG),
+              })}
+            </>
+          ) : null}
+        </p>
+      }
+    >
+      {notServed ? <p>{intl.formatMessage(pm.notServed)}</p> : children}
+    </AuthFrame>
   )
 }

@@ -2,7 +2,7 @@ import { useIntl } from 'react-intl'
 import type { OrgUnit } from '@/api/generated/types.gen'
 import { required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
-import { om, omv, orgProblemMessage, today } from './org-messages'
+import { om, omv, orgRefusal, today } from './org-messages'
 import { PeoplePicker, type Picked } from './PeoplePicker'
 
 // Each dialog is the kit's FormDialog (redesign E02 T4): a missing field says "Required." under it; a refusal is the
@@ -31,7 +31,7 @@ export function UnitFormDialog({
       title={title}
       submitLabel={intl.formatMessage(om.save)}
       saved={intl.formatMessage(om.saved)}
-      problemMessage={(error) => orgProblemMessage(intl, error)}
+      problemMessage={(error) => orgRefusal(intl, error, { DUPLICATE_CODE: 'code' })}
       onSubmit={async ({ code, name }) => {
         await onSave({ code: code.trim(), name: name.trim() })
       }}
@@ -86,7 +86,7 @@ export function MoveUnitDialog({
       description={intl.formatMessage(om.moveLead)}
       submitLabel={intl.formatMessage(om.move)}
       saved={intl.formatMessage(om.saved)}
-      problemMessage={(error) => orgProblemMessage(intl, error)}
+      problemMessage={(error) => orgRefusal(intl, error)}
       onSubmit={async ({ parent }) => {
         await onSave(parent)
       }}
@@ -139,7 +139,7 @@ export function DateDialog({
       description={description}
       submitLabel={submitLabel}
       saved={intl.formatMessage(om.saved)}
-      problemMessage={(error) => orgProblemMessage(intl, error)}
+      problemMessage={(error) => orgRefusal(intl, error, { DATES: 'date' })}
       onSubmit={async ({ date }) => {
         await onSave(date)
       }}
@@ -174,7 +174,7 @@ export function PositionFormDialog({
       title={title}
       submitLabel={intl.formatMessage(om.save)}
       saved={intl.formatMessage(om.saved)}
-      problemMessage={(error) => orgProblemMessage(intl, error)}
+      problemMessage={(error) => orgRefusal(intl, error, { DUPLICATE_CODE: 'code', HEAD_TAKEN: 'head' })}
       onSubmit={async (value) => {
         const code = value.code.trim()
         await onSave({ title: value.title.trim(), ...(code ? { code } : {}), head: value.head })
@@ -197,6 +197,7 @@ export function PositionFormDialog({
 /** A person (or a position, for reporting lines) picked from the directory, from a date. */
 export function PickAndDateDialog({
   title,
+  description,
   kind,
   pickLabel,
   submitLabel,
@@ -205,6 +206,8 @@ export function PickAndDateDialog({
   onClose,
 }: {
   title: string
+  /** One sentence under the title ("The current line ends where the new one starts."). */
+  description?: string
   kind: 'user' | 'position'
   pickLabel: string
   submitLabel: string
@@ -219,9 +222,10 @@ export function PickAndDateDialog({
     <FormDialog
       form={form}
       title={title}
+      description={description}
       submitLabel={submitLabel}
       saved={intl.formatMessage(om.saved)}
-      problemMessage={(error) => orgProblemMessage(intl, error)}
+      problemMessage={(error) => orgRefusal(intl, error, { OVERLAP: 'from', DATES: 'from', CYCLE: 'picked' })}
       onSubmit={async ({ picked, from }) => {
         if (picked) await onSave(picked, from)
       }}
@@ -250,5 +254,36 @@ export function PickAndDateDialog({
         {(field) => <field.DateField label={intl.formatMessage(om.fromDate)} required />}
       </form.AppField>
     </FormDialog>
+  )
+}
+
+/**
+ * Cancel record (design §4.7): destructive, naming the person; a refusal (`CANCELLED`) stays in the dialog's "Not done"
+ * rather than a toast (Rules §6).
+ */
+export function CancelRecordDialog({
+  name,
+  onConfirm,
+  onClose,
+}: {
+  name: string
+  onConfirm: () => Promise<unknown>
+  onClose: () => void
+}) {
+  const intl = useIntl()
+  return (
+    <FormDialog
+      title={intl.formatMessage(omv.cancelRecordTitle, { name })}
+      description={intl.formatMessage(om.cancelAssignmentLead)}
+      submitLabel={intl.formatMessage(om.cancelAssignment)}
+      cancelLabel={intl.formatMessage(om.keep)}
+      destructive
+      saved={intl.formatMessage(om.saved)}
+      problemMessage={(error) => orgRefusal(intl, error)}
+      onSubmit={async () => {
+        await onConfirm()
+      }}
+      onClose={onClose}
+    />
   )
 }

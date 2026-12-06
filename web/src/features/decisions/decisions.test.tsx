@@ -528,10 +528,10 @@ describe('Recording decisions (Phase 4 E06 T10, flow AA)', () => {
     ).toBeInTheDocument()
     expect(within(history).getByText(/^Recorded .+ by K\. Secretary$/)).toBeInTheDocument()
     await expectNoA11yViolations(history)
-    // The footer's Close (the header has its ✕ too).
+    // One Close: the dialog's own ✕ (no second one in a footer).
     const closes = within(history).getAllByRole('button', { name: 'Close' })
-    expect(closes).toHaveLength(2)
-    await user.click(closes[1] ?? history)
+    expect(closes).toHaveLength(1)
+    await user.click(closes[0] ?? history)
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })

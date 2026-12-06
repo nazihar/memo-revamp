@@ -227,17 +227,7 @@ export const mn = defineMessages({
     defaultMessage: 'The next meeting is asked to approve these minutes. Read your copy before it.',
   },
   // The copy viewer (flow AF2)
-  copyBeingMade: {
-    id: 'minutes.copy.making',
-    defaultMessage: 'The copy is being made. It opens by itself when it is ready.',
-  },
-  recordBeingMade: {
-    id: 'minutes.copy.recordMaking',
-    defaultMessage: 'The approved minutes are being made into the record. They open by themselves when ready.',
-  },
   copyMissing: { id: 'minutes.copy.missing', defaultMessage: 'This copy is not available to you.' },
-  copyFailed: { id: 'minutes.copy.failed', defaultMessage: 'The copy could not be shown. Try again later.' },
-  loadingCopy: { id: 'minutes.copy.loading', defaultMessage: 'Opening the minutes…' },
   copyChoose: { id: 'minutes.copy.choose', defaultMessage: 'Whose copy?' },
   everyoneElse: { id: 'minutes.copy.everyoneElse', defaultMessage: 'Everyone else — the full minutes' },
   showCopy: { id: 'minutes.copy.show', defaultMessage: 'Show the copy' },

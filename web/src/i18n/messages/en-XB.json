@@ -36763,20 +36763,6 @@
       "value": "‬"
     }
   ],
-  "decisions.close": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ↄʅosǝ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "decisions.conditionLabel": [
     {
       "type": 0,
@@ -45879,20 +45865,6 @@
       "value": "‬"
     }
   ],
-  "forumMinutes.failed": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⊥ɥɐʇ pıp uoʇ ʍoɹʞ. ⊥ɹʎ ɐƃɐıu."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "forumMinutes.fyStart": [
     {
       "type": 0,
@@ -46712,20 +46684,6 @@
     {
       "type": 0,
       "value": "”"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "forumMinutes.templateProblems": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ⅎıx ʇɥǝ ʇǝɯdʅɐʇǝ’s dɹoqʅǝɯs ɟıɹsʇ: ʇɥǝ dɹǝʌıǝʍ uǝǝps ɐ ʇǝɯdʅɐʇǝ ɯǝɯo ɔɐu ɟıʅʅ."
     },
     {
       "type": 0,
@@ -56513,20 +56471,6 @@
     {
       "type": 0,
       "value": "Sɥoʍ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "forums.sub.status": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Sʇɐʇns"
     },
     {
       "type": 0,
@@ -77124,34 +77068,6 @@
       "value": "‬"
     }
   ],
-  "meetingPage.paper.failed": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⊥ɥǝ dɐdǝɹ ɔonʅp uoʇ qǝ sɥoʍu. ⊥ɹʎ ɐƃɐıu, oɹ ɐsʞ ʇɥǝ sǝɔɹǝʇɐɹʎ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "meetingPage.paper.loading": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⅂oɐpıuƃ ʇɥǝ dɐdǝɹ…"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "meetingPage.paper.missing": [
     {
       "type": 0,
@@ -77160,20 +77076,6 @@
     {
       "type": 0,
       "value": "⊥ɥɐʇ dɐdǝɹ ıs uoʇ ou ʇɥıs ɐƃǝupɐ, oɹ ıʇ ıs uoʇ sɥoʍu ʇo ʎon."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "meetingPage.paper.notReady": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⊥ɥıs dɐdǝɹ ıs sʇıʅʅ qǝıuƃ dɹǝdɐɹǝp. ⊥ɹʎ ɐƃɐıu ıu ɐ ɟǝʍ ɯıunʇǝs."
     },
     {
       "type": 0,
@@ -102787,48 +102689,6 @@
       "value": "‬"
     }
   ],
-  "minutes.copy.failed": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⊥ɥǝ ɔodʎ ɔonʅp uoʇ qǝ sɥoʍu. ⊥ɹʎ ɐƃɐıu ʅɐʇǝɹ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "minutes.copy.loading": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Odǝuıuƃ ʇɥǝ ɯıunʇǝs…"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "minutes.copy.making": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⊥ɥǝ ɔodʎ ıs qǝıuƃ ɯɐpǝ. Iʇ odǝus qʎ ıʇsǝʅɟ ʍɥǝu ıʇ ıs ɹǝɐpʎ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "minutes.copy.missing": [
     {
       "type": 0,
@@ -102837,20 +102697,6 @@
     {
       "type": 0,
       "value": "⊥ɥıs ɔodʎ ıs uoʇ ɐʌɐıʅɐqʅǝ ʇo ʎon."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "minutes.copy.recordMaking": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⊥ɥǝ ɐddɹoʌǝp ɯıunʇǝs ɐɹǝ qǝıuƃ ɯɐpǝ ıuʇo ʇɥǝ ɹǝɔoɹp. ⊥ɥǝʎ odǝu qʎ ʇɥǝɯsǝʅʌǝs ʍɥǝu ɹǝɐpʎ."
     },
     {
       "type": 0,

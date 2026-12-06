@@ -85,16 +85,17 @@ class MfaReenrolStepUpIT : IntegrationTest() {
     fun `with a fresh step-up the new authenticator and codes replace the old ones`() {
         val (oldSecret, oldCodes, stale) = enrolled()
         ageSessionFactors(stale)
-        // Step-up with the current authenticator: the next time step's code (the enrolment spent this one).
-        val stepped = mvc.postJson(tenant, "/api/v1/auth/step-up", stale, """{"code":"${code(oldSecret, 1)}"}""")
-        assertThat(stepped).hasStatus(HttpStatus.OK)
+        // Step-up with a recovery code: a TOTP code would spend the time step the new authenticator's confirmation needs
+        // (each time step is usable once per person).
+        val stepped = mvc.postJson(tenant, "/api/v1/auth/step-up", stale, """{"code":"${oldCodes.last()}"}""")
+        assertThat(stepped).hasStatus(HttpStatus.NO_CONTENT)
         val session = stepped.sessionCookie(stale)!!
 
         val started = mvc.postJson(tenant, "/api/v1/auth/mfa/enrolment", session)
         assertThat(started).hasStatus(HttpStatus.OK)
         val newSecret = started.path("/secret")
         assertThat(newSecret).isNotEqualTo(oldSecret)
-        val confirmed = mvc.postJson(tenant, "/api/v1/auth/mfa/enrolment/confirm", session, """{"code":"${code(newSecret)}"}""")
+        val confirmed = mvc.postJson(tenant, "/api/v1/auth/mfa/enrolment/confirm", session, """{"code":"${code(newSecret, 1)}"}""")
         assertThat(confirmed).hasStatus(HttpStatus.OK)
         val node = json.readTree(confirmed.response.contentAsString).at("/recoveryCodes")
         val newCodes = (0 until node.size()).map { node.get(it).asString() }

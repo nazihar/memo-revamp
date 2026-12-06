@@ -115,10 +115,10 @@ class SearchResults(
 }
 
 /** True when the criteria's status filter (if any) keeps [c]. */
-private fun SearchCriteria.keepsStatus(c: SearchCandidate) = statuses == null || c.status in statuses
+private fun SearchCriteria.keepsStatus(c: SearchCandidate) = statuses?.let { c.status in it } ?: true
 
 /** True when the criteria's type filter (if any) keeps [c]. */
-private fun SearchCriteria.keepsType(c: SearchCandidate) = types == null || c.typeId in types
+private fun SearchCriteria.keepsType(c: SearchCandidate) = types?.let { c.typeId in it } ?: true
 
 /** True when the criteria's unit filter (if any) keeps [c]. */
-private fun SearchCriteria.keepsUnit(c: SearchCandidate) = units == null || c.originUnitId in units
+private fun SearchCriteria.keepsUnit(c: SearchCandidate) = units?.let { c.originUnitId in it } ?: true

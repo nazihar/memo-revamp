@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ApprovalsDashboard, MyAccess, OrgUnit, TeamPage } from '@/api/generated/types.gen'
 import { API_ORIGIN, server, sessionHandler, signedInSession } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
+import { media } from '@/test/setup'
 import { periodStart } from './scope'
 
 const weeks = Array.from({ length: 12 }, (_, i) => {
@@ -87,86 +88,111 @@ function figure(name: string) {
   return screen.getByRole('figure', { name })
 }
 
+/** The tiles as [term, value, line under it]. */
+function tiles() {
+  return within(screen.getByText('Pending now').closest('dl') as HTMLElement)
+    .getAllByRole('term')
+    .map((term) => {
+      const values = [...(term.parentElement?.querySelectorAll('dd') ?? [])].map((d) => d.textContent)
+      return [term.textContent, ...values]
+    })
+}
+
+/** The value labels Recharts wrote on a figure's marks. */
+function labels(figure: HTMLElement) {
+  return [...figure.querySelectorAll('.recharts-label-list text')].map((t) => t.textContent)
+}
+
 beforeEach(() => {
   server.use(sessionHandler(signedInSession()), accessWith([]))
 })
 
 describe('approvals dashboard', () => {
-  it('shows each figure with a one-line summary and its data as a table, for screen readers by default', async () => {
+  it('shows the tiles and each figure with its summary; Show as table puts the table in the chart’s place', async () => {
     const user = userEvent.setup()
     const queries = dashboardHandler({ me: mine })
-    const { container } = renderRoute('/dashboards/approvals')
+    const { container, router } = renderRoute('/dashboards/approvals')
 
     // The file's first render loads the route tree and Recharts: on a loaded runner that alone can take over 5 s.
     expect(
       await screen.findByText('Showing: Me, Aug 24, 2026 – Nov 15, 2026', {}, { timeout: 10_000 }),
     ).toBeInTheDocument()
+    // No unit to show: Me, and the address stays as it was.
+    expect(router.state.location.search).toEqual({})
     expect([queries[0]?.get('scope'), queries[0]?.get('from')]).toEqual(['me', periodStart(12)])
     expect(screen.getByRole('combobox', { name: 'Scope' })).toHaveTextContent('Me')
-    expect(screen.getByRole('combobox', { name: 'Period' })).toHaveTextContent('Last 12 weeks')
+    const period = screen.getByRole('tablist', { name: 'Period' })
+    expect(
+      within(period)
+        .getAllByRole('tab')
+        .map((t) => t.textContent),
+    ).toEqual(['Last 4 weeks', 'Last 12 weeks', 'Last 26 weeks'])
+    expect(within(period).getByRole('tab', { selected: true })).toHaveTextContent('Last 12 weeks')
 
+    // The tiles: pending now, overdue with the list behind it, decided and created in the period.
+    expect(tiles()).toEqual([
+      ['Pending now', '67', 'tasks waiting for a decision'],
+      ['Overdue', '7', 'View list'],
+      ['Decided', '54', 'in the last 12 weeks'],
+      ['Created', '72', 'in the last 12 weeks · 18 more than decided'],
+    ])
+    expect(screen.getByRole('link', { name: 'View list' })).toHaveAttribute('href', '/inbox?tab=tasks&sort=due')
+
+    // Me has no Pending by person.
     expect(screen.getAllByRole('figure').map((f) => f.querySelector('h2')?.textContent)).toEqual([
       'Pending by age',
-      'Overdue',
       'Cycle time by memo type',
       'Throughput per week',
     ])
 
     const age = figure('Pending by age')
-    expect(within(age).getByText('67 tasks are pending; 8 have waited more than 5 working days.')).toBeInTheDocument()
+    expect(age).toHaveAccessibleDescription('67 tasks are pending; 8 have waited more than 5 working days.')
+    expect(within(age).getByText('Working days waiting · 67 tasks')).toBeInTheDocument()
+    expect(within(age).queryByRole('table')).not.toBeInTheDocument()
+    await user.click(within(age).getByRole('button', { name: 'Show as table' }))
     const ageTable = within(age).getByRole('table', { name: 'Pending by age' })
     expect(
       within(ageTable)
         .getAllByRole('row')
         .map((r) => r.textContent),
     ).toEqual(['Waiting (working days)Tasks', '0–2 days41', '3–5 days18', '6–10 days6', 'Over 10 days2'])
-    // In the page for screen readers, visually hidden until asked for.
-    expect(ageTable.parentElement).toHaveClass('sr-only')
-    const toggle = within(age).getByRole('button', { name: 'Show as table' })
-    expect(toggle).toHaveAttribute('aria-pressed', 'false')
-    await user.click(toggle)
-    expect(toggle).toHaveAttribute('aria-pressed', 'true')
-    expect(ageTable.parentElement).not.toHaveClass('sr-only')
-
-    const overdue = figure('Overdue')
-    expect(within(overdue).getByText('7 tasks are past their due time.')).toBeInTheDocument()
-    expect(within(overdue).getByText('7 tasks')).toBeInTheDocument()
-    expect(within(overdue).getByRole('link', { name: 'View list' })).toHaveAttribute(
-      'href',
-      '/inbox?tab=tasks&sort=due',
-    )
+    const back = within(age).getByRole('button', { name: 'Show as chart' })
+    expect(back).toHaveFocus()
+    await user.click(back)
+    expect(within(age).queryByRole('table')).not.toBeInTheDocument()
+    expect(within(age).getByRole('button', { name: 'Show as table' })).toBeInTheDocument()
 
     const cycle = figure('Cycle time by memo type')
-    expect(
-      within(cycle).getByText('Memos of 2 types were decided; the longest median is Credit proposal, at 3.3 days.'),
-    ).toBeInTheDocument()
-    const cycleTable = within(cycle).getByRole('table', { name: 'Cycle time by memo type' })
-    expect(
-      within(cycleTable)
-        .getAllByRole('row')
-        .map((r) => r.textContent),
-    ).toEqual(['Memo typeDecidedMedian (days)P90 (days)', 'General memo301.44', 'Credit proposal123.39.5'])
+    expect(cycle).toHaveAccessibleDescription(
+      'Memos of 2 types were decided; the longest median is Credit proposal, at 3.3 days.',
+    )
+    expect(within(cycle).getByText('Days from submission to decision')).toBeInTheDocument()
     // Series are told apart by more than colour: the legend names them with their markers.
     expect(
       within(cycle)
         .getAllByRole('listitem')
         .map((li) => li.textContent),
-    ).toEqual(['Median', 'P90'])
+    ).toEqual(['Median', 'P90 (9 in 10 within)'])
+    await user.click(within(cycle).getByRole('button', { name: 'Show as table' }))
+    expect(
+      within(within(cycle).getByRole('table', { name: 'Cycle time by memo type' }))
+        .getAllByRole('row')
+        .map((r) => r.textContent),
+    ).toEqual(['Memo typeDecidedMedian (days)P90 (days)', 'General memo301.44', 'Credit proposal123.39.5'])
 
     const throughput = figure('Throughput per week')
-    expect(within(throughput).getByText('72 memos created and 54 completed in 12 weeks.')).toBeInTheDocument()
-    expect(within(throughput).getAllByRole('row')).toHaveLength(13)
+    expect(throughput).toHaveAccessibleDescription('72 memos created and 54 completed in 12 weeks.')
     expect(
       within(throughput)
         .getAllByRole('listitem')
         .map((li) => li.textContent),
     ).toEqual(['Created', 'Completed'])
-
-    expect(screen.queryByRole('figure', { name: 'Pending by person' })).not.toBeInTheDocument()
+    await user.click(within(throughput).getByRole('button', { name: 'Show as table' }))
+    expect(within(throughput).getAllByRole('row')).toHaveLength(13)
     await expectNoA11yViolations(container)
   })
 
-  it('offers the units the viewer oversees and those of a dashboard grant; a unit adds pending by person', async () => {
+  it('opens a head on their first unit, with Me last; a unit adds pending by person and the team’s overdue list', async () => {
     const user = userEvent.setup()
     server.use(
       accessWith(['u5']),
@@ -176,33 +202,63 @@ describe('approvals dashboard', () => {
     const queries = dashboardHandler({ me: mine, 'unit:u1': credit })
     const { container, router } = renderRoute('/dashboards/approvals')
 
-    const scope = await screen.findByRole('combobox', { name: 'Scope' }, { timeout: 5000 })
-    // A Combobox (redesign E02 T6a): its options are in the popup.
-    await user.click(scope)
-    await waitFor(() => {
-      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Me', 'Credit Division', 'Treasury'])
-    })
-    await user.click(screen.getByRole('option', { name: 'Credit Division' }))
-    await waitFor(() => {
-      expect(router.state.location.search).toEqual({ scope: 'unit:u1' })
-    })
+    // No scope in the address: the first unit by name, the one Home's Your unit shows, in place of the address.
+    await waitFor(
+      () => {
+        expect(router.state.location.search).toEqual({ scope: 'unit:u1' })
+      },
+      { timeout: 10_000 },
+    )
     expect(await screen.findByText(/^Showing: Credit Division, /)).toBeInTheDocument()
-    expect(queries.at(-1)?.get('scope')).toBe('unit:u1')
+    // Me was never asked for: the page waited for the scopes before its first figures.
+    expect(queries.map((q) => q.get('scope'))).toEqual(['unit:u1'])
+    expect(router.history.length).toBe(1)
 
     const people = figure('Pending by person')
+    expect(people).toHaveAccessibleDescription('2 people have pending tasks; the most has Demo Head of Credit, with 5.')
     expect(
-      within(people).getByText('2 people have pending tasks; the most has Demo Head of Credit, with 5.'),
-    ).toBeInTheDocument()
+      within(people)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['On time', 'Overdue'])
+    await user.click(within(people).getByRole('button', { name: 'Show as table' }))
     expect(
       within(within(people).getByRole('table', { name: 'Pending by person' }))
         .getAllByRole('row')
         .map((r) => r.textContent),
     ).toEqual(['PersonPendingOverdue', 'Demo Head of Credit50', 'Demo Credit Officer31'])
-    expect(within(figure('Overdue')).getByRole('link', { name: 'View list' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'View list' })).toHaveAttribute(
       'href',
       '/inbox?tab=team&unit=u1&status=overdue',
     )
     await expectNoA11yViolations(container)
+
+    // A Combobox (redesign E02 T6a): its options are in the popup, the units by name and then Me.
+    await user.click(screen.getByRole('combobox', { name: 'Scope' }))
+    await waitFor(() => {
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Credit Division', 'Treasury', 'Me'])
+    })
+    await user.click(screen.getByRole('option', { name: 'Me' }))
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ scope: 'me' })
+    })
+    expect(await screen.findByText(/^Showing: Me, /)).toBeInTheDocument()
+    expect(screen.queryByRole('figure', { name: 'Pending by person' })).not.toBeInTheDocument()
+  })
+
+  it('names a grant’s unit without the team view, and its overdue tile says so in words', async () => {
+    server.use(
+      accessWith(['u5']),
+      http.get(`${API_ORIGIN}/api/v1/org/units`, () => HttpResponse.json<OrgUnit[]>([treasury])),
+    )
+    dashboardHandler({ me: mine, 'unit:u5': { ...credit, scope: 'unit:u5', unit: { id: 'u5', name: 'Treasury' } } })
+    const { router } = renderRoute('/dashboards/approvals')
+
+    expect(await screen.findByText(/^Showing: Treasury, /, {}, { timeout: 10_000 })).toBeInTheDocument()
+    expect(router.state.location.search).toEqual({ scope: 'unit:u5' })
+    // Not a unit the viewer heads: no team view to link to.
+    expect(screen.queryByRole('link', { name: 'View list' })).not.toBeInTheDocument()
+    expect(tiles()[1]).toEqual(['Overdue', '7', 'past their due time'])
   })
 
   it('says clearly when a unit is outside the viewer’s scope, and goes back to their own figures', async () => {
@@ -219,9 +275,19 @@ describe('approvals dashboard', () => {
     ).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Show my figures' }))
     await waitFor(() => {
-      expect(router.state.location.search).toEqual({})
+      expect(router.state.location.search).toEqual({ scope: 'me' })
     })
     expect(await screen.findByText(/^Showing: Me, /)).toBeInTheDocument()
+  })
+
+  it('says when fewer memos were created than decided', async () => {
+    dashboardHandler({
+      me: { ...mine, throughput: mine.throughput.map((w) => ({ ...w, created: w.completed - 1 })) },
+    })
+    renderRoute('/dashboards/approvals?weeks=4')
+    await screen.findByText(/^Showing: Me, /, {}, { timeout: 5000 })
+    expect(tiles()[2]).toEqual(['Decided', '54', 'in the last 4 weeks'])
+    expect(tiles()[3]).toEqual(['Created', '42', 'in the last 4 weeks · 12 fewer than decided'])
   })
 
   describe('charts', () => {
@@ -245,10 +311,11 @@ describe('approvals dashboard', () => {
       Reflect.deleteProperty(globalThis, 'ResizeObserver')
     })
 
-    it('draws each chart as keyboard-reachable SVG named by its summary, with values labelled on the marks', async () => {
-      dashboardHandler({ me: mine })
-      renderRoute('/dashboards/approvals')
-      await screen.findByText(/^Showing: Me, /, {}, { timeout: 5000 })
+    it('draws each chart as keyboard-reachable SVG named by its summary, labelled at bar tips and line ends', async () => {
+      server.use(http.get(`${API_ORIGIN}/api/v1/inbox/team`, () => HttpResponse.json<TeamPage>(team)))
+      dashboardHandler({ me: mine, 'unit:u1': credit })
+      renderRoute('/dashboards/approvals?scope=unit:u1')
+      await screen.findByText(/^Showing: Credit Division, /, {}, { timeout: 5000 })
 
       const age = figure('Pending by age')
       const surface = await waitFor(() => {
@@ -260,36 +327,95 @@ describe('approvals dashboard', () => {
       expect(surface.querySelector('title')?.textContent).toBe(
         '67 tasks are pending; 8 have waited more than 5 working days.',
       )
-      expect([...age.querySelectorAll('.recharts-label-list text')].map((t) => t.textContent)).toEqual([
-        '41',
-        '18',
-        '6',
-        '2',
-      ])
-      expect(figure('Throughput per week').querySelectorAll('.recharts-line')).toHaveLength(2)
-      expect(figure('Cycle time by memo type').querySelector('svg.recharts-surface')).not.toBeNull()
+      expect(labels(age)).toEqual(['41', '18', '6', '2'])
+
+      // On time and overdue stacked, each bar labelled at its end; overdue in the status colour.
+      const people = figure('Pending by person')
+      await waitFor(() => {
+        expect(labels(people)).toEqual(['5', '3 (1 overdue)'])
+      })
+      expect(people.querySelector('.text-critical')).not.toBeNull()
+
+      // A dot for the median and one for P90 per memo type, the P90 written past it.
+      const cycle = figure('Cycle time by memo type')
+      await waitFor(() => {
+        expect(cycle.querySelectorAll('circle.series-1')).toHaveLength(2)
+      })
+      expect(cycle.querySelectorAll('circle.series-2')).toHaveLength(2)
+      expect([...cycle.querySelectorAll('text.fill-muted-foreground')].map((t) => t.textContent)).toEqual(['4', '9.5'])
+
+      // Two lines, labelled at their ends only.
+      const throughput = figure('Throughput per week')
+      expect(throughput.querySelectorAll('.recharts-line')).toHaveLength(2)
+      await waitFor(() => {
+        expect([...throughput.querySelectorAll('text.fill-foreground')].map((t) => t.textContent).sort()).toEqual([
+          'Completed 5',
+          'Created 7',
+        ])
+      })
       // No inline style attribute or <style> element is written by the charts (the CSP forbids both; e2e checks it too).
       expect(document.querySelectorAll('style')).toHaveLength(0)
     })
+
+    it('on a phone, writes each person’s name and figure over their bar', async () => {
+      media.phone = true
+      server.use(http.get(`${API_ORIGIN}/api/v1/inbox/team`, () => HttpResponse.json<TeamPage>(team)))
+      dashboardHandler({ me: mine, 'unit:u1': credit })
+      renderRoute('/dashboards/approvals?scope=unit:u1')
+      await screen.findByText(/^Showing: Credit Division, /, {}, { timeout: 5000 })
+
+      const people = figure('Pending by person')
+      await waitFor(() => {
+        expect([...people.querySelectorAll('text.fill-foreground')].map((t) => t.textContent)).toEqual([
+          'Demo Head of Credit',
+          'Demo Credit Officer',
+        ])
+      })
+      expect([...people.querySelectorAll('text.fill-muted-foreground')].map((t) => t.textContent)).toEqual([
+        '5',
+        '3 (1 overdue)',
+      ])
+    })
   })
 
-  it('changes the period, keeping it in the address', async () => {
+  it('changes the period with the segmented tabs, keeping it in the address', async () => {
     const user = userEvent.setup()
     const queries = dashboardHandler({ me: mine })
     const { router } = renderRoute('/dashboards/approvals')
-    const period = await screen.findByRole('combobox', { name: 'Period' }, { timeout: 5000 })
+    const period = await screen.findByRole('tablist', { name: 'Period' }, { timeout: 5000 })
+    await user.click(within(period).getByRole('tab', { name: 'Last 4 weeks' }))
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ weeks: 4 })
+    })
+    await waitFor(() => {
+      expect(queries.at(-1)?.get('from')).toBe(periodStart(4))
+    })
+  })
+
+  it('on a phone, puts the period in a Select, the tiles two by two, and keeps the overdue list', async () => {
+    media.phone = true
+    const user = userEvent.setup()
+    const queries = dashboardHandler({ me: mine })
+    const { container, router } = renderRoute('/dashboards/approvals')
+    expect(await screen.findByText(/^Showing: Me, /, {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'View list' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Show as table' })).toHaveLength(3)
+    await expectNoA11yViolations(container)
+
+    const period = screen.getByRole('combobox', { name: 'Period' })
     await user.click(period)
     expect((await screen.findAllByRole('option')).map((o) => o.textContent)).toEqual([
       'Last 4 weeks',
       'Last 12 weeks',
       'Last 26 weeks',
     ])
-    await user.click(screen.getByRole('option', { name: 'Last 4 weeks' }))
+    await user.click(screen.getByRole('option', { name: 'Last 26 weeks' }))
     await waitFor(() => {
-      expect(router.state.location.search).toEqual({ weeks: 4 })
+      expect(router.state.location.search).toEqual({ weeks: 26 })
     })
     await waitFor(() => {
-      expect(queries.at(-1)?.get('from')).toBe(periodStart(4))
+      expect(queries.at(-1)?.get('from')).toBe(periodStart(26))
     })
   })
 })

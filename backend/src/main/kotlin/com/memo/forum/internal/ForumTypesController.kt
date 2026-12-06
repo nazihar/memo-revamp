@@ -115,6 +115,8 @@ data class ForumTypeResponse(
     val openVersion: Int?,
     val openState: ReviewState?,
     val openSubmittedBy: PersonRef?,
+    /** The active committees using the type (redesign E11 T3), whether or not the caller is cleared for them. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val committees: Int,
 )
 
 data class ForumTypePresetResponse(
@@ -340,13 +342,15 @@ internal fun quorumPreview(body: QuorumPreviewRequest): QuorumResult {
 
 private const val MAX_SAMPLE = 100
 
-/** Responses of the committee-type endpoints, one batch of name lookups per call. */
+/** Responses of the committee-type endpoints, one batch of name lookups (and one count of committees) per call. */
 @Component
 class ForumTypeResponses(
     private val users: UserSummaries,
+    private val committees: TypeCommittees,
 ) {
     fun types(summaries: List<ForumTypeSummary>): List<ForumTypeResponse> {
         val people = names(summaries.mapNotNull { it.open?.submittedBy })
+        val counts = committees.counts()
         return summaries.map { s ->
             ForumTypeResponse(
                 id = s.type.id,
@@ -357,6 +361,7 @@ class ForumTypeResponses(
                 openVersion = s.open?.number,
                 openState = s.open?.state,
                 openSubmittedBy = s.open?.submittedBy?.let { PersonRef(it, people[it].orEmpty()) },
+                committees = counts[s.type.id] ?: 0,
             )
         }
     }

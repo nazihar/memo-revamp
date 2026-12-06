@@ -49540,6 +49540,12 @@
       "value": "Final recordSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memo.record.triggerClosed": [
+    {
+      "type": 0,
+      "value": "Made again when the memo closedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memo.record.valid": [
     {
       "type": 0,

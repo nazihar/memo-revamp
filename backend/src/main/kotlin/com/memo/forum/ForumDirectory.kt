@@ -77,13 +77,18 @@ class ForumDirectory(
     fun rolesOf(
         userId: UUID,
         date: LocalDate = org.today(),
-    ): Map<UUID, ForumRole> {
-        val positions = org.positionsOf(listOf(userId), date)[userId]?.let { setOf(it.id) }.orEmpty()
-        return memberStore
+    ): Map<UUID, ForumRole> = rolesHolding(userId, org.positionsOf(listOf(userId), date)[userId]?.let { setOf(it.id) }.orEmpty(), date)
+
+    /** As [rolesOf], for a caller that has read the [positions] [userId] holds on [date] already (redesign E11 T2). */
+    fun rolesHolding(
+        userId: UUID,
+        positions: Set<UUID>,
+        date: LocalDate = org.today(),
+    ): Map<UUID, ForumRole> =
+        memberStore
             .rowsOf(userId, positions)
             .filter { it.inOffice(date) }
             .associate { it.forumId to it.role }
-    }
 
     fun isSecretary(
         userId: UUID,

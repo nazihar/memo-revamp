@@ -1,5 +1,6 @@
 package com.memo.actions.internal
 
+import com.memo.common.authz.ClassificationLevelRef
 import com.memo.common.authz.Clearances
 import com.memo.common.authz.Permission
 import com.memo.common.authz.Policy
@@ -81,12 +82,21 @@ class ActionViewers(
     private val org: OrgDirectory,
     private val queries: WorkflowQueries,
 ) {
-    /** The signed-in actor; 404 for nobody signed in (an action is never shown to the system). */
-    fun actor(): ActionViewer {
+    /**
+     * The signed-in actor; 404 for nobody signed in (an action is never shown to the system). A caller that has read the
+     * actor's [positions], their [roles] (with those positions) or the tenant's [levels] passes them, so they are read once
+     * (redesign E11 T2).
+     */
+    fun actor(
+        positions: Set<UUID>? = null,
+        roles: Map<UUID, ForumRole>? = null,
+        levels: List<ClassificationLevelRef>? = null,
+    ): ActionViewer {
         val user = actorOrNull() ?: throw ActionNotFoundException("action")
         val manages = policy.allows(Permission.FORUMS_MANAGE)
         val rank = policy.clearanceRank()
-        val roles = directory.rolesOf(user)
+        val held = positions ?: org.positionsOf(listOf(user))[user]?.let { setOf(it.id) }.orEmpty()
+        val seats = roles ?: directory.rolesHolding(user, held)
         val chairs = mutableMapOf<UUID, Boolean>()
         val tasks by lazy { openTasks() }
         return ActionViewer(
@@ -94,16 +104,15 @@ class ActionViewers(
             manages = manages,
             reader = manages || policy.allows(Permission.FORUM_READ),
             cleared =
-                clearances
-                    .levels()
+                (levels ?: clearances.levels())
                     .filter { it.rank <= rank }
                     .map { it.id }
                     .toSet(),
-            positions = org.positionsOf(listOf(user))[user]?.let { setOf(it.id) }.orEmpty(),
-            roles = roles,
+            positions = held,
+            roles = seats,
             chairing = { forum ->
                 chairs.getOrPut(forum) {
-                    when (roles[forum]) {
+                    when (seats[forum]) {
                         ForumRole.CHAIR -> true
                         ForumRole.VICE_CHAIR -> directory.membersOn(forum).none { it.role == ForumRole.CHAIR }
                         else -> false

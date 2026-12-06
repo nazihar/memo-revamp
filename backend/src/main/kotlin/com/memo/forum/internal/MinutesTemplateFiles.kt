@@ -59,8 +59,8 @@ class MinutesTemplatePurpose(
 
 /**
  * A minutes template filled with the sample meeting (flow AI's "Preview with a sample meeting"): .docx with a PDF
- * rendition for the preview; ordinary objects, not records. Uploaded by the server for type managers; read by them and
- * by reviewers.
+ * rendition for the preview; ordinary objects, not records. Uploaded by the server for type managers and reviewers, for a
+ * version in any state (E09-b, redesign E11 T3), under their upload rate limit; read by them.
  */
 @Component
 class MinutesTemplatePreviewPurpose(
@@ -74,7 +74,9 @@ class MinutesTemplatePreviewPurpose(
     override val auditReads = false
     override val renditions = setOf(RenditionKind.PDF)
 
-    override fun mayUpload(ownerId: String?): Boolean = policy.allows(Permission.FORUM_TYPES_MANAGE) && draft(versions, ownerId)
+    override fun mayUpload(ownerId: String?): Boolean =
+        (policy.allows(Permission.FORUM_TYPES_MANAGE) || policy.allows(Permission.FORUM_TYPES_APPROVE)) &&
+            ownerId?.let { runCatching { UUID.fromString(it) }.getOrNull() }?.let(versions::byId) != null
 
     override fun mayRead(file: FileInfo): Boolean =
         policy.allows(Permission.FORUM_TYPES_MANAGE) || policy.allows(Permission.FORUM_TYPES_APPROVE)

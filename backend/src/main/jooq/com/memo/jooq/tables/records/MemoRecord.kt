@@ -132,6 +132,18 @@ open class MemoRecord private constructor() : UpdatableRecordImpl<MemoRecord>(Me
         set(value): Unit = set(27, value)
         get(): OffsetDateTime? = get(27) as OffsetDateTime?
 
+    open var closingRemark: String?
+        set(value): Unit = set(28, value)
+        get(): String? = get(28) as String?
+
+    open var closedBy: UUID?
+        set(value): Unit = set(29, value)
+        get(): UUID? = get(29) as UUID?
+
+    open var editedAt: OffsetDateTime?
+        set(value): Unit = set(30, value)
+        get(): OffsetDateTime? = get(30) as OffsetDateTime?
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -141,7 +153,7 @@ open class MemoRecord private constructor() : UpdatableRecordImpl<MemoRecord>(Me
     /**
      * Create a detached, initialised MemoRecord
      */
-    constructor(id: UUID, tenantId: UUID, reference: String? = null, memoTypeId: UUID, subject: String, classificationId: UUID, classificationRank: Int, initiatorId: UUID? = null, originUnitId: UUID? = null, status: String, documentFileId: UUID? = null, workflowInstanceId: UUID? = null, currentRound: Int? = null, version: Long? = null, createdAt: OffsetDateTime, updatedAt: OffsetDateTime, memoTypeVersionId: UUID? = null, metadata: JSONB? = null, numberSeries: String? = null, numberPeriod: String? = null, numberScope: String? = null, numberSequence: Long? = null, numberedAt: OffsetDateTime? = null, approvedAt: OffsetDateTime? = null, closedAt: OffsetDateTime? = null, templateVersionId: UUID? = null, origin: String? = null, newsAt: OffsetDateTime? = null): this() {
+    constructor(id: UUID, tenantId: UUID, reference: String? = null, memoTypeId: UUID, subject: String, classificationId: UUID, classificationRank: Int, initiatorId: UUID? = null, originUnitId: UUID? = null, status: String, documentFileId: UUID? = null, workflowInstanceId: UUID? = null, currentRound: Int? = null, version: Long? = null, createdAt: OffsetDateTime, updatedAt: OffsetDateTime, memoTypeVersionId: UUID? = null, metadata: JSONB? = null, numberSeries: String? = null, numberPeriod: String? = null, numberScope: String? = null, numberSequence: Long? = null, numberedAt: OffsetDateTime? = null, approvedAt: OffsetDateTime? = null, closedAt: OffsetDateTime? = null, templateVersionId: UUID? = null, origin: String? = null, newsAt: OffsetDateTime? = null, closingRemark: String? = null, closedBy: UUID? = null, editedAt: OffsetDateTime? = null): this() {
         this.id = id
         this.tenantId = tenantId
         this.reference = reference
@@ -170,6 +182,9 @@ open class MemoRecord private constructor() : UpdatableRecordImpl<MemoRecord>(Me
         this.templateVersionId = templateVersionId
         this.origin = origin
         this.newsAt = newsAt
+        this.closingRemark = closingRemark
+        this.closedBy = closedBy
+        this.editedAt = editedAt
         resetTouchedOnNotNull()
     }
 }

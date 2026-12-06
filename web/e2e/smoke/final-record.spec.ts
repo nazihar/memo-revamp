@@ -90,7 +90,11 @@ test.describe('as the initiator', () => {
     const dialog = keeper.getByRole('dialog', { name: 'Make a new version of the final record' })
     await dialog.getByLabel(/Reason/).fill('Checking the record after a converter upgrade.')
     await dialog.getByRole('button', { name: 'Make version 2' }).click()
-    await confirmIfAsked(keeper, demoSecret('MEMO_DEMO_TOTP_SECRET'), async () => !(await dialog.isVisible()))
+    // Done only when the request was accepted (the toast), not when the dialog is hidden: while the step-up dialog closes,
+    // this one is out of the accessibility tree, and leaving the page then cancelled the retried request.
+    const accepted = keeper.getByText('A new version is being made.')
+    await confirmIfAsked(keeper, demoSecret('MEMO_DEMO_TOTP_SECRET'), accepted)
+    await expect(accepted).toBeVisible()
     await expect(dialog).toBeHidden()
 
     // Version 2 is made; version 1 stays, listed with the reason and downloadable.

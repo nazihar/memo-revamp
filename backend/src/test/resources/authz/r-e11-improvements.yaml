@@ -1,0 +1,23 @@
+# Redesign E11 lane A, the API (design E11 §3, threat-model.md). T1 adds no endpoint: the memo gaps are fields of the
+# memo view and the close's remark, so who may call is unchanged (signed in; an unknown memo is 404 for everyone). The
+# per-reader rows (the reason to full readers only, a second tenant) are MemoInterestsIT, MemoLifecycleIT and
+# MemoReturnEditsIT.
+epic: REDESIGN-E11
+endpoints:
+  # T1: the close keeps its remark and who closed it (decision 4). A remark over 2,000 characters is 422 `remark: TOO_LONG`.
+  - endpoint: "POST /api/v1/memos/{id}/close"
+    rule: signedIn
+    body: { remark: "Matrix" }
+    headers: { Idempotency-Key: "{random}" }
+  # T1: closing, changedSinceReturn, interestDetails and the co-authors' positions are on the view.
+  - { endpoint: "GET /api/v1/memos/{id}", rule: signedIn }
+  # T2: my committee work (decision 6). Everyone signed in may ask; the answer lists only the committees where the caller
+  # holds a SECRETARY seat today, so a member, a chair, a forums.manage holder without a seat and a former secretary get an
+  # empty list (CommitteeWorkIT, which also covers clearance, verification, a position's holder and a second tenant).
+  - { endpoint: "GET /api/v1/me/committee-work", rule: signedIn }
+  # T3: a committee type draft's impact and the committees using a type (decision 7), for forum.types.manage or
+  # forum.types.approve, as the type's other reads. A random type is 404 for everyone allowed through; the states, the
+  # restricted count, an approver-only holder and a second tenant are ForumTypeImpactIT. The template preview's row stays
+  # in p4-e06-type-minutes.yaml: it now also takes forum.types.approve, on any version (decision 8).
+  - { endpoint: "GET /api/v1/admin/forum-types/{typeId}/versions/{number}/impact", rule: tenantAdmin }
+  - { endpoint: "GET /api/v1/admin/forum-types/{typeId}/committees", rule: tenantAdmin }

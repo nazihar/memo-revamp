@@ -14,6 +14,7 @@ const ME = signedInSession().user?.id ?? ''
 const draft: MemoView = {
   origin: 'NATIVE',
   followsUp: [],
+  interestDetails: [],
   progress: [],
   id: 'm1',
   subject: 'Credit line renewal for Meghna Agro',

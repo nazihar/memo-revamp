@@ -185,7 +185,7 @@ function handlers(
     http.get(`${API}/authz/classification-levels`, () => HttpResponse.json([{ id: 'l0', name: 'Internal', rank: 0 }])),
     http.get(`${API}/admin/forum-types`, () =>
       HttpResponse.json<ForumTypeResponse[]>([
-        { id: 't1', code: 'BC', name: 'Board committee', active: true, publishedVersion: 2 },
+        { id: 't1', code: 'BC', name: 'Board committee', active: true, publishedVersion: 2, committees: 1 },
       ]),
     ),
   ]

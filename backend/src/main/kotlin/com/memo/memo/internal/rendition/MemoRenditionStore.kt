@@ -17,7 +17,8 @@ import java.util.UUID
 
 enum class RenditionState { PENDING, BUILDING, READY, FAILED }
 
-enum class RenditionTrigger { APPROVED, BACKFILL, REGENERATE, RETRY }
+/** Why a version was asked for. CLOSED: the memo closed, and this version holds the close (redesign E11 decision 9). */
+enum class RenditionTrigger { APPROVED, BACKFILL, REGENERATE, RETRY, CLOSED }
 
 enum class PartKind { COVER, DOCUMENT, APPROVALS, NOTES, ATTACHMENT, PLACEHOLDER }
 

@@ -271,6 +271,21 @@ open class Memo(
      */
     val NEWS_AT: TableField<MemoRecord, OffsetDateTime?> = createField(DSL.name("news_at"), SQLDataType.TIMESTAMPWITHTIMEZONE(6), this, "")
 
+    /**
+     * The column <code>memo.memo.closing_remark</code>.
+     */
+    val CLOSING_REMARK: TableField<MemoRecord, String?> = createField(DSL.name("closing_remark"), SQLDataType.CLOB, this, "")
+
+    /**
+     * The column <code>memo.memo.closed_by</code>.
+     */
+    val CLOSED_BY: TableField<MemoRecord, UUID?> = createField(DSL.name("closed_by"), SQLDataType.UUID, this, "")
+
+    /**
+     * The column <code>memo.memo.edited_at</code>.
+     */
+    val EDITED_AT: TableField<MemoRecord, OffsetDateTime?> = createField(DSL.name("edited_at"), SQLDataType.TIMESTAMPWITHTIMEZONE(6), this, "")
+
     private constructor(alias: Name, aliased: Table<MemoRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<MemoRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<MemoRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)
@@ -660,6 +675,8 @@ open class Memo(
         Internal.createCheck(this, DSL.name("memo_check1"), "(((workflow_instance_id IS NULL) = (current_round = 0)))", true),
         Internal.createCheck(this, DSL.name("memo_classification_rank_check"), "((classification_rank >= 0))", true),
         Internal.createCheck(this, DSL.name("memo_closed_at"), "(((status = 'CLOSED'::text) = (closed_at IS NOT NULL)))", true),
+        Internal.createCheck(this, DSL.name("memo_closed_by_check"), "(((closed_by IS NULL) OR (status = 'CLOSED'::text)))", true),
+        Internal.createCheck(this, DSL.name("memo_closing_remark_check"), "(((closing_remark IS NULL) OR ((status = 'CLOSED'::text) AND ((length(closing_remark) >= 1) AND (length(closing_remark) <= 2000)))))", true),
         Internal.createCheck(this, DSL.name("memo_current_round_check"), "((current_round >= 0))", true),
         Internal.createCheck(this, DSL.name("memo_imported_shape"), "(((origin = 'NATIVE'::text) OR ((status = ANY (ARRAY['APPROVED'::text, 'REJECTED'::text, 'WITHDRAWN'::text, 'CANCELLED'::text, 'CLOSED'::text])) AND (workflow_instance_id IS NULL) AND (current_round = 0) AND (reference IS NOT NULL) AND (number_series IS NULL) AND (document_file_id IS NULL) AND (approved_at IS NULL) AND (memo_type_version_id IS NOT NULL))))", true),
         Internal.createCheck(this, DSL.name("memo_initiator_native"), "(((origin = 'IMPORTED'::text) OR (initiator_id IS NOT NULL)))", true),

@@ -198,6 +198,10 @@ object PaperSurfaceRegistry {
             "GET /api/v1/meetings/{meetingId}/agenda/publish-preview",
         ).associateWith { "the working draft, for officers" } +
             mapOf("GET /api/v1/meetings/{meetingId}/agenda/preview" to "the preview, for officers (its content is the PREVIEW surface)") +
+            mapOf(
+                "GET /api/v1/me/committee-work" to
+                    "my committee work (redesign E11 T2): a secretary's own committees, counts and the next meeting's start; no item",
+            ) +
             listOf(
                 "POST /api/v1/meetings/{meetingId}/agenda",
                 "POST /api/v1/meetings/{meetingId}/agenda/sections",
@@ -416,6 +420,12 @@ object PaperSurfaceRegistry {
                 "POST /api/v1/admin/forum-types/resolution-numbering/preview",
                 "GET /api/v1/admin/forum-types/action-definitions",
             ).associateWith { "committee types (tenant administration): no meeting or item content" } +
+            listOf(
+                "GET /api/v1/admin/forum-types/{typeId}/versions/{number}/impact",
+                "GET /api/v1/admin/forum-types/{typeId}/committees",
+            ).associateWith {
+                "a type draft's impact (redesign E11 T3): cleared committees' names, the next meeting's start, counts; no item or paper"
+            } +
             listOf(
                 "GET /api/v1/forums/{forumId}/submissions",
                 "GET /api/v1/forums/{forumId}/submissions/{id}",

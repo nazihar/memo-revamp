@@ -47,6 +47,7 @@ const types: ForumTypeResponse[] = [
     openVersion: 3,
     openState: 'IN_REVIEW',
     openSubmittedBy: { id: 'u2', name: 'Admin Two' },
+    committees: 2,
   },
   {
     id: 't2',
@@ -56,8 +57,9 @@ const types: ForumTypeResponse[] = [
     publishedVersion: 1,
     openVersion: 2,
     openState: 'DRAFT',
+    committees: 1,
   },
-  { id: 't3', code: 'BOARD', name: 'Board', active: false, publishedVersion: 1 },
+  { id: 't3', code: 'BOARD', name: 'Board', active: false, publishedVersion: 1, committees: 0 },
 ]
 
 const published: ForumTypeVersionResponse = {
@@ -274,7 +276,15 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
       http.post(BASE, async ({ request }) => {
         bodies.push(await request.json())
         return HttpResponse.json<ForumTypeResponse>(
-          { id: 't9', code: 'ARC', name: 'Audit and risk', active: true, openVersion: 1, openState: 'DRAFT' },
+          {
+            id: 't9',
+            code: 'ARC',
+            name: 'Audit and risk',
+            active: true,
+            openVersion: 1,
+            openState: 'DRAFT',
+            committees: 0,
+          },
           { status: 201 },
         )
       }),

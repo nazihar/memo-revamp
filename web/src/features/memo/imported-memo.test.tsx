@@ -84,6 +84,7 @@ const legacy: LegacyMemoView = {
 const memo: MemoView = {
   origin: 'IMPORTED',
   followsUp: [],
+  interestDetails: [],
   counts: { notes: 0, noteRounds: 0, attachments: 0, links: 0 },
   progress: [],
   id: 'm1',

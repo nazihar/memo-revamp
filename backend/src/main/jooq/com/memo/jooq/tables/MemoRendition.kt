@@ -200,6 +200,11 @@ open class MemoRendition(
      */
     val FINISHED_AT: TableField<MemoRenditionRecord, OffsetDateTime?> = createField(DSL.name("finished_at"), SQLDataType.TIMESTAMPWITHTIMEZONE(6), this, "")
 
+    /**
+     * The column <code>memo.memo_rendition.close_queued</code>.
+     */
+    val CLOSE_QUEUED: TableField<MemoRenditionRecord, Boolean?> = createField(DSL.name("close_queued"), SQLDataType.BOOLEAN.nullable(false).defaultValue(DSL.field(DSL.raw("false"), SQLDataType.BOOLEAN)), this, "")
+
     private constructor(alias: Name, aliased: Table<MemoRenditionRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<MemoRenditionRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<MemoRenditionRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)
@@ -271,7 +276,7 @@ open class MemoRendition(
         Internal.createCheck(this, DSL.name("memo_rendition_sha256_check"), "((sha256 ~ '^[0-9a-f]{64}\$'::text))", true),
         Internal.createCheck(this, DSL.name("memo_rendition_size_bytes_check"), "((size_bytes > 0))", true),
         Internal.createCheck(this, DSL.name("memo_rendition_state_check"), "((state = ANY (ARRAY['PENDING'::text, 'BUILDING'::text, 'READY'::text, 'FAILED'::text])))", true),
-        Internal.createCheck(this, DSL.name("memo_rendition_trigger_check"), "((trigger = ANY (ARRAY['APPROVED'::text, 'BACKFILL'::text, 'REGENERATE'::text, 'RETRY'::text])))", true),
+        Internal.createCheck(this, DSL.name("memo_rendition_trigger_check"), "((trigger = ANY (ARRAY['APPROVED'::text, 'BACKFILL'::text, 'REGENERATE'::text, 'RETRY'::text, 'CLOSED'::text])))", true),
         Internal.createCheck(this, DSL.name("memo_rendition_validation_check"), "(((validation IS NULL) OR ((jsonb_typeof(validation) = 'object'::text) AND (octet_length((validation)::text) <= 16384))))", true),
         Internal.createCheck(this, DSL.name("memo_rendition_version_check"), "((version >= 1))", true)
     )

@@ -11,9 +11,19 @@ import com.memo.workflow.WorkflowHandOns
 import org.springframework.stereotype.Repository
 import org.springframework.stereotype.Service
 import java.time.Clock
+import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.util.UUID
+import com.memo.jooq.tables.references.MEMO_ as MEMO
+
+/** A declared interest as stored: whose, who declared it (the person themselves when they stood aside), why and when. */
+data class DeclaredInterest(
+    val userId: UUID,
+    val declaredBy: UUID,
+    val reason: String,
+    val at: Instant,
+)
 
 /** Declared interests in memos (design E04 §3); the reason stays in this table, never in the audit log. In a tenant transaction. */
 @Repository
@@ -30,6 +40,26 @@ class MemoInterestStore(
             .fetchSet(MEMO_INTEREST.USER_ID)
             .filterNotNull()
             .toSet()
+
+    /** Each declared interest in [memo], with who declared it, why and when (E11 T1), oldest first. */
+    fun details(memo: UUID): List<DeclaredInterest> =
+        tenantDsl
+            .current()
+            .select(MEMO_INTEREST.USER_ID, MEMO_INTEREST.DECLARED_BY, MEMO_INTEREST.REASON, MEMO_INTEREST.CREATED_AT)
+            .from(MEMO_INTEREST)
+            .where(MEMO_INTEREST.MEMO_ID.eq(memo))
+            .orderBy(MEMO_INTEREST.CREATED_AT, MEMO_INTEREST.USER_ID)
+            .fetch { r -> DeclaredInterest(r.value1()!!, r.value2()!!, r.value3().orEmpty(), r.value4()!!.toInstant()) }
+
+    /** The initiator changed the interests of an editable [memo]: "changed since the return" (E11 T1). */
+    fun edited(memo: UUID) {
+        tenantDsl
+            .current()
+            .update(MEMO)
+            .set(MEMO.EDITED_AT, OffsetDateTime.now(clock).withOffsetSameInstant(ZoneOffset.UTC))
+            .where(MEMO.ID.eq(memo), MEMO.STATUS.`in`(MemoStatus.DRAFT.name, MemoStatus.RETURNED.name))
+            .execute()
+    }
 
     /** The people with an interest in each of [memos] that has any. */
     fun ofMemos(memos: Collection<UUID>): Map<UUID, Set<UUID>> =
@@ -93,7 +123,10 @@ class MemoInterests(
         val memo = memos.own(memoId)
         refuseIf(!memo.status.editable, "WRONG_STATE") { "Interests can be changed while the memo is a draft or returned to you." }
         val text = reason?.trim()?.ifEmpty { null } ?: throw MemoRejectedException(listOf(REASON_REQUIRED))
-        if (store.add(memo.id, user, actor(), text)) record("memo.interest.declared", memo.id, user)
+        if (store.add(memo.id, user, actor(), text)) {
+            record("memo.interest.declared", memo.id, user)
+            store.edited(memo.id)
+        }
         return memos.get(memo.id)
     }
 
@@ -103,7 +136,10 @@ class MemoInterests(
     ): Memo {
         val memo = memos.own(memoId)
         refuseIf(!memo.status.editable, "WRONG_STATE") { "Interests can be changed while the memo is a draft or returned to you." }
-        if (store.remove(memo.id, user)) record("memo.interest.removed", memo.id, user)
+        if (store.remove(memo.id, user)) {
+            record("memo.interest.removed", memo.id, user)
+            store.edited(memo.id)
+        }
         return memos.get(memo.id)
     }
 

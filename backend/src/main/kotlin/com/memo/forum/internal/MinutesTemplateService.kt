@@ -3,7 +3,8 @@ package com.memo.forum.internal
 import com.memo.common.authz.ForbiddenException
 import com.memo.common.authz.Permission
 import com.memo.common.authz.Policy
-import com.memo.common.review.ReviewRules
+import com.memo.common.ratelimit.RateLimit
+import com.memo.common.ratelimit.RateLimiter
 import com.memo.common.review.ReviewState
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
@@ -56,6 +57,7 @@ class MinutesTemplateService(
     private val filler: TemplateFiller,
     private val policy: Policy,
     private val directory: OrgDirectory,
+    private val limiter: RateLimiter,
 ) {
     /** The template of version [number] of [typeId], checked. For type managers and reviewers. */
     fun info(
@@ -76,18 +78,20 @@ class MinutesTemplateService(
     }
 
     /**
-     * Fills the draft's template (or the built-in one) with the sample meeting and stores the result as a preview file,
-     * whose PDF the admin opens. Refused while the template has problems.
+     * Fills version [number]'s own template (the uploaded one, or the built-in one), in any state, with the sample meeting
+     * and stores the result as a preview file, whose PDF the caller opens (E09-b, redesign E11 T3). For holders of
+     * `forum.types.manage` or `forum.types.approve`, under the upload rate limit before any work is done, since more people
+     * may now ask; the stored preview is an upload of theirs and counts as well. Refused while the template has problems.
      */
     fun preview(
         typeId: UUID,
         number: Int,
     ): Pair<UUID, UUID> {
+        actorOrNull()?.let { limiter.consume(RateLimit.UPLOAD_PER_USER, it.toString()) }
         val (row, file) =
             inTenant {
-                policy.require(Permission.FORUM_TYPES_MANAGE)
+                requireReader()
                 val row = version(typeId, number)
-                ReviewRules.requireState(row.state, ReviewState.DRAFT, "previewed")
                 row to current(row)
             }
         val bytes = file?.let(::read) ?: builtIn.builtIn()

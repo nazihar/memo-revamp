@@ -1,6 +1,11 @@
 package com.memo.forum
 
+import com.memo.authz.internal.GrantAdmin
+import com.memo.authz.internal.RoleAdmin
+import com.memo.common.authz.Permission
 import com.memo.common.numbering.NumberReset
+import com.memo.common.ratelimit.RateLimit
+import com.memo.common.ratelimit.RateLimiter
 import com.memo.common.review.ReviewState
 import com.memo.forum.internal.ForumRejectedException
 import com.memo.forum.internal.ForumTypeLifecycle
@@ -8,6 +13,7 @@ import com.memo.forum.internal.ForumTypePreset
 import com.memo.forum.internal.ForumTypes
 import com.memo.forum.internal.MinutesTemplatePurpose
 import com.memo.identity.MfaSeeding
+import com.memo.identity.mfa.Totp
 import com.memo.testsupport.AppRoleJdbc
 import com.memo.testsupport.Audit
 import com.memo.testsupport.Docx
@@ -15,12 +21,16 @@ import com.memo.testsupport.MemoIntegrationTest
 import com.memo.testsupport.aPassword
 import com.memo.testsupport.adminSession
 import com.memo.testsupport.anActiveUser
+import com.memo.testsupport.login
+import com.memo.testsupport.postJson
 import com.memo.testsupport.sendJson
+import com.memo.testsupport.sessionCookie
 import jakarta.servlet.http.Cookie
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
+import java.time.Instant
 import java.util.UUID
 
 /**
@@ -38,6 +48,12 @@ class ForumTypeMinutesPolicyIT : MemoIntegrationTest() {
     @Autowired lateinit var policies: ForumPolicies
 
     @Autowired lateinit var mfaSeeding: MfaSeeding
+
+    @Autowired lateinit var limiter: RateLimiter
+
+    @Autowired lateinit var roles: RoleAdmin
+
+    @Autowired lateinit var grants: GrantAdmin
 
     private fun type(
         code: String,
@@ -178,6 +194,58 @@ class ForumTypeMinutesPolicyIT : MemoIntegrationTest() {
                 lifecycle.replace(other, 1, otherDraft.revision, otherDraft.settings.copy(minutes = MinutesPolicy(templateFileId = fileId)))
             },
         ).isEqualTo("minutes/templateFileId:unknown")
+    }
+
+    /**
+     * E09-b (redesign E11 T3, decision 8): a manager and an approver-only holder preview a version's own template in any
+     * state; a template with problems is still refused; and past the caller's upload limit the preview answers 429 before
+     * any work is done.
+     */
+    @Test
+    fun `managers and approvers preview any version's template, one with problems is refused, and past the upload limit 429`() {
+        val manager = mvc.adminSession(tenant, accounts, transactions, mfaSeeding)
+        val (approverId, approver) = approver()
+        val id = type("PRV")
+        val base = "/api/v1/admin/forum-types/$id/versions/1/minutes-template/preview"
+
+        // In review, then published, with the built-in template.
+        asUser(admin) { lifecycle.submit(id, 1, lifecycle.get(id, 1).revision) }
+        assertThat(post(base, approver)).hasStatusOk()
+        val checker = accounts.anActiveUser(transactions, tenant, aPassword(), tenantAdmin = true)
+        asUser(checker) { lifecycle.approve(id, 1, null) }
+        assertThat(post(base, manager)).hasStatusOk()
+        val byApprover = post(base, approver)
+        assertThat(byApprover).hasStatusOk()
+        assertThat(read("/api/v1/files/${byApprover.json()["fileId"].asString()}", approver)).hasStatusOk()
+
+        // A draft whose uploaded template has a misspelt tag is still refused, for an approver too.
+        val other = type("PRT")
+        val owner = read("/api/v1/admin/forum-types/$other/versions/1/minutes-template", manager).json()["owner"].asString()
+        assertThat(upload(manager, typo(), owner)).hasStatus(HttpStatus.CREATED)
+        val refused = post("/api/v1/admin/forum-types/$other/versions/1/minutes-template/preview", approver)
+        assertThat(refused).hasStatus(HttpStatus.CONFLICT)
+        assertThat(refused.json()["reason"].asString()).isEqualTo("TEMPLATE_PROBLEMS")
+
+        // Past the upload limit, the preview answers 429; someone else has their own allowance.
+        repeat(RateLimit.UPLOAD_PER_USER.capacity.toInt()) { runCatching { limiter.consume(RateLimit.UPLOAD_PER_USER, "$approverId") } }
+        assertThat(post(base, approver)).hasStatus(HttpStatus.TOO_MANY_REQUESTS)
+        assertThat(post(base, manager)).hasStatusOk()
+    }
+
+    /** A new person holding only `forum.types.approve`, signed in past the second step. */
+    private fun approver(): Pair<UUID, Cookie> {
+        val password = aPassword()
+        val account = accounts.anActiveUser(transactions, tenant, password)
+        asUser(admin) {
+            val role = roles.create("Type reviewers ${UUID.randomUUID()}", null, setOf(Permission.FORUM_TYPES_APPROVE))
+            grants.grant(account.id.value, role.id, null)
+        }
+        val secret = Totp.base32(Totp.newSecret())
+        transactions.inTenant(tenant.id) { mfaSeeding.ensureTotp(account.id, secret) }
+        val partial = requireNotNull(mvc.login(tenant, account.email, password).sessionCookie())
+        val code = Totp.code(Totp.decodeBase32(secret), Totp.step(Instant.now()))
+        val session = mvc.postJson(tenant, "/api/v1/auth/mfa", partial, """{"code":"$code"}""").sessionCookie(partial)
+        return account.id.value to requireNotNull(session)
     }
 
     @Test

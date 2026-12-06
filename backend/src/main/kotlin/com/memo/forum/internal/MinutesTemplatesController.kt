@@ -140,8 +140,11 @@ class MinutesTemplatesController(
     }
 
     @PostMapping("/api/v1/admin/forum-types/{typeId}/versions/{number}/minutes-template/preview")
-    @RequiresPermission(Permission.FORUM_TYPES_MANAGE)
-    @Operation(operationId = "previewForumTypeMinutesTemplate", summary = "Fill a draft's minutes template with a sample meeting")
+    @RequiresPermission(Permission.FORUM_TYPES_MANAGE, orAnyOf = [Permission.FORUM_TYPES_APPROVE])
+    @Operation(
+        operationId = "previewForumTypeMinutesTemplate",
+        summary = "Fill a version's minutes template, in any state, with a sample meeting (rate limited as uploads are)",
+    )
     fun preview(
         @PathVariable typeId: UUID,
         @PathVariable number: String,

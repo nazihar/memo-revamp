@@ -95,12 +95,16 @@ export async function assertNoA11yViolations(page: Page, leaveOut: LeaveOut[] = 
   // Fonts first: a font used for the first time (Geist Mono, by the key in My security's new-authenticator dialog) loads
   // then and swaps in, and a centred dialog that changes height moves while axe reads it (E10 T1: WebKit, its muted text
   // measured against the key's background).
+  // Content marked aria-busy is being replaced: a list kept from the last search while the next loads is dimmed
+  // (`opacity-60`), and axe read its muted text as too faint (#380, committee-cycle's export over the register, the
+  // previous search's 50 rows still on screen). Every aria-busy in the app ends when its request answers.
   await page.evaluate(async () => {
     await document.fonts.ready
   })
   await page.waitForFunction(
     () =>
       document.querySelector('[data-starting-style]') === null &&
+      document.querySelector('[aria-busy="true"]') === null &&
       document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
   )
   const results = await axeOn(page, leaveOut).analyze()

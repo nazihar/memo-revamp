@@ -48,6 +48,8 @@ class MemoRouteStore(
                 .update(MEMO)
                 .set(MEMO.VERSION, MEMO.VERSION.plus(1))
                 .set(MEMO.UPDATED_AT, now)
+                // The approvers changed: "changed since the return" (E11 T1).
+                .set(MEMO.EDITED_AT, now)
                 .where(MEMO.ID.eq(memo), MEMO.VERSION.eq(expectedVersion))
                 .execute() == 1
         if (!bumped) return false

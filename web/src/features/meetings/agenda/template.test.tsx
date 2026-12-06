@@ -162,6 +162,7 @@ describe('the committee type’s Agenda tab (Phase 4 E03 T7, flow R)', () => {
           active: true,
           openVersion: 3,
           openState: 'DRAFT',
+          committees: 0,
         }),
       ),
       http.get(`${BASE}/:id/versions`, () => HttpResponse.json([version])),

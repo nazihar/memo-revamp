@@ -288,6 +288,11 @@ abstract class RecusalActionsFixture : RecusalLeakFixture() {
                 actionsOf(p)
                 send(HttpMethod.POST, "/api/v1/forums/$brc/actions/ask-for-updates", secretary, "{}", key())
             },
+            // Redesign E11 T2: the committee work on Home is counts and the next meeting's id, whatever the secretary is recused from.
+            "GET /api/v1/me/committee-work" to { p ->
+                actionsOf(p)
+                read("/api/v1/me/committee-work", secretary.session)
+            },
             // E07 follow-up: the suggested due date is a date and the next meeting's id, whatever the secretary is recused from.
             "GET /api/v1/forums/{forumId}/actions/suggested-due" to { p ->
                 actionsOf(p)

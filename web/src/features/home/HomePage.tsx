@@ -7,7 +7,7 @@ import { listMyForumsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { Button } from '@/components/ui/button'
 import { useSession } from '@/features/auth/session'
 import { upcoming, useMyMeetings } from '@/features/meetings/mine'
-import { mm } from '@/features/memo/memo-messages'
+import { memoTitles } from '@/features/memo/memo-messages'
 import { useTerms } from '@/features/terms/terms'
 import { orgToday } from '@/lib/org-today'
 import { usePhone } from '@/lib/use-media-query'
@@ -49,7 +49,7 @@ export function HomePage() {
         {phone ? null : (
           <Button render={<Link to="/memos/new" />}>
             <FilePlus2 aria-hidden="true" />
-            {intl.formatMessage(mm.newMemo)}
+            {intl.formatMessage(memoTitles.newMemo)}
           </Button>
         )}
       </div>

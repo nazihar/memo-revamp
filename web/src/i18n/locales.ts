@@ -1,4 +1,5 @@
 import type { MessageFormatElement } from 'react-intl'
+import { loaders } from 'virtual:memo-catalogue-loaders'
 import type { CataloguePart } from './catalogue-parts'
 
 export type Messages = Record<string, string> | Record<string, MessageFormatElement[]>
@@ -37,93 +38,9 @@ export function formattingLocale(locale: AppLocale): string {
   return (PSEUDO_LOCALES as readonly string[]).includes(locale) ? 'en' : locale
 }
 
-/**
- * The catalogue parts of each locale (catalogue-parts.json), each its own chunk, loaded on demand. English needs none:
- * its messages are the source messages in the code, so react-intl shows them as they are.
- */
-const loaders: Record<CataloguePart, Record<string, () => Promise<Messages>>> = {
-  core: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'core' }, import: 'default' }),
-  admin: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'admin' }, import: 'default' }),
-  workflowAdmin: import.meta.glob<Messages>('./messages/*.json', {
-    query: { part: 'workflowAdmin' },
-    import: 'default',
-  }),
-  builder: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'builder' }, import: 'default' }),
-  memoAdmin: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'memoAdmin' }, import: 'default' }),
-  forumAdmin: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'forumAdmin' }, import: 'default' }),
-  forums: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'forums' }, import: 'default' }),
-  papers: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'papers' }, import: 'default' }),
-  meetings: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'meetings' }, import: 'default' }),
-  agendaBuilder: import.meta.glob<Messages>('./messages/*.json', {
-    query: { part: 'agendaBuilder' },
-    import: 'default',
-  }),
-  meetingPage: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'meetingPage' }, import: 'default' }),
-  meetingReplies: import.meta.glob<Messages>('./messages/*.json', {
-    query: { part: 'meetingReplies' },
-    import: 'default',
-  }),
-  meetingAttendance: import.meta.glob<Messages>('./messages/*.json', {
-    query: { part: 'meetingAttendance' },
-    import: 'default',
-  }),
-  declarations: import.meta.glob<Messages>('./messages/*.json', {
-    query: { part: 'declarations' },
-    import: 'default',
-  }),
-  minutes: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'minutes' }, import: 'default' }),
-  docViewer: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'docViewer' }, import: 'default' }),
-  minutesToRead: import.meta.glob<Messages>('./messages/*.json', {
-    query: { part: 'minutesToRead' },
-    import: 'default',
-  }),
-  mySecurity: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'mySecurity' }, import: 'default' }),
-  notificationKinds: import.meta.glob<Messages>('./messages/*.json', {
-    query: { part: 'notificationKinds' },
-    import: 'default',
-  }),
-  platform: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'platform' }, import: 'default' }),
-  patterns: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'patterns' }, import: 'default' }),
-  search: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'search' }, import: 'default' }),
-  home: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'home' }, import: 'default' }),
-  inbox: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'inbox' }, import: 'default' }),
-  listKit: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'listKit' }, import: 'default' }),
-  dashboard: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'dashboard' }, import: 'default' }),
-  analytics: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'analytics' }, import: 'default' }),
-  decisionRegister: import.meta.glob<Messages>('./messages/*.json', {
-    query: { part: 'decisionRegister' },
-    import: 'default',
-  }),
-  registerLinks: import.meta.glob<Messages>('./messages/*.json', {
-    query: { part: 'registerLinks' },
-    import: 'default',
-  }),
-  imports: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'imports' }, import: 'default' }),
-  legacy: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'legacy' }, import: 'default' }),
-  memoPage: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'memoPage' }, import: 'default' }),
-  actions: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'actions' }, import: 'default' }),
-  actionLinks: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'actionLinks' }, import: 'default' }),
-  decisions: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'decisions' }, import: 'default' }),
-  resolutions: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'resolutions' }, import: 'default' }),
-  forumMinutes: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'forumMinutes' }, import: 'default' }),
-  actionsOfficer: import.meta.glob<Messages>('./messages/*.json', {
-    query: { part: 'actionsOfficer' },
-    import: 'default',
-  }),
-  forumActions: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'forumActions' }, import: 'default' }),
-  adminKit: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'adminKit' }, import: 'default' }),
-  signIn: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'signIn' }, import: 'default' }),
-  org: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'org' }, import: 'default' }),
-  status: import.meta.glob<Messages>('./messages/*.json', { query: { part: 'status' }, import: 'default' }),
-  notificationSettings: import.meta.glob<Messages>('./messages/*.json', {
-    query: { part: 'notificationSettings' },
-    import: 'default',
-  }),
-}
-
 /** [part] of [locale]'s messages; empty for English (the source locale). */
 export async function loadMessages(locale: AppLocale, part: CataloguePart): Promise<Messages> {
   if (locale === DEFAULT_LOCALE) return {}
-  const loader = loaders[part][`./messages/${locale}.json`]
+  const loader = loaders[part][locale]
   return loader ? loader() : {}
 }

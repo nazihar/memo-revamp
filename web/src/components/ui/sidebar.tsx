@@ -20,7 +20,6 @@ import {
 import { PREFERENCE_KEYS, readPreference, removePreference, writePreference } from '@/lib/preferences'
 import { useMediaQuery, SHELL_DRAWER_QUERY } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
-import { Sheet } from './dialog'
 
 const SidebarTooltip = lazy(() => import('./sidebar-tooltip'))
 
@@ -83,6 +82,12 @@ function SidebarProvider({ className, children, ...props }: ComponentProps<'div'
 }
 
 /**
+ * The drawer's Sheet (Base UI's Dialog) loads only where the sidebar is a drawer, below 860 px: wide screens never need
+ * it, so it is not in the first page's script (NFR P5). The drawer opens closed, so it is there before it is first used.
+ */
+const Sheet = lazy(async () => ({ default: (await import('./dialog')).Sheet }))
+
+/**
  * The sidebar: a `nav` landmark named [label]. Wide screens: 240 px on the start side, 56 px when collapsed. Below
  * 860 px: a drawer (the kit's Sheet from the start side) while open, nothing otherwise.
  */
@@ -100,17 +105,19 @@ function Sidebar({
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
   if (isMobile) {
     return (
-      <Sheet open={openMobile} onOpenChange={setOpenMobile} label={label}>
-        <nav
-          id={id}
-          aria-label={label}
-          data-slot="sidebar"
-          data-mobile="true"
-          className={cn('flex min-h-full flex-col bg-sidebar text-sidebar-foreground', className)}
-        >
-          {children}
-        </nav>
-      </Sheet>
+      <Suspense fallback={null}>
+        <Sheet open={openMobile} onOpenChange={setOpenMobile} label={label}>
+          <nav
+            id={id}
+            aria-label={label}
+            data-slot="sidebar"
+            data-mobile="true"
+            className={cn('flex min-h-full flex-col bg-sidebar text-sidebar-foreground', className)}
+          >
+            {children}
+          </nav>
+        </Sheet>
+      </Suspense>
     )
   }
   return (

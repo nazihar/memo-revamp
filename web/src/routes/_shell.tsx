@@ -21,9 +21,10 @@ import { partsForPath } from '@/i18n/catalogue-parts'
 import { CatalogueGate } from '@/i18n/CatalogueGate'
 
 /**
- * The search button shows to signed-in users only, so its code (with its messages and shortcuts; the palette is a chunk
- * of its own) loads when it first shows, not with every first page (the first-route JS budget, NFR P5). Until then an
- * empty box of the same size holds its place on wider screens, so the top bar does not move.
+ * The search button shows to signed-in users only (with its messages and shortcuts; the palette is a chunk of its own).
+ * The build puts its code in the frame's start-up chunk (vite.config.ts, `START_GROUPS`): as a chunk of its own it
+ * cost every signed-in first page two more scripts (NFR P5). Until it renders, an empty box of the same size holds its
+ * place on wider screens, so the top bar does not move.
  */
 const SearchButton = lazy(async () => ({ default: (await import('@/features/search/SearchButton')).SearchButton }))
 

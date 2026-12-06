@@ -17,7 +17,7 @@ import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { dueLabel, isOverdue } from '@/features/memo/due'
-import { mm, mmv } from '@/features/memo/memo-messages'
+import { memoTitles, mm, mmv } from '@/features/memo/memo-messages'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { referenceOf } from '@/features/memo/memo-fields'
@@ -60,7 +60,7 @@ export function OpenTasksPage() {
       cell: ({ row }) => {
         const task = row.original
         const s = task.subject
-        const title = s.restricted ? intl.formatMessage(mm.restricted) : (s.title ?? '')
+        const title = s.restricted ? intl.formatMessage(memoTitles.restricted) : (s.title ?? '')
         return (
           <div className="flex min-w-0 flex-col gap-0.5" data-row-title>
             <span className="flex items-center gap-1.5 font-medium">

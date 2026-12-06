@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { MinutesToRead } from '@/features/minutes/MinutesToRead'
 import { useTerms } from '@/features/terms/terms'
 import { cn } from '@/lib/utils'
-import { mm, mmt, mmv } from './messages'
+import { mms, mmt, mmv, mym } from './messages'
 import { upcoming, useMyMeetings } from './mine'
 import { CardReply } from './replies/CardReply'
 import { rm } from './replies/messages'
@@ -41,7 +41,7 @@ export function MeetingCard({ meeting: m }: { meeting: MeetingSummaryResponse })
         </p>
         <div className="flex flex-wrap items-start justify-between gap-2">
           <h3 id={titleId} className="text-base font-semibold">
-            {intl.formatMessage(mmv.dot, { first: name, second: intl.formatMessage(mm[m.mode]) })}
+            {intl.formatMessage(mmv.dot, { first: name, second: intl.formatMessage(mms[m.mode]) })}
           </h3>
           {m.status !== 'SCHEDULED' ? <StatusBadge meeting={m} officer={m.relation === 'OFFICER'} /> : null}
         </div>
@@ -49,14 +49,14 @@ export function MeetingCard({ meeting: m }: { meeting: MeetingSummaryResponse })
           <p className="text-[0.8125rem] text-muted-foreground">
             {m.changesSinceSeen
               ? intl.formatMessage(mmv.dot, {
-                  first: intl.formatMessage(mm.cardAgenda),
+                  first: intl.formatMessage(mym.cardAgenda),
                   second: intl.formatMessage(mmv.cardChanges, { count: m.changesSinceSeen }),
                 })
-              : intl.formatMessage(mm.cardAgenda)}
+              : intl.formatMessage(mym.cardAgenda)}
           </p>
         ) : null}
         {m.relation === 'GUEST' ? (
-          <p className="text-[0.8125rem] text-muted-foreground">{intl.formatMessage(mm.asGuest)}</p>
+          <p className="text-[0.8125rem] text-muted-foreground">{intl.formatMessage(mym.asGuest)}</p>
         ) : null}
         <CardReply meeting={m} titleId={titleId} />
         <div className="mt-1">
@@ -71,7 +71,7 @@ export function MeetingCard({ meeting: m }: { meeting: MeetingSummaryResponse })
               />
             }
           >
-            {intl.formatMessage(mm.openMeeting)}
+            {intl.formatMessage(mym.openMeeting)}
           </Button>
         </div>
       </article>
@@ -100,13 +100,13 @@ export function MyMeetingsCard() {
     <section aria-labelledby="home-meetings" className="flex flex-col gap-2">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="home-meetings" className="text-sm font-semibold">
-          {intl.formatMessage(mm.myTitle)}
+          {intl.formatMessage(mym.myTitle)}
         </h2>
         <Link
           to="/me/meetings"
           className="inline-flex items-center text-[0.8125rem] font-medium underline-offset-4 hover:underline touch:-my-3 touch:min-h-11"
         >
-          {intl.formatMessage(mm.myAll)}
+          {intl.formatMessage(mym.myAll)}
         </Link>
       </div>
       <ul className="overflow-hidden rounded-[10px] border bg-card text-card-foreground">
@@ -125,8 +125,8 @@ function HomeMeetingRow({ meeting: m }: { meeting: MeetingSummaryResponse }) {
   const when = whenLine(intl, m)
   const mine = yourTimes(intl, m)
   const how = m.location
-    ? intl.formatMessage(mmv.dot, { first: intl.formatMessage(mm[m.mode]), second: m.location })
-    : intl.formatMessage(mm[m.mode])
+    ? intl.formatMessage(mmv.dot, { first: intl.formatMessage(mms[m.mode]), second: m.location })
+    : intl.formatMessage(mms[m.mode])
   const reply = replyOf(m)
   return (
     <li className="flex flex-wrap items-start gap-x-3.5 gap-y-2 border-t border-hover px-4 py-3.5 first:border-t-0">
@@ -155,7 +155,7 @@ function HomeMeetingRow({ meeting: m }: { meeting: MeetingSummaryResponse }) {
         </p>
         <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-muted-foreground">
           {m.agendaRevision ? (
-            <Badge tone="ok">{intl.formatMessage(mm.cardAgenda)}</Badge>
+            <Badge tone="ok">{intl.formatMessage(mym.cardAgenda)}</Badge>
           ) : (
             <Badge tone="neutral" icon={null}>
               {intl.formatMessage(homeMessages.agendaNotYet)}
@@ -164,7 +164,7 @@ function HomeMeetingRow({ meeting: m }: { meeting: MeetingSummaryResponse }) {
           {m.agendaRevision && m.changesSinceSeen ? (
             <span>{intl.formatMessage(mmv.cardChanges, { count: m.changesSinceSeen })}</span>
           ) : null}
-          {m.relation === 'GUEST' ? <span>{intl.formatMessage(mm.asGuest)}</span> : null}
+          {m.relation === 'GUEST' ? <span>{intl.formatMessage(mym.asGuest)}</span> : null}
         </p>
       </article>
       <div className="flex shrink-0 flex-col items-end gap-1.5 max-sm:w-full max-sm:flex-row max-sm:items-center max-sm:justify-between">
@@ -187,7 +187,7 @@ function HomeMeetingRow({ meeting: m }: { meeting: MeetingSummaryResponse }) {
             />
           }
         >
-          {intl.formatMessage(mm.openMeeting)}
+          {intl.formatMessage(mym.openMeeting)}
         </Button>
       </div>
     </li>
@@ -218,7 +218,7 @@ export function MyMeetingsPage() {
     <section aria-labelledby="my-meetings-title" className="flex max-w-[760px] flex-col gap-5">
       <PageHeader
         className="mb-0"
-        title={<span id="my-meetings-title">{intl.formatMessage(mm.myTitle)}</span>}
+        title={<span id="my-meetings-title">{intl.formatMessage(mym.myTitle)}</span>}
         description={intl.formatMessage(mmt.myLead, terms)}
       />
       {mine.isPending ? (
@@ -230,7 +230,7 @@ export function MyMeetingsPage() {
           <MinutesToRead meetings={mine.data} />
           <section aria-labelledby="my-meetings-upcoming" className="flex flex-col gap-2.5">
             <h2 id="my-meetings-upcoming" className="text-base font-semibold">
-              {intl.formatMessage(mm.myUpcoming)}
+              {intl.formatMessage(mym.myUpcoming)}
             </h2>
             {coming.length ? (
               <ul className="flex flex-col gap-3">
@@ -239,13 +239,13 @@ export function MyMeetingsPage() {
                 ))}
               </ul>
             ) : (
-              <EmptyState title={intl.formatMessage(mm.myEmpty)} />
+              <EmptyState title={intl.formatMessage(mym.myEmpty)} />
             )}
           </section>
           {recent.length ? (
             <section aria-labelledby="my-meetings-recent" className="flex flex-col gap-2.5">
               <h2 id="my-meetings-recent" className="text-base font-semibold">
-                {intl.formatMessage(mm.myRecent)}
+                {intl.formatMessage(mym.myRecent)}
               </h2>
               <ul className="flex flex-col gap-3">
                 {recent.map((m) => (

@@ -1,6 +1,6 @@
 import { useIntl } from 'react-intl'
 import { Badge, type Tone } from '@/components/ui/badge'
-import { mm } from './messages'
+import { mms } from './messages'
 import type { Meeting, MeetingStatus } from './shared'
 import { longPast } from './time'
 
@@ -27,7 +27,7 @@ export function StatusBadge({
 }) {
   const intl = useIntl()
   if (officer && meeting.status === 'SCHEDULED' && longPast(meeting)) {
-    return <Badge tone="warn">{intl.formatMessage(mm.notHeld)}</Badge>
+    return <Badge tone="warn">{intl.formatMessage(mms.notHeld)}</Badge>
   }
-  return <Badge tone={TONES[meeting.status]}>{intl.formatMessage(mm[meeting.status])}</Badge>
+  return <Badge tone={TONES[meeting.status]}>{intl.formatMessage(mms[meeting.status])}</Badge>
 }

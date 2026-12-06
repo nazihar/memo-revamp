@@ -9,7 +9,7 @@ import { ComboboxSelect } from '@/components/ui/combobox'
 import type { AppForm } from '@/components/ui/form'
 import { PeoplePicker } from '@/features/org/PeoplePicker'
 import { useTerms } from '@/features/terms/terms'
-import { mm, mmt, mmv } from './messages'
+import { mm, mms, mmt, mmv } from './messages'
 import { timesBody, type MeetingFormValues } from './form'
 import { MODES } from './shared'
 import { instantOf, yourTimes } from './time'
@@ -103,7 +103,7 @@ export function PlaceFields({ form }: { form: MeetingForm }) {
             listClassName="gap-x-6 gap-y-3"
             options={MODES.map((m) => ({
               value: m,
-              label: intl.formatMessage(m === 'HYBRID' ? mm.hybridChoice : mm[m]),
+              label: intl.formatMessage(m === 'HYBRID' ? mm.hybridChoice : mms[m]),
             }))}
           />
         )}

@@ -17,7 +17,12 @@ import { homeCardsShown, mockHome } from '../home-mocks'
  * scripts uncompressed. It gzips as the preview server does (`@polka/compression`: zlib's default level, only bodies of
  * 1 KiB or more), which is what Lighthouse measures in CI.
  */
-const BUDGET = 310_000
+
+/**
+ * NFR P5's budget, 250 KiB. The pages sit at about 240,000 (web redesign E11 T5), which leaves room for Phase 1b's
+ * sign-in screens.
+ */
+const BUDGET = 256_000
 
 /** The server's own compression (vite's preview server, `@polka/compression`). */
 const GZIP_THRESHOLD = 1024
@@ -124,6 +129,10 @@ test('/login, the first page signed out', async ({ page }) => {
     await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible()
   })
   await check('/login', scripts)
+  // The sign-in page has its own start-up chunk (vite.config.ts, `firstPageChunks`): the signed-in frame's and Home's
+  // stay off it.
+  const signedIn = scripts.map((s) => s.name).filter((name) => /\/(shell|home|my-meetings)-[\w-]+\.js$/.test(name))
+  expect(signedIn, 'the sign-in page loads the signed-in pages’ start-up code').toEqual([])
 })
 
 test('Home signed in, the answers mocked, a secretary with committee work', async ({ page }) => {

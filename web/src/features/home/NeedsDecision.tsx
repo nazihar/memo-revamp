@@ -11,7 +11,7 @@ import { useSession } from '@/features/auth/session'
 import { myTasksBody, queueState, type TaskQueue } from '@/features/inbox/queue'
 import { useInboxSummary } from '@/features/inbox/summary'
 import { referenceOf } from '@/features/memo/memo-fields'
-import { mm } from '@/features/memo/memo-messages'
+import { memoTitles } from '@/features/memo/memo-messages'
 import { cn } from '@/lib/utils'
 import { dueTone, dueWords } from './due'
 import { hm, hmv } from './home-messages'
@@ -117,7 +117,7 @@ function TaskRow({ item, me, soonBefore }: { item: InboxItem; me: string | undef
         {item.memo.restricted ? (
           <span className="flex items-center gap-1.5 font-medium">
             <Lock aria-hidden="true" className="size-3.5 shrink-0" />
-            {intl.formatMessage(mm.restricted)}
+            {intl.formatMessage(memoTitles.restricted)}
           </span>
         ) : (
           <Link

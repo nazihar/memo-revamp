@@ -30,6 +30,7 @@ import java.util.UUID
 class ReportingLinesController(
     private val lines: ReportingLines,
     private val views: OrgViews,
+    private val history: OrgHistory,
     private val idempotency: Idempotency,
     private val transactions: TenantTransactions,
     private val json: JsonMapper,
@@ -86,10 +87,15 @@ class ReportingLinesController(
         return ResponseEntity.ok().eTag(etagOf(cancelled.version)).body(cancelled)
     }
 
-    /** `audit.read`, or `org.manage` on the object: checked in [OrgViews.history]. */
+    /** `audit.read`, or `org.manage` on the object: checked in [OrgHistory.list]. */
     @GetMapping("/api/v1/org/history/{type}/{id}")
     @SignedIn
-    @Operation(operationId = "getOrgHistory", summary = "Change history of a unit or position, newest first")
+    @Operation(
+        operationId = "getOrgHistory",
+        summary = "Change history of a unit or position, newest first",
+        description = "Deprecated: use getOrgHistoryPage, which also lists a position's holders and reporting lines and pages.",
+        deprecated = true,
+    )
     fun history(
         @PathVariable type: String,
         @PathVariable id: UUID,
@@ -98,7 +104,30 @@ class ReportingLinesController(
         ResponseEntity
             .ok()
             .cacheControl(CacheControl.noStore())
-            .body(transactions.readInTenant(TenantContext.current()) { views.history(type, id, limit) })
+            .body(transactions.readInTenant(TenantContext.current()) { history.list(type, id, limit) })
+
+    /** `audit.read`, or `org.manage` on the object: checked in [OrgHistory.page]. */
+    @GetMapping("/api/v1/org/history/{type}/{id}/page")
+    @SignedIn
+    @Operation(
+        operationId = "getOrgHistoryPage",
+        summary = "Change history of a unit or position, newest first, by cursor",
+        description = "For a position, also its assignments' and reporting lines' entries (see `objectType`).",
+    )
+    fun historyPage(
+        @PathVariable type: String,
+        @PathVariable id: UUID,
+        @RequestParam(required = false) cursor: String?,
+        @RequestParam(required = false, defaultValue = "50") limit: Int,
+    ): ResponseEntity<HistoryPageResponse> =
+        ResponseEntity
+            .ok()
+            .cacheControl(CacheControl.noStore())
+            .body(transactions.readInTenant(TenantContext.current()) { history.page(type, id, cursor, limit.coerceIn(1, MAX_PAGE)) })
 
     private fun <T> write(block: () -> T): T = transactions.inTenant(TenantContext.current(), block)
+
+    private companion object {
+        const val MAX_PAGE = 100
+    }
 }

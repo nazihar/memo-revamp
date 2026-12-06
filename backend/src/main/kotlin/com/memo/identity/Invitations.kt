@@ -71,7 +71,9 @@ class Invitations(
         password: String,
     ): SignInResult.SignedIn? {
         val pending = tokens.peek(token, TokenPurpose.INVITATION)?.let { accounts.find(it) }?.takeIf { it.status == UserStatus.INVITED }
-        pending?.let { accounts.passwordViolations(it, password) }?.takeIf { it.isNotEmpty() }?.let { throw PasswordRejectedException(it) }
+        pending?.let { accounts.passwordViolations(it, password) }?.takeIf { it.isNotEmpty() }?.let {
+            throw PasswordRejectedException(it, accounts.minPasswordLength())
+        }
         val id = pending?.let { tokens.consume(token, TokenPurpose.INVITATION) }
         val active = id?.let { accounts.setPassword(it, password) }
         active?.let {

@@ -30,6 +30,10 @@ enum class RateLimit(
     PASSWORD_RESET_PER_IP(5, Duration.ofHours(1)),
     PASSWORD_RESET_PER_ACCOUNT(3, Duration.ofHours(1)),
     INVITATION_PER_IP(10, Duration.ofHours(1)),
+
+    // The public read of the password's minimum (E06-h), per address: the sign-in screens ask for it once per visit, so its
+    // own bucket keeps the invitation and reset budgets (10 and 5 an hour) for the forms themselves.
+    PASSWORD_RULES_PER_IP(60, Duration.ofMinutes(1)),
     DIRECTORY_SEARCH_PER_USER(60, Duration.ofMinutes(1)),
     UPLOAD_PER_USER(30, Duration.ofMinutes(1)),
 

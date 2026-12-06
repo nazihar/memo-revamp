@@ -1,6 +1,5 @@
 package com.memo.org.internal
 
-import com.memo.audit.AuditTrail
 import com.memo.common.authz.Permission
 import com.memo.common.authz.Policy
 import com.memo.common.authz.Resource
@@ -19,7 +18,6 @@ class OrgViews(
     private val assignments: AssignmentStore,
     private val lines: ReportingLineStore,
     private val users: UserSummaries,
-    private val trail: AuditTrail,
     private val policy: Policy,
     private val calendar: OrgCalendar,
 ) {
@@ -51,6 +49,7 @@ class OrgViews(
             reporting.mapNotNull { line -> targets[line.reportsToPositionId]?.let { line.toResponse(it) } },
             policy.allows(Permission.ORG_MANAGE, Resource.Unit(position.unitId)),
             calendar.today(),
+            units.pathOf(position.unitId),
         )
     }
 
@@ -84,30 +83,6 @@ class OrgViews(
     fun reportingLine(id: UUID): ReportingLineResponse {
         val line = lines.find(id) ?: throw OrgNotFoundException("reporting line")
         return line.toResponse(positions.get(line.reportsToPositionId))
-    }
-
-    /**
-     * The change history of a unit or position from the audit trail (design E04 §6): readable with `audit.read`, or by
-     * whoever may manage the object.
-     */
-    fun history(
-        type: String,
-        id: UUID,
-        limit: Int,
-    ): List<HistoryEntryResponse> {
-        val unit =
-            when (type) {
-                "unit" -> units.unit(id).id
-                "position" -> positions.get(id).unitId
-                else -> throw OrgNotFoundException("history type")
-            }
-        if (!policy.allows(Permission.AUDIT_READ)) policy.require(Permission.ORG_MANAGE, Resource.Unit(unit))
-        val entries = trail.history("org.$type", id.toString(), limit)
-        val actors = users.of(entries.mapNotNull { e -> e.actorId?.let { runCatching { UUID.fromString(it) }.getOrNull() } })
-        return entries.map { e ->
-            val actor = e.actorId?.let { runCatching { UUID.fromString(it) }.getOrNull() }?.let { actors[it]?.displayName }
-            HistoryEntryResponse(e.occurredAt, e.action, actor, e.before, e.after)
-        }
     }
 
     private fun UserSummary.toPerson() = PersonResponse(id, displayName, email)

@@ -174,7 +174,7 @@ class MemoNotes(
         val action = if (note.kind == NoteKind.CORRECTION) "memo.note.corrected" else "memo.note.posted"
         audit.record(action, Memos.OBJECT_TYPE, note.memoId.toString(), after = mapOf("note" to id.toString(), "kind" to note.kind.name))
         if (mentioned.isNotEmpty()) {
-            mentioned.forEach { notifier.tell(it, NotificationKind.MEMO_MENTIONED, note.memoId) }
+            mentioned.forEach { notifier.tell(it, NotificationKind.MEMO_MENTIONED, note.memoId, id) }
             audit.record(
                 "memo.mentioned",
                 Memos.OBJECT_TYPE,

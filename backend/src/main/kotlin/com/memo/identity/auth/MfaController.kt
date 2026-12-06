@@ -7,6 +7,7 @@ import com.memo.common.ratelimit.RateLimiter
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
 import com.memo.common.web.ProblemTypes
+import com.memo.identity.StepUp
 import com.memo.identity.UserAccount
 import com.memo.identity.UserAccounts
 import com.memo.identity.UserId
@@ -70,6 +71,7 @@ class MfaController(
     private val views: SessionViews,
     private val limiter: RateLimiter,
     private val audit: AuditLog,
+    private val stepUp: StepUp,
     private val clock: Clock,
 ) {
     @PostMapping
@@ -111,7 +113,8 @@ class MfaController(
         summary = "Start TOTP enrolment",
         description =
             "During sign-in when enrolment is required, or from a complete session to switch devices. " +
-                "Confirm with a code to activate.",
+                "Confirm with a code to activate. Replacing an authenticator from a complete session needs a fresh step-up " +
+                "(401 `step-up-required` otherwise, E06-i).",
         responses = [
             ApiResponse(
                 responseCode = "200",
@@ -123,8 +126,9 @@ class MfaController(
     )
     fun startEnrolment(
         @AuthenticationPrincipal principal: SessionPrincipal,
-    ): ResponseEntity<Any> =
-        inTenant {
+    ): ResponseEntity<Any> {
+        requireStepUpToReplace(principal)
+        return inTenant {
             val account = account(principal)
             if (!mayEnrol(principal, account)) {
                 forbidden()
@@ -137,12 +141,15 @@ class MfaController(
                     ).body(EnrolmentResponse(enrolment.secret, enrolment.otpauthUri, enrolment.qrSvg))
             }
         }
+    }
 
     @PostMapping("/enrolment/confirm")
     @Operation(
         operationId = "confirmMfaEnrolment",
         summary = "Confirm TOTP enrolment",
-        description = "Activates MFA, returns recovery codes once, and completes the sign-in step.",
+        description =
+            "Activates MFA, returns recovery codes once, and completes the sign-in step. Replacing an authenticator from a " +
+                "complete session needs a fresh step-up (401 `step-up-required` otherwise, E06-i).",
         responses = [
             ApiResponse(
                 responseCode = "200",
@@ -161,6 +168,7 @@ class MfaController(
         @RequestBody body: CodeRequest,
         request: HttpServletRequest,
     ): ResponseEntity<Any> {
+        requireStepUpToReplace(principal)
         limiter.consume(RateLimit.OTP_PER_USER, principal.indexName)
         val codes =
             inTenant {
@@ -170,6 +178,14 @@ class MfaController(
         if (codes == null) return invalidCode()
         val upgraded = upgrade(principal, request)
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(EnrolmentConfirmedResponse(codes, views.of(upgraded)))
+    }
+
+    /**
+     * Replacing the authenticator from a complete session needs a fresh step-up (E06-i, threat model): a stolen session
+     * alone must not swap the second factor and take new recovery codes. The first enrolment (no factor yet) is unchanged.
+     */
+    private fun requireStepUpToReplace(principal: SessionPrincipal) {
+        if (principal.sessionComplete && inTenant { mfa.isEnrolled(UserId(principal.userId)) }) stepUp.require()
     }
 
     /**

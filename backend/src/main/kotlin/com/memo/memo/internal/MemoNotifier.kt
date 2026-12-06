@@ -151,9 +151,11 @@ class MemoNotifier(
         user: UUID,
         kind: NotificationKind,
         memoId: UUID,
+        noteId: UUID? = null,
     ) {
         if (kind == NotificationKind.MEMO_MENTIONED) watches.auto(memoId, user, WatchReason.MENTIONED)
-        notify(user, kind, memoId)
+        // A mention names its note, so the list can quote it as it reads now (ADR-0074); an id, never text.
+        notify(user, kind, memoId, noteId?.let { mapOf(MemoNotificationContexts.NOTE_ID to it.toString()) }.orEmpty())
     }
 
     /** Tells [user] (nobody when null: a step without assignee, which the reassigners hear about instead). */

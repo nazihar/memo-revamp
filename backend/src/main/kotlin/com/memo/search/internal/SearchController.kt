@@ -106,6 +106,23 @@ data class SavedSearchView(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val version: Long,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val createdAt: Instant,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val updatedAt: Instant,
+    @field:Schema(
+        requiredMode = Schema.RequiredMode.REQUIRED,
+        description = "The names of the criteria's types and units as they are now; an id no longer known is left out",
+    )
+    val labels: SavedSearchLabels = SavedSearchLabels(),
+)
+
+/** The names of a saved search's memo types and units (E06-d), in the criteria's order. */
+data class SavedSearchLabels(
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val types: List<SavedSearchLabel> = emptyList(),
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val units: List<SavedSearchLabel> = emptyList(),
+)
+
+/** One id of a saved search's criteria with its current name. */
+data class SavedSearchLabel(
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val id: UUID,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val name: String,
 )
 
 /**
@@ -118,6 +135,7 @@ data class SavedSearchView(
 class SearchController(
     private val search: SearchService,
     private val saved: SavedSearches,
+    private val labelling: SavedSearchLabelling,
     private val transactions: TenantTransactions,
     private val limiter: RateLimiter,
 ) {
@@ -154,7 +172,7 @@ class SearchController(
         ResponseEntity
             .ok()
             .cacheControl(CacheControl.noStore())
-            .body(transactions.readInTenant(TenantContext.current()) { saved.list().map(::view) })
+            .body(transactions.readInTenant(TenantContext.current()) { labelledAll(saved.list()) })
 
     @PostMapping("/saved-searches")
     @SignedIn
@@ -162,7 +180,7 @@ class SearchController(
     fun create(
         @RequestBody body: SavedSearchRequest,
     ): ResponseEntity<SavedSearchView> {
-        val created = transactions.inTenant(TenantContext.current()) { view(saved.create(body.name, body.criteria)) }
+        val created = transactions.inTenant(TenantContext.current()) { labelled(saved.create(body.name, body.criteria)) }
         return ResponseEntity.status(HttpStatus.CREATED).eTag(etagOf(created.version)).body(created)
     }
 
@@ -175,7 +193,7 @@ class SearchController(
         @RequestBody body: SavedSearchRequest,
     ): ResponseEntity<SavedSearchView> {
         val version = ifMatchVersion(ifMatch)
-        val updated = transactions.inTenant(TenantContext.current()) { view(saved.update(id, version, body.name, body.criteria)) }
+        val updated = transactions.inTenant(TenantContext.current()) { labelled(saved.update(id, version, body.name, body.criteria)) }
         return ResponseEntity.ok().eTag(etagOf(updated.version)).body(updated)
     }
 
@@ -201,7 +219,17 @@ class SearchController(
         )
     }
 
-    private fun view(s: SavedSearch) = SavedSearchView(s.id, s.name, s.query, s.version, s.createdAt, s.updatedAt)
+    private fun labelled(s: SavedSearch) = labelledAll(listOf(s)).single()
+
+    private fun labelledAll(all: List<SavedSearch>): List<SavedSearchView> {
+        val labels = labelling.of(all)
+        return all.map { view(it, labels[it.id]) }
+    }
+
+    private fun view(
+        s: SavedSearch,
+        labels: SavedSearchLabels?,
+    ) = SavedSearchView(s.id, s.name, s.query, s.version, s.createdAt, s.updatedAt, labels ?: SavedSearchLabels())
 
     private companion object {
         const val DEFAULT_PAGE = 20

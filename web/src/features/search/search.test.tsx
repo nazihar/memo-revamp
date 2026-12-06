@@ -81,6 +81,7 @@ const results = (over: Partial<SearchPageView> = {}): SearchPageView => ({
 const savedSearch: SavedSearchView = {
   id: 's1',
   name: 'Credit memos this quarter',
+  labels: { types: [], units: [] },
   criteria: {
     q: 'credit',
     statuses: ['IN_REVIEW'],

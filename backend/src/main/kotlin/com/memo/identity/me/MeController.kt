@@ -147,7 +147,7 @@ class MeController(
                             reset.notifyPasswordChanged(accounts.setPassword(id, body.newPassword.take(MAX_PASSWORD + 1)))
                             null
                         } catch (e: PasswordRejectedException) {
-                            ProblemTypes.validation(PasswordProblems.of("newPassword", e.violations))
+                            ProblemTypes.validation(PasswordProblems.of("newPassword", e.violations, e.minLength))
                         }
                     }
                 }

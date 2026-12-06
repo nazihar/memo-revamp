@@ -1,0 +1,9 @@
+# Redesign E06 Finding, account and org (design §5, threat model): the reads the screens add. The password rules are
+# public (the reset and invitation pages ask before any session), rate-limited per address. The org history page reads
+# as the old history (audit.read, else org.manage on the unit; a random id is 404). The notification list's filters and
+# second lines are new parameters and fields on endpoints e06-notifications holds; the search facets and saved-search
+# labels are fields on p3-e05-search's. Replacing an enrolled authenticator needs a fresh step-up: e03-identity.
+epic: REDESIGN-E06
+endpoints:
+  - { endpoint: GET /api/v1/auth/password-rules, rule: public }
+  - { endpoint: "GET /api/v1/org/history/{type}/{id}/page", rule: signedIn }

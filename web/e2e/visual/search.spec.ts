@@ -113,6 +113,7 @@ const saved: SavedSearchView[] = [
     version: 0,
     createdAt: '2026-11-01T08:00:00Z',
     updatedAt: '2026-11-01T08:00:00Z',
+    labels: { types: [], units: [] },
   },
   {
     id: 's2',
@@ -132,6 +133,7 @@ const saved: SavedSearchView[] = [
     version: 2,
     createdAt: '2026-10-20T08:00:00Z',
     updatedAt: '2026-11-05T08:00:00Z',
+    labels: { types: [], units: [] },
   },
 ]
 

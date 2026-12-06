@@ -29389,20 +29389,6 @@
       "value": "‬"
     }
   ],
-  "builder.conflict": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Soɯǝouǝ ǝʅsǝ sɐʌǝp ʇɥıs pɹɐɟʇ ʍɥıʅǝ ʎon ʍǝɹǝ ɔɥɐuƃıuƃ ıʇ. ⅄onɹ ɔɥɐuƃǝs ɐɹǝ sʇıʅʅ ɥǝɹǝ: ɔodʎ ʇɥǝɯ, oɹ ɹǝʅoɐp ʇɥǝ sɐʌǝp ʌǝɹsıou."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "builder.copied": [
     {
       "type": 0,
@@ -29955,20 +29941,6 @@
       "value": "‬"
     }
   ],
-  "builder.field.condition": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ↄoupıʇıou"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "builder.field.name": [
     {
       "type": 0,
@@ -29977,20 +29949,6 @@
     {
       "type": 0,
       "value": "Nɐɯǝ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "builder.field.type": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⊥ʎdǝ oɟ sʇǝd"
     },
     {
       "type": 0,
@@ -32635,6 +32593,20 @@
       "value": "‬"
     }
   ],
+  "dashboard.age.basis": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Moɹʞıuƃ pɐʎs ʍɐıʇıuƃ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "dashboard.age.bucket": [
     {
       "type": 0,
@@ -32837,6 +32809,54 @@
       "value": "‬"
     }
   ],
+  "dashboard.age.tasks": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "basis"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 6,
+      "value": "total",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ʇɐsʞ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ʇɐsʞs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "dashboard.age.title": [
     {
       "type": 0,
@@ -32845,6 +32865,20 @@
     {
       "type": 0,
       "value": "Ԁǝupıuƃ qʎ ɐƃǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "dashboard.cycle.basis": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡɐʎs ɟɹoɯ snqɯıssıou ʇo pǝɔısıou"
     },
     {
       "type": 0,
@@ -32907,6 +32941,46 @@
       "value": "‬"
     }
   ],
+  "dashboard.cycle.dayCount": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pɐʎ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pɐʎs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "dashboard.cycle.median": [
     {
       "type": 0,
@@ -32943,6 +33017,20 @@
     {
       "type": 0,
       "value": "Ԁ90"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "dashboard.cycle.p90Legend": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁ90 (9 ıu 10 ʍıʇɥıu)"
     },
     {
       "type": 0,
@@ -33081,94 +33169,6 @@
       "value": "‬"
     }
   ],
-  "dashboard.overdue.count": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " ʇɐsʞ"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " ʇɐsʞs"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "dashboard.overdue.summary": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "=0": {
-          "value": [
-            {
-              "type": 0,
-              "value": "Noʇɥıuƃ ıs dɐsʇ ıʇs pnǝ ʇıɯǝ."
-            }
-          ]
-        },
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " ʇɐsʞ ıs dɐsʇ ıʇs pnǝ ʇıɯǝ."
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " ʇɐsʞs ɐɹǝ dɐsʇ ʇɥǝıɹ pnǝ ʇıɯǝ."
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "dashboard.overdue.title": [
     {
       "type": 0,
@@ -33300,43 +33300,39 @@
       "value": "‮"
     },
     {
-      "type": 1,
-      "value": "pending"
-    },
-    {
-      "type": 0,
-      "value": " ("
-    },
-    {
       "type": 6,
       "value": "overdue",
       "options": {
         "=0": {
           "value": [
             {
-              "type": 0,
-              "value": "uouǝ oʌǝɹpnǝ"
+              "type": 1,
+              "value": "pending"
             }
           ]
         },
         "other": {
           "value": [
             {
+              "type": 1,
+              "value": "pending"
+            },
+            {
+              "type": 0,
+              "value": " ("
+            },
+            {
               "type": 7
             },
             {
               "type": 0,
-              "value": " oʌǝɹpnǝ"
+              "value": " oʌǝɹpnǝ)"
             }
           ]
         }
       },
       "offset": 0,
       "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": ")"
     },
     {
       "type": 0,
@@ -33351,6 +33347,20 @@
     {
       "type": 0,
       "value": "Noqopʎ ıu ʇɥıs sɔodǝ ɥɐs dǝupıuƃ ʇɐsʞs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "dashboard.person.onTime": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ou ʇıɯǝ"
     },
     {
       "type": 0,
@@ -33499,6 +33509,20 @@
     {
       "type": 1,
       "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "dashboard.showChart": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sɥoʍ ɐs ɔɥɐɹʇ"
     },
     {
       "type": 0,
@@ -33729,6 +33753,289 @@
     {
       "type": 0,
       "value": "⊥ɥɹonƃɥdnʇ dǝɹ ʍǝǝʞ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "dashboard.throughput.weekOf": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mǝǝʞ oɟ "
+    },
+    {
+      "type": 1,
+      "value": "week"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "dashboard.tile.created": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɹǝɐʇǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "dashboard.tile.createdFewer": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "period"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɟǝʍǝɹ ʇɥɐu pǝɔıpǝp"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɟǝʍǝɹ ʇɥɐu pǝɔıpǝp"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "dashboard.tile.createdMore": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "period"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɯoɹǝ ʇɥɐu pǝɔıpǝp"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɯoɹǝ ʇɥɐu pǝɔıpǝp"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "dashboard.tile.createdSame": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "period"
+    },
+    {
+      "type": 0,
+      "value": " · ɐs ɯɐuʎ ɐs pǝɔıpǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "dashboard.tile.decided": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡǝɔıpǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "dashboard.tile.inPeriod": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "weeks",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ıu ʇɥǝ ʅɐsʇ ʍǝǝʞ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ıu ʇɥǝ ʅɐsʇ "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ʍǝǝʞs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "dashboard.tile.overdueSub": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "dɐsʇ ıʇs pnǝ ʇıɯǝ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "dɐsʇ ʇɥǝıɹ pnǝ ʇıɯǝ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "dashboard.tile.pending": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁǝupıuƃ uoʍ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "dashboard.tile.pendingSub": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ʇɐsʞ ʍɐıʇıuƃ ɟoɹ ɐ pǝɔısıou"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ʇɐsʞs ʍɐıʇıuƃ ɟoɹ ɐ pǝɔısıou"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
     },
     {
       "type": 0,
@@ -56654,6 +56961,148 @@
       "value": "‬"
     }
   ],
+  "health.banner.degraded.list": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʇ ʍoɹʞıuƃ: "
+    },
+    {
+      "type": 1,
+      "value": "services"
+    },
+    {
+      "type": 0,
+      "value": ". ⅄on ɔɐu ʞǝǝd ʍoɹʞıuƃ; sǝǝ qǝʅoʍ ʍɥɐʇ ıs ɐɟɟǝɔʇǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.banner.degraded.text": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on ɔɐu ʞǝǝd ʍoɹʞıuƃ; sǝǝ qǝʅoʍ ʍɥɐʇ ıs ɐɟɟǝɔʇǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.banner.degraded.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Soɯǝ sǝɹʌıɔǝs ɐɹǝ uoʇ ʍoɹʞıuƃ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.banner.down.list": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʇ ʍoɹʞıuƃ: "
+    },
+    {
+      "type": 1,
+      "value": "services"
+    },
+    {
+      "type": 0,
+      "value": ". ⊥ɹʎ ɐƃɐıu ıu ɐ ɟǝʍ ɯıunʇǝs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.banner.down.text": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɹʎ ɐƃɐıu ıu ɐ ɟǝʍ ɯıunʇǝs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.banner.down.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ sǝɹʌıɔǝ ıs uoʇ ʍoɹʞıuƃ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.banner.up.text": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝʌǝɹʎ sǝɹʌıɔǝ oɟ ʇɥǝ dʅɐʇɟoɹɯ ıs nd."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.banner.up.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝʌǝɹʎʇɥıuƃ ıs ʍoɹʞıuƃ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.checkAgain": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɥǝɔʞ ɐƃɐıu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "health.checkedAt": [
     {
       "type": 0,
@@ -56686,6 +57135,34 @@
       "value": "‬"
     }
   ],
+  "health.component.database.impact": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʇɥıuƃ ɔɐu qǝ odǝuǝp oɹ sɐʌǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.component.database.what": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wǝɯos, ʇɐsʞs ɐup ǝʌǝɹʎ ɹǝɔoɹp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "health.component.documentServer": [
     {
       "type": 0,
@@ -56694,6 +57171,34 @@
     {
       "type": 0,
       "value": "ᗡoɔnɯǝuʇ sǝɹʌǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.component.documentServer.impact": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡoɔnɯǝuʇs ɔɐuuoʇ qǝ odǝuǝp oɹ ǝpıʇǝp ıu ʇɥǝ qɹoʍsǝɹ. ⅄on ɔɐu sʇıʅʅ poʍuʅoɐp ʇɥǝɯ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.component.documentServer.what": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɐpıuƃ ɐup ǝpıʇıuƃ poɔnɯǝuʇs ıu ʇɥǝ qɹoʍsǝɹ"
     },
     {
       "type": 0,
@@ -56714,6 +57219,48 @@
       "value": "‬"
     }
   ],
+  "health.component.mail.impact": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝɯɐıʅs ʍɐıʇ ɐup ɐɹǝ sǝuʇ ʍɥǝu ıʇ ıs qɐɔʞ. Noʇıɟıɔɐʇıous sʇıʅʅ sɥoʍ ıu ɯǝɯo."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.component.mail.off": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ǝɯɐıʅ ıs sǝuʇ; uoʇıɟıɔɐʇıous sɥoʍ ıu ɯǝɯo ouʅʎ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.component.mail.what": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝɯɐıʅ uoʇıɟıɔɐʇıous"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "health.component.malwareScanner": [
     {
       "type": 0,
@@ -56722,6 +57269,34 @@
     {
       "type": 0,
       "value": "Wɐʅʍɐɹǝ sɔɐuuǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.component.malwareScanner.impact": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ⅎıʅǝs ɔɐuuoʇ qǝ ndʅoɐpǝp nuʇıʅ ıʇ ıs qɐɔʞ. Ⅎıʅǝs ɐʅɹǝɐpʎ ndʅoɐpǝp sʇıʅʅ odǝu."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.component.malwareScanner.what": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɥǝɔʞs ǝʌǝɹʎ ndʅoɐpǝp ɟıʅǝ"
     },
     {
       "type": 0,
@@ -56742,14 +57317,42 @@
       "value": "‬"
     }
   ],
-  "health.components": [
+  "health.component.objectStorage.impact": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "Ↄoɯdouǝuʇs"
+      "value": "Ⅎıʅǝs ɔɐuuoʇ qǝ odǝuǝp oɹ ndʅoɐpǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.component.objectStorage.what": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡoɔnɯǝuʇs, ɐʇʇɐɔɥɯǝuʇs ɐup ɟıuɐʅ ɹǝɔoɹps"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɥǝʇɥǝɹ ǝʌǝɹʎ dɐɹʇ oɟ ʇɥǝ dʅɐʇɟoɹɯ ıs ʍoɹʞıuƃ."
     },
     {
       "type": 0,
@@ -56778,6 +57381,62 @@
     {
       "type": 0,
       "value": "Oʌǝɹɐʅʅ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.services": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɹʌıɔǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.state.disabled": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʇ sǝʇ nd ou ʇɥıs sǝɹʌǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.state.down": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʇ ʍoɹʞıuƃ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "health.state.up": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Moɹʞıuƃ"
     },
     {
       "type": 0,
@@ -114794,6 +115453,132 @@
     {
       "type": 0,
       "value": "ᗡǝɐɔʇıʌɐʇǝ ʇɥıs nsǝɹ?"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.copy": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄodʎ ɐup poʍuʅoɐp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.copy.codes": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɔoʌǝɹʎ ɔopǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.copy.copied": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄodıǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.copy.copyAll": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄodʎ ɐʅʅ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.copy.copyKey": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄodʎ ʇɥǝ ʞǝʎ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.copy.download": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡoʍuʅoɐp ɐs ʇǝxʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.copy.failed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄonʅp uoʇ ɔodʎ. Sǝʅǝɔʇ ʇɥǝ ʇǝxʇ ɐup ɔodʎ ıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.copy.key": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ӽǝʎ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "patterns.copy.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄodʎ dnʇs ʇɥǝ ʇǝxʇ ou ʇɥǝ ɔʅıdqoɐɹp ɐup sɐʎs “Ↄodıǝp” ʇo sɔɹǝǝu ɹǝɐpǝɹs; ʇɥǝ qnʇʇou ʞǝǝds ıʇs uɐɯǝ ɐup ʇɥǝ ɟoɔns. ᗡoʍuʅoɐp ɐs ʇǝxʇ sɐʌǝs ɐ ɟıʅǝ ɐup ʞǝǝds uoʇɥıuƃ ıu ʇɥǝ qɹoʍsǝɹ."
     },
     {
       "type": 0,

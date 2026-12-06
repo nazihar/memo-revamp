@@ -82,9 +82,9 @@
     "prefixes": ["security"]
   },
   "notificationKinds": {
-    "$comment": "The text of each kind of notification, shown only in the notification list: split from core when the meeting reminders (Phase 4 E05 T6) would have taken the Arabic core past its limit.",
+    "$comment": "The text of each kind of notification, shown only in the notification list: split from core when the meeting reminders (Phase 4 E05 T6) would have taken the Arabic core past its limit. Also the notification page's words (notificationsPage, E06).",
     "routes": ["/notifications"],
-    "prefixes": ["notificationKinds"]
+    "prefixes": ["notificationKinds", "notificationsPage"]
   },
   "platform": {
     "routes": ["/platform"],
@@ -183,5 +183,25 @@
     "$comment": "The admin kit (redesign E07 T1): section links, admin lists, the versioned-editor shell and read-only mode, on every Administration page and in the gallery.",
     "routes": ["/admin", "/patterns"],
     "prefixes": ["adminKit"]
+  },
+  "signIn": {
+    "$comment": "Sign-in, enrolment, reset and invitations, out of core (E06 T1); also My security's dialogs and the gallery's code list. stepUp stays in core.",
+    "routes": ["/login", "/reset-password", "/invitation", "/me/security", "/patterns"],
+    "prefixes": ["login", "reset", "enrol", "invitation", "password", "recoveryCodes", "signIn"]
+  },
+  "org": {
+    "$comment": "Organisation and Position, out of core (E06 T1); picker stays in core.",
+    "routes": ["/org"],
+    "prefixes": ["org"]
+  },
+  "status": {
+    "$comment": "Platform status, out of core (E06 T1).",
+    "routes": ["/status"],
+    "prefixes": ["health"]
+  },
+  "notificationSettings": {
+    "$comment": "Notification settings (E06 T4).",
+    "routes": ["/me/notifications"],
+    "prefixes": ["notificationSettings"]
   }
 }

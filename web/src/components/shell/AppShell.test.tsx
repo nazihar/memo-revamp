@@ -13,7 +13,7 @@ describe('AppShell', () => {
     expect(await screen.findByRole('banner')).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument()
     expect(screen.getByRole('main')).toBeInTheDocument()
-    await screen.findByText('Overall')
+    await screen.findByRole('status', { name: 'Overall' })
     await expectNoA11yViolations(container)
   })
 

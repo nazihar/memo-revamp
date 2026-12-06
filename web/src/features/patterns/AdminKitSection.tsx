@@ -128,7 +128,7 @@ function DemoList() {
       cell: ({ row }) => (
         <button
           type="button"
-          className="font-medium underline-offset-4 hover:underline"
+          className="inline-flex min-h-6 items-center text-start font-medium underline-offset-4 hover:underline touch:min-h-11"
           onClick={() => {
             toast.show(row.original.name)
           }}

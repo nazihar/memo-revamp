@@ -23,7 +23,7 @@ export function SectionLinksNav({ label, links }: { label: string; links: Sectio
               to={link.to}
               aria-current={link.current ? 'page' : undefined}
               className={cn(
-                'inline-flex min-h-9 items-center border-b-2 text-sm whitespace-nowrap touch:min-h-11',
+                'inline-flex min-h-9 items-center justify-center border-b-2 text-sm whitespace-nowrap touch:min-h-11 touch:min-w-11',
                 link.current
                   ? 'border-primary font-medium text-foreground'
                   : 'border-transparent text-muted-foreground hover:text-foreground',

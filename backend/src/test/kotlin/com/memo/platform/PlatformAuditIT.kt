@@ -40,7 +40,8 @@ class PlatformAuditIT : IntegrationTest() {
             mvc.platformPost(
                 "/api/v1/platform/tenants",
                 session,
-                """{"slug":"aud-$tag","name":"Acme $tag","locale":"en","timeZone":"UTC","adminEmail":"$firstEmail","adminName":"$firstName"}""",
+                """{"slug":"aud-$tag","name":"Acme $tag","locale":"en","timeZone":"UTC",""" +
+                    """"adminEmail":"$firstEmail","adminName":"$firstName"}""",
             )
         assertThat(created).hasStatus(HttpStatus.CREATED)
         val id = json.readTree(created.response.contentAsString)["id"].asString()

@@ -78,6 +78,20 @@ class PlatformTenantsPerformanceIT : IntegrationTest() {
         assertThat(noAdmin).isLessThan(NO_ADMIN_BUDGET * HEADROOM)
     }
 
+    @Test
+    fun `a page of the platform audit with names stays within budget`() {
+        // The platform chain as the suite leaves it, not 100,000 entries: the labels add two IN reads of at most 50 ids each
+        // to the chain query, which is unchanged.
+        val audit =
+            p95 {
+                val result = mvc.platformGet("/api/v1/platform/audit?limit=50", session)
+                assertThat(result).hasStatus(HttpStatus.OK)
+            }
+        println("PLATFORM AUDIT PERF p95 ms: page50=$audit")
+
+        assertThat(audit).isLessThan(AUDIT_BUDGET * HEADROOM)
+    }
+
     private fun list(
         query: String,
         expected: Int,
@@ -97,6 +111,7 @@ class PlatformTenantsPerformanceIT : IntegrationTest() {
         const val WITHOUT_ADMIN = 10
         const val PAGE_BUDGET = 250.0
         const val NO_ADMIN_BUDGET = 800.0
+        const val AUDIT_BUDGET = 200.0
         const val HEADROOM = 2
     }
 }

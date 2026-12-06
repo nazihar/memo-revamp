@@ -28,11 +28,11 @@ class PlatformTenantListTest {
         }
     private val provisioning =
         mockk<TenantProvisioning> {
-            every { hasAdmin(any()) } answers {
-                checked++
-                firstArg<Any>().let { it as? TenantId ?: TenantId(it as UUID) } !in withoutAdmin
+            every { adminPresence(any()) } answers {
+                val ids = firstArg<Collection<TenantId>>()
+                checked += ids.size
+                ids.associateWith { it !in withoutAdmin }
             }
-            every { adminPresence(any()) } answers { firstArg<Collection<TenantId>>().associateWith { it !in withoutAdmin } }
         }
     private val list = PlatformTenantList(registry, provisioning)
 
@@ -46,13 +46,14 @@ class PlatformTenantListTest {
     }
 
     @Test
-    fun `the administrator filter stops at the page size, with the cursor at the last tenant checked`() {
+    fun `the administrator filter stops at the page size, with the cursor at the page's last match`() {
         val page = list.page(null, TenantListFilter(hasAdmin = false), 5)
 
         assertThat(page.items.map { it.tenant.slug }).containsExactly("t0001", "t0011", "t0021", "t0031", "t0041")
         assertThat(page.items).allSatisfy { assertThat(it.hasAdmin).isFalse() }
         assertThat(page.nextCursor).isEqualTo("t0041")
-        assertThat(checked).isEqualTo(41)
+        // Chunks of 16: the third holds the fifth match.
+        assertThat(checked).isEqualTo(48)
     }
 
     @Test

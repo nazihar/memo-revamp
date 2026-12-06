@@ -101,7 +101,8 @@ class PlatformAuditController(
                 .body(ProblemTypes.validation(listOf(FieldProblem("from", "INVALID", "Choose a range of at most one year."))))
         }
         val size = limit.coerceIn(1, MAX_PAGE)
-        val rows = platform.read { query.page(AuditFilter(start, end, action?.trim()?.ifEmpty { null }), cursor, size + 1) }
+        // "tenant." as typed (the page's example) means the tenant.* actions, as "tenant" does.
+        val rows = platform.read { query.page(AuditFilter(start, end, action?.trim()?.trimEnd('.')?.ifEmpty { null }), cursor, size + 1) }
         val shown = rows.take(size)
         val page = PlatformAuditPageResponse(labelled(shown), shown.lastOrNull()?.seq?.takeIf { rows.size > size })
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(page)

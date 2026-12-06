@@ -55,32 +55,40 @@ class PlatformTenantList(
         )
     }
 
+    /**
+     * Walks the registry in slug order in chunks: each chunk is checked at once ([TenantProvisioning.adminPresence]), and
+     * is about as large as the matches still wanted, at least [MIN_CHUNK]. The cursor is the last tenant consumed: past
+     * the page's last match when the page fills, else the end of the chunk.
+     */
     private fun scan(
         afterSlug: String?,
         filter: TenantListFilter,
         wanted: Boolean,
         limit: Int,
     ): TenantListPage {
-        val rows =
-            generateSequence(registry.page(afterSlug, filter.query, BATCH, filter.status)) { previous ->
-                previous.takeIf { it.size == BATCH }?.let { registry.page(it.last().slug, filter.query, BATCH, filter.status) }
-            }.flatten().iterator()
         val items = mutableListOf<ListedTenant>()
         var cursor = afterSlug
-        var checked = 0
-        while (items.size < limit && checked < MAX_CHECKED && rows.hasNext()) {
-            val tenant = rows.next()
-            checked++
-            cursor = tenant.slug
-            val hasAdmin = provisioning.hasAdmin(tenant.id)
-            if (hasAdmin == wanted) items += ListedTenant(tenant, hasAdmin)
+        var consumed = 0
+        var more = true
+        while (more && items.size < limit && consumed < MAX_CHECKED) {
+            val size = minOf(BATCH, MAX_CHECKED - consumed, maxOf(limit - items.size, MIN_CHUNK))
+            val rows = registry.page(cursor, filter.query, size + 1, filter.status)
+            val chunk = rows.take(size)
+            val presence = provisioning.adminPresence(chunk.map { it.id })
+            val taken = chunk.filter { presence.getValue(it.id) == wanted }.take(limit - items.size)
+            items += taken.map { ListedTenant(it, wanted) }
+            val used = if (items.size == limit) chunk.indexOf(taken.last()) + 1 else chunk.size
+            consumed += used
+            cursor = chunk.getOrNull(used - 1)?.slug ?: cursor
+            more = used < chunk.size || rows.size > size
         }
-        return TenantListPage(items, cursor.takeIf { rows.hasNext() })
+        return TenantListPage(items, cursor.takeIf { more })
     }
 
     companion object {
         /** Tenants checked at most per request with an administrator filter (design E08 §7). */
         const val MAX_CHECKED = 500
         private const val BATCH = 100
+        private const val MIN_CHUNK = 16
     }
 }

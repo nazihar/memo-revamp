@@ -15,6 +15,8 @@ import com.memo.identity.UserSummary
 import com.memo.tenancy.TenantSettings
 import org.springframework.stereotype.Service
 import java.util.UUID
+import java.util.concurrent.Executors
+import java.util.concurrent.Semaphore
 
 /** The tenant already has an administrator: the platform no longer invites anyone into it (ADR-0031). */
 class TenantHasAdminException : RuntimeException("the tenant already has an administrator")
@@ -67,14 +69,35 @@ class TenantProvisioning(
         invite(accounts.findByEmail(email), email, displayName)
     }
 
-    /** Whether each tenant has an administrator: one read-only, non-locking tenant transaction each, one Boolean back. */
-    fun adminPresence(tenants: Collection<TenantId>): Map<TenantId, Boolean> =
-        tenants.associateWith { tenant ->
-            transactions.readInTenant(tenant) { administrators(users.of(access.tenantAdminHolders()).values) }
+    /**
+     * Whether each tenant has an administrator: one read-only, non-locking tenant transaction each, one Boolean back. Up to
+     * [PARALLEL_CHECKS] run at once, each on its own virtual thread and connection, so a page of 50 is not 50 round trips
+     * end to end; the tenant context is set by each transaction itself.
+     */
+    fun adminPresence(tenants: Collection<TenantId>): Map<TenantId, Boolean> {
+        val distinct = tenants.distinct()
+        if (distinct.size <= 1) return distinct.associateWith(::presence)
+        val permits = Semaphore(PARALLEL_CHECKS)
+        return Executors.newVirtualThreadPerTaskExecutor().use { pool ->
+            distinct
+                .associateWith { tenant ->
+                    pool.submit<Boolean> {
+                        permits.acquire()
+                        try {
+                            presence(tenant)
+                        } finally {
+                            permits.release()
+                        }
+                    }
+                }.mapValues { it.value.get() }
         }
+    }
 
     /** Whether the tenant has an administrator: metadata only, for the console. */
-    fun hasAdmin(tenant: TenantId): Boolean = adminPresence(listOf(tenant)).getValue(tenant)
+    fun hasAdmin(tenant: TenantId): Boolean = presence(tenant)
+
+    private fun presence(tenant: TenantId): Boolean =
+        transactions.readInTenant(tenant) { administrators(users.of(access.tenantAdminHolders()).values) }
 
     private fun invite(
         existing: UserAccount?,
@@ -115,5 +138,8 @@ class TenantProvisioning(
         private const val INVITER = "memo platform"
         private val NOBODY = UUID(0, 0)
         private val COUNTED = setOf(UserStatus.ACTIVE, UserStatus.LOCKED)
+
+        /** Presence checks at once per request: a few of the pool's connections, never most of them. */
+        private const val PARALLEL_CHECKS = 4
     }
 }

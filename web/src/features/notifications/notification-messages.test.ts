@@ -2,6 +2,8 @@ import { createIntl } from 'react-intl'
 import { describe, expect, it } from 'vitest'
 
 import ar from '../../i18n/messages/ar.json'
+import type { NotificationView } from '@/api/generated/types.gen'
+import { contextLine, isUrgent } from './context-line'
 import { notificationText, templateLabel } from './notification-messages'
 
 const english = createIntl({ locale: 'en', messages: {}, onError: () => undefined })
@@ -198,5 +200,84 @@ describe('action reminders, escalation and closure (design E07 §1.8, §1.9)', (
     expect(
       notificationText(arabic, 'ACTION_UPDATE_REQUESTED', { ...action, when: 'DEADLINE', deadline: '2026-12-05' }),
     ).toContain('2026-12-05')
+  })
+})
+
+describe('the second line (redesign E06 §4.2, ADR-0074)', () => {
+  const base: NotificationView = {
+    id: 'n1',
+    kind: 'TASK_ASSIGNED',
+    category: 'WORKFLOW',
+    params: { reference: 'CR/2026/0142' },
+    createdAt: '2026-11-17T03:00:00Z',
+    read: false,
+  }
+
+  it('is the subject and step of a task, and nothing without context', () => {
+    expect(contextLine(english, { ...base, context: { subject: 'Credit line renewal', step: 'Risk review' } })).toBe(
+      'Credit line renewal · Risk review',
+    )
+    expect(contextLine(english, base)).toBeUndefined()
+    expect(contextLine(english, { ...base, context: {} })).toBeUndefined()
+    expect(contextLine(english, { ...base, kind: 'MEMO_COPIED', context: { subject: 'Audit plan 2027' } })).toBe(
+      'Audit plan 2027',
+    )
+  })
+
+  it('says when an overdue task or a reminder was due', () => {
+    const line = contextLine(english, {
+      ...base,
+      kind: 'TASK_OVERDUE',
+      context: { subject: 'Credit line renewal', step: 'Risk review', dueAt: '2026-11-16T11:00:00Z' },
+    })
+    expect(line).toMatch(/^Due .*16/)
+  })
+
+  it('quotes a mention with its author, or alone', () => {
+    const mention = { ...base, kind: 'MEMO_MENTIONED', context: { subject: 'S', excerpt: 'Can Credit confirm?' } }
+    expect(contextLine(english, { ...mention, context: { ...mention.context, excerptBy: 'Rafiq Chowdhury' } })).toBe(
+      'Rafiq Chowdhury: “Can Credit confirm?”',
+    )
+    expect(contextLine(english, mention)).toBe('“Can Credit confirm?”')
+  })
+
+  it('names the meeting and when it starts in its own zone, and a guest', () => {
+    const invitation = {
+      ...base,
+      kind: 'MEETING_INVITATION',
+      category: 'CALENDAR',
+      context: { meeting: 'BRC 6/2026', startsAt: '2026-12-03T09:00:00Z', timeZone: 'Asia/Dhaka', guest: true },
+    }
+    expect(contextLine(english, invitation)).toMatch(/^BRC 6\/2026 · .*3.*(15:00|03:00 PM).* · as a guest$/)
+    expect(contextLine(english, { ...invitation, context: { meeting: 'BRC 6/2026' } })).toBe('BRC 6/2026')
+    expect(contextLine(english, { ...base, kind: 'MINUTES_APPROVED', context: { meeting: 'MCC 11/2026' } })).toBe(
+      'MCC 11/2026',
+    )
+  })
+
+  it('gives an action its title and a role its unit', () => {
+    expect(
+      contextLine(english, { ...base, kind: 'ACTION_ASSIGNED', context: { actionTitle: 'Re-run the test' } }),
+    ).toBe('Re-run the test')
+    expect(contextLine(english, { ...base, kind: 'ROLE_GRANTED', context: { unit: 'Credit Risk' } })).toBe(
+      'For Credit Risk',
+    )
+  })
+
+  it('names a sign-in by browser and system only', () => {
+    const signIn = { ...base, kind: 'SIGN_IN_ALERT', category: 'SECURITY' }
+    const chrome = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36'
+    expect(contextLine(english, { ...signIn, params: { device: chrome } })).toBe(
+      'Chrome on Windows · Check your devices',
+    )
+    expect(contextLine(english, { ...signIn, params: { device: 'an unknown device' } })).toBe('Check your devices')
+    expect(contextLine(arabic, { ...signIn, params: { device: chrome } })).toBe('Chrome على Windows · راجع أجهزتك')
+  })
+
+  it('marks overdue tasks and lost edits urgent', () => {
+    expect(isUrgent('TASK_OVERDUE')).toBe(true)
+    expect(isUrgent('ACTION_OVERDUE')).toBe(true)
+    expect(isUrgent('EDIT_NOT_SAVED')).toBe(true)
+    expect(isUrgent('TASK_ASSIGNED')).toBe(false)
   })
 })

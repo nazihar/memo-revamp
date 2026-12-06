@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button'
 import { useAppForm } from '@/components/ui/form'
 import { useToast } from '@/components/ui/toast-context'
 import { holds, useMyAccess } from '@/features/access/access'
+import { usePhone } from '@/lib/use-media-query'
 import { om, omv } from './officer-messages'
 import { itemLabel, originWords, rulingWords, stateWords } from './officers'
 import { gm, gmv } from './register-messages'
@@ -42,11 +43,14 @@ const dayOf = (locale: string, day: string) =>
  * reads why). Filters by committee, dates, member and state; 50 rows a batch with Show more (keyset); each row's
  * details say how it was made and decided; "Export to Excel" downloads the rows under the filters (rate-limited and
  * audited by the server). Titles and interests the reader may not see read "Restricted item" and "(restricted item)".
- * The filters are a FormPage (redesign E02 T6c): they apply with Search, as in the decision register.
+ * The filters are a FormPage (redesign E02 T6c): they apply with Search, as in the decision register. On phones each
+ * row is a card titled "{member} · {state}" with the meeting and item, the interest, how it was made and the decision
+ * as lines (redesign E09 T11, E09-D11); Search and Show more stay.
  */
 export function RegisterPage({ forumId: initialForum }: { forumId?: string | undefined }) {
   const intl = useIntl()
   const toast = useToast()
+  const phone = usePhone()
   const access = useMyAccess()
   const forums = useQuery(listForumsOptions())
   const start = { forumId: initialForum ?? '', from: '', to: '', userId: '', state: '' as State | '' }
@@ -105,15 +109,15 @@ export function RegisterPage({ forumId: initialForum }: { forumId?: string | und
     }
   }
 
+  const meetingOf = (r: DeclarationRegisterRowResponse) =>
+    r.meetingLabel ?? intl.formatMessage(gmv.meetingOf, { committee: r.committee })
   const columns: DataTableColumn<DeclarationRegisterRowResponse>[] = [
     {
       id: 'meeting',
       header: intl.formatMessage(gm.colMeeting),
       cell: ({ row: { original: r } }) => (
         <span className="flex flex-col">
-          <span className="font-medium">
-            {r.meetingLabel ?? intl.formatMessage(gmv.meetingOf, { committee: r.committee })}
-          </span>
+          <span className="font-medium">{meetingOf(r)}</span>
           <span className="text-muted-foreground">{dayOf(intl.locale, r.meetingDate)}</span>
         </span>
       ),
@@ -156,6 +160,60 @@ export function RegisterPage({ forumId: initialForum }: { forumId?: string | und
           <Details row={r} />
         </span>
       ),
+    },
+  ]
+
+  // The phone card (the DeclarationsPhone board): the person and the state as its title, then one line each.
+  const cards: DataTableColumn<DeclarationRegisterRowResponse>[] = [
+    {
+      id: 'card',
+      phone: 'title',
+      header: intl.formatMessage(gm.colMember),
+      cell: ({ row: { original: r } }) =>
+        intl.formatMessage(gmv.cardTitle, { member: r.user.name, state: stateWords(intl, r.state) }),
+    },
+    {
+      id: 'meeting',
+      phone: { line: 1 },
+      header: intl.formatMessage(gm.colMeeting),
+      cell: ({ row: { original: r } }) =>
+        intl.formatMessage(gmv.cardMeeting, { meeting: meetingOf(r), date: dayOf(intl.locale, r.meetingDate) }),
+    },
+    {
+      id: 'item',
+      phone: { line: 1 },
+      header: intl.formatMessage(gm.colItem),
+      cell: ({ row: { original: r } }) => (
+        <span dir="auto">{intl.formatMessage(gmv.cardItem, { item: itemLabel(intl, r.itemNumber, r.itemTitle) })}</span>
+      ),
+    },
+    {
+      id: 'interest',
+      phone: { line: 2 },
+      header: intl.formatMessage(gm.colInterest),
+      cell: ({ row: { original: r } }) => (
+        <span dir="auto" className="whitespace-pre-line text-[13px] text-foreground">
+          {r.nature ?? intl.formatMessage(gm.restrictedInterest)}
+        </span>
+      ),
+    },
+    {
+      id: 'origin',
+      phone: { line: 3 },
+      header: intl.formatMessage(gm.colMember),
+      cell: ({ row: { original: r } }) => originWords(intl, r),
+    },
+    {
+      id: 'decision',
+      phone: { line: 4 },
+      header: intl.formatMessage(gm.colDecision),
+      cell: ({ row: { original: r } }) =>
+        r.ruling ? (
+          <span className="text-[13px] text-foreground">
+            {rulingWords(intl, r.ruling)}
+            {r.ruling.note ? <> {intl.formatMessage(omv.rulingNote, { note: r.ruling.note })}</> : null}
+          </span>
+        ) : null,
     },
   ]
 
@@ -245,7 +303,7 @@ export function RegisterPage({ forumId: initialForum }: { forumId?: string | und
       ) : (
         <DataTable
           caption={intl.formatMessage(gm.caption)}
-          columns={columns}
+          columns={phone ? cards : columns}
           getRowId={(r) => r.id}
           {...register.table}
           empty={<p className="p-4 text-muted-foreground">{intl.formatMessage(gm.empty)}</p>}

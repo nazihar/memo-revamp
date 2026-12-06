@@ -272,6 +272,7 @@ export const amv = defineMessages<{
   joinedDuring: { item: string }
   alternateFor: { name: string }
   standsIn: { name: string }
+  declaredItems: { count: number; items: string }
   steppedOutFor: { item: string }
   actionFor: { action: string; name: string }
   moreFor: { name: string }
@@ -342,6 +343,11 @@ export const amv = defineMessages<{
   item: { id: 'meetingAttendance.item', defaultMessage: 'item {number}' },
   itemStart: { id: 'meetingAttendance.itemStart', defaultMessage: 'Item {number}' },
   numberTitle: { id: 'meetingAttendance.numberTitle', defaultMessage: '{number} {title}' },
+  declaredItems: {
+    id: 'meetingAttendance.declaredItems',
+    defaultMessage:
+      '{count, plural, one {Declared an interest in item {items}} other {Declared an interest in items {items}}}',
+  },
   registerTitle: { id: 'meetingAttendance.register.title', defaultMessage: 'Attendance — {name}' },
   now: { id: 'meetingAttendance.now', defaultMessage: 'Now: item {item}' },
   nowDone: { id: 'meetingAttendance.now.done', defaultMessage: 'Now: item {item}.' },

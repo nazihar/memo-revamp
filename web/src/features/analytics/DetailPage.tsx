@@ -5,10 +5,11 @@ import type { TimingSummary } from '@/api/generated/types.gen'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { DataTableOf, Figure } from '@/features/dashboard/Figure'
+import { Figure } from '@/features/dashboard/Figure'
 import { useTerms } from '@/features/terms/terms'
 import { periodOf, type PeriodSearch } from './analytics-params'
 import { BarList } from './bars'
+import { MeasureTable } from './cards'
 import { am, amt, amv } from './messages'
 import { PeriodPicker } from './PeriodPicker'
 import { formatDay, formatPercent } from './period'
@@ -19,7 +20,9 @@ import { LINK, quarterWords, rateWords, useCommitteeDetail } from './words'
  * `/analytics/committees/$forumId` (Phase 4 E08 T7, flow AW): a committee's measures in detail for the period — time
  * from submission to decision by quarter and memo type (calendar days, working days on request), items deferred by
  * quarter, overdue actions by owner with their ageing, and papers on time per held meeting (late counts for officers
- * and oversight only). Each section is a table-first figure with its sentence, its basis and its link.
+ * and oversight only). Each section is a table-first figure with its sentence, its basis and its link; on phones its
+ * table is a list of cards and its bars follow (redesign E09 T11). "All committee analytics" leads back to the overview
+ * from the top (E09-D17, the board's words).
  */
 export function DetailPage({ forumId, search }: { forumId: string; search: PeriodSearch }) {
   const intl = useIntl()
@@ -35,8 +38,9 @@ export function DetailPage({ forumId, search }: { forumId: string; search: Perio
         }
         description={intl.formatMessage(am.overviewLead)}
         actions={
-          <Link to="/analytics/committees" search={period} className={LINK}>
-            {intl.formatMessage(amt.backToOverview, terms)}
+          <Link to="/analytics/committees" search={period} className={`${LINK} font-medium`}>
+            {intl.formatMessage(amt.toOverview, terms)}
+            <Arrow />
           </Link>
         }
       />
@@ -171,7 +175,7 @@ function TimingFigure({ data }: { data: Detail }) {
       }
       table={
         quarters.length > 0 ? (
-          <DataTableOf
+          <MeasureTable
             caption={title}
             columns={[
               intl.formatMessage(am.colQuarter),
@@ -232,7 +236,7 @@ function DeferralsFigure({ data }: { data: Detail }) {
       }
       table={
         d.byQuarter.length > 0 ? (
-          <DataTableOf
+          <MeasureTable
             caption={title}
             columns={[
               intl.formatMessage(am.colQuarter),
@@ -296,7 +300,7 @@ function ActionsFigure({ data }: { data: Detail }) {
       })}
       table={
         owners.length > 0 ? (
-          <DataTableOf
+          <MeasureTable
             caption={title}
             columns={[
               intl.formatMessage(am.colOwner),
@@ -368,7 +372,7 @@ function PapersFigure({ data, terms }: { data: Detail; terms: Record<string, str
       }
       table={
         meetings.length > 0 ? (
-          <DataTableOf
+          <MeasureTable
             caption={title}
             columns={columns}
             rows={meetings.map((m) => {

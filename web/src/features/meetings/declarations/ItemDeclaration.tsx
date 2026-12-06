@@ -26,7 +26,7 @@ export function ItemDeclaration({ item, name, latest }: { item: MemberItemRespon
   const button = context && latest && (mine ?? canDeclare)
   if (!note && !button) return null
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-lg">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       {note ? <p>{intl.formatMessage(note)}</p> : null}
       {button ? (
         <Button
@@ -49,17 +49,23 @@ export function ItemDeclaration({ item, name, latest }: { item: MemberItemRespon
 
 /**
  * The Declarations standing item's list (E04 §1.5): who declared on the items the reader may see and what they will do
- * ("S. Ali — will leave the room for item 5"), never the nature.
+ * ("S. Ali — will leave the room for item 5"), never the nature; under its visible name, as the `Meeting` board.
  */
 export function StandingDeclarations({ agenda }: { agenda: MemberAgendaResponse }) {
   const intl = useIntl()
   const lines = standingLines(intl, agenda)
   if (!lines.length) return null
+  const labelId = `standing-${agenda.meetingId}`
   return (
-    <ul aria-label={intl.formatMessage(dm.standingLabel)} className="flex flex-col gap-1 ps-4 text-lg sm:ps-8">
-      {lines.map((line) => (
-        <li key={line.key}>{line.text}</li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-0.5 text-sm">
+      <p id={labelId} className="font-medium">
+        {intl.formatMessage(dm.standingLabel)}
+      </p>
+      <ul aria-labelledby={labelId} className="flex flex-col gap-0.5">
+        {lines.map((line) => (
+          <li key={line.key}>{line.text}</li>
+        ))}
+      </ul>
+    </div>
   )
 }

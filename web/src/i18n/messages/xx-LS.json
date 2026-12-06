@@ -13329,6 +13329,50 @@
       "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "analytics.attendance.expectedFromTo": [
+    {
+      "type": 1,
+      "value": "expected"
+    },
+    {
+      "type": 0,
+      "value": " (from "
+    },
+    {
+      "type": 1,
+      "value": "from"
+    },
+    {
+      "type": 0,
+      "value": " to "
+    },
+    {
+      "type": 1,
+      "value": "to"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.attendance.expectedTo": [
+    {
+      "type": 1,
+      "value": "expected"
+    },
+    {
+      "type": 0,
+      "value": " (to "
+    },
+    {
+      "type": 1,
+      "value": "to"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "analytics.attendance.export": [
     {
       "type": 0,
@@ -13437,6 +13481,24 @@
     {
       "type": 0,
       "value": "Nobody held a seat at a meeting in this period.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.attendance.order": [
+    {
+      "type": 0,
+      "value": "OrderSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.attendance.orderName": [
+    {
+      "type": 0,
+      "value": "By nameSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.attendance.orderRate": [
+    {
+      "type": 0,
+      "value": "By rate, highest firstSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "analytics.attendance.ownRow": [
@@ -14075,20 +14137,6 @@
     {
       "type": 0,
       "value": " detailSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "analytics.link.backToOverview": [
-    {
-      "type": 0,
-      "value": "Back to "
-    },
-    {
-      "type": 1,
-      "value": "Forum"
-    },
-    {
-      "type": 0,
-      "value": " analyticsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "analytics.link.decisions": [
@@ -18281,6 +18329,12 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "dashboard.age.basis": [
+    {
+      "type": 0,
+      "value": "Working days waitingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "dashboard.age.bucket": [
     {
       "type": 1,
@@ -18411,10 +18465,60 @@
       "value": " waited more than 5 working days.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "dashboard.age.tasks": [
+    {
+      "type": 1,
+      "value": "basis"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 6,
+      "value": "total",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " task"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " tasks"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "dashboard.age.title": [
     {
       "type": 0,
       "value": "Pending by ageSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.cycle.basis": [
+    {
+      "type": 0,
+      "value": "Days from submission to decisionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.cycle.colDecided": [
@@ -18441,6 +18545,42 @@
       "value": "Memo typeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "dashboard.cycle.dayCount": [
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "dashboard.cycle.median": [
     {
       "type": 0,
@@ -18457,6 +18597,12 @@
     {
       "type": 0,
       "value": "P90SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.cycle.p90Legend": [
+    {
+      "type": 0,
+      "value": "P90 (9 in 10 within)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.cycle.summary": [
@@ -18555,86 +18701,6 @@
       "value": "How approvals are moving: what is waiting and for how long, how long decisions take, and the flow per week.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "dashboard.overdue.count": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " task"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " tasks"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "dashboard.overdue.summary": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "=0": {
-          "value": [
-            {
-              "type": 0,
-              "value": "Nothing is past its due time."
-            }
-          ]
-        },
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " task is past its due time."
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " tasks are past their due time."
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "dashboard.overdue.title": [
     {
       "type": 0,
@@ -18710,33 +18776,33 @@
   ],
   "dashboard.person.label": [
     {
-      "type": 1,
-      "value": "pending"
-    },
-    {
-      "type": 0,
-      "value": " ("
-    },
-    {
       "type": 6,
       "value": "overdue",
       "options": {
         "=0": {
           "value": [
             {
-              "type": 0,
-              "value": "none overdue"
+              "type": 1,
+              "value": "pending"
             }
           ]
         },
         "other": {
           "value": [
             {
+              "type": 1,
+              "value": "pending"
+            },
+            {
+              "type": 0,
+              "value": " ("
+            },
+            {
               "type": 7
             },
             {
               "type": 0,
-              "value": " overdue"
+              "value": " overdue)"
             }
           ]
         }
@@ -18746,13 +18812,19 @@
     },
     {
       "type": 0,
-      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.person.none": [
     {
       "type": 0,
       "value": "Nobody in this scope has pending tasks.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.person.onTime": [
+    {
+      "type": 0,
+      "value": "On timeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.person.summary": [
@@ -18849,6 +18921,12 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.showChart": [
+    {
+      "type": 0,
+      "value": "Show as chartSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.showMine": [
@@ -19019,6 +19097,233 @@
     {
       "type": 0,
       "value": "Throughput per weekSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.throughput.weekOf": [
+    {
+      "type": 0,
+      "value": "Week of "
+    },
+    {
+      "type": 1,
+      "value": "week"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.tile.created": [
+    {
+      "type": 0,
+      "value": "CreatedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.tile.createdFewer": [
+    {
+      "type": 1,
+      "value": "period"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " fewer than decided"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " fewer than decided"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.tile.createdMore": [
+    {
+      "type": 1,
+      "value": "period"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " more than decided"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " more than decided"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.tile.createdSame": [
+    {
+      "type": 1,
+      "value": "period"
+    },
+    {
+      "type": 0,
+      "value": " · as many as decidedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.tile.decided": [
+    {
+      "type": 0,
+      "value": "DecidedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.tile.inPeriod": [
+    {
+      "type": 6,
+      "value": "weeks",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "in the last week"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "in the last "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " weeks"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.tile.overdueSub": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "past its due time"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "past their due time"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.tile.pending": [
+    {
+      "type": 0,
+      "value": "Pending nowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.tile.pendingSub": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "task waiting for a decision"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "tasks waiting for a decision"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.title": [
@@ -20636,6 +20941,12 @@
       "value": "Choose…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "decisions.close": [
+    {
+      "type": 0,
+      "value": "CloseSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "decisions.conditionLabel": [
     {
       "type": 0,
@@ -21304,12 +21615,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "decisions.hideHistory": [
-    {
-      "type": 0,
-      "value": "Hide the historySSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "decisions.history": [
     {
       "type": 0,
@@ -21376,6 +21681,20 @@
     {
       "type": 1,
       "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "decisions.historyTitle": [
+    {
+      "type": 0,
+      "value": "History of the decision on "
+    },
+    {
+      "type": 1,
+      "value": "item"
     },
     {
       "type": 0,
@@ -24210,6 +24529,56 @@
     {
       "type": 0,
       "value": "Declarations of interest, newest firstSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "declarations.register.cardItem": [
+    {
+      "type": 0,
+      "value": "item "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "declarations.register.cardMeeting": [
+    {
+      "type": 1,
+      "value": "meeting"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "declarations.register.cardTitle": [
+    {
+      "type": 1,
+      "value": "member"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "state"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "declarations.register.col.decision": [
@@ -40878,6 +41247,44 @@
       "value": "Declared an interest in this itemSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "meetingAttendance.declaredItems": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Declared an interest in item "
+            },
+            {
+              "type": 1,
+              "value": "items"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Declared an interest in items "
+            },
+            {
+              "type": 1,
+              "value": "items"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "meetingAttendance.done.absent": [
     {
       "type": 1,
@@ -42808,6 +43215,12 @@
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "meetingPage.about": [
+    {
+      "type": 0,
+      "value": "About this meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "meetingPage.agenda": [
     {
       "type": 0,
@@ -42876,6 +43289,12 @@
     {
       "type": 0,
       "value": "BreakSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.builder": [
+    {
+      "type": 0,
+      "value": "Agenda builderSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetingPage.cancel": [
@@ -43118,6 +43537,54 @@
     {
       "type": 0,
       "value": "No item of this agenda is shown to you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.notice.guestsFailed": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " guest could not be added"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " guests could not be added"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ". Add them under Guests below.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.notice.guestsFailedTitle": [
+    {
+      "type": 0,
+      "value": "Not every guest was addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.notice.notScheduledTitle": [
+    {
+      "type": 0,
+      "value": "Saved as a draft, not scheduledSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetingPage.numbered": [
@@ -45230,56 +45697,6 @@
     {
       "type": 0,
       "value": "Guest removed.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetings.done.guestsFailed": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " guest could not be added"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " guests could not be added"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": ". Add them on the meeting page.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetings.done.notScheduled": [
-    {
-      "type": 0,
-      "value": "The meeting was saved as a draft, but it could not be scheduled: "
-    },
-    {
-      "type": 1,
-      "value": "reason"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.done.rescheduled": [
@@ -68641,6 +69058,12 @@
       "value": "ConditionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "resolutions.page.goToDecisions": [
+    {
+      "type": 0,
+      "value": "Go to DecisionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "resolutions.page.memo": [
     {
       "type": 0,
@@ -68657,6 +69080,18 @@
     {
       "type": 0,
       "value": "not yet approvedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "resolutions.page.missing": [
+    {
+      "type": 0,
+      "value": "This resolution is not there, or it is not yours to see.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "resolutions.page.missingHint": [
+    {
+      "type": 0,
+      "value": "The decisions and resolutions you may see are in the register.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "resolutions.page.recused": [

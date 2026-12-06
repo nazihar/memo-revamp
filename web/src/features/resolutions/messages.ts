@@ -62,6 +62,15 @@ export const rsm = defineMessages({
     defaultMessage: 'You declared an interest in this item and took no part.',
   },
   backToMeeting: { id: 'resolutions.page.backToMeeting', defaultMessage: 'Back to the meeting' },
+  missing: {
+    id: 'resolutions.page.missing',
+    defaultMessage: 'This resolution is not there, or it is not yours to see.',
+  },
+  missingHint: {
+    id: 'resolutions.page.missingHint',
+    defaultMessage: 'The decisions and resolutions you may see are in the register.',
+  },
+  goToDecisions: { id: 'resolutions.page.goToDecisions', defaultMessage: 'Go to Decisions' },
   // Extracts
   extracts: { id: 'resolutions.extracts', defaultMessage: 'Certified extracts' },
   extractsNone: { id: 'resolutions.extracts.none', defaultMessage: 'Extracts issued: none.' },

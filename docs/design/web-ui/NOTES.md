@@ -5,18 +5,18 @@ The three notes beside the screens on the canvas, kept here so they can be read 
 ## API changes this design needs
 
 Inbox (GET /api/v1/inbox/tasks)
-1. Counts — total open tasks for the My tasks tab, the sidebar Inbox badge and the "x of N selected" footer.
-2. Action per task — DECIDE does not say whether the step is Approve or Recommend.
-3. Memo type — add the memo type's name to InboxMemo.
-4. Sender — who sent the task (previous holder or author).
-5. Filters — text (subject or reference), memo type, due (overdue / due soon / none), working with sort and the cursor.
+1. Counts — total open tasks for the My tasks tab, the sidebar Inbox badge and the "x of N selected" footer. Built in redesign E04 T2 and T3: `InboxPage.total` on My tasks' first page (`POST /api/v1/inbox/tasks/query`), and `GET /api/v1/inbox/summary` (open tasks, overdue, due this week, memos in review, returned) for the badge, Home and the tab's count.
+2. Action per task — DECIDE does not say whether the step is Approve or Recommend. Built in redesign E04 T2: `InboxItem.action` (APPROVE, RECOMMEND, GIVE_OPINION, ANSWER), from the step's kind.
+3. Memo type — add the memo type's name to InboxMemo. Built in redesign E04 T2: `InboxMemo.type` (null on a restricted row).
+4. Sender — who sent the task (previous holder or author). Built in redesign E04 T2: `InboxItem.from`, the last person to act on the memo before the task (null on a restricted row or an engine-made task).
+5. Filters — text (subject or reference), memo type, due (overdue / due soon / none), working with sort and the cursor. Built in redesign E04 T2: `POST /api/v1/inbox/tasks/query` with `q` (in the body, never the address; rate limited), `types`, `due` (OVERDUE, SOON, LATER, NONE, with `dueSoonBefore` from the business calendar) and `sort` (DUE, NEWEST, OLDEST), paged by cursor.
 
 Notifications (GET /api/v1/me/notifications)
 6. Filters — unread only, and category (approvals, following, security, administration), working with the cursor.
 7. Context — the second line needs a little more in params: the memo subject, a snippet of the note that mentions you, the sign-in place and browser.
 
 Watching (GET /api/v1/inbox/watching)
-8. Status — add the memo's status to WatchingItem, so the list can show In review / Approved / Closed without opening each memo.
+8. Status — add the memo's status to WatchingItem, so the list can show In review / Approved / Closed without opening each memo. Built in redesign E04 T1: `WatchingItem.status`, with `total` on the first page; the Team view got `total` and `overdue` too.
 
 Any request (all of /api/v1)
 9. Session ended — when a session has ended (timed out, signed out elsewhere, or ended from My security), answer 401 with a problem reason that says so, e.g. SESSION_ENDED, so the app shows “You were signed out” instead of “Something went wrong”. Built in redesign E03 T6: `urn:memo:problem:session-ended`, reason SESSION_ENDED.

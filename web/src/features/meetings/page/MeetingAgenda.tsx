@@ -29,6 +29,7 @@ import { newIdempotencyKey } from '@/lib/idempotency'
 import { AgendaView } from './AgendaView'
 import { pm, pmv } from './messages'
 import { PaperViewer } from './PaperViewer'
+import { ROOM_HEADING, ROOM_NOTE, ROOM_WARN } from './room'
 import { keepTab } from './search'
 import { WhatChangedDialog } from './WhatChanged'
 import { lineName } from './words'
@@ -95,7 +96,9 @@ function refusal(intl: IntlShape, problem: unknown): string {
  * "What changed since you last looked" with "Show changes" (P2), the agenda itself, papers in the PDF viewer, and
  * consent requests. A revision shown is marked seen once, after it is on screen. Above it, the Declarations panel, and
  * on its items declaring an interest (E04 T6, flow S) for everyone in the audience and the officers once the agenda is
- * published; a `forum.read` holder outside the audience declares nothing.
+ * published; a `forum.read` holder outside the audience declares nothing. The `Meeting` board's look (redesign E09
+ * T5): the room's size, notes at 14 px, 44 px buttons; a refused consent request or withdrawal is said under its item,
+ * never in a toast.
  */
 export function MeetingAgenda({ meetingId, relation }: { meetingId: string; relation: MeetingResponse['relation'] }) {
   const intl = useIntl()
@@ -159,6 +162,7 @@ export function MeetingAgenda({ meetingId, relation }: { meetingId: string; rela
   const [showChanges, setShowChanges] = useState(false)
   const [asking, setAsking] = useState<MemberItemResponse>()
   const [busyItem, setBusyItem] = useState<string>()
+  const [refused, setRefused] = useState<{ itemId: string; text: string }>()
 
   if (agenda.isPending) return <LoadingState rows={4} />
   if (agenda.isError || !data) return <ErrorState onRetry={() => void agenda.refetch()} />
@@ -193,6 +197,7 @@ export function MeetingAgenda({ meetingId, relation }: { meetingId: string; rela
 
   const withdraw = async (item: MemberItemResponse) => {
     setBusyItem(item.id)
+    setRefused(undefined)
     try {
       const answer = await withdrawDiscussionRequest({
         path: { meetingId, itemId: item.id },
@@ -202,7 +207,7 @@ export function MeetingAgenda({ meetingId, relation }: { meetingId: string; rela
       toast.show(intl.formatMessage(pm.withdrawn), 'success')
     } catch (problem) {
       await queryClient.invalidateQueries({ predicate: (query) => agendaQuery(query.queryKey, meetingId) })
-      toast.show(refusal(intl, problem), 'error')
+      setRefused({ itemId: item.id, text: refusal(intl, problem) })
     } finally {
       setBusyItem(undefined)
     }
@@ -218,7 +223,7 @@ export function MeetingAgenda({ meetingId, relation }: { meetingId: string; rela
         <DeclarationsPanel />
         <section aria-labelledby={titleId} className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id={titleId} className="text-2xl font-semibold">
+            <h2 id={titleId} className={ROOM_HEADING}>
               {intl.formatMessage(pm.agenda)}
             </h2>
             {revision != null ? (
@@ -236,7 +241,7 @@ export function MeetingAgenda({ meetingId, relation }: { meetingId: string; rela
             ) : null}
           </div>
           {revision == null ? (
-            <p className="text-lg">{intl.formatMessage(pm.notPublished)}</p>
+            <p className="text-sm text-muted-foreground">{intl.formatMessage(pm.notPublished)}</p>
           ) : (
             <>
               {published ? (
@@ -258,44 +263,41 @@ export function MeetingAgenda({ meetingId, relation }: { meetingId: string; rela
                 />
               ) : null}
               {search.paper && !paper ? (
-                <p
-                  role="status"
-                  className="rounded-md border border-status-warn-fg/40 bg-status-warn-bg p-4 text-lg text-status-warn-fg"
-                >
+                <p role="status" className={ROOM_WARN}>
                   {intl.formatMessage(pm.paperMissing)}
                 </p>
               ) : null}
               {latest ? (
-                <div className="flex flex-col gap-2 rounded-md border bg-accent/40 p-4 text-lg print:hidden">
-                  <p className="flex gap-2">
-                    <Info aria-hidden="true" className="mt-1 size-5 shrink-0" />
-                    <span>
+                <div role="note" className={`${ROOM_NOTE} print:hidden`}>
+                  <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                  <div className="flex min-w-0 flex-col gap-1.5">
+                    <p>
                       {intl.formatMessage(revision > 1 ? pmv.changedOn : pmv.publishedOn, {
                         number: revision,
                         date: published ?? '',
                       })}
-                      {data.note ? <> {intl.formatMessage(pmv.note, { note: data.note })}</> : null}
-                    </span>
-                  </p>
-                  {changes?.count ? (
-                    <p className="flex flex-wrap items-center gap-x-3 gap-y-2 ps-7">
-                      <span className="font-medium">
-                        {intl.formatMessage(pmv.changesSince, { count: changes.count })}
-                      </span>
-                      <Button
-                        variant="outline"
-                        size="room"
-                        onClick={() => {
-                          setShowChanges(true)
-                        }}
-                      >
-                        {intl.formatMessage(pm.showChanges)}
-                      </Button>
                     </p>
-                  ) : null}
+                    {data.note ? <p>{intl.formatMessage(pmv.note, { note: data.note })}</p> : null}
+                    {changes?.count ? (
+                      <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                        <span className="font-semibold">
+                          {intl.formatMessage(pmv.changesSince, { count: changes.count })}
+                        </span>
+                        <Button
+                          variant="outline"
+                          size="room"
+                          onClick={() => {
+                            setShowChanges(true)
+                          }}
+                        >
+                          {intl.formatMessage(pm.showChanges)}
+                        </Button>
+                      </p>
+                    ) : null}
+                  </div>
                 </div>
               ) : (
-                <div className="flex flex-wrap items-center gap-3 rounded-md border border-status-warn-fg/40 bg-status-warn-bg p-4 text-lg text-status-warn-fg print:hidden">
+                <div className={`${ROOM_WARN} flex-wrap items-center gap-3 print:hidden`}>
                   <p>{intl.formatMessage(pmv.readingEarlier, { number: revision, date: published ?? '' })}</p>
                   <Button
                     variant="outline"
@@ -318,6 +320,7 @@ export function MeetingAgenda({ meetingId, relation }: { meetingId: string; rela
                   },
                   onWithdraw: (item) => void withdraw(item),
                   ...(busyItem ? { busyItem } : {}),
+                  ...(refused ? { refused } : {}),
                 }}
               />
             </>
@@ -383,14 +386,14 @@ function RevisionPicker({
   const id = useId()
   const listed = published.length ? [...published].reverse() : [{ number: value, publishedAt: '' }]
   return (
-    <div className="flex flex-wrap items-center gap-3 print:hidden">
-      <label htmlFor={id} className="text-lg font-medium">
+    <div className="flex w-full max-w-80 flex-col gap-1.5 print:hidden">
+      <label htmlFor={id} className="text-sm font-medium">
         {intl.formatMessage(pm.revision)}
       </label>
       {/* The agenda's published revisions, a list that grows: a Combobox (redesign E02 T6c). */}
       <ComboboxSelect
         id={id}
-        className="w-auto max-w-full text-base"
+        className="min-h-11 w-full text-base"
         value={String(value)}
         onValueChange={(next) => {
           if (next !== null) onChange(Number(next))

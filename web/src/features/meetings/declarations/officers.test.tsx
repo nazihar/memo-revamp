@@ -453,6 +453,8 @@ describe('managing declarations (Phase 4 E04 T7, flow T)', () => {
     await user.keyboard('{Enter}')
     const sheet = await screen.findByRole('dialog', { name: 'Record a declaration of interest' })
     expect(sheet).toHaveTextContent('For a declaration someone made to you')
+    // A long form: a side sheet at the end (E09 design §3.2).
+    expect(sheet).toHaveAttribute('data-side', 'right')
 
     // Nothing filled in: each field says what to do, and the first gets the focus.
     await user.click(within(sheet).getByRole('button', { name: 'Record' }))
@@ -558,6 +560,9 @@ describe('managing declarations (Phase 4 E04 T7, flow T)', () => {
     })
     expect(dialog).toHaveTextContent('“Holds shares in a bank in the stress set.”')
     expect(dialog).toHaveTextContent('The decision is S. Ali’s.')
+    // Three fields: a centred 560 px dialog, not a side sheet (E09 design §3.2).
+    expect(dialog).toHaveAttribute('data-size', 'list')
+    expect(dialog).not.toHaveAttribute('data-side')
     await user.click(within(dialog).getByRole('button', { name: 'Record' }))
     expect(dialog).toHaveTextContent('Please choose the decision.')
     expect(dialog).toHaveTextContent('Please say how it was given.')
@@ -636,6 +641,9 @@ describe('managing declarations (Phase 4 E04 T7, flow T)', () => {
     await user.click(within(stress).getByRole('button', { name: 'Decide on R. Khan’s declaration, item 7' }))
     const dialog = await screen.findByRole('dialog', { name: /^A declaration for .+ — your decision is needed$/ })
     expect(dialog).toHaveTextContent('R. Khan, item 7 Liquidity stress results')
+    // The chair's ruling: a centred dialog (E09 design §3.2).
+    expect(dialog).toHaveAttribute('data-size', 'list')
+    expect(dialog).not.toHaveAttribute('data-side')
     expect(dialog).toHaveTextContent(
       'R. Khan asks whether they may take part. Until you decide, the papers are withheld from them.',
     )

@@ -86,7 +86,8 @@ export function YourMemos() {
                 <Link
                   to="/memos/$memoId"
                   params={{ memoId: memo.id }}
-                  className="truncate font-medium underline-offset-4 hover:underline touch:min-h-11 touch:content-center"
+                  dir="auto"
+                  className="truncate font-medium [text-align:match-parent] underline-offset-4 hover:underline touch:min-h-11 touch:content-center"
                 >
                   {memo.subject}
                 </Link>

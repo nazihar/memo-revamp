@@ -161,6 +161,7 @@ export function MyTasksTab({ search, hash, go }: TabProps) {
   const columns: DataTableColumn<InboxItem>[] = [
     {
       id: 'memo',
+      grow: true,
       phone: 'title',
       header: intl.formatMessage(km.colMemo),
       cell: ({ row }) => {
@@ -241,9 +242,16 @@ export function MyTasksTab({ search, hash, go }: TabProps) {
       header: intl.formatMessage(km.colDue),
       cell: ({ row }) => {
         const { dueAt } = row.original
-        if (!dueAt) return phone ? null : <span className="text-muted-foreground">{intl.formatMessage(km.noDue)}</span>
+        if (!dueAt)
+          return phone ? null : (
+            <span className="whitespace-nowrap text-muted-foreground">{intl.formatMessage(km.noDue)}</span>
+          )
         const chip = dueChip(intl, dueAt, soonBefore)
-        return <Badge tone={chip.tone}>{chip.words}</Badge>
+        return (
+          <Badge tone={chip.tone} className={phone ? undefined : 'whitespace-nowrap'}>
+            {chip.words}
+          </Badge>
+        )
       },
     },
   ]

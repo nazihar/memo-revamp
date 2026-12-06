@@ -227,13 +227,19 @@ for (const variant of variants) {
     await expect(section).toBeVisible()
     await app.checkA11y()
 
-    // Select: the label names it; arrows move, Enter chooses, focus stays on the trigger.
+    // Select: the label names it; Enter opens it on the chosen option, arrows move, Enter chooses, focus stays on the
+    // trigger. Opened from the keyboard, not with a click (E10 T1): axe scrolls the page while it checks and puts the
+    // scroll back, so in Firefox a pointer resting on the trigger passed over the list; Base UI clears the highlight
+    // when the pointer leaves an option and moves the focus to the list, and ArrowDown then started from the top and
+    // chose Low (nightly 47629146757).
     const select = section.getByRole('combobox', { name: t('patterns.choosing.priority') })
     await expect(select).toContainText(t('patterns.choosing.priority.normal'))
-    await select.click()
+    await select.focus()
+    await page.keyboard.press('Enter')
     const listbox = page.getByRole('listbox')
     await expect(listbox).toBeVisible()
     await app.checkA11y()
+    await expect(listbox.getByRole('option', { name: t('patterns.choosing.priority.normal') })).toBeFocused()
     await page.keyboard.press('ArrowDown')
     await page.keyboard.press('Enter')
     await expect(listbox).toBeHidden()

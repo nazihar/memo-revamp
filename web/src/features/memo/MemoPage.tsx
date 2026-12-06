@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { PageSkeleton, pageStateFor } from '@/components/page/States'
 import { DecisionDialog } from './decide/DecisionDialog'
 import { DraftPage } from './draft/DraftPage'
@@ -6,6 +6,7 @@ import type { DecisionKind } from './decide/decision-kinds'
 import { EditMemoDialog } from './EditMemoDialog'
 import { ImportedPage } from './imported/ImportedPage'
 import { NextTaskContext, useNextTask } from './next/useNextTask'
+import { loadNoteEditor } from './notes/note-editor-lazy'
 import { MemoReadPage, type MemoPageApi } from './page/MemoReadPage'
 import type { MemoSearch } from './page/memo-search'
 import { useMemoProblem, useMemoView, useReplaceMemo } from './page/use-memo-view'
@@ -23,6 +24,10 @@ export function MemoPage({ memoId, search = {} }: { memoId: string; search?: Mem
   const [editing, setEditing] = useState(false)
   // Next task (T13): the queue the memo was opened from, and what opens after a decision that leaves the task.
   const nextTask = useNextTask(memo.data, search.from)
+  // The note editor's code, ahead of the dialogs that write with it (E10 T1, `notes/note-editor-lazy`).
+  useEffect(() => {
+    void loadNoteEditor()
+  }, [])
 
   if (memo.isPending) return <PageSkeleton />
   if (memo.isError || !model) {

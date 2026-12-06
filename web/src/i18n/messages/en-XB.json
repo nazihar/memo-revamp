@@ -123457,20 +123457,6 @@
       "value": "‬"
     }
   ],
-  "search.apply": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "∀ddʅʎ ɟıʅʇǝɹs"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "search.cancel": [
     {
       "type": 0,
@@ -123530,6 +123516,20 @@
       "value": "‬"
     }
   ],
+  "search.clear": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅǝɐɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "search.clearFilters": [
     {
       "type": 0,
@@ -123538,65 +123538,6 @@
     {
       "type": 0,
       "value": "Ↄʅǝɐɹ ɟıʅʇǝɹs"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "search.count": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " ɯǝɯo"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " ɯǝɯos"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "search.countCapped": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 2,
-      "value": "count",
-      "style": null
-    },
-    {
-      "type": 0,
-      "value": "+ ɯǝɯos"
     },
     {
       "type": 0,
@@ -123938,44 +123879,51 @@
       "value": "‬"
     }
   ],
-  "search.filtersButton": [
+  "search.filtersCount": [
     {
       "type": 0,
       "value": "‮"
     },
     {
-      "type": 0,
-      "value": "Ⅎıʅʇǝɹs ("
-    },
-    {
-      "type": 1,
-      "value": "count"
-    },
-    {
-      "type": 0,
-      "value": ")"
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ⅎıʅʇǝɹs"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ⅎıʅʇǝɹs · "
+            },
+            {
+              "type": 7
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
     },
     {
       "type": 0,
       "value": "‬"
     }
   ],
-  "search.foundIn.attachment": [
+  "search.footnote": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "Ⅎonup ıu: ɐʇʇɐɔɥɯǝuʇ “"
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": "”"
+      "value": "Ouʅʎ ɯǝɯos ʎon ɐɹǝ ɔʅǝɐɹǝp ʇo ɹǝɐp ɐɹǝ sɥoʍu."
     },
     {
       "type": 0,
@@ -123990,6 +123938,24 @@
     {
       "type": 0,
       "value": "Ⅎonup ıu: ɐu ɐʇʇɐɔɥɯǝuʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "search.foundIn.attachmentNamed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ⅎonup ıu: ɐu ɐʇʇɐɔɥɯǝuʇ, "
+    },
+    {
+      "type": 1,
+      "value": "name"
     },
     {
       "type": 0,
@@ -124024,24 +123990,6 @@
       "value": "‬"
     }
   ],
-  "search.foundIn.note": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ⅎonup ıu: uoʇǝ qʎ "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "search.foundIn.noteAnyone": [
     {
       "type": 0,
@@ -124050,6 +123998,24 @@
     {
       "type": 0,
       "value": "Ⅎonup ıu: ɐ uoʇǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "search.foundIn.noteBy": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ⅎonup ıu: ɐ uoʇǝ qʎ "
+    },
+    {
+      "type": 1,
+      "value": "name"
     },
     {
       "type": 0,
@@ -124284,6 +124250,65 @@
       "value": "‬"
     }
   ],
+  "search.resultCount": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɹǝsnʅʇ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɹǝsnʅʇs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "search.resultCountCapped": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "+ ɹǝsnʅʇs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "search.results": [
     {
       "type": 0,
@@ -124306,6 +124331,30 @@
     {
       "type": 0,
       "value": "Sɐʌǝ ʇɥıs sǝɐɹɔɥ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "search.saveDialog.counter": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " / "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
     },
     {
       "type": 0,
@@ -124368,6 +124417,34 @@
       "value": "‬"
     }
   ],
+  "search.saveDialog.whatIsSaved": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɥɐʇ ıs sɐʌǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "search.saveDialog.whatIsSavedHint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ ʍoɹps, ɟıʅʇǝɹs ɐup soɹʇ, uoʇ ʇɥǝ ɹǝsnʅʇs: ʇɥǝʎ ɐɹǝ ʍoɹʞǝp onʇ ɐƃɐıu ǝɐɔɥ ʇıɯǝ ʎon odǝu ıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "search.saved": [
     {
       "type": 0,
@@ -124390,6 +124467,24 @@
     {
       "type": 0,
       "value": "Sɐʌǝp sǝɐɹɔɥǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "search.savedPage.actionsFor": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ɔʇıous ɟoɹ "
+    },
+    {
+      "type": 1,
+      "value": "name"
     },
     {
       "type": 0,
@@ -124478,54 +124573,56 @@
       "value": "‬"
     }
   ],
-  "search.savedPage.empty": [
+  "search.savedPage.emptyHint": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "No sɐʌǝp sǝɐɹɔɥǝs ʎǝʇ. ᴚnu ɐ sǝɐɹɔɥ ɐup ɔɥoosǝ Sɐʌǝ ʇɥıs sǝɐɹɔɥ."
+      "value": "ᴚnu ɐ sǝɐɹɔɥ ɐup ɔɥoosǝ Sɐʌǝ ʇɥıs sǝɐɹɔɥ."
     },
     {
       "type": 0,
       "value": "‬"
     }
   ],
-  "search.savedPage.filterCount": [
+  "search.savedPage.emptyTitle": [
     {
       "type": 0,
       "value": "‮"
     },
     {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " ɟıʅʇǝɹ"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " ɟıʅʇǝɹs"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
+      "type": 0,
+      "value": "No sɐʌǝp sǝɐɹɔɥǝs ʎǝʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "search.savedPage.foot": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Nǝʍǝsʇ ɟıɹsʇ. Ǝɐɔɥ sɐʌǝp sǝɐɹɔɥ ʞǝǝds ıʇs ʍoɹps, ɟıʅʇǝɹs ɐup soɹʇ; ɹǝsnʅʇs ɐɹǝ ʍoɹʞǝp onʇ ɐƃɐıu ʍɥǝu ʎon odǝu ıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "search.savedPage.goToSearch": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅁o ʇo Sǝɐɹɔɥ"
     },
     {
       "type": 0,
@@ -124554,6 +124651,52 @@
     {
       "type": 0,
       "value": "Ouʅʎ ʎon sǝǝ ʇɥǝsǝ. Ǝɐɔɥ ouǝ sɥoʍs ʍɥɐʇ ʎon ɯɐʎ ɹǝɐp ʍɥǝu ʎon odǝu ıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "search.savedPage.newSearch": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Nǝʍ sǝɐɹɔɥ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "search.savedPage.open": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Odǝu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "search.savedPage.openFor": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Odǝu "
+    },
+    {
+      "type": 1,
+      "value": "name"
     },
     {
       "type": 0,
@@ -124592,6 +124735,20 @@
       "value": "‬"
     }
   ],
+  "search.savedPage.renameLead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ouʅʎ ʇɥǝ uɐɯǝ ɔɥɐuƃǝs; ʇɥǝ ʍoɹps, ɟıʅʇǝɹs ɐup soɹʇ sʇɐʎ ɐs ʇɥǝʎ ɐɹǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "search.savedPage.renameTitle": [
     {
       "type": 0,
@@ -124620,6 +124777,50 @@
       "value": "‬"
     }
   ],
+  "search.savedPage.savedChanged": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sɐʌǝp "
+    },
+    {
+      "type": 1,
+      "value": "created"
+    },
+    {
+      "type": 0,
+      "value": " · ɔɥɐuƃǝp "
+    },
+    {
+      "type": 1,
+      "value": "updated"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "search.savedPage.savedOn": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sɐʌǝp "
+    },
+    {
+      "type": 1,
+      "value": "created"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "search.savedPage.title": [
     {
       "type": 0,
@@ -124628,6 +124829,34 @@
     {
       "type": 0,
       "value": "Sɐʌǝp sǝɐɹɔɥǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "search.savedPage.typeGone": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ ʇʎdǝ uo ʅouƃǝɹ ıu nsǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "search.savedPage.unitGone": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ nuıʇ uo ʅouƃǝɹ ıu nsǝ"
     },
     {
       "type": 0,
@@ -124670,6 +124899,20 @@
       "value": "‬"
     }
   ],
+  "search.showResults": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sɥoʍ ɹǝsnʅʇs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "search.sort": [
     {
       "type": 0,
@@ -124692,6 +124935,20 @@
     {
       "type": 0,
       "value": "Nǝʍǝsʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "search.sort.newestFirst": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Nǝʍǝsʇ ɟıɹsʇ"
     },
     {
       "type": 0,
@@ -124726,6 +124983,24 @@
       "value": "‬"
     }
   ],
+  "search.summary.sources": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iu: "
+    },
+    {
+      "type": 1,
+      "value": "sources"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "search.timeout": [
     {
       "type": 0,
@@ -124754,18 +125029,32 @@
       "value": "‬"
     }
   ],
-  "search.updated": [
+  "search.updatedOn": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "ndpɐʇǝp "
+      "value": "∩dpɐʇǝp "
     },
     {
       "type": 1,
       "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "search.viewSaved": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ʌıǝʍ sɐʌǝp sǝɐɹɔɥǝs"
     },
     {
       "type": 0,

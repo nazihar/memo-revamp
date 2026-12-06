@@ -110,15 +110,21 @@ test.describe('attendance and quorum at the meeting', () => {
     await checkPageA11y(page)
 
     // The head of finance leaves: the quorum is lost, said in the banner and announced politely.
-    await press(row(page, 'Demo Head of Finance').getByRole('button', { name: 'Left: Demo Head of Finance' }))
+    const left = row(page, 'Demo Head of Finance').getByRole('button', { name: 'Left: Demo Head of Finance' })
+    await expect(left).toBeEnabled()
+    await press(left)
     await expect(row(page, 'Demo Head of Finance')).toContainText(/Left at .+, during item \d+/)
     await expect(banner.getByRole('status')).toHaveText(
       'Quorum lost: 2 of 4 present, 3 needed. No decision can be recorded until quorum is restored.',
     )
     await expect(banner).toContainText(/The meeting is not quorate since .+: 2 of 4 present, 3 needed\./)
 
-    // They come back: restored.
-    await press(row(page, 'Demo Head of Finance').getByRole('button', { name: 'Back in person: Demo Head of Finance' }))
+    // They come back: restored. The register shows "Left" (and the banner "lost") as soon as it is read again, a moment
+    // before the panel lets go of its buttons, so wait for Back to be enabled: Enter on a disabled button does nothing
+    // (E09 T13; the run of #346 that read "Quorum lost" here).
+    const back = row(page, 'Demo Head of Finance').getByRole('button', { name: 'Back in person: Demo Head of Finance' })
+    await expect(back).toBeEnabled()
+    await press(back)
     await expect(banner.getByRole('status')).toHaveText('Quorum restored: 3 of 4 present, 3 needed.')
     await expect(banner).toContainText('Quorate — meeting: 3 of 4 present, 3 needed.')
 

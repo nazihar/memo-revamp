@@ -143,7 +143,7 @@ export function DocViewer({ use, title, open, onClose, onOpened }: DocViewerProp
         role="region"
         aria-label={intl.formatMessage(dv.pages)}
         tabIndex={0}
-        className="relative min-h-0 flex-1 overflow-auto bg-muted px-3 py-4 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-6"
+        className="relative min-h-0 flex-1 overflow-auto bg-muted px-3 py-4 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-6"
       >
         <Suspense fallback={<p role="status">{intl.formatMessage(words.opening)}</p>}>
           <DocPages

@@ -1,0 +1,2837 @@
+{
+  "at": "2026-12-06T09:22:30.358Z",
+  "pages": [
+    {
+      "name": "committee",
+      "role": "secretary",
+      "path": "/committees/01a22829-c313-71c0-aba9-5c74eea90b3a"
+    },
+    {
+      "name": "meeting-secretary",
+      "role": "secretary",
+      "path": "/meetings/01a22831-50a9-7353-b486-0bdbed836b0e"
+    },
+    {
+      "name": "meeting-member",
+      "role": "headFinance",
+      "path": "/meetings/01a22831-50a9-7353-b486-0bdbed836b0e"
+    },
+    {
+      "name": "decisions",
+      "role": "secretary",
+      "path": "/decisions"
+    },
+    {
+      "name": "analytics",
+      "role": "secretary",
+      "path": "/analytics/committees"
+    },
+    {
+      "name": "committee-type",
+      "role": "tenantAdmin",
+      "path": "/admin/committee-types/01a22829-c28f-77cb-9127-1a1ff28bfcfe"
+    }
+  ],
+  "answers": {
+    "secretary": {
+      "/auth/session": {
+        "state": "AUTHENTICATED",
+        "organisation": "Demo Organization",
+        "user": {
+          "id": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+          "email": "secretary@demo.example",
+          "displayName": "Demo Company Secretary",
+          "tenantAdmin": false
+        },
+        "today": "2026-12-06"
+      },
+      "/branding": {
+        "organisation": "Demo Organization",
+        "version": 0
+      },
+      "/terms?locale=en": {
+        "locale": "en",
+        "terms": [],
+        "version": 0
+      },
+      "/me/access": {
+        "permissions": [
+          {
+            "key": "directory.read",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "memo.create",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          }
+        ],
+        "clearance": {
+          "rank": 0,
+          "name": "Public"
+        }
+      },
+      "/me/notifications/unread-count": {
+        "count": 224
+      },
+      "/forums/01a22829-c313-71c0-aba9-5c74eea90b3a/policy?on=2026-12-06": {
+        "typeId": "01a22829-c2a7-7748-a05b-df30180fd075",
+        "typeName": "Management committee",
+        "version": 2,
+        "description": "A management committee such as a credit committee or ALCO.",
+        "memberAttributes": [
+          {
+            "key": "management",
+            "label": "Management"
+          }
+        ],
+        "quorum": {
+          "counts": "VOTING",
+          "basis": "IN_OFFICE",
+          "threshold": {
+            "kind": "MAJORITY"
+          },
+          "minimum": 3,
+          "required": [["CHAIR", "VICE_CHAIR"]],
+          "composition": [],
+          "alternatesCount": true,
+          "remoteCounts": true,
+          "recusedCount": false
+        },
+        "outcomes": [
+          {
+            "kind": "APPROVED",
+            "label": "Approved",
+            "resolution": true
+          },
+          {
+            "kind": "APPROVED_WITH_CONDITIONS",
+            "label": "Approved with conditions",
+            "resolution": true
+          },
+          {
+            "kind": "REJECTED",
+            "label": "Rejected",
+            "resolution": true
+          },
+          {
+            "kind": "DEFERRED",
+            "label": "Deferred",
+            "resolution": false
+          },
+          {
+            "kind": "RETURNED",
+            "label": "Returned for more information",
+            "resolution": false
+          },
+          {
+            "kind": "REFERRED",
+            "label": "Referred to another committee",
+            "resolution": false
+          },
+          {
+            "kind": "NOTED",
+            "label": "Noted",
+            "resolution": false
+          }
+        ],
+        "termPolicy": {
+          "reminderDays": [42, 1]
+        },
+        "submissionPolicy": {
+          "deadlineWorkingDays": 5,
+          "lateMode": "CHAIR_APPROVAL",
+          "triageWorkingDays": 5
+        },
+        "quorumBasis": 4,
+        "quorumNeeded": 3,
+        "quorumOverride": "WITH_REASON",
+        "memoResumes": "AT_MEETING_END"
+      },
+      "/forums/01a22829-c313-71c0-aba9-5c74eea90b3a": {
+        "id": "01a22829-c313-71c0-aba9-5c74eea90b3a",
+        "key": "credit-committee",
+        "code": "MCC",
+        "codeLocked": true,
+        "name": "Management Credit Committee",
+        "shortName": "Credit",
+        "typeId": "01a22829-c2a7-7748-a05b-df30180fd075",
+        "typeName": "Management committee",
+        "status": "ACTIVE",
+        "chair": {
+          "id": "01a1c9b4-9f4a-7381-99cc-5448f01e7c14",
+          "name": "Demo Director"
+        },
+        "secretaries": [
+          {
+            "id": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+            "name": "Demo Company Secretary"
+          }
+        ],
+        "memberCount": 5,
+        "termWarnings": 0,
+        "myRole": "SECRETARY",
+        "canManageMembers": true,
+        "canManage": false,
+        "version": 0
+      },
+      "/inbox/summary": {
+        "tasks": 1,
+        "overdue": 0,
+        "dueThisWeek": 1,
+        "inReview": 0,
+        "returned": 0
+      },
+      "/me/forums": [
+        {
+          "forumId": "01a22829-c32a-7648-8cb4-bbac27913828",
+          "name": "Asset-Liability Committee",
+          "code": "ALCO",
+          "status": "ACTIVE",
+          "role": "SECRETARY",
+          "voting": false,
+          "attributes": [],
+          "state": "IN_OFFICE",
+          "startsOn": "2026-01-01",
+          "termNumber": 1,
+          "canOpen": true
+        },
+        {
+          "forumId": "01a22829-c2ef-7032-8c71-b7c36391e2cd",
+          "name": "Board Audit Committee",
+          "code": "BAC",
+          "status": "ACTIVE",
+          "role": "SECRETARY",
+          "voting": false,
+          "attributes": [],
+          "state": "IN_OFFICE",
+          "startsOn": "2026-01-01",
+          "termEndsOn": "2028-12-31",
+          "termNumber": 1,
+          "canOpen": true
+        },
+        {
+          "forumId": "01a22829-c2d1-775f-918b-0cd2e1b78cdf",
+          "name": "Board Risk Committee",
+          "code": "BRC",
+          "status": "ACTIVE",
+          "role": "SECRETARY",
+          "voting": false,
+          "attributes": [],
+          "state": "IN_OFFICE",
+          "startsOn": "2026-01-01",
+          "termEndsOn": "2028-12-31",
+          "termNumber": 1,
+          "canOpen": true
+        },
+        {
+          "forumId": "01a22829-c2bb-7262-9a11-4ad388ecb131",
+          "name": "Board of Directors",
+          "code": "BOD",
+          "status": "ACTIVE",
+          "role": "SECRETARY",
+          "voting": false,
+          "attributes": [],
+          "state": "IN_OFFICE",
+          "startsOn": "2026-01-01",
+          "termEndsOn": "2028-12-31",
+          "termNumber": 1,
+          "canOpen": true
+        },
+        {
+          "forumId": "01a22829-c33f-7722-a590-c5f6f136bcd2",
+          "name": "Executive Committee",
+          "code": "EXCO",
+          "status": "ACTIVE",
+          "role": "SECRETARY",
+          "voting": false,
+          "attributes": [],
+          "state": "IN_OFFICE",
+          "startsOn": "2026-01-01",
+          "termNumber": 1,
+          "canOpen": true
+        },
+        {
+          "forumId": "01a22829-c313-71c0-aba9-5c74eea90b3a",
+          "name": "Management Credit Committee",
+          "code": "MCC",
+          "status": "ACTIVE",
+          "role": "SECRETARY",
+          "voting": false,
+          "attributes": [],
+          "state": "IN_OFFICE",
+          "startsOn": "2026-01-01",
+          "termNumber": 1,
+          "canOpen": true
+        }
+      ],
+      "/authz/classification-levels": [
+        {
+          "id": "01a19aa0-7784-7317-9eb7-76fc1ef2acb1",
+          "rank": 0,
+          "name": "Public",
+          "version": 0
+        },
+        {
+          "id": "01a19aa0-7787-72f8-bd2b-d0009313e432",
+          "rank": 1,
+          "name": "Internal",
+          "version": 0
+        },
+        {
+          "id": "01a19aa0-778b-7414-93d1-a7e5f74baa55",
+          "rank": 2,
+          "name": "Confidential",
+          "version": 0
+        },
+        {
+          "id": "01a19aa0-778e-7675-aad1-17e90fcbbd8d",
+          "rank": 3,
+          "name": "Strictly Confidential",
+          "version": 0
+        }
+      ],
+      "/forums/01a22829-c313-71c0-aba9-5c74eea90b3a/members?on=2026-12-06": [
+        {
+          "id": "01a22829-c597-7133-a5c7-196a35224dd0",
+          "kind": "PERSON",
+          "person": {
+            "id": "01a1c9b4-9f4a-7381-99cc-5448f01e7c14",
+            "name": "Demo Director"
+          },
+          "role": "CHAIR",
+          "voting": true,
+          "attributes": ["management"],
+          "startsOn": "2026-01-01",
+          "termNumber": 1,
+          "state": "IN_OFFICE",
+          "version": 0
+        },
+        {
+          "id": "01a22829-c5b3-7028-b63c-8752f7eef1e6",
+          "kind": "PERSON",
+          "person": {
+            "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+            "name": "Demo Head of Credit"
+          },
+          "role": "VICE_CHAIR",
+          "voting": true,
+          "attributes": ["management"],
+          "startsOn": "2026-01-01",
+          "termNumber": 1,
+          "state": "IN_OFFICE",
+          "version": 0
+        },
+        {
+          "id": "01a22829-c5d7-7691-bbf3-6342e6f90c62",
+          "kind": "PERSON",
+          "person": {
+            "id": "01a1c9b4-9ebc-7322-882a-06cefaa5c17a",
+            "name": "Demo Head of Finance"
+          },
+          "role": "MEMBER",
+          "voting": true,
+          "attributes": ["management"],
+          "startsOn": "2026-01-01",
+          "termNumber": 1,
+          "state": "IN_OFFICE",
+          "version": 0
+        },
+        {
+          "id": "01a22829-c5fa-70ae-bc84-e760ae461ac7",
+          "kind": "POSITION",
+          "person": {
+            "id": "01a19aa0-7cde-7737-8f90-561aa2ce01cf",
+            "name": "Moushumi Das"
+          },
+          "positionId": "0ad83de4-b43e-3137-a26a-50f26e321ac8",
+          "positionTitle": "Chief Risk Officer",
+          "role": "MEMBER",
+          "voting": true,
+          "attributes": ["management"],
+          "startsOn": "2026-01-01",
+          "termNumber": 1,
+          "state": "IN_OFFICE",
+          "version": 0
+        },
+        {
+          "id": "01a22829-c61f-74c0-8e49-314f2354afd5",
+          "kind": "PERSON",
+          "person": {
+            "id": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+            "name": "Demo Company Secretary"
+          },
+          "role": "SECRETARY",
+          "voting": false,
+          "attributes": [],
+          "startsOn": "2026-01-01",
+          "termNumber": 1,
+          "state": "IN_OFFICE",
+          "version": 0
+        }
+      ],
+      "/forums/01a22829-c313-71c0-aba9-5c74eea90b3a/submissions": [
+        {
+          "id": "01a22831-466e-71af-863e-4cc6f4fbbe7e",
+          "forumId": "01a22829-c313-71c0-aba9-5c74eea90b3a",
+          "forumName": "Management Credit Committee",
+          "subjectType": "memo",
+          "subjectId": "01a22831-4071-7127-8733-6dbfbe20c4af",
+          "memo": {
+            "id": "01a22831-4071-7127-8733-6dbfbe20c4af",
+            "reference": "CR/2026-27/0001",
+            "subject": "Term loan for Padma Spinning Mills"
+          },
+          "waits": true,
+          "purpose": "DECISION",
+          "presenter": {
+            "id": "01a19aa0-79af-7509-9163-ff40ddd57af1",
+            "name": "Demo User"
+          },
+          "status": "ACCEPTED",
+          "submittedBy": {
+            "id": "01a19aa0-79af-7509-9163-ff40ddd57af1",
+            "name": "Demo User"
+          },
+          "submittedAt": "2026-11-29T16:44:07.662270Z",
+          "triagedBy": {
+            "id": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+            "name": "Demo Company Secretary"
+          },
+          "triagedAt": "2026-11-29T16:44:08.164455Z",
+          "meetingId": "01a22831-472c-76a0-b160-ee46aa86cc6d",
+          "meetingDate": "2026-12-14",
+          "version": 2
+        }
+      ],
+      "/meetings/01a22831-50a9-7353-b486-0bdbed836b0e": {
+        "id": "01a22831-50a9-7353-b486-0bdbed836b0e",
+        "forumId": "01a22829-c313-71c0-aba9-5c74eea90b3a",
+        "forumName": "Management Credit Committee",
+        "forumCode": "MCC",
+        "typeVersion": 2,
+        "kind": "ORDINARY",
+        "title": "Monthly credit review",
+        "startsAt": "2026-11-19T08:00:00Z",
+        "endsAt": "2026-11-19T10:00:00Z",
+        "timeZone": "Asia/Dhaka",
+        "localStartsAt": "2026-11-19T14:00:00",
+        "localEndsAt": "2026-11-19T16:00:00",
+        "mode": "HYBRID",
+        "location": "Credit Committee Room, Level 9, Head Office",
+        "joinUrl": "https://meet.demo.example/credit-committee",
+        "classificationId": "01a19aa0-7784-7317-9eb7-76fc1ef2acb1",
+        "number": 2,
+        "label": "MCC 2/2026",
+        "status": "MINUTES_APPROVED",
+        "relation": "OFFICER",
+        "canManage": true,
+        "guests": [],
+        "version": 5,
+        "rsvp": {
+          "capacity": "MEMBER",
+          "alternateAttends": false,
+          "stale": false,
+          "canAnswer": false
+        },
+        "invitation": {
+          "sequence": 0,
+          "pending": false
+        }
+      },
+      "/meetings/01a22831-50a9-7353-b486-0bdbed836b0e/rsvp/mine": {
+        "meetingId": "01a22831-50a9-7353-b486-0bdbed836b0e",
+        "capacity": "MEMBER",
+        "canAnswer": false,
+        "offered": ["IN_PERSON", "REMOTE", "APOLOGIES"],
+        "replyBy": "2026-11-17",
+        "alternateAttends": false,
+        "stale": false,
+        "alternateStandingIn": false
+      },
+      "/meetings/01a22831-50a9-7353-b486-0bdbed836b0e/actions": {
+        "meetingId": "01a22831-50a9-7353-b486-0bdbed836b0e",
+        "actions": [],
+        "drafts": 0
+      },
+      "/meetings/01a22831-50a9-7353-b486-0bdbed836b0e/agenda": {
+        "meetingId": "01a22831-50a9-7353-b486-0bdbed836b0e",
+        "status": "MINUTES_APPROVED",
+        "startsAt": "2026-11-19T08:00:00Z",
+        "endsAt": "2026-11-19T10:00:00Z",
+        "timeZone": "Asia/Dhaka",
+        "revision": 1,
+        "latestRevision": 1,
+        "publishedAt": "2026-11-29T16:44:10.931456Z",
+        "preview": false,
+        "lastSeenRevision": 1,
+        "sections": [
+          {
+            "id": "01a22831-50c6-73c1-a0af-5897490993f0",
+            "title": "Opening",
+            "kind": "STANDARD",
+            "membersOnly": false,
+            "items": [
+              {
+                "id": "01a22831-50c8-71c2-b51a-c1928cd196d5",
+                "number": "1",
+                "access": "FULL",
+                "kind": "STANDING",
+                "standingKind": "APOLOGIES",
+                "title": "Welcome and apologies",
+                "purpose": "INFORMATION",
+                "minutes": 5,
+                "startsAt": "2026-11-19T08:00:00Z",
+                "localStartsAt": "2026-11-19T14:00:00",
+                "presenters": [],
+                "late": "NONE",
+                "changes": [],
+                "papers": [],
+                "subItems": [],
+                "recused": false,
+                "declarations": [],
+                "links": []
+              },
+              {
+                "id": "01a22831-50ca-7327-92e7-25379cdc7b5c",
+                "number": "2",
+                "access": "FULL",
+                "kind": "STANDING",
+                "standingKind": "DECLARATIONS",
+                "title": "Declarations of interest",
+                "purpose": "INFORMATION",
+                "minutes": 5,
+                "startsAt": "2026-11-19T08:05:00Z",
+                "localStartsAt": "2026-11-19T14:05:00",
+                "presenters": [],
+                "late": "NONE",
+                "changes": [],
+                "papers": [],
+                "subItems": [],
+                "recused": false,
+                "declarations": [],
+                "links": []
+              },
+              {
+                "id": "01a22831-50cb-7484-9a23-7af13c56f573",
+                "number": "3",
+                "access": "FULL",
+                "kind": "STANDING",
+                "standingKind": "PREVIOUS_MINUTES",
+                "title": "Minutes of the last meeting",
+                "purpose": "DECISION",
+                "minutes": 5,
+                "startsAt": "2026-11-19T08:10:00Z",
+                "localStartsAt": "2026-11-19T14:10:00",
+                "presenters": [],
+                "late": "NONE",
+                "changes": [],
+                "papers": [],
+                "subItems": [],
+                "recused": false,
+                "declarations": [],
+                "links": []
+              },
+              {
+                "id": "01a22831-50cd-7485-9ef9-4deaa9b5e6af",
+                "number": "4",
+                "access": "FULL",
+                "kind": "STANDING",
+                "standingKind": "MATTERS_ARISING",
+                "title": "Matters arising and actions",
+                "purpose": "INFORMATION",
+                "minutes": 10,
+                "startsAt": "2026-11-19T08:15:00Z",
+                "localStartsAt": "2026-11-19T14:15:00",
+                "presenters": [],
+                "late": "NONE",
+                "changes": [],
+                "papers": [],
+                "subItems": [],
+                "recused": false,
+                "declarations": [],
+                "links": [
+                  {
+                    "kind": "ACTION_REPORT",
+                    "meetingId": "01a22831-50a9-7353-b486-0bdbed836b0e",
+                    "label": "Action taken report: nothing to report",
+                    "counts": {
+                      "TO_CLOSE": 0,
+                      "OVERDUE": 0,
+                      "OPEN": 0,
+                      "CLOSED": 0,
+                      "CANCELLED": 0,
+                      "CORRECTIONS": 0
+                    },
+                    "state": "BUILT",
+                    "at": "2026-11-29T16:44:10.985038Z"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "01a22831-50cf-76a3-8a2d-f34885ab752a",
+            "title": "For decision",
+            "kind": "STANDARD",
+            "membersOnly": false,
+            "items": [
+              {
+                "id": "01a22831-512d-774f-b7c5-cb3655eeda0e",
+                "number": "5",
+                "access": "FULL",
+                "kind": "SUBMISSION",
+                "title": "Working capital limit, Meghna Foods",
+                "purpose": "DECISION",
+                "minutes": 20,
+                "startsAt": "2026-11-19T08:25:00Z",
+                "localStartsAt": "2026-11-19T14:25:00",
+                "presenters": [
+                  {
+                    "userId": "01a19aa0-79af-7509-9163-ff40ddd57af1",
+                    "name": "Demo User"
+                  }
+                ],
+                "late": "LATE",
+                "changes": [],
+                "papers": [
+                  {
+                    "id": "01a22831-5185-76c4-a387-402e01c52c0d",
+                    "title": "Paper: CR/2026-27/0002",
+                    "late": "LATE",
+                    "changes": [],
+                    "ready": true,
+                    "opened": false
+                  }
+                ],
+                "subItems": [],
+                "recused": false,
+                "declarations": [
+                  {
+                    "id": "01a22831-5439-77d4-a2ab-99434f28eace",
+                    "user": {
+                      "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+                      "name": "Demo Head of Credit"
+                    },
+                    "state": "RECUSED",
+                    "intent": "LEAVE"
+                  }
+                ],
+                "links": []
+              },
+              {
+                "id": "01a22831-51cf-7159-85a4-fb88b9c1b3dc",
+                "number": "6",
+                "access": "FULL",
+                "kind": "ITEM",
+                "title": "Watch-list accounts, quarterly review",
+                "purpose": "DECISION",
+                "minutes": 20,
+                "startsAt": "2026-11-19T08:45:00Z",
+                "localStartsAt": "2026-11-19T14:45:00",
+                "presenters": [],
+                "late": "NONE",
+                "changes": [],
+                "papers": [],
+                "subItems": [],
+                "recused": false,
+                "declarations": [],
+                "links": []
+              }
+            ]
+          },
+          {
+            "id": "01a22831-50d0-7139-a51f-b16eba18b243",
+            "title": "For noting",
+            "kind": "STANDARD",
+            "membersOnly": false,
+            "items": [
+              {
+                "id": "01a22831-5222-77fe-a300-f07ba27f8a68",
+                "number": "7",
+                "access": "FULL",
+                "kind": "ITEM",
+                "title": "Credit portfolio quality report",
+                "purpose": "INFORMATION",
+                "minutes": 15,
+                "startsAt": "2026-11-19T09:05:00Z",
+                "localStartsAt": "2026-11-19T15:05:00",
+                "presenters": [],
+                "late": "NONE",
+                "changes": [],
+                "papers": [],
+                "subItems": [],
+                "recused": false,
+                "declarations": [],
+                "links": []
+              }
+            ]
+          },
+          {
+            "id": "01a22831-50d1-7677-bfbb-cd6581ed44cf",
+            "title": "Any other business",
+            "kind": "STANDARD",
+            "membersOnly": false,
+            "items": [
+              {
+                "id": "01a22831-50d2-71be-94fb-785a4db552c2",
+                "number": "8",
+                "access": "FULL",
+                "kind": "STANDING",
+                "standingKind": "AOB",
+                "title": "Any other business (notified in advance)",
+                "purpose": "INFORMATION",
+                "minutes": 5,
+                "startsAt": "2026-11-19T09:20:00Z",
+                "localStartsAt": "2026-11-19T15:20:00",
+                "presenters": [],
+                "late": "NONE",
+                "changes": [],
+                "papers": [],
+                "subItems": [],
+                "recused": false,
+                "declarations": [],
+                "links": []
+              }
+            ]
+          }
+        ]
+      },
+      "/meetings/01a22831-50a9-7353-b486-0bdbed836b0e/minutes": {
+        "meetingId": "01a22831-50a9-7353-b486-0bdbed836b0e",
+        "forumId": "01a22829-c313-71c0-aba9-5c74eea90b3a",
+        "state": "APPROVED",
+        "approval": "BY_CIRCULATION",
+        "heldAt": "2026-11-29T16:44:12.651322Z",
+        "draft": {
+          "fileId": "01a22831-6a33-7065-b7ce-c56d6732d2d2",
+          "versionId": "01a22831-6a3b-731c-b98a-2bef86c039d5",
+          "number": 1,
+          "savedAt": "2026-11-29T16:44:16.889780Z",
+          "savedBy": {
+            "id": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+            "name": "Demo Company Secretary"
+          }
+        },
+        "structure": {
+          "checkedVersionId": "01a22831-6a3b-731c-b98a-2bef86c039d5",
+          "pending": false,
+          "ok": true,
+          "problems": [],
+          "trackedChanges": 0,
+          "comments": 0,
+          "checkedAt": "2026-11-29T16:44:17.006450Z"
+        },
+        "items": [
+          {
+            "itemId": "01a22831-50c8-71c2-b51a-c1928cd196d5",
+            "number": "1"
+          },
+          {
+            "itemId": "01a22831-50ca-7327-92e7-25379cdc7b5c",
+            "number": "2"
+          },
+          {
+            "itemId": "01a22831-50cb-7484-9a23-7af13c56f573",
+            "number": "3"
+          },
+          {
+            "itemId": "01a22831-50cd-7485-9ef9-4deaa9b5e6af",
+            "number": "4"
+          },
+          {
+            "itemId": "01a22831-512d-774f-b7c5-cb3655eeda0e",
+            "number": "5"
+          },
+          {
+            "itemId": "01a22831-51cf-7159-85a4-fb88b9c1b3dc",
+            "number": "6"
+          },
+          {
+            "itemId": "01a22831-5222-77fe-a300-f07ba27f8a68",
+            "number": "7"
+          },
+          {
+            "itemId": "01a22831-50d2-71be-94fb-785a4db552c2",
+            "number": "8"
+          }
+        ],
+        "undecided": [],
+        "viewerRecused": false,
+        "mayGenerate": false,
+        "mayEdit": false,
+        "version": 12,
+        "viewerAccess": "MANAGER",
+        "myAction": "READ",
+        "reviewer": {
+          "id": "01a1c9b4-9f4a-7381-99cc-5448f01e7c14",
+          "name": "Demo Director"
+        },
+        "confirmer": {
+          "id": "01a1c9b4-9f4a-7381-99cc-5448f01e7c14",
+          "name": "Demo Director"
+        },
+        "commentsUntil": "2026-12-06T11:00:00Z",
+        "circulatedAt": "2026-11-29T16:44:17.353039Z",
+        "approvedAt": "2026-11-29T16:44:18.421080Z",
+        "linkedMeeting": {
+          "id": "01a22832-28b9-7655-b1cc-c68d42abffdf",
+          "label": "MCC 8/2026",
+          "startsAt": "2026-11-29T16:25:00Z"
+        },
+        "agreed": false,
+        "answered": false,
+        "answers": {
+          "readers": 4,
+          "noComments": 3,
+          "suggestions": 0,
+          "notYet": 1
+        },
+        "copies": [],
+        "maySendForReview": false,
+        "mayReview": false,
+        "mayCirculate": false,
+        "mayWithdraw": false,
+        "mayEndCirculation": false,
+        "mayComment": false,
+        "mayConfirm": false,
+        "mayReadCopy": false,
+        "mayProposeCorrection": true,
+        "mayRetryRecord": false
+      },
+      "/meetings/01a22831-50a9-7353-b486-0bdbed836b0e/declarations/mine": {
+        "meetingId": "01a22831-50a9-7353-b486-0bdbed836b0e",
+        "latestRevision": 1,
+        "declarations": [],
+        "toReview": [
+          {
+            "itemId": "01a22831-512d-774f-b7c5-cb3655eeda0e",
+            "number": "5",
+            "title": "Working capital limit, Meghna Foods"
+          },
+          {
+            "itemId": "01a22831-51cf-7159-85a4-fb88b9c1b3dc",
+            "number": "6",
+            "title": "Watch-list accounts, quarterly review"
+          },
+          {
+            "itemId": "01a22831-5222-77fe-a300-f07ba27f8a68",
+            "number": "7",
+            "title": "Credit portfolio quality report"
+          }
+        ]
+      },
+      "/meetings/01a22831-50a9-7353-b486-0bdbed836b0e/decisions": {
+        "meetingId": "01a22831-50a9-7353-b486-0bdbed836b0e",
+        "decisions": [
+          {
+            "id": "01a22831-5e2d-7293-8662-e20a2684995a",
+            "itemId": "01a22831-512d-774f-b7c5-cb3655eeda0e",
+            "itemNumber": "5",
+            "version": 2,
+            "seq": 1,
+            "state": "FINAL",
+            "outcome": "APPROVED_WITH_CONDITIONS",
+            "outcomeLabel": "Approved with conditions",
+            "resolution": true,
+            "text": "It was RESOLVED that the working capital limit of BDT 80 million for Meghna Foods Ltd be renewed for twelve months, on the conditions below.",
+            "conditions": [
+              "A first charge over the company's stock and receivables, registered before the first drawing.",
+              "Quarterly stock reports to the credit desk."
+            ],
+            "decidedAt": "2026-11-19T08:45:00Z",
+            "ratificationRequired": false,
+            "toBeRatified": false,
+            "viewerRecused": false,
+            "resolutionNumber": "MCC/2026/001",
+            "resolutionId": "01a22831-5e7b-757b-9d26-0375229860ba",
+            "vote": {
+              "mode": "VOTE",
+              "votesFor": 2,
+              "votesAgainst": 1,
+              "votesAbstain": 0
+            },
+            "dissent": [
+              {
+                "person": {
+                  "id": "01a1c9b4-9ebc-7322-882a-06cefaa5c17a",
+                  "name": "Demo Head of Finance"
+                },
+                "reason": "The company's leverage has risen for two years running."
+              }
+            ],
+            "abstentions": [],
+            "tookNoPart": [
+              {
+                "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+                "name": "Demo Head of Credit"
+              }
+            ],
+            "snapshotId": "01a22831-5e28-72cc-abcf-bdb6378aac9b",
+            "recordedBy": {
+              "id": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+              "name": "Demo Company Secretary"
+            },
+            "recordedAt": "2026-11-29T16:44:13.693201Z"
+          },
+          {
+            "id": "01a22831-5ff7-71e3-a221-6d73d48eaa64",
+            "itemId": "01a22831-51cf-7159-85a4-fb88b9c1b3dc",
+            "itemNumber": "6",
+            "version": 1,
+            "seq": 1,
+            "state": "FINAL",
+            "outcome": "DEFERRED",
+            "outcomeLabel": "Deferred",
+            "resolution": false,
+            "conditions": [],
+            "decidedAt": "2026-11-19T09:10:00Z",
+            "ratificationRequired": false,
+            "toBeRatified": false,
+            "viewerRecused": false,
+            "deferTo": {
+              "next": true
+            },
+            "vote": {
+              "mode": "CONSENSUS"
+            },
+            "dissent": [],
+            "abstentions": [],
+            "tookNoPart": [],
+            "snapshotId": "01a22831-5ff3-7758-bbac-48e650101787",
+            "recordedBy": {
+              "id": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+              "name": "Demo Company Secretary"
+            },
+            "recordedAt": "2026-11-29T16:44:14.169141Z"
+          },
+          {
+            "id": "01a22831-60c9-759d-a2b1-ef4c1e1712e1",
+            "itemId": "01a22831-5222-77fe-a300-f07ba27f8a68",
+            "itemNumber": "7",
+            "version": 1,
+            "seq": 1,
+            "state": "FINAL",
+            "outcome": "NOTED",
+            "outcomeLabel": "Noted",
+            "resolution": false,
+            "conditions": [],
+            "decidedAt": "2026-11-19T09:34:00Z",
+            "ratificationRequired": true,
+            "toBeRatified": true,
+            "viewerRecused": false,
+            "vote": {
+              "mode": "CONSENSUS"
+            },
+            "dissent": [],
+            "abstentions": [],
+            "tookNoPart": [],
+            "snapshotId": "01a22831-60b3-72bb-a794-85b9d6fe5ded",
+            "recordedBy": {
+              "id": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+              "name": "Demo Company Secretary"
+            },
+            "recordedAt": "2026-11-29T16:44:14.330801Z"
+          }
+        ]
+      },
+      "/decision-register/scope": {
+        "committees": [
+          {
+            "id": "01a22829-c32a-7648-8cb4-bbac27913828",
+            "name": "Asset-Liability Committee",
+            "shortName": "ALCO",
+            "typeId": "01a22829-c2a7-7748-a05b-df30180fd075",
+            "officer": true,
+            "member": false,
+            "dissolved": false
+          },
+          {
+            "id": "01a22829-c2ef-7032-8c71-b7c36391e2cd",
+            "name": "Board Audit Committee",
+            "shortName": "Audit",
+            "typeId": "01a22829-c28f-77cb-9127-1a1ff28bfcfe",
+            "officer": true,
+            "member": false,
+            "dissolved": false
+          },
+          {
+            "id": "01a22829-c2d1-775f-918b-0cd2e1b78cdf",
+            "name": "Board Risk Committee",
+            "shortName": "Risk",
+            "typeId": "01a22829-c28f-77cb-9127-1a1ff28bfcfe",
+            "officer": true,
+            "member": false,
+            "dissolved": false
+          },
+          {
+            "id": "01a22829-c2bb-7262-9a11-4ad388ecb131",
+            "name": "Board of Directors",
+            "shortName": "Board",
+            "typeId": "01a22829-c233-73a6-a724-8fc8ac3370e0",
+            "officer": true,
+            "member": false,
+            "dissolved": false
+          },
+          {
+            "id": "01a22829-c33f-7722-a590-c5f6f136bcd2",
+            "name": "Executive Committee",
+            "shortName": "ExCo",
+            "typeId": "01a22829-c2a7-7748-a05b-df30180fd075",
+            "officer": true,
+            "member": false,
+            "dissolved": false
+          },
+          {
+            "id": "01a22829-c313-71c0-aba9-5c74eea90b3a",
+            "name": "Management Credit Committee",
+            "shortName": "Credit",
+            "typeId": "01a22829-c2a7-7748-a05b-df30180fd075",
+            "officer": true,
+            "member": false,
+            "dissolved": false
+          }
+        ],
+        "committeeTypes": [
+          {
+            "id": "01a22829-c233-73a6-a724-8fc8ac3370e0",
+            "name": "Board"
+          },
+          {
+            "id": "01a22829-c28f-77cb-9127-1a1ff28bfcfe",
+            "name": "Board committee"
+          },
+          {
+            "id": "01a22829-c2a7-7748-a05b-df30180fd075",
+            "name": "Management committee"
+          }
+        ],
+        "outcomes": [
+          "APPROVED",
+          "APPROVED_WITH_CONDITIONS",
+          "REJECTED",
+          "DEFERRED",
+          "RETURNED",
+          "REFERRED",
+          "NOTED",
+          "WITHDRAWN"
+        ],
+        "states": ["RECORDED", "NUMBERED", "RELEASED", "FINAL", "VOID"],
+        "flags": ["WITH_CONDITIONS", "WITH_DISSENT", "TO_BE_RATIFIED", "CORRECTED", "VALIDITY_PASSED"],
+        "memoTypes": [
+          {
+            "id": "01a1cdf3-0f3b-75e5-96e4-1670128506a1",
+            "name": "Credit facility"
+          },
+          {
+            "id": "01a22829-bf5e-71e4-9eb2-88b4756cab03",
+            "name": "Credit proposal"
+          },
+          {
+            "id": "01a22829-bea4-70a2-9b8f-c7d77213cc22",
+            "name": "Credit under authority"
+          },
+          {
+            "id": "01a22829-c023-72ec-a374-1bda6e9b2b76",
+            "name": "Expense approval"
+          },
+          {
+            "id": "01a1c9b4-9a04-77df-9120-d74494976c5d",
+            "name": "General memo"
+          },
+          {
+            "id": "01a22829-c129-7730-95f2-cf179ee9adfb",
+            "name": "Policy approval"
+          },
+          {
+            "id": "01a22829-c0a5-72a9-a880-bf62421b1e9d",
+            "name": "Procurement"
+          }
+        ],
+        "canExport": true,
+        "canCheckNumbers": true
+      },
+      "/decision-register/search": {
+        "rows": [
+          {
+            "decisionId": "01a2490c-bcd9-72e8-b97c-f95f308ffbbb",
+            "level": "FULL",
+            "forumId": "01a22829-c313-71c0-aba9-5c74eea90b3a",
+            "forumName": "Management Credit Committee",
+            "meetingId": "01a2490c-67e2-764b-8b6a-952f2631de25",
+            "meetingLabel": "MCC 62/2026",
+            "meetingDate": "2026-12-06",
+            "itemId": "01a2490c-6986-758f-b25f-17258645083e",
+            "itemNumber": "5",
+            "state": "NUMBERED",
+            "resolutionId": "01a2490c-d36d-76f1-a853-2dcc7c99f6a0",
+            "resolutionNumber": "MCC/2026/051",
+            "resolutionState": "IN_FORCE",
+            "title": "Working capital limit, Karnaphuli Traders",
+            "outcomeKind": "APPROVED",
+            "outcomeLabel": "Approved",
+            "resolution": true,
+            "text": "It was RESOLVED that the working capital limit be renewed.",
+            "conditions": [],
+            "hasDissent": false,
+            "voteMode": "CONSENSUS",
+            "ratificationRequired": false,
+            "corrected": false,
+            "decidedAt": "2026-12-06T01:51:31.227743Z"
+          },
+          {
+            "decisionId": "01a2298e-b5d2-70b2-b16e-5e289da156d9",
+            "level": "FULL",
+            "forumId": "01a22829-c313-71c0-aba9-5c74eea90b3a",
+            "forumName": "Management Credit Committee",
+            "meetingId": "01a2298e-321f-7602-8515-de93332d49e9",
+            "meetingLabel": "MCC 45/2026",
+            "meetingDate": "2026-11-30",
+            "itemId": "01a2298e-3f71-7730-bf13-077c67604644",
+            "itemNumber": "8",
+            "state": "RECORDED",
+            "title": "Portfolio quality note",
+            "outcomeKind": "NOTED",
+            "outcomeLabel": "Noted",
+            "resolution": false,
+            "conditions": [],
+            "hasDissent": false,
+            "voteMode": "CONSENSUS",
+            "ratificationRequired": true,
+            "corrected": false,
+            "decidedAt": "2026-11-29T23:05:47.963089Z"
+          },
+          {
+            "decisionId": "01a2298e-942c-767c-81f6-1d6c96a93ca0",
+            "level": "FULL",
+            "forumId": "01a22829-c313-71c0-aba9-5c74eea90b3a",
+            "forumName": "Management Credit Committee",
+            "meetingId": "01a2298e-321f-7602-8515-de93332d49e9",
+            "meetingLabel": "MCC 45/2026",
+            "meetingDate": "2026-11-30",
+            "itemId": "01a2298e-3c85-7627-9cf2-2b8153114fa6",
+            "itemNumber": "7",
+            "state": "RECORDED",
+            "title": "Recovery report, October",
+            "outcomeKind": "NOTED",
+            "outcomeLabel": "Noted",
+            "resolution": false,
+            "conditions": [],
+            "hasDissent": false,
+            "voteMode": "CONSENSUS",
+            "ratificationRequired": false,
+            "corrected": false,
+            "decidedAt": "2026-11-29T23:05:38.824350Z"
+          },
+          {
+            "decisionId": "01a2298e-9292-7037-be5e-5a8823cf95e6",
+            "level": "FULL",
+            "forumId": "01a22829-c313-71c0-aba9-5c74eea90b3a",
+            "forumName": "Management Credit Committee",
+            "meetingId": "01a2298e-321f-7602-8515-de93332d49e9",
+            "meetingLabel": "MCC 45/2026",
+            "meetingDate": "2026-11-30",
+            "itemId": "01a2298e-3abf-76e9-b6a8-dca092896243",
+            "itemNumber": "6",
+            "state": "NUMBERED",
+            "resolutionId": "01a2298e-f132-7572-92a3-214ba4e6e87c",
+            "resolutionNumber": "MCC/2026/038",
+            "resolutionState": "IN_FORCE",
+            "title": "Collateral policy: annual review, no changes",
+            "outcomeKind": "APPROVED",
+            "outcomeLabel": "Approved",
+            "resolution": true,
+            "text": "Approved as presented.",
+            "conditions": [],
+            "hasDissent": false,
+            "voteMode": "CONSENSUS",
+            "ratificationRequired": false,
+            "corrected": false,
+            "decidedAt": "2026-11-29T23:05:38.824350Z"
+          },
+          {
+            "decisionId": "01a2298e-80fb-73cb-993c-2b3304efb6a4",
+            "level": "FULL",
+            "forumId": "01a22829-c313-71c0-aba9-5c74eea90b3a",
+            "forumName": "Management Credit Committee",
+            "meetingId": "01a2298e-321f-7602-8515-de93332d49e9",
+            "meetingLabel": "MCC 45/2026",
+            "meetingDate": "2026-11-30",
+            "itemId": "01a2298e-391c-7426-8829-5fd07fa51cb1",
+            "itemNumber": "5",
+            "state": "NUMBERED",
+            "resolutionId": "01a2298e-ed60-75d3-b436-5cb7e9831fa4",
+            "resolutionNumber": "MCC/2026/037",
+            "resolutionState": "IN_FORCE",
+            "title": "Working capital limit, Karnaphuli Traders",
+            "outcomeKind": "APPROVED_WITH_CONDITIONS",
+            "outcomeLabel": "Approved with conditions",
+            "resolution": true,
+            "text": "It was RESOLVED that the working capital limit be renewed for a year, on the condition below.",
+            "conditions": ["Quarterly stock reports to the credit desk."],
+            "hasDissent": true,
+            "voteMode": "VOTE",
+            "ratificationRequired": false,
+            "corrected": false,
+            "decidedAt": "2026-11-29T23:05:34.321026Z"
+          },
+          {
+            "decisionId": "01a2298d-ef69-7522-ba7a-828710a0d206",
+            "level": "FULL",
+            "forumId": "01a22829-c313-71c0-aba9-5c74eea90b3a",
+            "forumName": "Management Credit Committee",
+            "meetingId": "01a2298d-847e-7149-bfb1-78959319bc02",
+            "meetingLabel": "MCC 44/2026",
+            "meetingDate": "2026-11-30",
+            "itemId": "01a2298d-872f-7523-8533-5d7b88c2224c",
+            "itemNumber": "5",
+            "state": "NUMBERED",
+            "resolutionId": "01a2298e-2418-7216-846c-2c33e3cd3da8",
+            "resolutionNumber": "MCC/2026/036",
+            "resolutionState": "IN_FORCE",
+            "title": "Working capital limit, Karnaphuli Traders",
+            "outcomeKind": "APPROVED",
+            "outcomeLabel": "Approved",
+            "resolution": true,
+            "text": "It was RESOLVED that the working capital limit be renewed.",
+            "conditions": [],
+            "hasDissent": false,
+            "voteMode": "CONSENSUS",
+            "ratificationRequired": false,
+            "corrected": false,
+            "decidedAt": "2026-11-29T23:04:44.705048Z"
+          },
+          {
+            "decisionId": "01a22911-9281-77f8-80fa-48cb3991d987",
+            "level": "FULL",
+            "forumId": "01a22829-c313-71c0-aba9-5c74eea90b3a",
+            "forumName": "Management Credit Committee",
+            "meetingId": "01a22911-47ce-702d-a0b3-f2a81e45cf11",
+            "meetingLabel": "MCC 30/2026",
+            "meetingDate": "2026-11-30",
+            "itemId": "01a22911-4cf3-76d2-af12-667b7c2524d4",
+            "itemNumber": "8",
+            "state": "RECORDED",
+            "title": "Portfolio quality note",
+            "outcomeKind": "NOTED",
+            "outcomeLabel": "Noted",
+            "resolution": false,
+            "conditions": [],
+            "hasDissent": false,
+            "voteMode": "CONSENSUS",
+            "ratificationRequired": true,
+            "corrected": false,
+            "decidedAt": "2026-11-29T20:49:07.084506Z"
+          },
+          {
+            "decisionId": "01a22911-7ff6-7169-8910-247c3a3447bd",
+            "level": "FULL",
+            "forumId": "01a22829-c313-71c0-aba9-5c74eea90b3a",
+            "forumName": "Management Credit Committee",
+            "meetingId": "01a22911-47ce-702d-a0b3-f2a81e45cf11",
+            "meetingLabel": "MCC 30/2026",
+            "meetingDate": "2026-11-30",
+            "itemId": "01a22911-4c1a-77a2-9e0f-f886daf8e7a1",
+            "itemNumber": "7",
+            "state": "RECORDED",
+            "title": "Recovery report, October",
+            "outcomeKind": "NOTED",
+            "outcomeLabel": "Noted",
+            "resolution": false,
+            "conditions": [],
+            "hasDissent": false,
+            "voteMode": "CONSENSUS",
+            "ratificationRequired": false,
+            "corrected": false,
+            "decidedAt": "2026-11-29T20:49:02.233685Z"
+          }
+        ],
+        "total": 104,
+        "capped": false,
+        "facets": {
+          "forums": [
+            {
+              "forumId": "01a22829-c313-71c0-aba9-5c74eea90b3a",
+              "name": "Management Credit Committee",
+              "count": 70
+            },
+            {
+              "forumId": "01a22829-c2d1-775f-918b-0cd2e1b78cdf",
+              "name": "Board Risk Committee",
+              "count": 34
+            }
+          ],
+          "outcomes": [
+            {
+              "outcome": "APPROVED",
+              "count": 56
+            },
+            {
+              "outcome": "NOTED",
+              "count": 28
+            },
+            {
+              "outcome": "APPROVED_WITH_CONDITIONS",
+              "count": 19
+            },
+            {
+              "outcome": "DEFERRED",
+              "count": 1
+            }
+          ],
+          "years": [
+            {
+              "year": 2026,
+              "count": 104
+            }
+          ]
+        },
+        "nextCursor": "AXMoDmdXwtEsdFQXBMJpeDgOUQv8UUkhM9aqcQmlPifIXybj1JIWb5aAkVzCa1RhdBCNw0hPnAqh_bS9XFCJvyFjDSqY6xU_rCapIF8tMvZ7Cq6ZuUvSbSM_XroZ1GDmFlsRuVxNTabWLpGCFrzeQfFnC7JLfQ1j0lMQX9QO0PgImKw7zq3qAQ"
+      },
+      "/analytics/committees": {
+        "from": "2025-12-07",
+        "to": "2026-12-06",
+        "committees": [
+          {
+            "forumId": "01a22829-c32a-7648-8cb4-bbac27913828",
+            "code": "ALCO",
+            "name": "Asset-Liability Committee",
+            "shortName": "ALCO",
+            "access": "FULL",
+            "attendance": {
+              "heldMeetings": 0,
+              "expected": 0,
+              "attended": 0
+            },
+            "actions": {
+              "overdue": 0,
+              "overdue1To30": 0,
+              "overdue31To90": 0,
+              "overdueOver90": 0,
+              "overdueRevised": 0,
+              "closed": 0,
+              "closedByOriginalDate": 0,
+              "closedByAgreedDate": 0
+            },
+            "timeToDecision": {
+              "decisions": 0,
+              "enough": false
+            },
+            "deferrals": {
+              "decisions": 0,
+              "deferred": 0,
+              "deferredTwice": 0
+            },
+            "papers": {
+              "meetings": 0,
+              "withDeadline": 0,
+              "onTime": 0,
+              "lateItems": 0,
+              "latePapers": 0
+            }
+          },
+          {
+            "forumId": "01a22829-c2ef-7032-8c71-b7c36391e2cd",
+            "code": "BAC",
+            "name": "Board Audit Committee",
+            "shortName": "Audit",
+            "access": "FULL",
+            "attendance": {
+              "heldMeetings": 0,
+              "expected": 0,
+              "attended": 0
+            },
+            "actions": {
+              "overdue": 0,
+              "overdue1To30": 0,
+              "overdue31To90": 0,
+              "overdueOver90": 0,
+              "overdueRevised": 0,
+              "closed": 0,
+              "closedByOriginalDate": 0,
+              "closedByAgreedDate": 0
+            },
+            "timeToDecision": {
+              "decisions": 0,
+              "enough": false
+            },
+            "deferrals": {
+              "decisions": 0,
+              "deferred": 0,
+              "deferredTwice": 0
+            },
+            "papers": {
+              "meetings": 0,
+              "withDeadline": 0,
+              "onTime": 0,
+              "lateItems": 0,
+              "latePapers": 0
+            }
+          },
+          {
+            "forumId": "01a22829-c2d1-775f-918b-0cd2e1b78cdf",
+            "code": "BRC",
+            "name": "Board Risk Committee",
+            "shortName": "Risk",
+            "access": "FULL",
+            "attendance": {
+              "heldMeetings": 11,
+              "expected": 33,
+              "attended": 29,
+              "ratePercent": 88
+            },
+            "actions": {
+              "overdue": 0,
+              "overdue1To30": 0,
+              "overdue31To90": 0,
+              "overdueOver90": 0,
+              "overdueRevised": 0,
+              "closed": 0,
+              "closedByOriginalDate": 0,
+              "closedByAgreedDate": 0
+            },
+            "timeToDecision": {
+              "decisions": 0,
+              "enough": false
+            },
+            "deferrals": {
+              "decisions": 0,
+              "deferred": 0,
+              "deferredTwice": 0
+            },
+            "papers": {
+              "meetings": 11,
+              "withDeadline": 11,
+              "onTime": 0,
+              "onTimePercent": 0,
+              "lateItems": 0,
+              "latePapers": 0
+            }
+          },
+          {
+            "forumId": "01a22829-c2bb-7262-9a11-4ad388ecb131",
+            "code": "BOD",
+            "name": "Board of Directors",
+            "shortName": "Board",
+            "access": "FULL",
+            "attendance": {
+              "heldMeetings": 0,
+              "expected": 0,
+              "attended": 0
+            },
+            "actions": {
+              "overdue": 0,
+              "overdue1To30": 0,
+              "overdue31To90": 0,
+              "overdueOver90": 0,
+              "overdueRevised": 0,
+              "closed": 0,
+              "closedByOriginalDate": 0,
+              "closedByAgreedDate": 0
+            },
+            "timeToDecision": {
+              "decisions": 0,
+              "enough": false
+            },
+            "deferrals": {
+              "decisions": 0,
+              "deferred": 0,
+              "deferredTwice": 0
+            },
+            "papers": {
+              "meetings": 0,
+              "withDeadline": 0,
+              "onTime": 0,
+              "lateItems": 0,
+              "latePapers": 0
+            }
+          },
+          {
+            "forumId": "01a22829-c33f-7722-a590-c5f6f136bcd2",
+            "code": "EXCO",
+            "name": "Executive Committee",
+            "shortName": "ExCo",
+            "access": "FULL",
+            "attendance": {
+              "heldMeetings": 0,
+              "expected": 0,
+              "attended": 0
+            },
+            "actions": {
+              "overdue": 0,
+              "overdue1To30": 0,
+              "overdue31To90": 0,
+              "overdueOver90": 0,
+              "overdueRevised": 0,
+              "closed": 0,
+              "closedByOriginalDate": 0,
+              "closedByAgreedDate": 0
+            },
+            "timeToDecision": {
+              "decisions": 0,
+              "enough": false
+            },
+            "deferrals": {
+              "decisions": 0,
+              "deferred": 0,
+              "deferredTwice": 0
+            },
+            "papers": {
+              "meetings": 0,
+              "withDeadline": 0,
+              "onTime": 0,
+              "lateItems": 0,
+              "latePapers": 0
+            }
+          },
+          {
+            "forumId": "01a22829-c313-71c0-aba9-5c74eea90b3a",
+            "code": "MCC",
+            "name": "Management Credit Committee",
+            "shortName": "Credit",
+            "access": "FULL",
+            "attendance": {
+              "heldMeetings": 51,
+              "expected": 204,
+              "attended": 133,
+              "ratePercent": 65
+            },
+            "actions": {
+              "overdue": 0,
+              "overdue1To30": 0,
+              "overdue31To90": 0,
+              "overdueOver90": 0,
+              "overdueRevised": 0,
+              "closed": 8,
+              "closedByOriginalDate": 8,
+              "closedByAgreedDate": 8,
+              "closedByOriginalPercent": 100,
+              "closedByAgreedPercent": 100
+            },
+            "timeToDecision": {
+              "decisions": 14,
+              "medianDays": 0,
+              "p90Days": 0,
+              "medianWorkingDays": 0,
+              "p90WorkingDays": 0,
+              "enough": true
+            },
+            "deferrals": {
+              "decisions": 14,
+              "deferred": 0,
+              "deferredPercent": 0,
+              "deferredTwice": 0
+            },
+            "papers": {
+              "meetings": 51,
+              "withDeadline": 51,
+              "onTime": 0,
+              "onTimePercent": 0,
+              "lateItems": 14,
+              "latePapers": 8
+            }
+          }
+        ]
+      },
+      "/terms?locale=ar": {
+        "locale": "ar",
+        "terms": [],
+        "version": 0
+      }
+    },
+    "headFinance": {
+      "/auth/session": {
+        "state": "AUTHENTICATED",
+        "organisation": "Demo Organization",
+        "user": {
+          "id": "01a1c9b4-9ebc-7322-882a-06cefaa5c17a",
+          "email": "head.finance@demo.example",
+          "displayName": "Demo Head of Finance",
+          "tenantAdmin": false
+        },
+        "today": "2026-12-06"
+      },
+      "/me/notifications/unread-count": {
+        "count": 162
+      },
+      "/branding": {
+        "organisation": "Demo Organization",
+        "version": 0
+      },
+      "/me/access": {
+        "permissions": [
+          {
+            "key": "directory.read",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "memo.create",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          }
+        ],
+        "clearance": {
+          "rank": 0,
+          "name": "Public"
+        }
+      },
+      "/terms?locale=en": {
+        "locale": "en",
+        "terms": [],
+        "version": 0
+      },
+      "/meetings/01a22831-50a9-7353-b486-0bdbed836b0e": {
+        "id": "01a22831-50a9-7353-b486-0bdbed836b0e",
+        "forumId": "01a22829-c313-71c0-aba9-5c74eea90b3a",
+        "forumName": "Management Credit Committee",
+        "forumCode": "MCC",
+        "typeVersion": 2,
+        "kind": "ORDINARY",
+        "title": "Monthly credit review",
+        "startsAt": "2026-11-19T08:00:00Z",
+        "endsAt": "2026-11-19T10:00:00Z",
+        "timeZone": "Asia/Dhaka",
+        "localStartsAt": "2026-11-19T14:00:00",
+        "localEndsAt": "2026-11-19T16:00:00",
+        "mode": "HYBRID",
+        "location": "Credit Committee Room, Level 9, Head Office",
+        "joinUrl": "https://meet.demo.example/credit-committee",
+        "classificationId": "01a19aa0-7784-7317-9eb7-76fc1ef2acb1",
+        "number": 2,
+        "label": "MCC 2/2026",
+        "status": "MINUTES_APPROVED",
+        "relation": "MEMBER",
+        "canManage": false,
+        "guests": [],
+        "version": 5,
+        "rsvp": {
+          "capacity": "MEMBER",
+          "answer": "IN_PERSON",
+          "alternateAttends": false,
+          "stale": false,
+          "canAnswer": false
+        }
+      },
+      "/me/forums": [
+        {
+          "forumId": "01a22829-c32a-7648-8cb4-bbac27913828",
+          "name": "Asset-Liability Committee",
+          "code": "ALCO",
+          "status": "ACTIVE",
+          "role": "VICE_CHAIR",
+          "voting": true,
+          "attributes": ["management"],
+          "state": "IN_OFFICE",
+          "startsOn": "2026-01-01",
+          "termNumber": 1,
+          "canOpen": true
+        },
+        {
+          "forumId": "01a22829-c33f-7722-a590-c5f6f136bcd2",
+          "name": "Executive Committee",
+          "code": "EXCO",
+          "status": "ACTIVE",
+          "role": "MEMBER",
+          "voting": true,
+          "attributes": ["management"],
+          "state": "IN_OFFICE",
+          "startsOn": "2026-01-01",
+          "termNumber": 1,
+          "canOpen": true
+        },
+        {
+          "forumId": "01a22829-c313-71c0-aba9-5c74eea90b3a",
+          "name": "Management Credit Committee",
+          "code": "MCC",
+          "status": "ACTIVE",
+          "role": "MEMBER",
+          "voting": true,
+          "attributes": ["management"],
+          "state": "IN_OFFICE",
+          "startsOn": "2026-01-01",
+          "termNumber": 1,
+          "canOpen": true
+        }
+      ],
+      "/inbox/summary": {
+        "tasks": 1,
+        "overdue": 0,
+        "dueThisWeek": 0,
+        "inReview": 0,
+        "returned": 0
+      },
+      "/authz/classification-levels": [
+        {
+          "id": "01a19aa0-7784-7317-9eb7-76fc1ef2acb1",
+          "rank": 0,
+          "name": "Public",
+          "version": 0
+        },
+        {
+          "id": "01a19aa0-7787-72f8-bd2b-d0009313e432",
+          "rank": 1,
+          "name": "Internal",
+          "version": 0
+        },
+        {
+          "id": "01a19aa0-778b-7414-93d1-a7e5f74baa55",
+          "rank": 2,
+          "name": "Confidential",
+          "version": 0
+        },
+        {
+          "id": "01a19aa0-778e-7675-aad1-17e90fcbbd8d",
+          "rank": 3,
+          "name": "Strictly Confidential",
+          "version": 0
+        }
+      ],
+      "/meetings/01a22831-50a9-7353-b486-0bdbed836b0e/rsvp/mine": {
+        "meetingId": "01a22831-50a9-7353-b486-0bdbed836b0e",
+        "capacity": "MEMBER",
+        "canAnswer": false,
+        "offered": ["IN_PERSON", "REMOTE", "APOLOGIES"],
+        "replyBy": "2026-11-17",
+        "answer": "IN_PERSON",
+        "alternateAttends": false,
+        "how": "IN_APP",
+        "answeredAt": "2026-11-29T16:44:11.082146Z",
+        "forStartsAt": "2026-11-19T08:00:00Z",
+        "forEndsAt": "2026-11-19T10:00:00Z",
+        "stale": false,
+        "version": 0,
+        "alternateStandingIn": false
+      },
+      "/meetings/01a22831-50a9-7353-b486-0bdbed836b0e/agenda": {
+        "meetingId": "01a22831-50a9-7353-b486-0bdbed836b0e",
+        "status": "MINUTES_APPROVED",
+        "startsAt": "2026-11-19T08:00:00Z",
+        "endsAt": "2026-11-19T10:00:00Z",
+        "timeZone": "Asia/Dhaka",
+        "revision": 1,
+        "latestRevision": 1,
+        "publishedAt": "2026-11-29T16:44:10.931456Z",
+        "preview": false,
+        "lastSeenRevision": 1,
+        "sections": [
+          {
+            "id": "01a22831-50c6-73c1-a0af-5897490993f0",
+            "title": "Opening",
+            "kind": "STANDARD",
+            "membersOnly": false,
+            "items": [
+              {
+                "id": "01a22831-50c8-71c2-b51a-c1928cd196d5",
+                "number": "1",
+                "access": "FULL",
+                "kind": "STANDING",
+                "standingKind": "APOLOGIES",
+                "title": "Welcome and apologies",
+                "purpose": "INFORMATION",
+                "minutes": 5,
+                "startsAt": "2026-11-19T08:00:00Z",
+                "localStartsAt": "2026-11-19T14:00:00",
+                "presenters": [],
+                "late": "NONE",
+                "changes": [],
+                "papers": [],
+                "subItems": [],
+                "recused": false,
+                "declarations": [],
+                "links": []
+              },
+              {
+                "id": "01a22831-50ca-7327-92e7-25379cdc7b5c",
+                "number": "2",
+                "access": "FULL",
+                "kind": "STANDING",
+                "standingKind": "DECLARATIONS",
+                "title": "Declarations of interest",
+                "purpose": "INFORMATION",
+                "minutes": 5,
+                "startsAt": "2026-11-19T08:05:00Z",
+                "localStartsAt": "2026-11-19T14:05:00",
+                "presenters": [],
+                "late": "NONE",
+                "changes": [],
+                "papers": [],
+                "subItems": [],
+                "recused": false,
+                "declarations": [],
+                "links": []
+              },
+              {
+                "id": "01a22831-50cb-7484-9a23-7af13c56f573",
+                "number": "3",
+                "access": "FULL",
+                "kind": "STANDING",
+                "standingKind": "PREVIOUS_MINUTES",
+                "title": "Minutes of the last meeting",
+                "purpose": "DECISION",
+                "minutes": 5,
+                "startsAt": "2026-11-19T08:10:00Z",
+                "localStartsAt": "2026-11-19T14:10:00",
+                "presenters": [],
+                "late": "NONE",
+                "changes": [],
+                "papers": [],
+                "subItems": [],
+                "recused": false,
+                "declarations": [],
+                "links": []
+              },
+              {
+                "id": "01a22831-50cd-7485-9ef9-4deaa9b5e6af",
+                "number": "4",
+                "access": "FULL",
+                "kind": "STANDING",
+                "standingKind": "MATTERS_ARISING",
+                "title": "Matters arising and actions",
+                "purpose": "INFORMATION",
+                "minutes": 10,
+                "startsAt": "2026-11-19T08:15:00Z",
+                "localStartsAt": "2026-11-19T14:15:00",
+                "presenters": [],
+                "late": "NONE",
+                "changes": [],
+                "papers": [],
+                "subItems": [],
+                "recused": false,
+                "declarations": [],
+                "links": [
+                  {
+                    "kind": "ACTION_REPORT",
+                    "meetingId": "01a22831-50a9-7353-b486-0bdbed836b0e",
+                    "label": "Action taken report: nothing to report",
+                    "counts": {
+                      "TO_CLOSE": 0,
+                      "OVERDUE": 0,
+                      "OPEN": 0,
+                      "CLOSED": 0,
+                      "CANCELLED": 0,
+                      "CORRECTIONS": 0
+                    },
+                    "state": "BUILT",
+                    "at": "2026-11-29T16:44:10.985038Z"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "01a22831-50cf-76a3-8a2d-f34885ab752a",
+            "title": "For decision",
+            "kind": "STANDARD",
+            "membersOnly": false,
+            "items": [
+              {
+                "id": "01a22831-512d-774f-b7c5-cb3655eeda0e",
+                "number": "5",
+                "access": "FULL",
+                "kind": "SUBMISSION",
+                "title": "Working capital limit, Meghna Foods",
+                "purpose": "DECISION",
+                "minutes": 20,
+                "startsAt": "2026-11-19T08:25:00Z",
+                "localStartsAt": "2026-11-19T14:25:00",
+                "presenters": [
+                  {
+                    "userId": "01a19aa0-79af-7509-9163-ff40ddd57af1",
+                    "name": "Demo User"
+                  }
+                ],
+                "late": "LATE",
+                "changes": [],
+                "papers": [
+                  {
+                    "id": "01a22831-5185-76c4-a387-402e01c52c0d",
+                    "title": "Paper: CR/2026-27/0002",
+                    "late": "LATE",
+                    "changes": [],
+                    "ready": true,
+                    "opened": false
+                  }
+                ],
+                "subItems": [],
+                "recused": false,
+                "declarations": [
+                  {
+                    "id": "01a22831-5439-77d4-a2ab-99434f28eace",
+                    "user": {
+                      "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+                      "name": "Demo Head of Credit"
+                    },
+                    "state": "RECUSED",
+                    "intent": "LEAVE"
+                  }
+                ],
+                "links": []
+              },
+              {
+                "id": "01a22831-51cf-7159-85a4-fb88b9c1b3dc",
+                "number": "6",
+                "access": "FULL",
+                "kind": "ITEM",
+                "title": "Watch-list accounts, quarterly review",
+                "purpose": "DECISION",
+                "minutes": 20,
+                "startsAt": "2026-11-19T08:45:00Z",
+                "localStartsAt": "2026-11-19T14:45:00",
+                "presenters": [],
+                "late": "NONE",
+                "changes": [],
+                "papers": [],
+                "subItems": [],
+                "recused": false,
+                "declarations": [],
+                "links": []
+              }
+            ]
+          },
+          {
+            "id": "01a22831-50d0-7139-a51f-b16eba18b243",
+            "title": "For noting",
+            "kind": "STANDARD",
+            "membersOnly": false,
+            "items": [
+              {
+                "id": "01a22831-5222-77fe-a300-f07ba27f8a68",
+                "number": "7",
+                "access": "FULL",
+                "kind": "ITEM",
+                "title": "Credit portfolio quality report",
+                "purpose": "INFORMATION",
+                "minutes": 15,
+                "startsAt": "2026-11-19T09:05:00Z",
+                "localStartsAt": "2026-11-19T15:05:00",
+                "presenters": [],
+                "late": "NONE",
+                "changes": [],
+                "papers": [],
+                "subItems": [],
+                "recused": false,
+                "declarations": [],
+                "links": []
+              }
+            ]
+          },
+          {
+            "id": "01a22831-50d1-7677-bfbb-cd6581ed44cf",
+            "title": "Any other business",
+            "kind": "STANDARD",
+            "membersOnly": false,
+            "items": [
+              {
+                "id": "01a22831-50d2-71be-94fb-785a4db552c2",
+                "number": "8",
+                "access": "FULL",
+                "kind": "STANDING",
+                "standingKind": "AOB",
+                "title": "Any other business (notified in advance)",
+                "purpose": "INFORMATION",
+                "minutes": 5,
+                "startsAt": "2026-11-19T09:20:00Z",
+                "localStartsAt": "2026-11-19T15:20:00",
+                "presenters": [],
+                "late": "NONE",
+                "changes": [],
+                "papers": [],
+                "subItems": [],
+                "recused": false,
+                "declarations": [],
+                "links": []
+              }
+            ]
+          }
+        ]
+      },
+      "/meetings/01a22831-50a9-7353-b486-0bdbed836b0e/minutes": {
+        "meetingId": "01a22831-50a9-7353-b486-0bdbed836b0e",
+        "forumId": "01a22829-c313-71c0-aba9-5c74eea90b3a",
+        "state": "APPROVED",
+        "approval": "BY_CIRCULATION",
+        "heldAt": "2026-11-29T16:44:12.651322Z",
+        "structure": {
+          "pending": false,
+          "problems": [],
+          "trackedChanges": 0,
+          "comments": 0
+        },
+        "items": [
+          {
+            "itemId": "01a22831-50c8-71c2-b51a-c1928cd196d5",
+            "number": "1"
+          },
+          {
+            "itemId": "01a22831-50ca-7327-92e7-25379cdc7b5c",
+            "number": "2"
+          },
+          {
+            "itemId": "01a22831-50cb-7484-9a23-7af13c56f573",
+            "number": "3"
+          },
+          {
+            "itemId": "01a22831-50cd-7485-9ef9-4deaa9b5e6af",
+            "number": "4"
+          },
+          {
+            "itemId": "01a22831-512d-774f-b7c5-cb3655eeda0e",
+            "number": "5"
+          },
+          {
+            "itemId": "01a22831-51cf-7159-85a4-fb88b9c1b3dc",
+            "number": "6"
+          },
+          {
+            "itemId": "01a22831-5222-77fe-a300-f07ba27f8a68",
+            "number": "7"
+          },
+          {
+            "itemId": "01a22831-50d2-71be-94fb-785a4db552c2",
+            "number": "8"
+          }
+        ],
+        "undecided": [],
+        "viewerRecused": false,
+        "mayGenerate": false,
+        "mayEdit": false,
+        "version": 12,
+        "viewerAccess": "READER",
+        "myAction": "READ",
+        "reviewer": {
+          "id": "01a1c9b4-9f4a-7381-99cc-5448f01e7c14",
+          "name": "Demo Director"
+        },
+        "confirmer": {
+          "id": "01a1c9b4-9f4a-7381-99cc-5448f01e7c14",
+          "name": "Demo Director"
+        },
+        "commentsUntil": "2026-12-06T11:00:00Z",
+        "circulatedAt": "2026-11-29T16:44:17.353039Z",
+        "approvedAt": "2026-11-29T16:44:18.421080Z",
+        "linkedMeeting": {
+          "id": "01a22832-28b9-7655-b1cc-c68d42abffdf",
+          "label": "MCC 8/2026",
+          "startsAt": "2026-11-29T16:25:00Z"
+        },
+        "agreed": false,
+        "answered": true,
+        "copies": [],
+        "maySendForReview": false,
+        "mayReview": false,
+        "mayCirculate": false,
+        "mayWithdraw": false,
+        "mayEndCirculation": false,
+        "mayComment": false,
+        "mayConfirm": false,
+        "mayReadCopy": false,
+        "mayProposeCorrection": false,
+        "mayRetryRecord": false
+      },
+      "/meetings/01a22831-50a9-7353-b486-0bdbed836b0e/declarations/mine": {
+        "meetingId": "01a22831-50a9-7353-b486-0bdbed836b0e",
+        "latestRevision": 1,
+        "declarations": [],
+        "toReview": [
+          {
+            "itemId": "01a22831-512d-774f-b7c5-cb3655eeda0e",
+            "number": "5",
+            "title": "Working capital limit, Meghna Foods"
+          },
+          {
+            "itemId": "01a22831-51cf-7159-85a4-fb88b9c1b3dc",
+            "number": "6",
+            "title": "Watch-list accounts, quarterly review"
+          },
+          {
+            "itemId": "01a22831-5222-77fe-a300-f07ba27f8a68",
+            "number": "7",
+            "title": "Credit portfolio quality report"
+          }
+        ]
+      },
+      "/meetings/01a22831-50a9-7353-b486-0bdbed836b0e/decisions": {
+        "meetingId": "01a22831-50a9-7353-b486-0bdbed836b0e",
+        "decisions": [
+          {
+            "id": "01a22831-5e2d-7293-8662-e20a2684995a",
+            "itemId": "01a22831-512d-774f-b7c5-cb3655eeda0e",
+            "itemNumber": "5",
+            "version": 2,
+            "seq": 1,
+            "state": "FINAL",
+            "outcome": "APPROVED_WITH_CONDITIONS",
+            "outcomeLabel": "Approved with conditions",
+            "resolution": true,
+            "text": "It was RESOLVED that the working capital limit of BDT 80 million for Meghna Foods Ltd be renewed for twelve months, on the conditions below.",
+            "conditions": [
+              "A first charge over the company's stock and receivables, registered before the first drawing.",
+              "Quarterly stock reports to the credit desk."
+            ],
+            "decidedAt": "2026-11-19T08:45:00Z",
+            "ratificationRequired": false,
+            "toBeRatified": false,
+            "viewerRecused": false,
+            "resolutionNumber": "MCC/2026/001",
+            "resolutionId": "01a22831-5e7b-757b-9d26-0375229860ba",
+            "vote": {
+              "mode": "VOTE",
+              "votesFor": 2,
+              "votesAgainst": 1,
+              "votesAbstain": 0
+            },
+            "dissent": [
+              {
+                "person": {
+                  "id": "01a1c9b4-9ebc-7322-882a-06cefaa5c17a",
+                  "name": "Demo Head of Finance"
+                },
+                "reason": "The company's leverage has risen for two years running."
+              }
+            ],
+            "abstentions": [],
+            "tookNoPart": [
+              {
+                "id": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+                "name": "Demo Head of Credit"
+              }
+            ],
+            "snapshotId": "01a22831-5e28-72cc-abcf-bdb6378aac9b"
+          },
+          {
+            "id": "01a22831-5ff7-71e3-a221-6d73d48eaa64",
+            "itemId": "01a22831-51cf-7159-85a4-fb88b9c1b3dc",
+            "itemNumber": "6",
+            "version": 1,
+            "seq": 1,
+            "state": "FINAL",
+            "outcome": "DEFERRED",
+            "outcomeLabel": "Deferred",
+            "resolution": false,
+            "conditions": [],
+            "decidedAt": "2026-11-19T09:10:00Z",
+            "ratificationRequired": false,
+            "toBeRatified": false,
+            "viewerRecused": false,
+            "deferTo": {
+              "next": true
+            },
+            "vote": {
+              "mode": "CONSENSUS"
+            },
+            "dissent": [],
+            "abstentions": [],
+            "tookNoPart": [],
+            "snapshotId": "01a22831-5ff3-7758-bbac-48e650101787"
+          },
+          {
+            "id": "01a22831-60c9-759d-a2b1-ef4c1e1712e1",
+            "itemId": "01a22831-5222-77fe-a300-f07ba27f8a68",
+            "itemNumber": "7",
+            "version": 1,
+            "seq": 1,
+            "state": "FINAL",
+            "outcome": "NOTED",
+            "outcomeLabel": "Noted",
+            "resolution": false,
+            "conditions": [],
+            "decidedAt": "2026-11-19T09:34:00Z",
+            "ratificationRequired": true,
+            "toBeRatified": true,
+            "viewerRecused": false,
+            "vote": {
+              "mode": "CONSENSUS"
+            },
+            "dissent": [],
+            "abstentions": [],
+            "tookNoPart": [],
+            "snapshotId": "01a22831-60b3-72bb-a794-85b9d6fe5ded"
+          }
+        ]
+      },
+      "/terms?locale=ar": {
+        "locale": "ar",
+        "terms": [],
+        "version": 0
+      }
+    },
+    "tenantAdmin": {
+      "/auth/session": {
+        "state": "AUTHENTICATED",
+        "organisation": "Demo Organization",
+        "user": {
+          "id": "01a19aa0-7829-739e-8cf5-652daebb0920",
+          "email": "admin@demo.example",
+          "displayName": "Demo Admin",
+          "tenantAdmin": true
+        },
+        "today": "2026-12-06"
+      },
+      "/me/notifications/unread-count": {
+        "count": 60
+      },
+      "/terms?locale=en": {
+        "locale": "en",
+        "terms": [],
+        "version": 0
+      },
+      "/inbox/summary": {
+        "tasks": 0,
+        "overdue": 0,
+        "dueThisWeek": 0,
+        "inReview": 0,
+        "returned": 0
+      },
+      "/me/access": {
+        "permissions": [
+          {
+            "key": "audit.read",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "authz.classifications.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "authz.roles.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "directory.read",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "forum.types.approve",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "forum.types.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "forums.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "identity.users.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "memo.create",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "memo.distribution.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "memo.import",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "memo.rendition.regenerate",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "memo.types.approve",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "memo.types.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "notification.settings.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "org.legal_entities.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "org.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "tenant.settings.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "workflow.calendar.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "workflow.definitions.approve",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "workflow.definitions.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "workflow.doa.approve",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "workflow.doa.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "workflow.instances.cancel",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "workflow.queues.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "workflow.tasks.reassign",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          }
+        ],
+        "clearance": {
+          "rank": 2,
+          "name": "Confidential"
+        }
+      },
+      "/branding": {
+        "organisation": "Demo Organization",
+        "version": 0
+      },
+      "/me/forums": [
+        {
+          "forumId": "01a22829-c33f-7722-a590-c5f6f136bcd2",
+          "name": "Executive Committee",
+          "code": "EXCO",
+          "status": "ACTIVE",
+          "role": "MEMBER",
+          "voting": true,
+          "attributes": ["management"],
+          "state": "IN_OFFICE",
+          "startsOn": "2026-01-01",
+          "termNumber": 1,
+          "canOpen": true
+        }
+      ],
+      "/admin/forum-types/01a22829-c28f-77cb-9127-1a1ff28bfcfe": {
+        "id": "01a22829-c28f-77cb-9127-1a1ff28bfcfe",
+        "code": "BC",
+        "active": true,
+        "name": "Board committee",
+        "publishedVersion": 1
+      },
+      "/admin/forum-types/01a22829-c28f-77cb-9127-1a1ff28bfcfe/versions": [
+        {
+          "number": 1,
+          "state": "PUBLISHED",
+          "revision": 0,
+          "name": "Board committee",
+          "description": "A committee of the board under its terms of reference.",
+          "retention": {
+            "years": 10,
+            "from": "MEETING"
+          },
+          "memberAttributes": [
+            {
+              "key": "independent",
+              "label": "Independent"
+            },
+            {
+              "key": "nonExecutive",
+              "label": "Non-executive"
+            }
+          ],
+          "quorum": {
+            "counts": "VOTING",
+            "basis": "IN_OFFICE",
+            "threshold": {
+              "kind": "MAJORITY"
+            },
+            "minimum": 2,
+            "required": [["CHAIR", "VICE_CHAIR"]],
+            "composition": [
+              {
+                "attribute": "independent",
+                "majority": true
+              }
+            ],
+            "alternatesCount": true,
+            "remoteCounts": true,
+            "recusedCount": false
+          },
+          "outcomes": [
+            {
+              "kind": "APPROVED",
+              "label": "Approved",
+              "resolution": true
+            },
+            {
+              "kind": "APPROVED_WITH_CONDITIONS",
+              "label": "Approved with conditions",
+              "resolution": true
+            },
+            {
+              "kind": "REJECTED",
+              "label": "Rejected",
+              "resolution": true
+            },
+            {
+              "kind": "DEFERRED",
+              "label": "Deferred",
+              "resolution": false
+            },
+            {
+              "kind": "RETURNED",
+              "label": "Returned for more information",
+              "resolution": false
+            },
+            {
+              "kind": "REFERRED",
+              "label": "Referred to another committee",
+              "resolution": false
+            },
+            {
+              "kind": "NOTED",
+              "label": "Noted",
+              "resolution": false
+            }
+          ],
+          "termPolicy": {
+            "termMonths": 36,
+            "maxTerms": 3,
+            "reminderDays": [42, 1]
+          },
+          "submissionPolicy": {
+            "deadlineWorkingDays": 5,
+            "lateMode": "CHAIR_APPROVAL",
+            "triageWorkingDays": 5
+          },
+          "agenda": {
+            "chairAgreement": true,
+            "sections": [
+              {
+                "title": "Opening",
+                "kind": "STANDARD",
+                "membersOnly": false,
+                "receivesSubmissions": false,
+                "items": [
+                  {
+                    "title": "Welcome and apologies",
+                    "standingKind": "APOLOGIES",
+                    "purpose": "INFORMATION",
+                    "minutes": 5
+                  },
+                  {
+                    "title": "Declarations of interest",
+                    "standingKind": "DECLARATIONS",
+                    "purpose": "INFORMATION",
+                    "minutes": 5
+                  },
+                  {
+                    "title": "Minutes of the last meeting",
+                    "standingKind": "PREVIOUS_MINUTES",
+                    "purpose": "DECISION",
+                    "minutes": 5
+                  },
+                  {
+                    "title": "Matters arising and actions",
+                    "standingKind": "MATTERS_ARISING",
+                    "purpose": "INFORMATION",
+                    "minutes": 10
+                  }
+                ]
+              },
+              {
+                "title": "For decision",
+                "kind": "STANDARD",
+                "membersOnly": false,
+                "receivesSubmissions": true,
+                "items": []
+              },
+              {
+                "title": "Consent items",
+                "kind": "CONSENT",
+                "membersOnly": false,
+                "receivesSubmissions": false,
+                "items": []
+              },
+              {
+                "title": "For noting",
+                "kind": "STANDARD",
+                "membersOnly": false,
+                "receivesSubmissions": false,
+                "items": []
+              },
+              {
+                "title": "Any other business",
+                "kind": "STANDARD",
+                "membersOnly": false,
+                "receivesSubmissions": false,
+                "items": [
+                  {
+                    "title": "Any other business (notified in advance)",
+                    "standingKind": "AOB",
+                    "purpose": "INFORMATION",
+                    "minutes": 5
+                  }
+                ]
+              }
+            ]
+          },
+          "meetings": {
+            "invitationTitle": "NAME",
+            "neutralTitle": "Committee meeting",
+            "replyDeadlineWorkingDays": 2,
+            "replyReminder": true,
+            "meetingReminder": true,
+            "quorumOverride": "NEVER"
+          },
+          "minutes": {
+            "approval": "AT_NEXT_MEETING",
+            "circulationWorkingDays": 5,
+            "draftWorkingDays": 10,
+            "memoResumes": "AT_MEETING_END",
+            "resolutionNumbering": {
+              "parts": [
+                {
+                  "kind": "COMMITTEE_CODE"
+                },
+                {
+                  "kind": "TEXT",
+                  "text": "/"
+                },
+                {
+                  "kind": "YEAR",
+                  "digits": 4
+                },
+                {
+                  "kind": "TEXT",
+                  "text": "/"
+                },
+                {
+                  "kind": "SEQUENCE",
+                  "digits": 3
+                }
+              ],
+              "reset": "YEARLY",
+              "fyStartMonth": 7
+            }
+          },
+          "actions": {
+            "amberWorkingDays": 10,
+            "staleWorkingDays": 20,
+            "dueChange": "SECRETARY_AGREES",
+            "verifiedBy": "SECRETARY",
+            "evidenceRequired": false,
+            "defaultDue": "NEXT_MEETING",
+            "defaultDueWorkingDays": 20,
+            "updateRequestWorkingDays": 5,
+            "definitionKey": "action-item"
+          },
+          "createdBy": {
+            "id": "01a19aa0-7829-739e-8cf5-652daebb0920",
+            "name": "Demo Admin"
+          },
+          "createdAt": "2026-11-29T16:35:55.154385Z",
+          "publishedAt": "2026-11-29T16:35:55.154385Z"
+        }
+      ],
+      "/inbox/team?limit=1": {
+        "items": [],
+        "units": [
+          {
+            "id": "b26cb752-ddea-30c9-a57f-079b65f72fcb",
+            "name": "Applications"
+          },
+          {
+            "id": "70741962-5315-3112-a516-57fce6b915b1",
+            "name": "Information Security"
+          },
+          {
+            "id": "01be2b2c-ce38-322a-918d-289eaa5bad82",
+            "name": "Information Technology"
+          },
+          {
+            "id": "6d74a03d-3dd9-340e-8bd6-a0e099f56d56",
+            "name": "Infrastructure"
+          }
+        ],
+        "total": 0,
+        "overdue": 0
+      },
+      "/authz/classification-levels": [
+        {
+          "id": "01a19aa0-7784-7317-9eb7-76fc1ef2acb1",
+          "rank": 0,
+          "name": "Public",
+          "version": 0
+        },
+        {
+          "id": "01a19aa0-7787-72f8-bd2b-d0009313e432",
+          "rank": 1,
+          "name": "Internal",
+          "version": 0
+        },
+        {
+          "id": "01a19aa0-778b-7414-93d1-a7e5f74baa55",
+          "rank": 2,
+          "name": "Confidential",
+          "version": 0
+        },
+        {
+          "id": "01a19aa0-778e-7675-aad1-17e90fcbbd8d",
+          "rank": 3,
+          "name": "Strictly Confidential",
+          "version": 0
+        }
+      ],
+      "/admin/forum-types/01a22829-c28f-77cb-9127-1a1ff28bfcfe/versions/1": {
+        "number": 1,
+        "state": "PUBLISHED",
+        "revision": 0,
+        "name": "Board committee",
+        "description": "A committee of the board under its terms of reference.",
+        "retention": {
+          "years": 10,
+          "from": "MEETING"
+        },
+        "memberAttributes": [
+          {
+            "key": "independent",
+            "label": "Independent"
+          },
+          {
+            "key": "nonExecutive",
+            "label": "Non-executive"
+          }
+        ],
+        "quorum": {
+          "counts": "VOTING",
+          "basis": "IN_OFFICE",
+          "threshold": {
+            "kind": "MAJORITY"
+          },
+          "minimum": 2,
+          "required": [["CHAIR", "VICE_CHAIR"]],
+          "composition": [
+            {
+              "attribute": "independent",
+              "majority": true
+            }
+          ],
+          "alternatesCount": true,
+          "remoteCounts": true,
+          "recusedCount": false
+        },
+        "outcomes": [
+          {
+            "kind": "APPROVED",
+            "label": "Approved",
+            "resolution": true
+          },
+          {
+            "kind": "APPROVED_WITH_CONDITIONS",
+            "label": "Approved with conditions",
+            "resolution": true
+          },
+          {
+            "kind": "REJECTED",
+            "label": "Rejected",
+            "resolution": true
+          },
+          {
+            "kind": "DEFERRED",
+            "label": "Deferred",
+            "resolution": false
+          },
+          {
+            "kind": "RETURNED",
+            "label": "Returned for more information",
+            "resolution": false
+          },
+          {
+            "kind": "REFERRED",
+            "label": "Referred to another committee",
+            "resolution": false
+          },
+          {
+            "kind": "NOTED",
+            "label": "Noted",
+            "resolution": false
+          }
+        ],
+        "termPolicy": {
+          "termMonths": 36,
+          "maxTerms": 3,
+          "reminderDays": [42, 1]
+        },
+        "submissionPolicy": {
+          "deadlineWorkingDays": 5,
+          "lateMode": "CHAIR_APPROVAL",
+          "triageWorkingDays": 5
+        },
+        "agenda": {
+          "chairAgreement": true,
+          "sections": [
+            {
+              "title": "Opening",
+              "kind": "STANDARD",
+              "membersOnly": false,
+              "receivesSubmissions": false,
+              "items": [
+                {
+                  "title": "Welcome and apologies",
+                  "standingKind": "APOLOGIES",
+                  "purpose": "INFORMATION",
+                  "minutes": 5
+                },
+                {
+                  "title": "Declarations of interest",
+                  "standingKind": "DECLARATIONS",
+                  "purpose": "INFORMATION",
+                  "minutes": 5
+                },
+                {
+                  "title": "Minutes of the last meeting",
+                  "standingKind": "PREVIOUS_MINUTES",
+                  "purpose": "DECISION",
+                  "minutes": 5
+                },
+                {
+                  "title": "Matters arising and actions",
+                  "standingKind": "MATTERS_ARISING",
+                  "purpose": "INFORMATION",
+                  "minutes": 10
+                }
+              ]
+            },
+            {
+              "title": "For decision",
+              "kind": "STANDARD",
+              "membersOnly": false,
+              "receivesSubmissions": true,
+              "items": []
+            },
+            {
+              "title": "Consent items",
+              "kind": "CONSENT",
+              "membersOnly": false,
+              "receivesSubmissions": false,
+              "items": []
+            },
+            {
+              "title": "For noting",
+              "kind": "STANDARD",
+              "membersOnly": false,
+              "receivesSubmissions": false,
+              "items": []
+            },
+            {
+              "title": "Any other business",
+              "kind": "STANDARD",
+              "membersOnly": false,
+              "receivesSubmissions": false,
+              "items": [
+                {
+                  "title": "Any other business (notified in advance)",
+                  "standingKind": "AOB",
+                  "purpose": "INFORMATION",
+                  "minutes": 5
+                }
+              ]
+            }
+          ]
+        },
+        "meetings": {
+          "invitationTitle": "NAME",
+          "neutralTitle": "Committee meeting",
+          "replyDeadlineWorkingDays": 2,
+          "replyReminder": true,
+          "meetingReminder": true,
+          "quorumOverride": "NEVER"
+        },
+        "minutes": {
+          "approval": "AT_NEXT_MEETING",
+          "circulationWorkingDays": 5,
+          "draftWorkingDays": 10,
+          "memoResumes": "AT_MEETING_END",
+          "resolutionNumbering": {
+            "parts": [
+              {
+                "kind": "COMMITTEE_CODE"
+              },
+              {
+                "kind": "TEXT",
+                "text": "/"
+              },
+              {
+                "kind": "YEAR",
+                "digits": 4
+              },
+              {
+                "kind": "TEXT",
+                "text": "/"
+              },
+              {
+                "kind": "SEQUENCE",
+                "digits": 3
+              }
+            ],
+            "reset": "YEARLY",
+            "fyStartMonth": 7
+          }
+        },
+        "actions": {
+          "amberWorkingDays": 10,
+          "staleWorkingDays": 20,
+          "dueChange": "SECRETARY_AGREES",
+          "verifiedBy": "SECRETARY",
+          "evidenceRequired": false,
+          "defaultDue": "NEXT_MEETING",
+          "defaultDueWorkingDays": 20,
+          "updateRequestWorkingDays": 5,
+          "definitionKey": "action-item"
+        },
+        "createdBy": {
+          "id": "01a19aa0-7829-739e-8cf5-652daebb0920",
+          "name": "Demo Admin"
+        },
+        "createdAt": "2026-11-29T16:35:55.154385Z",
+        "publishedAt": "2026-11-29T16:35:55.154385Z"
+      },
+      "/terms?locale=ar": {
+        "locale": "ar",
+        "terms": [],
+        "version": 0
+      }
+    }
+  }
+}

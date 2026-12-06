@@ -184,9 +184,9 @@ textarea{font-family:inherit}
     </div>
   </sc-if>
   <sc-if value="{{dg.update}}" hint-placeholder-val="{{false}}">
-    <div style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box">
+    <div style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: flex; align-items: stretch; justify-content: flex-end; padding: 0; box-sizing: border-box">
       <button type="button" tabIndex="-1" aria-label="Close dialog" onClick="{{closeDlg}}" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; border: 0; padding: 0; background: rgba(0,0,0,0.5); cursor: default"></button>
-      <form role="dialog" aria-modal="true" aria-labelledby="dl-update" novalidate onSubmit="{{sb.update}}" onKeyDown="{{dlgKey}}" style="position: relative; width: 100%; max-width: 560px; max-height: calc(100vh - 32px); display: flex; flex-direction: column; box-sizing: border-box; border: 1px solid var(--border); border-radius: 12px; background: var(--card); box-shadow: 0 16px 48px rgba(0,0,0,0.2)">
+      <form role="dialog" aria-modal="true" aria-labelledby="dl-update" novalidate onSubmit="{{sb.update}}" onKeyDown="{{dlgKey}}" style="position: relative; width: 100%; max-width: 560px; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; box-sizing: border-box; border: 0; border-left: 1px solid var(--border); border-radius: 0; background: var(--card); box-shadow: -16px 0 48px rgba(0,0,0,0.2)">
         <div style="flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 24px 16px">
         <div style="display: flex; flex-direction: column; gap: 6px">
           <h2 id="dl-update" style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 600">Post an update</h2>
@@ -242,9 +242,9 @@ textarea{font-family:inherit}
     </div>
   </sc-if>
   <sc-if value="{{dg.done}}" hint-placeholder-val="{{false}}">
-    <div style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box">
+    <div style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: flex; align-items: stretch; justify-content: flex-end; padding: 0; box-sizing: border-box">
       <button type="button" tabIndex="-1" aria-label="Close dialog" onClick="{{closeDlg}}" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; border: 0; padding: 0; background: rgba(0,0,0,0.5); cursor: default"></button>
-      <form role="dialog" aria-modal="true" aria-labelledby="dl-done" novalidate onSubmit="{{sb.done}}" onKeyDown="{{dlgKey}}" style="position: relative; width: 100%; max-width: 560px; max-height: calc(100vh - 32px); display: flex; flex-direction: column; box-sizing: border-box; border: 1px solid var(--border); border-radius: 12px; background: var(--card); box-shadow: 0 16px 48px rgba(0,0,0,0.2)">
+      <form role="dialog" aria-modal="true" aria-labelledby="dl-done" novalidate onSubmit="{{sb.done}}" onKeyDown="{{dlgKey}}" style="position: relative; width: 100%; max-width: 560px; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; box-sizing: border-box; border: 0; border-left: 1px solid var(--border); border-radius: 0; background: var(--card); box-shadow: -16px 0 48px rgba(0,0,0,0.2)">
         <div style="flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 24px 16px">
         <div style="display: flex; flex-direction: column; gap: 6px">
           <h2 id="dl-done" style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 600">Mark as done</h2>
@@ -342,9 +342,9 @@ textarea{font-family:inherit}
     </div>
   </sc-if>
   <sc-if value="{{dg.record}}" hint-placeholder-val="{{false}}">
-    <div style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box">
+    <div style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: flex; align-items: stretch; justify-content: flex-end; padding: 0; box-sizing: border-box">
       <button type="button" tabIndex="-1" aria-label="Close dialog" onClick="{{closeDlg}}" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; border: 0; padding: 0; background: rgba(0,0,0,0.5); cursor: default"></button>
-      <form role="dialog" aria-modal="true" aria-labelledby="dl-record" novalidate onSubmit="{{sb.record}}" onKeyDown="{{dlgKey}}" style="position: relative; width: 100%; max-width: 560px; max-height: calc(100vh - 32px); display: flex; flex-direction: column; box-sizing: border-box; border: 1px solid var(--border); border-radius: 12px; background: var(--card); box-shadow: 0 16px 48px rgba(0,0,0,0.2)">
+      <form role="dialog" aria-modal="true" aria-labelledby="dl-record" novalidate onSubmit="{{sb.record}}" onKeyDown="{{dlgKey}}" style="position: relative; width: 100%; max-width: 560px; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; box-sizing: border-box; border: 0; border-left: 1px solid var(--border); border-radius: 0; background: var(--card); box-shadow: -16px 0 48px rgba(0,0,0,0.2)">
         <div style="flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 24px 16px">
         <div style="display: flex; flex-direction: column; gap: 6px">
           <h2 id="dl-record" style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 600">Record an update for Farhana Rahman</h2>
@@ -458,9 +458,9 @@ textarea{font-family:inherit}
     </div>
   </sc-if>
   <sc-if value="{{dg.edit}}" hint-placeholder-val="{{false}}">
-    <div style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box">
+    <div style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: flex; align-items: stretch; justify-content: flex-end; padding: 0; box-sizing: border-box">
       <button type="button" tabIndex="-1" aria-label="Close dialog" onClick="{{closeDlg}}" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; border: 0; padding: 0; background: rgba(0,0,0,0.5); cursor: default"></button>
-      <form role="dialog" aria-modal="true" aria-labelledby="dl-edit" novalidate onSubmit="{{sb.edit}}" onKeyDown="{{dlgKey}}" style="position: relative; width: 100%; max-width: 560px; max-height: calc(100vh - 32px); display: flex; flex-direction: column; box-sizing: border-box; border: 1px solid var(--border); border-radius: 12px; background: var(--card); box-shadow: 0 16px 48px rgba(0,0,0,0.2)">
+      <form role="dialog" aria-modal="true" aria-labelledby="dl-edit" novalidate onSubmit="{{sb.edit}}" onKeyDown="{{dlgKey}}" style="position: relative; width: 100%; max-width: 560px; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; box-sizing: border-box; border: 0; border-left: 1px solid var(--border); border-radius: 0; background: var(--card); box-shadow: -16px 0 48px rgba(0,0,0,0.2)">
         <div style="flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 24px 16px">
         <div style="display: flex; flex-direction: column; gap: 6px">
           <h2 id="dl-edit" style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 600">Edit MCC A14/2026</h2>

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { X } from 'lucide-react'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import { getMemoNoteDraft, postMemoNote, saveMemoNoteDraft, shareMemo } from '@/api/generated/sdk.gen'
 import type { NoteEntryView } from '@/api/generated/types.gen'
@@ -11,8 +11,7 @@ import { formMessages, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { MAX_FILES, MAX_TEXT, plainText, type NoteDoc } from './note-doc'
 import { NoteEditorFrame } from './NoteEditorFrame'
-
-const NoteEditor = lazy(() => import('./NoteEditor'))
+import { NoteEditor } from './note-editor-lazy'
 
 const m = defineMessages({
   title: { id: 'memo.notes.dialog.title', defaultMessage: 'Write a note' },

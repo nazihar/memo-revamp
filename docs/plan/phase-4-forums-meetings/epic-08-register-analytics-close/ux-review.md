@@ -237,6 +237,8 @@ Run with NVDA + Firefox and VoiceOver + Safari (macOS and iPad), in English and 
 8. **A member's meetings:** each meeting link and its attendance in words ("Apologies (represented by their alternate)") are read in order.
 
 ## Owner walkthrough of the committee cycle (exit criterion 3)
+> **Moved (2026-12-06, web redesign E10 decision 3):** the owner does this walk, on the redesigned screens, as Part 1 of one sitting with the redesign's walkthrough: `../../web-redesign/epic-10-close-out/ux-review.md`. Sign off exit criterion 3 there. The checklist below is kept as it was written; the results go there.
+>
 > **Status: pending the owner.** Prepared in T9 on 2026-11-28; nothing below has been run. Under assumption A1 (there is no pilot; overview §5 and §9), the exit criterion "the pilot runs at least one real committee cycle on the platform" becomes **a representative committee cycle on dev with the demo committees, walked through by the owner**. A customer's real cycle stays carried until there is one.
 
 **Before the walk** (the agent or an operator, not the owner):
@@ -288,6 +290,8 @@ Run with NVDA + Firefox and VoiceOver + Safari (macOS and iPad), in English and 
 **Sign-off** (by the owner): "I walked through the representative committee cycle on dev on ____. It meets exit criterion 3 under A1 / It does not, because ____." Owner: ____ Date: ____
 
 ## Moderated usability walkthrough
+> **Replaced (2026-12-06, web redesign E10 decision 3):** this 60-minute session (U1–U13) is not held separately. Part 1 of `../../web-redesign/epic-10-close-out/ux-review.md` covers its committee tasks, with the owner as the participant (assumption A3). The findings of that sitting are copied here afterwards.
+>
 > **Status: pending the owner.** Prepared in T9 on 2026-11-28; no session has been held. This is the phase's usability check. Overview §5 asks for "a moderated walkthrough of the committee cycle in E08", and `TESTING_STRATEGY.md` for "a short moderated usability session on the main journeys before each phase exit (pilot users or proxies), with findings triaged".
 
 **Who:**

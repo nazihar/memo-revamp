@@ -50,92 +50,163 @@ button,input{font-family:inherit}
   <main style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 24px">
     <h1 style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 600">Approvals dashboard</h1>
     <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-      <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted-fg)">Scope
-        <select style="height: 40px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-family: inherit; font-size: 16px">
-          <option>Credit Risk</option><option>Corporate Banking</option><option>Me</option>
-        </select>
-      </label>
-      <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted-fg)">Period
-        <select style="height: 40px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-family: inherit; font-size: 16px">
-          <option>Last 12 weeks</option><option>Last 4 weeks</option><option>Last 26 weeks</option>
-        </select>
-      </label>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span id="dp-scope" style="font-size: 12px; color: var(--muted-fg)">Scope</span>
+        <button type="button" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-labelledby="dp-scope" style="display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 44px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-family: inherit; font-size: 16px; text-align: left"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Credit Risk</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; color: var(--muted-fg)"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg></button>
+      </div>
+      <div style="position: relative; display: flex; flex-direction: column; gap: 4px">
+        <span id="dp-period" style="font-size: 12px; color: var(--muted-fg)">Period</span>
+        <button type="button" aria-haspopup="listbox" aria-expanded="{{periodAria}}" aria-labelledby="dp-period" onClick="{{togglePeriod}}" style="display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 44px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-family: inherit; font-size: 16px; text-align: left"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{periodLabel}}</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; color: var(--muted-fg)"><path d="m6 9 6 6 6-6"></path></svg></button>
+        <sc-if value="{{periodOpen}}" hint-placeholder-val="{{false}}">
+          <div role="listbox" aria-labelledby="dp-period" style="position: absolute; top: 68px; left: 0; right: 0; z-index: 5; display: flex; flex-direction: column; padding: 4px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); box-shadow: 0 8px 24px rgba(0,0,0,0.12)">
+            <sc-for list="{{periods}}" as="o" hint-placeholder-count="3">
+              <div role="option" aria-selected="{{o.aria}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}<sc-if value="{{o.on}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></div>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
     </div>
+    <span style="font-size: 12px; color: var(--muted-fg)">{{showing}}</span>
 
-    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+    <dl style="margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
       <sc-for list="{{tiles}}" as="k" hint-placeholder-count="4">
         <div style="display: flex; flex-direction: column; gap: 2px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card)">
-          <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted-fg)">
+          <dt style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted-fg)">
             <sc-if value="{{k.critical}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--critical)"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg></sc-if>
             {{k.label}}
-          </span>
-          <span style="font-size: 24px; line-height: 30px; font-weight: 600; font-variant-numeric: tabular-nums">{{k.value}}</span>
-          <span style="font-size: 12px; color: var(--muted-fg)">{{k.sub}}</span>
+          </dt>
+          <dd style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 600; font-variant-numeric: tabular-nums">{{k.value}}</dd>
+          <sc-if value="{{k.hasLink}}" hint-placeholder-val="{{false}}"><dd style="margin: 0"><a href="InboxTeamPhone.dc.html" style="display: inline-flex; align-items: center; min-height: 24px; font-size: 12px; font-weight: 500; color: var(--fg)">View list</a></dd></sc-if>
+          <sc-if value="{{k.noLink}}" hint-placeholder-val="{{true}}"><dd style="margin: 0; font-size: 12px; color: var(--muted-fg)">{{k.sub}}</dd></sc-if>
         </div>
       </sc-for>
-    </div>
+    </dl>
 
     <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card)">
-      <figcaption style="display: flex; flex-direction: column">
-        <span style="font-size: 14px; font-weight: 600">Pending by age</span>
-        <span style="font-size: 12px; color: var(--muted-fg)">Working days waiting</span>
-      </figcaption>
-      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; height: 130px; padding-bottom: 22px; border-bottom: 1px solid var(--border)">
-        <sc-for list="{{age}}" as="a" hint-placeholder-count="4">
-          <div style="position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end">
-            <span style="font-size: 12px; font-weight: 500; margin-bottom: 4px">{{a.value}}</span>
-            <span style="{{a.barStyle}}"></span>
-            <span style="position: absolute; bottom: -20px; font-size: 11px; color: var(--muted-fg); white-space: nowrap">{{a.label}}</span>
-          </div>
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
+        <figcaption style="display: flex; flex-direction: column">
+          <span style="font-size: 14px; font-weight: 600">Pending by age</span>
+          <span style="font-size: 12px; color: var(--muted-fg)">Working days waiting · 38 tasks</span>
+        </figcaption>
+        <button type="button" class="ghost" aria-pressed="{{t.age}}" onClick="{{toggleAge}}" style="flex-shrink: 0; height: 36px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-size: 13px; font-weight: 500">{{tl.age}}</button>
+      </div>
+      <sc-if value="{{chart.age}}" hint-placeholder-val="{{true}}">
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; height: 130px; padding-bottom: 22px; border-bottom: 1px solid var(--border)">
+          <sc-for list="{{age}}" as="a" hint-placeholder-count="4">
+            <button type="button" onClick="{{a.tap}}" aria-label="{{a.tipText}}" style="position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0; border: 0; background: transparent; color: var(--fg); font-family: inherit">
+              <span style="font-size: 12px; font-weight: 500; margin-bottom: 4px">{{a.value}}</span>
+              <span style="{{a.barStyle}}"></span>
+              <span style="position: absolute; bottom: -20px; font-size: 11px; color: var(--muted-fg); white-space: nowrap">{{a.label}}</span>
+              <sc-if value="{{a.tip}}" hint-placeholder-val="{{false}}"><span role="tooltip" style="position: absolute; bottom: calc(100% - 8px); z-index: 2; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); font-size: 12px; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.10)">{{a.tipText}}</span></sc-if>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{t.age}}" hint-placeholder-val="{{false}}">
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px">
+          <thead><tr style="text-align: left; color: var(--muted-fg)"><th scope="col" style="padding: 6px 0; font-weight: 500; font-size: 12px">Waiting (working days)</th><th scope="col" style="padding: 6px 0; font-weight: 500; font-size: 12px; text-align: right">Tasks</th></tr></thead>
+          <tbody><sc-for list="{{age}}" as="a" hint-placeholder-count="4"><tr style="border-top: 1px solid var(--hover)"><td style="padding: 8px 0">{{a.label}}</td><td style="padding: 8px 0; text-align: right; font-variant-numeric: tabular-nums">{{a.value}}</td></tr></sc-for></tbody>
+        </table>
+      </sc-if>
+    </figure>
+
+    <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card)">
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
+        <figcaption style="display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 14px; font-weight: 600">Pending by person</span>
+          <span style="display: flex; gap: 12px; font-size: 12px; color: var(--muted-fg)">
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 2px; background: var(--series-1)"></span>On time</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 2px; background: var(--critical)"></span>Overdue</span>
+          </span>
+        </figcaption>
+        <button type="button" class="ghost" aria-pressed="{{t.people}}" onClick="{{togglePeople}}" style="flex-shrink: 0; height: 36px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-size: 13px; font-weight: 500">{{tl.people}}</button>
+      </div>
+      <sc-if value="{{chart.people}}" hint-placeholder-val="{{true}}">
+        <sc-for list="{{people}}" as="p" hint-placeholder-count="7">
+          <button type="button" onClick="{{p.tap}}" aria-label="{{p.tipText}}" style="position: relative; display: flex; flex-direction: column; gap: 4px; padding: 0; border: 0; background: transparent; color: var(--fg); font-family: inherit; text-align: left">
+            <span style="display: flex; justify-content: space-between; gap: 8px; width: 100%; font-size: 13px"><span>{{p.name}}</span><span style="color: var(--muted-fg); font-variant-numeric: tabular-nums"><strong style="color: var(--fg); font-weight: 500">{{p.pending}}</strong> {{p.overText}}</span></span>
+            <span style="display: flex; gap: 2px; width: 100%; height: 12px">
+              <span style="{{p.onStyle}}"></span>
+              <sc-if value="{{p.hasOver}}" hint-placeholder-val="{{false}}"><span style="{{p.overStyle}}"></span></sc-if>
+            </span>
+            <sc-if value="{{p.tip}}" hint-placeholder-val="{{false}}"><span role="tooltip" style="position: absolute; right: 0; top: -30px; z-index: 2; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); font-size: 12px; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.10)">{{p.tipText}}</span></sc-if>
+          </button>
         </sc-for>
-      </div>
+      </sc-if>
+      <sc-if value="{{t.people}}" hint-placeholder-val="{{false}}">
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px">
+          <thead><tr style="text-align: left; color: var(--muted-fg)"><th scope="col" style="padding: 6px 0; font-weight: 500; font-size: 12px">Person</th><th scope="col" style="padding: 6px 0; font-weight: 500; font-size: 12px; text-align: right">Pending</th><th scope="col" style="padding: 6px 0; font-weight: 500; font-size: 12px; text-align: right">Overdue</th></tr></thead>
+          <tbody><sc-for list="{{people}}" as="p" hint-placeholder-count="7"><tr style="border-top: 1px solid var(--hover)"><td style="padding: 8px 0">{{p.name}}</td><td style="padding: 8px 0; text-align: right; font-variant-numeric: tabular-nums">{{p.pending}}</td><td style="padding: 8px 0; text-align: right; font-variant-numeric: tabular-nums">{{p.overdue}}</td></tr></sc-for></tbody>
+        </table>
+      </sc-if>
     </figure>
 
     <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card)">
-      <figcaption style="display: flex; flex-direction: column; gap: 4px">
-        <span style="font-size: 14px; font-weight: 600">Pending by person</span>
-        <span style="display: flex; gap: 12px; font-size: 12px; color: var(--muted-fg)">
-          <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 2px; background: var(--series-1)"></span>On time</span>
-          <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 2px; background: var(--critical)"></span>Overdue</span>
-        </span>
-      </figcaption>
-      <sc-for list="{{people}}" as="p" hint-placeholder-count="7">
-        <div style="display: flex; flex-direction: column; gap: 4px">
-          <span style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><span>{{p.name}}</span><span style="color: var(--muted-fg); font-variant-numeric: tabular-nums"><strong style="color: var(--fg); font-weight: 500">{{p.pending}}</strong> {{p.overText}}</span></span>
-          <span style="display: flex; gap: 2px; height: 12px">
-            <span style="{{p.onStyle}}"></span>
-            <sc-if value="{{p.hasOver}}" hint-placeholder-val="{{false}}"><span style="{{p.overStyle}}"></span></sc-if>
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
+        <figcaption style="display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 14px; font-weight: 600">Cycle time by memo type</span>
+          <span style="display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted-fg)">
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: var(--series-1)"></span>Median</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--series-1); box-sizing: border-box"></span>P90 (9 in 10 within)</span>
           </span>
-        </div>
-      </sc-for>
-    </figure>
-
-    <figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card)">
-      <figcaption style="display: flex; flex-direction: column">
-        <span style="font-size: 14px; font-weight: 600">Cycle time by memo type</span>
-        <span style="font-size: 12px; color: var(--muted-fg)">Days from submission to decision</span>
-      </figcaption>
-      <table style="width: 100%; border-collapse: collapse; font-size: 13px">
-        <thead><tr style="text-align: left; color: var(--muted-fg)"><th scope="col" style="padding: 4px 0; font-weight: 500; font-size: 12px">Type</th><th scope="col" style="padding: 4px 0; font-weight: 500; font-size: 12px; text-align: right">Median</th><th scope="col" style="padding: 4px 0; font-weight: 500; font-size: 12px; text-align: right">P90</th></tr></thead>
-        <tbody><sc-for list="{{cycle}}" as="c" hint-placeholder-count="6"><tr style="border-top: 1px solid var(--hover)"><td style="padding: 8px 0">{{c.type}} <span style="color: var(--muted-fg); font-size: 12px">· {{c.decided}}</span></td><td style="padding: 8px 0; text-align: right; font-variant-numeric: tabular-nums">{{c.median}} d</td><td style="padding: 8px 0; text-align: right; font-variant-numeric: tabular-nums">{{c.p90}} d</td></tr></sc-for></tbody>
-      </table>
+        </figcaption>
+        <button type="button" class="ghost" aria-pressed="{{t.cycle}}" onClick="{{toggleCycle}}" style="flex-shrink: 0; height: 36px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-size: 13px; font-weight: 500">{{tl.cycle}}</button>
+      </div>
+      <sc-if value="{{chart.cycle}}" hint-placeholder-val="{{true}}">
+        <sc-for list="{{cycle}}" as="c" hint-placeholder-count="6">
+          <button type="button" onClick="{{c.tap}}" aria-label="{{c.tipText}}" style="position: relative; display: flex; flex-direction: column; gap: 4px; padding: 0; border: 0; background: transparent; color: var(--fg); font-family: inherit; text-align: left">
+            <span style="display: flex; justify-content: space-between; gap: 8px; width: 100%; font-size: 13px"><span>{{c.type}}</span><span style="color: var(--muted-fg); font-variant-numeric: tabular-nums">{{c.median}} d · P90 {{c.p90}} d</span></span>
+            <span style="position: relative; display: block; width: 100%; height: 12px">
+              <span style="{{c.rangeStyle}}"></span>
+              <span style="{{c.medStyle}}"></span>
+              <span style="{{c.p90Style}}"></span>
+            </span>
+            <sc-if value="{{c.tip}}" hint-placeholder-val="{{false}}"><span role="tooltip" style="position: absolute; right: 0; top: -30px; z-index: 2; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); font-size: 12px; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.10)">{{c.tipText}}</span></sc-if>
+          </button>
+        </sc-for>
+      </sc-if>
+      <sc-if value="{{t.cycle}}" hint-placeholder-val="{{false}}">
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px">
+          <thead><tr style="text-align: left; color: var(--muted-fg)"><th scope="col" style="padding: 4px 0; font-weight: 500; font-size: 12px">Type</th><th scope="col" style="padding: 4px 0; font-weight: 500; font-size: 12px; text-align: right">Decided</th><th scope="col" style="padding: 4px 0; font-weight: 500; font-size: 12px; text-align: right">Median</th><th scope="col" style="padding: 4px 0; font-weight: 500; font-size: 12px; text-align: right">P90</th></tr></thead>
+          <tbody><sc-for list="{{cycle}}" as="c" hint-placeholder-count="6"><tr style="border-top: 1px solid var(--hover)"><td style="padding: 8px 0">{{c.type}}</td><td style="padding: 8px 0; text-align: right; font-variant-numeric: tabular-nums">{{c.decided}}</td><td style="padding: 8px 0; text-align: right; font-variant-numeric: tabular-nums">{{c.median}} d</td><td style="padding: 8px 0; text-align: right; font-variant-numeric: tabular-nums">{{c.p90}} d</td></tr></sc-for></tbody>
+        </table>
+      </sc-if>
+      <span style="font-size: 12px; color: var(--muted-fg)">Days from submission to decision.</span>
     </figure>
 
     <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card)">
-      <figcaption style="display: flex; flex-direction: column; gap: 4px">
-        <span style="font-size: 14px; font-weight: 600">Throughput per week</span>
-        <span style="display: flex; gap: 12px; font-size: 12px; color: var(--muted-fg)">
-          <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 2px; background: var(--series-1)"></span>Created</span>
-          <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 2px; background: var(--series-2)"></span>Completed</span>
-        </span>
-      </figcaption>
-      <div style="position: relative; height: 120px; border-bottom: 1px solid var(--border); background-image: linear-gradient(var(--hover) 1px, transparent 1px); background-size: 100% 33.333%">
-        <svg aria-hidden="true" viewBox="0 0 110 100" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible">
-          <polyline points="{{createdPts}}" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></polyline>
-          <polyline points="{{completedPts}}" fill="none" stroke="var(--series-2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></polyline>
-        </svg>
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
+        <figcaption style="display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 14px; font-weight: 600">Throughput per week</span>
+          <span style="display: flex; gap: 12px; font-size: 12px; color: var(--muted-fg)">
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 2px; background: var(--series-1)"></span>Created</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 0; border-top: 2px dashed var(--series-2)"></span>Completed</span>
+          </span>
+        </figcaption>
+        <button type="button" class="ghost" aria-pressed="{{t.weeks}}" onClick="{{toggleWeeks}}" style="flex-shrink: 0; height: 36px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-size: 13px; font-weight: 500">{{tl.weeks}}</button>
       </div>
-      <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--muted-fg)"><span>25 Aug</span><span>10 Nov</span></div>
+      <sc-if value="{{chart.weeks}}" hint-placeholder-val="{{true}}">
+        <div style="position: relative; height: 120px; border-bottom: 1px solid var(--border); background-image: linear-gradient(var(--hover) 1px, transparent 1px); background-size: 100% 33.333%">
+          <svg aria-hidden="true" viewBox="0 0 110 100" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible">
+            <polyline points="{{createdPts}}" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></polyline>
+            <polyline points="{{completedPts}}" fill="none" stroke="var(--series-2)" stroke-width="2" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></polyline>
+          </svg>
+          <div style="position: absolute; inset: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr))">
+            <sc-for list="{{weeks}}" as="w" hint-placeholder-count="12">
+              <button type="button" onClick="{{w.tap}}" aria-label="{{w.tipText}}" style="position: relative; padding: 0; border: 0; background: transparent">
+                <sc-if value="{{w.tip}}" hint-placeholder-val="{{false}}"><span role="tooltip" style="{{w.tipStyle}}">{{w.tipText}}</span></sc-if>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--muted-fg)"><span>25 Aug</span><span>10 Nov</span></div>
+      </sc-if>
+      <sc-if value="{{t.weeks}}" hint-placeholder-val="{{false}}">
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px">
+          <thead><tr style="text-align: left; color: var(--muted-fg)"><th scope="col" style="padding: 4px 0; font-weight: 500; font-size: 12px">Week of</th><th scope="col" style="padding: 4px 0; font-weight: 500; font-size: 12px; text-align: right">Created</th><th scope="col" style="padding: 4px 0; font-weight: 500; font-size: 12px; text-align: right">Completed</th></tr></thead>
+          <tbody><sc-for list="{{weeks}}" as="w" hint-placeholder-count="12"><tr style="border-top: 1px solid var(--hover)"><td style="padding: 6px 0">{{w.label}}</td><td style="padding: 6px 0; text-align: right; font-variant-numeric: tabular-nums">{{w.created}}</td><td style="padding: 6px 0; text-align: right; font-variant-numeric: tabular-nums">{{w.completed}}</td></tr></sc-for></tbody>
+        </table>
+      </sc-if>
       <span style="font-size: 12px; color: var(--muted-fg)">116 created, 112 completed in 12 weeks.</span>
     </figure>
   </main>
@@ -208,16 +279,44 @@ class Component extends DCLogic {
   renderVals() {
     const navOpen = !!(this.state && this.state.navOpen);
     const closeNav = () => this.setState({ navOpen: false });
-    const age = [['0–2 d', 14], ['3–5 d', 11], ['6–10 d', 8], ['Over 10 d', 5]].map((a) => ({ label: a[0], value: String(a[1]), barStyle: 'display: block; width: 24px; height: ' + (a[1] / 16 * 90).toFixed(1) + 'px; border-radius: 4px 4px 0 0; background: var(--series-1)' }));
-    const people = [['Farhana Rahman', 8, 2], ['Mahmud Karim', 7, 0], ['Sadia Islam', 6, 3], ['Imran Hossain', 6, 1], ['Shirin Akter', 5, 1], ['Rafiq Chowdhury', 3, 0], ['2 others', 3, 0]].map((p) => ({
-      name: p[0], pending: String(p[1]), hasOver: p[2] > 0, overText: p[2] > 0 ? '(' + p[2] + ' overdue)' : '',
+    const st = this.state || {};
+    const tip = st.tip || '';
+    const tables = st.tables || {};
+    const weeksN = st.weeks || 12;
+    const tapper = (id) => () => this.setState({ tip: tip === id ? '' : id });
+    const tbl = (k) => () => { const n = Object.assign({}, tables); n[k] = !tables[k]; this.setState({ tables: n, tip: '' }); };
+    const periods = [4, 12, 26].map((n) => ({
+      label: 'Last ' + n + ' weeks', on: n === weeksN, aria: n === weeksN ? 'true' : 'false',
+      style: 'display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 10px; border-radius: 6px; font-size: 15px; cursor: pointer; ' + (n === weeksN ? 'background: var(--muted); font-weight: 500' : ''),
+      pick: () => this.setState({ weeks: n, periodOpen: false })
+    }));
+    const fromLabel = { 4: '21 Oct', 12: '25 Aug', 26: '19 May' }[weeksN];
+    const age = [['0–2 days', 14], ['3–5 days', 11], ['6–10 days', 8], ['Over 10 days', 5]].map((a, i) => ({ label: a[0], value: String(a[1]), tip: tip === 'a' + i, tap: tapper('a' + i), tipText: a[1] + ' tasks waiting ' + a[0], barStyle: 'display: block; width: 24px; height: ' + (a[1] / 16 * 90).toFixed(1) + 'px; border-radius: 4px 4px 0 0; background: var(--series-1)' }));
+    const people = [['Farhana Rahman', 8, 2], ['Mahmud Karim', 7, 0], ['Sadia Islam', 6, 3], ['Imran Hossain', 6, 1], ['Shirin Akter', 5, 1], ['Rafiq Chowdhury', 3, 0], ['2 others', 3, 0]].map((p, i) => ({
+      name: p[0], pending: String(p[1]), overdue: String(p[2]), hasOver: p[2] > 0, overText: p[2] > 0 ? '(' + p[2] + ' overdue)' : '',
+      tip: tip === 'p' + i, tap: tapper('p' + i), tipText: p[0] + ' · ' + p[1] + ' pending, ' + p[2] + ' overdue',
       onStyle: 'display: block; width: ' + ((p[1] - p[2]) / 10 * 100) + '%; height: 100%; border-radius: ' + (p[2] > 0 ? '0' : '0 4px 4px 0') + '; background: var(--series-1)',
       overStyle: 'display: block; width: ' + (p[2] / 10 * 100) + '%; height: 100%; border-radius: 0 4px 4px 0; background: var(--critical)'
     }));
-    const cycle = [['Credit proposal', 41, 6.5, 14], ['Budget request', 18, 4, 9], ['Procurement', 22, 8, 17], ['Policy', 6, 11, 19], ['HR request', 15, 2.5, 6], ['General memo', 10, 1.5, 4]].map((c) => ({ type: c[0], decided: String(c[1]) + ' decided', median: String(c[2]), p90: String(c[3]) }));
+    const pct = (d) => (d / 20 * 100).toFixed(1) + '%';
+    const cycle = [['Credit proposal', 41, 6.5, 14], ['Budget request', 18, 4, 9], ['Procurement', 22, 8, 17], ['Policy', 6, 11, 19], ['HR request', 15, 2.5, 6], ['General memo', 10, 1.5, 4]].map((c, i) => ({
+      type: c[0], decided: String(c[1]), median: String(c[2]), p90: String(c[3]),
+      tip: tip === 'c' + i, tap: tapper('c' + i), tipText: c[0] + ' · ' + c[1] + ' decided · median ' + c[2] + ' d · P90 ' + c[3] + ' d',
+      rangeStyle: 'position: absolute; top: 5px; height: 2px; left: ' + pct(c[2]) + '; width: calc(' + pct(c[3] - c[2]) + '); background: var(--series-1)',
+      medStyle: 'position: absolute; top: 2px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; left: ' + pct(c[2]) + '; background: var(--series-1)',
+      p90Style: 'position: absolute; top: 2px; width: 8px; height: 8px; margin-left: -4px; box-sizing: border-box; border-radius: 50%; left: ' + pct(c[3]) + '; border: 2px solid var(--series-1); background: var(--card)'
+    }));
     const created = [8, 10, 9, 12, 7, 11, 10, 9, 13, 8, 10, 9];
     const completed = [7, 9, 10, 8, 9, 12, 8, 10, 11, 9, 10, 9];
+    const weekLabels = ['25 Aug', '1 Sep', '8 Sep', '15 Sep', '22 Sep', '29 Sep', '6 Oct', '13 Oct', '20 Oct', '27 Oct', '3 Nov', '10 Nov'];
+    const weeks = weekLabels.map((l, i) => ({
+      label: l, created: String(created[i]), completed: String(completed[i]),
+      tip: tip === 'w' + i, tap: tapper('w' + i), tipText: 'Week of ' + l + ': created ' + created[i] + ', completed ' + completed[i],
+      tipStyle: 'position: absolute; top: -8px; ' + (i > 5 ? 'right: 50%' : 'left: 50%') + '; z-index: 2; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--fg); font-size: 12px; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.10)'
+    }));
     const pts = (arr) => arr.map((v, i) => (5 + i * (100 / 11)).toFixed(2) + ',' + (100 - v / 15 * 100).toFixed(2)).join(' ');
+    const tl = (k) => tables[k] ? 'Show as chart' : 'Show as table';
+    const periodShort = 'in ' + weeksN + ' weeks';
     return {
       themeClass: (this.state && this.state.theme) || this.props.theme || 'system',
       navOpen: navOpen,
@@ -225,13 +324,20 @@ class Component extends DCLogic {
       openNav: () => this.setState({ navOpen: true }),
       closeNav: closeNav,
       navKey: (ev) => { if (ev && ev.key === 'Escape') closeNav(); },
+      periods: periods, periodLabel: 'Last ' + weeksN + ' weeks',
+      periodOpen: !!st.periodOpen, periodAria: st.periodOpen ? 'true' : 'false', togglePeriod: () => this.setState({ periodOpen: !st.periodOpen }),
+      showing: 'Showing: Credit Risk, ' + fromLabel + ' – 17 Nov 2026',
       tiles: [
         { label: 'Pending now', value: '38', sub: 'waiting for a decision', critical: false },
-        { label: 'Overdue', value: '7', sub: 'past their due date', critical: true },
-        { label: 'Decided', value: '112', sub: 'in 12 weeks', critical: false },
-        { label: 'Created', value: '116', sub: 'in 12 weeks', critical: false }
-      ],
-      age: age, people: people, cycle: cycle,
+        { label: 'Overdue', value: '7', sub: '', critical: true, link: true },
+        { label: 'Decided', value: '112', sub: periodShort, critical: false },
+        { label: 'Created', value: '116', sub: periodShort + ' · 4 more than decided', critical: false }
+      ].map((k) => Object.assign({}, k, { hasLink: !!k.link, noLink: !k.link })),
+      t: { age: tables.age ? 'true' : 'false', people: tables.people ? 'true' : 'false', cycle: tables.cycle ? 'true' : 'false', weeks: tables.weeks ? 'true' : 'false' },
+      chart: { age: !tables.age, people: !tables.people, cycle: !tables.cycle, weeks: !tables.weeks },
+      tl: { age: tl('age'), people: tl('people'), cycle: tl('cycle'), weeks: tl('weeks') },
+      toggleAge: tbl('age'), togglePeople: tbl('people'), toggleCycle: tbl('cycle'), toggleWeeks: tbl('weeks'),
+      age: age, people: people, cycle: cycle, weeks: weeks,
       createdPts: pts(created), completedPts: pts(completed)
     };
   }

@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { expect, type APIRequestContext, type Locator, type Page } from '@playwright/test'
 
@@ -110,25 +110,91 @@ export async function apiSignIn(request: APIRequestContext, baseURL: string, ema
 /** The calls that check a TOTP code: sign-in, MFA enrolment and step-up, for users and operators. */
 const CODE_CHECK = /\/auth\/(mfa|mfa\/enrolment\/confirm|step-up)$/
 
+const STEP_MS = 30_000
+/** Cross-worker locks and step records (git-ignored, like the sessions beside them). */
+const LOCKS = fileURLToPath(new URL('./.auth/locks/', import.meta.url))
+
+/**
+ * Runs [fn] holding the lock [name] across workers, projects and spec files (an exclusive `mkdir` in `e2e/.auth/locks`).
+ * A lock left by a worker that died is taken over after 90 s, longer than any holder needs.
+ */
+export async function withLock<T>(name: string, fn: () => Promise<T>): Promise<T> {
+  mkdirSync(LOCKS, { recursive: true })
+  const lock = `${LOCKS}${name}.lock`
+  const deadline = Date.now() + 180_000
+  for (;;) {
+    try {
+      mkdirSync(lock)
+      break
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error
+    }
+    try {
+      if (Date.now() - statSync(lock).mtimeMs > 90_000) rmSync(lock, { recursive: true, force: true })
+    } catch {
+      // released meanwhile
+    }
+    if (Date.now() > deadline) throw new Error(`lock ${name} not released in 3 minutes`)
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  }
+  try {
+    return await fn()
+  } finally {
+    rmSync(lock, { recursive: true, force: true })
+  }
+}
+
+/**
+ * Types [person]'s codes one worker at a time, each of a step later than the last one typed. The server takes only a
+ * step later than the person's last (replay protection) within ±1 step of now, and answers 429 after 5 codes a minute
+ * (`OTP_PER_USER`). Parallel sign-ins of one person that guessed steps on their own refused each other's codes and spent
+ * that budget: the third got 429 (#374, shard 4, the operator). In turn, each code is taken first time. The step after
+ * the last is typed once the clock reaches the step before it; the following one once more if the server still refuses
+ * (a run this folder did not see used the step).
+ */
+async function withOrderedTotp(
+  person: string,
+  secretBase32: string,
+  attempt: (code: string) => Promise<boolean>,
+): Promise<boolean> {
+  return withLock(`totp-${person}`, async () => {
+    const record = `${LOCKS}totp-${person}.last`
+    const last = (existsSync(record) ? Number(readFileSync(record, 'utf8')) : 0) || 0
+    let step = Math.max(Math.floor(Date.now() / STEP_MS), last + 1)
+    for (const final of [false, true]) {
+      const usable = (step - 1) * STEP_MS
+      if (usable > Date.now()) await new Promise((resolve) => setTimeout(resolve, usable - Date.now() + 500))
+      const taken = await attempt(totp(secretBase32, 0, step * STEP_MS))
+      writeFileSync(record, String(step))
+      if (taken || final) return taken
+      step += 1
+    }
+    return false
+  })
+}
+
 /**
  * Enters a TOTP code where [scope] (a page, or a dialog in it) asks for one, and judges it by the server's answer to the
- * code check, falling back to other steps' codes like [apiSignIn].
+ * code check. With [person], that person's codes are typed one worker at a time ([withOrderedTotp]); without, it
+ * falls back to other steps' codes like [apiSignIn].
  */
 export async function enterCode(
   scope: Page | Locator,
   secretBase32: string,
   field: string,
   submit: string,
+  person?: string,
 ): Promise<void> {
   const page = 'goto' in scope ? scope : scope.page()
-  const taken = await withTotp(secretBase32, async (code) => {
+  const typeCode = async (code: string): Promise<boolean> => {
     await scope.getByLabel(field).fill(code)
     const answer = page.waitForResponse(
       (r) => r.request().method() === 'POST' && CODE_CHECK.test(new URL(r.url()).pathname),
     )
     await scope.getByRole('button', { name: submit }).click()
     return (await answer).ok()
-  })
+  }
+  const taken = person ? await withOrderedTotp(person, secretBase32, typeCode) : await withTotp(secretBase32, typeCode)
   if (!taken) throw new Error('no TOTP code was accepted')
 }
 

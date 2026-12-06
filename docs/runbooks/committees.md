@@ -1,6 +1,6 @@
 # Committees: types, members and papers sent to them
 
-**When:** setting up the Board and its committees, changing who sits on them, or answering "where is my paper?" and "why can't I see this memo?" for a memo sent to a committee. Background: ADR-0056 (committee types, committees and members), ADR-0057 (quorum), ADR-0058 (the memo waits for the committee) and ADR-0059 (submissions and triage). The screens are Administration → Committee types (`/admin/committee-types`; tabs Policy, Quorum, Outcomes, Terms, Meetings, Minutes, Actions and Changes) and Committees (`/committees`; a committee's tabs Members, Meetings, Submissions, Resolutions, Actions, History and Policy); the API is `/api/v1/admin/forum-types` and `/api/v1/forums`. Meetings, agendas, declarations and attendance are in [meetings-and-agendas.md](meetings-and-agendas.md); invitations in [meeting-invitations.md](meeting-invitations.md); decisions, resolutions and minutes in [minutes-and-resolutions.md](minutes-and-resolutions.md); actions in [action-items.md](action-items.md); the register and analytics in [decision-register-and-analytics.md](decision-register-and-analytics.md).
+**When:** setting up the Board and its committees, changing who sits on them, or answering "where is my paper?" and "why can't I see this memo?" for a memo sent to a committee. Background: ADR-0056 (committee types, committees and members), ADR-0057 (quorum), ADR-0058 (the memo waits for the committee) and ADR-0059 (submissions and triage). The screens are Administration → Committee types (`/admin/committee-types`; tabs Policy, Quorum, Outcomes, Terms, Agenda, Meetings, Minutes, Actions and Changes) and Committees (`/committees`; a committee's tabs Members, Meetings, Submissions, Resolutions, Actions, History and Policy); the API is `/api/v1/admin/forum-types` and `/api/v1/forums`. Meetings, agendas, declarations and attendance are in [meetings-and-agendas.md](meetings-and-agendas.md); invitations in [meeting-invitations.md](meeting-invitations.md); decisions, resolutions and minutes in [minutes-and-resolutions.md](minutes-and-resolutions.md); actions in [action-items.md](action-items.md); the register and analytics in [decision-register-and-analytics.md](decision-register-and-analytics.md).
 
 ## Committee types (`forum.types.manage` drafts; `forum.types.approve` publishes)
 - A type holds the policy every committee of that type follows:
@@ -22,25 +22,25 @@
 
 ## Committees and members (`forums.manage`; secretaries for ordinary members)
 - A committee has a type, a code, a workflow key and, optionally, a parent ("reports to").
-- The **workflow key** is what a workflow's "Escalate to committee" step names. Dissolving a committee makes those steps refuse to run (`FORUM_INACTIVE`), so change the workflow first.
+- The **workflow key** is what a workflow's "Escalate to a committee" step names. Dissolving a committee makes those steps refuse to run (`FORUM_INACTIVE`), so change the workflow first.
 - Members are people or positions ("whoever is the Chief Risk Officer"). Each has a role, a voting flag, attributes, an alternate and a term.
   - Renewing a term or changing a role adds a row. Ending one keeps the record.
   - A secretary may add and end ordinary members. Only an administrator appoints a chair or a secretary.
 - The secretaries are reminded before a term ends: 42 days and 1 day before, by default (1–365 days, distinct; `FORUM_TERM_ENDING`, audit `forum.term.reminded`). Holders of `forums.manage` are reminded when a committee has no secretary.
-- **Dates are the organisation's:** terms of office, "in office today" and the reminders count on the tenant's date (`default.timezone`, Organisation → calendar; set at provisioning, and UTC for a tenant without one). The organisation pages (positions, units, assignments) take their default dates and "Current" from the server's date (#253), as do the committee screens' dates, the actions', analytics', the dashboard's and the register's (from the session's `today`, Phase 4 close), so a browser in another zone cannot start an assignment on the wrong day. A position seat follows whoever holds the position on the meeting's date.
+- **Dates are the organisation's:** terms of office, "in office today" and the reminders count on the tenant's date (`default.timezone`, Administration → Language and terms (`/admin/language`), Time zone; set at provisioning, and UTC for a tenant without one). The organisation pages (positions, units, assignments) take their default dates and "Current" from the server's date (#253), as do the committee screens' dates, the actions', analytics', the dashboard's and the register's (from the session's `today`, Phase 4 close), so a browser in another zone cannot start an assignment on the wrong day. A position seat follows whoever holds the position on the meeting's date.
 - **Background work:** the hourly `forum-term-reminders-sweep` schedules one `forum-term-reminders` per tenant, which sends both the term reminders and the triage reminders (at most 1,000 queued papers a run). Days are counted on the tenant's date (`default.timezone`).
 - **Background work, queue readers:** the `forum-officer-readers-sweep` (every 15 minutes) schedules one `forum-officer-readers` per tenant. Once a day, at the first run after midnight in the tenant's zone, it resyncs the queue readers of every committee whose chair or secretaries changed by date since its last run (the day is kept in `forum_reader_sync`; the first run, or one after more than 31 days, resyncs every committee). A position's holder change applies at once.
 - Refusals worth knowing: `ONE_CHAIR`, `ALREADY_MEMBER`, `SECRETARY_LIMIT` (a secretary changing a chair, a secretary or their own row), `MEMBER_ENDED`, `FORUM_DISSOLVED`; a meeting of a type with no published version is `TYPE_NOT_PUBLISHED`.
 
 ## A memo sent to a committee
 1. A workflow step `escalate-to-forum` with `"wait": true` holds the memo. The step's `forum` is the committee's workflow key.
-   - The memo shows **With the Management Credit Committee** in its status and in the author's Sent box.
+   - The memo shows **With the Management Credit Committee** in its status and on the author's Inbox, Sent tab.
    - Nobody's inbox has a task for it.
 2. The committee's queue gets a **submission** in the same transaction, and the secretaries are told.
    - While the paper is open, the chair and secretaries in office can read the memo, within their clearance.
    - Access follows the chair and secretaries in office on the organisation's date, with a position seat resolved to whoever holds the position:
      - appointed or ended through the Members tab: at once;
-     - a new holder of a position seat (Organisation → positions or assignments): at once, in the same change; the previous holder stops reading;
+     - a new holder of a position seat (Organisation → the position → Assign person or End): at once, in the same change; the previous holder stops reading;
      - by date (a term that lapses on its planned end, an appointment or a holder change recorded for a later day): at the start of that day in the tenant's zone (`default.timezone`), within 15 minutes of midnight, by the `forum-officer-readers` task.
 3. The secretary triages the paper:
    - **Accept**, with an optional target meeting date.

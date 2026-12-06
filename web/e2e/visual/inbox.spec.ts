@@ -1,22 +1,15 @@
 import type { Page } from '@playwright/test'
-import type {
-  ApprovalsDashboard,
-  BoxPage,
-  InboxPage,
-  InboxSummary,
-  TeamPage,
-  WatchingPage,
-} from '../../src/api/generated/types.gen'
+import type { BoxPage, InboxPage, InboxSummary, TeamPage, WatchingPage } from '../../src/api/generated/types.gen'
 import { expect, test } from '../fixtures'
 
 /**
- * Visual regression (nightly) of the Inbox (redesign E04, design §4) and the Approvals dashboard it links to: My tasks
- * with its columns, due tones, an unread row, a shared and a claimed task and a restricted one; the Team tab of a unit
- * head (overdue first, the line above the table, the filter buttons), its selection, bulk bar and reassign dialog;
- * Watching with status and why; Sent as a table with its status filter; and the Approvals dashboard for a unit, light
- * and dark × LTR and RTL. On a phone: My tasks as cards with Filters and the sort, the Team cards in Select mode with
- * the bulk bar at the bottom, and the dashboard's figures stacked. The API is mocked with fixed data typed by the
- * generated client; the clock is fixed, so the due times and the period are stable. Re-rendered at E04 T14.
+ * Visual regression (nightly) of the Inbox (redesign E04, design §4): My tasks with its columns, due tones, an unread
+ * row, a shared and a claimed task and a restricted one; the Team tab of a unit head (overdue first, the line above the
+ * table, the filter buttons), its selection, bulk bar and reassign dialog; Watching with status and why; and Sent as a
+ * table with its status filter, light and dark × LTR and RTL. On a phone: My tasks as cards with Filters and the sort,
+ * and the Team cards in Select mode with the bulk bar at the bottom. The API is mocked with fixed data typed by the
+ * generated client; the clock is fixed, so the due times are stable. Re-rendered at E04 T14; the Approvals dashboard's
+ * shots moved to `account.spec.ts` at E06 T10.
  */
 const variants = [
   { name: 'light-ltr', theme: 'light', locale: 'en' },
@@ -236,36 +229,6 @@ const sent: BoxPage = {
 /** The bulk bar, in English or Arabic. */
 const BULK = /^(Bulk actions|إجراءات جماعية)$/
 
-const weeks = Array.from({ length: 12 }, (_, i) => ({
-  week: new Date(Date.UTC(2026, 7, 24 + i * 7)).toISOString().slice(0, 10),
-  created: [6, 9, 7, 11, 8, 10, 12, 9, 7, 13, 10, 8][i] ?? 0,
-  completed: [5, 7, 8, 9, 9, 8, 10, 11, 8, 10, 12, 9][i] ?? 0,
-}))
-
-const dashboard: ApprovalsDashboard = {
-  scope: 'unit:u1',
-  unit: { id: 'u1', name: 'Credit Division' },
-  from: '2026-08-24',
-  to: '2026-11-10',
-  pendingByAge: [
-    { bucket: '0-2', count: 41 },
-    { bucket: '3-5', count: 18 },
-    { bucket: '6-10', count: 6 },
-    { bucket: '10+', count: 2 },
-  ],
-  overdue: 7,
-  pendingByPerson: [
-    { person: { id: 'p1', name: 'Demo Head of Credit' }, pending: 9, overdue: 2 },
-    { person: { id: 'p2', name: 'Demo Credit Officer' }, pending: 6, overdue: 3 },
-    { person: { id: 'p3', name: 'Demo Credit Analyst' }, pending: 4, overdue: 0 },
-  ],
-  cycleTimes: [
-    { type: { id: 't2', name: 'Credit proposal' }, decided: 12, medianDays: 3.2, p90Days: 9.5 },
-    { type: { id: 't1', name: 'General memo' }, decided: 30, medianDays: 1.4, p90Days: 4 },
-  ],
-  throughput: weeks,
-}
-
 async function setUp(page: Page, theme: string, locale: string) {
   await page.addInitScript(
     ({ t, l }) => {
@@ -301,7 +264,6 @@ async function setUp(page: Page, theme: string, locale: string) {
   await page.route('**/api/v1/inbox/team?*', (route) => route.fulfill({ json: team }))
   await page.route('**/api/v1/inbox/watching?*', (route) => route.fulfill({ json: watching }))
   await page.route('**/api/v1/memos?*', (route) => route.fulfill({ json: sent }))
-  await page.route('**/api/v1/dashboards/approvals?*', (route) => route.fulfill({ json: dashboard }))
 }
 
 /** The tab's panel, once its rows (table rows, or cards on a phone) have come. */
@@ -325,13 +287,6 @@ for (const variant of variants) {
     await rowsShown(page)
     await expect(page.getByRole('tabpanel').getByRole('table').getByRole('row')).toHaveCount(4)
     await expect(page).toHaveScreenshot(`team-${variant.name}.png`, { fullPage: true })
-  })
-
-  test(`approvals dashboard — ${variant.name}`, async ({ app, page }) => {
-    await setUp(page, variant.theme, variant.locale)
-    await app.visit('/dashboards/approvals?scope=unit%3Au1')
-    await expect(page.locator('svg.recharts-surface')).toHaveCount(4)
-    await expect(page).toHaveScreenshot(`dashboard-${variant.name}.png`, { fullPage: true })
   })
 }
 
@@ -367,20 +322,6 @@ for (const variant of [variants[0], variants[2]]) {
     await expect(page.getByRole('tabpanel').getByRole('table').getByRole('row')).toHaveCount(4)
     await expect(page).toHaveScreenshot(`sent-${variant.name}.png`, { fullPage: true })
   })
-
-  test(`dashboard tables shown — ${variant.name}`, async ({ app, page }) => {
-    await setUp(page, variant.theme, variant.locale)
-    await app.visit('/dashboards/approvals?scope=unit%3Au1')
-    await expect(page.locator('svg.recharts-surface')).toHaveCount(4)
-    // A pressed toggle is renamed "Show as chart" and leaves this list, so always press the first one left.
-    const toggles = page.locator('figure').getByRole('button', { name: /Show as table|عرض كجدول/ })
-    await expect(toggles).toHaveCount(4)
-    for (let i = 0; i < 4; i++) await toggles.first().click()
-    await expect(toggles).toHaveCount(0)
-    await expect(page.getByRole('table')).toHaveCount(4)
-    await app.checkA11y()
-    await expect(page).toHaveScreenshot(`dashboard-tables-${variant.name}.png`, { fullPage: true })
-  })
 }
 
 test.describe('phone', () => {
@@ -414,13 +355,6 @@ test.describe('phone', () => {
           row.scrollLeft = 0
         })
       await expect(page).toHaveScreenshot(`phone-team-${variant.name}.png`)
-    })
-
-    test(`dashboard on a phone — ${variant.name}`, async ({ app, page }) => {
-      await setUp(page, variant.theme, variant.locale)
-      await app.visit('/dashboards/approvals?scope=unit%3Au1')
-      await expect(page.locator('svg.recharts-surface')).toHaveCount(4)
-      await expect(page).toHaveScreenshot(`phone-dashboard-${variant.name}.png`, { fullPage: true })
     })
   }
 })

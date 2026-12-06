@@ -2,14 +2,14 @@ import { existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { demoSecret, enterCode } from './auth'
+import { demoSecret, enterCode, withLock } from './auth'
 
 /**
  * The operator console on its own host, for the app sweep (redesign E10 T2), as `smoke/platform.spec.ts` reaches it
  * (E08 T5): the host is `admin.<base host>` (`*.localhost` resolves to the loopback address in Chromium and Firefox,
- * not in WebKit on Linux), and the demo operator's session is kept per project and worker slot in
- * `e2e/.auth/<project>/operator.<slot>.json`, the file `platform.spec` keeps it in, so the two share it (the operator
- * may sign in 10 times in 15 minutes).
+ * not in WebKit on Linux), and the demo operator's session is kept per project in `e2e/.auth/<project>/operator.json`,
+ * the file `platform.spec` keeps it in, signed in again one worker at a time (`withLock`), so the two share it (the
+ * operator may sign in 10 times in 15 minutes and type 5 codes a minute).
  */
 const OPERATOR_EMAIL = 'operator@demo.example'
 
@@ -28,31 +28,35 @@ export async function visitorPage(browser: Browser, baseURL: string | undefined)
   return context.newPage()
 }
 
-/** A page on the console's host, signed in as the demo operator, with this worker slot's operator session. */
+/** A page on the console's host, signed in as the demo operator, with this project's operator session. */
 export async function operatorPage(browser: Browser, baseURL: string | undefined): Promise<Page> {
   const origin = consoleOrigin(baseURL)
-  const { project, parallelIndex } = test.info()
-  const file = fileURLToPath(new URL(`./.auth/${project.name}/operator.${String(parallelIndex)}.json`, import.meta.url))
-  // Checked in the browser (Node does not resolve `*.localhost` everywhere): signed in, the console opens Organisations.
-  if (existsSync(file)) {
-    const context = await browser.newContext({ baseURL: origin, storageState: file })
-    const page = await context.newPage()
-    await page.goto('/platform')
-    const heading = page.getByRole('heading', { level: 1, name: /^(Organisations|Operator sign-in)$/ })
-    if ((await heading.textContent()) === 'Organisations') return page
-    await context.close()
-  }
-  const page = await visitorPage(browser, baseURL)
-  await page.goto('/platform/login')
-  await page.getByLabel('Email').fill(OPERATOR_EMAIL)
-  await page.getByLabel('Password').fill(demoSecret('MEMO_DEMO_PASSWORD'))
-  await page.getByRole('button', { name: 'Sign in' }).click()
-  await enterCode(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), 'Code', 'Continue')
-  await expect(page.getByRole('heading', { level: 1, name: 'Organisations' })).toBeVisible()
-  mkdirSync(dirname(file), { recursive: true })
-  writeFileSync(`${file}.tmp`, JSON.stringify(await page.context().storageState()))
-  renameSync(`${file}.tmp`, file)
-  return page
+  const { project } = test.info()
+  const file = fileURLToPath(new URL(`./.auth/${project.name}/operator.json`, import.meta.url))
+  // A sign-in may wait for the operator's next code step, and for another worker's sign-in.
+  test.setTimeout(test.info().timeout + 60_000)
+  return withLock(`operator-session-${project.name}`, async () => {
+    // Checked in the browser (Node does not resolve `*.localhost` everywhere): signed in, the console opens Organisations.
+    if (existsSync(file)) {
+      const context = await browser.newContext({ baseURL: origin, storageState: file })
+      const page = await context.newPage()
+      await page.goto('/platform')
+      const heading = page.getByRole('heading', { level: 1, name: /^(Organisations|Operator sign-in)$/ })
+      if ((await heading.textContent()) === 'Organisations') return page
+      await context.close()
+    }
+    const page = await visitorPage(browser, baseURL)
+    await page.goto('/platform/login')
+    await page.getByLabel('Email').fill(OPERATOR_EMAIL)
+    await page.getByLabel('Password').fill(demoSecret('MEMO_DEMO_PASSWORD'))
+    await page.getByRole('button', { name: 'Sign in' }).click()
+    await enterCode(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), 'Code', 'Continue', OPERATOR_EMAIL)
+    await expect(page.getByRole('heading', { level: 1, name: 'Organisations' })).toBeVisible()
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(`${file}.tmp`, JSON.stringify(await page.context().storageState()))
+    renameSync(`${file}.tmp`, file)
+    return page
+  })
 }
 
 /** The browser's CSP reports on [page], a page of its own context (the `cspViolations` fixture watches the test's). */

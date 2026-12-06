@@ -113,9 +113,15 @@ button,input{font-family:inherit}
           <h1 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">Enter your code</h1>
           <p style="margin: 0; font-size: 14px; color: var(--muted-fg)">Enter one of the recovery codes you saved when you set up two-step sign-in. Each code works once.</p>
         </div>
+        <sc-if value="{{showError}}" hint-placeholder-val="{{false}}">
+          <div role="alert" style="display: flex; gap: 8px; padding: 10px 12px; border: 1px solid var(--danger-border); border-radius: 8px; background: var(--danger-bg); color: var(--danger-fg); font-size: 13px; line-height: 18px">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg>
+            <span>{{errorText}}</span>
+          </div>
+        </sc-if>
         <div style="display: flex; flex-direction: column; gap: 6px">
           <label for="si-rec" style="font-size: 14px; font-weight: 500">Recovery code</label>
-          <input id="si-rec" type="text" autocomplete="one-time-code" placeholder="XXXX-XXXX"  style="width: 100%; height: 44px; padding: 0 12px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-family: inherit; font-size: 16px; outline: none; box-shadow: 0 1px 2px rgba(0,0,0,0.05); font-family: 'Geist Mono', ui-monospace, monospace; letter-spacing: 0.2em">
+          <input id="si-rec" type="text" autocomplete="one-time-code" placeholder="XXXXX-XXXXX"  style="width: 100%; height: 44px; padding: 0 12px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-family: inherit; font-size: 16px; outline: none; box-shadow: 0 1px 2px rgba(0,0,0,0.05); font-family: 'Geist Mono', ui-monospace, monospace; letter-spacing: 0.2em">
         </div>
         <button type="submit" style="width: 100%; height: 44px; border: 0; border-radius: 8px; background: var(--primary); color: var(--primary-fg); font-size: 14px; font-weight: 500; cursor: pointer">Continue</button>
         <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px"><button type="button" onClick="{{go.useCode}}" style="padding: 0; border: 0; background: transparent; color: var(--fg); font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Use the code from my app</button><button type="button" onClick="{{go.back}}" style="padding: 0; border: 0; background: transparent; color: var(--fg); font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Sign in as someone else</button></div>
@@ -174,6 +180,16 @@ button,input{font-family:inherit}
           <h1 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">Set up two-step sign-in</h1>
           <p style="margin: 0; font-size: 14px; color: var(--muted-fg)">Scan the QR code with an authenticator app (for example Microsoft Authenticator, Google Authenticator or 1Password), then enter the code it shows.</p>
         </div>
+        <sc-if value="{{showError}}" hint-placeholder-val="{{false}}">
+          <div role="alert" style="display: flex; gap: 8px; padding: 10px 12px; border: 1px solid var(--danger-border); border-radius: 8px; background: var(--danger-bg); color: var(--danger-fg); font-size: 13px; line-height: 18px">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg>
+            <span>{{errorText}}</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{enrolLoading}}" hint-placeholder-val="{{false}}">
+          <p role="status" style="margin: 0; padding: 24px 0; font-size: 14px; color: var(--muted-fg); text-align: center">Preparing your setup key…</p>
+        </sc-if>
+        <sc-if value="{{enrolReady}}" hint-placeholder-val="{{true}}">
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
           <svg role="img" aria-label="QR code for your authenticator app" width="132" height="132" viewBox="0 0 21 21" style="flex-shrink: 0; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: #ffffff" shape-rendering="crispEdges">
             <path fill="#0a0a0a" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z"></path>
@@ -185,6 +201,7 @@ button,input{font-family:inherit}
             <code style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 14px; letter-spacing: 0.06em; word-break: break-all">JBSW Y3DP EHPK 3PXP K4MX 2QTA</code>
           </div>
         </div>
+        </sc-if>
         <div style="display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center">
           <label for="en-code" style="font-size: 14px; font-weight: 500">Code from the app</label>
           <div style="position: relative; align-self: center; display: inline-flex; align-items: center; gap: 8px">
@@ -229,7 +246,7 @@ button,input{font-family:inherit}
       <form novalidate onSubmit="{{go.invite}}" style="display: flex; flex-direction: column; gap: 18px">
         <div style="display: flex; flex-direction: column; gap: 6px">
           <h1 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">Join [Organisation name]</h1>
-          <p style="margin: 0; font-size: 14px; color: var(--muted-fg)">You were invited as Farhana Rahman (f.rahman@[domain]). Choose a password to finish.</p>
+          <p style="margin: 0; font-size: 14px; color: var(--muted-fg)">You were invited as Farhana Rahman (f***@[domain]). Choose a password to finish.</p>
         </div>
         <div style="display: flex; flex-direction: column; gap: 6px">
           <label for="in-pass" style="font-size: 14px; font-weight: 500">Password</label>
@@ -253,7 +270,7 @@ button,input{font-family:inherit}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["system","light","dark"],"default":"system"},"screen":{"editor":"enum","options":["signin","code","recovery","reset","sent","newpw","done","enrol","codes","invite","expired"],"default":"signin"},"sso":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["system","light","dark"],"default":"system"},"screen":{"editor":"enum","options":["signin","code","recovery","reset","sent","newpw","done","enrol","codes","invite","expired"],"default":"signin"},"sso":{"editor":"boolean","default":false},"alert":{"editor":"enum","options":["none","wrong","tooMany","failed"],"default":"none"},"loading":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   renderVals() {
     const st = this.state || {};
@@ -271,6 +288,15 @@ class Component extends DCLogic {
       this.setState({ screen: 'code', tried: false });
     };
     go.forgot = to('reset'); go.back = to('signin'); go.useRecovery = to('recovery'); go.useCode = to('code'); go.sso = to('signin');
+    // The app's alerts (E06-D13): the `alert` tweak shows each on the screens that can have it.
+    const alertKind = this.props.alert || 'none';
+    const alertTexts = {
+      signin: { wrong: 'The email or password is incorrect, or the account is temporarily locked. Try again or reset your password.', tooMany: 'Too many attempts. Wait a few minutes and try again.', failed: 'Signing in did not work. Try again.' },
+      code: { wrong: 'That code is not valid. Check the time on your phone and try again.', tooMany: 'Too many attempts. Wait a few minutes and try again.', failed: 'Signing in did not work. Try again.' },
+      recovery: { wrong: 'That recovery code is not valid, or it was used already. Check it and try again.', tooMany: 'Too many attempts. Wait a few minutes and try again.', failed: 'Signing in did not work. Try again.' },
+      enrol: { failed: 'Setup could not start. Sign in again and retry.' }
+    };
+    const alertText = (alertTexts[screen] || {})[alertKind] || '';
     const saved = !!st.savedCodes;
     const steps = [['signin', 'Sign in'], ['code', 'Code'], ['recovery', 'Recovery code'], ['reset', 'Reset'], ['sent', 'Email sent'], ['newpw', 'New password'], ['done', 'Changed'], ['enrol', 'Set up two-step'], ['codes', 'Recovery codes'], ['invite', 'Invitation'], ['expired', 'Invitation expired']];
     // One-time code: six boxes in two groups of three (shadcn InputOTP); the real input sits on top, invisible.
@@ -309,9 +335,10 @@ class Component extends DCLogic {
       themeClass: (this.state && this.state.theme) || this.props.theme || 'system',
       is: is, go: go,
       sso: !!this.props.sso,
-      showError: is.signin && !!st.tried,
-      errorText: 'The email or password is incorrect, or the account is temporarily locked. Try again or reset your password.',
-      codes: ['7KQ4-M9TX', 'B2ZP-4HWN', 'R8DC-JV3E', 'Q5LN-7YFA', 'T3GW-K6PM', 'H9XE-2RUC', 'V4MJ-8NDS', 'C6YT-5BQL', 'P2HF-9WKA', 'E7NR-3ZGV'],
+      showError: (is.signin && !!st.tried) || !!alertText,
+      errorText: alertText || 'The email or password is incorrect, or the account is temporarily locked. Try again or reset your password.',
+      enrolReady: !this.props.loading, enrolLoading: !!this.props.loading,
+      codes: ['7KQ4M-9TXB2', 'ZP4HW-NR8DC', 'JV3EQ-5LN7Y', 'FAT3G-WK6PM', 'H9XE2-RUCV4', 'MJ8ND-SC6YT', '5BQLP-2HF9W', 'KAE7N-R3ZGV', 'D4QW8-LM2XT', 'Y6CRB-9PJ3H'],
       copyLabel: st.copied ? 'Copied' : 'Copy all',
       copy: () => this.setState({ copied: true }),
       savedCodes: saved,

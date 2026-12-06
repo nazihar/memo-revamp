@@ -133,6 +133,7 @@ button,input{font-family:inherit}
         </section>
       </sc-if>
 
+      <sc-if value="{{canEdit}}" hint-placeholder-val="{{true}}">
       <div style="border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--card)">
         <button type="button" class="ghost" aria-expanded="{{histAria}}" aria-controls="po-hist" onClick="{{toggleHist}}" style="display: flex; align-items: center; gap: 8px; width: 100%; height: 48px; padding: 0 12px; border: 0; background: transparent; color: var(--fg); font-size: 14px; font-weight: 500; text-align: left; cursor: pointer">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="{{histChev}}"><path d="m9 18 6-6-6-6"></path></svg>
@@ -149,6 +150,7 @@ button,input{font-family:inherit}
           </ol>
         </sc-if>
       </div>
+      </sc-if>
     </main>
 
   <!-- Unit actions sheet -->
@@ -376,7 +378,7 @@ class Component extends DCLogic {
       title: p[0], holder: p[1] || 'Vacant', since: p[2] || '—', head: p[3], code: p[4], hasCode: !!p[4],
       filled: !!p[1], vacant: !p[1], initials: p[1] ? p[1].split(' ').map((x) => x[0]).join('') : ''
     }));
-    const subunits = kids(sel).map((k) => { const n = kids(k.id).length; return { name: k.name, meta: k.code + (n ? ' · ' + n + (n === 1 ? ' sub-unit' : ' sub-units') : ''), pick: () => pickUnit(k.id) }; });
+    const subunits = kids(sel).map((k) => { const n = kids(k.id).length; return { name: k.name, meta: k.code + (n ? ' · Sub-units: ' + n : ''), pick: () => pickUnit(k.id) }; });
     const vacant = positions.filter((p) => p.vacant).length;
     const sheetOpen = !!st.sheet;
     const closeSheet = () => this.setState({ sheet: false });
@@ -399,7 +401,7 @@ class Component extends DCLogic {
       newTop: { title: 'New top unit', submit: 'Save', refused: { field: 'Code', text: 'Another open unit or position has this code.', values: { Name: 'Treasury', Code: 'FIN-01' } }, fields: unitFields('', '') },
       addUnit: { title: 'New unit under ' + u.name, submit: 'Save', refused: { field: 'Code', text: 'Another open unit or position has this code.', values: { Name: 'Credit Monitoring', Code: 'CR-CA' } }, fields: unitFields('', '') },
       rename: { title: 'Rename', submit: 'Save', refused: dupCode, fields: unitFields(u.name, u.code) },
-      move: { title: 'Move ' + u.name, lead: 'Its sub-units and positions move with it.', submit: 'Move', refused: { field: 'New parent unit', text: 'You cannot change this part of the organisation.', values: { 'New parent unit': 'fin' } }, fields: [F('select', 'New parent unit', { required: true, options: parents })] },
+      move: { title: 'Move ' + u.name, lead: 'Its sub-units and positions move with it.', submit: 'Move', refused: { alert: 'You cannot change this part of the organisation.' }, fields: [F('picker', 'New parent unit', { required: true, placeholder: 'Search units', hint: 'Only units of the same legal entity are listed.' })] },
       close: { title: 'Close ' + u.name, lead: 'It stays in the history. Give the first day it no longer exists.', submit: 'Close', refused: { alert: 'Close or end what is still inside it first.' }, fields: [F('date', 'Closes on', { value: '2026-12-01', required: true })] },
       addPosition: { title: 'New position in ' + u.name, submit: 'Save', refused: { field: 'Head of the unit', text: 'The unit already has a head position.', values: { Title: 'Head of Credit Risk', 'Head of the unit': true } }, fields: [F('text', 'Title', { required: true }), F('text', 'Code (optional)'), F('check', 'Head of the unit', { value: false })] }
     };
@@ -438,7 +440,7 @@ class Component extends DCLogic {
         inputStyle: input + (f.kind === 'picker' ? '; padding-left: 32px' : '') + (f.kind === 'select' ? '; appearance: none; padding-right: 32px' : '') + (f.error ? '; border-color: var(--destructive)' : ''),
         checkStyle: 'width: 16px; height: 16px; margin: 0; accent-color: var(--primary)' + (f.error ? '; outline: 2px solid var(--destructive); outline-offset: 1px' : '')
       })),
-      hasAlert: !!alertText, alertText: alertText, alertTitle: 'Not saved',
+      hasAlert: !!alertText, alertText: alertText, alertTitle: 'Not done',
       submit: d0.submit, dismiss: 'Cancel',
       submitStyle: btn + 'border: 0; background: var(--primary); color: var(--primary-fg)',
       dismissStyle: btn + 'border: 1px solid var(--border); background: var(--bg); color: var(--fg)'
@@ -461,13 +463,13 @@ class Component extends DCLogic {
       themeClass: (this.state && this.state.theme) || this.props.theme || 'system',
       canEdit: this.props.canEdit !== false,
       tree: tree,
-      unit: { name: u.name, code: u.code, since: u.since, summary: positions.length + (positions.length === 1 ? ' position' : ' positions') + (vacant ? ', ' + vacant + ' vacant' : '') },
+      unit: { name: u.name, code: u.code, since: u.since, summary: 'Positions: ' + positions.length + ' · Vacant: ' + vacant },
       crumbs: path.map((q) => ({ name: q.name, pick: () => pickUnit(q.id) })),
       histOpen: !!st.hist, histAria: st.hist ? 'true' : 'false', toggleHist: () => this.setState({ hist: !st.hist }),
       histChev: 'transition: transform 0.15s; color: var(--muted-fg); transform: rotate(' + (st.hist ? '90deg' : '0') + ')',
       history: [
-        { when: '12 Oct 2026, 15:40', change: 'Changed (name: Credit Risk Management → Credit Risk)', by: 'Rafiq Chowdhury' },
-        { when: '3 Mar 2025, 10:02', change: 'Moved', by: 'Rafiq Chowdhury' },
+        { when: '12 Oct 2026, 15:40', change: 'Renamed from Credit Risk Management to Credit Risk', by: 'Rafiq Chowdhury' },
+        { when: '3 Mar 2025, 10:02', change: 'Moved from Corporate Banking to Head Office', by: 'Rafiq Chowdhury' },
         { when: '1 Jan 2018, 09:00', change: 'Created', by: 'System' }
       ].map((h, i) => Object.assign({}, h, { rowStyle: 'display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; ' + row(i) })),
       positions: positions.map((p, i) => Object.assign({}, p, { rowStyle: row(i) })), hasPositions: positions.length > 0, noPositions: positions.length === 0,

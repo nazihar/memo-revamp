@@ -9,6 +9,16 @@ The tests run against the **production build** (`vite build --mode e2e` + `vite 
 | `pseudo`            | `en-XA` pseudo-locale: fails on any visible text that is not externalised                                                                                      | nightly | `pnpm --filter web e2e:full`                               |
 | `visual`            | Shell + health page in light/dark × LTR/RTL, API mocked                                                                                                        | nightly | `pnpm --filter web e2e:visual`                             |
 
+The PR stage runs `smoke` in four CI shards. `fullyParallel` is on, so `--shard` splits by test, not by file.
+
+## Rules
+
+- **One spec file per task.** A task adds its e2e tests in a file of its own, in the area's folder (`smoke/<area>/<task>.spec.ts`), never by appending to a shared spec.
+- **Flaky tests** are fixed the same day with a small PR, not rerun around.
+- **Lanes:** an epic has at most 3 PRs. A lane's tasks run one after another on one branch and become one PR; each builder leaves a short handoff note for the next in the lane's log (`AGENTS.md` §5, Step 5).
+
+## Fixtures
+
 Every test uses the fixtures in `fixtures.ts`:
 
 - **`app.visit(path)`** navigates, waits for the network to settle and fails on **serious or critical axe violations** (WCAG 2.2 A/AA tags). Call `app.checkA11y()` again after UI state changes (menus, themes, RTL).

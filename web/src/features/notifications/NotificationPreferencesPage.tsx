@@ -88,7 +88,8 @@ export function NotificationPreferencesPage() {
       return (
         <Button
           variant="link"
-          className="text-sm whitespace-normal"
+          // Shrinks and wraps beside its channel name on a 320 px card (WCAG 1.4.10); the kit's Button never shrinks.
+          className="min-w-0 shrink text-sm whitespace-normal"
           onClick={() => {
             const group = document.getElementById(WATCH_EMAIL_ID)
             group?.querySelector<HTMLElement>('[data-checked]')?.focus()

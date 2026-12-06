@@ -16,14 +16,11 @@ export const om = defineMessages({
   head: { id: 'org.head', defaultMessage: 'Head' },
   vacant: { id: 'org.vacant', defaultMessage: 'Vacant' },
   addEntity: { id: 'org.addEntity', defaultMessage: 'Add legal entity' },
-  entityName: { id: 'org.entityName', defaultMessage: 'Legal entity name' },
   rename: { id: 'org.rename', defaultMessage: 'Rename' },
   move: { id: 'org.move', defaultMessage: 'Move' },
   close: { id: 'org.close', defaultMessage: 'Close' },
   edit: { id: 'org.edit', defaultMessage: 'Edit' },
   save: { id: 'org.save', defaultMessage: 'Save' },
-  cancel: { id: 'org.cancel', defaultMessage: 'Cancel' },
-  unitTitle: { id: 'org.unitDialog', defaultMessage: 'Unit' },
   newTopUnit: { id: 'org.newTopUnit', defaultMessage: 'New top unit' },
   moveLead: { id: 'org.moveLead', defaultMessage: 'Its sub-units and positions move with it.' },
   newParent: { id: 'org.newParent', defaultMessage: 'New parent unit' },
@@ -54,11 +51,9 @@ export const om = defineMessages({
   assign: { id: 'org.assign', defaultMessage: 'Assign person' },
   person: { id: 'org.person', defaultMessage: 'Person' },
   fromDate: { id: 'org.fromDate', defaultMessage: 'From' },
-  untilDate: { id: 'org.untilDate', defaultMessage: 'Until (optional)' },
   end: { id: 'org.end', defaultMessage: 'End' },
   endDate: { id: 'org.endDate', defaultMessage: 'First day without the position' },
   cancelAssignment: { id: 'org.cancelAssignment', defaultMessage: 'Cancel record' },
-  cancelAssignmentTitle: { id: 'org.cancelAssignmentTitle', defaultMessage: 'Cancel this record?' },
   cancelAssignmentLead: {
     id: 'org.cancelAssignmentLead',
     defaultMessage: 'Use this for an assignment entered by mistake. It stays visible as cancelled.',
@@ -76,7 +71,6 @@ export const om = defineMessages({
   colChange: { id: 'org.col.change', defaultMessage: 'Change' },
   colBy: { id: 'org.col.by', defaultMessage: 'By' },
   saved: { id: 'org.saved', defaultMessage: 'Saved.' },
-  required: { id: 'org.required', defaultMessage: 'Required.' },
   unit: { id: 'org.unit', defaultMessage: 'Unit' },
   failed: { id: 'org.failed', defaultMessage: 'That did not work. Try again.' },
   changed: { id: 'org.refused.changed', defaultMessage: 'Someone changed this meanwhile. It was reloaded.' },
@@ -258,7 +252,6 @@ type OrgTermMessage =
   | 'treeLabel'
   | 'filter'
   | 'noMatch'
-  | 'pickUnit'
   | 'empty'
   | 'positions'
   | 'positionsCaption'
@@ -275,10 +268,6 @@ export const omt = defineMessages<Record<OrgTermMessage, TermValues>>({
   treeLabel: { id: 'org.tree', defaultMessage: '{Units}' },
   filter: { id: 'org.filter', defaultMessage: 'Find a {unit}' },
   noMatch: { id: 'org.filter.none', defaultMessage: '{unitGender, select, other {No {unit} matches.}}' },
-  pickUnit: {
-    id: 'org.pickUnit',
-    defaultMessage: '{unitGender, select, other {Choose a {unit} to see its {positions}.}}',
-  },
   empty: { id: 'org.empty', defaultMessage: 'No {units} yet.' },
   positions: { id: 'org.positions', defaultMessage: '{Positions}' },
   positionsCaption: { id: 'org.positions.caption', defaultMessage: '{Positions} of the {unit}' },

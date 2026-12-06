@@ -222,7 +222,7 @@ for (const variant of [variants[0], variants[3]]) {
   test(`saved searches — ${variant.name}`, async ({ app, page }) => {
     await setUp(page, variant.theme, variant.locale)
     await app.visit('/search/saved')
-    await expect(page.getByRole('link', { name: 'Credit memos this quarter' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Credit memos this quarter', exact: true })).toBeVisible()
     await expect(page).toHaveScreenshot(`saved-searches-${variant.name}.png`, { fullPage: true })
   })
 }

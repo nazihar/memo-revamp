@@ -374,9 +374,42 @@ at `/patterns` → "Copy and download".
   `notificationSettings`, the notification page's `notificationsPage` (in `notificationKinds`). The sign-in frame
   (`routes/_auth.tsx`) gates its page on core and its route's parts like the shell; a part that fails to load is asked
   for once more, then its pages show English rather than wait. E06 adds nothing to core.
+- **Search** (`features/search/`): the words stay in the fragment (`#q=`) and the POST body. Filters apply on change
+  after a 300 ms pause on desktop (`use-filter-draft.ts`: one request for ticks in a row, each applied change a
+  history step); on phones the sheet applies them with Show results. Facets list every value with its count (E06-c).
+  50 rows a batch on desktop, 25 on phones. Saved searches name their types and units from `labels` (E06-d).
+- **Notifications** (`features/notifications/`): `show=unread` and one `category` in the address
+  (`notifications-search.ts`, fixed words only); `NotificationRow` with the unread dot, the category's tile and Mark
+  as read; the second line from the server's `context` (`context-line.ts`, ADR-0074), never from `params`. Settings:
+  switches per category and channel, Security locked; Memos you follow's email is the watch radios. Keep
+  `notificationText` and the label helpers: the bell, Home and the Email page read them.
+- **Dashboard** (`features/dashboard/`): `useScopeOptions` (units by name, Me last; the first unit is the default and
+  Home's Your unit). `Figure` in chart-first mode has Show as table in the chart's place; its props are unchanged for
+  committee analytics. Charts use `.memo-chart` (`styles/index.css`): series by class, grid lines in `--hover`, axes in
+  `--input`, never an inline style.
+- **Sign-in** (`features/auth/`): `AuthFrame` (the frame's look with no request; the operator console uses it),
+  `AuthBrand`, `AuthHeading`, `FormAlert`; `EnrolSteps`, `TotpKey` and `RecoveryCodesStep` / `RecoveryCodeActions`
+  (shared with My security's dialog); `safeNext` (a path on this site only); `password-messages.ts` with
+  `usePasswordRules` (`GET /auth/password-rules`): no hint, refusal or lead names a fixed minimum. Fields say what is
+  missing and buttons are never disabled; every refused sign-in gets the one alert.
+- **My security** (`features/me/`): Change password and Set up a new authenticator are dialogs behind step-up (the
+  server asks for it before a new enrolment, E06-i); devices with `lastActiveWhen` (`last-active.ts`) and
+  `deviceLabel` (`device-label.ts`, also the sign-in notice's second line).
+- **Platform status** (`features/health/`): one row per service as the server sends them, in words, with what stops
+  when it is down; the latest answer wins (a 503's body is read as the answer). The route is outside `_signedIn`.
+- **Organisation and Position** (`features/org/`): the first top unit when the address names none; refusals under
+  their fields through `orgRefusal`, the rest in "Not done"; a 412 reloads the page's queries before it says so; the
+  history in words (`HistoryList`, the paged endpoint, E06-e/f), shown only with `audit.read` or `org.manage` there.
 - **Tests:** `e2e/smoke/finding-account.spec.ts`, one block per page at 1280 and 390 px (each visit with axe and the
   CSP fixture), on the helpers in `e2e/finding-account.ts` (`as`: a head of a unit, an approver, the organisation
-  administrator, a branch administrator; `WIDTHS`, `at(width)`, `isPhone`); each screen task appends its block.
+  administrator, a branch administrator; `WIDTHS`, `at(width)`, `isPhone`); each screen task appended its block, and
+  the close (T10) added every E06 page at 390, 800, 1280 and 1440 px in light, dark and Arabic (three combinations in
+  the PR stage, the rest with `E2E_FULL_MATRIX=1`), the keyboard order and 400 % zoom with `e2e/focus.ts`, signed in
+  and signed out. The journeys `search`, `notifications`, `auth`, `security`, `health` and `org` follow the pages. The
+  nightly's `e2e/visual/account.spec.ts` (Notifications, settings, the dashboard, sign-in's screens, My security),
+  `search.spec.ts`, `org.spec.ts` (with the position and the phone) and `shell.spec.ts` (Platform status).
+- **Known:** the sign-in notice's first line still names the device as the server stores it (the browser's whole
+  user agent); its second line reads "Chrome on Windows". A follow-up, not changed at the close.
 
 ## How to write a form
 

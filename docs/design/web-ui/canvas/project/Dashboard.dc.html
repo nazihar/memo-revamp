@@ -157,13 +157,9 @@ textarea{font-family:inherit}
 
       <!-- Filters: one row above every figure -->
       <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
-        <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted-fg)">Scope
-          <select onChange="{{onScope}}" style="height: 32px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-family: inherit; font-size: 13px; box-shadow: 0 1px 2px rgba(0,0,0,0.05)">
-            <option value="unit">Credit Risk</option>
-            <option value="cb">Corporate Banking</option>
-            <option value="me">Me</option>
-          </select>
-        </label>
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted-fg)"><span id="dash-scope">Scope</span>
+          <button type="button" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-labelledby="dash-scope" style="display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 180px; height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-family: inherit; font-size: 13px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); cursor: pointer"><span>Credit Risk</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; color: var(--muted-fg)"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg></button>
+        </div>
         <div role="radiogroup" aria-label="Period" style="display: inline-flex; gap: 2px; height: 32px; padding: 2px; box-sizing: border-box; border-radius: 8px; background: var(--muted)">
           <sc-for list="{{periods}}" as="p" hint-placeholder-count="3">
             <button type="button" role="radio" aria-checked="{{p.aria}}" onClick="{{p.pick}}" style="{{p.style}}">{{p.label}}</button>

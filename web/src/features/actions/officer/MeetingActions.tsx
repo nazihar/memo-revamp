@@ -10,6 +10,7 @@ import { ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useTerms } from '@/features/terms/terms'
+import { ROOM_HEADING } from '@/features/meetings/page/room'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { RagBadge } from '../RagBadge'
 import { day, ownerWords, referenceWords } from '../words'
@@ -61,10 +62,10 @@ function ActionRow({
     .filter(Boolean)
     .join(' · ')
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5">
       <RagBadge rag={a.rag} />
       <span className="flex min-w-0 flex-[1_1_16rem] flex-col">
-        <span className="font-medium">
+        <span className="font-semibold">
           {a.reference ? <span className="me-2 tabular-nums">{a.reference}</span> : null}
           {a.title}
         </span>
@@ -218,7 +219,7 @@ export function ItemActions({
       ) : list.isError ? (
         <ErrorState onRetry={() => void list.refetch()} />
       ) : actions.length ? (
-        <ul className="flex flex-col divide-y">
+        <ul className="flex flex-col divide-y rounded-lg border bg-background">
           {actions.map((a) => (
             <ActionRow key={a.id} action={a} {...(raising ? { onEdit: (x) => void form.edit(x) } : {})} />
           ))}
@@ -249,7 +250,8 @@ export function ItemActions({
 /**
  * "Actions from this meeting" on the meeting page (flows AJ1 and AJ3), for its secretaries: how many were sent to their
  * owners and how many drafts are not sent, with "Send the drafts to their owners" once the meeting is held; every
- * action raised at the meeting with its source; and "Add an action for the meeting" (any other business).
+ * action raised at the meeting with its source; and "Add an action for the meeting" (any other business). The list is
+ * one card of rows (redesign E09 §4.4); the new action form is `ActionForm`, a side sheet.
  */
 export function MeetingActions({ meeting: m }: { meeting: MeetingResponse }) {
   const intl = useIntl()
@@ -289,7 +291,7 @@ export function MeetingActions({ meeting: m }: { meeting: MeetingResponse }) {
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-3 print:hidden">
-      <h2 id={headingId} className="text-lg font-semibold">
+      <h2 id={headingId} className={ROOM_HEADING}>
         {intl.formatMessage(ao.meetingActions)}
       </h2>
       <p className="text-sm text-muted-foreground">{intl.formatMessage(ao.meetingActionsHint)}</p>
@@ -304,7 +306,7 @@ export function MeetingActions({ meeting: m }: { meeting: MeetingResponse }) {
       ) : null}
       {region}
       {actions.length ? (
-        <ul className="flex flex-col divide-y rounded-md border px-3">
+        <ul className="flex flex-col divide-y rounded-[10px] border bg-card text-card-foreground">
           {actions.map((a) => (
             <ActionRow key={a.id} action={a} withSource {...(raising ? { onEdit: (x) => void form.edit(x) } : {})} />
           ))}

@@ -17,11 +17,12 @@ import { Button } from '@/components/ui/button'
 import { ItemActions, MakeActionButton } from '@/features/actions/officer/MeetingActions'
 import { RAISING } from '@/features/actions/officer/shared'
 import { LIVE_REFRESH_MS } from '@/features/meetings/attendance/words'
+import { ROOM_CARD, ROOM_HEADING } from '@/features/meetings/page/room'
 import { cn } from '@/lib/utils'
 import { ConsentDialog } from './ConsentDialog'
 import { DecisionForm } from './DecisionForm'
 import { DecisionText } from './DecisionText'
-import { History } from './History'
+import { HistoryDialog } from './History'
 import { dm, dmv } from './messages'
 import { NotesBox } from './NotesBox'
 import {
@@ -44,7 +45,8 @@ const IN_REVIEW = ['CHAIR_REVIEW', 'CIRCULATED', 'AWAITING_CHAIR']
  * chosen item's panel: the quorum for it, the decision form or the decision with Correct and History, and the notes for
  * the minutes. The item in progress ("Now: item n", E05) is chosen first. Consent sections are decided in one action.
  * From the start of the meeting until its minutes are approved decisions are recorded and corrected; after that the tab
- * only reads.
+ * only reads. On the meeting page's room column (redesign E09 §4.4, T5's `room.ts`): the items as 44 px cards, the chosen item's
+ * panel a card; Correct opens a side sheet with every field, History a 560 px dialog (decision 5).
  */
 export function DecisionsPanel({ meeting: m }: { meeting: MeetingResponse }) {
   const intl = useIntl()
@@ -99,13 +101,17 @@ export function DecisionsPanel({ meeting: m }: { meeting: MeetingResponse }) {
   return (
     <section aria-labelledby="decisions-title" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="decisions-title" className="text-xl font-semibold">
+        <h2 id="decisions-title" className={ROOM_HEADING}>
           {intl.formatMessage(dm.heading)}
         </h2>
-        {nowItem ? <p className="text-lg">{intl.formatMessage(dmv.now, { item: itemName(intl, nowItem) })}</p> : null}
+        {nowItem ? (
+          <p className="text-base text-muted-foreground">
+            {intl.formatMessage(dmv.now, { item: itemName(intl, nowItem) })}
+          </p>
+        ) : null}
       </div>
-      <div className="grid gap-4 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
-        <nav aria-label={intl.formatMessage(dm.agenda)} className="flex flex-col gap-3">
+      <div className="grid items-start gap-4 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
+        <nav aria-label={intl.formatMessage(dm.agenda)} className="flex flex-col gap-2">
           <ItemList
             items={items.filter((i) => !i.consent)}
             current={current?.id}
@@ -114,8 +120,8 @@ export function DecisionsPanel({ meeting: m }: { meeting: MeetingResponse }) {
             onChoose={choose}
           />
           {sections.map((sid) => (
-            <div key={sid} className="flex flex-col gap-2">
-              <h3 className="text-base font-semibold">{intl.formatMessage(dm.consentItems)}</h3>
+            <div key={sid} className="flex flex-col gap-2 pt-1">
+              <h3 className="text-sm font-semibold text-muted-foreground">{intl.formatMessage(dm.consentItems)}</h3>
               <ItemList
                 items={items.filter((i) => i.sectionId === sid)}
                 current={current?.id}
@@ -190,7 +196,7 @@ function ItemList({
   const intl = useIntl()
   if (!items.length) return null
   return (
-    <ul className="flex flex-col gap-1">
+    <ul className="flex flex-col gap-1.5">
       {items.map((i) => {
         const d = decisions.get(i.id)
         return (
@@ -199,8 +205,8 @@ function ItemList({
               type="button"
               aria-current={i.id === current ? 'true' : undefined}
               className={cn(
-                'flex w-full items-start gap-2 rounded-md border px-3 py-2.5 text-start text-base',
-                i.id === current ? 'border-primary bg-primary/5' : 'hover:bg-accent',
+                'flex min-h-11 w-full items-start gap-2 rounded-lg border bg-background px-3 py-2 text-start text-base',
+                i.id === current ? 'border-primary' : 'hover:bg-accent',
               )}
               onClick={() => {
                 onChoose(i.id)
@@ -255,6 +261,7 @@ function ItemPanel({
   const titleId = useId()
   const [correcting, setCorrecting] = useState(false)
   const [history, setHistory] = useState(false)
+  const name = itemShort(intl, item)
   // A condition's "Make this an action" opens the action form (E07 T10, flow AJ1); the secretaries, not recused.
   const [raiseCondition, setRaiseCondition] = useState<number>()
   const raising = m.canManage && RAISING.includes(m.status) && !item.recused
@@ -269,27 +276,27 @@ function ItemPanel({
   })
   const frozen = decision?.state === 'FINAL'
   const purpose = purposeWords(intl, item.purpose)
-  const editing = recording && !item.recused && !frozen && (!decision || correcting)
+  // A first record is in the panel; a correction is a side sheet over it (E09 decision 5).
+  const editing = recording && !item.recused && !frozen && !decision
+  const canCorrect = recording && !item.recused && !frozen && decision != null
   const clearRaise = useCallback(() => {
     setRaiseCondition(undefined)
   }, [])
 
   return (
-    <section aria-labelledby={titleId} className="flex min-w-0 flex-col gap-4 rounded-md border p-4">
+    <section aria-labelledby={titleId} className={cn(ROOM_CARD, 'min-w-0 gap-4')}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 id={titleId} ref={headingRef} tabIndex={-1} className="text-xl font-semibold outline-none">
+        <h3 id={titleId} ref={headingRef} tabIndex={-1} className={cn(ROOM_HEADING, 'outline-none')}>
           {itemName(intl, item)}
         </h3>
-        {purpose ? <span className="text-base text-muted-foreground">{purpose}</span> : null}
+        {purpose ? <span className="text-sm text-muted-foreground">{purpose}</span> : null}
       </div>
       {item.resolutionSought ? (
-        <p className="text-base">{intl.formatMessage(dmv.resolutionSought, { text: item.resolutionSought })}</p>
+        <p>{intl.formatMessage(dmv.resolutionSought, { text: item.resolutionSought })}</p>
       ) : null}
-      {item.recused ? (
-        <p className="rounded-md bg-muted/50 p-3 text-base">{intl.formatMessage(dm.recusedOfficer)}</p>
-      ) : null}
+      {item.recused ? <p className="rounded-md bg-muted/50 p-3">{intl.formatMessage(dm.recusedOfficer)}</p> : null}
       {editing ? <QuorumLine item={item} quorum={quorum.data} pendingTime={!live && at == null} /> : null}
-      {decision?.drifted && !correcting ? <p className="text-base">{intl.formatMessage(dm.drifted)}</p> : null}
+      {decision?.drifted ? <p>{intl.formatMessage(dm.drifted)}</p> : null}
 
       {editing ? (
         <DecisionForm
@@ -302,18 +309,7 @@ function ItemPanel({
           toBeRatified={toBeRatified}
           {...(startedAt ? { startedAt } : {})}
           minutesInReview={minutesInReview}
-          onDone={() => {
-            setCorrecting(false)
-            onRecorded()
-          }}
-          {...(decision
-            ? {
-                onCancel: () => {
-                  setCorrecting(false)
-                  headingRef.current?.focus()
-                },
-              }
-            : {})}
+          onDone={onRecorded}
         />
       ) : decision ? (
         <div className="flex flex-col gap-3">
@@ -333,11 +329,15 @@ function ItemPanel({
                 }
               : {})}
           />
-          {decision.toBeRatified ? <Badge tone="warn">{intl.formatMessage(dm.toBeRatified)}</Badge> : null}
-          {frozen ? <p className="text-base text-muted-foreground">{intl.formatMessage(dm.frozenLine)}</p> : null}
+          {decision.toBeRatified ? (
+            <div>
+              <Badge tone="warn">{intl.formatMessage(dm.toBeRatified)}</Badge>
+            </div>
+          ) : null}
+          {frozen ? <p className="text-muted-foreground">{intl.formatMessage(dm.frozenLine)}</p> : null}
           {!item.recused ? (
             <div className="flex flex-wrap gap-2">
-              {recording && !frozen ? (
+              {canCorrect ? (
                 <Button
                   variant="outline"
                   size="room"
@@ -351,20 +351,56 @@ function ItemPanel({
               <Button
                 variant="outline"
                 size="room"
-                aria-expanded={history}
                 onClick={() => {
-                  setHistory(!history)
+                  setHistory(true)
                 }}
               >
-                {intl.formatMessage(history ? dm.hideHistory : dm.history)}
+                {intl.formatMessage(dm.history)}
               </Button>
             </div>
           ) : null}
-          {history ? <History meetingId={m.id} itemId={item.id} timeZone={m.timeZone} /> : null}
         </div>
       ) : (
-        <p className="text-base text-muted-foreground">{intl.formatMessage(dm.notYet)}</p>
+        <p className="text-muted-foreground">{intl.formatMessage(dm.notYet)}</p>
       )}
+      {correcting && decision && canCorrect ? (
+        <DecisionForm
+          sheet
+          meeting={m}
+          item={item}
+          decision={decision}
+          outcomes={policy.outcomes}
+          quorum={quorum.data}
+          quorumOverride={policy.quorumOverride}
+          toBeRatified={toBeRatified}
+          {...(startedAt ? { startedAt } : {})}
+          minutesInReview={minutesInReview}
+          lead={
+            <>
+              <QuorumLine item={item} quorum={quorum.data} pendingTime={!live && at == null} />
+              {decision.drifted ? <p>{intl.formatMessage(dm.drifted)}</p> : null}
+            </>
+          }
+          onDone={() => {
+            setCorrecting(false)
+            onRecorded()
+          }}
+          onCancel={() => {
+            setCorrecting(false)
+          }}
+        />
+      ) : null}
+      {history && decision ? (
+        <HistoryDialog
+          meetingId={m.id}
+          itemId={item.id}
+          item={name}
+          timeZone={m.timeZone}
+          onClose={() => {
+            setHistory(false)
+          }}
+        />
+      ) : null}
 
       {!item.recused ? (
         <ItemActions
@@ -400,12 +436,12 @@ function QuorumLine({
 }) {
   const intl = useIntl()
   const name = itemShort(intl, item)
-  if (pendingTime) return <p className="text-base">{intl.formatMessage(dmv.quorumAtTime, { item: name })}</p>
+  if (pendingTime) return <p>{intl.formatMessage(dmv.quorumAtTime, { item: name })}</p>
   if (!quorum?.quorate) return null
   const declared = voters(quorum).recused.map((p) => p.name)
   const numbers = { item: name, present: quorum.present, needed: quorum.needed, basis: quorum.basis }
   return (
-    <p role="status" className="flex items-start gap-2 text-base font-medium">
+    <p role="status" className="flex items-start gap-2 font-medium">
       <Check aria-hidden="true" className="mt-1 size-4 shrink-0 text-status-ok-fg" />
       <span>
         {declared.length

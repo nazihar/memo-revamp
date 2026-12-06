@@ -1041,6 +1041,14 @@ export type CommitteeDetailResponse = {
     to: string;
 };
 
+export type CommitteeImpact = {
+    committee: TypeCommitteeRef;
+    nextMeeting?: ImpactMeeting | null;
+    openActions?: number | null;
+    papersDeadline: ImpactDeadline;
+    quorate: boolean;
+};
+
 export type CommitteeRagKey = {
     amberWorkingDays: number;
     forumId: string;
@@ -1879,6 +1887,12 @@ export type ForumRetention = {
     years?: number;
 };
 
+export type ForumTypeImpactView = {
+    committees: Array<CommitteeImpact>;
+    restricted: number;
+    warnings: number;
+};
+
 export type ForumTypePresetResponse = {
     key: 'BOARD' | 'BOARD_COMMITTEE' | 'BOARD_AUDIT_COMMITTEE' | 'MANAGEMENT_COMMITTEE';
     name: string;
@@ -1888,6 +1902,7 @@ export type ForumTypePresetResponse = {
 export type ForumTypeResponse = {
     active: boolean;
     code: string;
+    committees: number;
     id: string;
     name: string;
     openState?: 'DRAFT' | 'IN_REVIEW' | 'PUBLISHED' | 'RETIRED';
@@ -2003,6 +2018,19 @@ export type HistoryRound = {
     actions: Array<HistoryAction>;
     current: boolean;
     round: number;
+};
+
+export type ImpactDeadline = {
+    date?: string | null;
+    was?: number | null;
+    workingDays: number;
+};
+
+export type ImpactMeeting = {
+    id: string;
+    pinned: boolean;
+    startsAt: string;
+    timeZone: string;
 };
 
 export type ImportBatchPage = {
@@ -5687,6 +5715,17 @@ export type TriageRequest = {
     targetDate?: string | null;
 };
 
+export type TypeCommitteeRef = {
+    code: string;
+    id: string;
+    name: string;
+};
+
+export type TypeCommitteesView = {
+    committees: Array<TypeCommitteeRef>;
+    restricted: number;
+};
+
 export type UnmetCondition = {
     actual?: number;
     attribute?: string | null;
@@ -6491,6 +6530,24 @@ export type ActivateForumTypeResponses = {
 
 export type ActivateForumTypeResponse = ActivateForumTypeResponses[keyof ActivateForumTypeResponses];
 
+export type ListForumTypeCommitteesData = {
+    body?: never;
+    path: {
+        typeId: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/forum-types/{typeId}/committees';
+};
+
+export type ListForumTypeCommitteesResponses = {
+    /**
+     * OK
+     */
+    200: TypeCommitteesView;
+};
+
+export type ListForumTypeCommitteesResponse = ListForumTypeCommitteesResponses[keyof ListForumTypeCommitteesResponses];
+
 export type DeactivateForumTypeData = {
     body?: never;
     path: {
@@ -6604,6 +6661,25 @@ export type ApproveForumTypeVersionResponses = {
 };
 
 export type ApproveForumTypeVersionResponse = ApproveForumTypeVersionResponses[keyof ApproveForumTypeVersionResponses];
+
+export type GetForumTypeVersionImpactData = {
+    body?: never;
+    path: {
+        typeId: string;
+        number: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/forum-types/{typeId}/versions/{number}/impact';
+};
+
+export type GetForumTypeVersionImpactResponses = {
+    /**
+     * OK
+     */
+    200: ForumTypeImpactView;
+};
+
+export type GetForumTypeVersionImpactResponse = GetForumTypeVersionImpactResponses[keyof GetForumTypeVersionImpactResponses];
 
 export type GetForumTypeMinutesTemplateData = {
     body?: never;

@@ -2346,7 +2346,8 @@
         "code": "BC",
         "active": true,
         "name": "Board committee",
-        "publishedVersion": 1
+        "publishedVersion": 1,
+        "committees": 2
       },
       "/admin/forum-types/01a22829-c28f-77cb-9127-1a1ff28bfcfe/versions": [
         {

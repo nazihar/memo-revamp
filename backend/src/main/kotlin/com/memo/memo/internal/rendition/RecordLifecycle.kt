@@ -14,6 +14,8 @@ import com.memo.common.tenant.TenantTransactions
 import com.memo.common.web.FieldProblem
 import com.memo.common.web.refuseIf
 import com.memo.files.RecordRetentions
+import com.memo.memo.internal.Memo
+import com.memo.memo.internal.MemoNotFoundException
 import com.memo.memo.internal.MemoRejectedException
 import com.memo.memo.internal.MemoStatus
 import com.memo.memo.internal.MemoStore
@@ -65,7 +67,7 @@ class RecordLifecycle(
                 listOf(FieldProblem("reason", "REQUIRED", "Say why a new version is needed (at most $MAX_REASON characters).")),
             )
         }
-        val memo = memos.get(memoId)
+        val memo = locked(memoId)
         refuseIf(memo.status != MemoStatus.APPROVED && memo.status != MemoStatus.CLOSED, "WRONG_STATE") {
             "Only an approved or closed memo has a final record."
         }
@@ -80,7 +82,7 @@ class RecordLifecycle(
     /** The failed newest version, tried again from the start. */
     fun retry(memoId: UUID): MemoRendition {
         policy.require(Permission.MEMO_RENDITION_REGENERATE)
-        val memo = memos.get(memoId)
+        val memo = locked(memoId)
         val failed = store.of(memo.id).firstOrNull()?.takeIf { it.state == RenditionState.FAILED }
         refuseIf(failed == null || !store.reopen(failed.id), "WRONG_STATE") { "Only a failed final record can be tried again." }
         val reopened = checkNotNull(store.get(checkNotNull(failed).id))
@@ -119,6 +121,15 @@ class RecordLifecycle(
             extendLater(rendition.memoId, "${rendition.memoId}:${rendition.version}")
         }
     }
+
+    /**
+     * The memo, if the caller may see it, with its row locked until commit (redesign E11 T1b's known limit, fixed in T3). A
+     * version is asked for or reopened only under the lock that the close's guarded update also takes, so the two never
+     * both find nothing open: a close that comes first has committed its version before this reads the versions (this then
+     * answers 409 `RENDITION_BUSY`), and a close that comes second waits, then queues its version behind this one. Without
+     * the lock the second insert met a unique index (the version number, or one open version) and the close failed with a 500.
+     */
+    private fun locked(memoId: UUID): Memo = memoStore.lock(memos.get(memoId).id) ?: throw MemoNotFoundException()
 
     private fun extendLater(
         memoId: UUID,

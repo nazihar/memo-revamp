@@ -1351,7 +1351,13 @@ function typePage(versions: ForumTypeVersionResponse[], permissions: string[]) {
       HttpResponse.json([{ key: 'action-item', name: 'Action items (built in)', routed: false }]),
     ),
     http.get(`${BASE}/:id`, () =>
-      HttpResponse.json<ForumTypeResponse>({ id: 't1', code: 'BC', name: 'Board committee', active: true }),
+      HttpResponse.json<ForumTypeResponse>({
+        id: 't1',
+        code: 'BC',
+        name: 'Board committee',
+        active: true,
+        committees: 1,
+      }),
     ),
     http.get(`${BASE}/:id/versions`, () => HttpResponse.json(versions)),
     http.get(`${BASE}/:id/versions/:number`, ({ params }) =>

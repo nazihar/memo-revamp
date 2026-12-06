@@ -74,6 +74,13 @@ Every change is expand-only: new fields, new endpoints and new nullable columns.
 
 **E09-b:** `MinutesTemplateService.preview` accepts any version state for `forum.types.manage` or `forum.types.approve`. For a non-draft version it fills that version's own template: the uploaded file, or the built-in one. It is still refused while the template has problems. Previews stay temporary files under `MinutesTemplatePreviewPurpose`, as today. The preview endpoint gains the upload rate limit, since more people can now call it.
 
+**As built (T3):**
+- **Where:** `forum/internal/ForumTypeImpact.kt` holds the service, its controller (`getForumTypeVersionImpact`, `listForumTypeCommittees`) and `TypeCommittees`, which counts the active committees of every type in one grouped query and names a type's committees up to the caller's clearance. The forum module cannot depend on meetings or actions, so it publishes two ports in `forum/CommitteeOutlook.kt`: `CommitteeNextMeetings`, implemented by `meeting/internal/NextMeetings` (one query, the first DRAFT or SCHEDULED meeting still to come, as T2 takes it), and `CommitteeOpenActions`, implemented by `actions/internal/OpenActionCounts` (one grouped count, no titles).
+- **`pinned`** is true for every next meeting: each meeting pins the version published when it was created, DRAFT ones included. `papersDeadline.date` is the day the draft's rule would give for that meeting, on the tenant's calendar. `was` is the published version's working days, absent when none is published.
+- **`quorate`** evaluates the draft's rule with every member in office today present, so `counts`, roles and composition all apply. `warnings` counts the listed committees that are not quorate. Committees above the caller's clearance are not evaluated.
+- **`openActions`** is given when there is no published version or the draft's actions policy differs from it, and counts OPEN, IN_PROGRESS and DONE_PENDING.
+- **E09-b:** the preview takes either permission and any state. The preview purpose's upload rule matches it: manage or approve, on any version. The preview spends one of the caller's `UPLOAD_PER_USER` before any read or fill, so a refused call costs no work. The stored preview is an upload of theirs, and counts as well, so a preview spends two of the 30 a minute.
+
 ## 4. The first page (lane B)
 
 ### 4.1 What P5 is judged by

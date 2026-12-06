@@ -15,3 +15,9 @@ endpoints:
   # holds a SECRETARY seat today, so a member, a chair, a forums.manage holder without a seat and a former secretary get an
   # empty list (CommitteeWorkIT, which also covers clearance, verification, a position's holder and a second tenant).
   - { endpoint: "GET /api/v1/me/committee-work", rule: signedIn }
+  # T3: a committee type draft's impact and the committees using a type (decision 7), for forum.types.manage or
+  # forum.types.approve, as the type's other reads. A random type is 404 for everyone allowed through; the states, the
+  # restricted count, an approver-only holder and a second tenant are ForumTypeImpactIT. The template preview's row stays
+  # in p4-e06-type-minutes.yaml: it now also takes forum.types.approve, on any version (decision 8).
+  - { endpoint: "GET /api/v1/admin/forum-types/{typeId}/versions/{number}/impact", rule: tenantAdmin }
+  - { endpoint: "GET /api/v1/admin/forum-types/{typeId}/committees", rule: tenantAdmin }

@@ -3220,6 +3220,32 @@
         "required" : [ "access", "actions", "attendance", "code", "deferrals", "forumId", "from", "name", "papers", "shortName", "timeToDecision", "to" ],
         "type" : "object"
       },
+      "CommitteeImpact" : {
+        "properties" : {
+          "committee" : {
+            "$ref" : "#/components/schemas/TypeCommitteeRef"
+          },
+          "nextMeeting" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ImpactMeeting"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "openActions" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "papersDeadline" : {
+            "$ref" : "#/components/schemas/ImpactDeadline"
+          },
+          "quorate" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "committee", "papersDeadline", "quorate" ],
+        "type" : "object"
+      },
       "CommitteeRagKey" : {
         "properties" : {
           "amberWorkingDays" : {
@@ -5890,6 +5916,26 @@
         },
         "type" : "object"
       },
+      "ForumTypeImpactView" : {
+        "properties" : {
+          "committees" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CommitteeImpact"
+            },
+            "type" : "array"
+          },
+          "restricted" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "warnings" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "committees", "restricted", "warnings" ],
+        "type" : "object"
+      },
       "ForumTypePresetResponse" : {
         "properties" : {
           "key" : {
@@ -5913,6 +5959,10 @@
           },
           "code" : {
             "type" : "string"
+          },
+          "committees" : {
+            "format" : "int32",
+            "type" : "integer"
           },
           "id" : {
             "format" : "uuid",
@@ -5941,7 +5991,7 @@
             "type" : [ "integer", "null" ]
           }
         },
-        "required" : [ "active", "code", "id", "name" ],
+        "required" : [ "active", "code", "committees", "id", "name" ],
         "type" : "object"
       },
       "ForumTypeSettingsRequest" : {
@@ -6278,6 +6328,44 @@
           }
         },
         "required" : [ "actions", "current", "round" ],
+        "type" : "object"
+      },
+      "ImpactDeadline" : {
+        "properties" : {
+          "date" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "was" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "workingDays" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "workingDays" ],
+        "type" : "object"
+      },
+      "ImpactMeeting" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "pinned" : {
+            "type" : "boolean"
+          },
+          "startsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "timeZone" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "pinned", "startsAt", "timeZone" ],
         "type" : "object"
       },
       "ImportBatchPage" : {
@@ -17200,6 +17288,38 @@
         },
         "type" : "object"
       },
+      "TypeCommitteeRef" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "id", "name" ],
+        "type" : "object"
+      },
+      "TypeCommitteesView" : {
+        "properties" : {
+          "committees" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TypeCommitteeRef"
+            },
+            "type" : "array"
+          },
+          "restricted" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "committees", "restricted" ],
+        "type" : "object"
+      },
       "UnmetCondition" : {
         "properties" : {
           "actual" : {
@@ -18987,6 +19107,34 @@
         "tags" : [ "forum" ]
       }
     },
+    "/api/v1/admin/forum-types/{typeId}/committees" : {
+      "get" : {
+        "operationId" : "listForumTypeCommittees",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "typeId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TypeCommitteesView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The active committees using a committee type, as far as you are cleared",
+        "tags" : [ "forum" ]
+      }
+    },
     "/api/v1/admin/forum-types/{typeId}/deactivate" : {
       "post" : {
         "operationId" : "deactivateForumType",
@@ -19201,6 +19349,41 @@
         "tags" : [ "forum" ]
       }
     },
+    "/api/v1/admin/forum-types/{typeId}/versions/{number}/impact" : {
+      "get" : {
+        "operationId" : "getForumTypeVersionImpact",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "typeId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "number",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ForumTypeImpactView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Who a draft or a version in review would affect, by committee",
+        "tags" : [ "forum" ]
+      }
+    },
     "/api/v1/admin/forum-types/{typeId}/versions/{number}/minutes-template" : {
       "get" : {
         "operationId" : "getForumTypeMinutesTemplate",
@@ -19267,7 +19450,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Fill a draft's minutes template with a sample meeting",
+        "summary" : "Fill a version's minutes template, in any state, with a sample meeting (rate limited as uploads are)",
         "tags" : [ "forum" ]
       }
     },

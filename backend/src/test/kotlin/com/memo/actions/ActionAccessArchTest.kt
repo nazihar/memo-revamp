@@ -53,10 +53,13 @@ class ActionAccessArchTest {
                 // as conditions. T8: the tracker's and E08's statistics' reads, every one on ActionAccess.seen (the one rule) and
                 // RagRule.shows. Redesign E06 T2: the notices' second line (ADR-0074), the title only, on ActionAccess.seen.
                 // Redesign E11 T2: the committee work's counts and the verification rule they share, on ActionAccess.seen.
+                // Redesign E11 T3: a type draft's impact, each committee's open actions counted for the type's administrators,
+                // with no title or owner.
                 """com\.memo\.actions\.internal\.""" +
                     """(ActionAccess|ActionStore|ActionStoreKt|ActionLines|ActionTracking|ActionDueRequests|RagColumns|""" +
                     """ActionDigestStore|ActionMemoStore|ActionTrackerReads|ActionReportStore|ActionReportCandidates|""" +
-                    """ActionRuleConditions|ActionNotificationContexts|ActionVerificationKt|CommitteeWorkActions)(\$.*)?""",
+                    """ActionRuleConditions|ActionNotificationContexts|ActionVerificationKt|CommitteeWorkActions|""" +
+                    """OpenActionCounts)(\$.*)?""",
             ).and()
             .resideOutsideOfPackage("com.memo.jooq..")
             .should()

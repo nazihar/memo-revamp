@@ -81,6 +81,7 @@ What should the record be, how is it built, and how is it kept?
   - Closing a memo asks for a new version, trigger `CLOSED`, by the closer (none for the auto-close), with no reason. It is built and audited as a regeneration is, and holds who closed, when, and the closing remark.
   - One version is made at a time. A version still pending or being built at the close is not cancelled: the close's version is asked for when it finishes (made or failed for good), so the close's version is the newest.
   - A version made after the close has its lock extended to closure + years, as the earlier ones are at the close.
+  - A regeneration or a retry locks the memo's row before it reads the versions, as the close's guarded update does, so a close and a regeneration in the same instant run one after the other: the close queues behind the regeneration's version, or the regeneration is refused as busy (redesign E11 T3).
 - **Not now:**
   - PAdES B-LTA sealing with an RFC 3161 timestamp (the upgrade path for signatures);
   - PDF/A-3 embedding;

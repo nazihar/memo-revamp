@@ -276,9 +276,13 @@ describe('search page', () => {
     await user.type(filterPanel().getByLabelText('To'), '2026-11-01')
     await user.type(filterPanel().getByLabelText('Minimum'), '500')
     await user.type(filterPanel().getByLabelText('Maximum'), '100')
-    await waitFor(() => {
-      expect(filterPanel().getByLabelText('To')).toHaveAccessibleDescription('The end date is before the start date.')
-    })
+    // The checks run once the pause after the last change is over.
+    await waitFor(
+      () => {
+        expect(filterPanel().getByLabelText('To')).toHaveAccessibleDescription('The end date is before the start date.')
+      },
+      { timeout: 3000 },
+    )
     expect(filterPanel().getByLabelText('Maximum')).toHaveAccessibleDescription('The maximum is below the minimum.')
     // A search with a mistake is never sent.
     expect(bodies.filter((b) => b.to !== undefined || b.amountMax !== undefined)).toEqual([])

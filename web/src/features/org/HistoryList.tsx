@@ -39,6 +39,7 @@ function describe(entry: OrgHistoryEntry, verb: string): string {
 export function HistoryList({ type, id }: { type: 'unit' | 'position'; id: string }) {
   const intl = useIntl()
   const [open, setOpen] = useState(false)
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- the old list stays until E06 T8 (#360) moves this to getOrgHistoryPage
   const history = useQuery({ ...getOrgHistoryOptions({ path: { type, id } }), enabled: open, retry: false })
   if (history.isError && isProblem(history.error) && history.error.status === 403) return null
 

@@ -29826,6 +29826,20 @@
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "forums.goTo": [
+    {
+      "type": 0,
+      "value": "Go to "
+    },
+    {
+      "type": 1,
+      "value": "Forums"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "forums.history.caption": [
     {
       "type": 0,
@@ -29844,6 +29858,24 @@
     {
       "type": 0,
       "value": "Every term of office, newest first. Renewing a term or changing a role adds a row; ending a membership keeps its row. Nothing is deleted.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forums.history.span": [
+    {
+      "type": 1,
+      "value": "from"
+    },
+    {
+      "type": 0,
+      "value": " – "
+    },
+    {
+      "type": 1,
+      "value": "to"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.key": [
@@ -29946,6 +29978,20 @@
     {
       "type": 0,
       "value": "Attends and counts when the member sends apologies.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forums.member.alternateLine": [
+    {
+      "type": 0,
+      "value": "alternate "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.member.attributes": [
@@ -31802,6 +31848,20 @@
       "value": "Waiting too longSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "forums.sub.fromLine": [
+    {
+      "type": 0,
+      "value": "From "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "forums.sub.lead.infoOnly": [
     {
       "type": 0,
@@ -31818,6 +31878,20 @@
     {
       "type": 0,
       "value": "This paper does not exist or you may not see it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forums.sub.notFound.hint": [
+    {
+      "type": 0,
+      "value": "A paper sent from your memo is also shown on the memo, under "
+    },
+    {
+      "type": 1,
+      "value": "Forums"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.sub.open": [
@@ -32166,6 +32240,58 @@
     {
       "type": 1,
       "value": "memo"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forums.sub.waitingLine": [
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "sent today"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "waiting "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "waiting "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
     },
     {
       "type": 0,
@@ -68128,10 +68254,64 @@
       "value": "VacantSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "platform.audit.afterTo": [
+    {
+      "type": 0,
+      "value": "Choose a day on or before the To day.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.anonymous": [
+    {
+      "type": 0,
+      "value": "Not signed inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "platform.audit.caption": [
     {
       "type": 0,
       "value": "Platform audit entries, newest firstSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.clearFilters": [
+    {
+      "type": 0,
+      "value": "Clear filtersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.col.action": [
+    {
+      "type": 0,
+      "value": "ActionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.col.object": [
+    {
+      "type": 0,
+      "value": "ObjectSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.col.time": [
+    {
+      "type": 0,
+      "value": "TimeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.col.who": [
+    {
+      "type": 0,
+      "value": "WhoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.empty": [
+    {
+      "type": 0,
+      "value": "Nothing in this period.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.empty.text": [
+    {
+      "type": 0,
+      "value": "Try a longer period, or clear the filters.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.audit.filter": [
@@ -68140,16 +68320,102 @@
       "value": "Action starts withSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "platform.audit.filter.placeholder": [
+    {
+      "type": 0,
+      "value": "for example tenant.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.filters": [
+    {
+      "type": 0,
+      "value": "Filter the entriesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.formerOperator": [
+    {
+      "type": 0,
+      "value": "An operator no longer hereSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.from": [
+    {
+      "type": 0,
+      "value": "FromSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "platform.audit.lead": [
     {
       "type": 0,
       "value": "What operators and platform jobs did, newest first. Organisations also see actions that concern them.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "platform.audit.object": [
+    {
+      "type": 1,
+      "value": "type"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "label"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.object.operator": [
+    {
+      "type": 0,
+      "value": "OperatorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.object.tenant": [
+    {
+      "type": 0,
+      "value": "OrganisationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.system": [
+    {
+      "type": 0,
+      "value": "SystemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.times": [
+    {
+      "type": 0,
+      "value": "Times are in "
+    },
+    {
+      "type": 1,
+      "value": "zone"
+    },
+    {
+      "type": 0,
+      "value": ". Organisations also see the actions that concern them, in their own audit.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "platform.audit.title": [
     {
       "type": 0,
       "value": "Platform auditSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.to": [
+    {
+      "type": 0,
+      "value": "ToSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.tooLong": [
+    {
+      "type": 0,
+      "value": "At most one year at a time.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.back": [
@@ -68244,6 +68510,12 @@
     {
       "type": 0,
       "value": "ActorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.col.admin": [
+    {
+      "type": 0,
+      "value": "AdministratorSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.col.created": [
@@ -68445,13 +68717,19 @@
   "platform.new.created": [
     {
       "type": 0,
-      "value": "Organisation created. The invitation is on its way.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Organisation created.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "platform.new.invalid": [
+  "platform.new.group.admin": [
     {
       "type": 0,
-      "value": "Check the highlighted fields.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Its first administratorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.new.group.tenant": [
+    {
+      "type": 0,
+      "value": "The organisationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.new.lead": [
@@ -68478,10 +68756,24 @@
       "value": "AddressSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "platform.new.slug.format": [
+    {
+      "type": 0,
+      "value": "Use 3 to 63 lower-case letters, digits and hyphens, not starting or ending with a hyphen.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "platform.new.slug.hint": [
     {
       "type": 0,
-      "value": "3 to 63 lower-case letters, digits and hyphens. Becomes the start of the organisation’s web address.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "3 to 63 lower-case letters, digits and hyphens. Becomes the start of the organisation’s web address: "
+    },
+    {
+      "type": 1,
+      "value": "host"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.new.timeZone": [
@@ -68490,10 +68782,76 @@
       "value": "Time zoneSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "platform.new.timeZone.none": [
+    {
+      "type": 0,
+      "value": "No time zones found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.new.timeZone.search": [
+    {
+      "type": 0,
+      "value": "Search time zonesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "platform.new.title": [
     {
       "type": 0,
       "value": "New organisationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.new.what.created": [
+    {
+      "type": 0,
+      "value": "The organisation is created at "
+    },
+    {
+      "type": 1,
+      "value": "host"
+    },
+    {
+      "type": 0,
+      "value": ", with its own data. Nobody else can see it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.new.what.invite": [
+    {
+      "type": 1,
+      "value": "email"
+    },
+    {
+      "type": 0,
+      "value": " gets an invitation to set a password.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.new.what.inviteSomeone": [
+    {
+      "type": 0,
+      "value": "The first administrator gets an invitation to set a password.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.new.what.registry": [
+    {
+      "type": 0,
+      "value": "You see only its registry entry: name, address, status, and whether it has an administrator.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.new.what.setUp": [
+    {
+      "type": 0,
+      "value": "They set up two-step sign-in, then invite everyone else and set the organisation up.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.new.what.stepUp": [
+    {
+      "type": 0,
+      "value": "You confirm it is you with a code from your authenticator app.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.new.what.title": [
+    {
+      "type": 0,
+      "value": "What happensSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.notFound.home": [
@@ -68532,6 +68890,44 @@
       "value": "SuspendedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "platform.tenant.actions": [
+    {
+      "type": 0,
+      "value": "Actions for "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.tenant.address": [
+    {
+      "type": 0,
+      "value": "AddressSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.tenant.address.copied": [
+    {
+      "type": 0,
+      "value": "Copied.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.tenant.address.copy": [
+    {
+      "type": 0,
+      "value": "Copy the addressSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.tenant.address.copyFailed": [
+    {
+      "type": 0,
+      "value": "Could not copy. Select the text and copy it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "platform.tenant.admin": [
     {
       "type": 0,
@@ -68547,7 +68943,7 @@
   "platform.tenant.admin.yes": [
     {
       "type": 0,
-      "value": "Has an active administratorSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "YesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.tenant.createdAt": [
@@ -68556,10 +68952,16 @@
       "value": "CreatedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "platform.tenant.gone": [
+    {
+      "type": 0,
+      "value": "This organisation was not found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "platform.tenant.hasAdmin": [
     {
       "type": 0,
-      "value": "The organisation already has an active administrator.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The organisation already has an administrator.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.tenant.invite": [
@@ -68571,7 +68973,7 @@
   "platform.tenant.invite.lead": [
     {
       "type": 0,
-      "value": "Only possible while the organisation has no active administrator.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Only possible while the organisation has no administrator. A new invitation replaces the one sent before.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.tenant.invite.title": [
@@ -68586,10 +68988,54 @@
       "value": "Invitation sent.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "platform.tenant.never": [
+    {
+      "type": 0,
+      "value": "NeverSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.tenant.notFound.home": [
+    {
+      "type": 0,
+      "value": "Go to OrganisationsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.tenant.registryNote": [
+    {
+      "type": 0,
+      "value": "You see the registry entry only. What happens inside the organisation is for its own administrators; platform actions are in the "
+    },
+    {
+      "type": 8,
+      "value": "link",
+      "children": [
+        {
+          "type": 0,
+          "value": "platform audit"
+        }
+      ]
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "platform.tenant.rename": [
     {
       "type": 0,
       "value": "RenameSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.tenant.rename.lead": [
+    {
+      "type": 0,
+      "value": "The address stays the same.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.tenant.rename.save": [
+    {
+      "type": 0,
+      "value": "SaveSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.tenant.renamed": [
@@ -68602,6 +69048,18 @@
     {
       "type": 0,
       "value": "ResumeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.tenant.resume.effects": [
+    {
+      "type": 0,
+      "value": "People can sign in again, and its background work continues.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.tenant.resume.title": [
+    {
+      "type": 0,
+      "value": "Resume this organisation?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.tenant.resumed": [
@@ -68634,10 +69092,66 @@
       "value": "Suspend this organisation?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "platform.tenant.suspend.type": [
+    {
+      "type": 0,
+      "value": "Type its address to confirm ("
+    },
+    {
+      "type": 1,
+      "value": "slug"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.tenant.suspend.typeExactly": [
+    {
+      "type": 0,
+      "value": "Type the address exactly: "
+    },
+    {
+      "type": 1,
+      "value": "slug"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "platform.tenant.suspended": [
     {
       "type": 0,
       "value": "Organisation suspended.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.tenant.suspendedSince": [
+    {
+      "type": 0,
+      "value": "Suspended since "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ". Nobody can sign in. Its background work waits until you resume it. Its data stays as it is.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.tenants.adminLine": [
+    {
+      "type": 0,
+      "value": "Administrator: "
+    },
+    {
+      "type": 1,
+      "value": "admin"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.tenants.caption": [
@@ -68646,10 +69160,16 @@
       "value": "Organisations, by addressSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "platform.tenants.empty": [
+  "platform.tenants.empty.lead": [
     {
       "type": 0,
-      "value": "No organisations match.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Create the first one. Its administrator gets an invitation by email and sets everything else up.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.tenants.empty.title": [
+    {
+      "type": 0,
+      "value": "No organisations yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.tenants.lead": [
@@ -68664,10 +69184,70 @@
       "value": "New organisationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "platform.tenants.new.short": [
+    {
+      "type": 0,
+      "value": "NewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.tenants.noMatch": [
+    {
+      "type": 0,
+      "value": "No organisations match.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.tenants.noMatch.lead": [
+    {
+      "type": 0,
+      "value": "Try another name or address, or show all.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "platform.tenants.search": [
     {
       "type": 0,
       "value": "Search by name or addressSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.tenants.search.placeholder": [
+    {
+      "type": 0,
+      "value": "Search by name or address…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.tenants.showAll": [
+    {
+      "type": 0,
+      "value": "Show allSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.tenants.tab.active": [
+    {
+      "type": 0,
+      "value": "ActiveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.tenants.tab.all": [
+    {
+      "type": 0,
+      "value": "AllSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.tenants.tab.noAdmin": [
+    {
+      "type": 0,
+      "value": "No administratorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.tenants.tab.suspended": [
+    {
+      "type": 0,
+      "value": "SuspendedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.tenants.tabs": [
+    {
+      "type": 0,
+      "value": "Show organisationsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.tenants.title": [

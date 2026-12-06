@@ -27,10 +27,12 @@ data class MatrixCell(
     val headers: Map<String, String> = emptyMap(),
     /** `tenant` (a tenant's host) or `platform` (the operator console's host, ADR-0031). */
     val host: String = TENANT_HOST,
+    /** A sample query string (without `?`), for an entry that checks the endpoint with its parameters. */
+    val query: String? = null,
 ) {
     val endpoint: String get() = "$method $path"
 
-    override fun toString() = "$epic $endpoint as $subject → $expected"
+    override fun toString() = "$epic $endpoint${query?.let { "?$it" }.orEmpty()} as $subject → $expected"
 
     companion object {
         const val TENANT_HOST = "tenant"
@@ -90,6 +92,7 @@ object AuthzMatrix {
                         entry["body"] as Map<String, Any?>?,
                         (entry["headers"] as Map<String, Any?>?).orEmpty().mapValues { it.value.toString() },
                         host,
+                        entry["query"] as String?,
                     )
                 }
             }

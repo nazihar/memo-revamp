@@ -55,9 +55,11 @@ export function paperEvents(intl: IntlShape, s: Submission): PaperEvent[] {
   }
   if (s.triagedAt) {
     if (s.status === 'ACCEPTED' || (s.status === 'DECIDED' && !s.reason)) {
+      // The meeting it was placed on, once it is on an agenda; until then the target date (redesign E09 T4).
+      const meeting = s.meetingDate ?? s.targetDate
       triaged(
-        s.targetDate
-          ? intl.formatMessage(pmv.acceptedFor, { date: formatDay(intl, s.targetDate) })
+        meeting
+          ? intl.formatMessage(pmv.acceptedFor, { date: formatDay(intl, meeting) })
           : intl.formatMessage(pm.acceptedAny),
       )
     } else if (s.status === 'DEFERRED') {
@@ -98,4 +100,12 @@ export function openPapersOptions(forumId: string) {
 /** "CR/2026-27/0042 Term loan, Delta Textiles", or "Restricted" when the reader is not cleared for the memo. */
 export function paperName(intl: IntlShape, s: Submission): string {
   return s.memo ? `${s.memo.reference ?? ''} ${s.memo.subject}`.trim() : intl.formatMessage(pm.restricted)
+}
+
+/**
+ * The paper as its Triage menu names it (redesign E09 T4): the memo's number ("Triage CR/2026-27/0042"), or the whole
+ * name when the memo has no number yet or the reader may not see it.
+ */
+export function triageName(intl: IntlShape, s: Submission): string {
+  return s.memo?.reference ?? paperName(intl, s)
 }

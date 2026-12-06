@@ -31,6 +31,7 @@ import { MEETING_TABS, withTab, type MeetingTab } from './page/search'
 import { InvitationsPanel } from './replies/InvitationsPanel'
 import { rm } from './replies/messages'
 import { CalendarLink, WillYouAttend } from './replies/WillYouAttend'
+import { NotScheduled } from './NotScheduled'
 import { fullName } from './shared'
 import { StatusBadge } from './StatusBadge'
 import { cityOf, viewerZone, whenIn, yourTimes } from './time'
@@ -116,6 +117,7 @@ export function MeetingPage({ meetingId }: { meetingId: string }) {
         </p>
       ) : null}
       {m.status === 'DRAFT' ? <p className="text-muted-foreground">{intl.formatMessage(mm.draftHint)}</p> : null}
+      <NotScheduled meeting={m} />
       <Place meeting={m} />
       {atTheMeeting ? (
         <AtTheMeeting meeting={m} />

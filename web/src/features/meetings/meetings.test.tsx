@@ -322,6 +322,33 @@ describe('scheduling a meeting (flow N2)', () => {
     expect(await screen.findByText('Meeting scheduled. The members can see it now.')).toBeInTheDocument()
   }, 20_000)
 
+  it('opens the saved draft’s page with the refusal at its top when scheduling is refused (E09 T4, decision 8)', async () => {
+    const user = userEvent.setup()
+    server.use(
+      ...handlers(),
+      http.post(`${API}/forums/f1/meetings`, () =>
+        HttpResponse.json<MeetingResponse>({ ...draft, id: 'm2', version: 0 }, { status: 201 }),
+      ),
+      http.post(`${API}/meetings/m2/schedule`, () =>
+        HttpResponse.json({ status: 409, title: 'Conflict', reason: 'NO_CHAIR' }, { status: 409 }),
+      ),
+    )
+    const { router } = renderRoute('/committees/f1?tab=meetings')
+    await user.click(await screen.findByRole('button', { name: 'Schedule a meeting' }, { timeout: 5000 }))
+    const sheet = await screen.findByRole('dialog', { name: 'New meeting of Board Risk Committee' })
+    await fillTimes(user, sheet)
+    await user.click(within(sheet).getByRole('radio', { name: 'In person' }))
+    await user.type(within(sheet).getByRole('textbox', { name: /^Where/ }), 'Board Room')
+    await user.click(within(sheet).getByRole('button', { name: 'Schedule' }))
+
+    await vi.waitFor(() => {
+      expect(router.state.location.pathname).toBe('/meetings/m2')
+    })
+    const alert = await screen.findByRole('alert', {}, { timeout: 5000 })
+    expect(alert).toHaveTextContent(/^The meeting was saved as a draft, but it could not be scheduled: /)
+    expect(screen.queryByRole('dialog')).toBeNull()
+  }, 20_000)
+
   it('saves a draft with guests and the organisation’s zone, without scheduling it', async () => {
     const user = userEvent.setup()
     const bodies: MeetingRequest[] = []
@@ -682,6 +709,31 @@ describe('my meetings (flow N3)', () => {
     const card = await screen.findByRole('article', { name: 'Board Risk Committee' }, { timeout: 5000 })
     const next = await within(card).findByRole('link', { name: /^Next meeting: / })
     expect(next).toHaveAttribute('href', '/meetings/a')
+  }, 20_000)
+
+  it('names the scheduled meeting as My committees’ next, not a secretary’s draft before it (E09 T4)', async () => {
+    const membership: MyForumResponse = {
+      forumId: 'f1',
+      name: 'Board Risk Committee',
+      code: 'BRC',
+      status: 'ACTIVE',
+      role: 'SECRETARY',
+      voting: false,
+      attributes: [],
+      state: 'IN_OFFICE',
+      startsOn: '2024-01-01',
+      termNumber: 1,
+      canOpen: true,
+    }
+    const list = [
+      mine('d', 2, here, { status: 'DRAFT', relation: 'OFFICER' }),
+      mine('s', 9, here, { relation: 'OFFICER' }),
+    ]
+    server.use(...handlers(), myMeetingsHandler(list), myForumsHandler([membership]))
+    renderRoute('/me/committees')
+    const card = await screen.findByRole('article', { name: 'Board Risk Committee' }, { timeout: 5000 })
+    const next = await within(card).findByRole('link', { name: /^Next meeting: / })
+    expect(next).toHaveAttribute('href', '/meetings/s')
   }, 20_000)
 })
 

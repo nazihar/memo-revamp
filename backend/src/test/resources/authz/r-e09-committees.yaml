@@ -1,0 +1,7 @@
+# Redesign E09 committee pages (design §6 E09-a, threat model): the refer targets. The forum id is random here, so every
+# signed-in subject is answered 404 before the officer check, as GET /forums/{id}. Who may call it (forums.manage and the
+# committee's secretary 200, a member, a reader and another committee's secretary 403, a non-member 404, a second
+# tenant 404) is ReferTargetsIT.
+epic: REDESIGN-E09
+endpoints:
+  - { endpoint: "GET /api/v1/forums/{forumId}/refer-targets", rule: signedIn }

@@ -5,7 +5,8 @@ import { im } from './messages'
 
 /**
  * A confirmation that asks for a reason (closing needs one, abandoning may have one), on the kit's FormDialog
- * (redesign E02 T6b). [onConfirm] gets the trimmed reason and finishes itself (it closes the dialog).
+ * (redesign E02 T6b). [onConfirm] gets the trimmed reason and finishes itself (it closes the dialog), or returns a
+ * refusal in words, which stays in the dialog's "Not done" alert with the reason kept (Rules §6; redesign E07 T11).
  */
 export function ReasonDialog({
   title,
@@ -20,7 +21,8 @@ export function ReasonDialog({
   confirm: string
   required: boolean
   onClose: () => void
-  onConfirm: (reason: string) => Promise<void>
+  /** Resolves to a refusal sentence, or to nothing once it has finished. */
+  onConfirm: (reason: string) => Promise<unknown>
 }) {
   const intl = useIntl()
   const form = useAppForm({ defaultValues: { reason: '' } })
@@ -33,7 +35,8 @@ export function ReasonDialog({
       cancelLabel={intl.formatMessage(im.cancel)}
       destructive
       onSubmit={async (value) => {
-        await onConfirm(value.reason.trim())
+        const refusal = await onConfirm(value.reason.trim())
+        return typeof refusal === 'string' ? refusal : undefined
       }}
       onClose={onClose}
     >

@@ -6,11 +6,13 @@ import { listMinutesCommentsOptions } from '@/api/generated/@tanstack/react-quer
 import { commentOnMinutes } from '@/api/generated/sdk.gen'
 import type { MinutesCommentResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { CopyViewer } from './CopyViewer'
 import { useMinutesWrite } from './data'
+import { BOX, CARD, CARD_TITLE } from './look'
 import { mn, mnv } from './messages'
 import { fieldProblems, itemName, moment, refusal, weekday, type Minutes, type MinutesItem } from './words'
 
@@ -47,14 +49,17 @@ export function ReaderCard({
   })
   const mine = (comments.data?.comments ?? []).filter((c) => c.mine)
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
+  const SubHeading = headingLevel === 2 ? 'h3' : 'h4'
+  const saidText =
+    said ?? (page.answered && mine.some((c) => c.kind === 'NO_COMMENTS') ? intl.formatMessage(mn.noCommentsSent) : '')
   const done = (text: string) => {
     setSaid(text)
     setAsking(undefined)
     requestAnimationFrame(() => saidRef.current?.focus())
   }
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-3 rounded-lg border bg-card p-4 text-lg">
-      <Heading id={titleId} className="text-xl font-semibold">
+    <section aria-labelledby={titleId} className={cn(CARD, 'text-room')}>
+      <Heading id={titleId} className={CARD_TITLE}>
         {intl.formatMessage(mnv.draftOf, { meeting: meetingName })}
       </Heading>
       {page.state === 'CIRCULATED' && page.mayComment && page.commentsUntil ? (
@@ -95,13 +100,12 @@ export function ReaderCard({
           </Button>
         ) : null}
       </div>
-      <p ref={saidRef} tabIndex={-1} role="status" className="outline-none">
-        {said ??
-          (page.answered && mine.some((c) => c.kind === 'NO_COMMENTS') ? intl.formatMessage(mn.noCommentsSent) : '')}
+      <p ref={saidRef} tabIndex={-1} role="status" className={cn('outline-none', !saidText && 'sr-only')}>
+        {saidText}
       </p>
       {mine.some((c) => c.kind === 'SUGGESTION') ? (
-        <div className="flex flex-col gap-2">
-          <Heading className="text-lg font-semibold">{intl.formatMessage(mn.myComments)}</Heading>
+        <div className="flex flex-col gap-2 border-t pt-3">
+          <SubHeading className="font-semibold">{intl.formatMessage(mn.myComments)}</SubHeading>
           <ul className="flex flex-col gap-3">
             {mine
               .filter((c) => c.kind === 'SUGGESTION')
@@ -152,15 +156,15 @@ function MyComment({ comment: c, timeZone }: { comment: MinutesCommentResponse; 
   const intl = useIntl()
   const part = c.itemNumber ? intl.formatMessage(mnv.item, { number: c.itemNumber }) : intl.formatMessage(mn.inGeneral)
   return (
-    <li className="flex flex-col gap-1 rounded-md border p-3">
-      <p className="text-base text-muted-foreground">
+    <li className={BOX}>
+      <p className="text-sm text-muted-foreground">
         <MessageSquareText aria-hidden="true" className="me-1 inline size-4" />
         {intl.formatMessage(mnv.partSent, { part, date: moment(intl, c.at, timeZone) })}
       </p>
       <p dir="auto" className="whitespace-pre-line">
         {c.text}
       </p>
-      <p className="text-base">
+      <p className="text-sm">
         {c.response && c.respondedBy
           ? c.responseNote
             ? intl.formatMessage(mnv.responseLineNote, {

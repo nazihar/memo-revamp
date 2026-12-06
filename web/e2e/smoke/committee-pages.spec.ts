@@ -1,6 +1,8 @@
-import { at, isPhone, WIDTHS } from '../committee-pages'
+import type { Locator, Page } from '@playwright/test'
+import { dhaka } from '../actions'
+import { as, at, isPhone, WIDTHS } from '../committee-pages'
 import { assertNoA11yViolations, expect, test } from '../fixtures'
-import { committeeId, dayFromNow, MeetingApi, type Draft } from '../meetings'
+import { committeeId, dayFromNow, MeetingApi, myId, type Draft } from '../meetings'
 import { pageAs } from '../roles'
 
 /**
@@ -225,6 +227,277 @@ for (const width of WIDTHS) {
       await viewer.getByRole('button', { name: 'Back to the agenda' }).click()
       await expect(viewer).toBeHidden()
       await expect(open).toBeFocused()
+    })
+  })
+}
+
+// E09 T8: the agenda builder (design §4.5), for the MCC secretary, on a draft meeting four weeks ahead made through the
+// API with the committee's standard agenda and one item. Desktop: a drag handle and a ⋯ menu per row. Phones: one
+// column, no drag, every move in the ⋯ menu as a bottom sheet titled by the row. The item sheet's Who can see this has
+// no "from the next release" line (E09-D15).
+for (const width of WIDTHS) {
+  test.describe(`the agenda builder at ${String(width)} px`, () => {
+    test.use({ role: as.secretary, ...at(width) })
+
+    test('the way back above the title, the status box, the rows with their menus, and the item sheet', async ({
+      app,
+      page,
+    }) => {
+      const item = `E2E agenda builder ${String(width)} ${String(Date.now())}`
+      const api = new MeetingApi(page)
+      const mcc = await committeeId(api, 'MCC')
+      const meeting = await api.send<{ id: string }>(`/forums/${mcc}/meetings`, {
+        kind: 'ORDINARY',
+        title: `E2E agenda builder ${String(width)}`,
+        startsAt: dhaka(28 * 24 * 60),
+        endsAt: dhaka(28 * 24 * 60 + 90),
+        timeZone: 'Asia/Dhaka',
+        mode: 'IN_PERSON',
+        location: 'Credit Committee Room, Level 9',
+      })
+      const draft = await api.send<Draft>(`/meetings/${meeting.id}/agenda`, { from: 'TEMPLATE' })
+      const section = draft.sections.find((s) => s.title === 'For decision')?.id
+      if (!section) throw new Error('no section For decision')
+      await api.send<Draft>(
+        `/meetings/${meeting.id}/agenda/items`,
+        { kind: 'ITEM', sectionId: section, title: item, purpose: 'DECISION', minutes: 20 },
+        { version: draft.version },
+      )
+
+      await app.visit(`/meetings/${meeting.id}/agenda`)
+      const back = page.getByRole('link', { name: 'Back to the meeting' })
+      const title = page.getByRole('heading', { level: 1 })
+      await expect(title).toHaveText(/^Agenda: /)
+      // Above the title (E03, Rules §5).
+      expect((await back.boundingBox())?.y ?? 0).toBeLessThan((await title.boundingBox())?.y ?? 0)
+      await expect(page.getByText('Draft · not published yet')).toBeVisible()
+      const row = page.getByRole('list', { name: 'For decision' }).getByRole('listitem').filter({ hasText: item })
+      await expect(row).toContainText('20 min')
+      // The page never scrolls sideways.
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+      ).toBe(0)
+
+      const drag = page.getByRole('button', { name: `Drag to move: ${item}` })
+      const actions = page.getByRole('button', { name: `Actions for ${item}` })
+      if (isPhone(width)) {
+        await expect(drag).toHaveCount(0)
+        await expect(page.getByRole('button', { name: /^Drag to move: / })).toHaveCount(0)
+      } else {
+        await expect(drag).toBeVisible()
+      }
+      await actions.click()
+      const menu = isPhone(width)
+        ? page.getByRole('dialog', { name: `Actions for ${item}` })
+        : page.getByRole('menu', { name: `Actions for ${item}` })
+      await expect(menu).toBeVisible()
+      const command = isPhone(width) ? 'button' : 'menuitem'
+      for (const name of ['Move up', 'Move to position…']) await expect(menu.getByRole(command, { name })).toBeVisible()
+      await app.checkA11y()
+      await menu.getByRole(command, { name: 'Who can see this…' }).click()
+
+      const sheet = page.getByRole('dialog', { name: `· ${item}` })
+      await expect(sheet.getByRole('radio', { name: 'Only these people' })).toBeVisible()
+      await expect(sheet.getByText(/from the next release/)).toHaveCount(0)
+      await app.checkA11y()
+      await page.keyboard.press('Escape')
+      await expect(sheet).toBeHidden()
+    })
+  })
+}
+
+// E09 T10: an action and the action taken report (design §4.6). A direct action of the Board Risk Committee for Demo
+// Director, sent through the API by the company secretary, as `committee-actions.spec` does.
+interface SentAction {
+  id: string
+  version: number
+}
+
+/** A new direct action of BRC owned by Demo Director, sent to them; [secretary] is the company secretary's page. */
+async function sentAction(secretary: Page, ownerId: string, title: string): Promise<string> {
+  const api = new MeetingApi(secretary)
+  const brc = await committeeId(api, 'BRC')
+  const draft = await api.send<SentAction>(`/forums/${brc}/actions`, {
+    title,
+    sourceNote: 'Chair’s instruction (end-to-end test)',
+    owner: { kind: 'PERSON', userId: ownerId },
+    dueDate: dayFromNow(30),
+  })
+  await api.send<SentAction>(`/actions/${draft.id}/issue`, undefined, { version: draft.version })
+  return draft.id
+}
+
+/** A long form: a side sheet at the end on desktop (the right in English), a tall bottom sheet on phones. */
+async function expectLongForm(sheet: Locator, width: number) {
+  await expect(sheet).toBeVisible()
+  const box = await sheet.boundingBox()
+  if (isPhone(width)) {
+    expect(box?.width).toBeCloseTo(width, 0)
+  } else {
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeCloseTo(width, 0)
+    expect(box?.width).toBeLessThan(width)
+  }
+}
+
+for (const width of WIDTHS) {
+  test.describe(`an action and the action taken report at ${String(width)} px`, () => {
+    test.use(at(width))
+
+    test.describe('as its owner', () => {
+      test.use({ role: as.chair })
+
+      test('“What you can do” heads the owner’s buttons; Post an update and Mark as done are long forms', async ({
+        app,
+        page,
+        browser,
+      }) => {
+        test.setTimeout(120_000)
+        const title = `E2E action page ${String(width)} ${String(Date.now())}`
+        const secretary = await pageAs(browser, as.secretary)
+        const id = await sentAction(secretary, await myId(page), title)
+        await secretary.context().close()
+
+        await app.visit(`/actions/${id}`)
+        await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+        await expect(page.getByText(/^BRC A\d+\/\d{4} · Board Risk Committee$/)).toBeVisible()
+        const next = page.getByRole('region', { name: 'What you can do' })
+        await expect(next.getByRole('heading', { level: 2, name: 'What you can do' })).toBeVisible()
+        await expect(page.getByRole('heading', { level: 2, name: 'Timeline' })).toBeVisible()
+
+        for (const name of ['Post an update', 'Mark as done']) {
+          const opener = next.getByRole('button', { name })
+          await opener.click()
+          const sheet = page.getByRole('dialog', { name })
+          await expectLongForm(sheet, width)
+          await app.checkA11y()
+          await page.keyboard.press('Escape')
+          await expect(sheet).toBeHidden()
+          await expect(opener).toBeFocused()
+        }
+      })
+    })
+
+    test.describe('as the committee’s secretary', () => {
+      test.use({ role: as.secretary })
+
+      test('Record an update is a long form; the report has the way back, its sections in words and the key', async ({
+        app,
+        page,
+        browser,
+      }) => {
+        test.setTimeout(120_000)
+        const title = `E2E action officer ${String(width)} ${String(Date.now())}`
+        const owner = await pageAs(browser, as.chair)
+        const ownerId = await myId(owner)
+        await owner.context().close()
+        const id = await sentAction(page, ownerId, title)
+
+        await app.visit(`/actions/${id}`)
+        const officer = page.getByRole('region', { name: 'For the committee’s officers' })
+        const record = officer.getByRole('button', { name: 'Record an update for the owner' })
+        await record.click()
+        const sheet = page.getByRole('dialog', { name: /^Record an update for / })
+        await expectLongForm(sheet, width)
+        await app.checkA11y()
+        await page.keyboard.press('Escape')
+        await expect(sheet).toBeHidden()
+        // Change the owner stays a centred dialog (one person and a reason).
+        await officer.getByRole('button', { name: 'Change the owner' }).click()
+        const changeOwner = page.getByRole('dialog', { name: 'Change the owner' })
+        await expect(changeOwner).toBeVisible()
+        await page.keyboard.press('Escape')
+        await expect(changeOwner).toBeHidden()
+
+        // The demo's quarterly risk review: the report reads in words, the way back above its title.
+        const api = new MeetingApi(page)
+        const brc = await committeeId(api, 'BRC')
+        const meetings = await api.get<{ items: { id: string; title: string }[] } | { id: string; title: string }[]>(
+          `/forums/${brc}/meetings`,
+        )
+        const review = (Array.isArray(meetings) ? meetings : meetings.items).find(
+          (m) => m.title === 'Quarterly risk review',
+        )
+        if (!review) throw new Error('no quarterly risk review')
+        await app.visit(`/meetings/${review.id}/action-report`)
+        const heading = page.getByRole('heading', { level: 1, name: /^Action taken report — / })
+        await expect(heading).toBeVisible()
+        const back = page.getByRole('link', { name: 'Back to the meeting' })
+        await expect(back).toHaveAttribute('href', `/meetings/${review.id}`)
+        const [backBox, headingBox] = [await back.boundingBox(), await heading.boundingBox()]
+        expect(backBox?.y ?? 0).toBeLessThan(headingBox?.y ?? 0)
+        await expect(page.getByRole('heading', { level: 2, name: /^1\. / })).toBeVisible()
+        const key = page.locator('section').filter({ has: page.getByRole('heading', { level: 2, name: 'Key' }) })
+        await expect(key.getByText('Overdue or off track')).toBeVisible()
+        await expect(page.locator('[data-rag]').first()).toHaveText(/\S/)
+      })
+    })
+  })
+}
+
+// E09 T9: the minutes. A meeting of the Management Credit Committee that has minutes (the demo's "Monthly credit
+// review", approved by circulation, on a fresh stack; another held one on an older stack), as its secretary and as a
+// member.
+async function heldMeetingOfMcc(api: MeetingApi): Promise<string> {
+  const mcc = await committeeId(api, 'MCC')
+  const page = await api.get<{ items: { id: string; title?: string | null; status: string }[] }>(
+    `/forums/${mcc}/meetings?status=MINUTES_APPROVED&status=HELD`,
+  )
+  const meeting = page.items.find((m) => m.title === 'Monthly credit review') ?? page.items[0]
+  if (!meeting) throw new Error('no held meeting of MCC')
+  return meeting.id
+}
+
+for (const width of WIDTHS) {
+  test.describe(`the minutes at ${String(width)} px`, () => {
+    test.use(at(width))
+
+    test.describe('as the secretary', () => {
+      test.use({ role: as.secretary })
+
+      test('Back above the title, the steps and the parts as cards at the room size', async ({ app, page }) => {
+        const meetingId = await heldMeetingOfMcc(new MeetingApi(page))
+        await app.visit(`/meetings/${meetingId}/minutes`)
+        const title = page.getByRole('heading', { level: 1, name: /^Minutes — Management Credit Committee/ })
+        await expect(title).toBeVisible()
+        const back = page.getByRole('link', { name: 'Back to the meeting' })
+        await expect(back).toHaveAttribute('href', `/meetings/${meetingId}`)
+        const [backBox, titleBox] = [await back.boundingBox(), await title.boundingBox()]
+        expect(backBox?.y ?? 0).toBeLessThan(titleBox?.y ?? 0)
+        // The steps: a row on desktop, one under another on phones.
+        const steps = page.getByRole('navigation', { name: 'Steps' }).getByRole('listitem')
+        await expect(steps).toHaveCount(5)
+        const [first, second] = [await steps.nth(0).boundingBox(), await steps.nth(1).boundingBox()]
+        if (isPhone(width)) expect(second?.y ?? 0).toBeGreaterThan(first?.y ?? 0)
+        else expect(second?.y).toBe(first?.y)
+        // 17 px from 640 px, 16 on phones; the room's buttons are 44 px.
+        await expect(title.locator('xpath=ancestor::section[1]')).toHaveCSS(
+          'font-size',
+          isPhone(width) ? '16px' : '17px',
+        )
+        for (const button of await page.getByRole('main').getByRole('button').all()) {
+          expect((await button.boundingBox())?.height ?? 44).toBeGreaterThanOrEqual(44)
+        }
+        await app.checkA11y()
+      })
+    })
+
+    test.describe('as a member', () => {
+      test.use({ role: as.member })
+
+      test('the minutes to read, or the title and the meeting’s state with the sentence under them', async ({
+        app,
+        page,
+      }) => {
+        const meetingId = await heldMeetingOfMcc(new MeetingApi(page))
+        await app.visit(`/meetings/${meetingId}/minutes`)
+        await expect(
+          page.getByRole('heading', { level: 1, name: /^Minutes — Management Credit Committee/ }),
+        ).toBeVisible()
+        await expect(
+          page.getByRole('navigation', { name: 'Steps' }).or(page.getByText('This copy is not available to you.')),
+        ).toBeVisible()
+        await app.checkA11y()
+      })
     })
   })
 }

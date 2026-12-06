@@ -436,12 +436,12 @@ describe('workflow definitions', () => {
     expect(partForPath('/platform')).toBe('platform')
   })
 
-  it('loads the admin and builder parts of the Arabic catalogue for a definition', async () => {
+  it('loads the admin, workflow admin and builder parts of the Arabic catalogue for a definition', async () => {
     server.use(...handlers([APPROVE]))
     renderRoute('/admin/workflows/purchase?version=2', { locale: 'ar' })
     expect(await screen.findByRole('tab', { name: 'المخطط' }, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'المحاكاة' })).toHaveAttribute('aria-pressed', 'false')
-    expect(partsForPath('/admin/workflows/purchase')).toEqual(['admin', 'builder', 'adminKit'])
+    expect(partsForPath('/admin/workflows/purchase')).toEqual(['admin', 'workflowAdmin', 'builder', 'adminKit'])
     await expectNoA11yViolations(document.body)
     expect(partsForPath('/admin/users')).toEqual(['admin', 'adminKit'])
   })

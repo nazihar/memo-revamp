@@ -1,5 +1,6 @@
 import { defineMessages, type IntlShape } from 'react-intl'
-import { isProblem } from '@/api/http'
+import { isProblem, PROBLEM, problemType } from '@/api/http'
+import type { Refusal } from '@/components/ui/form'
 
 /** Strings of the access screens: user detail, roles, classification (design E04 §13). */
 export const am = defineMessages({
@@ -19,8 +20,6 @@ export const am = defineMessages({
   noRolesFound: { id: 'access.search.roles.none', defaultMessage: 'No roles found.' },
   searchUnits: { id: 'access.search.units', defaultMessage: 'Search units' },
   noUnitsFound: { id: 'access.search.units.none', defaultMessage: 'No units found.' },
-  searchLevels: { id: 'access.search.levels', defaultMessage: 'Search classifications' },
-  noLevelsFound: { id: 'access.search.levels.none', defaultMessage: 'No classifications found.' },
   scopeHint: {
     id: 'access.scope.hint',
     defaultMessage: 'Limit to one unit and the units below it, where the role allows.',
@@ -70,8 +69,6 @@ export const am = defineMessages({
   levelsCaption: { id: 'access.levels.caption', defaultMessage: 'Classification levels, least sensitive first' },
   newLevel: { id: 'access.newLevel', defaultMessage: 'Add level' },
   renameLevel: { id: 'access.renameLevel', defaultMessage: 'Rename level' },
-  moveUp: { id: 'access.moveUp', defaultMessage: 'More sensitive' },
-  moveDown: { id: 'access.moveDown', defaultMessage: 'Less sensitive' },
   removeLevel: { id: 'access.removeLevel', defaultMessage: 'Remove' },
   removeLevelTitle: { id: 'access.removeLevelTitle', defaultMessage: 'Remove this level?' },
   removeLevelLead: { id: 'access.removeLevelLead', defaultMessage: 'Only levels nobody is cleared to can be removed.' },
@@ -94,12 +91,140 @@ export const am = defineMessages({
   },
   LAST_LEVEL: { id: 'access.refused.lastLevel', defaultMessage: 'The organisation needs at least one level.' },
   IMPLICIT: { id: 'access.refused.implicit', defaultMessage: 'Everyone holds the user role already.' },
+
+  // User detail (redesign E07 T4, board UserDetail).
+  mfaApp: { id: 'access.user.mfaApp', defaultMessage: 'Authenticator app' },
+  mfaNotSetUp: { id: 'access.user.mfaNotSetUp', defaultMessage: 'Not set up' },
+  mfaAtFirstSignIn: { id: 'access.user.mfaAtFirstSignIn', defaultMessage: 'Set up at the first sign-in' },
+  lastSignIn: { id: 'access.user.lastSignIn', defaultMessage: 'Last sign-in' },
+  twoStep: { id: 'access.user.twoStep', defaultMessage: 'Two-step sign-in' },
+  change: { id: 'access.user.change', defaultMessage: 'Change' },
+  changeClearance: { id: 'access.user.changeClearance', defaultMessage: 'Change clearance' },
+  current: { id: 'access.user.current', defaultMessage: 'Current' },
+  openInOrganisation: { id: 'access.user.openInOrganisation', defaultMessage: 'Open in Organisation' },
+  userRolesNote: {
+    id: 'access.user.rolesNote',
+    defaultMessage: 'Everyone also holds the User role. Changes here ask you to confirm it is you.',
+  },
+  grantLead: { id: 'access.grant.lead', defaultMessage: 'What they may do and where.' },
+  wholeOrganisationOnly: {
+    id: 'access.scope.wholeOnly',
+    defaultMessage: 'This role always applies to the whole organisation.',
+  },
+  kindBuiltIn: { id: 'access.kind.builtIn', defaultMessage: 'Built-in' },
+  kindCustom: { id: 'access.kind.custom', defaultMessage: 'Made by your organisation' },
+  GONE: { id: 'access.refused.gone', defaultMessage: 'The role was already revoked.' },
+  UNKNOWN_UNIT: { id: 'access.refused.unknownUnit', defaultMessage: 'That unit no longer exists.' },
+  TOO_MANY: { id: 'access.refused.tooMany', defaultMessage: 'An organisation has at most 20 levels.' },
+  roleInUse: {
+    id: 'access.refused.roleInUse',
+    defaultMessage:
+      'It is still in use. People who hold this role for a unit need a permission that can be limited to a unit.',
+  },
+  removeRoleInUse: {
+    id: 'access.refused.removeRoleInUse',
+    defaultMessage: 'It is still in use. Revoke it from everyone who holds it first.',
+  },
+  levelInUse: {
+    id: 'access.refused.levelInUse',
+    defaultMessage: 'It is still in use. Some people are cleared to this level: change their clearance first.',
+  },
+
+  // Roles (board Roles).
+  viewPermissions: { id: 'access.viewPermissions', defaultMessage: 'View permissions' },
+  edit: { id: 'access.edit', defaultMessage: 'Edit' },
+  close: { id: 'access.close', defaultMessage: 'Close' },
+  copyRole: { id: 'access.copyRole', defaultMessage: 'Copy to a new role' },
+  rolesNote: {
+    id: 'access.roles.note',
+    defaultMessage: 'Built-in roles cannot change. Changes here ask you to confirm it is you.',
+  },
+  roleLead: {
+    id: 'access.role.lead',
+    defaultMessage: 'A set of permissions you can give to people, for the whole organisation or one unit.',
+  },
+  builtInNote: {
+    id: 'access.role.builtInNote',
+    defaultMessage: 'Built-in roles cannot change. Copy it to make your own.',
+  },
+  everyone: { id: 'access.everyone', defaultMessage: 'Everyone' },
+  everythingButOnPurpose: {
+    id: 'access.everythingButOnPurpose',
+    defaultMessage:
+      'Everything, except the permissions given on purpose (reading a unit’s memos, dashboards, imports and similar)',
+  },
+  choosePermission: { id: 'access.permissions.choose', defaultMessage: 'Choose at least one permission.' },
+  tagAdmin: { id: 'access.tag.admin', defaultMessage: 'Admin' },
+  tagPerUnit: { id: 'access.tag.perUnit', defaultMessage: 'Per unit' },
+  noRolesYet: { id: 'access.roles.empty', defaultMessage: 'No roles yet.' },
+  groupOrganisation: { id: 'access.group.organisation', defaultMessage: 'Organisation' },
+  groupPeople: { id: 'access.group.people', defaultMessage: 'People and access' },
+  groupMemos: { id: 'access.group.memos', defaultMessage: 'Memos' },
+  groupWorkflows: { id: 'access.group.workflows', defaultMessage: 'Workflows' },
+  groupRecords: { id: 'access.group.records', defaultMessage: 'Records and settings' },
+
+  // Classification (board Classifications).
+  colLevel: { id: 'access.col.level', defaultMessage: 'Level' },
+  colMove: { id: 'access.col.move', defaultMessage: 'Move' },
+  rename: { id: 'access.rename', defaultMessage: 'Rename' },
+  leastSensitive: { id: 'access.level.least', defaultMessage: 'Least sensitive' },
+  mostSensitive: { id: 'access.level.most', defaultMessage: 'Most sensitive' },
+  makeLessSensitive: { id: 'access.level.makeLess', defaultMessage: 'Make less sensitive' },
+  makeMoreSensitive: { id: 'access.level.makeMore', defaultMessage: 'Make more sensitive' },
+  levelsNote: {
+    id: 'access.levels.note',
+    defaultMessage:
+      'Moving a level changes at once what people cleared to it can open. Changes here ask you to confirm it is you.',
+  },
+  addLevelLead: {
+    id: 'access.level.addLead',
+    defaultMessage: 'It goes in as the most sensitive level. Move it down the list afterwards if it belongs lower.',
+  },
+  renameLevelLead: {
+    id: 'access.level.renameLead',
+    defaultMessage: 'People keep their clearance; only the name and description change.',
+  },
+  levelDescriptionHint: {
+    id: 'access.level.descriptionHint',
+    defaultMessage: 'Shown to people choosing a classification for a memo.',
+  },
+  reorderChanged: {
+    id: 'access.level.reorderChanged',
+    defaultMessage: 'Someone changed the levels meanwhile. The list was reloaded: move the level again.',
+  },
 })
 
 /** Strings with values, typed so every placeholder gets one. */
-export const amv = defineMessages<{ moveUpFor: { name: string }; moveDownFor: { name: string } }>({
-  moveUpFor: { id: 'access.moveUpFor', defaultMessage: 'Make {name} more sensitive' },
-  moveDownFor: { id: 'access.moveDownFor', defaultMessage: 'Make {name} less sensitive' },
+export const amv = defineMessages<{
+  lessSensitiveFor: { name: string }
+  moreSensitiveFor: { name: string }
+  revokeFor: { role: string }
+  givenOn: { where: string; date: string }
+  permissionCount: { count: number }
+  chosenOf: { count: number; total: number }
+  andMore: { first: string; count: number }
+  grantsHeld: { count: number }
+  holdersNote: { count: number }
+}>({
+  lessSensitiveFor: { id: 'access.level.lessFor', defaultMessage: 'Make {name} less sensitive' },
+  moreSensitiveFor: { id: 'access.level.moreFor', defaultMessage: 'Make {name} more sensitive' },
+  revokeFor: { id: 'access.revokeFor', defaultMessage: 'Revoke {role}' },
+  givenOn: { id: 'access.givenOn', defaultMessage: '{where} · Given on {date}' },
+  permissionCount: {
+    id: 'access.permissionCount',
+    defaultMessage: '{count, plural, one {# permission} other {# permissions}}',
+  },
+  chosenOf: { id: 'access.chosenOf', defaultMessage: '{count} of {total} chosen' },
+  andMore: { id: 'access.andMore', defaultMessage: '{first} and {count} more' },
+  grantsHeld: {
+    id: 'access.grantsHeld',
+    defaultMessage: '{count, plural, =0 {Nobody holds it} one {Held: # grant} other {Held: # grants}}',
+  },
+  holdersNote: {
+    id: 'access.holdersNote',
+    defaultMessage:
+      '{count, plural, one {Changes apply at once to everyone who holds this role (# grant).} other {Changes apply at once to everyone who holds this role (# grants).}}',
+  },
 })
 
 /** Built-in role names and permission descriptions in the user's language (custom roles keep their own names). */
@@ -192,6 +317,26 @@ export const catalogue = defineMessages({
     id: 'access.permission.memoImport',
     defaultMessage: 'Import memos from a legacy system',
   },
+  'tenant.settings.manage': {
+    id: 'access.permission.tenantSettings',
+    defaultMessage: 'Manage organisation settings',
+  },
+  'forum.types.manage': {
+    id: 'access.permission.forumTypesManage',
+    defaultMessage: 'Write committee types and submit them for review',
+  },
+  'forum.types.approve': {
+    id: 'access.permission.forumTypesApprove',
+    defaultMessage: 'Review and publish committee types',
+  },
+  'forums.manage': {
+    id: 'access.permission.forumsManage',
+    defaultMessage: 'Manage committees and their members',
+  },
+  'forum.read': {
+    id: 'access.permission.forumRead',
+    defaultMessage: 'See every committee and its members',
+  },
 })
 
 export function catalogueLabel(intl: IntlShape, key: string, fallback?: string): string {
@@ -207,13 +352,34 @@ const REASONS = [
   'LAST_ADMIN',
   'LAST_LEVEL',
   'IMPLICIT',
+  'GONE',
+  'UNKNOWN_UNIT',
+  'TOO_MANY',
 ] as const
+type Reason = (typeof REASONS)[number]
 
-export function accessProblemMessage(intl: IntlShape, error: unknown): string {
+/**
+ * A refused access change in words, for the dialog's "Not done" (Rules §9). [reasons] gives a page's own words for a
+ * reason (Remove's IN_USE says what to do first). A cancelled step-up says nothing: the dialog stays as it was.
+ */
+export function accessRefusal(
+  intl: IntlShape,
+  error: unknown,
+  reasons: Partial<Record<Reason, (typeof am)[keyof typeof am]>> = {},
+): Refusal {
+  if (problemType(error) === PROBLEM.stepUpRequired) return {}
+  return accessProblemMessage(intl, error, reasons)
+}
+
+/** A refused access change as one sentence (also for an inline alert on the page). */
+export function accessProblemMessage(
+  intl: IntlShape,
+  error: unknown,
+  reasons: Partial<Record<Reason, (typeof am)[keyof typeof am]>> = {},
+): string {
   if (!isProblem(error)) return intl.formatMessage(am.failed)
   const reason = REASONS.find((r) => r === error.reason)
-  if (reason) return intl.formatMessage(am[reason])
+  if (reason) return intl.formatMessage(reasons[reason] ?? am[reason])
   if (error.status === 412) return intl.formatMessage(am.changed)
-  if (error.status === 400 && error.detail) return error.detail
   return intl.formatMessage(am.failed)
 }

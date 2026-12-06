@@ -9,8 +9,7 @@ import {
 } from '@/api/generated/@tanstack/react-query.gen'
 import { startAction } from '@/api/generated/sdk.gen'
 import type { ActionResponse } from '@/api/generated/types.gen'
-import type { Problem } from '@/api/http'
-import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
+import { LoadingState, pageStateFor } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useTerms } from '@/features/terms/terms'
@@ -34,6 +33,11 @@ type Open = ActionDialogKind | 'raiseMemo' | 'linkMemo'
  * verifier), each shown only when the server says the viewer may; the officers' own buttons (T10, OfficerActions); follow-up
  * memos; the timeline. After each change the
  * page says what happened in a live region and moves focus there. An action the viewer may not see is "not there" (404).
+ *
+ * Laid out as the Action board (redesign E09 T10, design §4.6): the reference and committee with the colour in words, the
+ * title, the facts as rows, "What you can do" as a visible heading over the viewer's buttons, the officers' section,
+ * follow-up memos and the timeline. A draft reads "Draft action" with the dashed pill; its officers get Send to the
+ * owner, Edit and Discard the draft.
  */
 export function ActionPage({ actionId }: { actionId: string }) {
   const intl = useIntl()
@@ -72,11 +76,19 @@ export function ActionPage({ actionId }: { actionId: string }) {
 
   if (action.isPending) return <LoadingState />
   if (action.isError) {
-    return (action.error as Problem | undefined)?.status === 404 ? (
-      <EmptyState title={intl.formatMessage(am.notFound)} />
-    ) : (
-      <ErrorState onRetry={() => void action.refetch()} />
-    )
+    // Not there and not the viewer's to see read the same (a draft, to its owner, is not there yet).
+    return pageStateFor(action.error, {
+      onRetry: () => void action.refetch(),
+      missing: {
+        title: intl.formatMessage(am.notFound),
+        description: intl.formatMessage(am.notFoundHint),
+        actions: (
+          <Button render={<Link to="/inbox" search={{ tab: 'actions' }} />}>
+            {intl.formatMessage(am.goToMyActions)}
+          </Button>
+        ),
+      },
+    })
   }
   const a = action.data
   const can = a.can
@@ -125,33 +137,39 @@ export function ActionPage({ actionId }: { actionId: string }) {
     can.reopen,
     can.holdBack,
   ].some(Boolean)
+  // "What you can do" is for everyone but an officer whose buttons are all in their own section.
+  const canSection = buttons.length > 0 || !officerCan
   const press = (key: Open | 'start') => {
     if (key === 'start') void start()
     else setOpen(key)
   }
 
   return (
-    <article aria-labelledby="action-title" className="flex max-w-4xl flex-col gap-6">
+    <article aria-labelledby="action-title" className="flex max-w-225 flex-col gap-4">
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-lg text-muted-foreground">
+          <p className="text-[0.9375rem] text-muted-foreground sm:text-base">
             {intl.formatMessage(am.referenceCommittee, {
               reference: referenceWords(intl, a.reference),
               committee: a.committee,
             })}
           </p>
-          <RagBadge rag={a.rag} size="lg" />
+          <RagBadge rag={a.rag} />
         </div>
-        <h1 id="action-title" className="text-2xl font-semibold md:text-3xl">
+        <h1 id="action-title" className="text-xl leading-tight font-semibold sm:text-2xl">
           {a.title}
         </h1>
         {a.overdueWorkingDays ? (
-          <p className="text-lg font-medium text-status-danger-fg">
+          <p className="font-medium text-status-danger-fg">
             {intl.formatMessage(am.overdueBy, { days: a.overdueWorkingDays })}
           </p>
         ) : null}
-        {a.rag.override ? <p className="text-muted-foreground">{overrideWords(intl, a.rag.override)}</p> : null}
-        {a.priority === 'HIGH' ? <Badge tone="warn">{intl.formatMessage(am.priorityHigh)}</Badge> : null}
+        {a.rag.override ? <p className="text-sm text-muted-foreground">{overrideWords(intl, a.rag.override)}</p> : null}
+        {a.priority === 'HIGH' ? (
+          <Badge tone="warn" className="self-start">
+            {intl.formatMessage(am.priorityHigh)}
+          </Badge>
+        ) : null}
       </header>
 
       {a.viewerRecused ? (
@@ -169,38 +187,40 @@ export function ActionPage({ actionId }: { actionId: string }) {
         ref={saidRef}
         tabIndex={-1}
         role="status"
-        className="text-lg font-medium focus-visible:outline-2 focus-visible:outline-ring empty:hidden"
+        className="font-medium focus-visible:outline-2 focus-visible:outline-ring empty:hidden"
       >
         {said.text}
       </p>
 
-      <section aria-labelledby="action-next" className="flex flex-col gap-3 border-y py-4">
-        <h2 id="action-next" className="sr-only">
-          {intl.formatMessage(am.whatNext)}
-        </h2>
-        {buttons.length ? (
-          <div className="flex flex-wrap gap-2">
-            {buttons.map((b) => (
-              <Button
-                key={b.key}
-                variant={b.primary ? 'default' : 'outline'}
-                disabled={b.key === 'start' && starting}
-                onClick={() => {
-                  press(b.key)
-                }}
-              >
-                {b.label}
-              </Button>
-            ))}
-          </div>
-        ) : officerCan ? null : (
-          <p className="text-muted-foreground">
-            {a.status === 'DONE_PENDING'
-              ? intl.formatMessage(am.verifyLater, terms)
-              : intl.formatMessage(am.nothingToDo)}
-          </p>
-        )}
-      </section>
+      {canSection ? (
+        <section aria-labelledby="action-next" className="flex flex-col gap-2.5 border-y py-3.5">
+          <h2 id="action-next" className="text-base font-semibold">
+            {intl.formatMessage(am.whatNext)}
+          </h2>
+          {buttons.length ? (
+            <div className="flex flex-wrap gap-2">
+              {buttons.map((b) => (
+                <Button
+                  key={b.key}
+                  variant={b.primary ? 'default' : 'outline'}
+                  disabled={b.key === 'start' && starting}
+                  onClick={() => {
+                    press(b.key)
+                  }}
+                >
+                  {b.label}
+                </Button>
+              ))}
+            </div>
+          ) : (
+            <p className="text-[0.9375rem]">
+              {a.status === 'DONE_PENDING'
+                ? intl.formatMessage(am.verifyLater, terms)
+                : intl.formatMessage(am.nothingToDo)}
+            </p>
+          )}
+        </section>
+      ) : null}
 
       <OfficerActions
         action={a}
@@ -227,12 +247,15 @@ export function ActionPage({ actionId }: { actionId: string }) {
   )
 }
 
-/** One fact of the action: a term and its description (a definition list, read in order). */
+/**
+ * One fact of the action: a term and its description (a definition list, read in order), a row under a hairline; the
+ * term beside it from 640 px, above it on phones.
+ */
 function Fact({ term, children }: { term: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-4">
-      <dt className="shrink-0 font-medium text-muted-foreground sm:w-48">{term}</dt>
-      <dd className="min-w-0 flex-1">{children}</dd>
+    <div className="flex flex-col gap-0.5 border-t border-hover py-2 first:border-t-0 sm:grid sm:grid-cols-[200px_1fr] sm:gap-3">
+      <dt className="text-sm text-muted-foreground">{term}</dt>
+      <dd className="min-w-0 text-[0.9375rem]">{children}</dd>
     </div>
   )
 }
@@ -252,7 +275,7 @@ function Facts({ action: a }: { action: ActionResponse }) {
     ? intl.formatMessage(am.statusStep, { status: statusWord(intl, a.status), step: a.stepName })
     : statusWord(intl, a.status)
   return (
-    <dl className="flex flex-col gap-3 text-lg">
+    <dl className="flex flex-col">
       {owner ? <Fact term={intl.formatMessage(am.owner)}>{owner}</Fact> : null}
       {a.contributors.length ? (
         <Fact term={intl.formatMessage(am.also)}>
@@ -265,17 +288,17 @@ function Facts({ action: a }: { action: ActionResponse }) {
       <Fact term={intl.formatMessage(am.dueLabel)}>
         <span>{a.dueDate ? day(intl, a.dueDate) : intl.formatMessage(am.noDue)}</span>
         {a.dueDate && a.dueRevisions > 0 && a.originalDueDate && a.originalDueDate !== a.dueDate ? (
-          <span className="block text-base text-muted-foreground">
+          <span className="block text-sm text-muted-foreground">
             {intl.formatMessage(am.dueOriginally, { original: day(intl, a.originalDueDate), count: a.dueRevisions })}
           </span>
         ) : null}
         {a.pendingRequest ? (
-          <span className="mt-1 block text-base">
+          <span className="mt-1 block">
             {intl.formatMessage(am.pendingRequest, {
               date: day(intl, a.pendingRequest.newDate),
               current: a.dueDate ? day(intl, a.dueDate) : intl.formatMessage(am.noDue),
             })}
-            <span className="block text-muted-foreground">
+            <span className="block text-[0.8125rem] text-muted-foreground">
               {intl.formatMessage(am.pendingRequestBy, {
                 name: a.pendingRequest.requestedBy.name,
                 reason: a.pendingRequest.reason,
@@ -293,7 +316,7 @@ function Facts({ action: a }: { action: ActionResponse }) {
             to="/meetings/$meetingId"
             params={{ meetingId: source.meetingId }}
             aria-describedby={sourceId}
-            className="ms-3 inline-flex items-center text-base text-primary underline underline-offset-4"
+            className="ms-3 inline-flex items-center text-sm text-primary underline underline-offset-4"
           >
             {intl.formatMessage(am.openSourceMeeting)}
           </Link>
@@ -314,12 +337,12 @@ function Facts({ action: a }: { action: ActionResponse }) {
       <Fact term={intl.formatMessage(am.status)}>
         <span>{status}</span>
         {a.closedAt && a.status === 'CLOSED' ? (
-          <span className="block text-base text-muted-foreground">
+          <span className="block text-sm text-muted-foreground">
             {intl.formatMessage(am.closedOn, { date: intl.formatDate(a.closedAt, { dateStyle: 'long' }) })}
           </span>
         ) : null}
         {a.status === 'CANCELLED' && a.cancelKind ? (
-          <span className="block text-base text-muted-foreground">
+          <span className="block text-sm text-muted-foreground">
             {intl.formatMessage(am.cancelledWhy, {
               kind: cancelWord(intl, a.cancelKind),
               reason: a.cancelReason ?? '',
@@ -327,7 +350,7 @@ function Facts({ action: a }: { action: ActionResponse }) {
           </span>
         ) : null}
         {a.reopenCount > 0 ? (
-          <span className="block text-base text-muted-foreground">
+          <span className="block text-sm text-muted-foreground">
             {intl.formatMessage(am.reopened, { count: a.reopenCount })}
           </span>
         ) : null}

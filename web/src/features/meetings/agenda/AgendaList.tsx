@@ -1,5 +1,5 @@
 import { Coffee, Lock, Plus, TriangleAlert } from 'lucide-react'
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import { useSelector } from '@tanstack/react-form'
 import {
@@ -23,13 +23,12 @@ import { newIdempotencyKey } from '@/lib/idempotency'
 import { cn } from '@/lib/utils'
 import { DragRow, EmptySectionDrop, SortableList } from './AgendaDnd'
 import {
-  duration,
-  localTime,
   locate,
   moveBody,
   PURPOSES,
   sectionChange,
   sectionMove,
+  startAndLength,
   type Item,
   type MoveCommand,
   type Purpose,
@@ -39,11 +38,13 @@ import { ap, apv, purposeLabels, STANDING_KINDS, standingLabels } from './messag
 import { useWhere } from './hooks'
 import { focusWhenGone, neighbours } from './focus'
 import { focusRow, menuId, useAgenda } from './useAgenda'
+import { usePhone } from '@/lib/use-media-query'
 
 /**
- * The agenda as its secretaries build it (flow O2): sections as headings with their start time, items numbered as they
- * would be published, times and durations, and each row's Move menu and drag handle. Officers who only read (the chair)
- * see the same rows without menus.
+ * The agenda as its secretaries build it (flow O2; redesign E09 T8, the Agenda board): one card with the sections as
+ * headed blocks and their start and length, items numbered as they would be published, each row's ⋯ menu and, on wider
+ * screens, its drag handle (phones move by the menu only), then "Add item" and "Add section". Officers who only read
+ * (the chair) see the same rows without menus.
  */
 export function AgendaList({ onMove }: { onMove: (body: AgendaMoveRequest) => void }) {
   const intl = useIntl()
@@ -51,9 +52,9 @@ export function AgendaList({ onMove }: { onMove: (body: AgendaMoveRequest) => vo
   const [adding, setAdding] = useState<{ sectionId?: string; parentId?: string }>()
   const [addingSection, setAddingSection] = useState(false)
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col">
       {draft.sections.length === 0 ? (
-        <p className="text-muted-foreground">{intl.formatMessage(ap.noSections)}</p>
+        <p className="px-3 pt-3 text-muted-foreground">{intl.formatMessage(ap.noSections)}</p>
       ) : null}
       {draft.sections.map((section, index) => (
         <SectionBlock
@@ -67,7 +68,7 @@ export function AgendaList({ onMove }: { onMove: (body: AgendaMoveRequest) => vo
         />
       ))}
       {canAdd ? (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 px-3 pt-3">
           <Button
             variant="outline"
             disabled={draft.sections.length === 0}
@@ -126,10 +127,11 @@ function SectionBlock({
   const { draft, editable } = useAgenda()
   const headingId = `agenda-section-${section.id}`
   const first = section.items.find((i) => i.localStartsAt)?.localStartsAt
+  const when = startAndLength(intl.locale, first, section.minutes)
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-1">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b pb-1">
-        <h2 id={headingId} dir="auto" className="text-base font-semibold">
+    <section aria-labelledby={headingId} className="flex flex-col">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b px-3 pt-3 pb-2">
+        <h2 id={headingId} dir="auto" className="text-[0.9375rem] font-semibold">
           {section.title}
         </h2>
         {section.kind === 'CONSENT' ? <Badge tone="neutral">{intl.formatMessage(ap.consent)}</Badge> : null}
@@ -137,9 +139,8 @@ function SectionBlock({
         {section.receivesSubmissions ? (
           <span className="text-sm text-muted-foreground">{intl.formatMessage(ap.landsHere)}</span>
         ) : null}
-        <span className="ms-auto flex items-center gap-3 text-sm text-muted-foreground tabular-nums">
-          {first ? <span>{localTime(intl.locale, first)}</span> : null}
-          {section.minutes ? <span>{duration(intl.locale, section.minutes)}</span> : null}
+        <span className="ms-auto flex items-center gap-1.5 text-sm text-muted-foreground tabular-nums">
+          {when ? <span>{when}</span> : null}
           {editable ? (
             <SectionMenu section={section} index={index} count={draft.sections.length} onMove={onMove} />
           ) : null}
@@ -147,7 +148,7 @@ function SectionBlock({
       </div>
       {section.items.length === 0 ? (
         <EmptySectionDrop sectionId={section.id} enabled={editable}>
-          <p className="px-2 py-3 text-sm text-muted-foreground">{intl.formatMessage(ap.emptySection)}</p>
+          <p className="px-3 py-3 text-sm text-muted-foreground">{intl.formatMessage(ap.emptySection)}</p>
         </EmptySectionDrop>
       ) : (
         <SortableList ids={section.items.map((i) => i.id)}>
@@ -175,24 +176,28 @@ function ItemRow({
 }) {
   const intl = useIntl()
   const { editable, register } = useAgenda()
+  // Phones move items by the ⋯ menu only (design §4.5): no handle, no drag.
+  const phone = usePhone()
+  const draggable = editable && !phone
   const isBreak = item.kind === 'BREAK'
   // A row the officer is recused from (E04 T7, flow T4): its line only, no menu and no drag handle.
   const recused = item.recused === true
   const title = recusedTitle(intl, item)
   const warning = register?.items.find((r) => r.itemId === item.id)?.quorumWarning
+  const when = startAndLength(intl.locale, item.localStartsAt, item.minutes)
   return (
     <DragRow
       id={item.id}
       title={title}
-      enabled={editable && !recused}
-      className={cn('flex flex-col rounded-md', parent && 'ps-8')}
+      enabled={draggable && !recused}
+      className={cn('flex flex-col', parent ? 'border-t border-hover' : 'not-first:border-t not-first:border-hover')}
     >
       {(handle) => (
         <>
-          <div className="flex items-start gap-2 py-1">
+          <div className={cn('flex items-start gap-2 px-3 py-2', parent && 'ps-9 max-sm:ps-6')}>
             {/* A recused row has no handle; its place is kept so the numbers stay in line. */}
-            {handle ?? (editable ? <span aria-hidden="true" className="size-8 shrink-0 touch:size-11" /> : null)}
-            <span className="mt-1.5 w-10 touch:mt-2.5 shrink-0 font-medium tabular-nums">
+            {handle ?? (draggable ? <span aria-hidden="true" className="size-8 shrink-0 touch:size-11" /> : null)}
+            <span className="mt-1.5 w-10 touch:mt-2.5 shrink-0 font-semibold tabular-nums max-sm:w-8">
               {isBreak ? (
                 <Coffee aria-hidden="true" className="size-4" />
               ) : (
@@ -201,7 +206,7 @@ function ItemRow({
             </span>
             <div className="mt-1 flex min-w-0 flex-1 flex-col gap-0.5 touch:mt-2">
               <p className="flex flex-wrap items-baseline gap-x-3">
-                <span dir="auto" className="font-medium">
+                <span dir="auto" className="font-semibold">
                   {title}
                 </span>
                 {item.purpose && !isBreak ? (
@@ -211,6 +216,8 @@ function ItemRow({
                 ) : null}
               </p>
               {recused ? <p className="text-sm">{intl.formatMessage(om.builderRecused)}</p> : <ItemFacts item={item} />}
+              {/* On phones the time goes under the facts; on wider screens it has its own column. */}
+              {phone && when ? <p className="text-sm text-muted-foreground tabular-nums">{when}</p> : null}
               {warning && !recused ? (
                 <p className="flex items-start gap-1.5 text-sm text-status-warn-fg">
                   <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
@@ -218,10 +225,9 @@ function ItemRow({
                 </p>
               ) : null}
             </div>
-            <span className="mt-1.5 flex shrink-0 gap-3 text-sm touch:mt-2.5 tabular-nums text-muted-foreground">
-              {item.localStartsAt ? <span>{localTime(intl.locale, item.localStartsAt)}</span> : null}
-              {item.minutes ? <span>{duration(intl.locale, item.minutes)}</span> : null}
-            </span>
+            {!phone && when ? (
+              <span className="mt-1.5 shrink-0 text-sm text-muted-foreground tabular-nums touch:mt-2.5">{when}</span>
+            ) : null}
             {recused ? null : <ItemMenu item={item} parent={parent} onMove={onMove} onAddSubItem={onAddSubItem} />}
           </div>
           {item.subItems.length ? (
@@ -247,6 +253,9 @@ function recusedTitle(intl: IntlShape, item: Item): string {
   return item.recused && !item.title ? intl.formatMessage(om.restrictedItem) : item.title
 }
 
+/** Between the facts of a row's second line (punctuation, not words: the same in every language). */
+const SEPARATOR = ' · '
+
 /** The second line of a row: presenters, papers, the memo's number, lateness and who can see it, in words. */
 function ItemFacts({ item }: { item: Item }) {
   const intl = useIntl()
@@ -265,14 +274,18 @@ function ItemFacts({ item }: { item: Item }) {
   return (
     <div className="flex flex-col gap-0.5 text-sm text-muted-foreground">
       {facts.length || late || latePaper ? (
-        <p className="flex flex-wrap gap-x-2">
-          {facts.map((f) => (
-            <span key={f} dir="auto">
-              {f}
-            </span>
-          ))}
-          {late ? <span className="font-medium text-foreground">{late}</span> : null}
-          {latePaper ? <span className="font-medium text-foreground">{latePaper}</span> : null}
+        // One line joined by " · ", as the board: "CR/2026/0142 · Presenter: … · 2 papers (18 pages) · Late paper".
+        <p>
+          {[...facts, late, latePaper]
+            .filter((f): f is string => Boolean(f))
+            .map((f, i) => (
+              <Fragment key={f}>
+                {i > 0 ? SEPARATOR : null}
+                <span dir="auto" className={f === late || f === latePaper ? 'font-medium text-foreground' : undefined}>
+                  {f}
+                </span>
+              </Fragment>
+            ))}
         </p>
       ) : null}
       {item.restrictedTo ? (

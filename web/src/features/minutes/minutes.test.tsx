@@ -1143,12 +1143,63 @@ describe('Minutes elsewhere', () => {
       ...handlers({ posts: [] }, [drafted]),
     )
     renderRoute('/meetings/m1/minutes/edit')
-    expect(
-      await screen.findByRole('heading', { name: 'Editing the draft minutes of Board Risk Committee — BRC 3/2026' }),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Back to the minutes' })).toBeInTheDocument()
+    const title = await screen.findByRole('heading', {
+      name: 'Editing the draft minutes of Board Risk Committee — BRC 3/2026',
+    })
+    // Back above the title (the MinutesEdit boards), a link to the minutes.
+    const back = screen.getByRole('link', { name: 'Back to the minutes' })
+    expect(back).toHaveAttribute('href', '/meetings/m1/minutes')
+    expect(back.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     await waitFor(() => {
       expect(opened).toEqual([{ mode: 'EDIT', language: 'en' }])
+    })
+  }, 20_000)
+})
+
+describe('The page’s frame (redesign E09 T9)', () => {
+  it('puts Back to the meeting above the title, and the page at the room’s size', async () => {
+    server.use(...handlers({ posts: [] }, [circulated]))
+    renderRoute('/meetings/m1/minutes')
+    const title = await screen.findByRole('heading', { level: 1, name: 'Minutes — Board Risk Committee — BRC 3/2026' })
+    const back = screen.getByRole('link', { name: 'Back to the meeting' })
+    expect(back).toHaveAttribute('href', '/meetings/m1')
+    expect(back.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(title.closest('section')).toHaveClass('text-room')
+    // The comments are a part of their own, beside the secretary's tools.
+    expect(await screen.findByRole('region', { name: 'Comments' })).toBeInTheDocument()
+  }, 20_000)
+
+  it('keeps the title and the meeting’s state for a reader refused the minutes, with the sentence under them', async () => {
+    // The first handler that answers wins: the refusal before the page's usual handlers.
+    server.use(
+      http.get(`${API}/meetings/m1/minutes`, () => problem(404, { type: 'urn:memo:problem:not-found' })),
+      ...handlers({ posts: [] }, [base], { meeting: { ...meeting, relation: 'MEMBER', canManage: false } }),
+    )
+    const { container } = renderRoute('/meetings/m1/minutes')
+    const sentence = await screen.findByText('This copy is not available to you.')
+    const title = await screen.findByRole('heading', { level: 1, name: 'Minutes — Board Risk Committee — BRC 3/2026' })
+    const page = title.closest('section')
+    if (!page) throw new Error('no page')
+    expect(within(page).getByText('Held')).toBeInTheDocument()
+    expect(within(page).getByText('December 12, 2026')).toBeInTheDocument()
+    expect(title.compareDocumentPosition(sentence) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Back to the meeting' })).toHaveAttribute('href', '/meetings/m1')
+    // Nothing of the minutes themselves.
+    expect(screen.queryByRole('navigation', { name: 'Steps' })).not.toBeInTheDocument()
+    await expectNoA11yViolations(container)
+  }, 20_000)
+
+  it('says only "Minutes" when the meeting is not the reader’s to see either, with no way back to it', async () => {
+    server.use(
+      http.get(`${API}/meetings/m1`, () => problem(404, { type: 'urn:memo:problem:not-found' })),
+      http.get(`${API}/meetings/m1/minutes`, () => problem(404, { type: 'urn:memo:problem:not-found' })),
+      ...handlers({ posts: [] }, [base]),
+    )
+    renderRoute('/meetings/m1/minutes')
+    expect(await screen.findByText('This copy is not available to you.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Minutes' })).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.queryByRole('link', { name: 'Back to the meeting' })).not.toBeInTheDocument()
     })
   }, 20_000)
 })

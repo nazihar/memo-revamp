@@ -1,7 +1,8 @@
 import { useSelector } from '@tanstack/react-form'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { useRef, useState } from 'react'
+import { Plus } from 'lucide-react'
+import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import {
   getUserAccessOptions,
@@ -13,45 +14,73 @@ import {
   listUserAssignmentsOptions,
 } from '@/api/generated/@tanstack/react-query.gen'
 import { grantRole, revokeGrant, setClearance } from '@/api/generated/sdk.gen'
-import type { Grant, OrgUserPosition } from '@/api/generated/types.gen'
+import type { AdminUser, Grant, OrgUserPosition } from '@/api/generated/types.gen'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
-import { PageHeader } from '@/components/page/PageHeader'
 import { ErrorState, LoadingState } from '@/components/page/States'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { ComboboxSelect } from '@/components/ui/combobox'
-import { AlertDialog } from '@/components/ui/dialog'
 import { required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
-import { Field } from '@/components/ui/field'
+import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
 import { useToast } from '@/components/ui/toast-context'
+import {
+  displayName,
+  initialsOf,
+  isEnding,
+  userActionLabel,
+  userActionsFor,
+  type UserAction,
+} from '@/features/admin/user-action-rules'
+import { ConfirmDetail, UserActionDialog, UserStatusBadge } from '@/features/admin/user-actions'
+import { um } from '@/features/admin/users-messages'
+import { useSession } from '@/features/auth/session'
 import { useWithStepUp } from '@/features/auth/step-up-context'
-import { accessProblemMessage, am, catalogueLabel } from './access-messages'
+import { cn } from '@/lib/utils'
+import { holds, PERMISSION, useMyAccess } from './access'
+import { accessRefusal, am, amv, catalogueLabel } from './access-messages'
 
-/** `/admin/users/$userId` (design E04 §13): a person's positions, role grants and clearance. */
+/** Header buttons at most (design §4.2): with more actions, the first stays a button and the rest go in ⋯. */
+const MAX_BUTTONS = 2
+
+/**
+ * `/admin/users/$userId` (redesign E07 T4, design §4.2, board UserDetail): the person's account with its actions in the
+ * header, the facts (two-step sign-in, last sign-in, clearance), positions, and roles given with their Where. Each part
+ * shows only to those who may change it (Rules §9 "Who sees what"); the server checks every change regardless.
+ */
 export function UserDetailPage({ userId }: { userId: string }) {
   const intl = useIntl()
+  const session = useSession()
+  const myAccess = useMyAccess()
+  const canGrant = holds(myAccess.data, PERMISSION.rolesManage)
+  const canClear = holds(myAccess.data, PERMISSION.classificationsManage)
   const user = useQuery(getUserOptions({ path: { id: userId } }))
   const assignments = useQuery(listUserAssignmentsOptions({ path: { id: userId } }))
-  const access = useQuery(getUserAccessOptions({ path: { id: userId } }))
-  const units = useQuery(listOrgUnitsOptions())
-  const [granting, setGranting] = useState(false)
+  // Grants and clearance are read with `authz.roles.manage`; without it the page leaves them out.
+  const access = useQuery({ ...getUserAccessOptions({ path: { id: userId } }), enabled: canGrant })
+  const units = useQuery({ ...listOrgUnitsOptions(), enabled: canGrant })
+  const [action, setAction] = useState<UserAction>()
+  const [dialog, setDialog] = useState<'grant' | 'clearance'>()
   const [revoking, setRevoking] = useState<Grant>()
   if (user.isPending) return <LoadingState />
   if (user.isError) return <ErrorState onRetry={() => void user.refetch()} />
+  const person = user.data
+  const self = session.data?.user?.id === person.id
   const unitName = (id?: string | null) =>
     id ? (units.data?.find((u) => u.id === id)?.name ?? id) : intl.formatMessage(am.wholeOrganisation)
+  const roleName = (g: Grant) => (g.builtIn ? catalogueLabel(intl, g.builtIn, g.roleName) : g.roleName)
 
   const positionColumns: DataTableColumn<OrgUserPosition>[] = [
     {
       id: 'position',
       phone: 'title',
+      rowHeader: true,
       header: intl.formatMessage(am.colPosition),
       cell: ({ row }) => (
         <span>
           <Link
             to="/org/positions/$positionId"
             params={{ positionId: row.original.position.id }}
-            className="font-medium hover:underline"
+            className="font-medium underline-offset-4 hover:underline"
           >
             {row.original.position.title}
           </Link>
@@ -77,8 +106,16 @@ export function UserDetailPage({ userId }: { userId: string }) {
     {
       id: 'role',
       phone: 'title',
+      rowHeader: true,
       header: intl.formatMessage(am.colRole),
-      cell: ({ row }) => (row.original.builtIn ? catalogueLabel(intl, row.original.builtIn) : row.original.roleName),
+      cell: ({ row }) => (
+        <span>
+          <span className="font-medium">{roleName(row.original)}</span>
+          <span className="block text-xs text-muted-foreground">
+            {intl.formatMessage(row.original.builtIn ? am.kindBuiltIn : am.kindCustom)}
+          </span>
+        </span>
+      ),
     },
     { id: 'scope', header: intl.formatMessage(am.colScope), cell: ({ row }) => unitName(row.original.scopeUnitId) },
     {
@@ -93,6 +130,8 @@ export function UserDetailPage({ userId }: { userId: string }) {
       cell: ({ row }) => (
         <Button
           variant="ghost"
+          size="sm"
+          aria-label={intl.formatMessage(amv.revokeFor, { role: roleName(row.original) })}
           onClick={() => {
             setRevoking(row.original)
           }}
@@ -103,55 +142,163 @@ export function UserDetailPage({ userId }: { userId: string }) {
     },
   ]
 
+  const actions = userActionsFor(person, self)
+  const buttons = actions.length > MAX_BUTTONS ? actions.slice(0, 1) : actions
+  const more = actions.slice(buttons.length)
+  const clearance = access.data?.clearance
+
   return (
     <section aria-labelledby="user-title">
-      <PageHeader
-        title={<span id="user-title">{user.data.displayName}</span>}
-        description={`${user.data.email} · ${intl.formatMessage(am.userLead)}`}
-      />
-      <h2 className="mb-2 text-base font-semibold">{intl.formatMessage(am.positions)}</h2>
-      <DataTable
-        caption={intl.formatMessage(am.positionsCaption)}
-        columns={positionColumns}
-        rows={assignments.data?.filter((a) => a.status === 'ACTIVE') ?? []}
-        getRowId={(a) => a.id}
-        state={assignments.isPending ? 'loading' : assignments.isError ? 'error' : 'ready'}
-        error={{ onRetry: () => void assignments.refetch() }}
-        empty={intl.formatMessage(am.noPositions)}
-      />
-      <div className="mb-2 mt-6 flex flex-wrap items-center gap-3">
-        <h2 className="text-base font-semibold">{intl.formatMessage(am.roles)}</h2>
-        <Button
-          variant="outline"
-          className="ms-auto"
-          onClick={() => {
-            setGranting(true)
-          }}
+      <div className="mb-5 flex flex-wrap items-start gap-4">
+        <span
+          aria-hidden="true"
+          className="flex size-12 shrink-0 items-center justify-center rounded-full bg-muted text-base font-medium text-text-2"
         >
-          {intl.formatMessage(am.grant)}
-        </Button>
+          {initialsOf(person.displayName)}
+        </span>
+        <div className="min-w-0 flex-[1_1_16rem]">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 id="user-title" className="text-[1.375rem] font-semibold leading-tight">
+              {displayName(intl, person, self)}
+            </h1>
+            <UserStatusBadge status={person.status} />
+            {person.tenantAdmin ? (
+              <Badge tone="muted" icon={null}>
+                {intl.formatMessage(um.admin)}
+              </Badge>
+            ) : null}
+          </div>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {[person.email, intl.formatMessage(am.userLead)].join(' · ')}
+          </p>
+        </div>
+        {actions.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {buttons.map((a) => (
+              <Button
+                key={a}
+                variant="outline"
+                className={cn(isEnding(a) && 'text-status-danger-fg hover:text-status-danger-fg')}
+                onClick={() => {
+                  setAction(a)
+                }}
+              >
+                {userActionLabel(intl, a)}
+              </Button>
+            ))}
+            {more.length > 0 ? (
+              <ResponsiveMenu label={intl.formatMessage(um.more)} size="icon">
+                {more.flatMap((a, i) => [
+                  ...(isEnding(a) && i > 0 ? [<ResponsiveMenuSeparator key={`${a}-separator`} />] : []),
+                  <ResponsiveMenuItem
+                    key={a}
+                    destructive={isEnding(a)}
+                    onSelect={() => {
+                      setAction(a)
+                    }}
+                  >
+                    {userActionLabel(intl, a)}
+                  </ResponsiveMenuItem>,
+                ])}
+              </ResponsiveMenu>
+            ) : null}
+          </div>
+        ) : null}
       </div>
-      <DataTable
-        caption={intl.formatMessage(am.rolesCaption)}
-        columns={grantColumns}
-        rows={access.data?.grants ?? []}
-        getRowId={(g) => g.id}
-        state={access.isPending ? 'loading' : access.isError ? 'error' : 'ready'}
-        error={{ onRetry: () => void access.refetch() }}
-        empty={intl.formatMessage(am.noRoles)}
+
+      <AccountFacts
+        user={person}
+        clearance={clearance?.name}
+        onChangeClearance={
+          canClear && clearance
+            ? () => {
+                setDialog('clearance')
+              }
+            : undefined
+        }
       />
-      {access.data ? <ClearanceForm userId={userId} current={access.data.clearance.id} /> : null}
-      {granting ? (
+
+      <section aria-labelledby="user-positions" className="mt-6">
+        <div className="mb-2 flex flex-wrap items-center gap-3">
+          <h2 id="user-positions" className="text-base font-semibold">
+            {intl.formatMessage(am.positions)}
+          </h2>
+          <Link to="/org" className="ms-auto text-sm underline-offset-4 hover:underline">
+            {intl.formatMessage(am.openInOrganisation)}
+          </Link>
+        </div>
+        <DataTable
+          caption={intl.formatMessage(am.positionsCaption)}
+          columns={positionColumns}
+          rows={assignments.data?.filter((a) => a.status === 'ACTIVE') ?? []}
+          getRowId={(a) => a.id}
+          state={assignments.isPending ? 'loading' : assignments.isError ? 'error' : 'ready'}
+          error={{ onRetry: () => void assignments.refetch() }}
+          empty={intl.formatMessage(am.noPositions)}
+        />
+      </section>
+
+      {canGrant ? (
+        <section aria-labelledby="user-roles" className="mt-6">
+          <div className="mb-2 flex flex-wrap items-center gap-3">
+            <h2 id="user-roles" className="text-base font-semibold">
+              {intl.formatMessage(am.roles)}
+            </h2>
+            <Button
+              variant="outline"
+              className="ms-auto"
+              onClick={() => {
+                setDialog('grant')
+              }}
+            >
+              <Plus aria-hidden="true" />
+              {intl.formatMessage(am.grant)}
+            </Button>
+          </div>
+          <DataTable
+            caption={intl.formatMessage(am.rolesCaption)}
+            columns={grantColumns}
+            rows={access.data?.grants ?? []}
+            getRowId={(g) => g.id}
+            state={access.isPending ? 'loading' : access.isError ? 'error' : 'ready'}
+            error={{ onRetry: () => void access.refetch() }}
+            empty={intl.formatMessage(am.noRoles)}
+            note={intl.formatMessage(am.userRolesNote)}
+          />
+        </section>
+      ) : null}
+
+      {action ? (
+        <UserActionDialog
+          user={person}
+          action={action}
+          onClose={() => {
+            setAction(undefined)
+          }}
+        />
+      ) : null}
+      {dialog === 'grant' ? (
         <GrantDialog
           userId={userId}
           onClose={() => {
-            setGranting(false)
+            setDialog(undefined)
+          }}
+        />
+      ) : null}
+      {dialog === 'clearance' && clearance ? (
+        <ClearanceDialog
+          userId={userId}
+          current={clearance.id}
+          onClose={() => {
+            setDialog(undefined)
           }}
         />
       ) : null}
       {revoking ? (
         <RevokeDialog
           grant={revoking}
+          role={roleName(revoking)}
+          where={unitName(revoking.scopeUnitId)}
           onClose={() => {
             setRevoking(undefined)
           }}
@@ -161,26 +308,82 @@ export function UserDetailPage({ userId }: { userId: string }) {
   )
 }
 
+/** Two-step sign-in, last sign-in and clearance, side by side under the header (stacked on phones). */
+function AccountFacts({
+  user,
+  clearance,
+  onChangeClearance,
+}: {
+  user: AdminUser
+  clearance: string | undefined
+  onChangeClearance: (() => void) | undefined
+}) {
+  const intl = useIntl()
+  const mfaSub = user.mfaEnrolled ? am.mfaApp : user.status === 'INVITED' ? am.mfaAtFirstSignIn : am.mfaNotSetUp
+  const fact = 'flex min-w-0 flex-col gap-1 px-4 py-3'
+  return (
+    <dl className="grid rounded-lg border sm:grid-cols-3 max-sm:divide-y sm:divide-x sm:rtl:divide-x-reverse">
+      <div className={fact}>
+        <dt className="text-xs text-muted-foreground">{intl.formatMessage(am.twoStep)}</dt>
+        <dd className="text-sm">
+          <span className={cn('font-medium', !user.mfaEnrolled && 'text-status-warn-fg')}>
+            {intl.formatMessage(user.mfaEnrolled ? um.mfaOn : um.mfaOff)}
+          </span>
+          <span className="text-muted-foreground">{['', intl.formatMessage(mfaSub)].join(' · ')}</span>
+        </dd>
+      </div>
+      <div className={fact}>
+        <dt className="text-xs text-muted-foreground">{intl.formatMessage(am.lastSignIn)}</dt>
+        <dd className="text-sm font-medium">
+          {user.lastLoginAt
+            ? intl.formatDate(user.lastLoginAt, { dateStyle: 'medium', timeStyle: 'short' })
+            : intl.formatMessage(um.never)}
+        </dd>
+      </div>
+      {clearance ? (
+        <div className={fact}>
+          <dt className="text-xs text-muted-foreground">{intl.formatMessage(am.clearance)}</dt>
+          <dd className="flex flex-wrap items-center gap-2 text-sm font-medium">
+            {clearance}
+            {onChangeClearance ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={intl.formatMessage(am.changeClearance)}
+                onClick={onChangeClearance}
+              >
+                {intl.formatMessage(am.change)}
+              </Button>
+            ) : null}
+          </dd>
+        </div>
+      ) : null}
+    </dl>
+  )
+}
+
 function GrantDialog({ userId, onClose }: { userId: string; onClose: () => void }) {
   const intl = useIntl()
   const queryClient = useQueryClient()
   const withStepUp = useWithStepUp()
   const roles = useQuery(listRolesOptions())
   const units = useQuery(listOrgUnitsOptions())
+  const permissions = useQuery(listPermissionsOptions())
   const form = useAppForm({ defaultValues: { roleId: '', scope: '' } })
   const roleId = useSelector(form.store, (s) => s.values.roleId)
-  const permissions = useQuery(listPermissionsOptions())
   const role = roles.data?.find((r) => r.id === roleId)
   const scopableKeys = new Set((permissions.data ?? []).filter((p) => p.scopable).map((p) => p.key))
   const scopable = role?.permissions.some((p) => scopableKeys.has(p)) ?? false
+  // Everyone holds the User role already (the server says IMPLICIT); it is not offered.
   const choices = (roles.data ?? []).filter((r) => r.builtIn !== 'user')
   return (
     <FormDialog
       form={form}
       title={intl.formatMessage(am.grantTitle)}
+      description={intl.formatMessage(am.grantLead)}
       submitLabel={intl.formatMessage(am.grant)}
       saved={intl.formatMessage(am.saved)}
-      problemMessage={(error) => accessProblemMessage(intl, error)}
+      problemMessage={(error) => accessRefusal(intl, error)}
       onSubmit={async (value) => {
         await withStepUp(() =>
           grantRole({
@@ -212,7 +415,7 @@ function GrantDialog({ userId, onClose }: { userId: string; onClose: () => void 
         {(field) => (
           <field.ComboboxField
             label={intl.formatMessage(am.scope)}
-            hint={intl.formatMessage(am.scopeHint)}
+            hint={intl.formatMessage(role && !scopable ? am.wholeOrganisationOnly : am.scopeHint)}
             disabled={!scopable}
             options={[
               { value: '', label: intl.formatMessage(am.wholeOrganisation) },
@@ -227,82 +430,96 @@ function GrantDialog({ userId, onClose }: { userId: string; onClose: () => void 
   )
 }
 
-function RevokeDialog({ grant, onClose }: { grant: Grant; onClose: () => void }) {
+/** Revoke one grant, named with its unit and date (design §4.2); a refusal stays in the dialog. */
+function RevokeDialog({
+  grant,
+  role,
+  where,
+  onClose,
+}: {
+  grant: Grant
+  role: string
+  where: string
+  onClose: () => void
+}) {
   const intl = useIntl()
   const toast = useToast()
   const queryClient = useQueryClient()
   const withStepUp = useWithStepUp()
-  const confirmed = useRef(false)
   return (
-    <AlertDialog
-      open
-      onOpenChange={(open) => {
-        if (!open && !confirmed.current) onClose()
-      }}
+    <FormDialog
       title={intl.formatMessage(am.revokeTitle)}
       description={intl.formatMessage(am.revokeLead)}
-      confirmLabel={intl.formatMessage(am.revoke)}
+      submitLabel={intl.formatMessage(am.revoke)}
       cancelLabel={intl.formatMessage(am.keep)}
       destructive
-      onConfirm={() => {
-        confirmed.current = true
-        withStepUp(() => revokeGrant({ path: { id: grant.id }, throwOnError: true }))
-          .then(async () => {
-            toast.show(intl.formatMessage(am.saved))
-            await queryClient.invalidateQueries()
-          })
-          .catch((error: unknown) => {
-            toast.show(accessProblemMessage(intl, error), 'error')
-          })
-          .finally(onClose)
+      problemMessage={(error) => accessRefusal(intl, error)}
+      onSubmit={async () => {
+        await withStepUp(() => revokeGrant({ path: { id: grant.id }, throwOnError: true }))
+        toast.show(intl.formatMessage(am.saved))
+        onClose()
+        await queryClient.invalidateQueries()
       }}
-    />
+      onClose={onClose}
+    >
+      <ConfirmDetail
+        title={role}
+        detail={intl.formatMessage(amv.givenOn, {
+          where,
+          date: intl.formatDate(grant.grantedAt, { dateStyle: 'medium' }),
+        })}
+      />
+    </FormDialog>
   )
 }
 
-function ClearanceForm({ userId, current }: { userId: string; current: string }) {
+/** The clearance as a choice among the levels, each with what it is for; the current one is marked. */
+function ClearanceDialog({ userId, current, onClose }: { userId: string; current: string; onClose: () => void }) {
   const intl = useIntl()
-  const toast = useToast()
   const queryClient = useQueryClient()
   const withStepUp = useWithStepUp()
   const levels = useQuery(listClassificationLevelsOptions())
-  const [level, setLevel] = useState(current)
-  const [busy, setBusy] = useState(false)
-  const save = async () => {
-    setBusy(true)
-    try {
-      await withStepUp(() => setClearance({ path: { id: userId }, body: { levelId: level }, throwOnError: true }))
-      toast.show(intl.formatMessage(am.saved))
-      await queryClient.invalidateQueries()
-    } catch (error) {
-      toast.show(accessProblemMessage(intl, error), 'error')
-    } finally {
-      setBusy(false)
-    }
-  }
+  const form = useAppForm({ defaultValues: { levelId: current } })
   return (
-    <div className="mt-6 rounded-md border p-4">
-      <h2 className="text-base font-semibold">{intl.formatMessage(am.clearance)}</h2>
-      <p className="mb-3 text-sm text-muted-foreground">{intl.formatMessage(am.clearanceLead)}</p>
-      <div className="flex flex-wrap items-end gap-3">
-        <Field label={intl.formatMessage(am.clearance)} className="min-w-60">
-          {(p) => (
-            <ComboboxSelect
-              {...p}
-              value={level}
-              onValueChange={(next) => {
-                if (next !== null) setLevel(next)
-              }}
-              options={(levels.data ?? []).map((l) => ({ value: l.id, label: l.name }))}
-              searchLabel={intl.formatMessage(am.searchLevels)}
-              emptyText={intl.formatMessage(am.noLevelsFound)}
-            />
-          )}
-        </Field>
-        <Button disabled={busy || level === current} onClick={() => void save()}>
-          {intl.formatMessage(am.saveClearance)}
-        </Button>
-      </div>
-    </div>
+    <FormDialog
+      form={form}
+      title={intl.formatMessage(am.changeClearance)}
+      description={intl.formatMessage(am.clearanceLead)}
+      submitLabel={intl.formatMessage(am.saveClearance)}
+      saved={intl.formatMessage(am.saved)}
+      problemMessage={(error) => accessRefusal(intl, error)}
+      onSubmit={async (value) => {
+        if (value.levelId !== current) {
+          await withStepUp(() =>
+            setClearance({ path: { id: userId }, body: { levelId: value.levelId }, throwOnError: true }),
+          )
+          await queryClient.invalidateQueries()
+        }
+      }}
+      onClose={onClose}
+    >
+      <form.AppField name="levelId" validators={{ onDynamic: required }}>
+        {(field) => (
+          <field.RadioField
+            label={intl.formatMessage(am.clearance)}
+            look="boxed"
+            options={(levels.data ?? []).map((l) => ({
+              value: l.id,
+              label: (
+                <span className="flex flex-wrap items-center gap-2">
+                  {l.name}
+                  {l.id === current ? (
+                    <Badge tone="muted" icon={null}>
+                      {intl.formatMessage(am.current)}
+                    </Badge>
+                  ) : null}
+                </span>
+              ),
+              ...(l.description ? { detail: l.description } : {}),
+            }))}
+          />
+        )}
+      </form.AppField>
+    </FormDialog>
   )
 }

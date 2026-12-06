@@ -5,9 +5,11 @@ import { useIntl } from 'react-intl'
 import { makeMinutesDraft } from '@/api/generated/sdk.gen'
 import type { MinutesCopySetResponse, StructureProblemResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { CommentsPanel } from './CommentsPanel'
 import { CopyViewer } from './CopyViewer'
 import { useMinutesWrite } from './data'
+import { CARD, CARD_TITLE, INSET, REFUSAL } from './look'
 import {
   AskDialog,
   CirculateDialog,
@@ -122,192 +124,203 @@ export function SecretaryPanel({
       : said
 
   return (
-    <div className="flex flex-col gap-5 text-lg">
-      <p ref={status} id={statusId} role="status" tabIndex={-1} className="outline-none">
-        {progress}
-      </p>
-      {page.viewerRecused ? <p className="rounded-md border p-3">{intl.formatMessage(mn.recusedSecretary)}</p> : null}
-      {page.work?.state === 'FAILED' ? (
-        <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-destructive">
-          {workFailure(intl, page.work.error)}
+    <>
+      <div className={CARD}>
+        <p
+          ref={status}
+          id={statusId}
+          role="status"
+          tabIndex={-1}
+          className={cn('outline-none', !progress && 'sr-only')}
+        >
+          {progress}
         </p>
-      ) : null}
-      {refused ? (
-        <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-destructive">
-          {refused}
-        </p>
-      ) : null}
+        {page.viewerRecused ? <p className="rounded-md border p-3">{intl.formatMessage(mn.recusedSecretary)}</p> : null}
+        {page.work?.state === 'FAILED' ? (
+          <p role="alert" className={REFUSAL}>
+            {workFailure(intl, page.work.error)}
+          </p>
+        ) : null}
+        {refused ? (
+          <p role="alert" className={REFUSAL}>
+            {refused}
+          </p>
+        ) : null}
 
-      <StageLine
-        page={page}
-        timeZone={timeZone}
-        onDeadline={() => {
-          setOpen({ kind: 'deadline' })
-        }}
-      />
-
-      {page.state === 'DRAFT' && !draft && !page.viewerRecused && !working ? (
-        <div className="flex flex-col gap-3">
-          <p>{intl.formatMessage(mn.noDraft)}</p>
-          {page.mayGenerate ? (
-            <div>
-              <Button size="room" disabled={busy} onClick={() => void makeDraft()}>
-                {intl.formatMessage(mn.makeDraft)}
-              </Button>
-            </div>
-          ) : null}
-        </div>
-      ) : null}
-      {page.state === 'DRAFT' && page.undecided.length ? (
-        <p className="flex gap-2 rounded-md bg-status-warn-bg p-3 text-status-warn-fg">
-          <TriangleAlert aria-hidden="true" className="mt-1 size-5 shrink-0" />
-          {intl.formatMessage(mnv.undecided, { count: page.undecided.length, items: numbers(intl, page.undecided) })}
-        </p>
-      ) : null}
-      {draft ? (
-        <p className="font-medium">
-          {draft.savedBy?.name
-            ? intl.formatMessage(mnv.draftLineBy, {
-                number: draft.number,
-                when: moment(intl, draft.savedAt, timeZone),
-                name: draft.savedBy.name,
-              })
-            : intl.formatMessage(mnv.draftLine, { number: draft.number, when: moment(intl, draft.savedAt, timeZone) })}
-        </p>
-      ) : null}
-      {page.lastReview ? <LastReview page={page} timeZone={timeZone} /> : null}
-      <StructureBanner
-        page={page}
-        items={byNumber}
-        onRestore={(item) => {
-          setOpen({ kind: 'fill', item, restore: true })
-        }}
-      />
-      {page.structure.trackedChanges || page.structure.comments ? (
-        <p className="rounded-md bg-status-warn-bg p-3 text-status-warn-fg">
-          {intl.formatMessage(mnv.marks, {
-            changes: page.structure.trackedChanges,
-            comments: page.structure.comments,
-          })}
-        </p>
-      ) : null}
-      {page.state === 'CIRCULATED' && page.mayEdit ? (
-        <p className="text-muted-foreground">{intl.formatMessage(mn.editsUpdate)}</p>
-      ) : null}
-
-      <div className="flex flex-wrap gap-2">
-        {page.mayEdit && page.editFileId ? (
-          <Button
-            variant={page.state === 'DRAFT' ? 'default' : 'outline'}
-            size="room"
-            render={<Link to="/meetings/$meetingId/minutes/edit" params={{ meetingId: page.meetingId }} />}
-          >
-            {intl.formatMessage(mn.openEditor)}
-          </Button>
-        ) : null}
-        {page.copies.length ? (
-          <Button
-            variant="outline"
-            size="room"
-            onClick={() => {
-              setOpen({ kind: 'copies' })
-            }}
-          >
-            {intl.formatMessage(mn.seeCopyFor)}
-          </Button>
-        ) : null}
-        {page.mayReadCopy && page.state !== 'APPROVED' ? (
-          <Button
-            variant="outline"
-            size="room"
-            onClick={() => {
-              setOpen({ kind: 'own' })
-            }}
-          >
-            {intl.formatMessage(mn.readMyCopy)}
-          </Button>
-        ) : null}
-        {page.maySendForReview ? (
-          <Button
-            size="room"
-            disabled={pending}
-            aria-describedby={pending ? statusId : undefined}
-            onClick={() => {
-              setOpen({ kind: 'send' })
-            }}
-          >
-            {intl.formatMessage(mn.sendToChair)}
-          </Button>
-        ) : null}
-        {page.mayCirculate ? (
-          <Button
-            size="room"
-            disabled={pending}
-            aria-describedby={pending ? statusId : undefined}
-            onClick={() => {
-              setOpen({ kind: 'circulate', noReviewer: !page.agreed })
-            }}
-          >
-            {intl.formatMessage(mn.circulate)}
-          </Button>
-        ) : null}
-        {page.mayReview && page.viewerAccess === 'MANAGER' && page.state === 'CHAIR_REVIEW' ? (
-          <Button
-            variant="outline"
-            size="room"
-            onClick={() => {
-              setOpen({ kind: 'behalf' })
-            }}
-          >
-            {intl.formatMessage(mn.recordAgreement)}
-          </Button>
-        ) : null}
-        {page.state === 'CIRCULATED' && !page.viewerRecused ? (
-          <Button
-            variant="outline"
-            size="room"
-            onClick={() => {
-              setOpen({ kind: 'ask' })
-            }}
-          >
-            {intl.formatMessage(mn.askOthers)}
-          </Button>
-        ) : null}
-        {page.mayEndCirculation ? (
-          <Button
-            variant="outline"
-            size="room"
-            onClick={() => {
-              setOpen({ kind: 'end' })
-            }}
-          >
-            {intl.formatMessage(mn.endEarly)}
-          </Button>
-        ) : null}
-        {page.mayWithdraw ? (
-          <Button
-            variant="outline"
-            size="room"
-            onClick={() => {
-              setOpen({ kind: 'withdraw' })
-            }}
-          >
-            {intl.formatMessage(mn.withdraw)}
-          </Button>
-        ) : null}
-      </div>
-
-      {page.state === 'DRAFT' && draft && page.mayGenerate ? (
-        <FillItems
-          items={items}
-          onFill={(item) => {
-            setOpen({ kind: 'fill', item, restore: false })
-          }}
-          onRemake={() => {
-            setOpen({ kind: 'remake' })
+        <StageLine
+          page={page}
+          timeZone={timeZone}
+          onDeadline={() => {
+            setOpen({ kind: 'deadline' })
           }}
         />
-      ) : null}
+
+        {page.state === 'DRAFT' && !draft && !page.viewerRecused && !working ? (
+          <div className="flex flex-col gap-3">
+            <p>{intl.formatMessage(mn.noDraft)}</p>
+            {page.mayGenerate ? (
+              <div>
+                <Button size="room" disabled={busy} onClick={() => void makeDraft()}>
+                  {intl.formatMessage(mn.makeDraft)}
+                </Button>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+        {page.state === 'DRAFT' && page.undecided.length ? (
+          <p className="flex gap-2 rounded-md bg-status-warn-bg p-3 text-status-warn-fg">
+            <TriangleAlert aria-hidden="true" className="mt-1 size-5 shrink-0" />
+            {intl.formatMessage(mnv.undecided, { count: page.undecided.length, items: numbers(intl, page.undecided) })}
+          </p>
+        ) : null}
+        {draft ? (
+          <p className="font-medium">
+            {draft.savedBy?.name
+              ? intl.formatMessage(mnv.draftLineBy, {
+                  number: draft.number,
+                  when: moment(intl, draft.savedAt, timeZone),
+                  name: draft.savedBy.name,
+                })
+              : intl.formatMessage(mnv.draftLine, {
+                  number: draft.number,
+                  when: moment(intl, draft.savedAt, timeZone),
+                })}
+          </p>
+        ) : null}
+        {page.lastReview ? <LastReview page={page} timeZone={timeZone} /> : null}
+        <StructureBanner
+          page={page}
+          items={byNumber}
+          onRestore={(item) => {
+            setOpen({ kind: 'fill', item, restore: true })
+          }}
+        />
+        {page.structure.trackedChanges || page.structure.comments ? (
+          <p className="rounded-md bg-status-warn-bg p-3 text-status-warn-fg">
+            {intl.formatMessage(mnv.marks, {
+              changes: page.structure.trackedChanges,
+              comments: page.structure.comments,
+            })}
+          </p>
+        ) : null}
+        {page.state === 'CIRCULATED' && page.mayEdit ? (
+          <p className="text-sm text-muted-foreground">{intl.formatMessage(mn.editsUpdate)}</p>
+        ) : null}
+
+        <div className="flex flex-wrap gap-2">
+          {page.mayEdit && page.editFileId ? (
+            <Button
+              variant={page.state === 'DRAFT' ? 'default' : 'outline'}
+              size="room"
+              render={<Link to="/meetings/$meetingId/minutes/edit" params={{ meetingId: page.meetingId }} />}
+            >
+              {intl.formatMessage(mn.openEditor)}
+            </Button>
+          ) : null}
+          {page.copies.length ? (
+            <Button
+              variant="outline"
+              size="room"
+              onClick={() => {
+                setOpen({ kind: 'copies' })
+              }}
+            >
+              {intl.formatMessage(mn.seeCopyFor)}
+            </Button>
+          ) : null}
+          {page.mayReadCopy && page.state !== 'APPROVED' ? (
+            <Button
+              variant="outline"
+              size="room"
+              onClick={() => {
+                setOpen({ kind: 'own' })
+              }}
+            >
+              {intl.formatMessage(mn.readMyCopy)}
+            </Button>
+          ) : null}
+          {page.maySendForReview ? (
+            <Button
+              size="room"
+              disabled={pending}
+              aria-describedby={pending ? statusId : undefined}
+              onClick={() => {
+                setOpen({ kind: 'send' })
+              }}
+            >
+              {intl.formatMessage(mn.sendToChair)}
+            </Button>
+          ) : null}
+          {page.mayCirculate ? (
+            <Button
+              size="room"
+              disabled={pending}
+              aria-describedby={pending ? statusId : undefined}
+              onClick={() => {
+                setOpen({ kind: 'circulate', noReviewer: !page.agreed })
+              }}
+            >
+              {intl.formatMessage(mn.circulate)}
+            </Button>
+          ) : null}
+          {page.mayReview && page.viewerAccess === 'MANAGER' && page.state === 'CHAIR_REVIEW' ? (
+            <Button
+              variant="outline"
+              size="room"
+              onClick={() => {
+                setOpen({ kind: 'behalf' })
+              }}
+            >
+              {intl.formatMessage(mn.recordAgreement)}
+            </Button>
+          ) : null}
+          {page.state === 'CIRCULATED' && !page.viewerRecused ? (
+            <Button
+              variant="outline"
+              size="room"
+              onClick={() => {
+                setOpen({ kind: 'ask' })
+              }}
+            >
+              {intl.formatMessage(mn.askOthers)}
+            </Button>
+          ) : null}
+          {page.mayEndCirculation ? (
+            <Button
+              variant="outline"
+              size="room"
+              onClick={() => {
+                setOpen({ kind: 'end' })
+              }}
+            >
+              {intl.formatMessage(mn.endEarly)}
+            </Button>
+          ) : null}
+          {page.mayWithdraw ? (
+            <Button
+              variant="outline"
+              size="room"
+              onClick={() => {
+                setOpen({ kind: 'withdraw' })
+              }}
+            >
+              {intl.formatMessage(mn.withdraw)}
+            </Button>
+          ) : null}
+        </div>
+
+        {page.state === 'DRAFT' && draft && page.mayGenerate ? (
+          <FillItems
+            items={items}
+            onFill={(item) => {
+              setOpen({ kind: 'fill', item, restore: false })
+            }}
+            onRemake={() => {
+              setOpen({ kind: 'remake' })
+            }}
+          />
+        ) : null}
+      </div>
 
       {page.state === 'CIRCULATED' || page.state === 'AWAITING_CHAIR' ? (
         <CommentsPanel page={page} respond={page.state === 'CIRCULATED' && !page.viewerRecused} timeZone={timeZone} />
@@ -366,7 +379,7 @@ export function SecretaryPanel({
           onClose={close}
         />
       ) : null}
-    </div>
+    </>
   )
 }
 
@@ -409,16 +422,16 @@ function StageLine({ page, timeZone, onDeadline }: { page: Minutes; timeZone?: s
   }
   if (!lines.length) return null
   return (
-    <div className="flex flex-col gap-1">
-      {lines.map((line) => (
-        <p key={line}>{line}</p>
-      ))}
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <div className="flex flex-col gap-1">
+        {lines.map((line) => (
+          <p key={line}>{line}</p>
+        ))}
+      </div>
       {page.state === 'CIRCULATED' && !page.viewerRecused ? (
-        <div>
-          <Button variant="outline" size="room" onClick={onDeadline}>
-            {intl.formatMessage(mn.changeDeadline)}
-          </Button>
-        </div>
+        <Button variant="outline" size="room" onClick={onDeadline}>
+          {intl.formatMessage(mn.changeDeadline)}
+        </Button>
       ) : null}
     </div>
   )
@@ -442,7 +455,7 @@ function LastReview({ page, timeZone }: { page: Minutes; timeZone?: string }) {
           })
         : intl.formatMessage(mnv.agreed, { name: r.by.name, date })
   return (
-    <div className="flex flex-col gap-1 rounded-md border p-3">
+    <div className="flex flex-col gap-1 rounded-md border bg-muted/40 p-3">
       <p className="font-medium">{line}</p>
       {r.comment ? (
         <p className="whitespace-pre-line">{intl.formatMessage(mnv.reviewComment, { comment: r.comment })}</p>
@@ -472,7 +485,7 @@ function StructureBanner({
       aria-labelledby={titleId}
       className="flex flex-col gap-2 rounded-md border border-status-warn-fg/40 bg-status-warn-bg p-3 text-status-warn-fg"
     >
-      <h2 id={titleId} className="flex items-center gap-2 text-lg font-semibold">
+      <h2 id={titleId} className={cn('flex items-center gap-2', CARD_TITLE)}>
         <TriangleAlert aria-hidden="true" className="size-5" />
         {intl.formatMessage(mn.structureTitle)}
       </h2>
@@ -529,12 +542,12 @@ function FillItems({
   const intl = useIntl()
   const titleId = useId()
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-2">
-      <h2 id={titleId} className="text-xl font-semibold">
+    <section aria-labelledby={titleId} className={INSET}>
+      <h2 id={titleId} className={CARD_TITLE}>
         {intl.formatMessage(mn.itemsTitle)}
       </h2>
-      <p className="text-muted-foreground">{intl.formatMessage(mn.itemsLead)}</p>
-      <ul className="flex flex-col divide-y border-y">
+      <p className="text-sm text-muted-foreground">{intl.formatMessage(mn.itemsLead)}</p>
+      <ul className="flex flex-col divide-y">
         {items.map((item) => (
           <li key={item.itemId} className="flex flex-wrap items-center justify-between gap-2 py-2">
             <span>{itemName(intl, item)}</span>

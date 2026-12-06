@@ -4,7 +4,9 @@ import { useIntl, type IntlShape } from 'react-intl'
 import type { ItemLink, MeetingResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { fullName } from '@/features/meetings/shared'
+import { cn } from '@/lib/utils'
 import { useMinutes, useMinutesItems } from './data'
+import { CARD, CARD_TITLE } from './look'
 import { mn, mnv } from './messages'
 import { ReaderCard } from './ReaderCard'
 import { day } from './words'
@@ -16,7 +18,7 @@ const WITH_MINUTES: MeetingResponse['status'][] = ['HELD', 'MINUTES_APPROVED', '
  * The meeting page's "Minutes" (flows AF1, AE1, AG3): for a reader of circulated minutes the "Minutes to read" card
  * (read, "No comments", "Suggest a correction"); for the secretaries, the reviewing chair and the approver a line on
  * where they stand with "Open the minutes". Nothing for anyone who does not read them (guests and item attendees never
- * do), nor before the meeting is held.
+ * do), nor before the meeting is held. A card at the room's size, as the meeting page's column (redesign E09 T9).
  */
 export function MinutesCard({ meeting: m }: { meeting: MeetingResponse }) {
   const intl = useIntl()
@@ -38,15 +40,12 @@ export function MinutesCard({ meeting: m }: { meeting: MeetingResponse }) {
           ? intl.formatMessage(mnv.approvedOn, { date: day(intl, page.approvedAt, m.timeZone) })
           : intl.formatMessage(mnv.cardStage, { stage: intl.formatMessage(mn[page.state]) })
   return (
-    <section
-      aria-labelledby="meeting-minutes"
-      className="flex flex-col gap-2 rounded-lg border bg-card p-4 print:hidden"
-    >
-      <h2 id="meeting-minutes" className="text-lg font-semibold">
+    <section aria-labelledby="meeting-minutes" className={cn(CARD, 'text-room print:hidden')}>
+      <h2 id="meeting-minutes" className={CARD_TITLE}>
         {intl.formatMessage(mn.cardTitle)}
       </h2>
-      <p className="text-lg">{line}</p>
-      <div>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p>{line}</p>
         <Button
           variant={page.myAction ? 'default' : 'outline'}
           size="room"

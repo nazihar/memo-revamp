@@ -13,7 +13,7 @@ for (const width of WIDTHS) {
   test.describe(`the committee room in the gallery at ${String(width)} px`, () => {
     test.use(at(width))
 
-    test('the room size, the quorum line, cards as lines, the Triage menu and a long form in a side sheet', async ({
+    test('the room size, the quorum line, cards as lines, the Triage menu and a long form in a side sheet @local-stack', async ({
       app,
       page,
     }) => {

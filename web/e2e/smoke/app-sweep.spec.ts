@@ -116,32 +116,53 @@ const ENROLMENT = '/login/enrol-mfa'
 
 /**
  * Opens [route] on [page] (the test's own, as [who]) and runs axe on it; the address it opened. A third-party frame in
- * it (`embedded`, the document server's editor) is checked as a frame, and what is inside it left out.
+ * it (`embedded`, the document server's editor) is checked as a frame, and what is inside it left out. Against dev the
+ * editor's connection never lets the network go idle (E10 T5: both editor pages ran out of time in `networkidle`), so
+ * such a page is checked once the frame's body is there (attached: at 400 % it is not visible), or once the page has
+ * said why it has no editor.
  */
 async function open(page: Page, route: PageRoute, visit: (address: string) => Promise<void>): Promise<string> {
   const address = await addressOf(route, apiOf(page))
-  if (route.embedded) {
-    await page.goto(address)
-    await page.waitForLoadState('networkidle')
-    await assertNoA11yViolations(page, [insideFrame(route.embedded)])
-  } else {
+  if (!route.embedded) {
     await visit(address)
+    return address
   }
+  await page.goto(address)
+  const frame = page.locator(route.embedded)
+  const refused = page.locator('main').getByRole('alert')
+  await expect(frame.or(refused).first(), `${address}: the editor or the reason it is not there`).toBeAttached({
+    timeout: 30_000,
+  })
+  if (await frame.count()) {
+    await page.frameLocator(route.embedded).locator('body').waitFor({ state: 'attached' })
+    // Where the network does go idle (the local stack, CI), the editor has loaded by then, so it does not take the focus
+    // in the middle of the keyboard walk; on dev it never does, so the wait is short and its end not an error.
+    await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => undefined)
+  }
+  await assertNoA11yViolations(page, [insideFrame(route.embedded)])
   return address
 }
 
-const pagesOf = (who: Who) => PAGES.filter((p) => p.who === who && p.path !== ENROLMENT)
+/** The patterns gallery is in the e2e build only, so a deployment such as dev has none: a group of its own, tagged. */
+const GALLERY = '/patterns'
+const pagesOf = (who: Who) => PAGES.filter((p) => p.who === who && p.path !== ENROLMENT && p.path !== GALLERY)
 const ADMIN = pagesOf('tenantAdmin')
 const HALF = Math.ceil(ADMIN.length / 2)
 
 /** The organisation's people, each a test per look: the administrator's pages in two halves. */
-const GROUPS: { name: string; role: Role; pages: PageRoute[] }[] = [
+const GROUPS: { name: string; role: Role; pages: PageRoute[]; tag?: string }[] = [
   { name: 'signed out', role: 'anonymous', pages: pagesOf('anonymous') },
   { name: 'Demo User', role: 'user', pages: pagesOf('user') },
   { name: 'the head of Credit', role: 'headCredit', pages: pagesOf('headCredit') },
   { name: 'the company secretary', role: 'secretary', pages: pagesOf('secretary') },
   { name: 'the administrator, first half', role: 'tenantAdmin', pages: ADMIN.slice(0, HALF) },
   { name: 'the administrator, second half', role: 'tenantAdmin', pages: ADMIN.slice(HALF) },
+  {
+    name: 'the patterns gallery',
+    role: 'anonymous',
+    pages: PAGES.filter((p) => p.path === GALLERY),
+    tag: ' @local-stack',
+  },
 ]
 
 test.describe('every page in two looks (E10 T2)', () => {
@@ -153,7 +174,7 @@ test.describe('every page in two looks (E10 T2)', () => {
         test.describe(group.name, () => {
           test.use({ role: group.role })
 
-          test(`${String(group.pages.length)} pages: axe, the CSP, the direction and theme, one h1, no sideways scroll`, async ({
+          test(`${String(group.pages.length)} pages: axe, the CSP, the direction and theme, one h1, no sideways scroll${group.tag ?? ''}`, async ({
             app,
             page,
           }) => {
@@ -371,7 +392,10 @@ test.describe('the minutes in each state at 320 px (E10 T2)', () => {
 })
 
 test.describe('the axe check leaves out only what is leaving (E10 T2)', () => {
-  test('a settled toast is checked: its words are in axe’s colour contrast results', async ({ app, page }) => {
+  test('a settled toast is checked: its words are in axe’s colour contrast results @local-stack', async ({
+    app,
+    page,
+  }) => {
     await app.visit('/patterns')
     await page.getByRole('button', { name: 'Show a confirmation', exact: true }).click()
     const toast = page.getByRole('status', { name: 'Messages' }).getByRole('group', { name: 'Saved.' })

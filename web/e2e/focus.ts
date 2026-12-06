@@ -41,7 +41,28 @@ export const focused = (page: Page) =>
     const left = Math.max(box.left, 0)
     const right = Math.min(box.right, window.innerWidth)
     const onScreen = bottom > top && right > left
-    const over = onScreen ? document.elementFromPoint((left + right) / 2, (top + bottom) / 2) : null
+    // A link inside a sentence can be in pieces: wrapped, or split by the bidirectional order (an English unit name
+    // ending in digits inside an Arabic sentence, on dev's data, E10 T5). Its box then spans its neighbours, and the
+    // box's middle can fall on the next link. The middle of its largest piece on screen is what is checked.
+    const piece = Array.from(el.getClientRects())
+      .map((r) => ({
+        top: Math.max(r.top, 0),
+        bottom: Math.min(r.bottom, window.innerHeight),
+        left: Math.max(r.left, 0),
+        right: Math.min(r.right, window.innerWidth),
+      }))
+      .filter((r) => r.bottom > r.top && r.right > r.left)
+      .reduce<{ top: number; bottom: number; left: number; right: number } | undefined>(
+        (largest, r) =>
+          !largest ||
+          (r.right - r.left) * (r.bottom - r.top) > (largest.right - largest.left) * (largest.bottom - largest.top)
+            ? r
+            : largest,
+        undefined,
+      ) ?? { top, bottom, left, right }
+    const over = onScreen
+      ? document.elementFromPoint((piece.left + piece.right) / 2, (piece.top + piece.bottom) / 2)
+      : null
     // The accessible name, roughly: aria-label, aria-labelledby, a field's <label>, then the text.
     const labelledBy = (el.getAttribute('aria-labelledby') ?? '')
       .split(' ')
@@ -104,9 +125,13 @@ export async function stopsInMain(page: Page, max = 60, until?: string): Promise
   for (let i = 0; i < max; i++) {
     await page.keyboard.press('Tab')
     await settled(page)
-    if (until && (await page.evaluate((selector) => document.activeElement?.matches(selector) ?? false, until))) break
+    const inUntil = async () =>
+      !!until && (await page.evaluate((selector) => document.activeElement?.matches(selector) ?? false, until))
+    if (await inUntil()) break
     const stop = await focused(page)
-    if (!stop || stop.where === 'frame') break
+    // Asked again: the document server's editor takes the focus into its frame when it has loaded, which can fall
+    // between the two reads (E10 T5, the memo's document in Arabic).
+    if (!stop || stop.where === 'frame' || (await inUntil())) break
     stops.push(stop)
   }
   return stops

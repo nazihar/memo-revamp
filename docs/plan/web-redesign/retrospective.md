@@ -1,0 +1,113 @@
+# Web redesign — retrospective (E01–E10 built 2026-12-07; the exit waits on the owner's walkthrough)
+
+> **Built, exit waiting on the owner's walkthrough** (overview §8, E10 decision 6). E01–E10 are merged: the plan (#269) on 2026-11-29, then #271–#378 and E10's close (this PR). E11 (improvements that need new API) was planned in #379 and is being built; it is the redesign's last epic but not part of this exit.
+>
+> Five exit criteria are met, criterion 5 once the nightly and `load` have run on `master` after this PR and `app-sweep` has passed on dev after its deploy ("Master-only workflows" and "Dev" below). The sixth, "the design is checked with people", has its agent's half done (the docs, the demo script, this retrospective and the walkthrough's checklist) and waits for the owner's one sitting on dev (`epic-10-close-out/ux-review.md`, about 70 minutes). NFR P5 is not met: under overview Q8 the nightly holds the first page at 310,000 bytes, and E11 lane B brings it back under 250 KB.
+
+## Exit status (overview §8)
+
+| # | Criterion | Status | Evidence |
+|---|---|---|---|
+| 1 | **Every board has its page** | **Met** | `epic-10-close-out/log/boards.md`: each of the 166 boards maps to its route, or to the page that holds it (dialogs, `MemoParts`, `StepUp`, `States`, `DocViewer`), with the task and PR that built it. No board is without a page. Routes without a board: the gallery (`/patterns`, e2e build only), `/analytics` (a redirect) and the Inbox's Drafts, Sent and Closed tabs (the My tasks list). D1–D12 (overview §4) each name the epic and PR that fixed them; none is open (D10 in the boards at E10 T4, #373). |
+| 2 | **Every control is a kit component** | **Met** | E02 replaced every control with `components/ui` on Base UI (#276–#285). The ESLint guards (native selects, date and time inputs, forms without `noValidate`, Radix, `asChild`) pass with no inline exception, and no list pages with Previous / Next: both are tests since E10 T2 (`e2e/kit-guards.test.ts`, #377). Every form validates with TanStack Form under `noValidate`. |
+| 3 | **The CSP and accessibility hold** | **Met** | The CSP is unchanged (`style-src 'self'`, ADR-0021; Base UI under it, ADR-0071). The gallery's every-modal page passes the CSP fixture and axe (`primitives.spec`, in CI). <br>**E10 T2's sweep** (`app-sweep.spec`, #377) opens every one of the 68 pages (`e2e/routes.ts`, a unit test fails on a route file not listed) at 390 px light English and 1440 px dark Arabic: axe with no serious or critical violation, no CSP violation, `dir="rtl"` in Arabic, the theme applied, one `h1`, no sideways scroll. The keyboard and 400 % pass covers the 18 pages no epic's close had tabbed through. <br>Each screen epic's close did the same for its own pages (E04 T14, E05 T20, E06 T10, E07 T12, E08 T5, E09 T13). <br>`E2E_FULL_MATRIX=1` over `admin-pages` and `committee-pages` ran once (E10 T2): every page in every look and width passed; the 12 failures were the local stack's (no ClamAV for 10 uploads, an old database for 2), and the PR stage runs those. |
+| 4 | **API 1–13 and X1–X12 are built** | **Met** | NOTES' API items 1–13 and the X1–X14 list name the task and PR of each (E10 T4, #373). Each is in OpenAPI, the client is regenerated, and each has its authorisation-matrix, RLS and performance tests in the epic that built it. X11 is limited to the labels an entry carries and X13 waits (overview Q5); X14 (single sign-on and passkeys) is Phase 1b's. |
+| 5 | **CI and dev are green** | **Met, except NFR P5, once three runs are green** | `ci`, `deploy-dev`, the nightly and `load` on `master`: "Master-only workflows" below. Every journey against dev: "Dev" below. The visual baselines are on the new design: every visual spec re-rendered by its epic's close, E10 T3 added 30 shots (the meeting's Attendance and Invitations tabs, Administration's Overview, Users, Security and Open tasks) and re-rendered 14 on purpose (#377). <br>**NFR P5 (250 KB for the first page's script) is not met:** see "The first page" below. Under Q8 the owner kept P5 and the nightly holds at 310,000 bytes until E11. |
+| 6 | **The design is checked with people** | **Not yet: waiting on the owner** | **Done:** the design docs (overview §4, NOTES, IMPROVEMENTS, `log/boards.md`), the 14 runbooks whose screens changed, the demo script `epic-10-close-out/demo.md` and the walkthrough's checklist `ux-review.md` (E10 T4, #373); this retrospective. **Waiting:** the owner's sitting on dev: Part 1, Phase 4's committee cycle on the new screens (signs off Phase 4's exit criterion 3), and Part 2, the four redesign tasks W1–W4 (E10 decision 3). |
+
+## The first page (NFR P5)
+
+| When | Measure | Figure | Against |
+|---|---|---|---|
+| E03's close (#291) | gzip, level 9, of `dist/index.html`'s scripts and `theme-init.js` | 195.5 KB | P5, 250 KB |
+| E07's close (#358) | the same | 201.5 KB | |
+| #368 (the nightly's script chunks) | the same | 211.6 KB (fewer, larger scripts) | |
+| **E10's close** | the same, on `master` at 29efb6ab (#378) with this PR | **211.6 KB** (9 scripts; 234.8 KB with the CSS), unchanged since #368 | under P5 by this measure |
+| **E10's close** | Lighthouse's count in the nightly (each script's transfer size, headers included) | **Under 310,000**: passed in run 47677833515 on #378's head, the code that merged. Lighthouse prints the figure only when the budget fails; the last printed, on #368's branch, was 305,935 bytes (run 47629146757). On E11 lane B's branch (#381, d6995dbd) the first page passes the restored **256,000** (run 47683403376) | 310,000 bytes (the holding budget, Q8); P5's 256,000 |
+
+The two measures differ by the headers (about 0.9 KB a script) and the chunking: Lighthouse is what the nightly gates on. E11 lane B (#381) takes the first page to at most 240,000 bytes by Lighthouse's count and restores the 256,000 budget.
+
+## Generic exit items (AGENTS.md §5)
+
+- **CI green, including the nightly and release stages:** "Master-only workflows" below. There is no release stage in this work: nothing was tagged.
+- **Test-plan coverage:** each epic's test plan is covered as its log records. The redesign's own layers:
+  - axe and the CSP fixture on every page and dialog, in light and dark, English and Arabic;
+  - the keyboard and 400 % passes;
+  - visual baselines in four looks and on a phone;
+  - the `pseudo` project for strings not externalised;
+  - the backend's reads behind API 1–13 and X1–X12, each with its matrix, RLS and performance test.
+- **Usability check:** the canvas is the approved screen design (overview Q2), so no screen flow went to the owner before build. The owner's check of one memo page (Q2) and the moderated walkthrough are one sitting, prepared in `ux-review.md`.
+- **Accessibility:** automated checks as above. The screen-reader passes by a person (Phases 1a–4) stay carried for the owner; they need a screen-reader user (E10 design §3, item 30).
+- **Docs:** overview §4, NOTES, IMPROVEMENTS, `components/README.md` (each epic's section), the runbooks (E10 T4), ASVS rows per epic, ADR-0071 to ADR-0074 accepted.
+- **Demo script:** `epic-10-close-out/demo.md`.
+- **STATUS:** updated.
+
+## Master-only workflows, on `master`
+
+| Workflow | Run | Result |
+|---|---|---|
+| `ci` | 47684286509 on 29efb6ab (#378) | Green |
+| `deploy-dev` | 47685593856 on 29efb6ab | Green |
+| nightly | 47677833515 on #378's head | Lighthouse, visual and pseudo-locale green; Firefox and WebKit 1/3 failed in `app-sweep` (the editor pages; the Firefox toast), fixed by #382 and E10 T5. **To run on `master` after E10 T5 merges.** The last on `master`, 47635866497, predates #378 |
+| `load` | 47646962376 on e11d29e3 | Green (second attempt; Gradle's configuration cache failed the first). **To run on `master` after E10 T5 merges** |
+
+## Dev
+
+- **Demo data (item 31):** every seat as `DemoOrg.SEATS` seeds it; Head of Credit Risk corrected; no head seat held twice (read only, 2026-12-07).
+- **The smoke suite without `@local-stack`** (508 tests, two workers, `web/e2e/README.md` "Against dev"): 350 passed, 144 skipped, 14 failed. Each was fixed (`epic-10-close-out/log/T05.md`, "Dev run"):
+  - 12 on the two editor pages: the editor never lets the network idle and its frame is hidden at 400 %, fixed in the sweep (E10 T5); ONLYOFFICE's own markup and the untitled frame, fixed by #382, which dev did not have yet;
+  - 1 Home by keyboard in Arabic: a test fault on a wrapped link, fixed in `e2e/focus.ts`;
+  - 1 `access-and-copies`: a test fault. `access.spec`, running beside it, gave Demo User a privileged role, which ends the person's sessions where MFA is asked of administrators only (dev's setting). `access.spec` now uses a seeded member of staff nobody signs in as;
+- **Left:** `app-sweep.spec` against dev once more after this PR's `deploy-dev`.
+
+## What changed versus the plan
+
+- **Time:** the overview sized the work at 28–38 team-weeks. E01 started on 2026-11-29 and E10 closed on 2026-12-07: nine days of agent time, with the screen epics in parallel after E03 (Q2). As in Phase 4, the estimate is a staffing figure and is not comparable.
+- **Order:** as planned, E01 → E02 → E03, then E05, E04, E07, E09, E06 and E08 in parallel worktrees, then E10. E04's reading pane waited for E05. E09's committee-type editor used E07's `VersionedEditor`.
+- **The first page's script (Q8, 2026-12-06):** not in the plan. The screen epics stayed under 250 KB by the gzip measure, but the nightly's Lighthouse job counts each script with its headers and went red from 2026-11-30 (89 scripts on `/`). #368 grouped the libraries every page needs into a few chunks (302 KB by Lighthouse). The owner kept P5, held the nightly at 310,000 bytes, and moved the rest to E11.
+- **E11 grew:** the seven backend gaps found by E05 and E09 (the closing remark and who closed, `changedSinceReturn`, a correction's reason in search, interests' time and reason, co-authors' positions, E09-b's preview) went to E11's first PR (E10 decision 2), with the first page under P5 (lane B).
+- **One walkthrough instead of three** (E10 decision 3): Phase 4's committee-cycle walk, its moderated session (U1–U13) and the redesign's walkthrough are one 70-minute sitting.
+- **How the work ran, changed during E10 (2026-12-06, owner-approved; `epic-10-close-out/log/speed-ups.md`):**
+  - **Lanes:** an epic has at most three PRs; a lane's tasks run one after another on one branch and become one PR, with a handoff note (`AGENTS.md` §5 Step 5). E10 itself ran as three lanes (#378; #377; #373 and this PR).
+  - **One e2e spec file per task:** the five shared specs became folders of one file per task or area (#376: 515 tests in 82 files, the same titles). Parallel branches stopped conflicting on them.
+  - **Four e2e shards instead of two:** 8.5–10.8 minutes a job against 14–17 (#374). Short of the 6-minute aim; more shards or workers a shard would reach it.
+  - **The commit hook lints only the staged Kotlin files:** 4.5–8.6 s against 199 s for `ktlintCheck`, which CI keeps (#374).
+  - **Flaky tests fixed the same day** with a small PR, not rerun around (`AGENTS.md` §4, `TESTING_STRATEGY.md` §10). E10 T1 and T2 fixed each flake they met at its cause, none with a retry or a sleep.
+- **Specs that cannot run against a deployment** were tagged `@local-stack` (E10 decision 1, this PR): the gallery's, the Mailpit journeys and the form sign-in after a wrong password (`web/e2e/README.md`, "Against dev").
+
+## What the gates caught
+
+- **The CSP and Base UI (E01's spike, ADR-0071):** Radix's scroll lock injects a `<style>` element, which the CSP refuses; Base UI locks scrolling without one. Every modal surface passes the CSP fixture.
+- **The keyboard and 400 % passes**, each close fixing what it found:
+  - E03: the sidebar's missing focus outline;
+  - E04: long subjects pushing My tasks' last columns out of view, English subjects cut at their start in Arabic, due chips wrapping, the reading pane's rows without an outline;
+  - E05: a 320 px draft scrolling sideways (the file input), the phone decision bar covering focused controls;
+  - E07: the skip link asking "Leave without saving?", the business calendar's days without an outline, "Add hours" covering the week's times at 320 px;
+  - E10 T2 (every route): the operator console without a skip link, a completed import batch 180 px too wide (an `sr-only` span outside its scroller), the workflow's Version picker covered at 400 % by a sticky bar, Open tasks' phone cards one letter wide, the circulated minutes 9 px too wide at 400 % (a room button that would not wrap, found on dev's data).
+- **Page states:** seven detail pages read a 404 as "Something went wrong"; 56 error states now carry the failed read's reference (E10 T2).
+- **The nightly (#368, E10 T1):**
+  - a real Firefox accessibility bug: an empty table's box became a scrolling region with nothing to focus;
+  - Firefox's drawer at 400 % leaving the focused entry cut off;
+  - dialogs that grew under the click when the note editor's code arrived, the builder's status line losing 18 px while a check ran, and a page that got shorter under the next click: each a page fix, not a test fix (E10 T1);
+  - WebKit's late scroll after Tab: the walks wait for the focus to settle;
+  - the first page's 89 scripts (above).
+- **Shared accounts under parallel workers:**
+  - the operator's codes refused when four sign-ins raced (#374): codes are typed one worker at a time per person, under a lock;
+  - the same for every demo person's API sign-in, found against dev (`orgadmin@`, two workers; this PR);
+  - the sweep's enrolment page saving "Arabic, dark" into Demo User's shared session (#377).
+- **axe on leaving popups:** a toast fading out read as low contrast; axe now leaves out what Base UI marks as leaving and waits for fonts (#377, #378).
+- **Dev's data:** dev's circulated minutes (CI's are approved) found the minutes' reflow defect; a unit named "Me…" on dev found a page-wide option locator (E10 T1).
+
+## Carried
+
+- **Owner:**
+  - the walkthrough on dev (`epic-10-close-out/ux-review.md`): Part 1 signs off Phase 4's exit criterion 3, Part 2 the redesign's criterion 6; the findings are then triaged into E11 or the backlog;
+  - the screen-reader passes by a person and E05 T9's run in real calendar clients (Phase 4's carried items).
+- **E11 (being built):** the seven backend gaps above; the first page under P5 and the Lighthouse budget back to 256,000; "Your committee work" and the committee type's impact (IMPROVEMENTS 33, 56, 58).
+- **Phase 1b:** single sign-on and passkeys on the sign-in screens (X14, E01–E02); break-glass, export, offboarding and the rest of the console (E07–E09).
+- **Follow-ups:**
+  - long words in flex and grid items: the committee and committee-type headers, the agenda's headings and the decision register's links need `min-w-0` (E10 T2);
+  - more e2e shards, or more workers a shard, for the 6-minute aim (#374);
+  - the web unit suite times out on a machine at 100 % CPU (E04 T14, E06 T1);
+  - the nightly's Gatling and PIT jobs failing at start when Gradle does not resolve the lock state (Phase 4; again in `load` on 2026-12-06, run 47646962376, passed on its second attempt);
+  - no failed email in the demo seed, and axe's `target-size` under the sticky top bar: won't do, with the reasons in E10 design §3.

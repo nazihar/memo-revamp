@@ -15,7 +15,7 @@ for (const width of WIDTHS) {
   test.describe(`copy and download in the gallery at ${String(width)} px`, () => {
     test.use(at(width))
 
-    test('Copy all says Copied and keeps the focus; Download as text saves the codes', async ({
+    test('Copy all says Copied and keeps the focus; Download as text saves the codes @local-stack', async ({
       app,
       page,
       context,

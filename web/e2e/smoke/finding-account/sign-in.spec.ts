@@ -57,8 +57,11 @@ for (const width of WIDTHS) {
   })
 }
 
+// Both tagged @local-stack (README, "Against dev"): the reset link is read from Mailpit, and the sign-in spends Demo
+// User's sign-in limits (ADR-0025: 10 a quarter hour per account, 20 a minute per address), which are kept in the
+// database and which, on dev, every other run, worker and person that signs Demo User in shares.
 test.describe('a real sign-in', () => {
-  test('a wrong password gets the same alert; the code screen offers a recovery code; an unsafe next goes home', async ({
+  test('a wrong password gets the same alert; the code screen offers a recovery code; an unsafe next goes home @local-stack', async ({
     app,
     page,
     baseURL,
@@ -80,14 +83,14 @@ test.describe('a real sign-in', () => {
     await app.checkA11y()
     await page.getByRole('button', { name: 'Use the code from my app' }).click()
 
-    await enterCode(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), 'Code', 'Continue')
+    await enterCode(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), 'Code', 'Continue', DEMO_USERS.user)
     await expect(
       page.getByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), Demo$/ }),
     ).toBeVisible()
     expect(page.url()).toBe(new URL('/', baseURL).href)
   })
 
-  test('a reset link opens the new password with the organisation’s minimum, which a short one is told', async ({
+  test('a reset link opens the new password with the organisation’s minimum, which a short one is told @local-stack', async ({
     app,
     page,
     request,

@@ -16,7 +16,10 @@ async function width(page: Page, name: string): Promise<number> {
 test.describe('wide screens', () => {
   test.use({ viewport: { width: 1280, height: 800 } })
 
-  test('the sidebar collapses to 56 px with every name kept, and stays so after a reload', async ({ app, page }) => {
+  test('the sidebar collapses to 56 px with every name kept, and stays so after a reload @local-stack', async ({
+    app,
+    page,
+  }) => {
     await app.visit('/patterns')
     const header = page.getByRole('banner')
     expect(Math.round((await header.boundingBox())?.height ?? 0)).toBe(48)
@@ -43,7 +46,7 @@ test.describe('wide screens', () => {
     await expect.poll(() => width(page, 'Main navigation')).toBe(240)
   })
 
-  test('one entry is the current page, in light, dark and Arabic', async ({ app, page }) => {
+  test('one entry is the current page, in light, dark and Arabic @local-stack', async ({ app, page }) => {
     await app.visit('/patterns')
     await expect(nav(page).locator('[aria-current="page"]')).toHaveCount(1)
     await expect(nav(page).getByRole('link', { name: 'Patterns' })).toHaveAttribute('aria-current', 'page')
@@ -71,7 +74,10 @@ for (const viewport of [
   test.describe(`${String(viewport.width)} px`, () => {
     test.use({ viewport })
 
-    test('the navigation is a drawer from the start side; a link and Escape close it', async ({ app, page }) => {
+    test('the navigation is a drawer from the start side; a link and Escape close it @local-stack', async ({
+      app,
+      page,
+    }) => {
       await app.visit('/patterns')
       await expect(nav(page)).toHaveCount(0)
       const open = page.getByRole('button', { name: 'Open navigation' })

@@ -20,12 +20,12 @@
 ## Continuing a legacy series (starting number)
 When a bank moves an existing paper or legacy register into memo, its numbers should continue rather than restart at 1.
 1. Publish the type with the series and format the legacy register uses.
-2. Administration → **Numbering** → the series → **Set a starting number**. Enter the period (for example `2026` or `FY2026-27`), the unit when each unit counts on its own, and the **first number** memo should give: one more than the last number used in the legacy register. Confirm with the authenticator code.
+2. Administration → **Memo numbering** → the series → **Set a starting number**. Enter the period (for example `2026` or `FY2026-27`), the unit when each unit counts on its own, and the **first number** memo should give: one more than the last number used in the legacy register. Confirm with the authenticator code.
 3. This works only for a period with no number issued yet. Once a memo has a number in that period, the starting number cannot change (`ALREADY_STARTED`). Set it before the first memo of the period is submitted.
 4. It is recorded as `memo.numbering.started` in the audit log, and the register marks the counter as started by an administrator; the completeness check then starts from the first number given in memo.
 
 ## Checking the register
-Administration → **Numbering** → the series → **Register**.
+Administration → **Memo numbering** → the series → **Register**.
 - Every number appears with its memo and status. Subjects show only to people who may read the memo.
 - **Void** numbers belong to memos that were withdrawn, rejected or cancelled. Their numbers stay used; they are never given again.
 - **Complete** means every number from the first to the last has its memo. A missing number should not happen; if one appears, report it as an incident with the series, period and number. Numbers are given inside the same database transaction as the submit or approval, so a failure gives no number at all.

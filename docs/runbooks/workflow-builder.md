@@ -22,7 +22,7 @@
    - a branch's conditions (a simple form, or CEL; a condition the form cannot show stays as written);
    - the deadline: due after, working time, reminders, and what happens when late;
    - a notice's recipients and message key.
-4. **Problems** show half a second after each change, on the step and in the list under the views. **Undo** and **Redo** cover every change. **Save draft** stores it.
+4. **Problems** show half a second after each change, on the step and in the list under the views. **Undo** and **Redo** cover every change. **Save** stores it.
 5. **Simulate:**
    - Choose who starts it and sample values (for example the classification rank).
    - It shows each step that would be reached, who would get it, and why it would stop: not cleared, inactive, nobody found.
@@ -32,13 +32,13 @@
 ## When something goes wrong
 | What the builder says | Why | What to do |
 |---|---|---|
-| "Someone else saved this draft while you were changing it" | Another author saved first (412) | **Copy my changes as JSON**, then **Reload the saved version** and reapply, or agree who continues |
+| "Someone else changed this version meanwhile. Your changes are still here." | Another author saved first (412) | **Copy my changes as JSON**, then **Reload the saved version** and reapply, or agree who continues |
 | "This body cannot be drawn" | The JSON has no `start` or a step lacks an id or type | Fix it in the JSON view; the other views come back once it reads |
 | "Too many simulations. Try again in a minute." | 30 simulations a minute per person | Wait a minute |
 | "The workflow has problems. Fix them, then simulate again." | Simulation runs only on a valid body | Fix the problems listed under the views |
 | A step names "Unknown (…)" | A person, position, unit or role it names was removed | Choose another one. Submitting refuses positions, units, roles and queues that no longer exist; an inactive person blocks the task when it is reached |
 | The simulation stops: "Not cleared for this classification" | That person's clearance is below the sample's rank | Raise their clearance, or route higher ranks elsewhere |
-| A role or queue is missing from the list | It does not exist in this organisation | Create it (Access → Roles, Administration → Queues), then reopen the panel |
+| A role or queue is missing from the list | It does not exist in this organisation | Create it (Administration → Roles, Administration → Queues), then reopen the panel |
 
 ## Operations
 - **Server calls:**

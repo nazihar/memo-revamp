@@ -121063,34 +121063,6 @@
       "value": "‬"
     }
   ],
-  "platform.col.action": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "∀ɔʇıou"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "platform.col.actor": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "∀ɔʇoɹ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "platform.col.admin": [
     {
       "type": 0,
@@ -121133,20 +121105,6 @@
       "value": "‬"
     }
   ],
-  "platform.col.object": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Oqɾǝɔʇ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "platform.col.slug": [
     {
       "type": 0,
@@ -121169,20 +121127,6 @@
     {
       "type": 0,
       "value": "Sʇɐʇns"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "platform.col.time": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⊥ıɯǝ"
     },
     {
       "type": 0,

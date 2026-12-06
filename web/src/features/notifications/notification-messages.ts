@@ -95,6 +95,111 @@ export const nmv = defineMessages<{
   mailInvalid: { id: 'mail.invalid', defaultMessage: 'Check the mail server settings: {detail}' },
 })
 
+/**
+ * The Notifications page's own words (redesign E06 §4.2), in the `notificationKinds` catalogue part with the kinds'
+ * texts; the bell and Home do not use them.
+ */
+export const np = defineMessages({
+  settings: { id: 'notificationsPage.settings', defaultMessage: 'Settings' },
+  show: { id: 'notificationsPage.show', defaultMessage: 'Show' },
+  all: { id: 'notificationsPage.all', defaultMessage: 'All' },
+  unread: { id: 'notificationsPage.unread', defaultMessage: 'Unread' },
+  kind: { id: 'notificationsPage.kind', defaultMessage: 'Kind' },
+  allKinds: { id: 'notificationsPage.allKinds', defaultMessage: 'All kinds' },
+  today: { id: 'notificationsPage.group.today', defaultMessage: 'Today' },
+  yesterday: { id: 'notificationsPage.group.yesterday', defaultMessage: 'Yesterday' },
+  thisWeek: { id: 'notificationsPage.group.thisWeek', defaultMessage: 'Earlier this week' },
+  older: { id: 'notificationsPage.group.older', defaultMessage: 'Older' },
+  emptyAll: { id: 'notificationsPage.empty.all', defaultMessage: 'Nothing here yet.' },
+  emptyUnread: { id: 'notificationsPage.empty.unread', defaultMessage: 'Nothing unread.' },
+  emptyLead: {
+    id: 'notificationsPage.empty.lead',
+    defaultMessage: 'Notifications about your account and work appear here.',
+  },
+  checkDevices: { id: 'notificationsPage.context.checkDevices', defaultMessage: 'Check your devices' },
+})
+
+/** The page's words with values. */
+export const npv = defineMessages<{
+  markRead: { text: string }
+  emptyCategory: { category: string }
+  meta: { category: string; time: string }
+  task: { subject: string; step: string }
+  due: { when: string }
+  mention: { author: string; excerpt: string }
+  mentionAnonymous: { excerpt: string }
+  meeting: { meeting: string; starts: string }
+  meetingGuest: { meeting: string; starts: string }
+  role: { unit: string }
+  device: { browser: string; system: string }
+  signIn: { device: string }
+}>({
+  markRead: { id: 'notificationsPage.markRead', defaultMessage: 'Mark as read: {text}' },
+  emptyCategory: { id: 'notificationsPage.empty.category', defaultMessage: 'No {category} notifications.' },
+  meta: { id: 'notificationsPage.meta', defaultMessage: '{category} · {time}' },
+  task: { id: 'notificationsPage.context.task', defaultMessage: '{subject} · {step}' },
+  due: { id: 'notificationsPage.context.due', defaultMessage: 'Due {when}' },
+  mention: { id: 'notificationsPage.context.mention', defaultMessage: '{author}: “{excerpt}”' },
+  mentionAnonymous: { id: 'notificationsPage.context.mentionAnonymous', defaultMessage: '“{excerpt}”' },
+  meeting: { id: 'notificationsPage.context.meeting', defaultMessage: '{meeting} · {starts}' },
+  meetingGuest: { id: 'notificationsPage.context.meetingGuest', defaultMessage: '{meeting} · {starts} · as a guest' },
+  role: { id: 'notificationsPage.context.role', defaultMessage: 'For {unit}' },
+  device: { id: 'notificationsPage.context.device', defaultMessage: '{browser} on {system}' },
+  signIn: { id: 'notificationsPage.context.signIn', defaultMessage: '{device} · Check your devices' },
+})
+
+/** Notification settings' own words (redesign E06 §4.2), in the `notificationSettings` catalogue part. */
+export const ns = defineMessages({
+  byKind: { id: 'notificationSettings.byKind', defaultMessage: 'By kind' },
+  savesAsYouGo: { id: 'notificationSettings.savesAsYouGo', defaultMessage: 'Changes save as you make them.' },
+  descWORKFLOW: {
+    id: 'notificationSettings.desc.workflow',
+    defaultMessage:
+      'Tasks for you, reminders and overdue tasks, your memos being decided, returned or rejected, mentions, and committee papers, agendas, minutes and actions',
+  },
+  descWATCHING: {
+    id: 'notificationSettings.desc.watching',
+    defaultMessage: 'Steps decided, notes added and memos closed on memos you follow',
+  },
+  descCALENDAR: {
+    id: 'notificationSettings.desc.calendar',
+    defaultMessage: 'Invitations to committee meetings and changes to them; the email carries a calendar entry',
+  },
+  descADMINISTRATION: {
+    id: 'notificationSettings.desc.administration',
+    defaultMessage: 'Roles given to you, and your committee seats and terms of office',
+  },
+  descSECURITY: {
+    id: 'notificationSettings.desc.security',
+    defaultMessage: 'New sign-ins, and changes to your password and two-step sign-in',
+  },
+  digestHint: { id: 'notificationSettings.watch.digestHint', defaultMessage: 'One email a day' },
+  immediateHint: { id: 'notificationSettings.watch.immediateHint', defaultMessage: 'An email for each update' },
+  offHint: { id: 'notificationSettings.watch.offHint', defaultMessage: 'Only in memo' },
+  watchShort: {
+    id: 'notificationSettings.watch.short',
+    defaultMessage: 'Anything that needs you always reaches you at once.',
+  },
+})
+
+/** The email choices for followed memos, by the watch setting's value. */
+export const EMAIL_LABEL = { DIGEST: nm.watchEmailDIGEST, IMMEDIATE: nm.watchEmailIMMEDIATE, OFF: nm.watchEmailOFF }
+
+/** The box around those choices on Notification settings: Memos you follow's Email cell moves the focus there. */
+export const WATCH_EMAIL_ID = 'watch-email'
+
+/** Notification settings' words with values. */
+export const nsv = defineMessages<{
+  emailsGoTo: { email: string }
+  watchEmailCell: { choice: string }
+}>({
+  emailsGoTo: {
+    id: 'notificationSettings.emailsGoTo',
+    defaultMessage: 'Emails go to {email}. Changes save as you make them.',
+  },
+  watchEmailCell: { id: 'notificationSettings.watchEmailCell', defaultMessage: '{choice}, set below' },
+})
+
 const kindsWithValues = defineMessages<{
   signInAlert: { device: string }
   roleGranted: { role: string }

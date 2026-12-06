@@ -1,48 +1,203 @@
-import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
+import { useQuery, useQueryClient, type InfiniteData, type Query } from '@tanstack/react-query'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { CheckCheck, Settings } from 'lucide-react'
 import { useIntl } from 'react-intl'
 import {
+  getMyUnreadCountOptions,
   getMyUnreadCountQueryKey,
   listMyNotificationsInfiniteOptions,
-  listMyNotificationsInfiniteQueryKey,
 } from '@/api/generated/@tanstack/react-query.gen'
 import { markAllNotificationsRead, markNotificationRead } from '@/api/generated/sdk.gen'
-import type { NotificationView } from '@/api/generated/types.gen'
+import type { NotificationPage, NotificationView } from '@/api/generated/types.gen'
 import { PageHeader } from '@/components/page/PageHeader'
-import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
+import { EmptyState, LoadingState, pageStateFor } from '@/components/page/States'
+import { useShowMore } from '@/components/page/use-show-more'
 import { Button } from '@/components/ui/button'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { groupByDay } from '@/lib/day-groups'
+import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
-import { nm, nmv, notificationText } from './notification-messages'
+import { categoryLabel, nm, np, npv } from './notification-messages'
+import { NotificationRow } from './NotificationRow'
+import { CATEGORIES, type Category, type NotificationsSearch } from './notifications-search'
 
-const PAGE = { query: { limit: 20 } }
+const GROUP_TITLE = { today: np.today, yesterday: np.yesterday, thisWeek: np.thisWeek, older: np.older } as const
 
-/** `/notifications` (design E06 §8): my notifications, newest first; activating one marks it read and follows its link. */
-export function NotificationsPage() {
+type ListKey = { _id?: string; _infinite?: boolean } | undefined
+
+/** This page's lists (the infinite queries), not the bell's five or Home's four. */
+function isPageList(query: Query): boolean {
+  const key = query.queryKey[0] as ListKey
+  return key?._id === 'listMyNotifications' && key._infinite === true
+}
+
+/** The bell's and Home's lists, which read the same notifications. */
+function isOtherList(query: Query): boolean {
+  const key = query.queryKey[0] as ListKey
+  return key?._id === 'listMyNotifications' && !key._infinite
+}
+
+/**
+ * `/notifications` (redesign E06 §4.2): my notifications, newest first, in day groups. All and Unread are tabs and the
+ * categories chips, combined, both in the address (`?show=unread&category=…`); the server filters (E06-a). Each row
+ * has its second line from the server's context (E06-b) and Mark as read; Show more by cursor, 50 at a time (25 on
+ * phones). On phones the tabs are pills and the categories one scrolling row of pills.
+ */
+export function NotificationsPage({ search }: { search: NotificationsSearch }) {
   const intl = useIntl()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const list = useInfiniteQuery({
-    ...listMyNotificationsInfiniteOptions(PAGE),
-    initialPageParam: PAGE,
-    getNextPageParam: (last) => last.nextCursor ?? undefined,
-  })
-  const items = list.data?.pages.flatMap((page) => page.items) ?? []
-  const refresh = async () => {
-    await queryClient.invalidateQueries({ queryKey: listMyNotificationsInfiniteQueryKey(PAGE) })
-    await queryClient.invalidateQueries({ queryKey: getMyUnreadCountQueryKey() })
+  const phone = usePhone()
+  const unreadOnly = search.show === 'unread'
+  const category = search.category
+  const list = useShowMore(
+    (limit) =>
+      listMyNotificationsInfiniteOptions({
+        query: { limit, ...(unreadOnly ? { unread: true } : {}), ...(category ? { category: [category] } : {}) },
+      }),
+    (page: NotificationPage) => ({ items: page.items, next: page.nextCursor }),
+  )
+  const unreadCount = useQuery(getMyUnreadCountOptions()).data?.count ?? 0
+  const items = list.rows
+  const groups = groupByDay(items, (n) => n.createdAt)
+
+  const go = (next: NotificationsSearch) =>
+    void navigate({
+      to: '/notifications',
+      search: { ...(next.show ? { show: next.show } : {}), ...(next.category ? { category: next.category } : {}) },
+    })
+
+  /** Marks the items [read] picks as read in this page's lists, in place: a row read in Unread stays until reloaded. */
+  const markInPlace = (read: (item: NotificationView) => boolean) => {
+    queryClient.setQueriesData<InfiniteData<NotificationPage>>({ predicate: isPageList }, (data) =>
+      data
+        ? {
+            ...data,
+            pages: data.pages.map((page) => ({
+              ...page,
+              items: page.items.map((item) => (read(item) ? { ...item, read: true } : item)),
+            })),
+          }
+        : data,
+    )
+    void queryClient.invalidateQueries({ queryKey: getMyUnreadCountQueryKey() })
+    void queryClient.invalidateQueries({ predicate: isOtherList })
   }
-  const open = async (item: NotificationView) => {
-    if (!item.read) {
+  const markOne = async (item: NotificationView) => {
+    if (item.read) return
+    try {
       await markNotificationRead({ path: { id: item.id }, throwOnError: true })
-      await refresh()
+      markInPlace((n) => n.id === item.id)
+    } catch {
+      // The dot stays; the next read of the list says what the server has.
     }
-    if (item.link) await navigate({ to: item.link })
   }
   const markAll = async () => {
-    await markAllNotificationsRead({ throwOnError: true })
-    await refresh()
+    try {
+      await markAllNotificationsRead({ throwOnError: true })
+      markInPlace(() => true)
+    } catch {
+      // As above.
+    }
   }
-  const unread = items.some((item) => !item.read)
+
+  const views = (
+    <TabsList look={phone ? 'pills' : 'segmented'} aria-label={intl.formatMessage(np.show)} activateOnFocus={false}>
+      <TabsTrigger value="all">{intl.formatMessage(np.all)}</TabsTrigger>
+      <TabsTrigger value="unread">
+        {intl.formatMessage(np.unread)}
+        {unreadCount > 0 ? (
+          <>
+            {' '}
+            <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-chip px-1.5 text-[11px] font-medium text-text-2">
+              {intl.formatNumber(unreadCount)}
+            </span>
+          </>
+        ) : null}
+      </TabsTrigger>
+    </TabsList>
+  )
+  const chip = (value: Category | undefined) => {
+    const on = category === value
+    return (
+      <button
+        key={value ?? 'all'}
+        type="button"
+        aria-pressed={on}
+        onClick={() => {
+          go({ ...search, category: value })
+        }}
+        className={cn(
+          'inline-flex shrink-0 items-center rounded-full border font-medium whitespace-nowrap touch:min-h-11',
+          phone ? 'h-9 px-3.5 text-[13px]' : 'h-7 px-2.5 text-xs',
+          on
+            ? 'border-primary bg-primary text-primary-foreground'
+            : 'border-border bg-background text-text-2 hover:bg-hover',
+        )}
+      >
+        {value ? categoryLabel(intl, value) : intl.formatMessage(np.allKinds)}
+      </button>
+    )
+  }
+  const kinds = (
+    <div
+      role="group"
+      aria-label={intl.formatMessage(np.kind)}
+      className={cn('flex gap-1.5', phone ? 'no-scrollbar max-w-full overflow-x-auto' : 'flex-wrap')}
+    >
+      {chip(undefined)}
+      {CATEGORIES.map((c) => chip(c))}
+    </div>
+  )
+
+  const emptyTitle = category
+    ? intl.formatMessage(npv.emptyCategory, { category: categoryLabel(intl, category) })
+    : intl.formatMessage(unreadOnly ? np.emptyUnread : np.emptyAll)
+  const body =
+    list.table.state === 'loading' ? (
+      <LoadingState rows={6} rowHeight={56} />
+    ) : list.table.state === 'error' ? (
+      pageStateFor(list.query.error, { onRetry: () => void list.query.refetch() })
+    ) : items.length === 0 ? (
+      <EmptyState title={emptyTitle} description={intl.formatMessage(np.emptyLead)} />
+    ) : (
+      <div className="flex flex-col gap-4">
+        {groups.map(({ group, items: rows }) => {
+          const headingId = `notifications-${group}`
+          return (
+            <section key={group} aria-labelledby={headingId} className="flex flex-col gap-1.5">
+              <h2 id={headingId} className="px-1 text-xs font-medium text-muted-foreground">
+                {intl.formatMessage(GROUP_TITLE[group])}
+              </h2>
+              <ul className="flex flex-col divide-y divide-hover overflow-hidden rounded-[10px] border bg-card">
+                {rows.map((item) => (
+                  <li key={item.id}>
+                    <NotificationRow
+                      item={item}
+                      group={group}
+                      phone={phone}
+                      onOpen={() => void markOne(item)}
+                      onMarkRead={() => void markOne(item)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        })}
+        {list.table.more.hasMore ? (
+          <div className="flex justify-center">
+            <Button
+              variant="outline"
+              aria-busy={list.table.more.loading || undefined}
+              onClick={list.table.more.onShowMore}
+            >
+              {intl.formatMessage(nm.loadMore)}
+            </Button>
+          </div>
+        ) : null}
+      </div>
+    )
 
   return (
     <section aria-labelledby="notifications-title">
@@ -50,68 +205,42 @@ export function NotificationsPage() {
         title={<span id="notifications-title">{intl.formatMessage(nm.title)}</span>}
         description={intl.formatMessage(nm.lead)}
         actions={
-          unread ? (
-            <Button variant="outline" onClick={() => void markAll()}>
+          <>
+            <Button variant="ghost" disabled={unreadCount === 0} onClick={() => void markAll()}>
+              <CheckCheck aria-hidden="true" />
               {intl.formatMessage(nm.markAll)}
             </Button>
-          ) : null
+            {phone ? (
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={intl.formatMessage(nm.prefsTitle)}
+                render={<Link to="/me/notifications" />}
+              >
+                <Settings aria-hidden="true" />
+              </Button>
+            ) : (
+              <Button variant="outline" render={<Link to="/me/notifications" />}>
+                <Settings aria-hidden="true" />
+                {intl.formatMessage(np.settings)}
+              </Button>
+            )}
+          </>
         }
       />
-      {list.isPending ? (
-        <LoadingState />
-      ) : list.isError ? (
-        <ErrorState onRetry={() => void list.refetch()} />
-      ) : items.length === 0 ? (
-        <EmptyState title={intl.formatMessage(nm.empty)} />
-      ) : (
-        <>
-          <ul className="flex flex-col divide-y rounded-md border">
-            {items.map((item) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  onClick={() => void open(item)}
-                  className={cn(
-                    'flex min-h-14 w-full items-start gap-3 px-4 py-3 text-start hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring',
-                    !item.read && 'bg-accent/40',
-                  )}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={cn('mt-2 size-2 shrink-0 rounded-full', item.read ? 'bg-transparent' : 'bg-primary')}
-                  />
-                  <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className={cn('text-sm', !item.read && 'font-semibold')}>
-                      {item.read ? (
-                        notificationText(intl, item.kind, item.params)
-                      ) : (
-                        <>
-                          <span aria-hidden="true">{notificationText(intl, item.kind, item.params)}</span>
-                          <span className="sr-only">
-                            {intl.formatMessage(nmv.unreadItem, {
-                              text: notificationText(intl, item.kind, item.params),
-                            })}
-                          </span>
-                        </>
-                      )}
-                    </span>
-                    <time dateTime={item.createdAt} className="text-xs text-muted-foreground">
-                      {intl.formatDate(item.createdAt, { dateStyle: 'medium', timeStyle: 'short' })}
-                    </time>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          {list.hasNextPage ? (
-            <div className="mt-4 flex justify-center">
-              <Button variant="outline" disabled={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}>
-                {intl.formatMessage(nm.loadMore)}
-              </Button>
-            </div>
-          ) : null}
-        </>
-      )}
+      <Tabs
+        value={unreadOnly ? 'unread' : 'all'}
+        onValueChange={(value: string) => {
+          go({ ...search, show: value === 'unread' ? 'unread' : undefined })
+        }}
+        className="gap-4"
+      >
+        <div className={cn('flex gap-2', phone ? 'flex-col' : 'flex-wrap items-center justify-between')}>
+          {views}
+          {kinds}
+        </div>
+        <TabsContent value={unreadOnly ? 'unread' : 'all'}>{body}</TabsContent>
+      </Tabs>
     </section>
   )
 }

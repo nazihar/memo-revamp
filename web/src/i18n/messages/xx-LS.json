@@ -68128,10 +68128,64 @@
       "value": "VacantSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "platform.audit.afterTo": [
+    {
+      "type": 0,
+      "value": "Choose a day on or before the To day.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.anonymous": [
+    {
+      "type": 0,
+      "value": "Not signed inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "platform.audit.caption": [
     {
       "type": 0,
       "value": "Platform audit entries, newest firstSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.clearFilters": [
+    {
+      "type": 0,
+      "value": "Clear filtersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.col.action": [
+    {
+      "type": 0,
+      "value": "ActionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.col.object": [
+    {
+      "type": 0,
+      "value": "ObjectSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.col.time": [
+    {
+      "type": 0,
+      "value": "TimeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.col.who": [
+    {
+      "type": 0,
+      "value": "WhoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.empty": [
+    {
+      "type": 0,
+      "value": "Nothing in this period.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.empty.text": [
+    {
+      "type": 0,
+      "value": "Try a longer period, or clear the filters.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.audit.filter": [
@@ -68140,16 +68194,102 @@
       "value": "Action starts withSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "platform.audit.filter.placeholder": [
+    {
+      "type": 0,
+      "value": "for example tenant.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.filters": [
+    {
+      "type": 0,
+      "value": "Filter the entriesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.formerOperator": [
+    {
+      "type": 0,
+      "value": "An operator no longer hereSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.from": [
+    {
+      "type": 0,
+      "value": "FromSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "platform.audit.lead": [
     {
       "type": 0,
       "value": "What operators and platform jobs did, newest first. Organisations also see actions that concern them.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "platform.audit.object": [
+    {
+      "type": 1,
+      "value": "type"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "label"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.object.operator": [
+    {
+      "type": 0,
+      "value": "OperatorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.object.tenant": [
+    {
+      "type": 0,
+      "value": "OrganisationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.system": [
+    {
+      "type": 0,
+      "value": "SystemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.times": [
+    {
+      "type": 0,
+      "value": "Times are in "
+    },
+    {
+      "type": 1,
+      "value": "zone"
+    },
+    {
+      "type": 0,
+      "value": ". Organisations also see the actions that concern them, in their own audit.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "platform.audit.title": [
     {
       "type": 0,
       "value": "Platform auditSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.to": [
+    {
+      "type": 0,
+      "value": "ToSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.tooLong": [
+    {
+      "type": 0,
+      "value": "At most one year at a time.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.back": [

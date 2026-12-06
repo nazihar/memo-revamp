@@ -32,8 +32,9 @@ const memo = {
   status: 'DRAFT',
   readingAs: 'INITIATOR',
   initiator: { id: 'u1', name: 'Demo User' },
-  coauthors: [{ id: 'u3', name: 'Demo Branch Admin' }],
+  coauthors: [{ id: 'u3', name: 'Demo Branch Admin', position: 'Branch Manager' }],
   interests: [],
+  interestDetails: [],
   route: [{ ordinal: 1, approver: { id: 'u2', name: 'Demo Head of Credit' } }],
   allowedActions: ['EDIT', 'EDIT_COPIES'],
 } as unknown as MemoView
@@ -399,6 +400,8 @@ describe('co-authors', () => {
     const box = screen.getByRole('region', { name: 'Co-authors' })
     expect(within(box).getByRole('note')).toHaveTextContent('You are a co-author')
     expect(within(box).getByText('Demo Branch Admin (you)')).toBeInTheDocument()
+    // Each co-author with the position they hold (E11 T6).
+    expect(within(box).getByText('Branch Manager')).toBeInTheDocument()
     expect(within(box).getByText('The initiator named them to help write the draft.')).toBeInTheDocument()
     expect(within(box).queryByRole('button')).not.toBeInTheDocument()
   })
@@ -421,7 +424,19 @@ describe('declared interests', () => {
     const user = userEvent.setup()
     let declared: InterestRequest | undefined
     let removed = false
-    const after = { ...memo, interests: [{ id: 'u6', name: 'Demo Risk Officer' }] }
+    const risk = { id: 'u6', name: 'Demo Risk Officer' }
+    const after = {
+      ...memo,
+      interests: [risk],
+      interestDetails: [
+        {
+          person: risk,
+          at: '2026-11-16T09:40:00Z',
+          stoodAside: false,
+          reason: 'Holds shares in a supplier of the client.',
+        },
+      ],
+    }
     server.use(
       directory([{ id: 'u6', name: 'Demo Risk Officer' }]),
       http.post(`${API_ORIGIN}/api/v1/memos/m1/interests`, async ({ request }) => {
@@ -471,17 +486,38 @@ describe('declared interests', () => {
     })
   })
 
-  it('shows the list read-only to others', () => {
+  it('shows the list read-only to others: name, when, "Stood aside" where true, and the reason when given', () => {
+    const risk = { id: 'u6', name: 'Demo Risk Officer' }
+    const head = { id: 'u2', name: 'Demo Head of Credit' }
     renderWithProviders(
       <MemoInterests
-        memo={{ ...memo, interests: [{ id: 'u6', name: 'Demo Risk Officer' }] }}
+        memo={{
+          ...memo,
+          interests: [head, risk],
+          interestDetails: [
+            {
+              person: head,
+              at: '2026-11-17T10:12:00Z',
+              stoodAside: true,
+              reason: 'My brother-in-law is a director of the client.',
+            },
+            // A reader through the committee queue gets no reason (E11 T1).
+            { person: risk, at: '2026-11-16T09:40:00Z', stoodAside: false },
+          ],
+        }}
         editable={false}
         onChanged={vi.fn()}
         onProblem={vi.fn()}
       />,
     )
     const box = screen.getByRole('region', { name: 'Declared interests' })
-    expect(within(box).getByText('Demo Risk Officer')).toBeInTheDocument()
+    const [first, second] = within(box).getAllByRole('listitem')
+    expect(first).toHaveTextContent('Demo Head of Credit')
+    expect(first).toHaveTextContent(/Nov 17.* · Stood aside/)
+    expect(first).toHaveTextContent('My brother-in-law is a director of the client.')
+    expect(second).toHaveTextContent('Demo Risk Officer')
+    expect(second).toHaveTextContent(/Nov 16/)
+    expect(second).not.toHaveTextContent('Stood aside')
     expect(within(box).queryByRole('button')).not.toBeInTheDocument()
   })
 

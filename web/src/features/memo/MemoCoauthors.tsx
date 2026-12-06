@@ -17,7 +17,7 @@ const MAX = 10
 /**
  * Co-authors (design §12, ADR-0047), in the right column while the memo is a draft or has any. The initiator adds them
  * one at a time in "Add a co-author" and removes them while it is a draft; everyone else sees who they are, and a
- * co-author is told what they may do.
+ * co-author is told what they may do. Each line names the position the co-author holds, when they hold one (E11 T6).
  */
 export function MemoCoauthors({
   memo,
@@ -73,6 +73,7 @@ export function MemoCoauthors({
               key={c.id}
               name={c.id === me ? intl.formatMessage(amv.you, { name: c.name }) : c.name}
               initialsFrom={c.name}
+              detail={c.position ?? undefined}
               end={
                 editable ? (
                   <Button

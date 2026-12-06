@@ -9,7 +9,6 @@ import {
 } from '@/api/generated/@tanstack/react-query.gen'
 import { previewResolutionNumbering } from '@/api/generated/sdk.gen'
 import type {
-  ForumTypeVersionResponse,
   MinutesPolicy,
   MinutesTemplateProblemView,
   ResolutionNumberPart,
@@ -28,7 +27,6 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { SimpleSelect } from '@/components/ui/select'
 import { useToast } from '@/components/ui/toast-context'
 import { useTerms } from '@/features/terms/terms'
-import { ftl } from './messages'
 import { fmm, fmmt, fmmv } from './minutes-messages'
 import { NumberInput } from './NumberInput'
 import { templatePreview } from './template-preview'
@@ -71,7 +69,6 @@ export function MinutesTab({
   errors,
   typeId,
   number,
-  state,
   unsaved,
 }: {
   minutes: MinutesPolicy
@@ -79,8 +76,6 @@ export function MinutesTab({
   errors: Record<string, string>
   typeId: string
   number: number
-  /** The version's state: a sample preview is made from a draft only (the server's rule). */
-  state: ForumTypeVersionResponse['state']
   unsaved: boolean
 }) {
   const intl = useIntl()
@@ -181,7 +176,6 @@ export function MinutesTab({
         typeId={typeId}
         number={number}
         draft={Boolean(onChange)}
-        state={state}
         unsaved={unsaved}
         error={errors['minutes/templateFileId']}
       />
@@ -472,25 +466,23 @@ function Numbering({
  * paragraph 12: … is not a known tag. Did you mean {{item.notes}}?"), deprecated tags as warnings, refusals, upload on a
  * saved draft, a preview with the sample meeting in the document viewer, and the list of tags with Copy. The preview
  * stays enabled while the template has problems: the viewer says they must be fixed first (decision 3, Rules §6). The
- * tags and Copy work on every version; a sample is made from a draft only (the server's rule).
+ * preview, the tags and Copy work on every version, for a manager and an approver alike (E09-b, redesign E11 T6): a
+ * published version's sample is filled from its own template.
  */
 function Template({
   typeId,
   number,
   draft,
-  state,
   unsaved,
   error,
 }: {
   typeId: string
   number: number
   draft: boolean
-  state: ForumTypeVersionResponse['state']
   unsaved: boolean
   error?: string
 }) {
   const intl = useIntl()
-  const terms = useTerms()
   const toast = useToast()
   const queryClient = useQueryClient()
   const path = { path: { typeId, number: String(number) } }
@@ -525,21 +517,16 @@ function Template({
               })
             : intl.formatMessage(fmm.builtIn)}
         </span>
-        {draft ? (
-          <Button
-            ref={previewButton}
-            variant="outline"
-            onClick={() => {
-              setPreviewing(true)
-            }}
-          >
-            {intl.formatMessage(fmm.preview)}
-          </Button>
-        ) : null}
+        <Button
+          ref={previewButton}
+          variant="outline"
+          onClick={() => {
+            setPreviewing(true)
+          }}
+        >
+          {intl.formatMessage(fmm.preview)}
+        </Button>
       </div>
-      {state !== 'DRAFT' ? (
-        <p className="text-sm text-muted-foreground">{intl.formatMessage(ftl.previewOnDraft, terms)}</p>
-      ) : null}
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
       {refusals.length ? (
         <div role="alert" className="rounded-md border border-destructive p-3 text-sm">

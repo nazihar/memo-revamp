@@ -25451,6 +25451,12 @@
       "value": "Fix the template’s problems first: the preview needs a template memo can fill.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "docViewer.template.tooMany": [
+    {
+      "type": 0,
+      "value": "Too many previews in the last minute. Wait a moment, then try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "docViewer.tryAgain": [
     {
       "type": 0,
@@ -29097,12 +29103,6 @@
     {
       "type": 0,
       "value": " typeSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forumTypes.template.previewOnDraft": [
-    {
-      "type": 0,
-      "value": "A sample preview is made from a draft: open the draft, or start one, to preview.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.terms.daysBefore": [
@@ -53245,6 +53245,16 @@
       "value": "Nobody has declared an interest.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.interests.stoodAside": [
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": " · Stood asideSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.interests.title": [
     {
       "type": 0,
@@ -53326,6 +53336,12 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.lead.closingRemark": [
+    {
+      "type": 0,
+      "value": "Closing remarkSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.lead.finalDecision": [
@@ -54305,6 +54321,26 @@
     {
       "type": 0,
       "value": " by "
+    },
+    {
+      "type": 1,
+      "value": "who"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.outcome.closed.automatic": [
+    {
+      "type": 0,
+      "value": "Closed automaticallySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.outcome.closed.by": [
+    {
+      "type": 0,
+      "value": "Closed by "
     },
     {
       "type": 1,

@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
 import { Fragment, useId, type ReactNode } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
-import type { MemoView } from '@/api/generated/types.gen'
+import type { MemoClosingView, MemoView } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { StartFollowUp } from '../create/StartFollowUp'
 import { referenceOf } from '../memo-fields'
@@ -83,10 +83,29 @@ function QuestionCard({ question, opinion }: { question: RoundAction; opinion: b
 }
 
 /**
+ * Closing remark (redesign E11 T6, the `Closed` board): what the initiator wrote when closing the memo, kept with it
+ * (E11 T1), with who closed it and when.
+ */
+function ClosingRemark({ closing, remark }: { closing: MemoClosingView; remark: string }) {
+  const intl = useIntl()
+  const at = intl.formatMessage(om.timeLine, { time: time(intl, closing.at) })
+  return (
+    <OverviewCard title={intl.formatMessage(om.closingRemark)}>
+      <Remark>{remark}</Remark>
+      {closing.by ? (
+        <AuthorLine name={closing.by.name} detail={at} />
+      ) : (
+        <p className="text-[0.8125rem] text-muted-foreground">{at}</p>
+      )}
+    </OverviewCard>
+  )
+}
+
+/**
  * The cards that lead the Overview (redesign E05 T12, design §5.3), in `model.lead`'s order: What to change, Reason for
  * rejecting, withdrawing or cancelling, Trying again (Start a follow-up memo), If the request still stands, If you still
- * need it (New memo), Final decision and the question asked of the reader. A card whose facts are not loaded yet, or not
- * there (a closing remark is not kept: only whether there was one), shows nothing.
+ * need it (New memo), Closing remark, Final decision and the question asked of the reader. A card whose facts are not
+ * loaded yet, or not there (a memo closed without a remark, or automatically), shows nothing.
  */
 export function LeadCards({
   view,
@@ -152,8 +171,7 @@ export function LeadCards({
           <QuestionCard question={facts.question} opinion={view.myTask?.role === 'OPINION'} />
         ) : null
       case 'closingRemark':
-        // The closing remark is not kept by the server (only whether there was one), so there is nothing to show.
-        return null
+        return view.closing?.remark ? <ClosingRemark closing={view.closing} remark={view.closing.remark} /> : null
     }
   }
   return (

@@ -1,6 +1,6 @@
 import { CircleCheck, CircleMinus, CircleX, Undo2, type LucideIcon } from 'lucide-react'
 import { useIntl, type IntlShape } from 'react-intl'
-import type { MemoView } from '@/api/generated/types.gen'
+import type { MemoClosingView, MemoView } from '@/api/generated/types.gen'
 import { Alert } from '@/components/ui/alert'
 import { cn } from '@/lib/utils'
 import type { OutcomeModel } from '../page/memo-page-state'
@@ -30,6 +30,14 @@ function whoOf(intl: IntlShape, ending: Ending, me: string | undefined, administ
     : actor.name
 }
 
+/** "Closed by {who}" ("you, {name}" for the reader), or "Closed automatically" when no person closed it (E11 T6). */
+function closerOf(intl: IntlShape, closing: MemoClosingView, me: string | undefined): string {
+  const by = closing.automatic ? undefined : closing.by
+  if (!by) return intl.formatMessage(om.closedAutomatically)
+  const who = me && by.id === me ? intl.formatMessage(om.whoYou, { name: by.name }) : by.name
+  return intl.formatMessage(om.closedBy, { who })
+}
+
 /** "by {who}", with "at step {n} of {m}" (or "while it waited at …") when the step is known. */
 function byLine(intl: IntlShape, ending: Ending | undefined, who: string, waiting = false): string | undefined {
   if (!ending) return undefined
@@ -38,14 +46,17 @@ function byLine(intl: IntlShape, ending: Ending | undefined, who: string, waitin
   return intl.formatMessage(waiting ? om.byWhileWaiting : om.byAtStep, { who, step: step.ordinal, steps: step.of })
 }
 
-/** The three parts of the bar: the sentence with the date, the "by …" line, and the second sentence (§3). */
+/**
+ * The parts of the bar: the sentence with the date, who closed it (a closed memo: "Closed by {who}" or "Closed
+ * automatically", redesign E11 T6), the "by …" line, and the second sentence (§3).
+ */
 function outcomeLines(
   intl: IntlShape,
   view: MemoView,
   model: OutcomeModel,
   facts: OutcomeFacts | undefined,
   me: string | undefined,
-): { title: string; by?: string; next?: string } | null {
+): { title: string; closer?: string; by?: string; next?: string } | null {
   const ending = facts?.ending
   const at = ending?.action.occurredAt ?? view.endedAt ?? view.updatedAt
   const date = when(intl, at)
@@ -78,8 +89,12 @@ function outcomeLines(
     }
     case 'CLOSED': {
       const approval = facts?.finalApproval
+      const closing = view.closing
       return {
-        title: intl.formatMessage(om.closedOn, { date: when(intl, view.closedAt ?? view.endedAt ?? at) }),
+        title: intl.formatMessage(om.closedOn, {
+          date: when(intl, closing?.at ?? view.closedAt ?? view.endedAt ?? at),
+        }),
+        closer: closing ? closerOf(intl, closing, me) : undefined,
         by: approval
           ? intl.formatMessage(om.closedApproved, {
               date: when(intl, approval.action.occurredAt),
@@ -156,6 +171,7 @@ export function OutcomeBar({
         <Icon aria-hidden="true" className="size-4 shrink-0" />
         {lines.title}
       </span>
+      {lines.closer ? <span>{lines.closer}</span> : null}
       {lines.by ? <span>{lines.by}</span> : null}
       {lines.next ? <span>{lines.next}</span> : null}
     </Alert>

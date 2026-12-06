@@ -44563,6 +44563,20 @@
       "value": "‬"
     }
   ],
+  "docViewer.template.tooMany": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥oo ɯɐuʎ dɹǝʌıǝʍs ıu ʇɥǝ ʅɐsʇ ɯıunʇǝ. Mɐıʇ ɐ ɯoɯǝuʇ, ʇɥǝu ʇɹʎ ɐƃɐıu."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "docViewer.tryAgain": [
     {
       "type": 0,
@@ -51341,20 +51355,6 @@
     {
       "type": 0,
       "value": " ʇʎdǝ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "forumTypes.template.previewOnDraft": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "∀ sɐɯdʅǝ dɹǝʌıǝʍ ıs ɯɐpǝ ɟɹoɯ ɐ pɹɐɟʇ: odǝu ʇɥǝ pɹɐɟʇ, oɹ sʇɐɹʇ ouǝ, ʇo dɹǝʌıǝʍ."
     },
     {
       "type": 0,
@@ -94037,6 +94037,24 @@
       "value": "‬"
     }
   ],
+  "memoPage.interests.stoodAside": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": " · Sʇoop ɐsıpǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "memoPage.interests.title": [
     {
       "type": 0,
@@ -94162,6 +94180,20 @@
       "type": 2,
       "value": "version",
       "style": null
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "memoPage.lead.closingRemark": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅosıuƃ ɹǝɯɐɹʞ"
     },
     {
       "type": 0,
@@ -95601,6 +95633,38 @@
     {
       "type": 0,
       "value": " qʎ "
+    },
+    {
+      "type": 1,
+      "value": "who"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "memoPage.outcome.closed.automatic": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅosǝp ɐnʇoɯɐʇıɔɐʅʅʎ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "memoPage.outcome.closed.by": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅosǝp qʎ "
     },
     {
       "type": 1,

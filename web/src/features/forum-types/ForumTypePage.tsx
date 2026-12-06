@@ -353,7 +353,6 @@ function EditorTabs({
           errors={problems}
           typeId={typeId}
           number={version.number}
-          state={version.state}
           unsaved={dirty}
         />
       </TabsContent>

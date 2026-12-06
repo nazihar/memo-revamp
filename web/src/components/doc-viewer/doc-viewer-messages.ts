@@ -59,6 +59,10 @@ const words = defineMessages({
     id: 'docViewer.template.problems',
     defaultMessage: 'Fix the template’s problems first: the preview needs a template memo can fill.',
   },
+  templateTooMany: {
+    id: 'docViewer.template.tooMany',
+    defaultMessage: 'Too many previews in the last minute. Wait a moment, then try again.',
+  },
 })
 
 type Said = (typeof words)[keyof typeof words]
@@ -102,9 +106,13 @@ export const wordsOf: Record<DocUse, UseWords> = {
 export const reasonWords = {
   recordFailed: words.recordFailed,
   templateProblems: words.templateProblems,
+  tooMany: words.templateTooMany,
 } as const
 
 export type FailedReason = keyof typeof reasonWords
+
+/** The reasons that pass with time, so the viewer offers Try again (a 429, redesign E11 T6). */
+export const RETRYABLE: ReadonlySet<FailedReason> = new Set(['tooMany'])
 
 /** A copy being made after the approval is the record: its words, whatever the use. */
 export const recordMaking = words.recordMaking

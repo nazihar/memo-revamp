@@ -615,10 +615,7 @@ export const ftt = defineMessages<Record<TermMessage, TermValues>>({
  * before saving:". They take the organisation's terms (ADR-0032) where they name the committee.
  */
 export const ftl = defineMessages<
-  Record<
-    'show' | 'filter' | 'emptyTitle' | 'emptyDescription' | 'noMatch' | 'switchOffLead' | 'previewOnDraft',
-    TermValues
-  >
+  Record<'show' | 'filter' | 'emptyTitle' | 'emptyDescription' | 'noMatch' | 'switchOffLead', TermValues>
 >({
   show: { id: 'forumTypes.list.show', defaultMessage: '{Forum} types to show' },
   filter: { id: 'forumTypes.list.filter', defaultMessage: 'Filter {forum} types' },
@@ -631,10 +628,6 @@ export const ftl = defineMessages<
   switchOffLead: {
     id: 'forumTypes.switchOff.lead',
     defaultMessage: 'New {forums} cannot use this type. Those that do keep working.',
-  },
-  previewOnDraft: {
-    id: 'forumTypes.template.previewOnDraft',
-    defaultMessage: 'A sample preview is made from a draft: open the draft, or start one, to preview.',
   },
 })
 

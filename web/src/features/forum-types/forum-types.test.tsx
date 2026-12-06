@@ -690,6 +690,40 @@ const builtInTemplate = http.get(`${BASE}/t1/versions/:number/minutes-template`,
   }),
 )
 
+describe('the preview on every version (E09-b, redesign E11 T6)', () => {
+  it('an approver-only holder previews a published version; past the rate limit the viewer says wait, and Try again works', async () => {
+    const user = userEvent.setup()
+    const asked: string[] = []
+    server.use(
+      ...handlers([published], ['forum.types.approve']),
+      builtInTemplate,
+      http.post(`${BASE}/t1/versions/:number/minutes-template/preview`, ({ params }) => {
+        asked.push(String(params.number))
+        return asked.length === 1
+          ? HttpResponse.json(
+              { status: 429, title: 'Too many requests', reason: 'RATE_LIMITED' },
+              { status: 429, headers: { 'Content-Type': 'application/problem+json' } },
+            )
+          : HttpResponse.json({ fileId: 'f7', versionId: 'fv7' })
+      }),
+      http.get(`${API_ORIGIN}/api/v1/files/f7/versions/fv7/renditions`, () => HttpResponse.json({ preview: 'PDF' })),
+    )
+    const { container } = renderRoute('/admin/committee-types/t1')
+    await user.click(await screen.findByRole('tab', { name: 'Minutes' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Preview with a sample meeting' }))
+    const viewer = await screen.findByRole('dialog', { name: 'The minutes template with a sample meeting' })
+    expect(
+      await within(viewer).findByText('Too many previews in the last minute. Wait a moment, then try again.'),
+    ).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+    await user.click(within(viewer).getByRole('button', { name: 'Try again' }))
+    await waitFor(() => {
+      expect(pdf.urls.at(-1)).toBe('/api/v1/files/f7/versions/fv7/renditions/pdf')
+    })
+    expect(asked).toEqual(['2', '2'])
+  })
+})
+
 describe('committee types on the admin kit (redesign E09 T12)', () => {
   it('lists types with tabs, a filter and a row menu whose Switch off asks first', async () => {
     const user = userEvent.setup()
@@ -793,9 +827,9 @@ describe('committee types on the admin kit (redesign E09 T12)', () => {
     expect(screen.queryByRole('button', { name: /^Actions for the section/ })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('tab', { name: 'Minutes' }))
-    expect(
-      await screen.findByText('A sample preview is made from a draft: open the draft, or start one, to preview.'),
-    ).toBeInTheDocument()
+    // E09-b (redesign E11 T6): the preview works on a published version too; the "made from a draft" sentence is gone.
+    expect(await screen.findByRole('button', { name: 'Preview with a sample meeting' })).toBeEnabled()
+    expect(screen.queryByText(/A sample preview is made from a draft/)).not.toBeInTheDocument()
     await user.click(screen.getByText('List of tags'))
     expect(screen.getByRole('button', { name: 'Copy {{item.notes}}' })).toBeEnabled()
     await expectNoA11yViolations(container)

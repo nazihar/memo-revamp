@@ -1,9 +1,8 @@
 import type { IntlShape } from 'react-intl'
 import type { NotificationView } from '@/api/generated/types.gen'
 import { shortWhen } from '@/features/inbox/when'
-import { deviceLabel } from '@/features/me/device-label'
 import type { DayGroup } from '@/lib/day-groups'
-import { np, npv } from './notification-messages'
+import { deviceName, np, npv } from './notification-messages'
 
 /** Kinds whose due time is the point (design §4.2): "Due {when}" in place of the subject and step. */
 const DUE_KINDS = new Set(['TASK_OVERDUE', 'TASK_REMINDER'])
@@ -52,8 +51,7 @@ export function contextLine(intl: IntlShape, item: NotificationView): string | u
 }
 
 function signInLine(intl: IntlShape, userAgent: string | undefined): string {
-  const { browser, os } = deviceLabel(userAgent)
-  const device = browser && os ? intl.formatMessage(npv.device, { browser, system: os }) : (browser ?? os ?? undefined)
+  const device = deviceName(intl, userAgent)
   return device ? intl.formatMessage(npv.signIn, { device }) : intl.formatMessage(np.checkDevices)
 }
 

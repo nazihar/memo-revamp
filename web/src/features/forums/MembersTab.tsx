@@ -141,7 +141,7 @@ export function MembersTab({
         rows={members.data ?? []}
         getRowId={(row) => row.id}
         state={!on ? 'ready' : members.isPending || policyPending ? 'loading' : members.isError ? 'error' : 'ready'}
-        error={{ onRetry: () => void members.refetch() }}
+        error={{ error: members.error, onRetry: () => void members.refetch() }}
         empty={on ? <EmptyState title={intl.formatMessage(fmv.noMembersOn, { date })} /> : null}
       />
     </div>

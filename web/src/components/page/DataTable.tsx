@@ -97,7 +97,7 @@ export interface DataTableProps<T extends RowData> {
   /** A row's background: `selected` (the checked rows' tint, 4.8:1 under muted text) or `muted`. */
   rowState?: (row: T) => RowState | undefined
   state?: 'ready' | 'loading' | 'error'
-  error?: { title?: string; correlationId?: string; onRetry?: () => void }
+  error?: { title?: string; error?: unknown; correlationId?: string; onRetry?: () => void }
   empty?: ReactNode
 }
 

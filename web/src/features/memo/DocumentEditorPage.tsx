@@ -142,7 +142,7 @@ export function DocumentEditorPage({ memoId, mode }: { memoId: string; mode: 'ed
   }
 
   if (memo.isPending) return <LoadingState />
-  if (memo.isError || !doc || !fileId) return <ErrorState onRetry={() => void memo.refetch()} />
+  if (memo.isError || !doc || !fileId) return <ErrorState error={memo.error} onRetry={() => void memo.refetch()} />
 
   const versions: FileVersionView[] = file.data?.versions ?? []
   const older = versions.find((v) => v.versionId === chosen && v.versionId !== doc.versionId)

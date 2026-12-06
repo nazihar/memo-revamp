@@ -57,6 +57,7 @@ export function AgendaBuilderPage({ meetingId }: { meetingId: string }) {
     return (
       <ErrorState
         title={draft.isError ? intl.formatMessage(ap.notOfficer) : undefined}
+        error={meeting.error ?? draft.error}
         onRetry={() => void Promise.all([meeting.refetch(), draft.refetch()])}
       />
     )

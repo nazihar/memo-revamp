@@ -1,0 +1,240 @@
+import type { Page } from '@playwright/test'
+import { consoleGet, operatorPage, visitorPage, watchCsp } from '../console'
+import { assertNoA11yViolations, expect, test } from '../fixtures'
+import { expectVisibleFocus, lookOf, sideways, stopsFromTop, stopsInMain } from '../focus'
+import { addressOf, PAGES, type Api, type PageRoute, type Who } from '../routes'
+import type { Role } from '../roles'
+
+/**
+ * The app sweep (redesign E10 T2, exit criterion 3): every page route of `e2e/routes.ts`, opened as the person it is
+ * for, at 390 px in light English and at 1440 px in dark Arabic. Each visit runs axe (serious and critical, WCAG 2.2
+ * AA) and the CSP fixture, and checks the direction, the theme, one `h1` and no sideways scroll (WCAG 1.4.10).
+ *
+ * Then the keyboard and 400 % pass (`e2e/focus.ts`) over the pages no epic's close tabbed through (`keyboard` left out
+ * in `routes.ts`), in English and Arabic: each stop named, outlined, on screen and uncovered (WCAG 2.4.7, 2.4.11), and
+ * at 320 × 256 px nothing scrolls sideways before or after.
+ *
+ * The tests are split by person (and the administrator's pages in two), so the PR stage's shards can balance them.
+ */
+interface Look {
+  name: string
+  width: number
+  height: number
+  theme: 'light' | 'dark'
+  locale: 'en' | 'ar'
+}
+
+const LOOKS: Look[] = [
+  { name: '390 px, light English', width: 390, height: 844, theme: 'light', locale: 'en' },
+  { name: '1440 px, dark Arabic', width: 1440, height: 900, theme: 'dark', locale: 'ar' },
+]
+
+/** The API as the person signed in on [page], with the CSRF token and an idempotency key on a POST. */
+function apiOf(page: Page): Api {
+  const get = async <T>(path: string): Promise<T> => {
+    const response = await page.request.get(`/api/v1${path}`)
+    expect(response.ok(), `GET ${path}: ${String(response.status())}`).toBe(true)
+    return (await response.json()) as T
+  }
+  const post = async <T>(path: string, body: unknown): Promise<T> => {
+    await page.request.get('/api/v1/auth/csrf')
+    const token = (await page.context().cookies()).find((c) => c.name === 'XSRF-TOKEN')?.value ?? ''
+    const response = await page.request.post(`/api/v1${path}`, {
+      headers: { 'X-XSRF-TOKEN': decodeURIComponent(token), 'Idempotency-Key': crypto.randomUUID() },
+      data: body,
+    })
+    expect(response.ok(), `POST ${path}: ${String(response.status())} ${await response.text()}`).toBe(true)
+    const text = await response.text()
+    return (text ? JSON.parse(text) : undefined) as T
+  }
+  return { get, post }
+}
+
+/** The direction, the theme, one level-one heading and no sideways scroll. */
+async function expectLook(page: Page, look: Look, where: string) {
+  const html = page.locator('html')
+  await expect(html, where).toHaveAttribute('dir', look.locale === 'ar' ? 'rtl' : 'ltr')
+  if (look.theme === 'dark') await expect(html, where).toHaveClass(/\bdark\b/)
+  else await expect(html, where).not.toHaveClass(/\bdark\b/)
+  await expect(page.getByRole('heading', { level: 1 }).first(), where).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('heading', { level: 1 }), `${where}: one h1`).toHaveCount(1)
+  expect(await sideways(page), `${where} scrolls sideways`).toBe(0)
+}
+
+/**
+ * Setting up a new authenticator starts with a call that makes a new pending key (`POST /auth/mfa/enrolment`): the
+ * sweep answers it itself, so Demo User's real setup is never touched. The key is 32 characters, as on the link's setup
+ * shot whose groups once broke apart (E08 T5).
+ */
+async function answerEnrolmentStart(page: Page) {
+  await page.route('**/api/v1/auth/mfa/enrolment', (route) =>
+    route.request().method() === 'POST'
+      ? route.fulfill({
+          json: {
+            otpauthUri: 'otpauth://totp/Memo:user%40demo.example?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Memo',
+            qrSvg:
+              '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21"><rect width="21" height="21" fill="#fff"/><rect width="7" height="7" fill="#000"/></svg>',
+            secret: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP',
+          },
+        })
+      : route.fallback(),
+  )
+}
+
+/** Opens [route] on [page] (the test's own, as [who]) and runs axe on it; the address it opened. */
+async function open(page: Page, route: PageRoute, visit: (address: string) => Promise<void>): Promise<string> {
+  if (route.path === '/login/enrol-mfa') await answerEnrolmentStart(page)
+  const address = await addressOf(route, apiOf(page))
+  await visit(address)
+  return address
+}
+
+const pagesOf = (who: Who) => PAGES.filter((p) => p.who === who)
+const ADMIN = pagesOf('tenantAdmin')
+const HALF = Math.ceil(ADMIN.length / 2)
+
+/** The organisation's people, each a test per look: the administrator's pages in two halves. */
+const GROUPS: { name: string; role: Role; pages: PageRoute[] }[] = [
+  { name: 'signed out', role: 'anonymous', pages: pagesOf('anonymous') },
+  { name: 'Demo User', role: 'user', pages: pagesOf('user') },
+  { name: 'the head of Credit', role: 'headCredit', pages: pagesOf('headCredit') },
+  { name: 'the company secretary', role: 'secretary', pages: pagesOf('secretary') },
+  { name: 'the administrator, first half', role: 'tenantAdmin', pages: ADMIN.slice(0, HALF) },
+  { name: 'the administrator, second half', role: 'tenantAdmin', pages: ADMIN.slice(HALF) },
+]
+
+test.describe('every page in two looks (E10 T2)', () => {
+  for (const look of LOOKS) {
+    test.describe(look.name, () => {
+      test.use({ viewport: { width: look.width, height: look.height } })
+
+      for (const group of GROUPS) {
+        test.describe(group.name, () => {
+          test.use({ role: group.role })
+
+          test(`${String(group.pages.length)} pages: axe, the CSP, the direction and theme, one h1, no sideways scroll`, async ({
+            app,
+            page,
+          }) => {
+            test.setTimeout(300_000)
+            await lookOf(page, look.theme, look.locale)
+            for (const route of group.pages) {
+              const address = await open(page, route, app.visit)
+              await expectLook(page, look, address)
+            }
+            // The one redirect: /analytics opens the committee analytics.
+            if (group.role === 'secretary') {
+              await app.visit('/analytics')
+              await expect(page).toHaveURL(/\/analytics\/committees$/)
+            }
+          })
+        })
+      }
+
+      test('the operator console: axe, the CSP, the direction and theme, one h1, no sideways scroll', async ({
+        browser,
+        browserName,
+        baseURL,
+      }) => {
+        test.skip(browserName === 'webkit', 'WebKit on Linux does not resolve *.localhost')
+        test.setTimeout(180_000)
+        for (const who of ['visitor', 'operator'] as const) {
+          const page = who === 'operator' ? await operatorPage(browser, baseURL) : await visitorPage(browser, baseURL)
+          const csp = await watchCsp(page)
+          await page.setViewportSize({ width: look.width, height: look.height })
+          await lookOf(page, look.theme, look.locale)
+          const api: Api = {
+            get: (path) => consoleGet(page, path),
+            post: () => Promise.reject(new Error('the sweep only reads the console')),
+          }
+          for (const route of pagesOf(who)) {
+            const address = await addressOf(route, api)
+            await page.goto(address)
+            await page.waitForLoadState('networkidle')
+            await assertNoA11yViolations(page)
+            await expectLook(page, look, address)
+          }
+          expect(csp, 'CSP violations on the console').toEqual([])
+          await page.context().close()
+        }
+      })
+    })
+  }
+})
+
+/** The pages no epic's close tabbed through, by who opens them. */
+const GAPS = PAGES.filter((p) => !p.keyboard)
+const GAP_GROUPS = (['user', 'secretary', 'tenantAdmin'] as const)
+  .map((role) => ({ role, pages: GAPS.filter((p) => p.who === role) }))
+  .filter((g) => g.pages.length > 0)
+
+/** The sign-in frame has no skip link: its first stops are its language and theme menus (E06 T10). */
+const inSignInFrame = (route: PageRoute) => route.file.startsWith('_auth/') || route.who === 'visitor'
+
+for (const locale of ['en', 'ar'] as const) {
+  for (const zoom of [false, true]) {
+    const viewport = zoom ? { width: 320, height: 256 } : { width: 1280, height: 800 }
+    const how = zoom ? 'at 400 % zoom' : 'by keyboard'
+
+    test.describe(`the pages no close tabbed through, ${how} (E10 T2, ${locale})`, () => {
+      test.use({ viewport })
+
+      for (const group of GAP_GROUPS) {
+        test.describe(group.role, () => {
+          test.use({ role: group.role })
+
+          test(`${group.pages.map((p) => p.path).join(', ')}: each stop named, outlined and uncovered`, async ({
+            app,
+            page,
+          }) => {
+            test.setTimeout(300_000)
+            await lookOf(page, 'light', locale)
+            for (const route of group.pages) {
+              const address = await open(page, route, app.visit)
+              await expect(page.getByRole('heading', { level: 1 }).first(), address).toBeVisible({ timeout: 20_000 })
+              if (zoom) expect(await sideways(page), `${address} scrolls sideways`).toBe(0)
+              const stops = inSignInFrame(route) ? await stopsFromTop(page, 80) : await stopsInMain(page, 80)
+              expectVisibleFocus(stops, 1)
+              if (zoom) expect(await sideways(page), `${address} scrolls sideways once tabbed through`).toBe(0)
+            }
+          })
+        })
+      }
+
+      test('the console’s pages for a visitor: each stop named, outlined and uncovered', async ({
+        browser,
+        browserName,
+        baseURL,
+      }) => {
+        test.skip(browserName === 'webkit', 'WebKit on Linux does not resolve *.localhost')
+        test.setTimeout(120_000)
+        const page = await visitorPage(browser, baseURL)
+        await page.setViewportSize(viewport)
+        await lookOf(page, 'light', locale)
+        for (const route of GAPS.filter((p) => p.who === 'visitor')) {
+          await page.goto(route.path)
+          await page.waitForLoadState('networkidle')
+          await expect(page.getByRole('heading', { level: 1 }).first(), route.path).toBeVisible()
+          if (zoom) expect(await sideways(page), `${route.path} scrolls sideways`).toBe(0)
+          expectVisibleFocus(await stopsFromTop(page, 40), 1)
+          if (zoom) expect(await sideways(page), `${route.path} scrolls sideways once tabbed through`).toBe(0)
+        }
+        await page.context().close()
+      })
+    })
+  }
+}
+
+test.describe('the operator console’s skip link (E10 T2)', () => {
+  test('the first stop past the bar to the page, as in the app', async ({ browser, browserName, baseURL }) => {
+    test.skip(browserName === 'webkit', 'WebKit on Linux does not resolve *.localhost')
+    const page = await operatorPage(browser, baseURL)
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/platform')
+    await page.waitForLoadState('networkidle')
+    const stops = await stopsInMain(page, 80)
+    expect(stops[0]?.where, 'the first stop after the skip link is in the page').toBe('main')
+    expectVisibleFocus(stops, 3)
+    await page.context().close()
+  })
+})

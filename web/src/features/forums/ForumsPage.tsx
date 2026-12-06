@@ -129,7 +129,7 @@ export function ForumsPage() {
         rows={forums.data ?? []}
         getRowId={(row) => row.id}
         state={forums.isPending ? 'loading' : forums.isError ? 'error' : 'ready'}
-        error={{ onRetry: () => void forums.refetch() }}
+        error={{ error: forums.error, onRetry: () => void forums.refetch() }}
         empty={<EmptyState title={intl.formatMessage(fmt.empty, terms)} />}
       />
       {adding ? (

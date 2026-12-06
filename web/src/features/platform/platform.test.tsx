@@ -73,6 +73,19 @@ describe('the operator bar (redesign E03 T7)', () => {
     await settled(router)
   })
 
+  it('the first stop skips the bar to the page (E10 T2)', async () => {
+    signedIn()
+    const { router } = renderRoute('/platform')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Organisations' })).toBeInTheDocument()
+    await userEvent.tab()
+    const skip = screen.getByRole('link', { name: 'Skip to main content' })
+    expect(skip).toHaveFocus()
+    expect(skip).toHaveAttribute('href', '#main')
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'main')
+    expect(screen.getByRole('main')).toHaveAttribute('tabindex', '-1')
+    await settled(router)
+  })
+
   // Sign-in and the link page have the organisation's sign-in frame instead (redesign E08 T1, signin.test.tsx).
   it('signed out, the bar keeps the name, language and theme, and nothing else', async () => {
     server.use(platformCsrf, platformSessionHandler({ state: 'ANONYMOUS' }))

@@ -13,7 +13,7 @@ import type { ImportBatchView } from '@/api/generated/types.gen'
 import { isProblem, type Problem } from '@/api/http'
 import { ReadOnlyNote, ReadOnlyProvider } from '@/components/admin/read-only'
 import { PageHeader } from '@/components/page/PageHeader'
-import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
+import { LoadingState, pageStateFor } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/components/ui/toast-context'
@@ -51,12 +51,13 @@ export function BatchPage({ batchId, step }: { batchId: string; step?: StepId })
 
   if (batch.isPending) return <LoadingState />
   if (batch.isError) {
-    const status = (batch.error as Problem | undefined)?.status
-    return status === 404 || status === 403 ? (
-      <EmptyState title={intl.formatMessage(im.notFound)} />
-    ) : (
-      <ErrorState onRetry={() => void batch.refetch()} />
-    )
+    return pageStateFor(batch.error, {
+      onRetry: () => void batch.refetch(),
+      missing: {
+        title: intl.formatMessage(im.notFound),
+        actions: <Button render={<Link to="/admin/imports" />}>{intl.formatMessage(im.goToImports)}</Button>,
+      },
+    })
   }
   const view = batch.data
   const allowed = new Set(view.allowedActions)

@@ -210,7 +210,7 @@ export function ClassificationsPage() {
         getRowId={(l) => l.id}
         rowState={(l) => (l.id === moved?.id ? 'muted' : undefined)}
         state={levels.isPending ? 'loading' : levels.isError ? 'error' : 'ready'}
-        error={{ onRetry: () => void levels.refetch() }}
+        error={{ error: levels.error, onRetry: () => void levels.refetch() }}
         note={intl.formatMessage(am.levelsNote)}
       />
       {editing ? (

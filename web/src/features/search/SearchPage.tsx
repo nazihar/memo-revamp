@@ -204,6 +204,7 @@ export function SearchPage({ params, q = '' }: { params: SearchParams; q?: strin
               pending={results.isPending}
               stale={results.isPlaceholderData}
               failure={failure?.kind}
+              error={results.error}
               filtered={count > 0}
               onRetry={() => void results.refetch()}
               onClear={clearFilters}
@@ -416,6 +417,7 @@ function Results({
   pending,
   stale,
   failure,
+  error,
   filtered,
   onRetry,
   onClear,
@@ -426,6 +428,8 @@ function Results({
   pending: boolean
   stale: boolean
   failure?: 'rateLimited' | 'timeout' | 'invalid' | 'other'
+  /** The failed read, for the reference its error state shows. */
+  error?: unknown
   filtered: boolean
   onRetry: () => void
   onClear: () => void
@@ -433,10 +437,11 @@ function Results({
   loadingMore: boolean
 }) {
   const intl = useIntl()
-  if (failure === 'rateLimited') return <ErrorState title={intl.formatMessage(sm.rateLimited)} onRetry={onRetry} />
-  if (failure === 'timeout') return <ErrorState title={intl.formatMessage(sm.timeout)} />
+  if (failure === 'rateLimited')
+    return <ErrorState title={intl.formatMessage(sm.rateLimited)} error={error} onRetry={onRetry} />
+  if (failure === 'timeout') return <ErrorState title={intl.formatMessage(sm.timeout)} error={error} />
   if (failure === 'invalid') return <ErrorState title={intl.formatMessage(sm.invalid)} />
-  if (failure === 'other') return <ErrorState onRetry={onRetry} />
+  if (failure === 'other') return <ErrorState error={error} onRetry={onRetry} />
   if (pending) return <LoadingState />
   if (items.length === 0) {
     return (

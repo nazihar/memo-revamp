@@ -21,7 +21,7 @@ const page: NotificationPage = {
       id: 'n2',
       kind: 'SIGN_IN_ALERT',
       category: 'SECURITY',
-      params: { device: 'Firefox on Windows' },
+      params: { device: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0' },
       createdAt: '2026-11-04T09:00:00Z',
       read: true,
     },
@@ -41,8 +41,22 @@ const latest: NotificationPage = {
     { ...page.items[0]!, link: '/memos/m1' },
     { ...page.items[0]!, id: 'n3', params: { role: 'Viewer' } },
     page.items[1]!,
-    { ...page.items[1]!, id: 'n4', params: { device: 'Safari on macOS' } },
-    { ...page.items[1]!, id: 'n5', params: { device: 'Edge on Windows' } },
+    {
+      ...page.items[1]!,
+      id: 'n4',
+      params: {
+        device:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15',
+      },
+    },
+    {
+      ...page.items[1]!,
+      id: 'n5',
+      params: {
+        device:
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 Edg/131.0',
+      },
+    },
   ],
 }
 

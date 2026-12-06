@@ -28,7 +28,7 @@ export function CalendarPage() {
       {calendar.isPending ? (
         <LoadingState />
       ) : calendar.isError ? (
-        <ErrorState onRetry={() => void calendar.refetch()} />
+        <ErrorState error={calendar.error} onRetry={() => void calendar.refetch()} />
       ) : (
         <>
           <div className="grid items-start gap-4 lg:grid-cols-2">

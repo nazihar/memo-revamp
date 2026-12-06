@@ -354,7 +354,7 @@ function SessionsSection() {
         rows={sessions.data ?? []}
         getRowId={(s) => s.id}
         state={sessions.isPending ? 'loading' : sessions.isError ? 'error' : 'ready'}
-        error={{ onRetry: () => void sessions.refetch() }}
+        error={{ error: sessions.error, onRetry: () => void sessions.refetch() }}
       />
       {/* Signing a device out only removes access, so it asks once and needs no step-up. */}
       <AlertDialog

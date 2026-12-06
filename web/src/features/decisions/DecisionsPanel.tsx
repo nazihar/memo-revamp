@@ -85,7 +85,12 @@ export function DecisionsPanel({ meeting: m }: { meeting: MeetingResponse }) {
 
   if (agenda.isPending || decisions.isPending) return <LoadingState rows={4} />
   if (agenda.isError || decisions.isError) {
-    return <ErrorState onRetry={() => void Promise.all([agenda.refetch(), decisions.refetch()])} />
+    return (
+      <ErrorState
+        error={agenda.error ?? decisions.error}
+        onRetry={() => void Promise.all([agenda.refetch(), decisions.refetch()])}
+      />
+    )
   }
   if (!items.length) return <p className="text-lg">{intl.formatMessage(dm.noItems)}</p>
 

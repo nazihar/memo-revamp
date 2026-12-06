@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import {
@@ -27,7 +27,7 @@ import { VersionedEditor } from '@/components/admin/VersionedEditor'
 import { versionEditable } from '@/components/admin/version-model'
 import { useVersionProblems } from '@/components/admin/version-problems'
 import { PageHeader } from '@/components/page/PageHeader'
-import { ErrorState, LoadingState } from '@/components/page/States'
+import { ErrorState, LoadingState, pageStateFor } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -81,7 +81,15 @@ export function ForumTypePage({ typeId, version }: { typeId: string; version?: n
 
   if (type.isPending || versions.isPending) return <LoadingState />
   if (type.isError || versions.isError) {
-    return <ErrorState onRetry={() => void Promise.all([type.refetch(), versions.refetch()])} />
+    return pageStateFor(type.error ?? versions.error, {
+      onRetry: () => void Promise.all([type.refetch(), versions.refetch()]),
+      missing: {
+        title: intl.formatMessage(ftt.notFound, terms),
+        actions: (
+          <Button render={<Link to="/admin/committee-types" />}>{intl.formatMessage(ftt.goToTypes, terms)}</Button>
+        ),
+      },
+    })
   }
   const t = type.data
 
@@ -166,7 +174,7 @@ function ForumTypeEditor({
   const [edited, setEdited] = useState<TypeSettings>()
 
   if (version.isPending) return <LoadingState />
-  if (version.isError) return <ErrorState onRetry={() => void version.refetch()} />
+  if (version.isError) return <ErrorState error={version.error} onRetry={() => void version.refetch()} />
   const v = version.data
   const base = settingsOf(v)
   const settings = edited ?? base

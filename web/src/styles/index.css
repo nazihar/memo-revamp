@@ -121,6 +121,12 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    /*
+     * A word longer than the line (a file name, a reference, a long compound) breaks rather than run out of its box
+     * (WCAG 1.4.10; E10 T2). `break-word` changes nothing where the words fit; a flex or grid item that holds such words
+     * takes `min-w-0` to shrink below its longest one.
+     */
+    overflow-wrap: break-word;
   }
   *,
   ::before,

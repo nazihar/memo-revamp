@@ -4,6 +4,7 @@ import { assertNoA11yViolations, expect, test } from '../fixtures'
 import { expectVisibleFocus, lookOf, sideways, stopsFromTop, stopsInMain } from '../focus'
 import { addressOf, PAGES, type Api, type PageRoute, type Who } from '../routes'
 import type { Role } from '../roles'
+import type { MinutesResponse } from '../../src/api/generated/types.gen'
 
 /**
  * The app sweep (redesign E10 T2, exit criterion 3): every page route of `e2e/routes.ts`, opened as the person it is
@@ -13,6 +14,8 @@ import type { Role } from '../roles'
  * Then the keyboard and 400 % pass (`e2e/focus.ts`) over the pages no epic's close tabbed through (`keyboard` left out
  * in `routes.ts`), in English and Arabic: each stop named, outlined, on screen and uncovered (WCAG 2.4.7, 2.4.11), and
  * at 320 × 256 px nothing scrolls sideways before or after.
+ *
+ * And the minutes in each state at 320 px: the demo's are approved, so the sweep alone sees one state of five.
  *
  * The tests are split by person (and the administrator's pages in two), so the PR stage's shards can balance them.
  */
@@ -237,4 +240,67 @@ test.describe('the operator console’s skip link (E10 T2)', () => {
     expectVisibleFocus(stops, 3)
     await page.context().close()
   })
+})
+
+/**
+ * The minutes as the secretary and a reader see them in each state, at 320 × 256 px. The demo's held meeting has its
+ * minutes approved, so the sweep alone never sees the other states' buttons; on dev, where they were circulated,
+ * "Ask someone else for comments…" (298 px) pushed the page 7 px sideways (E10 T2). The page's own answer is the
+ * real one with the state and what the viewer may do changed; the rest is the stack's.
+ */
+const MINUTES_STATES: { name: string; patch: Partial<MinutesResponse> }[] = [
+  {
+    name: 'a draft, for the secretary',
+    patch: { state: 'DRAFT', viewerAccess: 'MANAGER', viewerRecused: false, mayEdit: true, maySendForReview: true },
+  },
+  {
+    name: 'with the chair, for the secretary',
+    patch: { state: 'CHAIR_REVIEW', viewerAccess: 'MANAGER', viewerRecused: false, mayReview: true, mayWithdraw: true },
+  },
+  {
+    name: 'with the chair, for the chair',
+    patch: { state: 'CHAIR_REVIEW', viewerAccess: 'REVIEWER', viewerRecused: false, mayReview: true },
+  },
+  {
+    name: 'circulated, for the secretary',
+    patch: {
+      state: 'CIRCULATED',
+      viewerAccess: 'MANAGER',
+      viewerRecused: false,
+      mayEdit: true,
+      mayEndCirculation: true,
+      mayWithdraw: true,
+      mayReadCopy: true,
+    },
+  },
+  {
+    name: 'circulated, for a reader',
+    patch: { state: 'CIRCULATED', viewerAccess: 'READER', viewerRecused: false, mayComment: true, mayReadCopy: true },
+  },
+  { name: 'approved, for the secretary', patch: {} },
+]
+
+test.describe('the minutes in each state at 320 px (E10 T2)', () => {
+  test.use({ role: 'secretary', viewport: { width: 320, height: 256 } })
+
+  for (const locale of ['en', 'ar'] as const) {
+    test(`no sideways scroll in any state (${locale})`, async ({ app, page }) => {
+      test.setTimeout(180_000)
+      await lookOf(page, 'light', locale)
+      const minutes = PAGES.find((p) => p.path === '/meetings/$meetingId/minutes')
+      if (!minutes) throw new Error('the minutes page is not in routes.ts')
+      const address = await addressOf(minutes, apiOf(page))
+      for (const { name, patch } of MINUTES_STATES) {
+        await page.unroute('**/api/v1/meetings/*/minutes')
+        await page.route('**/api/v1/meetings/*/minutes', async (route) => {
+          const response = await route.fetch()
+          const real = (await response.json()) as MinutesResponse
+          return route.fulfill({ response, json: { ...real, ...patch } })
+        })
+        await app.visit(address)
+        await expect(page.getByRole('heading', { level: 1 }).first(), name).toBeVisible({ timeout: 20_000 })
+        expect(await sideways(page), `the minutes ${name} scroll sideways`).toBe(0)
+      }
+    })
+  }
 })

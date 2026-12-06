@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Browser, Page } from '@playwright/test'
-import { confirmIfAsked, demoSecret, enterCode, latestMailText, totp } from '../auth'
+import { confirmIfAsked, demoSecret, enterCode, latestMailText, totp, withLock } from '../auth'
 import { chooseOption } from '../choose'
 import { assertNoA11yViolations, expect, test } from '../fixtures'
 import { expectVisibleFocus, focused, lookOf, sideways, type Stop } from '../focus'
@@ -34,38 +34,41 @@ async function signInOperator(operator: Page): Promise<void> {
   await operator.getByLabel('Email').fill(OPERATOR_EMAIL)
   await operator.getByLabel('Password').fill(demoSecret('MEMO_DEMO_PASSWORD'))
   await operator.getByRole('button', { name: 'Sign in' }).click()
-  await enterCode(operator, demoSecret('MEMO_DEMO_TOTP_SECRET'), 'Code', 'Continue')
+  await enterCode(operator, demoSecret('MEMO_DEMO_TOTP_SECRET'), 'Code', 'Continue', OPERATOR_EMAIL)
   await expect(operator.getByRole('heading', { level: 1, name: 'Organisations' })).toBeVisible()
 }
 
 /**
- * A page on the console's host signed in as the demo operator, with this worker slot's operator session (redesign E08
- * T5). The operator may sign in 10 times in 15 minutes, and the nightly runs this file in two browsers, so the blocks
- * after the journey share one session per project and slot (as `roles.ts` does for the organisation's people), in
- * `e2e/.auth/<project>/operator.<slot>.json` (git-ignored). It is checked before each use and signed in again only when
- * it has gone. None of these blocks confirms a step-up, which would move the session to a new id.
+ * A page on the console's host signed in as the demo operator, with this project's operator session (redesign E08 T5).
+ * The operator may sign in 10 times in 15 minutes and type 5 codes a minute, and the nightly runs this file in two
+ * browsers, so the blocks after the journey share one session per project, whatever the worker, shard or spec file, in
+ * `e2e/.auth/<project>/operator.json` (git-ignored). It is checked before each use and signed in again only when it has
+ * gone, one worker at a time ([withLock]): the others wait and take the session it saves. None of these blocks confirms
+ * a step-up (which would move the session to a new id) or signs out, so sharing it across workers is safe.
  */
 async function operatorPage(browser: Browser, baseURL: string | undefined): Promise<Page> {
   const origin = originFor(baseURL ?? 'http://localhost:4173', 'admin')
-  const { project, parallelIndex } = test.info()
-  const file = fileURLToPath(
-    new URL(`../.auth/${project.name}/operator.${String(parallelIndex)}.json`, import.meta.url),
-  )
-  // Checked in the browser (Node does not resolve `*.localhost` everywhere): signed in, the console opens Organisations.
-  if (existsSync(file)) {
-    const context = await browser.newContext({ baseURL: origin, storageState: file })
-    const page = await context.newPage()
-    await page.goto('/platform')
-    const heading = page.getByRole('heading', { level: 1, name: /^(Organisations|Operator sign-in)$/ })
-    if ((await heading.textContent()) === 'Organisations') return page
-    await context.close()
-  }
-  const operator = await freshPage(browser, origin)
-  await signInOperator(operator)
-  mkdirSync(dirname(file), { recursive: true })
-  writeFileSync(`${file}.tmp`, JSON.stringify(await operator.context().storageState()))
-  renameSync(`${file}.tmp`, file)
-  return operator
+  const { project } = test.info()
+  const file = fileURLToPath(new URL(`../.auth/${project.name}/operator.json`, import.meta.url))
+  // A sign-in may wait for the operator's next code step (`enterCode`), up to one step, and for another worker's.
+  test.setTimeout(test.info().timeout + 60_000)
+  return withLock(`operator-session-${project.name}`, async () => {
+    // Checked in the browser (Node does not resolve `*.localhost` everywhere): signed in, the console opens Organisations.
+    if (existsSync(file)) {
+      const context = await browser.newContext({ baseURL: origin, storageState: file })
+      const page = await context.newPage()
+      await page.goto('/platform')
+      const heading = page.getByRole('heading', { level: 1, name: /^(Organisations|Operator sign-in)$/ })
+      if ((await heading.textContent()) === 'Organisations') return page
+      await context.close()
+    }
+    const operator = await freshPage(browser, origin)
+    await signInOperator(operator)
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(`${file}.tmp`, JSON.stringify(await operator.context().storageState()))
+    renameSync(`${file}.tmp`, file)
+    return operator
+  })
 }
 
 /** The browser's CSP reports on [page] (the `cspViolations` fixture covers only the test's own page). */
@@ -124,7 +127,7 @@ test('an operator creates an organisation; its first admin joins, manages sessio
   await expect(operator.getByText(/^Lost your authenticator app\? Operators have no recovery codes\./)).toBeVisible()
   await expect(operator.getByRole('button', { name: 'Sign in as someone else' })).toBeVisible()
   await assertNoA11yViolations(operator)
-  await enterCode(operator, secret, 'Code', 'Continue')
+  await enterCode(operator, secret, 'Code', 'Continue', OPERATOR_EMAIL)
   await expect(operator.getByRole('heading', { level: 1, name: 'Organisations' })).toBeVisible()
   expect(asked.filter((p) => !p.startsWith('/api/v1/platform/') && p !== '/api/v1/health')).toEqual([])
   await assertNoA11yViolations(operator)

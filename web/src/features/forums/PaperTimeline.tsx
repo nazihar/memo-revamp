@@ -3,8 +3,20 @@ import { cn } from '@/lib/utils'
 import { paperEvents, type Submission } from './papers'
 import { pm, pmv } from './papers-messages'
 
-/** The timeline as a list: a filled dot for what happened, with its date and who did it; a hollow one for what is next. */
-export function PaperTimeline({ submission, className }: { submission: Submission; className?: string }) {
+/**
+ * The timeline as a list: a filled dot for what happened, with its date and who did it; a hollow one for what is next.
+ * [dateAbove] (the paper's page, redesign E09 T4) puts each date on a line of its own above what happened; the memo's
+ * Committees panel keeps it at the start of the line.
+ */
+export function PaperTimeline({
+  submission,
+  className,
+  dateAbove = false,
+}: {
+  submission: Submission
+  className?: string
+  dateAbove?: boolean
+}) {
   const intl = useIntl()
   return (
     <ol aria-label={intl.formatMessage(pm.timeline)} className={cn('flex flex-col gap-2 text-sm', className)}>
@@ -17,9 +29,14 @@ export function PaperTimeline({ submission, className }: { submission: Submissio
               e.next ? 'border-muted-foreground bg-transparent' : 'bg-foreground',
             )}
           />
-          <span className={cn('flex flex-col', e.next && 'text-muted-foreground')}>
+          <span className={cn('flex flex-col', dateAbove && 'gap-0.5', e.next && 'text-muted-foreground')}>
+            {dateAbove && e.at ? (
+              <time dateTime={e.at} className="text-[0.8125rem] font-semibold text-foreground">
+                {intl.formatDate(e.at, { dateStyle: 'medium' })}
+              </time>
+            ) : null}
             <span dir="auto">
-              {e.at ? (
+              {!dateAbove && e.at ? (
                 <time dateTime={e.at} className="me-2 font-medium">
                   {intl.formatDate(e.at, { dateStyle: 'medium' })}
                 </time>

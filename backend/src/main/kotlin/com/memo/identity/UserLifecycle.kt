@@ -70,6 +70,29 @@ class UserLifecycle(
         return updated
     }
 
+    /**
+     * Withdraws an invitation nobody accepted: the INVITED account is deactivated and its links stop working, with
+     * [reason] in the audit entry (E08 T2: a first-administrator invitation to another address replaces this one). No
+     * last-admin check: an invited account is not an administrator yet.
+     */
+    fun withdrawInvitation(
+        id: UserId,
+        reason: String,
+    ): UserAccount {
+        val target = requireNotNull(accounts.find(id)) { "unknown user" }
+        val updated = transition(id, target.version, setOf(UserStatus.INVITED), UserStatus.DEACTIVATED)
+        TokenPurpose.entries.forEach { tokens.retire(id, it) }
+        audit.record(
+            "identity.user.deactivated",
+            "identity.user",
+            id.toString(),
+            mapOf("status" to UserStatus.INVITED.name),
+            mapOf("status" to "DEACTIVATED", "reason" to reason),
+        )
+        events.publishEvent(UserDeactivated(tenantDsl.tenant().value, id.value))
+        return updated
+    }
+
     /** Back to ACTIVE, or to INVITED for an account that never set a password. */
     fun reactivate(
         id: UserId,

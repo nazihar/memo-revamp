@@ -83,7 +83,8 @@ class NotificationContextIT : MemoIntegrationTest() {
         val context = task.context()
         assertThat(context).isNotNull
         assertThat(context!!["subject"].asString()).isEqualTo("Branch rent review")
-        assertThat(context["step"]?.asString()).isNotBlank()
+        // A route of named people has unnamed steps: `step` is the step's name when it has one, else absent.
+        assertThat(context.get("step")?.takeUnless { it.isNull }).isNull()
 
         // The same link in a notice of somebody who cannot read the memo says nothing of it.
         val carol = person()

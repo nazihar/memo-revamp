@@ -62,9 +62,9 @@ class SearchFacetsIT : MemoIntegrationTest() {
         val reader = person()
         volume(reader)
         val all = search(reader)
-        val status = counts(all["facets"]["status"]).keys.first()
         val unit = counts(all["facets"]["unit"]).keys.first()
         val inUnit = search(reader, mapOf("unit" to listOf(unit)))
+        val status = counts(inUnit["facets"]["status"]).keys.first()
         val withStatus = search(reader, mapOf("status" to listOf(status)))
 
         val both = search(reader, mapOf("status" to listOf(status), "unit" to listOf(unit)))
@@ -90,6 +90,6 @@ class SearchFacetsIT : MemoIntegrationTest() {
     }
 
     private companion object {
-        const val MEMOS = 200
+        const val MEMOS = 500
     }
 }

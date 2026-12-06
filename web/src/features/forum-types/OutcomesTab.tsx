@@ -65,14 +65,14 @@ export function OutcomesTab({
           {errors.outcomes}
         </p>
       ) : null}
-      {/* Wider than a phone, and read-only on a published type: the scroll area itself takes the focus (axe scrollable-region-focusable). */}
+      {/* On phones the four columns share the width (no sideways scroll); wider, the table keeps 36rem and its scroll area can take the focus. */}
       <TableScroll
         role="region"
         aria-label={intl.formatMessage(ft.outcomesCaption)}
         tabIndex={0}
         className="outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
       >
-        <table className="w-full min-w-[36rem] text-sm">
+        <table className="w-full text-sm sm:min-w-[36rem]">
           <caption className="sr-only">{intl.formatMessage(ft.outcomesCaption)}</caption>
           <thead>
             <tr className="text-start text-muted-foreground">

@@ -111,8 +111,9 @@ describe('sign-in', () => {
     )
     renderRoute('/')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Set up two-step sign-in' })).toBeInTheDocument()
+    // The key first: the loading screen's heading gives way to the steps' own.
     expect(await screen.findByText('JBSW Y3DP EHPK 3PXP')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Set up two-step sign-in' })).toBeInTheDocument()
   })
 })
 

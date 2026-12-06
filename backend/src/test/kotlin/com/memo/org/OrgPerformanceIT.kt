@@ -167,13 +167,15 @@ class OrgPerformanceIT : IntegrationTest() {
             transactions.readInTenant(tenant.id) {
                 // identity_user is shared by every test tenant, so its statistics drift as the suite grows and the planner
                 // may prefer a sequential or bitmap scan for a one-row estimate. What must hold is that the query can use the
-                // index that serves both the prefix filter and the order.
+                // index that serves both the prefix filter and the order. The prefix is one the volume has (500 people):
+                // "person 4" matched nobody, and once the volume's statistics were real (TestDatabase.settle), the planner
+                // rightly sorted the one row it expected instead of walking the name index (backend-hang log, 2026-12-07).
                 tenantDsl.current().execute("set local enable_seqscan = off")
                 tenantDsl.current().execute("set local enable_bitmapscan = off")
                 tenantDsl
                     .current()
                     .fetch(
-                        "explain select id from identity_user where tenant_id = ? and lower(display_name) like 'person 4%' " +
+                        "explain select id from identity_user where tenant_id = ? and lower(display_name) like 'person ahmed%' " +
                             "order by lower(display_name) limit 20",
                         tenant.id.value,
                     ).map { it.get(0).toString() }

@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from '../auth'
-import { expect, test } from '../fixtures'
+import { assertNoA11yViolations, expect, test } from '../fixtures'
 import { checkPageA11y, committeeId, MeetingApi, type Draft } from '../meetings'
 import { chooseLanguage } from '../preferences'
 import { pageAs } from '../roles'
@@ -13,8 +13,9 @@ import { pageAs } from '../roles'
  * - the chair (Demo Director) sends it back with a comment, which the secretary reads on the minutes page;
  * - sent again, the chair agrees and the minutes are circulated; Demo Head of Credit says "No comments";
  * - the secretary ends the comment period early, and the chair approves the minutes with their authenticator.
- * The editor (ONLYOFFICE) and the readers' PDF copies are not opened: the smoke stack has no document server, so the
- * copies and the record are not made here (the nightly stack has one; the record is covered by the backend's tests).
+ * The editor (ONLYOFFICE) is not opened, and the member's Read opens the document viewer on a copy the smoke stack cannot
+ * make (it has no document server): the viewer says so (the nightly stack has one; the record is covered by the
+ * backend's tests).
  * axe finds nothing serious on the secretary's page, the chair's review and the approval, in English and in Arabic.
  */
 interface Meeting {
@@ -148,6 +149,24 @@ test.describe('drafting, reviewing, circulating and approving the minutes', () =
     await member.goto(minutes)
     const card = member.getByRole('region', { name: /^Draft minutes of Management Credit Committee/ })
     await expect(card).toContainText(/Please send any comments by /)
+    // Reads the minutes in the document viewer (redesign E09 T3): their copy, or, where the copy cannot be made (the
+    // smoke stack has no document server), the viewer saying so in the copy's words. Escape is Back to the minutes.
+    const read = card.getByRole('button', { name: 'Read the minutes' })
+    await press(read)
+    const viewer = member.getByRole('dialog', { name: /^Draft minutes of Management Credit Committee/ })
+    await expect(viewer.getByRole('button', { name: 'Back to the minutes' })).toBeVisible()
+    await expect(
+      viewer
+        .getByRole('group', { name: /^Page 1 of d+$/ })
+        .or(viewer.getByText('The copy is being made. It opens by itself when it is ready.'))
+        .or(viewer.getByText('The copy could not be shown. Try again later.'))
+        .or(viewer.getByText('The record could not be made; the secretary has been told.')),
+    ).toBeVisible({ timeout: 30_000 })
+    await expect(viewer.getByRole('button', { name: /download|print/i })).toHaveCount(0)
+    await assertNoA11yViolations(member)
+    await member.keyboard.press('Escape')
+    await expect(viewer).toBeHidden()
+    await expect(read).toBeFocused()
     await press(card.getByRole('button', { name: 'No comments' }))
     await press(
       member

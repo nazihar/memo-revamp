@@ -378,7 +378,7 @@ canvas_add({
       '• The three pages share a row of links under the top bar; the sidebar’s Users entry opens the section until the full Administration menu exists.\n'
       '• Roles: open a role to see its permissions (built-in roles are read-only). New and Edit list every permission in five groups, with the Admin (needs two-step sign-in) and Per unit tags. Remove only works for roles nobody holds.\n'
       '• Editing a role that people hold says that changes apply to them at once.\n'
-      '• Classification: up and down move a level one place; the arrows point where the row goes (the app’s arrows point the other way today). A new level goes in as the most sensitive, as the API does.\n'
+      '• Classification: up and down move a level one place; the arrows point where the row goes: Move up shows the up arrow and makes the level less sensitive (D3; the app matches since E07 T4). A new level goes in as the most sensitive, as the API does.\n'
       '• Refusals show inside the dialog: name taken, still in use, last level, at most 20 levels, changed meanwhile. Every change asks for step-up first.\n'
       '• API: tenant.settings.manage has no label in the web catalogue yet (shown here as “Manage organisation settings”). Nothing else new.'},
 }, done=('Roles', 'Classifications'))

@@ -4025,12 +4025,24 @@ export type PersonResponse = {
  */
 export type PlatformAuditEvent = {
     action: string;
+    /**
+     * The operator's email, for PLATFORM_OPERATOR entries whose operator exists; looked up when read
+     */
+    actorEmail?: string | null;
     actorId?: string | null;
+    /**
+     * The operator's name, for PLATFORM_OPERATOR entries whose operator exists; looked up when read
+     */
+    actorName?: string | null;
     actorType: string;
     after?: {
         [key: string]: unknown;
     } | null;
     objectId?: string | null;
+    /**
+     * The object's current name when read: the organisation's registry name for tenant, the operator's email for platform.operator; absent otherwise
+     */
+    objectLabel?: string | null;
     objectType: string;
     occurredAt: string;
     seq: number;
@@ -4069,15 +4081,23 @@ export type PlatformSession = {
      */
     operator?: PlatformOperator | null;
     state: 'ANONYMOUS' | 'MFA_REQUIRED' | 'MFA_ENROLMENT_REQUIRED' | 'AUTHENTICATED';
+    /**
+     * An organisation's web address with {slug} in place of its slug, for example https://{slug}.memo.example; in every state
+     */
+    tenantAddress?: string | null;
 };
 
 /**
  * A tenant's registry entry: metadata only, never tenant data (ADR-0031).
  */
 export type PlatformTenant = {
+    /**
+     * The organisation's web address, from the install's address template, without a trailing slash
+     */
+    address?: string | null;
     createdAt: string;
     /**
-     * Whether the tenant has an active administrator; only on the single-tenant view
+     * Whether the tenant has an administrator: an account with the tenant administrator role that is ACTIVE or LOCKED (ADR-0031). Set on every response
      */
     hasAdmin?: boolean | null;
     id: string;
@@ -14310,6 +14330,17 @@ export type ListPlatformTenantsData = {
     query?: {
         cursor?: string;
         q?: string;
+        /**
+         * Only tenants with this status
+         */
+        status?: 'ACTIVE' | 'SUSPENDED';
+        /**
+         * Only tenants with (true) or without (false) an administrator
+         */
+        hasAdmin?: boolean;
+        /**
+         * At most 100
+         */
         limit?: number;
     };
     url: '/api/v1/platform/tenants';
@@ -14407,7 +14438,7 @@ export type InvitePlatformTenantFirstAdminData = {
 
 export type InvitePlatformTenantFirstAdminErrors = {
     /**
-     * The tenant already has an active administrator
+     * The tenant already has an administrator (ACTIVE or LOCKED)
      */
     409: {
         [key: string]: unknown;

@@ -15,6 +15,7 @@ import com.memo.identity.auth.InvitationLookup
 import com.memo.identity.auth.LoginRequest
 import com.memo.identity.auth.SessionState
 import com.memo.identity.password.PasswordProblems
+import com.memo.tenancy.TenancyProperties
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.media.Content
@@ -44,6 +45,12 @@ data class PlatformSessionResponse(
     val state: SessionState,
     @field:Schema(description = "Present unless ANONYMOUS")
     val operator: PlatformOperatorResponse? = null,
+    @field:Schema(
+        description =
+            "An organisation's web address with {slug} in place of its slug, for example https://{slug}.memo.example; " +
+                "in every state",
+    )
+    val tenantAddress: String? = null,
 )
 
 @Schema(name = "PlatformOperator")
@@ -70,6 +77,7 @@ class OperatorViews(
     private val signIn: OperatorSignIn,
     private val accounts: OperatorAccounts,
     private val store: OperatorSessionStore,
+    private val tenancy: TenancyProperties,
 ) {
     /** The operator behind [principal] while still ACTIVE. */
     fun active(principal: OperatorPrincipal): Operator? = accounts.find(principal.operatorId)?.takeIf { it.status == OperatorStatus.ACTIVE }
@@ -80,6 +88,7 @@ class OperatorViews(
         return PlatformSessionResponse(
             state,
             operator?.takeIf { state != SessionState.ANONYMOUS }?.let { PlatformOperatorResponse(it.id, it.email, it.displayName) },
+            tenancy.publicUrl(SLUG),
         )
     }
 
@@ -94,6 +103,9 @@ class OperatorViews(
         return noStore(of(next))
     }
 }
+
+/** Left in place by [TenancyProperties.publicUrl], so the address reads as a template. */
+private const val SLUG = "{slug}"
 
 internal fun <T : Any> noStore(body: T): ResponseEntity<T> = ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(body)
 

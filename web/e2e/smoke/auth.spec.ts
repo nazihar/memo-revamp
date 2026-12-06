@@ -77,8 +77,22 @@ test.describe('as a tenant admin', () => {
       inviteePage.getByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), Leila$/ }),
     ).toBeVisible()
 
+    // The last step lands on My security (redesign E06 T7): two-step sign-in on, this device active now; the
+    // password changes in a dialog that names the organisation's minimum.
     await inviteePage.goto('/me/security')
-    await expect(inviteePage.getByText('This device')).toBeVisible()
+    await expect(inviteePage.getByText(/^On: you confirm each sign-in/)).toBeVisible()
+    const devices = inviteePage.getByRole('table', { name: 'Signed-in devices' })
+    await expect(devices.getByRole('row').filter({ hasText: 'This device' })).toContainText('Now')
+    await inviteePage.getByRole('button', { name: 'Change password' }).click()
+    const change = inviteePage.getByRole('dialog', { name: 'Change password' })
+    await expect(change.getByText(/^At least \d+ characters\./)).toBeVisible()
+    await change.getByLabel('Current password').fill('violet harbour lantern sixteen e2e')
+    await change.getByLabel('New password').fill('amber meadow compass nineteen e2e')
+    await change.getByRole('button', { name: 'Change password' }).click()
+    const changed = inviteePage.getByText('Password changed. Other devices were signed out.')
+    await confirmIfAsked(inviteePage, key, changed)
+    await expect(changed).toBeVisible()
+    await expect(devices.getByRole('row')).toHaveCount(2) // header + this device
 
     // Back to the admin: deactivation signs the invitee out.
     await page.reload()

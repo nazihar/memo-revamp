@@ -1,3 +1,4 @@
+import { ReadOnlyFieldset } from '@/components/admin/read-only'
 import { useId } from 'react'
 import { useIntl } from 'react-intl'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -35,7 +36,7 @@ export function MeetingsTab({
   // The kit's checkboxes and radios are not form elements, so the disabled fieldset does not reach them: each says so.
   const off = !onChange
   return (
-    <fieldset disabled={off} className="flex max-w-2xl flex-col gap-5">
+    <ReadOnlyFieldset className="flex max-w-2xl flex-col gap-5">
       <legend className="sr-only">{intl.formatMessage(ft.tabMeetings)}</legend>
       <fieldset className="flex flex-col gap-3" aria-describedby="meetings-neutral-lead">
         <legend className="text-base font-semibold">{intl.formatMessage(ft.meetingsInvitations)}</legend>
@@ -136,7 +137,7 @@ export function MeetingsTab({
           {intl.formatMessage(ft.meetingsOverrideHint)}
         </p>
       </fieldset>
-    </fieldset>
+    </ReadOnlyFieldset>
   )
 }
 

@@ -1,3 +1,4 @@
+import { ReadOnlyFieldset } from '@/components/admin/read-only'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useId, useState } from 'react'
@@ -89,7 +90,7 @@ export function ActionsTab({
           </p>
         </div>
       ) : null}
-      <fieldset disabled={!onChange} className="flex flex-col gap-5">
+      <ReadOnlyFieldset className="flex flex-col gap-5">
         <legend className="sr-only">{intl.formatMessage(fam.tab)}</legend>
         <Field
           label={intl.formatMessage(fam.amber)}
@@ -297,7 +298,7 @@ export function ActionsTab({
             )}
           </Field>
         </div>
-      </fieldset>
+      </ReadOnlyFieldset>
       <p>
         <Link
           to="/admin/workflows/$key"

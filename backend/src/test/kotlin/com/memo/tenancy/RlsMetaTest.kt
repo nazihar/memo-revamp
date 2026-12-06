@@ -176,6 +176,18 @@ class RlsMetaTest : IntegrationTest() {
     }
 
     @Test
+    fun `app role connections run without JIT`() {
+        // A role setting (deploy/db/init/01-roles.sh), so it holds behind any pooler (backend-hang log, 2026-12-07).
+        val jit =
+            DriverManager.getConnection(TestDatabase.jdbcUrl, "memo_app", TestDatabase.appPassword).use { c: Connection ->
+                c.createStatement().use { st ->
+                    st.executeQuery("show jit").use { rs -> if (rs.next()) rs.getString(1) else null }
+                }
+            }
+        assertThat(jit).isEqualTo("off")
+    }
+
+    @Test
     fun `views run with the caller's rights`() {
         val unsafe =
             query(

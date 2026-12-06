@@ -17,11 +17,6 @@ spring:
     hikari:
       connection-timeout: 5000 # ms
       maximum-pool-size: 10
-      # No JIT for the application's queries: they are short reads, and PostgreSQL compiles a plan whose estimate is
-      # over jit_above_cost. The readable-memo list at 100,000 memos ran in 48 ms and then spent 405 ms compiling
-      # (NotesAccessPerformanceIT, backend-hang log, 2026-12-07).
-      data-source-properties:
-        options: "-c jit=off"
   flyway:
     # Deployed app instances set MEMO_FLYWAY_ENABLED=false: migrations run in the separate migrate job (ADR-0016).
     enabled: ${MEMO_FLYWAY_ENABLED:true}

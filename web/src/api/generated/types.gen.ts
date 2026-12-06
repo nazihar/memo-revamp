@@ -4588,7 +4588,7 @@ export type RecordVersionView = {
     reason?: string | null;
     sizeBytes?: number | null;
     state: 'PENDING' | 'BUILDING' | 'READY' | 'FAILED';
-    trigger: 'APPROVED' | 'BACKFILL' | 'REGENERATE' | 'RETRY';
+    trigger: 'APPROVED' | 'BACKFILL' | 'REGENERATE' | 'RETRY' | 'CLOSED';
     version: number;
     versionId?: string | null;
 };

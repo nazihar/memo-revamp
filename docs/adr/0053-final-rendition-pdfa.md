@@ -77,6 +77,10 @@ What should the record be, how is it built, and how is it kept?
   - Only with `memo.rendition.regenerate` (granted on purpose, like `memo.read.unit`), a step-up and a reason.
   - It writes a new version of the same file and audits `memo.rendition.superseded` with both hashes and the renderer versions.
   - The earlier version stays locked and readable, and the memo shows which version is current.
+- **The close** (amended 2026-12-06, redesign E11 decision 9):
+  - Closing a memo asks for a new version, trigger `CLOSED`, by the closer (none for the auto-close), with no reason. It is built and audited as a regeneration is, and holds who closed, when, and the closing remark.
+  - One version is made at a time. A version still pending or being built at the close is not cancelled: the close's version is asked for when it finishes (made or failed for good), so the close's version is the newest.
+  - A version made after the close has its lock extended to closure + years, as the earlier ones are at the close.
 - **Not now:**
   - PAdES B-LTA sealing with an RFC 3161 timestamp (the upgrade path for signatures);
   - PDF/A-3 embedding;

@@ -185,4 +185,12 @@ describe('final record', () => {
       expect(body).toEqual({ reason: 'The converter lost a table.' })
     })
   })
+
+  it('says an earlier version was made again when the memo closed (E11 decision 9)', async () => {
+    const v2 = { ...v1, version: 2, trigger: 'CLOSED' as const, fileId: 'f1', versionId: 'fv2', reason: undefined }
+    record({ state: 'READY', current: v2, versions: [v2, { ...v1, reason: undefined }] })
+    render(<FinalRecord memo={memo} onProblem={() => undefined} />)
+    const box = await screen.findByRole('region', { name: 'Final record' })
+    expect(await within(box).findByText(/^v1 · .* · Made again when the memo closed$/)).toBeInTheDocument()
+  })
 })

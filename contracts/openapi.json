@@ -13918,7 +13918,7 @@
             "type" : "string"
           },
           "trigger" : {
-            "enum" : [ "APPROVED", "BACKFILL", "REGENERATE", "RETRY" ],
+            "enum" : [ "APPROVED", "BACKFILL", "REGENERATE", "RETRY", "CLOSED" ],
             "type" : "string"
           },
           "version" : {

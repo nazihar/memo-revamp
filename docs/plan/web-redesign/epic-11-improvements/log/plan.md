@@ -95,6 +95,11 @@ Each has a recommendation. Under the owner's delegation, each is taken as recomm
 8. **E09-b.**
    - **Recommended:** preview any version state, with that version's own template, for `forum.types.manage` or `forum.types.approve`, and put the upload rate limit on the endpoint.
    - Alternative: only drafts and versions in review. A published version then still cannot be checked, and checking it is what E09 T12 asked for.
+9. **A record version made at the close** (the coordinator as lead, 2026-12-06, answering T1's open question).
+   - The record is made at approval (ADR-0053), so without this the close shows only in a regenerated version. For a compliance record that is not enough.
+   - **Taken:** closing a memo, by hand or automatically, asks for a new version with the trigger `CLOSED`, the way a regeneration does, and audited the same way (`memo.rendition.requested`, trigger CLOSED). The lock is extended as before.
+   - A version still being made at the close is not cancelled. The close's version is queued after it and is the newest once both finish.
+   - ADR-0053 is amended to say so.
 
 ## Also decided in the design (no choice worth asking)
 - `changedSinceReturn` comes from a stamped `memo.edited_at`, not from reading the audit or history: the audit is not a business read model.

@@ -125,8 +125,6 @@ class MemoClosing(
         val text = remarkOf(remark)
         // Only the initiator closes by hand (Memos.own above): they are the actor.
         if (!store.close(id, memo.version, now(), memo.initiatorId, text)) throw ConcurrentModificationException("memo $id", memo.version)
-        // The final record is kept from closure when the type says so (ADR-0053).
-        records.closed(id)
         audit.record(
             "memo.closed",
             Memos.OBJECT_TYPE,
@@ -138,6 +136,8 @@ class MemoClosing(
                     "remark" to (text != null),
                 ),
         )
+        // A new record version holds the close (E11 decision 9), and the record is kept from closure when the type says so.
+        records.closed(id, memo.initiatorId)
         return memos.get(id)
     }
 
@@ -148,7 +148,7 @@ class MemoClosing(
             store.close(id, null, now).also { closed ->
                 if (closed) {
                     audit.record("memo.closed", Memos.OBJECT_TYPE, id.toString(), after = mapOf("by" to "auto"))
-                    records.closed(id)
+                    records.closed(id, null)
                 }
             }
         }

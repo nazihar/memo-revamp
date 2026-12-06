@@ -262,7 +262,7 @@ Numbers are given when written, from ADR-0071.
 | 2 | **Met.** The kit guards and "no Previous / Next" are tests, with no exception (E10 T2) |
 | 3 | **Met.** The CSP is unchanged; every route passes axe, the CSP fixture, Arabic right-to-left and the reflow check in E10 T2's sweep; the full matrix ran once |
 | 4 | **Met.** API 1–13 and X1–X12 built, each with its PR in NOTES (X11 limited, X13 waits, Q5) |
-| 5 | **Met, except NFR P5, once three runs are green.** `ci` and `deploy-dev` green on `master`; the nightly and `load` to run on `master` after E10 T5 merges. Every journey against dev without the `@local-stack` tests (which CI runs) passes, or failed on a test fault fixed in E10 T5; the editor pages (their frame titled by #382, their wait by E10 T5) are checked on dev once more after E10 T5's deploy. The baselines are re-rendered. The first page is held at 310,000 bytes by Lighthouse until E11 (Q8) |
+| 5 | **Met, except NFR P5, once two runs are green.** `ci` and `deploy-dev` green on `master`; the nightly and `load` to run on `master` after E10 T5 merges. Every journey against dev without the `@local-stack` tests (which CI runs) is green: run 1, with its test faults fixed in E10 T5, and `app-sweep` again after E10 T5's deploy (39 passed, `log/T05.md` run 4). The baselines are re-rendered. The first page is held at 310,000 bytes by Lighthouse until E11 (Q8) |
 | 6 | **The agent's part is met; the owner's walkthrough waits** (`epic-10-close-out/ux-review.md`). The docs, runbooks, demo script and retrospective are written |
 
 ---

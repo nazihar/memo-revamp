@@ -20,6 +20,8 @@ import { formatDay } from './shared'
 /**
  * `/me/committees` (flow L1): one card per committee the user sits on, will sit on or sat on, with their role, vote,
  * attributes and term, the committee's chair, secretaries and size, and its next meeting (Phase 4 E03, flow N3).
+ * Redesign E09 T4: "Next meeting" skips drafts (a secretary's draft is not the committee's next meeting), and a former
+ * committee's card shows only the person's own membership (E09-D6).
  */
 export function MyForumsPage() {
   const intl = useIntl()
@@ -27,6 +29,7 @@ export function MyForumsPage() {
   const mine = useQuery(listMyForumsOptions())
   const forums = useQuery(listForumsOptions())
   const meetings = useMyMeetings()
+  const coming = (meetings.data ?? []).filter((m) => m.status !== 'DRAFT')
 
   return (
     <section aria-labelledby="my-forums-title" className="max-w-3xl">
@@ -47,7 +50,7 @@ export function MyForumsPage() {
               key={m.forumId}
               membership={m}
               forum={forums.data?.find((f) => f.id === m.forumId)}
-              meetings={meetings.data ?? []}
+              meetings={coming}
             />
           ))}
         </ul>
@@ -92,10 +95,10 @@ function MyForumCard({
     <li>
       <article
         aria-labelledby={titleId}
-        className="flex flex-col gap-2 rounded-lg border bg-card p-4 text-card-foreground"
+        className="flex flex-col gap-1.5 rounded-lg border bg-card p-3.5 text-card-foreground sm:px-4.5 sm:py-4"
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <h2 id={titleId} className="text-lg font-semibold">
+          <h2 id={titleId} className="text-base font-semibold">
             {m.name}
           </h2>
           {m.state !== 'IN_OFFICE' || m.status === 'DISSOLVED' ? (
@@ -103,9 +106,9 @@ function MyForumCard({
           ) : null}
         </div>
         <p className="font-medium">{role}</p>
-        {term ? <p className="text-sm">{term}</p> : null}
-        {forum ? (
-          <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+        {term ? <p className="text-[0.8125rem]">{term}</p> : null}
+        {forum && m.canOpen ? (
+          <p className="flex flex-wrap gap-x-4 gap-y-1 text-[0.8125rem] text-muted-foreground">
             {forum.chair ? <span>{intl.formatMessage(fmv.mineChair, { name: forum.chair.name })}</span> : null}
             {secretaries.length ? (
               <span>
@@ -135,7 +138,7 @@ function MyForumCard({
             </Button>
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">{intl.formatMessage(fm.formerOnly)}</p>
+          <p className="text-[0.8125rem] text-muted-foreground">{intl.formatMessage(fm.formerOnly)}</p>
         )}
       </article>
     </li>

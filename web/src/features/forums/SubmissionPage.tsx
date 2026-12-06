@@ -7,9 +7,9 @@ import {
   getForumPolicyOptions,
   getForumSubmissionOptions,
 } from '@/api/generated/@tanstack/react-query.gen'
-import { isProblem } from '@/api/http'
+import { BackLink } from '@/components/page/BackLink'
 import { PageHeader } from '@/components/page/PageHeader'
-import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
+import { LoadingState, pageStateFor } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useTerms } from '@/features/terms/terms'
@@ -26,6 +26,10 @@ import { TriageDialog } from './TriageDialogs'
  * `/committees/$forumId/submissions/$submissionId`: one paper, where the committee's notifications lead (design E02 §3).
  * Its author, its presenter, readers of its memo and the committee's officers open it; secretaries and administrators
  * triage it here as from the queue. The committee itself may be hidden from the author, so the page needs only the paper.
+ *
+ * Redesign E09 T4 (the Paper board, E09-D5): the way back above the title ("Back to {committee}" for its officers, else
+ * "Back to Committees"); the triage buttons under the title, before the details; the cover sheet as rows in a card; the
+ * timeline with "Next: …" while the paper is open.
  */
 export function SubmissionPage({ forumId, submissionId }: { forumId: string; submissionId: string }) {
   const intl = useIntl()
@@ -37,12 +41,30 @@ export function SubmissionPage({ forumId, submissionId }: { forumId: string; sub
   const policy = useQuery({ ...getForumPolicyOptions({ path: { forumId } }), enabled: officer })
   const [open, setOpen] = useState<TriageAction>()
 
+  // Someone who is not an officer may not open the committee's page; the list of committees is theirs.
+  const back =
+    officer && paper.data ? (
+      <BackLink to={`/committees/${forumId}`} search={{ tab: 'submissions' }}>
+        {intl.formatMessage(smv.back, { name: paper.data.forumName })}
+      </BackLink>
+    ) : (
+      <BackLink to="/committees">{intl.formatMessage(fmt.back, terms)}</BackLink>
+    )
+
   if (paper.isPending) return <LoadingState />
   if (paper.isError) {
-    return isProblem(paper.error) && paper.error.status === 404 ? (
-      <EmptyState title={intl.formatMessage(sm.notFound)} />
-    ) : (
-      <ErrorState onRetry={() => void paper.refetch()} />
+    return (
+      <>
+        {back}
+        {pageStateFor(paper.error, {
+          onRetry: () => void paper.refetch(),
+          missing: {
+            title: intl.formatMessage(sm.notFound),
+            description: intl.formatMessage(smt.notFoundHint, terms),
+            actions: <Button render={<Link to="/committees" />}>{intl.formatMessage(fmt.goTo, terms)}</Button>,
+          },
+        })}
+      </>
     )
   }
   const s = paper.data
@@ -58,28 +80,31 @@ export function SubmissionPage({ forumId, submissionId }: { forumId: string; sub
 
   return (
     <section aria-labelledby="paper-title" className="flex max-w-3xl flex-col gap-4">
-      <PageHeader
-        className="mb-0"
-        title={<span id="paper-title">{intl.formatMessage(smv.title, { name: s.forumName })}</span>}
-        status={<Badge tone={paperTone[s.status]}>{intl.formatMessage(pm[s.status])}</Badge>}
-        description={<span dir="auto">{paperName(intl, s)}</span>}
-      />
-      {officer ? (
-        <Link
-          to="/committees/$forumId"
-          params={{ forumId }}
-          search={{ tab: 'submissions' }}
-          className="w-fit text-sm underline-offset-4 hover:underline"
-        >
-          {intl.formatMessage(smv.back, { name: s.forumName })}
-        </Link>
-      ) : (
-        // Someone who is not an officer may not open the committee's page; the list of committees is theirs.
-        <Link to="/committees" className="w-fit text-sm underline-offset-4 hover:underline">
-          {intl.formatMessage(fmt.back, terms)}
-        </Link>
-      )}
-      <dl className="grid gap-x-6 gap-y-3 rounded-md border p-4 text-sm sm:grid-cols-[max-content_1fr]">
+      <div>
+        {back}
+        <PageHeader
+          className="mb-0"
+          title={<span id="paper-title">{intl.formatMessage(smv.title, { name: s.forumName })}</span>}
+          status={<Badge tone={paperTone[s.status]}>{intl.formatMessage(pm[s.status])}</Badge>}
+          description={<span dir="auto">{paperName(intl, s)}</span>}
+        />
+      </div>
+      {actions.length ? (
+        <div role="toolbar" aria-label={intl.formatMessage(sm.colActions)} className="flex flex-wrap gap-2">
+          {actions.map((action) => (
+            <Button
+              key={action}
+              variant={action === 'accept' ? 'default' : 'outline'}
+              onClick={() => {
+                setOpen(action)
+              }}
+            >
+              {labels[action]}
+            </Button>
+          ))}
+        </div>
+      ) : null}
+      <dl className="divide-y rounded-lg border bg-card text-card-foreground">
         <Row label={intl.formatMessage(sm.memo)}>
           {s.memo ? (
             <Link to="/memos/$memoId" params={{ memoId: s.memo.id }} className="underline underline-offset-4">
@@ -102,22 +127,7 @@ export function SubmissionPage({ forumId, submissionId }: { forumId: string; sub
         ) : null}
       </dl>
       {s.waits ? null : <p className="text-sm text-muted-foreground">{intl.formatMessage(pm.forInformation)}</p>}
-      <PaperTimeline submission={s} className="rounded-md border p-4" />
-      {actions.length ? (
-        <div role="toolbar" aria-label={intl.formatMessage(sm.colActions)} className="flex flex-wrap gap-2">
-          {actions.map((action) => (
-            <Button
-              key={action}
-              variant={action === 'accept' ? 'default' : 'outline'}
-              onClick={() => {
-                setOpen(action)
-              }}
-            >
-              {labels[action]}
-            </Button>
-          ))}
-        </div>
-      ) : null}
+      <PaperTimeline submission={s} dateAbove className="gap-3 rounded-lg border bg-card px-4 py-3.5" />
       {open ? (
         <TriageDialog
           action={open}
@@ -132,11 +142,12 @@ export function SubmissionPage({ forumId, submissionId }: { forumId: string; sub
   )
 }
 
+/** A row of the cover sheet: the term in a 200 px column from 640 px, above its value on phones. */
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <>
-      <dt className="font-medium">{label}</dt>
-      <dd>{children}</dd>
-    </>
+    <div className="grid gap-1 px-3.5 py-2.5 sm:grid-cols-[200px_1fr] sm:gap-3">
+      <dt className="text-[0.8125rem] text-muted-foreground">{label}</dt>
+      <dd className="text-sm">{children}</dd>
+    </div>
   )
 }

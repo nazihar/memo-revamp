@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useIntl, type MessageDescriptor } from 'react-intl'
-import { listForumsOptions } from '@/api/generated/@tanstack/react-query.gen'
+import { listReferTargetsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import {
   acceptForumSubmission,
   declineForumSubmission,
@@ -45,7 +45,9 @@ function ifMatch(s: Submission) {
 /**
  * The triage dialogs of flow M1, one per action. Each says in plain words what happens to the memo; return, decline,
  * refer and defer need a reason, checked here and by the server (`REASON_REQUIRED`). Every call sends `If-Match`, so a
- * paper someone else triaged meanwhile is refused (412, or `WRONG_STATE`) and the lists reload.
+ * paper someone else triaged meanwhile is refused (412, or `WRONG_STATE`) and the lists reload. The cover sheet is a
+ * side sheet (a long form), the others centred dialogs (redesign E09 design §3.2). Refer lists the refer targets
+ * (E09-a): every active committee but this one that the secretary is cleared for, whether or not they sit on it.
  */
 export function TriageDialog({
   action,
@@ -63,7 +65,10 @@ export function TriageDialog({
   const terms = useTerms()
   const toast = useToast()
   const queryClient = useQueryClient()
-  const forums = useQuery({ ...listForumsOptions(), enabled: action === 'refer' })
+  const targets = useQuery({
+    ...listReferTargetsOptions({ path: { forumId: submission.forumId } }),
+    enabled: action === 'refer',
+  })
   // Redesign E02 T6c: the kit's forms.
   const form = useAppForm<TriageValues>({
     defaultValues: {
@@ -203,11 +208,13 @@ export function TriageDialog({
   const memo = submission.memo
     ? `${submission.memo.reference ?? ''} ${submission.memo.subject}`.trim()
     : intl.formatMessage(pm.restricted)
-  const others = (forums.data ?? []).filter((f) => f.status === 'ACTIVE' && f.id !== submission.forumId)
+  // The server leaves out this committee and the dissolved ones; the filter keeps a stale cache honest.
+  const others = (targets.data ?? []).filter((f) => f.id !== submission.forumId)
 
   return (
     <FormDialog
       form={form}
+      side={action === 'cover'}
       title={titles[action]}
       description={
         <span className="flex flex-col gap-1">

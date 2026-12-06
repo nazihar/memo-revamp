@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import type {
+  ReferTargetView,
   CoverSheetRequest,
   ForumPolicyResponse,
   ForumResponse,
@@ -12,6 +13,7 @@ import type {
 import { partsForPath } from '@/i18n/catalogue-parts'
 import { accessHandler, API_ORIGIN, csrfHandler, server, sessionHandler, signedInSession } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
+import { media } from '@/test/setup'
 
 const API = `${API_ORIGIN}/api/v1`
 
@@ -102,6 +104,13 @@ function handlers(
     accessHandler([]),
     csrfHandler(),
     http.get(`${API}/forums`, () => HttpResponse.json<ForumResponse[]>([forum, alco])),
+    // The refer targets (E09-a): ALCO, which the secretary sits on, and BRC, which they do not; never MCC itself.
+    http.get(`${API}/forums/f1/refer-targets`, () =>
+      HttpResponse.json<ReferTargetView[]>([
+        { id: 'f2', name: 'Asset Liability Committee', code: 'ALCO' },
+        { id: 'f3', name: 'Board Risk Committee', code: 'BRC' },
+      ]),
+    ),
     http.get(`${API}/forums/f1`, () => HttpResponse.json<ForumResponse>(forum)),
     http.get(`${API}/forums/f1/members`, () => HttpResponse.json<MemberResponse[]>([])),
     http.get(`${API}/forums/f1/policy`, () => HttpResponse.json<ForumPolicyResponse>(policy)),
@@ -121,7 +130,7 @@ async function openQueue(user: ReturnType<typeof userEvent.setup>) {
   return screen.findByRole('table', { name: 'Papers sent to Management Credit Committee' })
 }
 
-/** Opens the Triage menu of the paper [name] and picks [action]. */
+/** Opens the Triage menu of the paper [name] (its memo's number) and picks [action]. */
 async function triage(user: ReturnType<typeof userEvent.setup>, name: string, action: string) {
   await user.click(await screen.findByRole('button', { name: `Triage ${name}` }, { timeout: 5000 }))
   await user.click(await screen.findByRole('menuitem', { name: action }, { timeout: 5000 }))
@@ -196,7 +205,7 @@ describe('a committee’s papers (Phase 4 E02 T4, flow M1)', () => {
     renderRoute('/committees/f1')
     await openQueue(user)
 
-    const dialog = await triage(user, 'CR/2026-27/0042 Term loan, Delta Textiles', 'Accept…')
+    const dialog = await triage(user, 'CR/2026-27/0042', 'Accept…')
     expect(within(dialog).getByRole('heading', { name: 'Accept the paper' })).toBeInTheDocument()
     expect(
       within(dialog).getByText(/The memo keeps waiting for the committee’s decision, and its author is told\./),
@@ -229,7 +238,7 @@ describe('a committee’s papers (Phase 4 E02 T4, flow M1)', () => {
     renderRoute('/committees/f1')
     await openQueue(user)
 
-    const dialog = await triage(user, 'CR/2026-27/0042 Term loan, Delta Textiles', 'Return for more information…')
+    const dialog = await triage(user, 'CR/2026-27/0042', 'Return for more information…')
     expect(within(dialog).getByText(/The memo goes back to its author to complete\./)).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Return to the author' }))
     const reason = within(dialog).getByRole('textbox', { name: /Reason/ })
@@ -261,7 +270,7 @@ describe('a committee’s papers (Phase 4 E02 T4, flow M1)', () => {
     )
     renderRoute('/committees/f1')
     await openQueue(user)
-    const dialog = await triage(user, 'CR/2026-27/0042 Term loan, Delta Textiles', 'Decline…')
+    const dialog = await triage(user, 'CR/2026-27/0042', 'Decline…')
     expect(within(dialog).getByText(/The committee will not take this paper\./)).toBeInTheDocument()
     await user.type(within(dialog).getByRole('textbox', { name: /Reason/ }), '   x')
     await user.click(within(dialog).getByRole('button', { name: 'Decline' }))
@@ -289,7 +298,7 @@ describe('a committee’s papers (Phase 4 E02 T4, flow M1)', () => {
     )
     renderRoute('/committees/f1')
     await openQueue(user)
-    const dialog = await triage(user, 'CR/2026-27/0042 Term loan, Delta Textiles', 'Defer…')
+    const dialog = await triage(user, 'CR/2026-27/0042', 'Defer…')
     await user.click(within(dialog).getByRole('button', { name: 'Defer' }))
     expect(within(dialog).getByRole('textbox', { name: /Reason/ })).toHaveAccessibleDescription(/Give a reason\./)
     await user.type(within(dialog).getByRole('textbox', { name: /Reason/ }), 'Await the valuation')
@@ -312,9 +321,12 @@ describe('a committee’s papers (Phase 4 E02 T4, flow M1)', () => {
     )
     renderRoute('/committees/f1')
     await openQueue(user)
-    const dialog = await triage(user, 'CR/2026-27/0042 Term loan, Delta Textiles', 'Refer to another committee…')
+    const dialog = await triage(user, 'CR/2026-27/0042', 'Refer to another committee…')
+    // A centred dialog; the picker lists the refer targets, a committee the secretary does not sit on included.
+    expect(dialog).not.toHaveAttribute('data-side')
     await user.click(within(dialog).getByRole('combobox', { name: /Committee/ }))
     const alco = await screen.findByRole('option', { name: 'Asset Liability Committee (ALCO)' })
+    expect(screen.getByRole('option', { name: 'Board Risk Committee (BRC)' })).toBeInTheDocument()
     expect(screen.queryByRole('option', { name: /Management Credit Committee/ })).toBeNull()
     await user.click(alco)
     await user.type(within(dialog).getByRole('textbox', { name: /Reason/ }), 'A liquidity question')
@@ -338,7 +350,9 @@ describe('a committee’s papers (Phase 4 E02 T4, flow M1)', () => {
     )
     renderRoute('/committees/f1')
     await openQueue(user)
-    const dialog = await triage(user, 'CR/2026-27/0042 Term loan, Delta Textiles', 'Edit cover sheet…')
+    const dialog = await triage(user, 'CR/2026-27/0042', 'Edit cover sheet…')
+    // A long form: a side sheet (redesign E09 design §3.2).
+    expect(dialog).toHaveAttribute('data-side', 'right')
     await user.click(within(dialog).getByRole('radio', { name: 'For discussion' }))
     await user.type(within(dialog).getByRole('textbox', { name: /Resolution sought/ }), 'Approve the term loan')
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
@@ -363,6 +377,33 @@ describe('a committee’s papers (Phase 4 E02 T4, flow M1)', () => {
     renderRoute('/committees/f1')
     expect(await screen.findByRole('tab', { name: 'Members' }, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.queryByRole('tab', { name: /Submissions/ })).toBeNull()
+  }, 20_000)
+
+  it('makes each paper a card on phones, and the Triage menu a bottom sheet named after the memo (E09 T4)', async () => {
+    media.phone = true
+    const user = userEvent.setup()
+    server.use(...handlers())
+    const { container } = renderRoute('/committees/f1?tab=submissions')
+    const list = await screen.findByRole(
+      'list',
+      { name: 'Papers sent to Management Credit Committee' },
+      { timeout: 5000 },
+    )
+    const card = within(list).getAllByRole('listitem')[0]!
+    // "From R. Khan · waiting 2 days": the line's values, the "·" between them drawn by the list.
+    const line = card.querySelector('[data-phone-line="1"]')
+    expect(Array.from(line?.children ?? [], (c) => c.textContent)).toEqual(['From R. Khan', 'waiting 2 days'])
+    expect(within(card).getByText('Waiting for triage')).toBeInTheDocument()
+    // The tabs are pills on phones.
+    expect(screen.getByRole('tablist', { name: 'Parts of the committee page' })).toHaveAttribute('data-look', 'pills')
+    await expectNoA11yViolations(container)
+
+    const trigger = within(card).getByRole('button', { name: 'Triage CR/2026-27/0042' })
+    expect(trigger).toHaveTextContent('Triage')
+    await user.click(trigger)
+    const sheet = await screen.findByRole('dialog', { name: 'Triage CR/2026-27/0042' })
+    await user.click(within(sheet).getByRole('button', { name: 'Accept…' }))
+    expect(await screen.findByRole('dialog', { name: 'Accept the paper' })).toBeInTheDocument()
   }, 20_000)
 
   it('reads in Arabic, right to left, without accessibility violations', async () => {
@@ -408,6 +449,44 @@ describe('one paper (where the notifications lead)', () => {
     await expectNoA11yViolations(container)
   }, 20_000)
 
+  it('says “Accepted for the meeting of” the meeting the paper was placed on, else its target date (E09 T4)', async () => {
+    server.use(
+      sessionHandler(signedInSession()),
+      accessHandler([]),
+      http.get(`${API}/forums/f1`, () => HttpResponse.json({ status: 404, title: 'Not found' }, { status: 404 })),
+      http.get(`${API}/forums/f1/submissions/s3`, () =>
+        HttpResponse.json<SubmissionResponse>({ ...accepted, meetingId: 'mt1', meetingDate: '2026-12-16' }),
+      ),
+    )
+    renderRoute('/committees/f1/submissions/s3')
+    const timeline = await screen.findByRole('list', { name: 'What has happened to the paper' }, { timeout: 5000 })
+    expect(within(timeline).getByText('Accepted for the meeting of Dec 16, 2026')).toBeInTheDocument()
+    // The cover sheet keeps the target date the secretary chose.
+    expect(screen.getByText('Dec 12, 2026')).toBeInTheDocument()
+  }, 20_000)
+
+  it('says a paper is not there in the kit’s words, with the way back (E09 T4)', async () => {
+    server.use(
+      sessionHandler(signedInSession()),
+      accessHandler([]),
+      http.get(`${API}/forums/f1`, () => HttpResponse.json({ status: 404, title: 'Not found' }, { status: 404 })),
+      http.get(`${API}/forums/f1/submissions/s7`, () =>
+        HttpResponse.json({ status: 404, title: 'Not found' }, { status: 404 }),
+      ),
+    )
+    const { container } = renderRoute('/committees/f1/submissions/s7')
+    expect(
+      await screen.findByRole(
+        'heading',
+        { name: 'This paper does not exist or you may not see it.' },
+        { timeout: 5000 },
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Go to Committees' })).toHaveAttribute('href', '/committees')
+    expect(screen.getByRole('link', { name: 'Back to Committees' })).toHaveAttribute('href', '/committees')
+    await expectNoA11yViolations(container)
+  }, 20_000)
+
   it('gives the secretary the triage actions on the paper’s page', async () => {
     const user = userEvent.setup()
     server.use(
@@ -416,6 +495,13 @@ describe('one paper (where the notifications lead)', () => {
     )
     const { router } = renderRoute('/committees/f1/submissions/s1')
     const actions = await screen.findByRole('toolbar', { name: 'Actions' }, { timeout: 5000 })
+    // The way back above the title, the triage buttons under it and before the details (E09-D5).
+    const back = screen.getByRole('link', { name: 'Back to Management Credit Committee' })
+    const title = screen.getByRole('heading', { level: 1 })
+    const details = screen.getByText('Sent by')
+    expect(back.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(title.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(actions.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(
       within(actions)
         .getAllByRole('button')

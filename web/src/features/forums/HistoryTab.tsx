@@ -5,6 +5,7 @@ import { listForumMembersOptions } from '@/api/generated/@tanstack/react-query.g
 import type { ForumResponse, MemberResponse } from '@/api/generated/types.gen'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { Badge, type Tone } from '@/components/ui/badge'
+import { usePhone } from '@/lib/use-media-query'
 import type { MemberAction } from './ForumPage'
 import { NameCell, RowMenu } from './MemberRow'
 import { fm, fmv } from './messages'
@@ -27,7 +28,8 @@ function until(intl: IntlShape, m: MemberResponse): string {
 /**
  * History (flow K2): every term of office, newest first. A renewal or a role change is a new row and an ended row stays,
  * so the record of who sat when, in which role and on whose authority is never lost. Rows that have not ended keep
- * their menu here too, which is where a term that ended without renewal is renewed or ended.
+ * their menu here too, which is where a term that ended without renewal is renewed or ended. On phones each term is a
+ * card (redesign E09 T4): the name, "Member · 1st term · {from} – {to}", the state and the authority.
  */
 export function HistoryTab({
   forum,
@@ -38,6 +40,7 @@ export function HistoryTab({
 }) {
   const intl = useIntl()
   const rows = useQuery(listForumMembersOptions({ path: { forumId: forum.id }, query: { history: true } }))
+  const phone = usePhone()
 
   // Memoised: a cell function is a component to the table, so new functions would remount the row menus.
   const columns = useMemo(
@@ -50,16 +53,30 @@ export function HistoryTab({
       },
       {
         id: 'role',
+        phone: { line: 1 },
         header: intl.formatMessage(fm.colRole),
         cell: ({ row }) => intl.formatMessage(fm[row.original.role]),
       },
       {
         id: 'term',
+        phone: { line: 1 },
         header: intl.formatMessage(fm.colTerm),
         cell: ({ row }) => intl.formatMessage(fmv.termOpen, { n: row.original.termNumber }),
       },
-      { id: 'from', header: intl.formatMessage(fm.colFrom), cell: ({ row }) => formatDay(intl, row.original.startsOn) },
-      { id: 'to', header: intl.formatMessage(fm.colTo), cell: ({ row }) => until(intl, row.original) },
+      // On phones From carries the whole span ("1 Dec 2026 – 30 Nov 2027 (planned)") and To is left out.
+      {
+        id: 'from',
+        phone: { line: 1 },
+        header: intl.formatMessage(fm.colFrom),
+        cell: ({ row }) =>
+          phone
+            ? intl.formatMessage(fmv.span, {
+                from: formatDay(intl, row.original.startsOn),
+                to: until(intl, row.original),
+              })
+            : formatDay(intl, row.original.startsOn),
+      },
+      { id: 'to', phone: 'hidden', header: intl.formatMessage(fm.colTo), cell: ({ row }) => until(intl, row.original) },
       {
         id: 'state',
         phone: 'badge',
@@ -80,8 +97,9 @@ export function HistoryTab({
       },
       {
         id: 'authority',
+        phone: { line: 2 },
         header: intl.formatMessage(fm.colAuthority),
-        cell: ({ row }) => row.original.authority ?? '—',
+        cell: ({ row }) => row.original.authority ?? (phone ? '' : '—'),
       },
       ...(forum.canManageMembers
         ? [
@@ -94,7 +112,7 @@ export function HistoryTab({
           ]
         : []),
     ],
-    [intl, forum, onAction],
+    [intl, forum, onAction, phone],
   )
 
   return (

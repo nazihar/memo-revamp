@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
-import { Ellipsis, UserPlus } from 'lucide-react'
+import { UserPlus } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useIntl } from 'react-intl'
 import {
@@ -13,7 +12,7 @@ import { PageHeader } from '@/components/page/PageHeader'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { holds, useMyAccess } from '@/features/access/access'
 import { ao } from '@/features/actions/officer/messages'
@@ -25,6 +24,7 @@ import { readsRegister } from '@/features/resolutions/register'
 import { ResolutionsTab } from '@/features/resolutions/ResolutionsTab'
 import { mm } from '@/features/meetings/messages'
 import { useTerms } from '@/features/terms/terms'
+import { usePhone } from '@/lib/use-media-query'
 import { CloneForumDialog, DissolveForumDialog, EditForumDialog } from './ForumDialogs'
 import { FORUM_TABS, type ForumTab } from './forum-tabs'
 import { HistoryTab } from './HistoryTab'
@@ -47,8 +47,10 @@ type Open =
 
 /**
  * `/committees/$forumId` (flow K2, ADR-0056): the committee's summary, its members on a chosen date with the quorum
- * that day, its meetings (Phase 4 E03, flow N1), every term of office in History, and the type's published policy to read. Administrators and the
- * committee's secretaries add and change members; administrators also clone, edit and dissolve.
+ * that day, its meetings (Phase 4 E03, flow N1), every term of office in History, and the type's published policy to
+ * read. Administrators and the committee's secretaries add and change members; administrators also clone, edit and
+ * dissolve, from the page's ⋯ (a bottom sheet on phones; only Clone once dissolved). The tabs are underlined on desktop
+ * and pills on phones (redesign E09 T4); "Back to Committees" is the route's (`staticData.back`), above the title.
  */
 export function ForumPage({
   forumId,
@@ -68,6 +70,7 @@ export function ForumPage({
   const officer = forum.data ? seesPapers(forum.data) : false
   const papers = useQuery({ ...openPapersOptions(forumId), enabled: officer })
   const access = useMyAccess()
+  const phone = usePhone()
   // Stable, so the member tables keep their columns (and an open row menu) across renders.
   const act = useCallback((kind: MemberAction, member: MemberResponse) => {
     setOpen({ kind, member })
@@ -105,47 +108,38 @@ export function ForumPage({
               </Button>
             ) : null}
             {f.canManage ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={<Button variant="outline" size="icon" aria-label={intl.formatMessage(fm.more)} />}
+              <ResponsiveMenu label={intl.formatMessage(fm.more)} size="icon">
+                <ResponsiveMenuItem
+                  onSelect={() => {
+                    setOpen({ kind: 'clone' })
+                  }}
                 >
-                  <Ellipsis aria-hidden="true" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem
-                    onSelect={() => {
-                      setOpen({ kind: 'clone' })
-                    }}
-                  >
-                    {intl.formatMessage(fm.clone)}
-                  </DropdownMenuItem>
-                  {f.status === 'ACTIVE' ? (
-                    <>
-                      <DropdownMenuItem
-                        onSelect={() => {
-                          setOpen({ kind: 'editForum' })
-                        }}
-                      >
-                        {intl.formatMessage(fm.edit)}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onSelect={() => {
-                          setOpen({ kind: 'dissolve' })
-                        }}
-                      >
-                        {intl.formatMessage(fm.dissolve)}
-                      </DropdownMenuItem>
-                    </>
-                  ) : null}
-                </DropdownMenuContent>
-              </DropdownMenu>
+                  {intl.formatMessage(fm.clone)}
+                </ResponsiveMenuItem>
+                {f.status === 'ACTIVE' ? (
+                  <>
+                    <ResponsiveMenuItem
+                      onSelect={() => {
+                        setOpen({ kind: 'editForum' })
+                      }}
+                    >
+                      {intl.formatMessage(fm.edit)}
+                    </ResponsiveMenuItem>
+                    <ResponsiveMenuItem
+                      destructive
+                      onSelect={() => {
+                        setOpen({ kind: 'dissolve' })
+                      }}
+                    >
+                      {intl.formatMessage(fm.dissolve)}
+                    </ResponsiveMenuItem>
+                  </>
+                ) : null}
+              </ResponsiveMenu>
             ) : null}
           </>
         }
       />
-      <Link to="/committees" className="w-fit text-sm underline-offset-4 hover:underline">
-        {intl.formatMessage(fmt.back, terms)}
-      </Link>
       <Tabs
         value={
           tab &&
@@ -161,7 +155,11 @@ export function ForumPage({
           if (next) onTab(next)
         }}
       >
-        <TabsList aria-label={intl.formatMessage(fmt.tabs, terms)}>
+        <TabsList
+          look={phone ? 'pills' : 'underline'}
+          activateOnFocus={false}
+          aria-label={intl.formatMessage(fmt.tabs, terms)}
+        >
           <TabsTrigger value="members">{intl.formatMessage(fm.tabMembers)}</TabsTrigger>
           <TabsTrigger value="meetings">{intl.formatMessage(mm.tab)}</TabsTrigger>
           {officer ? (

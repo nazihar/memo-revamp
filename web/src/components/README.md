@@ -343,7 +343,14 @@ The committees, meetings, minutes, registers, analytics and committee types (Rul
   `CopyViewer` are its wrappers; `features/memo/PdfViewer` stays for the memo pages.
 - **Tests:** `e2e/smoke/committee-pages.spec.ts`, one block per page at 1280 and 390 px (each visit with axe and the
   CSP fixture), on the helpers in `e2e/committee-pages.ts` (`as`: the MCC's people by role; `WIDTHS`, `at(width)`,
-  `isPhone`); each screen task appends its block.
+  `isPhone`); each screen task appends its block. The close (T13) adds every committee page at 390, 800 and
+  1440 px (the full matrix of four widths in light, dark, Arabic and dark Arabic with `E2E_FULL_MATRIX=1`), and the
+  keyboard and 400 % pass over the pages and the viewer (`e2e/focus.ts`). The nightly's `e2e/visual/committees.spec.ts`
+  replays the demo's answers per role (`committees.json`): re-capture them when a page reads a new endpoint.
+- **One way out of a dialog:** a read-only dialog (a decision's History) has the kit's own Close (✕) and Escape, not
+  a second Close in its footer. The viewer has its named Back and no ✕.
+- **Known:** the committee type editor's page scrolls inside its column, so a full-page screenshot shows the window's
+  height with the version bar at its foot; the visual baseline is the window, not the whole form.
 
 ## Finding things and account (redesign E06)
 

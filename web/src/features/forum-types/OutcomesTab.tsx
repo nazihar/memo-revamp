@@ -70,7 +70,7 @@ export function OutcomesTab({
         role="region"
         aria-label={intl.formatMessage(ft.outcomesCaption)}
         tabIndex={0}
-        className="outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+        className="outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring"
       >
         <table className="w-full text-sm sm:min-w-[36rem]">
           <caption className="sr-only">{intl.formatMessage(ft.outcomesCaption)}</caption>

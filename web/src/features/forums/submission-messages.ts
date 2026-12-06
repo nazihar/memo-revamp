@@ -75,7 +75,6 @@ export const sm = defineMessages({
   sentBy: { id: 'forums.sub.sentBy', defaultMessage: 'Sent by' },
   presenter: { id: 'forums.sub.presenter', defaultMessage: 'Presenter' },
   memo: { id: 'forums.sub.memo', defaultMessage: 'Memo' },
-  status: { id: 'forums.sub.status', defaultMessage: 'Status' },
   openMemo: { id: 'forums.sub.openMemo', defaultMessage: 'Open the memo' },
   notFound: { id: 'forums.sub.notFound', defaultMessage: 'This paper does not exist or you may not see it.' },
   infoOnlyLead: {

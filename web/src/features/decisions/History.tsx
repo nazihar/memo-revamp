@@ -2,14 +2,14 @@ import { useQuery } from '@tanstack/react-query'
 import { useIntl } from 'react-intl'
 import { getItemDecisionHistoryOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { ErrorState, LoadingState } from '@/components/page/States'
-import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
-import { dm, dmv } from './messages'
+import { dmv } from './messages'
 
 /**
  * The decision's history (flow AA2, "History") in a 560 px dialog (redesign E09 decision 5; a bottom sheet on phones):
  * each entry with its outcome, who recorded or corrected it, when and why ("Recorded 10:42 by K. Secretary · Corrected
- * 14 Dec by K. Secretary: Condition wording agreed with the chair"), in the server's order.
+ * 14 Dec by K. Secretary: Condition wording agreed with the chair"), in the server's order. One way out: the dialog's
+ * own Close (✕) or Escape; no second Close in a footer (E09 T13).
  */
 export function HistoryDialog({
   meetingId,
@@ -36,11 +36,6 @@ export function HistoryDialog({
         if (!open) onClose()
       }}
       title={intl.formatMessage(dmv.historyTitle, { item })}
-      footer={
-        <Button type="button" variant="outline" size="room" onClick={onClose}>
-          {intl.formatMessage(dm.close)}
-        </Button>
-      }
     >
       {history.isPending ? (
         <LoadingState rows={2} />

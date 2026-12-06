@@ -81,11 +81,6 @@ export const fmm = defineMessages({
   warnings: { id: 'forumMinutes.template.warnings', defaultMessage: 'Worth changing' },
   refusals: { id: 'forumMinutes.template.refusals', defaultMessage: 'The file was refused' },
   copied: { id: 'forumMinutes.template.copied', defaultMessage: 'Tag copied.' },
-  failed: { id: 'forumMinutes.failed', defaultMessage: 'That did not work. Try again.' },
-  TEMPLATE_PROBLEMS: {
-    id: 'forumMinutes.templateProblems',
-    defaultMessage: 'Fix the template’s problems first: the preview needs a template memo can fill.',
-  },
 })
 
 export const fmmv = defineMessages<{

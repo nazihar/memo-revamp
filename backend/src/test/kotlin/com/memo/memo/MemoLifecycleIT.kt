@@ -14,6 +14,11 @@ import com.memo.memo.internal.Memos
 import com.memo.memo.internal.Retention
 import com.memo.memo.internal.RetentionFrom
 import com.memo.memo.internal.RoutePolicy
+import com.memo.memo.internal.rendition.PartKind
+import com.memo.memo.internal.rendition.PlannedPart
+import com.memo.memo.internal.rendition.RecordPlanner
+import com.memo.testsupport.AppRoleJdbc
+import com.memo.testsupport.AppRoleJdbc.update
 import com.memo.testsupport.Audit
 import com.memo.testsupport.MemoIntegrationTest
 import com.memo.testsupport.MutableClock
@@ -26,8 +31,13 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
+import java.sql.SQLException
 import java.time.Duration
+import java.time.Instant
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 /**
  * The memo lifecycle completed (test plan E01, T5; design E01 §1): an approved memo is closed by its initiator, or by the
@@ -48,6 +58,8 @@ class MemoLifecycleIT : MemoIntegrationTest() {
     @Autowired lateinit var audit: AuditLog
 
     @Autowired lateinit var records: com.memo.memo.internal.rendition.RecordLifecycle
+
+    @Autowired lateinit var planner: RecordPlanner
 
     private lateinit var checker: UserAccount
 
@@ -78,6 +90,109 @@ class MemoLifecycleIT : MemoIntegrationTest() {
     }
 
     @Test
+    fun `the close keeps who closed and the trimmed remark, prints them in the record, and audits only that there was one`() {
+        val alice = person()
+        val bob = person()
+        val id = approved(alice, bob)
+
+        val closed = post("/api/v1/memos/$id/close", alice.session, """{"remark":"  Disbursed in full  "}""")
+        assertThat(closed).hasStatusOk()
+        val closing = closed.json()["closing"]
+        assertThat(closing["by"]["id"].asString()).isEqualTo(alice.id.toString())
+        assertThat(closing["by"]["name"].asString()).isEqualTo(alice.account.displayName)
+        assertThat(closing["automatic"].asBoolean()).isFalse()
+        assertThat(closing["remark"].asString()).isEqualTo("Disbursed in full")
+        assertThat(closing["at"].asString()).isEqualTo(closed.json()["closedAt"].asString())
+        // Every reader sees it, as a return's remark.
+        assertThat(get(id, bob.session).json()["closing"]["remark"].asString()).isEqualTo("Disbursed in full")
+
+        val entry = Audit.entries(tenant.id).single { it.action == "memo.closed" && it.objectId == id }
+        assertThat(entry.canonical).contains("\"remark\":true").doesNotContain("Disbursed")
+
+        // A record version made after the close says who closed it and what they said (E11 decision 4).
+        val plan = asUser(admin) { planner.plan(UUID.fromString(id), 2, "test", Instant.now()) }
+        val cover = plan.parts.single { it.kind == PartKind.COVER } as PlannedPart.Pages
+        assertThat(cover.document.toString()).contains("Closed by ${alice.account.displayName} on")
+        val notes = plan.parts.single { it.kind == PartKind.NOTES } as PlannedPart.Pages
+        assertThat(notes.document.toString()).contains("Closing remark", "Disbursed in full")
+    }
+
+    @Test
+    fun `a blank remark is none, and a remark over 2,000 characters is refused with nothing changed`() {
+        val alice = person()
+        val bob = person()
+        val id = approved(alice, bob)
+
+        assertThat(post("/api/v1/memos/$id/close", alice.session, """{"remark":"${"x".repeat(2001)}"}""").errors())
+            .containsExactly("remark:TOO_LONG")
+        assertThat(get(id, alice.session).json()["status"].asString()).isEqualTo("APPROVED")
+        assertThat(get(id, alice.session).json().absent("closing")).isTrue()
+
+        val closed = post("/api/v1/memos/$id/close", alice.session, """{"remark":"   "}""").json()
+        assertThat(closed["closing"]["by"]["id"].asString()).isEqualTo(alice.id.toString())
+        assertThat(closed["closing"].absent("remark")).isTrue()
+        val entry = Audit.entries(tenant.id).single { it.action == "memo.closed" && it.objectId == id }
+        assertThat(entry.canonical).contains("\"remark\":false")
+        val plan = asUser(admin) { planner.plan(UUID.fromString(id), 2, "test", Instant.now()) }
+        assertThat(plan.parts.single { it.kind == PartKind.NOTES }.toString()).doesNotContain("Closing remark")
+    }
+
+    @Test
+    fun `what the close recorded never changes, a replayed key answers the same, and of two closes at once one wins`() {
+        val alice = person()
+        val bob = person()
+        val id = approved(alice, bob)
+        val key = UUID.randomUUID().toString()
+        val first = post("/api/v1/memos/$id/close", alice.session, """{"remark":"Done"}""", key)
+        assertThat(first).hasStatusOk()
+        val replay = post("/api/v1/memos/$id/close", alice.session, """{"remark":"Done"}""", key)
+        assertThat(replay).hasStatusOk()
+        assertThat(replay.json()["closing"]).isEqualTo(first.json()["closing"])
+
+        // Every write path of the memo is refused once it is closed.
+        val view = get(id, alice.session).json()
+        val version = view["version"].asLong()
+        val type = view["type"]["id"].asString()
+        assertThat(put("/api/v1/memos/$id", alice.session, """{"subject":"Changed","typeId":"$type"}""", version))
+            .hasStatus(HttpStatus.CONFLICT)
+        assertThat(put("/api/v1/memos/$id/route", alice.session, routeBody(listOf(bob.id)), version)).hasStatus(HttpStatus.CONFLICT)
+        assertThat(post("/api/v1/memos/$id/interests", alice.session, """{"userId":"${bob.id}","reason":"x"}"""))
+            .hasStatus(HttpStatus.CONFLICT)
+        assertThat(post("/api/v1/memos/$id/close", alice.session, """{"remark":"Again"}""")).hasStatus(HttpStatus.CONFLICT)
+        // And the database refuses a change of what the close recorded, whoever asks.
+        val changed =
+            runCatching {
+                AppRoleJdbc.inTransaction(tenant.id) { c ->
+                    c.update("update memo set closing_remark = 'Something else' where id = ?", UUID.fromString(id))
+                }
+            }
+        assertThat(changed.exceptionOrNull()).isInstanceOf(SQLException::class.java).hasMessageContaining("closed")
+        assertThat(get(id, alice.session).json()["closing"]["remark"].asString()).isEqualTo("Done")
+
+        val other = approved(alice, bob)
+        val pool = Executors.newFixedThreadPool(2)
+        val statuses =
+            try {
+                val start = CountDownLatch(1)
+                val calls =
+                    (1..2).map { n ->
+                        pool.submit<Int> {
+                            start.await()
+                            post("/api/v1/memos/$other/close", alice.session, """{"remark":"Close $n"}""").response.status
+                        }
+                    }
+                start.countDown()
+                calls.map { it.get(1, TimeUnit.MINUTES) }
+            } finally {
+                pool.shutdownNow()
+            }
+        // The loser read the memo before the winner committed (412, the guarded update found it moved) or after it (409, not approved).
+        assertThat(statuses.sorted().first()).isEqualTo(HttpStatus.OK.value())
+        assertThat(statuses.sorted().last()).isIn(HttpStatus.CONFLICT.value(), HttpStatus.PRECONDITION_FAILED.value())
+        assertThat(Audit.entries(tenant.id).count { it.action == "memo.closed" && it.objectId == other }).isEqualTo(1)
+    }
+
+    @Test
     fun `only approved memos close`() {
         val alice = person()
         val id = aDraft(alice)
@@ -97,7 +212,12 @@ class MemoLifecycleIT : MemoIntegrationTest() {
         assertThat(asUser(admin) { closing.closeDue() }).isZero()
         clock.advance(Duration.ofDays(2))
         assertThat(asUser(admin) { closing.closeDue() }).isEqualTo(1)
-        assertThat(get(id, alice.session).json()["status"].asString()).isEqualTo("CLOSED")
+        val closed = get(id, alice.session).json()
+        assertThat(closed["status"].asString()).isEqualTo("CLOSED")
+        // Closed by the system: no person and no remark (E11 T1).
+        assertThat(closed["closing"]["automatic"].asBoolean()).isTrue()
+        assertThat(closed["closing"].absent("by")).isTrue()
+        assertThat(closed["closing"].absent("remark")).isTrue()
         assertThat(asUser(admin) { closing.closeDue() }).isZero()
         val entry = Audit.entries(tenant.id).single { it.action == "memo.closed" && it.objectId == id }
         assertThat(entry.canonical).contains("auto")

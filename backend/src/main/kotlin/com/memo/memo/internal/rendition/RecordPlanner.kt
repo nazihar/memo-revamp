@@ -14,6 +14,7 @@ import com.memo.memo.internal.MemoApprovalStore
 import com.memo.memo.internal.MemoAttachmentStore
 import com.memo.memo.internal.MemoNote
 import com.memo.memo.internal.MemoNoteStore
+import com.memo.memo.internal.MemoStatus
 import com.memo.memo.internal.MemoStore
 import com.memo.memo.internal.MemoTypes
 import com.memo.memo.internal.NoteDoc
@@ -190,7 +191,7 @@ class RecordPlanner(
         val people =
             stamps.flatMap { listOfNotNull(it.actorId, it.actingForId) } +
                 noteList.flatMap { listOfNotNull(it.authorId, it.actingForId) } +
-                legacy.flatMap { listOfNotNull(it.actorId, it.actingForId) } + listOfNotNull(memo.initiatorId)
+                legacy.flatMap { listOfNotNull(it.actorId, it.actingForId) } + listOfNotNull(memo.initiatorId, memo.closedBy)
         val names = users.names(people)
         val levels = clearances.levels()
         return Facts(
@@ -215,6 +216,8 @@ class RecordPlanner(
         renderer: String,
     ): PageDocument {
         val memo = facts.memo
+        // A version made after the close says how it was closed (redesign E11 decision 4); the remark is on the note sheet.
+        val closing = listOfNotNull(closedLine(memo, facts.name)?.let { "Closed" to it })
         return RecordPages.cover(
             frame.header,
             frame.footer,
@@ -227,12 +230,14 @@ class RecordPlanner(
                 "Initiator" to facts.name(memo.initiatorId).orEmpty(),
                 "Created" to RecordPages.time(memo.createdAt),
                 "Approved" to "${RecordPages.time(facts.final.decidedAt)} by ${facts.name(facts.final.actorId)}",
-                "Document" to "Version ${facts.document.number} · ${facts.document.source.name}",
-                "Document SHA-256" to facts.document.source.sha256,
-                "Attachments" to facts.bound.size.toString(),
-                "Record" to record,
-                "Made with" to renderer,
-            ),
+            ) + closing +
+                listOf(
+                    "Document" to "Version ${facts.document.number} · ${facts.document.source.name}",
+                    "Document SHA-256" to facts.document.source.sha256,
+                    "Attachments" to facts.bound.size.toString(),
+                    "Record" to record,
+                    "Made with" to renderer,
+                ),
         )
     }
 
@@ -263,7 +268,18 @@ class RecordPlanner(
                     false,
                 )
             }
-        return notes + remarks
+        // What the initiator said when closing (redesign E11 decision 4), last in the final round, as a remark is.
+        val memo = facts.memo
+        val remark = memo.closingRemark
+        val closedAt = memo.closedAt
+        val closing =
+            if (remark == null || closedAt == null) {
+                emptyList()
+            } else {
+                val by = facts.name(memo.closedBy).orEmpty()
+                listOf(NoteLine(facts.final.round, by, null, "Closing remark", closedAt, NoteDocument.ofText(remark), false))
+            }
+        return notes + remarks + closing
     }
 
     private fun attachmentParts(
@@ -374,3 +390,16 @@ class RecordPlanner(
 /** A correction on the record says why: its reason (V22) as the last paragraph, as the note sheet shows it. */
 private fun NoteDocument.withReason(reason: String?): NoteDocument =
     if (reason == null) this else copy(blocks = blocks + NoteParagraph(listOf(NoteText("Reason:", bold = true), NoteText(" $reason"))))
+
+/**
+ * How a closed memo was closed, for the cover (redesign E11 decision 4): "Closed by {name} on {time}", or "Closed
+ * automatically on {time}" when the system closed it; null unless the memo is closed.
+ */
+private fun closedLine(
+    memo: Memo,
+    name: (UUID?) -> String?,
+): String? {
+    val at = memo.closedAt?.takeIf { memo.status == MemoStatus.CLOSED } ?: return null
+    val how = memo.closedBy?.let { "Closed by ${name(it)}" } ?: "Closed automatically"
+    return "$how on ${RecordPages.time(at)}"
+}

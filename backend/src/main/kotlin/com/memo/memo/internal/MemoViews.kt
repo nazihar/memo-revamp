@@ -192,7 +192,7 @@ data class MemoView(
     /** People with a declared interest, who are never asked to decide on the memo (SOD-4, design E04 §4.4). */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val interests: List<Named> = emptyList(),
     /** People the initiator named to edit the draft's document and attachments with them (ADR-0047). */
-    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val coauthors: List<Named> = emptyList(),
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val coauthors: List<CoauthorView> = emptyList(),
     /** When the current step is due, from its SLA in working time (design E05 §4.4); null without one. */
     val dueAt: Instant? = null,
     /** The values of the type's fields, in the order of the form (the pinned version's once submitted). */
@@ -244,6 +244,15 @@ data class MemoView(
     val submittedAt: Instant? = null,
     /** When it ended (approved, closed, rejected, withdrawn, cancelled or discarded); null while it is live. */
     val endedAt: Instant? = null,
+    /** How it was closed (redesign E11 T1): by whom, or by the system, and what was said; null unless it is closed. */
+    val closing: MemoClosingView? = null,
+    /**
+     * Whether the details, the approvers or the interests changed after the latest return (redesign E11 T1); present
+     * only while the memo is RETURNED. Copies, uploads and attachments are told by their own times.
+     */
+    val changedSinceReturn: Boolean? = null,
+    /** The declared interests in full (redesign E11 T1, decision 5), oldest first; [interests] keeps its shape. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val interestDetails: List<MemoInterestView> = emptyList(),
 )
 
 /** Builds [MemoView]s: names from identity, the document from files. Inside a tenant transaction. */
@@ -270,6 +279,7 @@ class MemoViews(
     private val origins: ObjectProvider<MemoOrigins>,
     private val progress: MemoProgress,
     private val memoCounts: MemoCounts,
+    private val additions: MemoViewAdditions,
 ) {
     // The memo as its reader sees it, field by field (it is long because the view is).
     @Suppress("LongMethod")
@@ -313,7 +323,7 @@ class MemoViews(
             allowedActions = allowed,
             sendBackTargets = targets.map { SendBackTargetView(it.stepId, it.name, Named(it.holderId, names[it.holderId].orEmpty())) },
             interests = interests.map { Named(it, names[it].orEmpty()) }.sortedBy { it.name },
-            coauthors = coauthors.map { Named(it, names[it].orEmpty()) },
+            coauthors = coauthors.map { CoauthorView(it, names[it].orEmpty()) },
             dueAt = workflow?.let { workflows.dueOf(MemoWorkflowSubject.TYPE, memo.id) },
             details = details.current,
             staleDetails = details.stale,
@@ -335,6 +345,7 @@ class MemoViews(
             followsUp = origins.getIfAvailable { NoMemoOrigins }.labels(memo.id),
             progress = progress.of(memo, route, holdersToday),
         ).filledBy(memoCounts, memo)
+            .filledBy(additions, memo)
     }
 
     private class Details(

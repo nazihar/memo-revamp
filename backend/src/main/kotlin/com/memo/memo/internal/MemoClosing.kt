@@ -12,6 +12,7 @@ import com.memo.common.jobs.TenantScopedPayload
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantDsl
 import com.memo.common.tenant.TenantTransactions
+import com.memo.common.web.FieldProblem
 import com.memo.common.web.refuseIf
 import com.memo.jooq.tables.references.MEMO_TYPE_VERSION
 import com.memo.memo.MemoOrigin
@@ -36,17 +37,25 @@ class MemoClosingStore(
     private val news: MemoWatchNews,
     private val memoNews: MemoNews,
 ) {
-    /** APPROVED → CLOSED, guarded on the status and, when given, [expectedVersion]; false when the memo moved on. */
+    /**
+     * APPROVED → CLOSED, guarded on the status and, when given, [expectedVersion]; false when the memo moved on. Who
+     * closed it ([by], null for the system) and the [remark] are written in the same statement, and never again (E11 T1,
+     * `memo_closing_guard`).
+     */
     fun close(
         id: UUID,
         expectedVersion: Long?,
         now: OffsetDateTime,
+        by: UUID? = null,
+        remark: String? = null,
     ): Boolean =
         tenantDsl
             .current()
             .update(MEMO)
             .set(MEMO.STATUS, MemoStatus.CLOSED.name)
             .set(MEMO.CLOSED_AT, now)
+            .set(MEMO.CLOSED_BY, by)
+            .set(MEMO.CLOSING_REMARK, remark)
             .set(MEMO.VERSION, MEMO.VERSION.plus(1))
             .set(MEMO.UPDATED_AT, now)
             .where(
@@ -113,7 +122,9 @@ class MemoClosing(
         val memo = memos.own(id)
         refuseIf(memo.imported, "IMPORTED") { "An imported memo keeps the state it was imported in." }
         refuseIf(memo.status != MemoStatus.APPROVED, "NOT_APPROVED") { "Only an approved memo can be closed." }
-        if (!store.close(id, memo.version, now())) throw ConcurrentModificationException("memo $id", memo.version)
+        val text = remarkOf(remark)
+        // Only the initiator closes by hand (Memos.own above): they are the actor.
+        if (!store.close(id, memo.version, now(), memo.initiatorId, text)) throw ConcurrentModificationException("memo $id", memo.version)
         // The final record is kept from closure when the type says so (ADR-0053).
         records.closed(id)
         audit.record(
@@ -123,7 +134,8 @@ class MemoClosing(
             after =
                 mapOf(
                     "by" to "initiator",
-                    "remark" to (remark?.trim()?.isNotEmpty() == true),
+                    // Whether there was one: the words are business content, kept on the memo only (E11 decision 4).
+                    "remark" to (text != null),
                 ),
         )
         return memos.get(id)
@@ -144,8 +156,19 @@ class MemoClosing(
 
     private fun now() = OffsetDateTime.now(clock).withOffsetSameInstant(ZoneOffset.UTC)
 
-    private companion object {
-        const val BATCH = 500
+    /** The remark, trimmed: a blank one is none, and more than [MAX_REMARK] characters is refused (422 `remark: TOO_LONG`). */
+    private fun remarkOf(remark: String?): String? {
+        val text = remark?.trim()?.ifEmpty { null }
+        if (text != null && text.length > MAX_REMARK) {
+            throw MemoRejectedException(listOf(FieldProblem("remark", "TOO_LONG", "At most $MAX_REMARK characters.")))
+        }
+        return text
+    }
+
+    companion object {
+        /** The longest closing remark kept, in characters after trimming (`memo_closing_remark_check`). */
+        const val MAX_REMARK = 2000
+        private const val BATCH = 500
     }
 }
 

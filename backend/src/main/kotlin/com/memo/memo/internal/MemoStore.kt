@@ -84,6 +84,12 @@ data class Memo(
     val closedAt: Instant? = null,
     /** Raised here, or imported from a legacy system (ADR-0055). */
     val origin: MemoOrigin = MemoOrigin.NATIVE,
+    /** What its initiator said when closing it (E11 decision 4); null unless closed with a remark. */
+    val closingRemark: String? = null,
+    /** Who closed it; null unless a person closed it (the system's auto-close leaves it null). */
+    val closedBy: UUID? = null,
+    /** When its details, route or interests last changed (E11 T1); null if they never did. */
+    val editedAt: Instant? = null,
 ) {
     val imported: Boolean get() = origin == MemoOrigin.IMPORTED
 }
@@ -226,6 +232,8 @@ class MemoStore(
             .set(MEMO.METADATA, json.jsonb(changed.metadata))
             .set(MEMO.VERSION, MEMO.VERSION.plus(1))
             .set(MEMO.UPDATED_AT, now)
+            // The details changed: "changed since the return" (E11 T1).
+            .set(MEMO.EDITED_AT, now)
             .where(MEMO.ID.eq(changed.id), MEMO.VERSION.eq(expectedVersion))
             .execute()
             .let { it == 1 }
@@ -344,6 +352,9 @@ private fun JsonMapper.memo(r: MemoRecord): Memo =
             approvedAt = approvedAt?.toInstant(),
             closedAt = closedAt?.toInstant(),
             origin = MemoOrigin.valueOf(origin!!),
+            closingRemark = closingRemark,
+            closedBy = closedBy,
+            editedAt = editedAt?.toInstant(),
         )
     }
 

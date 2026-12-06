@@ -136,8 +136,10 @@ export function BatchPage({ batchId, step }: { batchId: string; step?: StepId })
         }
       />
       <nav aria-label={intl.formatMessage(im.steps)} className="mb-5">
-        {/* Step pills (the boards): one line that scrolls sideways on phones rather than wrapping. */}
-        <ol className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
+        {/* Step pills (the boards): one line that scrolls sideways on phones rather than wrapping. `relative`: the pills'
+            "(done)" words are `sr-only`, placed absolutely; without it they sit past the scroller's end and widen the page
+            (180 px at 390 px, E10 T2). */}
+        <ol data-testid="batch-steps" className="relative flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
           {STEPS.map((id, i) => {
             const done = stepDone(view, id)
             const on = id === current

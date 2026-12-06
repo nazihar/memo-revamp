@@ -62,6 +62,8 @@ describe('save bar', () => {
     expect(bar()).not.toBeInTheDocument()
     await user.type(name, ' Ltd')
     expect(bar()).toHaveTextContent('Unsaved changes. Changes apply at once.')
+    // Sticky, except in a window under 30rem high (400 % zoom), where it would hide most of the page (E10 T2).
+    expect(bar()).toHaveClass('sticky', '[@media(max-height:30rem)]:static')
     await expectNoA11yViolations(container)
 
     await user.click(within(bar()!).getByRole('button', { name: 'Discard changes' }))

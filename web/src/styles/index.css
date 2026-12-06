@@ -331,11 +331,15 @@
 
 /*
  * A version's action bar (E07 T1) and a settings page's Save bar (E07 T10) stick to the bottom of the window: what the
- * browser scrolls to stops above them, never under them (WCAG 2.4.11 Focus Not Obscured).
+ * browser scrolls to stops above them, never under them (WCAG 2.4.11 Focus Not Obscured). In a window under 30rem high
+ * (400 % zoom is 256 px), the bar, its buttons one under another, would hide most of it: there it stays at the end of
+ * the page instead (`[@media(max-height:30rem)]:static`; E10 T2), and needs no room kept.
  */
-html:has([data-slot='version-action-bar']),
-html:has([data-slot='save-bar']) {
-  scroll-padding-bottom: 6rem;
+@media (min-height: 30.0625rem) {
+  html:has([data-slot='version-action-bar']),
+  html:has([data-slot='save-bar']) {
+    scroll-padding-bottom: 6rem;
+  }
 }
 
 /*

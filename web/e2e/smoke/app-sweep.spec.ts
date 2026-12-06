@@ -1,9 +1,9 @@
-import type { Page } from '@playwright/test'
+import type { Browser, Page } from '@playwright/test'
 import { consoleGet, operatorPage, visitorPage, watchCsp } from '../console'
 import { assertNoA11yViolations, expect, test } from '../fixtures'
 import { expectVisibleFocus, lookOf, sideways, stopsFromTop, stopsInMain } from '../focus'
 import { addressOf, PAGES, type Api, type PageRoute, type Who } from '../routes'
-import type { Role } from '../roles'
+import { storageStateFor, type Role } from '../roles'
 import type { MinutesResponse } from '../../src/api/generated/types.gen'
 
 /**
@@ -53,14 +53,20 @@ function apiOf(page: Page): Api {
   return { get, post }
 }
 
+/**
+ * The patterns gallery shows a list page's header as the page has it, an `h1`, below its own: it is a gallery of parts
+ * in the e2e build, not a page of the app, so it alone has two.
+ */
+const TWO_H1 = new Set(['/patterns'])
+
 /** The direction, the theme, one level-one heading and no sideways scroll. */
-async function expectLook(page: Page, look: Look, where: string) {
+async function expectLook(page: Page, look: Look, where: string, path = '') {
   const html = page.locator('html')
   await expect(html, where).toHaveAttribute('dir', look.locale === 'ar' ? 'rtl' : 'ltr')
   if (look.theme === 'dark') await expect(html, where).toHaveClass(/\bdark\b/)
   else await expect(html, where).not.toHaveClass(/\bdark\b/)
   await expect(page.getByRole('heading', { level: 1 }).first(), where).toBeVisible({ timeout: 20_000 })
-  await expect(page.getByRole('heading', { level: 1 }), `${where}: one h1`).toHaveCount(1)
+  await expect(page.getByRole('heading', { level: 1 }), `${where}: one h1`).toHaveCount(TWO_H1.has(path) ? 2 : 1)
   expect(await sideways(page), `${where} scrolls sideways`).toBe(0)
 }
 
@@ -84,15 +90,38 @@ async function answerEnrolmentStart(page: Page) {
   )
 }
 
+/**
+ * Setting up a new authenticator, as Demo User in a context of its own: the answered start is a POST under
+ * `/api/v1/auth/`, after which the role fixture saves the context's state as the worker's session for Demo User
+ * (`keepSession`), this test's language and theme with it, and the next test as Demo User opened in Arabic.
+ */
+async function enrolmentPage(
+  browser: Browser,
+  viewport: { width: number; height: number },
+  theme: string,
+  locale: string,
+): Promise<{ page: Page; csp: string[] }> {
+  const context = await browser.newContext({ storageState: await storageStateFor('user'), viewport })
+  const page = await context.newPage()
+  const csp = await watchCsp(page)
+  await lookOf(page, theme, locale)
+  await answerEnrolmentStart(page)
+  await page.goto(ENROLMENT)
+  await page.waitForLoadState('networkidle')
+  await assertNoA11yViolations(page)
+  return { page, csp }
+}
+
+const ENROLMENT = '/login/enrol-mfa'
+
 /** Opens [route] on [page] (the test's own, as [who]) and runs axe on it; the address it opened. */
 async function open(page: Page, route: PageRoute, visit: (address: string) => Promise<void>): Promise<string> {
-  if (route.path === '/login/enrol-mfa') await answerEnrolmentStart(page)
   const address = await addressOf(route, apiOf(page))
   await visit(address)
   return address
 }
 
-const pagesOf = (who: Who) => PAGES.filter((p) => p.who === who)
+const pagesOf = (who: Who) => PAGES.filter((p) => p.who === who && p.path !== ENROLMENT)
 const ADMIN = pagesOf('tenantAdmin')
 const HALF = Math.ceil(ADMIN.length / 2)
 
@@ -123,7 +152,7 @@ test.describe('every page in two looks (E10 T2)', () => {
             await lookOf(page, look.theme, look.locale)
             for (const route of group.pages) {
               const address = await open(page, route, app.visit)
-              await expectLook(page, look, address)
+              await expectLook(page, look, address, route.path)
             }
             // The one redirect: /analytics opens the committee analytics.
             if (group.role === 'secretary') {
@@ -133,6 +162,20 @@ test.describe('every page in two looks (E10 T2)', () => {
           })
         })
       }
+
+      test('setting up a new authenticator, in a context of its own: axe, the CSP, the look, one h1', async ({
+        browser,
+      }) => {
+        const { page, csp } = await enrolmentPage(
+          browser,
+          { width: look.width, height: look.height },
+          look.theme,
+          look.locale,
+        )
+        await expectLook(page, look, ENROLMENT)
+        expect(csp, 'CSP violations').toEqual([])
+        await page.context().close()
+      })
 
       test('the operator console: axe, the CSP, the direction and theme, one h1, no sideways scroll', async ({
         browser,
@@ -166,7 +209,7 @@ test.describe('every page in two looks (E10 T2)', () => {
 })
 
 /** The pages no epic's close tabbed through, by who opens them. */
-const GAPS = PAGES.filter((p) => !p.keyboard)
+const GAPS = PAGES.filter((p) => !p.keyboard && p.path !== ENROLMENT)
 const GAP_GROUPS = (['user', 'secretary', 'tenantAdmin'] as const)
   .map((role) => ({ role, pages: GAPS.filter((p) => p.who === role) }))
   .filter((g) => g.pages.length > 0)
@@ -203,6 +246,17 @@ for (const locale of ['en', 'ar'] as const) {
           })
         })
       }
+
+      test('setting up a new authenticator, in a context of its own: each stop named, outlined and uncovered', async ({
+        browser,
+      }) => {
+        const { page } = await enrolmentPage(browser, viewport, 'light', locale)
+        await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible({ timeout: 20_000 })
+        if (zoom) expect(await sideways(page), 'scrolls sideways').toBe(0)
+        expectVisibleFocus(await stopsFromTop(page, 80), 1)
+        if (zoom) expect(await sideways(page), 'scrolls sideways once tabbed through').toBe(0)
+        await page.context().close()
+      })
 
       test('the console’s pages for a visitor: each stop named, outlined and uncovered', async ({
         browser,

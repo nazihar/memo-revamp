@@ -346,14 +346,17 @@ export function DataTable<T extends RowData>({
                 tabIndex={-1}
                 onClick={openRow}
                 className={cn(
-                  'flex items-start gap-3 border-b border-border/70 px-4 py-3 last:border-b-0 hover:bg-hover',
+                  'flex flex-wrap items-start gap-3 border-b border-border/70 px-4 py-3 last:border-b-0 hover:bg-hover',
                   rowClass(row.original),
                   SELECTED,
                   OPENS,
                 )}
               >
                 {boxes ? <div className="pt-0.5">{selectRow(row)}</div> : null}
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                {/* At least 4rem for the title: where a long badge leaves less (320 px, 400 % zoom), the badge and the
+                    actions wrap below together rather than squeeze it to a letter a line and push the page sideways
+                    (E10 T2). */}
+                <div data-phone-main="" className="flex min-w-0 flex-1 basis-16 flex-col gap-0.5">
                   {of('title').map((cell) => (
                     <div key={cell.id} data-row-title="" className="line-clamp-2 text-sm font-medium">
                       {render(cell)}
@@ -366,11 +369,18 @@ export function DataTable<T extends RowData>({
                     </div>
                   ))}
                 </div>
-                {[...of('badge'), ...of('actions')].map((cell) => (
-                  <div key={cell.id} className="shrink-0">
-                    {render(cell)}
+                {of('badge').length + of('actions').length > 0 ? (
+                  <div
+                    data-phone-end=""
+                    className="ms-auto flex max-w-full shrink-0 flex-wrap items-start justify-end gap-3"
+                  >
+                    {[...of('badge'), ...of('actions')].map((cell) => (
+                      <div key={cell.id} className="shrink-0">
+                        {render(cell)}
+                      </div>
+                    ))}
                   </div>
-                ))}
+                ) : null}
               </li>
             )
           })}

@@ -120136,6 +120136,20 @@
       "value": "‬"
     }
   ],
+  "platform.col.admin": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀pɯıuısʇɹɐʇoɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "platform.col.created": [
     {
       "type": 0,
@@ -120579,21 +120593,35 @@
     },
     {
       "type": 0,
-      "value": "Oɹƃɐuısɐʇıou ɔɹǝɐʇǝp. ⊥ɥǝ ıuʌıʇɐʇıou ıs ou ıʇs ʍɐʎ."
+      "value": "Oɹƃɐuısɐʇıou ɔɹǝɐʇǝp."
     },
     {
       "type": 0,
       "value": "‬"
     }
   ],
-  "platform.new.invalid": [
+  "platform.new.group.admin": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "Ↄɥǝɔʞ ʇɥǝ ɥıƃɥʅıƃɥʇǝp ɟıǝʅps."
+      "value": "Iʇs ɟıɹsʇ ɐpɯıuısʇɹɐʇoɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.new.group.tenant": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ oɹƃɐuısɐʇıou"
     },
     {
       "type": 0,
@@ -120656,6 +120684,20 @@
       "value": "‬"
     }
   ],
+  "platform.new.slug.format": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∩sǝ 3 ʇo 63 ʅoʍǝɹ-ɔɐsǝ ʅǝʇʇǝɹs, pıƃıʇs ɐup ɥʎdɥǝus, uoʇ sʇɐɹʇıuƃ oɹ ǝupıuƃ ʍıʇɥ ɐ ɥʎdɥǝu."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "platform.new.slug.hint": [
     {
       "type": 0,
@@ -120663,7 +120705,11 @@
     },
     {
       "type": 0,
-      "value": "3 ʇo 63 ʅoʍǝɹ-ɔɐsǝ ʅǝʇʇǝɹs, pıƃıʇs ɐup ɥʎdɥǝus. Ԑǝɔoɯǝs ʇɥǝ sʇɐɹʇ oɟ ʇɥǝ oɹƃɐuısɐʇıou’s ʍǝq ɐppɹǝss."
+      "value": "3 ʇo 63 ʅoʍǝɹ-ɔɐsǝ ʅǝʇʇǝɹs, pıƃıʇs ɐup ɥʎdɥǝus. Ԑǝɔoɯǝs ʇɥǝ sʇɐɹʇ oɟ ʇɥǝ oɹƃɐuısɐʇıou’s ʍǝq ɐppɹǝss: "
+    },
+    {
+      "type": 1,
+      "value": "host"
     },
     {
       "type": 0,
@@ -120684,6 +120730,34 @@
       "value": "‬"
     }
   ],
+  "platform.new.timeZone.none": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ʇıɯǝ zouǝs ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.new.timeZone.search": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ʇıɯǝ zouǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "platform.new.title": [
     {
       "type": 0,
@@ -120692,6 +120766,116 @@
     {
       "type": 0,
       "value": "Nǝʍ oɹƃɐuısɐʇıou"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.new.what.created": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ oɹƃɐuısɐʇıou ıs ɔɹǝɐʇǝp ɐʇ "
+    },
+    {
+      "type": 1,
+      "value": "host"
+    },
+    {
+      "type": 0,
+      "value": ", ʍıʇɥ ıʇs oʍu pɐʇɐ. Noqopʎ ǝʅsǝ ɔɐu sǝǝ ıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.new.what.invite": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "email"
+    },
+    {
+      "type": 0,
+      "value": " ƃǝʇs ɐu ıuʌıʇɐʇıou ʇo sǝʇ ɐ dɐssʍoɹp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.new.what.inviteSomeone": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ ɟıɹsʇ ɐpɯıuısʇɹɐʇoɹ ƃǝʇs ɐu ıuʌıʇɐʇıou ʇo sǝʇ ɐ dɐssʍoɹp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.new.what.registry": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on sǝǝ ouʅʎ ıʇs ɹǝƃısʇɹʎ ǝuʇɹʎ: uɐɯǝ, ɐppɹǝss, sʇɐʇns, ɐup ʍɥǝʇɥǝɹ ıʇ ɥɐs ɐu ɐpɯıuısʇɹɐʇoɹ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.new.what.setUp": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝʎ sǝʇ nd ʇʍo-sʇǝd sıƃu-ıu, ʇɥǝu ıuʌıʇǝ ǝʌǝɹʎouǝ ǝʅsǝ ɐup sǝʇ ʇɥǝ oɹƃɐuısɐʇıou nd."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.new.what.stepUp": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on ɔouɟıɹɯ ıʇ ıs ʎon ʍıʇɥ ɐ ɔopǝ ɟɹoɯ ʎonɹ ɐnʇɥǝuʇıɔɐʇoɹ ɐdd."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.new.what.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɥɐʇ ɥɐddǝus"
     },
     {
       "type": 0,
@@ -120782,6 +120966,80 @@
       "value": "‬"
     }
   ],
+  "platform.tenant.actions": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ɔʇıous ɟoɹ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.tenant.address": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ppɹǝss"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.tenant.address.copied": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄodıǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.tenant.address.copy": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄodʎ ʇɥǝ ɐppɹǝss"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.tenant.address.copyFailed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄonʅp uoʇ ɔodʎ. Sǝʅǝɔʇ ʇɥǝ ʇǝxʇ ɐup ɔodʎ ıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "platform.tenant.admin": [
     {
       "type": 0,
@@ -120817,7 +121075,7 @@
     },
     {
       "type": 0,
-      "value": "Hɐs ɐu ɐɔʇıʌǝ ɐpɯıuısʇɹɐʇoɹ"
+      "value": "⅄ǝs"
     },
     {
       "type": 0,
@@ -120838,6 +121096,20 @@
       "value": "‬"
     }
   ],
+  "platform.tenant.gone": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs oɹƃɐuısɐʇıou ʍɐs uoʇ ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "platform.tenant.hasAdmin": [
     {
       "type": 0,
@@ -120845,7 +121117,7 @@
     },
     {
       "type": 0,
-      "value": "⊥ɥǝ oɹƃɐuısɐʇıou ɐʅɹǝɐpʎ ɥɐs ɐu ɐɔʇıʌǝ ɐpɯıuısʇɹɐʇoɹ."
+      "value": "⊥ɥǝ oɹƃɐuısɐʇıou ɐʅɹǝɐpʎ ɥɐs ɐu ɐpɯıuısʇɹɐʇoɹ."
     },
     {
       "type": 0,
@@ -120873,7 +121145,7 @@
     },
     {
       "type": 0,
-      "value": "Ouʅʎ dossıqʅǝ ʍɥıʅǝ ʇɥǝ oɹƃɐuısɐʇıou ɥɐs uo ɐɔʇıʌǝ ɐpɯıuısʇɹɐʇoɹ."
+      "value": "Ouʅʎ dossıqʅǝ ʍɥıʅǝ ʇɥǝ oɹƃɐuısɐʇıou ɥɐs uo ɐpɯıuısʇɹɐʇoɹ. ∀ uǝʍ ıuʌıʇɐʇıou ɹǝdʅɐɔǝs ʇɥǝ ouǝ sǝuʇ qǝɟoɹǝ."
     },
     {
       "type": 0,
@@ -120908,6 +121180,62 @@
       "value": "‬"
     }
   ],
+  "platform.tenant.never": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Nǝʌǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.tenant.notFound.home": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅁o ʇo Oɹƃɐuısɐʇıous"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.tenant.registryNote": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on sǝǝ ʇɥǝ ɹǝƃısʇɹʎ ǝuʇɹʎ ouʅʎ. Mɥɐʇ ɥɐddǝus ıusıpǝ ʇɥǝ oɹƃɐuısɐʇıou ıs ɟoɹ ıʇs oʍu ɐpɯıuısʇɹɐʇoɹs; dʅɐʇɟoɹɯ ɐɔʇıous ɐɹǝ ıu ʇɥǝ "
+    },
+    {
+      "type": 8,
+      "value": "link",
+      "children": [
+        {
+          "type": 0,
+          "value": "dʅɐʇɟoɹɯ ɐnpıʇ"
+        }
+      ]
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "platform.tenant.rename": [
     {
       "type": 0,
@@ -120916,6 +121244,34 @@
     {
       "type": 0,
       "value": "ᴚǝuɐɯǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.tenant.rename.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ ɐppɹǝss sʇɐʎs ʇɥǝ sɐɯǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.tenant.rename.save": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sɐʌǝ"
     },
     {
       "type": 0,
@@ -120944,6 +121300,34 @@
     {
       "type": 0,
       "value": "ᴚǝsnɯǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.tenant.resume.effects": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁǝodʅǝ ɔɐu sıƃu ıu ɐƃɐıu, ɐup ıʇs qɐɔʞƃɹonup ʍoɹʞ ɔouʇıunǝs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.tenant.resume.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝsnɯǝ ʇɥıs oɹƃɐuısɐʇıou?"
     },
     {
       "type": 0,
@@ -121020,6 +121404,50 @@
       "value": "‬"
     }
   ],
+  "platform.tenant.suspend.type": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ʎdǝ ıʇs ɐppɹǝss ʇo ɔouɟıɹɯ ("
+    },
+    {
+      "type": 1,
+      "value": "slug"
+    },
+    {
+      "type": 0,
+      "value": ")"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.tenant.suspend.typeExactly": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ʎdǝ ʇɥǝ ɐppɹǝss ǝxɐɔʇʅʎ: "
+    },
+    {
+      "type": 1,
+      "value": "slug"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "platform.tenant.suspended": [
     {
       "type": 0,
@@ -121028,6 +121456,46 @@
     {
       "type": 0,
       "value": "Oɹƃɐuısɐʇıou snsdǝupǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.tenant.suspendedSince": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Snsdǝupǝp sıuɔǝ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ". Noqopʎ ɔɐu sıƃu ıu. Iʇs qɐɔʞƃɹonup ʍoɹʞ ʍɐıʇs nuʇıʅ ʎon ɹǝsnɯǝ ıʇ. Iʇs pɐʇɐ sʇɐʎs ɐs ıʇ ıs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.tenants.adminLine": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀pɯıuısʇɹɐʇoɹ: "
+    },
+    {
+      "type": 1,
+      "value": "admin"
     },
     {
       "type": 0,
@@ -121048,14 +121516,28 @@
       "value": "‬"
     }
   ],
-  "platform.tenants.empty": [
+  "platform.tenants.empty.lead": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "No oɹƃɐuısɐʇıous ɯɐʇɔɥ."
+      "value": "Ↄɹǝɐʇǝ ʇɥǝ ɟıɹsʇ ouǝ. Iʇs ɐpɯıuısʇɹɐʇoɹ ƃǝʇs ɐu ıuʌıʇɐʇıou qʎ ǝɯɐıʅ ɐup sǝʇs ǝʌǝɹʎʇɥıuƃ ǝʅsǝ nd."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.tenants.empty.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No oɹƃɐuısɐʇıous ʎǝʇ."
     },
     {
       "type": 0,
@@ -121090,6 +121572,48 @@
       "value": "‬"
     }
   ],
+  "platform.tenants.new.short": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Nǝʍ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.tenants.noMatch": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No oɹƃɐuısɐʇıous ɯɐʇɔɥ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.tenants.noMatch.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɹʎ ɐuoʇɥǝɹ uɐɯǝ oɹ ɐppɹǝss, oɹ sɥoʍ ɐʅʅ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "platform.tenants.search": [
     {
       "type": 0,
@@ -121098,6 +121622,104 @@
     {
       "type": 0,
       "value": "Sǝɐɹɔɥ qʎ uɐɯǝ oɹ ɐppɹǝss"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.tenants.search.placeholder": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ qʎ uɐɯǝ oɹ ɐppɹǝss…"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.tenants.showAll": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sɥoʍ ɐʅʅ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.tenants.tab.active": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ɔʇıʌǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.tenants.tab.all": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ʅʅ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.tenants.tab.noAdmin": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ɐpɯıuısʇɹɐʇoɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.tenants.tab.suspended": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Snsdǝupǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.tenants.tabs": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sɥoʍ oɹƃɐuısɐʇıous"
     },
     {
       "type": 0,

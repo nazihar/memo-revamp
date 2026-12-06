@@ -13777,6 +13777,22 @@
         "required" : [ "forumId" ],
         "type" : "object"
       },
+      "ReferTargetView" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "id", "name" ],
+        "type" : "object"
+      },
       "RegenerateRequest" : {
         "properties" : {
           "reason" : {
@@ -25374,6 +25390,37 @@
           }
         },
         "summary" : "The committee type's published policy, with the quorum on a date (default today)",
+        "tags" : [ "forum" ]
+      }
+    },
+    "/api/v1/forums/{forumId}/refer-targets" : {
+      "get" : {
+        "operationId" : "listReferTargets",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "forumId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ReferTargetView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The active committees, other than this one, that its papers may be referred to (forums.manage or its secretary)",
         "tags" : [ "forum" ]
       }
     },

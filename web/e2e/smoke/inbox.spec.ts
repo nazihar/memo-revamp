@@ -5,6 +5,7 @@ import { docx } from '../docx'
 import { expect, test } from '../fixtures'
 import { chooseOption } from '../choose'
 import { chooseMemoType } from '../memo-type'
+import { expectVisibleFocus, LOOKS, lookOf, sideways, stopsInMain } from '../focus'
 import { chooseLanguage, chooseTheme } from '../preferences'
 import { pageAs } from '../roles'
 
@@ -652,4 +653,120 @@ test.describe('the reading pane', () => {
     await expect(pane.getByText('Nothing is waiting for you.')).toBeVisible()
     await app.checkA11y()
   })
+})
+
+/**
+ * The close of E04 (T14): every tab of the Inbox at 390, 800, 1280 and 1440 px in light, dark and Arabic, with axe and
+ * the CSP fixture on each; the keyboard order through My tasks in English and Arabic; and 400 % zoom (1280 px at 400 %
+ * is 320 × 256 CSS px, WCAG 1.4.10) on My tasks, Team, Watching and Sent; and the reading pane at 1440 px by keyboard.
+ * Each focused control must show its outline and not sit under the top bar or the bulk bar (WCAG 2.4.7, 2.4.11). The
+ * head of credit has every tab.
+ */
+const ADDRESSES = ['tasks', 'actions', 'drafts', 'sent', 'closed', 'watching', 'team'] as const
+const inboxWords = {
+  en: { tabs: 'Inbox', filter: 'Filter tasks', newMemo: 'New memo', pane: 'Reading pane', selected: 'Selected memo' },
+  ar: {
+    tabs: 'صندوق الوارد',
+    filter: 'تصفية المهام',
+    newMemo: 'مذكرة جديدة',
+    pane: 'جزء القراءة',
+    selected: 'المذكرة المحددة',
+  },
+}
+
+test.describe('every tab at every width (T14)', () => {
+  test.use({ role: 'headCredit' })
+
+  for (const width of [390, 800, 1280, 1440]) {
+    for (const look of LOOKS) {
+      test(`${String(width)} px, ${look.name}`, async ({ app, page }) => {
+        test.setTimeout(180_000)
+        await page.setViewportSize({ width, height: 900 })
+        await lookOf(page, look.theme, look.locale)
+        for (const tab of ADDRESSES) {
+          // Each visit runs axe and the CSP fixture once the tab's list has come.
+          await app.visit(`/inbox?tab=${tab}`)
+          await expect(page.locator('html')).toHaveAttribute('dir', look.locale === 'ar' ? 'rtl' : 'ltr')
+          if (look.theme === 'dark') await expect(page.locator('html')).toHaveClass(/dark/)
+          const tabs = page.getByRole('tablist', { name: inboxWords[look.locale].tabs })
+          await expect(tabs).toHaveAttribute('data-look', width < 640 ? 'pills' : 'segmented')
+          // Sent holds its own tabs (All, Returned, In review); the Inbox's panel is the outer one.
+          await expect(page.getByRole('tabpanel').first()).toBeVisible()
+          expect(await sideways(page), `/inbox?tab=${tab} scrolls sideways`).toBe(0)
+        }
+      })
+    }
+  }
+})
+
+test.describe('the Inbox by keyboard (T14)', () => {
+  test.use({ role: 'headCredit', viewport: { width: 1280, height: 800 } })
+
+  for (const locale of ['en', 'ar'] as const) {
+    test(`New memo, one stop for the tabs, then My tasks’ filters and rows, each with its outline (${locale})`, async ({
+      app,
+      page,
+    }) => {
+      const w = inboxWords[locale]
+      await lookOf(page, 'light', locale)
+      await app.visit('/inbox')
+      const stops = await stopsInMain(page)
+      expectVisibleFocus(stops)
+      expect(stops[0]?.name).toBe(w.newMemo)
+      // The tab list is one stop (the chosen tab); the arrow keys move between the tabs.
+      const tabStop = stops.findIndex((s) => s.role === 'tab')
+      expect(stops.filter((s) => s.role === 'tab')).toHaveLength(1)
+      expect(stops.findIndex((s) => s.name === w.filter)).toBeGreaterThan(tabStop)
+
+      // The arrows move along the tabs in the reading direction; Enter opens the tab, which goes into the address.
+      const tabs = page.getByRole('tablist', { name: w.tabs })
+      await tabs.getByRole('tab', { selected: true }).focus()
+      await page.keyboard.press(locale === 'ar' ? 'ArrowLeft' : 'ArrowRight')
+      const second = tabs.getByRole('tab').nth(1)
+      await expect(second).toBeFocused()
+      await page.keyboard.press('Enter')
+      await expect(second).toHaveAttribute('aria-selected', 'true')
+      await expect(page).toHaveURL(/[?&]tab=(actions|drafts)/)
+    })
+  }
+})
+
+test.describe('the Inbox at 400 % zoom (T14)', () => {
+  test.use({ role: 'headCredit', viewport: { width: 320, height: 256 } })
+
+  for (const locale of ['en', 'ar'] as const) {
+    test(`My tasks, Team, Watching and Sent reflow to 320 px, each control focusable in view (${locale})`, async ({
+      app,
+      page,
+    }) => {
+      test.setTimeout(180_000)
+      await lookOf(page, 'light', locale)
+      for (const tab of ['tasks', 'team', 'watching', 'sent']) {
+        await app.visit(`/inbox?tab=${tab}`)
+        expect(await sideways(page), `/inbox?tab=${tab} scrolls sideways`).toBe(0)
+        // New memo, the tab and the panel at least (an empty tab has nothing more).
+        expectVisibleFocus(await stopsInMain(page), 3)
+        expect(await sideways(page), `/inbox?tab=${tab} scrolls sideways once tabbed through`).toBe(0)
+      }
+    })
+  }
+})
+
+test.describe('the reading pane by keyboard (T14)', () => {
+  test.use({ role: 'headCredit', viewport: { width: 1440, height: 900 } })
+
+  for (const locale of ['en', 'ar'] as const) {
+    test(`the switch, the list and the pane, each stop with its outline (${locale})`, async ({ app, page }) => {
+      const w = inboxWords[locale]
+      await lookOf(page, 'light', locale)
+      await app.visit('/inbox')
+      await page.getByRole('switch', { name: w.pane }).click()
+      await expect(page.getByRole('region', { name: w.selected })).toBeVisible()
+      await app.checkA11y()
+      const stops = await stopsInMain(page, 80)
+      expectVisibleFocus(stops)
+      expect(stops.some((s) => s.role === 'switch' && s.name === w.pane)).toBe(true)
+      expect(await sideways(page)).toBe(0)
+    })
+  }
 })

@@ -2,7 +2,7 @@
 
 > Level-1 plan (see `AGENTS.md §5`). It splits the work of building the redesign into epics, fixes their order, lists the API changes, research and ADRs, and states what "done" means. Each epic gets its own detailed plan (`epic-<NN>-<slug>/`: research, ADRs, design, threat model, tasks, test plan) just before it starts.
 >
-> **Status:** approved 2026-11-29, every question answered as recommended (§11). Written 2026-11-29.
+> **Status:** approved 2026-11-29, every question answered as recommended (§11). Written 2026-11-29. **E01–E10 built (2026-12-07); the exit waits on the owner's walkthrough (§8, `retrospective.md`); E11 under way.**
 >
 > **Source:** the design in `docs/design/web-ui/` (canvas snapshot 2026-11-29, version 128): 166 boards, `Rules.dc.html` (design rules, sections 1–11), `NOTES.md` (API items 1–15, behaviour notes, page notes) and `IMPROVEMENTS.md` (1–60). Every board was read against `web/src` and, where an API was in question, against the backend (2026-11-29). The per-board findings are summarised in §3 and §5.
 
@@ -251,6 +251,19 @@ Numbers are given when written, from ADR-0071.
 4. **API 1–13 and X1–X12 are built.** Each is in OpenAPI, the client is regenerated, and each has its tests (authorisation matrix, RLS and performance budgets for the new reads).
 5. **CI and dev are green.** All e2e journeys pass in CI and against dev, the visual baselines are re-rendered on the new design, NFR P5 is met, and the nightly and `load` stages are green on `master`.
 6. **The design is checked with people.** A moderated usability walkthrough of Home → Inbox → memo decision with next task, one admin change with review, and a meeting page on a phone. The design docs, runbooks where screens changed, the demo script and the retrospective are written.
+
+### Exit status (E10 T5, 2026-12-07)
+
+**E01–E10 are built; the exit waits on the owner's walkthrough** (E10 decision 6). The evidence for each criterion is in `retrospective.md`.
+
+| # | Status |
+|---|---|
+| 1 | **Met.** All 166 boards map to a route and the PR that built it (`epic-10-close-out/log/boards.md`); D1–D12 are fixed (§4) |
+| 2 | **Met.** The kit guards and "no Previous / Next" are tests, with no exception (E10 T2) |
+| 3 | **Met.** The CSP is unchanged; every route passes axe, the CSP fixture, Arabic right-to-left and the reflow check in E10 T2's sweep; the full matrix ran once |
+| 4 | **Met.** API 1–13 and X1–X12 built, each with its PR in NOTES (X11 limited, X13 waits, Q5) |
+| 5 | **Met, except NFR P5, once three runs are green.** `ci` and `deploy-dev` green on `master`; the nightly and `load` to run on `master` after E10 T5 merges. Every journey against dev without the `@local-stack` tests (which CI runs) passes or is routed, except the editor pages' frame name, fixed in E10 T5 and checked on dev after its deploy. The baselines are re-rendered. The first page is held at 310,000 bytes by Lighthouse until E11 (Q8) |
+| 6 | **The agent's part is met; the owner's walkthrough waits** (`epic-10-close-out/ux-review.md`). The docs, runbooks, demo script and retrospective are written |
 
 ---
 

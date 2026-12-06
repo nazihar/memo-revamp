@@ -114,10 +114,29 @@ async function enrolmentPage(
 
 const ENROLMENT = '/login/enrol-mfa'
 
+/**
+ * The pages that hold the document server's editor. Against dev the editor's connection never lets the network go
+ * idle (E10 T5: both pages ran out of time in `networkidle`), so they are checked once the editor's frame has loaded, or
+ * once the page has said why it has none.
+ */
+const EDITOR_PAGES = new Set(['/memos/$memoId/document', '/meetings/$meetingId/minutes/edit'])
+
 /** Opens [route] on [page] (the test's own, as [who]) and runs axe on it; the address it opened. */
 async function open(page: Page, route: PageRoute, visit: (address: string) => Promise<void>): Promise<string> {
   const address = await addressOf(route, apiOf(page))
-  await visit(address)
+  if (!EDITOR_PAGES.has(route.path)) {
+    await visit(address)
+    return address
+  }
+  await page.goto(address)
+  const frame = page.locator('iframe[name="frameEditor"]')
+  const refused = page.locator('main').getByRole('alert')
+  await expect(frame.or(refused).first(), `${address}: the editor or the reason it is not there`).toBeAttached({
+    timeout: 30_000,
+  })
+  if (await frame.count())
+    await page.frameLocator('iframe[name="frameEditor"]').locator('body').waitFor({ state: 'attached' })
+  await assertNoA11yViolations(page)
   return address
 }
 

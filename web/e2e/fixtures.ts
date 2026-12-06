@@ -39,18 +39,20 @@ interface Fixtures {
  */
 export const LEAVING = '[data-ending-style]'
 
-/**
- * Inside the document server's editor frame (ONLYOFFICE, ADR-0037): the editor's own toolbar and panels, its markup
- * and not ours. Where the document server runs (the nightly, dev), axe found its tab lists, list items, menu buttons and
- * fields without the parts or names it wants (E10 T5); they are the vendor's to fix. The frame itself stays checked: the
- * page names it by its heading (`openDocEditor`).
- */
-export const EDITOR_FRAME_CONTENT = ['iframe[name="frameEditor"]', 'html']
-
-/** axe on [page] as every check runs it: WCAG 2.2 AA, leaving elements and the editor's own frame content left out. */
+/** axe on [page] as every check runs it: WCAG 2.2 AA, leaving elements left out. */
 export function axeOn(page: Page): AxeBuilder {
-  return new AxeBuilder({ page }).withTags(AXE_TAGS).exclude(LEAVING).exclude(EDITOR_FRAME_CONTENT)
+  return new AxeBuilder({ page }).withTags(AXE_TAGS).exclude(LEAVING)
 }
+
+/**
+ * Whether an axe result is inside a frame: its target starts with the frame's selector. The app makes no frame of its
+ * own; the only ones are the document server's editor (ONLYOFFICE, ADR-0037), whose toolbar and panels are its markup,
+ * not ours. Where the document server runs (the nightly, dev), axe found its tab lists, list items, menu buttons and
+ * fields without the parts or names it wants (E10 T5): the vendor's to fix, so they are left out. The frame element
+ * itself is the page's, and stays checked: the page names it by its heading (`openDocEditor`). Leaving the frame's
+ * content out through axe's context did not hold on dev for the editor in edit mode, so the results are filtered.
+ */
+export const inEditorFrame = (node: { target: unknown[] }) => node.target.length > 1
 
 export async function assertNoA11yViolations(page: Page): Promise<void> {
   // Let enter/exit animations settle: axe measures contrast on what is rendered, and a half-faded menu reports
@@ -69,7 +71,10 @@ export async function assertNoA11yViolations(page: Page): Promise<void> {
       document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
   )
   const results = await axeOn(page).analyze()
-  const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+  const serious = results.violations
+    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+    .map((v) => ({ ...v, nodes: v.nodes.filter((n) => !inEditorFrame(n)) }))
+    .filter((v) => v.nodes.length > 0)
   expect(
     serious.map((v) => `${v.id}: ${v.help} → ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
     'axe serious/critical violations',

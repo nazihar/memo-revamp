@@ -4031,6 +4031,7 @@
   "meetingAttendance.correction.title": "Record a missed entry for {name}",
   "meetingAttendance.counts": "{inPerson} in person · {remote} online · {apologies} {apologies, plural, one {apology} other {apologies}} · {expected} expected · {left} left · {absent} absent",
   "meetingAttendance.declaredHere": "Declared an interest in this item",
+  "meetingAttendance.declaredItems": "{count, plural, one {Declared an interest in item {items}} other {Declared an interest in items {items}}}",
   "meetingAttendance.done.absent": "{name}: recorded as absent.",
   "meetingAttendance.done.apologies": "{name}: apologies recorded.",
   "meetingAttendance.done.back": "{name} is back in the room.",

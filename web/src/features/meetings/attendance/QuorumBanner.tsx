@@ -11,6 +11,7 @@ import {
 import type { LiveQuorumResponse, MeetingResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { ROOM_CARD } from '../page/room'
 import { ItemQuorumDialog } from './ItemQuorumDialog'
 import { am, amv } from './messages'
 import { useQuorumPolicy } from './policy'
@@ -21,7 +22,8 @@ import { agendaItems, clock, itemStart, itemWords, LIVE_REFRESH_MS, unmetWords }
  * quorum and the item in progress's in words ("Quorate — meeting: 5 of 7 present, 4 needed."), why an item is not
  * quorate, and since when the meeting is not; refreshed every 15 seconds. A change between quorate and not is announced
  * politely ("Quorum lost …", "Quorum restored …"); the state is always in words, with an icon, never in colour alone.
- * "Quorum by item…" opens the per-item view (Y2).
+ * "Quorum by item…" opens the per-item view (Y2). The board's card (redesign E09 T6, the `Meeting` boards): the meeting's line
+ * at the room's size in semibold, the conditions not met and the item's line at 14 px; red when quorum is lost.
  */
 export function QuorumBanner({ meeting: m }: { meeting: MeetingResponse }) {
   const intl = useIntl()
@@ -60,8 +62,9 @@ export function QuorumBanner({ meeting: m }: { meeting: MeetingResponse }) {
     <section
       aria-labelledby={titleId}
       className={cn(
-        'flex flex-col gap-2 rounded-md border p-4 print:hidden',
-        quorum && !quorum.quorate ? 'border-destructive/50 bg-status-danger-bg' : 'bg-card',
+        ROOM_CARD,
+        'gap-2.5 print:hidden',
+        quorum && !quorum.quorate && 'border-status-danger-border bg-status-danger-bg',
       )}
     >
       <h2 id={titleId} className="sr-only">
@@ -71,16 +74,16 @@ export function QuorumBanner({ meeting: m }: { meeting: MeetingResponse }) {
         {announcement}
       </div>
       {register.isPending ? (
-        <p className="text-muted-foreground">{intl.formatMessage(am.quorumLoading)}</p>
+        <p className="text-sm text-muted-foreground">{intl.formatMessage(am.quorumLoading)}</p>
       ) : !quorum ? (
-        <p className="text-muted-foreground">{intl.formatMessage(am.quorumUnavailable)}</p>
+        <p className="text-sm text-muted-foreground">{intl.formatMessage(am.quorumUnavailable)}</p>
       ) : (
         <>
-          <p className="flex items-start gap-2 text-lg font-semibold">
+          <p className="flex items-start gap-2 font-semibold">
             {quorum.quorate ? (
-              <Check aria-hidden="true" className="mt-1 size-5 shrink-0 text-status-ok-fg" />
+              <Check aria-hidden="true" className="mt-1 size-[18px] shrink-0 text-status-ok-fg" />
             ) : (
-              <X aria-hidden="true" className="mt-1 size-5 shrink-0 text-status-danger-fg" />
+              <X aria-hidden="true" className="mt-1 size-[18px] shrink-0 text-status-danger-fg" />
             )}
             <span>
               {since?.itemId
@@ -108,7 +111,7 @@ export function QuorumBanner({ meeting: m }: { meeting: MeetingResponse }) {
           {!quorum.quorate ? (
             <>
               <Unmet quorum={quorum} labels={labels} />
-              <p>{intl.formatMessage(am.noDecision)}</p>
+              <p className="text-sm">{intl.formatMessage(am.noDecision)}</p>
             </>
           ) : null}
           {itemName && item.data ? (
@@ -146,7 +149,7 @@ function Unmet({ quorum, labels }: { quorum: LiveQuorumResponse; labels: Record<
   const lines = quorum.unmet.filter((u) => u.kind !== 'COUNT')
   if (!lines.length) return null
   return (
-    <ul className="list-disc ps-5">
+    <ul className="flex list-disc flex-col gap-1 ps-5 text-sm">
       {lines.map((u, i) => (
         <li key={`${u.kind ?? ''}-${String(i)}`}>{unmetWords(intl, u, labels)}</li>
       ))}
@@ -164,8 +167,8 @@ function ItemLine({ quorum, name, recusedCount }: { quorum: LiveQuorumResponse; 
   // Members in the room who declared an interest, not counted for the item (with the rule's `recusedCount` off).
   const declared = recusedCount ? 0 : (quorum.seats ?? []).filter((s) => s.recused && s.filledBy != null).length
   return (
-    <div className="flex flex-col gap-1 border-t pt-2">
-      <p className="flex items-start gap-2 font-medium">
+    <div className="flex flex-col gap-1 border-t border-border/70 pt-2 text-sm">
+      <p className="flex items-start gap-2">
         {quorum.quorate ? (
           <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-status-ok-fg" />
         ) : (

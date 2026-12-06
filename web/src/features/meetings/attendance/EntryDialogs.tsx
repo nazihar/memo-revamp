@@ -220,7 +220,8 @@ export function EntryDialog({
 
   return (
     <FormDialog
-      side
+      // A correction adds its reason to the entry's fields: a long form (design §3.2); another time is a short one.
+      side={correcting}
       large
       form={form}
       title={intl.formatMessage(correcting ? amv.correctionTitle : amv.laterTitle, { name: person.name })}

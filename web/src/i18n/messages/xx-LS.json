@@ -39960,6 +39960,44 @@
       "value": "Declared an interest in this itemSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "meetingAttendance.declaredItems": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Declared an interest in item "
+            },
+            {
+              "type": 1,
+              "value": "items"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Declared an interest in items "
+            },
+            {
+              "type": 1,
+              "value": "items"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "meetingAttendance.done.absent": [
     {
       "type": 1,

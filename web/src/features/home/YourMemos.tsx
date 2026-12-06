@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { inboxSearch } from '@/features/inbox/inbox-params'
 import { referenceOf } from '@/features/memo/memo-fields'
-import { mm, statusLabels } from '@/features/memo/memo-messages'
+import { memoTitles, statusLabels } from '@/features/memo/memo-messages'
 import { statusTone } from '@/features/memo/memo-status'
 import { cn } from '@/lib/utils'
 import { hm, hmv } from './home-messages'
@@ -68,7 +68,7 @@ export function YourMemos() {
           <p className="text-[0.8125rem] text-muted-foreground">{intl.formatMessage(hm.mineEmpty)}</p>
           <Button variant="outline" render={<Link to="/memos/new" />}>
             <FilePlus2 aria-hidden="true" />
-            {intl.formatMessage(mm.newMemo)}
+            {intl.formatMessage(memoTitles.newMemo)}
           </Button>
         </div>
       ) : (

@@ -10,7 +10,7 @@ import { EmptyState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { MeetingMenu } from './MeetingDialogs'
-import { mm, mmv } from './messages'
+import { mm, mms, mmv } from './messages'
 import { ScheduleSheet } from './ScheduleSheet'
 import { DONE, meetingName, OPEN, type MeetingStatus } from './shared'
 import { StatusBadge } from './StatusBadge'
@@ -149,7 +149,7 @@ function MeetingList({
     {
       id: 'mode',
       header: intl.formatMessage(mm.colMode),
-      cell: ({ row }) => intl.formatMessage(mm[row.original.mode]),
+      cell: ({ row }) => intl.formatMessage(mms[row.original.mode]),
     },
     {
       id: 'status',

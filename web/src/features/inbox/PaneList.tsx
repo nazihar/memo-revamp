@@ -4,7 +4,7 @@ import type { InboxItem } from '@/api/generated/types.gen'
 import type { ShowMoreState } from '@/components/page/DataTable'
 import { Button } from '@/components/ui/button'
 import { referenceOf } from '@/features/memo/memo-fields'
-import { mm } from '@/features/memo/memo-messages'
+import { memoTitles } from '@/features/memo/memo-messages'
 import { cn } from '@/lib/utils'
 import { fm } from './inbox-messages'
 import { km } from './my-tasks-messages'
@@ -123,7 +123,7 @@ function Row({ item, current, onSelect }: { item: InboxItem; current: boolean; o
   const due = item.dueAt ? shortDue(intl, item.dueAt) : undefined
   // On the active background the muted grey is too faint (WCAG 1.4.3): the selected row's quiet text is a step darker.
   const quiet = current ? 'text-text-2' : 'text-muted-foreground'
-  const subject = item.memo.restricted ? intl.formatMessage(mm.restricted) : (item.memo.subject ?? reference)
+  const subject = item.memo.restricted ? intl.formatMessage(memoTitles.restricted) : (item.memo.subject ?? reference)
   return (
     <button
       type="button"

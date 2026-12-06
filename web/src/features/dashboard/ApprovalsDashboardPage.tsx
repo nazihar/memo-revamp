@@ -15,7 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
 import { AgeChart, ChartLegend, CycleChart, PersonChart, ThroughputChart } from './charts'
-import { dm, dmv } from './dashboard-messages'
+import { dm, dmv, scopeNamesv } from './dashboard-messages'
 import { DataTableOf, Figure } from './Figure'
 import { PERIODS, type DashboardSearch, type Weeks } from './dashboard-params'
 import { formatDay, periodStart, unitOf, useScopeOptions } from './scope'
@@ -79,7 +79,10 @@ function Dashboard({ scope, search, weeks, go }: { scope: string; search: Dashbo
   const { options, teamUnits } = useScopeOptions(intl, dashboard.data?.unit)
   const choices = options.some((o) => o.value === scope)
     ? options
-    : [...options, { value: scope, label: dashboard.data?.unit?.name ?? intl.formatMessage(dmv.unit, { number: 1 }) }]
+    : [
+        ...options,
+        { value: scope, label: dashboard.data?.unit?.name ?? intl.formatMessage(scopeNamesv.unit, { number: 1 }) },
+      ]
   const forbidden = dashboard.isError && isProblem(dashboard.error) && dashboard.error.status === 403
   const setWeeks = (next: Weeks) => {
     go({ scope: search.scope, weeks: next })

@@ -1,10 +1,17 @@
 import { defineMessages } from 'react-intl'
 
-/** Texts of the memo screens (design E01 §13, ux-review.md). */
-export const mm = defineMessages({
+/**
+ * A memo's name where its subject or number cannot show, and the button that starts one: apart from `mm` because the
+ * home page and the inbox show them, and the build gives a page only the groups of texts it uses (NFR P5).
+ */
+export const memoTitles = defineMessages({
   unnumbered: { id: 'memo.unnumbered', defaultMessage: 'Unnumbered' },
   newMemo: { id: 'memo.new', defaultMessage: 'New memo' },
   restricted: { id: 'memo.restricted', defaultMessage: 'Restricted memo' },
+})
+
+/** Texts of the memo screens (design E01 §13, ux-review.md). */
+export const mm = defineMessages({
   restrictedHint: {
     id: 'memo.restricted.hint',
     defaultMessage: 'You are no longer cleared to read it. An administrator can reassign the task.',

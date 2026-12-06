@@ -15,6 +15,7 @@ import type {
 import { partsForPath } from '@/i18n/catalogue-parts'
 import { accessHandler, API_ORIGIN, csrfHandler, server, sessionHandler, signedInSession } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
+import { media } from '@/test/setup'
 import { moveBody } from './draft'
 
 const API = `${API_ORIGIN}/api/v1`
@@ -1085,4 +1086,54 @@ describe('the agenda builder in Arabic', () => {
     const sheet = await screen.findByRole('dialog', { name: /Term loan, Delta Textiles/ })
     await expectNoA11yViolations(sheet)
   }, 20_000)
+})
+
+describe('the agenda builder on the Agenda board (redesign E09 T8)', () => {
+  it('puts the way back above the title and joins each row’s start and length', async () => {
+    setup()
+    renderRoute('/meetings/m1/agenda')
+    const decide = await screen.findByRole('list', { name: 'For decision' }, { timeout: 5000 })
+    const back = screen.getByRole('link', { name: 'Back to the meeting' })
+    expect(back).toHaveAttribute('href', '/meetings/m1')
+    // Above the heading, in the document's order.
+    expect(back.compareDocumentPosition(screen.getByRole('heading', { level: 1 }))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
+    const loan = within(decide).getByText('Term loan, Delta Textiles').closest('li') as HTMLElement
+    expect(loan).toHaveTextContent(/\d{1,2}:\d{2} [AP]M · \d+ min/)
+    expect(loan).toHaveTextContent('CR/HO-CR/2026-27/0042 · Presenter: R. Khan · 2 papers (14 pages)')
+  })
+
+  it('has no drag on a phone: every move is in the row’s menu, which opens as a bottom sheet', async () => {
+    media.phone = true
+    const user = userEvent.setup()
+    setup()
+    const { container } = renderRoute('/meetings/m1/agenda')
+    const trigger = await screen.findByRole(
+      'button',
+      { name: 'Actions for Term loan, Delta Textiles' },
+      { timeout: 5000 },
+    )
+    expect(screen.queryByRole('button', { name: /^Drag to move: / })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Drag onto the agenda: / })).not.toBeInTheDocument()
+    await expectNoA11yViolations(container)
+    await user.click(trigger)
+    const sheet = await screen.findByRole('dialog', { name: 'Actions for Term loan, Delta Textiles' })
+    for (const name of ['Move up', 'Move down', 'Move to section…', 'Move to position…']) {
+      expect(within(sheet).getByRole('button', { name })).toBeInTheDocument()
+    }
+  })
+
+  it('no longer promises conflicts of interest “from the next release” in Who can see this', async () => {
+    const user = userEvent.setup()
+    setup()
+    renderRoute('/meetings/m1/agenda')
+    await user.click(
+      await screen.findByRole('button', { name: 'Actions for Term loan, Delta Textiles' }, { timeout: 5000 }),
+    )
+    await user.click(await screen.findByRole('menuitem', { name: 'Who can see this…' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Item 3 · Term loan, Delta Textiles' })
+    expect(within(sheet).getByRole('radio', { name: 'Only these people' })).toBeInTheDocument()
+    expect(within(sheet).queryByText(/from the next release/)).not.toBeInTheDocument()
+  })
 })

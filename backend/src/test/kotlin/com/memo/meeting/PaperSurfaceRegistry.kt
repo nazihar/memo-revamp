@@ -393,6 +393,10 @@ object PaperSurfaceRegistry {
             "POST /api/v1/forums/{forumId}/members/{memberId}/withdraw",
             "POST /api/v1/forums/quorum-preview",
         ).associateWith { "committees and their members: no meeting or item content" } +
+            mapOf(
+                "GET /api/v1/forums/{forumId}/refer-targets" to
+                    "the refer picker (redesign E09-a): names and codes of active committees only; no meeting, item or member",
+            ) +
             listOf(
                 "GET /api/v1/admin/forum-types",
                 "GET /api/v1/admin/forum-types/presets",

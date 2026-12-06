@@ -1,5 +1,4 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
 import { CircleCheck, Send, TriangleAlert } from 'lucide-react'
 import { useCallback, useId, useMemo, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
@@ -15,6 +14,7 @@ import {
 } from '@/api/generated/@tanstack/react-query.gen'
 import { startAgenda } from '@/api/generated/sdk.gen'
 import type { MeetingResponse, SubmissionResponse } from '@/api/generated/types.gen'
+import { BackLink } from '@/components/page/BackLink'
 import { PageHeader } from '@/components/page/PageHeader'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
@@ -134,7 +134,10 @@ function Builder({ meeting, draft }: { meeting: MeetingResponse; draft: Draft })
   )
 }
 
-/** The page's heading, the meeting's times and the way back to the meeting. */
+/**
+ * The way back to the meeting above the page's heading (E03, Rules §5), the heading with the draft's state and the
+ * Publish button, then the meeting's times.
+ */
 function Header({ children }: { children?: ReactNode }) {
   const intl = useIntl()
   const { meeting, draft } = useAgenda()
@@ -142,24 +145,18 @@ function Header({ children }: { children?: ReactNode }) {
     ? intl.formatMessage(apv.lastPublished, { revision: draft.currentRevision })
     : intl.formatMessage(ap.notPublished)
   return (
-    <>
+    <div className="flex flex-col gap-1">
+      <BackLink to={`/meetings/${meeting.id}`} className="mb-1 self-start">
+        {intl.formatMessage(ap.backToMeeting)}
+      </BackLink>
       <PageHeader
         className="mb-0"
         title={<span id="agenda-title">{intl.formatMessage(apv.pageTitle, { name: fullName(intl, meeting) })}</span>}
         status={draft.started ? <Badge tone={draft.currentRevision ? 'ok' : 'neutral'}>{state}</Badge> : undefined}
-        description={
-          <Link
-            to="/meetings/$meetingId"
-            params={{ meetingId: meeting.id }}
-            className="underline-offset-4 hover:underline"
-          >
-            {intl.formatMessage(ap.backToMeeting)}
-          </Link>
-        }
         actions={children}
       />
-      <p className="text-lg">{whenLine(intl, meeting)}</p>
-    </>
+      <p className="text-base max-sm:text-[0.9375rem]">{whenLine(intl, meeting)}</p>
+    </div>
   )
 }
 
@@ -207,21 +204,21 @@ function StartChooser() {
   }
 
   return (
-    <section aria-labelledby="agenda-title" className="flex max-w-3xl flex-col gap-5">
+    <section aria-labelledby="agenda-title" className="flex flex-col gap-5">
       <Header />
       {!draft.canEdit ? (
         <p>{intl.formatMessage(ap.notStartedYet)}</p>
       ) : (
         <form
           noValidate
-          className="flex flex-col gap-4"
+          className="flex max-w-2xl flex-col gap-4 rounded-lg border bg-card p-4"
           onSubmit={(e) => {
             e.preventDefault()
             void start()
           }}
         >
           <fieldset className="flex flex-col gap-3">
-            <legend id={howId} className="mb-2 text-lg font-semibold">
+            <legend id={howId} className="mb-2 text-[0.9375rem] font-semibold">
               {intl.formatMessage(ap.howToStart)}
             </legend>
             <RadioGroup
@@ -329,7 +326,8 @@ function BuilderBody() {
           </Button>
         ) : null}
       </Header>
-      <div className="flex flex-col gap-2 rounded-md border bg-muted/30 p-3">
+      {/* The status box: papers due, the chair's agreement, unpublished changes and what the draft accepts now. */}
+      <div className="flex flex-col gap-1.5 rounded-lg border bg-muted/40 px-3.5 py-3 text-sm">
         <DeadlineLine />
         <ChairAgreementLine />
         {draft.currentRevision > 0 ? (
@@ -350,16 +348,17 @@ function BuilderBody() {
         </p>
       ) : null}
       <AgendaDnd draft={draft} onMove={(body) => void move(body)} onPlace={placeDropped}>
+        {/* One column on phones and narrow screens; the tray beside the agenda from 1024 px. */}
         <div
-          className={canAdd ? 'grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]' : 'flex flex-col'}
+          className={canAdd ? 'grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]' : 'flex flex-col'}
         >
-          <div className="flex flex-col gap-4">
+          <div className="flex min-w-0 flex-col rounded-lg border bg-card">
             <AgendaList onMove={(body) => void move(body)} />
             <TotalLine />
           </div>
           {/* The tray sticks below the sticky top bar (3.5rem), not under it. */}
           {canAdd ? (
-            <aside className="rounded-md border p-3 lg:sticky lg:top-18">
+            <aside className="rounded-lg border bg-card p-3.5 lg:sticky lg:top-18">
               <Tray
                 ask={(s) => {
                   placing.ask(s)
@@ -460,8 +459,8 @@ function TotalLine() {
     <p
       className={
         draft.overrun
-          ? 'flex items-center gap-2 rounded-md border border-status-warn-fg/40 bg-status-warn-bg p-3 text-status-warn-fg'
-          : 'flex items-center gap-2 text-sm'
+          ? 'm-3 flex items-center gap-2 rounded-md border border-status-warn-fg/40 bg-status-warn-bg p-3 text-status-warn-fg'
+          : 'flex items-center gap-2 p-3 text-sm'
       }
     >
       {draft.overrun ? (

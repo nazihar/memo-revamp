@@ -22,6 +22,7 @@ import type {
 } from '@/api/generated/types.gen'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
@@ -29,6 +30,7 @@ import { useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { CopyViewer, type CopySource } from './CopyViewer'
 import { POLL_MS, useMinutesWrite } from './data'
+import { BOX, CARD, CARD_TITLE, REFUSAL } from './look'
 import { mn, mnv } from './messages'
 import {
   day,
@@ -88,8 +90,8 @@ export function ApprovedPanel({
   // What the reader reads could not be made: the record, or their own copy of it.
   const failed = !current?.file && versions.some((r) => r.failed)
   return (
-    <div className="flex flex-col gap-5 text-lg">
-      <div className="flex flex-wrap items-center gap-3">
+    <>
+      <div className={cn(CARD, 'flex-row flex-wrap items-center')}>
         <Button
           size="room"
           onClick={() => {
@@ -104,11 +106,11 @@ export function ApprovedPanel({
           </Badge>
         ) : null}
       </div>
-      <section aria-labelledby="minutes-record" className="flex flex-col gap-3">
-        <h2 id="minutes-record" className="text-xl font-semibold">
+      <section aria-labelledby="minutes-record" className={CARD}>
+        <h2 id="minutes-record" className={CARD_TITLE}>
           {intl.formatMessage(mn.recordTitle)}
         </h2>
-        <p role="status">
+        <p role="status" className={cn(!pending && !page.mayRetryRecord && !failed && 'sr-only')}>
           {pending
             ? intl.formatMessage(mn.recordPending)
             : page.mayRetryRecord
@@ -120,8 +122,8 @@ export function ApprovedPanel({
         {page.mayRetryRecord && !pending ? <RetryRecord meetingId={meetingId} /> : null}
         {current?.file ? <RecordLine meetingId={meetingId} record={current} approvals={approvals.data ?? []} /> : null}
         {versions.filter((r) => r.state === 'READY').length > 1 ? (
-          <div className="flex flex-col gap-2">
-            <h3 className="text-lg font-semibold">{intl.formatMessage(mn.versions)}</h3>
+          <div className="flex flex-col gap-2 border-t pt-3">
+            <h3 className="font-semibold">{intl.formatMessage(mn.versions)}</h3>
             <ul className="flex flex-col gap-2">
               {versions
                 .filter((r) => r.state === 'READY')
@@ -164,7 +166,7 @@ export function ApprovedPanel({
           }}
         />
       ) : null}
-    </div>
+    </>
   )
 }
 
@@ -197,7 +199,7 @@ function RetryRecord({ meetingId }: { meetingId: string }) {
         </Button>
       </div>
       {refused ? (
-        <p role="alert" className="text-destructive">
+        <p role="alert" className={REFUSAL}>
           {refused}
         </p>
       ) : null}
@@ -238,7 +240,7 @@ function RecordLine({
     <div className="flex flex-col gap-2">
       {file ? (
         <p>
-          <span className="font-mono">
+          <span className="font-mono text-sm">
             {intl.formatMessage(mnv.recordLine, { version: record.version, fingerprint: fingerprint(file.sha256) })}
           </span>
           {file.compliant ? null : (
@@ -249,15 +251,15 @@ function RecordLine({
       {record.redacted.length ? (
         <p>{intl.formatMessage(mnv.yourCopyLeavesOut, { items: redactedWords(intl, record.redacted) })}</p>
       ) : null}
-      <ul className="flex flex-col gap-2">
-        {approvals.map((a) => (
-          <li key={a.id} className="flex items-start gap-2">
-            <ShieldCheck aria-hidden="true" className="mt-1 size-5 shrink-0 text-status-ok-fg" />
-            <span>{stampWords(intl, a)}</span>
-          </li>
-        ))}
-      </ul>
-      <div>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <ul className="flex flex-col gap-2">
+          {approvals.map((a) => (
+            <li key={a.id} className="flex items-start gap-2">
+              <ShieldCheck aria-hidden="true" className="mt-1 size-5 shrink-0 text-status-ok-fg" />
+              <span>{stampWords(intl, a)}</span>
+            </li>
+          ))}
+        </ul>
         <Button variant="outline" size="room" disabled={busy} onClick={() => void check()}>
           {intl.formatMessage(mn.check)}
         </Button>
@@ -266,9 +268,9 @@ function RecordLine({
         {failed ? <p>{intl.formatMessage(mn.failed)}</p> : null}
         {result ? (
           result.matches ? (
-            <p className="text-status-ok-fg">{intl.formatMessage(mn.checkMatches)}</p>
+            <p className="rounded-md bg-status-ok-bg p-3 text-status-ok-fg">{intl.formatMessage(mn.checkMatches)}</p>
           ) : (
-            <div className="text-destructive">
+            <div className={REFUSAL}>
               <p>{intl.formatMessage(mn.checkProblems)}</p>
               <ul className="list-disc ps-6">
                 {result.problems.map((p) => (
@@ -322,11 +324,11 @@ function Corrections({ page, items, timeZone }: { page: Minutes; items: MinutesI
     requestAnimationFrame(() => saidRef.current?.focus())
   }
   return (
-    <section aria-labelledby="minutes-corrections" className="flex flex-col gap-3">
-      <h2 id="minutes-corrections" className="text-xl font-semibold">
+    <section aria-labelledby="minutes-corrections" className={CARD}>
+      <h2 id="minutes-corrections" className={CARD_TITLE}>
         {intl.formatMessage(mn.correctionsTitle)}
       </h2>
-      <p ref={saidRef} tabIndex={-1} role="status" className="outline-none">
+      <p ref={saidRef} tabIndex={-1} role="status" className={cn('outline-none', !said && 'sr-only')}>
         {said}
       </p>
       {corrections.isSuccess && !list.length ? <p>{intl.formatMessage(mn.correctionsNone)}</p> : null}
@@ -415,8 +417,8 @@ function Correction({
   }
   const state = c.state === 'APPROVED' ? intl.formatMessage(mn.APPROVED) : intl.formatMessage(mn[c.state])
   return (
-    <li className="flex flex-col gap-2 rounded-md border p-3">
-      <p className="flex flex-wrap items-center gap-2 text-base text-muted-foreground">
+    <li className={BOX}>
+      <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
         <Badge tone={c.state === 'APPROVED' ? 'ok' : c.state === 'DECLINED' ? 'neutral' : 'warn'}>{state}</Badge>
         {intl.formatMessage(mnv.correctionLine, {
           part,
@@ -432,12 +434,12 @@ function Correction({
             {c.text}
           </p>
           {c.reason ? (
-            <p className="text-base">{intl.formatMessage(mnv.correctionReasonLine, { reason: c.reason })}</p>
+            <p className="text-sm">{intl.formatMessage(mnv.correctionReasonLine, { reason: c.reason })}</p>
           ) : null}
         </>
       )}
       {c.decidedBy && c.decidedAt ? (
-        <p className="text-base">
+        <p className="text-sm">
           {c.note
             ? intl.formatMessage(mnv.correctionDecidedNote, {
                 state,
@@ -481,7 +483,7 @@ function Correction({
         </div>
       ) : null}
       {refused ? (
-        <p role="alert" className="text-base text-destructive">
+        <p role="alert" className={REFUSAL}>
           {refused}
         </p>
       ) : null}

@@ -209,11 +209,6 @@ export const ap = defineMessages({
     defaultMessage: 'Hide the title from people who cannot see the item',
   },
   classification: { id: 'agendaBuilder.access.classification', defaultMessage: 'Classification' },
-  conflictsLater: {
-    id: 'agendaBuilder.access.conflictsLater',
-    defaultMessage:
-      'A member who declares a conflict will not see the papers (from the next release: conflicts of interest).',
-  },
   // Papers
   papersLead: { id: 'agendaBuilder.papers.lead', defaultMessage: 'Papers in the order members see them.' },
   noPapers: { id: 'agendaBuilder.papers.none', defaultMessage: 'No papers yet.' },

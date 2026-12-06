@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router'
-import { FileText } from 'lucide-react'
 import { defineMessages, useIntl } from 'react-intl'
 import type { MeetingSummaryResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
@@ -32,7 +31,8 @@ function actionOf(m: MeetingSummaryResponse): Action | undefined {
 
 /**
  * "Minutes to read" in "My meetings" (flow AF1, design E06 §3's `minutes.myAction`): the draft minutes the viewer is
- * asked to review, comment on or approve, first those waiting for them; each opens the minutes page.
+ * asked to review, comment on or approve, first those waiting for them; each opens the minutes page. One card per
+ * meeting, the words at the start and "Open the minutes" at the end (under them on a phone; redesign E09 T9).
  */
 export function MinutesToRead({ meetings }: { meetings: MeetingSummaryResponse[] }) {
   const intl = useIntl()
@@ -43,18 +43,22 @@ export function MinutesToRead({ meetings }: { meetings: MeetingSummaryResponse[]
   if (!due.length) return null
   return (
     <section aria-labelledby="my-minutes" className="flex flex-col gap-3">
-      <h2 id="my-minutes" className="flex items-center gap-2 text-lg font-semibold [&_svg]:size-5">
-        <FileText aria-hidden="true" />
+      <h2 id="my-minutes" className="text-lg font-semibold">
         {intl.formatMessage(tm.title)}
       </h2>
       <ul className="flex flex-col gap-3">
         {due.map(({ m, action }) => {
           const name = fullName(intl, m)
           return (
-            <li key={m.id} className="flex flex-col gap-2 rounded-lg border bg-card p-4 text-card-foreground">
-              <p className="font-semibold">{name}</p>
-              <p className="text-sm">{whenLine(intl, m)}</p>
-              <p className="text-lg">{intl.formatMessage(tm[action])}</p>
+            <li
+              key={m.id}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-3.5 text-card-foreground sm:px-4.5"
+            >
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <p className="font-semibold">{name}</p>
+                <p className="text-sm text-muted-foreground">{whenLine(intl, m)}</p>
+                <p>{intl.formatMessage(tm[action])}</p>
+              </div>
               <div>
                 <Button
                   variant={action === 'READ' ? 'outline' : 'default'}

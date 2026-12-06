@@ -25,6 +25,7 @@ import com.memo.tenancy.TenantSettings
 import com.memo.testsupport.IntegrationTest
 import com.memo.testsupport.Latency
 import com.memo.testsupport.SqlRecorder
+import com.memo.testsupport.TestDatabase
 import com.memo.testsupport.TestTenant
 import com.memo.testsupport.aPassword
 import com.memo.testsupport.aTestTenant
@@ -34,6 +35,7 @@ import com.memo.workflow.TaskSort
 import com.memo.workflow.WorkflowQueries
 import com.memo.workflow.internal.AdminSubjects
 import org.assertj.core.api.Assertions.assertThat
+import org.jooq.DSLContext
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
@@ -89,16 +91,21 @@ class MemoPerformanceIT : IntegrationTest() {
     fun volume() {
         tenant = registry.aTestTenant(transactions, settings, "memoperf")
         reader = accounts.anActiveUser(transactions, tenant, aPassword()).id.value
-        transactions.inTenant(tenant.id) {
-            val dsl = tenantDsl.current()
-            val t = tenant.id.value
-            val type = dsl.fetchValue("select id from memo_type where key = 'general'") as UUID
-            val level = dsl.fetchValue("select id from authz_classification_level where rank = 0") as UUID
-            val definition = dsl.fetchValue(SEQUENTIAL_VERSION) as UUID
-            // Memo i: sent by the reader for i <= 500, else by one of 50 others; its open task is the reader's for i <= 300.
-            val initiator = "case when i <= $SENT then '$reader'::uuid else md5('u' || (i % 50))::uuid end"
-            val assignee = "case when i <= $MINE then '$reader'::uuid else md5('a' || (i % 97))::uuid end"
-            val at = "now() - (i || ' seconds')::interval"
+        val t = tenant.id.value
+        val (type, level, definition) =
+            transactions.inTenant(tenant.id) {
+                val dsl = tenantDsl.current()
+                Triple(
+                    dsl.fetchValue("select id from memo_type where key = 'general'") as UUID,
+                    dsl.fetchValue("select id from authz_classification_level where rank = 0") as UUID,
+                    dsl.fetchValue(SEQUENTIAL_VERSION) as UUID,
+                )
+            }
+        // Memo i: sent by the reader for i <= 500, else by one of 50 others; its open task is the reader's for i <= 300.
+        val initiator = "case when i <= $SENT then '$reader'::uuid else md5('u' || (i % 50))::uuid end"
+        val assignee = "case when i <= $MINE then '$reader'::uuid else md5('a' || (i % 97))::uuid end"
+        val at = "now() - (i || ' seconds')::interval"
+        stage("memo", "workflow_instance") { dsl ->
             dsl.execute(
                 """
                 insert into memo (id, tenant_id, reference, memo_type_id, subject, classification_id, classification_rank,
@@ -110,18 +117,20 @@ class MemoPerformanceIT : IntegrationTest() {
             )
             dsl.execute(
                 """
-                insert into memo_participant (tenant_id, memo_id, user_id, kind, created_at)
-                select '$t', md5('m' || i)::uuid, $assignee, 'APPROVER', $at from generate_series(1, $MEMOS) i
-                on conflict do nothing
-                """,
-            )
-            dsl.execute(
-                """
                 insert into workflow_instance (id, tenant_id, subject_type, subject_id, definition_version_id, initiator_id, status,
                                                current_round, current_step_id, current_assignees, created_at, updated_at)
                 select md5('i' || i)::uuid, '$t', 'memo', md5('m' || i)::uuid, '$definition', $initiator, 'RUNNING', 1,
                        md5('s' || i)::uuid, array[$assignee], $at, $at
                 from generate_series(1, $MEMOS) i
+                """,
+            )
+        }
+        stage("memo_participant", "workflow_round") { dsl ->
+            dsl.execute(
+                """
+                insert into memo_participant (tenant_id, memo_id, user_id, kind, created_at)
+                select '$t', md5('m' || i)::uuid, $assignee, 'APPROVER', $at from generate_series(1, $MEMOS) i
+                on conflict do nothing
                 """,
             )
             dsl.execute(
@@ -130,6 +139,8 @@ class MemoPerformanceIT : IntegrationTest() {
                 select md5('r' || i)::uuid, '$t', md5('i' || i)::uuid, 1, 'OPEN', $initiator, $at from generate_series(1, $MEMOS) i
                 """,
             )
+        }
+        stage("workflow_step") { dsl ->
             dsl.execute(
                 """
                 insert into workflow_step (id, tenant_id, instance_id, round_id, ordinal, type, assignee_id, state, node_id, route_index)
@@ -137,6 +148,8 @@ class MemoPerformanceIT : IntegrationTest() {
                 from generate_series(1, $MEMOS) i
                 """,
             )
+        }
+        stage("workflow_task") { dsl ->
             dsl.execute(
                 """
                 insert into workflow_task (id, tenant_id, instance_id, step_id, assignee_id, state, created_at)
@@ -144,48 +157,62 @@ class MemoPerformanceIT : IntegrationTest() {
                 from generate_series(1, $MEMOS) i
                 """,
             )
-            seenRows("unnest(array[$initiator, $assignee])", at)
         }
+        seenRows("unnest(array[$initiator, $assignee])", at)
     }
 
     /**
-     * Every table the volume loads, so the planner has current statistics for all of the inbox query's joins: without
-     * workflow_round and workflow_step, CI once planned the first page at 321 ms against 11 ms locally (#243).
+     * One stage of a volume: [load] in its own transaction, then [tables] vacuumed and analysed as their owner
+     * ([TestDatabase.settle]). The application role may not ANALYZE, so an `analyze` in the load itself changed nothing and
+     * the first query after a load was planned on the statistics from before it, until autovacuum came by: My tasks with
+     * words ran its first page on CPU until CI's time limit (backend-hang log, 2026-12-07). Committed stage by stage, the
+     * rows are also counted by any ANALYZE before the next stage checks foreign keys against them (SearchVolume).
      */
-    private fun analyzeVolume() {
-        tenantDsl
-            .current()
-            .execute("analyze memo, memo_participant, memo_last_seen, workflow_instance, workflow_round, workflow_step, workflow_task")
+    private fun stage(
+        vararg tables: String,
+        load: (DSLContext) -> Unit,
+    ) {
+        transactions.inTenant(tenant.id) { load(tenantDsl.current()) }
+        TestDatabase.settle(tables.asList())
     }
 
     /**
      * Seen rows (redesign E05 T2): every memo has news at its time ([at]); the people of [people] (its initiator and its
      * holder) looked after it. The reader then looked before the news on every third memo, so those are unread to them.
-     * The last load of the volume, so it ends by refreshing the statistics.
+     * The last load of the volume, so it ends by settling every table of the volume: without workflow_round and
+     * workflow_step, CI once planned the inbox's first page at 321 ms against 11 ms locally (#243).
      */
     private fun seenRows(
         people: String,
         at: String,
     ) {
-        val dsl = tenantDsl.current()
         val t = tenant.id.value
-        dsl.execute(
-            """
-            insert into memo_last_seen (tenant_id, user_id, memo_id, seen_at)
-            select '$t', u, md5('m' || i)::uuid, $at + interval '1 second'
-            from generate_series(1, $MEMOS) i, $people u
-            on conflict do nothing
-            """,
-        )
-        dsl.execute(
-            """
-            insert into memo_last_seen (tenant_id, user_id, memo_id, seen_at)
-            select '$t', '$reader', md5('m' || i)::uuid, $at - interval '1 minute'
-            from generate_series(1, $MEMOS) i where i % $UNREAD_EVERY = 0
-            on conflict (tenant_id, user_id, memo_id) do update set seen_at = excluded.seen_at
-            """,
-        )
-        analyzeVolume()
+        stage(
+            "memo",
+            "memo_participant",
+            "memo_last_seen",
+            "workflow_instance",
+            "workflow_round",
+            "workflow_step",
+            "workflow_task",
+        ) { dsl ->
+            dsl.execute(
+                """
+                insert into memo_last_seen (tenant_id, user_id, memo_id, seen_at)
+                select '$t', u, md5('m' || i)::uuid, $at + interval '1 second'
+                from generate_series(1, $MEMOS) i, $people u
+                on conflict do nothing
+                """,
+            )
+            dsl.execute(
+                """
+                insert into memo_last_seen (tenant_id, user_id, memo_id, seen_at)
+                select '$t', '$reader', md5('m' || i)::uuid, $at - interval '1 minute'
+                from generate_series(1, $MEMOS) i where i % $UNREAD_EVERY = 0
+                on conflict (tenant_id, user_id, memo_id) do update set seen_at = excluded.seen_at
+                """,
+            )
+        }
     }
 
     @Test
@@ -215,10 +242,7 @@ class MemoPerformanceIT : IntegrationTest() {
         val blocked =
             "update workflow_task set blocked_reason = 'INACTIVE' where id in " +
                 "(select md5('k' || i)::uuid from generate_series($MINE + 1, $MEMOS) i where i % $BLOCKED_EVERY = 0)"
-        transactions.inTenant(tenant.id) {
-            tenantDsl.current().execute(blocked)
-            tenantDsl.current().execute("analyze workflow_task")
-        }
+        stage("workflow_task") { dsl -> dsl.execute(blocked) }
         try {
             fun page(blockedFirst: Boolean) =
                 workflowQueries.openTasks(false, null, null, PAGE, blockedFirst = blockedFirst).also { tasks ->
@@ -433,8 +457,8 @@ class MemoPerformanceIT : IntegrationTest() {
                 from generate_series(1, $total) i where $returned
                 """,
             )
-            dsl.execute("analyze memo, workflow_instance, workflow_round, workflow_step, workflow_task, workflow_action")
         }
+        TestDatabase.settle("memo", "workflow_instance", "workflow_round", "workflow_step", "workflow_task", "workflow_action")
         user
     }
 
@@ -460,8 +484,8 @@ class MemoPerformanceIT : IntegrationTest() {
                 from generate_series(1, ${WATCHED + UNREADABLE_WATCHES}) i
                 """,
             )
-            dsl.execute("analyze memo_participant, memo_watch")
         }
+        TestDatabase.settle("memo_participant", "memo_watch")
         WATCHED
     }
 
@@ -498,10 +522,10 @@ class MemoPerformanceIT : IntegrationTest() {
                         from generate_series(1, ${TEAM - 1}) n
                         """,
                     )
-                    dsl.execute("analyze org_position, org_assignment")
                 }
             }
         }
+        TestDatabase.settle("org_position", "org_assignment")
         head
     }
 
@@ -651,11 +675,19 @@ class MemoPerformanceIT : IntegrationTest() {
                 select md5('ha' || i)::uuid, '$t', md5('hi' || i)::uuid, 1, 1, 'SUBMIT', $initiator, $at from generate_series(1, $HEAVY) i
                 """,
             )
-            dsl.execute(
-                "analyze memo, memo_type, memo_participant, memo_watch, workflow_instance, workflow_round, workflow_step, " +
-                    "workflow_task, workflow_action",
-            )
         }
+        // After the commit (stage): the first query on these rows was otherwise planned on the statistics from before them.
+        TestDatabase.settle(
+            "memo",
+            "memo_type",
+            "memo_participant",
+            "memo_watch",
+            "workflow_instance",
+            "workflow_round",
+            "workflow_step",
+            "workflow_task",
+            "workflow_action",
+        )
         approver to types[1]
     }
 

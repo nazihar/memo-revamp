@@ -16,6 +16,7 @@ import com.memo.tenancy.TenantRegistry
 import com.memo.tenancy.TenantSettings
 import com.memo.testsupport.IntegrationTest
 import com.memo.testsupport.Latency
+import com.memo.testsupport.TestDatabase
 import com.memo.testsupport.TestTenant
 import com.memo.testsupport.aPassword
 import com.memo.testsupport.aTestTenant
@@ -91,8 +92,8 @@ class OrgPerformanceIT : IntegrationTest() {
                     (1..2_000).map { i -> listOf(unitIds[i % unitIds.size], "${TITLES[i % TITLES.size]} $i", day) },
                 )
             insert(ASSIGNMENT_SQL, positions.take(1_800).mapIndexed { i, p -> listOf(users[i], p, day) })
-            tenantDsl.current().execute("analyze org_unit, org_position, org_assignment, identity_user")
         }
+        TestDatabase.settle("org_unit", "org_position", "org_assignment", "identity_user")
     }
 
     /** A tree of 1 + 10 + 100 + 1,500 units. */

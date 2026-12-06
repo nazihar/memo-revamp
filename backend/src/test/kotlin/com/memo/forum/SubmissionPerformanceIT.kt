@@ -18,6 +18,7 @@ import com.memo.tenancy.TenantRegistry
 import com.memo.tenancy.TenantSettings
 import com.memo.testsupport.IntegrationTest
 import com.memo.testsupport.Latency
+import com.memo.testsupport.TestDatabase
 import com.memo.testsupport.TestTenant
 import com.memo.testsupport.aPassword
 import com.memo.testsupport.aTestTenant
@@ -85,8 +86,8 @@ class SubmissionPerformanceIT : IntegrationTest() {
                 from generate_series(1, $TOTAL) i
                 """,
             )
-            tenantDsl.current().execute("analyze forum_submission")
         }
+        TestDatabase.settle("forum_submission")
     }
 
     @Test

@@ -15,6 +15,7 @@ import com.memo.tenancy.TenantRegistry
 import com.memo.tenancy.TenantSettings
 import com.memo.testsupport.IntegrationTest
 import com.memo.testsupport.Latency
+import com.memo.testsupport.TestDatabase
 import com.memo.testsupport.TestTenant
 import com.memo.testsupport.aPassword
 import com.memo.testsupport.aTestTenant
@@ -102,10 +103,10 @@ class NotesAccessPerformanceIT : IntegrationTest() {
                 """,
             )
             notesAndReceipts(dsl, t)
-            dsl.execute("analyze memo, memo_participant, memo_note, memo_receipt")
             sheetMemo = dsl.fetchValue("select md5('nam1')::uuid") as UUID
             receiptMemo = dsl.fetchValue("select md5('nam2')::uuid") as UUID
         }
+        TestDatabase.settle("memo", "memo_participant", "memo_note", "memo_receipt")
     }
 
     /** 200 notes on memo 1 and 500 receipts on memo 2. */

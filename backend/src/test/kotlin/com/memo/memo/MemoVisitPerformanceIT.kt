@@ -11,6 +11,7 @@ import com.memo.tenancy.TenantRegistry
 import com.memo.tenancy.TenantSettings
 import com.memo.testsupport.IntegrationTest
 import com.memo.testsupport.Latency
+import com.memo.testsupport.TestDatabase
 import com.memo.testsupport.TestTenant
 import com.memo.testsupport.aTestTenant
 import org.assertj.core.api.Assertions.assertThat
@@ -45,26 +46,38 @@ class MemoVisitPerformanceIT : IntegrationTest() {
     private lateinit var readers: List<UUID>
     private var next = 0
 
+    /**
+     * In two stages, each committed and then vacuumed and analysed as the tables' owner ([TestDatabase.settle]): the memos,
+     * then everything that checks a foreign key against them. In one transaction, an autovacuum ANALYZE during the load
+     * counted none of the uncommitted memos, and the foreign-key check of each of the 1,000,000 seen rows then walked the
+     * tenant's 100,000 memos: CI ran that insert on CPU until the job's time limit (backend-hang log, 2026-12-07).
+     */
     @BeforeAll
     fun volume() {
         tenant = registry.aTestTenant(transactions, settings, "visitperf")
+        val t = tenant.id.value
+        val at = "now() - (i || ' seconds')::interval"
+        val (type, level) =
+            transactions.inTenant(tenant.id) {
+                val dsl = tenantDsl.current()
+                val type = dsl.fetchValue("select id from memo_type where key = 'general'") as UUID
+                val level = dsl.fetchValue("select id from authz_classification_level where rank = 0") as UUID
+                dsl.execute(
+                    """
+                    insert into memo (id, tenant_id, reference, memo_type_id, subject, classification_id, classification_rank,
+                                      initiator_id, status, current_round, created_at, updated_at, news_at)
+                    select md5('vm' || i)::uuid, '$t', 'V-2025-' || lpad(i::text, 6, '0'), '$type', 'Visited memo ' || i, '$level',
+                           0, md5('vi' || (i % 50))::uuid, 'DRAFT', 0, $at, $at, $at
+                    from generate_series(0, ${MEMOS - 1}) i
+                    """,
+                )
+                type to level
+            }
+        TestDatabase.settle("memo")
         transactions.inTenant(tenant.id) {
             val dsl = tenantDsl.current()
-            val t = tenant.id.value
-            val type = dsl.fetchValue("select id from memo_type where key = 'general'") as UUID
-            val level = dsl.fetchValue("select id from authz_classification_level where rank = 0") as UUID
             val definition = dsl.fetchValue(SEQUENTIAL_VERSION) as UUID
             busy = dsl.fetchValue("select md5('vbusy')::uuid") as UUID
-            val at = "now() - (i || ' seconds')::interval"
-            dsl.execute(
-                """
-                insert into memo (id, tenant_id, reference, memo_type_id, subject, classification_id, classification_rank,
-                                  initiator_id, status, current_round, created_at, updated_at, news_at)
-                select md5('vm' || i)::uuid, '$t', 'V-2025-' || lpad(i::text, 6, '0'), '$type', 'Visited memo ' || i, '$level', 0,
-                       md5('vi' || (i % 50))::uuid, 'DRAFT', 0, $at, $at, $at
-                from generate_series(0, ${MEMOS - 1}) i
-                """,
-            )
             // Ten readers per memo: (reader i / 100,000, memo i % 100,000).
             dsl.execute(
                 """
@@ -76,11 +89,18 @@ class MemoVisitPerformanceIT : IntegrationTest() {
             )
             busyMemo(dsl, t, type, level, definition)
             readers = dsl.fetch("select md5('vr' || i)::uuid from generate_series(1, $READERS) i order by i").map { it.get(0) as UUID }
-            dsl.execute(
-                "analyze memo, memo_last_seen, memo_participant, memo_note, memo_attachment, files_file, files_version, " +
-                    "workflow_instance, workflow_action",
-            )
         }
+        TestDatabase.settle(
+            "memo",
+            "memo_last_seen",
+            "memo_participant",
+            "memo_note",
+            "memo_attachment",
+            "files_file",
+            "files_version",
+            "workflow_instance",
+            "workflow_action",
+        )
     }
 
     /** The busy memo, its readers (one per timed call, each last here an hour ago) and its history, half before that. */

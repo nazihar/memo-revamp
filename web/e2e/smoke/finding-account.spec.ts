@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
-import type { Page } from '@playwright/test'
-import { at, isPhone, WIDTHS } from '../finding-account'
+import type { APIRequestContext, Page } from '@playwright/test'
+import { confirmIfAsked, DEMO_USERS, demoSecret, enterCode, MAILPIT_URL } from '../auth'
+import { as, at, isPhone, WIDTHS } from '../finding-account'
 import { expect, test } from '../fixtures'
 
 /**
@@ -94,6 +95,293 @@ test.describe('the sign-in frame in Arabic', () => {
     expect(failed.length).toBeGreaterThanOrEqual(1)
   })
 })
+
+// E06 T3: Search and Saved searches (design §4.1), as the author of the demo memos ("Credit line renewal for Meghna
+// Agro"): the filters apply on change after a pause on desktop (one request for ticks in a row) and from the sheet on a
+// phone; the facets keep every value; Save says what is saved; Saved searches shows the row, then it is deleted.
+for (const width of WIDTHS) {
+  test.describe(`Search and Saved searches at ${String(width)} px`, () => {
+    test.use({ ...at(width), role: 'user' })
+
+    test('filter, save, see it in Saved searches, delete it', async ({ app, page }) => {
+      test.setTimeout(90_000)
+      const searches: string[] = []
+      page.on('request', (request) => {
+        if (request.method() === 'POST' && new URL(request.url()).pathname === '/api/v1/search') {
+          searches.push(request.postData() ?? '')
+        }
+      })
+      await app.visit('/search#q=Meghna')
+      await expect(page.getByRole('list', { name: 'Results' }).getByRole('listitem').first()).toBeVisible()
+      await expect(page.getByText('Only memos you are cleared to read are shown.')).toBeVisible()
+      const before = searches.length
+
+      if (isPhone(width)) {
+        await expect(page.getByRole('complementary', { name: 'Filters' })).toHaveCount(0)
+        await page.getByRole('button', { name: /^Filters/ }).click()
+        const sheet = page.getByRole('dialog', { name: 'Filters' })
+        await expect(sheet.getByRole('button', { name: 'Clear' })).toBeVisible()
+        await expect(sheet.getByRole('group', { name: 'Search in' })).toBeVisible()
+        await app.checkA11y()
+        await sheet.getByRole('group', { name: 'Status' }).getByRole('checkbox').first().click()
+        // Nothing searches until Show results.
+        await page.waitForTimeout(600)
+        expect(searches.length).toBe(before)
+        await sheet.getByRole('button', { name: 'Show results' }).click()
+        await expect(sheet).toBeHidden()
+      } else {
+        const statuses = page
+          .getByRole('complementary', { name: 'Filters' })
+          .getByRole('group', { name: 'Status' })
+          .getByRole('checkbox')
+        const listed = await statuses.count()
+        expect(listed).toBeGreaterThan(0)
+        await statuses.first().click()
+        if (listed > 1) await statuses.nth(1).click()
+        await expect(page).toHaveURL(/[?&]status=/)
+        // Ticks in a row make one request, and every status stays listed (E06-c).
+        await expect.poll(() => searches.length).toBe(before + 1)
+        await page.waitForTimeout(600)
+        expect(searches.length).toBe(before + 1)
+        await expect(statuses).toHaveCount(listed)
+      }
+      await expect(page).toHaveURL(/[?&]status=/)
+      await expect(page.getByRole('button', { name: /^Remove filter Status: / }).first()).toBeVisible()
+      expect(new URL(page.url()).search).not.toContain('Meghna')
+
+      const name = `E2E T3 ${String(Date.now())}`
+      await page.getByRole('button', { name: 'Save this search' }).click()
+      const save = page.getByRole('dialog', { name: 'Save this search' })
+      const what = save.getByRole('list', { name: 'What is saved' })
+      await expect(what).toContainText('“Meghna”')
+      await expect(what).toContainText(/Status: /)
+      await save.getByLabel('Name').fill(name)
+      await expect(save.getByText(`${String(name.length)} / 100`)).toBeVisible()
+      await app.checkA11y()
+      await save.getByRole('button', { name: 'Save' }).click()
+      await expect(page.getByText('Search saved.')).toBeVisible()
+      await page.getByRole('button', { name: 'View saved searches' }).click()
+
+      await expect(page.getByRole('heading', { level: 1, name: 'Saved searches' })).toBeVisible()
+      const row = page
+        .getByRole('main')
+        .getByRole('listitem')
+        .filter({ has: page.getByRole('link', { name }) })
+      await expect(row.getByText('“Meghna”')).toBeVisible()
+      await expect(row.getByText(/^Status: /).first()).toBeVisible()
+      await expect(row.getByText(/^Saved /)).toBeVisible()
+      if (isPhone(width)) {
+        await row.getByRole('button', { name: `Actions for ${name}` }).click()
+        const actions = page.getByRole('dialog', { name: `Actions for ${name}` })
+        await expect(actions.getByRole('button', { name: 'Open' })).toBeVisible()
+        await app.checkA11y()
+        await actions.getByRole('button', { name: 'Delete' }).click()
+      } else {
+        await expect(row.getByRole('link', { name: `Open ${name}` })).toBeVisible()
+        await expect(row.getByRole('button', { name: `Rename ${name}` })).toBeVisible()
+        await app.checkA11y()
+        await row.getByRole('button', { name: `Delete ${name}` }).click()
+      }
+      const confirm = page.getByRole('alertdialog', { name: `Delete “${name}”?` })
+      await confirm.getByRole('button', { name: 'Delete' }).click()
+      await expect(page.getByText('Saved search deleted.')).toBeVisible()
+      await expect(page.getByRole('link', { name })).toHaveCount(0)
+    })
+  })
+}
+
+// E06 T6: the sign-in screens (design §4.4): what is missing is said at the field, one alert for every refusal, the code
+// and recovery screens, the `next` guard, the reset link against the organisation's minimum, and an invitation no longer
+// valid. Enrolment and the recovery codes are in the invitation journey of `auth.spec.ts`. One wrong password and one
+// reset request per run: the account limits are small (ADR-0025).
+const SIGN_IN_REFUSED =
+  'The email or password is incorrect, or the account is temporarily locked. Try again or reset your password.'
+
+for (const width of WIDTHS) {
+  test.describe(`the sign-in screens at ${String(width)} px`, () => {
+    test.use(at(width))
+
+    test('sign-in says what is missing, gives the one alert for an unknown address, and drops the card on a phone', async ({
+      app,
+      page,
+    }) => {
+      await app.visit('/login')
+      const card = page.locator('[data-slot="auth-card"]')
+      await expect(card).toHaveCSS('border-top-width', isPhone(width) ? '0px' : '1px')
+      const signIn = page.getByRole('button', { name: 'Sign in' })
+      await expect(signIn).toBeEnabled()
+      await signIn.click()
+      await expect(page.getByLabel('Email')).toHaveAccessibleDescription('Enter your email.')
+      await expect(page.getByLabel('Email')).toBeFocused()
+      await expect(page.getByLabel('Password')).toHaveAccessibleDescription('Enter your password.')
+      await app.checkA11y()
+
+      await page.getByLabel('Email').fill(`nobody-${String(Date.now())}@demo.example`)
+      await page.getByLabel('Password').fill('not the password at all')
+      await signIn.click()
+      await expect(page.getByRole('alert')).toHaveText(SIGN_IN_REFUSED)
+      if (isPhone(width)) expect((await signIn.boundingBox())?.height).toBeGreaterThanOrEqual(44)
+      await app.checkA11y()
+    })
+
+    test('the reset page says what is missing before it asks the server', async ({ app, page }) => {
+      await app.visit('/login')
+      await page.getByRole('link', { name: 'Forgot your password?' }).click()
+      await expect(page.getByRole('heading', { level: 1, name: 'Reset your password' })).toBeVisible()
+      await page.getByRole('button', { name: 'Email me a link' }).click()
+      await expect(page.getByLabel('Email')).toHaveAccessibleDescription('Enter your email.')
+      await expect(page.getByLabel('Email')).toBeFocused()
+      await app.checkA11y()
+    })
+  })
+}
+
+test.describe('a real sign-in', () => {
+  test('a wrong password gets the same alert; the code screen offers a recovery code; an unsafe next goes home', async ({
+    app,
+    page,
+    baseURL,
+  }) => {
+    test.setTimeout(90_000) // the code may wait for the next 30-second step
+    await app.visit(`/login?next=${encodeURIComponent('/\\evil.example')}`)
+    await page.getByLabel('Email').fill(DEMO_USERS.user)
+    await page.getByLabel('Password').fill('not the demo password')
+    await page.getByRole('button', { name: 'Sign in' }).click()
+    await expect(page.getByRole('alert')).toHaveText(SIGN_IN_REFUSED)
+
+    await page.getByLabel('Password').fill(demoSecret('MEMO_DEMO_PASSWORD'))
+    await page.getByRole('button', { name: 'Sign in' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Enter your code' })).toBeVisible()
+    await page.getByRole('button', { name: 'Use a recovery code instead' }).click()
+    const recovery = page.getByLabel('Recovery code')
+    await expect(recovery).toBeFocused()
+    await expect(page.getByText(/^Enter one of the recovery codes you saved/)).toBeVisible()
+    await app.checkA11y()
+    await page.getByRole('button', { name: 'Use the code from my app' }).click()
+
+    await enterCode(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), 'Code', 'Continue')
+    await expect(
+      page.getByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), Demo$/ }),
+    ).toBeVisible()
+    expect(page.url()).toBe(new URL('/', baseURL).href)
+  })
+
+  test('a reset link opens the new password with the organisation’s minimum, which a short one is told', async ({
+    app,
+    page,
+    request,
+  }) => {
+    test.setTimeout(90_000) // the mail goes out through the scheduler
+    const rules = (await (await request.get('/api/v1/auth/password-rules')).json()) as { minLength: number }
+    const asked = Date.now()
+    await app.visit('/reset-password')
+    await page.getByLabel('Email').fill(DEMO_USERS.user)
+    await page.getByRole('button', { name: 'Email me a link' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Check your email' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Back to sign in' })).toBeVisible()
+
+    const token = await resetToken(request, DEMO_USERS.user, asked)
+    // Opened from the mail, a new load: from /reset-password itself only the fragment would change.
+    await page.goto('about:blank')
+    await page.goto(`/reset-password#${token}`)
+    await expect(page.getByRole('heading', { level: 1, name: 'Choose a new password' })).toBeVisible()
+    await expect(page).toHaveURL(/\/reset-password$/) // the token left the address bar
+    await expect(
+      page.getByText(`Use at least ${String(rules.minLength)} characters. A long phrase`, { exact: false }),
+    ).toBeVisible()
+    await page.getByRole('button', { name: 'Set password' }).click()
+    await expect(page.getByLabel('New password')).toHaveAccessibleDescription('Enter a password.')
+    // Refused before the link is used up (PasswordReset.complete): the demo password stays as it is.
+    await page.getByLabel('New password').fill('short')
+    await page.getByRole('button', { name: 'Set password' }).click()
+    await expect(page.getByLabel('New password')).toHaveAccessibleDescription(
+      `Use at least ${String(rules.minLength)} characters.`,
+    )
+    await expect(page.getByLabel('New password')).toBeFocused()
+    await app.checkA11y()
+  })
+
+  test.describe('at 390 px', () => {
+    test.use(at(390))
+
+    test('an invitation no longer valid says so, with the way to sign in', async ({ app, page }) => {
+      await app.visit(`/invitation#${'x'.repeat(43)}`)
+      await expect(page.getByRole('heading', { level: 1, name: 'This invitation is no longer valid' })).toBeVisible()
+      await expect(page.getByRole('link', { name: 'Go to sign in' })).toHaveAttribute('href', '/login')
+      await app.checkA11y()
+    })
+  })
+})
+
+/** The token of the newest "Reset your memo password" mail to [to] sent after [since], polled from Mailpit. */
+async function resetToken(request: APIRequestContext, to: string, since: number): Promise<string> {
+  const deadline = Date.now() + 60_000
+  while (Date.now() < deadline) {
+    const search = await request.get(`${MAILPIT_URL}/api/v1/search`, {
+      params: { query: `to:"${to}" subject:"Reset your memo password"` },
+    })
+    const found = search.ok() ? ((await search.json()) as { messages?: { ID: string; Created: string }[] }) : {}
+    const newest = found.messages?.[0]
+    if (newest && Date.parse(newest.Created) >= since - 5_000) {
+      const message = await request.get(`${MAILPIT_URL}/api/v1/message/${newest.ID}`)
+      const token = /reset-password#([A-Za-z0-9_-]{20,})/.exec(((await message.json()) as { Text: string }).Text)?.[1]
+      if (token) return token
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1_000))
+  }
+  throw new Error(`no reset mail to ${to} within a minute`)
+}
+
+// E06 T7: My security (design §4.5): Change password in a dialog, Set up a new authenticator behind step-up and in a
+// dialog, the devices with relative times, cards on a phone. Nothing is changed for the demo account: the password
+// dialog is sent empty, and the new authenticator is closed before its code (the old one keeps working, MfaService).
+for (const width of WIDTHS) {
+  test.describe(`My security at ${String(width)} px`, () => {
+    test.use({ role: as.approver, ...at(width) })
+
+    test('the devices show their last activity; Change password says what is missing', async ({ app, page }) => {
+      await app.visit('/me/security')
+      await expect(page.getByRole('heading', { level: 1, name: 'My security' })).toBeVisible()
+      if (isPhone(width)) {
+        const cards = page.getByRole('list', { name: 'Signed-in devices' })
+        await expect(cards.getByRole('listitem').filter({ hasText: 'This device' })).toContainText(/Last active .+/)
+        await expect(page.getByRole('table', { name: 'Signed-in devices' })).toHaveCount(0)
+      } else {
+        const table = page.getByRole('table', { name: 'Signed-in devices' })
+        await expect(table.getByRole('columnheader', { name: 'Last active' })).toBeVisible()
+        await expect(table.getByRole('row').filter({ hasText: 'This device' })).toContainText(/Now|ago/)
+      }
+
+      await page.getByRole('button', { name: 'Change password' }).click()
+      const change = page.getByRole('dialog', { name: 'Change password' })
+      await expect(change.getByText(/^At least \d+ characters\./)).toBeVisible()
+      await change.getByRole('button', { name: 'Change password' }).click()
+      await expect(change.getByLabel('Current password')).toHaveAccessibleDescription('Enter your current password.')
+      await expect(change.getByLabel('Current password')).toBeFocused()
+      await expect(change.getByLabel('New password')).toHaveAccessibleDescription(/Enter a password\./)
+      await app.checkA11y()
+      await change.getByRole('button', { name: 'Cancel' }).click()
+      await expect(change).toHaveCount(0)
+    })
+
+    test('Set up a new authenticator confirms it is you, then shows the key; closed, nothing changes', async ({
+      app,
+      page,
+    }) => {
+      await app.visit('/me/security')
+      await page.getByRole('button', { name: 'Set up a new authenticator' }).click()
+      const dialog = page.getByRole('dialog', { name: 'Set up a new authenticator' })
+      await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), dialog)
+      await expect(dialog.getByRole('img', { name: 'QR code for your authenticator app' })).toBeVisible()
+      await expect(dialog.getByText(/Your current app and recovery codes keep working until then/)).toBeVisible()
+      await expect(dialog.getByRole('button', { name: 'Copy the key' })).toBeVisible()
+      await app.checkA11y()
+      await page.keyboard.press('Escape')
+      await expect(dialog).toHaveCount(0)
+      await expect(page.getByText(/^On: you confirm each sign-in/)).toBeVisible()
+    })
+  })
+}
 
 // E06 T4: Notifications and Notification settings (design §4.2), as an approver (`as.approver`, who has tasks).
 for (const width of WIDTHS) {

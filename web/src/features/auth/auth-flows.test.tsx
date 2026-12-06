@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { AdminUser, AdminUserPage, Me, Session } from '@/api/generated/types.gen'
 import { accessHandler, API_ORIGIN, server, sessionHandler, signedInSession } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute, renderWithProviders } from '@/test/render'
+import { pathForState, safeNext } from './session'
 import StepUpDialog from './StepUpDialog'
 
 const mfaRequired: Session = { state: 'MFA_REQUIRED', organisation: 'Bank of Example' }
@@ -110,8 +111,9 @@ describe('sign-in', () => {
     )
     renderRoute('/')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Set up two-step sign-in' })).toBeInTheDocument()
+    // The key first: the loading screen's heading gives way to the steps' own.
     expect(await screen.findByText('JBSW Y3DP EHPK 3PXP')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Set up two-step sign-in' })).toBeInTheDocument()
   })
 })
 
@@ -354,4 +356,196 @@ describe('step-up states (redesign E05 T9, the StepUp board)', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
     expect(onDone).toHaveBeenCalledWith(false)
   }, 20_000)
+})
+
+describe('the sign-in screens (redesign E06 T6, the SignIn boards)', () => {
+  const invalid = (detail: string) =>
+    HttpResponse.json(
+      { type: 'urn:memo:problem:invalid-credentials', status: 401, title: 'x', detail },
+      { status: 401 },
+    )
+
+  it('says what is missing under each empty field, with the button never disabled, and the focus on the first', async () => {
+    const user = userEvent.setup()
+    sessionSequence({ state: 'ANONYMOUS', organisation: 'Bank of Example' })
+    const { container } = renderRoute('/login')
+    const submit = await screen.findByRole('button', { name: 'Sign in' })
+    expect(submit).toBeEnabled()
+    // "Forgot your password?" beside the label, after the field in the tab order.
+    expect(screen.getByRole('link', { name: 'Forgot your password?' })).toHaveAttribute('href', '/reset-password')
+    await user.click(submit)
+    expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Enter your email.')
+    expect(screen.getByLabelText('Password')).toHaveAccessibleDescription('Enter your password.')
+    expect(screen.getByLabelText('Email')).toHaveFocus()
+    await expectNoA11yViolations(container)
+  })
+
+  it('gives one alert for a wrong password, an unknown address and a locked account', async () => {
+    const user = userEvent.setup()
+    sessionSequence({ state: 'ANONYMOUS', organisation: 'Bank of Example' })
+    const answers = ['wrong password', 'unknown address', 'locked until 10:30']
+    server.use(http.post(`${API_ORIGIN}/api/v1/auth/login`, () => invalid(answers.shift() ?? '')))
+    renderRoute('/login')
+    const said: string[] = []
+    for (let i = 0; i < 3; i++) {
+      await user.type(await screen.findByLabelText('Email'), 'x')
+      await user.type(screen.getByLabelText('Password'), 'some password')
+      await user.click(screen.getByRole('button', { name: 'Sign in' }))
+      said.push((await screen.findByRole('alert')).textContent)
+      await user.clear(screen.getByLabelText('Email'))
+    }
+    expect(new Set(said).size).toBe(1)
+    expect(said[0]).not.toMatch(/locked until|unknown/)
+  })
+
+  it('opens the recovery screen from the code screen; a valid recovery code signs in', async () => {
+    const user = userEvent.setup()
+    const setSession = sessionSequence(mfaRequired)
+    const sent: string[] = []
+    server.use(
+      http.post(`${API_ORIGIN}/api/v1/auth/mfa`, async ({ request }) => {
+        const { code } = (await request.json()) as { code: string }
+        sent.push(code)
+        if (code !== 'K7Q2M-4XHPD') return invalid('')
+        setSession(signedInSession())
+        return HttpResponse.json<Session>(signedInSession())
+      }),
+    )
+    const { container } = renderRoute('/login')
+    await user.click(await screen.findByRole('button', { name: 'Use a recovery code instead' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Enter your code' })).toBeInTheDocument()
+    const field = screen.getByLabelText('Recovery code')
+    expect(field).toHaveAttribute('placeholder', 'XXXXX-XXXXX')
+    expect(field).toHaveAttribute('dir', 'ltr')
+    expect(field).toHaveFocus()
+    await expectNoA11yViolations(container)
+
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(field).toHaveAccessibleDescription('Enter one of your recovery codes.')
+    await user.type(field, 'AAAAA-BBBBB')
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'That recovery code is not valid, or it was used already.',
+    )
+    await user.type(screen.getByLabelText('Recovery code'), 'K7Q2M-4XHPD')
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), Nadia$/ }),
+    ).toBeInTheDocument()
+    expect(sent).toEqual(['AAAAA-BBBBB', 'K7Q2M-4XHPD'])
+  })
+
+  it('says "Too many attempts" on the code and recovery screens', async () => {
+    const user = userEvent.setup()
+    sessionSequence(mfaRequired)
+    server.use(
+      http.post(`${API_ORIGIN}/api/v1/auth/mfa`, () =>
+        HttpResponse.json({ type: 'urn:memo:problem:rate-limited', status: 429, title: 'x' }, { status: 429 }),
+      ),
+    )
+    renderRoute('/login')
+    await user.type(await screen.findByLabelText('Code'), '123456')
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Too many attempts.')
+    await user.click(screen.getByRole('button', { name: 'Use a recovery code instead' }))
+    await user.type(screen.getByLabelText('Recovery code'), 'K7Q2M-4XHPD')
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Too many attempts.')
+  })
+
+  it.each(['/\\evil.example', '//evil.example', '/%2F%2Fevil.example', 'https://evil.example/', '/\t/evil.example'])(
+    'refuses next=%s and goes Home',
+    (next) => {
+      expect(safeNext(next)).toBeUndefined()
+      expect(pathForState('AUTHENTICATED', next)).toBe('/')
+    },
+  )
+
+  it('keeps a next on this site, with its query', () => {
+    expect(pathForState('AUTHENTICATED', '/inbox?tab=team')).toBe('/inbox?tab=team')
+    expect(safeNext('/memos/m1')).toBe('/memos/m1')
+  })
+
+  it('goes Home after signing in with next=/\\evil.example', async () => {
+    const user = userEvent.setup()
+    const setSession = sessionSequence({ state: 'ANONYMOUS', organisation: 'Bank of Example' })
+    server.use(
+      http.post(`${API_ORIGIN}/api/v1/auth/login`, () => {
+        setSession(signedInSession())
+        return HttpResponse.json<Session>(signedInSession())
+      }),
+    )
+    const { router } = renderRoute(`/login?next=${encodeURIComponent('/\\evil.example')}`)
+    await user.type(await screen.findByLabelText('Email'), 'nadia@bank.example')
+    await user.type(screen.getByLabelText('Password'), 'violet harbour lantern sixteen')
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/')
+    })
+  })
+})
+
+describe('setting up two-step sign-in (redesign E06 T6, the enrol and codes screens)', () => {
+  const codes = ['K7Q2M-4XHPD', 'R9TWE-2LVNC', 'F3JZB-8QMSA', 'H6YUP-1DKGT', 'W2NCX-5RJEL']
+
+  function enrolment() {
+    const setSession = sessionSequence({ state: 'MFA_ENROLMENT_REQUIRED', organisation: 'Bank of Example' })
+    server.use(
+      http.post(`${API_ORIGIN}/api/v1/auth/mfa/enrolment`, () =>
+        HttpResponse.json({
+          secret: 'JBSWY3DPEHPK3PXP',
+          otpauthUri: 'otpauth://totp/x',
+          qrSvg: '<svg xmlns="http://www.w3.org/2000/svg"/>',
+        }),
+      ),
+      http.post(`${API_ORIGIN}/api/v1/auth/mfa/enrolment/confirm`, () => {
+        setSession(signedInSession())
+        return HttpResponse.json({ recoveryCodes: codes, session: signedInSession() })
+      }),
+    )
+  }
+
+  it('shows the QR beside the key with Copy the key, then the codes with Copy all and Download; Continue waits', async () => {
+    const user = userEvent.setup()
+    enrolment()
+    Object.defineProperty(URL, 'createObjectURL', { value: () => 'blob:memo/codes', configurable: true })
+    const revoke = vi.fn()
+    Object.defineProperty(URL, 'revokeObjectURL', { value: revoke, configurable: true })
+    const clicked: HTMLAnchorElement[] = []
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      clicked.push(this)
+    })
+    const { container, router } = renderRoute('/login/enrol-mfa?next=/me/security')
+
+    expect(await screen.findByRole('img', { name: 'QR code for your authenticator app' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Copy the key' }))
+    expect(await navigator.clipboard.readText()).toBe('JBSWY3DPEHPK3PXP')
+    await expectNoA11yViolations(container)
+
+    await user.click(screen.getByRole('button', { name: 'Turn on two-step sign-in' }))
+    expect(screen.getByLabelText('Code from the app')).toHaveAccessibleDescription(
+      'Enter the 6-digit code from your app.',
+    )
+    await user.type(screen.getByLabelText('Code from the app'), '123456')
+    await user.click(screen.getByRole('button', { name: 'Turn on two-step sign-in' }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Save your recovery codes' })).toBeInTheDocument()
+    expect(within(screen.getByRole('list', { name: 'Recovery codes' })).getAllByRole('listitem')).toHaveLength(5)
+    await user.click(screen.getByRole('button', { name: 'Copy all' }))
+    expect(await navigator.clipboard.readText()).toBe(`${codes.join('\n')}\n`)
+    await user.click(screen.getByRole('button', { name: 'Download as text' }))
+    expect(clicked[0]?.download).toBe('memo-recovery-codes.txt')
+    expect(revoke).toHaveBeenCalledWith('blob:memo/codes')
+    // Nothing of the codes in Web Storage.
+    expect(JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)])).not.toContain('K7Q2M')
+
+    const proceed = screen.getByRole('button', { name: 'Continue' })
+    expect(proceed).toBeDisabled()
+    await user.click(screen.getByRole('checkbox', { name: 'I have saved my recovery codes' }))
+    await user.click(proceed)
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/me/security')
+    })
+    click.mockRestore()
+  })
 })

@@ -96,11 +96,19 @@ describe('the committee type’s Agenda tab (Phase 4 E03 T7, flow R)', () => {
     await expectNoA11yViolations(container)
   })
 
-  it('reads the template on a version that cannot change', () => {
-    renderWithProviders(<TemplateTab agenda={template} />)
-    expect(screen.getByText('The chair agrees the agenda before it is first published.')).toBeInTheDocument()
-    expect(screen.getByRole('region', { name: 'Consent items' })).toHaveTextContent('Consent section')
-    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+  it('greys the same form on a version that cannot change, without add, move or remove (redesign E09 T12)', async () => {
+    const { container } = renderWithProviders(<TemplateTab agenda={template} />)
+    const chair = screen.getByRole('checkbox', { name: /The chair agrees the agenda/ })
+    expect(chair).toBeChecked()
+    expect(chair).toHaveAttribute('aria-disabled', 'true')
+    const consent = screen.getByRole('listitem', { name: 'Consent items' })
+    expect(within(consent).getByRole('textbox', { name: 'Section title' })).toBeDisabled()
+    expect(within(consent).getByRole('checkbox', { name: 'Consent section' })).toBeChecked()
+    expect(container.querySelector('fieldset[data-read-only]')).not.toBeNull()
+    expect(screen.queryByRole('button', { name: 'Add section' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Add standing item/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Actions for/ })).not.toBeInTheDocument()
+    await expectNoA11yViolations(container)
   })
 
   it('is a tab of the committee type, saved with the rest of the version', async () => {

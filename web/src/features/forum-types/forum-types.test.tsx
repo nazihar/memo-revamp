@@ -1,7 +1,7 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type {
   ClassificationLevel,
   ForumTypePresetResponse,
@@ -15,6 +15,27 @@ import { accessHandler, API_ORIGIN, csrfHandler, server, sessionHandler, signedI
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
 
 const BASE = `${API_ORIGIN}/api/v1/admin/forum-types`
+
+// PDF.js does not run in jsdom: the document viewer loads, and the test reads which address it was given.
+const pdf = vi.hoisted(() => ({ urls: [] as string[] }))
+vi.mock('pdfjs-dist', () => ({
+  GlobalWorkerOptions: { workerPort: {} },
+  getDocument: ({ url }: { url: string }) => {
+    pdf.urls.push(url)
+    return {
+      promise: Promise.resolve({ numPages: 2, getPage: () => new Promise(() => undefined) }),
+      destroy: () => Promise.resolve(),
+    }
+  },
+  TextLayer: class {
+    render() {
+      return Promise.resolve()
+    }
+    cancel() {
+      return undefined
+    }
+  },
+}))
 
 const types: ForumTypeResponse[] = [
   {
@@ -148,10 +169,11 @@ const preview: QuorumResult = {
 }
 
 function handlers(
-  versions: ForumTypeVersionResponse[],
+  given: ForumTypeVersionResponse[] | (() => ForumTypeVersionResponse[]),
   permissions = ['forum.types.manage', 'forum.types.approve'],
   previews: QuorumPreviewRequest[] = [],
 ) {
+  const versions = () => (typeof given === 'function' ? given() : given)
   return [
     sessionHandler(signedInSession(true)),
     accessHandler(permissions),
@@ -167,9 +189,9 @@ function handlers(
     http.get(`${BASE}/:id`, ({ params }) =>
       HttpResponse.json<ForumTypeResponse>(types.find((t) => t.id === params.id) ?? types[0]!),
     ),
-    http.get(`${BASE}/:id/versions`, () => HttpResponse.json(versions)),
+    http.get(`${BASE}/:id/versions`, () => HttpResponse.json(versions())),
     http.get(`${BASE}/:id/versions/:number`, ({ params }) =>
-      HttpResponse.json(versions.find((v) => String(v.number) === params.number) ?? published),
+      HttpResponse.json(versions().find((v) => String(v.number) === params.number) ?? published),
     ),
     http.get(`${API_ORIGIN}/api/v1/authz/classification-levels`, () =>
       HttpResponse.json<ClassificationLevel[]>([{ id: 'l0', name: 'Internal', rank: 0 } as ClassificationLevel]),
@@ -193,7 +215,8 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
     expect(cells.getByText('v2')).toBeInTheDocument()
     expect(cells.getByText('In review v3 · Admin Two')).toBeInTheDocument()
     expect(screen.getByText('Draft v2')).toBeInTheDocument()
-    expect(screen.getByText('Switched off')).toBeInTheDocument()
+    const board = (await screen.findByRole('link', { name: 'Board' })).closest('tr') as HTMLElement
+    expect(within(board).getByText('Switched off')).toBeInTheDocument()
     expect(partsForPath('/admin/committee-types/t1')).toContain('forumAdmin')
     await expectNoA11yViolations(container)
   })
@@ -238,8 +261,8 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
     renderRoute('/admin/committee-types/t1?version=3')
 
     await user.click(await screen.findByRole('tab', { name: /Changes/ }, { timeout: 5000 }))
-    expect(screen.getByText('Agenda: the chair agrees it before it is first published:')).toBeInTheDocument()
-    expect(screen.getByText('Agenda section “Strategy”:')).toBeInTheDocument()
+    expect(screen.getByText('Agenda: the chair agrees it before it is first published')).toBeInTheDocument()
+    expect(screen.getByText('Agenda section “Strategy”')).toBeInTheDocument()
     expect(document.body.textContent).toContain('Consent section, members only')
   }, 20_000)
 
@@ -265,7 +288,9 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
     await user.click(await within(dialog).findByRole('radio', { name: 'Board committee' }))
     await user.click(within(dialog).getByRole('button', { name: 'Create draft' }))
 
-    await screen.findByRole('heading', { level: 2, name: /v1 · Draft/ }, { timeout: 5000 })
+    expect(await screen.findByRole('combobox', { name: 'Version' }, { timeout: 5000 })).toHaveTextContent(
+      'Version 1 · Draft',
+    )
     expect(bodies).toEqual([{ name: 'Audit and risk', code: 'ARC', preset: 'BOARD_COMMITTEE' }])
     expect(router.state.location.pathname).toBe('/admin/committee-types/t9')
   }, 20_000)
@@ -302,7 +327,7 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
     await user.click(screen.getByRole('checkbox', { name: 'Use Deferred' }))
     expect(screen.getByRole('textbox', { name: 'Label for Deferred' })).toHaveValue('Deferred')
     await user.click(screen.getByRole('tab', { name: /Changes/ }))
-    expect(screen.getByText('Outcome “Deferred”:')).toBeInTheDocument()
+    expect(screen.getByText('Outcome “Deferred”')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Save' }))
     await screen.findByText('Saved.')
@@ -351,8 +376,8 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
     await expectNoA11yViolations(container)
 
     await user.click(screen.getByRole('tab', { name: /Changes/ }))
-    expect(screen.getByText('Papers due (working days before a meeting):')).toBeInTheDocument()
-    expect(screen.getByText('Late papers:')).toBeInTheDocument()
+    expect(screen.getByText('Papers due (working days before a meeting)')).toBeInTheDocument()
+    expect(screen.getByText('Late papers')).toBeInTheDocument()
     expect(screen.getByText('Held for the next meeting')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Save' }))
@@ -407,11 +432,11 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
 
     // The second administrator reads the same lines among the changes.
     await user.click(screen.getByRole('tab', { name: /Changes/ }))
-    expect(screen.getByText('Invitation title in calendars:')).toBeInTheDocument()
+    expect(screen.getByText('Invitation title in calendars')).toBeInTheDocument()
     expect(screen.getByText('A neutral title: Board committee meeting')).toBeInTheDocument()
-    expect(screen.getByText('Reply deadline (working days before a meeting):')).toBeInTheDocument()
-    expect(screen.getByText('Reminder the working day before:')).toBeInTheDocument()
-    expect(screen.getByText('Decisions without a quorum:')).toBeInTheDocument()
+    expect(screen.getByText('Reply deadline (working days before a meeting)')).toBeInTheDocument()
+    expect(screen.getByText('Reminder the working day before')).toBeInTheDocument()
+    expect(screen.getByText('Decisions without a quorum')).toBeInTheDocument()
     expect(screen.getByText('With a reason, to be ratified later')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Save' }))
@@ -502,32 +527,38 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
 
     expect(await screen.findByText(/^Submitted by Admin Two/, {}, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.getByText('Changes apply to every committee of this type from its next meeting.')).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Changes (8)' })).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByText('Actions: “No recent update” after:')).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Changes 8' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByText('What version 3 changes compared with version 2.')).toBeInTheDocument()
+    expect(screen.getByText('Actions: “No recent update” after')).toBeInTheDocument()
     expect(screen.getByText('Off')).toBeInTheDocument()
-    expect(screen.getByText('Actions: a new due date needs:')).toBeInTheDocument()
+    expect(screen.getByText('Actions: a new due date needs')).toBeInTheDocument()
     expect(screen.getByText('The secretary’s agreement')).toBeInTheDocument()
     expect(screen.getByText('Only a reason')).toBeInTheDocument()
-    expect(screen.getByText('Actions: evidence required when marked as done:')).toBeInTheDocument()
-    expect(screen.getByText('Invitation title in calendars:')).toBeInTheDocument()
+    expect(screen.getByText('Actions: evidence required when marked as done')).toBeInTheDocument()
+    expect(screen.getByText('Invitation title in calendars')).toBeInTheDocument()
     expect(screen.getByText('A neutral title: Board committee meeting')).toBeInTheDocument()
-    expect(screen.getByText('How minutes are approved:')).toBeInTheDocument()
+    expect(screen.getByText('How minutes are approved')).toBeInTheDocument()
     expect(screen.getByText('By circulation, then noted at the next meeting')).toBeInTheDocument()
-    expect(screen.getByText('Resolution numbers:')).toBeInTheDocument()
+    expect(screen.getByText('Resolution numbers')).toBeInTheDocument()
     expect(screen.getByText('BRC/2026/014, starting again every calendar year')).toBeInTheDocument()
     expect(screen.getByText('BRC/2026/014, starting again every financial year from July')).toBeInTheDocument()
-    expect(screen.getByText('Outcome “Approved” label:')).toBeInTheDocument()
+    expect(screen.getByText('Outcome “Approved” label')).toBeInTheDocument()
     expect(screen.getByText('Sanctioned')).toBeInTheDocument()
     expect(screen.getByText(/^Two-thirds of the voting members in office, rounded up/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Send back' })).toBeDisabled()
+    // Submitted by someone else: Send back and Approve and publish are in the bar.
+    const bar = container.querySelector<HTMLElement>('[data-slot="version-action-bar"]')!
+    expect(within(bar).getByRole('button', { name: 'Send back' })).toBeEnabled()
     await expectNoA11yViolations(container)
 
-    await user.click(screen.getByRole('button', { name: 'Approve and publish' }))
+    await user.click(within(bar).getByRole('button', { name: 'Approve and publish' }))
+    const publish = await screen.findByRole('dialog', { name: 'Publish version 3?' })
+    await user.click(within(publish).getByRole('button', { name: 'Approve and publish' }))
     const stepUp = await screen.findByRole('dialog', { name: 'Confirm it is you' })
     await user.type(await within(stepUp).findByLabelText('Code'), '123456')
     await user.click(within(stepUp).getByRole('button', { name: 'Confirm' }))
 
-    expect(await screen.findByText('Someone other than the submitter has to review it.')).toBeInTheDocument()
+    // The refusal stays inside the dialog (Rules §6).
+    expect(await within(publish).findByText('Someone other than the submitter has to review it.')).toBeInTheDocument()
     expect(approved).toHaveLength(1)
   }, 20_000)
 })
@@ -578,6 +609,12 @@ describe('the committee type’s Minutes tab (Phase 4 E06 T10, flow AI)', () => 
           available: [{ tag: 'item.notes', label: 'Key points discussed', kind: 'VALUE' }],
         }),
       ),
+      http.post(`${BASE}/t1/versions/3/minutes-template/preview`, () =>
+        HttpResponse.json(
+          { type: 'urn:memo:problem:conflict', status: 409, reason: 'TEMPLATE_PROBLEMS' },
+          { status: 409 },
+        ),
+      ),
       http.put(`${BASE}/t1/versions/3`, async ({ request }) => {
         saved.push(await request.json())
         return HttpResponse.json(draft)
@@ -594,9 +631,21 @@ describe('the committee type’s Minutes tab (Phase 4 E06 T10, flow AI)', () => 
     expect(screen.getByText('{{item.discusion}} is not a known tag')).toBeInTheDocument()
     expect(screen.getByText(/Did you mean \{\{item\.notes\}\}\?/)).toBeInTheDocument()
     expect(screen.getByText('{{item.outcomeLabel}} still works but has a newer name')).toBeInTheDocument()
-    // A template with problems cannot be previewed.
-    expect(screen.getByRole('button', { name: 'Preview with a sample meeting' })).toBeDisabled()
     await expectNoA11yViolations(container)
+
+    // A template with problems: Preview stays enabled, and the viewer says what to do (decision 3).
+    const preview = screen.getByRole('button', { name: 'Preview with a sample meeting' })
+    expect(preview).toBeEnabled()
+    await user.click(preview)
+    const viewer = await screen.findByRole('dialog', { name: 'The minutes template with a sample meeting' })
+    expect(
+      await within(viewer).findByText('Fix the template’s problems first: the preview needs a template memo can fill.'),
+    ).toBeInTheDocument()
+    expect(within(viewer).queryByRole('button', { name: /Download/ })).not.toBeInTheDocument()
+    await user.click(within(viewer).getByRole('button', { name: 'Back to the committee type' }))
+    await waitFor(() => {
+      expect(preview).toHaveFocus()
+    })
 
     await user.click(screen.getByRole('radio', { name: 'By circulation, then noted at the next meeting' }))
     await user.click(screen.getByRole('radio', { name: 'When the minutes are approved' }))
@@ -614,4 +663,186 @@ describe('the committee type’s Minutes tab (Phase 4 E06 T10, flow AI)', () => 
     })
     expect(previews.length).toBeGreaterThan(1)
   }, 30_000)
+})
+
+/** The minutes template of a version: the built-in one, no problems, one tag to copy. */
+const builtInTemplate = http.get(`${BASE}/t1/versions/:number/minutes-template`, () =>
+  HttpResponse.json({
+    owner: 'v2',
+    template: null,
+    tags: [],
+    problems: [],
+    warnings: [],
+    refusals: [],
+    available: [{ tag: 'item.notes', label: 'Key points discussed', kind: 'VALUE' }],
+  }),
+)
+
+describe('committee types on the admin kit (redesign E09 T12)', () => {
+  it('lists types with tabs, a filter and a row menu whose Switch off asks first', async () => {
+    const user = userEvent.setup()
+    const switched: string[] = []
+    server.use(
+      ...handlers([published]),
+      http.post(`${BASE}/:id/deactivate`, ({ params }) => {
+        switched.push(String(params.id))
+        return HttpResponse.json<ForumTypeResponse>({ ...types[0]!, active: false })
+      }),
+    )
+    const { container } = renderRoute('/admin/committee-types')
+
+    expect(await screen.findByRole('tab', { name: 'All 3' }, { timeout: 5000 })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    expect(screen.getByText(/^3 committee types\. Every change is reviewed/)).toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: 'Switched off 1' }))
+    expect(screen.getByRole('link', { name: 'Board' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Board committee' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: 'All 3' }))
+
+    await user.type(screen.getByRole('searchbox', { name: 'Filter committee types' }), 'zz none')
+    expect(screen.getByText('No committee type matches.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Clear the filter' }))
+    await user.type(screen.getByRole('searchbox', { name: 'Filter committee types' }), 'mc')
+    expect(screen.getByRole('link', { name: 'Management committee' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Board committee' })).not.toBeInTheDocument()
+    await user.clear(screen.getByRole('searchbox', { name: 'Filter committee types' }))
+
+    await user.click(screen.getByRole('button', { name: 'Actions for Board committee' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Switch off' }))
+    const confirm = await screen.findByRole('dialog', { name: 'Switch off Board committee?' })
+    expect(
+      within(confirm).getByText('New committees cannot use this type. Those that do keep working.'),
+    ).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+    await user.click(within(confirm).getByRole('button', { name: 'Keep' }))
+    expect(switched).toEqual([])
+
+    await user.click(screen.getByRole('button', { name: 'Actions for Board committee' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Switch off' }))
+    const again = await screen.findByRole('dialog', { name: 'Switch off Board committee?' })
+    await user.click(within(again).getByRole('button', { name: 'Switch off' }))
+    await waitFor(() => {
+      expect(switched).toEqual(['t1'])
+    })
+  }, 30_000)
+
+  it('the type’s own Switch off asks first too, and its page says Back to Committee types', async () => {
+    const user = userEvent.setup()
+    server.use(...handlers([published]))
+    renderRoute('/admin/committee-types/t1')
+
+    expect(await screen.findByRole('link', { name: 'Back to Committee types' }, { timeout: 5000 })).toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: 'Switch off' }, { timeout: 5000 }))
+    expect(await screen.findByRole('dialog', { name: 'Switch off Board committee?' })).toHaveTextContent(
+      'New committees cannot use this type. Those that do keep working.',
+    )
+  }, 20_000)
+
+  it('a published version is read-only, yet Try it and the list of tags work; New draft opens a draft with "No changes."', async () => {
+    const user = userEvent.setup()
+    let versions = [published]
+    const tried: QuorumPreviewRequest[] = []
+    server.use(
+      ...handlers(() => versions, undefined, tried),
+      builtInTemplate,
+      http.post(`${BASE}/t1/versions`, () => {
+        versions = [draft, published]
+        return HttpResponse.json<ForumTypeVersionResponse>(draft)
+      }),
+    )
+    const { container } = renderRoute('/admin/committee-types/t1')
+
+    expect(await screen.findByRole('combobox', { name: 'Version' }, { timeout: 5000 })).toHaveTextContent(
+      'Version 2 · Published',
+    )
+    // Greyed, not hidden: the fields are disabled in a read-only fieldset; add and remove are gone.
+    const name = screen.getByRole('textbox', { name: /Name/ })
+    expect(name).toBeDisabled()
+    expect(name.closest('fieldset')).toHaveAttribute('data-read-only')
+    expect(screen.queryByRole('button', { name: 'Add attribute' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: 'Management' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('tab', { name: 'Quorum' }))
+    expect(screen.queryByRole('button', { name: /Remove requirement/ })).not.toBeInTheDocument()
+    // Try it still works on a published version.
+    const present = screen.getByRole('spinbutton', { name: 'Present' })
+    expect(present).toBeEnabled()
+    await user.clear(present)
+    await user.type(present, '6')
+    await waitFor(() => {
+      expect(tried.at(-1)?.members?.filter((m) => m.present)).toHaveLength(6)
+    })
+
+    await user.click(screen.getByRole('tab', { name: 'Agenda' }))
+    for (const title of screen.getAllByRole('textbox', { name: 'Section title' })) expect(title).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Add section' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Actions for the section/ })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('tab', { name: 'Minutes' }))
+    expect(
+      await screen.findByText('A sample preview is made from a draft: open the draft, or start one, to preview.'),
+    ).toBeInTheDocument()
+    await user.click(screen.getByText('List of tags'))
+    expect(screen.getByRole('button', { name: 'Copy {{item.notes}}' })).toBeEnabled()
+    await expectNoA11yViolations(container)
+
+    await user.click(screen.getByRole('button', { name: 'New draft' }))
+    await waitFor(() => {
+      expect(screen.getByRole('combobox', { name: 'Version' })).toHaveTextContent('Version 3 · Draft')
+    })
+    await user.click(screen.getByRole('tab', { name: 'Policy' }))
+    expect(screen.getByRole('textbox', { name: /Name/ })).toBeEnabled()
+    await user.click(screen.getByRole('tab', { name: 'Changes' }))
+    expect(await screen.findByText('No changes.')).toBeInTheDocument()
+  }, 40_000)
+
+  it('names each field the server refuses by its tab in "Fix these before saving:"', async () => {
+    const user = userEvent.setup()
+    server.use(
+      ...handlers([draft, published]),
+      http.put(`${BASE}/t1/versions/3`, () =>
+        HttpResponse.json(
+          {
+            type: 'urn:memo:problem:validation',
+            status: 400,
+            errors: [
+              { field: 'quorum.minimum', message: 'Must be at least 1.' },
+              { field: 'memberAttributes[1].label', message: 'Required.' },
+              { field: 'minutes/circulationWorkingDays', message: 'From 1 to 20.' },
+              { field: 'outcomes[0].label', message: 'Required.' },
+            ],
+          },
+          { status: 400 },
+        ),
+      ),
+    )
+    renderRoute('/admin/committee-types/t1?version=3')
+
+    const name = await screen.findByRole('textbox', { name: /Name/ }, { timeout: 5000 })
+    await user.type(name, ' 2')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    const alert = await screen.findByText('Fix these before saving:')
+    const list = alert.closest('[role="alert"]') ?? alert.parentElement!
+    expect(list).toHaveTextContent('Quorum, Never fewer than: Must be at least 1.')
+    expect(list).toHaveTextContent('Policy, Member attribute “Non-executive”: Required.')
+    expect(list).toHaveTextContent('Minutes, Working days members have to comment: From 1 to 20.')
+    expect(list).toHaveTextContent('Outcomes, Approved: Required.')
+  }, 20_000)
+})
+
+describe('fieldLabel’s paths (redesign E09 T12)', () => {
+  it('splits dotted, slashed and bare paths', async () => {
+    const { pathSegments } = await import('./field-labels')
+    expect(pathSegments('memberAttributes[0].key')).toEqual(['memberAttributes', '0', 'key'])
+    expect(pathSegments('minutes/resolutionNumbering/parts/2')).toEqual([
+      'minutes',
+      'resolutionNumbering',
+      'parts',
+      '2',
+    ])
+    expect(pathSegments('quorum.threshold.count')).toEqual(['quorum', 'threshold', 'count'])
+    expect(pathSegments('name')).toEqual(['name'])
+  })
 })

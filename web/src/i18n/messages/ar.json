@@ -4138,6 +4138,7 @@
   "meetingAttendance.correction.title": "تسجيل قيد فائت لـ {name}",
   "meetingAttendance.counts": "{inPerson} حضوريًا · {remote} عبر الإنترنت · {apologies} {apologies, plural, zero {اعتذار} one {اعتذار} two {اعتذار} few {اعتذارات} many {اعتذارًا} other {اعتذار}} · {expected} متوقَّع حضورهم · {left} غادروا · {absent} غائبون",
   "meetingAttendance.declaredHere": "أفصح عن مصلحة في هذا البند",
+  "meetingAttendance.declaredItems": "{count, plural, one {أفصح عن مصلحة في البند {items}} two {أفصح عن مصلحة في البندين {items}} other {أفصح عن مصلحة في البنود {items}}}",
   "meetingAttendance.done.absent": "{name}: سُجّل غائبًا.",
   "meetingAttendance.done.apologies": "{name}: سُجّل اعتذاره.",
   "meetingAttendance.done.back": "عاد {name} إلى القاعة.",

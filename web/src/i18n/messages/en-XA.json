@@ -72004,6 +72004,48 @@
       "value": "]"
     }
   ],
+  "meetingAttendance.declaredItems": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ḓḗḗƈŀȧȧřḗḗḓ ȧȧƞ īƞŧḗḗřḗḗşŧ īƞ īŧḗḗḿ "
+            },
+            {
+              "type": 1,
+              "value": "items"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ḓḗḗƈŀȧȧřḗḗḓ ȧȧƞ īƞŧḗḗřḗḗşŧ īƞ īŧḗḗḿş "
+            },
+            {
+              "type": 1,
+              "value": "items"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "meetingAttendance.done.absent": [
     {
       "type": 0,

@@ -495,3 +495,128 @@ for (const width of WIDTHS) {
     })
   })
 }
+
+// E09 T6: attendance, invitations and the quorum on the meeting page, for its secretary.
+
+/** The buttons in [scope] smaller than 44 by 44 CSS pixels (the attendance page's targets, Rules §11). */
+async function smallIn(scope: Locator): Promise<string[]> {
+  const small: string[] = []
+  for (const target of await scope.getByRole('button').all()) {
+    if (!(await target.isVisible())) continue
+    const box = await target.boundingBox()
+    if (box && (box.height < 44 || box.width < 44)) {
+      small.push(
+        `${(await target.getAttribute('aria-label')) ?? (await target.innerText())}: ${String(box.width)}×${String(box.height)}`,
+      )
+    }
+  }
+  return small
+}
+
+/** An MCC meeting that began 20 minutes ago in Dhaka, with a published agenda, still scheduled; its id. */
+async function mccMeetingNow(page: Page, title: string): Promise<{ id: string; version: number }> {
+  const api = new MeetingApi(page)
+  const mcc = await committeeId(api, 'MCC')
+  const created = await api.send<{ id: string; version: number }>(`/forums/${mcc}/meetings`, {
+    kind: 'ORDINARY',
+    title,
+    startsAt: dhaka(-20),
+    endsAt: dhaka(100),
+    timeZone: 'Asia/Dhaka',
+    mode: 'IN_PERSON',
+    location: 'Credit Committee Room, Level 9',
+  })
+  let draft = await api.send<Draft>(`/meetings/${created.id}/agenda`, { from: 'TEMPLATE' })
+  const section = draft.sections[0]
+  if (!section) throw new Error('the MCC agenda has no section')
+  draft = await api.send<Draft>(
+    `/meetings/${created.id}/agenda/items`,
+    { kind: 'ITEM', sectionId: section.id, title: 'Credit line renewal', purpose: 'DECISION', minutes: 30 },
+    { version: draft.version },
+  )
+  draft = await api.send<Draft>(
+    `/meetings/${created.id}/agenda/chair-agreement`,
+    { onBehalf: true, note: 'In person' },
+    { version: draft.version },
+  )
+  const current = await api.get<{ version: number }>(`/meetings/${created.id}`)
+  await api.send<unknown>(`/meetings/${created.id}/schedule`, {}, { version: current.version })
+  await api.send<Draft>(`/meetings/${created.id}/agenda/publish`, {}, { version: draft.version })
+  return api.get<{ id: string; version: number }>(`/meetings/${created.id}`)
+}
+
+for (const width of WIDTHS) {
+  test.describe(`attendance, invitations and the quorum at ${String(width)} px`, () => {
+    test.use({ ...at(width), role: as.secretary })
+
+    test('the replies and the register as a table or cards, one-press arrivals, the quorum banner, 44 px targets', async ({
+      app,
+      page,
+    }) => {
+      test.setTimeout(240_000)
+      const phone = isPhone(width)
+      const meeting = await mccMeetingNow(page, `E2E attendance room ${String(width)} ${String(Date.now())}`)
+      const member = 'Demo Head of Finance'
+
+      // Invitations and replies: a table in a card on desktop, one card per person on a phone.
+      await app.visit(`/meetings/${meeting.id}?tab=replies`)
+      const replies = page.getByRole('tabpanel', { name: 'Invitations and replies' })
+      await expect(replies.getByText(/^Replies:/)).toBeVisible()
+      if (phone) {
+        await expect(replies.getByRole('list', { name: 'Invitations and replies' })).toBeVisible()
+        await expect(replies.getByRole('table')).toHaveCount(0)
+      } else {
+        await expect(replies.getByRole('table', { name: 'Invitations and replies' })).toBeVisible()
+      }
+      expect(await smallIn(replies)).toEqual([])
+      const actions = replies.getByRole('button', { name: `Actions for ${member}` })
+      await actions.click()
+      const sheet = phone
+        ? page.getByRole('dialog', { name: `Actions for ${member}` })
+        : page.getByRole('menu', { name: `Actions for ${member}` })
+      await expect(sheet).toContainText('Record an answer…')
+      await app.checkA11y()
+      await page.keyboard.press('Escape')
+      await expect(sheet).toBeHidden()
+
+      // The meeting starts: the register is the tab the secretary lands on, with the live quorum above the tabs.
+      await new MeetingApi(page).send<unknown>(`/meetings/${meeting.id}/start`, {}, { version: meeting.version })
+      await app.visit(`/meetings/${meeting.id}`)
+      await expect(page.getByRole('tab', { name: 'Attendance' })).toHaveAttribute('aria-selected', 'true')
+      const register = page.getByRole('tabpanel', { name: 'Attendance' })
+      await expect(register.getByRole('heading', { name: /^Attendance — MCC \d+\/\d{4}$/ })).toBeVisible()
+      const banner = page.getByRole('region', { name: 'Quorum' })
+      await expect(banner).toContainText('Not quorate — the meeting is waiting for quorum')
+      await expect(banner).toContainText('No decision can be recorded until quorum is restored.')
+      const members = phone
+        ? register.getByRole('list', { name: 'Members' })
+        : register.getByRole('table', { name: 'Members' })
+      await expect(members).toBeVisible()
+      if (phone) await expect(register.getByRole('table')).toHaveCount(0)
+
+      // One press records an arrival; the person's buttons become Left.
+      await members.getByRole('button', { name: `In person: ${member}` }).click()
+      await expect(page.getByText(`${member} is present in person.`)).toBeAttached()
+      await expect(members.getByRole('button', { name: `Left: ${member}` })).toBeVisible()
+      await expect(members.getByText(/^In person since /).first()).toBeVisible()
+      expect(await smallIn(banner)).toEqual([])
+      expect(await smallIn(register)).toEqual([])
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+      ).toBe(0)
+      await app.checkA11y()
+
+      // The row's ⋯: a menu on desktop, a bottom sheet titled by it on a phone.
+      const more = members.getByRole('button', { name: `More for ${member}` })
+      await more.click()
+      const menu = phone
+        ? page.getByRole('dialog', { name: `More for ${member}` })
+        : page.getByRole('menu', { name: `More for ${member}` })
+      await expect(menu).toContainText('Left at another time…')
+      await app.checkA11y()
+      await page.keyboard.press('Escape')
+      await expect(menu).toBeHidden()
+      await expect(more).toBeFocused()
+    })
+  })
+}

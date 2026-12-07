@@ -369,6 +369,8 @@ describe('Back with you', () => {
     holders: [],
     allowedActions: ['RESUBMIT', 'WITHDRAW', 'EDIT_ROUTE'],
     updatedAt: '2026-11-12T08:00:00.500Z',
+    // Version 3 was uploaded after the return: an upload alone is not a change of the details (E11 T1).
+    changedSinceReturn: false,
     progress: progress.map((s) =>
       s.ordinal === 3
         ? { ...s, state: 'RETURNED', actedAt: '2026-11-10T09:00:00Z', dueAt: null }
@@ -435,15 +437,32 @@ describe('Back with you', () => {
     expect(within(card).getByRole('note')).toHaveTextContent(/Nothing has changed yet/)
   })
 
-  it('reads what changed: attachments after the return, details apart from an upload', () => {
+  it('reads what changed: attachments after the return, details from the server’s changedSinceReturn', () => {
     const at = (iso: string): AttachmentView => ({ id: iso, position: 1, restricted: false, addedAt: iso })
     expect(
-      sinceReturn({ document: returned.document, updatedAt: '2026-11-11T10:00:00Z' }, history, [
+      sinceReturn({ document: returned.document, changedSinceReturn: true }, history, [
         at('2026-11-09T08:00:00Z'),
         at('2026-11-11T08:00:00Z'),
       ]),
     ).toEqual({ document: { changed: true, returned: 2, now: 3 }, attachments: 1, details: true })
+    // An upload only: the server says the details did not change, whatever the memo row's time.
+    expect(sinceReturn({ document: returned.document, changedSinceReturn: false }, history, [])).toEqual({
+      document: { changed: true, returned: 2, now: 3 },
+      attachments: 0,
+      details: false,
+    })
+    // Absent (not RETURNED, or an older server): not ticked.
+    expect(sinceReturn({ document: returned.document }, history, [])?.details).toBe(false)
     expect(sinceReturn(returned, [], [])).toBeUndefined()
+  })
+
+  it('ticks "Details and approvers" when the server says they changed since the return', async () => {
+    server.use(...handlers({ ...returned, changedSinceReturn: true }, { history }))
+    renderRoute('/memos/m1')
+    expect(await heading()).toBeInTheDocument()
+    const card = region('Back with you')
+    const lines = await within(card).findAllByRole('listitem')
+    expect(lines.at(-1)).toHaveTextContent('Details and approvers (changed)Changed')
   })
 })
 

@@ -435,6 +435,31 @@ for (const variant of variants) {
   })
 }
 
+/** The memo's final record, made and validated (ADR-0053). */
+const record = {
+  version: 1,
+  state: 'READY',
+  trigger: 'APPROVED',
+  createdAt: '2026-11-09T14:20:00Z',
+  finishedAt: '2026-11-09T14:22:00Z',
+  pages: 62,
+  sizeBytes: 812_000,
+  classification: 'Internal',
+  readable: true,
+  fileId: 'r1',
+  versionId: 'rv1',
+  audit: {
+    sha256: '3f9a1c07d2e84b6a9c0e5f7a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e',
+    compliant: true,
+    profile: '2u',
+    validator: 'veraPDF 1.30.3',
+    failedRules: {},
+    rasterisedPages: 2,
+    placeholders: 1,
+    renderer: 'PDFBox 3.0.8 with Noto Sans 2.015',
+  },
+}
+
 for (const variant of [variants[0], variants[3]]) {
   test(`final record, the auditor view — ${variant.name}`, async ({ app, page }) => {
     await setUp(page, variant.theme, variant.locale)
@@ -442,36 +467,68 @@ for (const variant of [variants[0], variants[3]]) {
     await page.route('**/api/v1/memos/m1', (route) =>
       route.fulfill({ json: { ...memo, status: 'APPROVED', allowedActions: [], myTask: null, rendition: 'READY' } }),
     )
-    const v1 = {
-      version: 1,
-      state: 'READY',
-      trigger: 'APPROVED',
-      createdAt: '2026-11-09T14:20:00Z',
-      finishedAt: '2026-11-09T14:22:00Z',
-      pages: 62,
-      sizeBytes: 812_000,
-      classification: 'Internal',
-      readable: true,
-      fileId: 'r1',
-      versionId: 'rv1',
-      audit: {
-        sha256: '3f9a1c07d2e84b6a9c0e5f7a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e',
-        compliant: true,
-        profile: '2u',
-        validator: 'veraPDF 1.30.3',
-        failedRules: {},
-        rasterisedPages: 2,
-        placeholders: 1,
-        renderer: 'PDFBox 3.0.8 with Noto Sans 2.015',
-      },
-    }
     await page.route('**/api/v1/memos/m1/rendition', (route) =>
-      route.fulfill({ json: { state: 'READY', current: v1, versions: [v1] } }),
+      route.fulfill({ json: { state: 'READY', current: record, versions: [record] } }),
     )
     await app.visit('/memos/m1')
     const box = page.locator('section[aria-labelledby="final-record"]')
     await expect(box.getByText('3f9a1c07', { exact: false })).toBeVisible()
     await expect(box).toHaveScreenshot(`final-record-${variant.name}.png`)
+  })
+}
+
+/**
+ * E11 T9: the memo its initiator closed with a remark (E11 T6, NOTES 15's closing): the outcome bar's "Closed by Demo
+ * User" beside the approval, then the Closing remark card before the final decision. Light English and dark Arabic.
+ */
+const closedMemo: MemoView = {
+  ...memo,
+  status: 'CLOSED',
+  allowedActions: [],
+  myTask: null,
+  holders: [],
+  rendition: 'READY',
+  progress: [
+    step(1, 'Head of Credit', 'u2', 'Demo Head of Credit', {
+      state: 'DONE',
+      outcome: 'APPROVED',
+      actedAt: '2026-11-09T11:00:00Z',
+      actedBy: { id: 'u2', name: 'Demo Head of Credit' },
+    }),
+    step(2, 'Head of Finance', 'u3', 'Demo Head of Finance', {
+      state: 'DONE',
+      outcome: 'APPROVED',
+      actedAt: '2026-11-09T12:30:00Z',
+      actedBy: { id: 'u3', name: 'Demo Head of Finance' },
+    }),
+    step(3, 'Director', 'u4', 'Demo Director', {
+      state: 'DONE',
+      outcome: 'APPROVED',
+      actedAt: '2026-11-09T14:20:00Z',
+      actedBy: { id: 'u4', name: 'Demo Director' },
+    }),
+  ],
+  endedAt: '2026-11-09T14:20:00Z',
+  closedAt: '2026-11-10T09:40:00Z',
+  closing: {
+    by: { id: 'u1', name: 'Demo User' },
+    automatic: false,
+    at: '2026-11-10T09:40:00Z',
+    remark: 'The lease is signed and the branch fit-out is under way.\nNothing left to do on this memo.',
+  },
+}
+
+for (const variant of [variants[0], variants[3]]) {
+  test(`closed memo with its remark — ${variant.name}`, async ({ app, page }) => {
+    await setUp(page, variant.theme, variant.locale)
+    await page.route('**/api/v1/memos/m1', (route) => route.fulfill({ json: closedMemo }))
+    await page.route('**/api/v1/memos/m1/rendition', (route) =>
+      route.fulfill({ json: { state: 'READY', current: record, versions: [record] } }),
+    )
+    await app.visit('/memos/m1')
+    await expect(page.getByRole('main').getByText(/The lease is signed/)).toBeVisible()
+    await app.checkA11y()
+    await expect(page).toHaveScreenshot(`closed-${variant.name}.png`, { fullPage: true })
   })
 }
 

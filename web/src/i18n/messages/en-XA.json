@@ -44563,6 +44563,20 @@
       "value": "]"
     }
   ],
+  "docViewer.template.tooMany": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧǿǿǿǿ ḿȧȧƞẏ ƥřḗḗṽīḗḗẇş īƞ ŧħḗḗ ŀȧȧşŧ ḿīƞŭŭŧḗḗ. Ẇȧȧīŧ ȧȧ ḿǿǿḿḗḗƞŧ, ŧħḗḗƞ ŧřẏ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "docViewer.tryAgain": [
     {
       "type": 0,
@@ -48321,6 +48335,20 @@
       "value": "]"
     }
   ],
+  "forumTypes.col.committees": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "Forums"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "forumTypes.col.name": [
     {
       "type": 0,
@@ -48357,6 +48385,54 @@
     {
       "type": 0,
       "value": "Şŧȧȧŧŭŭş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.committeesCount": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 1,
+              "value": "forums"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
     },
     {
       "type": 0,
@@ -48571,6 +48647,771 @@
     {
       "type": 0,
       "value": " ŧẏƥḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.actionsNote": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƞḗḗẇ ȧȧƈŧīǿǿƞş ƥǿǿŀīƈẏ ȧȧƥƥŀīḗḗş ŧǿǿ ǿǿƥḗḗƞ ȧȧƈŧīǿǿƞş ȧȧŧ ǿǿƞƈḗḗ, ƞǿǿŧ ƒřǿǿḿ ŧħḗḗ ƞḗḗẋŧ ḿḗḗḗḗŧīƞɠ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.caption": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "Forums"
+    },
+    {
+      "type": 0,
+      "value": " ŧħīş ṽḗḗřşīǿǿƞ ȧȧƥƥŀīḗḗş ŧǿǿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.col.actions": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƥḗḗƞ ȧȧƈŧīǿǿƞş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.col.committee": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "Forum"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.col.deadline": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥȧȧƥḗḗřş ḓŭŭḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.col.meeting": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞḗḗẋŧ ḿḗḗḗḗŧīƞɠ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.col.quorum": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ɋŭŭǿǿřŭŭḿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.deadline": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ẇǿǿřķīƞɠ ḓȧȧẏ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ẇǿǿřķīƞɠ ḓȧȧẏş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " ƀḗḗƒǿǿřḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.deadlineDate": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇǿǿŭŭŀḓ ƀḗḗ ḓŭŭḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.deadlineWas": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ẇǿǿřķīƞɠ ḓȧȧẏ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ẇǿǿřķīƞɠ ḓȧȧẏş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " ƀḗḗƒǿǿřḗḗ (ẇȧȧş "
+    },
+    {
+      "type": 2,
+      "value": "was",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ")"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.failed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħǿǿ ŧħīş ȧȧƒƒḗḗƈŧş ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.keepsRules": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ķḗḗḗḗƥş ŧħḗḗ ƈŭŭřřḗḗƞŧ řŭŭŀḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƞƈḗḗ ƥŭŭƀŀīşħḗḗḓ, ŧħīş ṽḗḗřşīǿǿƞ ȧȧƥƥŀīḗḗş ŧǿǿ ḗḗȧȧƈħ "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "’ş ḿḗḗḗḗŧīƞɠş şƈħḗḗḓŭŭŀḗḗḓ ȧȧƒŧḗḗř īŧ. Ȧ ḿḗḗḗḗŧīƞɠ ȧȧŀřḗḗȧȧḓẏ şƈħḗḗḓŭŭŀḗḗḓ ķḗḗḗḗƥş ŧħḗḗ ƈŭŭřřḗḗƞŧ řŭŭŀḗḗş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.line": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īḿƥȧȧƈŧ: "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            },
+            {
+              "type": 0,
+              "value": " ƒřǿǿḿ īŧş ƞḗḗẋŧ ḿḗḗḗḗŧīƞɠ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 1,
+              "value": "forums"
+            },
+            {
+              "type": 0,
+              "value": " ƒřǿǿḿ ŧħḗḗīř ƞḗḗẋŧ ḿḗḗḗḗŧīƞɠ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.lineWarnings": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īḿƥȧȧƈŧ: "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            },
+            {
+              "type": 0,
+              "value": " ƒřǿǿḿ īŧş ƞḗḗẋŧ ḿḗḗḗḗŧīƞɠ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 1,
+              "value": "forums"
+            },
+            {
+              "type": 0,
+              "value": " ƒřǿǿḿ ŧħḗḗīř ƞḗḗẋŧ ḿḗḗḗḗŧīƞɠ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 6,
+      "value": "warnings",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ẇȧȧřƞīƞɠ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ẇȧȧřƞīƞɠş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.noMeeting": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿƞḗḗ şƈħḗḗḓŭŭŀḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.none": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " ŭŭşḗḗş ŧħīş ŧẏƥḗḗ ẏḗḗŧ, şǿǿ ŧħīş ṽḗḗřşīǿǿƞ ȧȧƒƒḗḗƈŧş ƞǿǿ ḿḗḗḗḗŧīƞɠ ŭŭƞŧīŀ ǿǿƞḗḗ ḓǿǿḗḗş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.notQuorate": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈȧȧƞƞǿǿŧ ƀḗḗ ḿḗḗŧ, ḗḗṽḗḗƞ ẇīŧħ ḗḗṽḗḗřẏ ṽǿǿŧīƞɠ ḿḗḗḿƀḗḗř ƥřḗḗşḗḗƞŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.openActions": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ǿǿƥḗḗƞ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ǿǿƥḗḗƞ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.quorate": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈȧȧƞ ƀḗḗ ḿḗḗŧ ẇīŧħ ḗḗṽḗḗřẏ ṽǿǿŧīƞɠ ḿḗḗḿƀḗḗř ƥřḗḗşḗḗƞŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.restricted": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧƞḓ "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            },
+            {
+              "type": 0,
+              "value": " ẏǿǿŭŭ ȧȧřḗḗ ƞǿǿŧ ƈŀḗḗȧȧřḗḗḓ ŧǿǿ şḗḗḗḗ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 1,
+              "value": "forums"
+            },
+            {
+              "type": 0,
+              "value": " ẏǿǿŭŭ ȧȧřḗḗ ƞǿǿŧ ƈŀḗḗȧȧřḗḗḓ ŧǿǿ şḗḗḗḗ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.restrictedOnly": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            },
+            {
+              "type": 0,
+              "value": " ẏǿǿŭŭ ȧȧřḗḗ ƞǿǿŧ ƈŀḗḗȧȧřḗḗḓ ŧǿǿ şḗḗḗḗ ŭŭşḗḗş ŧħīş ŧẏƥḗḗ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 1,
+              "value": "forums"
+            },
+            {
+              "type": 0,
+              "value": " ẏǿǿŭŭ ȧȧřḗḗ ƞǿǿŧ ƈŀḗḗȧȧřḗḗḓ ŧǿǿ şḗḗḗḗ ŭŭşḗḗ ŧħīş ŧẏƥḗḗ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.see": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗḗḗ ŧħḗḗ īḿƥȧȧƈŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħǿǿ ŧħīş ȧȧƒƒḗḗƈŧş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.unsaved": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş īş ŧħḗḗ īḿƥȧȧƈŧ ǿǿƒ ŧħḗḗ şȧȧṽḗḗḓ ḓřȧȧƒŧ. Şȧȧṽḗḗ ŧǿǿ şḗḗḗḗ ŧħḗḗ īḿƥȧȧƈŧ ǿǿƒ ẏǿǿŭŭř ƈħȧȧƞɠḗḗş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.warning": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            },
+            {
+              "type": 0,
+              "value": " ẇǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ɋŭŭǿǿřȧȧŧḗḗ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 1,
+              "value": "forums"
+            },
+            {
+              "type": 0,
+              "value": " ẇǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ɋŭŭǿǿřȧȧŧḗḗ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " ŭŭƞḓḗḗř ŧħīş řŭŭŀḗḗ, ḗḗṽḗḗƞ ẇīŧħ ḗḗṽḗḗřẏ ṽǿǿŧīƞɠ ḿḗḗḿƀḗḗř ƥřḗḗşḗḗƞŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.impact.whatChanges": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħȧȧŧ ƈħȧȧƞɠḗḗş"
     },
     {
       "type": 0,
@@ -51347,20 +52188,6 @@
       "value": "]"
     }
   ],
-  "forumTypes.template.previewOnDraft": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ȧ şȧȧḿƥŀḗḗ ƥřḗḗṽīḗḗẇ īş ḿȧȧḓḗḗ ƒřǿǿḿ ȧȧ ḓřȧȧƒŧ: ǿǿƥḗḗƞ ŧħḗḗ ḓřȧȧƒŧ, ǿǿř şŧȧȧřŧ ǿǿƞḗḗ, ŧǿǿ ƥřḗḗṽīḗḗẇ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "forumTypes.terms.daysBefore": [
     {
       "type": 0,
@@ -51751,6 +52578,254 @@
     {
       "type": 0,
       "value": " ŧẏƥḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.usedBy": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŭşḗḗḓ ƀẏ "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 1,
+              "value": "forums"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.usedBy.hidden": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŭşḗḗḓ ƀẏ "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            },
+            {
+              "type": 0,
+              "value": " ẏǿǿŭŭ ȧȧřḗḗ ƞǿǿŧ ƈŀḗḗȧȧřḗḗḓ ŧǿǿ şḗḗḗḗ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 1,
+              "value": "forums"
+            },
+            {
+              "type": 0,
+              "value": " ẏǿǿŭŭ ȧȧřḗḗ ƞǿǿŧ ƈŀḗḗȧȧřḗḗḓ ŧǿǿ şḗḗḗḗ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.usedBy.none": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " ŭŭşḗḗş ŧħīş ŧẏƥḗḗ ẏḗḗŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.usedBy.restricted": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŭşḗḗḓ ƀẏ "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 1,
+              "value": "forums"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": ", ȧȧƞḓ "
+    },
+    {
+      "type": 6,
+      "value": "restricted",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ḿǿǿřḗḗ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ḿǿǿřḗḗ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " ẏǿǿŭŭ ȧȧřḗḗ ƞǿǿŧ ƈŀḗḗȧȧřḗḗḓ ŧǿǿ şḗḗḗḗ."
     },
     {
       "type": 0,
@@ -59129,6 +60204,350 @@
     {
       "type": 0,
       "value": "Ẇȧȧīŧīƞɠ ƞǿǿẇ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.work.actionsToVerify": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ȧȧƈŧīǿǿƞ ŧǿǿ ṽḗḗřīƒẏ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ȧȧƈŧīǿǿƞş ŧǿǿ ṽḗḗřīƒẏ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.work.draftActions": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ḓřȧȧƒŧ ȧȧƈŧīǿǿƞ ƞǿǿŧ şḗḗƞŧ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ḓřȧȧƒŧ ȧȧƈŧīǿǿƞş ƞǿǿŧ şḗḗƞŧ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.work.invitationsUndelivered": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "īƞṽīŧȧȧŧīǿǿƞ ƞǿǿŧ ḓḗḗŀīṽḗḗřḗḗḓ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "īƞṽīŧȧȧŧīǿǿƞş ƞǿǿŧ ḓḗḗŀīṽḗḗřḗḗḓ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.work.lateAwaitingChair": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ŀȧȧŧḗḗ ƥȧȧƥḗḗř ẇȧȧīŧīƞɠ ƒǿǿř ŧħḗḗ ƈħȧȧīř"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ŀȧȧŧḗḗ ƥȧȧƥḗḗřş ẇȧȧīŧīƞɠ ƒǿǿř ŧħḗḗ ƈħȧȧīř"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.work.minutesToCirculate": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ḿīƞŭŭŧḗḗş řḗḗȧȧḓẏ ŧǿǿ ƈīřƈŭŭŀȧȧŧḗḗ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ḿīƞŭŭŧḗḗş řḗḗȧȧḓẏ ŧǿǿ ƈīřƈŭŭŀȧȧŧḗḗ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.work.next": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞḗḗẋŧ ḿḗḗḗḗŧīƞɠ: "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.work.open": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƥḗḗƞ ŧħḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.work.secretary": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ȧȧřḗḗ īŧş şḗḗƈřḗḗŧȧȧřẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.work.suggestionsToAnswer": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "şŭŭɠɠḗḗşŧīǿǿƞ ǿǿƞ ŧħḗḗ ḿīƞŭŭŧḗḗş ŧǿǿ ȧȧƞşẇḗḗř"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "şŭŭɠɠḗḗşŧīǿǿƞş ǿǿƞ ŧħḗḗ ḿīƞŭŭŧḗḗş ŧǿǿ ȧȧƞşẇḗḗř"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.work.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " ẇǿǿřķ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.work.triage": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ƥȧȧƥḗḗř ẇȧȧīŧīƞɠ ƒǿǿř ŧřīȧȧɠḗḗ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ƥȧȧƥḗḗřş ẇȧȧīŧīƞɠ ƒǿǿř ŧřīȧȧɠḗḗ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "home.work.unpublishedAgenda": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ȧȧɠḗḗƞḓȧȧ ŧǿǿ ƥŭŭƀŀīşħ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ȧȧɠḗḗƞḓȧȧş ŧǿǿ ƥŭŭƀŀīşħ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
     },
     {
       "type": 0,
@@ -94037,6 +95456,24 @@
       "value": "]"
     }
   ],
+  "memoPage.interests.stoodAside": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": " · Şŧǿǿǿǿḓ ȧȧşīḓḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "memoPage.interests.title": [
     {
       "type": 0,
@@ -94162,6 +95599,20 @@
       "type": 2,
       "value": "version",
       "style": null
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.lead.closingRemark": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈŀǿǿşīƞɠ řḗḗḿȧȧřķ"
     },
     {
       "type": 0,
@@ -95601,6 +97052,38 @@
     {
       "type": 0,
       "value": " ƀẏ "
+    },
+    {
+      "type": 1,
+      "value": "who"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.outcome.closed.automatic": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈŀǿǿşḗḗḓ ȧȧŭŭŧǿǿḿȧȧŧīƈȧȧŀŀẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.outcome.closed.by": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈŀǿǿşḗḗḓ ƀẏ "
     },
     {
       "type": 1,

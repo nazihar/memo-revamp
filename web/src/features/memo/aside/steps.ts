@@ -61,9 +61,6 @@ export function stepLine(intl: IntlShape, view: MemoView, me: string | undefined
   return step ? intl.formatMessage(cmv.stepOf, { step: name, n: step.ordinal, m: step.of }) : name
 }
 
-/** Within this of the return, a change to the memo row is the return's own (the same transaction). */
-const SAME_MOMENT_MS = 2000
-
 /** What changed since the memo came back (design §6): each line ticked or not. */
 export interface SinceReturn {
   /** The version that was returned, and the one there is now. */
@@ -76,13 +73,12 @@ export interface SinceReturn {
 
 /**
  * What changed since the latest return (design §6, Back with you): the document against the version the return was
- * given on, the attachments added after it (`addedAt`), and whether the details or the approvers moved. The last is
- * read from the memo row: editing the details or the route touches it, and nothing else after a return does but an
- * upload or a change of copies; an upload is told apart by its own time. Undefined until the history has loaded or when
- * it holds no return.
+ * given on, the attachments added after it (`addedAt`), and whether the details or the approvers moved, as the server
+ * says it exactly (`changedSinceReturn`, redesign E11 T1: an upload, an attachment or a change of copies does not
+ * count). Undefined until the history has loaded or when it holds no return.
  */
 export function sinceReturn(
-  view: Pick<MemoView, 'document' | 'updatedAt'>,
+  view: Pick<MemoView, 'document' | 'changedSinceReturn'>,
   history: HistoryRound[] | undefined,
   attachments: AttachmentView[] | undefined,
 ): SinceReturn | undefined {
@@ -96,14 +92,9 @@ export function sinceReturn(
   const now = view.document?.number
   const documentChanged = now !== undefined && returnedVersion !== undefined && now > returnedVersion
   const added = (attachments ?? []).filter((a) => a.addedAt && new Date(a.addedAt).getTime() > at).length
-  const updated = new Date(view.updatedAt).getTime()
-  const byUpload =
-    documentChanged && view.document
-      ? Math.abs(updated - new Date(view.document.uploadedAt).getTime()) < SAME_MOMENT_MS
-      : false
   return {
     document: { changed: documentChanged, returned: returnedVersion, now },
     attachments: added,
-    details: updated - at > SAME_MOMENT_MS && !byUpload,
+    details: view.changedSinceReturn === true,
   }
 }

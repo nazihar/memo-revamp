@@ -10,6 +10,7 @@ import { FormDialog } from '@/components/ui/form-dialog'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { am, amv } from './aside/access-messages'
 import { AsideCard, PersonLine } from './aside/PersonLine'
+import { stepTime } from './aside/steps'
 
 const REASON_MAX = 2000
 
@@ -17,7 +18,8 @@ const REASON_MAX = 2000
  * Declared interests (design §12, D9; Phase 3 E04 design §4.4), in the right column while the memo is the initiator's
  * to edit or when it has any: who has an interest in the memo, so cannot approve it. The initiator adds them in
  * "Declare interest" (a person and a reason) and removes them while editable; everyone else who can see the memo reads
- * the list.
+ * the list. Each line has the name, when it was declared, "Stood aside" for an approver who declared it on their own
+ * task, and the reason, which the server gives to a full reader only (redesign E11 T6, `interestDetails`).
  */
 export function MemoInterests({
   memo,
@@ -33,7 +35,8 @@ export function MemoInterests({
   const intl = useIntl()
   const [declaring, setDeclaring] = useState(false)
   const [busy, setBusy] = useState(false)
-  if (!editable && memo.interests.length === 0) return null
+  const lines = memo.interestDetails
+  if (!editable && lines.length === 0) return null
 
   const remove = async (userId: string) => {
     setBusy(true)
@@ -48,14 +51,20 @@ export function MemoInterests({
 
   return (
     <AsideCard id="memo-interests" title={intl.formatMessage(am.interests)} lead={intl.formatMessage(am.interestsLead)}>
-      {memo.interests.length === 0 ? (
+      {lines.length === 0 ? (
         <p className="text-sm text-muted-foreground">{intl.formatMessage(am.interestsNone)}</p>
       ) : (
         <ul className="flex flex-col divide-y divide-hover">
-          {memo.interests.map((person) => (
+          {lines.map(({ person, at, stoodAside, reason }) => (
             <PersonLine
               key={person.id}
               name={person.name}
+              detail={
+                stoodAside
+                  ? intl.formatMessage(amv.interestStoodAside, { time: stepTime(intl, at) })
+                  : stepTime(intl, at)
+              }
+              note={reason ? <span className="text-sm text-text-1">{reason}</span> : null}
               end={
                 editable ? (
                   <Button

@@ -172,6 +172,7 @@ export const amv = defineMessages<{
   sentAt: { time: string }
   openedAt: { time: string; version: number }
   nobodyNamed: { level: string }
+  interestStoodAside: { time: string }
 }>({
   you: { id: 'memoPage.access.you', defaultMessage: '{name} (you)' },
   copyLine: {
@@ -195,6 +196,8 @@ export const amv = defineMessages<{
   },
   sentAt: { id: 'memoPage.receipts.sentAt', defaultMessage: 'Sent {time}' },
   openedAt: { id: 'memoPage.receipts.openedAt', defaultMessage: 'Opened {time} (v{version, number})' },
+  // E11 T6: when an interest was declared, and whether the person stood aside from their own task.
+  interestStoodAside: { id: 'memoPage.interests.stoodAside', defaultMessage: '{time} · Stood aside' },
   // E05 T20: an imported memo names nobody (no author, copy, share or route).
   nobodyNamed: {
     id: 'memoPage.access.nobodyNamed',

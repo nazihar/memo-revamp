@@ -3,6 +3,8 @@ import { setupServer } from 'msw/node'
 import type {
   ApprovalsDashboard,
   BoxPage,
+  CommitteeWorkResponse,
+  ForumTypeImpactView,
   Health,
   InboxPage,
   InboxSummary,
@@ -23,6 +25,7 @@ import type {
   PlatformSession,
   Term,
   Terms,
+  TypeCommitteesView,
   WatchSettings,
   WatchStatus,
 } from '@/api/generated/types.gen'
@@ -116,6 +119,26 @@ export const watchSettingsHandler = (body: WatchSettings = { autoWatch: true, em
 /** The committees the user sits on (Phase 4 E01): none, unless a test says so; the home page asks for them. */
 export const myForumsHandler = (body: MyForumResponse[] = []) =>
   http.get(`${API_ORIGIN}/api/v1/me/forums`, () => HttpResponse.json<MyForumResponse[]>(body))
+
+/** The committees the user runs as secretary, with their work (web redesign E11 T7): none, unless a test says so. */
+export const myCommitteeWorkHandler = (body: CommitteeWorkResponse = { committees: [] }) =>
+  http.get(`${API_ORIGIN}/api/v1/me/committee-work`, () => HttpResponse.json<CommitteeWorkResponse>(body))
+
+/**
+ * A committee type's draft impact and the committees using a type (web redesign E11 T8): none, unless a test says so;
+ * the committee type's page asks for them.
+ */
+export const forumTypeImpactHandlers = (
+  impact: ForumTypeImpactView = { committees: [], restricted: 0, warnings: 0 },
+  used: TypeCommitteesView = { committees: [], restricted: 0 },
+) => [
+  http.get(`${API_ORIGIN}/api/v1/admin/forum-types/:typeId/versions/:number/impact`, () =>
+    HttpResponse.json<ForumTypeImpactView>(impact),
+  ),
+  http.get(`${API_ORIGIN}/api/v1/admin/forum-types/:typeId/committees`, () =>
+    HttpResponse.json<TypeCommitteesView>(used),
+  ),
+]
 
 /** A memo's committee papers (Phase 4 E02): none, unless a test says so; the memo page asks for them. */
 export const memoPapersHandler = (body: SubmissionResponse[] = []) =>
@@ -226,6 +249,8 @@ export const server = setupServer(
   watchStatusHandler(),
   watchSettingsHandler(),
   myForumsHandler(),
+  myCommitteeWorkHandler(),
+  ...forumTypeImpactHandlers(),
   memoPapersHandler(),
   myMeetingsHandler(),
   lateRequestsHandler(),

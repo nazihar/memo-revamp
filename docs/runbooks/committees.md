@@ -19,6 +19,13 @@
   - **Actions** (E07): the workflow (`definitionKey`, default `action-item`), who agrees new dates (`dueChange`), who verifies, evidence required, and the reminder days ([action-items.md](action-items.md)).
 - Every change is a new version: a draft (`forum.types.manage`), submitted, then published or sent back by someone else holding `forum.types.approve`, with a step-up (`SAME_PERSON` for the drafter).
 - **When a version applies:** a meeting pins the version published when the meeting is created, so meetings already created keep theirs (agenda template, paper deadline, late rule, minutes and actions policy). The triage reminder reads the version published now, so a new number of days applies at once.
+- **Who a change affects** (redesign E11): before a draft is submitted or approved, the type's page says it.
+  - The list's **Committees** column counts the active committees of each type, including those the viewer is not cleared for (it names none).
+  - On a published version, the version panel says "Used by 3 committees: …" with the names the viewer is cleared for, and counts the rest ("and 1 more you are not cleared to see"); `GET /api/v1/admin/forum-types/{typeId}/committees`.
+  - On a draft or a version in review, the panel adds the impact line, "Impact: 3 committees from their next meeting · 1 warning", and **See the impact** opens the Changes tab on **Who this affects**: each committee's next meeting (it keeps the rules it was created under), its papers deadline before and after with the date, whether it can be quorate under the new rule with every voting member present, and its open actions when the actions policy changes (they take the new policy at once). `GET /api/v1/admin/forum-types/{typeId}/versions/{number}/impact`, for `forum.types.manage` or `forum.types.approve`; 409 `WRONG_STATE` on a published or retired version.
+  - A **warning** is a committee that could not be quorate under the draft's rule even with every voting member in office present. Ask the drafter to check the minimum or the required roles before approving: publishing it leaves every later meeting of that committee without a quorum.
+  - The impact is of the saved draft: the page says so while there are unsaved edits.
+- **The minutes template's preview** works on every version, for `forum.types.manage` or `forum.types.approve` (redesign E11). Each preview spends two of the person's 30 uploads a minute; past the limit it answers 429, and the viewer says "Too many previews in the last minute" with Try again.
 
 ## Committees and members (`forums.manage`; secretaries for ordinary members)
 - A committee has a type, a code, a workflow key and, optionally, a parent ("reports to").
@@ -31,6 +38,12 @@
 - **Background work:** the hourly `forum-term-reminders-sweep` schedules one `forum-term-reminders` per tenant, which sends both the term reminders and the triage reminders (at most 1,000 queued papers a run). Days are counted on the tenant's date (`default.timezone`).
 - **Background work, queue readers:** the `forum-officer-readers-sweep` (every 15 minutes) schedules one `forum-officer-readers` per tenant. Once a day, at the first run after midnight in the tenant's zone, it resyncs the queue readers of every committee whose chair or secretaries changed by date since its last run (the day is kept in `forum_reader_sync`; the first run, or one after more than 31 days, resyncs every committee). A position's holder change applies at once.
 - Refusals worth knowing: `ONE_CHAIR`, `ALREADY_MEMBER`, `SECRETARY_LIMIT` (a secretary changing a chair, a secretary or their own row), `MEMBER_ENDED`, `FORUM_DISSOLVED`; a meeting of a type with no published version is `TYPE_NOT_PUBLISHED`.
+
+## The secretary's Home (redesign E11)
+- A secretary in office sees **Your committee work** on Home, under Needs your decision: for each committee they are secretary of today (their own seat or their position's, within their clearance), the next meeting and a line for each kind of work waiting, linked to the page where it is done. `GET /api/v1/me/committee-work`.
+- The eight counts, each by the rule of the page it links to: papers waiting for triage (QUEUED, within the secretary's clearance); the next meeting's agenda not published as it stands; readers' suggestions on circulated minutes without an answer; invitations to the next meeting whose mail failed; done actions the secretary may verify; late papers waiting for the chair; draft actions not sent; draft minutes the reviewer agreed, ready to circulate.
+- **"The secretary has no card":** the card shows only committees with a count above zero, and nothing while Home reads it or if the read fails. Check that the person holds a SECRETARY seat today (not only `forums.manage`), that the committee is ACTIVE and within their clearance, and what the counts say in the answer. Chairs and members never get one.
+- The demo seed keeps one draft action on the Management Credit Committee ("Review the security cover of the watch-list accounts"), so the demo secretary always has work to show whatever date the demo was seeded on.
 
 ## A memo sent to a committee
 1. A workflow step `escalate-to-forum` with `"wait": true` holds the memo. The step's `forum` is the committee's workflow key.

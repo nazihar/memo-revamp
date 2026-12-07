@@ -40,6 +40,16 @@
       "name": "committee-type",
       "role": "tenantAdmin",
       "path": "/admin/committee-types/01a22829-c28f-77cb-9127-1a1ff28bfcfe"
+    },
+    {
+      "name": "committee-types",
+      "role": "tenantAdmin",
+      "path": "/admin/committee-types"
+    },
+    {
+      "name": "committee-type-impact",
+      "role": "reviewer",
+      "path": "/admin/committee-types/01a22829-c2a7-7748-a05b-df30180fd075?version=5"
     }
   ],
   "answers": {
@@ -3449,6 +3459,1525 @@
         },
         "createdAt": "2026-11-29T16:35:55.154385Z",
         "publishedAt": "2026-11-29T16:35:55.154385Z"
+      },
+      "/terms?locale=ar": {
+        "locale": "ar",
+        "terms": [],
+        "version": 0
+      },
+      "/admin/forum-types": [
+        {
+          "id": "01a22829-c28f-77cb-9127-1a1ff28bfcfe",
+          "code": "BC",
+          "active": true,
+          "name": "Board committee",
+          "publishedVersion": 1,
+          "committees": 2
+        },
+        {
+          "id": "01a22829-c233-73a6-a724-8fc8ac3370e0",
+          "code": "BOARD",
+          "active": true,
+          "name": "Board",
+          "publishedVersion": 1,
+          "committees": 1
+        },
+        {
+          "id": "01a22829-c2a7-7748-a05b-df30180fd075",
+          "code": "MC",
+          "active": true,
+          "name": "Management committee",
+          "publishedVersion": 4,
+          "openVersion": 5,
+          "openState": "IN_REVIEW",
+          "openSubmittedBy": {
+            "id": "01a19aa0-7829-739e-8cf5-652daebb0920",
+            "name": "Demo Admin"
+          },
+          "committees": 3
+        }
+      ],
+      "/admin/forum-types/01a22829-c28f-77cb-9127-1a1ff28bfcfe/committees": {
+        "committees": [
+          {
+            "id": "01a22829-c2ef-7032-8c71-b7c36391e2cd",
+            "code": "BAC",
+            "name": "Board Audit Committee"
+          },
+          {
+            "id": "01a22829-c2d1-775f-918b-0cd2e1b78cdf",
+            "code": "BRC",
+            "name": "Board Risk Committee"
+          }
+        ],
+        "restricted": 0
+      }
+    },
+    "reviewer": {
+      "/auth/session": {
+        "state": "AUTHENTICATED",
+        "organisation": "Demo Organization",
+        "user": {
+          "id": "01a22829-b595-7274-935b-b8232d95310b",
+          "email": "reviewer@demo.example",
+          "displayName": "Demo Workflow Reviewer",
+          "tenantAdmin": true
+        },
+        "today": "2026-12-07"
+      },
+      "/branding": {
+        "organisation": "Demo Organization",
+        "version": 0
+      },
+      "/me/notifications/unread-count": {
+        "count": 38
+      },
+      "/terms?locale=en": {
+        "locale": "en",
+        "terms": [],
+        "version": 0
+      },
+      "/me/forums": [],
+      "/me/access": {
+        "permissions": [
+          {
+            "key": "audit.read",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "authz.classifications.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "authz.roles.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "directory.read",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "forum.types.approve",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "forum.types.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "forums.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "identity.users.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "memo.create",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "memo.distribution.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "memo.types.approve",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "memo.types.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "notification.settings.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "org.legal_entities.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "org.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "tenant.settings.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "workflow.calendar.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "workflow.definitions.approve",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "workflow.definitions.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "workflow.doa.approve",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "workflow.doa.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "workflow.instances.cancel",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "workflow.queues.manage",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          },
+          {
+            "key": "workflow.tasks.reassign",
+            "tenantWide": true,
+            "scopeUnitIds": []
+          }
+        ],
+        "clearance": {
+          "rank": 0,
+          "name": "Public"
+        }
+      },
+      "/inbox/summary": {
+        "tasks": 0,
+        "overdue": 0,
+        "dueThisWeek": 0,
+        "inReview": 0,
+        "returned": 0
+      },
+      "/admin/forum-types/01a22829-c2a7-7748-a05b-df30180fd075": {
+        "id": "01a22829-c2a7-7748-a05b-df30180fd075",
+        "code": "MC",
+        "active": true,
+        "name": "Management committee",
+        "publishedVersion": 4,
+        "openVersion": 5,
+        "openState": "IN_REVIEW",
+        "openSubmittedBy": {
+          "id": "01a19aa0-7829-739e-8cf5-652daebb0920",
+          "name": "Demo Admin"
+        },
+        "committees": 3
+      },
+      "/admin/forum-types/01a22829-c2a7-7748-a05b-df30180fd075/versions": [
+        {
+          "number": 5,
+          "state": "IN_REVIEW",
+          "revision": 2,
+          "name": "Management committee",
+          "description": "A management committee such as a credit committee or ALCO.",
+          "retention": {
+            "years": 10,
+            "from": "MEETING"
+          },
+          "memberAttributes": [
+            {
+              "key": "management",
+              "label": "Management"
+            }
+          ],
+          "quorum": {
+            "counts": "VOTING",
+            "basis": "IN_OFFICE",
+            "threshold": {
+              "kind": "MAJORITY"
+            },
+            "minimum": 20,
+            "required": [["CHAIR", "VICE_CHAIR"]],
+            "composition": [],
+            "alternatesCount": true,
+            "remoteCounts": true,
+            "recusedCount": false
+          },
+          "outcomes": [
+            {
+              "kind": "APPROVED",
+              "label": "Approved",
+              "resolution": true
+            },
+            {
+              "kind": "APPROVED_WITH_CONDITIONS",
+              "label": "Approved with conditions",
+              "resolution": true
+            },
+            {
+              "kind": "REJECTED",
+              "label": "Rejected",
+              "resolution": true
+            },
+            {
+              "kind": "DEFERRED",
+              "label": "Deferred",
+              "resolution": false
+            },
+            {
+              "kind": "RETURNED",
+              "label": "Returned for more information",
+              "resolution": false
+            },
+            {
+              "kind": "REFERRED",
+              "label": "Referred to another committee",
+              "resolution": false
+            },
+            {
+              "kind": "NOTED",
+              "label": "Noted",
+              "resolution": false
+            }
+          ],
+          "termPolicy": {
+            "reminderDays": [42, 1]
+          },
+          "submissionPolicy": {
+            "deadlineWorkingDays": 5,
+            "lateMode": "CHAIR_APPROVAL",
+            "triageWorkingDays": 5
+          },
+          "agenda": {
+            "chairAgreement": true,
+            "sections": [
+              {
+                "title": "Opening",
+                "kind": "STANDARD",
+                "membersOnly": false,
+                "receivesSubmissions": false,
+                "items": [
+                  {
+                    "title": "Welcome and apologies",
+                    "standingKind": "APOLOGIES",
+                    "purpose": "INFORMATION",
+                    "minutes": 5
+                  },
+                  {
+                    "title": "Declarations of interest",
+                    "standingKind": "DECLARATIONS",
+                    "purpose": "INFORMATION",
+                    "minutes": 5
+                  },
+                  {
+                    "title": "Minutes of the last meeting",
+                    "standingKind": "PREVIOUS_MINUTES",
+                    "purpose": "DECISION",
+                    "minutes": 5
+                  },
+                  {
+                    "title": "Matters arising and actions",
+                    "standingKind": "MATTERS_ARISING",
+                    "purpose": "INFORMATION",
+                    "minutes": 10
+                  }
+                ]
+              },
+              {
+                "title": "For decision",
+                "kind": "STANDARD",
+                "membersOnly": false,
+                "receivesSubmissions": true,
+                "items": []
+              },
+              {
+                "title": "For noting",
+                "kind": "STANDARD",
+                "membersOnly": false,
+                "receivesSubmissions": false,
+                "items": []
+              },
+              {
+                "title": "Any other business",
+                "kind": "STANDARD",
+                "membersOnly": false,
+                "receivesSubmissions": false,
+                "items": [
+                  {
+                    "title": "Any other business (notified in advance)",
+                    "standingKind": "AOB",
+                    "purpose": "INFORMATION",
+                    "minutes": 5
+                  }
+                ]
+              }
+            ]
+          },
+          "meetings": {
+            "invitationTitle": "NAME",
+            "neutralTitle": "Committee meeting",
+            "replyDeadlineWorkingDays": 2,
+            "replyReminder": true,
+            "meetingReminder": true,
+            "quorumOverride": "WITH_REASON"
+          },
+          "minutes": {
+            "approval": "BY_CIRCULATION",
+            "circulationWorkingDays": 5,
+            "draftWorkingDays": 10,
+            "memoResumes": "AT_MEETING_END",
+            "resolutionNumbering": {
+              "parts": [
+                {
+                  "kind": "COMMITTEE_CODE"
+                },
+                {
+                  "kind": "TEXT",
+                  "text": "/"
+                },
+                {
+                  "kind": "YEAR",
+                  "digits": 4
+                },
+                {
+                  "kind": "TEXT",
+                  "text": "/"
+                },
+                {
+                  "kind": "SEQUENCE",
+                  "digits": 3
+                }
+              ],
+              "reset": "YEARLY",
+              "fyStartMonth": 7
+            }
+          },
+          "actions": {
+            "amberWorkingDays": 5,
+            "staleWorkingDays": 20,
+            "dueChange": "OWNER_WITH_REASON",
+            "verifiedBy": "SECRETARY",
+            "evidenceRequired": false,
+            "defaultDue": "WORKING_DAYS",
+            "defaultDueWorkingDays": 10,
+            "updateRequestWorkingDays": 5,
+            "definitionKey": "action-item"
+          },
+          "createdBy": {
+            "id": "01a19aa0-7829-739e-8cf5-652daebb0920",
+            "name": "Demo Admin"
+          },
+          "createdAt": "2026-12-07T00:17:46.647963Z",
+          "submittedBy": {
+            "id": "01a19aa0-7829-739e-8cf5-652daebb0920",
+            "name": "Demo Admin"
+          },
+          "submittedAt": "2026-12-07T00:17:51.049969Z"
+        },
+        {
+          "number": 4,
+          "state": "PUBLISHED",
+          "revision": 6,
+          "name": "Management committee",
+          "description": "A management committee such as a credit committee or ALCO.",
+          "retention": {
+            "years": 10,
+            "from": "MEETING"
+          },
+          "memberAttributes": [
+            {
+              "key": "management",
+              "label": "Management"
+            }
+          ],
+          "quorum": {
+            "counts": "VOTING",
+            "basis": "IN_OFFICE",
+            "threshold": {
+              "kind": "MAJORITY"
+            },
+            "minimum": 3,
+            "required": [["CHAIR", "VICE_CHAIR"]],
+            "composition": [],
+            "alternatesCount": true,
+            "remoteCounts": true,
+            "recusedCount": false
+          },
+          "outcomes": [
+            {
+              "kind": "APPROVED",
+              "label": "Approved",
+              "resolution": true
+            },
+            {
+              "kind": "APPROVED_WITH_CONDITIONS",
+              "label": "Approved with conditions",
+              "resolution": true
+            },
+            {
+              "kind": "REJECTED",
+              "label": "Rejected",
+              "resolution": true
+            },
+            {
+              "kind": "DEFERRED",
+              "label": "Deferred",
+              "resolution": false
+            },
+            {
+              "kind": "RETURNED",
+              "label": "Returned for more information",
+              "resolution": false
+            },
+            {
+              "kind": "REFERRED",
+              "label": "Referred to another committee",
+              "resolution": false
+            },
+            {
+              "kind": "NOTED",
+              "label": "Noted",
+              "resolution": false
+            }
+          ],
+          "termPolicy": {
+            "reminderDays": [42, 1]
+          },
+          "submissionPolicy": {
+            "deadlineWorkingDays": 5,
+            "lateMode": "CHAIR_APPROVAL",
+            "triageWorkingDays": 5
+          },
+          "agenda": {
+            "chairAgreement": true,
+            "sections": [
+              {
+                "title": "Opening",
+                "kind": "STANDARD",
+                "membersOnly": false,
+                "receivesSubmissions": false,
+                "items": [
+                  {
+                    "title": "Welcome and apologies",
+                    "standingKind": "APOLOGIES",
+                    "purpose": "INFORMATION",
+                    "minutes": 5
+                  },
+                  {
+                    "title": "Declarations of interest",
+                    "standingKind": "DECLARATIONS",
+                    "purpose": "INFORMATION",
+                    "minutes": 5
+                  },
+                  {
+                    "title": "Minutes of the last meeting",
+                    "standingKind": "PREVIOUS_MINUTES",
+                    "purpose": "DECISION",
+                    "minutes": 5
+                  },
+                  {
+                    "title": "Matters arising and actions",
+                    "standingKind": "MATTERS_ARISING",
+                    "purpose": "INFORMATION",
+                    "minutes": 10
+                  }
+                ]
+              },
+              {
+                "title": "For decision",
+                "kind": "STANDARD",
+                "membersOnly": false,
+                "receivesSubmissions": true,
+                "items": []
+              },
+              {
+                "title": "For noting",
+                "kind": "STANDARD",
+                "membersOnly": false,
+                "receivesSubmissions": false,
+                "items": []
+              },
+              {
+                "title": "Any other business",
+                "kind": "STANDARD",
+                "membersOnly": false,
+                "receivesSubmissions": false,
+                "items": [
+                  {
+                    "title": "Any other business (notified in advance)",
+                    "standingKind": "AOB",
+                    "purpose": "INFORMATION",
+                    "minutes": 5
+                  }
+                ]
+              }
+            ]
+          },
+          "meetings": {
+            "invitationTitle": "NAME",
+            "neutralTitle": "Committee meeting",
+            "replyDeadlineWorkingDays": 2,
+            "replyReminder": true,
+            "meetingReminder": true,
+            "quorumOverride": "WITH_REASON"
+          },
+          "minutes": {
+            "approval": "BY_CIRCULATION",
+            "circulationWorkingDays": 5,
+            "draftWorkingDays": 10,
+            "memoResumes": "AT_MEETING_END",
+            "resolutionNumbering": {
+              "parts": [
+                {
+                  "kind": "COMMITTEE_CODE"
+                },
+                {
+                  "kind": "TEXT",
+                  "text": "/"
+                },
+                {
+                  "kind": "YEAR",
+                  "digits": 4
+                },
+                {
+                  "kind": "TEXT",
+                  "text": "/"
+                },
+                {
+                  "kind": "SEQUENCE",
+                  "digits": 3
+                }
+              ],
+              "reset": "YEARLY",
+              "fyStartMonth": 7
+            }
+          },
+          "actions": {
+            "amberWorkingDays": 5,
+            "staleWorkingDays": 20,
+            "dueChange": "OWNER_WITH_REASON",
+            "verifiedBy": "SECRETARY",
+            "evidenceRequired": false,
+            "defaultDue": "WORKING_DAYS",
+            "defaultDueWorkingDays": 10,
+            "updateRequestWorkingDays": 5,
+            "definitionKey": "action-item"
+          },
+          "createdBy": {
+            "id": "01a19aa0-7829-739e-8cf5-652daebb0920",
+            "name": "Demo Admin"
+          },
+          "createdAt": "2026-12-06T23:50:41.583314Z",
+          "submittedBy": {
+            "id": "01a19aa0-7829-739e-8cf5-652daebb0920",
+            "name": "Demo Admin"
+          },
+          "submittedAt": "2026-12-06T23:51:20.269733Z",
+          "reviewedBy": {
+            "id": "01a22829-b595-7274-935b-b8232d95310b",
+            "name": "Demo Workflow Reviewer"
+          },
+          "reviewedAt": "2026-12-06T23:51:21.276411Z",
+          "publishedAt": "2026-12-06T23:51:21.276411Z"
+        },
+        {
+          "number": 3,
+          "state": "RETIRED",
+          "revision": 7,
+          "name": "Management committee",
+          "description": "A management committee such as a credit committee or ALCO.",
+          "retention": {
+            "years": 10,
+            "from": "MEETING"
+          },
+          "memberAttributes": [
+            {
+              "key": "management",
+              "label": "Management"
+            }
+          ],
+          "quorum": {
+            "counts": "VOTING",
+            "basis": "IN_OFFICE",
+            "threshold": {
+              "kind": "MAJORITY"
+            },
+            "minimum": 3,
+            "required": [["CHAIR", "VICE_CHAIR"]],
+            "composition": [],
+            "alternatesCount": true,
+            "remoteCounts": true,
+            "recusedCount": false
+          },
+          "outcomes": [
+            {
+              "kind": "APPROVED",
+              "label": "Approved",
+              "resolution": true
+            },
+            {
+              "kind": "APPROVED_WITH_CONDITIONS",
+              "label": "Approved with conditions",
+              "resolution": true
+            },
+            {
+              "kind": "REJECTED",
+              "label": "Rejected",
+              "resolution": true
+            },
+            {
+              "kind": "DEFERRED",
+              "label": "Deferred",
+              "resolution": false
+            },
+            {
+              "kind": "RETURNED",
+              "label": "Returned for more information",
+              "resolution": false
+            },
+            {
+              "kind": "REFERRED",
+              "label": "Referred to another committee",
+              "resolution": false
+            },
+            {
+              "kind": "NOTED",
+              "label": "Noted",
+              "resolution": false
+            }
+          ],
+          "termPolicy": {
+            "reminderDays": [42, 1]
+          },
+          "submissionPolicy": {
+            "deadlineWorkingDays": 5,
+            "lateMode": "CHAIR_APPROVAL",
+            "triageWorkingDays": 5
+          },
+          "agenda": {
+            "chairAgreement": true,
+            "sections": [
+              {
+                "title": "Opening",
+                "kind": "STANDARD",
+                "membersOnly": false,
+                "receivesSubmissions": false,
+                "items": [
+                  {
+                    "title": "Welcome and apologies",
+                    "standingKind": "APOLOGIES",
+                    "purpose": "INFORMATION",
+                    "minutes": 5
+                  },
+                  {
+                    "title": "Declarations of interest",
+                    "standingKind": "DECLARATIONS",
+                    "purpose": "INFORMATION",
+                    "minutes": 5
+                  },
+                  {
+                    "title": "Minutes of the last meeting",
+                    "standingKind": "PREVIOUS_MINUTES",
+                    "purpose": "DECISION",
+                    "minutes": 5
+                  },
+                  {
+                    "title": "Matters arising and actions",
+                    "standingKind": "MATTERS_ARISING",
+                    "purpose": "INFORMATION",
+                    "minutes": 10
+                  }
+                ]
+              },
+              {
+                "title": "For decision",
+                "kind": "STANDARD",
+                "membersOnly": false,
+                "receivesSubmissions": true,
+                "items": []
+              },
+              {
+                "title": "For noting",
+                "kind": "STANDARD",
+                "membersOnly": false,
+                "receivesSubmissions": false,
+                "items": []
+              },
+              {
+                "title": "Any other business",
+                "kind": "STANDARD",
+                "membersOnly": false,
+                "receivesSubmissions": false,
+                "items": [
+                  {
+                    "title": "Any other business (notified in advance)",
+                    "standingKind": "AOB",
+                    "purpose": "INFORMATION",
+                    "minutes": 5
+                  }
+                ]
+              }
+            ]
+          },
+          "meetings": {
+            "invitationTitle": "NAME",
+            "neutralTitle": "Committee meeting",
+            "replyDeadlineWorkingDays": 2,
+            "replyReminder": true,
+            "meetingReminder": true,
+            "quorumOverride": "WITH_REASON"
+          },
+          "minutes": {
+            "approval": "BY_CIRCULATION",
+            "circulationWorkingDays": 5,
+            "draftWorkingDays": 10,
+            "memoResumes": "AT_MEETING_END",
+            "resolutionNumbering": {
+              "parts": [
+                {
+                  "kind": "COMMITTEE_CODE"
+                },
+                {
+                  "kind": "TEXT",
+                  "text": "/"
+                },
+                {
+                  "kind": "YEAR",
+                  "digits": 4
+                },
+                {
+                  "kind": "TEXT",
+                  "text": "/"
+                },
+                {
+                  "kind": "SEQUENCE",
+                  "digits": 3
+                }
+              ],
+              "reset": "YEARLY",
+              "fyStartMonth": 7
+            }
+          },
+          "actions": {
+            "amberWorkingDays": 5,
+            "staleWorkingDays": 20,
+            "dueChange": "OWNER_WITH_REASON",
+            "verifiedBy": "SECRETARY",
+            "evidenceRequired": false,
+            "defaultDue": "WORKING_DAYS",
+            "defaultDueWorkingDays": 10,
+            "updateRequestWorkingDays": 5,
+            "definitionKey": "action-item"
+          },
+          "createdBy": {
+            "id": "01a19aa0-7829-739e-8cf5-652daebb0920",
+            "name": "Demo Admin"
+          },
+          "createdAt": "2026-12-06T23:47:47.992906Z",
+          "submittedBy": {
+            "id": "01a19aa0-7829-739e-8cf5-652daebb0920",
+            "name": "Demo Admin"
+          },
+          "submittedAt": "2026-12-06T23:48:27.112071Z",
+          "reviewedBy": {
+            "id": "01a22829-b595-7274-935b-b8232d95310b",
+            "name": "Demo Workflow Reviewer"
+          },
+          "reviewedAt": "2026-12-06T23:48:28.176170Z",
+          "publishedAt": "2026-12-06T23:48:28.176170Z"
+        },
+        {
+          "number": 2,
+          "state": "RETIRED",
+          "revision": 4,
+          "name": "Management committee",
+          "description": "A management committee such as a credit committee or ALCO.",
+          "retention": {
+            "years": 10,
+            "from": "MEETING"
+          },
+          "memberAttributes": [
+            {
+              "key": "management",
+              "label": "Management"
+            }
+          ],
+          "quorum": {
+            "counts": "VOTING",
+            "basis": "IN_OFFICE",
+            "threshold": {
+              "kind": "MAJORITY"
+            },
+            "minimum": 3,
+            "required": [["CHAIR", "VICE_CHAIR"]],
+            "composition": [],
+            "alternatesCount": true,
+            "remoteCounts": true,
+            "recusedCount": false
+          },
+          "outcomes": [
+            {
+              "kind": "APPROVED",
+              "label": "Approved",
+              "resolution": true
+            },
+            {
+              "kind": "APPROVED_WITH_CONDITIONS",
+              "label": "Approved with conditions",
+              "resolution": true
+            },
+            {
+              "kind": "REJECTED",
+              "label": "Rejected",
+              "resolution": true
+            },
+            {
+              "kind": "DEFERRED",
+              "label": "Deferred",
+              "resolution": false
+            },
+            {
+              "kind": "RETURNED",
+              "label": "Returned for more information",
+              "resolution": false
+            },
+            {
+              "kind": "REFERRED",
+              "label": "Referred to another committee",
+              "resolution": false
+            },
+            {
+              "kind": "NOTED",
+              "label": "Noted",
+              "resolution": false
+            }
+          ],
+          "termPolicy": {
+            "reminderDays": [42, 1]
+          },
+          "submissionPolicy": {
+            "deadlineWorkingDays": 5,
+            "lateMode": "CHAIR_APPROVAL",
+            "triageWorkingDays": 5
+          },
+          "agenda": {
+            "chairAgreement": true,
+            "sections": [
+              {
+                "title": "Opening",
+                "kind": "STANDARD",
+                "membersOnly": false,
+                "receivesSubmissions": false,
+                "items": [
+                  {
+                    "title": "Welcome and apologies",
+                    "standingKind": "APOLOGIES",
+                    "purpose": "INFORMATION",
+                    "minutes": 5
+                  },
+                  {
+                    "title": "Declarations of interest",
+                    "standingKind": "DECLARATIONS",
+                    "purpose": "INFORMATION",
+                    "minutes": 5
+                  },
+                  {
+                    "title": "Minutes of the last meeting",
+                    "standingKind": "PREVIOUS_MINUTES",
+                    "purpose": "DECISION",
+                    "minutes": 5
+                  },
+                  {
+                    "title": "Matters arising and actions",
+                    "standingKind": "MATTERS_ARISING",
+                    "purpose": "INFORMATION",
+                    "minutes": 10
+                  }
+                ]
+              },
+              {
+                "title": "For decision",
+                "kind": "STANDARD",
+                "membersOnly": false,
+                "receivesSubmissions": true,
+                "items": []
+              },
+              {
+                "title": "For noting",
+                "kind": "STANDARD",
+                "membersOnly": false,
+                "receivesSubmissions": false,
+                "items": []
+              },
+              {
+                "title": "Any other business",
+                "kind": "STANDARD",
+                "membersOnly": false,
+                "receivesSubmissions": false,
+                "items": [
+                  {
+                    "title": "Any other business (notified in advance)",
+                    "standingKind": "AOB",
+                    "purpose": "INFORMATION",
+                    "minutes": 5
+                  }
+                ]
+              }
+            ]
+          },
+          "meetings": {
+            "invitationTitle": "NAME",
+            "neutralTitle": "Committee meeting",
+            "replyDeadlineWorkingDays": 2,
+            "replyReminder": true,
+            "meetingReminder": true,
+            "quorumOverride": "WITH_REASON"
+          },
+          "minutes": {
+            "approval": "BY_CIRCULATION",
+            "circulationWorkingDays": 5,
+            "draftWorkingDays": 10,
+            "memoResumes": "AT_MEETING_END",
+            "resolutionNumbering": {
+              "parts": [
+                {
+                  "kind": "COMMITTEE_CODE"
+                },
+                {
+                  "kind": "TEXT",
+                  "text": "/"
+                },
+                {
+                  "kind": "YEAR",
+                  "digits": 4
+                },
+                {
+                  "kind": "TEXT",
+                  "text": "/"
+                },
+                {
+                  "kind": "SEQUENCE",
+                  "digits": 3
+                }
+              ],
+              "reset": "YEARLY",
+              "fyStartMonth": 7
+            }
+          },
+          "actions": {
+            "amberWorkingDays": 5,
+            "staleWorkingDays": 20,
+            "dueChange": "OWNER_WITH_REASON",
+            "verifiedBy": "SECRETARY",
+            "evidenceRequired": false,
+            "defaultDue": "WORKING_DAYS",
+            "defaultDueWorkingDays": 10,
+            "updateRequestWorkingDays": 5,
+            "definitionKey": "action-item"
+          },
+          "createdBy": {
+            "id": "01a19aa0-7829-739e-8cf5-652daebb0920",
+            "name": "Demo Admin"
+          },
+          "createdAt": "2026-11-29T16:35:56.578647Z",
+          "submittedBy": {
+            "id": "01a19aa0-7829-739e-8cf5-652daebb0920",
+            "name": "Demo Admin"
+          },
+          "submittedAt": "2026-11-29T16:35:56.604087Z",
+          "reviewedBy": {
+            "id": "01a22829-b595-7274-935b-b8232d95310b",
+            "name": "Demo Workflow Reviewer"
+          },
+          "reviewedAt": "2026-11-29T16:35:56.628614Z",
+          "reviewRemark": "Demo committee settings (Phase 4 E06).",
+          "publishedAt": "2026-11-29T16:35:56.628614Z"
+        },
+        {
+          "number": 1,
+          "state": "RETIRED",
+          "revision": 1,
+          "name": "Management committee",
+          "description": "A management committee such as a credit committee or ALCO.",
+          "retention": {
+            "years": 10,
+            "from": "MEETING"
+          },
+          "memberAttributes": [
+            {
+              "key": "management",
+              "label": "Management"
+            }
+          ],
+          "quorum": {
+            "counts": "VOTING",
+            "basis": "IN_OFFICE",
+            "threshold": {
+              "kind": "MAJORITY"
+            },
+            "minimum": 3,
+            "required": [["CHAIR", "VICE_CHAIR"]],
+            "composition": [],
+            "alternatesCount": true,
+            "remoteCounts": true,
+            "recusedCount": false
+          },
+          "outcomes": [
+            {
+              "kind": "APPROVED",
+              "label": "Approved",
+              "resolution": true
+            },
+            {
+              "kind": "APPROVED_WITH_CONDITIONS",
+              "label": "Approved with conditions",
+              "resolution": true
+            },
+            {
+              "kind": "REJECTED",
+              "label": "Rejected",
+              "resolution": true
+            },
+            {
+              "kind": "DEFERRED",
+              "label": "Deferred",
+              "resolution": false
+            },
+            {
+              "kind": "RETURNED",
+              "label": "Returned for more information",
+              "resolution": false
+            },
+            {
+              "kind": "REFERRED",
+              "label": "Referred to another committee",
+              "resolution": false
+            },
+            {
+              "kind": "NOTED",
+              "label": "Noted",
+              "resolution": false
+            }
+          ],
+          "termPolicy": {
+            "reminderDays": [42, 1]
+          },
+          "submissionPolicy": {
+            "deadlineWorkingDays": 5,
+            "lateMode": "CHAIR_APPROVAL",
+            "triageWorkingDays": 5
+          },
+          "agenda": {
+            "chairAgreement": true,
+            "sections": [
+              {
+                "title": "Opening",
+                "kind": "STANDARD",
+                "membersOnly": false,
+                "receivesSubmissions": false,
+                "items": [
+                  {
+                    "title": "Welcome and apologies",
+                    "standingKind": "APOLOGIES",
+                    "purpose": "INFORMATION",
+                    "minutes": 5
+                  },
+                  {
+                    "title": "Declarations of interest",
+                    "standingKind": "DECLARATIONS",
+                    "purpose": "INFORMATION",
+                    "minutes": 5
+                  },
+                  {
+                    "title": "Minutes of the last meeting",
+                    "standingKind": "PREVIOUS_MINUTES",
+                    "purpose": "DECISION",
+                    "minutes": 5
+                  },
+                  {
+                    "title": "Matters arising and actions",
+                    "standingKind": "MATTERS_ARISING",
+                    "purpose": "INFORMATION",
+                    "minutes": 10
+                  }
+                ]
+              },
+              {
+                "title": "For decision",
+                "kind": "STANDARD",
+                "membersOnly": false,
+                "receivesSubmissions": true,
+                "items": []
+              },
+              {
+                "title": "For noting",
+                "kind": "STANDARD",
+                "membersOnly": false,
+                "receivesSubmissions": false,
+                "items": []
+              },
+              {
+                "title": "Any other business",
+                "kind": "STANDARD",
+                "membersOnly": false,
+                "receivesSubmissions": false,
+                "items": [
+                  {
+                    "title": "Any other business (notified in advance)",
+                    "standingKind": "AOB",
+                    "purpose": "INFORMATION",
+                    "minutes": 5
+                  }
+                ]
+              }
+            ]
+          },
+          "meetings": {
+            "invitationTitle": "NAME",
+            "neutralTitle": "Committee meeting",
+            "replyDeadlineWorkingDays": 2,
+            "replyReminder": true,
+            "meetingReminder": true,
+            "quorumOverride": "NEVER"
+          },
+          "minutes": {
+            "approval": "BY_CIRCULATION",
+            "circulationWorkingDays": 5,
+            "draftWorkingDays": 10,
+            "memoResumes": "AT_MEETING_END",
+            "resolutionNumbering": {
+              "parts": [
+                {
+                  "kind": "COMMITTEE_CODE"
+                },
+                {
+                  "kind": "TEXT",
+                  "text": "/"
+                },
+                {
+                  "kind": "YEAR",
+                  "digits": 4
+                },
+                {
+                  "kind": "TEXT",
+                  "text": "/"
+                },
+                {
+                  "kind": "SEQUENCE",
+                  "digits": 3
+                }
+              ],
+              "reset": "YEARLY",
+              "fyStartMonth": 7
+            }
+          },
+          "actions": {
+            "amberWorkingDays": 5,
+            "staleWorkingDays": 20,
+            "dueChange": "OWNER_WITH_REASON",
+            "verifiedBy": "SECRETARY",
+            "evidenceRequired": false,
+            "defaultDue": "WORKING_DAYS",
+            "defaultDueWorkingDays": 10,
+            "updateRequestWorkingDays": 5,
+            "definitionKey": "action-item"
+          },
+          "createdBy": {
+            "id": "01a19aa0-7829-739e-8cf5-652daebb0920",
+            "name": "Demo Admin"
+          },
+          "createdAt": "2026-11-29T16:35:55.178895Z",
+          "publishedAt": "2026-11-29T16:35:55.178895Z"
+        }
+      ],
+      "/authz/classification-levels": [
+        {
+          "id": "01a19aa0-7784-7317-9eb7-76fc1ef2acb1",
+          "rank": 0,
+          "name": "Public",
+          "version": 0
+        },
+        {
+          "id": "01a19aa0-7787-72f8-bd2b-d0009313e432",
+          "rank": 1,
+          "name": "Internal",
+          "version": 0
+        },
+        {
+          "id": "01a19aa0-778b-7414-93d1-a7e5f74baa55",
+          "rank": 2,
+          "name": "Confidential",
+          "version": 0
+        },
+        {
+          "id": "01a19aa0-778e-7675-aad1-17e90fcbbd8d",
+          "rank": 3,
+          "name": "Strictly Confidential",
+          "version": 0
+        }
+      ],
+      "/admin/forum-types/01a22829-c2a7-7748-a05b-df30180fd075/versions/5": {
+        "number": 5,
+        "state": "IN_REVIEW",
+        "revision": 2,
+        "name": "Management committee",
+        "description": "A management committee such as a credit committee or ALCO.",
+        "retention": {
+          "years": 10,
+          "from": "MEETING"
+        },
+        "memberAttributes": [
+          {
+            "key": "management",
+            "label": "Management"
+          }
+        ],
+        "quorum": {
+          "counts": "VOTING",
+          "basis": "IN_OFFICE",
+          "threshold": {
+            "kind": "MAJORITY"
+          },
+          "minimum": 20,
+          "required": [["CHAIR", "VICE_CHAIR"]],
+          "composition": [],
+          "alternatesCount": true,
+          "remoteCounts": true,
+          "recusedCount": false
+        },
+        "outcomes": [
+          {
+            "kind": "APPROVED",
+            "label": "Approved",
+            "resolution": true
+          },
+          {
+            "kind": "APPROVED_WITH_CONDITIONS",
+            "label": "Approved with conditions",
+            "resolution": true
+          },
+          {
+            "kind": "REJECTED",
+            "label": "Rejected",
+            "resolution": true
+          },
+          {
+            "kind": "DEFERRED",
+            "label": "Deferred",
+            "resolution": false
+          },
+          {
+            "kind": "RETURNED",
+            "label": "Returned for more information",
+            "resolution": false
+          },
+          {
+            "kind": "REFERRED",
+            "label": "Referred to another committee",
+            "resolution": false
+          },
+          {
+            "kind": "NOTED",
+            "label": "Noted",
+            "resolution": false
+          }
+        ],
+        "termPolicy": {
+          "reminderDays": [42, 1]
+        },
+        "submissionPolicy": {
+          "deadlineWorkingDays": 5,
+          "lateMode": "CHAIR_APPROVAL",
+          "triageWorkingDays": 5
+        },
+        "agenda": {
+          "chairAgreement": true,
+          "sections": [
+            {
+              "title": "Opening",
+              "kind": "STANDARD",
+              "membersOnly": false,
+              "receivesSubmissions": false,
+              "items": [
+                {
+                  "title": "Welcome and apologies",
+                  "standingKind": "APOLOGIES",
+                  "purpose": "INFORMATION",
+                  "minutes": 5
+                },
+                {
+                  "title": "Declarations of interest",
+                  "standingKind": "DECLARATIONS",
+                  "purpose": "INFORMATION",
+                  "minutes": 5
+                },
+                {
+                  "title": "Minutes of the last meeting",
+                  "standingKind": "PREVIOUS_MINUTES",
+                  "purpose": "DECISION",
+                  "minutes": 5
+                },
+                {
+                  "title": "Matters arising and actions",
+                  "standingKind": "MATTERS_ARISING",
+                  "purpose": "INFORMATION",
+                  "minutes": 10
+                }
+              ]
+            },
+            {
+              "title": "For decision",
+              "kind": "STANDARD",
+              "membersOnly": false,
+              "receivesSubmissions": true,
+              "items": []
+            },
+            {
+              "title": "For noting",
+              "kind": "STANDARD",
+              "membersOnly": false,
+              "receivesSubmissions": false,
+              "items": []
+            },
+            {
+              "title": "Any other business",
+              "kind": "STANDARD",
+              "membersOnly": false,
+              "receivesSubmissions": false,
+              "items": [
+                {
+                  "title": "Any other business (notified in advance)",
+                  "standingKind": "AOB",
+                  "purpose": "INFORMATION",
+                  "minutes": 5
+                }
+              ]
+            }
+          ]
+        },
+        "meetings": {
+          "invitationTitle": "NAME",
+          "neutralTitle": "Committee meeting",
+          "replyDeadlineWorkingDays": 2,
+          "replyReminder": true,
+          "meetingReminder": true,
+          "quorumOverride": "WITH_REASON"
+        },
+        "minutes": {
+          "approval": "BY_CIRCULATION",
+          "circulationWorkingDays": 5,
+          "draftWorkingDays": 10,
+          "memoResumes": "AT_MEETING_END",
+          "resolutionNumbering": {
+            "parts": [
+              {
+                "kind": "COMMITTEE_CODE"
+              },
+              {
+                "kind": "TEXT",
+                "text": "/"
+              },
+              {
+                "kind": "YEAR",
+                "digits": 4
+              },
+              {
+                "kind": "TEXT",
+                "text": "/"
+              },
+              {
+                "kind": "SEQUENCE",
+                "digits": 3
+              }
+            ],
+            "reset": "YEARLY",
+            "fyStartMonth": 7
+          }
+        },
+        "actions": {
+          "amberWorkingDays": 5,
+          "staleWorkingDays": 20,
+          "dueChange": "OWNER_WITH_REASON",
+          "verifiedBy": "SECRETARY",
+          "evidenceRequired": false,
+          "defaultDue": "WORKING_DAYS",
+          "defaultDueWorkingDays": 10,
+          "updateRequestWorkingDays": 5,
+          "definitionKey": "action-item"
+        },
+        "createdBy": {
+          "id": "01a19aa0-7829-739e-8cf5-652daebb0920",
+          "name": "Demo Admin"
+        },
+        "createdAt": "2026-12-07T00:17:46.647963Z",
+        "submittedBy": {
+          "id": "01a19aa0-7829-739e-8cf5-652daebb0920",
+          "name": "Demo Admin"
+        },
+        "submittedAt": "2026-12-07T00:17:51.049969Z"
+      },
+      "/admin/forum-types/01a22829-c2a7-7748-a05b-df30180fd075/versions/5/impact": {
+        "committees": [
+          {
+            "committee": {
+              "id": "01a22829-c32a-7648-8cb4-bbac27913828",
+              "code": "ALCO",
+              "name": "Asset-Liability Committee"
+            },
+            "papersDeadline": {
+              "workingDays": 5,
+              "was": 5
+            },
+            "quorate": false
+          },
+          {
+            "committee": {
+              "id": "01a22829-c33f-7722-a590-c5f6f136bcd2",
+              "code": "EXCO",
+              "name": "Executive Committee"
+            },
+            "papersDeadline": {
+              "workingDays": 5,
+              "was": 5
+            },
+            "quorate": false
+          },
+          {
+            "committee": {
+              "id": "01a22829-c313-71c0-aba9-5c74eea90b3a",
+              "code": "MCC",
+              "name": "Management Credit Committee"
+            },
+            "nextMeeting": {
+              "id": "01a22831-472c-76a0-b160-ee46aa86cc6d",
+              "startsAt": "2026-12-14T08:00:00Z",
+              "timeZone": "Asia/Dhaka",
+              "pinned": true
+            },
+            "papersDeadline": {
+              "workingDays": 5,
+              "was": 5,
+              "date": "2026-12-07"
+            },
+            "quorate": false
+          }
+        ],
+        "restricted": 0,
+        "warnings": 3
       },
       "/terms?locale=ar": {
         "locale": "ar",

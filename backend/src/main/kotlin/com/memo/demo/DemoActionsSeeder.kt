@@ -11,6 +11,7 @@ import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
 import com.memo.demo.DemoMeetingSeeder.Companion.BOARD_MEMBER
 import com.memo.demo.DemoMeetingSeeder.Companion.DIRECTOR
+import com.memo.demo.DemoMeetingSeeder.Companion.HEAD_CREDIT
 import com.memo.demo.DemoMeetingSeeder.Companion.HEAD_FINANCE
 import com.memo.demo.DemoMeetingSeeder.Companion.MEGHNA
 import com.memo.demo.DemoMeetingSeeder.Companion.SECRETARY
@@ -49,6 +50,9 @@ import java.util.UUID
  *   Finance: they asked for a later date, which the secretary agreed. **Revised date.**
  * - **BRC A4/…**, a direct action (an independent validation of the liquidity stress model), owned by Demo Head of Finance:
  *   **cancelled, the risk accepted** by the chair, Demo Board Member.
+ * - **A draft on MCC** (redesign E11 T9), a direct action on the chair's instruction (the watch-list accounts' security
+ *   cover), owned by Demo Head of Credit: **a draft the secretary has not sent**. It does not drift with the date of the
+ *   seed, so the committee secretary's Home always has work to show for MCC ("Your committee work", one draft action).
  * - **The quarterly risk review's agenda** (BRC's next meeting) gets a third revision with the cyber insurance summary on
  *   "Matters arising and actions", agreed late by the chair; its publication builds the action taken report, which
  *   lists BRC A1 to close, BRC A2 overdue, BRC A3 open and BRC A4 cancelled since the last meeting.
@@ -95,6 +99,11 @@ class DemoActionsSeeder(
         step("the Rupsha Steel action") { rupshaAction(risk) }
         step("the contingency funding plan action") { fundingPlanAction(risk) }
         step("the stress model action") { stressModelAction(risk) }
+        step("the credit committee's draft action") {
+            val owner = SeedOwner(userId = people.getValue(HEAD_CREDIT))
+            val due = today.plusDays(WATCH_COVER_DAYS)
+            credit.draft(SeedAction(WATCH_COVER, owner, due, WATCH_COVER_CONTEXT, sourceNote = WATCH_COVER_NOTE))
+        }
         step("the next risk review's action taken report") { report(risk, nextRiskReview) }
     }
 
@@ -260,6 +269,11 @@ class DemoActionsSeeder(
             forum: UUID,
             title: String,
         ): SeededAction? = secretary { actions.find(forum, title) }
+
+        /** The direct action [action] on this committee, raised by the secretary and left a draft; once, by its title. */
+        fun draft(action: SeedAction) {
+            if (found(forumId, action.title) == null) secretary { actions.raiseDirect(forumId, action) }
+        }
     }
 
     private fun person(email: String): UUID =
@@ -331,6 +345,11 @@ class DemoActionsSeeder(
         const val STRESS_REASON =
             "The committee accepts the model risk until the 2027 model review; the external validation is not commissioned this year."
 
+        const val WATCH_COVER = "Review the security cover of the watch-list accounts"
+        const val WATCH_COVER_CONTEXT =
+            "The chair asked for each watch-list account's security cover to be checked against its current exposure."
+        const val WATCH_COVER_NOTE = "Chair's instruction at the monthly credit review"
+
         const val FIGURES_FILE = "cyber-insurance-cover-summary.pdf"
         const val FIGURES_TITLE = "Cyber insurance: summary of the renewed cover"
         val FIGURES_LINES = listOf("For matters arising (the committee's action on the cyber insurance cover).", "Synthetic demo paper.")
@@ -341,6 +360,7 @@ class DemoActionsSeeder(
         private const val FUNDING_DAYS = 14L
         private const val FUNDING_EXTRA_DAYS = 28L
         private const val STRESS_DAYS = 45L
+        private const val WATCH_COVER_DAYS = 21L
         private const val OPEN = "OPEN"
         private const val DONE_PENDING = "DONE_PENDING"
         private val UNDERWAY = setOf(OPEN, "IN_PROGRESS")

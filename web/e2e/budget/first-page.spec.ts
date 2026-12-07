@@ -1,6 +1,6 @@
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Page, type Response } from '@playwright/test'
-import { homeCardsShown, mockHome } from '../home-mocks'
+import { committeeWork, homeCardsShown, mockHome } from '../home-mocks'
 
 /**
  * NFR P5, the first page's script, counted the way Lighthouse counts it in the nightly (`resource-summary:script:size`,
@@ -138,28 +138,12 @@ test('/login, the first page signed out', async ({ page }) => {
 test('Home signed in, the answers mocked, a secretary with committee work', async ({ page }) => {
   await mockHome(page, 'light', 'en')
   // E11 T2's `GET /me/committee-work`; Home's card for it (T7) loads lazily and stays inside the budget.
-  await page.route('**/api/v1/me/committee-work', (route) =>
-    route.fulfill({
-      json: {
-        committees: [
-          {
-            forum: { id: 'f1', name: 'Management Credit Committee', code: 'MCC' },
-            nextMeeting: { id: 'g1', startsAt: '2026-11-12T04:00:00Z', timeZone: 'Asia/Dhaka' },
-            counts: {
-              triage: 1,
-              unpublishedAgenda: 1,
-              suggestionsToAnswer: 0,
-              invitationsUndelivered: 0,
-              actionsToVerify: 2,
-              lateAwaitingChair: 0,
-              draftActions: 1,
-              minutesToCirculate: 0,
-            },
-          },
-        ],
-      },
-    }),
-  )
-  const scripts = await measure(page, '/', () => homeCardsShown(page))
+  await page.route('**/api/v1/me/committee-work', (route) => route.fulfill({ json: committeeWork }))
+  const scripts = await measure(page, '/', async () => {
+    await homeCardsShown(page)
+    await expect(page.getByRole('heading', { level: 2, name: 'Your committee work' })).toBeVisible()
+  })
   await check('Home', scripts)
+  // The card is its own chunk, loaded only for a secretary with work waiting (E11 T7): not in Home's start-up script.
+  expect(scripts.map((s) => s.name).filter((name) => /\/CommitteeWork-[\w-]+\.js$/.test(name))).toHaveLength(1)
 })

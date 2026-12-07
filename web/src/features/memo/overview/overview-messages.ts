@@ -16,6 +16,8 @@ export const om = defineMessages<{
   approvedFactsNoDays: { done: number; steps: number; rounds: number }
   closedOn: { date: string }
   closedApproved: { date: string; who: string }
+  closedBy: { who: string }
+  closedAutomatically: NoMessageValues
   closedNext: NoMessageValues
   rejectedOn: { date: string }
   withdrawnOn: { date: string }
@@ -50,6 +52,7 @@ export const om = defineMessages<{
   ifStillNeededText: NoMessageValues
   newMemo: NoMessageValues
   finalDecision: NoMessageValues
+  closingRemark: NoMessageValues
   asked: { name: string }
   askedOpinions: { name: string }
   // The document card (§5.5).
@@ -99,6 +102,8 @@ export const om = defineMessages<{
   },
   closedOn: { id: 'memoPage.outcome.closedOn', defaultMessage: 'Closed on {date}' },
   closedApproved: { id: 'memoPage.outcome.closed.approved', defaultMessage: 'approved on {date} by {who}' },
+  closedBy: { id: 'memoPage.outcome.closed.by', defaultMessage: 'Closed by {who}' },
+  closedAutomatically: { id: 'memoPage.outcome.closed.automatic', defaultMessage: 'Closed automatically' },
   closedNext: { id: 'memoPage.outcome.closed.next', defaultMessage: 'Its work is done; nobody can act on it again.' },
   rejectedOn: { id: 'memoPage.outcome.rejectedOn', defaultMessage: 'Rejected on {date}' },
   withdrawnOn: { id: 'memoPage.outcome.withdrawnOn', defaultMessage: 'Withdrawn on {date}' },
@@ -161,6 +166,7 @@ export const om = defineMessages<{
   },
   newMemo: { id: 'memoPage.lead.newMemo', defaultMessage: 'New memo' },
   finalDecision: { id: 'memoPage.lead.finalDecision', defaultMessage: 'Final decision' },
+  closingRemark: { id: 'memoPage.lead.closingRemark', defaultMessage: 'Closing remark' },
   asked: { id: 'memoPage.lead.asked', defaultMessage: '{name} asked' },
   askedOpinions: { id: 'memoPage.lead.askedOpinions', defaultMessage: '{name} asked for opinions' },
 

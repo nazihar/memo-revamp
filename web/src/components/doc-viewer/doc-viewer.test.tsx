@@ -350,12 +350,18 @@ describe('DocViewer', () => {
       { state: 'failed', reason: 'templateProblems' },
       'Fix the template’s problems first: the preview needs a template memo can fill.',
     ],
+    [
+      'template',
+      { state: 'failed', reason: 'tooMany' },
+      'Too many previews in the last minute. Wait a moment, then try again.',
+    ],
     ['template', { state: 'making', seconds: 5 }, 'The copy is being made. It opens by itself when it is ready.'],
   ] as [DocUse, Opening, string][])('says a %s’s state %j in its own words', async (use, opening, words) => {
     const { viewer } = await openViewer(() => Promise.resolve(opening), use)
     expect(await within(viewer).findByText(words)).toBeInTheDocument()
+    // Try again for a failure without words of its own, or one that passes with time (a 429).
     expect(within(viewer).queryByRole('button', { name: 'Try again' }) !== null).toBe(
-      opening.state === 'failed' && !('reason' in opening),
+      opening.state === 'failed' && (!('reason' in opening) || opening.reason === 'tooMany'),
     )
     await expectNoA11yViolations(document.body)
   })

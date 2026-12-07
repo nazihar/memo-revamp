@@ -6,9 +6,12 @@ import { expect, test } from '../fixtures'
  * Visual regression (nightly) of the committee pages (redesign E09 T13, design §10): the Management Credit Committee's
  * page for its secretary, its held "Monthly credit review" for the secretary and for a member (Demo Head of Finance),
  * the decisions register and committee analytics for the secretary, and the Board committee type's editor for the
- * administrator; light/dark × LTR/RTL and on a phone. The API's answers are the demo seed's, captured from the local
- * stack for each role (`committees.json`, keyed by path and query, the journeys' own "E2E" rows left out); any other call
- * answers 404. Baselines are rendered on Linux in the Playwright container (web/e2e/README.md).
+ * administrator, with Used by (E11 T8); E11 T9 adds the committee types' list with its Committees column, and the
+ * Management committee type's version in review (a quorum no committee can meet) on its Changes tab with Who this
+ * affects, for the second administrator who reviews it; light/dark × LTR/RTL and on a phone. The API's answers are the
+ * demo seed's, captured from the local stack for each role (`committees.json`, keyed by path and query, the journeys' own
+ * "E2E" rows left out); any other call answers 404. Baselines are rendered on Linux in the Playwright container
+ * (web/e2e/README.md).
  */
 const variants = [
   { name: 'light-ltr', theme: 'light', locale: 'en' },

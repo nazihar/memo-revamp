@@ -2,7 +2,7 @@ import { TextLayer, type PDFDocumentProxy, type PDFPageProxy, type RenderTask } 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
-import { dv, dvPage, reasonWords, recordMaking, wordsOf, type DocUse } from './doc-viewer-messages'
+import { dv, dvPage, reasonWords, recordMaking, RETRYABLE, wordsOf, type DocUse } from './doc-viewer-messages'
 import { usePdfDocument, type Opening } from './use-pdf-document'
 import { ZOOM_MAX } from './zoom'
 import './doc-viewer.css'
@@ -73,7 +73,8 @@ export default function DocPages({
             : loaded.reason
               ? reasonWords[loaded.reason]
               : words.failed
-  const again = loaded.state === 'notReady' || (loaded.state === 'failed' && !loaded.reason)
+  const again =
+    loaded.state === 'notReady' || (loaded.state === 'failed' && (!loaded.reason || RETRYABLE.has(loaded.reason)))
   return (
     <div className="mx-auto flex max-w-prose flex-col items-start gap-4 py-8">
       <p role="status" className="text-lg">

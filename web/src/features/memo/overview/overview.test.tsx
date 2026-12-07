@@ -238,6 +238,72 @@ describe('the Overview by state (redesign E05 T12)', () => {
     expect(within(document).getByText('Approved document: credit-line.docx')).toBeInTheDocument()
   }, 20_000)
 
+  describe('a closed memo (E11 T6)', () => {
+    const closed: MemoView = {
+      ...base,
+      status: 'CLOSED',
+      endedAt: '2026-11-14T15:00:00Z',
+      closedAt: '2026-11-18T10:40:00Z',
+      rendition: 'PENDING',
+      progress: [step(1, 2, 'DONE', 'Head of Credit'), step(2, 2, 'DONE', 'Managing Director')],
+    }
+    const actions = [
+      action(1, 'SUBMIT', alice, { documentNumber: 2 }),
+      action(2, 'APPROVE', bob, { step: 'Head of Credit' }),
+      action(4, 'APPROVE', carol, { step: 'Managing Director', documentNumber: 2 }),
+    ]
+    const rendition = http.get(`${API_ORIGIN}/api/v1/memos/m1/rendition`, () =>
+      HttpResponse.json<RenditionView>({ state: 'PENDING', versions: [] }),
+    )
+
+    it('closed by its initiator with a remark: "Closed by you", then the Closing remark card before the decision', async () => {
+      const remark = 'Facility set up in core banking.\nNothing left to do on this memo.'
+      server.use(
+        ...handlers(
+          { ...closed, closing: { by: alice, automatic: false, remark, at: '2026-11-18T10:40:00Z' } },
+          actions,
+          [stamp('APPROVE', carol, 'Managing Director')],
+        ),
+        rendition,
+      )
+      const { container } = renderRoute('/memos/m1')
+
+      const bar = await outcome()
+      expect(bar).toHaveAttribute('data-outcome', 'neutral')
+      expect(bar).toHaveTextContent(/^Closed on .*Closed by you, Alice Author/)
+      expect(bar).toHaveTextContent(/approved on .* by Carol Approver, Managing Director/)
+      const card = await screen.findByRole('region', { name: 'Closing remark' })
+      expect(within(card).getByText(/Facility set up in core banking\./)).toBeInTheDocument()
+      expect(within(card).getByText('Alice Author')).toBeInTheDocument()
+      const decision = screen.getByRole('region', { name: 'Final decision' })
+      expect(card.compareDocumentPosition(decision) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      await expectNoA11yViolations(container)
+    }, 20_000)
+
+    it('closed by someone else, without a remark: their name, and no Closing remark card', async () => {
+      server.use(
+        ...handlers({ ...closed, closing: { by: bob, automatic: false, at: '2026-11-18T10:40:00Z' } }, actions),
+        rendition,
+      )
+      renderRoute('/memos/m1')
+      const bar = await outcome()
+      expect(bar).toHaveTextContent('Closed by Bob Approver')
+      expect(screen.queryByRole('region', { name: 'Closing remark' })).not.toBeInTheDocument()
+    }, 20_000)
+
+    it('closed automatically: says so, with no person and no Closing remark card', async () => {
+      server.use(
+        ...handlers({ ...closed, closing: { automatic: true, at: '2026-11-18T10:40:00Z' } }, actions),
+        rendition,
+      )
+      renderRoute('/memos/m1')
+      const bar = await outcome()
+      expect(bar).toHaveTextContent('Closed automatically')
+      expect(bar).not.toHaveTextContent('Closed by')
+      expect(screen.queryByRole('region', { name: 'Closing remark' })).not.toBeInTheDocument()
+    }, 20_000)
+  })
+
   it('a withdrawn memo: a grey bar saying where it waited, and Trying again', async () => {
     server.use(
       ...handlers(

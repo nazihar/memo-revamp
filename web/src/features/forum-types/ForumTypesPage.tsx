@@ -22,7 +22,8 @@ import { FormDialog } from '@/components/ui/form-dialog'
 import { Input } from '@/components/ui/input'
 import { PERMISSION, holds, useMyAccess } from '@/features/access/access'
 import { useTerms } from '@/features/terms/terms'
-import { ft, ftl, ftt, ftv, ftw, ftwv } from './messages'
+import { usePhone } from '@/lib/use-media-query'
+import { ft, fti, ftl, ftt, ftv, ftw, ftwv } from './messages'
 import { SwitchOffDialog, SwitchRefusal } from './SwitchOffDialog'
 import { useSwitchOn } from './switching'
 
@@ -31,15 +32,17 @@ type Tab = 'all' | 'on' | 'off'
 
 /**
  * `/admin/committee-types` (flow J1, ADR-0056; redesign E09 T12, design §4.8): every committee type with its code,
- * published version, the version open for change or review (in review in amber, with who submitted it) and whether new
- * committees may use it, on the admin list as memo types (Rules §9, E09-D13): All / In use / Switched off with counts,
- * the filter by name or code (in the browser: the list is short), and a ⋯ menu per row (Open; Switch off, asked first,
- * or Switch on). A new type starts as a draft, blank or from a preset; a second administrator publishes it.
+ * the committees using it (redesign E11 T8), its published version, the version open for change or review (in review
+ * in amber, with who submitted it) and whether new committees may use it, on the admin list as memo types (Rules §9,
+ * E09-D13): All / In use / Switched off with counts, the filter by name or code (in the browser: the list is short),
+ * and a ⋯ menu per row (Open; Switch off, asked first, or Switch on). A new type starts as a draft, blank or from a
+ * preset; a second administrator publishes it.
  */
 export function ForumTypesPage() {
   const intl = useIntl()
   const terms = useTerms()
   const navigate = useNavigate()
+  const phone = usePhone()
   const types = useQuery(listForumTypesOptions())
   const access = useMyAccess()
   const manage = holds(access.data, PERMISSION.forumTypesManage)
@@ -92,6 +95,16 @@ export function ForumTypesPage() {
       phone: 'meta',
       header: intl.formatMessage(ft.colCode),
       cell: ({ row }) => <code className="font-mono">{row.original.code}</code>,
+    },
+    {
+      // The active committees using the type, those the viewer is not cleared for included (redesign E11 T8).
+      id: 'committees',
+      phone: 'meta',
+      header: intl.formatMessage(fti.colCommittees, terms),
+      cell: ({ row }) =>
+        phone
+          ? intl.formatMessage(fti.committeesCount, { ...terms, count: row.original.committees })
+          : intl.formatNumber(row.original.committees),
     },
     {
       id: 'published',

@@ -59,10 +59,16 @@ export function AuthorLine({ name, detail }: { name: string; detail?: string }) 
   )
 }
 
-/** A remark as the boards quote it: a rule at its start, larger text, lines kept. */
+/**
+ * A remark as the boards quote it: a rule at its start, larger text, lines kept. A person's words take their own
+ * direction (`dir="auto"`), so an English remark reads left to right on an Arabic page (E11 T9).
+ */
 export function Remark({ children }: { children: ReactNode }) {
   return (
-    <blockquote className="border-s-2 border-border-strong ps-3 text-[0.9375rem] leading-6 whitespace-pre-line text-foreground">
+    <blockquote
+      dir="auto"
+      className="border-s-2 border-border-strong ps-3 text-[0.9375rem] leading-6 whitespace-pre-line text-foreground"
+    >
       {children}
     </blockquote>
   )

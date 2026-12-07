@@ -1,7 +1,8 @@
 // The minutes template filled with a sample meeting, for the document viewer (redesign E09 T12, design §4.8 and §5,
-// decision 3): the server fills the draft's template (`POST …/minutes-template/preview`) and makes its PDF; the viewer
-// asks for the PDF until it is ready. A template with problems is refused (409 `TEMPLATE_PROBLEMS`), and the viewer
-// says so inside it; no download, no DRAFT stamp.
+// decision 3): the server fills the version's template (`POST …/minutes-template/preview`, any state since E09-b, E11
+// T3) and makes its PDF; the viewer asks for the PDF until it is ready. A template with problems is refused (409
+// `TEMPLATE_PROBLEMS`), and the viewer says so inside it; past the upload rate limit (429) it says to wait and offers
+// Try again; no download, no DRAFT stamp.
 import { getFileVersionRenditions, previewForumTypeMinutesTemplate } from '@/api/generated/sdk.gen'
 import { isProblem } from '@/api/http'
 import type { Opening } from '@/components/doc-viewer/DocViewer'
@@ -22,6 +23,7 @@ export function templatePreview(typeId: string, number: number): () => Promise<O
         const problem = isProblem(filled.error) ? filled.error : undefined
         const status = filled.response?.status
         if (problem?.reason === 'TEMPLATE_PROBLEMS') return { state: 'failed', reason: 'templateProblems' }
+        if (status === 429) return { state: 'failed', reason: 'tooMany' }
         if (status === 403 || status === 404) return { state: 'notAvailable' }
         return { state: 'failed' }
       }

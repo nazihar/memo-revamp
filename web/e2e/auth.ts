@@ -58,8 +58,27 @@ function base32Decode(value: string): Buffer {
   return Buffer.from(out)
 }
 
+/**
+ * The server's clock less this machine's, from the `Date` header of the last answer to a sign-in or a code check (whole
+ * seconds, so the middle of that second is taken). Codes belong to the server's 30-second steps. Against a deployment
+ * whose clock differs from the runner's, a code of the step the runner took for the next one was two steps ahead for
+ * the server, and refused: dev's clock was 13.5 s behind the runner's on 2026-12-07, and a second sign-in of
+ * `orgadmin@` failed ("second step of … failed", E11 T9).
+ */
+let serverSkewMs = 0
+
+/** Now on the server's clock, as far as the last answer told. */
+function serverNow(): number {
+  return Date.now() + serverSkewMs
+}
+
+function noteServerClock(date: string | undefined): void {
+  const at = date ? Date.parse(date) : Number.NaN
+  if (!Number.isNaN(at)) serverSkewMs = at + 500 - Date.now()
+}
+
 /** RFC 6238 (HMAC-SHA1, 6 digits, 30 s); [stepOffset] picks a neighbouring step inside the server's ±1 window. */
-export function totp(secretBase32: string, stepOffset = 0, now = Date.now()): string {
+export function totp(secretBase32: string, stepOffset = 0, now = serverNow()): string {
   const step = Math.floor(now / 1000 / 30) + stepOffset
   const counter = Buffer.alloc(8)
   counter.writeBigUInt64BE(BigInt(step))
@@ -85,8 +104,8 @@ async function withTotp(secretBase32: string, attempt: (code: string) => Promise
   for (const offset of [0, 1]) {
     if (await attempt(totp(secretBase32, offset))) return true
   }
-  const nextStep = (Math.floor(Date.now() / 30_000) + 1) * 30_000
-  await new Promise((resolve) => setTimeout(resolve, nextStep - Date.now() + 500))
+  const nextStep = (Math.floor(serverNow() / 30_000) + 1) * 30_000
+  await new Promise((resolve) => setTimeout(resolve, nextStep - serverNow() + 1_000))
   return attempt(totp(secretBase32, 1))
 }
 
@@ -101,6 +120,7 @@ export async function apiSignIn(request: APIRequestContext, baseURL: string, ema
     data: { email, password: demoSecret('MEMO_DEMO_PASSWORD') },
   })
   if (!login.ok()) throw new Error(`sign-in of ${email} failed: ${String(login.status())} ${await login.text()}`)
+  noteServerClock(login.headers().date)
   const taken = await withOrderedTotp(email, demoSecret('MEMO_DEMO_TOTP_SECRET'), async (code) => {
     const mfa = await request.post('/api/v1/auth/mfa', {
       headers: { 'X-XSRF-TOKEN': await csrf(request, baseURL) },
@@ -164,10 +184,11 @@ async function withOrderedTotp(
   return withLock(`totp-${person}`, async () => {
     const record = `${LOCKS}totp-${person}.last`
     const last = (existsSync(record) ? Number(readFileSync(record, 'utf8')) : 0) || 0
-    let step = Math.max(Math.floor(Date.now() / STEP_MS), last + 1)
+    let step = Math.max(Math.floor(serverNow() / STEP_MS), last + 1)
     for (const final of [false, true]) {
       const usable = (step - 1) * STEP_MS
-      if (usable > Date.now()) await new Promise((resolve) => setTimeout(resolve, usable - Date.now() + 500))
+      // A second past the server's step boundary: the clock is known to the second (`noteServerClock`).
+      if (usable > serverNow()) await new Promise((resolve) => setTimeout(resolve, usable - serverNow() + 1_000))
       const taken = await attempt(totp(secretBase32, 0, step * STEP_MS))
       writeFileSync(record, String(step))
       if (taken || final) return taken
@@ -196,7 +217,9 @@ export async function enterCode(
       (r) => r.request().method() === 'POST' && CODE_CHECK.test(new URL(r.url()).pathname),
     )
     await scope.getByRole('button', { name: submit }).click()
-    return (await answer).ok()
+    const response = await answer
+    noteServerClock(response.headers().date)
+    return response.ok()
   }
   const taken = person ? await withOrderedTotp(person, secretBase32, typeCode) : await withTotp(secretBase32, typeCode)
   if (!taken) throw new Error('no TOTP code was accepted')

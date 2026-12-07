@@ -118,10 +118,15 @@ export async function assertNoA11yViolations(page: Page, leaveOut: LeaveOut[] = 
 export const test = base.extend<Fixtures>({
   role: ['anonymous', { option: true }],
 
-  // Role → this worker slot's session of that role, from a real sign-in (Phase 0 Q5; roles.ts).
-  storageState: async ({ role }, use) => {
-    await use(await storageStateFor(role))
-  },
+  // Role → this worker slot's session of that role, from a real sign-in (Phase 0 Q5; roles.ts). Its own time limit:
+  // a second sign-in of one person waits for the server's next 30-second step (auth.ts, `withOrderedTotp`), which with
+  // the lock can take longer than a short test's 30 s (E11 T9, against dev).
+  storageState: [
+    async ({ role }, use) => {
+      await use(await storageStateFor(role))
+    },
+    { scope: 'test', timeout: 120_000 },
+  ],
 
   // A step-up in the test moves the role's session to a new id; it is saved for the slot's next test.
   context: async ({ context, role }, use) => {

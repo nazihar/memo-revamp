@@ -1,9 +1,11 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useRef, useState, type RefObject } from 'react'
+import { flushSync } from 'react-dom'
 import { useIntl } from 'react-intl'
 import {
   getForumTypeOptions,
+  getForumTypeVersionImpactQueryKey,
   getForumTypeQueryKey,
   getForumTypeVersionOptions,
   getForumTypeVersionQueryKey,
@@ -41,6 +43,8 @@ import { ActionsTab } from './ActionsTab'
 import { againstVersion, changesBetween } from './changes'
 import { ChangesTab } from './ChangesTab'
 import { fieldLabel } from './field-labels'
+import { TypeNotes } from './impact'
+import { hasImpact, useTypeImpact } from './impact-query'
 import { ft, ftt } from './messages'
 import { MeetingsTab } from './MeetingsTab'
 import { fmm } from './minutes-messages'
@@ -172,6 +176,9 @@ function ForumTypeEditor({
   const version = useQuery(getForumTypeVersionOptions(path))
   const levels = useQuery(listClassificationLevelsOptions())
   const [edited, setEdited] = useState<TypeSettings>()
+  const [tab, setTab] = useState<string>()
+  const impactHeading = useRef<HTMLHeadingElement>(null)
+  const impact = useTypeImpact(typeId, number, version.data?.state ?? '')
 
   if (version.isPending) return <LoadingState />
   if (version.isError) return <ErrorState error={version.error} onRetry={() => void version.refetch()} />
@@ -194,6 +201,7 @@ function ForumTypeEditor({
       queryClient.invalidateQueries({ queryKey: getForumTypeQueryKey({ path: { typeId } }) }),
       queryClient.invalidateQueries({ queryKey: listForumTypeVersionsQueryKey({ path: { typeId } }) }),
       queryClient.invalidateQueries({ queryKey: listForumTypesQueryKey() }),
+      queryClient.invalidateQueries({ queryKey: getForumTypeVersionImpactQueryKey(path) }),
     ])
   const ifMatch = { 'If-Match': `"${String(v.revision)}"` }
 
@@ -206,9 +214,18 @@ function ForumTypeEditor({
       canApprove={approve}
       me={me}
       notes={
-        v.state === 'DRAFT' || v.state === 'IN_REVIEW' ? (
-          <p className="text-sm">{intl.formatMessage(ftt.appliesTo, terms)}</p>
-        ) : undefined
+        <TypeNotes
+          typeId={typeId}
+          open={hasImpact(v.state)}
+          impact={impact.data}
+          onSeeImpact={() => {
+            // The Changes tab opens with Who this affects; the focus moves to its heading.
+            flushSync(() => {
+              setTab('changes')
+            })
+            impactHeading.current?.focus()
+          }}
+        />
       }
       dirty={dirty}
       onSave={async () => {
@@ -219,6 +236,7 @@ function ForumTypeEditor({
           throwOnError: true,
         })
         queryClient.setQueryData(getForumTypeVersionQueryKey(path), saved.data)
+        await queryClient.invalidateQueries({ queryKey: getForumTypeVersionImpactQueryKey(path) })
       }}
       onSubmit={() => submitForumTypeVersion({ ...path, headers: ifMatch, throwOnError: true })}
       onApprove={(remark) => approveForumTypeVersion({ ...path, body: remark ? { remark } : {}, throwOnError: true })}
@@ -249,6 +267,10 @@ function ForumTypeEditor({
         levels={levels.data ?? []}
         against={against}
         changes={changes}
+        tab={tab}
+        onTab={setTab}
+        impact={hasImpact(v.state) ? impact : undefined}
+        impactRef={impactHeading}
       />
     </VersionedEditor>
   )
@@ -268,6 +290,10 @@ function EditorTabs({
   levels,
   against,
   changes,
+  tab,
+  onTab,
+  impact,
+  impactRef,
 }: {
   typeId: string
   version: ForumTypeVersionResponse
@@ -277,6 +303,11 @@ function EditorTabs({
   levels: { id: string; name: string }[]
   against: number | undefined
   changes: ReturnType<typeof changesBetween>
+  /** The tab shown (the editor keeps it, so "See the impact" can open Changes). */
+  tab: string | undefined
+  onTab: (tab: string) => void
+  impact: ReturnType<typeof useTypeImpact> | undefined
+  impactRef: RefObject<HTMLHeadingElement | null>
 }) {
   const intl = useIntl()
   const terms = useTerms()
@@ -284,7 +315,6 @@ function EditorTabs({
   const problems = useVersionProblems()
   // The shell says it once (`ReadOnlyProvider`); a tab changes only through [onChange], given only then.
   const change = useEditable() ? onChange : undefined
-  const [tab, setTab] = useState<string>()
   const shown = tab ?? (version.state === 'IN_REVIEW' ? 'changes' : 'policy')
   const part =
     <K extends keyof TypeSettings>(key: K) =>
@@ -296,7 +326,7 @@ function EditorTabs({
     <Tabs
       value={shown}
       onValueChange={(next) => {
-        setTab(String(next))
+        onTab(String(next))
       }}
     >
       <TabsList look={look} aria-label={intl.formatMessage(ftt.tabs, terms)} activateOnFocus={false}>
@@ -360,7 +390,14 @@ function EditorTabs({
         <ActionsTab actions={settings.actions} onChange={change ? part('actions') : undefined} errors={problems} />
       </TabsContent>
       <TabsContent value="changes" className="pt-1">
-        <ChangesTab number={version.number} against={against} changes={changes} />
+        <ChangesTab
+          number={version.number}
+          against={against}
+          changes={changes}
+          impact={impact}
+          unsaved={dirty}
+          impactRef={impactRef}
+        />
       </TabsContent>
     </Tabs>
   )

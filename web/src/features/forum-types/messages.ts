@@ -661,3 +661,133 @@ export const ftwv = defineMessages<{
   },
   fieldInTab: { id: 'forumTypes.fieldInTab', defaultMessage: '{tab}, {field}' },
 })
+
+/**
+ * Who a draft affects, the list's Committees column and Used by (redesign E11 T8, IMPROVEMENTS 33 and 56, NOTES 15):
+ * the version panel's lines and the Changes tab's "Who this affects". They take the organisation's terms (ADR-0032).
+ */
+export const fti = defineMessages<{
+  colCommittees: TermValues
+  committeesCount: Record<string, string | number>
+  usedBy: Record<string, string | number>
+  usedByRestricted: Record<string, string | number>
+  usedByHidden: Record<string, string | number>
+  usedByNone: TermValues
+  impact: Record<string, string | number>
+  impactWarnings: Record<string, string | number>
+  seeImpact: TermValues
+  title: TermValues
+  lead: TermValues
+  unsaved: TermValues
+  warning: Record<string, string | number>
+  caption: TermValues
+  colCommittee: TermValues
+  colMeeting: TermValues
+  colDeadline: TermValues
+  colQuorum: TermValues
+  colActions: TermValues
+  keepsRules: TermValues
+  noMeeting: TermValues
+  deadline: Record<string, string | number>
+  deadlineWas: Record<string, string | number>
+  deadlineDate: Record<string, string | number>
+  quorate: TermValues
+  notQuorate: TermValues
+  openActions: Record<string, string | number>
+  actionsNote: TermValues
+  restricted: Record<string, string | number>
+  restrictedOnly: Record<string, string | number>
+  none: TermValues
+  failed: TermValues
+  whatChanges: TermValues
+}>({
+  colCommittees: { id: 'forumTypes.col.committees', defaultMessage: '{Forums}' },
+  committeesCount: {
+    id: 'forumTypes.committeesCount',
+    defaultMessage: '{count, plural, one {# {forum}} other {# {forums}}}',
+  },
+  usedBy: {
+    id: 'forumTypes.usedBy',
+    defaultMessage: 'Used by {count, plural, one {# {forum}} other {# {forums}}}: {names}.',
+  },
+  usedByRestricted: {
+    id: 'forumTypes.usedBy.restricted',
+    defaultMessage:
+      'Used by {count, plural, one {# {forum}} other {# {forums}}}: {names}, and {restricted, plural, one {# more} other {# more}} you are not cleared to see.',
+  },
+  usedByHidden: {
+    id: 'forumTypes.usedBy.hidden',
+    defaultMessage:
+      'Used by {count, plural, one {# {forum} you are not cleared to see} other {# {forums} you are not cleared to see}}.',
+  },
+  usedByNone: { id: 'forumTypes.usedBy.none', defaultMessage: 'No {forum} uses this type yet.' },
+  impact: {
+    id: 'forumTypes.impact.line',
+    defaultMessage:
+      'Impact: {count, plural, one {# {forum} from its next meeting} other {# {forums} from their next meeting}}',
+  },
+  impactWarnings: {
+    id: 'forumTypes.impact.lineWarnings',
+    defaultMessage:
+      'Impact: {count, plural, one {# {forum} from its next meeting} other {# {forums} from their next meeting}} · {warnings, plural, one {# warning} other {# warnings}}',
+  },
+  seeImpact: { id: 'forumTypes.impact.see', defaultMessage: 'See the impact' },
+  title: { id: 'forumTypes.impact.title', defaultMessage: 'Who this affects' },
+  lead: {
+    id: 'forumTypes.impact.lead',
+    defaultMessage:
+      'Once published, this version applies to each {forum}’s meetings scheduled after it. A meeting already scheduled keeps the current rules.',
+  },
+  unsaved: {
+    id: 'forumTypes.impact.unsaved',
+    defaultMessage: 'This is the impact of the saved draft. Save to see the impact of your changes.',
+  },
+  warning: {
+    id: 'forumTypes.impact.warning',
+    defaultMessage:
+      '{count, plural, one {# {forum} would not be quorate} other {# {forums} would not be quorate}} under this rule, even with every voting member present.',
+  },
+  caption: { id: 'forumTypes.impact.caption', defaultMessage: '{Forums} this version applies to' },
+  colCommittee: { id: 'forumTypes.impact.col.committee', defaultMessage: '{Forum}' },
+  colMeeting: { id: 'forumTypes.impact.col.meeting', defaultMessage: 'Next meeting' },
+  colDeadline: { id: 'forumTypes.impact.col.deadline', defaultMessage: 'Papers due' },
+  colQuorum: { id: 'forumTypes.impact.col.quorum', defaultMessage: 'Quorum' },
+  colActions: { id: 'forumTypes.impact.col.actions', defaultMessage: 'Open actions' },
+  keepsRules: { id: 'forumTypes.impact.keepsRules', defaultMessage: 'Keeps the current rules' },
+  noMeeting: { id: 'forumTypes.impact.noMeeting', defaultMessage: 'None scheduled' },
+  deadline: {
+    id: 'forumTypes.impact.deadline',
+    defaultMessage: '{days, plural, one {# working day} other {# working days}} before',
+  },
+  deadlineWas: {
+    id: 'forumTypes.impact.deadlineWas',
+    defaultMessage: '{days, plural, one {# working day} other {# working days}} before (was {was, number})',
+  },
+  deadlineDate: { id: 'forumTypes.impact.deadlineDate', defaultMessage: 'Would be due {date}' },
+  quorate: { id: 'forumTypes.impact.quorate', defaultMessage: 'Can be met with every voting member present' },
+  notQuorate: {
+    id: 'forumTypes.impact.notQuorate',
+    defaultMessage: 'Cannot be met, even with every voting member present',
+  },
+  openActions: { id: 'forumTypes.impact.openActions', defaultMessage: '{count, plural, one {# open} other {# open}}' },
+  actionsNote: {
+    id: 'forumTypes.impact.actionsNote',
+    defaultMessage: 'The new actions policy applies to open actions at once, not from the next meeting.',
+  },
+  restricted: {
+    id: 'forumTypes.impact.restricted',
+    defaultMessage:
+      'And {count, plural, one {# {forum} you are not cleared to see} other {# {forums} you are not cleared to see}}.',
+  },
+  restrictedOnly: {
+    id: 'forumTypes.impact.restrictedOnly',
+    defaultMessage:
+      '{count, plural, one {# {forum} you are not cleared to see uses this type} other {# {forums} you are not cleared to see use this type}}.',
+  },
+  none: {
+    id: 'forumTypes.impact.none',
+    defaultMessage: 'No {forum} uses this type yet, so this version affects no meeting until one does.',
+  },
+  failed: { id: 'forumTypes.impact.failed', defaultMessage: 'Who this affects could not be loaded.' },
+  whatChanges: { id: 'forumTypes.impact.whatChanges', defaultMessage: 'What changes' },
+})

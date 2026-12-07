@@ -103,7 +103,10 @@ async function draftOf(page: Page, browser: Browser, type: TypeRow): Promise<num
   await page.goto(`${typeUrl}?version=${String(type.publishedVersion)}`)
   await page.getByRole('button', { name: 'New draft' }).click()
   await expect(page.getByRole('combobox', { name: 'Version' })).toHaveText(/ · Draft$/)
-  return Number(new URL(page.url()).searchParams.get('version'))
+  // The address names the new draft once the page has moved to it.
+  const shown = () => Number(new URL(page.url()).searchParams.get('version'))
+  await expect.poll(shown).not.toBe(type.publishedVersion)
+  return shown()
 }
 
 /** Sets the draft's "Never fewer than" to [minimum] and saves it; answers the impact read after the save. */
@@ -142,8 +145,12 @@ test.describe('who a committee type’s draft affects (E11 T8)', () => {
       await expect(page.getByRole('main').getByRole('link', { name: mc.name, exact: true })).toBeVisible()
       const width = page.viewportSize()?.width ?? 0
       if (width >= 640) {
+        // The list turns from cards into a table some frames after the window widens (and the link is in both): wait
+        // for the column itself, in this language, before reading the headers.
+        const heading = arabic ? 'لجان' : 'Committees'
+        await expect(page.getByRole('columnheader', { name: heading, exact: true })).toBeVisible()
         const headers = await page.getByRole('columnheader').allTextContents()
-        const at = headers.indexOf(arabic ? 'لجان' : 'Committees')
+        const at = headers.indexOf(heading)
         expect(at, 'the Committees column').toBeGreaterThan(0)
         const cell = page
           .getByRole('row')

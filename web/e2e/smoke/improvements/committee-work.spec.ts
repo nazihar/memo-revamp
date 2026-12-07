@@ -90,11 +90,17 @@ test.describe('Your committee work, as the committee secretary', () => {
       await expect(work.getByRole('heading', { level: 2 })).toHaveText(
         arabic ? 'عملك في أمانة سر لجنة' : 'Your committee work',
       )
-      // Under Needs your decision.
-      const titles = await main.getByRole('heading', { level: 2 }).allTextContents()
-      expect(titles.indexOf(arabic ? 'عملك في أمانة سر لجنة' : 'Your committee work')).toBe(
-        titles.indexOf(arabic ? 'بانتظار قرارك' : 'Needs your decision') + 1,
-      )
+      // Under Needs your decision. The headings are read again until they settle: after the window changes, Home
+      // can still be moving its cards between the desktop and phone layouts.
+      const needs = arabic ? 'بانتظار قرارك' : 'Needs your decision'
+      await expect(main.getByRole('heading', { level: 2, name: needs, exact: true })).toBeVisible()
+      await expect
+        .poll(async () => {
+          const titles = await main.getByRole('heading', { level: 2 }).allTextContents()
+          const at = titles.indexOf(needs)
+          return at >= 0 ? titles[at + 1] : undefined
+        })
+        .toBe(arabic ? 'عملك في أمانة سر لجنة' : 'Your committee work')
       await expect(line).toBeVisible()
       // In Arabic the count is in the locale's digits, so the line's words are read in English only.
       if (!arabic) await expect(line).toHaveAccessibleName(triageWords(waiting))

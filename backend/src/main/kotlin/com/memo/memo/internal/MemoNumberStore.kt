@@ -151,17 +151,29 @@ class MemoNumberStore(
         limit: Int,
     ): Pair<List<Long>, Long> {
         if (range.isEmpty()) return emptyList<Long>() to 0
-        val gaps =
-            """
-            select s from generate_series(?::bigint, ?::bigint) s
-            where not exists (select 1 from memo m where m.number_series = ? and m.number_period = ? and m.number_scope = ?
-                                                     and m.number_sequence = s)
-            """.trimIndent()
-        val binds = arrayOf<Any>(range.first, range.last, key.series, key.period, key.scope)
-        val dsl = tenantDsl.current()
-        val first = dsl.fetch("$gaps order by s limit ?", *binds, limit).map { it.get(0, Long::class.java) }
-        val count = dsl.fetchOne("select count(*) from ($gaps) gaps", *binds)?.get(0, Long::class.java) ?: 0
-        return first to count
+        // The bounds are written into the SQL, not bound: once pgjdbc prepares the statement on the server, PostgreSQL may
+        // reuse a generic plan that guesses 1000 series rows and probes the index once per number (~300 ms at 100k numbers,
+        // against ~50 ms for the hash anti-join it picks when it sees the real range).
+        val first =
+            tenantDsl
+                .current()
+                .fetch(
+                    """
+                    select s from generate_series({0}::bigint, {1}::bigint) s
+                    where not exists (select 1 from memo m where m.number_series = {2} and m.number_period = {3}
+                                                             and m.number_scope = {4} and m.number_sequence = s)
+                    order by s limit {5}
+                    """.trimIndent(),
+                    DSL.inline(range.first),
+                    DSL.inline(range.last),
+                    DSL.`val`(key.series),
+                    DSL.`val`(key.period),
+                    DSL.`val`(key.scope),
+                    DSL.`val`(limit),
+                ).map { it.get(0, Long::class.java) }
+        // memo_number_uk gives a number to at most one memo per key, so the gaps are the range less the memos inside it.
+        val present = tenantDsl.current().fetchCount(MEMO, of(key).and(MEMO.NUMBER_SEQUENCE.between(range.first, range.last)))
+        return first to (range.last - range.first + 1 - present)
     }
 
     private fun of(key: NumberKey) =

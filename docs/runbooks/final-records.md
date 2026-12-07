@@ -51,6 +51,12 @@ Generated pages are in English (Phase 3 §10 Q3).
 - The new version is a new version of the same record file. Earlier versions stay locked and downloadable, and `memo.rendition.superseded` names both hashes and the reason.
 - The latest made version is the record of reference.
 
+## Closing a memo (redesign E11)
+- Closing an approved memo keeps who closed it and their remark (1–2,000 characters) on the memo; the audit entry `memo.closed` records only that there was a remark, never its words. An automatic close has no person and no remark. The memo page says "Closed by {name}" or "Closed automatically", and shows the remark in a Closing remark card. Neither can change once the memo is closed.
+- **The close makes a new version of the record** (ADR-0053, "The close"; trigger `CLOSED`, audited `memo.rendition.requested` in the closing transaction): its cover says "Closed by {name} on {time}" (or "Closed automatically on {time}"), and the remark is the last note-sheet entry, labelled "Closing remark". The earlier version reads "Made again when the memo closed" and stays locked and downloadable; `memo.rendition.superseded` names both.
+- A version still being made at the close is kept: the close's version follows when it finishes (READY, or FAILED for good). A regeneration asked at the same instant waits for the close, or answers 409 `RENDITION_BUSY`; the close never fails for it.
+- Memos closed before E11 read as closed automatically: who closed them was not kept.
+
 ## Backfill
 - Memos approved before E04 get version 1 from the backfill: 100 per tenant every 6 hours, oldest first.
 - On a large tenant this takes a while.

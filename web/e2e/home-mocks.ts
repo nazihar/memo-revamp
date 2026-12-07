@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test'
 import type {
   ApprovalsDashboard,
   BoxPage,
+  CommitteeWorkResponse,
   InboxPage,
   InboxSummary,
   MeetingSummaryResponse,
@@ -304,6 +305,53 @@ export async function mockHome(page: Page, theme: string, locale: string) {
   await page.route('**/api/v1/saved-searches?*', (route) => route.fulfill({ json: saved }))
   await page.route('**/api/v1/me/forums', (route) => route.fulfill({ json: [seat] }))
   await page.route('**/api/v1/me/meetings', (route) => route.fulfill({ json: [meeting] }))
+}
+
+/**
+ * The secretary's committee work (E11 T2's `GET /me/committee-work`): the Management Credit Committee with its next
+ * meeting, a paper to triage, an agenda to publish, two actions to verify and a draft action to send.
+ */
+export const committeeWork: CommitteeWorkResponse = {
+  committees: [
+    {
+      forum: { id: 'f1', name: 'Management Credit Committee', code: 'MCC' },
+      nextMeeting: { id: 'g1', startsAt: '2026-11-12T04:00:00Z', timeZone: 'Asia/Dhaka' },
+      counts: {
+        triage: 1,
+        unpublishedAgenda: 1,
+        suggestionsToAnswer: 0,
+        invitationsUndelivered: 0,
+        actionsToVerify: 2,
+        lateAwaitingChair: 0,
+        draftActions: 1,
+        minutesToCirculate: 0,
+      },
+    },
+  ],
+}
+
+/**
+ * Home for the committee secretary (E11 T7 and T9), on top of [mockHome]'s answers (a later route wins): the company
+ * secretary, who oversees no unit (no Your unit card), holds the Management Credit Committee's secretary seat and has
+ * its work waiting (Your committee work, under Needs your decision).
+ */
+export async function mockSecretary(page: Page) {
+  await page.route('**/api/v1/auth/session', (route) =>
+    route.fulfill({
+      json: {
+        state: 'AUTHENTICATED',
+        organisation: 'Demo Organization',
+        today: '2026-11-10',
+        user: { id: 'p9', email: 'secretary@demo.example', displayName: 'Demo Company Secretary', tenantAdmin: false },
+      },
+    }),
+  )
+  const none: TeamPage = { items: [], units: [] }
+  await page.route('**/api/v1/inbox/team?*', (route) => route.fulfill({ json: none }))
+  const secretary: MyForumResponse = { ...seat, role: 'SECRETARY', voting: false }
+  await page.route('**/api/v1/me/forums', (route) => route.fulfill({ json: [secretary] }))
+  await page.route('**/api/v1/me/meetings', (route) => route.fulfill({ json: [{ ...meeting, relation: 'OFFICER' }] }))
+  await page.route('**/api/v1/me/committee-work', (route) => route.fulfill({ json: committeeWork }))
 }
 
 /** Home, once every card has its data. */

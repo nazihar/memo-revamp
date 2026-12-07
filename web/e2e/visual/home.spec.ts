@@ -1,5 +1,6 @@
+import type { Page } from '@playwright/test'
 import { expect, test } from '../fixtures'
-import { homeCardsShown, mockHome } from '../home-mocks'
+import { homeCardsShown, mockHome, mockSecretary } from '../home-mocks'
 
 /**
  * Visual regression (nightly) of Home (redesign E04 T10 and T11, design §3; the Home and HomePhone boards) for a unit
@@ -37,6 +38,43 @@ test.describe('phone', () => {
       await homeCardsShown(page)
       await app.checkA11y()
       await expect(page).toHaveScreenshot(`phone-home-${variant.name}.png`, { fullPage: true })
+    })
+  }
+})
+
+/**
+ * E11 T9: Home for the committee secretary (E11 T7, IMPROVEMENTS 58): Your committee work under Needs your decision,
+ * with the Management Credit Committee's next meeting and its lines (a paper to triage, an agenda to publish, two actions
+ * to verify, a draft action), and no Your unit card; in the four looks and on a phone.
+ */
+async function committeeWorkShown(page: Page) {
+  await homeCardsShown(page)
+  // The card loads lazily: its triage line links to the committee's Submissions tab, in either language.
+  await expect(page.getByRole('main').locator('a[href*="tab=submissions"]')).toBeVisible()
+}
+
+for (const variant of variants) {
+  test(`home for the committee secretary — ${variant.name}`, async ({ app, page }) => {
+    await mockHome(page, variant.theme, variant.locale)
+    await mockSecretary(page)
+    await app.visit('/')
+    await committeeWorkShown(page)
+    await app.checkA11y()
+    await expect(page).toHaveScreenshot(`secretary-${variant.name}.png`, { fullPage: true })
+  })
+}
+
+test.describe('the secretary on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  for (const variant of [variants[0], variants[2]]) {
+    test(`home for the committee secretary on a phone — ${variant.name}`, async ({ app, page }) => {
+      await mockHome(page, variant.theme, variant.locale)
+      await mockSecretary(page)
+      await app.visit('/')
+      await committeeWorkShown(page)
+      await app.checkA11y()
+      await expect(page).toHaveScreenshot(`phone-secretary-${variant.name}.png`, { fullPage: true })
     })
   }
 })

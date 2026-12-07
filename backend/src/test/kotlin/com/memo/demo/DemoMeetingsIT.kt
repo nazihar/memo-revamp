@@ -1,6 +1,7 @@
 package com.memo.demo
 
 import com.memo.actions.ActionSeeding
+import com.memo.actions.internal.CommitteeWork
 import com.memo.common.authz.AccessAdministration
 import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
@@ -165,6 +166,8 @@ class DemoMeetingsIT : FilesIntegrationTest() {
     @Autowired lateinit var minutesRecords: MinutesRecords
 
     @Autowired lateinit var actionSeeding: ActionSeeding
+
+    @Autowired lateinit var committeeWork: CommitteeWork
 
     @Autowired lateinit var orgDirectory: OrgDirectory
 
@@ -747,7 +750,11 @@ class DemoMeetingsIT : FilesIntegrationTest() {
                 "OPEN:${DemoActionsSeeder.FUNDING_PLAN}",
                 "CANCELLED:${DemoActionsSeeder.STRESS_MODEL}",
             )
+            // E11 T9: MCC's draft, not sent, so the secretary's Home has the committee's work whatever the seed's date.
+            assertThat(rowOf(c, DemoActionsSeeder.WATCH_COVER)).containsEntry("status", "DRAFT").containsEntry("source", "DIRECT")
         }
+        val mcc = asUser(id(DemoMeetingSeeder.SECRETARY)) { committeeWork.mine() }.committees.single { it.forum.code == "MCC" }
+        assertThat(mcc.counts.draftActions).isPositive()
     }
 
     /** The action called [title], its columns as text. */

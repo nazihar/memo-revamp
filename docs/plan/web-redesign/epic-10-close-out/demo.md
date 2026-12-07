@@ -43,18 +43,20 @@ A tour of the redesigned web app for someone who has not seen it, on dev (`https
 1. Open Home and a memo at about 390 px. The sidebar is a drawer behind the menu button; tables become lists of cards; a memo's decision buttons sit in a bar at the bottom; dialogs open as sheets from the bottom.
 2. Every button is at least 44 px high on a phone; nothing needs a swipe or a long press.
 
-## 5. Administration (3 minutes) — `admin@`, then `reviewer@`
+## 5. Administration (4 minutes) — `admin@`, then `reviewer@`
 1. As `admin@`, open **Administration** in the sidebar. The **Overview** lists every administration page in its section, with **Waiting for you** at the top (tasks waiting for reassignment, versions to review, failed email, locked accounts, imports in progress).
 2. Open **Memo types** and a type. Pages of one area share a row of **section links** under the top bar. The editor has a version picker, tabs (Settings, Form, Numbering, Changes) and a bar at the bottom with the actions for the version's state.
 3. To show maker-checker: **New draft**, change a field's help text on the Form tab, **Save**, **Submit for review**. As `reviewer@`, the Overview now says there is a version to review; open it, read the **Changes** tab, then **Approve and publish** (it asks for a code). If you prefer not to change dev, show the steps without saving.
-4. Other pages worth a glance: Users and a person's page, Security (a Save bar appears only while there are unsaved changes), Audit.
+4. **Who this affects** (E11): open **Committee types**. The list's Committees column says how many committees use each type. Open the Management committee type: under the version picker, "Used by 3 committees: …" names them. Start a **New draft**, set Quorum → "Never fewer than" to 20 and **Save**: the version panel turns amber, "Impact: 3 committees from their next meeting · 3 warnings". **See the impact** opens the Changes tab on **Who this affects**: each committee's next meeting (it keeps the current rules), its papers deadline before and after, and that none of them could be quorate under this rule. As `reviewer@`, a version in review opens on the same tab, so the reviewer sees it before deciding. Put the minimum back (or send the draft back) so no committee loses its quorum on dev.
+5. Other pages worth a glance: Users and a person's page, Security (a Save bar appears only while there are unsaved changes), Audit.
 
-## 6. Committees and meetings (3 minutes) — `secretary@`, then `director@`
-1. As `secretary@`, open **Committees** → Management Credit Committee: the tabs Members, Meetings, Submissions, Resolutions, Actions, History, Policy.
-2. Open a meeting. It reads like paper, in larger type: when, how and where, then the agenda. For the secretary the tabs Agenda, Attendance, Decisions, Invitations and replies, and Declarations; the ⋯ menu changes with the meeting's state.
-3. Open a paper from the agenda: the **document viewer** fills the window, with zoom and Fit width, the page count and one Back.
-4. As `director@` on a phone: **My meetings** (account menu) → the next meeting → "Will you attend?" → a paper.
-5. Optional: **Decisions** (the register of every decision, with filters and export for those allowed) and **Committee analytics** (a sentence first, then a table, then bars).
+## 6. Committees and meetings (4 minutes) — `secretary@`, then `director@`
+1. As `secretary@`, start on **Home** (E11): under Needs your decision, **Your committee work** says what waits for the secretary on the Management Credit Committee, one line each (papers to triage, the next agenda to publish, actions to verify, draft actions not sent, …), with the next meeting. Each line opens the page where the work is done; open the draft actions line. On dev there is always at least the seeded draft action "Review the security cover of the watch-list accounts". A member or the chair gets no such card.
+2. Open **Committees** → Management Credit Committee: the tabs Members, Meetings, Submissions, Resolutions, Actions, History, Policy.
+3. Open a meeting. It reads like paper, in larger type: when, how and where, then the agenda. For the secretary the tabs Agenda, Attendance, Decisions, Invitations and replies, and Declarations; the ⋯ menu changes with the meeting's state.
+4. Open a paper from the agenda: the **document viewer** fills the window, with zoom and Fit width, the page count and one Back.
+5. As `director@` on a phone: **My meetings** (account menu) → the next meeting → "Will you attend?" → a paper.
+6. Optional: **Decisions** (the register of every decision, with filters and export for those allowed) and **Committee analytics** (a sentence first, then a table, then bars).
 
 ## 7. The operator console (1 minute) — your operator account
 1. At `https://admin.dev.memo-revamp.naziharitsolution.com`, sign in. The sign-in uses the same frame as the organisation's.
@@ -63,5 +65,4 @@ A tour of the redesigned web app for someone who has not seen it, on dev (`https
 
 ## What is not in this version
 - Single sign-on and passkeys on the sign-in page (Phase 1b).
-- The secretary's "Your committee work" card on Home, and "Who this affects" before a committee type is published (redesign E11).
 - Ideas still marked "Idea" in `docs/design/web-ui/IMPROVEMENTS.md`.

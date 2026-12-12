@@ -97,6 +97,9 @@ class DocEditIT : MemoIntegrationTest() {
         assertThat(opened.json()["scriptUrl"].asString()).isEqualTo("/office/web-apps/apps/api/documents/api.js")
         assertThat(config["document"]["permissions"]["edit"].asBoolean()).isTrue()
         assertThat(config["document"]["permissions"]["download"].asBoolean()).isFalse()
+        // The editor opens with the toolbar collapsed and no rulers: the page gives it the whole window.
+        assertThat(config["editorConfig"]["customization"]["compactToolbar"].asBoolean()).isTrue()
+        assertThat(config["editorConfig"]["customization"]["hideRulers"].asBoolean()).isTrue()
         assertThat(config["document"]["key"].asString()).matches("^m[A-Z2-7]{40}$")
         assertThat(config["document"]["url"].asString()).startsWith("http://backend:8082/internal/docedit/")
         assertThat(jwt.verify(config["token"].asString())["document"]).isNotNull()

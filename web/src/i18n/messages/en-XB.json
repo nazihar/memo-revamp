@@ -44725,6 +44725,34 @@
       "value": "‬"
     }
   ],
+  "editorFrame.about": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀qonʇ sɐʌıuƃ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "editorFrame.gotIt": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅁oʇ ıʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "enrol.code": [
     {
       "type": 0,
@@ -104714,6 +104742,20 @@
       "value": "‬"
     }
   ],
+  "minutes.editor.done": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡouǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "minutes.editor.failed": [
     {
       "type": 0,
@@ -104750,6 +104792,62 @@
     {
       "type": 0,
       "value": "⅄onɹ ɔɥɐuƃǝs ɔonʅp uoʇ qǝ sɐʌǝp: ʇɥǝ ɯıunʇǝs ɔɐu uo ʅouƃǝɹ qǝ ɔɥɐuƃǝp ɐʇ ʇɥıs sʇɐƃǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "minutes.editor.noteChair": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄onɹ ɔɥɐuƃǝs sɥoʍ ɐs snƃƃǝsʇıous ʇɥǝ sǝɔɹǝʇɐɹʎ ɐɔɔǝdʇs oɹ ɹǝɾǝɔʇs. Ↄʅosıuƃ sɐʌǝs ʇɥǝɯ ɐs ɐ uǝʍ ʌǝɹsıou."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "minutes.editor.noteSecretary": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝɐɔɥ ɐƃǝupɐ ıʇǝɯ ıs ɐ ʅoɔʞǝp qʅoɔʞ: ʍɹıʇǝ ıusıpǝ ıʇ, ıʇ ɔɐuuoʇ qǝ pǝʅǝʇǝp. Oʇɥǝɹ sǝɔɹǝʇɐɹıǝs ɯɐʎ ǝpıʇ ɐʇ ʇɥǝ sɐɯǝ ʇıɯǝ. Ↄʅosıuƃ sɐʌǝs ʇɥǝ ɯıunʇǝs ɐs ɐ uǝʍ ʌǝɹsıou."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "minutes.editor.pending": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sɐʌıuƃ…"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "minutes.editor.saved": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ʅʅ ɔɥɐuƃǝs sɐʌǝp"
     },
     {
       "type": 0,

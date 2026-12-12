@@ -19,6 +19,11 @@ declare module '@tanstack/react-router' {
     crumb?: MessageDescriptor
     /** A deeper page's way back, shown above its title as "Back to {label}" (Rules §5); leave it out when the page has its own. */
     back?: { to: string; label: MessageDescriptor }
+    /**
+     * The page takes the whole window: no sidebar and no top bar, the page brings its own bar (the document and minutes
+     * editors, the `Document` and `MinutesEdit` boards). The skip link, the notices and `main` stay.
+     */
+    fullWindow?: boolean
   }
 }
 
@@ -123,15 +128,31 @@ export function AppShell({
 }) {
   const intl = useIntl()
   usePageTitle()
+  const fullWindow = useMatches({ select: (matches) => matches.some((m) => m.staticData.fullWindow === true) })
+  const skip = (
+    <a
+      href="#main"
+      className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground"
+    >
+      {intl.formatMessage(messages.skipToContent)}
+    </a>
+  )
+  if (fullWindow) {
+    // Scrolls up and down only when the window is too short for the page's own minimum (400 % zoom).
+    return (
+      <ToastProvider>
+        {skip}
+        <main id="main" tabIndex={-1} className="flex h-dvh flex-col overflow-y-auto bg-background focus:outline-none">
+          {notices}
+          {children}
+        </main>
+      </ToastProvider>
+    )
+  }
   return (
     <ToastProvider>
       <SidebarProvider className="bg-background">
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground"
-        >
-          {intl.formatMessage(messages.skipToContent)}
-        </a>
+        {skip}
         <AppSidebar viewer={viewer} badges={badges} />
         <SidebarInset>
           <header className="sticky top-0 z-10 flex h-12 shrink-0 items-center gap-2 border-b bg-background px-4 max-sm:px-2">

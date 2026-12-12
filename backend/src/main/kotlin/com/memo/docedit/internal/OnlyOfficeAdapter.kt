@@ -116,6 +116,11 @@ class OnlyOfficeAdapter(
                                 "feedback" to false,
                                 "goback" to false,
                                 "compactHeader" to true,
+                                // The page gives the editor the whole window; tabs only, a tab opening its tools, and no
+                                // rulers leave the most room for the document (2026-12-12). People can show the full
+                                // toolbar again from ONLYOFFICE's View tab.
+                                "compactToolbar" to true,
+                                "hideRulers" to true,
                             ),
                     ),
             )

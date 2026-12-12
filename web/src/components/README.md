@@ -68,6 +68,11 @@ closes it ("You were signed out" does not; see Frame).
 ## Page parts (`page/`)
 
 - **Frame:** routes render inside `AppShell`; see Frame below.
+- **Document editors** (`EditorFrame`, 2026-12-12): a page that edits a document in the browser takes the whole window
+  (its route sets `staticData.fullWindow`, so `AppShell` leaves out the sidebar and the top bar). `EditorBar` is its one
+  bar (Back, the title and its line, then the page's controls), `EditorStatus` the save status, `EditorNote` the note on
+  saving until "Got it" (`useEditorNote`, one flag in Web Storage) and `EditorNoteButton` the same words behind ⓘ. The
+  editor fills the rest. The memo's document and the minutes editor use it.
 - **Page header:** `PageHeader` (one h1, description, actions).
 - **Lists:** `DataTable` with `DataTableColumn<T>` columns, server-side sorting, optional selection (`rowLabel`) and the
   `state` prop for loading and errors. A cursor list adds **Show more** through `useShowMore(options, page)`, 50 rows a

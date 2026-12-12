@@ -490,6 +490,7 @@ describe('the address', () => {
       'memo.sidebar',
       'memo.readingPane',
       'memo.nextTask',
+      'memo.editorNote',
     ])
   })
 })

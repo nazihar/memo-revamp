@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { CircleAlert, CircleCheck, Download, GitCompare, Info, LoaderCircle } from 'lucide-react'
+import { CircleAlert, Download, GitCompare } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import {
@@ -11,6 +11,8 @@ import {
 import type { FileVersionView } from '@/api/generated/types.gen'
 import { getEditSession, openEditor } from '@/api/generated/sdk.gen'
 import { BackLink } from '@/components/page/BackLink'
+import { EditorBar, EditorFrame, EditorNote, EditorNoteButton, EditorStatus } from '@/components/page/EditorFrame'
+import { useEditorNote } from '@/components/page/editor-note'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -52,9 +54,10 @@ type EditorState = 'loading' | 'ready' | 'failed' | 'saving' | 'notSaved'
  * `/memos/$memoId/document` (design E02 §9, redesign E05 T9 and the `Document` board): the memo's document in the
  * browser editor, editable by the initiator while they hold the memo, read-only for everyone else who sees it.
  *
- * - A slim header under "Back to the memo": "Editing {ref}" or "Reading {ref}", and the file with its version line.
- * - Editing: the save status, "Done" and the note. Leaving (Done or Back) closes the editor and waits for its save to
- *   land as the next version, so the memo page shows it.
+ * - The whole window (the `Document` board, 2026-12-12): one bar with "Back to the memo", "Editing {ref}" or
+ *   "Reading {ref}" and the file with its version line; the editor fills the rest.
+ * - Editing: the save status and "Done"; the note on saving under the bar until "Got it", then behind ⓘ. Leaving
+ *   (Done or Back) closes the editor and waits for its save to land as the next version, so the memo page shows it.
  * - Reading: the Version list (an earlier version shows as its PDF rendition), Compare versions and Download.
  * - The editor failing to open: "Your document is safe", with Try again and Download.
  *
@@ -72,6 +75,7 @@ export function DocumentEditorPage({ memoId, mode }: { memoId: string; mode: 'ed
   // The version being read, by its id; none for the current one, which the editor shows.
   const [chosen, setChosen] = useState<string>()
   const [comparing, setComparing] = useState(false)
+  const note = useEditorNote()
   const editor = useRef<{ destroyEditor: () => void } | undefined>(undefined)
   const frameHost = useRef<HTMLDivElement>(null)
   const frameTitle = intl.formatMessage(m.frame)
@@ -146,8 +150,18 @@ export function DocumentEditorPage({ memoId, mode }: { memoId: string; mode: 'ed
     await back()
   }
 
-  if (memo.isPending) return <LoadingState />
-  if (memo.isError || !doc || !fileId) return <ErrorState error={memo.error} onRetry={() => void memo.refetch()} />
+  const backTo = `/memos/${memoId}`
+  if (memo.isPending || memo.isError || !doc || !fileId) {
+    // Nothing to edit yet: the way back, then the page's state (the full window has no other way out).
+    return (
+      <div className="flex flex-col gap-3 p-4 sm:p-6">
+        <BackLink to={backTo} className="mb-0 self-start">
+          {intl.formatMessage(m.back)}
+        </BackLink>
+        {memo.isPending ? <LoadingState /> : <ErrorState error={memo.error} onRetry={() => void memo.refetch()} />}
+      </div>
+    )
+  }
 
   const versions: FileVersionView[] = file.data?.versions ?? []
   const older = versions.find((v) => v.versionId === chosen && v.versionId !== doc.versionId)
@@ -167,32 +181,30 @@ export function DocumentEditorPage({ memoId, mode }: { memoId: string; mode: 'ed
       })
     : intl.formatMessage(documentLines.editing, { name: doc.name, number: doc.number, next: doc.number + 1 })
   const working = state === 'saving' || pending
+  const noteText = intl.formatMessage(documentLines.note, { next: doc.number + 1 })
+  const open = state === 'loading' || state === 'ready' || state === 'saving'
 
   return (
-    <section aria-labelledby="editor-title" className="flex h-[calc(100dvh-8rem)] flex-col gap-3">
-      <BackLink
-        to={`/memos/${memoId}`}
-        className="mb-0 self-start"
-        onClick={(event) => {
-          // Reading has nothing to wait for; leaving the editor waits for its save.
-          if (reading) return
-          if (state === 'saving' || (state === 'ready' && session)) event.preventDefault()
-          if (state === 'ready' && session) void leave()
+    <EditorFrame labelledBy="editor-title">
+      <EditorBar
+        back={{
+          to: backTo,
+          label: intl.formatMessage(m.back),
+          onClick: (event) => {
+            // Reading has nothing to wait for; leaving the editor waits for its save.
+            if (reading) return
+            if (state === 'saving' || (state === 'ready' && session)) event.preventDefault()
+            if (state === 'ready' && session) void leave()
+          },
         }}
+        titleId="editor-title"
+        title={intl.formatMessage(reading ? titles.viewing : titles.editing, {
+          reference: referenceOf(intl, memo.data.reference),
+        })}
+        line={line}
       >
-        {intl.formatMessage(m.back)}
-      </BackLink>
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b pb-3">
-        <div className="flex min-w-0 flex-[1_1_20rem] flex-col">
-          <h1 id="editor-title" className="truncate text-base font-semibold">
-            {intl.formatMessage(reading ? titles.viewing : titles.editing, {
-              reference: referenceOf(intl, memo.data.reference),
-            })}
-          </h1>
-          <p className="truncate text-xs text-muted-foreground">{line}</p>
-        </div>
         {reading ? (
-          <div className="flex flex-wrap items-center gap-2">
+          <>
             {versions.length > 1 ? (
               <Field label={intl.formatMessage(dm.version)} className="flex-row items-center gap-2">
                 {(p) => (
@@ -229,36 +241,29 @@ export function DocumentEditorPage({ memoId, mode }: { memoId: string; mode: 'ed
             >
               <Download aria-hidden="true" />
             </Button>
-          </div>
+          </>
         ) : state !== 'failed' ? (
-          <div className="flex flex-wrap items-center gap-3">
+          <>
             {state === 'ready' || state === 'saving' ? (
-              <span role="status" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                {working ? (
-                  <LoaderCircle aria-hidden="true" className="size-3.5 animate-spin motion-reduce:animate-none" />
-                ) : (
-                  <CircleCheck aria-hidden="true" className="size-3.5" />
-                )}
+              <EditorStatus working={working}>
                 {intl.formatMessage(state === 'saving' ? m.saving : pending ? dm.pending : dm.saved)}
-              </span>
+              </EditorStatus>
             ) : null}
+            {open && note.hidden ? <EditorNoteButton text={noteText} /> : null}
             <Button onClick={() => void leave()} disabled={state === 'saving'}>
               {intl.formatMessage(dm.done)}
             </Button>
-          </div>
+          </>
         ) : null}
-      </header>
-      {!reading && (state === 'loading' || state === 'ready' || state === 'saving') ? (
-        <Alert role="note" className="bg-muted/40">
-          <Info aria-hidden="true" />
-          <AlertDescription>{intl.formatMessage(documentLines.note, { next: doc.number + 1 })}</AlertDescription>
-        </Alert>
-      ) : null}
+      </EditorBar>
+      {!reading && open && !note.hidden ? <EditorNote text={noteText} onHide={note.hide} /> : null}
       {reading ? (
-        <p className="text-xs text-muted-foreground sm:hidden">{intl.formatMessage(dm.phoneReadOnly)}</p>
+        <p className="border-b px-4 py-2 text-xs text-muted-foreground sm:hidden">
+          {intl.formatMessage(dm.phoneReadOnly)}
+        </p>
       ) : null}
       {state === 'notSaved' ? (
-        <Alert variant="destructive">
+        <Alert variant="destructive" className="rounded-none border-x-0 border-t-0">
           <CircleAlert aria-hidden="true" />
           <AlertDescription>
             <p>
@@ -292,11 +297,7 @@ export function DocumentEditorPage({ memoId, mode }: { memoId: string; mode: 'ed
       ) : null}
       {older ? <OlderVersion fileId={fileId} version={older} /> : null}
       {state === 'loading' && !older ? <LoadingState rows={3} /> : null}
-      <div
-        ref={frameHost}
-        className="min-h-0 flex-1 overflow-hidden rounded-md border"
-        hidden={state !== 'ready' || !!older}
-      >
+      <div ref={frameHost} className="min-h-0 flex-1 overflow-hidden" hidden={state !== 'ready' || !!older}>
         <div id="memo-document-editor" />
       </div>
       {comparing ? (
@@ -309,7 +310,7 @@ export function DocumentEditorPage({ memoId, mode }: { memoId: string; mode: 'ed
           }}
         />
       ) : null}
-    </section>
+    </EditorFrame>
   )
 }
 

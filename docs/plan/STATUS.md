@@ -2,9 +2,10 @@
 
 > Read at the start of every session; update at the end (see `AGENTS.md §0`). Keep this page short and current. Move history into the phase folder's `log.md`.
 
-**Last updated:** 2026-12-12 (UTC+06:00) by Claude (agent), platform status to the operator console (#391)
+**Last updated:** 2026-12-12 (UTC+06:00) by Claude (agent), the document editors in the whole window
 
 ## Current position
+- **The document editors fill the whole window** (owner's walk, 2026-12-12; branch `redesign/full-window-editors`). The memo's document and the minutes editor drop the sidebar and the top bar for one bar (Back, the title, the save status, ⓘ, Done), and ONLYOFFICE opens with its toolbar collapsed and no rulers. The owner chose the collapsed toolbar, a dismissible note and Done on the minutes editor on the redrawn `Document` and `MinutesEdit` boards. Log: `web-redesign/epic-11-improvements/log/full-window-editors.md`.
 - **Platform status is on the operator console only** (owner's decision, 2026-12-12, #391, merged and deployed to dev). Before this, every user had a Status page in the sidebar, left over from Phase 0's developer page, and anyone, even signed out, could see which services the platform runs and whether each was up.
   - The public `GET /api/v1/health` now answers only the overall state and when it was checked. The "offline" bar and the deploy scripts read only that.
   - The per-service list is the new `GET /api/v1/platform/health`, for operators only. The console has a third section, **Status** (`/platform/status`).

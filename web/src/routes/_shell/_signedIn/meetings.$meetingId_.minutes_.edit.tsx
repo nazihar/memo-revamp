@@ -9,7 +9,7 @@ const crumbs = defineMessages({
 /** The draft minutes in the browser editor (flow AD2); the API decides whether this user edits or suggests changes. */
 export const Route = createFileRoute('/_shell/_signedIn/meetings/$meetingId_/minutes_/edit')({
   component: MinutesEditorRoute,
-  staticData: { crumb: crumbs.page },
+  staticData: { crumb: crumbs.page, fullWindow: true },
 })
 
 function MinutesEditorRoute() {

@@ -2,9 +2,19 @@
 
 > Read at the start of every session; update at the end (see `AGENTS.md §0`). Keep this page short and current. Move history into the phase folder's `log.md`.
 
-**Last updated:** 2026-12-07 (UTC+06:00) by Claude (agent), redesign E11 T9 part 2 (the runs after #387)
+**Last updated:** 2026-12-12 (UTC+06:00) by Claude (agent), platform status to the operator console (#391)
 
 ## Current position
+- **Platform status is on the operator console only** (owner's decision, 2026-12-12, #391, merged and deployed to dev). Before this, every user had a Status page in the sidebar, left over from Phase 0's developer page, and anyone, even signed out, could see which services the platform runs and whether each was up.
+  - The public `GET /api/v1/health` now answers only the overall state and when it was checked. The "offline" bar and the deploy scripts read only that.
+  - The per-service list is the new `GET /api/v1/platform/health`, for operators only. The console has a third section, **Status** (`/platform/status`).
+  - In the user app, `/status` is gone; it is now a normal "not found". Organisation administrators don't get the page either. Users keep the refusals where they work, such as `SCAN_UNAVAILABLE` on upload.
+  - Docs: ADR-0016 amendment and a line in ADR-0031. Log: `web-redesign/epic-08-operator-console/log/status-to-console.md`.
+  - The dev VM's `deploy.sh` was replaced by the Ansible playbook before the merge; the new check works with the old and new backend. On 2026-12-12 dev answered `{"status":"UP",…}` publicly, 401 to an anonymous caller on the console's endpoint, and 404 for that endpoint on the organisation's host.
+  - The same PR fixed two failures that were not about status:
+    - `DemoMeetingsIT` compared meeting numbers without the year. Numbers restart each calendar year, so from mid-December the demo's quarterly review is number 1 of the next year. The test failed from 2026-12-12 on, `master` included.
+    - The backend's distroless base image is bumped for CVE-2026-136270 (glibc, HIGH).
+  - Runs on #391's merge 47e318bd: `ci` 48957075972 and `deploy-dev` 48958752729, both green.
 - **The redesign E01–E11 is built; next Phase 1b.** The exit waits on the owner's walkthrough (2026-12-07, E11 T9; `web-redesign/retrospective.md`, `overview.md §8`). E01–E10 are merged (#269–#384); E11 is #380 (the API), #381 (the first page) and #387 (the screens and the close). Exit criteria 1–4 are met; 5 is met with NFR P5 (225,797 bytes on `/`, 203,804 on `/login`, 237,498 on Home, 241,082 on Home with the secretary's card, by Lighthouse's count, against 256,000) and the runs after #387 are green: `ci` 47729505698 on 64f50c10, `deploy-dev` 47730938085, the nightly 47728796372 (16 of 16 jobs, Lighthouse at 256,000) and `load` 47728800716 (8 of 8) on 46c76734, and every journey against dev on 2026-12-07 (one test fix for dev's clock, in the runs PR; ids in the retrospective). 6 waits for the owner's one sitting on dev (`epic-10-close-out/ux-review.md`, about 70 minutes, which also signs off Phase 4's exit criterion 3); the walkthrough has not happened yet.
 - **Phase 4 is built; its exit waits on the owner's walkthrough** (2026-11-28, E08 T12; `phase-4-forums-meetings/retrospective.md`, `overview.md §10`).
   - All eight epics are merged (#148–#264), and so is the close-out: the fixes #265 and #266 and the close #267 (2026-11-28).
@@ -26,7 +36,7 @@
   - The CI deploy does not re-run the Ansible playbook. After a change to `deploy/ansible/site.yml` or `deploy/scripts/*`, run it by hand.
   - A new env setting needs both its value and its name in `memo_env_keys`.
 - **Phase 0:** done (`docs/plan/phase-0-foundations/`). **Release:** `v0.1.0` (2026-10-15). **Product name:** `memo` everywhere except the repository name (A1).
-- **Branches:** `master` holds PRs up to #267 (2026-11-28). Open: #162 (the design canvas, another session). #84–#141 (Phase 3 E01–E06 and the Phase 1b overview) were merged in order on 2026-11-17 at the owner's instruction and deployed to dev.
+- **Branches:** `master` holds PRs up to #391 (2026-12-12). No pull request is open. #84–#141 (Phase 3 E01–E06 and the Phase 1b overview) were merged in order on 2026-11-17 at the owner's instruction and deployed to dev.
 - **After the merge (2026-11-17):** the first `master` runs found what the PR stage could not, fixed in #142–#145:
   - #142: `BusinessCalendarIT` used fixed holiday dates that had become the past.
   - #143: the playbook never wrote `MEMO_TIKA_URL`, so dev ran without Tika from E02 on. Applied to dev.

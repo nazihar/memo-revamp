@@ -5,7 +5,7 @@
 # Base images are pinned by digest; Renovate updates the digests.
 
 ARG LAYERS_IMAGE=eclipse-temurin:25-jre-noble@sha256:d9a39a23634650173f1e2bbc176227af9728587ecf0f4b62d53e9355cd7a19ab
-ARG RUNTIME_IMAGE=gcr.io/distroless/java25-debian13:nonroot@sha256:b0a31b9a063a6fb8132ec93da4cfd8515421ad35e40d7ac79fbebbaaae98227f
+ARG RUNTIME_IMAGE=gcr.io/distroless/java25-debian13:nonroot@sha256:1824306a43ade0e23658a606e8b6bd4422778a5e5d437cfc7c4035dce32396ca
 
 FROM ${LAYERS_IMAGE} AS layers
 ARG JAR_FILE=backend/build/libs/backend.jar

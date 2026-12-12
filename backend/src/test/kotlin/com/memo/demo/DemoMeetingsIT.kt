@@ -572,8 +572,13 @@ class DemoMeetingsIT : FilesIntegrationTest() {
         val held = asUser(secretary) { reads.get(meeting) }
         assertThat(held.status).isEqualTo(MeetingStatus.HELD)
         assertThat(held.startsAt).isBefore(clock.instant())
-        val number = { m: UUID -> checkNotNull(asUser(secretary) { reads.get(m) }.label).substringBefore('/').substringAfter(' ').toInt() }
-        assertThat(number(meeting)).isLessThan(number(seeded.riskReview))
+        // Numbers restart each calendar year (ADR-0060): from mid-December the quarterly review, three weeks out, is
+        // number 1 of the next year, so compare year first, then number.
+        val numbered = { m: UUID ->
+            val label = checkNotNull(asUser(secretary) { reads.get(m) }.label)
+            label.substringAfter('/').toInt() * 10_000 + label.substringBefore('/').substringAfter(' ').toInt()
+        }
+        assertThat(numbered(meeting)).isLessThan(numbered(seeded.riskReview))
         val item = { title: String -> checkNotNull(asUser(secretary) { declarationSeeding.item(meeting, title) }) }
         val resolution = { title: String -> asUser(secretary) { decisionSeeding.resolution(item(title)) }?.first }
         val year = held.startsAt.atZone(DemoMeetingSeeder.ZONE).year

@@ -314,6 +314,19 @@ export const mn = defineMessages({
   // The editor (flow AD2)
   editorFailed: { id: 'minutes.editor.failed', defaultMessage: 'The editor could not be opened.' },
   editorSaving: { id: 'minutes.editor.saving', defaultMessage: 'Saving your changes as a new version…' },
+  editorSaved: { id: 'minutes.editor.saved', defaultMessage: 'All changes saved' },
+  editorPending: { id: 'minutes.editor.pending', defaultMessage: 'Saving…' },
+  editorDone: { id: 'minutes.editor.done', defaultMessage: 'Done' },
+  editorNoteSecretary: {
+    id: 'minutes.editor.noteSecretary',
+    defaultMessage:
+      'Each agenda item is a locked block: write inside it, it cannot be deleted. Other secretaries may edit at the same time. Closing saves the minutes as a new version.',
+  },
+  editorNoteChair: {
+    id: 'minutes.editor.noteChair',
+    defaultMessage:
+      'Your changes show as suggestions the secretary accepts or rejects. Closing saves them as a new version.',
+  },
   editorNotSaved: {
     id: 'minutes.editor.notSaved',
     defaultMessage: 'Your changes could not be saved: the minutes can no longer be changed at this stage.',

@@ -1156,6 +1156,54 @@ describe('Minutes elsewhere', () => {
   }, 20_000)
 })
 
+describe('the minutes editor in the whole window (the MinutesEdit boards, 2026-12-12)', () => {
+  it('has its own bar with the save status, the note and Done, which waits for the save and goes back', async () => {
+    const user = userEvent.setup()
+    const destroyed: boolean[] = []
+    const tag = document.createElement('script')
+    tag.dataset.editor = '/office/api.js'
+    document.head.append(tag)
+    window.DocsAPI = {
+      DocEditor: class {
+        constructor() {
+          destroyed.push(false)
+        }
+        destroyEditor() {
+          destroyed[0] = true
+        }
+      },
+    }
+    server.use(
+      http.post(`${API}/files/file1/edit-sessions`, () =>
+        HttpResponse.json({ sessionId: 's1', scriptUrl: '/office/api.js', config: {} }),
+      ),
+      http.get(`${API}/edit-sessions/s1`, () => HttpResponse.json({ id: 's1', state: 'SAVED', reason: null })),
+      ...handlers({ posts: [] }, [drafted]),
+    )
+    const { container } = renderRoute('/meetings/m1/minutes/edit')
+    await screen.findByRole('heading', { level: 1, name: /^Editing the draft minutes/ })
+    expect(await screen.findByText('All changes saved')).toHaveAttribute('role', 'status')
+    expect(screen.queryByRole('navigation', { name: 'Main navigation' })).not.toBeInTheDocument()
+    expect(screen.getByRole('note')).toHaveTextContent(/^Each agenda item is a locked block/)
+    await expectNoA11yViolations(container)
+
+    await user.click(screen.getByRole('button', { name: 'Got it' }))
+    expect(screen.queryByRole('note')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'About saving' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Done' }))
+    expect(
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: 'Minutes — Board Risk Committee — BRC 3/2026' },
+        { timeout: 5000 },
+      ),
+    ).toBeInTheDocument()
+    expect(destroyed).toEqual([true])
+    delete window.DocsAPI
+    tag.remove()
+  }, 20_000)
+})
+
 describe('The page’s frame (redesign E09 T9)', () => {
   it('puts Back to the meeting above the title, and the page at the room’s size', async () => {
     server.use(...handlers({ posts: [] }, [circulated]))

@@ -283,6 +283,27 @@ describe('the document page (Phase 3 E02 T5; redesign E05 T9, the Document board
     expect(editors.at(-1)?.destroyed).toBe(true)
   }, 20_000)
 
+  it('takes the whole window, and the note goes away with Got it and stays behind ⓘ', async () => {
+    const user = userEvent.setup()
+    fakeEditorScript()
+    server.use(...handlers(editable), ...editorHandlers('SAVED'))
+    const { container } = renderRoute('/memos/m1/document?mode=edit')
+
+    await screen.findByRole('heading', { level: 1, name: /^Editing/ }, { timeout: 5000 })
+    await screen.findByText('All changes saved')
+    // No sidebar and no top bar: the page's own bar, then the editor (the Document board, 2026-12-12).
+    expect(screen.queryByRole('navigation', { name: 'Main navigation' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Notifications/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('main')).toContainElement(screen.getByRole('heading', { level: 1 }))
+
+    await user.click(screen.getByRole('button', { name: 'Got it' }))
+    expect(screen.queryByRole('note')).not.toBeInTheDocument()
+    expect(localStorage.getItem('memo.editorNote')).toBe('hidden')
+    await user.click(screen.getByRole('button', { name: 'About saving' }))
+    expect(await screen.findByText(/^Changes save on their own\. Closing saves them as version 3\./)).toBeVisible()
+    await expectNoA11yViolations(container)
+  }, 20_000)
+
   it('says so when the save could not land, from Back to the memo too', async () => {
     const user = userEvent.setup()
     fakeEditorScript()

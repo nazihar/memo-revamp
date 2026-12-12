@@ -11,7 +11,7 @@ export const Route = createFileRoute('/_shell/_signedIn/memos/$memoId_/document'
   validateSearch: (search: Record<string, unknown>): { mode?: 'edit' | 'view' } =>
     search.mode === 'edit' || search.mode === 'view' ? { mode: search.mode } : {},
   component: DocumentRoute,
-  staticData: { crumb: crumbs.page },
+  staticData: { crumb: crumbs.page, fullWindow: true },
 })
 
 function DocumentRoute() {

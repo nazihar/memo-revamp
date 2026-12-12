@@ -25533,6 +25533,18 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "editorFrame.about": [
+    {
+      "type": 0,
+      "value": "About savingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "editorFrame.gotIt": [
+    {
+      "type": 0,
+      "value": "Got itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "enrol.code": [
     {
       "type": 0,
@@ -59910,6 +59922,12 @@
       "value": "Leave it empty for the committee’s usual number of working days.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "minutes.editor.done": [
+    {
+      "type": 0,
+      "value": "DoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "minutes.editor.failed": [
     {
       "type": 0,
@@ -59926,6 +59944,30 @@
     {
       "type": 0,
       "value": "Your changes could not be saved: the minutes can no longer be changed at this stage.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "minutes.editor.noteChair": [
+    {
+      "type": 0,
+      "value": "Your changes show as suggestions the secretary accepts or rejects. Closing saves them as a new version.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "minutes.editor.noteSecretary": [
+    {
+      "type": 0,
+      "value": "Each agenda item is a locked block: write inside it, it cannot be deleted. Other secretaries may edit at the same time. Closing saves the minutes as a new version.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "minutes.editor.pending": [
+    {
+      "type": 0,
+      "value": "Saving…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "minutes.editor.saved": [
+    {
+      "type": 0,
+      "value": "All changes savedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "minutes.editor.saving": [

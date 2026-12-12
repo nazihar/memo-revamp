@@ -48,3 +48,5 @@ endpoints:
     rule: operatorStepUp
     body: { email: "admin@matrix.example", displayName: "Matrix Admin" }
   - { endpoint: GET /api/v1/platform/audit, rule: operator }
+  # Status per service: the operator console only (ADR-0016 amendment 2026-12-12); the public GET /api/v1/health is in e03.
+  - { endpoint: GET /api/v1/platform/health, rule: operator }

@@ -1,6 +1,7 @@
 # E03 identity, sessions and step-up (design E03 §4), backfilled in E04 T2. Rules: rules.yaml.
 epic: E03
 endpoints:
+  # The overall state only; the per-service status is the operator console's (e07-platform, ADR-0016 amendment 2026-12-12).
   - { endpoint: GET /api/v1/health, rule: public }
   - { endpoint: GET /api/v1/auth/csrf, rule: public }
   - { endpoint: GET /api/v1/auth/session, rule: public }

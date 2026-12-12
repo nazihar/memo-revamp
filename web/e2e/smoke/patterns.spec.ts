@@ -97,7 +97,7 @@ test('form template: server field error focuses the field; unsaved changes ask b
   await expect(code).toBeFocused()
   await expect(code).toHaveAttribute('aria-invalid', 'true')
 
-  await page.getByRole('link', { name: 'Status' }).first().click()
+  await page.getByRole('link', { name: 'Sign in' }).click()
   const guard = page.getByRole('alertdialog', { name: 'Leave without saving?' })
   await expect(guard).toBeVisible()
   await guard.getByRole('button', { name: 'Stay on this page' }).click()
@@ -194,9 +194,9 @@ test.describe('small screens', () => {
     const sheet = page.getByRole('dialog', { name: 'Main navigation' })
     await expect(sheet).toBeVisible()
     await app.checkA11y()
-    await sheet.getByRole('link', { name: 'Status' }).click()
+    await sheet.getByRole('link', { name: 'Patterns' }).click()
     await expect(sheet).toBeHidden()
-    await expect(page).toHaveURL(/\/status$/)
+    await expect(page).toHaveURL(/\/patterns$/)
   })
 })
 

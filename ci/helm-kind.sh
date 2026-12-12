@@ -63,7 +63,8 @@ PF=$!
 trap 'kill $PF 2>/dev/null || true' EXIT
 for _ in $(seq 1 30); do
   body=$(curl -s http://127.0.0.1:18081/api/v1/health || true)
-  [[ "$body" == *'"name":"database","status":"UP"'* ]] && { echo "helm on kind OK: $body"; exit 0; }
+  # UP or DEGRADED: the database (the one critical probe) answers; DOWN is the only other state.
+  [[ "$body" =~ \"status\":\"(UP|DEGRADED)\" ]] && { echo "helm on kind OK: $body"; exit 0; }
   sleep 2
 done
 diagnose

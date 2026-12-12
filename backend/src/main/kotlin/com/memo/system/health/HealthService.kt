@@ -82,7 +82,7 @@ class HealthService(
     }
 
     companion object {
-        /** Public order of components in the response. */
+        /** Order of components in the operator console's response. */
         val PROBE_ORDER = listOf("database", "objectStorage", "documentServer", "malwareScanner", "mail")
 
         /** DOWN if a critical component is down; DEGRADED if any other enabled component is down; otherwise UP. */

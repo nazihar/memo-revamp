@@ -63,6 +63,9 @@ Decided under the delegated gate, as the E08 plan recommended (`docs/plan/web-re
 - **Names on platform audit entries** are looked up when read (the organisation's current registry name, the operator's name and email) in platform scope; the hash-chained entries do not change and no tenant table is read.
 - Confirmation: `PlatformTenantsIT` (filters, presence with ACTIVE, LOCKED, INVITED-only and DEACTIVATED administrators, one invitation at a time, the list item's fields), `TenantProvisioningIT` (the rule on the guard), `PlatformAuditIT` (names, and no tenant user's name or email in any field), `PlatformTenantsPerformanceIT` (500 tenants); the ArchUnit rule above is unchanged.
 
+### Amendment 2026-12-12 (platform status)
+- The console has a third section, **Status** (`/platform/status`, `GET /api/v1/platform/health`, operators only): the status per service left the public health endpoint and the user app (ADR-0016, amendment 2026-12-12).
+
 ## Pros and cons of the options
 ### Separate application
 - Good, because code and credentials are physically separate.

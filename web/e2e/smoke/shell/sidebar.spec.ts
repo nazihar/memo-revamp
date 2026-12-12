@@ -32,12 +32,12 @@ test.describe('wide screens', () => {
     await toggle.click()
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
     await expect.poll(() => width(page, 'Main navigation')).toBe(56)
-    await expect(nav(page).getByRole('link', { name: 'Status' })).toBeVisible()
+    await expect(nav(page).getByRole('link', { name: 'Patterns' })).toBeVisible()
     await app.checkA11y()
 
     // The collapsed sidebar's tooltip repeats the entry's name.
-    await nav(page).getByRole('link', { name: 'Status' }).hover()
-    await expect(page.getByText('Status', { exact: true }).last()).toBeVisible()
+    await nav(page).getByRole('link', { name: 'Patterns' }).hover()
+    await expect(page.getByText('Patterns', { exact: true }).last()).toBeVisible()
 
     await page.reload()
     await page.waitForLoadState('networkidle')
@@ -91,10 +91,11 @@ for (const viewport of [
       await expect(sheet).toBeHidden()
       await expect(open).toBeFocused()
 
+      // Signed out, the gallery's own entry is the menu's one link; following it closes the drawer too.
       await open.click()
-      await sheet.getByRole('link', { name: 'Status' }).click()
+      await sheet.getByRole('link', { name: 'Patterns' }).click()
       await expect(sheet).toBeHidden()
-      await expect(page).toHaveURL(/\/status$/)
+      await expect(page).toHaveURL(/\/patterns$/)
     })
   })
 }

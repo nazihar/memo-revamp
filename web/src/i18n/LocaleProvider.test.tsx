@@ -98,7 +98,7 @@ describe('catalogue parts (redesign E06 T1)', () => {
     vi.mocked(loadMessages).mockClear()
   })
 
-  it('gives each E06 page its parts; sign-in, organisation and status words have left core', () => {
+  it('gives each E06 page its parts; sign-in and organisation words have left core', () => {
     expect(partsForPath('/login')).toEqual(['signIn'])
     expect(partsForPath('/login/enrol-mfa')).toEqual(['signIn'])
     expect(partsForPath('/reset-password')).toEqual(['signIn'])
@@ -106,7 +106,9 @@ describe('catalogue parts (redesign E06 T1)', () => {
     expect(partsForPath('/me/security')).toEqual(['mySecurity', 'signIn'])
     expect(partsForPath('/org')).toEqual(['org'])
     expect(partsForPath('/org/positions/p1')).toEqual(['org'])
-    expect(partsForPath('/status')).toEqual(['status'])
+    // The status page left the app for the operator console (ADR-0016 amendment 2026-12-12), its words with it.
+    expect(partsForPath('/status')).toEqual([])
+    expect(partsForPath('/platform/status')).toContain('platform')
     expect(partsForPath('/notifications')).toEqual(['notificationKinds'])
     expect(partsForPath('/me/notifications')).toEqual(['notificationSettings'])
     // No other page asks for them.

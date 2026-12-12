@@ -9,17 +9,17 @@ import { expectNoA11yViolations, renderRoute } from '@/test/render'
 
 describe('AppShell', () => {
   it('has banner, navigation and main landmarks and is axe-clean', async () => {
-    const { container } = renderRoute('/status')
+    const { container } = renderRoute('/patterns')
     expect(await screen.findByRole('banner')).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument()
     expect(screen.getByRole('main')).toBeInTheDocument()
-    await screen.findByRole('status', { name: 'Overall' })
+    await screen.findByRole('heading', { level: 1, name: 'Patterns' })
     await expectNoA11yViolations(container)
   })
 
   it('shows the organisation from the session and its logo, with the product under it', async () => {
     server.use(brandingHandler({ logoVersion: 'v3' }))
-    const { container } = renderRoute('/status')
+    const { container } = renderRoute('/patterns')
     const nav = await screen.findByRole('navigation', { name: 'Main navigation' })
     expect(await within(nav).findByText('Bank of Example')).toBeInTheDocument()
     expect(within(nav).getByText('Memo & Meetings')).toBeInTheDocument()
@@ -30,7 +30,7 @@ describe('AppShell', () => {
 
   it('collapses the sidebar to icons, keeps every name, and remembers the choice', async () => {
     const user = userEvent.setup()
-    const first = renderRoute('/status')
+    const first = renderRoute('/patterns')
     const toggle = await screen.findByRole('button', { name: 'Toggle navigation' })
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
     expect(toggle).toHaveAttribute('aria-controls', 'app-sidebar')
@@ -38,11 +38,11 @@ describe('AppShell', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     const nav = screen.getByRole('navigation', { name: 'Main navigation' })
     expect(nav).toHaveAttribute('data-collapsible', 'icon')
-    expect(within(nav).getByRole('link', { name: 'Status' })).toBeInTheDocument()
+    expect(within(nav).getByRole('link', { name: 'Patterns' })).toBeInTheDocument()
     expect(localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBe('collapsed')
     first.unmount()
 
-    renderRoute('/status')
+    renderRoute('/patterns')
     const again = await screen.findByRole('button', { name: 'Toggle navigation' })
     expect(again).toHaveAttribute('aria-expanded', 'false')
     await user.click(again)
@@ -52,13 +52,13 @@ describe('AppShell', () => {
   it('below 860 px the menu button opens the navigation in a sheet, and a link closes it', async () => {
     media.narrow = true
     const user = userEvent.setup()
-    renderRoute('/status')
+    renderRoute('/patterns')
     const open = await screen.findByRole('button', { name: 'Open navigation' })
     expect(screen.queryByRole('navigation', { name: 'Main navigation' })).not.toBeInTheDocument()
     await user.click(open)
     const sheet = await screen.findByRole('dialog', { name: 'Main navigation' })
     expect(sheet).toBeVisible()
-    await user.click(within(sheet).getByRole('link', { name: 'Status' }))
+    await user.click(within(sheet).getByRole('link', { name: 'Patterns' }))
     await waitFor(() => {
       expect(screen.queryByRole('dialog', { name: 'Main navigation' })).not.toBeInTheDocument()
     })
@@ -67,7 +67,7 @@ describe('AppShell', () => {
   it('the drawer closes with its Close button and Escape, and focus returns to the menu button', async () => {
     media.narrow = true
     const user = userEvent.setup()
-    renderRoute('/status')
+    renderRoute('/patterns')
     const open = await screen.findByRole('button', { name: 'Open navigation' })
     await user.click(open)
     const sheet = await screen.findByRole('dialog', { name: 'Main navigation' })
@@ -87,10 +87,10 @@ describe('AppShell', () => {
   })
 
   it('marks the current page in the navigation, has no breadcrumb, and titles the tab', async () => {
-    renderRoute('/status')
+    renderRoute('/patterns')
     await screen.findByRole('banner')
     const nav = screen.getByRole('navigation', { name: 'Main navigation' })
-    expect(within(nav).getByRole('link', { name: 'Status' })).toHaveAttribute('aria-current', 'page')
+    expect(within(nav).getByRole('link', { name: 'Patterns' })).toHaveAttribute('aria-current', 'page')
     expect(
       within(nav)
         .getAllByRole('link')
@@ -98,7 +98,7 @@ describe('AppShell', () => {
     ).toHaveLength(1)
     expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).not.toBeInTheDocument()
     await waitFor(() => {
-      expect(document.title).toBe('Status · Memo & Meetings')
+      expect(document.title).toBe('Patterns · Memo & Meetings')
     })
   })
 
@@ -114,7 +114,7 @@ describe('AppShell', () => {
   })
 
   it('skip link is the first tab stop and targets main', async () => {
-    renderRoute('/status')
+    renderRoute('/patterns')
     await screen.findByRole('banner')
     await userEvent.tab()
     const skip = screen.getByRole('link', { name: 'Skip to main content' })
@@ -125,7 +125,7 @@ describe('AppShell', () => {
 
   it('switching to Arabic sets lang and dir on <html>, translates the shell and persists the choice', async () => {
     const user = userEvent.setup()
-    renderRoute('/status')
+    renderRoute('/patterns')
     await user.click(await screen.findByRole('button', { name: /Change language/ }))
     await user.click(await screen.findByRole('menuitemradio', { name: 'العربية' }))
 
@@ -139,13 +139,13 @@ describe('AppShell', () => {
 
   it('restores a saved locale on start', async () => {
     localStorage.setItem('memo.locale', 'ar')
-    renderRoute('/status')
-    expect(await screen.findByRole('heading', { level: 1, name: 'حالة المنصة' })).toBeInTheDocument()
+    renderRoute('/patterns')
+    expect(await screen.findByRole('heading', { level: 1, name: 'الأنماط' })).toBeInTheDocument()
   })
 
   it('theme menu applies dark mode and persists it', async () => {
     const user = userEvent.setup()
-    renderRoute('/status')
+    renderRoute('/patterns')
     await user.click(await screen.findByRole('button', { name: /Change theme/ }))
     await user.click(await screen.findByRole('menuitemradio', { name: 'Dark' }))
     expect(document.documentElement).toHaveClass('dark')
@@ -154,14 +154,14 @@ describe('AppShell', () => {
 
   it('system theme follows the operating system preference', async () => {
     media.prefersDark = true
-    renderRoute('/status')
+    renderRoute('/patterns')
     await screen.findByRole('banner')
     expect(document.documentElement).toHaveClass('dark')
   })
 
   it('stores nothing but preference keys in Web Storage', async () => {
     const user = userEvent.setup()
-    renderRoute('/status')
+    renderRoute('/patterns')
     await user.click(await screen.findByRole('button', { name: 'Toggle navigation' }))
     await user.click(await screen.findByRole('button', { name: /Change theme/ }))
     await user.click(await screen.findByRole('menuitemradio', { name: 'Light' }))

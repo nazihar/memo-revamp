@@ -47,7 +47,6 @@ export type CataloguePart =
   | 'adminKit'
   | 'signIn'
   | 'org'
-  | 'status'
   | 'notificationSettings'
 
 const routes = Object.entries(definition)

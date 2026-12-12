@@ -46,7 +46,7 @@ describe('account menu', () => {
   })
 
   it('keeps the language and theme menus in the top bar for anonymous visitors', async () => {
-    renderRoute('/status')
+    renderRoute('/patterns')
     const bar = await screen.findByRole('banner')
     expect(await within(bar).findByRole('button', { name: /Change language/ })).toBeInTheDocument()
     expect(within(bar).getByRole('button', { name: /Change theme/ })).toBeInTheDocument()

@@ -28,7 +28,7 @@ import { CatalogueGate } from '@/i18n/CatalogueGate'
  */
 const SearchButton = lazy(async () => ({ default: (await import('@/features/search/SearchButton')).SearchButton }))
 
-/** The application frame; signed-in pages sit below `_signedIn`, the status page and the gallery do not. */
+/** The application frame; signed-in pages sit below `_signedIn`, the gallery does not. */
 export const Route = createFileRoute('/_shell')({
   component: ShellLayout,
 })

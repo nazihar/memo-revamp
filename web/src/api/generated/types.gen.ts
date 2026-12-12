@@ -1990,11 +1990,10 @@ export type HandOnRequest = {
 };
 
 /**
- * Public platform status. Contains only component names and states.
+ * Public platform status: the overall state and when it was checked, nothing else. The state of each service is on the operator console only (`PlatformHealth`, ADR-0016 amendment 2026-12-12).
  */
 export type Health = {
     checkedAt: string;
-    components: Array<ComponentHealth>;
     status: 'UP' | 'DEGRADED' | 'DOWN';
 };
 
@@ -4238,6 +4237,15 @@ export type PlatformEnrolment = {
 export type PlatformFirstAdmin = {
     displayName: string;
     email: string;
+};
+
+/**
+ * The platform's status per service, for the operator console. Only component names and states.
+ */
+export type PlatformHealth = {
+    checkedAt: string;
+    components: Array<ComponentHealth>;
+    status: 'UP' | 'DEGRADED' | 'DOWN';
 };
 
 export type PlatformOperator = {
@@ -14621,6 +14629,31 @@ export type PlatformStepUpResponses = {
 };
 
 export type PlatformStepUpResponse = PlatformStepUpResponses[keyof PlatformStepUpResponses];
+
+export type GetPlatformHealthData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/platform/health';
+};
+
+export type GetPlatformHealthErrors = {
+    /**
+     * DOWN (the database is unreachable)
+     */
+    503: PlatformHealth;
+};
+
+export type GetPlatformHealthError = GetPlatformHealthErrors[keyof GetPlatformHealthErrors];
+
+export type GetPlatformHealthResponses = {
+    /**
+     * UP or DEGRADED
+     */
+    200: PlatformHealth;
+};
+
+export type GetPlatformHealthResponse = GetPlatformHealthResponses[keyof GetPlatformHealthResponses];
 
 export type ListPlatformTenantsData = {
     body?: never;

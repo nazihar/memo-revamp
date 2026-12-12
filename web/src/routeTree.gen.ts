@@ -17,7 +17,6 @@ import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-password'
 import { Route as ShellSignedInRouteImport } from './routes/_shell/_signedIn'
 import { Route as ShellPatternsRouteImport } from './routes/_shell/patterns'
-import { Route as ShellStatusRouteImport } from './routes/_shell/status'
 import { Route as PlatformOperatorRouteImport } from './routes/platform/_operator'
 import { Route as PlatformEnrolRouteImport } from './routes/platform/enrol'
 import { Route as PlatformLoginRouteImport } from './routes/platform/login'
@@ -31,6 +30,7 @@ import { Route as ShellSignedInOrgRouteImport } from './routes/_shell/_signedIn/
 import { Route as ShellSignedInSearchRouteImport } from './routes/_shell/_signedIn/search'
 import { Route as PlatformOperatorIndexRouteImport } from './routes/platform/_operator/index'
 import { Route as PlatformOperatorAuditRouteImport } from './routes/platform/_operator/audit'
+import { Route as PlatformOperatorStatusRouteImport } from './routes/platform/_operator/status'
 import { Route as ShellSignedInActionsActionIdRouteImport } from './routes/_shell/_signedIn/actions.$actionId'
 import { Route as ShellSignedInAdminIndexRouteImport } from './routes/_shell/_signedIn/admin.index'
 import { Route as ShellSignedInAdminAuditRouteImport } from './routes/_shell/_signedIn/admin.audit'
@@ -124,11 +124,6 @@ const ShellPatternsRoute = ShellPatternsRouteImport.update({
   path: '/patterns',
   getParentRoute: () => ShellRoute,
 } as any)
-const ShellStatusRoute = ShellStatusRouteImport.update({
-  id: '/status',
-  path: '/status',
-  getParentRoute: () => ShellRoute,
-} as any)
 const PlatformOperatorRoute = PlatformOperatorRouteImport.update({
   id: '/_operator',
   getParentRoute: () => PlatformRoute,
@@ -193,6 +188,11 @@ const PlatformOperatorIndexRoute = PlatformOperatorIndexRouteImport.update({
 const PlatformOperatorAuditRoute = PlatformOperatorAuditRouteImport.update({
   id: '/audit',
   path: '/audit',
+  getParentRoute: () => PlatformOperatorRoute,
+} as any)
+const PlatformOperatorStatusRoute = PlatformOperatorStatusRouteImport.update({
+  id: '/status',
+  path: '/status',
   getParentRoute: () => PlatformOperatorRoute,
 } as any)
 const ShellSignedInActionsActionIdRoute =
@@ -527,7 +527,6 @@ export interface FileRoutesByFullPath {
   '/login': typeof AuthLoginRoute
   '/reset-password': typeof AuthResetPasswordRoute
   '/patterns': typeof ShellPatternsRoute
-  '/status': typeof ShellStatusRoute
   '/platform/enrol': typeof PlatformEnrolRoute
   '/platform/login': typeof PlatformLoginRoute
   '/login/enrol-mfa': typeof AuthLoginEnrolMfaRoute
@@ -538,6 +537,7 @@ export interface FileRoutesByFullPath {
   '/org': typeof ShellSignedInOrgRoute
   '/search': typeof ShellSignedInSearchRoute
   '/platform/audit': typeof PlatformOperatorAuditRoute
+  '/platform/status': typeof PlatformOperatorStatusRoute
   '/platform/': typeof PlatformOperatorIndexRoute
   '/actions/$actionId': typeof ShellSignedInActionsActionIdRoute
   '/admin/audit': typeof ShellSignedInAdminAuditRoute
@@ -602,7 +602,6 @@ export interface FileRoutesByTo {
   '/login': typeof AuthLoginRoute
   '/reset-password': typeof AuthResetPasswordRoute
   '/patterns': typeof ShellPatternsRoute
-  '/status': typeof ShellStatusRoute
   '/platform/enrol': typeof PlatformEnrolRoute
   '/platform/login': typeof PlatformLoginRoute
   '/login/enrol-mfa': typeof AuthLoginEnrolMfaRoute
@@ -613,6 +612,7 @@ export interface FileRoutesByTo {
   '/org': typeof ShellSignedInOrgRoute
   '/search': typeof ShellSignedInSearchRoute
   '/platform/audit': typeof PlatformOperatorAuditRoute
+  '/platform/status': typeof PlatformOperatorStatusRoute
   '/actions/$actionId': typeof ShellSignedInActionsActionIdRoute
   '/admin/audit': typeof ShellSignedInAdminAuditRoute
   '/admin/branding': typeof ShellSignedInAdminBrandingRoute
@@ -676,7 +676,6 @@ export interface FileRoutesById {
   '/_auth/reset-password': typeof AuthResetPasswordRoute
   '/_shell/_signedIn': typeof ShellSignedInRouteWithChildren
   '/_shell/patterns': typeof ShellPatternsRoute
-  '/_shell/status': typeof ShellStatusRoute
   '/platform/_operator': typeof PlatformOperatorRouteWithChildren
   '/platform/enrol': typeof PlatformEnrolRoute
   '/platform/login': typeof PlatformLoginRoute
@@ -688,6 +687,7 @@ export interface FileRoutesById {
   '/_shell/_signedIn/org': typeof ShellSignedInOrgRoute
   '/_shell/_signedIn/search': typeof ShellSignedInSearchRoute
   '/platform/_operator/audit': typeof PlatformOperatorAuditRoute
+  '/platform/_operator/status': typeof PlatformOperatorStatusRoute
   '/_shell/_signedIn/': typeof ShellSignedInIndexRoute
   '/platform/_operator/': typeof PlatformOperatorIndexRoute
   '/_shell/_signedIn/actions/$actionId': typeof ShellSignedInActionsActionIdRoute
@@ -755,7 +755,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/patterns'
-    | '/status'
     | '/platform/enrol'
     | '/platform/login'
     | '/login/enrol-mfa'
@@ -766,6 +765,7 @@ export interface FileRouteTypes {
     | '/org'
     | '/search'
     | '/platform/audit'
+    | '/platform/status'
     | '/platform/'
     | '/actions/$actionId'
     | '/admin/audit'
@@ -830,7 +830,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/patterns'
-    | '/status'
     | '/platform/enrol'
     | '/platform/login'
     | '/login/enrol-mfa'
@@ -841,6 +840,7 @@ export interface FileRouteTypes {
     | '/org'
     | '/search'
     | '/platform/audit'
+    | '/platform/status'
     | '/actions/$actionId'
     | '/admin/audit'
     | '/admin/branding'
@@ -903,7 +903,6 @@ export interface FileRouteTypes {
     | '/_auth/reset-password'
     | '/_shell/_signedIn'
     | '/_shell/patterns'
-    | '/_shell/status'
     | '/platform/_operator'
     | '/platform/enrol'
     | '/platform/login'
@@ -915,6 +914,7 @@ export interface FileRouteTypes {
     | '/_shell/_signedIn/org'
     | '/_shell/_signedIn/search'
     | '/platform/_operator/audit'
+    | '/platform/_operator/status'
     | '/_shell/_signedIn/'
     | '/platform/_operator/'
     | '/_shell/_signedIn/actions/$actionId'
@@ -1038,13 +1038,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellPatternsRouteImport
       parentRoute: typeof ShellRoute
     }
-    '/_shell/status': {
-      id: '/_shell/status'
-      path: '/status'
-      fullPath: '/status'
-      preLoaderRoute: typeof ShellStatusRouteImport
-      parentRoute: typeof ShellRoute
-    }
     '/platform/_operator': {
       id: '/platform/_operator'
       path: ''
@@ -1134,6 +1127,13 @@ declare module '@tanstack/react-router' {
       path: '/audit'
       fullPath: '/platform/audit'
       preLoaderRoute: typeof PlatformOperatorAuditRouteImport
+      parentRoute: typeof PlatformOperatorRoute
+    }
+    '/platform/_operator/status': {
+      id: '/platform/_operator/status'
+      path: '/status'
+      fullPath: '/platform/status'
+      preLoaderRoute: typeof PlatformOperatorStatusRouteImport
       parentRoute: typeof PlatformOperatorRoute
     }
     '/_shell/_signedIn/actions/$actionId': {
@@ -1730,19 +1730,18 @@ const ShellSignedInRouteWithChildren = ShellSignedInRoute._addFileChildren(
 interface ShellRouteChildren {
   ShellSignedInRoute: typeof ShellSignedInRouteWithChildren
   ShellPatternsRoute: typeof ShellPatternsRoute
-  ShellStatusRoute: typeof ShellStatusRoute
 }
 
 const ShellRouteChildren: ShellRouteChildren = {
   ShellSignedInRoute: ShellSignedInRouteWithChildren,
   ShellPatternsRoute: ShellPatternsRoute,
-  ShellStatusRoute: ShellStatusRoute,
 }
 
 const ShellRouteWithChildren = ShellRoute._addFileChildren(ShellRouteChildren)
 
 interface PlatformOperatorRouteChildren {
   PlatformOperatorAuditRoute: typeof PlatformOperatorAuditRoute
+  PlatformOperatorStatusRoute: typeof PlatformOperatorStatusRoute
   PlatformOperatorIndexRoute: typeof PlatformOperatorIndexRoute
   PlatformOperatorTenantsTenantIdRoute: typeof PlatformOperatorTenantsTenantIdRoute
   PlatformOperatorTenantsNewRoute: typeof PlatformOperatorTenantsNewRoute
@@ -1750,6 +1749,7 @@ interface PlatformOperatorRouteChildren {
 
 const PlatformOperatorRouteChildren: PlatformOperatorRouteChildren = {
   PlatformOperatorAuditRoute: PlatformOperatorAuditRoute,
+  PlatformOperatorStatusRoute: PlatformOperatorStatusRoute,
   PlatformOperatorIndexRoute: PlatformOperatorIndexRoute,
   PlatformOperatorTenantsTenantIdRoute: PlatformOperatorTenantsTenantIdRoute,
   PlatformOperatorTenantsNewRoute: PlatformOperatorTenantsNewRoute,

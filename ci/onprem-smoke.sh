@@ -27,11 +27,13 @@ dc up -d backend web || fail "stack did not start"
 
 for _ in $(seq 1 90); do
   body=$(curl -s "http://127.0.0.1:$PORT/api/v1/health" || true)
-  [[ "$body" == *'"name":"database","status":"UP"'* ]] && break
+  [[ "$body" =~ \"status\":\"(UP|DEGRADED)\" ]] && break
   sleep 2
 done
-[[ "${body:-}" == *'"name":"database","status":"UP"'* ]] || fail "health through web: ${body:-<none>}"
-[[ "$body" == *'"name":"objectStorage","status":"UP"'* ]] || fail "object storage not UP: $body"
+[[ "${body:-}" =~ \"status\":\"(UP|DEGRADED)\" ]] || fail "health through web: ${body:-<none>}"
+# The public status names no service (ADR-0016 amendment 2026-12-12): UP means every configured one is up, and here
+# only the database and object storage are configured.
+[[ "$body" == *'"status":"UP"'* ]] || fail "a configured service (object storage?) is not UP: $body"
 
 [[ $(docker inspect -f '{{.State.ExitCode}}' "$(dc ps -a -q migrate)") == 0 ]] || fail "migrate job did not exit 0"
 if docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$(dc ps -q backend)" | grep -q '^MEMO_DB_MIGRATOR_PASSWORD=.\+'; then

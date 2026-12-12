@@ -41,10 +41,10 @@ fail() { echo "image smoke FAILED: $*" >&2; docker logs "$BE" 2>&1 | tail -40 >&
 
 for _ in $(seq 1 90); do
   body=$(curl -s "http://127.0.0.1:$PORT/api/v1/health" || true)
-  [[ "$body" == *'"name":"database","status":"UP"'* ]] && break
+  [[ "$body" =~ \"status\":\"(UP|DEGRADED)\" ]] && break
   sleep 2
 done
-[[ "${body:-}" == *'"name":"database","status":"UP"'* ]] || fail "health via web proxy: ${body:-<none>}"
+[[ "${body:-}" =~ \"status\":\"(UP|DEGRADED)\" ]] || fail "health via web proxy: ${body:-<none>}"
 
 headers=$(curl -s -D - -o "$DISCARD" "http://127.0.0.1:$PORT/")
 grep -qi "^content-security-policy: default-src 'self'" <<<"$headers" || fail "missing CSP on /"

@@ -1,18 +1,19 @@
 import { useQuery } from '@tanstack/react-query'
 import { Check, RefreshCw, TriangleAlert, X, type LucideIcon } from 'lucide-react'
 import { defineMessages, useIntl, type IntlShape, type MessageDescriptor, type NoMessageValues } from 'react-intl'
-import { getHealthOptions } from '@/api/generated/@tanstack/react-query.gen'
-import type { ComponentHealth, Health } from '@/api/generated/types.gen'
+import { getPlatformHealthOptions } from '@/api/generated/@tanstack/react-query.gen'
+import type { ComponentHealth, PlatformHealth } from '@/api/generated/types.gen'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Badge, type Tone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 /*
- * Platform status (redesign E06 T9, design §4.6; the `Status` and `StatusPhone` boards): the overall state in words,
- * then every service with what it does and what stops while it is not working. The page shows only what the public
- * `GET /health` answers (names and three states); every description is the web's copy (threat model). Signed-out
- * visitors see it too, in the shell's signed-out frame (the route is outside `_signedIn`).
+ * Platform status on the operator console, `/platform/status` (ADR-0016 amendment 2026-12-12; the page of redesign E06
+ * T9, design §4.6, the `Status` and `StatusPhone` boards, moved from the user app's `/status`): the overall state in
+ * words, then every service with what it does and what stops for users while it is not working. The page shows only
+ * what `GET /platform/health` answers (names and three states); every description is the web's copy (threat model).
+ * Its words keep their `health.*` ids, in the console's catalogue part.
  */
 
 type NoValues = NoMessageValues
@@ -49,19 +50,20 @@ const messages = defineMessages<{
   upTitle: { id: 'health.banner.up.title', defaultMessage: 'Everything is working' },
   upText: { id: 'health.banner.up.text', defaultMessage: 'Every service of the platform is up.' },
   degradedTitle: { id: 'health.banner.degraded.title', defaultMessage: 'Some services are not working' },
+  // For operators: what users cannot do, never "you can keep working" (ADR-0016 amendment 2026-12-12).
   degradedText: {
     id: 'health.banner.degraded.text',
-    defaultMessage: 'You can keep working; see below what is affected.',
+    defaultMessage: 'Users cannot do everything; see below what stops.',
   },
   degradedList: {
     id: 'health.banner.degraded.list',
-    defaultMessage: 'Not working: {services}. You can keep working; see below what is affected.',
+    defaultMessage: 'Not working: {services}. Users cannot do everything; see below what stops.',
   },
   downTitle: { id: 'health.banner.down.title', defaultMessage: 'The service is not working' },
-  downText: { id: 'health.banner.down.text', defaultMessage: 'Try again in a few minutes.' },
+  downText: { id: 'health.banner.down.text', defaultMessage: 'Users cannot open or save anything.' },
   downList: {
     id: 'health.banner.down.list',
-    defaultMessage: 'Not working: {services}. Try again in a few minutes.',
+    defaultMessage: 'Not working: {services}. Users cannot open or save anything.',
   },
   working: { id: 'health.state.up', defaultMessage: 'Working' },
   notWorking: { id: 'health.state.down', defaultMessage: 'Not working' },
@@ -97,7 +99,7 @@ const services = {
     },
     impact: {
       id: 'health.component.documentServer.impact',
-      defaultMessage: 'Documents cannot be opened or edited in the browser. You can still download them.',
+      defaultMessage: 'Documents cannot be opened or edited in the browser. Users can still download them.',
     },
   }),
   malwareScanner: defineMessages({
@@ -133,14 +135,17 @@ function serviceName(intl: IntlShape, name: string): string {
   return isServiceName(name) ? intl.formatMessage(services[name].name) : name
 }
 
-/** The backend answers 503 with the same body when the platform is DOWN; show it instead of a generic error. */
-function isHealth(value: unknown): value is Health {
+/**
+ * The backend answers 503 with the same body when the platform is DOWN (and it can still read the operator's session);
+ * show it instead of a generic error.
+ */
+function isHealth(value: unknown): value is PlatformHealth {
   return typeof value === 'object' && value !== null && 'status' in value && 'components' in value
 }
 
-export function HealthPage() {
+export function PlatformStatusPage() {
   const intl = useIntl()
-  const query = useQuery({ ...getHealthOptions(), refetchInterval: 15_000 })
+  const query = useQuery({ ...getPlatformHealthOptions(), refetchInterval: 15_000 })
   // The latest answer wins: after a failed check, the 503's body (or nothing when unreachable), not the last success.
   const health = query.isError ? (isHealth(query.error) ? query.error : undefined) : query.data
 
@@ -192,7 +197,7 @@ export function HealthPage() {
 }
 
 const banners: Record<
-  Health['status'],
+  PlatformHealth['status'],
   { icon: LucideIcon; title: MessageDescriptor; text: MessageDescriptor; list?: MessageDescriptor; look: string }
 > = {
   UP: {
@@ -218,7 +223,7 @@ const banners: Record<
 }
 
 /** The overall state in words; when a service is down, the banner names it. */
-function Banner({ health }: { health: Health }) {
+function Banner({ health }: { health: PlatformHealth }) {
   const intl = useIntl()
   const banner = banners[health.status]
   const down = health.components.filter((c) => c.status === 'DOWN').map((c) => serviceName(intl, c.name))
@@ -258,7 +263,7 @@ function stopsLine(name: string, status: ComponentHealth['status']): MessageDesc
   return status === 'DISABLED' ? (service.off ?? service.impact) : service.impact
 }
 
-function HealthDetails({ health }: { health: Health }) {
+function HealthDetails({ health }: { health: PlatformHealth }) {
   const intl = useIntl()
   return (
     <>

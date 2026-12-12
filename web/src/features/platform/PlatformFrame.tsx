@@ -28,16 +28,24 @@ import { refreshPlatformSession, usePlatformSession } from './platform-session'
 import { sm, smv } from './signin-messages'
 import { EXAMPLE_SLUG, hostFor } from './tenants-messages'
 
-type Section = 'tenants' | 'audit'
+type Section = 'tenants' | 'audit' | 'status'
 
-const SECTIONS: { section: Section; to: '/platform' | '/platform/audit'; label: MessageDescriptor }[] = [
+const SECTIONS: {
+  section: Section
+  to: '/platform' | '/platform/audit' | '/platform/status'
+  label: MessageDescriptor
+}[] = [
   { section: 'tenants', to: '/platform', label: pm.navTenants },
   { section: 'audit', to: '/platform/audit', label: pm.navAudit },
+  { section: 'status', to: '/platform/status', label: pm.navStatus },
 ]
 
-/** The console's page for [pathname]: Platform audit under its address, Organisations for the rest (its pages). */
+/** The console's page for [pathname]: Platform audit and Status under their addresses, Organisations for the rest. */
 function sectionOf(pathname: string): Section {
-  return pathname === '/platform/audit' || pathname.startsWith('/platform/audit/') ? 'audit' : 'tenants'
+  const under = (address: string) => pathname === address || pathname.startsWith(`${address}/`)
+  if (under('/platform/audit')) return 'audit'
+  if (under('/platform/status')) return 'status'
+  return 'tenants'
 }
 
 /** The product tile and "Memo & Meetings · Platform administration"; on phones in two lines. */
@@ -69,7 +77,10 @@ function BarTitle({ phone }: { phone: boolean }) {
   )
 }
 
-/** Organisations and Platform audit as the bar's links: 56 px within the bar, in a 44 px row of their own below 1024 px. */
+/**
+ * Organisations, Platform audit and Status as the bar's links: 56 px within the bar, in a 44 px row of their own below
+ * 1024 px.
+ */
 function BarLinks({ current }: { current: Section }) {
   const intl = useIntl()
   return (
@@ -81,6 +92,8 @@ function BarLinks({ current }: { current: Section }) {
         <Link
           key={section}
           to={to}
+          // The section decides (sectionOf); left fuzzy, the router marked Organisations ('/platform') on every page.
+          activeOptions={{ exact: true, includeSearch: false }}
           aria-current={current === section ? 'page' : undefined}
           className={cn(
             'inline-flex h-11 items-center border-b-2 px-1 text-sm font-medium whitespace-nowrap lg:h-14',
@@ -97,7 +110,7 @@ function BarLinks({ current }: { current: Section }) {
   )
 }
 
-/** Phones: the two pages, then language and theme, in the "⋯" sheet (ResponsiveMenu); the current choice is ticked. */
+/** Phones: the pages, then language and theme, in the "⋯" sheet (ResponsiveMenu); the current choice is ticked. */
 function PhoneMenu({ current }: { current: Section }) {
   const intl = useIntl()
   const navigate = useNavigate()
@@ -176,9 +189,9 @@ function OperatorName({ operator }: { operator: PlatformOperator }) {
 
 /**
  * The operator console's own frame (Rules §10, redesign E03 T7): a bar that stays dark in both themes (`--bar-*`,
- * tokens.css) and always says "Memo & Meetings · Platform administration", its two pages, the operator's name and email,
- * Sign out, language and theme. On phones the pages, language and theme go in the "⋯" sheet. Pages are full width. No
- * tenant navigation and no tenant session: everything here talks to the platform API on the console's host.
+ * tokens.css) and always says "Memo & Meetings · Platform administration", its three pages, the operator's name and
+ * email, Sign out, language and theme. On phones the pages, language and theme go in the "⋯" sheet. Pages are full
+ * width. No tenant navigation and no tenant session: everything here talks to the platform API on the console's host.
  */
 export function PlatformFrame({ children }: { children: ReactNode }) {
   const intl = useIntl()

@@ -895,7 +895,7 @@ describe('search palette', () => {
 
   it('is not there for visitors who are not signed in', async () => {
     server.use(sessionHandler())
-    renderRoute('/status')
+    renderRoute('/patterns')
     await screen.findByRole('banner')
     expect(screen.queryByRole('button', { name: /^Search memos/ })).not.toBeInTheDocument()
   })

@@ -87,8 +87,9 @@
     "prefixes": ["notificationKinds", "notificationsPage"]
   },
   "platform": {
+    "$comment": "The operator console. Its Status page keeps the health ids it had as the user app's /status page, which left the app on 2026-12-12 (ADR-0016 amendment).",
     "routes": ["/platform"],
-    "prefixes": ["platform"]
+    "prefixes": ["platform", "health"]
   },
   "patterns": {
     "routes": ["/patterns"],
@@ -193,11 +194,6 @@
     "$comment": "Organisation and Position, out of core (E06 T1); picker stays in core.",
     "routes": ["/org"],
     "prefixes": ["org"]
-  },
-  "status": {
-    "$comment": "Platform status, out of core (E06 T1).",
-    "routes": ["/status"],
-    "prefixes": ["health"]
   },
   "notificationSettings": {
     "$comment": "Notification settings (E06 T4).",

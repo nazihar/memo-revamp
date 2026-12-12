@@ -572,8 +572,8 @@ class DemoMeetingsIT : FilesIntegrationTest() {
         val held = asUser(secretary) { reads.get(meeting) }
         assertThat(held.status).isEqualTo(MeetingStatus.HELD)
         assertThat(held.startsAt).isBefore(clock.instant())
-        val number = { m: UUID -> checkNotNull(asUser(secretary) { reads.get(m) }.label).substringBefore('/').substringAfter(' ').toInt() }
-        assertThat(number(meeting)).isLessThan(number(seeded.riskReview))
+        val numbered = { m: UUID -> yearThenNumber(checkNotNull(asUser(secretary) { reads.get(m) }.label)) }
+        assertThat(numbered(meeting)).isLessThan(numbered(seeded.riskReview))
         val item = { title: String -> checkNotNull(asUser(secretary) { declarationSeeding.item(meeting, title) }) }
         val resolution = { title: String -> asUser(secretary) { decisionSeeding.resolution(item(title)) }?.first }
         val year = held.startsAt.atZone(DemoMeetingSeeder.ZONE).year
@@ -832,4 +832,11 @@ class DemoMeetingsIT : FilesIntegrationTest() {
         ActorContext.call(ActorScope(Actor.User(user), null)) {
             TenantContext.call(DemoTenant.ID) { transactions.inTenant(DemoTenant.ID, block) }
         }
+
+    /**
+     * "BRC 3/2026" as 2026_0003. Numbers restart each calendar year (ADR-0060): from mid-December the quarterly review,
+     * three weeks out, is number 1 of the next year, so meetings compare by year first, then number.
+     */
+    private fun yearThenNumber(label: String): Int =
+        label.substringAfter('/').toInt() * 10_000 + label.substringBefore('/').substringAfter(' ').toInt()
 }

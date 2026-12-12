@@ -123,7 +123,7 @@ mirrors in Arabic. The decisions are in `docs/plan/web-redesign/epic-03-shell-an
   - `search`: `features/search/SearchButton` ("Search memos… ⌘K", Ctrl K off Apple; 280 px, the bar's width from 640
     to 859 px, a search icon linking to the Search page on phones). ⌘K, Ctrl K and "/" open `SearchPalette` (a lazy
     chunk: the kit's `Dialog` with Base UI Autocomplete), except while typing in a field or under a modal.
-  - `menus`: language and theme, for anonymous visitors only (the status page, the gallery).
+  - `menus`: language and theme, for anonymous visitors only (the gallery; the status page left the app on 2026-12-12).
   - `notifications`: `features/notifications/NotificationBell`, a dot while anything is unread and the count in its
     name ("Notifications, 4 unread"; polled every 60 s). On desktop it opens `BellPanel` (lazy): the five latest, Mark
     all as read, See all notifications, Notification settings. On phones it is a link to the Notifications page.
@@ -354,7 +354,8 @@ The committees, meetings, minutes, registers, analytics and committee types (Rul
 
 ## Finding things and account (redesign E06)
 
-Search, Notifications, the Approvals dashboard, sign-in, My security, Platform status, Organisation and Position. The
+Search, Notifications, the Approvals dashboard, sign-in, My security, Platform status (now the operator console's),
+Organisation and Position. The
 decisions are in `docs/plan/web-redesign/epic-06-finding-account-org/` (design §3); the gallery shows the shared parts
 at `/patterns` → "Copy and download".
 
@@ -370,7 +371,7 @@ at `/patterns` → "Copy and download".
   given), empty groups left out. The words are the page's; times use `shortWhen` / `relativeWhen`
   (`features/inbox/when.ts`).
 - **Catalogue parts:** sign-in's words are the `signIn` part (`login`, `reset`, `enrol`, `invitation`, `password`,
-  `recoveryCodes`, `signIn`), Organisation's `org`, Platform status' `status` (`health`), Notification settings'
+  `recoveryCodes`, `signIn`), Organisation's `org`, Notification settings'
   `notificationSettings`, the notification page's `notificationsPage` (in `notificationKinds`). The sign-in frame
   (`routes/_auth.tsx`) gates its page on core and its route's parts like the shell; a part that fails to load is asked
   for once more, then its pages show English rather than wait. E06 adds nothing to core.
@@ -395,8 +396,11 @@ at `/patterns` → "Copy and download".
 - **My security** (`features/me/`): Change password and Set up a new authenticator are dialogs behind step-up (the
   server asks for it before a new enrolment, E06-i); devices with `lastActiveWhen` (`last-active.ts`) and
   `deviceLabel` (`device-label.ts`, also the sign-in notice's second line).
-- **Platform status** (`features/health/`): one row per service as the server sends them, in words, with what stops
-  when it is down; the latest answer wins (a 503's body is read as the answer). The route is outside `_signedIn`.
+- **Platform status** (`features/platform/PlatformStatusPage.tsx`, `/platform/status`): on the operator console only
+  since the ADR-0016 amendment (2026-12-12), the console's third section; `/status` is an unknown address in the app.
+  One row per service as `GET /platform/health` sends them, in words, with what stops for users when it is down; the
+  latest answer wins (a 503's body is read as the answer). Its words keep their `health` ids, in the `platform` part.
+  The public `GET /health` says only the overall state (the offline bar's check).
 - **Organisation and Position** (`features/org/`): the first top unit when the address names none; refusals under
   their fields through `orgRefusal`, the rest in "Not done"; a 412 reloads the page's queries before it says so; the
   history in words (`HistoryList`, the paged endpoint, E06-e/f), shown only with `audit.read` or `org.manage` there.
@@ -404,9 +408,9 @@ at `/patterns` → "Copy and download".
   CSP fixture), on the helpers in `e2e/finding-account.ts` (`as`: a head of a unit, an approver, the organisation
   administrator, a branch administrator; `WIDTHS`, `at(width)`, `isPhone`); the close (T10) added every E06 page at 390, 800, 1280 and 1440 px in light, dark and Arabic (three combinations in
   the PR stage, the rest with `E2E_FULL_MATRIX=1`), the keyboard order and 400 % zoom with `e2e/focus.ts`, signed in
-  and signed out. The journeys `search`, `notifications`, `auth`, `security`, `health` and `org` follow the pages. The
-  nightly's `e2e/visual/account.spec.ts` (Notifications, settings, the dashboard, sign-in's screens, My security),
-  `search.spec.ts`, `org.spec.ts` (with the position and the phone) and `shell.spec.ts` (Platform status).
+  and signed out. The journeys `search`, `notifications`, `auth`, `security`, `health` (now the operator's) and `org`
+  follow the pages. The nightly's `e2e/visual/account.spec.ts` (Notifications, settings, the dashboard, sign-in's
+  screens, My security), `search.spec.ts` and `org.spec.ts` (with the position and the phone).
 - **Known:** the sign-in notice's first line still names the device as the server stores it (the browser's whole
   user agent); its second line reads "Chrome on Windows". A follow-up, not changed at the close.
 

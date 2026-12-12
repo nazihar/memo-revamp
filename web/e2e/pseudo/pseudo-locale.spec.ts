@@ -14,9 +14,16 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/v1/auth/session', (route) =>
     route.fulfill({ json: { state: 'ANONYMOUS', organisation: '' } }),
   )
+  // The operator console's Status page (ADR-0016 amendment 2026-12-12), signed in by a fixed answer. Below 1024 px the
+  // bar leaves out the operator's name and email, which are data.
+  await page.route('**/api/v1/platform/auth/session', (route) =>
+    route.fulfill({
+      json: { state: 'AUTHENTICATED', operator: { id: 'op-1', email: 'owner@memo.example', displayName: 'Owner' } },
+    }),
+  )
   // Fixed API data: service names, what they do, what stops and the states in words all come from translations; one
   // service down, so the banner's list and a row's impact line are checked too (E06 T9).
-  await page.route('**/api/v1/health', (route) =>
+  await page.route('**/api/v1/platform/health', (route) =>
     route.fulfill({
       json: {
         status: 'DEGRADED',
@@ -31,8 +38,9 @@ test.beforeEach(async ({ page }) => {
   )
 })
 
-test('every visible string on the shell and the status page is externalised', async ({ app, page }) => {
-  await app.visit('/status')
+test('every visible string on the console and its Status page is externalised', async ({ app, page }) => {
+  await page.setViewportSize({ width: 800, height: 900 })
+  await app.visit('/platform/status')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('[')
 
   const unlocalised = await page.evaluate(() => {

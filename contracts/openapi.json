@@ -6240,24 +6240,18 @@
         "type" : "object"
       },
       "Health" : {
-        "description" : "Public platform status. Contains only component names and states.",
+        "description" : "Public platform status: the overall state and when it was checked, nothing else. The state of each service is on the operator console only (`PlatformHealth`, ADR-0016 amendment 2026-12-12).",
         "properties" : {
           "checkedAt" : {
             "format" : "date-time",
             "type" : "string"
-          },
-          "components" : {
-            "items" : {
-              "$ref" : "#/components/schemas/ComponentHealth"
-            },
-            "type" : "array"
           },
           "status" : {
             "enum" : [ "UP", "DEGRADED", "DOWN" ],
             "type" : "string"
           }
         },
-        "required" : [ "checkedAt", "components", "status" ],
+        "required" : [ "checkedAt", "status" ],
         "type" : "object"
       },
       "HistoryAction" : {
@@ -12932,6 +12926,27 @@
           }
         },
         "required" : [ "displayName", "email" ],
+        "type" : "object"
+      },
+      "PlatformHealth" : {
+        "description" : "The platform's status per service, for the operator console. Only component names and states.",
+        "properties" : {
+          "checkedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "components" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ComponentHealth"
+            },
+            "type" : "array"
+          },
+          "status" : {
+            "enum" : [ "UP", "DEGRADED", "DOWN" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "checkedAt", "components", "status" ],
         "type" : "object"
       },
       "PlatformOperator" : {
@@ -26551,7 +26566,7 @@
     },
     "/api/v1/health" : {
       "get" : {
-        "description" : "Anonymous. Status per dependency, no versions, hosts or error details. Cached for a few seconds.",
+        "description" : "Anonymous, on any host. The overall state only (UP, DEGRADED or DOWN) and when it was checked; which services exist and how each is doing is on the operator console. Cached for a few seconds.",
         "operationId" : "getHealth",
         "responses" : {
           "200" : {
@@ -34370,6 +34385,36 @@
         },
         "summary" : "Confirm a sensitive action with a fresh TOTP code",
         "tags" : [ "platform-auth" ]
+      }
+    },
+    "/api/v1/platform/health" : {
+      "get" : {
+        "description" : "Operators only. Status per dependency in a fixed order, no versions, hosts or error details. Cached for a few seconds (the public status's snapshot).",
+        "operationId" : "getPlatformHealth",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlatformHealth"
+                }
+              }
+            },
+            "description" : "UP or DEGRADED"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlatformHealth"
+                }
+              }
+            },
+            "description" : "DOWN (the database is unreachable)"
+          }
+        },
+        "summary" : "Platform status per service",
+        "tags" : [ "platform-health" ]
       }
     },
     "/api/v1/platform/tenants" : {

@@ -55,7 +55,7 @@ case "${1:-start}" in
     SPRING_PROFILES_ACTIVE=dev nohup java -jar "$JAR" >"$LOG" 2>&1 &
     echo $! >"$ROOT/build/e2e-backend.pid"
     for _ in $(seq 1 90); do
-      if curl -fs http://localhost:8080/api/v1/health | grep -q '"name":"database","status":"UP"'; then
+      if curl -fs http://localhost:8080/api/v1/health | grep -qE '"status":"(UP|DEGRADED)"'; then
         echo "backend is up"; exit 0
       fi
       sleep 2

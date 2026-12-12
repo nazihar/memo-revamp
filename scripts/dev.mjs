@@ -7,7 +7,8 @@
 //   pnpm stack:reset         stop the stack and delete its volumes
 //   pnpm stack:env           (re)print the backend environment derived from .env
 //
-// `--core` skips ONLYOFFICE and ClamAV (heavy on small machines); the health page then reports them as DISABLED.
+// `--core` skips ONLYOFFICE and ClamAV (heavy on small machines); the operator console's Status page then reports them as
+// not set up.
 import { spawn, spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'

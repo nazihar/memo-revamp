@@ -4,13 +4,18 @@ import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import type { PlatformSession } from '@/api/generated/types.gen'
 import { isOffline, reportNetworkFailure, reportReachable } from '@/api/connection'
-import { healthyResponse, API_ORIGIN, platformSessionHandler, server } from '@/test/msw'
+import { healthyResponse, API_ORIGIN, platformHealthResponse, platformSessionHandler, server } from '@/test/msw'
 import { media } from '@/test/setup'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
 import { HEALTH_CHECK_MS } from './OfflineBar'
 import { clearSessionEnded, isSignInPath, signalSessionEnded, signInAgain, unauthorizedAction } from './signed-out'
 
 const ended = { type: 'urn:memo:problem:session-ended', status: 401, reason: 'SESSION_ENDED' }
+
+const operator: PlatformSession = {
+  state: 'AUTHENTICATED',
+  operator: { id: 'op-1', email: 'owner@memo.example', displayName: 'Owner' },
+}
 
 beforeEach(() => {
   clearSessionEnded()
@@ -47,13 +52,13 @@ describe('which 401 is which (NOTES 9)', () => {
 describe('You were signed out', () => {
   it('shows once over an opaque cover however many requests fail, and Escape does not close it', async () => {
     const user = userEvent.setup()
-    renderRoute('/status')
-    await screen.findByRole('status', { name: 'Overall' })
+    renderRoute('/patterns')
+    await screen.findByRole('heading', { level: 1, name: 'Patterns' })
 
     act(() => {
-      signalSessionEnded('/status')
-      signalSessionEnded('/status')
-      signalSessionEnded('/status')
+      signalSessionEnded('/patterns')
+      signalSessionEnded('/patterns')
+      signalSessionEnded('/patterns')
     })
 
     const dialog = await screen.findByRole('alertdialog', { name: 'You were signed out' })
@@ -67,7 +72,7 @@ describe('You were signed out', () => {
     const cover = document.querySelector('[data-slot="signed-out-cover"]')
     expect(cover).toHaveClass('fixed', 'inset-0', 'bg-background')
     expect(cover).toHaveAttribute('aria-hidden', 'true')
-    // The status page's own live region makes Base UI hide the frame around it part by part: check the notice itself.
+    // A page's own live region makes Base UI hide the frame around it part by part: check the notice itself.
     await expectNoA11yViolations(dialog)
 
     await user.keyboard('{Escape}')
@@ -76,10 +81,10 @@ describe('You were signed out', () => {
 
   it('"Sign in again" goes to sign-in with the page to come back to, and the notice is gone', async () => {
     const user = userEvent.setup()
-    const { router } = renderRoute('/status')
-    await screen.findByRole('status', { name: 'Overall' })
+    const { router } = renderRoute('/patterns')
+    await screen.findByRole('heading', { level: 1, name: 'Patterns' })
     act(() => {
-      signalSessionEnded('/status')
+      signalSessionEnded('/patterns')
     })
 
     await user.click(await screen.findByRole('button', { name: 'Sign in again' }))
@@ -87,7 +92,7 @@ describe('You were signed out', () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/login')
     })
-    expect(router.state.location.search).toEqual({ next: '/status' })
+    expect(router.state.location.search).toEqual({ next: '/patterns' })
     await waitFor(() => {
       expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     })
@@ -100,10 +105,10 @@ describe('You were signed out', () => {
 
   it('on a phone it is a bottom sheet with the one button', async () => {
     media.phone = true
-    renderRoute('/status')
-    await screen.findByRole('status', { name: 'Overall' })
+    renderRoute('/patterns')
+    await screen.findByRole('heading', { level: 1, name: 'Patterns' })
     act(() => {
-      signalSessionEnded('/status')
+      signalSessionEnded('/patterns')
     })
     const dialog = await screen.findByRole('alertdialog', { name: 'You were signed out' })
     expect(within(dialog).getAllByRole('button')).toEqual([
@@ -113,10 +118,6 @@ describe('You were signed out', () => {
 
   it('on the operator console it leads to the console’s sign-in', async () => {
     const user = userEvent.setup()
-    const operator: PlatformSession = {
-      state: 'AUTHENTICATED',
-      operator: { id: 'op-1', email: 'owner@memo.example', displayName: 'Owner' },
-    }
     server.use(
       platformSessionHandler(operator),
       http.get(`${API_ORIGIN}/api/v1/platform/audit`, () => HttpResponse.json({ items: [] })),
@@ -152,8 +153,8 @@ describe('the offline bar', () => {
 
   it('shows while the browser is offline and goes when it is back', async () => {
     online.mockReturnValue(true)
-    const { container } = renderRoute('/status')
-    await screen.findByRole('status', { name: 'Overall' })
+    const { container } = renderRoute('/patterns')
+    await screen.findByRole('heading', { level: 1, name: 'Patterns' })
     expect(screen.queryByText(/You are offline/)).not.toBeInTheDocument()
 
     online.mockReturnValue(false)
@@ -182,18 +183,22 @@ describe('the offline bar', () => {
     let healthChecks = 0
     let sessionReads = 0
     let up = false
+    // On the operator console's Status page, whose own read of the status per service fails while the network is down.
     server.use(
       http.get(`${API_ORIGIN}/api/v1/health`, () => {
         healthChecks += 1
         return up ? HttpResponse.json(healthyResponse) : HttpResponse.error()
       }),
-      http.get(`${API_ORIGIN}/api/v1/auth/session`, () => {
+      http.get(`${API_ORIGIN}/api/v1/platform/health`, () =>
+        up ? HttpResponse.json(platformHealthResponse) : HttpResponse.error(),
+      ),
+      http.get(`${API_ORIGIN}/api/v1/platform/auth/session`, () => {
         sessionReads += 1
-        return HttpResponse.json({ state: 'ANONYMOUS', organisation: 'Bank of Example' })
+        return HttpResponse.json<PlatformSession>(operator)
       }),
     )
-    renderRoute('/status')
-    expect(await screen.findByText('You are offline.')).toBeInTheDocument() // the page's own health read failed
+    renderRoute('/platform/status')
+    expect(await screen.findByText('You are offline.')).toBeInTheDocument() // the page's own status read failed
     expect(isOffline()).toBe(true)
     const before = healthChecks
 
@@ -217,7 +222,7 @@ describe('the offline bar', () => {
     await waitFor(() => {
       expect(screen.queryByText('You are offline.')).not.toBeInTheDocument()
     })
-    // The status page's failed read runs again; the session, read fine meanwhile, is not asked again.
+    // The Status page's failed read runs again; the session, read fine meanwhile, is not asked again.
     expect(await screen.findByRole('status', { name: 'Overall' })).toBeInTheDocument()
     expect(sessionReads).toBe(reads)
   })

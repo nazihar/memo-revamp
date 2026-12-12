@@ -58257,7 +58257,7 @@
     },
     {
       "type": 0,
-      "value": ". ⅄on ɔɐu ʞǝǝd ʍoɹʞıuƃ; sǝǝ qǝʅoʍ ʍɥɐʇ ıs ɐɟɟǝɔʇǝp."
+      "value": ". ∩sǝɹs ɔɐuuoʇ po ǝʌǝɹʎʇɥıuƃ; sǝǝ qǝʅoʍ ʍɥɐʇ sʇods."
     },
     {
       "type": 0,
@@ -58271,7 +58271,7 @@
     },
     {
       "type": 0,
-      "value": "⅄on ɔɐu ʞǝǝd ʍoɹʞıuƃ; sǝǝ qǝʅoʍ ʍɥɐʇ ıs ɐɟɟǝɔʇǝp."
+      "value": "∩sǝɹs ɔɐuuoʇ po ǝʌǝɹʎʇɥıuƃ; sǝǝ qǝʅoʍ ʍɥɐʇ sʇods."
     },
     {
       "type": 0,
@@ -58307,7 +58307,7 @@
     },
     {
       "type": 0,
-      "value": ". ⊥ɹʎ ɐƃɐıu ıu ɐ ɟǝʍ ɯıunʇǝs."
+      "value": ". ∩sǝɹs ɔɐuuoʇ odǝu oɹ sɐʌǝ ɐuʎʇɥıuƃ."
     },
     {
       "type": 0,
@@ -58321,7 +58321,7 @@
     },
     {
       "type": 0,
-      "value": "⊥ɹʎ ɐƃɐıu ıu ɐ ɟǝʍ ɯıunʇǝs."
+      "value": "∩sǝɹs ɔɐuuoʇ odǝu oɹ sɐʌǝ ɐuʎʇɥıuƃ."
     },
     {
       "type": 0,
@@ -58465,7 +58465,7 @@
     },
     {
       "type": 0,
-      "value": "ᗡoɔnɯǝuʇs ɔɐuuoʇ qǝ odǝuǝp oɹ ǝpıʇǝp ıu ʇɥǝ qɹoʍsǝɹ. ⅄on ɔɐu sʇıʅʅ poʍuʅoɐp ʇɥǝɯ."
+      "value": "ᗡoɔnɯǝuʇs ɔɐuuoʇ qǝ odǝuǝp oɹ ǝpıʇǝp ıu ʇɥǝ qɹoʍsǝɹ. ∩sǝɹs ɔɐu sʇıʅʅ poʍuʅoɐp ʇɥǝɯ."
     },
     {
       "type": 0,
@@ -109610,20 +109610,6 @@
       "value": "‬"
     }
   ],
-  "nav.status": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Sʇɐʇns"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "nav.substitutions": [
     {
       "type": 0,
@@ -123210,6 +123196,20 @@
     {
       "type": 0,
       "value": "Ԁʅɐʇɟoɹɯ ɐnpıʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "platform.nav.status": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sʇɐʇns"
     },
     {
       "type": 0,

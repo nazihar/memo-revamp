@@ -111,4 +111,4 @@ jobs:
             ssh -i ~/.ssh/deploy -o StrictHostKeyChecking=yes "memo@$DEPLOY_HOST" deploy dev "$BACKEND" "$WEB"
       - name: Smoke check through the public URL
         if: vars.DEV_URL != ''
-        run: curl -fsS "${{ vars.DEV_URL }}/api/v1/health" | grep -q '"name":"database","status":"UP"'
+        run: curl -fsS "${{ vars.DEV_URL }}/api/v1/health" | grep -qE '"status":"(UP|DEGRADED)"'

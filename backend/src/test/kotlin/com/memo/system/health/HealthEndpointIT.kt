@@ -9,7 +9,10 @@ import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.assertj.MockMvcTester
 import tools.jackson.databind.json.JsonMapper
 
-/** Real PostgreSQL via Testcontainers; other integrations are not configured → DISABLED. */
+/**
+ * The public status: real PostgreSQL via Testcontainers. Since the ADR-0016 amendment (2026-12-12) it says only the
+ * overall state; which services the platform runs is on the operator console ([PlatformHealthIT]).
+ */
 class HealthEndpointIT : IntegrationTest() {
     @Autowired
     lateinit var mvc: MockMvcTester
@@ -18,27 +21,17 @@ class HealthEndpointIT : IntegrationTest() {
     lateinit var jsonMapper: JsonMapper
 
     @Test
-    fun `reports UP with the database reachable and unconfigured integrations disabled`() {
+    fun `reports UP with the database reachable, never stored by caches`() {
         val result = mvc.get().uri("/api/v1/health").exchange()
 
         assertThat(result).hasStatus(HttpStatus.OK)
         assertThat(result).hasContentTypeCompatibleWith(MediaType.APPLICATION_JSON)
-        val json = assertThat(result).bodyJson()
-        json.extractingPath("$.status").isEqualTo("UP")
-        json.extractingPath("$.components[0].name").isEqualTo("database")
-        json.extractingPath("$.components[0].status").isEqualTo("UP")
-        json.extractingPath("$.components[*].name").asArray().containsExactly(
-            "database",
-            "objectStorage",
-            "documentServer",
-            "malwareScanner",
-            "mail",
-        )
-        json.extractingPath("$.components[1:].status").asArray().containsOnly("DISABLED")
+        assertThat(result).headers().hasValue("Cache-Control", "no-store")
+        assertThat(result).bodyJson().extractingPath("$.status").isEqualTo("UP")
     }
 
     @Test
-    fun `response contains only the documented fields`() {
+    fun `response holds the overall state and the time only, and names no service`() {
         val body =
             mvc
                 .get()
@@ -47,12 +40,13 @@ class HealthEndpointIT : IntegrationTest() {
                 .response.contentAsString
         val tree = jsonMapper.readTree(body)
 
-        assertThat(tree.propertyNames()).containsExactlyInAnyOrder("status", "checkedAt", "components")
-        tree.get("components").forEach { component ->
-            assertThat(component.propertyNames()).containsExactlyInAnyOrder("name", "status")
-        }
-        // Threat model I1: no versions, hosts, ports or exception text.
+        assertThat(tree.propertyNames()).containsExactlyInAnyOrder("status", "checkedAt")
+        // Threat model I1 and the amendment: no services, versions, hosts, ports or exception text.
         assertThat(body)
+            .doesNotContain("components")
+            .doesNotContainIgnoringCase("database")
+            .doesNotContainIgnoringCase("objectStorage")
+            .doesNotContainIgnoringCase("malwareScanner")
             .doesNotContainIgnoringCase("version")
             .doesNotContainIgnoringCase("postgres")
             .doesNotContainIgnoringCase("localhost")

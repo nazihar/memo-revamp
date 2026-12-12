@@ -194,9 +194,9 @@ test.describe('small screens', () => {
     const sheet = page.getByRole('dialog', { name: 'Main navigation' })
     await expect(sheet).toBeVisible()
     await app.checkA11y()
-    await sheet.getByRole('link', { name: 'Status' }).click()
+    await sheet.getByRole('link', { name: 'Patterns' }).click()
     await expect(sheet).toBeHidden()
-    await expect(page).toHaveURL(/\/status$/)
+    await expect(page).toHaveURL(/\/patterns$/)
   })
 })
 

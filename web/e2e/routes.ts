@@ -164,7 +164,6 @@ export const ROUTES: Route[] = [
     who: 'user',
     note: 'Signed in, as a new authenticator from a complete session, with the start answered by the sweep: a real start would replace Demo User’s pending setup key.',
   },
-  { kind: 'page', file: '_shell/status.tsx', path: '/status', who: 'anonymous', keyboard: E06 },
   {
     kind: 'page',
     file: '_shell/patterns.tsx',
@@ -516,6 +515,8 @@ export const ROUTES: Route[] = [
   },
   { kind: 'page', file: 'platform/_operator/index.tsx', path: '/platform', who: 'operator', keyboard: E08 },
   { kind: 'page', file: 'platform/_operator/audit.tsx', path: '/platform/audit', who: 'operator', keyboard: E08 },
+  // The status per service, on the console only since the ADR-0016 amendment (2026-12-12); smoke/health.spec.ts.
+  { kind: 'page', file: 'platform/_operator/status.tsx', path: '/platform/status', who: 'operator' },
   {
     kind: 'page',
     file: 'platform/_operator/tenants.new.tsx',

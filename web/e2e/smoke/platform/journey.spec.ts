@@ -54,6 +54,8 @@ test('an operator creates an organisation; its first admin joins, manages sessio
   await assertNoA11yViolations(operator)
   await enterCode(operator, secret, 'Code', 'Continue', OPERATOR_EMAIL)
   await expect(operator.getByRole('heading', { level: 1, name: 'Organisations' })).toBeVisible()
+  // The platform API only (its Status page reads /api/v1/platform/health), and the offline bar's public check, which
+  // says only the overall state (ADR-0016 amendment 2026-12-12).
   expect(asked.filter((p) => !p.startsWith('/api/v1/platform/') && p !== '/api/v1/health')).toEqual([])
   await assertNoA11yViolations(operator)
 

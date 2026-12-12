@@ -27,7 +27,7 @@ case "${1:-}" in
     dc up -d --wait --wait-timeout 900 "${first[@]}"
     dc up -d
     for _ in $(seq 1 90); do
-      curl -fs "http://127.0.0.1:$PORT/api/v1/health" | grep -q '"name":"database","status":"UP"' && { echo "stack up on :$PORT"; exit 0; }
+      curl -fs "http://127.0.0.1:$PORT/api/v1/health" | grep -qE '"status":"(UP|DEGRADED)"' && { echo "stack up on :$PORT"; exit 0; }
       sleep 2
     done
     dc logs --tail 80 migrate backend web >&2; exit 1

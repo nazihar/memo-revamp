@@ -17,7 +17,7 @@ database:
   migratorSecret: memo-db-migrator
 
 objectStorage:
-  endpoint: ""            # empty = disabled (health shows "Not configured")
+  endpoint: ""            # empty = disabled (the operator console's Status page shows "Not set up on this server")
   region: us-east-1
   # Secret with keys `accessKey` and `secretKey` for the least-privilege app identity (ADR-0005).
   secret: memo-s3-app

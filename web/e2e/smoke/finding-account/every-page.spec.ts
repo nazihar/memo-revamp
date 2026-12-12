@@ -18,11 +18,11 @@ const SIGNED_IN_PAGES = [
   '/me/notifications',
   '/dashboards/approvals',
   '/me/security',
-  '/status',
   '/org',
 ] as const
 // The invitation without a link token asks the server nothing (its lookups are limited to 10 an hour per address).
-const SIGNED_OUT_PAGES = ['/login', '/reset-password', '/invitation', '/status'] as const
+// The status page left the app for the operator console (ADR-0016 amendment 2026-12-12; smoke/health.spec.ts).
+const SIGNED_OUT_PAGES = ['/login', '/reset-password', '/invitation'] as const
 
 interface Look {
   name: string
@@ -131,7 +131,7 @@ test.describe('the E06 pages by keyboard (T10)', () => {
         for (const address of SIGNED_IN_PAGES) {
           await app.visit(address)
           const stops = await stopsInMain(page, 80)
-          // Platform status has one stop of its own, Check again.
+          // Each page has at least one stop of its own.
           expectVisibleFocus(stops, 1)
           const lists = await page.getByRole('main').getByRole('tablist').count()
           expect(stops.filter((s) => s.role === 'tab').length, `${address}: one stop per tab list`).toBeLessThanOrEqual(
@@ -145,7 +145,7 @@ test.describe('the E06 pages by keyboard (T10)', () => {
 
     test(`signed out, each stop in the card named, outlined and uncovered (${locale})`, async ({ app, page }) => {
       await lookOf(page, 'light', locale)
-      for (const address of SIGNED_OUT_PAGES.filter((a) => a !== '/status')) {
+      for (const address of SIGNED_OUT_PAGES) {
         await app.visit(address)
         expectVisibleFocus(await stopsInCard(page), 1)
       }
@@ -177,7 +177,7 @@ test.describe('the E06 pages at 400 % zoom (T10)', () => {
       for (const address of SIGNED_OUT_PAGES) {
         await app.visit(address)
         expect(await sideways(page), `${address} scrolls sideways`).toBe(0)
-        if (address !== '/status') expectVisibleFocus(await stopsInCard(page), 1)
+        expectVisibleFocus(await stopsInCard(page), 1)
         expect(await sideways(page), `${address} scrolls sideways once tabbed through`).toBe(0)
       }
     })

@@ -1,25 +1,54 @@
-import { expect, test } from '../fixtures'
+import { assertNoA11yViolations, expect, test } from '../fixtures'
+import { operatorPage } from '../platform'
+import { nav } from '../shell'
 
-/** Critical journey for Phase 0: the walking skeleton end to end (browser → SPA → API → DB and services). */
-test('health page shows the live platform status', async ({ app, page }) => {
-  await app.visit('/status')
+/**
+ * The platform's status per service is on the operator console only (ADR-0016 amendment 2026-12-12): Status is the
+ * console's third section, with the page of redesign E06 T9 (design §4.6) worded for operators. On an organisation's
+ * host `/status` is an address like any unknown one, and the menu has no Status entry. The helpers for the console's
+ * host are in `../platform`.
+ */
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Platform status' })).toBeVisible()
-  await expect(page.getByRole('status', { name: 'Overall' })).toBeVisible()
-  await expect(page.getByRole('heading', { level: 2, name: 'Services' })).toBeVisible()
-  const services = page.locator('dl dt')
-  await expect(services).toHaveText(['Database', 'Object storage', 'Document server', 'Malware scanner', 'Mail'])
+test('the operator opens Status from the bar and sees the live status of every service', async ({
+  browser,
+  browserName,
+  baseURL,
+}) => {
+  test.skip(browserName === 'webkit', 'WebKit on Linux does not resolve *.localhost')
+  const operator = await operatorPage(browser, baseURL)
+  await operator.setViewportSize({ width: 1280, height: 900 })
+  await operator.goto('/platform')
+  await expect(operator.getByRole('heading', { level: 1, name: 'Organisations' })).toBeVisible()
+
+  const links = operator.getByRole('banner').getByRole('navigation', { name: 'Platform administration' })
+  await expect(links.getByRole('link')).toHaveText(['Organisations', 'Platform audit', 'Status'])
+  await links.getByRole('link', { name: 'Status' }).click()
+  await expect(operator).toHaveURL(/\/platform\/status$/)
+  await expect(operator.getByRole('heading', { level: 1, name: 'Platform status' })).toBeVisible()
+  await expect(links.getByRole('link', { name: 'Status' })).toHaveAttribute('aria-current', 'page')
+  await expect(operator.getByRole('status', { name: 'Overall' })).toBeVisible()
+  await expect(operator.getByRole('heading', { level: 2, name: 'Services' })).toBeVisible()
+  await expect(operator.locator('dl dt')).toHaveText([
+    'Database',
+    'Object storage',
+    'Document server',
+    'Malware scanner',
+    'Mail',
+  ])
   // The database is the one service that must be up for the page to make sense.
-  const database = page.locator('dl > div').first()
+  const database = operator.locator('dl > div').first()
   await expect(database).toHaveAttribute('data-status', 'UP')
   await expect(database).toContainText('Working')
+  await assertNoA11yViolations(operator)
+  await operator.context().close()
 })
 
 /**
- * Platform status in words (redesign E06 T9, design §4.6): a service down is named in the banner and its row says what
- * stops; Check again asks the server again and the time moves on. Signed out, the page is in the signed-out frame.
+ * In words, for operators: a service down is named in the banner, which says what users cannot do, and its row says
+ * what stops; Check again asks the server again and the time moves on. At 1280 px from the bar, at 390 px from the ⋯
+ * sheet.
  */
-test.describe('platform status in words (E06 T9)', () => {
+test.describe('the status in words (E06 T9, on the console)', () => {
   interface Answer {
     status: string
     checkedAt: string
@@ -43,52 +72,76 @@ test.describe('platform status in words (E06 T9)', () => {
   }
 
   for (const width of [1280, 390]) {
-    test(`a service down, then Check again, signed out at ${String(width)} px`, async ({ app, page }) => {
-      await page.setViewportSize({ width, height: 900 })
+    test(`a service down, then Check again, at ${String(width)} px`, async ({ browser, browserName, baseURL }) => {
+      test.skip(browserName === 'webkit', 'WebKit on Linux does not resolve *.localhost')
+      const operator = await operatorPage(browser, baseURL)
+      await operator.setViewportSize({ width, height: 900 })
       let answer = degraded
-      await page.route('**/api/v1/health', (route) => route.fulfill({ json: answer }))
-      await app.visit('/status')
+      await operator.route('**/api/v1/platform/health', (route) => route.fulfill({ json: answer }))
+      await operator.goto('/platform')
+      await expect(operator.getByRole('heading', { level: 1, name: 'Organisations' })).toBeVisible()
+      const bar = operator.getByRole('banner')
+      if (width < 640) {
+        await bar.getByRole('button', { name: 'Pages, language and theme' }).click()
+        await operator
+          .getByRole('dialog', { name: 'Pages, language and theme' })
+          .getByRole('button', { name: 'Status' })
+          .click()
+      } else {
+        await bar.getByRole('link', { name: 'Status' }).click()
+      }
+      await expect(operator.getByRole('heading', { level: 1, name: 'Platform status' })).toBeVisible()
 
-      // The signed-out frame: Sign in, and the language and theme menus in the top bar.
-      await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
-      await expect(page.getByRole('button', { name: /Change language/ })).toBeVisible()
-
-      const banner = page.getByRole('status', { name: 'Overall' })
+      const banner = operator.getByRole('status', { name: 'Overall' })
       await expect(banner).toContainText('Some services are not working')
-      await expect(banner).toContainText('Not working: Malware scanner.')
+      await expect(banner).toContainText(
+        'Not working: Malware scanner. Users cannot do everything; see below what stops.',
+      )
+      await expect(banner).not.toContainText('You can keep working')
       const rowOf = (name: string) =>
-        page.locator('dl > div', { has: page.getByRole('term').getByText(name, { exact: true }) })
+        operator.locator('dl > div', { has: operator.getByRole('term').getByText(name, { exact: true }) })
       await expect(rowOf('Malware scanner')).toContainText('Not working')
       await expect(rowOf('Malware scanner')).toContainText('Files cannot be uploaded until it is back.')
       await expect(rowOf('Mail')).toContainText('Not set up on this server')
+      await assertNoA11yViolations(operator)
 
-      const checked = page.locator('time')
+      const checked = operator.locator('time')
       await expect(checked).toHaveAttribute('datetime', degraded.checkedAt)
       answer = recovered
-      await page.getByRole('button', { name: 'Check again' }).click()
+      await operator.getByRole('button', { name: 'Check again' }).click()
       await expect(checked).toHaveAttribute('datetime', recovered.checkedAt)
       await expect(banner).toContainText('Everything is working')
       await expect(rowOf('Malware scanner')).toContainText('Working')
-      await app.checkA11y()
+      await assertNoA11yViolations(operator)
+      await operator.context().close()
     })
   }
+})
+
+test.describe('no status page on an organisation’s host', () => {
+  test('signed out, /status is not found', async ({ app, page }) => {
+    await app.visit('/status')
+    await expect(page.getByRole('heading', { level: 1, name: 'This page does not exist.' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Platform status' })).toHaveCount(0)
+  })
 
   test.describe('signed in', () => {
     test.use({ role: 'user' })
 
-    test('the status page opens inside the signed-in frame', async ({ app, page }) => {
+    test('/status is not found, and the menu has no Status entry', async ({ app, page }) => {
       await app.visit('/status')
-      await expect(page.getByRole('heading', { level: 1, name: 'Platform status' })).toBeVisible()
-      await expect(page.getByRole('status', { name: 'Overall' })).toBeVisible()
-      // Language and theme are in the account menu, not beside it.
-      await expect(page.getByRole('button', { name: /Change language/ })).toHaveCount(0)
-      await expect(page.getByRole('link', { name: 'Sign in' })).toHaveCount(0)
+      await expect(page.getByRole('heading', { level: 1, name: 'This page does not exist.' })).toBeVisible()
+      await expect(page).toHaveURL(/\/status$/)
+      await expect(nav(page).getByRole('link', { name: 'Home' })).toBeVisible()
+      await expect(nav(page).getByRole('link', { name: 'Status' })).toHaveCount(0)
+      await expect(page.getByRole('heading', { name: 'Platform status' })).toHaveCount(0)
     })
   })
 })
 
-test('shell is keyboard operable: skip link, then theme and language menus', async ({ app, page }) => {
-  await app.visit('/status')
+/** The frame by keyboard for a signed-out visitor (from Phase 0), on the gallery since the status page left the app. */
+test('shell is keyboard operable: skip link, then theme and language menus @local-stack', async ({ app, page }) => {
+  await app.visit('/patterns')
 
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeFocused()
@@ -106,7 +159,7 @@ test('shell is keyboard operable: skip link, then theme and language menus', asy
   await page.getByRole('button', { name: /Change language/ }).click()
   await page.getByRole('menuitemradio', { name: 'العربية' }).click()
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-  await expect(page.getByRole('heading', { level: 1, name: 'حالة المنصة' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'الأنماط' })).toBeVisible()
   await app.checkA11y() // RTL
 
   // Preferences survive a reload and are applied before the app renders (theme-init.js).

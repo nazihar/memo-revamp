@@ -94,7 +94,7 @@ describe('AppSidebar', () => {
         return HttpResponse.json({ status: 403 }, { status: 403 })
       }),
     )
-    renderRoute('/status')
+    renderRoute('/patterns')
     const navigation = await nav()
     await within(navigation).findByRole('link', { name: 'Dashboard' })
     expect(asked).toBe(false)
@@ -103,12 +103,14 @@ describe('AppSidebar', () => {
   it('shows a badge at the end of its entry, hidden from screen readers, its words in the link’s name', async () => {
     const root = createRootRoute({
       component: () => (
-        <AppShell badges={{ status: { text: '4', name: (label) => `${label}, 4 checks failing` } }}>page</AppShell>
+        <AppShell badges={{ patterns: { text: '4', name: (label) => `${label}, 4 checks failing` } }}>page</AppShell>
       ),
     })
     const router = createRouter({ routeTree: root, history: createMemoryHistory({ initialEntries: ['/'] }) })
     renderWithProviders(<RouterProvider router={router} />)
-    const link = await waitFor(async () => within(await nav()).getByRole('link', { name: 'Status, 4 checks failing' }))
+    const link = await waitFor(async () =>
+      within(await nav()).getByRole('link', { name: 'Patterns, 4 checks failing' }),
+    )
     const badge = link.querySelector('[data-slot="sidebar-menu-badge"]')
     expect(badge).toHaveTextContent('4')
     expect(badge).toHaveAttribute('aria-hidden', 'true')
@@ -122,7 +124,7 @@ describe('the Inbox badge', () => {
   it('names the Inbox with the tasks waiting and shows the count; collapsed, the words stay and the icon has a dot', async () => {
     const user = userEvent.setup()
     server.use(sessionHandler(signedInSession()), inboxSummaryHandler({ tasks: 8 }))
-    const { container } = renderRoute('/status')
+    const { container } = renderRoute('/patterns')
     const link = await inbox('Inbox, 8 tasks waiting')
     expect(link.querySelector('[data-slot="sidebar-menu-badge"]')).toHaveTextContent(/^8$/)
     expect(link.querySelector('[data-slot="sidebar-menu-dot"]')).toHaveAttribute('aria-hidden', 'true')
@@ -138,27 +140,27 @@ describe('the Inbox badge', () => {
 
   it('writes 99+ past 99, the words keeping the count', async () => {
     server.use(sessionHandler(signedInSession()), inboxSummaryHandler({ tasks: 120 }))
-    renderRoute('/status')
+    renderRoute('/patterns')
     const link = await inbox('Inbox, 120 tasks waiting')
     expect(link.querySelector('[data-slot="sidebar-menu-badge"]')).toHaveTextContent(/^99\+$/)
   })
 
   it('shows nothing at 0, and says one task in the singular', async () => {
     server.use(sessionHandler(signedInSession()), inboxSummaryHandler({ tasks: 0 }))
-    const first = renderRoute('/status')
+    const first = renderRoute('/patterns')
     const link = await inbox('Inbox')
     expect(link.querySelector('[data-slot="sidebar-menu-badge"]')).toBeNull()
     expect(link.querySelector('[data-slot="sidebar-menu-dot"]')).toBeNull()
     first.unmount()
 
     server.use(inboxSummaryHandler({ tasks: 1 }))
-    renderRoute('/status')
+    renderRoute('/patterns')
     await inbox('Inbox, 1 task waiting')
   })
 
   it('says it in Arabic, the count in the locale’s digits', async () => {
     server.use(sessionHandler(signedInSession()), inboxSummaryHandler({ tasks: 8 }))
-    renderRoute('/status', { locale: 'ar' })
+    renderRoute('/patterns', { locale: 'ar' })
     const navigation = await screen.findByRole('navigation', { name: 'التنقل الرئيسي' }, { timeout: 5000 })
     const link = await within(navigation).findByRole(
       'link',
@@ -181,7 +183,7 @@ describe('the Inbox badge', () => {
       }),
       http.post(`${API_ORIGIN}/api/v1/tasks/:taskId/approve`, () => new HttpResponse(null, { status: 204 })),
     )
-    renderRoute('/status')
+    renderRoute('/patterns')
     await inbox('Inbox, 8 tasks waiting')
     const before = asked
 

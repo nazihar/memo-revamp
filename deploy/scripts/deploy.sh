@@ -56,12 +56,14 @@ set_var MEMO_BACKEND_IMAGE "$BACKEND"
 set_var MEMO_WEB_IMAGE "$WEB"
 PORT=$(get MEMO_WEB_PORT); PORT=${PORT:-8080}
 
-# Healthy means UP on HEALTH_STABLE consecutive checks: the backend answers as soon as Tomcat starts, while start-up
-# runners (the demo seeder) can still fail and stop it a few seconds later.
+# Healthy means the public status answers UP or DEGRADED (200) on HEALTH_STABLE consecutive checks: the backend answers
+# as soon as Tomcat starts, while start-up runners (the demo seeder) can still fail and stop it a few seconds later. DOWN
+# is a 503 (curl -f fails), and the database is the one critical probe. The public body has no per-service rows since
+# the ADR-0016 amendment (2026-12-12); the check reads only the overall state, so it works with the old backend too.
 healthy() {
   ok=0
   for _ in $(seq 1 ${HEALTH_ATTEMPTS:-90}); do
-    if curl -fs "http://127.0.0.1:$PORT/api/v1/health" | grep -q '"name":"database","status":"UP"'; then
+    if curl -fs "http://127.0.0.1:$PORT/api/v1/health" | grep -qE '"status":"(UP|DEGRADED)"'; then
       ok=$((ok + 1))
       [ "$ok" -ge "${HEALTH_STABLE:-5}" ] && return 0
     else

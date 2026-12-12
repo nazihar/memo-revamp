@@ -33417,13 +33417,13 @@
     },
     {
       "type": 0,
-      "value": ". You can keep working; see below what is affected.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": ". Users cannot do everything; see below what stops.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "health.banner.degraded.text": [
     {
       "type": 0,
-      "value": "You can keep working; see below what is affected.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Users cannot do everything; see below what stops.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "health.banner.degraded.title": [
@@ -33443,13 +33443,13 @@
     },
     {
       "type": 0,
-      "value": ". Try again in a few minutes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": ". Users cannot open or save anything.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "health.banner.down.text": [
     {
       "type": 0,
-      "value": "Try again in a few minutes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Users cannot open or save anything.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "health.banner.down.title": [
@@ -33517,7 +33517,7 @@
   "health.component.documentServer.impact": [
     {
       "type": 0,
-      "value": "Documents cannot be opened or edited in the browser. You can still download them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Documents cannot be opened or edited in the browser. Users can still download them.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "health.component.documentServer.what": [
@@ -62790,12 +62790,6 @@
       "value": "SecuritySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "nav.status": [
-    {
-      "type": 0,
-      "value": "StatusSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "nav.substitutions": [
     {
       "type": 0,
@@ -70686,6 +70680,12 @@
     {
       "type": 0,
       "value": "Platform auditSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.nav.status": [
+    {
+      "type": 0,
+      "value": "StatusSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.nav.tenants": [

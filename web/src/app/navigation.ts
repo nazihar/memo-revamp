@@ -1,5 +1,4 @@
 import {
-  Activity,
   Bookmark,
   CalendarClock,
   ChartColumn,
@@ -96,7 +95,6 @@ const messages = defineMessages({
   distributionLists: { id: 'nav.distributionLists', defaultMessage: 'Distribution lists' },
   substitutions: { id: 'nav.substitutions', defaultMessage: 'Substitutions' },
   calendar: { id: 'nav.calendar', defaultMessage: 'Business calendar' },
-  status: { id: 'nav.status', defaultMessage: 'Status' },
   users: { id: 'nav.users', defaultMessage: 'Users' },
   org: { id: 'nav.org', defaultMessage: 'Organisation' },
   roles: { id: 'nav.roles', defaultMessage: 'Roles' },
@@ -152,15 +150,6 @@ export const navigation: NavItem[] = [
     icon: ChartColumn,
     group: 'work',
     audience: 'unitScope',
-    enabled: true,
-  },
-  {
-    id: 'status',
-    to: '/status',
-    label: messages.status,
-    icon: Activity,
-    group: 'work',
-    audience: 'everyone',
     enabled: true,
   },
   {

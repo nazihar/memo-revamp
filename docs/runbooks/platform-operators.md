@@ -55,6 +55,11 @@ What operators see: the registry entry (name, address, status, dates, whether an
 - Actions that concern an organisation (created, renamed, suspended, resumed, first administrator invited) are also in that organisation's own audit, with the actor `Platform operator`.
 - Organisations export their audit as a verifiable ZIP (Administration → Audit → Export). The file contains `VERIFY.md` with the steps; anchors live in the `records` bucket under `audit-anchors/<tenant id>/`.
 
+## Status
+- **Status** (console → Status, `/platform/status`) shows every service of the platform (database, object storage, document server, malware scanner, mail) as working, not working or not set up on this server, with what users cannot do while one is down. It checks again every 15 seconds and on **Check again**; answers are at most a few seconds old.
+- Only operators see it (ADR-0016 amendment 2026-12-12). Users and organisation administrators have no status page; where a service they need is down, the screen refuses with its own words (for example an upload while the malware scanner is down).
+- The public `GET /api/v1/health` says only the overall state (UP, DEGRADED, or DOWN with 503); the deploy script and monitoring can poll it. The management port (8081) keeps the liveness and readiness probes.
+
 ## Troubleshooting
 | Symptom | Cause | Fix |
 |---|---|---|

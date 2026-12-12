@@ -15,23 +15,27 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import java.time.Instant
 
-@Schema(name = "Health", description = "Public platform status. Contains only component names and states.")
+@Schema(
+    name = "Health",
+    description =
+        "Public platform status: the overall state and when it was checked, nothing else. The state of each service is " +
+            "on the operator console only (`PlatformHealth`, ADR-0016 amendment 2026-12-12).",
+)
 data class HealthResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED)
     val status: HealthStatus,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED)
     val checkedAt: Instant,
-    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED)
-    val components: List<ComponentHealthResponse>,
 )
 
-@Schema(name = "ComponentHealth")
-data class ComponentHealthResponse(
-    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED)
-    val name: String,
-    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED)
-    val status: ComponentStatus,
-)
+/** UP and DEGRADED answer 200, DOWN 503, never stored by caches (both health endpoints). */
+internal fun <T : Any> healthAnswer(
+    status: HealthStatus,
+    body: T,
+): ResponseEntity<T> {
+    val code = if (status == HealthStatus.DOWN) HttpStatus.SERVICE_UNAVAILABLE else HttpStatus.OK
+    return ResponseEntity.status(code).cacheControl(CacheControl.noStore()).body(body)
+}
 
 @RestController
 @PublicEndpoint
@@ -44,7 +48,9 @@ class HealthController(
     @Operation(
         operationId = "getHealth",
         summary = "Platform status",
-        description = "Anonymous. Status per dependency, no versions, hosts or error details. Cached for a few seconds.",
+        description =
+            "Anonymous, on any host. The overall state only (UP, DEGRADED or DOWN) and when it was checked; which " +
+                "services exist and how each is doing is on the operator console. Cached for a few seconds.",
         responses = [
             ApiResponse(responseCode = "200", description = "UP or DEGRADED"),
             ApiResponse(
@@ -56,13 +62,6 @@ class HealthController(
     )
     fun health(): ResponseEntity<HealthResponse> {
         val snapshot = healthService.current()
-        val body =
-            HealthResponse(
-                status = snapshot.status,
-                checkedAt = snapshot.checkedAt,
-                components = snapshot.components.map { ComponentHealthResponse(it.name, it.status) },
-            )
-        val status = if (snapshot.status == HealthStatus.DOWN) HttpStatus.SERVICE_UNAVAILABLE else HttpStatus.OK
-        return ResponseEntity.status(status).cacheControl(CacheControl.noStore()).body(body)
+        return healthAnswer(snapshot.status, HealthResponse(snapshot.status, snapshot.checkedAt))
     }
 }

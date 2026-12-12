@@ -22,6 +22,7 @@ import type {
   SubmissionResponse,
   SuggestedDueResponse,
   Branding,
+  PlatformHealth,
   PlatformSession,
   Term,
   Terms,
@@ -33,8 +34,16 @@ import type {
 // jsdom has no origin for relative URLs; the generated client uses baseUrl "/" which resolves against this.
 export const API_ORIGIN = 'http://localhost:3000'
 
-export const healthyResponse: Health = {
-  status: 'UP',
+/** The public status: the overall state only (ADR-0016 amendment 2026-12-12). */
+export const healthyResponse: Health = { status: 'UP', checkedAt: '2026-10-14T10:00:00Z' }
+
+/** Handlers are typed from the generated API types, so mocks cannot drift from the contract (TESTING_STRATEGY §4). */
+export const healthHandler = (body: Health = healthyResponse, status = 200) =>
+  http.get(`${API_ORIGIN}/api/v1/health`, () => HttpResponse.json<Health>(body, { status }))
+
+/** The operator console's status per service: one scanner down, the document server not set up. */
+export const platformHealthResponse: PlatformHealth = {
+  status: 'DEGRADED',
   checkedAt: '2026-10-14T10:00:00Z',
   components: [
     { name: 'database', status: 'UP' },
@@ -45,9 +54,8 @@ export const healthyResponse: Health = {
   ],
 }
 
-/** Handlers are typed from the generated API types, so mocks cannot drift from the contract (TESTING_STRATEGY §4). */
-export const healthHandler = (body: Health = healthyResponse, status = 200) =>
-  http.get(`${API_ORIGIN}/api/v1/health`, () => HttpResponse.json<Health>(body, { status }))
+export const platformHealthHandler = (body: PlatformHealth = platformHealthResponse, status = 200) =>
+  http.get(`${API_ORIGIN}/api/v1/platform/health`, () => HttpResponse.json<PlatformHealth>(body, { status }))
 
 export const anonymousSession: Session = { state: 'ANONYMOUS', organisation: 'Bank of Example' }
 
@@ -238,6 +246,7 @@ export const server = setupServer(
   myTasksHandler(),
   inboxSummaryHandler(),
   healthHandler(),
+  platformHealthHandler(),
   sessionHandler(),
   csrfHandler(),
   accessHandler(),

@@ -126,21 +126,13 @@ describe('Work in the menu', () => {
     expect(visibleTo({ signedIn: false, permissions: [], unitScope: true }, 'unitScope')).toBe(false)
   })
 
-  it('keeps the committee entries between Status and Organisation, by their audiences', () => {
-    expect(labels(signedIn([]), 'work')).toEqual([
-      'Home',
-      'Inbox',
-      'Saved searches',
-      'Status',
-      'Committees',
-      'Organisation',
-    ])
+  it('keeps the committee entries between Saved searches and Organisation, by their audiences', () => {
+    expect(labels(signedIn([]), 'work')).toEqual(['Home', 'Inbox', 'Saved searches', 'Committees', 'Organisation'])
     expect(labels(signedIn(['forum.read'], { unitScope: true }), 'work')).toEqual([
       'Home',
       'Inbox',
       'Saved searches',
       'Dashboard',
-      'Status',
       'Committees',
       'Decisions',
       'Declarations of interest',
@@ -151,7 +143,6 @@ describe('Work in the menu', () => {
       'Home',
       'Inbox',
       'Saved searches',
-      'Status',
       'Committees',
       'Decisions',
       'Committee analytics',

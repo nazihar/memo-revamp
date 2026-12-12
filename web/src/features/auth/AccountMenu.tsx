@@ -12,7 +12,7 @@ const AccountMenuFull = lazy(load)
 
 /**
  * The account menu of the top bar (redesign E03 T4): the avatar, with the name and email from 1024 px; its menu holds the
- * person's own pages, Language, Theme and Sign out. A sign-in link for anonymous visitors (the status page). The menu
+ * person's own pages, Language, Theme and Sign out. A sign-in link for anonymous visitors (the gallery). The menu
  * loads when first wanted ([DeferredMenu]).
  */
 export function AccountMenu() {

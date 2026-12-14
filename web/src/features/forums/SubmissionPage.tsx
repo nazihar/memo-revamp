@@ -94,7 +94,7 @@ export function SubmissionPage({ forumId, submissionId }: { forumId: string; sub
           {actions.map((action) => (
             <Button
               key={action}
-              variant={action === 'accept' ? 'default' : 'outline'}
+              variant={action === 'accept' ? 'default' : action === 'return' ? 'return' : 'outline'}
               onClick={() => {
                 setOpen(action)
               }}

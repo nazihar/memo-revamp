@@ -19,8 +19,13 @@ export const km = defineMessages({
   claimedByYou: { id: 'inbox.tasks.claimedByYou', defaultMessage: 'Claimed by you' },
   blocked: { id: 'inbox.tasks.blocked', defaultMessage: 'Waiting for reassignment' },
 
-  words: { id: 'inbox.tasks.words', defaultMessage: 'Filter tasks' },
-  wordsPlaceholder: { id: 'inbox.tasks.words.placeholder', defaultMessage: 'Filter tasks…' },
+  region: { id: 'inbox.tasks.region', defaultMessage: 'Search and filter what waits for you' },
+  words: { id: 'inbox.tasks.words', defaultMessage: 'Search what waits for you' },
+  wordsPlaceholder: { id: 'inbox.tasks.words.placeholder', defaultMessage: 'Search subject or reference…' },
+  filterAsks: { id: 'inbox.tasks.filter.asks', defaultMessage: 'Asks you to' },
+  askResubmit: { id: 'inbox.tasks.filter.asks.resubmit', defaultMessage: 'Change and resubmit' },
+  filterFrom: { id: 'inbox.tasks.filter.from', defaultMessage: 'From' },
+  noSenders: { id: 'inbox.tasks.filter.from.none', defaultMessage: 'Nobody has handed you a task yet.' },
   filterType: { id: 'inbox.tasks.filter.type', defaultMessage: 'Memo type' },
   noTypes: { id: 'inbox.tasks.filter.type.none', defaultMessage: 'No memo types.' },
   filterDue: { id: 'inbox.tasks.filter.due', defaultMessage: 'Due' },
@@ -31,8 +36,6 @@ export const km = defineMessages({
   sortDue: { id: 'inbox.tasks.sort.due', defaultMessage: 'Due first' },
   sortNewest: { id: 'inbox.tasks.sort.newest', defaultMessage: 'Newest first' },
   sortOldest: { id: 'inbox.tasks.sort.oldest', defaultMessage: 'Oldest first' },
-  filters: { id: 'inbox.tasks.filters', defaultMessage: 'Filters' },
-  clearFilters: { id: 'inbox.tasks.filters.clear', defaultMessage: 'Clear filters' },
   showTasks: { id: 'inbox.tasks.filters.showAll', defaultMessage: 'Show tasks' },
 
   claim: { id: 'inbox.tasks.claim', defaultMessage: 'Claim' },
@@ -46,10 +49,10 @@ export const km = defineMessages({
     id: 'inbox.tasks.empty.text',
     defaultMessage: 'Memos that need your decision, opinion or answer appear here.',
   },
-  noMatch: { id: 'inbox.tasks.noMatch', defaultMessage: 'No task matches.' },
+  noMatch: { id: 'inbox.tasks.noMatch', defaultMessage: 'Nothing matches.' },
   noMatchText: {
     id: 'inbox.tasks.noMatch.text',
-    defaultMessage: 'Change the words, memo type or due date to see more.',
+    defaultMessage: 'Try other words, or clear the filters.',
   },
   dueTomorrow: { id: 'inbox.tasks.due.tomorrow', defaultMessage: 'Due tomorrow' },
 })
@@ -60,7 +63,6 @@ export const kmv = defineMessages<{
   claimedBy: { name: string }
   actingFor: { name: string }
   from: { name: string }
-  filtersCount: { count: number }
   show: { count: number }
   overdueDays: { days: number }
   overdueSince: { time: string }
@@ -72,7 +74,6 @@ export const kmv = defineMessages<{
   claimedBy: { id: 'inbox.tasks.claimedBy', defaultMessage: 'Claimed by {name}' },
   actingFor: { id: 'inbox.tasks.actingFor', defaultMessage: 'Acting for {name}' },
   from: { id: 'inbox.tasks.from', defaultMessage: 'from {name}' },
-  filtersCount: { id: 'inbox.tasks.filters.count', defaultMessage: 'Filters ({count, number})' },
   show: { id: 'inbox.tasks.filters.show', defaultMessage: '{count, plural, one {Show # task} other {Show # tasks}}' },
   overdueDays: {
     id: 'inbox.tasks.due.overdueDays',

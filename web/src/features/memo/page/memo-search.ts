@@ -8,7 +8,10 @@ import { MEMO_TABS, type MemoTab } from './memo-page-state'
  */
 
 /** The Inbox tabs a memo can be opened from; "Back to Inbox" returns to that tab. */
-const INBOX_FROM = ['tasks', 'drafts', 'sent', 'closed', 'watching', 'team', 'actions'] as const satisfies InboxTab[]
+const INBOX_FROM = ['tasks', 'drafts', 'progress', 'done', 'team', 'actions'] as const satisfies InboxTab[]
+
+/** The tabs that are gone (2026-12-14), for links written before: Back goes to the tab that took their place. */
+const MOVED_FROM: Record<string, InboxTab> = { sent: 'progress', closed: 'done', watching: 'progress' }
 
 const OTHER_FROM = ['search', 'home', 'notifications'] as const
 
@@ -27,6 +30,8 @@ function fromOf(value: unknown): MemoFrom | undefined {
   if (typeof value !== 'string') return undefined
   const known = [...INBOX_FROM, ...OTHER_FROM].find((f) => f === value)
   if (known) return known
+  const moved = MOVED_FROM[value]
+  if (moved) return moved
   return COMMITTEE.test(value) ? (value as `committee:${string}`) : undefined
 }
 

@@ -4,6 +4,7 @@ import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
 import com.memo.common.web.Cursors
 import com.memo.workflow.internal.InstanceStore
+import com.memo.workflow.internal.PlannedSteps
 import com.memo.workflow.internal.StepProgressStore
 import com.memo.workflow.internal.TaskDescriptions
 import com.memo.workflow.internal.TaskQueryStore
@@ -102,6 +103,7 @@ class WorkflowQueries(
     private val tasks: TaskQueryStore,
     private val descriptions: TaskDescriptions,
     private val steps: StepProgressStore,
+    private val plans: PlannedSteps,
 ) {
     /** Where the subject's instance is now; null if the subject was never submitted. */
     fun viewOf(
@@ -205,6 +207,21 @@ class WorkflowQueries(
      * instance.
      */
     fun progress(instanceId: UUID): List<StepProgress> = steps.of(instanceId)
+
+    /**
+     * The steps the subject would take if [initiator] started it on [definitionKey] now, with [route] (empty for a
+     * definition without a route step), each PLANNED: a dry run on its attributes today that writes nothing. Empty when it
+     * cannot be planned (no published version, a refusal, the command limit); a run that stops at a step nobody could hold
+     * gives the steps up to and with that one. It runs the engine: call it for
+     * subjects whose definition names steps of its own, not on every read.
+     */
+    fun planned(
+        subjectType: String,
+        subjectId: UUID,
+        initiator: UUID,
+        definitionKey: String,
+        route: List<RouteEntry>,
+    ): List<StepProgress> = plans.of(subjectType, subjectId, initiator, definitionKey, route)
 
     internal fun page(
         limit: Int,

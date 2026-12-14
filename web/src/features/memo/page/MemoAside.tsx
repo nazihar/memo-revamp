@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useIntl } from 'react-intl'
+import { cn } from '@/lib/utils'
 import { pm } from './page-messages'
 
 /**
@@ -12,10 +13,14 @@ import { pm } from './page-messages'
  * 5. Co-authors (T15);
  * 6. Declared interests (T15).
  */
-export function MemoAside({ children }: { children: ReactNode }) {
+export function MemoAside({ children, sticky = false }: { children: ReactNode; sticky?: boolean }) {
   const intl = useIntl()
   return (
-    <aside aria-label={intl.formatMessage(pm.about)} className="flex min-w-0 flex-col gap-6">
+    <aside
+      aria-label={intl.formatMessage(pm.about)}
+      // The `Returned` board keeps Back with you (and its Resubmit) in view beside the Overview, from 1024 px.
+      className={cn('flex min-w-0 flex-col gap-6', sticky && 'lg:sticky lg:top-4 lg:self-start')}
+    >
       {children}
     </aside>
   )

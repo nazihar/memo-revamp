@@ -15,6 +15,8 @@ export interface FieldControlProps {
  * A labelled form field (E01 design §3): visible label, optional hint and error, wired with `aria-describedby` and
  * `aria-invalid` so screen readers announce them. The control is rendered by [children] with the props it needs.
  *
+ * `hintAt="label"` puts the hint between the label and the control (the memo type's details, the `Draft` board).
+ *
  * `size="room"` (or a `FieldSizeContext` of `room`, as a `large` FormDialog gives) makes the label, hint, error and the
  * kit's controls inside it 16 px text, the controls 44 px tall (`field-size.ts`).
  */
@@ -25,6 +27,7 @@ export function Field({
   required,
   optionalLabel,
   size,
+  hintAt = 'control',
   className,
   children,
 }: {
@@ -35,6 +38,8 @@ export function Field({
   /** Shown after the label of an optional field, e.g. "(optional)". */
   optionalLabel?: ReactNode
   size?: FieldSize
+  /** Where the hint goes: under the control (the kit's default) or under the label. */
+  hintAt?: 'control' | 'label'
   className?: string
   children: (control: FieldControlProps) => ReactNode
 }) {
@@ -61,13 +66,18 @@ export function Field({
           </>
         ) : null}
       </Label>
+      {hint && hintAt === 'label' ? (
+        <p id={hintId} className={cn('text-xs text-muted-foreground', room && 'text-sm')}>
+          {hint}
+        </p>
+      ) : null}
       {children({
         id,
         'aria-describedby': describedBy,
         'aria-invalid': error ? true : undefined,
         'aria-required': required ? true : undefined,
       })}
-      {hint ? (
+      {hint && hintAt === 'control' ? (
         <p id={hintId} className={cn('text-xs text-muted-foreground', room && 'text-sm')}>
           {hint}
         </p>

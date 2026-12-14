@@ -137,7 +137,8 @@ class MemoStore(
             .set(MEMO.UPDATED_AT, now)
             .execute()
         addParticipant(memo.id, memo.initiatorId, ParticipantKind.INITIATOR, now)
-        watches.auto(memo.id, memo.initiatorId, WatchReason.INITIATED)
+        // Its initiator always follows it (2026-12-14), whatever their automatic-following setting.
+        watches.add(memo.id, memo.initiatorId, WatchReason.INITIATED)
         changes.memo(memo.id)
     }
 

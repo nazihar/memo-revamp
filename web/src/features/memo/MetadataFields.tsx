@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils'
 import { useId } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import type { MemoField } from '@/api/generated/types.gen'
@@ -135,10 +136,14 @@ export function MetadataControl({
             onValueChange={(next) => {
               onChange(String(next))
             }}
-            className="gap-0"
+            className="flex flex-wrap gap-2"
           >
+            {/* Chips, side by side (the `Draft` board): the chosen one takes the primary border. */}
             {choices.map((choice) => (
-              <label key={choice.key} className="flex items-center gap-2 py-1.5 text-sm">
+              <label
+                key={choice.key}
+                className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border bg-background px-3 text-sm has-data-checked:border-primary touch:min-h-11"
+              >
                 <RadioGroupItem value={choice.key} />
                 {choice.label}
               </label>
@@ -161,6 +166,7 @@ export function MetadataControl({
       error={error}
       required={field.required}
       optionalLabel={optional}
+      hintAt="label"
     >
       {(p) => {
         switch (field.type) {
@@ -265,20 +271,12 @@ function AmountInput({
     onChange(next.value ? next : undefined)
   }
   return (
-    <div className="flex gap-2">
-      <Input
-        {...control}
-        inputMode="decimal"
-        className="flex-1"
-        value={amount.value}
-        onChange={(e) => {
-          set({ ...amount, value: e.target.value })
-        }}
-      />
+    // The currency first, joined to the amount (the `Draft` board); the amount reads from the end, as figures do.
+    <div className="flex">
       {currencies.length > 1 ? (
         <ComboboxSelect
           aria-label={intl.formatMessage(m.currency)}
-          className="w-28"
+          className="w-24 shrink-0 rounded-e-none"
           value={amount.currency || null}
           onValueChange={(next) => {
             if (next) set({ ...amount, currency: next })
@@ -288,8 +286,19 @@ function AmountInput({
           emptyText={intl.formatMessage(m.noCurrencies)}
         />
       ) : (
-        <span className="self-center text-sm text-muted-foreground">{amount.currency}</span>
+        <span className="inline-flex shrink-0 items-center rounded-s-md border border-e-0 border-input bg-muted px-3 text-sm text-muted-foreground">
+          {amount.currency}
+        </span>
       )}
+      <Input
+        {...control}
+        inputMode="decimal"
+        className={cn('min-w-0 flex-1 rounded-s-none text-end tabular-nums', currencies.length > 1 && '-ms-px')}
+        value={amount.value}
+        onChange={(e) => {
+          set({ ...amount, value: e.target.value })
+        }}
+      />
     </div>
   )
 }

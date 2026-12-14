@@ -4,6 +4,7 @@ import com.memo.common.tenant.TenantDsl
 import com.memo.jooq.tables.references.WORKFLOW_ACTION
 import com.memo.jooq.tables.references.WORKFLOW_TASK
 import com.memo.workflow.ActionKind
+import org.jooq.Condition
 import org.jooq.impl.DSL
 import org.springframework.stereotype.Component
 import java.util.UUID
@@ -49,32 +50,53 @@ class TaskSenders(
             .filter { ActionKind.valueOf(checkNotNull(it.value2())) in HANDS_ON }
             .associate { checkNotNull(it.value1()) to checkNotNull(it.value3()) }
     }
-
-    private companion object {
-        /** Actions by which a person hands the work on to the next holder. */
-        val HANDS_ON =
-            setOf(
-                ActionKind.SUBMIT,
-                ActionKind.RESUBMIT,
-                ActionKind.APPROVE,
-                ActionKind.RECOMMEND,
-                ActionKind.FORWARD,
-                ActionKind.DELEGATE,
-                ActionKind.ASK,
-                ActionKind.REFER,
-                ActionKind.SEND_BACK,
-                ActionKind.REASSIGN,
-                ActionKind.RECUSE,
-            )
-
-        /** Actions after which the engine alone made the task: no sender. The others (routing, notices, claims) are passed over. */
-        val ENGINE_MADE =
-            setOf(
-                ActionKind.ESCALATE,
-                ActionKind.MIGRATE,
-                ActionKind.FORUM_DECIDED,
-                ActionKind.FORUM_DECLINED,
-                ActionKind.ESCALATE_TO_FORUM,
-            )
-    }
 }
+
+/**
+ * The open tasks [user] handed on (My tasks' From filter): the latest action of the task's instance up to its creation
+ * that hands work on or makes it alone is one of [user]'s hand-ons, as [TaskSenders.of] reads the sender.
+ */
+internal fun handedOnBy(user: UUID): Condition {
+    val t = WORKFLOW_TASK
+    val a = WORKFLOW_ACTION.`as`("sender")
+    val latest =
+        DSL
+            .select(a.KIND, a.ACTOR_ID)
+            .from(a)
+            .where(
+                a.INSTANCE_ID.eq(t.INSTANCE_ID),
+                a.OCCURRED_AT.le(t.CREATED_AT),
+                a.KIND.`in`((HANDS_ON + ENGINE_MADE).map { it.name }),
+            ).orderBy(a.SEQ.desc())
+            .limit(1)
+            .asTable("latest_sender")
+    val kind = checkNotNull(latest.field(a.KIND))
+    val actor = checkNotNull(latest.field(a.ACTOR_ID))
+    return DSL.exists(DSL.selectOne().from(latest).where(kind.`in`(HANDS_ON.map { it.name }), actor.eq(user)))
+}
+
+/** Actions by which a person hands the work on to the next holder. */
+private val HANDS_ON =
+    setOf(
+        ActionKind.SUBMIT,
+        ActionKind.RESUBMIT,
+        ActionKind.APPROVE,
+        ActionKind.RECOMMEND,
+        ActionKind.FORWARD,
+        ActionKind.DELEGATE,
+        ActionKind.ASK,
+        ActionKind.REFER,
+        ActionKind.SEND_BACK,
+        ActionKind.REASSIGN,
+        ActionKind.RECUSE,
+    )
+
+/** Actions after which the engine alone made the task: no sender. The others (routing, notices, claims) are passed over. */
+private val ENGINE_MADE =
+    setOf(
+        ActionKind.ESCALATE,
+        ActionKind.MIGRATE,
+        ActionKind.FORUM_DECIDED,
+        ActionKind.FORUM_DECLINED,
+        ActionKind.ESCALATE_TO_FORUM,
+    )

@@ -47,8 +47,8 @@ interface Tile {
  * - Waiting for you → My tasks, with the oldest age from `GET /dashboards/approvals?scope=me` (left out until it comes,
  *   and when it fails);
  * - Overdue → My tasks' overdue, red when above 0;
- * - Your memos in review → Sent;
- * - Returned to you → the memo when there is one, else Sent's returned memos; amber when above 0.
+ * - Your memos in review → Ongoing, narrowed to the memos you wrote and in review;
+ * - Returned to you → the memo when there is one, else Waiting for you's "Change and resubmit"; amber when above 0.
  *
  * In a row on wider screens, the sentence under each figure; on phones a 2 × 2 grid with the age line under it.
  */
@@ -129,7 +129,7 @@ function tilesOf(
       count: s.inReview,
       sub: intl.formatMessage(hmv.inReviewSub, { count: s.inReview }),
       tone: undefined,
-      link: { to: '/inbox', search: inboxSearch('sent') },
+      link: { to: '/inbox', search: inboxSearch('progress', { part: 'wrote', status: 'review' }) },
     },
     {
       key: 'returned',
@@ -139,7 +139,7 @@ function tilesOf(
       tone: s.returned > 0 ? 'warn' : undefined,
       link: returnedMemo
         ? { to: '/memos/$memoId', params: { memoId: returnedMemo } }
-        : { to: '/inbox', search: inboxSearch('sent', { status: 'RETURNED' }) },
+        : { to: '/inbox', search: inboxSearch('tasks', { ask: 'resubmit' }) },
     },
   ]
 }

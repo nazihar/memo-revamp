@@ -3,11 +3,13 @@ import { useId, useState, type DragEvent } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import { reportNetworkFailure } from '@/api/connection'
 import { csrfFetch, csrfToken, CSRF_COOKIE, CSRF_HEADER, isProblem, readCookie } from '@/api/http'
+import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { newIdempotencyKey } from '@/lib/idempotency'
 
 const messages = defineMessages({
   drop: { id: 'upload.dropHint', defaultMessage: 'Choose a file, or drop it on this area.' },
+  choose: { id: 'upload.choose', defaultMessage: 'Choose a file' },
   uploading: { id: 'upload.uploading', defaultMessage: 'Uploading and checking…' },
   rejected: { id: 'upload.rejected', defaultMessage: 'This file was refused.' },
   tooLarge: { id: 'upload.tooLarge', defaultMessage: 'This file is too large.' },
@@ -83,6 +85,7 @@ export function FileUpload({
   maxBytes,
   version,
   progress = false,
+  look = 'area',
   onUploaded,
 }: {
   label: string
@@ -95,6 +98,13 @@ export function FileUpload({
   version?: { fileId: string; fileVersion: number }
   /** Show how much has been sent ("Uploading · 62%"): the file goes through XMLHttpRequest, whose upload reports it. */
   progress?: boolean
+  /**
+   * `area`: the label above a drop area with the browser's file input. `card`: one dashed card, an icon, the label as
+   * its title, the hint, and a "Choose a file" button (the input under it, hidden but focusable), as a choice beside
+   * others (the `Draft` board's document step). `button`: an outline button with the label (the input under it, hidden
+   * but focusable), as the `Returned` board's "Upload a new version" beside the document's other actions.
+   */
+  look?: 'area' | 'card' | 'button'
   onUploaded: (uploaded: Uploaded) => void
 }) {
   const intl = useIntl()
@@ -150,6 +160,98 @@ export function FileUpload({
     if (file) void send(file)
   }
 
+  const status = (
+    <p
+      id={`${id}-status`}
+      role="status"
+      className={cn('text-sm', error ? 'text-destructive' : 'text-muted-foreground')}
+    >
+      {busy
+        ? percent !== undefined && percent < 100
+          ? intl.formatMessage(progressMessages.progress, { percent })
+          : intl.formatMessage(messages.uploading)
+        : error}
+    </p>
+  )
+  const input = (className: string) => (
+    <input
+      id={id}
+      type="file"
+      accept={accept}
+      disabled={busy}
+      aria-describedby={`${id}-hint ${id}-status`}
+      className={className}
+      onChange={(e) => {
+        const file = e.target.files?.item(0)
+        if (file) void send(file)
+        e.target.value = ''
+      }}
+    />
+  )
+
+  if (look === 'button') {
+    return (
+      // The status line takes room only once it says something, so the button lines up with those beside it.
+      <span className="inline-flex min-w-0 flex-col [&>p:not(:empty)]:mt-1">
+        <label
+          className={cn(
+            buttonVariants({ variant: 'outline' }),
+            'cursor-pointer has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50',
+            busy && 'pointer-events-none opacity-60',
+          )}
+        >
+          <Upload aria-hidden="true" />
+          {label}
+          {input('sr-only')}
+        </label>
+        {status}
+      </span>
+    )
+  }
+
+  if (look === 'card') {
+    return (
+      <div
+        onDragOver={(e) => {
+          e.preventDefault()
+          setDragging(true)
+        }}
+        onDragLeave={() => {
+          setDragging(false)
+        }}
+        onDrop={onDrop}
+        className={cn(
+          'flex min-w-0 flex-col items-start gap-2 rounded-lg border border-dashed p-4',
+          dragging ? 'border-primary bg-accent' : 'border-input',
+        )}
+      >
+        <span aria-hidden="true" className="inline-flex size-9 items-center justify-center rounded-md bg-muted">
+          <Upload className="size-4" />
+        </span>
+        <span className="flex flex-col gap-0.5">
+          <span className="text-sm font-semibold">{label}</span>
+          {hint ? (
+            <span id={`${id}-hint`} className="text-xs text-muted-foreground">
+              {hint}
+            </span>
+          ) : null}
+        </span>
+        <label
+          className={cn(
+            buttonVariants({ variant: 'outline' }),
+            'mt-1 cursor-pointer has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50',
+            busy && 'pointer-events-none opacity-60',
+          )}
+        >
+          {intl.formatMessage(messages.choose)}
+          <span className="sr-only">{label}</span>
+          {input('sr-only')}
+        </label>
+        {status}
+      </div>
+    )
+  }
+
   return (
     // min-w-0 and the input's w-full: the browser's file input is about 316 px wide on its own, which made a phone at
     // 400 % zoom (320 px) scroll sideways (redesign E05 T20).
@@ -175,36 +277,16 @@ export function FileUpload({
           <Upload aria-hidden="true" className="size-4" />
           {intl.formatMessage(messages.drop)}
         </span>
-        <input
-          id={id}
-          type="file"
-          accept={accept}
-          disabled={busy}
-          aria-describedby={`${id}-hint ${id}-status`}
-          className="w-full min-w-0 text-sm file:me-3 file:rounded-md file:border file:border-input file:bg-card file:px-3 file:py-1.5"
-          onChange={(e) => {
-            const file = e.target.files?.item(0)
-            if (file) void send(file)
-            e.target.value = ''
-          }}
-        />
+        {input(
+          'w-full min-w-0 text-sm file:me-3 file:rounded-md file:border file:border-input file:bg-card file:px-3 file:py-1.5',
+        )}
       </div>
       {hint ? (
         <p id={`${id}-hint`} className="text-xs text-muted-foreground">
           {hint}
         </p>
       ) : null}
-      <p
-        id={`${id}-status`}
-        role="status"
-        className={cn('text-sm', error ? 'text-destructive' : 'text-muted-foreground')}
-      >
-        {busy
-          ? percent !== undefined && percent < 100
-            ? intl.formatMessage(progressMessages.progress, { percent })
-            : intl.formatMessage(messages.uploading)
-          : error}
-      </p>
+      {status}
     </div>
   )
 }

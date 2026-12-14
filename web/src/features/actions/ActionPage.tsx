@@ -18,6 +18,7 @@ import { ActionDialog, type ActionDialogKind } from './ActionDialogs'
 import { FollowUpMemos, LinkMemoDialog, RaiseMemoDialog } from './FollowUpMemos'
 import { OfficerActions } from './officer/OfficerActions'
 import { am } from './messages'
+import { MY_ACTIONS_QUERY_KEY } from './my-actions'
 import { actionRefusal, staleRefusal } from './problems'
 import { RagBadge } from './RagBadge'
 import { Timeline } from './Timeline'
@@ -61,6 +62,7 @@ export function ActionPage({ actionId }: { actionId: string }) {
       queryClient.invalidateQueries({ queryKey: getActionQueryKey({ path: { actionId } }) }),
       queryClient.invalidateQueries({ queryKey: getActionEntriesQueryKey({ path: { actionId } }) }),
       queryClient.invalidateQueries({ queryKey: [{ _id: 'getMyActions' }] }),
+      queryClient.invalidateQueries({ queryKey: MY_ACTIONS_QUERY_KEY }),
     ])
   }
   /** A change went through: show the action as it is now and say so. */

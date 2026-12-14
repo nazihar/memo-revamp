@@ -13,6 +13,7 @@ import com.memo.common.web.FieldProblem
 import com.memo.common.web.ProblemTypes
 import com.memo.common.web.etagOf
 import com.memo.common.web.ifMatchVersion
+import com.memo.common.web.unreadableBody
 import com.memo.identity.UserSummaries
 import com.memo.org.OrgDirectory
 import com.memo.system.Idempotency
@@ -39,7 +40,6 @@ import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
-import tools.jackson.core.JacksonException
 import tools.jackson.databind.json.JsonMapper
 import java.net.URI
 import java.time.Clock
@@ -73,7 +73,6 @@ data class MemoRequest(
 class MemosController(
     private val notes: MemoNotes,
     private val memos: Memos,
-    private val templates: MemoTemplateService,
     private val copies: MemoCopies,
     private val routes: MemoRoutes,
     private val reviews: MemoReviews,
@@ -103,14 +102,9 @@ class MemosController(
                     }
                 views.of(memos.get(UUID.fromString(id)))
             }
-        // ADR-0048: a type with a template starts the document from it, after the memo is committed. A fill that fails
-        // leaves the memo without a document and offers FILL_FROM_TEMPLATE.
-        val view =
-            if (MemoAction.FILL_FROM_TEMPLATE in created.allowedActions && templates.fillDocument(created.id) == TemplateFill.FILLED) {
-                transactions.inTenant(TenantContext.current()) { views.of(memos.get(created.id)) }
-            } else {
-                created
-            }
+        // ADR-0048 (amended 2026-12-13): a new memo starts without a document. The draft offers FILL_FROM_TEMPLATE, so the
+        // author fills the type's details first and the template is filled with them.
+        val view = created
         return ResponseEntity
             .created(URI.create("/api/v1/memos/${view.id}"))
             .eTag(etagOf(view.version))
@@ -298,7 +292,7 @@ data class MemoTypeOption(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val hasFields: Boolean = false,
     /** When memos of the type get their number (ADR-0044). */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val numberingMoment: NumberMoment = NumberMoment.ON_SUBMIT,
-    /** Whether a new memo of the type starts its document from the type's template (ADR-0048). */
+    /** Whether the type has a template the draft's document can start from (ADR-0048). */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val template: Boolean = false,
 )
 
@@ -685,20 +679,7 @@ class InboxController(
      * other invalid fields are. The value is never echoed: it may be someone's words.
      */
     @ExceptionHandler(HttpMessageNotReadableException::class)
-    fun unreadable(ex: HttpMessageNotReadableException): ResponseEntity<ProblemDetail> {
-        val path =
-            (ex.cause as? JacksonException)
-                ?.path
-                .orEmpty()
-                .joinToString("") { if (it.propertyName != null) ".${it.propertyName}" else "[${it.index}]" }
-                .removePrefix(".")
-                .ifEmpty { "body" }
-        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(
-            ProblemTypes.validation(listOf(FieldProblem(path, "INVALID", "This value is not allowed here."))).apply {
-                status = HttpStatus.UNPROCESSABLE_CONTENT.value()
-            },
-        )
-    }
+    fun unreadable(ex: HttpMessageNotReadableException): ResponseEntity<ProblemDetail> = unreadableBody(ex)
 
     @GetMapping("/tasks")
     @SignedIn

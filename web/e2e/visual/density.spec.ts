@@ -90,7 +90,7 @@ test.describe('phone', () => {
     page,
   }) => {
     await app.visit('/patterns')
-    for (const name of ['Overview', 'Active', 'My tasks']) {
+    for (const name of ['Overview', 'Active', 'Waiting for you']) {
       const box = await page.getByRole('tab', { name, exact: true }).boundingBox()
       expect(box?.height).toBeGreaterThanOrEqual(44)
       expect(box?.width).toBeGreaterThanOrEqual(44)
@@ -165,7 +165,7 @@ test('desktop controls are compact: buttons and inputs 32 px, tabs 36 px, dialog
   expect(await height(kit.getByRole('textbox', { name: 'Subject' }))).toBe(32)
   expect(await height(kit.getByRole('tab', { name: 'Overview' }))).toBe(36)
   expect(await height(kit.getByRole('tablist', { name: 'User status' }))).toBe(36)
-  expect(await height(kit.getByRole('tab', { name: 'My tasks' }))).toBe(32)
+  expect(await height(kit.getByRole('tab', { name: 'Waiting for you' }))).toBe(32)
   const checkbox = kit.getByRole('checkbox', { name: 'Watch this memo' })
   expect(await height(checkbox)).toBe(16)
   expect(await target(checkbox)).toEqual({ width: 24, height: 24 })

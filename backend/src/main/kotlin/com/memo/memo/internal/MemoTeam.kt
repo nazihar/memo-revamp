@@ -11,6 +11,7 @@ import com.memo.identity.UserSummaries
 import com.memo.org.OrgDirectory
 import com.memo.org.OrgUnitDirectory
 import com.memo.org.PositionRef
+import com.memo.workflow.SubjectFilter
 import com.memo.workflow.TaskItem
 import com.memo.workflow.WorkflowTeamQueries
 import io.swagger.v3.oas.annotations.media.Schema
@@ -124,10 +125,10 @@ class MemoTeam(
         val people = filter.person?.let { person -> setOf(person).filter { it in seated } } ?: seated.keys
         val now = clock.instant()
         val overdueAt = now.takeIf { filter.overdueOnly }
-        val page = team.openTasksOf(people, cursor, limit, byDue = true, overdueAt = overdueAt)
+        val page = team.openTasksOf(people, cursor, limit, byDue = true, overdueAt = overdueAt, subject = filter.words)
         val unitNames = units.units(scope)
         // The totals come with the first page only (redesign E04 design §9.1), under the rows' own filters.
-        val counts = if (cursor == null) team.countOpenOf(people, overdueAt, now) else null
+        val counts = if (cursor == null) team.countOpenOf(people, overdueAt, now, filter.words) else null
         return TeamPage(
             views(page.items, seated, viewer),
             page.nextCursor,
@@ -189,9 +190,13 @@ class MemoTeam(
         checkNotNull((ActorContext.current().actor as? Actor.User)?.userId) { "the team view needs a signed-in user" }
 }
 
-/** What the team view lists: one unit of the scope (null: all of it), pending or only overdue tasks, one person. */
+/**
+ * What the team view lists: one unit of the scope (null: all of it), pending or only overdue tasks, one person, and the
+ * memos under the words (the viewer's readable ones only).
+ */
 data class TeamFilter(
     val unit: UUID? = null,
     val overdueOnly: Boolean = false,
     val person: UUID? = null,
+    val words: SubjectFilter? = null,
 )

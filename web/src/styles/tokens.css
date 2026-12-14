@@ -79,6 +79,18 @@
   --status-ok-border: #bbf7d0;
   --status-warn-border: #fcd34d;
   --status-danger-border: #fecaca;
+  --info-border: #bfdbfe;
+
+  /*
+   * Outcome fills (2026-12-13): the button that moves a memo to a status takes that status's colour, so the Approve
+   * button and the Approved badge match. Always under white text: approve 5.0:1, submit 6.7:1; their hovers darker.
+   * Reject keeps --destructive; Return is the warn tint (bg/fg/border above).
+   */
+  --approve: #15803d;
+  --approve-hover: #166534;
+  --submit: #1d4ed8;
+  --submit-hover: #1e40af;
+  --on-fill: #ffffff;
 
   /* Phase 0 names used by the health page; mapped onto the status pairs. */
   --status-up: var(--status-ok-fg);
@@ -144,6 +156,11 @@
   --status-ok-border: #1c492e;
   --status-warn-border: #524012;
   --status-danger-border: #51282a;
+  --info-border: #1e3a5f;
+  --approve: #15803d;
+  --approve-hover: #166534;
+  --submit: #2563eb;
+  --submit-hover: #1d4ed8;
 
   --series-1: #3987e5;
   --series-2: #d95926;

@@ -22,7 +22,7 @@ import { Input } from '@/components/ui/input'
 import { useMyAccess } from '@/features/access/access'
 import { statusLabels } from '@/features/memo/memo-messages'
 import { MemoTypeChooser } from '@/features/memo/MemoTypeChooser'
-import { statusTone } from '@/features/memo/memo-status'
+import { statusIcon, statusTone } from '@/features/memo/memo-status'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { am } from './messages'
@@ -38,7 +38,11 @@ const isMemoStatus = (s: string | null | undefined): s is MemoStatus => !!s && s
 function MemoStatusBadge({ status }: { status?: string | null }) {
   const intl = useIntl()
   if (!isMemoStatus(status)) return null
-  return <Badge tone={statusTone[status]}>{intl.formatMessage(statusLabels[status])}</Badge>
+  return (
+    <Badge tone={statusTone[status]} icon={statusIcon[status]}>
+      {intl.formatMessage(statusLabels[status])}
+    </Badge>
+  )
 }
 
 /**

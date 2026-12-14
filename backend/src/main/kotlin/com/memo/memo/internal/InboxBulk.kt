@@ -109,6 +109,8 @@ class InboxBulk(
             BulkOutcome.NOT_FOUND
         } catch (_: ForbiddenException) {
             BulkOutcome.FORBIDDEN
+        } catch (_: AuthorFollowsException) {
+            BulkOutcome.FORBIDDEN
         } catch (e: WorkflowRefusedException) {
             if (e.reason in GONE) BulkOutcome.NOT_FOUND else BulkOutcome.CHANGED
         } catch (_: RefusedException) {

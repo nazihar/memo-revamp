@@ -30,8 +30,8 @@ import java.util.UUID
 
 /**
  * Templates on memo types (ADR-0048; test plan E03 T2): upload, check with problems and suggestions, preview, the
- * maker-checker rules, publish, and a memo whose document v1 is the filled template; a failed fill leaves the memo
- * without a document and offers FILL_FROM_TEMPLATE.
+ * maker-checker rules, publish, and a memo whose document v1 is the filled template. A new memo starts without a
+ * document and offers FILL_FROM_TEMPLATE, so the author fills the details first; a failed fill can be tried again.
  */
 class MemoTemplatesIT : MemoIntegrationTest() {
     @Autowired lateinit var types: MemoTypes
@@ -68,7 +68,7 @@ class MemoTemplatesIT : MemoIntegrationTest() {
     }
 
     @Test
-    fun `a template is checked, previewed and published, and a memo of the type starts from it`() {
+    fun `a template is checked, previewed and published, and a memo of the type is filled from it`() {
         val session = mvc.adminSession(tenant, accounts, transactions, mfaSeeding)
         val (typeId, versionId) = creditDraft()
 
@@ -101,7 +101,8 @@ class MemoTemplatesIT : MemoIntegrationTest() {
         asUser(checker) { lifecycle.approve(typeId, 1, null) }
         val template = asUser(admin) { templates.of(versionId)!! }
 
-        // A memo of the type: document v1 is the filled template, and the memo records the template version.
+        // A memo of the type starts without a document and offers the template; filled, document v1 is the template
+        // with the memo's details, and the memo records the template version.
         val alice = person()
         val created =
             create(
@@ -110,11 +111,13 @@ class MemoTemplatesIT : MemoIntegrationTest() {
                     """"metadata":{"amount":{"value":"25000000","currency":"BDT"}}}""",
             )
         assertThat(created).hasStatus(HttpStatus.CREATED)
-        val memo = created.json()
+        assertThat(created.json().absent("document")).isTrue()
+        assertThat(actionsOf(created.json())).contains("FILL_FROM_TEMPLATE")
+        val filled = post("/api/v1/memos/${created.json()["id"].asString()}/document/from-template", alice.session)
+        assertThat(filled).hasStatusOk()
+        val memo = filled.json()
         assertThat(memo.absent("document")).isFalse()
-        assertThat(
-            (0 until memo["allowedActions"].size()).map { memo["allowedActions"][it].asString() },
-        ).doesNotContain("FILL_FROM_TEMPLATE")
+        assertThat(actionsOf(memo)).doesNotContain("FILL_FROM_TEMPLATE")
         val fileId = memo["document"]["fileId"].asString()
         val text = Docx.text(read("/api/v1/files/$fileId/content", alice.session).response.contentAsByteArray)
         assertThat(text).contains(
@@ -147,12 +150,15 @@ class MemoTemplatesIT : MemoIntegrationTest() {
         asUser(accounts.anActiveUser(transactions, tenant, aPassword(), tenantAdmin = true)) { lifecycle.approve(typeId, 1, null) }
 
         val alice = person()
-        TestTemplateFiller.failNext(FillFailure.TIMEOUT)
         val created = create(alice.session, """{"subject":"Retry","typeId":"$typeId"}""")
         assertThat(created).hasStatus(HttpStatus.CREATED)
         val memo = created.json()
-        assertThat(memo.absent("document")).isTrue()
-        assertThat((0 until memo["allowedActions"].size()).map { memo["allowedActions"][it].asString() }).contains("FILL_FROM_TEMPLATE")
+        TestTemplateFiller.failNext(FillFailure.TIMEOUT)
+        val failed = post("/api/v1/memos/${memo["id"].asString()}/document/from-template", alice.session)
+        assertThat(failed.json()["reason"].asString()).isEqualTo("TEMPLATE_FILL_FAILED")
+        val after = read("/api/v1/memos/${memo["id"].asString()}", alice.session).json()
+        assertThat(after.absent("document")).isTrue()
+        assertThat(actionsOf(after)).contains("FILL_FROM_TEMPLATE")
 
         val bob = person()
         assertThat(post("/api/v1/memos/${memo["id"].asString()}/document/from-template", bob.session)).hasStatus(HttpStatus.NOT_FOUND)
@@ -165,6 +171,9 @@ class MemoTemplatesIT : MemoIntegrationTest() {
             post("/api/v1/memos/$general/document/from-template", alice.session).json()["reason"].asString(),
         ).isEqualTo("NO_TEMPLATE")
     }
+
+    private fun actionsOf(memo: tools.jackson.databind.JsonNode) =
+        (0 until memo["allowedActions"].size()).map { memo["allowedActions"][it].asString() }
 
     @Test
     fun `only a type manager previews or removes a template, reviewers may read it, and a removal needs the current revision`() {

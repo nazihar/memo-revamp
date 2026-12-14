@@ -95,7 +95,7 @@ const m = defineMessages({
   active: { id: 'patterns.kit.tab.active', defaultMessage: 'Active' },
   invited: { id: 'patterns.kit.tab.invited', defaultMessage: 'Invited' },
   deactivated: { id: 'patterns.kit.tab.deactivated', defaultMessage: 'Deactivated' },
-  myTasks: { id: 'patterns.kit.tab.myTasks', defaultMessage: 'My tasks' },
+  myTasks: { id: 'patterns.kit.tab.myTasks', defaultMessage: 'Waiting for you' },
   watching: { id: 'patterns.kit.tab.watching', defaultMessage: 'Watching' },
   team: { id: 'patterns.kit.tab.team', defaultMessage: 'Team' },
 })

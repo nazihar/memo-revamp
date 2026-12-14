@@ -126,7 +126,7 @@ export async function markHeldSendingDrafts(page: Page): Promise<void> {
   ).toBeVisible()
 }
 
-/** The action called [title] in [person]'s My actions; opens it. */
+/** The action called [title] in [person]'s Committee actions; opens it. */
 export async function openFromMyActions(page: Page, title: string): Promise<Locator> {
   await page.goto('/inbox?tab=actions')
   const row = page.getByRole('link').filter({ hasText: title })

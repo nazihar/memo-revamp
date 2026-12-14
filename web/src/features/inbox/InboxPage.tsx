@@ -16,7 +16,7 @@ import { TABS, type TabProps } from './tabs'
 import { useTeamAccess } from './team-access'
 
 /**
- * `/inbox` (redesign E04 design §4.1): the header, then the tabs in the board's order, segmented (pills that scroll on
+ * `/inbox` (redesign E04 design §4.1; tabs of 2026-12-14): the header, then the tabs in the board's order, segmented (pills that scroll on
  * phones), each an address. Team shows only with team access, My actions only to people with actions or who open it by
  * its address. A tab's count is part of its name ("My actions, 3"), shown only where the server returns a total. Each
  * tab is a lazy chunk (`tabs.tsx`).
@@ -38,10 +38,10 @@ export function InboxPage({ search, hash }: { search: InboxSearch; hash: string 
     )
   }
   const tabs = INBOX_TABS.filter(shown)
-  // The counts in the tabs' names. My tasks: the open tasks (the summary, as the sidebar's badge). My actions: what
-  // waits for the person (to do and to verify), as before.
+  // The counts in the tabs' names. Waiting for you: the open tasks and the memos sent back to the person (the summary).
+  // Committee actions: what waits for the person (to do and to verify), as before.
   const counts: Partial<Record<InboxTab, number>> = {
-    tasks: summary.data?.tasks,
+    tasks: summary.data ? summary.data.tasks + summary.data.returned : undefined,
     actions: actions.counts ? actions.counts.mine + actions.counts.toVerify : undefined,
   }
   const go: TabProps['go'] = (next, options) =>

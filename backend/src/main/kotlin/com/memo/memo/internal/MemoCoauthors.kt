@@ -30,6 +30,7 @@ import java.util.UUID
 class MemoCoauthorStore(
     private val tenantDsl: TenantDsl,
     private val memos: MemoStore,
+    private val watches: MemoWatchStore,
 ) {
     /** The memo's co-authors (ADR-0047), in the order they were named. */
     fun coauthors(memo: UUID): List<UUID> =
@@ -53,12 +54,16 @@ class MemoCoauthorStore(
             MEMO_PARTICIPANT.KIND.eq(ParticipantKind.COAUTHOR.name),
         )
 
-    /** Makes [users] the co-authors: others named before are no longer participants of a draft. */
+    /**
+     * Makes [users] the co-authors: others named before are no longer participants of a draft. Co-authors follow the memo
+     * from being named, and stop when no longer named (2026-12-14).
+     */
     fun setCoauthors(
         memo: UUID,
         users: List<UUID>,
         now: OffsetDateTime,
     ) {
+        coauthors(memo).filterNot { it in users }.forEach { watches.remove(memo, it, droppedCoauthor = true) }
         tenantDsl
             .current()
             .deleteFrom(MEMO_PARTICIPANT)
@@ -67,7 +72,10 @@ class MemoCoauthorStore(
                 MEMO_PARTICIPANT.KIND.eq(ParticipantKind.COAUTHOR.name),
                 MEMO_PARTICIPANT.USER_ID.notIn(users),
             ).execute()
-        users.forEach { memos.addParticipant(memo, it, ParticipantKind.COAUTHOR, now) }
+        users.forEach {
+            memos.addParticipant(memo, it, ParticipantKind.COAUTHOR, now)
+            watches.add(memo, it, WatchReason.COAUTHORED)
+        }
     }
 }
 

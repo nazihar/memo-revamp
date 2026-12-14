@@ -16,7 +16,7 @@ import { MemoDetails } from '../MemoDetails'
 import { MemoLinks } from '../MemoLinks'
 import { isolated } from '../memo-fields'
 import { statusLabels } from '../memo-messages'
-import { statusTone } from '../memo-status'
+import { statusIcon, statusTone } from '../memo-status'
 import { MemoAside } from '../page/MemoAside'
 import { MemoHeader } from '../page/MemoHeader'
 import type { MemoPageApi } from '../page/MemoReadPage'
@@ -105,7 +105,7 @@ export function ImportedPage({
             <Badge tone="neutral">
               <span data-testid="imported-badge">{intl.formatMessage(lm.imported)}</span>
             </Badge>
-            <Badge tone={statusTone[view.status]}>
+            <Badge tone={statusTone[view.status]} icon={statusIcon[view.status]}>
               {intl.formatMessage(lmv.legacyStatus, { status: intl.formatMessage(statusLabels[view.status]) })}
             </Badge>
           </>

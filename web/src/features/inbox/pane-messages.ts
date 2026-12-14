@@ -8,8 +8,8 @@ export const pnm = defineMessages({
   overdueToday: { id: 'inbox.pane.overdueToday', defaultMessage: 'Overdue' },
   dueToday: { id: 'inbox.pane.dueToday', defaultMessage: 'Today' },
   openFull: { id: 'inbox.pane.openFull', defaultMessage: 'Open the full page' },
-  clear: { id: 'inbox.pane.clear', defaultMessage: 'My tasks is clear.' },
-  clearText: { id: 'inbox.pane.clearText', defaultMessage: 'Nothing is waiting for you.' },
+  clear: { id: 'inbox.pane.clear', defaultMessage: 'Nothing else waits for you.' },
+  clearText: { id: 'inbox.pane.clearText', defaultMessage: 'New tasks show here as they reach you.' },
   failed: { id: 'inbox.pane.failed', defaultMessage: 'This memo could not be opened here.' },
   showMore: { id: 'inbox.pane.showMore', defaultMessage: 'Show more' },
 })

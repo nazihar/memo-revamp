@@ -83,6 +83,9 @@ Built in E05 T1 (the table, the visit and `MemoNews.touch`), T2 (`unread` on My 
 - Measured: a visit at p95 38 ms at 1,000,000 rows on a busy memo (budget 100 ms); the inbox's first page 11 ms and Watching's 27 ms with unread at 10,000 tasks (budget 150 ms).
 - The reading pane (E04 T13) makes its visit through E05's `SinceCard`.
 
+### Changed 2026-12-14 (the Inbox's tabs)
+The Watching list is gone from the web. Watch now only sends notifications, and every memo the reader has a part in is on Ongoing or Ended (`POST /inbox/memos/query`). Those rows carry `unread`, computed the same way, and a visit reads them again (`docs/plan/web-redesign/epic-11-improvements/log/memo-pages.md`).
+
 ## Pros and cons of the options
 ### 1. In the GET, unread from history
 - Good, because there is no new endpoint.

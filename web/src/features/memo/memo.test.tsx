@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
@@ -133,7 +133,8 @@ describe('memo view', () => {
     server.use(
       sessionHandler(signedInSession()),
       accessHandler([]),
-      ...memoHandlers(),
+      // A reader without a task: Watch is a button (a decider finds it under More options).
+      ...memoHandlers({ ...memo, myTask: undefined }),
       watchStatusHandler({ watching: false }),
       http.put(`${API_ORIGIN}/api/v1/memos/m1/watch`, () => {
         calls.push('PUT')
@@ -149,12 +150,11 @@ describe('memo view', () => {
     const watch = await screen.findByRole('button', { name: 'Watch' }, { timeout: 5000 })
     expect(watch).toHaveAttribute('aria-pressed', 'false')
     await user.click(watch)
-    const watching = await screen.findByRole('button', { name: 'Watching' })
-    expect(watching).toHaveAttribute('aria-pressed', 'true')
+    const watching = await screen.findByRole('button', { name: 'Watch', pressed: true })
     expect(watching).toHaveAccessibleDescription('You get its updates: you follow this.')
     await expectNoA11yViolations(container)
     await user.click(watching)
-    expect(await screen.findByRole('button', { name: 'Watch' })).toHaveAttribute('aria-pressed', 'false')
+    expect(await screen.findByRole('button', { name: 'Watch', pressed: false })).toBeInTheDocument()
     expect(calls).toEqual(['PUT', 'DELETE'])
   })
 
@@ -162,13 +162,33 @@ describe('memo view', () => {
     server.use(
       sessionHandler(signedInSession()),
       accessHandler([]),
-      ...memoHandlers(),
+      ...memoHandlers({ ...memo, myTask: undefined }),
       watchStatusHandler({ watching: true, reason: 'ACTED' }),
     )
     renderRoute('/memos/m1')
-    expect(await screen.findByRole('button', { name: 'Watching' }, { timeout: 5000 })).toHaveAccessibleDescription(
-      'You get its updates: you acted on it.',
+    expect(
+      await screen.findByRole('button', { name: 'Watch', pressed: true }, { timeout: 5000 }),
+    ).toHaveAccessibleDescription('You get its updates: you acted on it.')
+  })
+
+  it('offers no Watch to the memo’s authors, who always follow it', async () => {
+    let asked = false
+    server.use(
+      sessionHandler(signedInSession()),
+      accessHandler([]),
+      ...memoHandlers({ ...memo, myTask: undefined }),
+      http.get(`${API_ORIGIN}/api/v1/memos/m1/watch`, () => {
+        asked = true
+        return HttpResponse.json<WatchStatus>({ watching: true, reason: 'COAUTHORED' })
+      }),
     )
+    renderRoute('/memos/m1')
+    await waitFor(() => {
+      expect(asked).toBe(true)
+    })
+    await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(screen.queryByRole('button', { name: /^Watch/ })).not.toBeInTheDocument()
   })
 })
 
@@ -205,7 +225,9 @@ describe('E03 task actions', () => {
         .getAllByRole('button')
         .map((b) => b.textContent || b.getAttribute('aria-label')),
     ).toEqual(['Recommend', 'Return', 'More decisions'])
-    expect(screen.getByText('Finance review')).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('region', { name: 'Your decision' })).getByText(/^Finance review/),
+    ).toBeInTheDocument()
     await expectNoA11yViolations(container)
     await userEvent.setup().click(within(actions).getByRole('button', { name: 'More decisions' }))
     expect((await screen.findAllByRole('menuitem')).map((i) => i.textContent)).toEqual([

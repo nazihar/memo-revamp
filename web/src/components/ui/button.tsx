@@ -29,6 +29,15 @@ const buttonVariants = cva(
         // A fill, only for the action that ends something, inside its confirm dialog (Rules §6).
         // Its hover is a darker red (--destructive-hover, 6.5:1 under white); a lighter one fell below 4.5:1.
         destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive-hover',
+        // Outcome buttons (2026-12-13): the colour of the status the action leads to, as its badge shows it.
+        // Approve and Recommend: green. Submit and Resubmit: the blue of In review. Return: the amber tint of Returned.
+        // Reject: red text and border, solid red only in its confirm dialog (destructive).
+        approve: 'bg-approve text-on-fill hover:bg-approve-hover',
+        submit: 'bg-submit text-on-fill hover:bg-submit-hover',
+        return:
+          'border border-status-warn-border bg-status-warn-bg text-status-warn-fg hover:border-status-warn-fg/50 aria-expanded:border-status-warn-fg/50',
+        reject:
+          'border border-status-danger-border bg-card text-status-danger-fg hover:bg-status-danger-bg aria-expanded:bg-status-danger-bg',
         link: 'h-auto px-0 text-primary underline-offset-4 hover:underline',
       },
       size: {

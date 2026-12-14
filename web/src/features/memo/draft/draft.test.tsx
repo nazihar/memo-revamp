@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { DoaPreviewView, MemoTypeForm, MemoView } from '@/api/generated/types.gen'
 import { accessHandler, API_ORIGIN, server, sessionHandler, signedInSession, watchStatusHandler } from '@/test/msw'
 import { typeInPicker } from '@/test/picker'
@@ -137,92 +137,141 @@ function handlers(view: MemoView, doa: () => DoaPreviewView = () => preview(fals
   ]
 }
 
-/** The readiness checklist, found by its title. */
-async function checklist(title: string | RegExp) {
-  const heading = await screen.findByRole('heading', { name: title }, { timeout: 5000 })
-  return { heading, list: screen.getByRole('list', { name: title }) }
+/** A step of the draft, found by its title and whether it is done ("Approvers (to do)"). */
+function findStep(title: string, state: 'done' | 'to do') {
+  // The state is the heading's hidden suffix, which jsdom joins to the title without a space.
+  const names = [`${title} (${state})`, `${title}(${state})`]
+  return screen.findByRole('region', { name: (name) => names.includes(name) }, { timeout: 5000 })
 }
 
-function lineOf(list: HTMLElement, title: string) {
-  const line = within(list)
-    .getAllByRole('listitem')
-    .find((li) => li.textContent.startsWith(title))
-  if (!line) throw new Error(`no line ${title}`)
-  return line
+/** Opens a closed step with its Edit. */
+async function editStep(user: ReturnType<typeof userEvent.setup>, title: string, state: 'done' | 'to do') {
+  const step = await findStep(title, state)
+  await user.click(within(step).getByRole('button', { name: 'Edit' }))
+  return step
 }
 
-describe('the draft page (redesign E05 T18)', () => {
-  it('a new draft: stacked sections, "3 things before you submit", and Submit moves the focus to the list', async () => {
+describe('the draft page (redesign E05 T18, the Draft board of 2026-12-13)', () => {
+  it('a new draft: three steps, the first still to do open, and Submit pressed early opens it and moves the focus there', async () => {
     const user = userEvent.setup()
     server.use(...handlers(draft))
     const { container } = renderRoute('/memos/m1')
 
-    const { list } = await checklist('3 things before you submit')
-    // No tabs on a draft (Rules §5): the sections are stacked.
+    // No tabs on a draft (Rules §5): the steps, then More options, beside the submit panel.
+    const panel = await screen.findByRole('region', { name: '3 steps left' }, { timeout: 5000 })
+    expect(within(panel).getByText('Still to do: Details, Document, and Approvers.')).toBeInTheDocument()
+    expect(within(panel).getByText('Only you and your co-authors can see this draft.')).toBeInTheDocument()
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
-    for (const name of ['Document', 'Approvers', 'Credit proposal details', 'Optional']) {
-      expect(screen.getByRole('region', { name })).toBeInTheDocument()
-    }
-    expect(lineOf(list, 'Subject, type and classification')).toHaveTextContent(
-      'Subject, type and classification (done)Credit proposal · Confidential',
-    )
-    expect(lineOf(list, 'Details')).toHaveTextContent('Details (to do)Tenor is still empty')
-    expect(lineOf(list, 'Document')).toHaveTextContent('Document (to do)Start from the template or upload a Word file')
-    expect(lineOf(list, 'Approvers')).toHaveTextContent('Approvers (to do)Add at least one approver')
-    expect(screen.getByText('Only you and your co-authors can see this draft.')).toBeInTheDocument()
 
-    // The document's two ways in.
-    const document = screen.getByRole('region', { name: 'Document' })
-    expect(within(document).getByRole('button', { name: /^Start from the template/ })).toHaveTextContent(
-      'Fills the Credit proposal template with this memo’s details. You can still upload your own file.',
-    )
-    expect(within(document).getByLabelText('Upload a Word file')).toBeInTheDocument()
+    // Step 1, the details, is open: the type's fields in place, the amount given and the tenor still empty.
+    const details = await findStep('Credit proposal details', 'to do')
+    expect(
+      within(details).getByText('What the approvers need to know. The template is filled from these.'),
+    ).toBeInTheDocument()
+    expect(await within(details).findByRole('textbox', { name: /Amount/ })).toHaveValue('250000000.00')
+    expect(within(details).getByRole('textbox', { name: /Tenor/ })).toHaveValue('')
+    expect(within(details).getByRole('button', { name: 'Save and continue' })).toBeInTheDocument()
 
-    // The details: the empty required field, and the optional one.
-    const details = screen.getByRole('region', { name: 'Credit proposal details' })
-    expect(within(details).getByText('BDT 250,000,000.00')).toBeInTheDocument()
-    expect(within(details).getByText('Needed before you submit')).toBeInTheDocument()
-    expect(within(details).getByText('Not given (optional)')).toBeInTheDocument()
+    // Steps 2 and 3 are closed: a line each and the action that opens it.
+    const document = await findStep('Document', 'to do')
+    expect(within(document).getByText('Start from the template or upload a Word file')).toBeInTheDocument()
+    expect(within(document).getByRole('button', { name: 'Add the document' })).toHaveAttribute('aria-expanded', 'false')
+    const approvers = await findStep('Approvers', 'to do')
+    expect(within(approvers).getByText('Add at least one approver')).toBeInTheDocument()
+    expect(within(approvers).getByRole('button', { name: 'Who approves this?' })).toBeInTheDocument()
+    expect(within(approvers).queryByRole('button', { name: 'Add approver' })).not.toBeInTheDocument()
+
+    // More options starts closed.
+    expect(screen.getByRole('button', { name: /^More options/ })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByText('Attachments')).not.toBeInTheDocument()
     await expectNoA11yViolations(container)
 
-    // Submit stays enabled (D14); pressing it while the list is not done moves the focus there and opens nothing.
-    const submit = screen.getByRole('button', { name: 'Submit for approval' })
-    expect(submit).toBeEnabled()
-    expect(submit).toHaveAccessibleDescription('Finish the list above to submit.')
-    await user.click(submit)
-    expect(list).toHaveFocus()
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-  })
+    // The document's two ways in; opening it closes the details.
+    await user.click(within(document).getByRole('button', { name: 'Add the document' }))
+    expect(within(document).getByRole('button', { name: /^Start from the template/ })).toHaveTextContent(
+      'The Credit proposal template, filled with your details from step 1. Then you edit it in the browser.',
+    )
+    expect(within(document).getByLabelText(/^Choose a file ?Upload your own Word file$/)).toHaveAttribute(
+      'type',
+      'file',
+    )
+    expect(within(details).queryByRole('textbox', { name: /Tenor/ })).not.toBeInTheDocument()
 
-  it('"Add" on an empty detail opens Edit details on that field', async () => {
+    // Submit stays enabled (D14); pressed early it opens the first step still to do, moves the focus there and opens
+    // no dialog. jsdom lays nothing out, so it has no scrolling either.
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    const submit = within(panel).getByRole('button', { name: 'Submit for approval' })
+    expect(submit).toBeEnabled()
+    expect(submit).toHaveAccessibleDescription('Pressing it takes you to the next step to finish.')
+    await user.click(submit)
+    expect(await within(details).findByRole('textbox', { name: /Tenor/ })).toBeInTheDocument()
+    await waitFor(() => {
+      expect(details).toHaveFocus()
+    })
+    expect(scrollIntoView.mock.contexts).toEqual([details])
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  }, 20_000)
+
+  it('the details step: Save and continue sends the details with the version, then the template fills the document', async () => {
     const user = userEvent.setup()
+    const bodies: unknown[] = []
+    const versions: (string | null)[] = []
+    let fills = 0
+    const filled: MemoView = {
+      ...draft,
+      version: 4,
+      details: [...draft.details, { key: 'tenor', label: 'Tenor', type: 'TEXT', value: '12 months' }],
+    }
+    const withDocument: MemoView = { ...filled, version: 5, document: documentV1 }
     server.use(
       ...handlers(draft),
-      http.get(`${API}/memo-types`, () =>
-        HttpResponse.json([
-          {
-            id: 't9',
-            name: 'Credit proposal',
-            hasFields: true,
-            template: true,
-            numberingMoment: 'ON_SUBMIT',
-            stepUpOnApprove: false,
-          },
-        ]),
-      ),
-      http.get(`${API}/classification-levels`, () => HttpResponse.json([{ id: 'c2', rank: 1, name: 'Confidential' }])),
+      http.put(`${API}/memos/m1`, async ({ request }) => {
+        bodies.push(await request.json())
+        versions.push(request.headers.get('If-Match'))
+        server.use(http.get(`${API}/memos/m1`, () => HttpResponse.json<MemoView>(filled)))
+        return HttpResponse.json<MemoView>(filled)
+      }),
+      http.post(`${API}/memos/m1/document/from-template`, () => {
+        fills += 1
+        server.use(http.get(`${API}/memos/m1`, () => HttpResponse.json<MemoView>(withDocument)))
+        return HttpResponse.json<MemoView>(withDocument)
+      }),
     )
-    renderRoute('/memos/m1')
+    const { container } = renderRoute('/memos/m1')
 
-    await user.click(await screen.findByRole('button', { name: 'Add Tenor' }, { timeout: 5000 }))
-    const dialog = await screen.findByRole('dialog', { name: 'Edit details' })
-    const tenor = await within(dialog).findByRole('textbox', { name: /Tenor/ })
+    const details = await findStep('Credit proposal details', 'to do')
+    await user.type(await within(details).findByRole('textbox', { name: /Tenor/ }), '12 months')
+    await user.click(within(details).getByRole('button', { name: 'Save and continue' }))
     await waitFor(() => {
-      expect(tenor).toHaveFocus()
+      expect(bodies).toEqual([
+        {
+          subject: 'Credit line renewal for Meghna Agro',
+          typeId: 't9',
+          classificationId: 'c2',
+          metadata: { amount: { value: '250000000.00', currency: 'BDT' }, tenor: '12 months' },
+        },
+      ])
     })
-  })
+    expect(versions).toEqual(['"3"'])
 
-  it('"Add Managing Director" adds the position unsaved; once saved, the checklist ticks Approvers', async () => {
+    // Saved: the details close with what they say, and the document opens with its two ways in.
+    const done = await findStep('Credit proposal details', 'done')
+    expect(within(done).getByText('BDT 250,000,000.00 · 12 months')).toBeInTheDocument()
+    const document = await findStep('Document', 'to do')
+    await user.click(await within(document).findByRole('button', { name: /^Start from the template/ }))
+
+    // Filled from the template: the document is done, and the approvers open.
+    const documentDone = await findStep('Document', 'done')
+    expect(within(documentDone).getByText('Credit memo.docx')).toBeInTheDocument()
+    expect(fills).toBe(1)
+    const approvers = await findStep('Approvers', 'to do')
+    expect(await within(approvers).findByRole('button', { name: 'Add approver' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: '1 step left' })).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+  }, 20_000)
+
+  it('"Add Managing Director" adds the position unsaved; once saved, the approvers step is done and Submit opens its dialog', async () => {
     const user = userEvent.setup()
     const bodies: unknown[] = []
     const ready: MemoView = {
@@ -265,11 +314,10 @@ describe('the draft page (redesign E05 T18)', () => {
     )
     const { container } = renderRoute('/memos/m1')
 
-    const { list } = await checklist('1 thing before you submit')
-    expect(lineOf(list, 'Approvers')).toHaveTextContent(
-      'Approvers (to do)Managing Director is required for this amount',
-    )
-    const approvers = screen.getByRole('region', { name: 'Approvers' })
+    // Only the approvers are left, and they are open: the DoA ends with a position the route does not reach.
+    const panel = await screen.findByRole('region', { name: '1 step left' }, { timeout: 5000 })
+    expect(await within(panel).findByText('Still to do: Approvers.')).toBeInTheDocument()
+    let approvers = await findStep('Approvers', 'to do')
     expect(
       await within(approvers).findByText(
         'The delegation of authority for credit above BDT 200 million ends with the Managing Director. Without them, submitting is refused.',
@@ -277,40 +325,50 @@ describe('the draft page (redesign E05 T18)', () => {
     ).toBeInTheDocument()
     expect(within(approvers).queryByText('Unsaved changes')).not.toBeInTheDocument()
 
-    await user.click(within(approvers).getByRole('button', { name: 'Add Managing Director' }))
-    // Added, still unsaved: the row, the bar, and the checklist asking for the save.
+    // Closed, its line says what is missing.
+    await editStep(user, 'Credit proposal details', 'done')
+    expect(await within(approvers).findByText('Managing Director is required for this amount')).toBeInTheDocument()
+    await user.click(within(approvers).getByRole('button', { name: 'Edit' }))
+
+    await user.click(await within(approvers).findByRole('button', { name: 'Add Managing Director' }))
+    // Added, still unsaved: the row and the bar, and no "Add …" any more.
     const rows = within(approvers).getAllByRole('listitem')
     expect(rows.at(-1)).toHaveTextContent('PositionManaging DirectorNow Abdul Kader')
     expect(within(approvers).getByText('Unsaved changes')).toBeInTheDocument()
     expect(within(approvers).queryByRole('button', { name: 'Add Managing Director' })).not.toBeInTheDocument()
-    expect(lineOf(list, 'Approvers')).toHaveTextContent('Save your changes to the approvers')
     await expectNoA11yViolations(container)
+
+    // Closed with the change unsaved, its line asks for the save; opened again, the change is still there.
+    await editStep(user, 'Credit proposal details', 'done')
+    expect(await within(approvers).findByText('Save your changes to the approvers')).toBeInTheDocument()
+    await user.click(within(approvers).getByRole('button', { name: 'Edit' }))
+    expect(await within(approvers).findByText('Unsaved changes')).toBeInTheDocument()
 
     await user.click(within(approvers).getByRole('button', { name: 'Save approvers' }))
     expect(await screen.findByText('Approvers saved.')).toBeInTheDocument()
     expect(bodies).toEqual([{ entries: [{ userId: 'u2' }, { positionId: 'p-md' }] }])
-    const done = await checklist('Ready to submit')
+    approvers = await findStep('Approvers', 'done')
     await waitFor(() => {
-      expect(lineOf(done.list, 'Approvers')).toHaveTextContent(
-        'Approvers (done)2 approvers, delegation of authority met',
-      )
+      expect(within(approvers).getByText('2 approvers, delegation of authority met')).toBeInTheDocument()
     })
+    const ready2 = await screen.findByRole('region', { name: 'Ready to submit' })
+    expect(within(ready2).getByText('Every step is done.')).toBeInTheDocument()
 
-    // Everything done: Submit opens its dialog, and the memo goes to the first approver.
-    const submit = screen.getByRole('button', { name: 'Submit for approval' })
+    // Every step done: Submit opens its dialog, and the memo goes to the first approver.
+    const submit = within(ready2).getByRole('button', { name: 'Submit for approval' })
     expect(submit).toHaveAccessibleDescription('Goes to Farhana Rahman first.')
     await user.click(submit)
     const dialog = await screen.findByRole('dialog', { name: 'Submit for approval?' })
     await user.click(within(dialog).getByRole('button', { name: 'Submit' }))
     expect(await screen.findByText('Done.')).toBeInTheDocument()
-  }, 20_000)
+  }, 30_000)
 
   it('the unsaved bar: Undo puts the saved route back', async () => {
     const user = userEvent.setup()
     server.use(...handlers({ ...draft, route: [headOfCredit, md] }, () => preview(true)))
     renderRoute('/memos/m1')
 
-    const approvers = await screen.findByRole('region', { name: 'Approvers' }, { timeout: 5000 })
+    const approvers = await editStep(user, 'Approvers', 'done')
     await within(approvers).findByText('Managing Director')
     await user.click(within(approvers).getByRole('button', { name: 'Move Managing Director up' }))
     expect(within(approvers).getAllByRole('listitem')[0]).toHaveTextContent('Managing Director')
@@ -334,8 +392,8 @@ describe('the draft page (redesign E05 T18)', () => {
     )
     const { container } = renderRoute('/memos/m1')
 
-    const approvers = await screen.findByRole('region', { name: 'Approvers' }, { timeout: 5000 })
-    await user.click(within(approvers).getByRole('button', { name: 'Add approver' }))
+    const approvers = await editStep(user, 'Approvers', 'to do')
+    await user.click(await within(approvers).findByRole('button', { name: 'Add approver' }))
     expect((await screen.findAllByRole('menuitem')).map((i) => i.textContent)).toEqual([
       'A personThis person approves, wherever they move',
       'A positionWhoever holds the position when the memo reaches it',
@@ -348,15 +406,15 @@ describe('the draft page (redesign E05 T18)', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Add' }))
     expect(await within(dialog).findByText('Already on the route.')).toBeInTheDocument()
     await expectNoA11yViolations(container)
-  })
+  }, 20_000)
 
   it('a group needs two members', async () => {
     const user = userEvent.setup()
     server.use(...handlers(draft))
     renderRoute('/memos/m1')
 
-    const approvers = await screen.findByRole('region', { name: 'Approvers' }, { timeout: 5000 })
-    await user.click(within(approvers).getByRole('button', { name: 'Add approver' }))
+    const approvers = await editStep(user, 'Approvers', 'to do')
+    await user.click(await within(approvers).findByRole('button', { name: 'Add approver' }))
     await user.click(await screen.findByRole('menuitem', { name: /^A group/ }))
     const dialog = await screen.findByRole('dialog', { name: 'Add a group' })
     await user.click(within(dialog).getByRole('button', { name: 'Add' }))
@@ -391,16 +449,18 @@ describe('the draft page (redesign E05 T18)', () => {
     )
     renderRoute('/memos/m1')
 
-    const approvers = await screen.findByRole('region', { name: 'Approvers' }, { timeout: 5000 })
+    // The DoA is not checked at submit for this type: the approvers are done, and there is no "Add …".
+    const approvers = await findStep('Approvers', 'done')
+    await waitFor(() => {
+      expect(within(approvers).getByText('2 approvers')).toBeInTheDocument()
+    })
+    await user.click(within(approvers).getByRole('button', { name: 'Edit' }))
     const rows = await within(approvers).findAllByRole('listitem')
     expect(rows.map((r) => r.textContent)).toEqual([
       '1PositionGM CreditNow Bob Approver',
       '2GroupCarol Approver, DMDAny one of them approves',
     ])
-    // The DoA is not checked at submit for this type: no "Add …", and the approvers are done.
     expect(within(approvers).queryByRole('button', { name: /^Add Managing/ })).not.toBeInTheDocument()
-    const { list } = await checklist('2 things before you submit')
-    expect(lineOf(list, 'Approvers')).toHaveTextContent('Approvers (done)2 approvers')
 
     await user.click(within(approvers).getByRole('button', { name: 'Move GM Credit down' }))
     await user.click(within(approvers).getByRole('button', { name: 'Save approvers' }))
@@ -410,7 +470,7 @@ describe('the draft page (redesign E05 T18)', () => {
         entries: [{ group: { mode: 'ANY', members: [{ userId: 'u3' }, { positionId: 'p2' }] } }, { positionId: 'p1' }],
       },
     ])
-  })
+  }, 20_000)
 
   it('"Who approves this?" shows each group, the members the rule names and whether the route reaches them', async () => {
     const user = userEvent.setup()
@@ -431,7 +491,7 @@ describe('the draft page (redesign E05 T18)', () => {
     await expectNoA11yViolations(container)
   })
 
-  it('the optional parts: a row each with its summary and one action, which opens the memo page’s dialog', async () => {
+  it('More options: closed, its line names what is set; open, a row each with its summary and actions, which open the memo page’s dialogs', async () => {
     const user = userEvent.setup()
     server.use(
       ...handlers({
@@ -450,19 +510,32 @@ describe('the draft page (redesign E05 T18)', () => {
         ],
       }),
     )
-    renderRoute('/memos/m1')
+    const { container } = renderRoute('/memos/m1')
 
-    const optional = await screen.findByRole('region', { name: 'Optional' }, { timeout: 5000 })
-    const rows = within(optional).getAllByRole('listitem')
+    const toggle = await screen.findByRole('button', { name: /^More options/ }, { timeout: 5000 })
+    expect(toggle).toHaveAccessibleName(
+      /^More options ?Attachments, linked memos, co-authors, sharing, interests and notes · Linked memos and Co-authors$/,
+    )
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await user.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+
+    const more = screen.getByRole('region', { name: /^More options/ })
+    const list = within(more).getAllByRole('list')[0]!
+    const rows = [...list.children]
     expect(rows.map((r) => r.querySelector('span')?.textContent)).toEqual([
       'AttachmentsNone yet. Supporting files go here, not in the document.',
       expect.stringMatching(/^Linked memosFollows up .?CR\/2025\/0388.? · Credit line for Meghna Agro, 2025$/),
-      'Co-authorsNusrat Jahan: can edit this draft with you',
-      'CopiesNobody is copied. Copies can read the memo and its notes, sent at submit or after approval.',
-      'Shared withNobody. Share it with someone who needs to read it.',
+      'Co-authorsThey edit the document and the attachments with you while it is a draft. Only you submit it.',
+      'Sharing and copiesNobody yet. Share it to let someone read it; copies are sent when you submit or after approval.',
       'Declared interestsNobody. List anyone with an interest; they cannot approve it.',
+      'NotesNotes are kept with the memo and cannot be edited.',
     ])
-    await user.click(within(optional).getByRole('button', { name: 'Add a co-author' }))
+    // The co-author is listed in their row, with Remove for the initiator.
+    expect(within(more).getByRole('button', { name: 'Remove Nusrat Jahan' })).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+
+    await user.click(within(more).getByRole('button', { name: 'Add a co-author' }))
     expect(await screen.findByRole('dialog', { name: 'Add a co-author' })).toBeInTheDocument()
-  })
+  }, 20_000)
 })

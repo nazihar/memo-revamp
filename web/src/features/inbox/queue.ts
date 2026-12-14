@@ -6,6 +6,7 @@ import type { InboxItem, InboxPage, InboxQuery } from '@/api/generated/types.gen
 import { isProblem } from '@/api/http'
 import { useListBatch } from '@/components/page/use-show-more'
 import {
+  asksOf,
   DEFAULT_TASK_SORT,
   DUE_FILTERS,
   MAX_TYPES,
@@ -13,6 +14,7 @@ import {
   TASK_SORTS,
   typesOf,
   wordsOf,
+  type AskFilter,
   type DueFilter,
   type InboxSearch,
   type TaskSort,
@@ -27,16 +29,30 @@ export interface TaskQueue {
   types: string[]
   due?: DueFilter
   q?: string
+  /** "Asks you to": the tasks' actions (Change and resubmit is not a task: it is the memos sent back). */
+  asks?: TaskAsk[]
+  /** Who handed the task on. */
+  from?: string
 }
+
+/** "Asks you to" of a task. */
+export type TaskAsk = Exclude<AskFilter, 'resubmit'>
+const TASK_ASKS: readonly TaskAsk[] = ['approve', 'recommend', 'opinion', 'answer']
+
+/** The id an address or a history entry may carry for [from]. */
+const FROM = /^[\w-]{1,64}$/
 
 /** The view My tasks shows for an address: its sort, memo types and Due from the query string, the words from the fragment. */
 export function queueOf(search: InboxSearch, hash: string): TaskQueue {
   const q = wordsOf(hash)
+  const asks = asksOf(search).filter((a): a is TaskAsk => a !== 'resubmit')
   return {
     sort: search.sort ?? DEFAULT_TASK_SORT,
     types: typesOf(search),
     ...(search.due ? { due: search.due } : {}),
     ...(q ? { q } : {}),
+    ...(asks.length > 0 ? { asks } : {}),
+    ...(search.from ? { from: search.from } : {}),
   }
 }
 
@@ -54,7 +70,16 @@ export function parseQueue(value: unknown): TaskQueue | null {
   const types = raw.types.filter((t): t is string => typeof t === 'string' && t.length > 0).slice(0, MAX_TYPES)
   const due = DUE_FILTERS.find((d) => d === raw.due)
   const q = typeof raw.q === 'string' ? raw.q.trim().slice(0, MAX_WORDS).trim() : ''
-  return { sort, types, ...(due ? { due } : {}), ...(q ? { q } : {}) }
+  const asks = Array.isArray(raw.asks) ? TASK_ASKS.filter((a) => (raw.asks as unknown[]).includes(a)) : []
+  const from = typeof raw.from === 'string' && FROM.test(raw.from) ? raw.from : undefined
+  return {
+    sort,
+    types,
+    ...(due ? { due } : {}),
+    ...(q ? { q } : {}),
+    ...(asks.length > 0 ? { asks } : {}),
+    ...(from ? { from } : {}),
+  }
 }
 
 /**
@@ -70,6 +95,7 @@ export function useOpenedFrom(): TaskQueue | null {
 
 const SORT = { due: 'DUE', newest: 'NEWEST', oldest: 'OLDEST' } as const
 const DUE = { overdue: 'OVERDUE', soon: 'SOON', later: 'LATER', none: 'NONE' } as const
+const ASK = { approve: 'APPROVE', recommend: 'RECOMMEND', opinion: 'GIVE_OPINION', answer: 'ANSWER' } as const
 
 /** `POST /inbox/tasks/query`'s body for [queue], [limit] rows a batch (the cursor is added per page). */
 export function myTasksBody(queue: TaskQueue, limit: number): InboxQuery {
@@ -79,6 +105,8 @@ export function myTasksBody(queue: TaskQueue, limit: number): InboxQuery {
     ...(queue.types.length > 0 ? { types: queue.types } : {}),
     ...(queue.due ? { due: DUE[queue.due] } : {}),
     ...(queue.q ? { q: queue.q } : {}),
+    ...(queue.asks && queue.asks.length > 0 ? { actions: queue.asks.map((a) => ASK[a]) } : {}),
+    ...(queue.from ? { from: queue.from } : {}),
   }
 }
 

@@ -1,9 +1,12 @@
 package com.memo.actions
 
 import com.memo.actions.internal.ActionClosureController
+import com.memo.actions.internal.ActionRejectedException
 import com.memo.actions.internal.ActionStatus
 import com.memo.actions.internal.CloseAgreedRequest
+import com.memo.actions.internal.MyActionsQuery
 import com.memo.actions.internal.MyActionsTab
+import com.memo.actions.internal.RagWord
 import com.memo.actions.internal.VerifyDecision
 import com.memo.forum.ActionVerifier
 import com.memo.forum.ActionsPolicy
@@ -13,6 +16,7 @@ import com.memo.testsupport.MailOutbox
 import com.memo.testsupport.aPassword
 import com.memo.testsupport.anActiveUser
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import java.util.UUID
@@ -211,5 +215,43 @@ class ActionClosureIT : ActionFixture() {
         assertThat(
             rejectedCodes { closureController.closeAgreed(d.meeting.id, key, CloseAgreedRequest(emptyList())) },
         ).containsExactly("REQUIRED")
+    }
+
+    @Test
+    fun `My actions finds words in the reference or the title, filters by the word each shows, and counts the same rows`() {
+        val deciding = deciding()
+        val valuation = issue(raise(deciding.meeting.id, deciding.credit, fields(owner = person(director2))))
+        val audit =
+            issue(raise(deciding.meeting.id, deciding.credit, fields(title = "Commission the branch audit", owner = person(director2))))
+
+        fun query(body: MyActionsQuery) = checkNotNull(signedIn(director2) { actionsController.query(body) }.body)
+
+        val all = query(MyActionsQuery())
+        assertThat(all.items.map { it.id }).containsExactlyInAnyOrder(valuation.id, audit.id)
+        val found = query(MyActionsQuery(q = "  BRANCH audit "))
+        assertThat(found.items.map { it.id }).containsExactly(audit.id)
+        assertThat(found.counts.mine).isEqualTo(1)
+        assertThat(
+            query(MyActionsQuery(q = checkNotNull(valuation.reference).lowercase())).items.map { it.id },
+        ).containsExactly(valuation.id)
+        assertThat(query(MyActionsQuery(q = "nothing like it")).counts.mine).isZero()
+
+        val shown =
+            all.items
+                .first()
+                .rag.word
+        assertThat(query(MyActionsQuery(rags = listOf(shown))).items).hasSize(2)
+        val other = if (shown == RagWord.OVERDUE) RagWord.ON_TRACK else RagWord.OVERDUE
+        assertThat(query(MyActionsQuery(rags = listOf(other))).items).isEmpty()
+        assertThat(query(MyActionsQuery(rags = listOf(other))).counts.mine).isZero()
+
+        assertThatThrownBy { query(MyActionsQuery(q = "x".repeat(201))) }
+            .isInstanceOfSatisfying(ActionRejectedException::class.java) {
+                assertThat(
+                    it.problems.map { p ->
+                        p.field
+                    },
+                ).containsExactly("q")
+            }
     }
 }

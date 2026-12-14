@@ -208,6 +208,27 @@ class TeamViewIT : MemoIntegrationTest() {
         seeding.assignment(position, who.id, since)
     }
 
+    @Test
+    fun `the team query finds words only in memos the head may read, counts the same rows, and checks its body`() {
+        val shared = submittedBy(alice, officer, "Meghna bridge loan")
+        submittedBy(alice, officer, "Meghna restructuring")
+        submittedBy(alice, officer, "Padma rate card")
+        // Only the first is shared with the head: the words never find a memo they may not read (threat model I2).
+        post("/api/v1/memos/$shared/shares", alice.session, """{"userId":"${head.id}","reason":"For the review"}""")
+
+        fun query(body: String) = post("/api/v1/inbox/team/query", head.session, body)
+
+        val found = query("""{"q":"  MEGHNA "}""").json()
+        assertThat(found["items"].size()).isEqualTo(1)
+        assertThat(found["items"][0]["memo"]["id"].asString()).isEqualTo(shared)
+        assertThat(found["total"].asInt()).isEqualTo(1)
+        assertThat(query("{}").json()["total"].asInt()).isEqualTo(3)
+        assertThat(query("""{"q":"meghna","person":"${operator.id}"}""").json()["total"].asInt()).isZero()
+        assertThat(query("""{"q":"${"x".repeat(201)}"}""")).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
+        assertThat(query("""{"status":"NONSENSE"}""")).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
+        assertThat(query("""{"unit":"$ops"}""")).hasStatus(HttpStatus.FORBIDDEN)
+    }
+
     /** A memo of Alice's, waiting for [approver]. */
     private fun submitted(approver: Person): String = submittedBy(alice, approver)
 
@@ -215,8 +236,12 @@ class TeamViewIT : MemoIntegrationTest() {
     private fun submittedBy(
         initiator: Person,
         approver: Person,
+        subject: String? = null,
     ): String {
         val id = aDraft(initiator)
+        if (subject != null) {
+            asUser(admin) { tenantDsl.current().execute("update memo set subject = ? where id = ?::uuid", subject, id) }
+        }
         uploadDocument(id, initiator.session)
         route(id, initiator, approver)
         assertThat(post("/api/v1/memos/$id/submit", initiator.session)).hasStatusOk()

@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
-import { Download, FilePenLine, FileText, GitCompare, LayoutTemplate } from 'lucide-react'
-import { useState } from 'react'
+import { Download, FilePenLine, FileText, GitCompare, LayoutTemplate, Upload } from 'lucide-react'
+import { forwardRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { fillMemoDocumentFromTemplate } from '@/api/generated/sdk.gen'
 import type { MemoView } from '@/api/generated/types.gen'
@@ -8,37 +8,45 @@ import type { Problem } from '@/api/http'
 import { FileUpload } from '@/components/page/FileUpload'
 import { Button } from '@/components/ui/button'
 import { usePhone } from '@/lib/use-media-query'
+import { cn } from '@/lib/utils'
 import { CompareVersions } from '../CompareVersions'
 import { mm } from '../memo-messages'
 import { drm, drmv } from './draft-messages'
-import { DraftSection } from './DraftSection'
+import { DraftStep } from './DraftStep'
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx'
 const MAX_BYTES = 25 * 1024 * 1024
 
 /**
- * The draft's document (design §10.1, the `Draft` board). Without a file: two choices, "Start from the template" (while
- * the type has one, FILL_FROM_TEMPLATE) and "Upload a Word file". With one: its card with Edit in the browser, Download,
- * Compare versions from the second version, and Upload a new version. Phones read only: the editor needs a computer.
+ * The draft's document step (the `Draft` board, 2026-12-13). Without a file, closed: "Add the document"; open: two
+ * choices, "Start from the template" (while the type has one, FILL_FROM_TEMPLATE; filled with the details of step 1)
+ * and "Upload your own Word file". With one: its row with Edit in the browser, Upload a new version, Compare versions
+ * from the second version, and Download. Phones read only: the editor needs a computer.
  */
-export function DocumentSection({
-  view,
-  onReplace,
-  onUploaded,
-  onProblem,
-}: {
-  view: MemoView
-  onReplace: (next: MemoView) => void
-  onUploaded: () => void
-  onProblem: (problem: Problem | undefined) => void
-}) {
+export const DocumentStep = forwardRef<
+  HTMLElement,
+  {
+    n: number
+    view: MemoView
+    /** The type has details, filled in step 1. */
+    hasDetails: boolean
+    open: boolean
+    onToggle: () => void
+    onReplace: (next: MemoView) => void
+    onUploaded: () => void
+    onProblem: (problem: Problem | undefined) => void
+  }
+>(function DocumentStep({ n, view, hasDetails, open, onToggle, onReplace, onUploaded, onProblem }, ref) {
   const intl = useIntl()
   const phone = usePhone()
   const [filling, setFilling] = useState(false)
   const [comparing, setComparing] = useState(false)
+  const [newVersion, setNewVersion] = useState(false)
   const allowed = new Set(view.allowedActions)
   const document = view.document
   const upload = allowed.has('UPLOAD_DOCUMENT')
+  const choosing = !document && upload && open
+  const template = allowed.has('FILL_FROM_TEMPLATE')
 
   /** Fill the draft's first document from the type's template (ADR-0048). */
   const fill = async () => {
@@ -54,9 +62,36 @@ export function DocumentSection({
   }
 
   return (
-    <DraftSection title={intl.formatMessage(mm.document)} note={intl.formatMessage(drm.documentFormat)}>
+    <DraftStep
+      ref={ref}
+      name="document"
+      n={n}
+      title={intl.formatMessage(mm.document)}
+      done={document != null}
+      open={choosing}
+      summary={intl.formatMessage(
+        document
+          ? drm.documentLead
+          : !upload
+            ? mm.documentNone
+            : template
+              ? choosing
+                ? drm.documentChoose
+                : drm.documentTodo
+              : choosing
+                ? drm.documentChooseUpload
+                : drm.documentUploadTodo,
+      )}
+      action={
+        !document && upload && !open ? (
+          <Button variant="outline" aria-expanded={false} onClick={onToggle}>
+            {intl.formatMessage(drm.addDocument)}
+          </Button>
+        ) : null
+      }
+    >
       {document ? (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 sm:ps-10">
           <div className="flex flex-wrap items-center gap-3 rounded-md border p-3">
             <FileText aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
             <span className="flex min-w-0 flex-[1_1_12rem] flex-col">
@@ -89,9 +124,21 @@ export function DocumentSection({
                   {intl.formatMessage(mm.openInBrowser)}
                 </Button>
               ) : null}
+              {upload && !phone ? (
+                <Button
+                  variant="ghost"
+                  aria-expanded={newVersion}
+                  onClick={() => {
+                    setNewVersion((v) => !v)
+                  }}
+                >
+                  <Upload aria-hidden="true" />
+                  {intl.formatMessage(mm.documentNewVersion)}
+                </Button>
+              ) : null}
               {document.number > 1 ? (
                 <Button
-                  variant="outline"
+                  variant="ghost"
                   onClick={() => {
                     setComparing(true)
                   }}
@@ -110,7 +157,7 @@ export function DocumentSection({
               </Button>
             </span>
           </div>
-          {upload && !phone ? (
+          {newVersion && upload && !phone ? (
             <FileUpload
               label={intl.formatMessage(mm.documentNewVersion)}
               hint={intl.formatMessage(mm.documentHint)}
@@ -119,31 +166,42 @@ export function DocumentSection({
               accept={DOCX}
               maxBytes={MAX_BYTES}
               version={{ fileId: document.fileId, fileVersion: document.fileVersion }}
-              onUploaded={onUploaded}
+              onUploaded={() => {
+                setNewVersion(false)
+                onUploaded()
+              }}
             />
           ) : null}
         </div>
-      ) : upload ? (
-        <div className="grid gap-3 sm:grid-cols-2">
+      ) : choosing ? (
+        <div className={cn('grid gap-3 sm:ps-10', template && 'sm:grid-cols-2')}>
           {allowed.has('FILL_FROM_TEMPLATE') ? (
             <Button
               variant="outline"
               disabled={filling}
-              className="h-auto items-start justify-start gap-3 p-3 text-start whitespace-normal"
+              className="h-auto flex-col items-start justify-start gap-2 rounded-lg p-4 text-start whitespace-normal"
               onClick={() => void fill()}
             >
-              <LayoutTemplate aria-hidden="true" className="mt-0.5" />
+              <span
+                aria-hidden="true"
+                className="inline-flex size-9 items-center justify-center rounded-md bg-primary/10 text-primary"
+              >
+                <LayoutTemplate className="size-4" />
+              </span>
               <span className="flex flex-col gap-0.5">
-                <span className="text-sm font-medium">{intl.formatMessage(mm.fillFromTemplate)}</span>
+                <span className="text-sm font-semibold">{intl.formatMessage(mm.fillFromTemplate)}</span>
                 <span className="text-xs font-normal text-muted-foreground">
-                  {intl.formatMessage(drmv.templateHint, { type: view.type.name })}
+                  {intl.formatMessage(hasDetails ? drmv.templateFromDetails : drmv.templateFromSubject, {
+                    type: view.type.name,
+                  })}
                 </span>
               </span>
             </Button>
           ) : null}
           <FileUpload
-            label={intl.formatMessage(drm.uploadChoice)}
-            hint={intl.formatMessage(drm.uploadHint)}
+            look="card"
+            label={intl.formatMessage(drm.uploadOwn)}
+            hint={intl.formatMessage(drm.uploadOwnHint)}
             purpose="memo.document"
             owner={view.id}
             accept={DOCX}
@@ -151,9 +209,7 @@ export function DocumentSection({
             onUploaded={onUploaded}
           />
         </div>
-      ) : (
-        <p className="text-sm text-muted-foreground">{intl.formatMessage(mm.documentNone)}</p>
-      )}
+      ) : null}
       {phone && upload ? (
         <p className="text-xs text-muted-foreground">{intl.formatMessage(drm.phoneReadOnly)}</p>
       ) : null}
@@ -167,6 +223,6 @@ export function DocumentSection({
           }}
         />
       ) : null}
-    </DraftSection>
+    </DraftStep>
   )
-}
+})

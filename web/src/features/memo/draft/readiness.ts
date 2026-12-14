@@ -4,12 +4,17 @@ import { doaShort, doaShortfall } from '../doa-preview'
 import type { RouteItem } from '../route-entry'
 import { drm, drmv } from './draft-messages'
 
-/** One line of the readiness checklist (design §10.1). */
+/** One step of the draft (design §10.1, the `Draft` board): its state and the line that sums it up. */
 export interface ReadinessLine {
-  key: 'basics' | 'details' | 'document' | 'approvers'
+  key: 'details' | 'document' | 'approvers'
   title: string
   done: boolean
   text: string
+  /**
+   * Still to do, but not the author's to fix, so Submit does not stop at it: a fixed workflow's step nobody can take
+   * today (a vacant position, rules not in force). The memo would wait there.
+   */
+  advisory?: boolean
 }
 
 /** What the checklist reads: the memo, its type's fields, the DoA preview and the route as it is being edited. */
@@ -38,45 +43,52 @@ export function missingFields(view: MemoView, fields: readonly MemoField[] | und
 }
 
 /**
- * The readiness checklist (design §10.1, the `Draft` board): subject, type and classification; the details; the
- * document; the approvers. A pure function of what the page has read, so there is no new endpoint.
+ * The draft's steps (design §10.1, the `Draft` board): the type's details (left out when the type has no fields), the
+ * document, the approvers. A pure function of what the page has read, so there is no new endpoint.
  */
 export function readiness(intl: IntlShape, { view, fields, doa, route }: ReadinessInput): ReadinessLine[] {
   const missing = missingFields(view, fields)
   const editRoute = view.allowedActions.includes('EDIT_ROUTE')
+  const hasFields = fields === undefined || fields.length > 0
   return [
-    {
-      key: 'basics',
-      title: intl.formatMessage(drm.checkBasics),
-      done: true,
-      text: intl.formatMessage(drmv.basicsText, { type: view.type.name, classification: view.classification.name }),
-    },
-    {
-      key: 'details',
-      title: intl.formatMessage(drm.checkDetails),
-      done: missing.length === 0,
-      text:
-        missing.length === 0
-          ? intl.formatMessage(drm.detailsDone)
-          : intl.formatMessage(drmv.detailsTodo, {
-              fields: intl.formatList(missing.map((f) => f.label)),
-              count: missing.length,
-            }),
-    },
+    ...(hasFields
+      ? [
+          {
+            key: 'details' as const,
+            title: intl.formatMessage(drm.checkDetails),
+            done: fields !== undefined && missing.length === 0,
+            text:
+              missing.length === 0
+                ? intl.formatMessage(drm.detailsDone)
+                : intl.formatMessage(drmv.detailsNeeded, {
+                    fields: intl.formatList(missing.map((f) => f.label)),
+                    count: missing.length,
+                  }),
+          },
+        ]
+      : []),
     {
       key: 'document',
       title: intl.formatMessage(drm.checkDocument),
       done: view.document != null,
       text: view.document
         ? intl.formatMessage(drmv.documentDone, { number: view.document.number })
-        : intl.formatMessage(drm.documentTodo),
+        : intl.formatMessage(
+            view.allowedActions.includes('FILL_FROM_TEMPLATE') ? drm.documentTodo : drm.documentUploadTodo,
+          ),
     },
     { key: 'approvers', title: intl.formatMessage(drm.checkApprovers), ...approvers() },
   ]
 
-  function approvers(): { done: boolean; text: string } {
-    // A type whose workflow names every step has no route of the initiator's (FIXED): nothing to do here.
-    if (!editRoute) return { done: true, text: intl.formatMessage(drm.approversFixed) }
+  function approvers(): { done: boolean; text: string; advisory?: boolean } {
+    // A type whose workflow names every step has no route of the initiator's (FIXED): nothing to do here, unless a
+    // step of the plan has nobody to take it today.
+    if (!editRoute) {
+      const stuck = view.progress.find((s) => s.state === 'PLANNED' && s.who.length === 0 && !s.forum)
+      return stuck
+        ? { done: false, advisory: true, text: intl.formatMessage(drmv.approversStuck, { step: stuck.title }) }
+        : { done: true, text: intl.formatMessage(drm.approversFixed) }
+    }
     if (route.dirty) return { done: false, text: intl.formatMessage(drm.approversUnsaved) }
     if (route.entries.length === 0) return { done: false, text: intl.formatMessage(drm.approversEmpty) }
     const gap = doaShortfall(doa, route.entries)

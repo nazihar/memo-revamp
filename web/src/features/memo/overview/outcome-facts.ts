@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { getMemoHistoryOptions, listMemoApprovalsOptions } from '@/api/generated/@tanstack/react-query.gen'
+import type { IntlShape } from 'react-intl'
 import type { HistoryAction, MemoView, StampView, StepProgressView } from '@/api/generated/types.gen'
+import { om } from './overview-messages'
 
 /** A history action with the round it belongs to. */
 export type RoundAction = HistoryAction & { round: number }
@@ -59,9 +61,13 @@ function endingOf(view: MemoView, actions: RoundAction[], stamps: readonly Stamp
   if (!action) return undefined
   const stoppedAt = STOPPED_AT[view.status]
   const step = stoppedAt ? view.progress.find((p) => p.state === stoppedAt) : undefined
+  // Without a stamp's position, the title of the step they decided (`action.step` is the route's key, not a title);
+  // not when the step is named after them.
+  const decided = view.progress.filter((p) => p.actedBy?.id === action.actor.id).at(-1)
+  const title = decided?.title
   return {
     action,
-    position: stampFor(stamps, action)?.position ?? action.step ?? undefined,
+    position: stampFor(stamps, action)?.position ?? (title && title !== action.actor.name ? title : undefined),
     step: step ? { ordinal: step.ordinal, of: step.of } : undefined,
   } satisfies Ending
 }
@@ -91,7 +97,14 @@ export function outcomeFacts(
         )
         .at(-1)
     : undefined
-  const returned = view.status === 'RETURNED' ? ending?.action.documentNumber : undefined
+  // The version it was returned on: while it is back with its author, and once resubmitted (the `Memo` board's
+  // "Changed since return" for its approvers).
+  const returned =
+    view.status === 'RETURNED'
+      ? ending?.action.documentNumber
+      : view.status === 'IN_REVIEW'
+        ? actions.filter((a) => a.kind === 'RETURN').at(-1)?.documentNumber
+        : undefined
   return { ending, finalApproval, question, returnedVersion: returned ?? undefined }
 }
 
@@ -104,4 +117,14 @@ export function useOutcomeFacts(view: MemoView, me: string | undefined): Outcome
   const stamps = useQuery(listMemoApprovalsOptions({ path: { id: view.id } }))
   if (!history.data) return undefined
   return outcomeFacts(view, history.data, stamps.data ?? [], me)
+}
+
+/** "Name, Position", "you, Name" or "Name, administrator", as the boards name who ended the memo. */
+export function whoOf(intl: IntlShape, ending: Ending, me: string | undefined, administrator = false): string {
+  const { actor } = ending.action
+  if (me && actor.id === me) return intl.formatMessage(om.whoYou, { name: actor.name })
+  if (administrator) return intl.formatMessage(om.whoAdministrator, { name: actor.name })
+  return ending.position
+    ? intl.formatMessage(om.whoPosition, { name: actor.name, position: ending.position })
+    : actor.name
 }

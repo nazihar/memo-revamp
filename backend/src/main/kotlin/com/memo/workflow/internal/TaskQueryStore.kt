@@ -37,6 +37,15 @@ data class DueWindow(
     val soonBefore: Instant,
 )
 
+/**
+ * What the holder is asked to do (any of [actions]; all when empty) and who handed the task on ([from]): My tasks' Asks
+ * you to and From (2026-12-14).
+ */
+data class Asked(
+    val actions: Set<TaskAction> = emptySet(),
+    val from: UUID? = null,
+)
+
 /** Read queries of tasks and actions (design E01 §10): one query per page, served by the inbox and open-task indexes. */
 @Component
 class TaskQueryStore(
@@ -61,6 +70,7 @@ class TaskQueryStore(
         subject: SubjectFilter? = null,
         due: DueWindow? = null,
         unblockedOnly: Boolean = false,
+        asked: Asked = Asked(),
     ): List<TaskItem> {
         val t = WORKFLOW_TASK
         val conditions =
@@ -71,7 +81,7 @@ class TaskQueryStore(
                 t.BLOCKED_REASON.isNull.takeIf { unblockedOnly },
                 overdueAt?.let { t.DUE_AT.lt(it.atOffset(ZoneOffset.UTC)) },
                 after?.let { after(it, sort) },
-            ) + narrowed(subject, due)
+            ) + narrowed(subject, due, asked)
         // The page from the task table alone, then its instances and steps by id: under row security the planner cannot
         // estimate a tenant's share, and joined in one statement it once scanned the tenant's instances per row (6,000 rows
         // for each of 51 on a CI runner). Lists of ids are planned on their primary keys whatever the estimates.
@@ -116,9 +126,10 @@ class TaskQueryStore(
         assignee: UUID,
         subject: SubjectFilter?,
         due: DueWindow?,
+        asked: Asked = Asked(),
     ): Int {
         val t = WORKFLOW_TASK
-        val conditions = listOf(t.STATE.eq(OPEN), t.ASSIGNEE_ID.eq(assignee)) + narrowed(subject, due)
+        val conditions = listOf(t.STATE.eq(OPEN), t.ASSIGNEE_ID.eq(assignee)) + narrowed(subject, due, asked)
         return tenantDsl
             .current()
             .selectCount()
@@ -268,6 +279,7 @@ class TaskQueryStore(
         assignees: Collection<UUID>,
         overdueAt: Instant?,
         now: Instant,
+        subject: SubjectFilter? = null,
     ): OpenTaskCount {
         if (assignees.isEmpty()) return OpenTaskCount(0, 0)
         val t = WORKFLOW_TASK
@@ -281,7 +293,7 @@ class TaskQueryStore(
                         t.STATE.eq(OPEN),
                         t.ASSIGNEE_ID.`in`(assignees),
                         overdueAt?.let { t.DUE_AT.lt(it.atOffset(ZoneOffset.UTC)) },
-                    ),
+                    ) + narrowed(subject, null),
                 ).fetchSingle()
         return OpenTaskCount(row.value1(), row.value2())
     }
@@ -345,12 +357,15 @@ private fun order(sort: TaskSort) =
         TaskSort.OLDEST -> listOf(WORKFLOW_TASK.CREATED_AT.asc(), WORKFLOW_TASK.ID.asc())
     }
 
-/** The subject filter and the due window, as conditions on the task and its instance. */
+/** The subject filter, the due window and what is asked, as conditions on the task, its step and its instance. */
 private fun narrowed(
     subject: SubjectFilter?,
     due: DueWindow?,
+    asked: Asked = Asked(),
 ): List<Condition> =
     listOfNotNull(
+        asked.actions.takeIf { it.isNotEmpty() }?.let(::actionsAre),
+        asked.from?.let(::handedOnBy),
         subject?.let {
             WORKFLOW_TASK.INSTANCE_ID.`in`(
                 DSL
@@ -361,6 +376,25 @@ private fun narrowed(
         },
         due?.let(::within),
     )
+
+/**
+ * Tasks asking for one of [actions]: the role, and for a decision whether its step is a review (a recommendation) or not
+ * (an approval), as [TaskAction.of] names it.
+ */
+private fun actionsAre(actions: Set<TaskAction>): Condition {
+    val t = WORKFLOW_TASK
+    val review = t.STEP_ID.`in`(DSL.select(WORKFLOW_STEP.ID).from(WORKFLOW_STEP).where(WORKFLOW_STEP.TYPE.eq(StepKind.REVIEW.name)))
+    return DSL.or(
+        actions.map {
+            when (it) {
+                TaskAction.APPROVE -> t.KIND.eq(TaskRole.DECIDE.name).andNot(review)
+                TaskAction.RECOMMEND -> t.KIND.eq(TaskRole.DECIDE.name).and(review)
+                TaskAction.GIVE_OPINION -> t.KIND.eq(TaskRole.OPINION.name)
+                TaskAction.ANSWER -> t.KIND.eq(TaskRole.CLARIFY.name)
+            }
+        },
+    )
+}
 
 /** The tasks in [window], on the due expression, so the due index serves the range as well as the order. */
 private fun within(window: DueWindow): Condition {

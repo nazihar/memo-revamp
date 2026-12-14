@@ -3,13 +3,10 @@ import type { MemoTypeOption } from '@/api/generated/types.gen'
 import { Field } from '@/components/ui/field'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { cm } from './create/create-messages'
 import { mm } from './memo-messages'
 
 const m = defineMessages({
-  question: { id: 'memo.type.question', defaultMessage: 'What kind of memo?' },
-  onSubmit: { id: 'memo.type.numberedOnSubmit', defaultMessage: 'Numbered when submitted' },
-  onApproval: { id: 'memo.type.numberedOnApproval', defaultMessage: 'Numbered when finally approved' },
-  hasFields: { id: 'memo.type.hasFields', defaultMessage: 'Asks for details' },
   search: { id: 'memo.type.search', defaultMessage: 'Search memo types' },
   none: { id: 'memo.type.none', defaultMessage: 'No memo types found.' },
 })
@@ -33,9 +30,22 @@ export function MemoTypeChooser({
   error?: string
 }) {
   const intl = useIntl()
+  // What a type does, as the board's chips: its document, whether it asks for details, its numbering.
+  const factsOf = (t: MemoTypeOption) =>
+    [
+      intl.formatMessage(t.template ? cm.factTemplate : cm.factOwnFile),
+      t.hasFields ? intl.formatMessage(cm.factDetails) : null,
+      intl.formatMessage(t.numberingMoment === 'ON_APPROVAL' ? cm.factOnApproval : cm.factOnSubmit),
+    ].filter((fact) => fact !== null)
   if (types.length > CARD_LIMIT) {
+    const chosen = types.find((t) => t.id === value)
     return (
-      <Field label={intl.formatMessage(mm.type)} required error={error}>
+      <Field
+        label={intl.formatMessage(mm.type)}
+        required
+        error={error}
+        {...(chosen ? { hint: factsOf(chosen).join(' · ') } : {})}
+      >
         {(p) => (
           // The organisation's memo types, a growing list: a Combobox (redesign E02 T3, design §5).
           <ComboboxSelect
@@ -54,9 +64,8 @@ export function MemoTypeChooser({
   }
   return (
     <fieldset className="flex flex-col gap-2" aria-describedby={error ? 'memo-type-error' : undefined}>
-      <legend id="memo-type-legend" className="mb-1 text-sm font-medium">
-        {intl.formatMessage(mm.type)}
-        <span className="block font-normal text-muted-foreground">{intl.formatMessage(m.question)}</span>
+      <legend id="memo-type-legend" className="mb-2 text-sm font-semibold">
+        {intl.formatMessage(cm.typeQuestion)}
       </legend>
       <RadioGroup
         aria-labelledby="memo-type-legend"
@@ -68,19 +77,22 @@ export function MemoTypeChooser({
         className="grid gap-2 sm:grid-cols-2"
       >
         {types.map((t) => {
-          const lines = [
-            intl.formatMessage(t.numberingMoment === 'ON_APPROVAL' ? m.onApproval : m.onSubmit),
-            t.hasFields ? intl.formatMessage(m.hasFields) : null,
-          ].filter((line) => line !== null)
+          const facts = factsOf(t)
           return (
             <label
               key={t.id}
-              className="flex cursor-pointer items-start gap-3 rounded-md border p-3 has-[[data-checked]]:border-primary has-[[data-checked]]:bg-accent"
+              className="flex cursor-pointer items-start gap-3 rounded-lg border bg-card p-3.5 has-[[data-checked]]:border-primary has-[[data-checked]]:ring-1 has-[[data-checked]]:ring-primary"
             >
               <RadioGroupItem value={t.id} className="mt-0.5" />
-              <span className="flex flex-col">
+              <span className="flex min-w-0 flex-col gap-1.5">
                 <span className="text-sm font-medium">{t.name}</span>
-                <span className="text-xs text-muted-foreground">{lines.join(' · ')}</span>
+                <span className="flex flex-wrap gap-1">
+                  {facts.map((fact) => (
+                    <span key={fact} className="rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
+                      {fact}
+                    </span>
+                  ))}
+                </span>
               </span>
             </label>
           )

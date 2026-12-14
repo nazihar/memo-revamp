@@ -49,15 +49,13 @@ test.describe('as the initiator', () => {
     await app.visit(memoUrl)
     await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Back to Inbox' })).toBeVisible()
-    await expect(page.getByRole('button', { name: /^Watch/ })).toHaveAttribute('aria-pressed', /true|false/)
+    // The initiator's page in review (the Sent board): where it is now above the tabs, the timeline as the Overview,
+    // no Watch (they follow it already) and no History tab (the timeline is its history).
+    await expect(page.getByRole('region', { name: 'Where it is now' })).toBeVisible()
+    await expect(page.getByRole('list', { name: 'Steps of this round' })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Watch/ })).toHaveCount(0)
     // Each tab with its count where it has one (T17).
-    await expect(tabs(page).getByRole('tab')).toHaveText([
-      'Overview',
-      /^Note sheet/,
-      /^Attachments/,
-      /^Linked memos/,
-      'History',
-    ])
+    await expect(tabs(page).getByRole('tab')).toHaveText(['Overview', /^Note sheet/, /^Attachments/, /^Linked memos/])
     const aside = page.getByRole('complementary', { name: 'Status and people' })
     const main = await tabs(page).boundingBox()
     const side = await aside.boundingBox()

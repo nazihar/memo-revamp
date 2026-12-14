@@ -8,7 +8,7 @@ import type { InboxSearch, InboxTab } from './inbox-params'
 export interface TabProps {
   /** The address, parsed (`inbox-params.ts`): each tab reads its own parameters. */
   search: InboxSearch
-  /** The fragment without "#": My tasks' words (`wordsOf`). */
+  /** The fragment without "#": the tab's words (`wordsOf`). */
   hash: string
   /** Shows another address of the Inbox (build it with `inboxSearch`); the fragment is dropped unless given. */
   go: (search: InboxSearch, options?: { hash?: string; replace?: boolean }) => void
@@ -30,26 +30,21 @@ export interface TabEntry {
  */
 export const TABS: Record<InboxTab, TabEntry> = {
   tasks: { label: fm.tabTasks, audience: 'everyone', Component: lazy(() => import('./MyTasksTab')) },
-  actions: { label: am.tabActions, audience: 'actions', Component: lazy(() => import('./ActionsTab')) },
   drafts: {
     label: fm.tabDrafts,
     audience: 'everyone',
-    Component: lazy(() => import('./BoxTab').then((m) => ({ default: m.DraftsTab }))),
+    Component: lazy(() => import('./MemoListTab').then((m) => ({ default: m.DraftsTab }))),
   },
-  sent: {
-    label: fm.tabSent,
+  progress: {
+    label: fm.tabProgress,
     audience: 'everyone',
-    Component: lazy(() => import('./BoxTab').then((m) => ({ default: m.SentTab }))),
+    Component: lazy(() => import('./MemoListTab').then((m) => ({ default: m.OngoingTab }))),
   },
-  closed: {
-    label: fm.tabClosed,
+  done: {
+    label: fm.tabDone,
     audience: 'everyone',
-    Component: lazy(() => import('./BoxTab').then((m) => ({ default: m.ClosedTab }))),
+    Component: lazy(() => import('./MemoListTab').then((m) => ({ default: m.EndedTab }))),
   },
-  watching: {
-    label: im.tabWatching,
-    audience: 'everyone',
-    Component: lazy(() => import('./WatchingTab')),
-  },
+  actions: { label: am.tabActions, audience: 'actions', Component: lazy(() => import('./ActionsTab')) },
   team: { label: im.tabTeam, audience: 'team', Component: lazy(() => import('./TeamTab')) },
 }

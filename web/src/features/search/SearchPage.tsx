@@ -15,7 +15,7 @@ import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { SimpleSelect } from '@/components/ui/select'
 import { useSession } from '@/features/auth/session'
-import { statusTone, type MemoStatus } from '@/features/memo/memo-status'
+import { statusIcon, statusTone, type MemoStatus } from '@/features/memo/memo-status'
 import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
 import { rememberSearch } from './recent-searches'
@@ -520,7 +520,10 @@ function ResultRow({ item }: { item: SearchResultView }) {
             {item.subject}
           </Link>
         </h3>
-        <Badge tone={item.status in statusTone ? statusTone[item.status as MemoStatus] : 'neutral'}>
+        <Badge
+          tone={item.status in statusTone ? statusTone[item.status as MemoStatus] : 'neutral'}
+          {...(item.status in statusIcon ? { icon: statusIcon[item.status as MemoStatus] } : {})}
+        >
           {statusLabel(intl, item.status)}
         </Badge>
         {item.origin === 'IMPORTED' ? <Badge tone="neutral">{intl.formatMessage(sm.imported)}</Badge> : null}

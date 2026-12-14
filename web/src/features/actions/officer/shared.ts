@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { listForumMeetingsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { ActionResponse, ActionSummary, MeetingResponse } from '@/api/generated/types.gen'
 import { orgToday, orgTodayDate } from '@/lib/org-today'
+import { MY_ACTIONS_QUERY_KEY } from '../my-actions'
 
 /** The meeting statuses in which actions are raised from it (design §1.1 RAISE_WINDOW). */
 export const RAISING: MeetingResponse['status'][] = ['IN_PROGRESS', 'HELD', 'MINUTES_APPROVED']
@@ -58,6 +59,7 @@ export async function refreshActions(queryClient: QueryClient, actionId?: string
     queryClient.invalidateQueries({ queryKey: [{ _id: 'getMeetingActions' }] }),
     queryClient.invalidateQueries({ queryKey: [{ _id: 'getForumActions' }] }),
     queryClient.invalidateQueries({ queryKey: [{ _id: 'getMyActions' }] }),
+    queryClient.invalidateQueries({ queryKey: MY_ACTIONS_QUERY_KEY }),
     ...(actionId
       ? [
           queryClient.invalidateQueries({ queryKey: [{ _id: 'getAction', path: { actionId } }] }),

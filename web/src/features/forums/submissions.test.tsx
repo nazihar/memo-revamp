@@ -462,7 +462,7 @@ describe('one paper (where the notifications lead)', () => {
     const timeline = await screen.findByRole('list', { name: 'What has happened to the paper' }, { timeout: 5000 })
     expect(within(timeline).getByText('Accepted for the meeting of Dec 16, 2026')).toBeInTheDocument()
     // The cover sheet keeps the target date the secretary chose.
-    expect(screen.getByText('Dec 12, 2026')).toBeInTheDocument()
+    expect(screen.getByText('Dec 12, 2026', { selector: 'dd' })).toBeInTheDocument()
   }, 20_000)
 
   it('says a paper is not there in the kit’s words, with the way back (E09 T4)', async () => {

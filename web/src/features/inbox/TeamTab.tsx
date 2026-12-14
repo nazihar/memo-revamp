@@ -1,17 +1,14 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQueryClient } from '@tanstack/react-query'
 import { useId, useState } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
-import { listTeamTasksInfiniteOptions } from '@/api/generated/@tanstack/react-query.gen'
-import type { Named, TeamTask } from '@/api/generated/types.gen'
+import type { Named, TeamPage, TeamTask } from '@/api/generated/types.gen'
 import { BulkBarAction } from '@/components/page/BulkBar'
 import type { DataTableColumn } from '@/components/page/DataTable'
 import { FilterButton } from '@/components/page/FilterButton'
 import { EmptyState, LoadingState } from '@/components/page/States'
 import { useShowMore } from '@/components/page/use-show-more'
 import { Badge, type Tone } from '@/components/ui/badge'
-import { ComboboxSelect } from '@/components/ui/combobox'
 import { Label } from '@/components/ui/label'
-import { RadioField } from '@/components/ui/radio-field'
 import { ResponsiveMenuItem } from '@/components/ui/responsive-menu'
 import { AccountInitial } from '@/features/auth/AccountInitial'
 import { referenceOf } from '@/features/memo/memo-fields'
@@ -19,24 +16,28 @@ import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { usePhone } from '@/lib/use-media-query'
 import { im } from './inbox-messages'
 import { InboxList, SubjectCell, type InboxBulk } from './InboxList'
-import { inboxSearch, teamStatusOf, type TeamStatus } from './inbox-params'
+import { inboxSearch, teamStatusOf, wordsHash, wordsOf, type TeamStatus } from './inbox-params'
+import { ListFilters, type ListFilter } from './ListFilters'
 import { ReassignDialog } from './ReassignDialog'
 import type { TabProps } from './tabs'
 import { useTeamAccess } from './team-access'
 import { memoName } from './team'
 import { tm, tmv } from './team-messages'
+import { TEAM_TASKS_KEY, teamTasksBody, teamTasksOptions } from './team-query'
 
 /**
- * The Team tab (redesign E04 design §4.5, the InboxTeam boards; Phase 3 E05 flow I): the open tasks of the people in the
- * units I oversee, in the server's order (overdue first, then by due time; nothing is re-sorted here). Opened by its
- * address without a team view, it says what the view is for.
+ * The Team tab (redesign E04 design §4.5, the InboxTeam boards; Phase 3 E05 flow I; 2026-12-14: every Inbox tab has
+ * search and filters): the open tasks of the people in the units I oversee, from `POST /inbox/team/query`, in the
+ * server's order (overdue first, then by due time; nothing is re-sorted here). The words are in the fragment (never in a
+ * URL); Unit, Due and Person in the query string. Opened by its address without a team view, it says what the view is
+ * for.
  */
-export function TeamTab({ search, go }: TabProps) {
+export function TeamTab({ search, hash, go }: TabProps) {
   const intl = useIntl()
   const team = useTeamAccess()
   if (team.pending) return <LoadingState />
   if (!team.visible) return <EmptyState title={intl.formatMessage(tm.noTeam)} />
-  return <TeamTable units={team.units} search={search} go={go} />
+  return <TeamTable units={team.units} search={search} hash={hash} go={go} />
 }
 
 export default TeamTab
@@ -91,38 +92,38 @@ function teamDue(intl: IntlShape, task: TeamTask, now: Date = new Date()): { wor
 }
 
 /**
- * The table: Unit, Status and Person as filter buttons whose values are in the address; "{total} tasks · {overdue}
+ * The table: the toolbar (`ListFilters`: the words, Unit and Due, then Person, a people picker of its own) whose values
+ * are in the address; "{total} tasks · {overdue}
  * overdue · overdue first, then by due time" from the first page (the server's counts, so it shows before every row has
  * loaded); Memo, Held by, Due and Waiting; Reassign… (person, reason, then step-up) and Watch per row and in bulk.
  */
-function TeamTable({ units, search, go }: { units: Named[]; search: TabProps['search']; go: TabProps['go'] }) {
+function TeamTable({ units, search, hash, go }: { units: Named[] } & TabProps) {
   const intl = useIntl()
   const phone = usePhone()
   const queryClient = useQueryClient()
   const ids = useId()
   const status = teamStatusOf(search)
   const { unit, person } = search
+  const words = wordsOf(hash)
   // The names of the people chosen here: the address keeps only the id.
   const [names, setNames] = useState<Record<string, string>>({})
   const [reassigning, setReassigning] = useState<Reassigning>()
 
   const list = useShowMore(
-    (limit) =>
-      listTeamTasksInfiniteOptions({
-        query: { status, limit, ...(unit ? { unit } : {}), ...(person ? { person } : {}) },
-      }),
-    (page) => ({ items: page.items, next: page.nextCursor }),
+    (limit) => ({ ...teamTasksOptions(teamTasksBody(search, hash, limit)), placeholderData: keepPreviousData }),
+    (page: TeamPage) => ({ items: page.items, next: page.nextCursor }),
   )
-  // The server counts on the first page only, under the same filters as the rows.
+  // The server counts on the first page only, under the same filters as the rows; it names the units there too.
   const first = list.query.data?.pages[0]
   const total = first?.total ?? undefined
   const overdue = first?.overdue ?? undefined
+  const unitChoices = first?.units ?? units
 
+  // A filter keeps the words; Clear filters (the toolbar's) too, while the list's Clear filters drops them as well.
   const set = (next: TeamFilters) => {
-    go(inboxSearch('team', { unit, person, status: status === 'overdue' ? status : undefined, ...next }))
+    go(inboxSearch('team', { unit, person, status: status === 'overdue' ? status : undefined, ...next }), { hash })
   }
-  const active = unit !== undefined || status === 'overdue' || person !== undefined
-  const unitName = unit ? units.find((u) => u.id === unit)?.name : undefined
+  const active = unit !== undefined || status === 'overdue' || person !== undefined || words !== undefined
   // A person named by a link or a reload: their name from their own rows, else words that say someone is chosen.
   const personName = person
     ? (names[person] ?? list.rows.find((row) => row.holder.id === person)?.holder.name)
@@ -211,85 +212,82 @@ function TeamTable({ units, search, go }: { units: Named[]; search: TabProps['se
     },
   ]
 
+  // Unit and Due: dashed buttons on desktops, the Filters sheet on phones. Pending (all open) is the default, so the
+  // Due filter is on only for Overdue.
+  const filters: ListFilter[] = [
+    {
+      id: 'unit',
+      label: intl.formatMessage(tm.filterUnit),
+      kind: 'one',
+      options: unitChoices.map((u) => ({ value: u.id, label: u.name })),
+      value: unit ? [unit] : [],
+      onChange: ([next]) => {
+        set({ unit: next })
+      },
+      none: intl.formatMessage(tm.noUnits),
+      className: 'w-72',
+    },
+    {
+      id: 'due',
+      label: intl.formatMessage(tm.filterDue),
+      kind: 'one',
+      options: [
+        { value: 'pending', label: intl.formatMessage(tm.dueAll) },
+        { value: 'overdue', label: intl.formatMessage(tm.statusOverdue) },
+      ],
+      value: status === 'overdue' ? [status] : [],
+      onChange: ([next]) => {
+        set({ status: next === 'overdue' ? next : undefined })
+      },
+    },
+  ]
+  // Person: anyone in the directory, so a people picker of its own beside them (on phones too), not a list of choices.
+  const personFilter = (
+    <FilterButton
+      label={intl.formatMessage(tm.filterPerson)}
+      value={personLabel}
+      onClear={() => {
+        set({ person: undefined })
+      }}
+      className="w-80"
+    >
+      {(close) => (
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={`${ids}-person`}>{intl.formatMessage(tm.filterPerson)}</Label>
+          <PeoplePicker
+            id={`${ids}-person`}
+            kind="user"
+            value={picked}
+            onChange={(next) => {
+              if (next) setNames((known) => ({ ...known, [next.id]: next.label }))
+              set({ person: next?.id })
+              close()
+            }}
+          />
+        </div>
+      )}
+    </FilterButton>
+  )
+
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <FilterButton
-          label={intl.formatMessage(tm.filterUnit)}
-          value={unitName}
-          onClear={() => {
-            set({ unit: undefined })
-          }}
-          className="w-72"
-        >
-          {(close) => (
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor={`${ids}-unit`}>{intl.formatMessage(tm.filterUnit)}</Label>
-              {/* The units the viewer oversees, the organisation's data: a Combobox (redesign E02 T3, design §5). */}
-              <ComboboxSelect
-                id={`${ids}-unit`}
-                value={unit ?? ''}
-                onValueChange={(next) => {
-                  set({ unit: next === '' || next === null ? undefined : next })
-                  close()
-                }}
-                options={[
-                  { value: '', label: intl.formatMessage(tm.filterAllUnits) },
-                  ...units.map((u) => ({ value: u.id, label: u.name })),
-                ]}
-                searchLabel={intl.formatMessage(tm.searchUnits)}
-                emptyText={intl.formatMessage(tm.noUnits)}
-              />
-            </div>
-          )}
-        </FilterButton>
-        <FilterButton
-          label={intl.formatMessage(tm.filterStatus)}
-          value={status === 'overdue' ? intl.formatMessage(tm.statusOverdue) : undefined}
-          onClear={() => {
-            set({ status: undefined })
-          }}
-        >
-          {(close) => (
-            <RadioField<TeamStatus>
-              aria-label={intl.formatMessage(tm.filterStatus)}
-              value={status}
-              onValueChange={(next) => {
-                set({ status: next === 'overdue' ? next : undefined })
-                close()
-              }}
-              options={[
-                { value: 'pending', label: intl.formatMessage(tm.statusPending) },
-                { value: 'overdue', label: intl.formatMessage(tm.statusOverdue) },
-              ]}
-            />
-          )}
-        </FilterButton>
-        <FilterButton
-          label={intl.formatMessage(tm.filterPerson)}
-          value={personLabel}
-          onClear={() => {
-            set({ person: undefined })
-          }}
-          className="w-80"
-        >
-          {(close) => (
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor={`${ids}-person`}>{intl.formatMessage(tm.filterPerson)}</Label>
-              <PeoplePicker
-                id={`${ids}-person`}
-                kind="user"
-                value={picked}
-                onChange={(next) => {
-                  if (next) setNames((known) => ({ ...known, [next.id]: next.label }))
-                  set({ person: next?.id })
-                  close()
-                }}
-              />
-            </div>
-          )}
-        </FilterButton>
-      </div>
+      <ListFilters
+        label={intl.formatMessage(tm.region)}
+        words={words ?? ''}
+        wordsLabel={intl.formatMessage(tm.words)}
+        placeholder={intl.formatMessage(tm.wordsPlaceholder)}
+        onWords={(q) => {
+          go(search, { hash: wordsHash(q), replace: true })
+        }}
+        filters={filters}
+        extra={{ node: personFilter, active: person !== undefined }}
+        showLabel={
+          total === undefined ? intl.formatMessage(tm.showAll) : intl.formatMessage(tmv.show, { count: total })
+        }
+        onClear={() => {
+          go(inboxSearch('team'), { hash })
+        }}
+      />
       {total !== undefined && overdue !== undefined ? (
         <p className="text-sm text-muted-foreground">{intl.formatMessage(tmv.line, { total, overdue })}</p>
       ) : null}
@@ -302,7 +300,12 @@ function TeamTable({ units, search, go }: { units: Named[]; search: TabProps['se
         noun={intl.formatMessage(tm.noun)}
         total={total}
         bulk={{
-          onDone: () => queryClient.invalidateQueries({ queryKey: [{ _id: 'listTeamTasks' }] }),
+          // The list, and the team view's probe (its units, the Dashboard's figures).
+          onDone: () =>
+            Promise.all([
+              queryClient.invalidateQueries({ queryKey: TEAM_TASKS_KEY }),
+              queryClient.invalidateQueries({ queryKey: [{ _id: 'listTeamTasks' }] }),
+            ]),
           actions: ({ selected, busy, perform }) => (
             <>
               <BulkBarAction
@@ -350,10 +353,11 @@ function TeamTable({ units, search, go }: { units: Named[]; search: TabProps['se
         empty={<EmptyState title={intl.formatMessage(tm.empty)} description={intl.formatMessage(tm.emptyText)} />}
         filters={{
           active,
-          title: intl.formatMessage(tm.empty),
-          description: intl.formatMessage(tm.emptyText),
+          title: intl.formatMessage(tm.noMatch),
+          description: intl.formatMessage(tm.noMatchText),
+          // Every filter and the words.
           onClear: () => {
-            go(inboxSearch('team'))
+            go(inboxSearch('team'), { hash: '' })
           },
         }}
       />

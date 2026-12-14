@@ -14,8 +14,26 @@ import java.time.ZoneOffset
 import java.util.UUID
 import com.memo.jooq.tables.references.MEMO_ as MEMO
 
-/** Why someone follows a memo (flow J: "you approved step 2", "you follow this"). */
-enum class WatchReason { MANUAL, INITIATED, ACTED, MENTIONED }
+/**
+ * Why someone follows a memo (flow J: "you approved step 2", "you follow this"). Its authors always follow it
+ * (2026-12-14): the initiator from creation ([INITIATED]), each co-author from being named ([COAUTHORED]); they cannot
+ * stop, and their memos stay off the Watching list (they are in Sent and Closed).
+ */
+enum class WatchReason {
+    MANUAL,
+    INITIATED,
+    ACTED,
+    MENTIONED,
+    COAUTHORED,
+    ;
+
+    /** An author's watch: kept for as long as they are an author. */
+    val authored: Boolean get() = this == INITIATED || this == COAUTHORED
+
+    companion object {
+        val AUTHORED = entries.filter { it.authored }.map { it.name }
+    }
+}
 
 /** What happened to a followed memo. */
 enum class WatchEventKind { STEP_DECIDED, NOTE_ADDED, CLOSED, RECORD_READY }
@@ -59,39 +77,63 @@ class MemoWatchStore(
     private val tenantDsl: TenantDsl,
     private val clock: Clock,
 ) {
-    /** Starts [user] following [memo] unless they already do; true when the watch is new. */
+    /**
+     * Starts [user] following [memo] unless they already do; true when the watch is new. An author's reason
+     * ([WatchReason.authored]) takes over a watch they had for another reason.
+     */
     fun add(
         memo: UUID,
         user: UUID,
         reason: WatchReason,
-    ): Boolean =
-        tenantDsl
-            .current()
-            .insertInto(MEMO_WATCH)
-            .set(MEMO_WATCH.TENANT_ID, tenantDsl.tenant().value)
-            .set(MEMO_WATCH.MEMO_ID, memo)
-            .set(MEMO_WATCH.USER_ID, user)
-            .set(MEMO_WATCH.REASON, reason.name)
-            .set(MEMO_WATCH.CREATED_AT, now())
-            .onConflictDoNothing()
-            .execute() == 1
+    ): Boolean {
+        val insert =
+            tenantDsl
+                .current()
+                .insertInto(MEMO_WATCH)
+                .set(MEMO_WATCH.TENANT_ID, tenantDsl.tenant().value)
+                .set(MEMO_WATCH.MEMO_ID, memo)
+                .set(MEMO_WATCH.USER_ID, user)
+                .set(MEMO_WATCH.REASON, reason.name)
+                .set(MEMO_WATCH.CREATED_AT, now())
+        return if (reason.authored) {
+            insert
+                .onConflict(MEMO_WATCH.TENANT_ID, MEMO_WATCH.MEMO_ID, MEMO_WATCH.USER_ID)
+                .doUpdate()
+                .set(MEMO_WATCH.REASON, reason.name)
+                .execute() == 1
+        } else {
+            insert.onConflictDoNothing().execute() == 1
+        }
+    }
 
-    /** An automatic watch (initiated, acted, mentioned), unless the person turned automatic following off. */
+    /** An automatic watch (acted, mentioned), unless the person turned automatic following off. */
     fun auto(
         memo: UUID,
         user: UUID,
         reason: WatchReason,
     ): Boolean = settings(user).autoWatch && add(memo, user, reason)
 
+    /**
+     * Stops [user] following [memo]; never an author's watch, unless [droppedCoauthor] (a co-author no longer named,
+     * whose watch alone goes).
+     */
     fun remove(
         memo: UUID,
         user: UUID,
-    ): Boolean =
-        tenantDsl
+        droppedCoauthor: Boolean = false,
+    ): Boolean {
+        val which =
+            if (droppedCoauthor) {
+                MEMO_WATCH.REASON.eq(WatchReason.COAUTHORED.name)
+            } else {
+                MEMO_WATCH.REASON.notIn(WatchReason.AUTHORED)
+            }
+        return tenantDsl
             .current()
             .deleteFrom(MEMO_WATCH)
-            .where(MEMO_WATCH.MEMO_ID.eq(memo), MEMO_WATCH.USER_ID.eq(user))
+            .where(MEMO_WATCH.MEMO_ID.eq(memo), MEMO_WATCH.USER_ID.eq(user), which)
             .execute() == 1
+    }
 
     fun reason(
         memo: UUID,
@@ -115,7 +157,7 @@ class MemoWatchStore(
             .filterNotNull()
 
     /**
-     * [user]'s watches of memos that [readable] allows, newest first, after the keyset position [after]; with [counted],
+     * [user]'s watches of memos that [readable] allows, newest first, leaving out their own memos (authored watches), after the keyset position [after]; with [counted],
      * also how many there are in all (the Watching list's total, redesign E04 design §9.1), over the same join and rule.
      */
     fun watching(
@@ -126,7 +168,11 @@ class MemoWatchStore(
         counted: Boolean = false,
     ): WatchRows {
         val dsl = tenantDsl.current()
-        val mine = MEMO_WATCH.USER_ID.eq(user).and(readable)
+        val mine =
+            MEMO_WATCH.USER_ID
+                .eq(user)
+                .and(MEMO_WATCH.REASON.notIn(WatchReason.AUTHORED))
+                .and(readable)
         val rows =
             dsl
                 .select(MEMO_WATCH.MEMO_ID, MEMO_WATCH.REASON, MEMO_WATCH.CREATED_AT, MEMO.STATUS, MEMO.NEWS_AT, MEMO_LAST_SEEN.SEEN_AT)

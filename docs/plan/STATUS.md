@@ -2,9 +2,16 @@
 
 > Read at the start of every session; update at the end (see `AGENTS.md §0`). Keep this page short and current. Move history into the phase folder's `log.md`.
 
-**Last updated:** 2026-12-12 (UTC+06:00) by Claude (agent), the document editors in the whole window
+**Last updated:** 2026-12-14 (UTC+06:00) by Claude (agent), the memo pages and the Inbox's tabs
 
 ## Current position
+- **The memo pages and the Inbox, built live with the owner** (2026-12-13/14; branch `redesign/memo-pages`, one PR):
+  - New memo asks only for the type and the subject; the draft is three steps (ADR-0048 amended: the template is filled from the draft).
+  - New reading, status, returned and ended pages after submission.
+  - Watch only sends notifications. Authors always follow (V25), and the control is a visible bell.
+  - The Inbox's tabs: **Waiting for you** (with the memos sent back to you), **Drafts**, **Ongoing**, **Ended**, **Committee actions** and **Team**. Ongoing and Ended list every memo you have a part in; the Watching tab is gone. Every tab has search and filters.
+  - New searches with words in POST bodies: `POST /inbox/memos/query`, `/inbox/team/query` and `/me/actions/query`.
+  - Log: `web-redesign/epic-11-improvements/log/memo-pages.md`.
 - **The document editors fill the whole window** (owner's walk, 2026-12-12; branch `redesign/full-window-editors`). The memo's document and the minutes editor drop the sidebar and the top bar for one bar (Back, the title, the save status, ⓘ, Done), and ONLYOFFICE opens with its toolbar collapsed and no rulers. The owner chose the collapsed toolbar, a dismissible note and Done on the minutes editor on the redrawn `Document` and `MinutesEdit` boards. Log: `web-redesign/epic-11-improvements/log/full-window-editors.md`.
 - **Platform status is on the operator console only** (owner's decision, 2026-12-12, #391, merged and deployed to dev). Before this, every user had a Status page in the sidebar, left over from Phase 0's developer page, and anyone, even signed out, could see which services the platform runs and whether each was up.
   - The public `GET /api/v1/health` now answers only the overall state and when it was checked. The "offline" bar and the deploy scripts read only that.

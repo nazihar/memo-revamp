@@ -11,12 +11,16 @@ import { pm } from './page/page-messages'
 const m = defineMessages({
   MANUAL: { id: 'follow.reason.manual', defaultMessage: 'you follow this' },
   INITIATED: { id: 'follow.reason.initiated', defaultMessage: 'you started it' },
+  COAUTHORED: { id: 'follow.reason.coauthored', defaultMessage: 'you co-author it' },
   ACTED: { id: 'follow.reason.acted', defaultMessage: 'you acted on it' },
   MENTIONED: { id: 'follow.reason.mentioned', defaultMessage: 'you were mentioned' },
   failed: { id: 'follow.failed', defaultMessage: 'That did not work. Try again.' },
 })
 
-/** Whether the reader watches the memo, and the way to change it; `status` is undefined while it cannot be read. */
+/**
+ * Whether the reader watches the memo, and the way to change it; `status` is undefined while it cannot be read.
+ * `authored`: the reader wrote it (initiator or co-author), so always follows it and is offered no Watch at all.
+ */
 export function useWatch(memoId: string) {
   const intl = useIntl()
   const toast = useToast()
@@ -37,14 +41,17 @@ export function useWatch(memoId: string) {
         await unwatchMemo(options)
         queryClient.setQueryData<WatchStatus>(key, { watching: false })
       }
-      await queryClient.invalidateQueries({ queryKey: [{ _id: 'listWatching' }] })
+      // The Inbox's memo lists show the bell.
+      await queryClient.invalidateQueries({ queryKey: [{ _id: 'queryMyMemos' }] })
     } catch {
       toast.show(intl.formatMessage(m.failed), 'error')
     } finally {
       setBusy(false)
     }
   }
-  return { status: status.isSuccess ? status.data : undefined, busy, toggle }
+  const reason = status.data?.reason
+  const authored = reason === 'INITIATED' || reason === 'COAUTHORED'
+  return { status: status.isSuccess ? status.data : undefined, busy, toggle, authored }
 }
 
 /** "You get its updates: you acted on it." for a memo watched for a reason; null otherwise. */

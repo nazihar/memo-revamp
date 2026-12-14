@@ -2,60 +2,113 @@
  * The Inbox's address (redesign E04 design §4.1), every parameter defined here once: the tab tasks read it and add
  * nothing. A reload, a link and back/forward land on the same list; the Dashboard links to `?tab=tasks&sort=due` and
  * `?tab=team&unit=…&status=overdue`. Each parameter belongs to one tab; another tab's are dropped. The words that filter
- * My tasks are never in the query string: they are in the fragment (`#q=…`, research Q3), which no server sees.
+ * a tab are never in the query string: they are in the fragment (`#q=…`, research Q3), which no server sees.
  */
 
-/** The tabs, in the board's order. Team shows only with team access, My actions only to people with actions. */
-export type InboxTab = 'tasks' | 'actions' | 'drafts' | 'sent' | 'closed' | 'watching' | 'team'
+/**
+ * The tabs, in the board's order (2026-12-14): Waiting for you, Drafts, Ongoing, Ended, Committee actions, Team. Team
+ * shows only with team access, Committee actions only to people with actions. The old Sent, Closed and Watching
+ * addresses open Ongoing, Ended and Ongoing.
+ */
+export type InboxTab = 'tasks' | 'drafts' | 'progress' | 'done' | 'actions' | 'team'
 
-export const INBOX_TABS: readonly InboxTab[] = ['tasks', 'actions', 'drafts', 'sent', 'closed', 'watching', 'team']
+export const INBOX_TABS: readonly InboxTab[] = ['tasks', 'drafts', 'progress', 'done', 'actions', 'team']
+
+/** Addresses of tabs that are gone, and the tab each now opens. */
+const MOVED: Record<string, InboxTab> = { sent: 'progress', closed: 'done', watching: 'progress' }
 
 /** My tasks' order: due first (the default), newest or oldest assignment first. */
 export type TaskSort = 'due' | 'newest' | 'oldest'
 export const TASK_SORTS: readonly TaskSort[] = ['due', 'newest', 'oldest']
 export const DEFAULT_TASK_SORT: TaskSort = 'due'
 
-/** My tasks' Due filter. */
+/** My tasks' Due filter (and the Team tab's). */
 export type DueFilter = 'overdue' | 'soon' | 'later' | 'none'
 export const DUE_FILTERS: readonly DueFilter[] = ['overdue', 'soon', 'later', 'none']
 
-/** Sent's status filter (All when absent). */
-export type SentStatus = 'RETURNED' | 'IN_REVIEW'
-export const SENT_STATUSES: readonly SentStatus[] = ['RETURNED', 'IN_REVIEW']
+/** Waiting for you's "Asks you to": a task's action, or (resubmit) the memos sent back to their author. */
+export type AskFilter = 'approve' | 'recommend' | 'opinion' | 'answer' | 'resubmit'
+export const ASK_FILTERS: readonly AskFilter[] = ['approve', 'recommend', 'opinion', 'answer', 'resubmit']
+
+/** Drafts' "Started by": the reader, or someone else whose draft they co-write. */
+export type DraftsBy = 'me' | 'others'
+export const DRAFTS_BY: readonly DraftsBy[] = ['me', 'others']
+
+/** Ongoing's and Ended's "Your part" (All when absent). */
+export type PartFilter = 'wrote' | 'decided' | 'opinion' | 'copy' | 'mentioned' | 'committee'
+export const PART_FILTERS: readonly PartFilter[] = ['wrote', 'decided', 'opinion', 'copy', 'mentioned', 'committee']
+
+/** Ongoing's Status (both when absent). */
+export type OngoingStatus = 'review' | 'returned'
+export const ONGOING_STATUSES: readonly OngoingStatus[] = ['review', 'returned']
+
+/** Ended's Outcome, any of them (all when absent). */
+export type Outcome = 'approved' | 'rejected' | 'withdrawn' | 'cancelled' | 'closed'
+export const OUTCOMES: readonly Outcome[] = ['approved', 'rejected', 'withdrawn', 'cancelled', 'closed']
+
+/** Ongoing's Updates: the memos whose updates the reader gets, or those they do not. */
+export type UpdatesFilter = 'on' | 'off'
+export const UPDATES_FILTERS: readonly UpdatesFilter[] = ['on', 'off']
+
+/** Ended's "Ended": within the last so many days. */
+export type EndedWithin = '30' | '90' | '365'
+export const ENDED_WITHIN: readonly EndedWithin[] = ['30', '90', '365']
 
 /** The Team tab's status filter (Pending when absent). */
 export type TeamStatus = 'pending' | 'overdue'
 export const TEAM_STATUSES: readonly TeamStatus[] = ['pending', 'overdue']
 
-/** My actions' lists: To verify or I'm involved; To do when absent. */
+/** Committee actions' lists: To verify or I'm involved; To do when absent. */
 export type ActionList = 'verify' | 'involved'
 export const ACTION_LISTS: readonly ActionList[] = ['verify', 'involved']
 
-/** At most this many memo types in My tasks' filter (the query's `types`, ≤ 10). */
+/** Committee actions' Status: the word each action shows. */
+export type RagFilter = 'overdue' | 'due_soon' | 'at_risk' | 'on_track' | 'to_verify'
+export const RAG_FILTERS: readonly RagFilter[] = ['overdue', 'due_soon', 'at_risk', 'on_track', 'to_verify']
+
+/** At most this many memo types in a filter (the queries' `types`, ≤ 10). */
 export const MAX_TYPES = 10
 
-/** The filter words' longest form (the query's `q`, 1–200). */
+/** The filter words' longest form (the queries' `q`, 1–200). */
 export const MAX_WORDS = 200
 
 /** What the Inbox's address keeps. Defaults are left out. */
 export interface InboxSearch {
   tab?: InboxTab
-  /** My tasks: the order. The old `assigned` reads as `newest`. */
+  /** Waiting for you: the order. The old `assigned` reads as `newest`. */
   sort?: TaskSort
-  /** My tasks: memo type ids, comma-separated in the address (see [typesOf]). */
+  /** Waiting for you, Drafts, Ongoing, Ended: memo type ids, comma-separated in the address (see [typesOf]). */
   type?: string
-  /** My tasks: the Due filter. */
+  /** Waiting for you: the Due filter. */
   due?: DueFilter
-  /** My tasks: the task shown in the reading pane (T13). */
+  /** Waiting for you: the task shown in the reading pane (T13). */
   task?: string
-  /** Sent: `RETURNED` or `IN_REVIEW`; Team: `pending` or `overdue` (see [sentStatusOf], [teamStatusOf]). */
-  status?: SentStatus | TeamStatus
+  /** Waiting for you: "Asks you to", comma-separated (see [asksOf]). */
+  ask?: string
+  /** Waiting for you: who handed the task on. */
+  from?: string
+  /** Drafts: who started it. */
+  by?: DraftsBy
+  /** Ongoing, Ended: your part. */
+  part?: PartFilter
+  /** Ongoing: `review` or `returned`; Team: `pending` or `overdue` (see [ongoingStatusOf], [teamStatusOf]). */
+  status?: OngoingStatus | TeamStatus
+  /** Ongoing: whether the reader gets the memo's updates. */
+  updates?: UpdatesFilter
+  /** Ended: the outcomes, comma-separated (see [outcomesOf]). */
+  outcome?: string
+  /** Ended: within the last so many days. */
+  ended?: EndedWithin
   /** Team: the unit. */
   unit?: string
   /** Team: the person. */
   person?: string
-  /** My actions: the list. */
+  /** Committee actions: the list. */
   list?: ActionList
+  /** Committee actions: the committee. */
+  forum?: string
+  /** Committee actions: the words shown, comma-separated (see [ragsOf]). */
+  rag?: string
 }
 
 /** The ids the address may carry (a UUID or a demo id), as before. */
@@ -83,22 +136,58 @@ function compact(search: InboxSearch): InboxSearch {
   return Object.fromEntries(Object.entries(search).filter(([, v]) => v !== undefined))
 }
 
+/** Values of [values] from a comma-separated list (or a list), without repeats, in their own order. */
+function many(values: readonly string[], value: unknown): string | undefined {
+  const raw: unknown[] = Array.isArray(value) ? value : typeof value === 'string' ? value.split(',') : [value]
+  const picked = values.filter((v) => raw.some((r) => (typeof r === 'string' ? r.trim() : r) === v))
+  return picked.length > 0 ? picked.join(',') : undefined
+}
+
+/** The `type` parameter from the address. */
+function typeParamOf(value: unknown): string | undefined {
+  const picked = types(value)
+  return picked.length > 0 ? picked.join(',') : undefined
+}
+
 /** `validateSearch` of `/inbox`: keeps what is well formed for the tab and drops the rest. */
 export function parseInboxSearch(search: Record<string, unknown>): InboxSearch {
-  const tab = oneOf(INBOX_TABS, search.tab)
+  const moved = typeof search.tab === 'string' ? MOVED[search.tab] : undefined
+  const tab = moved ?? oneOf(INBOX_TABS, search.tab)
   switch (tab ?? 'tasks') {
-    case 'tasks': {
-      const picked = types(search.type)
+    case 'tasks':
       return compact({
         tab,
         sort: search.sort === 'assigned' ? 'newest' : oneOf(TASK_SORTS, search.sort),
-        type: picked.length > 0 ? picked.join(',') : undefined,
+        type: typeParamOf(search.type),
         due: oneOf(DUE_FILTERS, search.due),
         task: id(search.task),
+        ask: many(ASK_FILTERS, search.ask),
+        from: id(search.from),
       })
-    }
-    case 'sent':
-      return compact({ tab, status: oneOf(SENT_STATUSES, search.status) })
+    case 'drafts':
+      return compact({ tab, by: oneOf(DRAFTS_BY, search.by), type: typeParamOf(search.type) })
+    case 'progress':
+      return compact({
+        tab,
+        part: oneOf(PART_FILTERS, search.part),
+        // The old Sent's `RETURNED` and `IN_REVIEW`.
+        status:
+          search.status === 'RETURNED'
+            ? 'returned'
+            : search.status === 'IN_REVIEW'
+              ? 'review'
+              : oneOf(ONGOING_STATUSES, search.status),
+        type: typeParamOf(search.type),
+        updates: oneOf(UPDATES_FILTERS, search.updates),
+      })
+    case 'done':
+      return compact({
+        tab,
+        part: oneOf(PART_FILTERS, search.part),
+        outcome: many(OUTCOMES, search.outcome),
+        type: typeParamOf(search.type),
+        ended: oneOf(ENDED_WITHIN, typeof search.ended === 'number' ? String(search.ended) : search.ended),
+      })
     case 'team':
       return compact({
         tab,
@@ -107,9 +196,12 @@ export function parseInboxSearch(search: Record<string, unknown>): InboxSearch {
         person: id(search.person),
       })
     case 'actions':
-      return compact({ tab, list: oneOf(ACTION_LISTS, search.list) })
-    default:
-      return compact({ tab })
+      return compact({
+        tab,
+        list: oneOf(ACTION_LISTS, search.list),
+        forum: id(search.forum),
+        rag: many(RAG_FILTERS, search.rag),
+      })
   }
 }
 
@@ -134,9 +226,29 @@ export function typeParam(ids: readonly string[]): string | undefined {
   return picked.length > 0 ? picked.join(',') : undefined
 }
 
-/** Sent's status filter, or undefined for All. */
-export function sentStatusOf(search: InboxSearch): SentStatus | undefined {
-  return tabOf(search) === 'sent' ? oneOf(SENT_STATUSES, search.status) : undefined
+/** Waiting for you's "Asks you to". */
+export function asksOf(search: InboxSearch): AskFilter[] {
+  return (many(ASK_FILTERS, search.ask)?.split(',') ?? []) as AskFilter[]
+}
+
+/** Ended's outcomes. */
+export function outcomesOf(search: InboxSearch): Outcome[] {
+  return (many(OUTCOMES, search.outcome)?.split(',') ?? []) as Outcome[]
+}
+
+/** Committee actions' words. */
+export function ragsOf(search: InboxSearch): RagFilter[] {
+  return (many(RAG_FILTERS, search.rag)?.split(',') ?? []) as RagFilter[]
+}
+
+/** A comma-separated parameter for [values] (none when empty). */
+export function listParam(values: readonly string[]): string | undefined {
+  return values.length > 0 ? values.join(',') : undefined
+}
+
+/** Ongoing's status filter, or undefined for both. */
+export function ongoingStatusOf(search: InboxSearch): OngoingStatus | undefined {
+  return tabOf(search) === 'progress' ? oneOf(ONGOING_STATUSES, search.status) : undefined
 }
 
 /** The Team tab's status: Pending when absent. */
@@ -145,7 +257,7 @@ export function teamStatusOf(search: InboxSearch): TeamStatus {
 }
 
 /**
- * My tasks' filter words, from the fragment (`#q=Meghna`). The fragment is never sent to a server, so the words stay
+ * A tab's filter words, from the fragment (`#q=Meghna`). The fragment is never sent to a server, so the words stay
  * out of access logs (AGENTS.md §3.4), while reload, back/forward and links still work.
  */
 export function wordsOf(hash: string): string | undefined {

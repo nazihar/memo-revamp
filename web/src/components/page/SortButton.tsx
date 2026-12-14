@@ -39,7 +39,12 @@ export function SortButton<V extends string>({ value, options, onValueChange, cl
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant="outline" aria-label={intl.formatMessage(messages.name, { order: chosen?.label ?? '' })} />
+          <Button
+            variant="outline"
+            // The strong border of a filter that has a value: a sort always has one.
+            className="border-border-strong"
+            aria-label={intl.formatMessage(messages.name, { order: chosen?.label ?? '' })}
+          />
         }
       >
         <ArrowUpDown aria-hidden="true" />

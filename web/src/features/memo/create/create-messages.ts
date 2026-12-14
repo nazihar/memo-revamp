@@ -1,8 +1,9 @@
 import { defineMessages, type NoMessageValues } from 'react-intl'
 
 /*
- * The new memo page's and Edit details' words (redesign E05 T10, design §10.2–§10.3, the `NewMemo` board): the
- * `memoPage` catalogue part. The labels the app already had keep their `memo.*` ids (`memo-messages.ts`, frozen).
+ * The new memo page's and Edit details' words (redesign E05 T10, design §10.2–§10.3; the `NewMemo` board redrawn on
+ * 2026-12-13): the `memoPage` catalogue part. The labels the app already had keep their `memo.*` ids
+ * (`memo-messages.ts`, frozen).
  */
 
 export const cm = defineMessages<{
@@ -11,16 +12,22 @@ export const cm = defineMessages<{
   typeDefaultLevel: { level: string }
   classificationFixed: NoMessageValues
   savedNote: NoMessageValues
-  steps: NoMessageValues
-  stepDetails: NoMessageValues
-  stepDetailsText: NoMessageValues
-  stepDocument: NoMessageValues
-  stepDocumentText: NoMessageValues
-  stepApprovers: NoMessageValues
-  stepApproversText: NoMessageValues
-  stepSubmit: NoMessageValues
-  stepSubmitOnSubmit: NoMessageValues
-  stepSubmitOnApproval: NoMessageValues
+  typeQuestion: NoMessageValues
+  factTemplate: NoMessageValues
+  factOwnFile: NoMessageValues
+  factDetails: NoMessageValues
+  factOnSubmit: NoMessageValues
+  factOnApproval: NoMessageValues
+  classificationLine: NoMessageValues
+  classificationChange: NoMessageValues
+  classificationChangeLabel: { level: string }
+  next: NoMessageValues
+  nextDetails: { type: string }
+  nextDocument: NoMessageValues
+  nextApprovers: NoMessageValues
+  nextTemplate: { type: string }
+  nextTemplateDetails: { type: string }
+  nextOwnFile: NoMessageValues
   followsUp: { reference: string; subject: string }
   followsUpRemove: NoMessageValues
   followsUpRefused: NoMessageValues
@@ -28,7 +35,7 @@ export const cm = defineMessages<{
 }>({
   lead: {
     id: 'memoPage.create.lead',
-    defaultMessage: 'Start with the type and subject. You add the document and the approvers next.',
+    defaultMessage: 'Choose the type and write a subject. You fill in the rest on the draft, one step at a time.',
   },
   subjectHint: {
     id: 'memoPage.create.subject.hint',
@@ -39,34 +46,34 @@ export const cm = defineMessages<{
     id: 'memoPage.edit.classification.fixed',
     defaultMessage: 'Fixed once the memo is submitted.',
   },
-  savedNote: {
-    id: 'memoPage.create.savedNote',
-    defaultMessage: 'Saved as a draft. Nobody else sees it until you submit.',
+  savedNote: { id: 'memoPage.create.savedNote', defaultMessage: 'Nobody else sees it until you submit.' },
+  typeQuestion: { id: 'memoPage.create.type.question', defaultMessage: 'What kind of memo?' },
+  factTemplate: { id: 'memoPage.create.type.template', defaultMessage: 'Template' },
+  factOwnFile: { id: 'memoPage.create.type.ownFile', defaultMessage: 'Your own file' },
+  factDetails: { id: 'memoPage.create.type.details', defaultMessage: 'Asks for details' },
+  factOnSubmit: { id: 'memoPage.create.type.onSubmit', defaultMessage: 'Numbered on submit' },
+  factOnApproval: { id: 'memoPage.create.type.onApproval', defaultMessage: 'Numbered on approval' },
+  classificationLine: { id: 'memoPage.create.classification.line', defaultMessage: 'the type’s default' },
+  classificationChange: { id: 'memoPage.create.classification.change', defaultMessage: 'Change' },
+  classificationChangeLabel: {
+    id: 'memoPage.create.classification.changeLabel',
+    defaultMessage: 'Change the classification ({level})',
   },
-  steps: { id: 'memoPage.create.steps', defaultMessage: 'From draft to decision' },
-  stepDetails: { id: 'memoPage.create.step.details', defaultMessage: 'Details' },
-  stepDetailsText: {
-    id: 'memoPage.create.step.details.text',
-    defaultMessage: 'Type, subject, classification and the type’s fields.',
+  next: { id: 'memoPage.create.next', defaultMessage: 'Next, on the draft' },
+  nextDetails: { id: 'memoPage.create.next.details', defaultMessage: '{type} details' },
+  nextDocument: { id: 'memoPage.create.next.document', defaultMessage: 'Document' },
+  nextApprovers: { id: 'memoPage.create.next.approvers', defaultMessage: 'Approvers' },
+  nextTemplate: {
+    id: 'memoPage.create.next.template',
+    defaultMessage: 'The document can start from the {type} template.',
   },
-  stepDocument: { id: 'memoPage.create.step.document', defaultMessage: 'Document' },
-  stepDocumentText: {
-    id: 'memoPage.create.step.document.text',
-    defaultMessage: 'Upload a Word file, or start from the template.',
+  nextTemplateDetails: {
+    id: 'memoPage.create.next.templateDetails',
+    defaultMessage: 'The document can start from the {type} template, filled with your details.',
   },
-  stepApprovers: { id: 'memoPage.create.step.approvers', defaultMessage: 'Approvers' },
-  stepApproversText: {
-    id: 'memoPage.create.step.approvers.text',
-    defaultMessage: 'In order. “Who approves this?” shows the delegation-of-authority rule.',
-  },
-  stepSubmit: { id: 'memoPage.create.step.submit', defaultMessage: 'Submit' },
-  stepSubmitOnSubmit: {
-    id: 'memoPage.create.step.submit.onSubmit',
-    defaultMessage: 'The memo gets its number and goes to the first approver.',
-  },
-  stepSubmitOnApproval: {
-    id: 'memoPage.create.step.submit.onApproval',
-    defaultMessage: 'It goes to the first approver; the number comes with final approval.',
+  nextOwnFile: {
+    id: 'memoPage.create.next.ownFile',
+    defaultMessage: 'This type has no template: you upload your own Word file.',
   },
   followsUp: { id: 'memoPage.create.followsUp', defaultMessage: 'Follows up {reference} · {subject}' },
   followsUpRemove: { id: 'memoPage.create.followsUp.remove', defaultMessage: 'Remove' },
@@ -75,21 +82,4 @@ export const cm = defineMessages<{
     defaultMessage: 'That memo cannot be followed up.',
   },
   startFollowUp: { id: 'memoPage.followUp.start', defaultMessage: 'Start a follow-up memo' },
-})
-
-/** The new memo page's words the app had before E05, with their ids. */
-export const cmLegacy = defineMessages<{
-  details: { type: string }
-  detailsLead: NoMessageValues
-  template: { type: string }
-}>({
-  template: {
-    id: 'memo.create.template',
-    defaultMessage: 'The document starts from the {type} template, filled with what you enter here.',
-  },
-  details: { id: 'memo.create.details', defaultMessage: '{type} details' },
-  detailsLead: {
-    id: 'memo.create.details.lead',
-    defaultMessage: 'You can save the draft with gaps; every field not marked optional is needed before you submit.',
-  },
 })

@@ -46,7 +46,11 @@ class MemoWatchController(
 
     @DeleteMapping
     @SignedIn
-    @Operation(operationId = "unwatchMemo", summary = "Stop following this memo")
+    @Operation(
+        operationId = "unwatchMemo",
+        summary = "Stop following this memo",
+        description = "Refused with 409 AUTHOR_FOLLOWS for the initiator and co-authors, who always follow their memo.",
+    )
     fun unwatch(
         @PathVariable id: UUID,
     ): ResponseEntity<Unit> {

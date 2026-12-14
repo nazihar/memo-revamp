@@ -47,6 +47,9 @@ const CHANGES = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
  */
 const UNCHANGED = [
   /\/inbox\/tasks\/query$/,
+  /\/inbox\/memos\/query$/,
+  /\/inbox\/team\/query$/,
+  /\/me\/actions\/query$/,
   /\/search(\/suggest)?$/,
   /(\/|-)preview$|\/simulate$|\/validate$|\/check$|\/lookup$/,
   /\/visits$/,

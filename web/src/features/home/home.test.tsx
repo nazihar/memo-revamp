@@ -574,13 +574,13 @@ describe('Home’s counts', () => {
     expect(tiles.map((t) => t.getAttribute('aria-label'))).toEqual([
       'Waiting for you: 8. Oldest: 6–10 working days',
       'Overdue: 2. Show them',
-      'Your memos in review: 3. Sent',
+      'Your memos in review: 3. Ongoing',
       'Returned to you: 1. Change and resubmit',
     ])
     expect(tiles.map((t) => t.getAttribute('href'))).toEqual([
       '/inbox',
       '/inbox?due=overdue',
-      '/inbox?tab=sent',
+      '/inbox?tab=progress&part=wrote&status=review',
       // One memo returned: the tile opens it.
       '/memos/r1',
     ])
@@ -588,7 +588,7 @@ describe('Home’s counts', () => {
     await expectNoA11yViolations(container)
   })
 
-  it('says nothing overdue and nothing to change at 0, and opens Sent’s returned memos when more than one is back', async () => {
+  it('says nothing overdue and nothing to change at 0, and opens Change and resubmit when more than one is back', async () => {
     homeHandlers({ summary: { tasks: 1, overdue: 0, dueThisWeek: 0, inReview: 0, returned: 2 } })
     renderRoute('/')
     const glance = await screen.findByRole('navigation', { name: 'At a glance' })
@@ -596,7 +596,7 @@ describe('Home’s counts', () => {
     expect(within(glance).getByRole('link', { name: 'Your memos in review: 0. None' })).toBeInTheDocument()
     expect(within(glance).getByRole('link', { name: 'Returned to you: 2. Change and resubmit' })).toHaveAttribute(
       'href',
-      '/inbox?tab=sent&status=RETURNED',
+      '/inbox?tab=tasks&ask=resubmit',
     )
   })
 
@@ -648,7 +648,10 @@ describe('Home’s counts', () => {
     const calls = homeHandlers()
     const { container } = renderRoute('/')
     const card = await screen.findByRole('region', { name: 'Your memos' })
-    expect(within(card).getByRole('link', { name: 'Sent and drafts' })).toHaveAttribute('href', '/inbox?tab=sent')
+    expect(within(card).getByRole('link', { name: 'Ongoing' })).toHaveAttribute(
+      'href',
+      '/inbox?tab=progress&part=wrote',
+    )
     const rows = await within(card).findAllByRole('listitem')
     expect(rows).toHaveLength(4)
     expect(within(rows[0]!).getByRole('link', { name: 'Branch network risk review, Q3' })).toHaveAttribute(

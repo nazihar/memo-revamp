@@ -196,7 +196,7 @@ export function UserDetailPage({ userId }: { userId: string }) {
               </Button>
             ))}
             {more.length > 0 ? (
-              <ResponsiveMenu label={intl.formatMessage(um.more)} size="icon">
+              <ResponsiveMenu label={intl.formatMessage(um.more)} size="icon" outline>
                 {more.flatMap((a, i) => [
                   ...(isEnding(a) && i > 0 ? [<ResponsiveMenuSeparator key={`${a}-separator`} />] : []),
                   <ResponsiveMenuItem

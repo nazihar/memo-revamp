@@ -1,30 +1,33 @@
-import { useQuery } from '@tanstack/react-query'
 import { Check, Send } from 'lucide-react'
 import { useIntl } from 'react-intl'
-import { getMemoHistoryOptions, listMemoAttachmentsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { MemoView } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import type { DecisionKind } from '../decide/decision-kinds'
 import { actionButtons } from '../memo-messages'
 import { cm, cmv } from './aside-messages'
+import { firstHolder, useSinceReturn } from '../returned/since-return'
 import { CardFrame } from './state-card'
-import { sinceReturn } from './steps'
 
 /**
  * **Back with you** (redesign E05 design §6, the `Returned` board): first in the right column of the initiator or a
  * co-author of a returned memo. "Changed since it was returned" ticks the document, the attachments and the details
  * and approvers, each said in words for screen readers; then **Resubmit** ("Starts round {r} with {first holder}.") and
- * **Withdraw**, from `allowedActions`.
+ * **Withdraw**, from `allowedActions`. On the `Returned` board ([inMenu]) Withdraw is in the memo's menu instead.
  */
-export function BackWithYouCard({ view, onAction }: { view: MemoView; onAction: (kind: DecisionKind) => void }) {
+export function BackWithYouCard({
+  view,
+  onAction,
+  inMenu = false,
+}: {
+  view: MemoView
+  onAction: (kind: DecisionKind) => void
+  inMenu?: boolean
+}) {
   const intl = useIntl()
-  const history = useQuery(getMemoHistoryOptions({ path: { id: view.id } }))
-  const attachments = useQuery(listMemoAttachmentsOptions({ path: { id: view.id } }))
-  const since = sinceReturn(view, history.data, attachments.data)
+  const since = useSinceReturn(view)
   const resubmit = view.allowedActions.includes('RESUBMIT')
-  const withdraw = view.allowedActions.includes('WITHDRAW')
-  const first = view.progress[0]
-  const firstName = first ? (first.who[0]?.name ?? first.title) : undefined
+  const withdraw = !inMenu && view.allowedActions.includes('WITHDRAW')
+  const firstName = firstHolder(view)
 
   const lines = since
     ? [
@@ -104,6 +107,7 @@ export function BackWithYouCard({ view, onAction }: { view: MemoView; onAction: 
         <div className="flex flex-col gap-1.5">
           <Button
             size="lg"
+            variant="submit"
             onClick={() => {
               onAction('resubmit')
             }}

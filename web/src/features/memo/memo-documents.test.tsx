@@ -110,12 +110,13 @@ describe('memo attachments, comparison and co-authors (Phase 3 E02 T7)', () => {
         return HttpResponse.json<AttachmentView>({ ...attachments[0]!, version: 1 })
       }),
     )
-    // On a draft the attachments are a row of the optional parts, opened in a dialog (redesign E05 T18).
+    // On a draft the attachments are a row of More options, opened in a dialog (the Draft board, 2026-12-13).
     const { container } = renderRoute('/memos/m1')
 
-    const optional = await screen.findByRole('region', { name: 'Optional' }, { timeout: 5000 })
-    expect(await within(optional).findByText('2 files')).toBeInTheDocument()
-    await user.click(within(optional).getByRole('button', { name: 'Add file' }))
+    await user.click(await screen.findByRole('button', { name: /^More options/ }, { timeout: 5000 }))
+    const more = screen.getByRole('region', { name: /^More options/ })
+    expect(await within(more).findByText('2 files')).toBeInTheDocument()
+    await user.click(within(more).getByRole('button', { name: 'Add file' }))
     const section = await screen.findByRole('dialog', { name: 'Attachments' })
     expect(await within(section).findByText('quotation.pdf')).toBeInTheDocument()
     expect(within(section).getByText('Restricted attachment')).toBeInTheDocument()
@@ -182,11 +183,15 @@ describe('memo attachments, comparison and co-authors (Phase 3 E02 T7)', () => {
       }),
     )
     renderRoute('/memos/m1')
-    await user.click(await screen.findByRole('button', { name: 'Remove Bob Builder' }, { timeout: 5000 }))
+    // On a draft the co-authors are listed in their row of More options, each with Remove for the initiator.
+    await user.click(await screen.findByRole('button', { name: /^More options/ }, { timeout: 5000 }))
+    const more = screen.getByRole('region', { name: /^More options/ })
+    await user.click(within(more).getByRole('button', { name: 'Remove Bob Builder' }))
     await waitFor(() => {
       expect(bodies).toEqual([{ userIds: [] }])
     })
-    expect(await screen.findByText('Nobody yet.')).toBeInTheDocument()
+    expect(await within(more).findByText('Nobody. Co-authors can edit the draft with you.')).toBeInTheDocument()
+    expect(within(more).queryByRole('button', { name: 'Remove Bob Builder' })).not.toBeInTheDocument()
   }, 20_000)
 })
 
@@ -528,12 +533,35 @@ describe('the memo’s parts (redesign E05 T17)', () => {
   }, 20_000)
 
   it('shows the history, newest first, ending with the draft’s creation', async () => {
-    server.use(...partHandlers())
+    // In review the approvals or the timeline replace the History tab (the Memo and Sent boards); a returned memo read
+    // by someone other than its authors still has it.
+    const returnedHistory: HistoryRound[] = [
+      {
+        ...history[0]!,
+        actions: [
+          ...history[0]!.actions,
+          {
+            seq: 3,
+            kind: 'RETURN',
+            actor: { id: 'u4', name: 'Dan Director' },
+            step: 'Managing Director',
+            occurredAt: '2026-11-13T09:00:00Z',
+            to: [{ id: 'u1', name: 'Alice Author' }],
+            details: {},
+          },
+        ],
+      },
+    ]
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/memos/m1/history`, () => HttpResponse.json<HistoryRound[]>(returnedHistory)),
+      ...handlers({ ...inReview, status: 'RETURNED' }),
+    )
     const { container } = renderRoute('/memos/m1?tab=history')
 
     const section = await screen.findByRole('region', { name: 'History' }, { timeout: 5000 })
     const rows = await within(section).findAllByRole('listitem')
-    expect(rows.map((r) => r.textContent.replace(/^.*?(?=Carol|Alice)/, ''))).toEqual([
+    expect(rows.map((r) => r.textContent.replace(/^.*?(?=Dan|Carol|Alice)/, ''))).toEqual([
+      'Dan Director Returned · Managing Director · to Alice AuthorRound 1',
       'Carol Chief Approved · for Dan Director · Head of CreditRound 1',
       'Alice Author Submitted · document version 2Round 1',
       'Alice Author Created the draft',

@@ -144,7 +144,7 @@ describe('people with access', () => {
     expect(within(shared).getByText('Demo Legal Counsel')).toBeInTheDocument()
     expect(within(shared).getByText(/^by Demo User · until .*30.*2026$/)).toBeInTheDocument()
     expect(within(shared).getByText('Review of the guarantee')).toBeInTheDocument()
-    expect(within(box).getByText('Approvers on the route can read it too.')).toBeInTheDocument()
+    expect(within(box).getByText('Each approver can read it once it reaches them.')).toBeInTheDocument()
 
     expect(within(box).getByRole('button', { name: 'Share' })).toBeInTheDocument()
     expect(within(box).getByRole('button', { name: 'Copy to…' })).toBeInTheDocument()

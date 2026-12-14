@@ -2560,6 +2560,42 @@
       "value": "Nothing is waiting for you to verify. Actions marked as done that you check will appear here.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "actions.inbox.filterCommittee": [
+    {
+      "type": 1,
+      "value": "Forum"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "actions.inbox.filterCommitteeNone": [
+    {
+      "type": 0,
+      "value": "No "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "actions.inbox.filterStatus": [
+    {
+      "type": 0,
+      "value": "StatusSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "actions.inbox.filters": [
+    {
+      "type": 0,
+      "value": "Search and filter committee actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "actions.inbox.involved": [
     {
       "type": 0,
@@ -2594,6 +2630,12 @@
     {
       "type": 0,
       "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "actions.inbox.noMatch": [
+    {
+      "type": 0,
+      "value": "Nothing matches.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actions.inbox.rowLine": [
@@ -2632,10 +2674,50 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "actions.inbox.show": [
+    {
+      "type": 0,
+      "value": "Show "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " action"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " actions"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "actions.inbox.tab": [
     {
       "type": 0,
-      "value": "My actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Committee actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actions.inbox.verify": [
@@ -2651,6 +2733,18 @@
     {
       "type": 0,
       "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "actions.inbox.words": [
+    {
+      "type": 0,
+      "value": "Search actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "actions.inbox.wordsPlaceholder": [
+    {
+      "type": 0,
+      "value": "Search actions…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actions.key.amber": [
@@ -25641,6 +25735,12 @@
       "value": "you acted on itSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "follow.reason.coauthored": [
+    {
+      "type": 0,
+      "value": "you co-author itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "follow.reason.initiated": [
     {
       "type": 0,
@@ -33875,7 +33975,7 @@
           "value": [
             {
               "type": 0,
-              "value": "Sent"
+              "value": "Ongoing"
             }
           ]
         }
@@ -34134,7 +34234,7 @@
   "home.mine.link": [
     {
       "type": 0,
-      "value": "Sent and draftsSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "OngoingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "home.mine.returned": [
@@ -38408,110 +38508,6 @@
       "value": "View allSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "inbox.box.col.memo": [
-    {
-      "type": 0,
-      "value": "MemoSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.box.col.status": [
-    {
-      "type": 0,
-      "value": "StatusSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.box.col.updated": [
-    {
-      "type": 0,
-      "value": "UpdatedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.box.col.with": [
-    {
-      "type": 0,
-      "value": "WithSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.box.empty.closed": [
-    {
-      "type": 0,
-      "value": "No closed memos yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.box.empty.closed.text": [
-    {
-      "type": 0,
-      "value": "Approved, rejected and withdrawn memos you wrote end up here.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.box.empty.drafts": [
-    {
-      "type": 0,
-      "value": "You have no drafts.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.box.empty.drafts.text": [
-    {
-      "type": 0,
-      "value": "Memos you start but have not submitted yet appear here.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.box.empty.returned": [
-    {
-      "type": 0,
-      "value": "None of your memos is back with you.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.box.empty.returned.text": [
-    {
-      "type": 0,
-      "value": "A memo returned to you for changes appears here until you resubmit it.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.box.empty.sent": [
-    {
-      "type": 0,
-      "value": "None of your memos is in review.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.box.empty.sent.text": [
-    {
-      "type": 0,
-      "value": "Memos you submitted appear here while they move through approval.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.box.nobody": [
-    {
-      "type": 0,
-      "value": "—SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.box.sent.all": [
-    {
-      "type": 0,
-      "value": "AllSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.box.sent.filter": [
-    {
-      "type": 0,
-      "value": "Which memosSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.box.withForum": [
-    {
-      "type": 0,
-      "value": "With the "
-    },
-    {
-      "type": 1,
-      "value": "committee"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "inbox.bulk.count.changed": [
     {
       "type": 6,
@@ -38878,10 +38874,37 @@
       "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "inbox.filters.clear": [
+    {
+      "type": 0,
+      "value": "Clear filtersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.filters.count": [
+    {
+      "type": 0,
+      "value": "Filters ("
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.filters.title": [
+    {
+      "type": 0,
+      "value": "FiltersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "inbox.lead": [
     {
       "type": 0,
-      "value": "Memos waiting for you, and the memos you write.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "What waits for you, your drafts, and every memo you have a part in, ongoing or ended.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.list.actions": [
@@ -38932,16 +38955,694 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "inbox.memos.col.edited": [
+    {
+      "type": 0,
+      "value": "Last editedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.col.ended": [
+    {
+      "type": 0,
+      "value": "EndedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.col.memo": [
+    {
+      "type": 0,
+      "value": "MemoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.col.outcome": [
+    {
+      "type": 0,
+      "value": "OutcomeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.col.part": [
+    {
+      "type": 0,
+      "value": "Your partSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.col.startedBy": [
+    {
+      "type": 0,
+      "value": "Started bySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.col.type": [
+    {
+      "type": 0,
+      "value": "TypeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.col.updated": [
+    {
+      "type": 0,
+      "value": "Latest changeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.col.updates": [
+    {
+      "type": 0,
+      "value": "UpdatesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.col.where": [
+    {
+      "type": 0,
+      "value": "Where it is nowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.drafts.noun": [
+    {
+      "type": 0,
+      "value": "draftsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.drafts.region": [
+    {
+      "type": 0,
+      "value": "Search and filter your draftsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.empty.drafts": [
+    {
+      "type": 0,
+      "value": "No draftsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.empty.drafts.text": [
+    {
+      "type": 0,
+      "value": "Memos you start or co-write stay here until they are sent.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.empty.ended": [
+    {
+      "type": 0,
+      "value": "Nothing has ended yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.empty.ended.text": [
+    {
+      "type": 0,
+      "value": "Memos you had a part in stay here once they are decided, withdrawn or closed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.empty.ongoing": [
+    {
+      "type": 0,
+      "value": "Nothing ongoingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.empty.ongoing.text": [
+    {
+      "type": 0,
+      "value": "Memos you have a part in show here while they move, whether or not you watch them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.ended.region": [
+    {
+      "type": 0,
+      "value": "Search and filter ended memosSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.filter.by": [
+    {
+      "type": 0,
+      "value": "Started bySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.filter.by.me": [
+    {
+      "type": 0,
+      "value": "YouSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.filter.by.others": [
+    {
+      "type": 0,
+      "value": "Someone else, you co-write itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.filter.ended": [
+    {
+      "type": 0,
+      "value": "EndedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.filter.ended.30": [
+    {
+      "type": 0,
+      "value": "In the last 30 daysSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.filter.ended.365": [
+    {
+      "type": 0,
+      "value": "In the last yearSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.filter.ended.90": [
+    {
+      "type": 0,
+      "value": "In the last 90 daysSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.filter.outcome": [
+    {
+      "type": 0,
+      "value": "OutcomeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.filter.part": [
+    {
+      "type": 0,
+      "value": "Your partSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.filter.part.committee": [
+    {
+      "type": 0,
+      "value": "CommitteeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.filter.part.copy": [
+    {
+      "type": 0,
+      "value": "Copy or sharedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.filter.part.decided": [
+    {
+      "type": 0,
+      "value": "I decidedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.filter.part.mentioned": [
+    {
+      "type": 0,
+      "value": "MentionedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.filter.part.opinion": [
+    {
+      "type": 0,
+      "value": "Opinion or answerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.filter.part.wrote": [
+    {
+      "type": 0,
+      "value": "I wroteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.filter.status": [
+    {
+      "type": 0,
+      "value": "StatusSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.filter.updates": [
+    {
+      "type": 0,
+      "value": "UpdatesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.filter.updates.off": [
+    {
+      "type": 0,
+      "value": "Not watchingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.filter.updates.on": [
+    {
+      "type": 0,
+      "value": "WatchingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.filters.show": [
+    {
+      "type": 0,
+      "value": "Show "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " memo"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " memos"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.filters.showAll": [
+    {
+      "type": 0,
+      "value": "Show memosSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.lastAction": [
+    {
+      "type": 5,
+      "value": "action",
+      "options": {
+        "APPROVE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "You approved it"
+            }
+          ]
+        },
+        "RECOMMEND": {
+          "value": [
+            {
+              "type": 0,
+              "value": "You recommended it"
+            }
+          ]
+        },
+        "REJECT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "You rejected it"
+            }
+          ]
+        },
+        "RETURN": {
+          "value": [
+            {
+              "type": 0,
+              "value": "You returned it"
+            }
+          ]
+        },
+        "SEND_BACK": {
+          "value": [
+            {
+              "type": 0,
+              "value": "You sent it back"
+            }
+          ]
+        },
+        "OPINION": {
+          "value": [
+            {
+              "type": 0,
+              "value": "You gave your opinion"
+            }
+          ]
+        },
+        "ANSWER": {
+          "value": [
+            {
+              "type": 0,
+              "value": "You answered"
+            }
+          ]
+        },
+        "ASK": {
+          "value": [
+            {
+              "type": 0,
+              "value": "You asked a question"
+            }
+          ]
+        },
+        "FORWARD": {
+          "value": [
+            {
+              "type": 0,
+              "value": "You passed it on"
+            }
+          ]
+        },
+        "DELEGATE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "You delegated it"
+            }
+          ]
+        },
+        "REFER": {
+          "value": [
+            {
+              "type": 0,
+              "value": "You referred it"
+            }
+          ]
+        },
+        "SUBMIT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "You sent it"
+            }
+          ]
+        },
+        "RESUBMIT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "You sent it again"
+            }
+          ]
+        },
+        "WITHDRAW": {
+          "value": [
+            {
+              "type": 0,
+              "value": "You withdrew it"
+            }
+          ]
+        },
+        "RECUSE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "You stepped aside"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "You acted on it"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.mentioned": [
+    {
+      "type": 0,
+      "value": "You were mentionedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.noMatch": [
+    {
+      "type": 0,
+      "value": "Nothing matches.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.noMatch.text": [
+    {
+      "type": 0,
+      "value": "Try other words, or clear the filters.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.nobody": [
+    {
+      "type": 0,
+      "value": "Nobody yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.noun": [
+    {
+      "type": 0,
+      "value": "memosSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.ongoing.region": [
+    {
+      "type": 0,
+      "value": "Search and filter ongoing memosSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.part.approver": [
+    {
+      "type": 0,
+      "value": "DeciderSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.part.coauthor": [
+    {
+      "type": 0,
+      "value": "You co-write itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.part.committee": [
+    {
+      "type": 0,
+      "value": "CommitteeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.part.copy": [
+    {
+      "type": 0,
+      "value": "CopySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.part.initiator": [
+    {
+      "type": 0,
+      "value": "You started itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.part.notified": [
+    {
+      "type": 0,
+      "value": "Kept informedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.part.opinion": [
+    {
+      "type": 0,
+      "value": "OpinionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.part.shared": [
+    {
+      "type": 0,
+      "value": "Shared with youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.returned.resubmit": [
+    {
+      "type": 0,
+      "value": "Change and resubmitSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.returned.title": [
+    {
+      "type": 0,
+      "value": "Sent back to youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.sentBackBy": [
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " sent it back · "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.sentBackTo": [
+    {
+      "type": 0,
+      "value": "Sent back to "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.sentBackToYou": [
+    {
+      "type": 0,
+      "value": "Sent back to youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.startedBy": [
+    {
+      "type": 0,
+      "value": "Started by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.waiting": [
+    {
+      "type": 0,
+      "value": "Waiting for youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.watch": [
+    {
+      "type": 0,
+      "value": "Watch: get this memo’s updatesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.watch.failed": [
+    {
+      "type": 0,
+      "value": "That didn’t work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.watch.name": [
+    {
+      "type": 0,
+      "value": "Watch "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.watch.started": [
+    {
+      "type": 0,
+      "value": "You’ll get this memo’s updates.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.watch.stopped": [
+    {
+      "type": 0,
+      "value": "You won’t get this memo’s updates any more.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.watching": [
+    {
+      "type": 0,
+      "value": "Watching: you get its updates. Click to stop.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.where": [
+    {
+      "type": 1,
+      "value": "step"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.withForum": [
+    {
+      "type": 0,
+      "value": "With "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.words": [
+    {
+      "type": 0,
+      "value": "Search memosSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.words.placeholder": [
+    {
+      "type": 0,
+      "value": "Search subject or reference…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.you": [
+    {
+      "type": 0,
+      "value": "YouSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "inbox.pane.clear": [
     {
       "type": 0,
-      "value": "My tasks is clear.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Nothing else waits for you.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.pane.clearText": [
     {
       "type": 0,
-      "value": "Nothing is waiting for you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "New tasks show here as they reach you.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.pane.dueOn": [
@@ -39214,12 +39915,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "inbox.tab.closed": [
-    {
-      "type": 0,
-      "value": "ClosedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "inbox.tab.count": [
     {
       "type": 1,
@@ -39239,34 +39934,34 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "inbox.tab.done": [
+    {
+      "type": 0,
+      "value": "EndedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "inbox.tab.drafts": [
     {
       "type": 0,
       "value": "DraftsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "inbox.tab.sent": [
+  "inbox.tab.progress": [
     {
       "type": 0,
-      "value": "SentSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "OngoingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.tab.tasks": [
     {
       "type": 0,
-      "value": "My tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Waiting for youSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.tab.team": [
     {
       "type": 0,
       "value": "TeamSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.tab.watching": [
-    {
-      "type": 0,
-      "value": "WatchingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.tasks.actingFor": [
@@ -39529,6 +40224,18 @@
       "value": "Memos that need your decision, opinion or answer appear here.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "inbox.tasks.filter.asks": [
+    {
+      "type": 0,
+      "value": "Asks you toSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.filter.asks.resubmit": [
+    {
+      "type": 0,
+      "value": "Change and resubmitSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "inbox.tasks.filter.due": [
     {
       "type": 0,
@@ -39559,6 +40266,18 @@
       "value": "Due soonSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "inbox.tasks.filter.from": [
+    {
+      "type": 0,
+      "value": "FromSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.filter.from.none": [
+    {
+      "type": 0,
+      "value": "Nobody has handed you a task yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "inbox.tasks.filter.type": [
     {
       "type": 0,
@@ -39569,33 +40288,6 @@
     {
       "type": 0,
       "value": "No memo types.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.tasks.filters": [
-    {
-      "type": 0,
-      "value": "FiltersSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.tasks.filters.clear": [
-    {
-      "type": 0,
-      "value": "Clear filtersSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.tasks.filters.count": [
-    {
-      "type": 0,
-      "value": "Filters ("
-    },
-    {
-      "type": 2,
-      "value": "count",
-      "style": null
-    },
-    {
-      "type": 0,
-      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.tasks.filters.show": [
@@ -39671,13 +40363,13 @@
   "inbox.tasks.noMatch": [
     {
       "type": 0,
-      "value": "No task matches.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Nothing matches.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.tasks.noMatch.text": [
     {
       "type": 0,
-      "value": "Change the words, memo type or due date to see more.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Try other words, or clear the filters.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.tasks.none": [
@@ -39709,6 +40401,12 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.tasks.region": [
+    {
+      "type": 0,
+      "value": "Search and filter what waits for youSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.tasks.release": [
@@ -39756,13 +40454,13 @@
   "inbox.tasks.words": [
     {
       "type": 0,
-      "value": "Filter tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Search what waits for youSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.tasks.words.placeholder": [
     {
       "type": 0,
-      "value": "Filter tasks…SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Search subject or reference…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.team.col.due": [
@@ -39925,22 +40623,16 @@
       "value": "Due tomorrowSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "inbox.team.empty": [
+  "inbox.team.filter.due": [
     {
       "type": 0,
-      "value": "No task matches.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "DueSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "inbox.team.empty.text": [
+  "inbox.team.filter.due.all": [
     {
       "type": 0,
-      "value": "Change the unit, status or person to see more.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.team.filter.allTeams": [
-    {
-      "type": 0,
-      "value": "All the units I overseeSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "All openSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.team.filter.none": [
@@ -39961,22 +40653,60 @@
       "value": "Chosen personSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "inbox.team.filter.search": [
-    {
-      "type": 0,
-      "value": "Search unitsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.team.filter.status": [
-    {
-      "type": 0,
-      "value": "StatusSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "inbox.team.filter.unit": [
     {
       "type": 0,
       "value": "UnitSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.filters.show": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Show "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " task"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Show "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " tasks"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.filters.showAll": [
+    {
+      "type": 0,
+      "value": "Show tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.team.holderStep": [
@@ -40048,6 +40778,30 @@
       "value": "No due timeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "inbox.team.noMatch": [
+    {
+      "type": 0,
+      "value": "Nothing matches.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.noMatch.text": [
+    {
+      "type": 0,
+      "value": "Try other words, or clear the filters.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.noOpen": [
+    {
+      "type": 0,
+      "value": "No open tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.noOpen.text": [
+    {
+      "type": 0,
+      "value": "The open tasks of the people in the units you oversee show here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "inbox.team.none": [
     {
       "type": 0,
@@ -40078,6 +40832,12 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "inbox.team.region": [
+    {
+      "type": 0,
+      "value": "Search and filter your team’s tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "inbox.team.restricted": [
     {
       "type": 1,
@@ -40098,12 +40858,6 @@
     {
       "type": 0,
       "value": "OverdueSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.team.status.pending": [
-    {
-      "type": 0,
-      "value": "PendingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.team.waiting": [
@@ -40158,108 +40912,22 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "inbox.team.words": [
+    {
+      "type": 0,
+      "value": "Search your team’s tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.team.words.placeholder": [
+    {
+      "type": 0,
+      "value": "Search subject or reference…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "inbox.title": [
     {
       "type": 0,
       "value": "InboxSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.watching.col.memo": [
-    {
-      "type": 0,
-      "value": "MemoSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.watching.col.reason": [
-    {
-      "type": 0,
-      "value": "Why you watch itSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.watching.col.since": [
-    {
-      "type": 0,
-      "value": "Watching sinceSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.watching.col.status": [
-    {
-      "type": 0,
-      "value": "StatusSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.watching.empty": [
-    {
-      "type": 0,
-      "value": "You watch no memos.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.watching.empty.text": [
-    {
-      "type": 0,
-      "value": "Open a memo and choose Watch to get its news here.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.watching.note": [
-    {
-      "type": 0,
-      "value": "Newest first · news from these memos reaches you in NotificationsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.watching.noun": [
-    {
-      "type": 0,
-      "value": "watched memosSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.watching.reason.acted": [
-    {
-      "type": 0,
-      "value": "You acted on itSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.watching.reason.initiated": [
-    {
-      "type": 0,
-      "value": "You started itSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.watching.reason.manual": [
-    {
-      "type": 0,
-      "value": "You watch itSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.watching.reason.mentioned": [
-    {
-      "type": 0,
-      "value": "You were mentionedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.watching.since": [
-    {
-      "type": 0,
-      "value": "since "
-    },
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.watching.stop": [
-    {
-      "type": 0,
-      "value": "Stop watchingSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.watching.stopped": [
-    {
-      "type": 0,
-      "value": "You no longer watch this memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "invitation.accept": [
@@ -48801,40 +49469,10 @@
       "value": "Someone acted on this memo meanwhile. It was reloaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.create.details": [
-    {
-      "type": 1,
-      "value": "type"
-    },
-    {
-      "type": 0,
-      "value": " detailsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.create.details.lead": [
-    {
-      "type": 0,
-      "value": "You can save the draft with gaps; every field not marked optional is needed before you submit.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.create.submit": [
     {
       "type": 0,
       "value": "Create draftSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.create.template": [
-    {
-      "type": 0,
-      "value": "The document starts from the "
-    },
-    {
-      "type": 1,
-      "value": "type"
-    },
-    {
-      "type": 0,
-      "value": " template, filled with what you enter here.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.create.title": [
@@ -51137,34 +51775,10 @@
       "value": "You asked a question. You can decide once it is answered.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.type.hasFields": [
-    {
-      "type": 0,
-      "value": "Asks for detailsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.type.none": [
     {
       "type": 0,
       "value": "No memo types found.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.type.numberedOnApproval": [
-    {
-      "type": 0,
-      "value": "Numbered when finally approvedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.type.numberedOnSubmit": [
-    {
-      "type": 0,
-      "value": "Numbered when submittedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.type.question": [
-    {
-      "type": 0,
-      "value": "What kind of memo?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.type.search": [
@@ -51555,10 +52169,16 @@
       "value": "After approvalSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.access.approversReached": [
+    {
+      "type": 0,
+      "value": "The approvers it reached can read it too.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.access.approversToo": [
     {
       "type": 0,
-      "value": "Approvers on the route can read it too.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Each approver can read it once it reaches them.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.access.atSubmit": [
@@ -51677,6 +52297,12 @@
     {
       "type": 0,
       "value": "Copy to…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.discardedOnly": [
+    {
+      "type": 0,
+      "value": "Only its author can see a discarded draft.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.access.initiator": [
@@ -52086,70 +52712,10 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.card.approvals.failed": [
-    {
-      "type": 0,
-      "value": "The approvals could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoPage.card.approvals.footnote": [
     {
       "type": 0,
       "value": "Each approval is stamped with who, as which position, when, how they signed in and the document version. The stamps cannot be changed.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.card.approvals.line": [
-    {
-      "type": 1,
-      "value": "position"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 1,
-      "value": "decision"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.card.approvals.round": [
-    {
-      "type": 0,
-      "value": "Round "
-    },
-    {
-      "type": 1,
-      "value": "round"
-    },
-    {
-      "type": 0,
-      "value": " · on document v"
-    },
-    {
-      "type": 1,
-      "value": "number"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.card.approvals.roundOnly": [
-    {
-      "type": 0,
-      "value": "Round "
-    },
-    {
-      "type": 1,
-      "value": "round"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.card.back": [
@@ -52446,12 +53012,6 @@
       "value": "Recall to change itSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.card.recall.hint": [
-    {
-      "type": 0,
-      "value": "Nobody has acted in this round yet. Recall it to change and resubmit.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoPage.card.shared": [
     {
       "type": 0,
@@ -52512,18 +53072,6 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.card.waiting": [
-    {
-      "type": 0,
-      "value": "Waiting for approvalSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.card.withdraw.hint": [
-    {
-      "type": 0,
-      "value": "Approvers have already acted in this round, so it can no longer be recalled. Withdrawing ends the approval for good.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.claim": [
@@ -52684,6 +53232,26 @@
       "value": "Copy toSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.create.classification.change": [
+    {
+      "type": 0,
+      "value": "ChangeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.create.classification.changeLabel": [
+    {
+      "type": 0,
+      "value": "Change the classification ("
+    },
+    {
+      "type": 1,
+      "value": "level"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.create.classification.default": [
     {
       "type": 0,
@@ -52696,6 +53264,12 @@
     {
       "type": 0,
       "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.create.classification.line": [
+    {
+      "type": 0,
+      "value": "the type’s defaultSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.create.followsUp": [
@@ -52735,79 +53309,117 @@
   "memoPage.create.lead": [
     {
       "type": 0,
-      "value": "Start with the type and subject. You add the document and the approvers next.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Choose the type and write a subject. You fill in the rest on the draft, one step at a time.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.create.savedNote": [
+  "memoPage.create.next": [
     {
       "type": 0,
-      "value": "Saved as a draft. Nobody else sees it until you submit.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Next, on the draftSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.create.step.approvers": [
+  "memoPage.create.next.approvers": [
     {
       "type": 0,
       "value": "ApproversSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.create.step.approvers.text": [
+  "memoPage.create.next.details": [
+    {
+      "type": 1,
+      "value": "type"
+    },
     {
       "type": 0,
-      "value": "In order. “Who approves this?” shows the delegation-of-authority rule.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": " detailsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.create.step.details": [
-    {
-      "type": 0,
-      "value": "DetailsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.create.step.details.text": [
-    {
-      "type": 0,
-      "value": "Type, subject, classification and the type’s fields.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.create.step.document": [
+  "memoPage.create.next.document": [
     {
       "type": 0,
       "value": "DocumentSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.create.step.document.text": [
+  "memoPage.create.next.ownFile": [
     {
       "type": 0,
-      "value": "Upload a Word file, or start from the template.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "This type has no template: you upload your own Word file.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.create.step.submit": [
+  "memoPage.create.next.template": [
     {
       "type": 0,
-      "value": "SubmitSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The document can start from the "
+    },
+    {
+      "type": 1,
+      "value": "type"
+    },
+    {
+      "type": 0,
+      "value": " template.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.create.step.submit.onApproval": [
+  "memoPage.create.next.templateDetails": [
     {
       "type": 0,
-      "value": "It goes to the first approver; the number comes with final approval.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The document can start from the "
+    },
+    {
+      "type": 1,
+      "value": "type"
+    },
+    {
+      "type": 0,
+      "value": " template, filled with your details.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.create.step.submit.onSubmit": [
+  "memoPage.create.savedNote": [
     {
       "type": 0,
-      "value": "The memo gets its number and goes to the first approver.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.create.steps": [
-    {
-      "type": 0,
-      "value": "From draft to decisionSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Nobody else sees it until you submit.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.create.subject.hint": [
     {
       "type": 0,
       "value": "Readers see this first in their inbox. Keep it short and specific.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.create.type.details": [
+    {
+      "type": 0,
+      "value": "Asks for detailsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.create.type.onApproval": [
+    {
+      "type": 0,
+      "value": "Numbered on approvalSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.create.type.onSubmit": [
+    {
+      "type": 0,
+      "value": "Numbered on submitSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.create.type.ownFile": [
+    {
+      "type": 0,
+      "value": "Your own fileSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.create.type.question": [
+    {
+      "type": 0,
+      "value": "What kind of memo?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.create.type.template": [
+    {
+      "type": 0,
+      "value": "TemplateSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.decide.answer.required": [
@@ -53523,6 +54135,12 @@
       "value": "Add a co-authorSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.draft.coauthors.add": [
+    {
+      "type": 0,
+      "value": "AddSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.draft.coauthors.none": [
     {
       "type": 0,
@@ -53783,6 +54401,18 @@
       "value": "SupersedesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.draft.more": [
+    {
+      "type": 0,
+      "value": "More optionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.more.summary": [
+    {
+      "type": 0,
+      "value": "Attachments, linked memos, co-authors, sharing, interests and notesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.draft.names": [
     {
       "type": 1,
@@ -53817,6 +54447,24 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.notes": [
+    {
+      "type": 0,
+      "value": "NotesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.notes.action": [
+    {
+      "type": 0,
+      "value": "NotesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.notes.none": [
+    {
+      "type": 0,
+      "value": "Notes are kept with the memo and cannot be edited.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.draft.optional": [
@@ -54080,6 +54728,26 @@
       "value": "(to do)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.draft.remove": [
+    {
+      "type": 0,
+      "value": "Remove "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.rename": [
+    {
+      "type": 0,
+      "value": "Change the subject or classificationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.draft.row.add": [
     {
       "type": 0,
@@ -54098,10 +54766,282 @@
       "value": "Nobody. Share it with someone who needs to read it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.draft.sharing": [
+    {
+      "type": 0,
+      "value": "Sharing and copiesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.sharing.copied": [
+    {
+      "type": 0,
+      "value": "Copied to "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.sharing.none": [
+    {
+      "type": 0,
+      "value": "Nobody yet. Share it to let someone read it; copies are sent when you submit or after approval.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.sharing.shared": [
+    {
+      "type": 0,
+      "value": "Shared with "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.approvers.fixed": [
+    {
+      "type": 0,
+      "value": "Set by the "
+    },
+    {
+      "type": 1,
+      "value": "type"
+    },
+    {
+      "type": 0,
+      "value": " workflow. Each gets the memo after the one before approves.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.approvers.mode": [
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 5,
+      "value": "mode",
+      "options": {
+        "ALL": {
+          "value": [
+            {
+              "type": 0,
+              "value": "all of them"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "any one"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.approvers.needed": [
+    {
+      "type": 0,
+      "value": "In order. Each gets the memo after the one before approves.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.approvers.nobody": [
+    {
+      "type": 0,
+      "value": "Nobody can take it todaySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.approvers.stuck": [
+    {
+      "type": 0,
+      "value": "Nobody can take the "
+    },
+    {
+      "type": 1,
+      "value": "step"
+    },
+    {
+      "type": 0,
+      "value": " step today. Submitted now, the memo would wait there.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.details.gaps": [
+    {
+      "type": 0,
+      "value": "You can save with gaps. Fields not marked optional are needed before you submit.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.details.lead": [
+    {
+      "type": 0,
+      "value": "What the approvers need to know. The template is filled from these.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.details.needed": [
+    {
+      "type": 1,
+      "value": "fields"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "is"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "are"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " still neededSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.details.none": [
+    {
+      "type": 0,
+      "value": "Nothing given yet. Every field is optional.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.details.save": [
+    {
+      "type": 0,
+      "value": "Save and continueSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.document.add": [
+    {
+      "type": 0,
+      "value": "Add the documentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.document.choose": [
+    {
+      "type": 0,
+      "value": "The memo itself, as the approvers will read it. Start from the template or bring your own.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.document.chooseUpload": [
+    {
+      "type": 0,
+      "value": "The memo itself, as the approvers will read it, as a Word file.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.document.lead": [
+    {
+      "type": 0,
+      "value": "The memo itself, as the approvers will read it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.document.template": [
+    {
+      "type": 0,
+      "value": "The "
+    },
+    {
+      "type": 1,
+      "value": "type"
+    },
+    {
+      "type": 0,
+      "value": " template, filled with your details from step 1. Then you edit it in the browser.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.document.template.subject": [
+    {
+      "type": 0,
+      "value": "The "
+    },
+    {
+      "type": 1,
+      "value": "type"
+    },
+    {
+      "type": 0,
+      "value": " template, filled with the subject and classification. Then you edit it in the browser.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.document.upload": [
+    {
+      "type": 0,
+      "value": "Upload your own Word fileSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.document.upload.hint": [
+    {
+      "type": 0,
+      "value": "Drop it here, or choose it. Word (.docx), up to 25 MB, checked for viruses.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.document.uploadTodo": [
+    {
+      "type": 0,
+      "value": "Upload a Word fileSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.edit": [
+    {
+      "type": 0,
+      "value": "EditSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.fillIn": [
+    {
+      "type": 0,
+      "value": "Fill inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.steps": [
+    {
+      "type": 0,
+      "value": "StepsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.draft.submit": [
     {
       "type": 0,
       "value": "Submit for approvalSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.submit.allDone": [
+    {
+      "type": 0,
+      "value": "Every step is done.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.draft.submit.first": [
@@ -54118,16 +55058,80 @@
       "value": " first.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.draft.submit.left": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ready to submit"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " step left"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " steps left"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.draft.submit.notReady": [
     {
       "type": 0,
       "value": "Finish the list above to submit.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.draft.submit.pressToFinish": [
+    {
+      "type": 0,
+      "value": "Pressing it takes you to the next step to finish.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.draft.submit.ready": [
     {
       "type": 0,
       "value": "Ready to submit.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.submit.todo": [
+    {
+      "type": 0,
+      "value": "Still to do: "
+    },
+    {
+      "type": 1,
+      "value": "steps"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.due.inDays": [
@@ -54278,6 +55282,523 @@
       "value": "Edit detailsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.ended.approved.foot": [
+    {
+      "type": 0,
+      "value": "Kept as approved: the document, the approvals, the note sheet and the attachments cannot be changed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.approvedBy": [
+    {
+      "type": 0,
+      "value": "Approved by "
+    },
+    {
+      "type": 1,
+      "value": "who"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.approvedEarlier": [
+    {
+      "type": 0,
+      "value": "approved "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " by "
+    },
+    {
+      "type": 1,
+      "value": "who"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.approvers": [
+    {
+      "type": 2,
+      "value": "done",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 6,
+      "value": "steps",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " approver"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " approvers"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.cancelled.foot": [
+    {
+      "type": 0,
+      "value": "A cancelled memo can’t be resubmitted. Nobody can act on it again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.cancelledBy": [
+    {
+      "type": 0,
+      "value": "Cancelled by "
+    },
+    {
+      "type": 1,
+      "value": "who"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.closedAutomatically": [
+    {
+      "type": 0,
+      "value": "It was closed automaticallySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.closedBy": [
+    {
+      "type": 0,
+      "value": "Closed by "
+    },
+    {
+      "type": 1,
+      "value": "who"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.closingAtTop": [
+    {
+      "type": 0,
+      "value": "The closing remark is at the top of the page.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.days": [
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "the same day it was first submitted"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day from first submission"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days from first submission"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.decisionAtTop": [
+    {
+      "type": 0,
+      "value": "The final decision is at the top of the page.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.discarded.foot": [
+    {
+      "type": 0,
+      "value": "Only its author can see it. It can’t be submitted, restored or linked.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.discarded.line": [
+    {
+      "type": 0,
+      "value": "never submitted, so it has no number and no approvalsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.discardedBy": [
+    {
+      "type": 0,
+      "value": "Discarded by "
+    },
+    {
+      "type": 1,
+      "value": "who"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.downloadFinalRecord": [
+    {
+      "type": 0,
+      "value": "Download final recordSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.downloadRecord": [
+    {
+      "type": 0,
+      "value": "Download recordSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.files": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "No files"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " file"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " files"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.howItEnded": [
+    {
+      "type": 0,
+      "value": "How it endedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.neverSubmitted": [
+    {
+      "type": 0,
+      "value": "Never submittedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.onVersion": [
+    {
+      "type": 0,
+      "value": "on document version "
+    },
+    {
+      "type": 2,
+      "value": "version",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.reasonAtTop": [
+    {
+      "type": 0,
+      "value": "The reason is at the top of the page.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.rejected.foot": [
+    {
+      "type": 0,
+      "value": "A rejected memo can’t be resubmitted. Nobody can act on it again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.rejectedBy": [
+    {
+      "type": 0,
+      "value": "Rejected by "
+    },
+    {
+      "type": 1,
+      "value": "who"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.roundAsItWent": [
+    {
+      "type": 0,
+      "value": "Round "
+    },
+    {
+      "type": 2,
+      "value": "round",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ", as it wentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.rounds": [
+    {
+      "type": 6,
+      "value": "rounds",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " round"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " rounds"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.showFiles": [
+    {
+      "type": 0,
+      "value": "Show filesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.stepOf": [
+    {
+      "type": 0,
+      "value": "Step "
+    },
+    {
+      "type": 2,
+      "value": "n",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 2,
+      "value": "m",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.theyCancelled": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " cancelled itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.theyClosed": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " closed itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.theyWithdrew": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " withdrew itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.waitedAt": [
+    {
+      "type": 0,
+      "value": "While it waited at step "
+    },
+    {
+      "type": 2,
+      "value": "n",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 2,
+      "value": "m",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.wasWaiting": [
+    {
+      "type": 0,
+      "value": "Was waiting hereSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.wasWaitingSince": [
+    {
+      "type": 0,
+      "value": "Was waiting here since "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.withdrawn.foot": [
+    {
+      "type": 0,
+      "value": "A withdrawn memo can’t be resubmitted. Nobody can act on it again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.withdrawnBy": [
+    {
+      "type": 0,
+      "value": "Withdrawn by "
+    },
+    {
+      "type": 1,
+      "value": "who"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.workDone": [
+    {
+      "type": 0,
+      "value": "When the work is doneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.workDone.text": [
+    {
+      "type": 0,
+      "value": "Close the memo once the work it approved is done. Closing records that nothing is left to do; nobody can act on it after.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.youClosed": [
+    {
+      "type": 0,
+      "value": "You closed itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.ended.youWithdrew": [
+    {
+      "type": 0,
+      "value": "You withdrew itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.followUp.start": [
     {
       "type": 0,
@@ -54412,26 +55933,6 @@
       "value": "Open note sheetSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.lead.asked": [
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": " askedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.lead.askedOpinions": [
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": " asked for opinionsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoPage.lead.author": [
     {
       "type": 1,
@@ -54477,18 +55978,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.lead.closingRemark": [
-    {
-      "type": 0,
-      "value": "Closing remarkSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.lead.finalDecision": [
-    {
-      "type": 0,
-      "value": "Final decisionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoPage.lead.ifStillNeeded": [
     {
       "type": 0,
@@ -54507,28 +55996,10 @@
       "value": "New memoSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.lead.reason.cancelled": [
-    {
-      "type": 0,
-      "value": "Reason for cancellingSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoPage.lead.reason.none": [
     {
       "type": 0,
       "value": "No reason was given.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.lead.reason.rejected": [
-    {
-      "type": 0,
-      "value": "Reason for rejectingSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.lead.reason.withdrawn": [
-    {
-      "type": 0,
-      "value": "Reason for withdrawingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.lead.stillStands": [
@@ -54859,7 +56330,7 @@
     },
     {
       "type": 0,
-      "value": " in My tasks)SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": " waiting for you)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.next.hint.noPlace": [
@@ -54879,13 +56350,13 @@
   "memoPage.next.last": [
     {
       "type": 0,
-      "value": "This is your last task in My tasks.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "This is the last memo waiting for you.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.next.lastToast": [
     {
       "type": 0,
-      "value": "That was your last task: My tasks is clear.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "That was the last one: nothing else waits for you.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.next.nav": [
@@ -54955,7 +56426,7 @@
     },
     {
       "type": 0,
-      "value": " in My tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": " waiting for youSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.next.previous": [
@@ -55128,234 +56599,6 @@
       "value": " · authenticatedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.outcome.approved.facts": [
-    {
-      "type": 2,
-      "value": "done",
-      "style": null
-    },
-    {
-      "type": 0,
-      "value": " of "
-    },
-    {
-      "type": 6,
-      "value": "steps",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " approver"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " approvers"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 6,
-      "value": "rounds",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " round"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " rounds"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 6,
-      "value": "days",
-      "options": {
-        "=0": {
-          "value": [
-            {
-              "type": 0,
-              "value": "the same day as the first submission"
-            }
-          ]
-        },
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " day from first submission"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " days from first submission"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.outcome.approved.factsNoDays": [
-    {
-      "type": 2,
-      "value": "done",
-      "style": null
-    },
-    {
-      "type": 0,
-      "value": " of "
-    },
-    {
-      "type": 6,
-      "value": "steps",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " approver"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " approvers"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 6,
-      "value": "rounds",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " round"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " rounds"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.outcome.approvedBy": [
-    {
-      "type": 0,
-      "value": "Final decision by "
-    },
-    {
-      "type": 1,
-      "value": "who"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.outcome.approvedOn": [
-    {
-      "type": 0,
-      "value": "Approved on "
-    },
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoPage.outcome.by": [
     {
       "type": 0,
@@ -55402,92 +56645,10 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.outcome.byWhileWaiting": [
-    {
-      "type": 0,
-      "value": "by "
-    },
-    {
-      "type": 1,
-      "value": "who"
-    },
-    {
-      "type": 0,
-      "value": ", while it waited at step "
-    },
-    {
-      "type": 2,
-      "value": "step",
-      "style": null
-    },
-    {
-      "type": 0,
-      "value": " of "
-    },
-    {
-      "type": 2,
-      "value": "steps",
-      "style": null
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.outcome.cancelledOn": [
-    {
-      "type": 0,
-      "value": "Cancelled on "
-    },
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.outcome.closed.approved": [
-    {
-      "type": 0,
-      "value": "approved on "
-    },
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": " by "
-    },
-    {
-      "type": 1,
-      "value": "who"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoPage.outcome.closed.automatic": [
     {
       "type": 0,
       "value": "Closed automaticallySSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.outcome.closed.by": [
-    {
-      "type": 0,
-      "value": "Closed by "
-    },
-    {
-      "type": 1,
-      "value": "who"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.outcome.closed.next": [
@@ -55500,46 +56661,6 @@
     {
       "type": 0,
       "value": "Closed on "
-    },
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.outcome.discarded.next": [
-    {
-      "type": 0,
-      "value": "It was never submitted, so it has no number and no approvals.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.outcome.discardedOn": [
-    {
-      "type": 0,
-      "value": "Discarded on "
-    },
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.outcome.ended.next": [
-    {
-      "type": 0,
-      "value": "Nobody can act on it again.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.outcome.rejectedOn": [
-    {
-      "type": 0,
-      "value": "Rejected on "
     },
     {
       "type": 1,
@@ -55626,26 +56747,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.outcome.withdrawn.next": [
-    {
-      "type": 0,
-      "value": "The approval ended for good.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.outcome.withdrawnOn": [
-    {
-      "type": 0,
-      "value": "Withdrawn on "
-    },
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoPage.outcome.you": [
     {
       "type": 0,
@@ -55656,6 +56757,380 @@
     {
       "type": 0,
       "value": "More about this memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.allOfThem": [
+    {
+      "type": 0,
+      "value": "all of themSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.anyOne": [
+    {
+      "type": 0,
+      "value": "any one of themSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.awaitingMeeting": [
+    {
+      "type": 0,
+      "value": "Waiting to be placed on a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.meetingOn": [
+    {
+      "type": 0,
+      "value": "Meeting on "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.new": [
+    {
+      "type": 0,
+      "value": "NewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.newSinceVisit": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " new since your last visit"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " new since your last visit"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.noHolder": [
+    {
+      "type": 0,
+      "value": "Waiting for the next approverSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.nobodyActed": [
+    {
+      "type": 0,
+      "value": "Nobody has acted yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.openAgenda": [
+    {
+      "type": 0,
+      "value": "Open the meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.peopleNote": [
+    {
+      "type": 0,
+      "value": "Each approver can read it once it reaches them. Copies can change if it comes back to you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.recall.hint": [
+    {
+      "type": 0,
+      "value": "Nobody has acted yet. It comes back to you to change.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.recall.notNow": [
+    {
+      "type": 0,
+      "value": "Not now: approvers have acted in this round.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.recalledOn": [
+    {
+      "type": 0,
+      "value": "Recalled · "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.returnedBy": [
+    {
+      "type": 0,
+      "value": "Returned by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.round": [
+    {
+      "type": 0,
+      "value": "Round "
+    },
+    {
+      "type": 1,
+      "value": "round"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.roundStep": [
+    {
+      "type": 0,
+      "value": "Round "
+    },
+    {
+      "type": 1,
+      "value": "round"
+    },
+    {
+      "type": 0,
+      "value": " · step "
+    },
+    {
+      "type": 1,
+      "value": "n"
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "m"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.since": [
+    {
+      "type": 0,
+      "value": "has it since "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.stepOf": [
+    {
+      "type": 0,
+      "value": "Step "
+    },
+    {
+      "type": 1,
+      "value": "n"
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "m"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.steps": [
+    {
+      "type": 0,
+      "value": "Steps of this roundSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.theySubmitted": [
+    {
+      "type": 5,
+      "value": "again",
+      "options": {
+        "yes": {
+          "value": [
+            {
+              "type": 1,
+              "value": "name"
+            },
+            {
+              "type": 0,
+              "value": " resubmitted it"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 1,
+              "value": "name"
+            },
+            {
+              "type": 0,
+              "value": " submitted it"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.title": [
+    {
+      "type": 0,
+      "value": "ProgressSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.waitingForYouSince": [
+    {
+      "type": 0,
+      "value": "Waiting for you since "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.whereItIs": [
+    {
+      "type": 0,
+      "value": "Where it is nowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.withPeople": [
+    {
+      "type": 0,
+      "value": "With "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.withPerson": [
+    {
+      "type": 0,
+      "value": "With "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "position"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.withdraw.hint": [
+    {
+      "type": 0,
+      "value": "Ends the approval for good.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.you": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " (you)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.youSubmitted": [
+    {
+      "type": 5,
+      "value": "again",
+      "options": {
+        "yes": {
+          "value": [
+            {
+              "type": 0,
+              "value": "You resubmitted it"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "You submitted it"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.receipts.approvers": [
@@ -56069,6 +57544,506 @@
     {
       "type": 0,
       "value": "Let others take itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.returned.addFile": [
+    {
+      "type": 0,
+      "value": "Add fileSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.returned.attachments": [
+    {
+      "type": 0,
+      "value": "AttachmentsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.returned.attachmentsLine": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "No files"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " file"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " files"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 6,
+      "value": "added",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "none added since it was returned"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " added since it was returned"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " added since it was returned"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.returned.changed": [
+    {
+      "type": 0,
+      "value": "ChangedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.returned.detailsNone": [
+    {
+      "type": 0,
+      "value": "Subject and classification ("
+    },
+    {
+      "type": 1,
+      "value": "classification"
+    },
+    {
+      "type": 0,
+      "value": "); this type asks for no other details.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.returned.notChanged": [
+    {
+      "type": 0,
+      "value": "Not changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.returned.notChangedYet": [
+    {
+      "type": 0,
+      "value": "Not changed yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.returned.nothingYet": [
+    {
+      "type": 0,
+      "value": "Nothing changed yet. You can still resubmit.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.returned.onVersion": [
+    {
+      "type": 0,
+      "value": "on document version "
+    },
+    {
+      "type": 2,
+      "value": "version",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.returned.phoneUpload": [
+    {
+      "type": 0,
+      "value": "Editing in the browser needs a computer; on a phone you can upload a new version.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.returned.remarkAtTop": [
+    {
+      "type": 0,
+      "value": "The remark is at the top of the page.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.returned.roundAsItWent": [
+    {
+      "type": 0,
+      "value": "Round "
+    },
+    {
+      "type": 2,
+      "value": "round",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ", as it wentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.returned.stepOf": [
+    {
+      "type": 0,
+      "value": "Step "
+    },
+    {
+      "type": 2,
+      "value": "n",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 2,
+      "value": "m",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.returned.toYou": [
+    {
+      "type": 0,
+      "value": "Returned to you by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "position"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.returned.toYou.name": [
+    {
+      "type": 0,
+      "value": "Returned to you by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.returned.whenResubmitted": [
+    {
+      "type": 0,
+      "value": "When you resubmit, round "
+    },
+    {
+      "type": 2,
+      "value": "next",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " starts again with "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ". Everyone approves again; round "
+    },
+    {
+      "type": 2,
+      "value": "round",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " stays on the note sheet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.returned.whenResubmitted.noName": [
+    {
+      "type": 0,
+      "value": "When you resubmit, round "
+    },
+    {
+      "type": 2,
+      "value": "next",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " starts again. Everyone approves again; round "
+    },
+    {
+      "type": 2,
+      "value": "round",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " stays on the note sheet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.returned.why": [
+    {
+      "type": 0,
+      "value": "Why it came backSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.returned.withdraw.hint": [
+    {
+      "type": 0,
+      "value": "Ends the approval for good, instead of resubmitting.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.review.approvalsSoFar": [
+    {
+      "type": 0,
+      "value": "The approvals so farSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.review.askedOpinion": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " asked for your opinionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.review.askedQuestion": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " asked you a questionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.review.claim": [
+    {
+      "type": 0,
+      "value": "ClaimSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.review.lastApprover": [
+    {
+      "type": 0,
+      "value": "You are the last approver: approving ends the approval, and the final record is made.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.review.lastApproverShort": [
+    {
+      "type": 0,
+      "value": "You are the last approver.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.review.person": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "position"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.review.release": [
+    {
+      "type": 0,
+      "value": "ReleaseSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.review.returnsTo": [
+    {
+      "type": 0,
+      "value": "Returning sends it back to "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " to change.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.review.sendsTo": [
+    {
+      "type": 5,
+      "value": "kind",
+      "options": {
+        "RECOMMEND": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Recommending"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Approving"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " sends it to "
+    },
+    {
+      "type": 1,
+      "value": "who"
+    },
+    {
+      "type": 0,
+      "value": " (step "
+    },
+    {
+      "type": 1,
+      "value": "n"
+    },
+    {
+      "type": 0,
+      "value": ").SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.review.sendsToShort": [
+    {
+      "type": 5,
+      "value": "kind",
+      "options": {
+        "RECOMMEND": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Recommending"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Approving"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " sends it to "
+    },
+    {
+      "type": 1,
+      "value": "who"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.review.waitingForAnswer": [
+    {
+      "type": 0,
+      "value": "Waiting for an answer to your questionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.review.waitingForYou": [
+    {
+      "type": 0,
+      "value": "Waiting for your decisionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.review.whatYouAreAsked": [
+    {
+      "type": 0,
+      "value": "What you are askedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.review.withYouSince": [
+    {
+      "type": 0,
+      "value": "with you since "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.round": [
@@ -57759,6 +59734,12 @@
       "value": "WatchSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.watch.title": [
+    {
+      "type": 0,
+      "value": "Watch: get this memo’s updatesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.watching": [
     {
       "type": 0,
@@ -57777,6 +59758,12 @@
     {
       "type": 0,
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.watching.title": [
+    {
+      "type": 0,
+      "value": "Watching: you get its updates. Click to stop.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.active": [
@@ -64789,6 +66776,14 @@
             }
           ]
         },
+        "COAUTHORED": {
+          "value": [
+            {
+              "type": 0,
+              "value": "you co-author it"
+            }
+          ]
+        },
         "ACTED": {
           "value": [
             {
@@ -65633,13 +67628,13 @@
   "notifications.watch.auto": [
     {
       "type": 0,
-      "value": "Follow memos I create or act onSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Follow memos I act onSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "notifications.watch.autoHint": [
     {
       "type": 0,
-      "value": "You can still follow or unfollow any memo yourself.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "You always follow the memos you write. You can still follow or unfollow any other memo yourself.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "notifications.watch.email": [
@@ -69035,7 +71030,7 @@
   "patterns.kit.tab.myTasks": [
     {
       "type": 0,
-      "value": "My tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Waiting for youSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "patterns.kit.tab.noteSheet": [
@@ -74238,6 +76233,12 @@
     {
       "type": 0,
       "value": "MessagesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "upload.choose": [
+    {
+      "type": 0,
+      "value": "Choose a fileSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "upload.dropHint": [

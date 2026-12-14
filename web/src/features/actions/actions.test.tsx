@@ -9,6 +9,7 @@ import type {
   ActionResponse,
   ActionSummary,
   MemoTypeOption,
+  MyActionsQuery,
   MyActionsResponse,
 } from '@/api/generated/types.gen'
 import { partsForPath } from '@/i18n/catalogue-parts'
@@ -17,6 +18,7 @@ import {
   API_ORIGIN,
   csrfHandler,
   myActionsHandler,
+  myActionsQueryHandler,
   server,
   sessionHandler,
   signedInSession,
@@ -267,6 +269,9 @@ const mine: MyActionsResponse = {
   ],
 }
 
+/** The body My actions' list was asked with (`POST /me/actions/query`). */
+const bodyOf = async (request: Request) => (await request.json()) as MyActionsQuery
+
 beforeEach(() => {
   server.events.removeAllListeners()
   server.use(
@@ -277,11 +282,13 @@ beforeEach(() => {
 })
 
 describe('My actions in the inbox (Phase 4 E07 T11, flow AK)', () => {
-  it('shows My actions beside My tasks with what waits, each list counted, rows with their colour in words', async () => {
+  it('shows Committee actions after Ended with what waits, each list counted, rows with their colour in words', async () => {
     const asked: string[] = []
     server.use(
-      http.get(`${API}/me/actions`, ({ request }) => {
-        const tab = new URL(request.url).searchParams.get('tab') ?? 'MINE'
+      // The tab's count, unfiltered; the list by POST.
+      myActionsHandler(mine),
+      http.post(`${API}/me/actions/query`, async ({ request }) => {
+        const tab = (await bodyOf(request)).tab ?? 'MINE'
         asked.push(tab)
         return HttpResponse.json<MyActionsResponse>(
           tab === 'TO_VERIFY' ? { ...mine, tab: 'TO_VERIFY', items: [] } : { ...mine, tab: tab as 'MINE' },
@@ -291,9 +298,9 @@ describe('My actions in the inbox (Phase 4 E07 T11, flow AK)', () => {
     const user = userEvent.setup()
     const { container, router } = renderRoute('/inbox')
     // The count is part of the tab's name (redesign E04 T5).
-    const tab = await screen.findByRole('tab', { name: 'My actions, 5' }, { timeout: 5000 })
+    const tab = await screen.findByRole('tab', { name: 'Committee actions, 5' }, { timeout: 5000 })
     const tabs = screen.getAllByRole('tab').map((t) => t.getAttribute('aria-label') ?? t.textContent)
-    expect(tabs.slice(0, 2)).toEqual(['My tasks', 'My actions, 5'])
+    expect(tabs.slice(0, 5)).toEqual(['Waiting for you', 'Drafts', 'Ongoing', 'Ended', 'Committee actions, 5'])
     await user.click(tab)
     expect(router.state.location.search).toEqual({ tab: 'actions' })
 
@@ -309,7 +316,7 @@ describe('My actions in the inbox (Phase 4 E07 T11, flow AK)', () => {
     expect(within(lists).getByRole('button', { name: 'I’m involved (1)', pressed: false })).toBeInTheDocument()
 
     // A table: the colour in words, the action (its link) with the committee and the date, and Open.
-    const table = screen.getByRole('table', { name: 'My actions' })
+    const table = screen.getByRole('table', { name: 'Committee actions' })
     // The table is there while it loads, with skeleton rows.
     await within(table).findByRole('link', { name: 'BRC A9/2026 Revise the liquidity contingency plan' })
     expect(
@@ -347,8 +354,8 @@ describe('My actions in the inbox (Phase 4 E07 T11, flow AK)', () => {
 
   it('adds no tab for a person with no actions, and says what would appear when opened by its address', async () => {
     const { router } = renderRoute('/inbox')
-    expect(await screen.findByRole('tab', { name: 'My tasks' }, { timeout: 5000 })).toBeInTheDocument()
-    expect(screen.queryByRole('tab', { name: /My actions/ })).toBeNull()
+    expect(await screen.findByRole('tab', { name: 'Waiting for you' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: /Committee actions/ })).toBeNull()
     await router.navigate({ to: '/inbox', search: { tab: 'actions' } })
     expect(
       await screen.findByText(
@@ -357,20 +364,20 @@ describe('My actions in the inbox (Phase 4 E07 T11, flow AK)', () => {
         { timeout: 5000 },
       ),
     ).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'My actions', selected: true })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Committee actions', selected: true })).toBeInTheDocument()
     // The key still says what the colours mean.
     expect(screen.getByRole('heading', { name: 'Key' })).toBeInTheDocument()
   })
 
   it('adds 50 with Show more, by the cursor of the list shown', async () => {
-    const asked: URLSearchParams[] = []
+    const asked: MyActionsQuery[] = []
     server.use(
-      http.get(`${API}/me/actions`, ({ request }) => {
-        const params = new URL(request.url).searchParams
-        asked.push(params)
-        if (params.get('limit') === '1') return HttpResponse.json<MyActionsResponse>(mine)
+      myActionsHandler(mine),
+      http.post(`${API}/me/actions/query`, async ({ request }) => {
+        const body = await bodyOf(request)
+        asked.push(body)
         return HttpResponse.json<MyActionsResponse>(
-          params.get('cursor') === 'c2'
+          body.cursor === 'c2'
             ? {
                 ...mine,
                 nextCursor: null,
@@ -382,35 +389,172 @@ describe('My actions in the inbox (Phase 4 E07 T11, flow AK)', () => {
     )
     const user = userEvent.setup()
     renderRoute('/inbox?tab=actions')
-    const table = await screen.findByRole('table', { name: 'My actions' }, { timeout: 5000 })
+    const table = await screen.findByRole('table', { name: 'Committee actions' }, { timeout: 5000 })
     await within(table).findByRole(
       'link',
       { name: 'BRC A9/2026 Revise the liquidity contingency plan' },
       { timeout: 5000 },
     )
-    const list = () => asked.filter((p) => p.get('limit') !== '1')
-    expect(list().map((p) => [p.get('tab'), p.get('limit'), p.get('cursor')])).toEqual([['MINE', '50', null]])
+    expect(asked).toEqual([{ tab: 'MINE', limit: 50 }])
 
     await user.click(screen.getByRole('button', { name: 'Show more' }))
     expect(
       await within(table).findByRole('link', { name: 'BRC A15/2026 Brief the board on the new limits' }),
     ).toBeInTheDocument()
-    expect(list().at(-1)?.get('cursor')).toBe('c2')
-    expect(list().at(-1)?.get('tab')).toBe('MINE')
+    expect(asked.at(-1)).toEqual({ tab: 'MINE', limit: 50, cursor: 'c2' })
     expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
+  })
+
+  it('narrows by words in the POST body (never a URL), by committee and status in the address', async () => {
+    const urls: URL[] = []
+    server.events.on('request:start', ({ request }) => {
+      urls.push(new URL(request.url))
+    })
+    const bodies: MyActionsQuery[] = []
+    server.use(
+      myActionsHandler(mine),
+      http.post(`${API}/me/actions/query`, async ({ request }) => {
+        const body = await bodyOf(request)
+        bodies.push(body)
+        if (body.forumId) {
+          return HttpResponse.json<MyActionsResponse>({
+            ...mine,
+            items: [],
+            counts: { mine: 0, toVerify: 0, contributing: 0 },
+          })
+        }
+        if (body.q) {
+          return HttpResponse.json<MyActionsResponse>({
+            ...mine,
+            items: [mine.items[0]!],
+            counts: { mine: 1, toVerify: 0, contributing: 0 },
+          })
+        }
+        return HttpResponse.json<MyActionsResponse>(mine)
+      }),
+    )
+    const user = userEvent.setup()
+    const { container, router } = renderRoute('/inbox?tab=actions')
+    const table = await screen.findByRole('table', { name: 'Committee actions' }, { timeout: 5000 })
+    await within(table).findByRole('link', { name: 'MCC A1/2026 Report covenant compliance quarterly' })
+    const toolbar = screen.getByRole('search', { name: 'Search and filter committee actions' })
+    // The toolbar is above the list.
+    expect(toolbar.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+    // The words: in the fragment and the body, once they rest; the counts follow them.
+    await user.type(within(toolbar).getByRole('searchbox', { name: 'Search actions' }), 'A9')
+    await waitFor(() => {
+      expect(router.state.location.hash).toBe('q=A9')
+    })
+    expect(router.state.location.search).toEqual({ tab: 'actions' })
+    await waitFor(() => {
+      expect(bodies.at(-1)).toEqual({ tab: 'MINE', limit: 50, q: 'A9' })
+    })
+    expect(bodies.filter((b) => b.q !== undefined)).toHaveLength(1)
+    await waitFor(() => {
+      expect(within(table).queryByRole('link', { name: /MCC A1\/2026/ })).not.toBeInTheDocument()
+    })
+    expect(screen.getByRole('button', { name: 'To do (1)' })).toBeInTheDocument()
+
+    // Committee (one, from the committees of the actions listed) and Status (any): in the address.
+    await user.click(within(toolbar).getByRole('button', { name: 'Committee' }))
+    await user.click(await screen.findByRole('radio', { name: 'Management Credit Committee' }))
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ tab: 'actions', forum: 'f2' })
+    })
+    expect(router.state.location.hash).toBe('q=A9')
+    await user.click(within(toolbar).getByRole('button', { name: 'Status' }))
+    await user.click(await screen.findByRole('checkbox', { name: 'Overdue' }))
+    await user.click(await screen.findByRole('checkbox', { name: 'Done, to be verified' }))
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ tab: 'actions', forum: 'f2', rag: 'overdue,to_verify' })
+    })
+    await waitFor(() => {
+      expect(bodies.at(-1)).toEqual({
+        tab: 'MINE',
+        limit: 50,
+        forumId: 'f2',
+        rags: ['OVERDUE', 'TO_VERIFY'],
+        q: 'A9',
+      })
+    })
+    await user.keyboard('{Escape}')
+    expect(urls.some((u) => u.href.includes('A9'))).toBe(false)
+
+    // Nothing matches: said as such, not as an empty list, with Clear filters (the words too).
+    expect(await screen.findByText('Nothing matches.')).toBeInTheDocument()
+    expect(screen.queryByText(/You have no actions/)).not.toBeInTheDocument()
+    await expectNoA11yViolations(container)
+    const clear = screen.getAllByRole('button', { name: 'Clear filters' }).filter((b) => !toolbar.contains(b))
+    expect(clear).toHaveLength(1)
+    await user.click(clear[0]!)
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ tab: 'actions' })
+    })
+    expect(router.state.location.hash).toBe('')
+    expect(
+      await within(table).findByRole('link', { name: 'MCC A1/2026 Report covenant compliance quarterly' }),
+    ).toBeInTheDocument()
+  })
+
+  it('reads the filters and words of a link, and keeps them when the list changes', async () => {
+    const bodies: MyActionsQuery[] = []
+    server.use(
+      myActionsHandler(mine),
+      http.post(`${API}/me/actions/query`, async ({ request }) => {
+        bodies.push(await bodyOf(request))
+        return HttpResponse.json<MyActionsResponse>(mine)
+      }),
+    )
+    const user = userEvent.setup()
+    const { router } = renderRoute('/inbox?tab=actions&forum=f1&rag=due_soon,overdue#q=liquidity')
+    const toolbar = await screen.findByRole(
+      'search',
+      { name: 'Search and filter committee actions' },
+      { timeout: 5000 },
+    )
+    expect(within(toolbar).getByRole('searchbox', { name: 'Search actions' })).toHaveValue('liquidity')
+    expect(within(toolbar).getByRole('button', { name: 'Status: Overdue, Due soon' })).toBeInTheDocument()
+    await within(toolbar).findByRole('button', { name: 'Committee: Board Risk Committee' })
+    expect(bodies[0]).toEqual({
+      tab: 'MINE',
+      limit: 50,
+      forumId: 'f1',
+      rags: ['OVERDUE', 'DUE_SOON'],
+      q: 'liquidity',
+    })
+    await user.click(screen.getByRole('button', { name: 'To verify (2)' }))
+    await waitFor(() => {
+      expect(bodies.at(-1)).toEqual({
+        tab: 'TO_VERIFY',
+        limit: 50,
+        forumId: 'f1',
+        rags: ['OVERDUE', 'DUE_SOON'],
+        q: 'liquidity',
+      })
+    })
+    expect(router.state.location.search).toEqual({
+      tab: 'actions',
+      list: 'verify',
+      forum: 'f1',
+      rag: 'overdue,due_soon',
+    })
+    expect(router.state.location.hash).toBe('q=liquidity')
   })
 
   it('shows each action as a card on phones, 25 at a time', async () => {
     media.phone = true
-    const limits: (string | null)[] = []
+    const limits: (number | null | undefined)[] = []
     server.use(
-      http.get(`${API}/me/actions`, ({ request }) => {
-        limits.push(new URL(request.url).searchParams.get('limit'))
+      myActionsHandler(mine),
+      http.post(`${API}/me/actions/query`, async ({ request }) => {
+        limits.push((await bodyOf(request)).limit)
         return HttpResponse.json<MyActionsResponse>(mine)
       }),
     )
-    const { container } = renderRoute('/inbox?tab=actions')
-    const cards = await screen.findByRole('list', { name: 'My actions' }, { timeout: 5000 })
+    const user = userEvent.setup()
+    const { container, router } = renderRoute('/inbox?tab=actions')
+    const cards = await screen.findByRole('list', { name: 'Committee actions' }, { timeout: 5000 })
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     const card = within(cards).getAllByRole('listitem')[0]!
     expect(
@@ -419,13 +563,26 @@ describe('My actions in the inbox (Phase 4 E07 T11, flow AK)', () => {
     expect(within(card).getByText('Overdue').closest('[data-rag]')).toHaveAttribute('data-rag', 'RED')
     expect(card).toHaveTextContent('Board Risk Committee · due Nov 28, 2026 (originally Nov 14, 2026, revised once)')
     expect(within(card).queryByText('Open')).not.toBeInTheDocument()
-    expect(limits).toContain('25')
+    expect(limits).toContain(25)
     expect(within(screen.getByRole('group', { name: 'Which actions' })).getAllByRole('button')).toHaveLength(3)
     await expectNoA11yViolations(container)
+
+    // The words on their own row; Committee and Status in the Filters sheet, each choice applied at once.
+    const toolbar = screen.getByRole('search', { name: 'Search and filter committee actions' })
+    expect(within(toolbar).getByRole('searchbox', { name: 'Search actions' })).toBeInTheDocument()
+    await user.click(within(toolbar).getByRole('button', { name: 'Filters' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Filters' })
+    expect(within(sheet).getByRole('radio', { name: 'Board Risk Committee' })).toBeInTheDocument()
+    await user.click(within(sheet).getByRole('checkbox', { name: 'Overdue' }))
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ tab: 'actions', rag: 'overdue' })
+    })
+    expect(within(sheet).getByRole('button', { name: 'Show 3 actions' })).toBeInTheDocument()
   })
 
   it('states the key’s number when every committee listed counts “due soon” alike', async () => {
-    server.use(myActionsHandler({ ...mine, keys: [{ forumId: 'f1', amberWorkingDays: 10, staleWorkingDays: 20 }] }))
+    const keyed = { ...mine, keys: [{ forumId: 'f1', amberWorkingDays: 10, staleWorkingDays: 20 }] }
+    server.use(myActionsHandler(keyed), myActionsQueryHandler(keyed))
     renderRoute('/inbox?tab=actions')
     expect(
       await screen.findByText('Due within 10 working days, at risk, or no recent update', {}, { timeout: 5000 }),
@@ -1027,7 +1184,7 @@ describe('in Arabic', () => {
   })
 
   it('reads My actions in Arabic', async () => {
-    server.use(myActionsHandler(mine))
+    server.use(myActionsHandler(mine), myActionsQueryHandler(mine))
     const { container } = renderRoute('/inbox?tab=actions', { locale: 'ar' })
     expect(await screen.findByRole('button', { name: /^للإنجاز/ }, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'مفتاح الألوان' })).toBeInTheDocument()

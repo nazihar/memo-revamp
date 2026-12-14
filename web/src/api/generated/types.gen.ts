@@ -2273,8 +2273,16 @@ export type InboxPage = {
 };
 
 export type InboxQuery = {
+    /**
+     * What the holder is asked to do, any of it (Asks you to)
+     */
+    actions?: Array<'APPROVE' | 'RECOMMEND' | 'GIVE_OPINION' | 'ANSWER'> | null;
     cursor?: string | null;
     due?: 'OVERDUE' | 'SOON' | 'LATER' | 'NONE';
+    /**
+     * Only tasks this person handed on (From)
+     */
+    from?: string | null;
     /**
      * 1 to 100, 50 by default
      */
@@ -3047,6 +3055,39 @@ export type MemoLinkView = {
     subject: string;
 };
 
+export type MemoListQuery = {
+    cursor?: string | null;
+    /**
+     * ENDED only: memos that ended in the last so many days, 1 to 3660
+     */
+    endedWithinDays?: number | null;
+    /**
+     * 1 to 100, 50 by default
+     */
+    limit?: number | null;
+    /**
+     * Your part, any of them
+     */
+    parts?: Array<'WROTE' | 'STARTED' | 'COAUTHORED' | 'DECIDED' | 'OPINION' | 'COPY' | 'MENTIONED' | 'COMMITTEE'> | null;
+    /**
+     * Words in the subject, or the start of the reference, case-insensitive; 1 to 200 characters, blank is none
+     */
+    q?: string | null;
+    /**
+     * Statuses, any of them; each must belong to the view
+     */
+    statuses?: Array<'DRAFT' | 'IN_REVIEW' | 'RETURNED' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN' | 'DISCARDED' | 'CANCELLED' | 'CLOSED'> | null;
+    /**
+     * Memo types (ids), any of them
+     */
+    types?: Array<string> | null;
+    view: 'DRAFTS' | 'RETURNED' | 'ONGOING' | 'ENDED';
+    /**
+     * Only memos whose updates the reader gets (true) or does not get (false)
+     */
+    watching?: boolean | null;
+};
+
 export type MemoOriginLabel = {
     kind: 'RAISED_FROM' | 'LINKED_TO';
     owner: string;
@@ -3598,6 +3639,15 @@ export type MyActionCounts = {
     toVerify: number;
 };
 
+export type MyActionsQuery = {
+    cursor?: string | null;
+    forumId?: string | null;
+    limit?: number | null;
+    q?: string | null;
+    rags?: Array<'DRAFT' | 'CLOSED' | 'CANCELLED' | 'TO_VERIFY' | 'OVERRIDE_RED' | 'OVERRIDE_AMBER' | 'OVERRIDE_GREEN' | 'OVERDUE' | 'OFF_TRACK' | 'DUE_SOON' | 'AT_RISK' | 'NO_RECENT_UPDATE' | 'ON_TRACK'> | null;
+    tab?: 'MINE' | 'TO_VERIFY' | 'CONTRIBUTING';
+};
+
 export type MyActionsResponse = {
     counts: MyActionCounts;
     items: Array<ActionSummary>;
@@ -3633,6 +3683,36 @@ export type MyForumResponse = {
     termEndsOn?: string | null;
     termNumber: number;
     voting: boolean;
+};
+
+export type MyMemoItem = {
+    authored: boolean;
+    endedAt?: string | null;
+    holders: Array<Named>;
+    id: string;
+    initiator?: Named | null;
+    lastAction?: 'SUBMIT' | 'APPROVE' | 'RETURN' | 'REJECT' | 'WITHDRAW' | 'RESUBMIT' | 'REASSIGN' | 'RECOMMEND' | 'ROUTE' | 'NOTIFY' | 'ESCALATE_TO_FORUM' | 'SEND_BACK' | 'FORWARD' | 'DELEGATE' | 'ASK' | 'ANSWER' | 'REFER' | 'OPINION' | 'RECALL' | 'CANCEL' | 'MIGRATE' | 'CARRY' | 'CLAIM' | 'RELEASE' | 'RECUSE' | 'FORUM_DECIDED' | 'FORUM_DECLINED' | 'ESCALATE';
+    lastActionAt?: string | null;
+    mentioned: boolean;
+    part: 'INITIATOR' | 'COAUTHOR' | 'APPROVER' | 'OPINION' | 'COPY' | 'SHARED' | 'NOTIFIED' | 'COMMITTEE';
+    reference?: string | null;
+    returned?: BoxReturn | null;
+    round: number;
+    status: 'DRAFT' | 'IN_REVIEW' | 'RETURNED' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN' | 'DISCARDED' | 'CANCELLED' | 'CLOSED';
+    stepName?: string | null;
+    subject: string;
+    type: Named;
+    unread: boolean;
+    updatedAt: string;
+    waiting: boolean;
+    watching: boolean;
+    withForum?: string | null;
+};
+
+export type MyMemoPage = {
+    items: Array<MyMemoItem>;
+    nextCursor?: string | null;
+    total?: number | null;
 };
 
 export type MyPermission = {
@@ -5579,6 +5659,24 @@ export type TeamPage = {
     units: Array<Named>;
 };
 
+export type TeamQuery = {
+    cursor?: string | null;
+    /**
+     * 1 to 100, 25 by default
+     */
+    limit?: number | null;
+    person?: string | null;
+    /**
+     * Words in the subject, or the start of the reference, case-insensitive; 1 to 200 characters, blank is none
+     */
+    q?: string | null;
+    /**
+     * PENDING by default
+     */
+    status?: 'PENDING' | 'OVERDUE';
+    unit?: string | null;
+};
+
 export type TeamTask = {
     ageWorkingDays: number;
     assignedAt: string;
@@ -5841,13 +5939,13 @@ export type WatchSettings = {
 };
 
 export type WatchStatus = {
-    reason?: 'MANUAL' | 'INITIATED' | 'ACTED' | 'MENTIONED';
+    reason?: 'MANUAL' | 'INITIATED' | 'ACTED' | 'MENTIONED' | 'COAUTHORED';
     watching: boolean;
 };
 
 export type WatchingItem = {
     memoId: string;
-    reason: 'MANUAL' | 'INITIATED' | 'ACTED' | 'MENTIONED';
+    reason: 'MANUAL' | 'INITIATED' | 'ACTED' | 'MENTIONED' | 'COAUTHORED';
     reference?: string | null;
     since: string;
     status: 'DRAFT' | 'IN_REVIEW' | 'RETURNED' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN' | 'DISCARDED' | 'CANCELLED' | 'CLOSED';
@@ -10542,6 +10640,22 @@ export type InboxBulkResponses = {
 
 export type InboxBulkResponse = InboxBulkResponses[keyof InboxBulkResponses];
 
+export type QueryMyMemosData = {
+    body: MemoListQuery;
+    path?: never;
+    query?: never;
+    url: '/api/v1/inbox/memos/query';
+};
+
+export type QueryMyMemosResponses = {
+    /**
+     * OK
+     */
+    200: MyMemoPage;
+};
+
+export type QueryMyMemosResponse = QueryMyMemosResponses[keyof QueryMyMemosResponses];
+
 export type InboxSummaryData = {
     body?: never;
     path?: never;
@@ -10616,6 +10730,22 @@ export type ListTeamTasksResponses = {
 
 export type ListTeamTasksResponse = ListTeamTasksResponses[keyof ListTeamTasksResponses];
 
+export type QueryTeamTasksData = {
+    body?: TeamQuery;
+    path?: never;
+    query?: never;
+    url: '/api/v1/inbox/team/query';
+};
+
+export type QueryTeamTasksResponses = {
+    /**
+     * OK
+     */
+    200: TeamPage;
+};
+
+export type QueryTeamTasksResponse = QueryTeamTasksResponses[keyof QueryTeamTasksResponses];
+
 export type ListWatchingData = {
     body?: never;
     path?: never;
@@ -10687,6 +10817,22 @@ export type GetMyActionsResponses = {
 };
 
 export type GetMyActionsResponse = GetMyActionsResponses[keyof GetMyActionsResponses];
+
+export type QueryMyActionsData = {
+    body: MyActionsQuery;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/actions/query';
+};
+
+export type QueryMyActionsResponses = {
+    /**
+     * OK
+     */
+    200: MyActionsResponse;
+};
+
+export type QueryMyActionsResponse = QueryMyActionsResponses[keyof QueryMyActionsResponses];
 
 export type GetMyCommitteeWorkData = {
     body?: never;

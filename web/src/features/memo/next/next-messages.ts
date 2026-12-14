@@ -17,8 +17,8 @@ export const nm = defineMessages<{
   noPrevious: { id: 'memoPage.next.noPrevious', defaultMessage: 'No previous task: this is the first' },
   noNext: { id: 'memoPage.next.noNext', defaultMessage: 'No next task: this is the last' },
   box: { id: 'memoPage.next.box', defaultMessage: 'Open my next task after this' },
-  last: { id: 'memoPage.next.last', defaultMessage: 'This is your last task in My tasks.' },
-  lastToast: { id: 'memoPage.next.lastToast', defaultMessage: 'That was your last task: My tasks is clear.' },
+  last: { id: 'memoPage.next.last', defaultMessage: 'This is the last memo waiting for you.' },
+  lastToast: { id: 'memoPage.next.lastToast', defaultMessage: 'That was the last one: nothing else waits for you.' },
   openNext: { id: 'memoPage.next.openNext', defaultMessage: 'Open next task' },
 })
 
@@ -31,10 +31,10 @@ export const nmv = defineMessages<{
   done: { kind: string; reference: string }
   opening: { subject: string }
 }>({
-  position: { id: 'memoPage.next.position', defaultMessage: '{position} of {total} in My tasks' },
+  position: { id: 'memoPage.next.position', defaultMessage: '{position} of {total} waiting for you' },
   previous: { id: 'memoPage.next.previous', defaultMessage: 'Previous task: {subject}' },
   next: { id: 'memoPage.next.next', defaultMessage: 'Next task: {subject}' },
-  hint: { id: 'memoPage.next.hint', defaultMessage: 'Next: {subject} ({position} of {total} in My tasks)' },
+  hint: { id: 'memoPage.next.hint', defaultMessage: 'Next: {subject} ({position} of {total} waiting for you)' },
   hintNoPlace: { id: 'memoPage.next.hint.noPlace', defaultMessage: 'Next: {subject}' },
   /** The decision just made, in the past tense: the toast's first sentence. */
   done: {

@@ -68,6 +68,12 @@
   --color-text-3: var(--text-3);
   --color-info-bg: var(--info-bg);
   --color-info-fg: var(--info-fg);
+  --color-info-border: var(--info-border);
+  --color-approve: var(--approve);
+  --color-approve-hover: var(--approve-hover);
+  --color-submit: var(--submit);
+  --color-submit-hover: var(--submit-hover);
+  --color-on-fill: var(--on-fill);
   --color-series-1: var(--series-1);
   --color-series-2: var(--series-2);
   --color-critical: var(--critical);

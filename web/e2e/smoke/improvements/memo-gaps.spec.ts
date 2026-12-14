@@ -9,8 +9,8 @@ import { chooseLanguage } from '../../preferences'
 import { pageAs } from '../../roles'
 
 /**
- * E11 T6, the memo gaps and E09-b on screen (`design.md §5`): the close with a remark through to the Closed page ("Closed
- * by …" and the Closing remark card), Back with you's "Details and approvers" read from `changedSinceReturn`, and the
+ * E11 T6, the memo gaps and E09-b on screen (`design.md §5`): the close with a remark through to the Closed page (How
+ * it ended says "Closed by …" and quotes the remark), Back with you's "Details and approvers" read from `changedSinceReturn`, and the
  * minutes template's preview on a published committee type. Each page is checked with axe and the CSP fixture at 1440
  * and 390 px, in English and in Arabic.
  */
@@ -71,7 +71,7 @@ async function headOfCredit(browser: Browser, memoUrl: string, button: string, r
 test.describe('the memo gaps, as the initiator', () => {
   test.use({ role: 'user' })
 
-  test('closed with a remark: the Closed page says "Closed by you" and shows the Closing remark card', async ({
+  test('closed with a remark: the Closed page says "Closed by you" and quotes the remark', async ({
     app,
     page,
     browser,
@@ -82,10 +82,13 @@ test.describe('the memo gaps, as the initiator', () => {
     const memoUrl = await submitted(page, subject)
     await headOfCredit(browser, memoUrl, 'Approve')
 
-    // The initiator closes the approved memo with a remark.
+    // The initiator closes the approved memo with a remark, from When the work is done.
     await app.visit(memoUrl)
     await expect(memoStatus(page, 'Approved')).toBeVisible()
-    await page.getByRole('button', { name: 'Close memo' }).click()
+    await page
+      .getByRole('region', { name: 'When the work is done' })
+      .getByRole('button', { name: 'Close memo' })
+      .click()
     const dialog = page.getByRole('dialog')
     await dialog.getByRole('textbox', { name: /Closing remark/ }).fill(remark)
     // The dialog's own Close (its submit), not the X in its corner that is named Close too.
@@ -96,11 +99,9 @@ test.describe('the memo gaps, as the initiator', () => {
     await app.visit(memoUrl)
     await everyLook(page, app, async (arabic) => {
       await expect(memoStatus(page, arabic ? 'مغلقة' : 'Closed')).toBeVisible()
-      const bar = page.locator('[data-outcome]')
-      await expect(bar).toContainText(arabic ? 'أغلقها أنت، Demo User' : 'Closed by you, Demo User')
-      const card = page.getByRole('region', { name: arabic ? 'ملاحظة الإغلاق' : 'Closing remark' })
-      await expect(card.getByText(remark)).toBeVisible()
-      await expect(card.getByText('Demo User', { exact: true })).toBeVisible()
+      const how = page.getByRole('region', { name: arabic ? 'كيف انتهت' : 'How it ended' })
+      await expect(how).toContainText(arabic ? 'أغلقها أنت، Demo User' : 'Closed by you, Demo User')
+      await expect(how.getByText(remark)).toBeVisible()
     })
   })
 
@@ -133,7 +134,8 @@ test.describe('the memo gaps, as the initiator', () => {
     await expect(details(false)).toContainText('(not changed)')
 
     // The subject is edited: now the details are ticked.
-    await page.getByRole('button', { name: 'Edit details' }).click()
+    // The `Returned` board: Edit sits on the Details card (the type has no other details, so it names the subject).
+    await page.getByRole('region', { name: 'Details' }).getByRole('button', { name: 'Edit' }).click()
     const sheet = page.getByRole('dialog', { name: 'Edit details' })
     await sheet.getByRole('textbox', { name: /Subject/ }).fill(`${subject}, with the annex`)
     await sheet.getByRole('button', { name: 'Save' }).click()

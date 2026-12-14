@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
+import { Pencil } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { getForumOptions } from '@/api/generated/@tanstack/react-query.gen'
@@ -7,18 +8,20 @@ import type { MemoView } from '@/api/generated/types.gen'
 import { BackLink } from '@/components/page/BackLink'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
+import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
 import { pmv } from '@/features/forums/papers-messages'
 import { useTerms } from '@/features/terms/terms'
-import { usePhone } from '@/lib/use-media-query'
+import { cm } from '../aside/aside-messages'
+import { drm } from '../draft/draft-messages'
 import { FollowToggle } from '../FollowToggle'
-import { useWatch } from '../watch'
 import { lm } from '../legacy-messages'
 import { unnumberedNote } from '../memo-details'
 import { referenceOf } from '../memo-fields'
-import { mmv, statusLabels } from '../memo-messages'
-import { statusTone } from '../memo-status'
+import { actionButtons, mmv, statusLabels } from '../memo-messages'
+import { statusIcon, statusTone } from '../memo-status'
 import { backTargetOf, type MemoFrom } from './memo-search'
+import { prm } from '../progress/progress-messages'
+import { rtm } from '../returned/returned-messages'
 import { pm } from './page-messages'
 
 /** What the header's page actions do; each shows only when the memo allows it and the page passes its handler. */
@@ -35,6 +38,14 @@ export interface MemoHeaderActions {
   onCorrectLegacy?: () => void
   /** A claim or release is on its way. */
   busy?: boolean
+  /**
+   * RECALL and WITHDRAW in More options (the initiator's page in review, the `Sent` board). Once approvers have acted,
+   * Recall stays in the menu, greyed, saying why. The `Returned` board passes Withdraw alone.
+   */
+  onRecall?: () => void
+  onWithdraw?: () => void
+  /** Leaves out the bell: the initiator and co-authors always follow their memo (2026-12-14). */
+  noWatch?: boolean
 }
 
 /**
@@ -132,6 +143,7 @@ export function MemoHeader({
   compact = false,
   actions = {},
   badge,
+  draft,
 }: {
   view: MemoView
   from?: MemoFrom | undefined
@@ -141,10 +153,19 @@ export function MemoHeader({
   actions?: MemoHeaderActions
   /** In place of the status badge (the imported memo's "Imported" and legacy status, T19). */
   badge?: ReactNode
+  /**
+   * A draft (the `Draft` board, 2026-12-13): a pencil beside the subject opens Edit details ([onRename], EDIT), and
+   * the page actions (Watch, Edit details) are left out; the steps hold the rest.
+   */
+  draft?: { onRename?: (() => void) | undefined }
 }) {
   const intl = useIntl()
   const allowed = new Set(view.allowedActions)
-  const status = badge ?? <Badge tone={statusTone[view.status]}>{intl.formatMessage(statusLabels[view.status])}</Badge>
+  const status = badge ?? (
+    <Badge tone={statusTone[view.status]} icon={statusIcon[view.status]}>
+      {intl.formatMessage(statusLabels[view.status])}
+    </Badge>
+  )
   return (
     <header className="mb-5 flex flex-col gap-1">
       {compact ? null : (
@@ -154,16 +175,28 @@ export function MemoHeader({
         </div>
       )}
       <div className="flex flex-wrap items-start gap-3">
-        <div className="flex min-w-0 flex-[1_1_20rem] flex-col gap-1">
+        <div className="flex min-w-0 flex-[1_1_16rem] flex-col gap-1">
           <div className="flex flex-wrap items-center gap-3">
             <h1 id="memo-title" className="text-[1.375rem] leading-tight font-semibold">
               {view.subject}
             </h1>
             {status}
+            {draft?.onRename && allowed.has('EDIT') ? (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8 text-muted-foreground"
+                aria-label={intl.formatMessage(drm.rename)}
+                title={intl.formatMessage(drm.rename)}
+                onClick={draft.onRename}
+              >
+                <Pencil aria-hidden="true" />
+              </Button>
+            ) : null}
           </div>
           <ReferenceLine view={view} />
         </div>
-        {compact ? null : <PageActions view={view} allowed={allowed} actions={actions} />}
+        {compact || draft ? null : <PageActions view={view} allowed={allowed} actions={actions} />}
       </div>
     </header>
   )
@@ -179,17 +212,15 @@ function PageActions({
   actions: MemoHeaderActions
 }) {
   const intl = useIntl()
-  const phone = usePhone()
-  const watch = useWatch(view.id)
-  const { onEdit, onClose, onClaim, onReclassify, onCorrectLegacy, busy } = actions
+  const { onEdit, onClose, onClaim, onReclassify, onCorrectLegacy, busy, onRecall, onWithdraw, noWatch } = actions
   const claim = onClaim !== undefined && allowed.has('CLAIM')
   const release = onClaim !== undefined && allowed.has('RELEASE')
   const reclassify = onReclassify !== undefined && allowed.has('RECLASSIFY')
-  const watchItem = phone && watch.status !== undefined
-  const more = claim || release || reclassify || watchItem
+  const withdraw = onWithdraw !== undefined && allowed.has('WITHDRAW')
+  const recall = onRecall !== undefined && allowed.has('RECALL')
+  const more = claim || release || reclassify || recall || withdraw
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <FollowToggle memoId={view.id} className="inline-flex flex-wrap items-center gap-2 max-sm:hidden" />
       {onEdit && allowed.has('EDIT') ? (
         <Button variant="outline" onClick={onEdit}>
           {intl.formatMessage(pm.editDetails)}
@@ -205,16 +236,14 @@ function PageActions({
           {intl.formatMessage(pm.closeMemo)}
         </Button>
       ) : null}
+      {/* The bell, beside More options on every screen (2026-12-14): Watch is notifications only. */}
+      {noWatch ? null : <FollowToggle memoId={view.id} />}
       {more ? (
         <ResponsiveMenu
           size="icon"
+          outline
           label={intl.formatMessage(pm.moreOptions, { reference: referenceOf(intl, view.reference) })}
         >
-          {watchItem ? (
-            <ResponsiveMenuItem disabled={watch.busy} onSelect={() => void watch.toggle()}>
-              {intl.formatMessage(watch.status?.watching ? pm.watching : pm.watch)}
-            </ResponsiveMenuItem>
-          ) : null}
           {claim ? (
             <ResponsiveMenuItem
               disabled={busy}
@@ -234,6 +263,35 @@ function PageActions({
             >
               <MenuLine label={intl.formatMessage(pm.release)} hint={intl.formatMessage(pm.releaseHint)} />
             </ResponsiveMenuItem>
+          ) : null}
+          {onRecall !== undefined && (recall || withdraw) ? (
+            <ResponsiveMenuItem
+              disabled={!recall}
+              onSelect={() => {
+                onRecall()
+              }}
+            >
+              <MenuLine
+                label={intl.formatMessage(cm.recall)}
+                hint={intl.formatMessage(recall ? prm.recallMenuHint : prm.recallNotNow)}
+              />
+            </ResponsiveMenuItem>
+          ) : null}
+          {withdraw ? (
+            <>
+              {claim || release || onRecall !== undefined ? <ResponsiveMenuSeparator /> : null}
+              <ResponsiveMenuItem
+                destructive
+                onSelect={() => {
+                  onWithdraw()
+                }}
+              >
+                <MenuLine
+                  label={intl.formatMessage(actionButtons.withdraw)}
+                  hint={intl.formatMessage(view.status === 'RETURNED' ? rtm.withdrawHint : prm.withdrawMenuHint)}
+                />
+              </ResponsiveMenuItem>
+            </>
           ) : null}
           {reclassify ? (
             <ResponsiveMenuItem

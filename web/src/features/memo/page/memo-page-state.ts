@@ -35,23 +35,10 @@ export interface OutcomeModel {
 }
 
 /** The card that leads the Overview (§5.3); `since` comes before it whenever there is news (T14). */
-export type OverviewLead =
-  | 'question'
-  | 'whatToChange'
-  | 'reasonRejected'
-  | 'reasonWithdrawn'
-  | 'reasonCancelled'
-  /** "Trying again": a follow-up memo (rejected, withdrawn). */
-  | 'tryAgain'
-  /** "If the request still stands" (cancelled). */
-  | 'stillStands'
-  | 'closingRemark'
-  | 'finalDecision'
-  | 'ifStillNeeded'
+export type OverviewLead = 'whatToChange'
 
 /** The first card of the right column (§6); the approvers follow it, and come first when there is none. */
-export type FirstCard =
-  'decision' | 'opinion' | 'answer' | 'waiting' | 'backWithYou' | 'approvals' | 'stopped' | 'planned' | 'legacyHistory'
+export type FirstCard = 'decision' | 'opinion' | 'answer' | 'backWithYou' | 'legacyHistory'
 
 /** On phones (§4.5): pill tabs and the decision bar while in review, rows that open each part otherwise. */
 export type PhoneLayout = 'pills' | 'rows'
@@ -64,9 +51,33 @@ export interface PageModel {
   outcome: OutcomeModel | null
   /** The Overview's lead cards, in order (§3's "Overview starts with", after Since you last looked). */
   lead: OverviewLead[]
-  /** The final record leads the Overview of approved and closed memos (§4.4). */
-  finalRecord: boolean
   firstCard: FirstCard | null
+  /**
+   * The initiator's or a co-author's page while the memo is in review (the `Sent` board, 2026-12-13): where it is now
+   * and one progress timeline lead the main column, the document, details and people make the right column, Recall and
+   * Withdraw are in the memo's menu, and the timeline replaces the History tab.
+   */
+  progress: boolean
+  /**
+   * The initiator's or a co-author's page while the memo is back with them (the `Returned` board, 2026-12-13): why it
+   * came back leads the page, the Overview holds what can change (each marked Changed or Not changed) and the round's
+   * timeline, Back with you holds Resubmit, Withdraw is in the memo's menu, and the timeline replaces the History tab.
+   */
+  returned: boolean
+  /**
+   * Every reader's page once the memo has ended (the `Approved`, `Closed`, `Rejected`, `Withdrawn`, `Cancelled` and
+   * `Discarded` boards, 2026-12-13): how it ended leads the page in [outcome]'s tone, the Overview holds the document,
+   * details, attachments and the round as it went (stamped), the right column what can be done next, and the timeline
+   * replaces the History tab.
+   */
+  ended: boolean
+  /**
+   * The page of anyone but its authors while the memo is in review (the `Memo` board, 2026-12-14): a banner says what is
+   * asked of the reader (Waiting for your decision, the question asked of them) or where it is now, the Overview holds
+   * since you last looked, the document, details, attachments, a plain latest note and the approvals so far, the task's
+   * card says what deciding does next, and the approvals replace the right column's Approvers and the History tab.
+   */
+  reviewing: boolean
   tabs: readonly MemoTab[]
   phone: PhoneLayout
 }
@@ -80,6 +91,9 @@ export const ENDED: ReadonlySet<MemoView['status']> = new Set([
   'CANCELLED',
   'DISCARDED',
 ])
+
+/** The colour of how it ended: green approved, red rejected, grey for the rest (§3). */
+const ENDED_TONE: Partial<Record<MemoView['status'], OutcomeModel['tone']>> = { APPROVED: 'ok', REJECTED: 'danger' }
 
 /** The initiator or a co-author, by the server's `readingAs` or, failing that, by [me]'s id. */
 export function isAuthor(view: MemoView, me: string | undefined): boolean {
@@ -113,8 +127,11 @@ export function pageModel(view: MemoView, me: string | undefined): PageModel {
     copy,
     outcome: null,
     lead: [],
-    finalRecord: false,
     firstCard: null,
+    progress: false,
+    returned: false,
+    ended: false,
+    reviewing: false,
     tabs: MEMO_TABS,
     phone: 'rows',
   } satisfies Omit<PageModel, 'kind'>
@@ -134,15 +151,35 @@ export function pageModel(view: MemoView, me: string | undefined): PageModel {
     case 'DRAFT':
       return { ...base, kind: 'draft', phone: 'pills' }
     case 'IN_REVIEW':
+      if (reader === 'author' && !copy) {
+        return {
+          ...base,
+          kind: 'read',
+          progress: true,
+          tabs: MEMO_TABS.filter((t) => t !== 'history'),
+          phone: 'pills',
+        }
+      }
       return {
         ...base,
         kind: 'read',
-        lead: reader === 'opinion' || reader === 'answerer' ? ['question'] : [],
-        firstCard: reader === 'author' ? 'waiting' : reader === 'other' ? null : TASK_CARD[reader],
+        firstCard: reader === 'other' || reader === 'author' ? null : TASK_CARD[reader],
+        reviewing: true,
+        tabs: MEMO_TABS.filter((t) => t !== 'history'),
         phone: 'pills',
       }
     case 'RETURNED': {
       const author = isAuthor(view, me)
+      if (author && !copy) {
+        return {
+          ...base,
+          kind: 'read',
+          returned: true,
+          firstCard: 'backWithYou',
+          tabs: MEMO_TABS.filter((t) => t !== 'history'),
+          phone: 'pills',
+        }
+      }
       return {
         ...base,
         kind: 'read',
@@ -152,49 +189,19 @@ export function pageModel(view: MemoView, me: string | undefined): PageModel {
       }
     }
     case 'APPROVED':
-      return {
-        ...base,
-        kind: 'read',
-        outcome: { tone: 'ok' },
-        lead: ['finalDecision'],
-        finalRecord: true,
-        firstCard: 'approvals',
-      }
     case 'CLOSED':
-      return {
-        ...base,
-        kind: 'read',
-        outcome: { tone: 'neutral' },
-        lead: ['closingRemark', 'finalDecision'],
-        finalRecord: true,
-        firstCard: 'approvals',
-      }
     case 'REJECTED':
-      return {
-        ...base,
-        kind: 'read',
-        outcome: { tone: 'danger' },
-        lead: ['reasonRejected', 'tryAgain'],
-        firstCard: 'stopped',
-      }
     case 'WITHDRAWN':
-      return {
-        ...base,
-        kind: 'read',
-        outcome: { tone: 'neutral' },
-        lead: ['reasonWithdrawn', 'tryAgain'],
-        firstCard: 'stopped',
-      }
     case 'CANCELLED':
+    case 'DISCARDED':
       return {
         ...base,
         kind: 'read',
-        outcome: { tone: 'neutral' },
-        lead: ['reasonCancelled', 'stillStands'],
-        firstCard: 'stopped',
+        outcome: { tone: ENDED_TONE[view.status] ?? 'neutral' },
+        ended: true,
+        tabs: MEMO_TABS.filter((t) => t !== 'history'),
+        phone: 'pills',
       }
-    case 'DISCARDED':
-      return { ...base, kind: 'read', outcome: { tone: 'neutral' }, lead: ['ifStillNeeded'], firstCard: 'planned' }
   }
 }
 

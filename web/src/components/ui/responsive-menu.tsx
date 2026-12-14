@@ -26,6 +26,7 @@ export function ResponsiveMenu({
   label,
   text,
   size,
+  outline = false,
   disabled,
   align = 'end',
   className,
@@ -45,6 +46,11 @@ export function ResponsiveMenu({
    * default), `default` or `room` (44 px, the committee room). 44 px on touch screens either way.
    */
   size?: Extract<ButtonSize, 'icon' | 'icon-sm' | 'sm' | 'default' | 'room'>
+  /**
+   * An outlined ⋯, beside a page's other outlined buttons (a page header, a decision bar), so it reads as a button;
+   * ghost in tables and lists (Rules §4). A trigger with words is always outlined.
+   */
+  outline?: boolean
   disabled?: boolean
   align?: 'start' | 'center' | 'end'
   /** The desktop menu's popup. */
@@ -60,7 +66,7 @@ export function ResponsiveMenu({
   const trigger = (
     <Button
       {...(id === undefined ? {} : { id })}
-      variant={text === undefined ? 'ghost' : 'outline'}
+      variant={text === undefined && !outline ? 'ghost' : 'outline'}
       size={size ?? (text === undefined ? 'icon-sm' : 'sm')}
       disabled={disabled}
       aria-label={label}

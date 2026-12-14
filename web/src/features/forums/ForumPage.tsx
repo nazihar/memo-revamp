@@ -117,7 +117,7 @@ export function ForumPage({
               </Button>
             ) : null}
             {f.canManage ? (
-              <ResponsiveMenu label={intl.formatMessage(fm.more)} size="icon">
+              <ResponsiveMenu label={intl.formatMessage(fm.more)} size="icon" outline>
                 <ResponsiveMenuItem
                   onSelect={() => {
                     setOpen({ kind: 'clone' })

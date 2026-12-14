@@ -30,7 +30,7 @@ export const hm = defineMessages({
   tileReturned: { id: 'home.glance.returned', defaultMessage: 'Returned to you' },
 
   mineTitle: { id: 'home.mine.title', defaultMessage: 'Your memos' },
-  mineLink: { id: 'home.mine.link', defaultMessage: 'Sent and drafts' },
+  mineLink: { id: 'home.mine.link', defaultMessage: 'Ongoing' },
   mineEmpty: { id: 'home.mine.empty', defaultMessage: 'You have no memos in progress.' },
   mineFailed: { id: 'home.mine.failed', defaultMessage: 'Your memos could not be loaded.' },
 
@@ -138,7 +138,7 @@ export const hmv = defineMessages<{
     id: 'home.glance.overdue.sub',
     defaultMessage: '{count, plural, =0 {Nothing overdue} one {Show it} other {Show them}}',
   },
-  inReviewSub: { id: 'home.glance.inReview.sub', defaultMessage: '{count, plural, =0 {None} other {Sent}}' },
+  inReviewSub: { id: 'home.glance.inReview.sub', defaultMessage: '{count, plural, =0 {None} other {Ongoing}}' },
   returnedSub: {
     id: 'home.glance.returned.sub',
     defaultMessage: '{count, plural, =0 {Nothing to change} other {Change and resubmit}}',

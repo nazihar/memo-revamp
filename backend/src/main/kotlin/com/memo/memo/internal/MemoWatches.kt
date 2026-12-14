@@ -4,6 +4,7 @@ import com.memo.audit.AuditLog
 import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
 import com.memo.common.web.Cursors
+import com.memo.common.web.RefusedException
 import com.memo.memo.MemoNotePosted
 import com.memo.workflow.ActionKind
 import com.memo.workflow.WorkflowActionTaken
@@ -13,6 +14,9 @@ import org.springframework.stereotype.Component
 import org.springframework.stereotype.Service
 import java.time.Instant
 import java.util.UUID
+
+/** An author asked to stop following their own memo: 409 `AUTHOR_FOLLOWS`, and "not allowed" in a bulk action. */
+class AuthorFollowsException : RefusedException("AUTHOR_FOLLOWS", "The authors of a memo always follow it.")
 
 /** Whether the signed-in person follows a memo, and why. */
 data class WatchStatus(
@@ -67,8 +71,10 @@ class MemoWatches(
         return status(memoId)
     }
 
+    /** Stops following [memoId]; refused for its authors, who always follow their own memo (2026-12-14). */
     fun unwatch(memoId: UUID) {
         memos.get(memoId)
+        if (store.reason(memoId, currentUser())?.authored == true) throw AuthorFollowsException()
         if (store.remove(memoId, currentUser())) audit.record("memo.watch.removed", Memos.OBJECT_TYPE, memoId.toString())
     }
 

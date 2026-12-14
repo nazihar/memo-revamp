@@ -11,105 +11,311 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
 <style>
-.th{color-scheme:light;--bg:#ffffff;--card:#ffffff;--fg:#0a0a0a;--subtle:#fafafa;--muted:#f5f5f5;--hover:#f0f0f0;--active:#ebebeb;--chip:#e5e5e5;--border:#e5e5e5;--border-strong:#d4d4d4;--muted-fg:#737373;--text-1:#262626;--text-2:#404040;--text-3:#525252;--primary:#171717;--primary-fg:#fafafa;--primary-hover:#262626;--primary-divider:#404040;--primary-muted:#a3a3a3;--ring:#a3a3a3;--destructive:#dc2626;--destructive-hover:#b91c1c;--on-destructive:#ffffff;--danger-fg:#b91c1c;--danger-bg:#fef2f2;--danger-border:#fecaca;--warn-bg:#fffbeb;--warn-fg:#92400e;--warn-border:#fcd34d;--ok-bg:#f0fdf4;--ok-fg:#166534;--ok-border:#bbf7d0;--info-bg:#eff6ff;--info-fg:#1d4ed8}
-.th.dark{color-scheme:dark;--bg:#09090b;--card:#121214;--fg:#fafafa;--subtle:#121214;--muted:#232327;--hover:#1c1c1f;--active:#27272a;--chip:#2e2e33;--border:#27272a;--border-strong:#3f3f46;--muted-fg:#a1a1aa;--text-1:#f4f4f5;--text-2:#e4e4e7;--text-3:#a1a1aa;--primary:#fafafa;--primary-fg:#09090b;--primary-hover:#e4e4e7;--primary-divider:#a1a1aa;--primary-muted:#52525b;--ring:#a1a1aa;--destructive:#dc2626;--destructive-hover:#ef4444;--on-destructive:#ffffff;--danger-fg:#f87171;--danger-bg:#261517;--danger-border:#51282a;--warn-bg:#261f0e;--warn-fg:#fbbf24;--warn-border:#524012;--ok-bg:#112319;--ok-fg:#4ade80;--ok-border:#1c492e;--info-bg:#151f2c;--info-fg:#60a5fa}
-@media (prefers-color-scheme: dark){.th.system{color-scheme:dark;--bg:#09090b;--card:#121214;--fg:#fafafa;--subtle:#121214;--muted:#232327;--hover:#1c1c1f;--active:#27272a;--chip:#2e2e33;--border:#27272a;--border-strong:#3f3f46;--muted-fg:#a1a1aa;--text-1:#f4f4f5;--text-2:#e4e4e7;--text-3:#a1a1aa;--primary:#fafafa;--primary-fg:#09090b;--primary-hover:#e4e4e7;--primary-divider:#a1a1aa;--primary-muted:#52525b;--ring:#a1a1aa;--destructive:#dc2626;--destructive-hover:#ef4444;--on-destructive:#ffffff;--danger-fg:#f87171;--danger-bg:#261517;--danger-border:#51282a;--warn-bg:#261f0e;--warn-fg:#fbbf24;--warn-border:#524012;--ok-bg:#112319;--ok-fg:#4ade80;--ok-border:#1c492e;--info-bg:#151f2c;--info-fg:#60a5fa}}
+.th{color-scheme:light;--bg:#ffffff;--card:#ffffff;--fg:#0a0a0a;--subtle:#fafafa;--muted:#f5f5f5;--hover:#f0f0f0;--active:#ebebeb;--chip:#e5e5e5;--border:#e5e5e5;--border-strong:#d4d4d4;--muted-fg:#737373;--text-1:#262626;--text-2:#404040;--text-3:#525252;--primary:#171717;--primary-fg:#fafafa;--primary-hover:#262626;--primary-divider:#404040;--primary-muted:#a3a3a3;--ring:#a3a3a3;--destructive:#dc2626;--destructive-hover:#b91c1c;--on-destructive:#ffffff;--danger-fg:#b91c1c;--danger-bg:#fef2f2;--danger-border:#fecaca;--warn-bg:#fffbeb;--warn-fg:#92400e;--warn-border:#fcd34d;--ok-bg:#f0fdf4;--ok-fg:#166534;--ok-border:#bbf7d0;--info-bg:#eff6ff;--info-fg:#1d4ed8;--info-border:#bfdbfe;--approve:#15803d;--on-fill:#ffffff;--submit:#1d4ed8}
+.th.dark{color-scheme:dark;--bg:#09090b;--card:#121214;--fg:#fafafa;--subtle:#121214;--muted:#232327;--hover:#1c1c1f;--active:#27272a;--chip:#2e2e33;--border:#27272a;--border-strong:#3f3f46;--muted-fg:#a1a1aa;--text-1:#f4f4f5;--text-2:#e4e4e7;--text-3:#a1a1aa;--primary:#fafafa;--primary-fg:#09090b;--primary-hover:#e4e4e7;--primary-divider:#a1a1aa;--primary-muted:#52525b;--ring:#a1a1aa;--destructive:#dc2626;--destructive-hover:#ef4444;--on-destructive:#ffffff;--danger-fg:#f87171;--danger-bg:#261517;--danger-border:#51282a;--warn-bg:#261f0e;--warn-fg:#fbbf24;--warn-border:#524012;--ok-bg:#112319;--ok-fg:#4ade80;--ok-border:#1c492e;--info-bg:#151f2c;--info-fg:#60a5fa;--info-border:#1e3a5f;--approve:#15803d;--on-fill:#ffffff;--submit:#2563eb}
+@media (prefers-color-scheme: dark){.th.system{color-scheme:dark;--bg:#09090b;--card:#121214;--fg:#fafafa;--subtle:#121214;--muted:#232327;--hover:#1c1c1f;--active:#27272a;--chip:#2e2e33;--border:#27272a;--border-strong:#3f3f46;--muted-fg:#a1a1aa;--text-1:#f4f4f5;--text-2:#e4e4e7;--text-3:#a1a1aa;--primary:#fafafa;--primary-fg:#09090b;--primary-hover:#e4e4e7;--primary-divider:#a1a1aa;--primary-muted:#52525b;--ring:#a1a1aa;--destructive:#dc2626;--destructive-hover:#ef4444;--on-destructive:#ffffff;--danger-fg:#f87171;--danger-bg:#261517;--danger-border:#51282a;--warn-bg:#261f0e;--warn-fg:#fbbf24;--warn-border:#524012;--ok-bg:#112319;--ok-fg:#4ade80;--ok-border:#1c492e;--info-bg:#151f2c;--info-fg:#60a5fa;--info-border:#1e3a5f;--approve:#15803d;--on-fill:#ffffff;--submit:#2563eb}}
 body:has(.th.dark){background:#09090b}
 @media (prefers-color-scheme: dark){body:has(.th.system){background:#09090b}}
 body{margin:0;background:#ffffff}
-a{color:var(--fg)}
+a{color:var(--fg)}a:hover{color:var(--text-2)}
 button{font-family:inherit}
+textarea{font-family:inherit}
 .ghost:active{background:var(--muted)}
+.tabs::-webkit-scrollbar{display:none}
 </style>
 </helmet>
 <div class="th {{themeClass}}" style="position: relative; width: 390px; height: 844px; overflow: hidden; display: flex; flex-direction: column; background: var(--bg); color: var(--fg); font-family: 'Geist', ui-sans-serif, system-ui, sans-serif; font-size: 14px; line-height: 20px">
 
   <header style="flex-shrink: 0; height: 56px; display: flex; align-items: center; gap: 4px; padding: 0 8px; border-bottom: 1px solid var(--border); box-sizing: border-box">
-    <a href="Phone.dc.html" class="ghost" aria-label="Back to Closed" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 8px; color: var(--fg)">
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>
-    </a>
-    <span style="flex: 1; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 14px; font-weight: 500">FIN/2026/0311</span>
-    <button type="button" class="ghost" aria-label="More options for this memo" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; background: transparent; border-radius: 8px; color: var(--fg)">
-      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
-    </button>
+    <a href="Phone.dc.html" class="ghost" aria-label="Back to Inbox" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 8px; color: var(--fg)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></a>
+    <span style="flex: 1; min-width: 0; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">FIN/2026/0311</span>
   </header>
 
-  <main style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px">
-    <div style="display: flex; flex-direction: column; gap: 6px">
+  <main style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column">
+    <div style="display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 12px">
       <div style="display: flex; flex-wrap: wrap; gap: 6px">
-        <span style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--danger-border); background: var(--danger-bg); color: var(--danger-fg); font-size: 12px; font-weight: 500">Rejected</span>
-        <span style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; background: var(--muted); color: var(--fg); font-size: 12px; font-weight: 500">Internal</span>
+        <span style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--danger-border); background: var(--danger-bg); color: var(--danger-fg); font-size: 12px; font-weight: 500"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m15 9-6 6"></path><path d="m9 9 6 6"></path></svg>Rejected</span>
+        <span style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--muted); color: var(--fg); font-size: 12px; font-weight: 500">Internal</span>
       </div>
       <h1 style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; letter-spacing: -0.01em">Q4 branch expansion budget</h1>
-      <span style="font-size: 13px; color: var(--muted-fg)">Rejected 17 Nov by Rafiq Chowdhury, Chief Financial Officer, at step 2 of 4</span>
+      <span style="font-size: 13px; color: var(--muted-fg)">Budget request · Round 1</span>
+      <div style="margin-top: 4px">
+          <section aria-label="How it ended" style="display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 10px; border: 1px solid var(--danger-border); background: var(--danger-bg)">
+            <div style="display: flex; align-items: flex-start; gap: 10px">
+              <span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0; background: var(--card); color: var(--danger-fg)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m15 9-6 6"></path><path d="m9 9 6 6"></path></svg></span>
+              <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 14px; line-height: 20px; font-weight: 600">{{howTitle}}</span>
+                <span style="font-size: 13px; color: var(--danger-fg)">Step 2 of 4 · 17 Nov 2026, 14:32 · on document version 2</span>
+              </div>
+            </div>
+            <blockquote style="margin: 0; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--danger-border); background: var(--card); color: var(--fg); font-size: 14px; line-height: 21px">Not approved this year. The Q4 capital budget is fully committed, and the two proposed branches do not meet the 24-month payback in the expansion policy. Bring it back in the FY2027 budget cycle with updated footfall data for both sites.</blockquote>
+            <span style="font-size: 12px; color: var(--text-2)">A rejected memo can’t be resubmitted. Nobody can act on it again.</span>
+          </section>
+      </div>
     </div>
 
-    <section aria-labelledby="pr-reason" style="padding: 12px; border: 1px solid var(--border-strong); border-radius: 10px; display: flex; flex-direction: column; gap: 8px; background: var(--card)">
-      <h2 id="pr-reason" style="margin: 0; font-size: 14px; font-weight: 600">Reason for rejecting</h2>
-      <blockquote style="margin: 0; padding-left: 10px; border-left: 2px solid var(--border-strong); font-size: 15px; line-height: 22px">Not approved this year. The Q4 capital budget is fully committed, and the two proposed branches do not meet the 24-month payback in the expansion policy. Bring it back in the FY2027 budget cycle with updated footfall data for both sites.</blockquote>
-      <span style="font-size: 12px; color: var(--muted-fg)">Rafiq Chowdhury · 17 Nov, 14:32</span>
-    </section>
-
-    <section aria-labelledby="pr-next" style="padding: 12px; border: 1px solid var(--border); border-radius: 10px; display: flex; flex-direction: column; gap: 10px; background: var(--card)">
-      <h2 id="pr-next" style="margin: 0; font-size: 14px; font-weight: 600">Trying again</h2>
-      <span style="font-size: 13px; color: var(--muted-fg)">A rejected memo cannot be resubmitted. A new memo is linked as a follow-up of this one, so readers see this decision.</span>
-      <a href="NewMemoPhone.dc.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 8px; background: var(--primary); color: var(--primary-fg); font-size: 15px; font-weight: 500; text-decoration: none">Start a follow-up memo</a>
-    </section>
-
-    <section aria-labelledby="pr-route" style="padding: 12px; border: 1px solid var(--border); border-radius: 10px; display: flex; flex-direction: column; gap: 4px; background: var(--card)">
-      <h2 id="pr-route" style="margin: 0 0 4px; font-size: 14px; font-weight: 600">Approvers</h2>
-      <sc-for list="{{route}}" as="s" hint-placeholder-count="4">
-        <div style="display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--hover)">
-          <span aria-hidden="true" style="{{s.dotStyle}}">{{s.mark}}</span>
-          <span style="display: flex; flex-direction: column; min-width: 0">
-            <span style="{{s.titleStyle}}">{{s.title}}</span>
-            <span style="{{s.statusStyle}}">{{s.who}} · {{s.status}}</span>
-          </span>
-        </div>
+    <div class="tabs" role="tablist" aria-label="Memo sections" style="display: flex; gap: 6px; padding: 0 16px 12px; overflow-x: auto; scrollbar-width: none; flex-shrink: 0">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+        <button type="button" role="tab" aria-selected="{{t.ariaSel}}" onClick="{{t.pick}}" style="{{t.pstyle}}">
+          {{t.label}}
+          <sc-if value="{{t.hasCount}}" hint-placeholder-val="{{false}}"><span style="{{t.countStyle}}">{{t.count}}</span></sc-if>
+        </button>
       </sc-for>
-    </section>
+    </div>
 
-    <section aria-label="More about this memo" style="border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--card)">
-      <sc-for list="{{more}}" as="m" hint-placeholder-count="5">
-        <a href="#" style="{{m.rowStyle}}">
-          <span style="display: flex; flex-direction: column; min-width: 0; flex: 1">
-            <span style="font-weight: 500">{{m.title}}</span>
-            <span style="font-size: 12px; color: var(--muted-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{m.value}}</span>
-          </span>
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--muted-fg); flex-shrink: 0"><path d="m9 18 6-6-6-6"></path></svg>
+    <div style="display: flex; flex-direction: column; gap: 12px; padding: 0 16px 24px">
+      <sc-if value="{{isOverview}}" hint-placeholder-val="{{true}}">
+        <section aria-labelledby="pdoc-h" style="border: 1px solid var(--border); border-radius: 10px; background: var(--card); padding: 12px; display: flex; flex-direction: column; gap: 10px">
+          <h2 id="pdoc-h" style="margin: 0; font-size: 14px; font-weight: 600">Document</h2>
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 8px; background: var(--info-bg); color: var(--info-fg); flex-shrink: 0"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg></span>
+            <div style="flex: 1; display: flex; flex-direction: column; min-width: 0">
+              <span style="font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Branch expansion budget Q4.docx</span>
+              <span style="font-size: 12px; color: var(--muted-fg)">Version 2 · 188 KB · the version that was rejected</span>
+            </div>
+            <a href="Document.dc.html" class="ghost" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font-size: 13px; font-weight: 500; color: var(--fg); cursor: pointer; white-space: nowrap; text-decoration: none; box-sizing: border-box; height: 44px; padding: 0 14px; font-size: 14px">Open</a>
+          </div>
+        </section>
+
+        <section aria-label="Details and attachments" style="border: 1px solid var(--border); border-radius: 10px; background: var(--card)">
+          <a href="#" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border-bottom: 1px solid var(--hover); text-decoration: none; color: var(--fg)">
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 500">Details</span><span style="font-size: 12px; color: var(--muted-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Retail branches · 2026 · BDT 48,000,000</span></span>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--muted-fg)"><path d="m9 18 6-6-6-6"></path></svg>
+          </a>
+          <button type="button" class="ghost" onClick="{{goAttachments}}" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 8px 12px; border: 0; background: transparent; text-align: left; color: var(--fg)">
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 500">Attachments</span><span style="font-size: 12px; color: var(--muted-fg)">2 files</span></span>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--muted-fg)"><path d="m9 18 6-6-6-6"></path></svg>
+          </button>
+        </section>
+
+        <section aria-labelledby="proute-h" style="border: 1px solid var(--border); border-radius: 10px; background: var(--card)">
+          <div style="display: flex; align-items: baseline; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border)">
+            <h2 id="proute-h" style="margin: 0; font-size: 14px; font-weight: 600">Approvers</h2>
+            <span style="font-size: 12px; color: var(--muted-fg)">Round 1, as it went</span>
+          </div>
+          <ol style="list-style: none; margin: 0; padding: 12px 12px 0">
+            <sc-for list="{{steps}}" as="s" hint-placeholder-count="6">
+              <li style="display: flex; gap: 10px">
+                <div aria-hidden="true" style="display: flex; flex-direction: column; align-items: center; width: 22px; flex-shrink: 0">
+                        <sc-if value="{{s.isStart}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; flex-shrink: 0; background: var(--approve); color: var(--on-fill)"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"></path><path d="m21.854 2.147-10.94 10.939"></path></svg></span></sc-if>
+                        <sc-if value="{{s.isDone}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; flex-shrink: 0; background: var(--approve); color: var(--on-fill)"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span></sc-if>
+                        <sc-if value="{{s.isRejected}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; flex-shrink: 0; background: var(--destructive); color: var(--on-destructive)"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></span></sc-if>
+                        <sc-if value="{{s.isStopped}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; flex-shrink: 0; border: 1.5px solid var(--text-3); color: var(--text-3); background: var(--bg)"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path></svg></span></sc-if>
+                        <sc-if value="{{s.isEnd}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; flex-shrink: 0; background: var(--muted); color: var(--text-2); border: 1px solid var(--border)"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m15 9-6 6"></path><path d="m9 9 6 6"></path></svg></span></sc-if>
+                        <sc-if value="{{s.isOpen}}" hint-placeholder-val="{{true}}"><span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; flex-shrink: 0; border: 1.5px dashed var(--border-strong); background: var(--bg)"></span></sc-if>
+                        <sc-if value="{{s.hasLine}}" hint-placeholder-val="{{true}}"><span style="{{s.lineStyle}}"></span></sc-if>
+                </div>
+                <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 1px 0 16px">
+                        <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px">
+                          <span style="font-size: 14px; font-weight: 500">{{s.title}} <span style="font-weight: 400; color: var(--muted-fg)">{{s.mode}}</span></span>
+                          <span style="font-size: 12px; color: var(--muted-fg); font-variant-numeric: tabular-nums">{{s.when}}</span>
+                        </div>
+                        <sc-if value="{{s.hasWho}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: var(--muted-fg)">{{s.who}}</span></sc-if>
+                        <sc-if value="{{s.hasDecision}}" hint-placeholder-val="{{false}}">
+                          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 2px">
+                            <span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--muted); color: var(--text-2); font-size: 10px; font-weight: 600">{{s.initials}}</span>
+                            <span style="font-size: 13px; font-weight: 500">{{s.decider}}</span>
+                            <span style="{{s.decisionStyle}}">{{s.decision}}</span>
+                            <sc-for list="{{s.stamps}}" as="k" hint-placeholder-count="0"><span style="display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 6px; border: 1px solid var(--border); color: var(--text-2); font-size: 11px; white-space: nowrap">{{k.text}}</span></sc-for>
+                          </div>
+                        </sc-if>
+                        <sc-if value="{{s.hasRemark}}" hint-placeholder-val="{{false}}"><p style="margin: 2px 0 0; padding: 8px 12px; border-radius: 8px; background: var(--subtle); border: 1px solid var(--hover); color: var(--text-1); font-size: 13px; line-height: 20px">{{s.remark}}</p></sc-if>
+                        <sc-if value="{{s.hasNote}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: var(--muted-fg)">{{s.note}}</span></sc-if>
+                </div>
+              </li>
+            </sc-for>
+          </ol>
+                <sc-for list="{{earlier}}" as="e" hint-placeholder-count="0">
+                  <div style="border-top: 1px solid var(--border)">
+                    <button type="button" class="ghost" aria-expanded="{{e.aria}}" onClick="{{e.toggle}}" style="display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 10px 16px; border: 0; background: transparent; text-align: left; font-size: 13px; color: var(--fg); cursor: pointer">
+                      <span style="{{e.chevStyle}}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg></span>
+                      <span style="font-weight: 500">{{e.title}}</span>
+                      <span style="color: var(--muted-fg)">{{e.summary}}</span>
+                    </button>
+                    <sc-if value="{{e.open}}" hint-placeholder-val="{{false}}">
+                      <ol style="list-style: none; margin: 0; padding: 0 16px 12px 38px; display: flex; flex-direction: column; gap: 10px">
+                        <sc-for list="{{e.items}}" as="a" hint-placeholder-count="3">
+                          <li style="display: flex; flex-direction: column; gap: 2px; font-size: 13px">
+                            <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px"><span style="font-weight: 500">{{a.who}}</span><span style="{{a.style}}">{{a.action}}</span><span style="color: var(--muted-fg)">{{a.when}}</span></span>
+                            <sc-if value="{{a.hasRemark}}" hint-placeholder-val="{{false}}"><span style="color: var(--text-2)">{{a.remark}}</span></sc-if>
+                          </li>
+                        </sc-for>
+                      </ol>
+                    </sc-if>
+                  </div>
+                </sc-for>
+        </section>
+
+        <a href="#" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); text-decoration: none; color: var(--fg)">
+          <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 500">People with access</span><span style="font-size: 12px; color: var(--muted-fg)">{{peopleLine}}</span></span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--muted-fg)"><path d="m9 18 6-6-6-6"></path></svg>
         </a>
-      </sc-for>
-    </section>
-    <span style="font-size: 12px; color: var(--muted-fg); text-align: center">Kept as it stood when rejected. Only approved memos get a final record PDF.</span>
+      </sc-if>
+
+      <sc-if value="{{isNotes}}" hint-placeholder-val="{{false}}">
+        <section aria-label="Note sheet" style="border: 1px solid var(--border); border-radius: 10px; background: var(--card)">
+          <sc-for list="{{notes}}" as="n" hint-placeholder-count="3">
+            <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px; border-bottom: 1px solid var(--hover)">
+              <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px"><span style="font-weight: 500">{{n.author}}</span><span style="{{n.actionStyle}}">{{n.action}}</span><span style="color: var(--muted-fg)">{{n.time}}</span></span>
+              <p style="margin: 0; color: var(--text-1)">{{n.text}}</p>
+            </div>
+          </sc-for>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{isAttachments}}" hint-placeholder-val="{{false}}">
+        <ul style="list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 10px; background: var(--card)">
+          <sc-for list="{{attachments}}" as="f" hint-placeholder-count="2">
+            <li style="display: flex; flex-direction: column; justify-content: center; min-height: 56px; padding: 8px 12px; border-bottom: 1px solid var(--hover)"><span style="font-weight: 500">{{f.title}}</span><span style="font-size: 12px; color: var(--muted-fg)">{{f.meta}}</span></li>
+          </sc-for>
+        </ul>
+      </sc-if>
+
+      <sc-if value="{{isLinks}}" hint-placeholder-val="{{false}}">
+        <div style="border: 1px solid var(--border); border-radius: 10px; background: var(--card)">
+          <sc-if value="{{noLinks}}" hint-placeholder-val="{{false}}"><p style="margin: 0; padding: 16px 12px; font-size: 13px; color: var(--muted-fg)">No linked memos.</p></sc-if>
+          <sc-for list="{{links}}" as="l" hint-placeholder-count="1">
+            <div style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border-bottom: 1px solid var(--hover)">
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">{{l.subject}}</span><span style="font-size: 12px; color: var(--muted-fg)">{{l.kind}} · {{l.ref}}</span></span>
+              <span style="{{l.statusStyle}}">{{l.status}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+    </div>
   </main>
+
+  <!-- Bottom bar: the one thing to do next -->
+  <sc-if value="{{hasBar}}" hint-placeholder-val="{{true}}">
+    <div style="flex-shrink: 0; display: flex; gap: 8px; padding: 10px 16px 14px; border-top: 1px solid var(--border); background: var(--bg)">
+      <sc-for list="{{bar}}" as="b" hint-placeholder-count="1">
+        <button type="button" onClick="{{b.onClick}}" style="{{b.style}}">{{b.label}}</button>
+      </sc-for>
+    </div>
+  </sc-if>
+
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["system","light","dark"],"default":"system"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["system","light","dark"],"default":"system"},"viewer":{"editor":"enum","options":["initiator","approver"],"default":"initiator"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   renderVals() {
-    const dot = 'display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; box-sizing: border-box; margin-top: 1px; border-radius: 50%; font-size: 11px; font-weight: 700; flex-shrink: 0; ';
-    const route = [
-      { state: 'done', title: 'Head of Retail Banking', who: 'Rashed Khan', status: 'Recommended 12 Nov' },
-      { state: 'rejected', title: 'Chief Financial Officer', who: 'Rafiq Chowdhury', status: 'Rejected 17 Nov' },
-      { state: 'skipped', title: 'Chief Risk Officer', who: 'Shirin Akter', status: 'Not reached' },
-      { state: 'skipped', title: 'Managing Director', who: 'Abdul Kader', status: 'Not reached' }
-    ].map((s) => Object.assign({}, s, {
-      mark: s.state === 'done' ? '✓' : (s.state === 'rejected' ? '✕' : ''),
-      dotStyle: dot + (s.state === 'done' ? 'background: var(--primary); color: var(--primary-fg)' : (s.state === 'rejected' ? 'background: var(--destructive); color: var(--on-destructive)' : 'border: 1.5px dashed var(--border-strong)')),
-      titleStyle: 'font-size: 13px; font-weight: 500; color: ' + (s.state === 'skipped' ? 'var(--muted-fg)' : 'var(--fg)'),
-      statusStyle: 'font-size: 12px; ' + (s.state === 'rejected' ? 'color: var(--danger-fg); font-weight: 500' : 'color: var(--muted-fg)')
+    const D = {"authorOnly":false,"record":false,"watch":false,"close":false,"howTitle":"Rejected by Rafiq Chowdhury, Chief Financial Officer","me":{"i":{"id":"na","name":"Nasrin Akter","initials":"NA","email":"n.akter@[domain]"},"a":{"id":"rk","name":"Rashed Khan","initials":"RK","email":"r.khan@[domain]"}},"steps":[{"kind":"start","title":{"i":"You submitted it","a":"Nasrin Akter submitted it"},"when":"11 Nov, 09:00","remark":"Two branches, as agreed in the 2026 network plan."},{"kind":"done","title":"Head of Retail Banking","when":"12 Nov, 10:15","decider":"Rashed Khan","did":"rk","decision":"Recommended","remark":"Both sites are in the 2026 network plan."},{"kind":"rejected","title":"Chief Financial Officer","when":"17 Nov, 14:32","decider":"Rafiq Chowdhury","did":"rc","decision":"Rejected","note":"The reason is at the top of the page."},{"kind":"notreached","title":"Chief Risk Officer","who":"Shirin Akter","note":"Not reached"},{"kind":"notreached","title":"Managing Director","who":"Abdul Kader","note":"Not reached"}],"earlier":[],"notes":[["Rafiq Chowdhury","Chief Financial Officer","Rejected","17 Nov, 14:32","Not approved this year. The Q4 capital budget is fully committed. Bring it back in the FY2027 budget cycle."],["Rashed Khan","Head of Retail Banking","Recommended","12 Nov, 10:15","Both sites are in the 2026 network plan."],["Nasrin Akter","Budget analyst","Submitted","11 Nov, 09:00","Two branches, as agreed in the 2026 network plan."]],"counts":{"notes":4,"attachments":2,"links":0},"attachments":[["Site footfall study, Sylhet.pdf","PDF · 1.9 MB"],["Site footfall study, Rajshahi.pdf","PDF · 2.1 MB"]],"links":[],"details":[["Cost centre","Retail branches"],["Fiscal year","2026"],["Amount","BDT 48,000,000"],["Budget owner","Rashed Khan"],["Reason","Two new branches in Sylhet and Rajshahi to meet deposit targets."]],"people":[{"label":"Author","rows":[{"id":"na","name":"Nasrin Akter","sub":"Initiator"}]},{"label":"Copies","rows":[{"name":"Finance Controller","sub":"Position · at submit","chip":"Sent"},{"name":"Retail Operations","sub":"List · 9 people · after approval","chip":"Not sent"}]}],"bar":{"i":[["Start a follow-up memo","primary",""]],"a":[]},"phone":true};
+    const st = this.state || {};
+    const tab = st.tab || 'overview';
+    const viewer = D.authorOnly ? 'initiator' : (this.props.viewer || 'initiator');
+    const v = viewer === 'initiator' ? 'i' : 'a';
+    const pick = (x) => (x && typeof x === 'object' && !Array.isArray(x)) ? x[v] : x;
+    const me = D.me[v];
+    const dialog = st.dialog !== undefined ? st.dialog : (this.props.dialog === 'close memo' && D.close && v === 'i' ? 'close' : '');
+    const rec = this.props.record || 'ready';
+    const ini = (n) => n.replace(' (you)', '').split(' ').map((p) => p[0]).join('').slice(0, 2);
+    const badge = (tone) => {
+      const base = 'display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 6px; border-radius: 6px; font-size: 11px; font-weight: 500; white-space: nowrap; ';
+      if (tone === 'ok') return base + 'border: 1px solid var(--ok-border); background: var(--ok-bg); color: var(--ok-fg)';
+      if (tone === 'warn') return base + 'border: 1px solid var(--warn-border); background: var(--warn-bg); color: var(--warn-fg)';
+      if (tone === 'info') return base + 'border: 1px solid var(--info-border); background: var(--info-bg); color: var(--info-fg)';
+      if (tone === 'danger') return base + 'border: 1px solid var(--danger-border); background: var(--danger-bg); color: var(--danger-fg)';
+      return base + 'border: 1px solid var(--border); background: var(--muted); color: var(--text-2)';
+    };
+    const toneOf = (a) => /Recommend|Approv/.test(a) ? 'ok' : /Return/.test(a) ? 'warn' : /Reject/.test(a) ? 'danger' : /Submit/.test(a) ? 'info' : 'neutral';
+
+    const steps = D.steps.map((s, i) => {
+      const decider = s.decider ? s.decider + (s.did === me.id ? ' (you)' : '') : '';
+      const green = s.kind === 'start' || s.kind === 'done';
+      return {
+        title: pick(s.title), mode: s.mode || '', when: s.when || '', who: s.who || '', hasWho: !!s.who,
+        isStart: s.kind === 'start', isDone: s.kind === 'done', isRejected: s.kind === 'rejected', isStopped: s.kind === 'stopped',
+        isEnd: s.kind === 'end', isOpen: s.kind === 'notreached' || s.kind === 'planned',
+        hasLine: i < D.steps.length - 1,
+        lineStyle: 'flex: 1; width: 2px; min-height: 12px; margin: 4px 0; border-radius: 1px; background: ' + (green && D.steps[i + 1] && (D.steps[i + 1].kind === 'done' || D.steps[i + 1].kind === 'rejected') ? 'var(--approve)' : 'var(--chip)'),
+        hasDecision: !!s.decision, decider: decider, decision: s.decision || '', initials: s.initials || (s.decider ? ini(s.decider) : ''),
+        decisionStyle: badge(toneOf(s.decision || '')),
+        stamps: (s.stamps || []).map((t) => ({ text: t })),
+        hasRemark: !!s.remark, remark: s.remark || '', hasNote: !!s.note, note: s.note || ''
+      };
+    });
+    const openRounds = st.open || {};
+    const earlier = D.earlier.map((e, i) => {
+      const open = !!openRounds[i];
+      return {
+        title: e.title, summary: e.summary, open: open, aria: open ? 'true' : 'false',
+        chevStyle: 'display: inline-flex; color: var(--muted-fg); transition: transform 0.15s; transform: rotate(' + (open ? 90 : 0) + 'deg)',
+        toggle: () => this.setState({ open: Object.assign({}, openRounds, { [i]: !open }) }),
+        items: e.items.map((a) => ({ who: pick(a.who), action: a.action, when: a.when, style: badge(toneOf(a.action)), hasRemark: !!a.remark, remark: a.remark || '' }))
+      };
+    });
+
+    const tabBase = 'display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 7px; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; ';
+    const tabDefs = [
+      { id: 'overview', label: 'Overview' },
+      { id: 'notes', label: 'Note sheet', count: D.counts.notes },
+      { id: 'attachments', label: 'Attachments', count: D.counts.attachments },
+      { id: 'links', label: D.phone ? 'Linked' : 'Linked memos', count: D.counts.links }
+    ];
+    const tabs = tabDefs.map((t) => {
+      const on = t.id === tab;
+      return {
+        label: t.label, count: t.count, hasCount: !!t.count, ariaSel: on ? 'true' : 'false',
+        style: tabBase + (on ? 'border: 1px solid var(--border); background: var(--bg); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,0.06)' : 'border: 1px solid transparent; background: transparent; color: var(--muted-fg)'),
+        pstyle: 'flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 18px; font-size: 13px; font-weight: 500; white-space: nowrap; ' + (on ? 'border: 1px solid var(--primary); background: var(--primary); color: var(--primary-fg)' : 'border: 1px solid var(--border); background: var(--bg); color: var(--text-2)'),
+        countStyle: 'display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; font-size: 11px; ' + (on ? 'background: var(--primary-divider); color: var(--primary-fg)' : 'background: var(--muted); color: var(--text-2)'),
+        pick: () => this.setState({ tab: t.id })
+      };
+    });
+
+    const notes = D.notes.map((n) => ({ author: n[0], position: n[1], action: n[2], time: n[3], text: n[4], initials: ini(n[0]), actionStyle: badge(toneOf(n[2])) }));
+    const people = D.people.map((g) => ({
+      label: g.label,
+      rows: g.rows.map((p) => ({ name: p.name + (p.id === me.id ? ' (you)' : ''), sub: p.sub, initials: ini(p.name), hasChip: !!p.chip, chip: p.chip || '', chipStyle: badge(p.chip === 'Sent' ? 'ok' : 'neutral') }))
     }));
-    const more = [
-      { title: 'Document', value: 'Branch expansion budget Q4.docx · version 2' },
-      { title: 'Details', value: 'BDT 48,000,000 · Retail branches · FY2026' },
-      { title: 'Note sheet', value: '4 notes' },
-      { title: 'Attachments', value: '2 files' },
-      { title: 'History', value: 'Submitted 11 Nov · rejected 17 Nov' },
-      { title: 'People with access', value: '6 people · 1 copy sent' }
-    ].map((m, i) => Object.assign({}, m, {
-      rowStyle: 'display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 8px 6px 12px; text-decoration: none; color: var(--fg)' + (i > 0 ? '; border-top: 1px solid var(--hover)' : '')
+    const count = D.people.reduce((n, g) => n + g.rows.length, 0);
+
+    const big = (bg, fg, border) => 'display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 1; height: 48px; border: 1px solid ' + (border || bg) + '; border-radius: 8px; background: ' + bg + '; color: ' + fg + '; font-size: 15px; font-weight: 500; white-space: nowrap';
+    const bar = (D.bar[v] || []).map((b) => ({
+      label: b[0],
+      style: b[1] === 'primary' ? big('var(--primary)', 'var(--primary-fg)') : big('var(--bg)', 'var(--fg)', 'var(--border)'),
+      onClick: b[2] === 'openClose' ? () => this.setState({ dialog: 'close' }) : () => {}
     }));
-    return { themeClass: (this.state && this.state.theme) || this.props.theme || 'system', route: route, more: more };
+    const closeDialog = () => this.setState({ dialog: '' });
+    const bellOn = st.following !== undefined ? st.following : true;
+    const navOpen = !!st.navOpen;
+    const collapsed = !!st.collapsed;
+    const closeNav = () => this.setState({ navOpen: false });
+    const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
+
+    return {
+      themeClass: (this.state && this.state.theme) || this.props.theme || 'system',
+      me: me, isInitiator: v === 'i', showWatch: D.watch && v !== 'i',
+      bellOn: bellOn, bellOff: !bellOn, bellPressed: bellOn ? 'true' : 'false',
+      bellTitle: bellOn ? 'Watching: you get its updates. Click to stop.' : 'Watch: get this memo’s updates',
+      toggleBell: () => this.setState({ following: !bellOn }),
+      howTitle: pick(D.howTitle),
+      tabs: tabs, isOverview: tab === 'overview', isNotes: tab === 'notes', isAttachments: tab === 'attachments', isLinks: tab === 'links',
+      goAttachments: () => this.setState({ tab: 'attachments' }),
+      steps: steps, earlier: earlier, notes: notes,
+      attachments: D.attachments.map((f) => ({ title: f[0], meta: f[1] })),
+      links: D.links.map((l) => Object.assign({}, l, { statusStyle: badge(toneOf(l.status)) })), noLinks: D.links.length === 0,
+      details: D.details.map((d) => ({ label: d[0], value: d[1] })),
+      people: people, peopleLine: count + (count === 1 ? ' person' : ' people') + ' · approvers it reached too',
+      recReady: D.record && rec === 'ready', recPending: D.record && rec === 'pending', recFailed: D.record && rec === 'failed',
+      hasBar: bar.length > 0, bar: bar,
+      openClose: () => this.setState({ dialog: 'close' }),
+      dialogOpen: !!dialog,
+      dlg: { title: 'Close CR/2026/0142?', desc: 'Closing records that its work is done. Nobody can act on it again; the final record stays as it is.', label: 'Closing remark (optional)', placeholder: 'For example: facility set up and the limit letter signed…', confirm: 'Close memo', btnStyle: 'height: 36px; padding: 0 14px; border: 1px solid var(--primary); border-radius: 8px; background: var(--primary); font-size: 14px; font-weight: 500; color: var(--primary-fg); cursor: pointer' },
+      closeDialog: closeDialog,
+      dialogKey: (ev) => { if (ev && ev.key === 'Escape') closeDialog(); },
+      shortcut: isMac ? '⌘K' : 'Ctrl K',
+      sidebarClass: 'sidebar' + (navOpen ? ' open' : '') + (collapsed && !navOpen ? ' collapsed' : ''),
+      scrimClass: 'scrim' + (navOpen ? ' open' : ''),
+      navAria: (navOpen || !collapsed) ? 'true' : 'false',
+      toggleNav: () => {
+        const narrow = typeof window !== 'undefined' && window.innerWidth <= 860;
+        if (narrow) this.setState({ navOpen: !navOpen });
+        else this.setState({ collapsed: !collapsed });
+      },
+      closeNav: closeNav,
+      navKey: (ev) => { if (ev && ev.key === 'Escape') closeNav(); }
+    };
   }
 }
 </script>

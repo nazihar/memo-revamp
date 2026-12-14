@@ -12,11 +12,11 @@ import { pageAs } from '../roles'
  * "Since you last looked" and the New tags (redesign E05 T14, design §9): the approver returns a memo with a remark,
  * the initiator uploads version 2, resubmits and writes a note, and the approver, opening it again, sees the card and
  * the New tag on the note sheet. The next visit shows no card: nothing changed since. The approver's page carries the
- * CSP fixture and axe. The approver's My tasks row is unread before the visit and read after it (E05 T2, `unread` on
+ * CSP fixture and axe. The approver's Waiting for you row is unread before the visit and read after it (E05 T2, `unread` on
  * `GET /inbox/tasks`; E04 T12 draws the dot).
  */
 
-/** Whether the signed-in person's My tasks row for the memo at [memoUrl] is unread (E05 T2). */
+/** Whether the signed-in person's Waiting for you row for the memo at [memoUrl] is unread (E05 T2). */
 async function unread(page: Page, memoUrl: string): Promise<boolean | undefined> {
   const id = new URL(memoUrl).pathname.split('/').pop()
   const tasks = (await (await page.request.get('/api/v1/inbox/tasks?limit=100')).json()) as InboxPage

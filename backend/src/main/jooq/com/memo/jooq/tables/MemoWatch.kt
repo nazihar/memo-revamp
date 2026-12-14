@@ -146,7 +146,7 @@ open class MemoWatch(
     fun memo(): MemoPath = memo
     val memo: MemoPath by lazy { MemoPath(this, MEMO_WATCH__MEMO_WATCH_TENANT_ID_MEMO_ID_FKEY, null) }
     override fun getChecks(): List<Check<MemoWatchRecord>> = listOf(
-        Internal.createCheck(this, DSL.name("memo_watch_reason_check"), "((reason = ANY (ARRAY['MANUAL'::text, 'INITIATED'::text, 'ACTED'::text, 'MENTIONED'::text])))", true)
+        Internal.createCheck(this, DSL.name("memo_watch_reason_check"), "((reason = ANY (ARRAY['MANUAL'::text, 'INITIATED'::text, 'ACTED'::text, 'MENTIONED'::text, 'COAUTHORED'::text])))", true)
     )
     override fun `as`(alias: String): MemoWatch = MemoWatch(DSL.name(alias), this)
     override fun `as`(alias: Name): MemoWatch = MemoWatch(alias, this)

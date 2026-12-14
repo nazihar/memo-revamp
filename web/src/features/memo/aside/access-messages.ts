@@ -13,6 +13,8 @@ export const am = defineMessages<{
   initiator: NoMessageValues
   coauthor: NoMessageValues
   approversToo: NoMessageValues
+  approversReached: NoMessageValues
+  discardedOnly: NoMessageValues
   copiesAgain: NoMessageValues
   copyNotice: NoMessageValues
   share: NoMessageValues
@@ -74,7 +76,15 @@ export const am = defineMessages<{
   shared: { id: 'memoPage.access.shared', defaultMessage: 'Shared with' },
   initiator: { id: 'memoPage.access.initiator', defaultMessage: 'Initiator' },
   coauthor: { id: 'memoPage.access.coauthor', defaultMessage: 'Co-author' },
-  approversToo: { id: 'memoPage.access.approversToo', defaultMessage: 'Approvers on the route can read it too.' },
+  approversToo: {
+    id: 'memoPage.access.approversToo',
+    defaultMessage: 'Each approver can read it once it reaches them.',
+  },
+  approversReached: {
+    id: 'memoPage.access.approversReached',
+    defaultMessage: 'The approvers it reached can read it too.',
+  },
+  discardedOnly: { id: 'memoPage.access.discardedOnly', defaultMessage: 'Only its author can see a discarded draft.' },
   copiesAgain: {
     id: 'memoPage.access.copiesAgain',
     defaultMessage: 'Copies can be changed again if the memo comes back to you.',

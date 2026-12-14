@@ -1,8 +1,8 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
-import { lazy, Suspense, type ReactNode } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import { listMemoTypesOptions } from '@/api/generated/@tanstack/react-query.gen'
-import type { InboxItem, InboxPage } from '@/api/generated/types.gen'
+import type { InboxItem, InboxPage, Named } from '@/api/generated/types.gen'
 import { BulkBarAction } from '@/components/page/BulkBar'
 import type { DataTableColumn } from '@/components/page/DataTable'
 import { EmptyState, LoadingState } from '@/components/page/States'
@@ -16,10 +16,11 @@ import { referenceOf } from '@/features/memo/memo-fields'
 import { usePhone } from '@/lib/use-media-query'
 import { fm } from './inbox-messages'
 import { InboxList, SubjectCell, type InboxBulk } from './InboxList'
-import { DEFAULT_TASK_SORT, inboxSearch, typeParam, wordsHash } from './inbox-params'
+import { asksOf, DEFAULT_TASK_SORT, inboxSearch, listParam, typeParam, wordsHash, type AskFilter } from './inbox-params'
 import { km, kmv } from './my-tasks-messages'
 import { pnm } from './pane-messages'
 import { MY_TASKS_KEY, myTasksOptions, queueOf, queueState, type TaskQueue } from './queue'
+import { ReturnedMemos } from './ReturnedMemos'
 import { TaskFilters, type TaskFilterChange } from './TaskFilters'
 import { useTaskRowMenu } from './TaskRowMenu'
 import type { TabProps } from './tabs'
@@ -120,31 +121,55 @@ export function MyTasksTab({ search, hash, go }: TabProps) {
   const total = first?.total ?? undefined
   const soonBefore = first?.dueSoonBefore
 
-  // The lists a task or a watch changes: My tasks, Home's next tasks, Watching and each memo page's Watch toggle.
+  // The lists a task or a watch changes: My tasks, Home's next tasks, the Ongoing and Ended bells and each memo page's
+  // Watch toggle.
   const refresh = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: MY_TASKS_KEY }),
       queryClient.invalidateQueries({ queryKey: [{ _id: 'listMyTasks' }] }),
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'listWatching' }] }),
+      queryClient.invalidateQueries({ queryKey: [{ _id: 'queryMyMemos' }] }),
       queryClient.invalidateQueries({ queryKey: [{ _id: 'getMemoWatch' }] }),
     ])
   const menu = useTaskRowMenu(refresh)
 
-  const show = (next: TaskQueue, words: string) => {
+  // "Asks you to" as the address has it: Change and resubmit is the memos sent back, above the tasks.
+  const asks = asksOf(search)
+  const show = (next: Omit<TaskQueue, 'asks'>, nextAsks: readonly AskFilter[], words: string) => {
     go(
       inboxSearch('tasks', {
         sort: next.sort === DEFAULT_TASK_SORT ? undefined : next.sort,
         type: typeParam(next.types),
         due: next.due,
+        ask: listParam(nextAsks),
+        from: next.from,
       }),
       { hash: words },
     )
   }
   const change = (filter: TaskFilterChange) => {
-    const { due, ...rest } = { ...queue, ...filter }
-    show({ ...rest, ...(due ? { due } : {}) }, hash)
+    const { due, from, ...rest } = { ...queue, ...filter }
+    show({ ...rest, ...(due ? { due } : {}), ...(from ? { from } : {}) }, filter.asks ?? asks, hash)
   }
-  const active = queue.types.length > 0 || queue.due !== undefined || queue.q !== undefined
+  const active =
+    queue.types.length > 0 ||
+    queue.due !== undefined ||
+    queue.q !== undefined ||
+    asks.length > 0 ||
+    queue.from !== undefined
+  // Only Change and resubmit asked for: the memos sent back, no task.
+  const tasksShown = asks.length === 0 || asks.some((a) => a !== 'resubmit')
+  // The memos sent back have no due time and no sender of a task.
+  const returnedShown = (asks.length === 0 || asks.includes('resubmit')) && !queue.due && !queue.from
+
+  // From: the people who handed the person the tasks loaded so far, remembered while the tab is open.
+  const [senders, setSenders] = useState<Named[]>([])
+  const fresh = list.rows
+    .map((item) => item.from)
+    .filter(
+      (p, i, all): p is Named =>
+        !!p && !senders.some((s) => s.id === p.id) && all.findIndex((q) => q?.id === p.id) === i,
+    )
+  if (fresh.length > 0) setSenders([...senders, ...fresh])
   const state = queueState(queue)
 
   const act = (action: 'CLAIM' | 'RELEASE', selected: InboxItem[], perform: InboxBulk<InboxItem>['perform']) =>
@@ -259,7 +284,9 @@ export function MyTasksTab({ search, hash, go }: TabProps) {
   const filters = (
     <TaskFilters
       queue={queue}
+      asks={asks}
       memoTypes={memoTypes}
+      senders={senders}
       total={total}
       onChange={change}
       onWords={(q) => {
@@ -298,9 +325,31 @@ export function MyTasksTab({ search, hash, go }: TabProps) {
     )
   }
 
+  const clearFilters = () => {
+    show({ sort: queue.sort, types: [] }, [], '')
+  }
+  // Only "Change and resubmit" asked for: the memos sent back alone, and "Nothing matches." when none is.
+  if (!tasksShown) {
+    const noMatch = (
+      <EmptyState
+        title={intl.formatMessage(km.noMatch)}
+        description={intl.formatMessage(km.noMatchText)}
+        onClearFilters={clearFilters}
+      />
+    )
+    return (
+      <div className="flex flex-col gap-3">
+        {toolbar}
+        {returnedShown ? <ReturnedMemos search={search} hash={hash} empty={noMatch} /> : noMatch}
+      </div>
+    )
+  }
+  const returned = returnedShown ? <ReturnedMemos search={search} hash={hash} /> : null
+
   return (
     <div className="flex flex-col gap-3">
       {toolbar}
+      {returned}
       <InboxList<InboxItem>
         caption={intl.formatMessage(fm.tabTasks)}
         list={list.table}
@@ -346,9 +395,7 @@ export function MyTasksTab({ search, hash, go }: TabProps) {
           active,
           title: intl.formatMessage(km.noMatch),
           description: intl.formatMessage(km.noMatchText),
-          onClear: () => {
-            show({ sort: queue.sort, types: [] }, '')
-          },
+          onClear: clearFilters,
         }}
       />
     </div>

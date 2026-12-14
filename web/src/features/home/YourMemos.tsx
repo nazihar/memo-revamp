@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { inboxSearch } from '@/features/inbox/inbox-params'
 import { referenceOf } from '@/features/memo/memo-fields'
 import { memoTitles, statusLabels } from '@/features/memo/memo-messages'
-import { statusTone } from '@/features/memo/memo-status'
+import { statusIcon, statusTone } from '@/features/memo/memo-status'
 import { cn } from '@/lib/utils'
 import { hm, hmv } from './home-messages'
 import { CARD_LIST, CARD_ROW, CardError, CardSkeleton, HeaderLink, HomeSection } from './HomeSection'
@@ -36,7 +36,7 @@ function lineOf(intl: IntlShape, memo: BoxItem): string {
 /**
  * "Your memos" (design §3.2): up to four of the person's own memos, returned first (on the subtle ground, "back with you
  * since {when}" and the remark), then in review ("waiting for {holders}" or "with the {committee}"), then drafts ("Not
- * submitted · changed {when}"), each a link to the memo with its status. "Sent and drafts" goes to the Inbox's Sent tab.
+ * submitted · changed {when}"), each a link to the memo with its status. "Ongoing" goes to the Inbox's Ongoing tab, narrowed to the memos you wrote.
  */
 export function YourMemos() {
   const intl = useIntl()
@@ -48,7 +48,7 @@ export function YourMemos() {
       id="home-mine"
       title={intl.formatMessage(hm.mineTitle)}
       link={
-        <HeaderLink to="/inbox" search={inboxSearch('sent')}>
+        <HeaderLink to="/inbox" search={inboxSearch('progress', { part: 'wrote' })}>
           {intl.formatMessage(hm.mineLink)}
         </HeaderLink>
       }
@@ -101,7 +101,7 @@ export function YourMemos() {
                   {lineOf(intl, memo)}
                 </span>
               </div>
-              <Badge tone={statusTone[memo.status]} className="whitespace-nowrap">
+              <Badge tone={statusTone[memo.status]} icon={statusIcon[memo.status]} className="whitespace-nowrap">
                 {intl.formatMessage(statusLabels[memo.status])}
               </Badge>
             </li>

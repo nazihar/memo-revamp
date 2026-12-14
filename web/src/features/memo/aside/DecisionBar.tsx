@@ -33,6 +33,8 @@ export interface DecisionBarProps {
   hideNextTask?: boolean
   /** `card`: in the Your decision card, Approve on its own row. `bar`: the phone's bottom bar (design §4.5). */
   layout?: 'card' | 'bar'
+  /** On the phone's bar, a line above the buttons: what deciding does next (the `Memo` board). */
+  note?: string | undefined
   className?: string
 }
 
@@ -67,6 +69,7 @@ export function DecisionBar({
   nextTask,
   hideNextTask = false,
   layout = 'card',
+  note,
   className,
 }: DecisionBarProps) {
   const intl = useIntl()
@@ -82,12 +85,24 @@ export function DecisionBar({
 
   const bar = layout === 'bar'
   const label = (kind: DecisionKind) => intl.formatMessage(actionButtons[kind])
+  // Each decision in the colour of the status it leads to (2026-12-13): Approve and Recommend green, Return amber,
+  // Reject red outline; an opinion or an answer stays the plain primary.
+  const variantOf = (kind: DecisionKind, look: 'primary' | 'outline' | 'danger') =>
+    kind === 'approve' || kind === 'recommend'
+      ? 'approve'
+      : kind === 'return'
+        ? 'return'
+        : look === 'danger'
+          ? 'reject'
+          : look === 'primary'
+            ? 'default'
+            : 'outline'
   const button = (kind: DecisionKind, look: 'primary' | 'outline' | 'danger', extra?: string): ReactNode => (
     <Button
       key={kind}
       size="lg"
-      variant={look === 'primary' ? 'default' : 'outline'}
-      className={cn(look === 'danger' && 'text-status-danger-fg hover:text-status-danger-fg', extra)}
+      variant={variantOf(kind, look)}
+      className={extra}
       onClick={() => {
         setOpen(kind)
       }}
@@ -99,7 +114,7 @@ export function DecisionBar({
   const menuKinds: DecisionKind[] = [...(bar && reject ? (['reject'] as const) : []), ...handOns]
   const menu =
     menuKinds.length > 0 || recuse ? (
-      <ResponsiveMenu size="icon" label={intl.formatMessage(cm.moreDecisions)}>
+      <ResponsiveMenu size="icon" outline label={intl.formatMessage(cm.moreDecisions)}>
         {menuKinds.map((kind) => (
           <ResponsiveMenuItem
             key={kind}
@@ -127,41 +142,57 @@ export function DecisionBar({
       </ResponsiveMenu>
     ) : null
 
+  const toolbar = (
+    <div
+      role="toolbar"
+      aria-label={intl.formatMessage(cm.yourDecision)}
+      // The phone's bar is fixed to the bottom; index.css keeps what the browser scrolls to above it (WCAG 2.4.11).
+      data-slot={bar && !note ? 'decision-bar' : undefined}
+      aria-orientation="horizontal"
+      onKeyDown={moveByArrows}
+      className={cn(
+        bar
+          ? note
+            ? 'flex items-center gap-2'
+            : 'fixed inset-x-0 bottom-0 z-10 flex items-center gap-2 border-t bg-background px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]'
+          : 'flex flex-col gap-2',
+        className,
+      )}
+    >
+      {bar ? (
+        <>
+          {menu}
+          {ret ? button('return', 'outline') : null}
+          {primary.map((kind) => button(kind, 'primary', 'flex-1'))}
+        </>
+      ) : (
+        <>
+          {primary.map((kind) => button(kind, 'primary', 'w-full'))}
+          {ret || reject || menu ? (
+            <div className="flex items-center gap-2">
+              {ret ? button('return', 'outline', 'flex-1') : null}
+              {reject ? button('reject', 'danger', 'flex-1') : null}
+              {menu}
+            </div>
+          ) : null}
+        </>
+      )}
+    </div>
+  )
   return (
     <>
-      <div
-        role="toolbar"
-        aria-label={intl.formatMessage(cm.yourDecision)}
-        // The phone's bar is fixed to the bottom; index.css keeps what the browser scrolls to above it (WCAG 2.4.11).
-        data-slot={bar ? 'decision-bar' : undefined}
-        aria-orientation="horizontal"
-        onKeyDown={moveByArrows}
-        className={cn(
-          bar
-            ? 'fixed inset-x-0 bottom-0 z-10 flex items-center gap-2 border-t bg-background px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]'
-            : 'flex flex-col gap-2',
-          className,
-        )}
-      >
-        {bar ? (
-          <>
-            {menu}
-            {ret ? button('return', 'outline') : null}
-            {primary.map((kind) => button(kind, 'primary', 'flex-1'))}
-          </>
-        ) : (
-          <>
-            {primary.map((kind) => button(kind, 'primary', 'w-full'))}
-            {ret || reject || menu ? (
-              <div className="flex items-center gap-2">
-                {ret ? button('return', 'outline', 'flex-1') : null}
-                {reject ? button('reject', 'danger', 'flex-1') : null}
-                {menu}
-              </div>
-            ) : null}
-          </>
-        )}
-      </div>
+      {bar && note ? (
+        <div
+          // Fixed to the bottom as the plain bar is; index.css keeps what the browser scrolls to above it (WCAG 2.4.11).
+          data-slot="decision-bar"
+          className="fixed inset-x-0 bottom-0 z-10 flex flex-col gap-2 border-t bg-background px-4 pt-2 pb-[max(0.625rem,env(safe-area-inset-bottom))]"
+        >
+          <p className="text-center text-xs text-muted-foreground">{note}</p>
+          {toolbar}
+        </div>
+      ) : (
+        toolbar
+      )}
       {open ? (
         <DecisionDialog
           memo={view}

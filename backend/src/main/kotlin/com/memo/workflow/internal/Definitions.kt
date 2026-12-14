@@ -121,6 +121,10 @@ class DefinitionStore(
 
     /** The newest published version of [key]; instances pin it when they start (ADR-0035). */
     fun publishedVersion(key: String): UUID =
+        newestPublished(key) ?: throw IllegalStateException("no published version of workflow definition '$key'")
+
+    /** The newest published version of [key]; null when it has none. */
+    fun newestPublished(key: String): UUID? =
         tenantDsl
             .current()
             .select(WORKFLOW_DEFINITION_VERSION.ID)
@@ -132,7 +136,6 @@ class DefinitionStore(
             .orderBy(WORKFLOW_DEFINITION_VERSION.NUMBER.desc())
             .limit(1)
             .fetchOne(WORKFLOW_DEFINITION_VERSION.ID)
-            ?: throw IllegalStateException("no published version of workflow definition '$key'")
 
     companion object {
         const val SEQUENTIAL_APPROVAL = "sequential-approval"

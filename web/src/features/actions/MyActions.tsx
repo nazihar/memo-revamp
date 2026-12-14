@@ -1,8 +1,8 @@
+import { keepPreviousData } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ListChecks } from 'lucide-react'
 import { useIntl } from 'react-intl'
-import { getMyActionsInfiniteOptions } from '@/api/generated/@tanstack/react-query.gen'
-import type { ActionSummary } from '@/api/generated/types.gen'
+import type { ActionSummary, MyActionsResponse } from '@/api/generated/types.gen'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { EmptyState } from '@/components/page/States'
 import { useShowMore } from '@/components/page/use-show-more'
@@ -10,7 +10,15 @@ import { Button } from '@/components/ui/button'
 import { useTerms } from '@/features/terms/terms'
 import { usePhone } from '@/lib/use-media-query'
 import { am } from './messages'
-import { useMyActionCounts } from './my-actions'
+import { ActionFilters } from './ActionFilters'
+import {
+  isFiltered,
+  myActionsBody,
+  myActionsOptions,
+  NO_ACTION_FILTER,
+  useMyActionCounts,
+  type MyActionsFilter,
+} from './my-actions'
 import { RagBadge, RagKey } from './RagBadge'
 import { dueWords, referenceWords } from './words'
 
@@ -29,22 +37,38 @@ const EMPTY = { mine: am.emptyMine, verify: am.emptyVerify, involved: am.emptyIn
  * - the rows on `DataTable`, by due date (the overdue first, as they are due earliest): the colour in words with its
  *   icon, "{ref} {title}" opening the action, "{committee} · {due}" with where the date started, and Open; on phones a
  *   card each;
- * - Show more adds 50 (25 on phones) by `getMyActions`' cursor;
+ * - with [onFilter], the toolbar above the list (2026-12-14): the words, Committee and Status, which narrow the rows
+ *   and the counts alike; when they match nothing it says so, with Clear filters;
+ * - Show more adds 50 (25 on phones) by `queryMyActions`' cursor (a POST: the words stay out of every URL);
  * - the key below; an empty list says what would appear.
- * The reads and the action page are unchanged.
+ * The action page is unchanged.
  */
-export function MyActions({ list = 'mine', onList }: { list?: MyActionsList; onList: (list: MyActionsList) => void }) {
+export function MyActions({
+  list = 'mine',
+  onList,
+  filter = NO_ACTION_FILTER,
+  onFilter,
+}: {
+  list?: MyActionsList
+  onList: (list: MyActionsList) => void
+  /** What narrows the list (nothing when absent). */
+  filter?: MyActionsFilter
+  /** Shows the toolbar, and is told of each change made in it. */
+  onFilter?: (filter: MyActionsFilter) => void
+}) {
   const intl = useIntl()
   const terms = useTerms()
   const phone = usePhone()
   const actions = useShowMore(
-    (limit) => getMyActionsInfiniteOptions({ query: { tab: TAB[list], limit } }),
-    (page) => ({ items: page.items, next: page.nextCursor }),
+    (limit) => ({ ...myActionsOptions(myActionsBody(TAB[list], filter, limit)), placeholderData: keepPreviousData }),
+    (page: MyActionsResponse) => ({ items: page.items, next: page.nextCursor }),
   )
   const pages = actions.query.data?.pages ?? []
-  // Until the list's first batch comes, the counts the Inbox already asked for its tab (the same query: no new request).
+  const narrowed = isFiltered(filter)
+  // Until the list's first batch comes, the counts the Inbox already asked for its tab (the same query: no new
+  // request), unless the list is narrowed; while another view loads, the rows and counts last shown stay.
   const tabCounts = useMyActionCounts().counts
-  const counts = pages[0]?.counts ?? tabCounts
+  const counts = pages[0]?.counts ?? (narrowed ? undefined : tabCounts)
   // The key states the number when every committee listed counts "due soon" alike; else it says it in words only.
   const ambers = new Set(pages.flatMap((p) => p.keys.map((k) => k.amberWorkingDays)))
   const amberWorkingDays = ambers.size === 1 ? [...ambers][0] : undefined
@@ -117,12 +141,25 @@ export function MyActions({ list = 'mine', onList }: { list?: MyActionsList; onL
           </Button>
         ))}
       </div>
+      {onFilter ? <ActionFilters filter={filter} onFilter={onFilter} rows={actions.rows} count={count(list)} /> : null}
       <DataTable
         caption={intl.formatMessage(am.tabActions)}
         columns={columns}
         getRowId={(a) => a.id}
         {...actions.table}
-        empty={<EmptyState icon={ListChecks} title={intl.formatMessage(EMPTY[list], terms)} />}
+        empty={
+          narrowed && onFilter ? (
+            <EmptyState
+              icon={ListChecks}
+              title={intl.formatMessage(am.noMatch)}
+              onClearFilters={() => {
+                onFilter(NO_ACTION_FILTER)
+              }}
+            />
+          ) : (
+            <EmptyState icon={ListChecks} title={intl.formatMessage(EMPTY[list], terms)} />
+          )
+        }
       />
       <RagKey amberWorkingDays={amberWorkingDays} />
     </div>

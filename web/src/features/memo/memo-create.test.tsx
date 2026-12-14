@@ -131,7 +131,7 @@ function handlers(view: MemoView = memo) {
 }
 
 describe('new memo (Phase 3 E01 T7)', () => {
-  it('asks for the type first, then shows that type’s details and sends them with the draft', async () => {
+  it('asks for the type first and a subject, and creates the draft with them; the type’s details wait for the draft', async () => {
     const user = userEvent.setup()
     const bodies: MemoRequest[] = []
     server.use(
@@ -145,27 +145,26 @@ describe('new memo (Phase 3 E01 T7)', () => {
 
     const credit = await screen.findByRole('radio', { name: /Credit proposal/ }, { timeout: 5000 })
     expect(screen.getByRole('radio', { name: /General memo/ })).toBeChecked()
-    expect(credit).toHaveAccessibleName(/Numbered when finally approved · Asks for details/)
-    expect(screen.queryByText('Facility amount')).toBeNull()
+    expect(credit).toHaveAccessibleName(/^Credit proposal ?Your own file ?Asks for details ?Numbered on approval$/)
 
+    // The type's details are step 1 of the draft (2026-12-13): not asked here, named in what comes next.
     await user.click(credit)
-    const amount = await screen.findByRole('textbox', { name: /Facility amount/ }, { timeout: 3000 })
+    const next = await screen.findByRole('region', { name: 'Next, on the draft' })
+    await waitFor(() => {
+      expect(
+        within(next)
+          .getAllByRole('listitem')
+          .map((li) => li.textContent),
+      ).toEqual(['1Credit proposal details', '2Document', '3Approvers'])
+    })
+    expect(within(next).getByText('This type has no template: you upload your own Word file.')).toBeInTheDocument()
+    expect(screen.queryByRole('textbox', { name: /Facility amount/ })).not.toBeInTheDocument()
     await user.type(screen.getByRole('textbox', { name: /Subject/ }), 'Working capital line')
-    await user.type(amount, '6000000')
-    await user.click(screen.getByRole('combobox', { name: 'Currency' }))
-    await user.click(await screen.findByRole('option', { name: 'USD' }))
-    await user.click(screen.getByRole('radio', { name: 'Working capital' }))
     await expectNoA11yViolations(container)
     await user.click(screen.getByRole('button', { name: 'Create draft' }))
 
     await screen.findByRole('heading', { name: 'Working capital line' }, { timeout: 5000 })
-    expect(bodies).toEqual([
-      {
-        subject: 'Working capital line',
-        typeId: 't1',
-        metadata: { amount: { value: '6000000', currency: 'USD' }, purpose: 'wc' },
-      },
-    ])
+    expect(bodies).toEqual([{ subject: 'Working capital line', typeId: 't1' }])
   }, 20_000)
 
   it('shows the server’s message under the field it names', async () => {
@@ -178,7 +177,7 @@ describe('new memo (Phase 3 E01 T7)', () => {
             type: 'about:blank',
             title: 'Unprocessable',
             status: 422,
-            errors: [{ field: 'metadata.amount', code: 'TOO_MANY_DECIMALS', message: 'At most 2 decimals.' }],
+            errors: [{ field: 'subject', code: 'TOO_LONG', message: 'At most 200 characters.' }],
           },
           { status: 422, headers: { 'Content-Type': 'application/problem+json' } },
         ),
@@ -187,39 +186,49 @@ describe('new memo (Phase 3 E01 T7)', () => {
     renderRoute('/memos/new')
     await user.click(await screen.findByRole('radio', { name: /Credit proposal/ }, { timeout: 5000 }))
     await user.type(screen.getByRole('textbox', { name: /Subject/ }), 'Line')
-    await user.type(await screen.findByRole('textbox', { name: /Facility amount/ }), '1.234')
     await user.click(screen.getByRole('button', { name: 'Create draft' }))
-    expect(await screen.findByText('At most 2 decimals.')).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: /Facility amount/ })).toHaveAttribute('aria-invalid', 'true')
+    expect(await screen.findByText('At most 200 characters.')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: /Subject/ })).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByRole('textbox', { name: /Subject/ })).toHaveAccessibleDescription(/At most 200 characters\./)
   }, 20_000)
 })
 
+/** A step of the draft, found by its title and whether it is done ("Approvers (to do)"). */
+function findStep(title: string, state: 'done' | 'to do') {
+  // The state is the heading's hidden suffix, which jsdom joins to the title without a space.
+  const names = [`${title} (${state})`, `${title}(${state})`]
+  return screen.findByRole('region', { name: (name) => names.includes(name) }, { timeout: 5000 })
+}
+
 describe('memo view details and links (Phase 3 E01 T7)', () => {
   it('shows the details formatted, when it gets its number, and the memos linking to it', async () => {
+    const user = userEvent.setup()
     server.use(...handlers())
     const { container } = renderRoute('/memos/m1')
 
-    // A draft (redesign E05 T18): the details are a stacked section, the links a row of the optional parts.
-    const details = await screen.findByRole('region', { name: 'Credit proposal details' }, { timeout: 5000 })
-    expect(within(details).getByText(/BDT\s6,000,000\.00/)).toBeInTheDocument()
-    expect(within(details).getByText('Working capital')).toBeInTheDocument()
+    // A draft (the Draft board, 2026-12-13): the details are step 1, closed once done, its line what they say; the
+    // links a row of More options.
+    const details = await findStep('Credit proposal details', 'done')
+    expect(await within(details).findByText(/^BDT\s6,000,000\.00 · Working capital$/)).toBeInTheDocument()
     expect(screen.getByText(/^Unnumbered — numbered when finally approved/)).toBeInTheDocument()
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Add link' }))
-    expect(await screen.findByText('Follows up this memo')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /CP\/0009/ })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /^More options/ }))
+    await user.click(await screen.findByRole('button', { name: 'Add link' }))
+    const links = await screen.findByRole('dialog', { name: 'Linked memos' })
+    expect(await within(links).findByText('Follows up this memo')).toBeInTheDocument()
+    expect(within(links).getByRole('link', { name: /CP\/0009/ })).toBeInTheDocument()
     await expectNoA11yViolations(container)
-  })
+  }, 20_000)
 
   it('reads in Arabic, right to left, with no axe findings', async () => {
     server.use(...handlers())
     const { container } = renderRoute('/memos/m1', { locale: 'ar' })
-    expect(await screen.findByRole('region', { name: 'المعتمدون' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: /^المعتمدون/ }, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.getByText(/بلا رقم — تُرقَّم عند الاعتماد النهائي/)).toBeInTheDocument()
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
     await expectNoA11yViolations(container)
   }, 20_000)
 
-  it('a draft whose type dropped fields says so and lists those values apart', async () => {
+  it('a draft whose type dropped fields says so in its details step and lists those values apart', async () => {
     server.use(
       ...handlers({
         ...memo,
@@ -227,36 +236,41 @@ describe('memo view details and links (Phase 3 E01 T7)', () => {
       }),
     )
     renderRoute('/memos/m1')
+    const details = await findStep('Credit proposal details', 'done')
     expect(
-      await screen.findByText(/This memo type changed since the draft was written/, {}, { timeout: 5000 }),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'No longer on this form' })).toBeInTheDocument()
-    expect(screen.getByText('HO-01')).toBeInTheDocument()
+      await within(details).findByText(/This memo type changed since the draft was written/, {}, { timeout: 5000 }),
+    ).toHaveAttribute('role', 'note')
+    expect(within(details).getByRole('heading', { name: 'No longer on this form' })).toBeInTheDocument()
+    expect(within(details).getByText('Branch code')).toBeInTheDocument()
+    expect(within(details).getByText('HO-01')).toBeInTheDocument()
   })
 
-  it('edits a draft’s details in the edit dialog, starting from what it has', async () => {
+  it('edits a draft’s details in its details step, starting from what it has', async () => {
     const user = userEvent.setup()
     const bodies: MemoRequest[] = []
+    const versions: (string | null)[] = []
     server.use(
       ...handlers(),
       http.put(`${API_ORIGIN}/api/v1/memos/m1`, async ({ request }) => {
         bodies.push((await request.json()) as MemoRequest)
+        versions.push(request.headers.get('If-Match'))
         return HttpResponse.json<MemoView>({ ...memo, version: 4 })
       }),
     )
     renderRoute('/memos/m1')
 
-    await user.click(await screen.findByRole('button', { name: 'Edit details' }, { timeout: 5000 }))
-    const dialog = await screen.findByRole('dialog')
-    const amount = await within(dialog).findByRole('textbox', { name: /Facility amount/ }, { timeout: 3000 })
+    const details = await findStep('Credit proposal details', 'done')
+    await user.click(within(details).getByRole('button', { name: 'Edit' }))
+    const amount = await within(details).findByRole('textbox', { name: /Facility amount/ }, { timeout: 3000 })
     expect(amount).toHaveValue('6000000.00')
-    expect(within(dialog).getByRole('radio', { name: 'Working capital' })).toBeChecked()
-    await user.click(within(dialog).getByRole('radio', { name: 'Term loan' }))
-    await user.click(within(dialog).getByRole('button', { name: 'Save' }))
+    expect(within(details).getByRole('radio', { name: 'Working capital' })).toBeChecked()
+    await user.click(within(details).getByRole('radio', { name: 'Term loan' }))
+    await user.click(within(details).getByRole('button', { name: 'Save and continue' }))
     await waitFor(() => {
       expect(bodies).toHaveLength(1)
     })
     expect(bodies[0]?.metadata).toEqual({ amount: { value: '6000000.00', currency: 'BDT' }, purpose: 'term' })
+    expect(versions).toEqual(['"3"'])
   }, 20_000)
 
   it('links a memo by its number, and shows why a number cannot be linked', async () => {
@@ -302,8 +316,9 @@ describe('memo view details and links (Phase 3 E01 T7)', () => {
     )
     renderRoute('/memos/m1')
 
-    // On a draft the links open from the optional parts (T18); "Link a memo" opens its own dialog (T17).
-    await user.click(await screen.findByRole('button', { name: 'Add link' }, { timeout: 5000 }))
+    // On a draft the links open from a row of More options (the Draft board); "Link a memo" opens its own dialog (T17).
+    await user.click(await screen.findByRole('button', { name: /^More options/ }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Add link' }))
     await user.click(await screen.findByRole('button', { name: 'Link a memo' }))
     const dialog = await screen.findByRole('dialog', { name: 'Link a memo' })
     const number = within(dialog).getByRole('textbox', { name: /Memo number/ })
@@ -405,8 +420,11 @@ describe('new memo and Edit details (redesign E05 T10)', () => {
     )
     const { container } = renderRoute('/memos/new')
     await screen.findByRole('radio', { name: /General memo/ }, { timeout: 5000 })
-    expect(screen.getByRole('heading', { level: 2, name: 'From draft to decision' })).toBeInTheDocument()
-    expect(screen.getByText('Saved as a draft. Nobody else sees it until you submit.')).toBeInTheDocument()
+    // The NewMemo board (2026-12-13): the type and the subject, then what comes next on the draft.
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Next, on the draft' }, { timeout: 5000 }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Nobody else sees it until you submit.')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Create draft' }))
     const subject = screen.getByRole('textbox', { name: /Subject/ })
@@ -420,12 +438,17 @@ describe('new memo and Edit details (redesign E05 T10)', () => {
     await expectNoA11yViolations(container)
   }, 20_000)
 
-  it('offers the type’s default and the levels from it up to the person’s clearance', async () => {
+  it('a line with the type’s default level; Change offers it and the levels from it up to the person’s clearance', async () => {
     const user = userEvent.setup()
     server.use(...boundedHandlers(), ...handlers())
     renderRoute('/memos/new')
     await user.click(await screen.findByRole('radio', { name: /Credit proposal/ }, { timeout: 5000 }))
-    await user.click(screen.getByRole('combobox', { name: /Classification/ }))
+    // The classification is one line (the NewMemo board), the list only once Change is pressed.
+    expect(screen.queryByRole('combobox', { name: /Classification/ })).not.toBeInTheDocument()
+    await user.click(
+      await screen.findByRole('button', { name: 'Change the classification (Internal)' }, { timeout: 5000 }),
+    )
+    await user.click(await screen.findByRole('combobox', { name: /Classification/ }))
     expect((await screen.findAllByRole('option')).map((o) => o.textContent)).toEqual([
       'The type’s default (Internal)',
       'Internal',

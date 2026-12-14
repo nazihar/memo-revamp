@@ -64645,38 +64645,13 @@
       "value": ", "
     },
     {
-      "type": 6,
+      "type": 2,
       "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " task waiting"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " tasks waiting"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
+      "style": null
     },
     {
       "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": " waiting for youSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "nav.language": [

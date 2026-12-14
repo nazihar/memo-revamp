@@ -50,7 +50,9 @@ Web:
   - Committee actions: words and RAG.
 - `FollowToggle` is the bell beside ⋯. The ⋯ menu lost its Watch item.
 - Home: the "in review" tile opens Ongoing narrowed to your memos in review. "Returned" opens "Change and resubmit". "Your memos" links to Ongoing.
-- "My tasks" is now "Waiting for you" wherever it was named.
+- "My tasks" is now "Waiting for you" wherever it was named. The sidebar's Inbox badge counts what that tab counts: the open tasks plus the memos sent back ("Inbox, 5 waiting for you").
+- "Asks you to: Change and resubmit" with nothing sent back says "Nothing matches." with Clear filters, rather than showing nothing.
+- In Arabic, the sent-back remark, "You asked" and the resubmitted line isolate the names, dates and quoted words, so English inside an Arabic sentence keeps its order.
 - Arabic for every new message. Watch is متابعة throughout, and 112 keys left from the old tabs were pruned.
 
 ## Not in this round

@@ -10,7 +10,7 @@ import type { MenuBadge } from '@/components/shell/AppSidebar'
 const messages = defineMessages<{ named: { label: string; count: number } }>({
   named: {
     id: 'nav.inbox.waiting',
-    defaultMessage: '{label}, {count, plural, one {# task waiting} other {# tasks waiting}}',
+    defaultMessage: '{label}, {count, number} waiting for you',
   },
 })
 
@@ -87,8 +87,9 @@ export function refreshSummaryOnChanges(queryClient: QueryClient): void {
 const MOST = 99
 
 /**
- * The sidebar's Inbox badge for [count] open tasks (design §5): nothing at 0; the count in the organisation's digits,
- * "99+" past 99; and the link's name, "Inbox, 8 tasks waiting", which the collapsed link's tooltip repeats.
+ * The sidebar's Inbox badge for [count] waiting for the person (design §5; 2026-12-14: the open tasks and the memos sent
+ * back, as Waiting for you counts them): nothing at 0; the count in the organisation's digits, "99+" past 99; and the
+ * link's name, "Inbox, 8 waiting for you", which the collapsed link's tooltip repeats.
  */
 export function inboxBadge(intl: IntlShape, count: number | undefined): MenuBadge | undefined {
   if (!count || count <= 0) return undefined
@@ -101,6 +102,7 @@ export function inboxBadge(intl: IntlShape, count: number | undefined): MenuBadg
 /** The sidebar's badges from the summary (`routes/_shell.tsx`): the Inbox's, while [signedIn]. */
 export function useInboxBadges(signedIn: boolean): { inbox?: MenuBadge } {
   const intl = useIntl()
-  const badge = inboxBadge(intl, useInboxSummary(signedIn).data?.tasks)
+  const summary = useInboxSummary(signedIn).data
+  const badge = inboxBadge(intl, summary ? summary.tasks + summary.returned : undefined)
   return badge ? { inbox: badge } : {}
 }

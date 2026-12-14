@@ -6407,7 +6407,7 @@
   "nav.importBatch": "Import batch",
   "nav.imports": "Import",
   "nav.inbox": "Inbox",
-  "nav.inbox.waiting": "{label}, {count, plural, one {# task waiting} other {# tasks waiting}}",
+  "nav.inbox.waiting": "{label}, {count, number} waiting for you",
   "nav.language": "Language and terms",
   "nav.meeting": "Meeting",
   "nav.memo": "Memo",

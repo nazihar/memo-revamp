@@ -86,20 +86,23 @@ class PlannedSteps(
             emptyList()
         }
 
-    /** As the progress of a running round says it:a group's or parallel step's rule, or the decisions a shared step needs. */
+    /** As the progress of a running round says it: a group's or parallel step's rule, or the decisions a shared step needs. */
     private fun mode(
         node: StepDef,
         entry: RouteEntry?,
         needed: Int?,
         who: List<UUID>,
-    ): GroupMode? =
-        when {
-            entry?.group != null -> entry.group.mode
+    ): GroupMode? {
+        // Read once: a smart cast reads the getter twice, which SpotBugs takes for a possible null.
+        val group = entry?.group
+        return when {
+            group != null -> group.mode
             node.type == StepType.PARALLEL -> if (node.mode == ParallelMode.ALL) GroupMode.ALL else GroupMode.ANY
             who.size < 2 -> null
             (needed ?: 1) >= who.size -> GroupMode.ALL
             else -> GroupMode.ANY
         }
+    }
 
     private companion object {
         /** The definition steps the progress shows as lines (as the progress of a running round does). */

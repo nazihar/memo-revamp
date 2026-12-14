@@ -112601,34 +112601,13 @@
       "value": ", "
     },
     {
-      "type": 6,
+      "type": 2,
       "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " ʇɐsʞ ʍɐıʇıuƃ"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " ʇɐsʞs ʍɐıʇıuƃ"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " ʍɐıʇıuƃ ɟoɹ ʎon"
     },
     {
       "type": 0,

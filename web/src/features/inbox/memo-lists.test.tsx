@@ -247,7 +247,7 @@ describe('waiting for you', () => {
 
     const group = await screen.findByRole('region', { name: /Sent back to you/ }, { timeout: 5000 })
     expect(group).toHaveTextContent(
-      /Fleet renewal.*M-2026-00060.* · Demo Credit Officer sent it back · Dec 12.*Add the quotes/,
+      /Fleet renewal.*M-2026-00060.* · .?Demo Credit Officer.? sent it back · Dec 12.*Add the quotes/,
     )
     expect(within(group).getByRole('link', { name: 'Change and resubmit' })).toHaveAttribute('href', '/memos/m5')
     expect(bodies[0]).toEqual({ view: 'RETURNED', limit: 20 })

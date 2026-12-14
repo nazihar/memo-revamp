@@ -427,9 +427,10 @@ for (const variant of variants) {
     await setUp(page, variant.theme, variant.locale)
     await withVisit(page)
     await app.visit('/memos/m1')
-    // Redesign E05: Approve, Return and Reject in Your decision; the three steps; Since you last looked.
+    // Redesign E05: Approve, Return and Reject in Your decision; the approvals so far (the progress timeline, 2026-12-13);
+    // Since you last looked.
     await expect(page.getByRole('toolbar').getByRole('button')).toHaveCount(3)
-    await expect(page.locator('section[aria-labelledby="memo-route"] ol > li')).toHaveCount(3)
+    await expect(page.locator('section[aria-labelledby="memo-progress"] ol > li').first()).toBeVisible()
     await expect(page.locator('section[aria-labelledby="since-m1"]')).toBeVisible()
     await expect(page).toHaveScreenshot(`view-${variant.name}.png`, { fullPage: true })
   })
@@ -536,7 +537,11 @@ for (const variant of [variants[0], variants[2]]) {
   test(`compare versions — ${variant.name}`, async ({ app, page }) => {
     await setUp(page, variant.theme, variant.locale)
     await app.visit('/memos/m1')
-    await page.getByRole('button', { name: /Compare versions|مقارنة/ }).click()
+    // The document's Compare (with the version sent back, or between versions) or Since you last looked's.
+    await page
+      .getByRole('button', { name: /^(Compare|مقارنة|قارن)/ })
+      .first()
+      .click()
     const dialog = page.getByRole('dialog')
     await expect(dialog.locator('ins').first()).toBeVisible()
     await expect(dialog).toHaveScreenshot(`compare-${variant.name}.png`)

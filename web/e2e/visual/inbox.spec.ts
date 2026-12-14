@@ -322,6 +322,8 @@ async function setUp(page: Page, theme: string, locale: string) {
   await page.route('**/api/v1/inbox/summary', (route) => route.fulfill({ json: summary }))
   await page.route('**/api/v1/inbox/tasks/query?*', (route) => route.fulfill({ json: tasks }))
   await page.route('**/api/v1/inbox/tasks/query', (route) => route.fulfill({ json: tasks }))
+  // The Team tab shows once its probe (`GET /inbox/team?limit=1`) answers; the tab's list is the POST.
+  await page.route('**/api/v1/inbox/team?*', (route) => route.fulfill({ json: team }))
   await page.route('**/api/v1/inbox/team/query', (route) => route.fulfill({ json: team }))
   await page.route('**/api/v1/inbox/memos/query', (route) => {
     const body = route.request().postDataJSON() as MemoListQuery
@@ -395,7 +397,8 @@ test.describe('phone', () => {
       await setUp(page, variant.theme, variant.locale)
       await app.visit('/inbox')
       await rowsShown(page)
-      await expect(page.getByRole('tabpanel').getByRole('listitem')).toHaveCount(4)
+      // The memo sent back above the four tasks (2026-12-14).
+      await expect(page.getByRole('tabpanel').getByRole('listitem')).toHaveCount(5)
       await app.checkA11y()
       await expect(page).toHaveScreenshot(`phone-tasks-${variant.name}.png`, { fullPage: true })
     })

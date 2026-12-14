@@ -5,7 +5,7 @@ import { useIntl } from 'react-intl'
 import type { MyMemoPage } from '@/api/generated/types.gen'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { referenceOf } from '@/features/memo/memo-fields'
+import { isolated, referenceOf } from '@/features/memo/memo-fields'
 import { mmv } from '@/features/memo/memo-messages'
 import type { InboxSearch } from './inbox-params'
 import { lm, lmv } from './memo-list-messages'
@@ -63,13 +63,16 @@ export function ReturnedMemos({
                   {item.returned
                     ? intl.formatMessage(lmv.sentBackBy, {
                         reference: line,
-                        name: item.returned.by.name,
+                        name: isolated(item.returned.by.name),
                         date: intl.formatDate(item.returned.at, { day: 'numeric', month: 'short' }),
                       })
                     : line}
                 </span>
                 {item.returned?.remark ? (
-                  <q className="line-clamp-2 text-sm text-text-2">{item.returned.remark}</q>
+                  // The remark is in its writer's language: isolated, so it keeps its own direction inside the page's quotes.
+                  <q className="line-clamp-2 text-sm text-text-2">
+                    <bdi>{item.returned.remark}</bdi>
+                  </q>
                 ) : null}
               </div>
               <Button variant="outline" size="sm" render={<Link to="/memos/$memoId" params={{ memoId: item.id }} />}>

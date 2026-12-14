@@ -154,9 +154,8 @@ test.describe('Home as a unit head', () => {
 test.describe('Home’s counts and the Inbox badge', () => {
   test.use({ role: 'user' })
 
-  /** "Inbox, 8 tasks waiting", or "Inbox" when nothing waits. */
-  const inboxName = (waiting: number) =>
-    waiting === 0 ? 'Inbox' : waiting === 1 ? 'Inbox, 1 task waiting' : `Inbox, ${String(waiting)} tasks waiting`
+  /** "Inbox, 8 waiting for you", or "Inbox" when nothing waits. */
+  const inboxName = (waiting: number) => (waiting === 0 ? 'Inbox' : `Inbox, ${String(waiting)} waiting for you`)
 
   test.describe('1280 px', () => {
     test.use({ viewport: { width: 1280, height: 900 } })
@@ -175,7 +174,10 @@ test.describe('Home’s counts and the Inbox badge', () => {
       await expect(tiles.nth(3)).toHaveAccessibleName(
         /^Returned to you: \d+\. (Change and resubmit|Nothing to change)$/,
       )
-      const waiting = Number(/: (\d+)\./.exec((await tiles.nth(0).getAttribute('aria-label')) ?? '')?.[1])
+      // The badge counts what Waiting for you does: the open tasks and the memos sent back (2026-12-14).
+      const figure = async (n: number) =>
+        Number(/: (\d+)\./.exec((await tiles.nth(n).getAttribute('aria-label')) ?? '')?.[1])
+      const waiting = (await figure(0)) + (await figure(3))
 
       const nav = page.getByRole('navigation', { name: 'Main navigation' })
       const inbox = nav.getByRole('link', { name: /^Inbox/ })

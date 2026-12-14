@@ -162,11 +162,11 @@ describe('since you last looked (redesign E05 T14)', () => {
       within(card)
         .getByText(/^You asked: /)
         .closest('p'),
-    ).toHaveTextContent('You asked: “Please attach a collateral valuation.”')
+    ).toHaveTextContent(/^You asked: “.?Please attach a collateral valuation\..?”$/)
     const lines = within(card).getAllByRole('listitem')
     expect(lines.map((l) => l.textContent)).toEqual([
       expect.stringMatching(
-        /^Resubmitted by Tanvir Ahmed · Nov 14, 2026, \d{1,2}:\d{2}.*“Added the revised valuation as requested\.”$/,
+        /^Resubmitted by .?Tanvir Ahmed.? · .?Nov 14, 2026, \d{1,2}:\d{2}.*“.?Added the revised valuation as requested\..?”$/,
       ),
       expect.stringMatching(/^Document: version 1 → version 3/),
       'Attachment addedPanel valuation report, October 2026.pdfPreview',

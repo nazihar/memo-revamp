@@ -143,6 +143,8 @@ test.describe('the memo gaps, as the initiator', () => {
 
     await app.visit(memoUrl)
     await everyLook(page, app, async (arabic) => {
+      // On a phone the author's returned memo has no right column, so no Back with you (the `Returned` board).
+      if ((page.viewportSize()?.width ?? 0) < 640) return
       await expect(details(arabic)).toContainText(arabic ? '(تغيّر)' : '(changed)')
       await expect(details(arabic)).not.toContainText(arabic ? '(لم يتغيّر)' : '(not changed)')
     })

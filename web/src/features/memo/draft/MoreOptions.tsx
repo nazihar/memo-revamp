@@ -265,7 +265,7 @@ export function MoreOptions({
           type="button"
           aria-expanded={expanded}
           aria-controls={`${id}-list`}
-          className="flex w-full items-center gap-3 rounded-lg p-4 text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="flex w-full items-center gap-3 rounded-lg p-4 text-start"
           onClick={() => {
             setExpanded((v) => !v)
           }}

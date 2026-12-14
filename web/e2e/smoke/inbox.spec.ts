@@ -194,7 +194,7 @@ test.describe('Ongoing', () => {
 
     // Updates: Watching, kept in the address beside the words in the fragment.
     await page.getByRole('button', { name: 'Updates', exact: true }).click()
-    await page.getByRole('dialog', { name: 'Updates' }).getByRole('radio', { name: 'Watching' }).click()
+    await page.getByRole('dialog', { name: 'Updates' }).getByRole('radio', { name: 'Watching', exact: true }).click()
     await expect(page).toHaveURL(/[?&]updates=on/)
     await expect(page.getByRole('button', { name: 'Updates: Watching' })).toBeVisible()
     await expect(row).toBeVisible()
@@ -239,7 +239,7 @@ test.describe('Ongoing', () => {
 
     await page.getByRole('button', { name: 'Filters', exact: true }).click()
     const sheet = page.getByRole('dialog', { name: 'Filters' })
-    await expect(sheet.getByRole('radio', { name: 'Watching' })).toBeVisible()
+    await expect(sheet.getByRole('radio', { name: 'Watching', exact: true })).toBeVisible()
     await app.checkA11y()
     await page.keyboard.press('Escape')
   })
@@ -282,7 +282,7 @@ test.describe('the Team tab', () => {
       await page.getByRole('dialog', { name: 'Unit' }).getByRole('radio', { name: 'Retail Credit' }).click()
       await expect(page).toHaveURL(/[?&]unit=[\w-]+/)
       await expect(page.getByRole('button', { name: 'Unit: Retail Credit' })).toBeVisible()
-      await expect(line.or(page.getByText('Nothing matches.').first())).toBeVisible()
+      await expect(line.or(page.getByText('Nothing matches.')).first()).toBeVisible()
       await app.checkA11y()
 
       // The address keeps both.
@@ -495,10 +495,12 @@ test.describe('Waiting for you', () => {
       await expect(page.getByRole('button', { name: 'Due: Overdue' })).toBeVisible()
       await expect(page.getByText('Nothing matches.')).toBeVisible()
       await app.checkA11y()
-      // Clear filters is in the toolbar and in the empty list's words.
+      // Clear filters is in the toolbar and in the empty list's words: the toolbar's turns the filters off and keeps
+      // the words; the empty list's clears the words too.
       await page.getByRole('button', { name: 'Clear filters' }).first().click()
-      await expect(page).toHaveURL(/\/inbox\?tab=tasks$/)
-      await expect(page.getByRole('searchbox', { name: 'Search what waits for you' })).toHaveValue('')
+      await expect(page).not.toHaveURL(/due=/)
+      await expect(page.getByRole('searchbox', { name: 'Search what waits for you' })).toHaveValue(subject)
+      await expect(row).toBeVisible()
 
       await chooseTheme(page, 'Dark')
       await expect(page.locator('html')).toHaveClass(/dark/)

@@ -99,19 +99,16 @@ test.describe('as the initiator', () => {
 
     await app.visit(memoUrl)
     await expect(memoStatus(page, 'Returned')).toBeVisible()
-    await expect(page.getByRole('tablist')).toHaveCount(0)
-    const rows = page.getByRole('navigation', { name: 'More about this memo' })
-    await expect(rows.getByRole('link')).toHaveText([/^Note sheet/, /^Attachments/, /^Linked memos/, /^History/])
-    // Each row with its summary (T17, design §4.5).
-    await expect(rows.getByRole('link', { name: 'Attachments' })).toHaveAccessibleDescription(/^(No files|\d+ files?)$/)
-    await expect(rows.getByRole('link', { name: 'History' })).toHaveAccessibleDescription(/^Returned /)
+    // Back with its author (the `Returned` board, 2026-12-13): Why it came back quotes the remark, and the tabs stay,
+    // as pills on a phone; rows that open each part are for the memos returned to someone else.
+    await expect(page.getByRole('region', { name: 'Why it came back' })).toContainText('Please add the annex.')
+    await expect(tabs(page)).toHaveAttribute('data-look', 'pills')
+    await expect(tabs(page).getByRole('tab')).toHaveText(['Overview', /^Note sheet/, /^Attachments/, /^Linked memos/])
+    await expect(page.getByRole('navigation', { name: 'More about this memo' })).toHaveCount(0)
     await app.checkA11y()
-    await rows.getByRole('link', { name: 'Note sheet' }).click()
-    await expect(page.getByRole('heading', { level: 2, name: 'Note sheet' })).toBeVisible()
-    await expect(page.getByText('Please add the annex.')).toBeVisible()
+    await tabs(page).getByRole('tab', { name: 'Note sheet' }).click()
+    await expect(page).toHaveURL(/[?&]tab=notes/)
     await app.checkA11y()
-    await page.getByRole('link', { name: 'Back to the memo' }).click()
-    await expect(rows).toBeVisible()
   })
 
   test('a memo that does not exist reads the same as one the person may not see', async ({ app, page }) => {
@@ -140,7 +137,10 @@ test.describe('a new memo (T10)', () => {
     test.setTimeout(120_000)
     await app.visit('/memos/new')
     await expect(page.getByRole('heading', { level: 1, name: 'New memo' })).toBeVisible()
-    await expect(page.getByRole('radio', { name: /^General memo/ })).toBeVisible()
+    // A few types are choices, many a list (how many depends on what the stack's tenant has built).
+    await expect(
+      page.getByRole('radio', { name: /^General memo/ }).or(page.getByRole('combobox', { name: 'Memo type' })),
+    ).toBeVisible()
     const next = page.getByRole('region', { name: 'Next, on the draft' })
     await expect(next).toBeVisible()
     await expect(next.getByRole('listitem').last()).toHaveText(/Approvers$/)
@@ -216,8 +216,13 @@ test.describe('the draft (T18)', () => {
     await expect(page.getByText('Only you and your co-authors can see this draft.')).toBeVisible()
     await app.checkA11y()
 
-    // Not ready: Submit stays enabled and opens the first step still to do, with the focus on it.
-    await draftStep(page, 'Document').getByRole('button', { name: 'Add the document' }).waitFor()
+    // Not ready: Submit stays enabled and opens the first step still to do, with the focus on it. The document is
+    // that step, open from the start; closed, Submit opens it again.
+    await draftStep(page, 'Document')
+      .getByLabel(/Upload your own Word file$/)
+      .waitFor({ state: 'attached' })
+    await draftStep(page, 'Approvers').getByRole('button', { name: 'Edit', exact: true }).click()
+    await expect(draftStep(page, 'Document').getByRole('button', { name: 'Add the document' })).toBeVisible()
     await page.getByRole('button', { name: 'Submit for approval' }).click()
     await expect(draftStep(page, 'Document')).toBeFocused()
     await expect(draftStep(page, 'Document').getByLabel(/Upload your own Word file$/)).toBeAttached()
@@ -295,12 +300,13 @@ test.describe('the approver’s page at every width (T20)', () => {
         expect(await sideways(page)).toBe(0)
 
         const tabsBox = (await tabs.boundingBox())!
-        const bar = (await decisions.boundingBox())!
         if (width < 640) {
-          // One column: the tabs as pills, the decisions in a bar along the bottom of the window.
+          // One column: the tabs as pills, the decisions in a bar along the bottom of the window (the bar may hold a
+          // line above the buttons, so the fixed bar is measured, not the toolbar in it).
           await expect(tabs).toHaveAttribute('data-look', 'pills')
-          expect(Math.round(bar.y + bar.height)).toBe(900)
-          expect(Math.round(bar.width)).toBe(width)
+          const fixed = (await page.locator('[data-slot="decision-bar"]').boundingBox())!
+          expect(Math.round(fixed.y + fixed.height)).toBe(900)
+          expect(Math.round(fixed.width)).toBe(width)
         } else {
           const aside = (await page.getByRole('complementary', { name: w.aside }).boundingBox())!
           if (width >= 1024) {
@@ -382,7 +388,7 @@ test.describe('400 % zoom (T20)', () => {
   test.describe('the initiator', () => {
     test.use({ role: 'user', viewport: { width: 320, height: 256 } })
 
-    test('a returned memo’s rows, the draft and the new memo reflow to 320 px, each control focusable in view', async ({
+    test('a returned memo, the draft and the new memo reflow to 320 px, each control focusable in view', async ({
       app,
       page,
       browser,
@@ -425,7 +431,7 @@ test.describe('400 % zoom (T20)', () => {
 
       await page.setViewportSize({ width: 320, height: 256 })
       await app.visit(memoUrl)
-      await expect(page.getByRole('navigation', { name: 'More about this memo' })).toBeVisible()
+      await expect(page.getByRole('region', { name: 'Why it came back' })).toBeVisible()
       expect(await sideways(page)).toBe(0)
       expectVisibleFocus(await stopsInMain(page))
     })

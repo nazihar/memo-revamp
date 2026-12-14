@@ -63,12 +63,8 @@ test.describe('as the initiator', () => {
     )
     await addCoauthor.getByRole('button', { name: 'Add', exact: true }).click()
     await expect(addCoauthor).toBeHidden()
-    await expect(
-      page
-        .getByRole('region', { name: /^More options/ })
-        .getByRole('listitem')
-        .filter({ hasText: 'Demo Head of Credit' }),
-    ).toBeVisible()
+    // Named on the co-authors' row, with a button to remove them.
+    await expect(page.getByRole('button', { name: 'Remove Demo Head of Credit' })).toBeVisible()
 
     // An attachment, previewed; on a draft the attachments are a row of More options, opened in a dialog.
     const attachmentsDialog = await moreOptionsRow(page, 'Add file', 'Attachments')

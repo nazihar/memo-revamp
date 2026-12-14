@@ -80,7 +80,8 @@ export async function moreOptionsRow(page: Page, button: string | RegExp, dialog
   if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click()
   await page
     .getByRole('region', { name: /^More options/ })
-    .getByRole('button', { name: button })
+    // Exact: the toggle's own name ends "… interests and notes".
+    .getByRole('button', { name: button, exact: true })
     .click()
   const opened = page.getByRole('dialog', { name: dialog })
   await expect(opened).toBeVisible()

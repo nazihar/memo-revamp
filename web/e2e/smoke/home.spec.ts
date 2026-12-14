@@ -170,7 +170,7 @@ test.describe('Home’s counts and the Inbox badge', () => {
       await expect(tiles.nth(0)).toHaveAccessibleName(/^Waiting for you: \d+\. (Oldest: .+ working days|Open Inbox)$/)
       await expect(tiles.nth(1)).toHaveAccessibleName(/^Overdue: \d+\. (Show them|Show it|Nothing overdue)$/)
       await expect(tiles.nth(1)).toHaveAttribute('href', '/inbox?due=overdue')
-      await expect(tiles.nth(2)).toHaveAccessibleName(/^Your memos in review: \d+\. (Sent|None)$/)
+      await expect(tiles.nth(2)).toHaveAccessibleName(/^Your memos in review: \d+\. (Ongoing|None)$/)
       await expect(tiles.nth(3)).toHaveAccessibleName(
         /^Returned to you: \d+\. (Change and resubmit|Nothing to change)$/,
       )

@@ -170,11 +170,9 @@ test.describe('as the initiator', () => {
     await api.send(`/meetings/${meeting.id}/start`, {}, { version: current.version })
     await api.send(`/meetings/${meeting.id}/attendance/arrivals`, { userIds: members, mode: 'IN_PERSON' })
 
-    // The route's committee step says when the committee meets (redesign E05 T11, design §6).
+    // Where it is now says when the committee meets (the `Sent` board, 2026-12-13).
     await page.goto(memoUrl)
-    await expect(
-      page.getByRole('region', { name: 'Approvers' }).getByText(/^(Meeting of|Not yet · meeting of) /),
-    ).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Where it is now' }).getByText(/Meeting of /)).toBeVisible()
 
     // The secretary records the committee's decision and marks the meeting as held.
     await secretary.goto(`/meetings/${meeting.id}`)

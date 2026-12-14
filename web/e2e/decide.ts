@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { actionButton } from './draft'
+import { expect } from './fixtures'
 
 /** The right column's state cards that hold the reader's actions (redesign E05 T11, design §6). */
 const STATE_CARDS = /^(Your decision|Your opinion|Your answer|Back with you)$/
@@ -26,7 +27,12 @@ const CARD_WORDS: Partial<Record<string, string>> = { Recall: 'Recall to change 
  */
 export async function openMemoAction(page: Page, button: string): Promise<void> {
   if (button === 'Submit') {
-    await actionButton(page, button).click()
+    // Pressed before the draft's route has loaded, Submit opens the step it takes for unfinished instead of its dialog:
+    // press again until the dialog opens.
+    await expect(async () => {
+      await actionButton(page, button).click()
+      await expect(page.getByRole('dialog')).toBeVisible({ timeout: 2000 })
+    }).toPass({ timeout: 30_000 })
     return
   }
   if (MORE_DECISIONS.has(button)) {

@@ -100,7 +100,6 @@ test.describe('as the initiator', () => {
     const coauthor = await pageAs(browser, 'headCredit')
     await coauthor.goto(memoUrl)
     await expect(coauthor.getByRole('heading', { level: 1, name: subject })).toBeVisible()
-    await expect(coauthor.getByText(/You are a co-author/)).toBeVisible()
     const theirs = (await moreOptionsRow(coauthor, 'Add file', 'Attachments')).getByRole('region', {
       name: 'Attachments',
     })

@@ -88,8 +88,9 @@ test.describe('as the approver', () => {
     const card = page.getByRole('region', { name: 'Since you last looked' })
     await expect(card).toBeVisible()
     await expect(card.getByText(/, when you returned it$/)).toBeVisible()
-    await expect(card.getByText('You asked: “Please add the annex.”')).toBeVisible()
-    await expect(card.getByText(/^Resubmitted by Demo User · /)).toBeVisible()
+    // The remark and the name are isolated (FSI … PDI), so a right-to-left one keeps its own direction.
+    await expect(card.getByText(/^You asked: “.?Please add the annex\..?”$/)).toBeVisible()
+    await expect(card.getByText(/^Resubmitted by .?Demo User.? · /)).toBeVisible()
     await expect(card.getByText('Document: version 1 → version 2')).toBeVisible()
     await expect(card.getByRole('button', { name: 'Compare version 1 with version 2' })).toBeVisible()
     await expect(card.getByText('1 new note')).toBeVisible()

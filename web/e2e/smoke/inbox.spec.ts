@@ -208,8 +208,10 @@ test.describe('Ongoing', () => {
     await expect(page.getByText('Nothing matches.').first()).toBeVisible()
     await app.checkA11y()
 
+    // The toolbar's Clear filters turns the filters off and keeps the words.
     await page.getByRole('button', { name: 'Clear filters' }).first().click()
-    await expect(page).toHaveURL(/\/inbox\?tab=progress$/)
+    await expect(page).not.toHaveURL(/updates=/)
+    await expect(row).toBeVisible()
 
     await chooseLanguage(page, 'العربية')
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')

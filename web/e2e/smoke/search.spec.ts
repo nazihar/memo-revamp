@@ -48,6 +48,8 @@ test.describe('as the initiator', () => {
     await page.keyboard.type(`The ${word} schedule is attached.`)
     await dialog.getByRole('button', { name: 'Post note' }).click()
     await expect(dialog).toBeHidden()
+    await page.keyboard.press('Escape')
+    await expect(notes).toBeHidden()
 
     // The note is indexed with the change: found at once, with where the words were found.
     const requests: string[] = []

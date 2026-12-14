@@ -93,8 +93,8 @@ test.describe('the memo gaps, as the initiator', () => {
     await dialog.getByRole('textbox', { name: /Closing remark/ }).fill(remark)
     // The dialog's own Close (its submit), not the X in its corner that is named Close too.
     await dialog.locator('button[type="submit"]', { hasText: 'Close' }).click()
-    await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), page.getByText('Done.'))
-    await expect(page.getByText('Done.')).toBeVisible()
+    await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), page.getByText('Done.').first())
+    await expect(page.getByText('Done.').first()).toBeVisible()
 
     await app.visit(memoUrl)
     await everyLook(page, app, async (arabic) => {

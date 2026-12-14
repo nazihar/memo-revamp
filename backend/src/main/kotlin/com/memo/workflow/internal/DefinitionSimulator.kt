@@ -2,6 +2,7 @@ package com.memo.workflow.internal
 
 import com.memo.workflow.ActionKind
 import com.memo.workflow.BlockedReason
+import com.memo.workflow.ForumOutcome
 import com.memo.workflow.InstanceStatus
 import com.memo.workflow.RouteEntry
 import com.memo.workflow.WorkflowRefusedException
@@ -10,8 +11,11 @@ import com.memo.workflow.definition.Definition
 import com.memo.workflow.engine.Approve
 import com.memo.workflow.engine.Decision
 import com.memo.workflow.engine.Effect
+import com.memo.workflow.engine.ForumDecided
 import com.memo.workflow.engine.InstanceState
 import com.memo.workflow.engine.Outcome
+import com.memo.workflow.engine.StepKind
+import com.memo.workflow.engine.StepState
 import com.memo.workflow.engine.Transition
 import com.memo.workflow.engine.TransitionContext
 import org.springframework.stereotype.Component
@@ -32,7 +36,8 @@ data class SimulatedPerson(
 /**
  * One step reached, in order: its definition [nodeId]; the people it would reach (a notify step's recipients); why it
  * would be blocked; for a branch, the condition that matched ([branch], null for `otherwise`) and where it led; for a
- * DoA step, the approval [group].
+ * DoA step, the approval [group]; for a route step, its entry ([routeIndex]); for a shared step, the decisions it
+ * [needed].
  */
 data class SimulatedStep(
     val nodeId: String,
@@ -42,6 +47,8 @@ data class SimulatedStep(
     val branch: Int? = null,
     val next: String? = null,
     val group: Int? = null,
+    val routeIndex: Int? = null,
+    val needed: Int? = null,
 )
 
 data class Simulation(
@@ -53,7 +60,8 @@ data class Simulation(
  * Runs a compiled definition in memory against sample attribute values (design E06 §4): the pure engine with the
  * organisation's resolvers, substitutes, settings and DoA as they are now, and eligibility from the sample. Every open
  * decision gets the step's positive action from its holder, oldest first, until the instance ends, a task is blocked,
- * or [MAX_COMMANDS]. Writes nothing. Inside a read-only tenant transaction.
+ * or [MAX_COMMANDS]. A committee step the item waits at ends the run, unless `throughForums` has the committee approve
+ * it (a draft's planned steps). Writes nothing. Inside a read-only tenant transaction.
  */
 @Component
 class DefinitionSimulator(
@@ -70,6 +78,7 @@ class DefinitionSimulator(
         initiator: UUID,
         attributes: Map<String, Any?>,
         route: List<RouteEntry>,
+        throughForums: Boolean = false,
     ): Simulation {
         requireSubject(definition, subjectType)
         val transition = Transition(context(subjectType, initiator, attributes), definition)
@@ -77,7 +86,7 @@ class DefinitionSimulator(
         var state = accepted(transition.start(initiator, route.flatMap { it.people }, null, route)).also(trace::record).state
         var commands = 1
         while (state.status == InstanceStatus.RUNNING && commands < MAX_COMMANDS) {
-            val outcome = decideNext(transition, state) ?: break
+            val outcome = decideNext(transition, state) ?: (if (throughForums) forumNext(transition, state) else null) ?: break
             state = outcome.also(trace::record).state
             commands++
         }
@@ -97,6 +106,16 @@ class DefinitionSimulator(
     ): Outcome? {
         val task = state.openDecisions.firstOrNull { it.assignee != null && it.blocked == null && !it.waiting }
         val decision = task?.let { transition.apply(state, Approve(checkNotNull(it.assignee), it.id)) }
+        return (decision as? Decision.Accepted)?.outcome
+    }
+
+    /** The committee step the item waits at, approved by the committee (the initiator stands in for its officer); null when none. */
+    private fun forumNext(
+        transition: Transition,
+        state: InstanceState,
+    ): Outcome? {
+        val step = state.round.steps.firstOrNull { it.kind == StepKind.FORUM && it.state == StepState.ACTIVE } ?: return null
+        val decision = transition.apply(state, ForumDecided(state.initiator, step.id, ForumOutcome.APPROVED))
         return (decision as? Decision.Accepted)?.outcome
     }
 
@@ -168,7 +187,15 @@ class DefinitionSimulator(
         ) {
             val step = state.round.steps.firstOrNull { it.id == created.stepId } ?: return
             val task = created.task
-            val before = reached[step.id] ?: SimulatedStep(step.nodeId, SimulatedOutcome.DECIDED, group = step.doaGroup)
+            val before =
+                reached[step.id]
+                    ?: SimulatedStep(
+                        step.nodeId,
+                        SimulatedOutcome.DECIDED,
+                        group = step.doaGroup,
+                        routeIndex = step.routeIndex,
+                        needed = step.needed,
+                    )
             val assignee = task.assignee
             reached[step.id] =
                 if (task.blocked != null || assignee == null) {

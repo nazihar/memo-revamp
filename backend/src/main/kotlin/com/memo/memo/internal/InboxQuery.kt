@@ -5,6 +5,7 @@ import com.memo.common.web.Cursors
 import com.memo.common.web.FieldProblem
 import com.memo.workflow.DueFilter
 import com.memo.workflow.SubjectFilter
+import com.memo.workflow.TaskAction
 import com.memo.workflow.TaskQuery
 import com.memo.workflow.TaskSort
 import io.swagger.v3.oas.annotations.media.ArraySchema
@@ -27,6 +28,10 @@ data class InboxQuery(
     @field:ArraySchema(arraySchema = Schema(description = "Memo types (ids), any of them"), maxItems = InboxQueries.MAX_TYPES)
     val types: List<UUID>? = null,
     val due: DueFilter? = null,
+    @field:ArraySchema(arraySchema = Schema(description = "What the holder is asked to do, any of it (Asks you to)"))
+    val actions: List<TaskAction>? = null,
+    @field:Schema(description = "Only tasks this person handed on (From)")
+    val from: UUID? = null,
     @field:Schema(description = "DUE by default")
     val sort: TaskSort? = null,
     val cursor: String? = null,
@@ -42,6 +47,8 @@ data class CheckedInboxQuery(
     val sort: TaskSort,
     val cursor: String?,
     val limit: Int,
+    val actions: Set<TaskAction> = emptySet(),
+    val from: UUID? = null,
 ) {
     /** Whether the request filters by words: only those take a token from `INBOX_FILTER_PER_USER`. */
     val hasWords: Boolean get() = q != null
@@ -71,26 +78,45 @@ class InboxQueries(
                 },
             )
         if (problems.isNotEmpty()) throw MemoRejectedException(problems)
-        return CheckedInboxQuery(q, types, body.due, body.sort ?: TaskSort.DUE, cursor, body.limit ?: DEFAULT_LIMIT)
+        return CheckedInboxQuery(
+            q,
+            types,
+            body.due,
+            body.sort ?: TaskSort.DUE,
+            cursor,
+            body.limit ?: DEFAULT_LIMIT,
+            body.actions.orEmpty().toSet(),
+            body.from,
+        )
     }
 
     /** The workflow's query for [query], asked by [user]: the memo filter only when there are words or types. */
     fun taskQuery(
         query: CheckedInboxQuery,
         user: UUID,
-    ): TaskQuery = TaskQuery(subject = memoFilter(query, user), due = query.due, sort = query.sort)
+    ): TaskQuery = TaskQuery(memoFilter(query, user), query.due, query.sort, query.actions, query.from)
 
     private fun memoFilter(
         query: CheckedInboxQuery,
         user: UUID,
+    ): SubjectFilter? = subjectFilter(query.q, query.types, user)
+
+    /**
+     * Memos under [q] (words in the subject, or the start of the reference) and of [types], that [user] may read: null
+     * when there are neither words nor types. The Team view's words use it too (2026-12-14).
+     */
+    fun subjectFilter(
+        q: String?,
+        types: Collection<UUID>,
+        user: UUID,
     ): SubjectFilter? {
-        if (query.q == null && query.types.isEmpty()) return null
+        if (q == null && types.isEmpty()) return null
         val conditions =
             listOfNotNull(
                 readable.condition(user, policy.clearanceRank()),
                 // jOOQ escapes `%`, `_` and its escape character in the value, so the words match as typed.
-                query.q?.let { MEMO.SUBJECT.containsIgnoreCase(it).or(MEMO.REFERENCE.startsWithIgnoreCase(it)) },
-                query.types.takeIf { it.isNotEmpty() }?.let { MEMO.MEMO_TYPE_ID.`in`(it) },
+                q?.let { MEMO.SUBJECT.containsIgnoreCase(it).or(MEMO.REFERENCE.startsWithIgnoreCase(it)) },
+                types.takeIf { it.isNotEmpty() }?.let { MEMO.MEMO_TYPE_ID.`in`(it) },
             )
         return SubjectFilter(MemoWorkflowSubject.TYPE) { subjectId ->
             subjectId.`in`(DSL.select(MEMO.ID).from(MEMO).where(conditions))

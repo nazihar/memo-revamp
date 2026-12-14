@@ -5,17 +5,22 @@ import com.memo.common.ratelimit.RateLimit
 import com.memo.common.ratelimit.RateLimiter
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
+import com.memo.common.web.FieldProblem
 import com.memo.common.web.RefusedException
 import com.memo.common.web.etagOf
 import com.memo.common.web.ifMatchVersion
+import com.memo.common.web.unreadableBody
 import com.memo.system.Idempotency
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.CacheControl
 import org.springframework.http.HttpStatus
+import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
+import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.stereotype.Component
+import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -189,6 +194,30 @@ class ActionsController(
         @RequestParam(required = false) cursor: String?,
         @RequestParam(required = false, defaultValue = "50") limit: Int,
     ): ResponseEntity<MyActionsResponse> = noStore(calls.read { access.mine(tab ?: MyActionsTab.MINE, forumId, cursor, limit) })
+
+    @PostMapping("/api/v1/me/actions/query")
+    @SignedIn
+    @Operation(operationId = "queryMyActions", summary = "My actions searched and filtered: the words in the body, never the address")
+    fun query(
+        @RequestBody body: MyActionsQuery,
+    ): ResponseEntity<MyActionsResponse> {
+        val words = body.q?.trim()?.takeIf { it.isNotEmpty() }
+        if (words != null && words.length > MyActionsQuery.MAX_WORDS) {
+            throw ActionRejectedException(
+                listOf(FieldProblem("q", "TOO_LONG", "Search words are at most ${MyActionsQuery.MAX_WORDS} characters")),
+            )
+        }
+        if (words != null) calls.limitFilter()
+        val limit = body.limit ?: DEFAULT_LIMIT
+        return noStore(calls.read { access.mine(body.tab ?: MyActionsTab.MINE, body.forumId, body.cursor, limit, body.filter()) })
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException::class)
+    fun unreadable(ex: HttpMessageNotReadableException): ResponseEntity<ProblemDetail> = unreadableBody(ex)
+
+    private companion object {
+        const val DEFAULT_LIMIT = 50
+    }
 }
 
 /**
@@ -290,6 +319,11 @@ class ActionCalls(
     /** The agenda's per-person write limit. */
     fun limit() {
         actorOrNull()?.let { limiter.consume(RateLimit.AGENDA_WRITE_PER_USER, "${TenantContext.current()}:$it") }
+    }
+
+    /** The per-person limit of searches by words (shared with the inbox’s). */
+    fun limitFilter() {
+        actorOrNull()?.let { limiter.consume(RateLimit.INBOX_FILTER_PER_USER, "${TenantContext.current()}:$it") }
     }
 }
 

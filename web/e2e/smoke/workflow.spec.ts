@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from '../auth'
-import { docx } from '../docx'
 import { openMemoAction } from '../decide'
+import { draftStep, uploadWordFile } from '../draft'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
@@ -53,13 +53,9 @@ test.describe('as the initiator', () => {
     // The definition names every step: there is no route to build.
     await expect(page.getByRole('button', { name: 'Save approvers' })).toHaveCount(0)
 
-    // The demo's Credit facility has a letterhead (E03), so the draft may start with it as version 1.
-    await page.getByLabel(/^Upload (a Word file|a new version)$/).setInputFiles({
-      name: 'credit.docx',
-      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      buffer: docx('Credit facility for Example Ltd'),
-    })
-    await expect(page.getByRole('region', { name: 'Document' }).getByText('credit.docx', { exact: true })).toBeVisible()
+    // The demo's Credit facility has a letterhead (E03); the author uploads their own file instead.
+    await uploadWordFile(page, 'Credit facility for Example Ltd', 'credit.docx')
+    await expect(draftStep(page, 'Document').getByText('credit.docx', { exact: true })).toBeVisible()
     await act(page, memoUrl, 'Submit')
     await expect(status(page, 'In review')).toBeVisible()
 

@@ -343,7 +343,7 @@ class MemoViews(
             legacy = legacyViews.of(memo),
             withForum = workflow?.let { forumWaits.waitingOn(MemoWorkflowSubject.TYPE, listOf(memo.id))[memo.id]?.name },
             followsUp = origins.getIfAvailable { NoMemoOrigins }.labels(memo.id),
-            progress = progress.of(memo, route, holdersToday),
+            progress = progress.of(memo, type, route, holdersToday),
         ).filledBy(memoCounts, memo)
             .filledBy(additions, memo)
     }

@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
  */
 export function OverviewCard({
   title,
+  mark,
   aside,
   actions,
   lead = false,
@@ -15,6 +16,8 @@ export function OverviewCard({
   className,
 }: {
   title: ReactNode
+  /** Beside the heading, outside it: the `Returned` board's Changed or Not changed. */
+  mark?: ReactNode
   aside?: ReactNode
   actions?: ReactNode
   lead?: boolean
@@ -32,9 +35,12 @@ export function OverviewCard({
       )}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
-        <h2 id={id} className="text-sm font-semibold">
-          {title}
-        </h2>
+        <span className="flex flex-wrap items-center gap-2">
+          <h2 id={id} className="text-sm font-semibold">
+            {title}
+          </h2>
+          {mark}
+        </span>
         {aside ? <span className="text-xs text-muted-foreground">{aside}</span> : null}
       </div>
       {children}

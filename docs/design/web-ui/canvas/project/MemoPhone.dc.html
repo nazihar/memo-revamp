@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Memo detail on a phone</title>
+<title>Memo in review, for its approver, on a phone</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -11,9 +11,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
 <style>
-.th{color-scheme:light;--bg:#ffffff;--card:#ffffff;--fg:#0a0a0a;--subtle:#fafafa;--muted:#f5f5f5;--hover:#f0f0f0;--active:#ebebeb;--chip:#e5e5e5;--border:#e5e5e5;--border-strong:#d4d4d4;--muted-fg:#737373;--text-1:#262626;--text-2:#404040;--text-3:#525252;--primary:#171717;--primary-fg:#fafafa;--primary-hover:#262626;--primary-divider:#404040;--primary-muted:#a3a3a3;--ring:#a3a3a3;--destructive:#dc2626;--destructive-hover:#b91c1c;--on-destructive:#ffffff;--danger-fg:#b91c1c;--danger-bg:#fef2f2;--danger-border:#fecaca;--warn-bg:#fffbeb;--warn-fg:#92400e;--warn-border:#fcd34d;--ok-bg:#f0fdf4;--ok-fg:#166534;--ok-border:#bbf7d0;--info-bg:#eff6ff;--info-fg:#1d4ed8}
-.th.dark{color-scheme:dark;--bg:#09090b;--card:#121214;--fg:#fafafa;--subtle:#121214;--muted:#232327;--hover:#1c1c1f;--active:#27272a;--chip:#2e2e33;--border:#27272a;--border-strong:#3f3f46;--muted-fg:#a1a1aa;--text-1:#f4f4f5;--text-2:#e4e4e7;--text-3:#a1a1aa;--primary:#fafafa;--primary-fg:#09090b;--primary-hover:#e4e4e7;--primary-divider:#a1a1aa;--primary-muted:#52525b;--ring:#a1a1aa;--destructive:#dc2626;--destructive-hover:#ef4444;--on-destructive:#ffffff;--danger-fg:#f87171;--danger-bg:#261517;--danger-border:#51282a;--warn-bg:#261f0e;--warn-fg:#fbbf24;--warn-border:#524012;--ok-bg:#112319;--ok-fg:#4ade80;--ok-border:#1c492e;--info-bg:#151f2c;--info-fg:#60a5fa}
-@media (prefers-color-scheme: dark){.th.system{color-scheme:dark;--bg:#09090b;--card:#121214;--fg:#fafafa;--subtle:#121214;--muted:#232327;--hover:#1c1c1f;--active:#27272a;--chip:#2e2e33;--border:#27272a;--border-strong:#3f3f46;--muted-fg:#a1a1aa;--text-1:#f4f4f5;--text-2:#e4e4e7;--text-3:#a1a1aa;--primary:#fafafa;--primary-fg:#09090b;--primary-hover:#e4e4e7;--primary-divider:#a1a1aa;--primary-muted:#52525b;--ring:#a1a1aa;--destructive:#dc2626;--destructive-hover:#ef4444;--on-destructive:#ffffff;--danger-fg:#f87171;--danger-bg:#261517;--danger-border:#51282a;--warn-bg:#261f0e;--warn-fg:#fbbf24;--warn-border:#524012;--ok-bg:#112319;--ok-fg:#4ade80;--ok-border:#1c492e;--info-bg:#151f2c;--info-fg:#60a5fa}}
+.th{color-scheme:light;--bg:#ffffff;--card:#ffffff;--fg:#0a0a0a;--subtle:#fafafa;--muted:#f5f5f5;--hover:#f0f0f0;--active:#ebebeb;--chip:#e5e5e5;--border:#e5e5e5;--border-strong:#d4d4d4;--muted-fg:#737373;--text-1:#262626;--text-2:#404040;--text-3:#525252;--primary:#171717;--primary-fg:#fafafa;--primary-hover:#262626;--primary-divider:#404040;--primary-muted:#a3a3a3;--ring:#a3a3a3;--destructive:#dc2626;--destructive-hover:#b91c1c;--on-destructive:#ffffff;--danger-fg:#b91c1c;--danger-bg:#fef2f2;--danger-border:#fecaca;--warn-bg:#fffbeb;--warn-fg:#92400e;--warn-border:#fcd34d;--ok-bg:#f0fdf4;--ok-fg:#166534;--ok-border:#bbf7d0;--info-bg:#eff6ff;--info-fg:#1d4ed8;--info-border:#bfdbfe;--approve:#15803d;--on-fill:#ffffff;--submit:#1d4ed8}
+.th.dark{color-scheme:dark;--bg:#09090b;--card:#121214;--fg:#fafafa;--subtle:#121214;--muted:#232327;--hover:#1c1c1f;--active:#27272a;--chip:#2e2e33;--border:#27272a;--border-strong:#3f3f46;--muted-fg:#a1a1aa;--text-1:#f4f4f5;--text-2:#e4e4e7;--text-3:#a1a1aa;--primary:#fafafa;--primary-fg:#09090b;--primary-hover:#e4e4e7;--primary-divider:#a1a1aa;--primary-muted:#52525b;--ring:#a1a1aa;--destructive:#dc2626;--destructive-hover:#ef4444;--on-destructive:#ffffff;--danger-fg:#f87171;--danger-bg:#261517;--danger-border:#51282a;--warn-bg:#261f0e;--warn-fg:#fbbf24;--warn-border:#524012;--ok-bg:#112319;--ok-fg:#4ade80;--ok-border:#1c492e;--info-bg:#151f2c;--info-fg:#60a5fa;--info-border:#1e3a5f;--approve:#15803d;--on-fill:#ffffff;--submit:#2563eb}
+@media (prefers-color-scheme: dark){.th.system{color-scheme:dark;--bg:#09090b;--card:#121214;--fg:#fafafa;--subtle:#121214;--muted:#232327;--hover:#1c1c1f;--active:#27272a;--chip:#2e2e33;--border:#27272a;--border-strong:#3f3f46;--muted-fg:#a1a1aa;--text-1:#f4f4f5;--text-2:#e4e4e7;--text-3:#a1a1aa;--primary:#fafafa;--primary-fg:#09090b;--primary-hover:#e4e4e7;--primary-divider:#a1a1aa;--primary-muted:#52525b;--ring:#a1a1aa;--destructive:#dc2626;--destructive-hover:#ef4444;--on-destructive:#ffffff;--danger-fg:#f87171;--danger-bg:#261517;--danger-border:#51282a;--warn-bg:#261f0e;--warn-fg:#fbbf24;--warn-border:#524012;--ok-bg:#112319;--ok-fg:#4ade80;--ok-border:#1c492e;--info-bg:#151f2c;--info-fg:#60a5fa;--info-border:#1e3a5f;--approve:#15803d;--on-fill:#ffffff;--submit:#2563eb}}
 body:has(.th.dark){background:#09090b}
 @media (prefers-color-scheme: dark){body:has(.th.system){background:#09090b}}
 body{margin:0;background:#ffffff}
@@ -26,479 +26,449 @@ textarea{font-family:inherit}
 </helmet>
 <div class="th {{themeClass}}" style="position: relative; width: 390px; height: 844px; overflow: hidden; display: flex; flex-direction: column; background: var(--bg); color: var(--fg); font-family: 'Geist', ui-sans-serif, system-ui, sans-serif; font-size: 14px; line-height: 20px">
 
-  <!-- Top bar -->
   <header style="flex-shrink: 0; height: 56px; display: flex; align-items: center; gap: 4px; padding: 0 8px; border-bottom: 1px solid var(--border); box-sizing: border-box">
-    <a href="Phone.dc.html" class="ghost" aria-label="Back to Inbox" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 8px; color: var(--fg)">
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>
-    </a>
+    <a href="Phone.dc.html" class="ghost" aria-label="Back to Inbox" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 8px; color: var(--fg)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></a>
     <span style="flex: 1; min-width: 0; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">CR/2026/0142</span>
-    <button type="button" class="ghost" aria-label="{{followLabel}}" aria-pressed="{{followAria}}" onClick="{{toggleFollow}}" style="{{followStyle}}">
-      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg>
-    </button>
-    <button type="button" class="ghost" aria-label="More options for this memo" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; background: transparent; border-radius: 8px; color: var(--fg)">
-      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
-    </button>
+    <sc-if value="{{hasQueue}}" hint-placeholder-val="{{true}}"><span style="font-size: 12px; color: var(--muted-fg); margin-right: 4px">1 of 7</span></sc-if>
+    <button type="button" class="ghost" aria-label="Watch" title="{{bellTitle}}" aria-pressed="{{bellPressed}}" onClick="{{toggleBell}}" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; background: transparent; border-radius: 8px; color: var(--fg)"><sc-if value="{{bellOn}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M22 8c0-2.3-.8-4.3-2-6"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path><path d="M4 2C2.8 3.7 2 5.7 2 8"></path></svg></sc-if><sc-if value="{{bellOff}}" hint-placeholder-val="{{true}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg></sc-if></button>
+    <button type="button" class="ghost" aria-label="More options for CR/2026/0142" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); box-sizing: border-box"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
   </header>
 
-  <!-- Scrolling content -->
   <main style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column">
     <div style="display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 12px">
       <div style="display: flex; flex-wrap: wrap; gap: 6px">
-        <span style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--warn-border); background: var(--warn-bg); color: var(--warn-fg); font-size: 12px; font-weight: 500">In review</span>
-        <span style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 6px; background: var(--muted); color: var(--fg); font-size: 12px; font-weight: 500">
-          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-          Confidential
-        </span>
+        <span style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--info-border); background: var(--info-bg); color: var(--info-fg); font-size: 12px; font-weight: 500"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>In review</span>
+        <span style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--muted); color: var(--fg); font-size: 12px; font-weight: 500"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>Confidential</span>
       </div>
       <h1 style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; letter-spacing: -0.01em">Credit line renewal for Meghna Agro</h1>
-      <span style="font-size: 13px; color: var(--muted-fg)">Credit proposal · Round 2 · From Tanvir Ahmed</span>
-      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--card)">
-        <span style="display: flex; flex-direction: column; min-width: 0">
-          <span style="font-size: 13px; font-weight: 600">Your decision</span>
-          <span style="font-size: 12px; color: var(--muted-fg)">Head of Credit review · step 3 of 5</span>
-        </span>
-        <span style="flex-shrink: 0; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; background: var(--destructive); color: var(--on-destructive); font-size: 12px; font-weight: 500">Overdue 1 day</span>
+      <span style="font-size: 13px; color: var(--muted-fg)">Credit proposal · {{roundLabel}} · from Tanvir Ahmed</span>
+      <div style="margin-top: 4px">
+          <section aria-label="{{bn.label}}" style="{{bn.box}}">
+            <div style="display: flex; align-items: flex-start; gap: 10px">
+              <span aria-hidden="true" style="{{bn.tile}}">
+                <sc-if value="{{bn.iconClock}}" hint-placeholder-val="{{true}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></sc-if>
+                <sc-if value="{{bn.iconQuestion}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg></sc-if>
+                <sc-if value="{{bn.iconBan}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m4.9 4.9 14.2 14.2"></path></svg></sc-if>
+              </span>
+              <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 14px; line-height: 20px; font-weight: 600">{{bn.title}}</span>
+                <span style="{{bn.lineStyle}}">{{bn.line}}</span>
+              </div>
+            </div>
+            <sc-if value="{{bn.hasQuote}}" hint-placeholder-val="{{false}}">
+              <blockquote style="margin: 0; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--info-border); background: var(--card); color: var(--fg); font-size: 14px; line-height: 21px">{{bn.quote}}</blockquote>
+            </sc-if>
+            <sc-if value="{{bn.hasExtra}}" hint-placeholder-val="{{false}}">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border-radius: 8px; background: var(--card); border: 1px solid {{bn.extraBorder}}">
+                <span style="flex: 1 1 220px; font-size: 13px; color: var(--text-1)">{{bn.extra}}</span>
+                <sc-if value="{{bn.hasClaim}}" hint-placeholder-val="{{false}}"><button type="button" class="ghost" onClick="{{claim}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font-size: 13px; font-weight: 500; color: var(--fg); cursor: pointer; white-space: nowrap; text-decoration: none; box-sizing: border-box">{{bn.claimLabel}}</button></sc-if>
+              </div>
+            </sc-if>
+          </section>
       </div>
     </div>
 
     <div class="tabs" role="tablist" aria-label="Memo sections" style="display: flex; gap: 6px; padding: 0 16px 12px; overflow-x: auto; scrollbar-width: none; flex-shrink: 0">
-      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="6">
-        <button type="button" role="tab" aria-selected="{{t.ariaSel}}" onClick="{{t.pick}}" style="{{t.style}}">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+        <button type="button" role="tab" aria-selected="{{t.ariaSel}}" onClick="{{t.pick}}" style="{{t.pstyle}}">
           {{t.label}}
-          <sc-if value="{{t.hasCount}}" hint-placeholder-val="{{false}}">
-            <span style="{{t.countStyle}}">{{t.count}}</span>
-          </sc-if>
+          <sc-if value="{{t.hasCount}}" hint-placeholder-val="{{false}}"><span style="{{t.pcountStyle}}">{{t.count}}</span></sc-if>
         </button>
       </sc-for>
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 12px; padding: 0 16px 24px">
-
-      <!-- Overview -->
       <sc-if value="{{isOverview}}" hint-placeholder-val="{{true}}">
-        <div style="display: flex; flex-direction: column; gap: 12px">
-          <section aria-labelledby="since-h" style="border: 1px solid var(--border-strong); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); background: var(--card)">
-                <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px">
-                  <h2 id="since-h" style="margin: 0; font-size: 14px; font-weight: 600">Since you last looked</h2>
-                  <span style="font-size: 12px; color: var(--muted-fg)">10 Nov, when you returned it</span>
+        <sc-if value="{{hasSince}}" hint-placeholder-val="{{true}}">
+          <section aria-labelledby="since-h" style="border: 1px solid var(--border); border-radius: 10px; background: var(--card)">
+            <div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-bottom: 1px solid var(--border)">
+              <h2 id="since-h" style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: var(--submit)"></span>Since you last looked</h2>
+              <span style="font-size: 12px; color: var(--muted-fg)">{{sinceSub}}</span>
+            </div>
+            <sc-for list="{{sinceItems}}" as="i" hint-placeholder-count="4">
+              <button type="button" class="ghost" onClick="{{i.go}}" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--hover); background: transparent; text-align: left; color: var(--fg); cursor: pointer">
+                <span aria-hidden="true" style="display: inline-flex; color: var(--muted-fg); flex-shrink: 0"><sc-if value="{{i.isDoc}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg></sc-if><sc-if value="{{i.isCheck}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></sc-if><sc-if value="{{i.isNote}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h4"></path><path d="M2 10h4"></path><path d="M2 14h4"></path><path d="M2 18h4"></path><rect width="16" height="20" x="4" y="2" rx="2"></rect><path d="M9.5 8h5"></path><path d="M9.5 12H16"></path><path d="M9.5 16H14"></path></svg></sc-if><sc-if value="{{i.isClip}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.234 20.252 21 12.3"></path><path d="m16 6-8.414 8.586a2 2 0 0 0 0 2.828 2 2 0 0 0 2.828 0l8.414-8.586a4 4 0 0 0 0-5.656 4 4 0 0 0-5.656 0l-8.415 8.585a6 6 0 1 0 8.486 8.486"></path></svg></sc-if></span>
+                <span style="flex: 1; min-width: 0; font-size: 14px; line-height: 20px">{{i.text}}</span>
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--muted-fg); flex-shrink: 0"><path d="m9 18 6-6-6-6"></path></svg>
+              </button>
+            </sc-for>
+          </section>
+        </sc-if>
+              <section aria-labelledby="doc-h" style="border: 1px solid var(--border); border-radius: 10px; background: var(--card); padding: 12px; display: flex; flex-direction: column; gap: 10px">
+                <div style="display: flex; align-items: center; gap: 8px">
+                  <h2 id="doc-h" style="margin: 0; font-size: 14px; font-weight: 600">Document</h2>
+                  <sc-if value="{{isR2}}" hint-placeholder-val="{{true}}"><span style="display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 6px; border: 1px solid var(--info-border); background: var(--info-bg); color: var(--info-fg); font-size: 11px; font-weight: 500">{{docChip}}</span></sc-if>
                 </div>
-                <div style="padding: 8px 10px; border-radius: 8px; background: var(--subtle); font-size: 13px; color: var(--text-1)"><span style="color: var(--muted-fg)">You asked:</span> “Please attach a collateral valuation not older than six months.”</div>
-                <div style="display: flex; flex-direction: column">
-                <div style="display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-top: 1px solid var(--hover)">
-                  <span aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; background: var(--info-bg); color: var(--info-fg); flex-shrink: 0"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"></path><path d="M3 11v-1a4 4 0 0 1 4-4h14"></path><path d="m7 22-4-4 4-4"></path><path d="M21 13v1a4 4 0 0 1-4 4H3"></path></svg></span>
-                  <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 13px; font-weight: 500">Resubmitted by Tanvir Ahmed · 14 Nov, 16:05</span><span style="font-size: 12px; color: var(--muted-fg)">“Added the revised collateral valuation as requested.”</span></span>
-                  
-                </div>
-                <div style="display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-top: 1px solid var(--hover)">
-                  <span aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; background: var(--info-bg); color: var(--info-fg); flex-shrink: 0"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path></svg></span>
-                  <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 13px; font-weight: 500">Document: version 2 → version 3</span><span style="font-size: 12px; color: var(--muted-fg)">2 changes</span></span>
-                  <button type="button" class="ghost" style="flex-shrink: 0; height: 40px; padding: 0 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--fg); font-size: 13px; font-weight: 500; cursor: pointer">Compare</button>
-                </div>
-                <div style="display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-top: 1px solid var(--hover)">
-                  <span aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; background: var(--info-bg); color: var(--info-fg); flex-shrink: 0"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"></path></svg></span>
-                  <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 13px; font-weight: 500">Attachment added</span><span style="font-size: 12px; color: var(--muted-fg)">Panel valuation report, October 2026.pdf</span></span>
-                  <button type="button" class="ghost" style="flex-shrink: 0; height: 40px; padding: 0 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--fg); font-size: 13px; font-weight: 500; cursor: pointer">Preview</button>
-                </div>
-                <div style="display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-top: 1px solid var(--hover)">
-                  <span aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; background: var(--info-bg); color: var(--info-fg); flex-shrink: 0"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span>
-                  <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 13px; font-weight: 500">3 new notes</span><span style="font-size: 12px; color: var(--muted-fg)">Mahmud Karim and Sadia Islam recommended it</span></span>
-                  <button type="button" class="ghost" onClick="{{goNotes}}" style="flex-shrink: 0; height: 40px; padding: 0 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--fg); font-size: 13px; font-weight: 500; cursor: pointer">Read</button>
-                </div>
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+                  <span aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 8px; background: var(--info-bg); color: var(--info-fg); flex-shrink: 0"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg></span>
+                  <div style="flex: 1 1 160px; display: flex; flex-direction: column; min-width: 0">
+                    <span style="font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Credit memo — Meghna Agro.docx</span>
+                    <span style="font-size: 12px; color: var(--muted-fg)">{{docLine}}</span>
+                  </div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px; width: 100%">
+                    <a href="Document.dc.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border: 1px solid var(--primary); border-radius: 8px; background: var(--primary); color: var(--primary-fg); font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; box-sizing: border-box; text-decoration: none; ; flex: 1; height: 44px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>Open</a>
+                    <sc-if value="{{isR2}}" hint-placeholder-val="{{true}}"><button type="button" class="ghost" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font-size: 13px; font-weight: 500; color: var(--fg); cursor: pointer; white-space: nowrap; text-decoration: none; box-sizing: border-box; height: 44px; flex: 1"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><path d="M13 6h3a2 2 0 0 1 2 2v7"></path><path d="M11 18H8a2 2 0 0 1-2-2V9"></path></svg>{{compareLabel}}</button></sc-if>
+                  </div>
                 </div>
               </section>
-          <section aria-labelledby="pdoc-h" style="display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card)">
-            <div style="display: flex; align-items: center; gap: 10px">
-              <span aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 8px; background: var(--info-bg); color: var(--info-fg); flex-shrink: 0">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
-              </span>
-              <span style="display: flex; flex-direction: column; min-width: 0">
-                <h2 id="pdoc-h" style="margin: 0; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Credit memo — Meghna Agro.docx</h2>
-                <span style="font-size: 12px; color: var(--muted-fg)">Version 3 · 248 KB · 14 Nov</span>
-              </span>
-            </div>
-            <div style="display: flex; gap: 8px">
-              <a href="DocumentPhone.dc.html" style="flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-size: 14px; font-weight: 500; text-decoration: none">
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
-                Read document
-              </a>
-              <a href="#" aria-label="Download the document" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 40px; box-sizing: border-box; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--fg)">
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
-              </a>
-            </div>
-          </section>
+        <section aria-label="Details and attachments" style="border: 1px solid var(--border); border-radius: 10px; background: var(--card)">
+          <a href="#" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border-bottom: 1px solid var(--hover); text-decoration: none; color: var(--fg)">
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 500">Details</span><span style="font-size: 12px; color: var(--muted-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Meghna Agro Ltd. · Revolving credit line · BDT 250,000,000</span></span>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--muted-fg)"><path d="m9 18 6-6-6-6"></path></svg>
+          </a>
+          <button type="button" class="ghost" onClick="{{goAttachments}}" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 8px 12px; border: 0; background: transparent; text-align: left; color: var(--fg)">
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 500">Attachments</span><span style="font-size: 12px; color: var(--muted-fg)">{{filesLine}}</span></span>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--muted-fg)"><path d="m9 18 6-6-6-6"></path></svg>
+          </button>
+        </section>
 
-          <section aria-labelledby="pdet-h" style="padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card)">
-            <h2 id="pdet-h" style="margin: 0 0 6px; font-size: 14px; font-weight: 600">Details</h2>
-            <dl style="margin: 0; display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px 12px; font-size: 13px">
-              <dt style="color: var(--muted-fg)">Borrower</dt><dd style="margin: 0">Meghna Agro Ltd.</dd>
-              <dt style="color: var(--muted-fg)">Facility</dt><dd style="margin: 0">Revolving credit line</dd>
-              <dt style="color: var(--muted-fg)">Amount</dt><dd style="margin: 0; font-variant-numeric: tabular-nums">BDT 250,000,000</dd>
-              <dt style="color: var(--muted-fg)">Tenor</dt><dd style="margin: 0">12 months</dd>
-              <dt style="color: var(--muted-fg)">Originating unit</dt><dd style="margin: 0">Corporate Banking</dd>
-            </dl>
-          </section>
+              <sc-if value="{{hasLatest}}" hint-placeholder-val="{{false}}">
+                <section aria-labelledby="latest-h" style="border: 1px solid var(--border); border-radius: 10px; background: var(--card); padding: 12px; display: flex; flex-direction: column; gap: 10px">
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                    <h2 id="latest-h" style="margin: 0; font-size: 14px; font-weight: 600">Latest note</h2>
+                  </div>
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 13px">
+                    <span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--muted); color: var(--text-2); font-size: 10px; font-weight: 600">{{latest.initials}}</span>
+                    <span style="font-weight: 500">{{latest.author}}</span>
+                    <span style="color: var(--muted-fg)">{{latest.position}} · {{latest.time}}</span>
+                    <span style="display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 9px; background: var(--submit); color: var(--on-fill); font-size: 11px; font-weight: 600">New</span>
+                  </div>
+                  <p style="margin: 0; font-size: 14px; line-height: 21px; color: var(--text-1)">{{latest.text}}</p>
+                  <button type="button" class="ghost" onClick="{{goNotes}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font-size: 13px; font-weight: 500; color: var(--fg); cursor: pointer; white-space: nowrap; text-decoration: none; box-sizing: border-box; height: 44px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h4"></path><path d="M2 10h4"></path><path d="M2 14h4"></path><path d="M2 18h4"></path><rect width="16" height="20" x="4" y="2" rx="2"></rect><path d="M9.5 8h5"></path><path d="M9.5 12H16"></path><path d="M9.5 16H14"></path></svg>Open note sheet</button>
+                </section>
+              </sc-if>
 
-          <section aria-labelledby="plat-h" style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card)">
-            <div style="display: flex; align-items: center; justify-content: space-between">
-              <h2 id="plat-h" style="margin: 0; font-size: 14px; font-weight: 600">Latest note</h2>
-              <button type="button" class="ghost" onClick="{{goNotes}}" style="height: 36px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; font-size: 13px; font-weight: 500; color: var(--fg)">All notes</button>
-            </div>
-            <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px">
-              <span style="font-weight: 500">Sadia Islam</span>
-              <span style="display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 6px; background: var(--muted); font-size: 11px; font-weight: 500">Recommended</span>
-              <span style="color: var(--muted-fg)">Yesterday</span>
-            </span>
-            <p style="margin: 0; color: var(--text-1)">Updated valuation from the panel valuer is attached. Security cover is now 1.4×. Recommend renewal at the proposed limit.</p>
-          </section>
-
-          <section aria-labelledby="ppeople-h" style="border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: var(--card)">
-            <h2 id="ppeople-h" style="margin: 0; font-size: 14px; font-weight: 600">People with access</h2>
-            <span style="font-size: 12px; font-weight: 500; color: var(--muted-fg); margin-top: 2px">Authors</span><div><div style="display: flex; align-items: center; gap: 8px; min-height: 44px; "><span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--muted); color: var(--text-2); font-size: 10px; font-weight: 600; flex-shrink: 0">TA</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Tanvir Ahmed</span><span style="font-size: 12px; color: var(--muted-fg)">initiator</span></span></div><div style="display: flex; align-items: center; gap: 8px; min-height: 44px; border-top: 1px solid var(--hover);"><span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--muted); color: var(--text-2); font-size: 10px; font-weight: 600; flex-shrink: 0">NJ</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Nusrat Jahan</span><span style="font-size: 12px; color: var(--muted-fg)">co-author</span></span></div></div>
-            <span style="font-size: 12px; font-weight: 500; color: var(--muted-fg); margin-top: 2px">Copies</span><div><div style="display: flex; align-items: center; gap: 8px; min-height: 44px; "><span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--muted); color: var(--text-2); font-size: 10px; font-weight: 600; flex-shrink: 0">BG</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Branch Gulshan</span><span style="font-size: 12px; color: var(--muted-fg)">list · 6 people · at submit</span></span><span style="flex-shrink: 0; display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 6px; background: var(--muted); color: var(--fg); font-size: 11px; font-weight: 500; white-space: nowrap">Sent</span></div><div style="display: flex; align-items: center; gap: 8px; min-height: 44px; border-top: 1px solid var(--hover);"><span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--muted); color: var(--text-2); font-size: 10px; font-weight: 600; flex-shrink: 0">CA</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Credit Administration</span><span style="font-size: 12px; color: var(--muted-fg)">position · 2 people · after approval</span></span><span style="flex-shrink: 0; display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 6px; border: 1px solid var(--border); color: var(--text-2); font-size: 11px; font-weight: 500; white-space: nowrap">After approval</span></div></div>
-            <span style="font-size: 12px; font-weight: 500; color: var(--muted-fg); margin-top: 2px">Shared with</span><div><div style="display: flex; align-items: center; gap: 8px; min-height: 44px; "><span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--muted); color: var(--text-2); font-size: 10px; font-weight: 600; flex-shrink: 0">KH</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Kamal Hasan</span><span style="font-size: 12px; color: var(--muted-fg)">by Tanvir Ahmed · until 31 Dec 2026</span></span></div></div>
-            <span style="font-size: 12px; color: var(--muted-fg)">Approvers on the route can read it too.</span>
-            <div style="display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px"><button type="button" class="ghost" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 12px; border-radius: 8px; font-size: 15px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); background: var(--bg); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,0.05)"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Share</button><button type="button" class="ghost" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 12px; border-radius: 8px; font-size: 15px; font-weight: 500; cursor: pointer; border: 0; background: transparent; color: var(--text-2)">Copies and receipts</button></div>
-          </section>
-        </div>
+              <section aria-labelledby="route-h" style="border: 1px solid var(--border); border-radius: 10px; background: var(--card)">
+                <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; padding: 10px 12px; border-bottom: 1px solid var(--border)">
+                  <span style="display: inline-flex; align-items: baseline; gap: 8px">
+                    <h2 id="route-h" style="margin: 0; font-size: 14px; font-weight: 600">The approvals so far</h2>
+                    <span style="font-size: 12px; color: var(--muted-fg)">{{routeSub}}</span>
+                  </span>
+                  <sc-if value="{{hasNewCount}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--info-fg)"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 3px; background: var(--info-fg)"></span>{{newCount}}</span></sc-if>
+                </div>
+                <ol style="list-style: none; margin: 0; padding: 12px 12px 0">
+                  <sc-for list="{{steps}}" as="s" hint-placeholder-count="6">
+                    <li style="display: flex; gap: 10px">
+                      <div aria-hidden="true" style="display: flex; flex-direction: column; align-items: center; width: 22px; flex-shrink: 0">
+                        <sc-if value="{{s.isStart}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; flex-shrink: 0; background: var(--approve); color: var(--on-fill)"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"></path><path d="m21.854 2.147-10.94 10.939"></path></svg></span></sc-if>
+                        <sc-if value="{{s.isDone}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; flex-shrink: 0; background: var(--approve); color: var(--on-fill)"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span></sc-if>
+                        <sc-if value="{{s.isCurrent}}" hint-placeholder-val="{{false}}"><span style="{{s.ringStyle}}"><span style="{{s.dotStyle}}"></span></span></sc-if>
+                        <sc-if value="{{s.isUpcoming}}" hint-placeholder-val="{{true}}"><span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; flex-shrink: 0; border: 1.5px solid var(--border-strong); background: var(--bg)"></span></sc-if>
+                        <sc-if value="{{s.hasLine}}" hint-placeholder-val="{{true}}"><span style="{{s.lineStyle}}"></span></sc-if>
+                      </div>
+                      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 2px 0 16px">
+                        <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px">
+                          <span style="font-size: 14px; font-weight: 500">{{s.title}} <span style="font-weight: 400; color: var(--muted-fg)">{{s.mode}}</span></span>
+                          <span style="font-size: 12px; color: var(--muted-fg); font-variant-numeric: tabular-nums">{{s.when}}</span>
+                        </div>
+                        <sc-if value="{{s.hasWho}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: var(--muted-fg)">{{s.who}}</span></sc-if>
+                        <sc-if value="{{s.hasHold}}" hint-placeholder-val="{{false}}"><span style="{{s.holdStyle}}">{{s.hold}}</span></sc-if>
+                        <sc-if value="{{s.hasDecision}}" hint-placeholder-val="{{false}}">
+                          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 2px">
+                            <span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--muted); color: var(--text-2); font-size: 10px; font-weight: 600">{{s.initials}}</span>
+                            <span style="font-size: 13px; font-weight: 500">{{s.decider}}</span>
+                            <span style="display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 6px; border: 1px solid var(--ok-border); background: var(--ok-bg); color: var(--ok-fg); font-size: 11px; font-weight: 500">{{s.decision}}</span>
+                            <sc-for list="{{s.stamps}}" as="k" hint-placeholder-count="0"><span style="display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 6px; border: 1px solid var(--border); color: var(--text-2); font-size: 11px; white-space: nowrap">{{k.text}}</span></sc-for>
+                            <sc-if value="{{s.isNew}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 9px; background: var(--submit); color: var(--on-fill); font-size: 11px; font-weight: 600">New</span></sc-if>
+                          </div>
+                        </sc-if>
+                        <sc-if value="{{s.hasRemark}}" hint-placeholder-val="{{false}}"><p style="margin: 2px 0 0; padding: 8px 12px; border-radius: 8px; background: var(--subtle); border: 1px solid var(--hover); color: var(--text-1); font-size: 13px; line-height: 20px">{{s.remark}}</p></sc-if>
+                      </div>
+                    </li>
+                  </sc-for>
+                </ol>
+                <sc-if value="{{isR2}}" hint-placeholder-val="{{true}}">
+                <sc-for list="{{earlier}}" as="e" hint-placeholder-count="0">
+                  <div style="border-top: 1px solid var(--border)">
+                    <button type="button" class="ghost" aria-expanded="{{e.aria}}" onClick="{{e.toggle}}" style="display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 10px 16px; border: 0; background: transparent; text-align: left; font-size: 13px; color: var(--fg); cursor: pointer">
+                      <span style="{{e.chevStyle}}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg></span>
+                      <span style="font-weight: 500">{{e.title}}</span>
+                      <span style="color: var(--muted-fg)">{{e.summary}}</span>
+                    </button>
+                    <sc-if value="{{e.open}}" hint-placeholder-val="{{false}}">
+                      <ol style="list-style: none; margin: 0; padding: 0 16px 12px 38px; display: flex; flex-direction: column; gap: 10px">
+                        <sc-for list="{{e.items}}" as="a" hint-placeholder-count="3">
+                          <li style="display: flex; flex-direction: column; gap: 2px; font-size: 13px">
+                            <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px"><span style="font-weight: 500">{{a.who}}</span><span style="{{a.style}}">{{a.action}}</span><span style="color: var(--muted-fg)">{{a.when}}</span></span>
+                            <sc-if value="{{a.hasRemark}}" hint-placeholder-val="{{false}}"><span style="color: var(--text-2)">{{a.remark}}</span></sc-if>
+                          </li>
+                        </sc-for>
+                      </ol>
+                    </sc-if>
+                  </div>
+                </sc-for>
+                </sc-if>
+              </section>
+        <a href="#" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); text-decoration: none; color: var(--fg)">
+          <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 500">People with access</span><span style="font-size: 12px; color: var(--muted-fg)">5 people · approvers once it reaches them</span></span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--muted-fg)"><path d="m9 18 6-6-6-6"></path></svg>
+        </a>
       </sc-if>
 
-      <!-- Note sheet -->
-      <sc-if value="{{isNotes}}" hint-placeholder-val="{{false}}">
-        <div style="display: flex; flex-direction: column; gap: 10px">
-          <button type="button" class="ghost" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font-size: 14px; font-weight: 500; color: var(--fg)">
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"></path></svg>
-            Write a note
-          </button>
-          <sc-for list="{{rounds}}" as="rd" hint-placeholder-count="2">
-            <div style="display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--card)">
-              <div style="display: flex; flex-direction: column; padding: 8px 12px; background: var(--subtle); border-bottom: 1px solid var(--hover); font-size: 12px; line-height: 16px">
-                <span style="font-weight: 600">{{rd.title}}</span>
-                <span style="color: var(--muted-fg)">{{rd.hint}}</span>
+          <sc-if value="{{isNotes}}" hint-placeholder-val="{{false}}">
+            <section aria-label="Note sheet" style="border: 1px solid var(--border); border-radius: 10px; background: var(--card)">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--muted-fg)">
+                <span>Newest first · {{notesNew}}</span>
+                <sc-if value="{{canWrite}}" hint-placeholder-val="{{true}}"><button type="button" class="ghost" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font-size: 13px; font-weight: 500; color: var(--fg); cursor: pointer; white-space: nowrap; text-decoration: none; box-sizing: border-box"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path></svg>Write a note</button></sc-if>
               </div>
-              <sc-for list="{{rd.notes}}" as="n" hint-placeholder-count="3">
-                <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px; border-bottom: 1px solid var(--hover)">
-                  <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px">
-                    <span style="font-weight: 500">{{n.author}}</span>
-                    <span style="display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 6px; background: var(--muted); font-size: 11px; font-weight: 500">{{n.action}}</span>
-                    <sc-if value="{{n.isNew}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 6px; background: var(--info-bg); color: var(--info-fg); font-size: 11px; font-weight: 600">New</span></sc-if>
-                    <span style="color: var(--muted-fg)">{{n.time}}</span>
-                  </span>
-                  <span style="font-size: 12px; color: var(--muted-fg)">{{n.position}}</span>
-                  <p style="margin: 0; color: var(--text-1)">{{n.text}}</p>
+              <sc-for list="{{notes}}" as="n" hint-placeholder-count="3">
+                <div style="display: flex; gap: 10px; padding: 12px; border-bottom: 1px solid var(--hover)">
+                  <span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--muted); color: var(--text-2); font-size: 11px; font-weight: 600; flex-shrink: 0">{{n.initials}}</span>
+                  <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                    <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px"><span style="font-weight: 500">{{n.author}}</span><span style="color: var(--muted-fg)">{{n.position}}</span><span style="{{n.actionStyle}}">{{n.action}}</span><span style="color: var(--muted-fg)">{{n.time}}</span><sc-if value="{{n.isNew}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 9px; background: var(--submit); color: var(--on-fill); font-size: 11px; font-weight: 600">New</span></sc-if></span>
+                    <p style="margin: 0; color: var(--text-1)">{{n.text}}</p>
+                  </div>
                 </div>
               </sc-for>
-            </div>
-          </sc-for>
-        </div>
-      </sc-if>
-
-      <!-- Approvers -->
-      <sc-if value="{{isRoute}}" hint-placeholder-val="{{false}}">
-        <section aria-label="Approvers" style="padding: 14px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card)">
-          <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
-            <sc-for list="{{route}}" as="s" hint-placeholder-count="5">
-              <li style="display: flex; gap: 10px">
-                <div aria-hidden="true" style="display: flex; flex-direction: column; align-items: center; width: 20px; flex-shrink: 0">
-                  <sc-if value="{{s.done}}" hint-placeholder-val="{{false}}">
-                    <span style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--primary); color: var(--primary-fg)">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
-                    </span>
-                  </sc-if>
-                  <sc-if value="{{s.current}}" hint-placeholder-val="{{false}}">
-                    <span style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--primary); background: var(--bg)">
-                      <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--primary)"></span>
-                    </span>
-                  </sc-if>
-                  <sc-if value="{{s.upcoming}}" hint-placeholder-val="{{true}}">
-                    <span style="width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--border-strong); background: var(--bg)"></span>
-                  </sc-if>
-                  <sc-if value="{{s.hasLine}}" hint-placeholder-val="{{true}}">
-                    <span style="{{s.lineStyle}}"></span>
-                  </sc-if>
-                </div>
-                <div style="display: flex; flex-direction: column; gap: 1px; padding-bottom: 14px; min-width: 0">
-                  <span style="font-size: 13px; font-weight: 500">{{s.title}}</span>
-                  <span style="font-size: 12px; color: var(--muted-fg)">{{s.who}}</span>
-                  <span style="{{s.statusStyle}}">{{s.status}}</span>
-                </div>
-              </li>
-            </sc-for>
-          </ol>
-        </section>
-      </sc-if>
-
-      <!-- Attachments -->
-      <sc-if value="{{isAttachments}}" hint-placeholder-val="{{false}}">
-        <ul style="list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--card)">
-          <sc-for list="{{attachments}}" as="f" hint-placeholder-count="3">
-            <li style="display: flex; align-items: center; gap: 10px; padding: 8px 4px 8px 12px; border-bottom: 1px solid var(--hover)">
-              <div style="display: flex; flex-direction: column; min-width: 0; flex: 1">
-                <span style="font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{f.title}}</span>
-                <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted-fg)">
-                  {{f.meta}}
-                  <sc-if value="{{f.restricted}}" hint-placeholder-val="{{false}}">
-                    <span style="display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 6px; background: var(--muted); color: var(--fg); font-size: 11px; font-weight: 500">Restricted</span>
-                  </sc-if>
-                </span>
+            </section>
+          </sc-if>
+          <sc-if value="{{isAttachments}}" hint-placeholder-val="{{false}}">
+            <section aria-label="Attachments" style="border: 1px solid var(--border); border-radius: 10px; background: var(--card)">
+              <ul style="list-style: none; margin: 0; padding: 0">
+                <sc-for list="{{attachments}}" as="f" hint-placeholder-count="3">
+                  <li style="display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 8px 12px; border-bottom: 1px solid var(--hover)"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">{{f.title}}</span><span style="font-size: 12px; color: var(--muted-fg)">{{f.meta}}</span></span><sc-if value="{{f.isNew}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 9px; background: var(--submit); color: var(--on-fill); font-size: 11px; font-weight: 600">New</span></sc-if></li>
+                </sc-for>
+              </ul>
+            </section>
+          </sc-if>
+          <sc-if value="{{isLinks}}" hint-placeholder-val="{{false}}">
+            <section aria-label="Linked memos" style="border: 1px solid var(--border); border-radius: 10px; background: var(--card)">
+              <div style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px">
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">Credit line for Meghna Agro, 2025</span><span style="font-size: 12px; color: var(--muted-fg)">Follows up · <span style="font-family: 'Geist Mono', ui-monospace, monospace">CR/2025/0388</span></span></span>
+                <span style="display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 6px; border: 1px solid var(--ok-border); background: var(--ok-bg); color: var(--ok-fg); font-size: 11px; font-weight: 500">Approved</span>
               </div>
-              <button type="button" class="ghost" aria-label="{{f.downloadLabel}}" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; background: transparent; border-radius: 8px; color: var(--text-2)">
-                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
-              </button>
-            </li>
-          </sc-for>
-        </ul>
-      </sc-if>
-
-      <!-- Linked memos -->
-      <sc-if value="{{isLinks}}" hint-placeholder-val="{{false}}">
-        <ul style="list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--card)">
-          <sc-for list="{{links}}" as="l" hint-placeholder-count="2">
-            <li style="border-bottom: 1px solid var(--hover)">
-              <a href="#" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; text-decoration: none; color: var(--fg)">
-                <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted-fg)">
-                  {{l.kind}}
-                  <span style="display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 6px; border: 1px solid var(--border); color: var(--text-2); font-size: 11px; font-weight: 500">{{l.status}}</span>
-                </span>
-                <span style="font-weight: 500">{{l.subject}}</span>
-                <span style="font-size: 12px; color: var(--muted-fg); font-family: 'Geist Mono', ui-monospace, monospace">{{l.ref}}</span>
-              </a>
-            </li>
-          </sc-for>
-        </ul>
-      </sc-if>
-
-      <!-- History -->
-      <sc-if value="{{isHistory}}" hint-placeholder-val="{{false}}">
-        <ol style="list-style: none; margin: 0; padding: 4px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card)">
-          <sc-for list="{{history}}" as="h" hint-placeholder-count="8">
-            <li style="display: flex; flex-direction: column; padding: 8px 0; border-bottom: 1px solid var(--hover); font-size: 13px">
-              <span><span style="font-weight: 500">{{h.who}}</span> {{h.what}}</span>
-              <span style="font-size: 12px; color: var(--muted-fg)">{{h.time}} · Round {{h.round}}</span>
-            </li>
-          </sc-for>
-        </ol>
-      </sc-if>
+            </section>
+          </sc-if>
     </div>
   </main>
 
-  <!-- Action bar -->
-  <div role="toolbar" aria-label="Your decision" style="flex-shrink: 0; display: flex; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--border); background: var(--bg)">
-    <button type="button" class="ghost" aria-label="More actions" aria-haspopup="menu" aria-expanded="{{moreAria}}" onClick="{{openMore}}" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg)">
-      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
-    </button>
-    <button type="button" class="ghost" onClick="{{openReturn}}" style="height: 44px; padding: 0 16px; flex-shrink: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font-size: 14px; font-weight: 500; color: var(--fg)">Return</button>
-    <button type="button" onClick="{{openApprove}}" style="flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; border: 0; border-radius: 8px; background: var(--primary); color: var(--primary-fg); font-size: 14px; font-weight: 500">
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
-      Approve
-    </button>
-  </div>
+  <!-- Bottom bar: what happens next, then the decisions (or Give your opinion) -->
+  <sc-if value="{{isDecide}}" hint-placeholder-val="{{true}}">
+    <div style="flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; padding: 8px 16px 14px; border-top: 1px solid var(--border); background: var(--bg)">
+      <span style="font-size: 12px; color: var(--muted-fg); text-align: center">{{nextShort}}</span>
+      <div style="display: flex; gap: 8px">
+        <button type="button" disabled="{{blocked}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 48px; padding: 0 14px; border: 1px solid var(--warn-border); border-radius: 8px; background: var(--bg); color: var(--warn-fg); font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer; box-sizing: border-box; text-decoration: none; ; flex: 1; opacity: {{btnOpacity}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"></path></svg>Return</button>
+        <button type="button" disabled="{{blocked}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 48px; padding: 0 14px; border: 1px solid var(--approve); border-radius: 8px; background: var(--approve); color: var(--on-fill); font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer; box-sizing: border-box; text-decoration: none; ; flex: 1.4; opacity: {{btnOpacity}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>Approve</button>
+        <button type="button" aria-label="More decisions" aria-haspopup="menu" aria-expanded="{{moreAria}}" disabled="{{blocked}}" onClick="{{toggleMore}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 48px; padding: 0 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer; box-sizing: border-box; text-decoration: none; width: 48px; padding: 0; opacity: {{btnOpacity}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{isOpinion}}" hint-placeholder-val="{{false}}">
+    <div style="flex-shrink: 0; padding: 10px 16px 14px; border-top: 1px solid var(--border); background: var(--bg)">
+      <button type="button" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 48px; padding: 0 14px; border: 1px solid var(--primary); border-radius: 8px; background: var(--primary); color: var(--primary-fg); font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer; box-sizing: border-box; text-decoration: none; ; width: 100%"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path></svg>Give your opinion</button>
+    </div>
+  </sc-if>
 
-  <!-- More actions: bottom sheet -->
   <sc-if value="{{moreOpen}}" hint-placeholder-val="{{false}}">
-    <button type="button" tabIndex="-1" aria-label="Close" onClick="{{closeMore}}" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 10; border: 0; padding: 0; background: rgba(0,0,0,0.4)"></button>
-    <div role="menu" aria-label="More actions" onKeyDown="{{moreKey}}" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 11; display: flex; flex-direction: column; padding: 8px 8px 16px; border-radius: 16px 16px 0 0; background: var(--card); box-shadow: 0 -8px 32px rgba(0,0,0,0.15)">
-      <span aria-hidden="true" style="align-self: center; width: 40px; height: 4px; margin: 0 0 8px; border-radius: 2px; background: var(--chip)"></span>
-      <button type="button" role="menuitem" class="ghost" onClick="{{openReject}}" style="display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 48px; padding: 4px 12px; border: 0; border-radius: 8px; background: transparent; text-align: left">
-        <span style="font-size: 15px; font-weight: 500; color: var(--danger-fg)">Reject</span>
-        <span style="font-size: 12px; color: var(--muted-fg)">Ends the memo</span>
-      </button>
-      <sc-for list="{{moreItems}}" as="m" hint-placeholder-count="5">
-        <button type="button" role="menuitem" class="ghost" onClick="{{closeMore}}" style="display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 48px; padding: 4px 12px; border: 0; border-radius: 8px; background: transparent; text-align: left; color: var(--fg)">
-          <span style="font-size: 15px">{{m.label}}</span>
-          <span style="font-size: 12px; color: var(--muted-fg)">{{m.hint}}</span>
-        </button>
-      </sc-for>
-      <div aria-hidden="true" style="height: 1px; background: var(--chip); margin: 4px 0"></div>
-      <button type="button" role="menuitem" class="ghost" onClick="{{closeMore}}" style="display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 48px; padding: 4px 12px; border: 0; border-radius: 8px; background: transparent; text-align: left; color: var(--fg)">
-        <span style="font-size: 15px">Declare an interest</span>
-        <span style="font-size: 12px; color: var(--muted-fg)">You can no longer approve this memo</span>
-      </button>
-    </div>
-  </sc-if>
-
-  <!-- Decision sheet -->
-  <sc-if value="{{dialogOpen}}" hint-placeholder-val="{{false}}">
-    <button type="button" tabIndex="-1" aria-label="Close" onClick="{{closeDialog}}" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 20; border: 0; padding: 0; background: rgba(0,0,0,0.5)"></button>
-    <div role="dialog" aria-modal="true" aria-labelledby="pdlg-title" aria-describedby="pdlg-desc" onKeyDown="{{dialogKey}}" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 21; display: flex; flex-direction: column; gap: 14px; padding: 8px 16px 16px; border-radius: 16px 16px 0 0; background: var(--card); box-shadow: 0 -8px 32px rgba(0,0,0,0.2)">
-      <span aria-hidden="true" style="align-self: center; width: 40px; height: 4px; border-radius: 2px; background: var(--chip)"></span>
-      <div style="display: flex; flex-direction: column; gap: 4px">
-        <h2 id="pdlg-title" style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 600">{{dlg.title}}</h2>
-        <p id="pdlg-desc" style="margin: 0; font-size: 14px; color: var(--muted-fg)">{{dlg.desc}}</p>
-      </div>
-      <div style="display: flex; flex-direction: column; gap: 6px">
-        <label for="pdlg-remark" style="font-size: 14px; font-weight: 500">{{dlg.label}}</label>
-        <textarea id="pdlg-remark" rows="4" placeholder="{{dlg.placeholder}}" style="width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 16px; line-height: 22px; color: var(--fg); resize: none; outline: none"></textarea>
-      </div>
-      <label style="display: flex; align-items: flex-start; gap: 10px; min-height: 44px; font-size: 14px; cursor: pointer">
-          <input type="checkbox" checked="{{nextOn}}" onChange="{{toggleNext}}" style="margin: 2px 0 0; width: 18px; height: 18px; accent-color: var(--primary); flex-shrink: 0">
-          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">Open my next task after this</span><span style="font-size: 12px; color: var(--muted-fg)">{{nextHint}}</span></span>
-        </label>
-      <div style="display: flex; flex-direction: column; gap: 8px">
-        <button type="button" onClick="{{confirmDecision}}" style="{{dlg.btnStyle}}">{{dlg.confirm}}</button>
-        <button type="button" class="ghost" onClick="{{closeDialog}}" style="height: 44px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font-size: 15px; font-weight: 500; color: var(--fg)">Cancel</button>
-      </div>
-    </div>
-  </sc-if>
-  <sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}">
-    <div role="status" style="position: absolute; left: 12px; right: 12px; bottom: 76px; z-index: 40; display: flex; flex-direction: column; align-items: stretch; gap: 8px 14px; padding: 10px 12px 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); box-shadow: 0 10px 30px rgba(0,0,0,0.15); font-size: 14px">
-      <span style="flex: 1">{{toast}}</span>
-      <span style="display: flex; gap: 8px">
-        <sc-if value="{{toastNext}}" hint-placeholder-val="{{false}}"><button type="button" class="ghost" onClick="{{dismissToast}}" style="height: 40px; padding: 0 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--fg); font-size: 13px; font-weight: 500; cursor: pointer">Open next task</button></sc-if>
-        <a href="Phone.dc.html" style="display: inline-flex; align-items: center; height: 40px; padding: 0 10px; border-radius: 6px; color: var(--fg); font-size: 13px; font-weight: 500">Back to Inbox</a>
-      </span>
+    <button type="button" tabIndex="-1" aria-label="Close" onClick="{{closeMore}}" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 30; border: 0; padding: 0; background: rgba(0,0,0,0.5)"></button>
+    <div role="menu" aria-label="More decisions" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 31; display: flex; flex-direction: column; gap: 2px; padding: 8px 8px 16px; border-radius: 16px 16px 0 0; background: var(--card); box-shadow: 0 -8px 30px rgba(0,0,0,0.15)">
+      <span aria-hidden="true" style="align-self: center; width: 40px; height: 4px; margin-bottom: 6px; border-radius: 2px; background: var(--chip)"></span>
+      <span style="padding: 4px 12px 8px; font-size: 16px; font-weight: 600">More decisions</span>
+                <sc-for list="{{moreItems}}" as="m" hint-placeholder-count="3">
+                  <button type="button" role="menuitem" class="ghost" onClick="{{closeMore}}" style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 52px; padding: 8px 12px; border: 0; border-radius: 6px; background: transparent; text-align: left; cursor: pointer">
+                    <span style="font-size: 14px; color: var(--fg)">{{m.label}}</span>
+                    <span style="font-size: 12px; color: var(--muted-fg)">{{m.hint}}</span>
+                  </button>
+                </sc-for>
+                <div aria-hidden="true" style="height: 1px; margin: 4px 0; background: var(--border)"></div>
+                <button type="button" role="menuitem" class="ghost" onClick="{{closeMore}}" style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 52px; padding: 8px 12px; border: 0; border-radius: 6px; background: transparent; text-align: left; cursor: pointer">
+                  <span style="font-size: 14px; color: var(--danger-fg)">Declare an interest</span>
+                  <span style="font-size: 12px; color: var(--muted-fg)">You can no longer decide on this memo.</span>
+                </button>
     </div>
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["system","light","dark"],"default":"system"},"queue":{"editor":"enum","options":["more","last"],"default":"more"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["system","light","dark"],"default":"system"},"reader":{"editor":"enum","options":["deciding","asked for an opinion","no task"],"default":"deciding"},"state":{"editor":"enum","options":["normal","overdue","shared","question asked"],"default":"normal"},"round":{"editor":"enum","options":["resubmitted (round 2)","first round"],"default":"resubmitted (round 2)"},"place":{"editor":"enum","options":["next step named","last approver"],"default":"next step named"},"latest":{"editor":"enum","options":["newest is a decision remark","newest is a plain note"],"default":"newest is a decision remark"},"more":{"editor":"enum","options":["closed","open"],"default":"closed"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   renderVals() {
+    const D = {"plain":["Nusrat Jahan","Co-author","Note",{"r2":"17 Nov, 09:05","r1":"9 Nov, 10:20"},"The panel valuer’s signed certificate is on page 3 of the valuation, in case the committee asks for it.",true],"steps":[{"kind":"start","title":{"r2":"Tanvir Ahmed resubmitted it","r1":"Tanvir Ahmed submitted it"},"when":{"r2":"14 Nov, 16:05","r1":"5 Nov, 17:30"},"remark":{"r2":"Added the revised collateral valuation as requested.","r1":"Renewal of the revolving line at the current limit. Audited statements and the group exposure are attached."}},{"kind":"done","title":"Head of Corporate Banking","when":{"r2":"15 Nov, 10:22","r1":"6 Nov, 09:15"},"decider":"Mahmud Karim","decision":"Recommended","stamps":["Password + authenticator"],"remark":"Supported. Client is a long-standing relationship of the unit.","isNew":true},{"kind":"done","title":"Credit risk analysts","mode":"· any one of them","when":{"r2":"16 Nov, 13:58","r1":"8 Nov, 15:02"},"decider":"Sadia Islam","decision":"Recommended","stamps":["Password + authenticator"],"remark":{"r2":"Updated valuation from the panel valuer is attached. Security cover is now 1.4×. Recommend renewal at the proposed limit.","r1":"Exposure within the sector limit. The valuation on file is from March; the Head of Credit may want a newer one."},"isNew":true},{"kind":"current","title":"Head of Credit","who":"Farhana Rahman"},{"kind":"upcoming","title":"Chief Risk Officer","who":"Imran Hossain","next":true},{"kind":"upcoming","title":"Management Credit Committee","mode":"· decided at a meeting","who":"Placed on a meeting by the company secretary"},{"kind":"upcoming","title":"Managing Director","who":"Abdul Kader"}],"earlier":[{"title":"Round 1","summary":{"decide":"Returned by you · 10 Nov","other":"Returned by Farhana Rahman · 10 Nov"},"items":[{"who":"Tanvir Ahmed","action":"Submitted","when":"5 Nov, 17:30"},{"who":"Mahmud Karim","action":"Recommended","when":"6 Nov, 09:15"},{"who":"Sadia Islam","action":"Recommended","when":"8 Nov, 15:02"},{"who":{"decide":"Farhana Rahman (you)","other":"Farhana Rahman"},"action":"Returned","when":"10 Nov, 11:40","remark":"Please attach a collateral valuation not older than six months."}]}],"readers":{"decide":{"id":"fr","name":"Farhana Rahman","initials":"FR","email":"f.rahman@[domain]"},"opinion":{"id":"rc","name":"Rafiq Chowdhury","initials":"RC","email":"r.chowdhury@[domain]"},"none":{"id":"kh","name":"Kamal Hasan","initials":"KH","email":"k.hasan@[domain]"}},"notes":[["Sadia Islam","Credit Risk Analyst","Recommended","16 Nov, 13:58","Updated valuation from the panel valuer is attached. Security cover is now 1.4×. Recommend renewal at the proposed limit.",true],["Mahmud Karim","Head of Corporate Banking","Recommended","15 Nov, 10:22","Supported. Client is a long-standing relationship of the unit.",true],["Tanvir Ahmed","Relationship Manager","Resubmitted","14 Nov, 16:05","Added the revised collateral valuation as requested.",true],["Farhana Rahman","Head of Credit","Returned","10 Nov, 11:40","Please attach a collateral valuation not older than six months.",false]],"more":[["Ask a question","Ask someone before you decide; the memo waits for the answer."],["Ask for opinions","Opinions go on the note sheet; you still decide."],["Send back to an earlier approver","Mahmud Karim or Sadia Islam looks at it again."]],"people":[{"label":"Authors","rows":[{"id":"ta","name":"Tanvir Ahmed","sub":"Initiator"},{"id":"nj","name":"Nusrat Jahan","sub":"Co-author"}]},{"label":"Copies","rows":[{"name":"Branch Gulshan","sub":"List · 6 people · at submit","chip":"Sent"},{"name":"Credit Administration","sub":"Position · 2 people · after approval","chip":"Sent"}]},{"label":"Shared with","rows":[{"name":"Kamal Hasan","sub":"by Tanvir Ahmed · until 31 Dec 2026"}]}],"attachments":[["Audited financial statements FY2025.pdf","PDF · 4.2 MB"],["Group exposure summary.xlsx","Excel · 96 KB"],["Collateral valuation, October 2026.pdf","PDF · 2.8 MB · added in round 2"]],"phone":true};
     const st = this.state || {};
+    const p = this.props;
     const tab = st.tab || 'overview';
-    const following = st.following !== undefined ? st.following : true;
-    const dialog = st.dialog || '';
-    const moreOpen = !!st.moreOpen;
+    const reader = p.reader === 'asked for an opinion' ? 'opinion' : p.reader === 'no task' ? 'none' : 'decide';
+    const state = p.state || 'normal';
+    const r2 = (p.round || 'resubmitted (round 2)') !== 'first round';
+    const last = p.place === 'last approver';
+    const claimed = st.claimed !== undefined ? st.claimed : false;
+    const blocked = reader === 'decide' && state === 'question asked';
+    const overdue = state === 'overdue';
+    const me = D.readers[reader];
+    const R = r2 ? 'r2' : 'r1';
+    const pick = (x) => (x && typeof x === 'object' && !Array.isArray(x)) ? (x[R] !== undefined ? x[R] : x[reader === 'decide' ? 'decide' : 'other']) : x;
+    const ini = (n) => n.replace(' (you)', '').split(' ').map((q) => q[0]).join('').slice(0, 2);
+    const chip = (tone) => {
+      const base = 'display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 6px; border-radius: 6px; font-size: 11px; font-weight: 500; white-space: nowrap; ';
+      if (tone === 'ok') return base + 'border: 1px solid var(--ok-border); background: var(--ok-bg); color: var(--ok-fg)';
+      if (tone === 'warn') return base + 'border: 1px solid var(--warn-border); background: var(--warn-bg); color: var(--warn-fg)';
+      if (tone === 'info') return base + 'border: 1px solid var(--info-border); background: var(--info-bg); color: var(--info-fg)';
+      return base + 'border: 1px solid var(--border); background: var(--muted); color: var(--text-2)';
+    };
+    const toneOf = (a) => /Recommend|Approv/.test(a) ? 'ok' : /Return/.test(a) ? 'warn' : /Submit/.test(a) ? 'info' : 'neutral';
 
-    const tabBase = 'flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 18px; font-size: 13px; font-weight: 500; white-space: nowrap; ';
-    const tabs = [
-      { id: 'overview', label: 'Overview' },
-      { id: 'notes', label: 'Note sheet', count: 6 },
-      { id: 'route', label: 'Approvers' },
-      { id: 'attachments', label: 'Attachments', count: 3 },
-      { id: 'links', label: 'Linked', count: 2 },
-      { id: 'history', label: 'History' }
-    ].map((t) => {
-      const on = t.id === tab;
+    // The route: the last-approver tweak ends it at the reader's step.
+    let route = D.steps.slice();
+    if (last) route = route.slice(0, 4);
+    const of = route.length - 1;
+    const dueWords = overdue ? 'Overdue 1 day' : 'Due 19 Nov';
+    const youAt = reader === 'decide';
+    const steps = route.map((s, i) => {
+      const cur = s.kind === 'current';
+      const green = s.kind === 'start' || s.kind === 'done';
+      const next = route[i + 1];
+      const ring = 'display: inline-flex; align-items: center; justify-content: center; width: ' + (D.phone ? 22 : 24) + 'px; height: ' + (D.phone ? 22 : 24) + 'px; box-sizing: border-box; border-radius: 50%; flex-shrink: 0; background: var(--bg); border: 2px solid ' + (overdue ? 'var(--warn-fg)' : 'var(--info-fg)');
       return {
-        label: t.label,
-        count: t.count,
-        hasCount: !!t.count,
-        ariaSel: on ? 'true' : 'false',
-        style: tabBase + (on ? 'border: 1px solid var(--primary); background: var(--primary); color: var(--primary-fg)' : 'border: 1px solid var(--border); background: var(--bg); color: var(--text-2)'),
-        countStyle: 'display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; font-size: 11px; ' + (on ? 'background: var(--primary-divider); color: var(--primary-fg)' : 'background: var(--muted); color: var(--text-2)'),
+        title: s.title && typeof s.title === 'object' ? s.title[R] : s.title,
+        mode: s.mode || '', when: s.when ? pick(s.when) : '',
+        who: cur ? (youAt ? 'Farhana Rahman (you)' : s.who) : (s.who || ''), hasWho: !!s.who && s.kind !== 'done',
+        isStart: s.kind === 'start', isDone: s.kind === 'done', isCurrent: cur, isUpcoming: s.kind === 'upcoming',
+        ringStyle: ring, dotStyle: 'width: 10px; height: 10px; border-radius: 5px; background: ' + (overdue ? 'var(--warn-fg)' : 'var(--info-fg)'),
+        hasHold: cur, hold: (youAt ? 'Waiting for you' : 'Has it') + ' since 16 Nov, 13:58 · ' + dueWords,
+        holdStyle: 'font-size: 13px; font-weight: 500; color: ' + (overdue ? 'var(--warn-fg)' : 'var(--info-fg)'),
+        hasLine: i < route.length - 1,
+        lineStyle: 'flex: 1; width: 2px; min-height: 12px; margin: 4px 0; border-radius: 1px; background: ' + (green && next && (next.kind === 'done' || next.kind === 'current') ? 'var(--approve)' : 'var(--chip)'),
+        hasDecision: !!s.decision, decider: s.decider || '', decision: s.decision || '', initials: s.decider ? ini(s.decider) : '',
+        stamps: (s.stamps || []).map((t) => ({ text: t })), isNew: !!s.isNew && r2,
+        hasRemark: !!s.remark, remark: s.remark ? pick(s.remark) : ''
+      };
+    });
+    const openRounds = st.open || {};
+    const earlier = D.earlier.map((e, i) => {
+      const open = !!openRounds[i];
+      return {
+        title: e.title, summary: pick(e.summary), open: open, aria: open ? 'true' : 'false',
+        chevStyle: 'display: inline-flex; color: var(--muted-fg); transition: transform 0.15s; transform: rotate(' + (open ? 90 : 0) + 'deg)',
+        toggle: () => this.setState({ open: Object.assign({}, openRounds, { [i]: !open }) }),
+        items: e.items.map((a) => ({ who: pick(a.who), action: a.action, when: a.when, style: chip(toneOf(a.action)), hasRemark: !!a.remark, remark: a.remark || '' }))
+      };
+    });
+
+    // The banner: what is asked of the reader, or where the memo is.
+    const tone = overdue ? 'warn' : 'info';
+    const T = { info: ['var(--info-bg)', 'var(--info-border)', 'var(--info-fg)'], warn: ['var(--warn-bg)', 'var(--warn-border)', 'var(--warn-fg)'], neutral: ['var(--subtle)', 'var(--border)', 'var(--text-2)'] }[tone];
+    const stepWords = 'Head of Credit · step 3 of ' + of;
+    let bn;
+    if (reader === 'opinion') {
+      bn = { label: 'What you are asked', title: 'Farhana Rahman asked for your opinion', line: '17 Nov, 10:12 · Head of Credit, step 3 of ' + of + ' · she decides', hasQuote: true, quote: 'Is a 1.4× security cover enough, given the outlook for the agro sector next year? A short view from Finance would help before I decide.', iconQuestion: true };
+    } else if (reader === 'none') {
+      bn = { label: 'Where it is now', title: 'With Farhana Rahman, Head of Credit', line: 'Step 3 of ' + of + ' · has it since 16 Nov, 13:58 · ' + dueWords, iconClock: true };
+    } else if (blocked) {
+      bn = { label: 'Waiting for your decision', title: 'Waiting for an answer to your question', line: stepWords + ' · with you since 16 Nov, 13:58 · ' + dueWords, hasExtra: true, hasClaim: true, claimLabel: 'Withdraw the question', extra: 'You asked Tanvir Ahmed on 17 Nov, 09:40: “Is the October valuation signed by the panel valuer?” You can decide once he answers.', iconQuestion: true };
+    } else {
+      bn = { label: 'Waiting for your decision', title: 'Waiting for your decision', line: stepWords + ' · with you since 16 Nov, 13:58 · ' + dueWords, iconClock: true };
+      if (state === 'shared') {
+        bn.hasExtra = true;
+        bn.hasClaim = true;
+        bn.extra = claimed ? 'You have claimed it: the others see that you are working on it.' : 'Shared with Rafiq Chowdhury: either of you can decide. Claim it so the other sees you are on it.';
+        bn.claimLabel = claimed ? 'Release' : 'Claim';
+        bn.title = 'Waiting for your decision, or Rafiq Chowdhury’s';
+      }
+    }
+    const box = 'display: flex; flex-direction: column; gap: ' + (D.phone ? 10 : 12) + 'px; padding: ' + (D.phone ? '12px' : '14px 16px') + '; border-radius: 10px; border: 1px solid ' + T[1] + '; background: ' + T[0];
+    const tileSz = D.phone ? 32 : 36;
+    bn = Object.assign({ hasQuote: false, quote: '', hasExtra: false, extra: '', hasClaim: false, claimLabel: '', iconClock: false, iconQuestion: false, iconBan: false }, bn, {
+      box: box,
+      tile: 'display: inline-flex; align-items: center; justify-content: center; width: ' + tileSz + 'px; height: ' + tileSz + 'px; border-radius: 8px; flex-shrink: 0; background: var(--card); color: ' + T[2],
+      lineStyle: 'font-size: 13px; color: ' + T[2],
+      extraBorder: T[1]
+    });
+
+    const plain = p.latest === 'newest is a plain note';
+    const newNotes = 3 + (plain ? 1 : 0);
+    const tabBase = 'display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 7px; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; ';
+    const tabDefs = [
+      { id: 'overview', label: 'Overview' },
+      { id: 'notes', label: 'Note sheet', count: r2 ? (D.phone ? newNotes + ' new' : (8 + (plain ? 1 : 0)) + ' · ' + newNotes + ' new') : 4 + (plain ? 1 : 0) },
+      { id: 'attachments', label: 'Attachments', count: 3 },
+      { id: 'links', label: D.phone ? 'Linked' : 'Linked memos', count: 1 }
+    ];
+    const tabs = tabDefs.map((t) => {
+      const on = t.id === tab;
+      const isNewCount = typeof t.count === 'string';
+      return {
+        label: t.label, count: t.count || '', hasCount: !!t.count, ariaSel: on ? 'true' : 'false',
+        style: tabBase + (on ? 'border: 1px solid var(--border); background: var(--bg); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,0.06)' : 'border: 1px solid transparent; background: transparent; color: var(--muted-fg)'),
+        countStyle: 'display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 6px; box-sizing: border-box; border-radius: 9px; font-size: 11px; font-weight: 500; ' + (isNewCount ? 'background: var(--submit); color: var(--on-fill)' : 'background: var(--chip); color: var(--text-2)'),
+        pstyle: 'flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 18px; font-size: 13px; font-weight: 500; white-space: nowrap; ' + (on ? 'border: 1px solid var(--primary); background: var(--primary); color: var(--primary-fg)' : 'border: 1px solid var(--border); background: var(--bg); color: var(--text-2)'),
+        pcountStyle: 'display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 6px; box-sizing: border-box; border-radius: 9px; font-size: 11px; font-weight: 500; ' + (isNewCount ? 'background: var(--submit); color: var(--on-fill)' : on ? 'background: var(--primary-divider); color: var(--primary-fg)' : 'background: var(--muted); color: var(--text-2)'),
         pick: () => this.setState({ tab: t.id })
       };
     });
 
-    const note = (author, position, action, time, text) => ({ author, position, action, time, text });
-    const rounds = [
-      { title: 'Round 2', hint: 'Current round', notes: [
-        note('Sadia Islam', 'Credit Risk Analyst', 'Recommended', 'Yesterday', 'Updated valuation from the panel valuer is attached. Security cover is now 1.4×. Recommend renewal at the proposed limit.'),
-        note('Mahmud Karim', 'Head of Corporate Banking', 'Recommended', '15 Nov', 'Relationship remains satisfactory. Repayments have been on time for 36 months.'),
-        note('Tanvir Ahmed', 'Relationship Manager', 'Resubmitted', '14 Nov', 'Added the revised collateral valuation as requested.')
-      ]},
-      { title: 'Round 1', hint: 'Earlier round: its approvals no longer count', notes: [
-        note('Farhana Rahman', 'Head of Credit', 'Returned', '10 Nov', 'Please attach a collateral valuation not older than six months.'),
-        note('Mahmud Karim', 'Head of Corporate Banking', 'Recommended', '6 Nov', 'Supported. Client is a long-standing relationship of the unit.'),
-        note('Tanvir Ahmed', 'Relationship Manager', 'Submitted', '5 Nov', 'Renewal of the existing revolving line at the same limit; pricing unchanged.')
-      ]}
-    ];
+    const notes = (plain ? [[D.plain[0], D.plain[1], D.plain[2], pick(D.plain[3]), D.plain[4], r2]] : []).concat(r2 ? D.notes : [['Sadia Islam', 'Credit Risk Analyst', 'Recommended', '8 Nov, 15:02', 'Exposure within the sector limit. The valuation on file is from March; the Head of Credit may want a newer one.', false], ['Mahmud Karim', 'Head of Corporate Banking', 'Recommended', '6 Nov, 09:15', 'Supported. Client is a long-standing relationship of the unit.', false], ['Tanvir Ahmed', 'Relationship Manager', 'Submitted', '5 Nov, 17:30', 'Renewal of the revolving line at the current limit.', false]])
+      .map((n) => ({ author: n[0], position: n[1], action: n[2], time: n[3], text: n[4], isNew: !!n[5], initials: ini(n[0]), actionStyle: chip(toneOf(n[2])) }));
+    const people = D.people.map((g) => ({
+      label: g.label,
+      rows: g.rows.map((q) => ({ name: q.name + (q.id === me.id ? ' (you)' : ''), sub: q.sub, initials: ini(q.name), hasChip: !!q.chip, chip: q.chip === 'Sent' ? 'Sent' : (q.chip || ''), chipStyle: chip(q.chip === 'Sent' ? 'ok' : 'neutral') }))
+    })).map((g) => g.label === 'Copies' ? Object.assign(g, { rows: g.rows.map((q) => q.name === 'Credit Administration' ? Object.assign(q, { hasChip: true, chip: 'After approval', chipStyle: chip('neutral') }) : q) }) : g);
 
-    const routeDefs = [
-      { state: 'done', title: 'Head of Corporate Banking', who: 'Mahmud Karim', status: 'Recommended · 15 Nov' },
-      { state: 'done', title: 'Credit risk analysts · any one', who: 'Sadia Islam, Imran Hossain', status: 'Recommended by Sadia Islam · yesterday' },
-      { state: 'current', title: 'Head of Credit', who: 'Farhana Rahman (you)', status: 'Waiting for you · overdue 1 day' },
-      { state: 'upcoming', title: 'Chief Risk Officer', who: 'Shirin Akter', status: 'Not yet' },
-      { state: 'upcoming', title: 'Management Credit Committee', who: 'Waits for the committee’s decision', status: 'Not yet · meeting of 18 Nov' },
-      { state: 'upcoming', title: 'Managing Director', who: 'Position holder', status: 'Not yet' }
-    ];
-    const route = routeDefs.map((s, i) => ({
-      title: s.title, who: s.who, status: s.status,
-      done: s.state === 'done', current: s.state === 'current', upcoming: s.state === 'upcoming',
-      hasLine: i < routeDefs.length - 1,
-      lineStyle: 'flex: 1; width: 2px; min-height: 16px; margin: 2px 0; background: ' + (s.state === 'done' ? 'var(--primary)' : 'var(--chip)'),
-      statusStyle: 'font-size: 12px; line-height: 16px; margin-top: 2px; ' + (s.state === 'current' ? 'color: var(--danger-fg); font-weight: 500' : 'color: var(--muted-fg)')
-    }));
+    const goNotes = () => this.setState({ tab: 'notes' });
+    const goFiles = () => this.setState({ tab: 'attachments' });
+    const lastVisit = reader === 'decide' ? '10 Nov, 11:40, when you returned it' : '12 Nov, 09:30';
+    const sinceItems = [
+      { isDoc: true, text: 'The document changed: version 3 replaces version 2', action: D.phone ? '' : 'Compare', go: () => {} },
+      { isCheck: true, text: 'Mahmud Karim and Sadia Islam recommended it', action: 'Show', go: () => {} },
+      { isNote: true, text: newNotes + ' new notes on the note sheet', action: 'Open note sheet', go: goNotes },
+      { isClip: true, text: '1 attachment added: Collateral valuation, October 2026.pdf', action: 'Show files', go: goFiles }
+    ].map((i) => Object.assign({ isDoc: false, isCheck: false, isNote: false, isClip: false }, i));
+    const latest = { author: D.plain[0], position: D.plain[1], time: pick(D.plain[3]), text: D.plain[4], initials: ini(D.plain[0]) };
+    const moreOpen = st.more !== undefined ? st.more : (p.more === 'open' && reader === 'decide' && !blocked);
+    const svgArrow = '→';
+    const nextLine = last
+      ? 'You are the last approver: approving ends the approval, and the final record is made.'
+      : 'Approving sends it to Imran Hossain, Chief Risk Officer (step 4). Returning sends it back to Tanvir Ahmed to change.';
+    const nextShort = last ? 'You are the last approver: approving ends it.' : 'Approving sends it to Imran Hossain, Chief Risk Officer.';
+    // Watch: a decider or opinion giver follows once they act; a reader with no task, once they press it.
+    const bellOn = st.following !== undefined ? st.following : false;
+    const navOpen = !!st.navOpen;
+    const collapsed = !!st.collapsed;
+    const closeNav = () => this.setState({ navOpen: false });
+    const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
 
-    rounds[0].notes = rounds[0].notes.map((x) => Object.assign({}, x, { isNew: true }));
-    rounds.slice(1).forEach((r) => { r.notes = r.notes.map((x) => Object.assign({}, x, { isNew: false })); });
-    const attachments = [
-      { title: 'Panel valuation report, October 2026.pdf', meta: 'PDF · 1.8 MB', restricted: false },
-      { title: 'Audited financial statements FY2025.pdf', meta: 'PDF · 4.2 MB', restricted: false },
-      { title: 'Group exposure summary.xlsx', meta: 'Excel · 96 KB', restricted: true }
-    ].map((f) => Object.assign({}, f, { downloadLabel: 'Download ' + f.title }));
-    const links = [
-      { kind: 'Follows up', subject: 'Credit line for Meghna Agro, 2025', ref: 'CR/2025/0388', status: 'Approved' },
-      { kind: 'Refers to', subject: 'Agro sector exposure limits', ref: 'RSK/2026/0012', status: 'Closed' }
-    ];
-    const history = [
-      { time: 'Yesterday 13:58', who: 'Sadia Islam', what: 'recommended', round: 2 },
-      { time: '15 Nov 10:22', who: 'Mahmud Karim', what: 'recommended', round: 2 },
-      { time: '14 Nov 16:05', who: 'Tanvir Ahmed', what: 'resubmitted with document version 3', round: 2 },
-      { time: '10 Nov 11:40', who: 'Farhana Rahman', what: 'returned the memo to the initiator', round: 1 },
-      { time: '6 Nov 09:15', who: 'Mahmud Karim', what: 'recommended', round: 1 },
-      { time: '5 Nov 17:30', who: 'Tanvir Ahmed', what: 'submitted; numbered CR/2026/0142', round: 1 }
-    ];
-    const moreItems = [
-      { label: 'Send back', hint: 'To an earlier approver in this round' },
-      { label: 'Ask a question', hint: 'The initiator answers before you decide' },
-      { label: 'Ask for opinions', hint: 'Others advise; you still decide' },
-      { label: 'Forward', hint: 'Hand the decision to someone else' },
-      { label: 'Delegate', hint: 'Someone acts for you on this memo' }
-    ];
-
-    const primaryBtn = 'height: 44px; border: 0; border-radius: 8px; background: var(--primary); font-size: 15px; font-weight: 500; color: var(--primary-fg)';
-    const dangerBtn = 'height: 44px; border: 0; border-radius: 8px; background: var(--destructive); font-size: 15px; font-weight: 500; color: var(--on-destructive)';
-    const dialogs = {
-      approve: { title: 'Approve CR/2026/0142?', desc: 'You approve document version 3. You may be asked to confirm it is you.', label: 'Remark (optional)', placeholder: 'Add a remark for the note sheet…', confirm: 'Approve', btnStyle: primaryBtn, btnClass: 'primary' },
-      ret: { title: 'Return CR/2026/0142 to its author?', desc: 'Say what needs to change. They can resubmit it.', label: 'Remark *', placeholder: 'What needs to change…', confirm: 'Return', btnStyle: primaryBtn, btnClass: 'primary' },
-      reject: { title: 'Reject CR/2026/0142?', desc: 'The memo ends here. Say why.', label: 'Remark *', placeholder: 'Why it is rejected…', confirm: 'Reject', btnStyle: dangerBtn, btnClass: 'danger' }
-    };
-    const closeDialog = () => this.setState({ dialog: '' });
-
-    // Next task and 'since you last looked' (UX additions).
-    const queueLast = this.props.queue === 'last';
-    const nextOn = st.nextOn !== undefined ? st.nextOn : true;
-    const pastTense = { approve: 'Approved', ret: 'Returned', reject: 'Rejected' };
-    const ux = {
-      nextOn: nextOn,
-      toggleNext: () => this.setState({ nextOn: !nextOn }),
-      nextHint: queueLast ? 'This is your last task in My tasks.' : 'Next: Credit Risk unit budget, FY2027 (2 of 7 in My tasks)',
-      confirmDecision: () => {
-        const verb = pastTense[dialog] || 'Done';
-        const msg = verb + ' CR/2026/0142. ' + (queueLast ? 'That was your last task: My tasks is clear.' : (nextOn ? 'Opening your next task: Credit Risk unit budget, FY2027.' : ''));
-        this.setState({ dialog: '', toast: msg.trim(), toastNext: !nextOn && !queueLast });
+    return {
+      themeClass: st.theme || p.theme || 'system',
+      bellOn: bellOn, bellOff: !bellOn, bellPressed: bellOn ? 'true' : 'false',
+      bellTitle: bellOn ? 'Watching: you get its updates. Click to stop.' : 'Watch: get this memo’s updates',
+      toggleBell: () => this.setState({ following: !bellOn }),
+      me: me, isDecide: reader === 'decide', isOpinion: reader === 'opinion', isNone: reader === 'none', hasTask: reader !== 'none',
+      hasQueue: reader !== 'none', backLabel: reader === 'none' ? 'Ongoing' : 'Inbox', backHref: reader === 'none' ? 'InboxProgress.dc.html' : 'Main.dc.html', canShare: reader !== 'none',
+      roundLabel: r2 ? 'Round 2' : 'Round 1', isR2: r2,
+      bn: bn,
+      claim: () => this.setState({ claimed: !claimed }),
+      docChip: 'Changed since you returned it',
+      docLine: r2 ? 'Version 3 · 248 KB · uploaded 14 Nov, 16:02 · you returned version 2' : 'Version 2 · 236 KB · uploaded 5 Nov, 17:28',
+      compareLabel: D.phone ? 'Compare' : 'Compare with version 2',
+      filesLine: r2 ? '3 files · 1 added this round' : '2 files',
+      routeSub: (r2 ? 'Round 2' : 'Round 1') + ' · step 3 of ' + of,
+      hasNewCount: r2, newCount: '2 new since your last visit',
+      steps: steps, earlier: earlier,
+      tabs: tabs, isOverview: tab === 'overview', isNotes: tab === 'notes', isAttachments: tab === 'attachments', isLinks: tab === 'links',
+      goAttachments: goFiles, goNotes: goNotes,
+      hasSince: r2, sinceSub: 'Your last visit: ' + lastVisit, sinceItems: sinceItems,
+      hasLatest: plain, latest: latest,
+      notes: notes, notesNew: r2 ? newNotes + ' new since your last visit' : 'nothing new', canWrite: reader !== 'none',
+      attachments: (r2 ? D.attachments : D.attachments.slice(0, 2)).map((f, i) => ({ title: f[0], meta: f[1].replace(' · added in round 2', ''), isNew: r2 && i === 2 })),
+      people: people,
+      stepLine: stepWords,
+      dueText: dueWords, dueStyle: chip(overdue ? 'warn' : 'neutral'),
+      blocked: blocked, btnOpacity: blocked ? '0.45' : '1',
+      nextIcon: svgArrow, nextLine: nextLine, nextShort: nextShort,
+      moreOpen: moreOpen, moreAria: moreOpen ? 'true' : 'false',
+      toggleMore: () => this.setState({ more: !moreOpen }),
+      closeMore: () => this.setState({ more: false }),
+      moreItems: D.more.map((m) => ({ label: m[0], hint: m[1] })),
+      shortcut: isMac ? '⌘K' : 'Ctrl K',
+      sidebarClass: 'sidebar' + (navOpen ? ' open' : '') + (collapsed && !navOpen ? ' collapsed' : ''),
+      scrimClass: 'scrim' + (navOpen ? ' open' : ''),
+      navAria: (navOpen || !collapsed) ? 'true' : 'false',
+      toggleNav: () => {
+        const narrow = typeof window !== 'undefined' && window.innerWidth <= 860;
+        if (narrow) this.setState({ navOpen: !navOpen });
+        else this.setState({ collapsed: !collapsed });
       },
-      hasToast: !!st.toast, toast: st.toast || '', toastNext: !!st.toastNext,
-      dismissToast: () => this.setState({ toast: '' }),
-      prevLabel: 'No previous task: this is the first',
-      nextLabel: 'Next task: Credit Risk unit budget, FY2027'
+      closeNav: closeNav,
+      navKey: (ev) => { if (ev && ev.key === 'Escape') closeNav(); }
     };
-    const closeMore = () => this.setState({ moreOpen: false });
-
-    return Object.assign(ux, {
-      themeClass: (this.state && this.state.theme) || this.props.theme || 'system',
-      tabs: tabs,
-      isOverview: tab === 'overview',
-      isNotes: tab === 'notes',
-      isRoute: tab === 'route',
-      isAttachments: tab === 'attachments',
-      isLinks: tab === 'links',
-      isHistory: tab === 'history',
-      goNotes: () => this.setState({ tab: 'notes' }),
-      rounds: rounds,
-      route: route,
-      attachments: attachments,
-      links: links,
-      history: history,
-      moreItems: moreItems,
-      followLabel: following ? 'Watching this memo' : 'Watch this memo',
-      followAria: following ? 'true' : 'false',
-      followStyle: 'display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: 8px; ' + (following ? 'background: var(--muted); color: var(--fg)' : 'background: transparent; color: var(--muted-fg)'),
-      toggleFollow: () => this.setState({ following: !following }),
-      openApprove: () => this.setState({ dialog: 'approve', moreOpen: false }),
-      openReturn: () => this.setState({ dialog: 'ret', moreOpen: false }),
-      openReject: () => this.setState({ dialog: 'reject', moreOpen: false }),
-      dialogOpen: !!dialog,
-      dlg: dialogs[dialog] || dialogs.approve,
-      closeDialog: closeDialog,
-      dialogKey: (ev) => { if (ev && ev.key === 'Escape') closeDialog(); },
-      moreOpen: moreOpen,
-      moreAria: moreOpen ? 'true' : 'false',
-      openMore: () => this.setState({ moreOpen: true }),
-      closeMore: closeMore,
-      moreKey: (ev) => { if (ev && ev.key === 'Escape') closeMore(); }
-    });
   }
 }
 </script>

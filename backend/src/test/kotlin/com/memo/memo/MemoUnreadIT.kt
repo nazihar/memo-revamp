@@ -14,6 +14,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpMethod
+import org.springframework.http.HttpStatus
 import tools.jackson.databind.JsonNode
 import java.util.UUID
 
@@ -63,17 +64,22 @@ class MemoUnreadIT : MemoIntegrationTest() {
     fun `Watching is unread on news from others, read after a visit, and never on the follower's own change`() {
         val alice = person()
         val bob = person()
+        val dave = person()
         val memo = submitted(alice, bob)
+        post("/api/v1/memos/$memo/shares", alice.session, """{"userId":"${dave.id}","reason":"For the file"}""")
+        assertThat(put("/api/v1/memos/$memo/watch", dave.session, "{}", null)).hasStatusOk()
+        visit(memo, dave)
 
-        // Alice started it and follows it; her own submission is not news to her.
-        assertThat(watching(alice, memo)["unread"].asBoolean()).isFalse()
+        // Bob's approval is news to Dave, until he looks.
+        assertThat(watching(dave, memo)["unread"].asBoolean()).isFalse()
         assertThat(post("/api/v1/tasks/${task(bob, memo)["taskId"].asString()}/approve", bob.session)).hasStatusOk()
-        assertThat(watching(alice, memo)["unread"].asBoolean()).isTrue()
-        visit(memo, alice)
-        assertThat(watching(alice, memo)["unread"].asBoolean()).isFalse()
-        // Her closing is her own news.
-        assertThat(post("/api/v1/memos/$memo/close", alice.session, "{}")).hasStatusOk()
-        assertThat(watching(alice, memo)["unread"].asBoolean()).isFalse()
+        assertThat(watching(dave, memo)["unread"].asBoolean()).isTrue()
+        visit(memo, dave)
+        assertThat(watching(dave, memo)["unread"].asBoolean()).isFalse()
+        // His own note is not news to him; it is to Bob, who follows it since he acted.
+        val note = """{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Noted."}]}]}"""
+        assertThat(post("/api/v1/memos/$memo/notes", dave.session, """{"body":$note}""")).hasStatus(HttpStatus.CREATED)
+        assertThat(watching(dave, memo)["unread"].asBoolean()).isFalse()
         assertThat(watching(bob, memo)["unread"].asBoolean()).isTrue()
     }
 

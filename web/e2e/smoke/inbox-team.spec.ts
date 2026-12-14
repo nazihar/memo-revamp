@@ -1,18 +1,17 @@
 import type { Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from '../auth'
-import { docx } from '../docx'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
 import { pickInDirectory } from '../picker'
-import { addApprover } from '../draft'
+import { addApprover, uploadWordFile } from '../draft'
 
 /**
  * The team view and bulk actions (Phase 3 E05 test plan T8, flow I): the head of credit starts a memo for Demo User, who
  * sits in Retail Credit under them; the head finds Demo User's task in the Team tab with the Person filter (kept in the
  * address, redesign E04 T8) and reassigns it to the head of finance with a reason and a step-up; the head of finance
  * then has it. Then a memo goes to the credit desk
- * (a queue of the head of credit and the director): the head claims and releases it in bulk from My tasks, with a
+ * (a queue of the head of credit and the director): the head claims and releases it in bulk from Waiting for you, with a
  * result for the selection. Decisions are never offered in bulk. Each run writes new memos.
  */
 /** Creates a draft of [type] with its document, then routes and submits it; returns the memo's address. */
@@ -23,12 +22,7 @@ async function sendMemo(page: Page, subject: string, type: string, approver?: { 
   await page.getByRole('button', { name: 'Create draft' }).click()
   await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
   const url = page.url()
-  await page.getByLabel('Upload a Word file').setInputFiles({
-    name: 'memo.docx',
-    mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    buffer: docx(subject),
-  })
-  await expect(page.getByText(/^Version 1 ·/)).toBeVisible()
+  await uploadWordFile(page, subject, 'memo.docx')
   if (approver) {
     await addApprover(page, approver.search, approver.name)
     await page.getByRole('button', { name: 'Save approvers' }).click()
@@ -103,7 +97,7 @@ test.describe('as the initiator', () => {
     // Newest first, so the new task is on the first batch whatever else the head holds.
     await head.goto('/inbox?sort=newest')
     const row = head
-      .getByRole('table', { name: 'My tasks' })
+      .getByRole('table', { name: 'Waiting for you' })
       .getByRole('row')
       .filter({ has: head.getByRole('link', { name: subject }) })
     await expect(row).toBeVisible()

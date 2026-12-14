@@ -117,22 +117,22 @@ describe('AppSidebar', () => {
   })
 })
 
-/** The Inbox's badge (redesign E04 T11, design §5): the open tasks from `GET /inbox/summary`. */
+/** The Inbox's badge (redesign E04 T11, design §5): the open tasks and the memos sent back, from `GET /inbox/summary`. */
 describe('the Inbox badge', () => {
   const inbox = async (name: string | RegExp) => within(await nav()).findByRole('link', { name }, { timeout: 5000 })
 
-  it('names the Inbox with the tasks waiting and shows the count; collapsed, the words stay and the icon has a dot', async () => {
+  it('names the Inbox with what waits for the person and shows the count; collapsed, the words stay and the icon has a dot', async () => {
     const user = userEvent.setup()
     server.use(sessionHandler(signedInSession()), inboxSummaryHandler({ tasks: 8 }))
     const { container } = renderRoute('/patterns')
-    const link = await inbox('Inbox, 8 tasks waiting')
+    const link = await inbox('Inbox, 8 waiting for you')
     expect(link.querySelector('[data-slot="sidebar-menu-badge"]')).toHaveTextContent(/^8$/)
     expect(link.querySelector('[data-slot="sidebar-menu-dot"]')).toHaveAttribute('aria-hidden', 'true')
     await expectNoA11yViolations(container)
 
     await user.click(screen.getByRole('button', { name: 'Toggle navigation' }))
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toHaveAttribute('data-collapsible', 'icon')
-    const collapsed = await inbox('Inbox, 8 tasks waiting')
+    const collapsed = await inbox('Inbox, 8 waiting for you')
     // The label keeps the words when collapsed, so the link and its tooltip (the same words, e2e) still say them.
     expect(collapsed.querySelector('[data-slot="sidebar-menu-dot"]')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Toggle navigation' }))
@@ -141,7 +141,7 @@ describe('the Inbox badge', () => {
   it('writes 99+ past 99, the words keeping the count', async () => {
     server.use(sessionHandler(signedInSession()), inboxSummaryHandler({ tasks: 120 }))
     renderRoute('/patterns')
-    const link = await inbox('Inbox, 120 tasks waiting')
+    const link = await inbox('Inbox, 120 waiting for you')
     expect(link.querySelector('[data-slot="sidebar-menu-badge"]')).toHaveTextContent(/^99\+$/)
   })
 
@@ -155,7 +155,7 @@ describe('the Inbox badge', () => {
 
     server.use(inboxSummaryHandler({ tasks: 1 }))
     renderRoute('/patterns')
-    await inbox('Inbox, 1 task waiting')
+    await inbox('Inbox, 1 waiting for you')
   })
 
   it('says it in Arabic, the count in the locale’s digits', async () => {
@@ -164,7 +164,7 @@ describe('the Inbox badge', () => {
     const navigation = await screen.findByRole('navigation', { name: 'التنقل الرئيسي' }, { timeout: 5000 })
     const link = await within(navigation).findByRole(
       'link',
-      { name: 'صندوق الوارد، 8 مهام بانتظارك' },
+      { name: `صندوق الوارد، ${new Intl.NumberFormat('ar').format(8)} بانتظارك` },
       { timeout: 5000 },
     )
     expect(link.querySelector('[data-slot="sidebar-menu-badge"]')).toHaveTextContent(
@@ -184,7 +184,7 @@ describe('the Inbox badge', () => {
       http.post(`${API_ORIGIN}/api/v1/tasks/:taskId/approve`, () => new HttpResponse(null, { status: 204 })),
     )
     renderRoute('/patterns')
-    await inbox('Inbox, 8 tasks waiting')
+    await inbox('Inbox, 8 waiting for you')
     const before = asked
 
     // A read (My tasks' list) asks nothing more.
@@ -194,7 +194,7 @@ describe('the Inbox badge', () => {
     // A decision does: the badge has the new count.
     tasks = 7
     await approveTask({ path: { taskId: 'k1' }, headers: { 'Idempotency-Key': 'i1' }, throwOnError: true })
-    await inbox('Inbox, 7 tasks waiting')
+    await inbox('Inbox, 7 waiting for you')
     expect(asked).toBe(before + 1)
   })
 })

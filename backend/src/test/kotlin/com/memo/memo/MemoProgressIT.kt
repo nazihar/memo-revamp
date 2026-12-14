@@ -40,8 +40,8 @@ import java.util.UUID
  * The memo's route progress (X4; design E05 §6, §13; test plan T3): each step's state, outcome, holder and times from the
  * workflow, in every state of the Approvers card: in review (recommendations, a group, the current step with its due time,
  * steps to come, a vacant position, acting for), returned, rejected, withdrawn, cancelled, approved and closed (a group of
- * all), draft and discarded (planned), and committee steps that wait and that do not. And the memo read stays within its
- * budget with progress on a memo of 5 rounds and 40 steps.
+ * all), draft and discarded (planned; a FIXED type's draft from its workflow), and committee steps that wait and that do
+ * not. And the memo read stays within its budget with progress on a memo of 5 rounds and 40 steps.
  */
 class MemoProgressIT : MemoIntegrationTest() {
     @Autowired lateinit var seeding: WorkflowSeeding
@@ -75,6 +75,7 @@ class MemoProgressIT : MemoIntegrationTest() {
     private lateinit var erin: Person
     private lateinit var frank: Person
     private val md = UUID.randomUUID()
+    private val management = UUID.randomUUID()
 
     @BeforeEach
     fun people() {
@@ -86,12 +87,11 @@ class MemoProgressIT : MemoIntegrationTest() {
         frank = person()
         val start = LocalDate.of(2026, 1, 1)
         val entity = UUID.randomUUID()
-        val unit = UUID.randomUUID()
         asUser(admin) {
             org.legalEntity(entity, "Bank", start)
-            org.unit(unit, entity, null, "MD", "Management", start)
+            org.unit(management, entity, null, "MD", "Management", start)
             // Nobody holds the managing director's position.
-            org.position(md, unit, "Managing Director", head = true, start)
+            org.position(md, management, "Managing Director", head = true, start)
         }
     }
 
@@ -236,6 +236,72 @@ class MemoProgressIT : MemoIntegrationTest() {
     }
 
     @Test
+    fun `a draft of a FIXED type shows the steps its workflow would take, and the same lines once submitted`() {
+        val type =
+            asUser(admin) { forumTypes.create("MC", "Management committee", ForumTypePreset.MANAGEMENT_COMMITTEE, publish = true) }
+        val credit =
+            asUser(admin) {
+                forums.create(ForumInput("credit-committee", "MCC", "Management Credit Committee", "Credit", type.type.id))
+            }.id
+        val headOfCredit = UUID.randomUUID()
+        asUser(admin) {
+            org.position(headOfCredit, management, "Head of Credit", head = false, LocalDate.of(2026, 1, 1))
+            org.assignment(headOfCredit, erin.id, LocalDate.of(2026, 1, 1))
+            seeding.queue("draft-panel", "Risk panel", listOf(carol.id, dave.id))
+        }
+        val body =
+            """{"schemaVersion":2,"attributes":[{"name":"classificationRank","type":"int"}],"start":"desk","steps":[
+              {"id":"desk","type":"review","name":"Credit desk","assignee":{"kind":"person","userId":"${bob.id}"},"next":"panel"},
+              {"id":"panel","type":"review","name":"Risk panel","assignee":{"kind":"queue","queue":"draft-panel"},"next":"size"},
+              {"id":"size","type":"branch","name":"By classification",
+               "branches":[{"when":"item.classificationRank >= 9","next":"head"}],"otherwise":"committee"},
+              {"id":"committee","type":"escalate-to-forum","name":"Credit committee","forum":"credit-committee","wait":true,
+               "next":"head"},
+              {"id":"head","type":"approve","name":"Head of Credit","assignee":{"kind":"position","positionId":"$headOfCredit"},"next":"tell"},
+              {"id":"tell","type":"notify","name":"Tell the author","recipients":[{"kind":"initiator"}],"message":"creditDecided",
+               "next":"end"}]}"""
+        val id = aMemo(publish("draft-progress", body, RoutePolicy.FIXED))
+
+        // The branch and the notification are no lines; the committee is, waiting; the position names today's holder.
+        val planned = progress(id)
+        assertThat(planned.map { it["state"].asString() }).containsOnly("PLANNED")
+        val titles = planned.map { it["title"].asString() }
+        assertThat(titles).containsExactly("Credit desk", "Risk panel", "Credit committee", "Head of Credit")
+        assertThat(planned.map { it["ordinal"].asInt() }).containsExactly(1, 2, 3, 4)
+        assertThat(ids(planned[0]["who"])).containsExactly(bob.id)
+        assertThat(ids(planned[1]["who"])).containsExactlyInAnyOrder(carol.id, dave.id)
+        assertThat(planned[1]["mode"].asString()).isEqualTo("ANY")
+        assertThat(planned[2]["who"].size()).isZero()
+        assertThat(planned[2]["forum"]["id"].asString()).isEqualTo(credit.toString())
+        assertThat(planned[2]["forum"]["waits"].asBoolean()).isTrue()
+        assertThat(ids(planned[3]["who"])).containsExactly(erin.id)
+        assertThat(planned[3]["who"][0]["name"].asString()).isEqualTo(erin.account.displayName)
+        assertThat(planned.map { it.absent("since") }).containsOnly(true)
+
+        assertThat(post("/api/v1/memos/$id/submit", alice.session)).hasStatusOk()
+        val submitted = progress(id)
+        assertThat(submitted.map { it["title"].asString() }).isEqualTo(titles)
+        assertThat(submitted.map { it["state"].asString() }).containsExactly("CURRENT", "UPCOMING", "UPCOMING", "UPCOMING")
+    }
+
+    @Test
+    fun `a draft of a FIXED type whose workflow would stop at a vacant position shows the steps up to it, naming nobody there`() {
+        val vacant = UUID.randomUUID()
+        asUser(admin) { org.position(vacant, management, "Chief Risk Officer", head = false, LocalDate.of(2026, 1, 1)) }
+        val body =
+            """{"schemaVersion":2,"start":"desk","steps":[
+              {"id":"desk","type":"review","name":"Credit desk","assignee":{"kind":"person","userId":"${bob.id}"},"next":"cro"},
+              {"id":"cro","type":"approve","name":"Chief Risk Officer","assignee":{"kind":"position","positionId":"$vacant"},
+               "next":"end"}]}"""
+        val id = aMemo(publish("draft-vacant", body, RoutePolicy.FIXED))
+
+        val planned = progress(id)
+        assertThat(planned.map { it["title"].asString() }).containsExactly("Credit desk", "Chief Risk Officer")
+        assertThat(ids(planned[0]["who"])).containsExactly(bob.id)
+        assertThat(planned[1]["who"].size()).isZero()
+    }
+
+    @Test
     fun `a committee step names its committee and whether the memo waits, before, while and after it is reached`() {
         val secretary = person()
         val type =
@@ -301,7 +367,8 @@ class MemoProgressIT : MemoIntegrationTest() {
 
         val memo = asReader { checkNotNull(store.find(UUID.fromString(id))) }
         val read = Latency.p95(WARM_UP, RUNS) { asReader { views.of(memo) } }
-        val alone = Latency.p95(WARM_UP, RUNS) { asReader { progress.of(memo, emptyList(), emptyMap()) } }
+        val type = asReader { types.forMemo(memo) }
+        val alone = Latency.p95(WARM_UP, RUNS) { asReader { progress.of(memo, type, emptyList(), emptyMap()) } }
         println("MemoProgressIT memo read p95: $read ms, of which progress p95: $alone ms")
         assertThat(alone).describedAs("progress adds at most 20 ms to the memo read (design E05 §14)").isLessThan(PROGRESS_BUDGET_MS)
     }

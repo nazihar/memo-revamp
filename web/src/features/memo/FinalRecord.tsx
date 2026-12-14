@@ -13,6 +13,7 @@ import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { holds, useMyAccess } from '@/features/access/access'
 import { useWithStepUp } from '@/features/auth/step-up-context'
+import { recordUrl } from './ended/record-url'
 import { FilePreviewDialog } from './FilePreviewDialog'
 import { tm } from './parts-messages'
 
@@ -107,10 +108,6 @@ const rmv = defineMessages<{
       'Combines the approved document (version {version, number}), {approvals, plural, =0 {the approvals} one {the approval} other {the # approvals}}, the note sheet and {attachments, plural, =0 {no attachments} one {the attachment} other {the # attachments}} in one file.{earlier, select, none { No earlier versions.} other {}}',
   },
 })
-
-function contentUrl(v: RecordVersionView): string | undefined {
-  return v.fileId && v.versionId ? `/api/v1/files/${v.fileId}/versions/${v.versionId}/content` : undefined
-}
 
 /**
  * The memo's final record (ADR-0053, design E04 flow G; redesign E05 T12, design §5.4, the `Approved` board): the file
@@ -241,13 +238,13 @@ export function FinalRecord({
                     reason: replacedBecause(v.version),
                   })}
                 </span>
-                {contentUrl(v) ? (
+                {recordUrl(v) ? (
                   <Button
                     variant="ghost"
                     size="icon-sm"
                     render={
                       <a
-                        href={contentUrl(v)}
+                        href={recordUrl(v)}
                         download
                         aria-label={intl.formatMessage(mv.downloadVersion, { version: v.version })}
                       />
@@ -311,7 +308,7 @@ function CurrentRecord({
 }) {
   const intl = useIntl()
   const toast = useToast()
-  const url = contentUrl(version)
+  const url = recordUrl(version)
   const audit = version.audit
   if (!version.readable) {
     return (

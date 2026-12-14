@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import type {
+  MyMemoPage,
   ApprovalsDashboard,
   BoxPage,
   CommitteeWorkResponse,
@@ -13,6 +14,7 @@ import type {
   PasswordRules,
   SavedSearchView,
   MyAccess,
+  MyActionsQuery,
   MyActionsResponse,
   MeetingActionsResponse,
   MeetingSummaryResponse,
@@ -174,6 +176,19 @@ export const myActionsHandler = (body: Partial<MyActionsResponse> = {}) =>
     }),
   )
 
+/** My actions' list in the Inbox, asked by POST with its filters (2026-12-14): none, unless a test says so. */
+export const myActionsQueryHandler = (body: Partial<MyActionsResponse> = {}) =>
+  http.post(`${API_ORIGIN}/api/v1/me/actions/query`, async ({ request }) =>
+    HttpResponse.json<MyActionsResponse>({
+      tab: ((await request.json()) as MyActionsQuery).tab ?? 'MINE',
+      items: [],
+      counts: { mine: 0, toVerify: 0, contributing: 0 },
+      nextCursor: null,
+      keys: [],
+      ...body,
+    }),
+  )
+
 /** A meeting's actions (Phase 4 E07 T10): none, unless a test says so; the meeting page and the decision panel ask. */
 export const meetingActionsHandler = (body: Partial<MeetingActionsResponse> = {}) =>
   http.get(`${API_ORIGIN}/api/v1/meetings/:meetingId/actions`, ({ params }) =>
@@ -228,6 +243,13 @@ export const myTasksHandler = (page: InboxPage = { items: [], nextCursor: null, 
   http.post(`${API_ORIGIN}/api/v1/inbox/tasks/query`, () => HttpResponse.json<InboxPage>(page))
 
 /**
+ * The Inbox's memo lists (2026-12-14): `POST /inbox/memos/query`, answering [page] (no memo by default) whatever the
+ * body. Every test that renders `/inbox` gets it (Waiting for you asks for the memos sent back).
+ */
+export const myMemosHandler = (page: MyMemoPage = { items: [], nextCursor: null, total: 0 }) =>
+  http.post(`${API_ORIGIN}/api/v1/inbox/memos/query`, () => HttpResponse.json<MyMemoPage>(page))
+
+/**
  * The Inbox's summary (redesign E04 T11): the sidebar's badge, Home's At a glance and the My tasks tab's count read it
  * on every signed-in page. Nothing waiting unless a test says so.
  */
@@ -244,6 +266,7 @@ export const server = setupServer(
   passwordRulesHandler(),
   ...homeReadsHandlers(),
   myTasksHandler(),
+  myMemosHandler(),
   inboxSummaryHandler(),
   healthHandler(),
   platformHealthHandler(),
@@ -264,6 +287,7 @@ export const server = setupServer(
   myMeetingsHandler(),
   lateRequestsHandler(),
   myActionsHandler(),
+  myActionsQueryHandler(),
   meetingActionsHandler(),
   suggestedDueHandler(),
   memoVisitHandler(),

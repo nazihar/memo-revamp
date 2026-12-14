@@ -500,7 +500,7 @@ describe('notification settings', () => {
     const cell = await screen.findByRole('button', { name: 'Daily digest (default), set below' }, { timeout: 5000 })
     expect(screen.queryByRole('switch', { name: 'Memos you follow: Email' })).not.toBeInTheDocument()
     expect(screen.getByRole('switch', { name: 'Memos you follow: In memo' })).toBeInTheDocument()
-    expect(screen.getByRole('switch', { name: 'Follow memos I create or act on' })).toBeChecked()
+    expect(screen.getByRole('switch', { name: 'Follow memos I act on' })).toBeChecked()
     expect(screen.getByText('An email for each update')).toBeInTheDocument()
     await user.click(cell)
     expect(screen.getByRole('radio', { name: /^Daily digest \(default\)/ })).toHaveFocus()

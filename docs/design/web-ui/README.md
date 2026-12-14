@@ -1,16 +1,16 @@
 # Web UI redesign (design canvas)
 
-A redesign of the web app: every route of the organisation app (user and administration pages) and of the operator console, desktop and phone side by side, in light and dark. Committees and meetings, added to the app after this design started, appear on the existing screens (sidebar, account menu, Home, the Inbox's My actions, the memo page, the workflow builder, notifications, settings, terms, the administration overview); their own pages (committees, meetings, minutes, resolutions, decisions, declarations, actions, committee analytics and committee types) are designed on the Committees canvas page. It is a **design**, not code. The app is built from it with shadcn/ui components (see "Building from this design" below).
+A redesign of the web app: every route of the organisation app (user and administration pages) and of the operator console, desktop and phone side by side, in light and dark. Committees and meetings, added to the app after this design started, appear on the existing screens (sidebar, account menu, Home, the Inbox's Committee actions, the memo page, the workflow builder, notifications, settings, terms, the administration overview); their own pages (committees, meetings, minutes, resolutions, decisions, declarations, actions, committee analytics and committee types) are designed on the Committees canvas page. It is a **design**, not code. The app is built from it with shadcn/ui components (see "Building from this design" below).
 
 - Live canvas: a private claude.ai Design artifact, `https://claude.ai/artifact/VRTQYT81opA8eMovd2rDo6`. It needs to be shared before others can open it.
-- Snapshot in this folder: 2026-11-29, canvas version 128.
+- Snapshot in this folder: 2026-12-14, canvas version 215 (`1797249155-5431`).
 
 ## What is here
 
 ```
 canvas/project/      The design itself: what the live canvas holds
   canvas.json        Board positions, sizes, titles, the side notes and the canvas pages
-  *.dc.html          One board each: 122 boards. 61 screens, each desktop and phone (InboxReading has no phone board), plus Rules.dc.html (the design rules page)
+  *.dc.html          One board each: 168 boards. 84 screens, each desktop and phone (InboxReading has no phone board), plus Rules.dc.html (the design rules page)
 tools/               Python scripts and HTML fragments that produced or changed the boards
 NOTES.md             The canvas side notes as text: the API changes the design needs (user, admin and operator), behaviour notes, build note, one section per admin area and the operator console
 IMPROVEMENTS.md      UX improvement backlog: ideas to design and build later, with what each needs from the API
@@ -26,7 +26,7 @@ On the **Screens** page, in canvas order (`tools/layout.py`):
 
 | Group | Boards |
 |---|---|
-| Start | Home (tweak `viewer`), Inbox · My tasks (`Main`, `Phone`), Inbox with reading pane (`InboxReading`, desktop only), Inbox · Watching, Inbox · Team, Inbox · My actions (`InboxActions`) |
+| Start | Home (tweak `viewer`), Inbox · Waiting for you (`Main`, `Phone`), Inbox with reading pane (`InboxReading`, desktop only), Inbox · Ongoing (`InboxProgress`, `InboxProgressPhone`), Inbox · Ended (`InboxDone`, `InboxDonePhone`), Inbox · Team, Inbox · Committee actions (`InboxActions`) |
 | A memo's life | New memo, Draft, Your memo in review (`Sent`), Memo in review for an approver (`Memo`), Returned, Approved, Closed, Rejected, Withdrawn, Cancelled, Discarded, Imported, Document |
 | Memo pieces | Memo page parts (`MemoParts`), Memo dialogs (`MemoDialogs`), Confirm it is you (`StepUp`) |
 | Finding things | Search, Saved searches (`Saved`), Notifications, Approvals dashboard (`Dashboard`) |

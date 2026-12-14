@@ -19,6 +19,7 @@ import com.memo.memo.internal.MemoTeam
 import com.memo.memo.internal.MemoWatches
 import com.memo.memo.internal.SentStatus
 import com.memo.memo.internal.TeamFilter
+import com.memo.memo.internal.WatchReason
 import com.memo.org.OrgSeeding
 import com.memo.tenancy.TenantRegistry
 import com.memo.tenancy.TenantSettings
@@ -189,7 +190,11 @@ class MemoPerformanceIT : IntegrationTest() {
                         .from(MEMO_WATCH)
                         .join(MEMO)
                         .on(MEMO.ID.eq(MEMO_WATCH.MEMO_ID))
-                        .where(MEMO_WATCH.USER_ID.eq(reader), readable.condition(reader)),
+                        .where(
+                            MEMO_WATCH.USER_ID.eq(reader),
+                            MEMO_WATCH.REASON.notIn(WatchReason.AUTHORED),
+                            readable.condition(reader),
+                        ),
                 )
             }
         println("MemoPerformanceIT watching total plan:\n${explainAnalyze(count)}")

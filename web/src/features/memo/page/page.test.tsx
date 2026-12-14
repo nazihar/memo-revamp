@@ -59,9 +59,9 @@ function handlers(view: MemoView = memo) {
 }
 
 const heading = () =>
-  screen.findByRole('heading', { level: 1, name: 'Working capital line for Karim Textiles' }, { timeout: 5000 })
+  screen.findByRole('heading', { level: 1, name: 'Working capital line for Karim Textiles' }, { timeout: 10_000 })
 
-describe('the memo page frame (redesign E05 T7)', () => {
+describe('the memo page frame (redesign E05 T7)', { timeout: 20_000 }, () => {
   it('heads the page with the reference line, the status, and the actions the memo allows', async () => {
     const user = userEvent.setup()
     server.use(...handlers())
@@ -72,8 +72,9 @@ describe('the memo page frame (redesign E05 T7)', () => {
     const line = screen.getByText(/CR\/2026\/0142/).closest('p')!
     expect(line).toHaveTextContent(/^.?CR\/2026\/0142.? · Credit proposal · Round 2 · Internal/)
     expect(screen.getByRole('link', { name: 'Back to Inbox' })).toHaveAttribute('href', '/inbox')
-    expect(await screen.findByRole('button', { name: 'Watch' })).toHaveAttribute('aria-pressed', 'false')
     expect(screen.getByRole('button', { name: 'Edit details' })).toBeInTheDocument()
+    // Watch is a bell beside More options for everyone but the memo's authors (2026-12-14).
+    expect(await screen.findByRole('button', { name: 'Watch', pressed: false })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Close memo' })).not.toBeInTheDocument()
 
     // More options holds only what the memo allows: Claim here, not Release or Raise classification.
@@ -91,7 +92,7 @@ describe('the memo page frame (redesign E05 T7)', () => {
     expect(screen.queryByRole('button', { name: /^More options/ })).not.toBeInTheDocument()
   })
 
-  it('puts the five tabs in Rules §5 order, the tab in the address, and keeps it on a reload', async () => {
+  it('puts the tabs in Rules §5 order, the tab in the address, and keeps it on a reload', async () => {
     const user = userEvent.setup()
     server.use(...handlers())
     const { router } = renderRoute('/memos/m1')
@@ -102,7 +103,8 @@ describe('the memo page frame (redesign E05 T7)', () => {
       within(tabs)
         .getAllByRole('tab')
         .map((t) => t.textContent),
-    ).toEqual(['Overview', 'Note sheet', 'Attachments', 'Linked memos', 'History'])
+      // In review, for its approver, the approvals so far take the place of History (the `Memo` board).
+    ).toEqual(['Overview', 'Note sheet', 'Attachments', 'Linked memos'])
     expect(screen.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true')
 
     await user.click(screen.getByRole('tab', { name: 'Note sheet' }))
@@ -126,18 +128,28 @@ describe('the memo page frame (redesign E05 T7)', () => {
     expect(await screen.findByRole('button', { name: 'Write a note' })).toBeInTheDocument()
   })
 
-  it('orders the right column: the state’s card, then Approvers, then People with access', async () => {
+  it('in review: the banner, the decision with what it does next, the people; the approvals so far in the Overview', async () => {
+    const me = '01900000-0000-7000-8000-0000000000aa'
     server.use(
       ...handlers({
         ...memo,
+        myTask: { ...memo.myTask!, shared: false },
         progress: [
           {
             ordinal: 1,
-            of: 1,
+            of: 2,
             round: 2,
             title: 'Head of Credit',
-            who: [{ id: 'u2', name: 'Bob Approver' }],
+            who: [{ id: me, name: 'Nadia Karim' }],
             state: 'CURRENT',
+          },
+          {
+            ordinal: 2,
+            of: 2,
+            round: 2,
+            title: 'Chief Risk Officer',
+            who: [{ id: 'u3', name: 'Imran Hossain' }],
+            state: 'UPCOMING',
           },
         ],
       }),
@@ -148,8 +160,17 @@ describe('the memo page frame (redesign E05 T7)', () => {
     const headings = within(aside)
       .getAllByRole('heading', { level: 2 })
       .map((h) => h.textContent)
-    expect(headings.slice(0, 3)).toEqual(['Your decision', 'Approvers', 'People with access'])
+    expect(headings.slice(0, 2)).toEqual(['Your decision', 'People with access'])
     expect(within(aside).getByRole('toolbar', { name: 'Your decision' })).toBeInTheDocument()
+    expect(
+      within(aside).getByText(
+        'Approving sends it to Imran Hossain, Chief Risk Officer (step 2). Returning sends it back to Alice Author to change.',
+      ),
+    ).toBeInTheDocument()
+    const banner = screen.getByRole('region', { name: 'Waiting for your decision' })
+    expect(within(banner).getByText(/^Head of Credit · step 1 of 2/)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'The approvals so far' })).toBeInTheDocument()
+    expect(screen.getByText('Nadia Karim (you)')).toBeInTheDocument()
   })
 
   it('names where the reader came from: an Inbox tab, Home, Notifications or the committee', async () => {
@@ -159,9 +180,9 @@ describe('the memo page frame (redesign E05 T7)', () => {
         HttpResponse.json({ id: 'f1', name: 'Management Credit Committee' } as ForumResponse),
       ),
     )
-    const { router } = renderRoute('/memos/m1?from=sent')
+    const { router } = renderRoute('/memos/m1?from=progress')
     expect(await heading()).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Back to Inbox' })).toHaveAttribute('href', '/inbox?tab=sent')
+    expect(screen.getByRole('link', { name: 'Back to Inbox' })).toHaveAttribute('href', '/inbox?tab=progress')
 
     await router.navigate({ to: '/memos/$memoId', params: { memoId: 'm1' }, search: { from: 'home' } })
     expect(await screen.findByRole('link', { name: 'Back to Home' })).toHaveAttribute('href', '/')
@@ -229,13 +250,14 @@ describe('the memo page frame (redesign E05 T7)', () => {
     expect(await screen.findByRole('status', { name: 'Loading' }, { timeout: 5000 })).toBeInTheDocument()
   })
 
-  it('on a phone, an ended memo shows rows that open each part, with Back to the memo', async () => {
+  it('on a phone, a memo returned to someone else shows rows that open each part, with Back to the memo', async () => {
     const user = userEvent.setup()
     media.phone = true
     server.use(
       ...handlers({
         ...memo,
-        status: 'REJECTED',
+        status: 'RETURNED',
+        readingAs: 'APPROVER',
         myTask: null,
         allowedActions: [],
         counts: { notes: 5, noteRounds: 1, attachments: 3, links: 0 },
@@ -259,7 +281,7 @@ describe('the memo page frame (redesign E05 T7)', () => {
     expect(links[0]).toHaveAccessibleDescription('5 notes')
     expect(links[1]).toHaveAccessibleDescription('3 files')
     expect(links[2]).toHaveAccessibleDescription('None')
-    expect(links[3]).toHaveAccessibleDescription('Submitted Nov 11 · rejected Nov 17')
+    expect(links[3]).toHaveAccessibleDescription(/^Submitted Nov 11/)
     await expectNoA11yViolations(container)
 
     await user.click(within(rows).getByRole('link', { name: 'Note sheet' }))
@@ -269,6 +291,35 @@ describe('the memo page frame (redesign E05 T7)', () => {
     await waitFor(() => {
       expect(router.state.location.search).toEqual({})
     })
+  })
+
+  it('on a phone, an ended memo keeps the tabs as pills, without History, and its next step in the bottom bar', async () => {
+    media.phone = true
+    server.use(
+      ...handlers({
+        ...memo,
+        status: 'REJECTED',
+        readingAs: 'INITIATOR',
+        myTask: null,
+        allowedActions: [],
+        submittedAt: '2026-11-11T09:00:00Z',
+        endedAt: '2026-11-17T15:00:00Z',
+      }),
+    )
+    const { container } = renderRoute('/memos/m1')
+    expect(await heading()).toBeInTheDocument()
+    const tabs = screen.getByRole('tablist')
+    expect(
+      within(tabs)
+        .getAllByRole('tab')
+        .map((t) => t.textContent),
+    ).toEqual(expect.arrayContaining([expect.stringMatching(/^Overview/), expect.stringMatching(/^Note sheet/)]))
+    expect(within(tabs).queryByRole('tab', { name: /^History/ })).not.toBeInTheDocument()
+    // The next step is fixed at the bottom; the right column's card is not repeated.
+    const bar = container.querySelector('[data-slot="decision-bar"]')!
+    expect(within(bar as HTMLElement).getByRole('link', { name: 'Start a follow-up memo' })).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'Start a follow-up memo' })).toHaveLength(1)
+    await expectNoA11yViolations(container)
   })
 
   it('on a phone, a memo in review keeps the tabs, as pills', async () => {

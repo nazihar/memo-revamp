@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { moreOptionsRow, openDraftNotes } from '../draft'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
@@ -39,13 +40,16 @@ test.describe('as the initiator', () => {
     await page.getByRole('button', { name: 'Create draft' }).click()
     await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
 
-    // On a draft the note sheet is the last of the stacked sections (redesign E05 T18).
-    await page.getByRole('button', { name: 'Write a note' }).click()
+    // On a draft the notes are a row of More options (the `Draft` board, 2026-12-13), opened in a dialog.
+    const notes = await openDraftNotes(page)
+    await notes.getByRole('button', { name: 'Write a note' }).click()
     const dialog = page.getByRole('dialog', { name: 'Write a note' })
     await dialog.getByRole('textbox', { name: 'Note' }).click()
     await page.keyboard.type(`The ${word} schedule is attached.`)
     await dialog.getByRole('button', { name: 'Post note' }).click()
     await expect(dialog).toBeHidden()
+    await page.keyboard.press('Escape')
+    await expect(notes).toBeHidden()
 
     // The note is indexed with the change: found at once, with where the words were found.
     const requests: string[] = []
@@ -106,9 +110,10 @@ test.describe('as the initiator', () => {
     await page.getByLabel('Subject').fill(subject)
     await page.getByRole('button', { name: 'Create draft' }).click()
     await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
-    // On a draft the attachments are a row of the optional parts, opened in a dialog (redesign E05 T18).
-    await page.getByRole('region', { name: 'Optional' }).getByRole('button', { name: 'Add file' }).click()
-    const attachments = page.getByRole('dialog', { name: 'Attachments' }).getByRole('region', { name: 'Attachments' })
+    // On a draft the attachments are a row of More options, opened in a dialog (the `Draft` board, 2026-12-13).
+    const attachments = (await moreOptionsRow(page, 'Add file', 'Attachments')).getByRole('region', {
+      name: 'Attachments',
+    })
     await attachments.getByLabel('Add an attachment').setInputFiles({
       name: 'rent-schedule.txt',
       mimeType: 'text/plain',

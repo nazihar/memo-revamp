@@ -17,12 +17,15 @@ export function OpinionCard({
   view,
   me,
   bar = false,
+  inReview = false,
   onDecided,
   nextTask,
 }: {
   view: MemoView
   me: string | undefined
   bar?: boolean
+  /** In review (the `Memo` board): the task's state lines are in the banner above the tabs. */
+  inReview?: boolean
   onDecided: Decided
   nextTask?: NextTaskOffer | undefined
 }) {
@@ -38,7 +41,7 @@ export function OpinionCard({
       end={<DueBadge dueAt={currentStep(view, me)?.dueAt ?? view.dueAt} />}
       strong
     >
-      <TaskLines task={task} allowed={view.allowedActions} />
+      {inReview ? null : <TaskLines task={task} allowed={view.allowedActions} />}
       {bar ? null : <DecisionBar view={view} onDecided={onDecided} nextTask={nextTask} />}
     </CardFrame>
   )

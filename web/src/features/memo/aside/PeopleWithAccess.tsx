@@ -18,6 +18,7 @@ import { holds, PERMISSION, useMyAccess } from '@/features/access/access'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { am, amv } from './access-messages'
 import { CopyToDialog } from './CopyToDialog'
+import { ENDED } from '../page/memo-page-state'
 import { AsideCard, PersonLine } from './PersonLine'
 import { ReceiptsDialog } from './ReceiptsDialog'
 
@@ -45,11 +46,14 @@ export function PeopleWithAccess({
   const copies = useQuery(listMemoCopiesOptions({ path: { id: memo.id } }))
   const shares = useQuery(listMemoSharesOptions({ path: { id: memo.id } }))
   const [dialog, setDialog] = useState<'share' | 'copy' | 'receipts' | undefined>()
-  const sharer = memo.readingAs === 'INITIATOR' || memo.readingAs === 'COAUTHOR' || memo.readingAs === 'APPROVER'
-  const copyList = copies.data?.copies ?? []
-  const shareList = shares.data ?? []
   // The receipts are the authors' and the auditors' (design E03 §7); others are not offered them.
   const author = memo.readingAs === 'INITIATOR' || memo.readingAs === 'COAUTHOR'
+  // Authors and approvers share while it is live; once it has ended, its authors (the ended boards), and a discarded
+  // draft nobody.
+  const ended = ENDED.has(memo.status)
+  const sharer = memo.status !== 'DISCARDED' && (author || (memo.readingAs === 'APPROVER' && !ended))
+  const copyList = copies.data?.copies ?? []
+  const shareList = shares.data ?? []
   const access = useMyAccess(!author && copyList.length > 0)
   const receipts = copyList.length > 0 && (author || holds(access.data, PERMISSION.auditRead))
   const unapproved = UNAPPROVED.has(memo.status)
@@ -153,8 +157,12 @@ export function PeopleWithAccess({
           ))}
         </Group>
       ) : null}
-      {memo.route.length > 0 ? (
-        <p className="text-sm text-muted-foreground">{intl.formatMessage(am.approversToo)}</p>
+      {memo.status === 'DISCARDED' ? (
+        <p className="text-sm text-muted-foreground">{intl.formatMessage(am.discardedOnly)}</p>
+      ) : memo.route.length > 0 ? (
+        <p className="text-sm text-muted-foreground">
+          {intl.formatMessage(ended ? am.approversReached : am.approversToo)}
+        </p>
       ) : null}
       {nobody ? (
         <p className="text-sm text-muted-foreground">

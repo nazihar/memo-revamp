@@ -144,6 +144,8 @@ object PaperSurfaceRegistry {
             "GET /api/v1/actions/{actionId}" to Surface.ACTIONS,
             "GET /api/v1/meetings/{meetingId}/actions" to Surface.ACTIONS,
             "GET /api/v1/me/actions" to Surface.ACTIONS,
+            // 2026-12-14: Committee actions with words and RAG, by the same rule; the words match only rows already readable.
+            "POST /api/v1/me/actions/query" to Surface.ACTIONS,
             // E06 T4: the register (officers, forums.manage, forum.read), its check, and one resolution (also its memo's readers).
             "GET /api/v1/forums/{forumId}/resolutions" to Surface.RESOLUTIONS,
             "GET /api/v1/forums/{forumId}/resolutions/check" to Surface.RESOLUTIONS,

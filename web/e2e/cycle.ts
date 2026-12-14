@@ -3,7 +3,7 @@ import { dhaka } from './actions'
 import { confirmIfAsked, demoSecret } from './auth'
 import { chooseOption } from './choose'
 import { openMemoAction } from './decide'
-import { addApprover, saveApprovers, uploadWordFile } from './draft'
+import { addApprover, fillDetails, saveApprovers, uploadWordFile } from './draft'
 import { expect } from './fixtures'
 import { checkPageA11y } from './meetings'
 import { chooseMemoType } from './memo-type'
@@ -31,7 +31,7 @@ export async function memoAction(page: Page, memoUrl: string, button: string): P
   await expect(page.getByText('Done.')).toBeVisible()
 }
 
-/** Uploads a Word document as the draft's document (the Document section's "Upload a Word file", redesign E05 T18). */
+/** Uploads a Word document as the draft's document (the document step's "Upload your own Word file"). */
 export async function uploadDocument(page: Page, text: string): Promise<void> {
   await uploadWordFile(page, text)
 }
@@ -60,12 +60,14 @@ export async function creditMemoToCommittee(
   await page.goto('/memos/new')
   await chooseMemoType(page, 'Credit proposal')
   await page.getByLabel('Subject').fill(subject)
-  await page.getByRole('textbox', { name: /Customer/ }).fill(customer)
-  await page.getByRole('textbox', { name: /Facility amount/ }).fill(String(amount))
-  await page.getByRole('radio', { name: 'Term loan' }).check()
   await page.getByRole('button', { name: 'Create draft' }).click()
   await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
   const memoUrl = page.url()
+  await fillDetails(page, async (details) => {
+    await details.getByRole('textbox', { name: /Customer/ }).fill(customer)
+    await details.getByRole('textbox', { name: /Facility amount/ }).fill(String(amount))
+    await details.getByRole('radio', { name: 'Term loan' }).check()
+  })
   await uploadDocument(page, `Term loan of BDT ${String(amount)} for ${customer}`)
   await memoAction(page, memoUrl, 'Submit')
   // Credit proposals are numbered on submit in their own series (a substring: the header isolates it).

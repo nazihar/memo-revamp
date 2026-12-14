@@ -96,6 +96,15 @@ async function aMemo(api: Api): Promise<string> {
 }
 
 /**
+ * A memo of Demo User's with a document, for the document page: one sent, which always has one (a draft may have none
+ * yet, and the page then has only its way back and its state).
+ */
+async function aMemoWithDocument(api: Api): Promise<string> {
+  const sent = await api.get<{ items: { id: string }[] }>('/memos?box=sent&limit=1')
+  return sent.items[0]?.id ?? (await aMemo(api))
+}
+
+/**
  * An import batch: the newest, or, on a stack where none was ever made, a new one abandoned at once (an open batch
  * would count against the organisation's five).
  */
@@ -189,7 +198,7 @@ export const ROUTES: Route[] = [
     file: '_shell/_signedIn/memos.$memoId_.document.tsx',
     path: '/memos/$memoId/document',
     who: 'user',
-    example: async (api) => `/memos/${await aMemo(api)}/document?mode=view`,
+    example: async (api) => `/memos/${await aMemoWithDocument(api)}/document?mode=view`,
     note: 'Read-only: the PR stack has no document server, so the page says the editor is not available.',
     embedded: EDITOR_FRAME,
   },

@@ -1,5 +1,6 @@
 // A list's filter (redesign E04 T4, design §4.2; Rules § Tabs, filters, sort: "Filters are dashed buttons that show
-// their chosen value"). The button names its filter and, once one is chosen, the value: "Memo type: Credit proposal",
+// their chosen value"; 2026-12-14: solid once a value is chosen, with the sort's border). The button names its
+// filter and, once one is chosen, the value: "Memo type: Credit proposal",
 // "Due: Overdue", two values and then "+2". It opens the kit's Popover holding the picker the page passes (a list of
 // checkboxes, a `RadioField`, a `ComboboxSelect`), with Clear at its foot while a value is chosen. The Popover is not
 // modal: Escape and a click outside close it, and focus goes back to the button.
@@ -56,7 +57,12 @@ export function FilterButton({ label, value, onClear, children, open, onOpenChan
     values.length > SHOWN ? intl.formatMessage(messages.more, { values: listed, count: values.length - SHOWN }) : listed
   return (
     <Popover open={isOpen} onOpenChange={setOpen}>
-      <PopoverTrigger render={<Button variant="outline" className="border-dashed border-border-strong" />}>
+      <PopoverTrigger
+        render={
+          // Dashed while off (a slot to fill), solid once it has a value, as the sort beside it, which always has one.
+          <Button variant="outline" className={cn('border-border-strong', values.length === 0 && 'border-dashed')} />
+        }
+      >
         <CirclePlus aria-hidden="true" />
         {values.length > 0 ? intl.formatMessage(messages.chosen, { label, values: words }) : label}
       </PopoverTrigger>

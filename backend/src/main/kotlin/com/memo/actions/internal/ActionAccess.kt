@@ -137,11 +137,21 @@ class ActionAccess(
         forumId: UUID?,
         cursor: String?,
         limit: Int,
+        filter: MyActionsFilter = MyActionsFilter(),
     ): MyActionsResponse {
         val viewer = viewers.actor()
         val a = ACTIONS_ITEM
         val forum = forumId?.let { a.FORUM_ID.eq(it) } ?: DSL.noCondition()
-        val conditions = MyActionsTab.entries.associateWith { tabCondition(viewer, it).and(forum) }
+        // The search and filters: the words in the reference (from its start) or the title; the word each shows today.
+        val words =
+            filter.words
+                ?.trim()
+                ?.takeIf {
+                    it.isNotEmpty()
+                }?.let { a.REFERENCE.startsWithIgnoreCase(it).or(a.TITLE.containsIgnoreCase(it)) }
+        val rags = filter.rags.takeIf { it.isNotEmpty() }?.let { r -> RagRule.field(org.today()).`in`(r.map { it.name }) }
+        val narrowed = DSL.and(listOfNotNull(forum, words, rags))
+        val conditions = MyActionsTab.entries.associateWith { tabCondition(viewer, it).and(narrowed) }
         val condition = conditions.getValue(tab)
         val size = limit.coerceIn(1, MAX_LIMIT)
         val after =

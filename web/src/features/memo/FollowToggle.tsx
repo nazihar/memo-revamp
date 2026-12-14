@@ -6,33 +6,36 @@ import { pm } from './page/page-messages'
 import { useWatch, watchReason } from './watch'
 
 /**
- * Watch a memo (flow J; redesign E05 D15): one toggle, "Watch" or "Watching" with `aria-pressed`, and why updates come
- * as its hint. Hidden when the status cannot be read.
+ * Watch a memo (flow J; redesign E05 D15; 2026-12-14: notifications only, a visible bell beside More options): an icon
+ * toggle with `aria-pressed`, named "Watch", saying in its tooltip what pressing it does and, while on, why updates
+ * come. Hidden when the status cannot be read, and for the memo's authors, who always follow it.
  */
-export function FollowToggle({ memoId, className }: { memoId: string; className?: string }) {
+export function FollowToggle({ memoId }: { memoId: string }) {
   const intl = useIntl()
   const hintId = useId()
-  const { status, busy, toggle } = useWatch(memoId)
-  if (!status) return null
+  const { status, busy, toggle, authored } = useWatch(memoId)
+  if (!status || authored) return null
   const watching = status.watching
   const reason = watchReason(intl, status)
   return (
-    <span className={className ?? 'inline-flex flex-wrap items-center gap-2'}>
+    <>
       <Button
         variant="outline"
+        size="icon"
+        aria-label={intl.formatMessage(pm.watch)}
         aria-pressed={watching}
         aria-describedby={reason ? hintId : undefined}
+        title={intl.formatMessage(watching ? pm.watchingTitle : pm.watchTitle)}
         disabled={busy}
         onClick={() => void toggle()}
       >
-        {watching ? <BellRing aria-hidden="true" /> : <Bell aria-hidden="true" />}
-        {intl.formatMessage(watching ? pm.watching : pm.watch)}
+        {watching ? <BellRing aria-hidden="true" className="text-primary" /> : <Bell aria-hidden="true" />}
       </Button>
       {reason ? (
-        <span id={hintId} className="text-xs text-muted-foreground">
+        <span id={hintId} className="sr-only">
           {reason}
         </span>
       ) : null}
-    </span>
+    </>
   )
 }

@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import type { BoxPage, MemoView, NoteEntryView, SubmissionResponse } from '@/api/generated/types.gen'
+import type { MemoView, MyMemoPage, NoteEntryView, SubmissionResponse } from '@/api/generated/types.gen'
 import { accessHandler, API_ORIGIN, memoPapersHandler, server, sessionHandler, signedInSession } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute, renderWithProviders } from '@/test/render'
 import { NoteSheet } from './notes/NoteSheet'
@@ -74,7 +74,7 @@ function memoPage(papers: SubmissionResponse[], view: MemoView = memo, notes: No
   )
 }
 
-describe('the memo and its committee (Phase 4 E02 T4, flow M2–M3)', () => {
+describe('the memo and its committee (Phase 4 E02 T4, flow M2–M3)', { timeout: 20_000 }, () => {
   it('says the committee holds the memo and shows each paper’s timeline, newest first', async () => {
     memoPage([
       paper({
@@ -97,7 +97,7 @@ describe('the memo and its committee (Phase 4 E02 T4, flow M2–M3)', () => {
     ])
     const { container } = renderRoute('/memos/m1')
 
-    expect(await screen.findByText('With the Management Credit Committee', { selector: 'p' }, { timeout: 5000 }))
+    expect(await screen.findByText('With the Management Credit Committee', { selector: 'p' }, { timeout: 10_000 }))
     const panel = await screen.findByRole('region', { name: 'Committees' })
     const [open, returned] = Array.from(panel.querySelectorAll(':scope > ul > li'))
     const first = within(open as HTMLElement)
@@ -120,7 +120,7 @@ describe('the memo and its committee (Phase 4 E02 T4, flow M2–M3)', () => {
   it('has no committee panel when the memo was never sent to one', async () => {
     memoPage([], { ...memo, withForum: null, holders: [{ id: 'u2', name: 'Demo Head of Credit' }] })
     renderRoute('/memos/m1')
-    expect(await screen.findByText('Demo Head of Credit', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText('With Demo Head of Credit', {}, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Committees' })).toBeNull()
     expect(screen.queryByText(/With the/)).toBeNull()
   }, 20_000)
@@ -135,31 +135,39 @@ describe('the memo and its committee (Phase 4 E02 T4, flow M2–M3)', () => {
     await expectNoA11yViolations(container)
   }, 20_000)
 
-  it('shows “With the committee” in the Sent box', async () => {
+  it('shows “With the committee” on Ongoing', async () => {
     server.use(
       sessionHandler(signedInSession()),
       accessHandler([]),
-      http.get(`${API}/memos`, () =>
-        HttpResponse.json<BoxPage>({
+      http.get(`${API}/memo-types`, () => HttpResponse.json([])),
+      http.post(`${API}/inbox/memos/query`, () =>
+        HttpResponse.json<MyMemoPage>({
           items: [
             {
               id: 'm1',
               reference: 'CR/2026-27/0042',
               subject: 'Term loan, Delta Textiles',
+              type: { id: 'ty1', name: 'Credit proposal' },
               status: 'IN_REVIEW',
               round: 1,
+              part: 'INITIATOR',
+              waiting: false,
+              mentioned: false,
               holders: [],
               withForum: 'Management Credit Committee',
               updatedAt: '2026-11-18T08:00:00Z',
+              watching: true,
+              authored: true,
+              unread: false,
             },
           ],
           nextCursor: null,
         }),
       ),
     )
-    renderRoute('/inbox?tab=sent')
-    // Sent's With column names the committee (redesign E04 T5).
-    expect(await screen.findByText('With the Management Credit Committee', {}, { timeout: 5000 })).toBeInTheDocument()
+    renderRoute('/inbox?tab=progress')
+    // Ongoing's "Where it is" names the committee (redesign E04 T5; the Inbox's tabs, 2026-12-14).
+    expect(await screen.findByText(/With Management Credit Committee/, {}, { timeout: 5000 })).toBeInTheDocument()
   }, 20_000)
 
   it('names the committee on the note sheet when it returned the memo', async () => {

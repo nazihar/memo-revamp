@@ -1,136 +1,189 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useIntl } from 'react-intl'
-import { getMemoHistoryQueryKey, getMemoTypeFormOptions } from '@/api/generated/@tanstack/react-query.gen'
+import { getMemoTypeFormOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { MemoView } from '@/api/generated/types.gen'
+import { Button } from '@/components/ui/button'
 import { useToast } from '@/components/ui/toast-context'
 import { MemoOrigins } from '@/features/actions/ActionLinks'
 import { usePhone } from '@/lib/use-media-query'
-import { PeopleWithAccess } from '../aside/PeopleWithAccess'
 import { useDoaPreview } from '../doa-preview'
 import { DoaPreviewDialog } from '../DoaPreviewDialog'
 import { EditMemoDialog } from '../EditMemoDialog'
-import { MemoCoauthors } from '../MemoCoauthors'
-import { MemoInterests } from '../MemoInterests'
 import { mm } from '../memo-messages'
-import { NoteSheet } from '../notes/NoteSheet'
-import { MemoAside } from '../page/MemoAside'
 import { MemoHeader } from '../page/MemoHeader'
 import type { MemoPageApi } from '../page/MemoReadPage'
 import { isAuthor } from '../page/memo-page-state'
 import type { MemoSearch } from '../page/memo-search'
 import { useRouteDraft } from '../route-draft'
-import { ApproversSection } from './ApproversSection'
-import { DetailsSection } from './DetailsSection'
-import { DocumentSection } from './DocumentSection'
-import { DraftExtras } from './DraftExtras'
-import { ReadinessChecklist } from './ReadinessChecklist'
-import { firstHolder, readiness } from './readiness'
+import { ApproversStep } from './ApproversStep'
+import { DetailsStep } from './DetailsStep'
+import { DocumentStep } from './DocumentStep'
+import { drm } from './draft-messages'
+import { MoreOptions } from './MoreOptions'
+import { firstHolder, readiness, type ReadinessLine } from './readiness'
+import { SubmitPanel } from './SubmitPanel'
+
+type StepKey = ReadinessLine['key']
 
 /**
- * The draft (redesign E05 T18, design §10.1, the `Draft` and `DraftPhone` boards): one page of stacked sections, no
- * tabs (Rules §5): the Document, the Approvers, the type's details and the optional parts, then the note sheet. The
- * right column holds the readiness checklist with Submit for approval and Discard draft, then the right column's parts
- * (people with access, co-authors, declared interests), where they are listed and removed; on phones the checklist
- * comes first. The checklist reads the memo, the type's fields, the DoA preview (read again for each version of the
- * memo) and the route's unsaved changes; there is no new endpoint for it.
+ * The draft (design §10.1, the `Draft` and `DraftPhone` boards, redrawn 2026-12-13): three numbered steps, the type's
+ * details (left out when the type has none), the document and the approvers, one open at a time: the one the author
+ * opened, else the first still to do. Then "More options", closed. Beside them the submit panel with the steps left
+ * and Submit for approval, which, pressed early, opens the first step still to do; on phones it is a bar at the bottom.
+ * The details come first because the template is filled from them (ADR-0048, amended: a new memo has no document).
+ * The steps read the memo, the type's fields, the DoA preview and the route's unsaved changes; no new endpoint.
  */
 export function DraftPage({ view, search, api }: { view: MemoView; search: MemoSearch; api: MemoPageApi }) {
   const intl = useIntl()
   const toast = useToast()
   const phone = usePhone()
-  const queryClient = useQueryClient()
-  const [editing, setEditing] = useState<{ focus?: string }>()
+  const [editing, setEditing] = useState(false)
   const [previewing, setPreviewing] = useState(false)
+  /** The step the author opened; undefined: the first still to do; null: none. */
+  const [chosen, setChosen] = useState<StepKey | null>()
   const allowed = new Set(view.allowedActions)
   // "Who approves this?" is the initiator's (the API answers 404 to anyone else); the submit is theirs too.
   const initiator = allowed.has('SUBMIT')
+  const author = isAuthor(view, api.me)
   const form = useQuery(getMemoTypeFormOptions({ path: { id: view.type.id } }))
+  const fields = form.data?.fields
   const doa = useDoaPreview(view.id, view.version, initiator && allowed.has('EDIT_ROUTE'))
-  const route = useRouteDraft(
-    view,
-    (saved) => {
-      toast.show(intl.formatMessage(mm.routeSaved), 'success')
-      api.replace(saved)
-    },
-    api.onProblem,
-  )
-  const edit = allowed.has('EDIT')
-    ? (focus?: string) => {
-        setEditing(focus ? { focus } : {})
-      }
-    : undefined
-  const lines = readiness(intl, { view, fields: form.data?.fields, doa: doa.data, route })
+  const routeSaved = (saved: MemoView) => {
+    toast.show(intl.formatMessage(mm.routeSaved), 'success')
+    api.replace(saved)
+    // The approvers are the last step: once saved, every step is closed.
+    setChosen(null)
+  }
+  const route = useRouteDraft(view, routeSaved, api.onProblem)
+  const lines = readiness(intl, { view, fields, doa: doa.data, route })
+  const line = (key: StepKey) => lines.find((l) => l.key === key)
+  const open: StepKey | null = chosen === undefined ? (lines.find((l) => !l.done && !l.advisory)?.key ?? null) : chosen
+  const toggle = (key: StepKey) => () => {
+    setChosen(open === key ? null : key)
+  }
+  /** A step finished (saved, filled, uploaded): the next one still to do opens, else none. */
+  function advance(from: StepKey) {
+    const after = lines.slice(lines.findIndex((l) => l.key === from) + 1)
+    setChosen(after.find((l) => !l.done && !l.advisory)?.key ?? null)
+  }
+  const number = (key: StepKey) => lines.findIndex((l) => l.key === key) + 1
+  /** Submit pressed early: the step it opened gets the focus once it shows. */
+  const focusOn = (key: StepKey) => {
+    requestAnimationFrame(() => {
+      const el = document.querySelector<HTMLElement>(`[data-step="${key}"]`)
+      el?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+      el?.focus({ preventScroll: true })
+    })
+  }
 
-  const checklist = isAuthor(view, api.me) ? (
-    <ReadinessChecklist
-      lines={lines}
-      firstHolder={firstHolder(intl, view)}
-      canSubmit={allowed.has('SUBMIT')}
-      canDiscard={allowed.has('DISCARD')}
-      onSubmit={() => {
-        api.openDialog('submit')
-      }}
-      onDiscard={() => {
-        api.openDialog('discard')
-      }}
-    />
-  ) : null
+  const details = line('details')
+  const approvers = line('approvers')
+  const panel = author
+    ? {
+        lines,
+        firstHolder: firstHolder(intl, view),
+        canSubmit: allowed.has('SUBMIT'),
+        canDiscard: allowed.has('DISCARD'),
+        onSubmit: () => {
+          api.openDialog('submit')
+        },
+        onUnfinished: (l: ReadinessLine) => {
+          setChosen(l.key)
+          focusOn(l.key)
+        },
+        onDiscard: () => {
+          api.openDialog('discard')
+        },
+      }
+    : null
 
   return (
-    <section aria-labelledby="memo-title">
+    <section aria-labelledby="memo-title" className={phone && panel ? 'pb-24' : undefined}>
       <MemoHeader
         view={view}
         from={search.from}
-        actions={
-          edit
-            ? {
-                onEdit: () => {
-                  edit()
-                },
+        draft={{
+          onRename: allowed.has('EDIT')
+            ? () => {
+                setEditing(true)
               }
-            : {}
-        }
+            : undefined,
+        }}
       />
       <MemoOrigins labels={view.followsUp} />
-      {/* From 1024 px the right column sits beside the sections; narrower it drops below them, and on phones the
-          checklist comes first (§4.4, the DraftPhone board). */}
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,23.75rem)]">
-        {phone ? checklist : null}
-        <div className="flex min-w-0 flex-col gap-5">
-          <DocumentSection view={view} onReplace={api.replace} onUploaded={api.refetch} onProblem={api.onProblem} />
-          <ApproversSection
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,20rem)]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <ol aria-label={intl.formatMessage(drm.stepsLabel)} className="flex flex-col gap-3">
+            {details ? (
+              <DetailsStep
+                n={number('details')}
+                view={view}
+                fields={fields}
+                open={open === 'details'}
+                onToggle={toggle('details')}
+                onSaved={(saved) => {
+                  api.replace(saved)
+                  advance('details')
+                }}
+              />
+            ) : null}
+            <DocumentStep
+              n={number('document')}
+              view={view}
+              hasDetails={details !== undefined}
+              open={open === 'document'}
+              onToggle={toggle('document')}
+              onReplace={(next) => {
+                api.replace(next)
+                advance('document')
+              }}
+              onUploaded={() => {
+                api.refetch()
+                advance('document')
+              }}
+              onProblem={api.onProblem}
+            />
+            {approvers ? (
+              <ApproversStep
+                n={number('approvers')}
+                view={view}
+                line={approvers}
+                route={route}
+                doa={doa.data}
+                open={open === 'approvers'}
+                onToggle={toggle('approvers')}
+                onSaved={routeSaved}
+                onProblem={api.onProblem}
+                onPreview={
+                  initiator
+                    ? () => {
+                        setPreviewing(true)
+                      }
+                    : undefined
+                }
+              />
+            ) : null}
+          </ol>
+          <MoreOptions
             view={view}
-            route={route}
-            doa={doa.data}
-            onSaved={(saved) => {
-              toast.show(intl.formatMessage(mm.routeSaved), 'success')
-              api.replace(saved)
-            }}
+            me={api.me}
+            onChanged={api.replace}
             onProblem={api.onProblem}
-            onPreview={
-              initiator
-                ? () => {
-                    setPreviewing(true)
-                  }
-                : undefined
-            }
-          />
-          <DetailsSection view={view} fields={form.data?.fields} onEdit={edit} />
-          <DraftExtras view={view} me={api.me} onChanged={api.replace} onProblem={api.onProblem} />
-          <NoteSheet
-            memoId={view.id}
-            onChanged={() =>
-              void queryClient.invalidateQueries({ queryKey: getMemoHistoryQueryKey({ path: { id: view.id } }) })
+            footer={
+              phone && panel?.canDiscard ? (
+                <Button
+                  variant="outline"
+                  className="self-start text-destructive hover:text-destructive"
+                  onClick={panel.onDiscard}
+                >
+                  {intl.formatMessage(mm.actionDiscard)}
+                </Button>
+              ) : null
             }
           />
         </div>
-        <MemoAside>
-          {phone ? null : checklist}
-          <PeopleWithAccess memo={view} me={api.me} onProblem={api.onProblem} />
-          <MemoCoauthors memo={view} me={api.me} onChanged={api.replace} onProblem={api.onProblem} />
-          <MemoInterests memo={view} editable={allowed.has('EDIT')} onChanged={api.replace} onProblem={api.onProblem} />
-        </MemoAside>
+        {panel ? <SubmitPanel {...panel} bar={phone} /> : null}
       </div>
       {previewing ? (
         <DoaPreviewDialog
@@ -144,12 +197,12 @@ export function DraftPage({ view, search, api }: { view: MemoView; search: MemoS
       {editing ? (
         <EditMemoDialog
           memo={view}
-          {...(editing.focus ? { focus: editing.focus } : {})}
+          basics
           onClose={() => {
-            setEditing(undefined)
+            setEditing(false)
           }}
           onSaved={(saved) => {
-            setEditing(undefined)
+            setEditing(false)
             api.replace(saved)
           }}
         />

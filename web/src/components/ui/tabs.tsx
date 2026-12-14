@@ -1,7 +1,8 @@
 // The kit's Tabs (redesign E02 T1): shadcn's Base UI Tabs (shadcn@4.23.1 add tabs, style base-nova) with the Rules'
 // three looks (§6, §9), chosen on the list:
-// - `underline`: memo sections and page sections; 36 px tabs over a hairline.
-// - `segmented`: the main filter of admin and list pages; a 36 px muted track with the chosen tab raised.
+// - `underline`: page sections (committee and meeting pages); 36 px tabs over a hairline.
+// - `segmented`: memo sections (as every memo board draws them, 2026-12-13) and the main filter of admin and list
+//   pages; a 36 px muted track with the chosen tab raised.
 // - `pills`: phones; one row that scrolls sideways instead of wrapping.
 // Every look is 44 px on phones and touch screens. Arrow keys move between tabs and choose (`activateOnFocus`, as the
 // Radix tabs before them did); Home and End go to the ends; the direction follows the page (right-to-left).

@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { useState } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type {
   ForumPolicyResponse,
   ForumResponse,
@@ -200,6 +200,17 @@ function handlers(forum: ForumResponse = brc, seen: Seen = { listQueries: [] }) 
 
 /** The text of [element] with every kind of space made a plain one (the locale data uses thin and narrow spaces). */
 const plain = (element: Element) => element.textContent.replace(/\s+/g, ' ')
+
+// The fixtures' meetings are on fixed days (12 December 2026 and later), written as upcoming: read them on a day
+// before those, so the tests do not change with the calendar.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-11-20T06:00:00Z'))
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 describe('the Meetings tab (Phase 4 E03 T6, flow N1)', () => {
   it('lists upcoming meetings with times in the meeting’s zone, how they are held and their state', async () => {

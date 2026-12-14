@@ -14,6 +14,7 @@ import { useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { cm } from './create/create-messages'
 import { dm } from './decide/decide-messages'
+import { drm } from './draft/draft-messages'
 import { mm } from './memo-messages'
 import { memoFormValues, memoRefusal, memoRequestOf } from './memo-form'
 import { ClassificationField, SubjectField, TypeDetailsFields, TypeField } from './MemoFields'
@@ -28,10 +29,16 @@ import { pm } from './page/page-messages'
 export function EditMemoDialog({
   memo,
   focus,
+  basics = false,
   onClose,
   onSaved,
 }: {
   memo: MemoView
+  /**
+   * The draft's pencil (the `Draft` board, 2026-12-13): the subject and the classification only, a small dialog; the
+   * details stay in the draft's first step and are sent unchanged (none sent).
+   */
+  basics?: boolean
   /** A detail's key: the focus goes to its field once the type's fields are shown (the draft's "Add", T18). */
   focus?: string
   onClose: () => void
@@ -39,7 +46,7 @@ export function EditMemoDialog({
 }) {
   const intl = useIntl()
   const queryClient = useQueryClient()
-  const draft = memo.status === 'DRAFT'
+  const draft = memo.status === 'DRAFT' && !basics
   const [defaultValues] = useState(() => memoFormValues(memo))
   const form = useAppForm({ defaultValues })
   const typeId = useSelector(form.store, (s) => s.values.typeId)
@@ -79,8 +86,8 @@ export function EditMemoDialog({
   return (
     <FormDialog
       form={form}
-      side
-      title={intl.formatMessage(pm.editDetails)}
+      side={!basics}
+      title={intl.formatMessage(basics ? drm.rename : pm.editDetails)}
       submitLabel={intl.formatMessage(mm.save)}
       cancelLabel={intl.formatMessage(mm.cancel)}
       problemMessage={problemMessage}
@@ -100,8 +107,8 @@ export function EditMemoDialog({
       {draft ? <TypeField form={form} /> : null}
       <ClassificationField
         form={form}
-        locked={!draft}
-        {...(draft ? {} : { hint: intl.formatMessage(cm.classificationFixed) })}
+        locked={!draft && !basics}
+        {...(draft || basics ? {} : { hint: intl.formatMessage(cm.classificationFixed) })}
       />
       {fields.length > 0 ? <TypeDetailsFields form={form} fields={fields} /> : null}
     </FormDialog>

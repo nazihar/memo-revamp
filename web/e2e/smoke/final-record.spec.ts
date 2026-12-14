@@ -1,12 +1,11 @@
 import type { Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from '../auth'
-import { docx } from '../docx'
 import { openMemoAction } from '../decide'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
 import { pickInDirectory } from '../picker'
-import { addApprover } from '../draft'
+import { addApprover, uploadWordFile } from '../draft'
 
 /**
  * The final record (Phase 3 E04 test plan, T7; ADR-0053): once the memo is approved, a background job makes its PDF/A
@@ -40,12 +39,7 @@ test.describe('as the initiator', () => {
     await page.getByRole('button', { name: 'Create draft' }).click()
     await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
     const memoUrl = page.url()
-    await page.getByLabel('Upload a Word file').setInputFiles({
-      name: 'memo.docx',
-      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      buffer: docx('A memo with a final record'),
-    })
-    await expect(page.getByText(/^Version 1 ·/)).toBeVisible()
+    await uploadWordFile(page, 'A memo with a final record', 'memo.docx')
     await addApprover(page, 'Head of Cr', /Demo Head of Credit/)
     await page.getByRole('button', { name: 'Save approvers' }).click()
     await expect(page.getByText('Approvers saved.')).toBeVisible()

@@ -7,9 +7,9 @@ import { pageAs } from '../roles'
 
 /**
  * Next task (redesign E05 T13, design §8): Demo User sends three General memos to the head of credit, who filters My
- * tasks to them and opens the first. The header says "1 of 3 in My tasks"; K does nothing on the first, J opens the
+ * tasks to them and opens the first. The header says "1 of 3 waiting for you"; K does nothing on the first, J opens the
  * second and K comes back. Approve with "Open my next task after this" ticked opens the next task with its toast, twice,
- * and the last one says My tasks is clear and opens the Inbox. The queue (the filter's words included) travels in
+ * and the last one says nothing else waits and opens the Inbox. The queue (the filter's words included) travels in
  * history state: no address ever holds the words. Every page carries the CSP fixture, and axe runs on the header and
  * the dialog.
  */
@@ -50,10 +50,10 @@ test.describe('as the approver', () => {
     for (const n of [1, 2, 3]) await sendForApproval(sender, `${words} ${String(n)}`)
     await sender.context().close()
 
-    // My tasks shows only these three; their order is the list's (due first).
+    // Waiting for you shows only these three; their order is the list's (due first).
     await app.visit('/inbox')
-    await page.getByRole('searchbox', { name: 'Filter tasks' }).fill(words)
-    const table = page.getByRole('table', { name: 'My tasks' })
+    await page.getByRole('searchbox', { name: 'Search what waits for you' }).fill(words)
+    const table = page.getByRole('table', { name: 'Waiting for you' })
     await expect(table.getByRole('row')).toHaveCount(4)
     const order = (await table.getByRole('link', { name: words }).allTextContents()).map((s) => s.trim())
     expect(order).toHaveLength(3)
@@ -62,7 +62,7 @@ test.describe('as the approver', () => {
     await table.getByRole('link', { name: first }).click()
     await expect(heading(page, first)).toBeVisible()
     const nav = page.getByRole('navigation', { name: 'Your tasks' })
-    await expect(nav).toContainText('1 of 3 in My tasks')
+    await expect(nav).toContainText('1 of 3 waiting for you')
     await expect(nav.getByRole('button', { name: 'No previous task: this is the first' })).toBeDisabled()
     await expect(nav.getByRole('link', { name: `Next task: ${second}` })).toBeVisible()
     expect(page.url()).not.toContain('E2E')
@@ -73,7 +73,7 @@ test.describe('as the approver', () => {
     await expect(heading(page, first)).toBeVisible()
     await page.keyboard.press('j')
     await expect(heading(page, second)).toBeVisible()
-    await expect(nav).toContainText('2 of 3 in My tasks')
+    await expect(nav).toContainText('2 of 3 waiting for you')
     expect(page.url()).not.toContain('E2E')
     await page.keyboard.press('k')
     await expect(heading(page, first)).toBeVisible()
@@ -82,24 +82,24 @@ test.describe('as the approver', () => {
     await page.getByRole('main').getByRole('button', { name: 'Approve', exact: true }).click()
     const dialog = page.getByRole('dialog', { name: /^Approve / })
     await expect(dialog.getByRole('checkbox', { name: 'Open my next task after this' })).toBeChecked()
-    await expect(dialog.getByText(`Next: ${second} (2 of 3 in My tasks)`)).toBeVisible()
+    await expect(dialog.getByText(`Next: ${second} (2 of 3 waiting for you)`)).toBeVisible()
     await app.checkA11y()
     await dialog.getByRole('button', { name: 'Approve', exact: true }).click()
     await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), () => heading(page, second).isVisible())
     await expect(heading(page, second)).toBeVisible()
     await expect(page.getByText(`Opening your next task: ${second}.`)).toBeVisible()
-    await expect(nav).toContainText('1 of 2 in My tasks')
+    await expect(nav).toContainText('1 of 2 waiting for you')
     expect(page.url()).not.toContain('E2E')
 
     await approve(page, () => heading(page, third).isVisible())
     await expect(heading(page, third)).toBeVisible()
     await expect(page.getByText(`Opening your next task: ${third}.`)).toBeVisible()
-    await expect(nav).toContainText('1 of 1 in My tasks')
+    await expect(nav).toContainText('1 of 1 waiting for you')
 
-    // The last one: My tasks is clear, and the Inbox opens.
+    // The last one: nothing else waits, and the Inbox opens.
     await approve(page, () => Promise.resolve(page.url().includes('/inbox')))
-    await expect(page.getByText('That was your last task: My tasks is clear.')).toBeVisible()
+    await expect(page.getByText('That was the last one: nothing else waits for you.')).toBeVisible()
     await expect(page).toHaveURL(/\/inbox$/)
-    await expect(page.getByRole('tab', { name: 'My tasks', selected: true })).toBeVisible()
+    await expect(page.getByRole('tab', { name: 'Waiting for you', selected: true })).toBeVisible()
   })
 })

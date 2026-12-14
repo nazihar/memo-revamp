@@ -1,8 +1,8 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
-import { getMemoHistoryQueryKey } from '@/api/generated/@tanstack/react-query.gen'
+import { getMemoHistoryOptions, getMemoHistoryQueryKey } from '@/api/generated/@tanstack/react-query.gen'
 import { claimTask, releaseTask } from '@/api/generated/sdk.gen'
 import type { MemoView } from '@/api/generated/types.gen'
 import type { Problem } from '@/api/http'
@@ -14,6 +14,9 @@ import { Approvers, FirstCard, PhoneDecisionBar } from '../aside/AsideSlots'
 import { PeopleWithAccess } from '../aside/PeopleWithAccess'
 import type { DecisionKind } from '../decide/decision-kinds'
 import { DoaPreviewDialog } from '../DoaPreviewDialog'
+import { EndedApprovers } from '../ended/EndedApprovers'
+import { EndedBar, WhatNext } from '../ended/EndedParts'
+import { HowItEnded } from '../ended/HowItEnded'
 import { FinalRecord } from '../FinalRecord'
 import { MemoAttachments } from '../MemoAttachments'
 import { MemoCoauthors } from '../MemoCoauthors'
@@ -32,6 +35,14 @@ import { LatestNote } from '../overview/LatestNote'
 import { LeadCards } from '../overview/LeadCard'
 import { OutcomeBar } from '../overview/OutcomeBar'
 import { useOutcomeFacts } from '../overview/outcome-facts'
+import { ProgressTimeline, StatusLine } from '../progress/ProgressTimeline'
+import { useMemoPapers } from '../progress/use-memo-papers'
+import { timelineOf } from '../progress/progress-model'
+import { ReturnedApprovers } from '../returned/ReturnedApprovers'
+import { AttachmentsRow, ChangeMark, ResubmitBar, WhyItCameBack } from '../returned/ReturnedParts'
+import { useSinceReturn } from '../returned/since-return'
+import { ReviewApprovers } from '../review/ReviewApprovers'
+import { TaskBanner } from '../review/TaskBanner'
 import { SinceVisit } from '../since/SinceCard'
 import { useVisit } from '../since/useVisit'
 import { MemoAside } from './MemoAside'
@@ -97,6 +108,21 @@ export function MemoReadPage({
   const nextTask = useNextTaskContext()
   // The history and the stamps the outcome bar, the lead cards and the phone rows read (T12, design §3).
   const facts = useOutcomeFacts(view, api.me)
+  // The initiator's page in review (the `Sent` board): the same history, read once, drawn as the progress timeline.
+  const progress = model.progress
+  // The initiator's page while it is back with them (the `Returned` board): what changed since, on each part.
+  const returned = model.returned
+  const sinceReturn = useSinceReturn(view, returned)
+  // Every reader's page once it has ended (the ended boards): how it ended, the round as it went, what next.
+  const ended = model.ended
+  const author = model.reader === 'author'
+  // Anyone but its authors while it is in review (the `Memo` board): what is asked of them, then the approvals so far.
+  const reviewing = model.reviewing
+  const rounds = useQuery({
+    ...getMemoHistoryOptions({ path: { id: view.id } }),
+    enabled: progress || returned || ended || reviewing,
+  })
+  const papers = useMemoPapers(view)
 
   /** Claim or release a shared task (design E04 §4.2): no remark, so no dialog. */
   const claim = async (release: boolean) => {
@@ -126,6 +152,9 @@ export function MemoReadPage({
     if (nextTask) nextTask.decided(view, next, kind)
     else if (next.myTask?.id !== taskId) void navigate({ to: '/inbox', search: { tab: 'tasks' } })
   }
+  const close = () => {
+    api.openDialog('close')
+  }
   const selectTab = (next: MemoTab) => {
     void navigate({
       search: (prev) => ({ ...prev, tab: next === 'overview' ? undefined : next }),
@@ -138,9 +167,8 @@ export function MemoReadPage({
   // Header: the queue position (T13).
   const queue: ReactNode = <QueuePosition from={search.from} />
   // Under the header: the outcome bar (T12, `overview/OutcomeBar`).
-  const outcome: ReactNode = model.outcome ? (
-    <OutcomeBar view={view} model={model.outcome} facts={facts} me={api.me} />
-  ) : null
+  const outcome: ReactNode =
+    model.outcome && !ended ? <OutcomeBar view={view} model={model.outcome} facts={facts} me={api.me} /> : null
   // Overview: since you last looked (T14, `since/SinceCard`).
   const since: ReactNode = (
     <SinceVisit
@@ -152,8 +180,9 @@ export function MemoReadPage({
     />
   )
   // Overview: the lead cards of `model.lead` (T12, `overview/LeadCard`).
-  const lead: ReactNode = <LeadCards view={view} lead={model.lead} facts={facts} />
-  // Overview: the final record of approved and closed memos (T12 restyles `FinalRecord`).
+  const lead: ReactNode = <LeadCards lead={model.lead} facts={facts} />
+  // The final record of approved and closed memos (T12 restyles `FinalRecord`): first in the right column, first in
+  // the Overview on phones (the `Approved` board).
   const finalRecord: ReactNode =
     view.rendition !== 'NONE' ? <FinalRecord memo={view} onProblem={api.onProblem} /> : null
   // Overview: the document (T12, `overview/DocumentCard`).
@@ -161,6 +190,8 @@ export function MemoReadPage({
     <DocumentCard
       view={view}
       returnedVersion={facts?.returnedVersion}
+      inReview={reviewing}
+      {...(returned ? { mark: sinceReturn ? <ChangeMark changed={sinceReturn.document.changed} yet /> : null } : {})}
       onReplace={api.replace}
       onUploaded={api.refetch}
       onProblem={api.onProblem}
@@ -168,12 +199,17 @@ export function MemoReadPage({
   )
   // Overview: the details (T12).
   const details: ReactNode = (
-    <MemoDetails memo={view} onEdit={view.status === 'RETURNED' && allowed.has('EDIT') ? api.editDetails : undefined} />
+    <MemoDetails
+      memo={view}
+      onEdit={view.status === 'RETURNED' && allowed.has('EDIT') ? api.editDetails : undefined}
+      {...(returned ? { mark: sinceReturn && !sinceReturn.details ? <ChangeMark changed={false} /> : null } : {})}
+    />
   )
   // Overview: the latest note (T12, `overview/LatestNote`).
   const latestNote: ReactNode = ENDED.has(view.status) ? null : (
     <LatestNote
       memoId={view.id}
+      plainOnly={reviewing}
       onOpen={() => {
         selectTab('notes')
       }}
@@ -183,7 +219,7 @@ export function MemoReadPage({
   const notes: ReactNode = (
     <NoteSheet
       memoId={view.id}
-      stage={ENDED.has(view.status) ? 'ended' : model.outcome?.toYou ? 'returnedToYou' : 'live'}
+      stage={ENDED.has(view.status) ? 'ended' : returned || model.outcome?.toYou ? 'returnedToYou' : 'live'}
       newSince={visit.data?.previousSeenAt ?? undefined}
       onChanged={() =>
         void queryClient.invalidateQueries({ queryKey: getMemoHistoryQueryKey({ path: { id: view.id } }) })
@@ -251,13 +287,123 @@ export function MemoReadPage({
     <MemoInterests memo={view} editable={allowed.has('EDIT')} onChanged={api.replace} onProblem={api.onProblem} />
   )
   // Phones: the decision bar (T11, `aside/DecisionBar`).
-  const phoneBar: ReactNode = phone ? (
-    <PhoneDecisionBar view={view} model={model} onDecided={decided} nextTask={nextTask?.offer} />
+  const phoneBar: ReactNode = !phone ? null : ended ? (
+    <EndedBar view={view} author={author} onClose={close} />
+  ) : returned ? (
+    <ResubmitBar
+      view={view}
+      since={sinceReturn}
+      onResubmit={() => {
+        api.openDialog('resubmit')
+      }}
+    />
+  ) : (
+    <PhoneDecisionBar view={view} model={model} me={api.me} onDecided={decided} nextTask={nextTask?.offer} />
+  )
+  // The initiator's page in review: where it is now, above the tabs, and the timeline as the Overview. Anyone else's in
+  // review: what is asked of them, or where it is now for a reader with no task.
+  const statusLine: ReactNode =
+    reviewing && view.myTask ? (
+      <TaskBanner view={view} me={api.me} facts={facts} busy={claiming} onClaim={(release) => void claim(release)} />
+    ) : progress || reviewing ? (
+      <StatusLine
+        view={view}
+        papers={papers}
+        onRecall={() => {
+          api.openDialog('recall')
+        }}
+      />
+    ) : null
+  const timeline: ReactNode = progress ? (
+    <ProgressTimeline
+      view={view}
+      me={api.me}
+      timeline={timelineOf(view, rounds.data, api.me, visit.data?.previousSeenAt ?? undefined)}
+      papers={papers}
+    />
+  ) : null
+  // The initiator's page while it is back with them: why it came back above the tabs, and in the Overview what
+  // can change, each marked, then the round as it went.
+  const why: ReactNode = returned ? <WhyItCameBack ending={facts?.ending} /> : null
+  // An ended memo's page: how it ended above the tabs, and in the Overview the document, details and attachments, then
+  // the round as it went.
+  const howItEnded: ReactNode = ended ? (
+    <HowItEnded view={view} tone={model.outcome?.tone ?? 'neutral'} facts={facts} me={api.me} />
+  ) : null
+  const endedOverview: ReactNode = ended ? (
+    <>
+      {phone ? finalRecord : null}
+      {document}
+      {details}
+      <AttachmentsRow
+        view={view}
+        since={undefined}
+        readOnly
+        onAdd={() => {
+          selectTab('attachments')
+        }}
+      />
+      <EndedApprovers
+        view={view}
+        me={api.me}
+        timeline={timelineOf(view, rounds.data, api.me, undefined)}
+        papers={papers}
+        facts={facts}
+      />
+    </>
+  ) : null
+  const reviewOverview: ReactNode = reviewing ? (
+    <>
+      {since}
+      {document}
+      {details}
+      <AttachmentsRow
+        view={view}
+        since={undefined}
+        readOnly
+        onAdd={() => {
+          selectTab('attachments')
+        }}
+      />
+      {latestNote}
+      <ReviewApprovers
+        view={view}
+        me={api.me}
+        timeline={timelineOf(view, rounds.data, api.me, visit.data?.previousSeenAt ?? undefined)}
+        papers={papers}
+      />
+    </>
+  ) : null
+  const returnedOverview: ReactNode = returned ? (
+    <>
+      {document}
+      {details}
+      <AttachmentsRow
+        view={view}
+        since={sinceReturn}
+        onAdd={() => {
+          selectTab('attachments')
+        }}
+      />
+      <ReturnedApprovers
+        view={view}
+        me={api.me}
+        timeline={timelineOf(view, rounds.data, api.me, undefined)}
+        papers={papers}
+        since={sinceReturn}
+        onSaved={routeSaved}
+        onProblem={api.onProblem}
+        onPreview={preview}
+      />
+    </>
   ) : null
   // ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
   const main = (
     <div className="flex min-w-0 flex-col gap-6">
+      {statusLine}
+      {why}
+      {howItEnded}
       <MemoTabs
         model={model}
         tab={tab}
@@ -265,10 +411,17 @@ export function MemoReadPage({
         counts={counts}
         summaries={summaries}
         panels={{
-          overview: (
+          overview: progress ? (
+            timeline
+          ) : returned ? (
+            returnedOverview
+          ) : ended ? (
+            endedOverview
+          ) : reviewing ? (
+            reviewOverview
+          ) : (
             <>
               {since}
-              {finalRecord}
               {lead}
               {document}
               {details}
@@ -283,7 +436,36 @@ export function MemoReadPage({
       />
     </div>
   )
-  const rest = (
+  const rest = ended ? (
+    // The ended boards' right column: the final record and what next (phones: the Overview and the bottom bar), then
+    // the committees and the people.
+    <>
+      {phone ? null : finalRecord}
+      {phone ? null : <WhatNext view={view} author={author} onClose={close} />}
+      {committees}
+      {access}
+      {coauthors}
+      {interests}
+    </>
+  ) : returned ? (
+    // The `Returned` board's right column: Back with you, then the people; the Overview holds the approvers.
+    <>
+      {committees}
+      {access}
+      {coauthors}
+      {interests}
+    </>
+  ) : progress ? (
+    // The `Sent` board's right column: the document, the details and the people; the timeline holds the approvers.
+    <>
+      {document}
+      <MemoDetails memo={view} compact />
+      {committees}
+      {access}
+      {coauthors}
+      {interests}
+    </>
+  ) : (
     <>
       {approvers}
       {committees}
@@ -299,23 +481,49 @@ export function MemoReadPage({
         view={view}
         from={search.from}
         queue={queue}
-        actions={{
-          onEdit: api.editDetails,
-          onClose: () => {
-            api.openDialog('close')
-          },
-          onClaim: (release) => void claim(release),
-          busy: claiming,
-        }}
+        actions={
+          ended
+            ? // The ended boards: no menu; Watch only while news can still come (approved, not yet closed), for those
+              // who don't get the memo's updates anyway.
+              { noWatch: view.status !== 'APPROVED' || author }
+            : returned
+              ? {
+                  // The `Returned` board: Edit sits on Details, and the menu holds Withdraw alone.
+                  onWithdraw: () => {
+                    api.openDialog('withdraw')
+                  },
+                  noWatch: true,
+                }
+              : {
+                  onEdit: api.editDetails,
+                  onClose: () => {
+                    api.openDialog('close')
+                  },
+                  onClaim: (release) => void claim(release),
+                  busy: claiming,
+                  ...(progress
+                    ? {
+                        onRecall: () => {
+                          api.openDialog('recall')
+                        },
+                        onWithdraw: () => {
+                          api.openDialog('withdraw')
+                        },
+                        noWatch: true,
+                      }
+                    : {}),
+                }
+        }
       />
       {outcome}
       <MemoOrigins labels={view.followsUp} />
       {/* From 1024 px the right column sits beside the tabs; narrower it drops below them, and on phones the state's
           card comes first (§4.4, §4.5). */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,23.75rem)]">
-        {phone ? stateCard : null}
+        {/* In review the banner says what is asked, and the phone's bar holds the decisions (the `Memo` board). */}
+        {phone && !returned && !reviewing ? stateCard : null}
         {main}
-        <MemoAside>
+        <MemoAside sticky={returned || reviewing}>
           {phone ? null : stateCard}
           {rest}
         </MemoAside>

@@ -1,12 +1,11 @@
 import type { Locator } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from '../auth'
-import { docx } from '../docx'
 import { openMemoAction } from '../decide'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
 import { pickInDirectory } from '../picker'
-import { addApprover } from '../draft'
+import { addApprover, moreOptionsRow, uploadWordFile } from '../draft'
 
 /**
  * Access and copies (Phase 3 E03 test plan, T9; ADR-0050): the initiator copies the memo to the head of finance after
@@ -41,20 +40,15 @@ test.describe('as the initiator', () => {
     await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
     const memoUrl = page.url()
 
-    await page.getByLabel('Upload a Word file').setInputFiles({
-      name: 'memo.docx',
-      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      buffer: docx('A memo copied to finance'),
-    })
-    await expect(page.getByText(/^Version 1 ·/)).toBeVisible()
+    await uploadWordFile(page, 'A memo copied to finance', 'memo.docx')
     await addApprover(page, 'Head of Cr', /Demo Head of Credit/)
     await page.getByRole('button', { name: 'Save approvers' }).click()
     await expect(page.getByText('Approvers saved.')).toBeVisible()
 
-    // Copy to the head of finance, after approval (the default).
-    const access = page.getByRole('region', { name: 'People with access' })
-    await access.getByRole('button', { name: 'Copy to…' }).click()
-    const copyTo = page.getByRole('dialog', { name: 'Copy to' })
+    // Copy to the head of finance, after approval (the default): on a draft, from the Sharing and copies row of More
+    // options (the `Draft` board, 2026-12-13).
+    const more = page.getByRole('region', { name: /^More options/ })
+    const copyTo = await moreOptionsRow(page, 'Copy to…', 'Copy to')
     await pick(copyTo, 'Add a person', 'Head of Fin', /Demo Head of Finance/)
     await expect(copyTo.getByRole('combobox', { name: 'When to send to Demo Head of Finance' })).toContainText(
       'After approval',
@@ -62,21 +56,16 @@ test.describe('as the initiator', () => {
     await app.checkA11y()
     await copyTo.getByRole('button', { name: 'Save' }).click()
     await expect(copyTo).toBeHidden()
-    // People with access lists it under Copies, still to go (redesign E05 T15).
-    await expect(
-      access.getByRole('listitem').filter({ hasText: 'Demo Head of Finance' }).filter({ hasText: 'After approval' }),
-    ).toBeVisible()
+    await expect(more.getByText(/Copied to .?Demo Head of Finance/)).toBeVisible()
 
     // Share with the branch administrator until tomorrow, with a reason.
-    await access.getByRole('button', { name: 'Share' }).click()
-    const share = page.getByRole('dialog', { name: 'Share this memo' })
+    const share = await moreOptionsRow(page, 'Share', 'Share this memo')
     await pick(share, 'Person', 'Branch Ad', /Demo Branch Admin/)
     await share.getByLabel('Reason').fill('Check of the branch premises')
     await share.getByLabel(/^Until/).fill(tomorrow())
     await share.getByRole('button', { name: 'Share' }).click()
     await expect(share).toBeHidden()
-    await expect(access.getByText('Demo Branch Admin')).toBeVisible()
-    await expect(access.getByText(/^by .+ · until /)).toBeVisible()
+    await expect(more.getByRole('button', { name: 'Remove Demo Branch Admin' })).toBeVisible()
 
     await page.getByRole('button', { name: 'Submit for approval' }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Submit' }).click()
@@ -96,8 +85,9 @@ test.describe('as the initiator', () => {
     await expect(finance.getByRole('note').filter({ hasText: 'You received a copy of this memo' })).toBeVisible()
     await expect(finance.getByRole('toolbar', { name: 'Your decision' })).toBeHidden()
 
-    // Their first open is the receipt.
+    // Their first open is the receipt; in review, People with access lists the copy.
     await page.goto(memoUrl)
+    const access = page.getByRole('region', { name: 'People with access' })
     await expect(access.getByRole('listitem').filter({ hasText: 'Demo Head of Finance' })).toContainText('Sent')
     await access.getByRole('button', { name: 'Copies and receipts' }).click()
     const receipts = page.getByRole('dialog', { name: 'Copies and receipts' })

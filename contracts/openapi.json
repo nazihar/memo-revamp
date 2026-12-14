@@ -7144,11 +7144,24 @@
       },
       "InboxQuery" : {
         "properties" : {
+          "actions" : {
+            "description" : "What the holder is asked to do, any of it (Asks you to)",
+            "items" : {
+              "enum" : [ "APPROVE", "RECOMMEND", "GIVE_OPINION", "ANSWER" ],
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          },
           "cursor" : {
             "type" : [ "string", "null" ]
           },
           "due" : {
             "enum" : [ "OVERDUE", "SOON", "LATER", "NONE" ],
+            "type" : [ "string", "null" ]
+          },
+          "from" : {
+            "description" : "Only tasks this person handed on (From)",
+            "format" : "uuid",
             "type" : [ "string", "null" ]
           },
           "limit" : {
@@ -9543,6 +9556,67 @@
         "required" : [ "id", "kind", "memoId", "removable", "status", "subject" ],
         "type" : "object"
       },
+      "MemoListQuery" : {
+        "properties" : {
+          "cursor" : {
+            "type" : [ "string", "null" ]
+          },
+          "endedWithinDays" : {
+            "description" : "ENDED only: memos that ended in the last so many days, 1 to 3660",
+            "format" : "int32",
+            "maximum" : 3660,
+            "minimum" : 1,
+            "type" : [ "integer", "null" ]
+          },
+          "limit" : {
+            "description" : "1 to 100, 50 by default",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : [ "integer", "null" ]
+          },
+          "parts" : {
+            "description" : "Your part, any of them",
+            "items" : {
+              "enum" : [ "WROTE", "STARTED", "COAUTHORED", "DECIDED", "OPINION", "COPY", "MENTIONED", "COMMITTEE" ],
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "q" : {
+            "description" : "Words in the subject, or the start of the reference, case-insensitive; 1 to 200 characters, blank is none",
+            "maxLength" : 200,
+            "type" : [ "string", "null" ]
+          },
+          "statuses" : {
+            "description" : "Statuses, any of them; each must belong to the view",
+            "items" : {
+              "enum" : [ "DRAFT", "IN_REVIEW", "RETURNED", "APPROVED", "REJECTED", "WITHDRAWN", "DISCARDED", "CANCELLED", "CLOSED" ],
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "types" : {
+            "description" : "Memo types (ids), any of them",
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "maxItems" : 10,
+            "type" : [ "array", "null" ]
+          },
+          "view" : {
+            "enum" : [ "DRAFTS", "RETURNED", "ONGOING", "ENDED" ],
+            "type" : "string"
+          },
+          "watching" : {
+            "description" : "Only memos whose updates the reader gets (true) or does not get (false)",
+            "type" : [ "boolean", "null" ]
+          }
+        },
+        "required" : [ "view" ],
+        "type" : "object"
+      },
       "MemoOriginLabel" : {
         "properties" : {
           "kind" : {
@@ -11345,6 +11419,36 @@
         "required" : [ "contributing", "mine", "toVerify" ],
         "type" : "object"
       },
+      "MyActionsQuery" : {
+        "properties" : {
+          "cursor" : {
+            "type" : [ "string", "null" ]
+          },
+          "forumId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "limit" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "q" : {
+            "type" : [ "string", "null" ]
+          },
+          "rags" : {
+            "items" : {
+              "enum" : [ "DRAFT", "CLOSED", "CANCELLED", "TO_VERIFY", "OVERRIDE_RED", "OVERRIDE_AMBER", "OVERRIDE_GREEN", "OVERDUE", "OFF_TRACK", "DUE_SOON", "AT_RISK", "NO_RECENT_UPDATE", "ON_TRACK" ],
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "tab" : {
+            "enum" : [ "MINE", "TO_VERIFY", "CONTRIBUTING" ],
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "MyActionsResponse" : {
         "properties" : {
           "counts" : {
@@ -11470,6 +11574,113 @@
           }
         },
         "required" : [ "attributes", "canOpen", "code", "forumId", "name", "role", "startsOn", "state", "status", "termNumber", "voting" ],
+        "type" : "object"
+      },
+      "MyMemoItem" : {
+        "properties" : {
+          "authored" : {
+            "type" : "boolean"
+          },
+          "endedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "holders" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Named"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "initiator" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Named"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "lastAction" : {
+            "enum" : [ "SUBMIT", "APPROVE", "RETURN", "REJECT", "WITHDRAW", "RESUBMIT", "REASSIGN", "RECOMMEND", "ROUTE", "NOTIFY", "ESCALATE_TO_FORUM", "SEND_BACK", "FORWARD", "DELEGATE", "ASK", "ANSWER", "REFER", "OPINION", "RECALL", "CANCEL", "MIGRATE", "CARRY", "CLAIM", "RELEASE", "RECUSE", "FORUM_DECIDED", "FORUM_DECLINED", "ESCALATE" ],
+            "type" : [ "string", "null" ]
+          },
+          "lastActionAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "mentioned" : {
+            "type" : "boolean"
+          },
+          "part" : {
+            "enum" : [ "INITIATOR", "COAUTHOR", "APPROVER", "OPINION", "COPY", "SHARED", "NOTIFIED", "COMMITTEE" ],
+            "type" : "string"
+          },
+          "reference" : {
+            "type" : [ "string", "null" ]
+          },
+          "returned" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/BoxReturn"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "round" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "enum" : [ "DRAFT", "IN_REVIEW", "RETURNED", "APPROVED", "REJECTED", "WITHDRAWN", "DISCARDED", "CANCELLED", "CLOSED" ],
+            "type" : "string"
+          },
+          "stepName" : {
+            "type" : [ "string", "null" ]
+          },
+          "subject" : {
+            "type" : "string"
+          },
+          "type" : {
+            "$ref" : "#/components/schemas/Named"
+          },
+          "unread" : {
+            "type" : "boolean"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "waiting" : {
+            "type" : "boolean"
+          },
+          "watching" : {
+            "type" : "boolean"
+          },
+          "withForum" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "authored", "holders", "id", "mentioned", "part", "round", "status", "subject", "type", "unread", "updatedAt", "waiting", "watching" ],
+        "type" : "object"
+      },
+      "MyMemoPage" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MyMemoItem"
+            },
+            "type" : "array"
+          },
+          "nextCursor" : {
+            "type" : [ "string", "null" ]
+          },
+          "total" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "items" ],
         "type" : "object"
       },
       "MyPermission" : {
@@ -16947,6 +17158,39 @@
         "required" : [ "items", "units" ],
         "type" : "object"
       },
+      "TeamQuery" : {
+        "properties" : {
+          "cursor" : {
+            "type" : [ "string", "null" ]
+          },
+          "limit" : {
+            "description" : "1 to 100, 25 by default",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : [ "integer", "null" ]
+          },
+          "person" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "q" : {
+            "description" : "Words in the subject, or the start of the reference, case-insensitive; 1 to 200 characters, blank is none",
+            "maxLength" : 200,
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "description" : "PENDING by default",
+            "enum" : [ "PENDING", "OVERDUE" ],
+            "type" : [ "string", "null" ]
+          },
+          "unit" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "TeamTask" : {
         "properties" : {
           "ageWorkingDays" : {
@@ -17638,7 +17882,7 @@
       "WatchStatus" : {
         "properties" : {
           "reason" : {
-            "enum" : [ "MANUAL", "INITIATED", "ACTED", "MENTIONED" ],
+            "enum" : [ "MANUAL", "INITIATED", "ACTED", "MENTIONED", "COAUTHORED" ],
             "type" : [ "string", "null" ]
           },
           "watching" : {
@@ -17655,7 +17899,7 @@
             "type" : "string"
           },
           "reason" : {
-            "enum" : [ "MANUAL", "INITIATED", "ACTED", "MENTIONED" ],
+            "enum" : [ "MANUAL", "INITIATED", "ACTED", "MENTIONED", "COAUTHORED" ],
             "type" : "string"
           },
           "reference" : {
@@ -26623,6 +26867,35 @@
         "tags" : [ "memo" ]
       }
     },
+    "/api/v1/inbox/memos/query" : {
+      "post" : {
+        "operationId" : "queryMyMemos",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MemoListQuery"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MyMemoPage"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The memos I have a part in, by list (drafts, sent back to me, ongoing, ended), filtered by words, my part, status, memo type, whether I get their updates and when they ended; the total on the first page",
+        "tags" : [ "memo" ]
+      }
+    },
     "/api/v1/inbox/summary" : {
       "get" : {
         "operationId" : "inboxSummary",
@@ -26774,6 +27047,34 @@
         "tags" : [ "memo" ]
       }
     },
+    "/api/v1/inbox/team/query" : {
+      "post" : {
+        "operationId" : "queryTeamTasks",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TeamQuery"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TeamPage"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Open tasks of the people in the units I oversee, by due time, filtered by unit, status, person and words; the totals on the first page (heads and holders of inbox.team.read)",
+        "tags" : [ "memo" ]
+      }
+    },
     "/api/v1/inbox/watching" : {
       "get" : {
         "operationId" : "listWatching",
@@ -26897,6 +27198,35 @@
           }
         },
         "summary" : "My actions: those I own or hold, by due date",
+        "tags" : [ "actions" ]
+      }
+    },
+    "/api/v1/me/actions/query" : {
+      "post" : {
+        "operationId" : "queryMyActions",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MyActionsQuery"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MyActionsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My actions searched and filtered: the words in the body, never the address",
         "tags" : [ "actions" ]
       }
     },
@@ -32881,6 +33211,7 @@
     },
     "/api/v1/memos/{id}/watch" : {
       "delete" : {
+        "description" : "Refused with 409 AUTHOR_FOLLOWS for the initiator and co-authors, who always follow their memo.",
         "operationId" : "unwatchMemo",
         "parameters" : [ {
           "in" : "path",

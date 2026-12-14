@@ -146,7 +146,7 @@ export function MemoTabs({
       }}
     >
       <TabsList
-        look={phone ? 'pills' : 'underline'}
+        look={phone ? 'pills' : 'segmented'}
         activateOnFocus={false}
         aria-label={intl.formatMessage(pm.sections)}
       >

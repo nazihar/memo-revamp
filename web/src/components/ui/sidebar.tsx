@@ -249,7 +249,7 @@ function SidebarMenuLabel({ className, ...props }: ComponentProps<'span'>) {
 
 /**
  * A count on the entry's end (the Inbox, E04); not shown when collapsed. Hidden from screen readers: put the count in
- * words in the entry's label ("Inbox, 8 tasks waiting"), which stays when the sidebar collapses.
+ * words in the entry's label ("Inbox, 8 waiting for you"), which stays when the sidebar collapses.
  */
 function SidebarMenuBadge({ className, ...props }: ComponentProps<'span'>) {
   return (

@@ -36,6 +36,8 @@ export interface FormDialogProps<TValues> {
   side?: boolean
   /** The primary button in red, for an action that removes or ends something. */
   destructive?: boolean
+  /** The primary button in the colour of the status it leads to (Approve green, Submit blue, Return amber). */
+  tone?: 'approve' | 'submit' | 'return'
   /** 44 px buttons and 16 px text, for the screens directors use (E03 principle 5). */
   large?: boolean
   /** The Dialog's width (Rules §6): `form` 460 px (the default) or `list` 560 px. */
@@ -66,6 +68,7 @@ export function FormDialog<TValues = Record<string, never>>({
   secondary,
   side = false,
   destructive = false,
+  tone,
   large = false,
   size,
   form: given,
@@ -124,7 +127,7 @@ export function FormDialog<TValues = Record<string, never>>({
               {secondary.label}
             </Button>
           ) : null}
-          <Button type="submit" variant={destructive ? 'destructive' : 'default'} {...look} disabled={busy}>
+          <Button type="submit" variant={destructive ? 'destructive' : (tone ?? 'default')} {...look} disabled={busy}>
             {submitLabel}
           </Button>
         </>

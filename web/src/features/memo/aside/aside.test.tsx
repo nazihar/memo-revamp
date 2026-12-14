@@ -212,9 +212,11 @@ describe('Your decision (redesign E05 T11, design §6)', () => {
     )
     renderRoute('/memos/m1')
     expect(await heading()).toBeInTheDocument()
+    // In review the task's state is in the banner above the tabs (the `Memo` board).
+    const banner = region('Waiting for your decision')
+    expect(within(banner).getByText(/its holder cannot sign in at the moment/)).toBeInTheDocument()
+    expect(within(banner).getByText('Claimed by Imran Hossain')).toBeInTheDocument()
     const card = region('Your decision')
-    expect(within(card).getByText(/its holder cannot sign in at the moment/)).toBeInTheDocument()
-    expect(within(card).getByText('Claimed by Imran Hossain')).toBeInTheDocument()
     expect(within(card).queryByRole('button', { name: 'More decisions' })).not.toBeInTheDocument()
   })
 
@@ -233,11 +235,12 @@ describe('Your decision (redesign E05 T11, design §6)', () => {
     const { container } = renderRoute('/memos/m1')
     expect(await heading()).toBeInTheDocument()
 
-    const card = region('Your decision')
-    expect(within(card).getByText('Head of Credit review · step 3 of 5')).toBeInTheDocument()
-    expect(within(card).queryByRole('toolbar')).not.toBeInTheDocument()
+    // The banner says what is asked; the decisions are in the bar, with what they do next above them (the `Memo` board).
+    const banner = region('Waiting for your decision')
+    expect(within(banner).getByText(/^Head of Credit review · step 3 of 5/)).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Your decision' })).not.toBeInTheDocument()
     const bar = screen.getByRole('toolbar', { name: 'Your decision' })
-    expect(bar).toHaveClass('fixed')
+    expect(bar.closest('[data-slot="decision-bar"]')).toHaveClass('fixed')
     expect(
       within(bar)
         .getAllByRole('button')
@@ -297,7 +300,7 @@ describe('DecisionBar outside the memo page (E04 T13, design §8.1)', () => {
     await user.click(screen.getByRole('button', { name: 'Return' }))
     const dialog = await screen.findByRole('dialog', { name: /^Return / })
     expect(within(dialog).getByRole('checkbox', { name: 'Open my next task after this' })).toBeChecked()
-    expect(within(dialog).getByText('This is your last task in My tasks.')).toBeInTheDocument()
+    expect(within(dialog).getByText('This is the last memo waiting for you.')).toBeInTheDocument()
   }, 20_000)
 
   it('draws nothing when the reader has no task', () => {
@@ -323,7 +326,7 @@ describe('Your opinion and Your answer', () => {
   })
 })
 
-describe('Waiting for approval', () => {
+describe('your memo in review (the Sent board)', () => {
   const initiator: MemoView = {
     ...memo,
     readingAs: 'INITIATOR',
@@ -331,30 +334,74 @@ describe('Waiting for approval', () => {
     holders: [{ id: 'u8', name: 'Farhana Rahman' }],
     progress: progress.map((s) => (s.ordinal === 3 ? { ...s, who: [{ id: 'u8', name: 'Farhana Rahman' }] } : s)),
   }
+  const resubmitted: HistoryRound[] = [
+    {
+      round: 2,
+      current: true,
+      actions: [
+        {
+          seq: 5,
+          kind: 'RESUBMIT',
+          actor: { id: 'u1', name: 'Tanvir Ahmed' },
+          remark: 'Valuation attached.',
+          documentNumber: 3,
+          occurredAt: '2026-11-14T09:00:00Z',
+          to: [],
+          details: {},
+        },
+        {
+          seq: 6,
+          kind: 'RECOMMEND',
+          actor: { id: 'u5', name: 'Mahmud Karim' },
+          remark: 'Collateral is adequate.',
+          documentNumber: 3,
+          occurredAt: '2026-11-15T10:22:00Z',
+          to: [],
+          details: {},
+        },
+      ],
+    },
+  ]
 
-  it('offers Recall while nobody has acted in the round', async () => {
-    server.use(...handlers({ ...initiator, allowedActions: ['RECALL', 'WITHDRAW'] }))
+  it('says where it is, draws the round as a timeline, and offers Recall while nobody has acted', async () => {
+    const user = userEvent.setup()
+    server.use(...handlers({ ...initiator, allowedActions: ['RECALL', 'WITHDRAW'] }, { history: resubmitted }))
     const { container } = renderRoute('/memos/m1')
     expect(await heading()).toBeInTheDocument()
-    const card = region('Waiting for approval')
-    expect(within(card).getByText('Step 3 of 5 · round 2')).toBeInTheDocument()
-    expect(within(card).getByText('Farhana Rahman')).toBeInTheDocument()
-    expect(within(card).getByText(/^Head of Credit · Has it since /)).toBeInTheDocument()
-    expect(within(card).getByRole('button', { name: 'Recall to change it' })).toBeInTheDocument()
-    expect(within(card).getByText(/Nobody has acted in this round yet/)).toBeInTheDocument()
-    expect(within(card).queryByText(/can no longer be recalled/)).not.toBeInTheDocument()
+    const where = region('Where it is now')
+    expect(within(where).getByText('With Farhana Rahman, Head of Credit')).toBeInTheDocument()
+    expect(within(where).getByText(/^Step 3 of 5 · has it since /)).toBeInTheDocument()
+    expect(within(where).getByRole('button', { name: 'Recall to change it' })).toBeInTheDocument()
+    // No waiting card and no Watch: the initiator follows their own memo already.
+    expect(screen.queryByRole('region', { name: 'Waiting for approval' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Watch/ })).not.toBeInTheDocument()
+
+    const steps = await screen.findByRole('list', { name: 'Steps of this round' })
+    expect(await within(steps).findByText('Tanvir Ahmed resubmitted it')).toBeInTheDocument()
+    expect(within(steps).getByText('Valuation attached.')).toBeInTheDocument()
+    expect(within(steps).getByText('Collateral is adequate.')).toBeInTheDocument()
+    expect(within(steps).getByText('Managing Director')).toBeInTheDocument()
     await expectNoA11yViolations(container)
+
+    await user.click(screen.getByRole('button', { name: /^More options for / }))
+    const items = await screen.findAllByRole('menuitem')
+    expect(items.map((i) => i.textContent)).toEqual([
+      'Recall to change it Nobody has acted yet. It comes back to you to change.',
+      'Withdraw Ends the approval for good.',
+    ])
   })
 
-  it('once someone has acted, only Withdraw, with its sentence', async () => {
+  it('once someone has acted, Recall is greyed with its reason, and Withdraw asks first', async () => {
     const user = userEvent.setup()
     server.use(...handlers({ ...initiator, allowedActions: ['WITHDRAW'] }))
     renderRoute('/memos/m1')
     expect(await heading()).toBeInTheDocument()
-    const card = region('Waiting for approval')
-    expect(within(card).queryByRole('button', { name: 'Recall to change it' })).not.toBeInTheDocument()
-    expect(within(card).getByText(/so it can no longer be recalled/)).toBeInTheDocument()
-    await user.click(within(card).getByRole('button', { name: 'Withdraw' }))
+    expect(within(region('Where it is now')).queryByRole('button', { name: 'Recall to change it' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: /^More options for / }))
+    const recall = await screen.findByRole('menuitem', { name: /^Recall to change it/ })
+    expect(recall).toHaveAttribute('aria-disabled', 'true')
+    expect(recall).toHaveTextContent('Not now: approvers have acted in this round.')
+    await user.click(screen.getByRole('menuitem', { name: /^Withdraw/ }))
     expect(await screen.findByRole('dialog', { name: /^Withdraw/ })).toBeInTheDocument()
   })
 })
@@ -412,15 +459,22 @@ describe('Back with you', () => {
     expect(within(card).queryByRole('note')).not.toBeInTheDocument()
     expect(within(card).getByRole('button', { name: 'Resubmit' })).toBeInTheDocument()
     expect(within(card).getByText('Starts round 3 with Mahmud Karim.')).toBeInTheDocument()
-    expect(within(card).getByRole('button', { name: 'Withdraw' })).toBeInTheDocument()
+    // Withdraw is in the memo's menu (the `Returned` board), not in the card.
+    expect(within(card).queryByRole('button', { name: 'Withdraw' })).not.toBeInTheDocument()
 
-    // Approvers: the round's results for reference, and Edit.
+    // Approvers, in the Overview: the round as it went, the returning step pointing at the remark above, and Edit.
     const route = region('Approvers')
-    expect(within(route).getByText('Returned it · Nov 10')).toBeInTheDocument()
-    expect(within(route).getAllByText('Not reached')).toHaveLength(2)
-    expect(within(route).getByText(/everyone acts again in round 3/)).toBeInTheDocument()
+    expect(within(route).getByText('Round 2, as it went')).toBeInTheDocument()
+    expect(within(route).getByText('The remark is at the top of the page.')).toBeInTheDocument()
+    expect(within(route).getByText(/^When you resubmit, round 3 starts again with Mahmud Karim\./)).toBeInTheDocument()
     expect(within(route).getByRole('button', { name: 'Edit approvers' })).toBeInTheDocument()
     await expectNoA11yViolations(container)
+
+    await userEvent.click(screen.getByRole('button', { name: /^More options for / }))
+    expect(await screen.findByRole('menuitem', { name: /^Withdraw/ })).toHaveTextContent(
+      'Ends the approval for good, instead of resubmitting.',
+    )
+    expect(screen.queryByRole('menuitem', { name: /^Recall/ })).not.toBeInTheDocument()
   })
 
   it('says when nothing has changed yet', async () => {
@@ -463,57 +517,6 @@ describe('Back with you', () => {
     const card = region('Back with you')
     const lines = await within(card).findAllByRole('listitem')
     expect(lines.at(-1)).toHaveTextContent('Details and approvers (changed)Changed')
-  })
-})
-
-describe('Approvals', () => {
-  it('lists the last round’s stamps with how they signed in and whom they acted for', async () => {
-    const stamp = (s: Partial<StampView> & Pick<StampView, 'id' | 'person' | 'decision'>): StampView => ({
-      decidedAt: '2026-11-17T09:41:00Z',
-      factors: ['PASSWORD', 'TOTP'],
-      round: 2,
-      stepUpRequired: false,
-      documentNumber: 3,
-      ...s,
-    })
-    server.use(
-      ...handlers(
-        { ...memo, status: 'APPROVED', myTask: null, allowedActions: [], readingAs: 'INITIATOR' },
-        {
-          stamps: [
-            stamp({ id: 'a0', person: { id: 'u5', name: 'Mahmud Karim' }, decision: 'APPROVE', round: 1 }),
-            stamp({
-              id: 'a1',
-              person: { id: 'u5', name: 'Mahmud Karim' },
-              position: 'Head of Corporate Banking',
-              decision: 'RECOMMEND',
-            }),
-            stamp({
-              id: 'a2',
-              person: { id: 'u7', name: 'Imran Hossain' },
-              position: 'Chief Risk Officer',
-              decision: 'APPROVE',
-              factors: ['PASSWORD'],
-              actingFor: { id: 'u9', name: 'Shirin Akter' },
-            }),
-          ],
-        },
-      ),
-    )
-    const { container } = renderRoute('/memos/m1')
-    expect(await heading()).toBeInTheDocument()
-    const card = region('Approvals')
-    expect(within(card).getByText('Round 2 · on document v3')).toBeInTheDocument()
-    const stamps = await within(card).findAllByRole('listitem')
-    expect(stamps).toHaveLength(2)
-    expect(within(stamps[0]!).getByText('Head of Corporate Banking · Recommended')).toBeInTheDocument()
-    expect(within(stamps[0]!).getByText('Password + authenticator')).toBeInTheDocument()
-    expect(within(stamps[1]!).getByText('Password')).toBeInTheDocument()
-    expect(within(stamps[1]!).getByText('Acting for Shirin Akter')).toBeInTheDocument()
-    expect(within(card).getByText(/The stamps cannot be changed/)).toBeInTheDocument()
-    // The stamps name every approver: no Approvers card again (the `Approved` board).
-    expect(screen.queryByRole('region', { name: 'Approvers' })).not.toBeInTheDocument()
-    await expectNoA11yViolations(container)
   })
 })
 

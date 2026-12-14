@@ -23,10 +23,7 @@ export const cm = defineMessages<{
   claimedShort: NoMessageValues
   yourOpinion: NoMessageValues
   yourAnswer: NoMessageValues
-  waitingForApproval: NoMessageValues
   recall: NoMessageValues
-  recallHint: NoMessageValues
-  withdrawHint: NoMessageValues
   backWithYou: NoMessageValues
   backWithYouLead: NoMessageValues
   changedSince: NoMessageValues
@@ -41,7 +38,6 @@ export const cm = defineMessages<{
   nothingChanged: NoMessageValues
   approvals: NoMessageValues
   approvalsFootnote: NoMessageValues
-  approvalsFailed: NoMessageValues
   factorsPassword: NoMessageValues
   factorsTotp: NoMessageValues
   factorsRecovery: NoMessageValues
@@ -86,17 +82,7 @@ export const cm = defineMessages<{
   claimedShort: { id: 'memoPage.card.claimed', defaultMessage: 'You claimed this task' },
   yourOpinion: { id: 'memoPage.card.opinion', defaultMessage: 'Your opinion' },
   yourAnswer: { id: 'memoPage.card.answer', defaultMessage: 'Your answer' },
-  waitingForApproval: { id: 'memoPage.card.waiting', defaultMessage: 'Waiting for approval' },
   recall: { id: 'memoPage.card.recall', defaultMessage: 'Recall to change it' },
-  recallHint: {
-    id: 'memoPage.card.recall.hint',
-    defaultMessage: 'Nobody has acted in this round yet. Recall it to change and resubmit.',
-  },
-  withdrawHint: {
-    id: 'memoPage.card.withdraw.hint',
-    defaultMessage:
-      'Approvers have already acted in this round, so it can no longer be recalled. Withdrawing ends the approval for good.',
-  },
   backWithYou: { id: 'memoPage.card.back', defaultMessage: 'Back with you' },
   backWithYouLead: { id: 'memoPage.card.back.lead', defaultMessage: 'Only you and your co-authors can change it now.' },
   changedSince: { id: 'memoPage.card.back.changed', defaultMessage: 'Changed since it was returned' },
@@ -121,7 +107,6 @@ export const cm = defineMessages<{
     defaultMessage:
       'Each approval is stamped with who, as which position, when, how they signed in and the document version. The stamps cannot be changed.',
   },
-  approvalsFailed: { id: 'memoPage.card.approvals.failed', defaultMessage: 'The approvals could not be loaded.' },
   factorsPassword: { id: 'memoPage.card.factors.password', defaultMessage: 'Password' },
   factorsTotp: { id: 'memoPage.card.factors.totp', defaultMessage: 'Password + authenticator' },
   factorsRecovery: { id: 'memoPage.card.factors.recovery', defaultMessage: 'Password + recovery code' },
@@ -151,9 +136,6 @@ export const cmv = defineMessages<{
   stillVersion: { number: number }
   attachmentsAdded: { count: number }
   startsRound: { round: number; name: string }
-  approvalsRound: { round: number; number: number }
-  approvalsRoundOnly: { round: number }
-  positionDecision: { position: string; decision: string }
   actingFor: { name: string }
   inOrder: { round: number }
   returnedRound: { round: number; next: number }
@@ -186,9 +168,6 @@ export const cmv = defineMessages<{
     defaultMessage: '{count, plural, one {# added} other {# added}}',
   },
   startsRound: { id: 'memoPage.card.back.startsRound', defaultMessage: 'Starts round {round} with {name}.' },
-  approvalsRound: { id: 'memoPage.card.approvals.round', defaultMessage: 'Round {round} · on document v{number}' },
-  approvalsRoundOnly: { id: 'memoPage.card.approvals.roundOnly', defaultMessage: 'Round {round}' },
-  positionDecision: { id: 'memoPage.card.approvals.line', defaultMessage: '{position} · {decision}' },
   actingFor: { id: 'memoPage.card.approvals.actingFor', defaultMessage: 'Acting for {name}' },
   inOrder: { id: 'memoPage.route.inOrder', defaultMessage: 'In order · round {round}' },
   returnedRound: {

@@ -234,6 +234,28 @@ class InboxQueryIT : MemoIntegrationTest() {
         assertThat(ids(read("/api/v1/inbox/tasks", bob.session).json())).containsExactly(mine)
     }
 
+    @Test
+    fun `asks you to and from narrow the tasks, with a total of the same rows`() {
+        val alice = person()
+        val bob = person()
+        val carol = person()
+        val handedOn = submitted(alice, "Two approvers", approvers = arrayOf(bob, carol))
+        val direct = submitted(alice, "Carol only", approvers = arrayOf(carol))
+        val bobsTask = get(handedOn, bob.session).json()["myTask"]["id"].asString()
+        assertThat(post("/api/v1/tasks/$bobsTask/approve", bob.session)).hasStatusOk()
+
+        val fromBob = query(carol, """{"from":"${bob.id}"}""").json()
+        assertThat(ids(fromBob)).containsExactly(handedOn)
+        assertThat(fromBob["total"].asInt()).isEqualTo(1)
+        assertThat(ids(query(carol, """{"from":"${alice.id}"}""").json())).containsExactly(direct)
+        assertThat(ids(query(carol, """{"from":"${UUID.randomUUID()}"}""").json())).isEmpty()
+        assertThat(ids(query(carol, """{"actions":["APPROVE"]}""").json())).containsExactlyInAnyOrder(handedOn, direct)
+        val opinions = query(carol, """{"actions":["GIVE_OPINION","ANSWER"]}""").json()
+        assertThat(ids(opinions)).isEmpty()
+        assertThat(opinions["total"].asInt()).isZero()
+        assertThat(query(carol, """{"actions":["NONSENSE"]}""").errors()).containsExactly("actions[0]:INVALID")
+    }
+
     private fun submitted(
         initiator: Person,
         subject: String,

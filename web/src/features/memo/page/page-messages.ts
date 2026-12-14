@@ -24,6 +24,8 @@ export const pm = defineMessages<{
   round: { round: number }
   watch: NoMessageValues
   watching: NoMessageValues
+  watchTitle: NoMessageValues
+  watchingTitle: NoMessageValues
   watchingBecause: { reason: string }
   editDetails: NoMessageValues
   closeMemo: NoMessageValues
@@ -52,6 +54,8 @@ export const pm = defineMessages<{
   round: { id: 'memoPage.round', defaultMessage: 'Round {round}' },
   watch: { id: 'memoPage.watch', defaultMessage: 'Watch' },
   watching: { id: 'memoPage.watching', defaultMessage: 'Watching' },
+  watchTitle: { id: 'memoPage.watch.title', defaultMessage: 'Watch: get this memo’s updates' },
+  watchingTitle: { id: 'memoPage.watching.title', defaultMessage: 'Watching: you get its updates. Click to stop.' },
   watchingBecause: { id: 'memoPage.watching.because', defaultMessage: 'You get its updates: {reason}.' },
   editDetails: { id: 'memoPage.editDetails', defaultMessage: 'Edit details' },
   closeMemo: { id: 'memoPage.closeMemo', defaultMessage: 'Close memo' },

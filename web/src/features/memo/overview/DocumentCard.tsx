@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { Download, FilePenLine, FileText, GitCompare } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import { fillMemoDocumentFromTemplate } from '@/api/generated/sdk.gen'
 import type { DocumentView, MemoView } from '@/api/generated/types.gen'
@@ -9,6 +9,7 @@ import { FileUpload } from '@/components/page/FileUpload'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { CompareVersions } from '../CompareVersions'
+import { rtm } from '../returned/returned-messages'
 import { fileSize } from '../file-size'
 import { mm } from '../memo-messages'
 import { OverviewCard } from './OverviewCard'
@@ -45,12 +46,16 @@ function versionLine(intl: IntlShape, view: MemoView, document: DocumentView, re
  * Open (the document page, read mode), Download and Compare versions.
  * - On a returned memo it says "Changed since return" once a newer version is uploaded, and offers Edit in the browser
  *   (not on phones), Upload a new version and "Compare with version {n}" (the version returned).
+ * - In review, for anyone but its authors ([inReview], the `Memo` board), Open is the main button, and a memo resubmitted
+ *   after a return says "Changed since return" and offers "Compare with version {n}".
  * - Ended memos say which version it is ("the version that was rejected", "the version every approval in round {n}
  *   was given on").
  */
 export function DocumentCard({
   view,
   returnedVersion,
+  mark,
+  inReview = false,
   onReplace,
   onUploaded,
   onProblem,
@@ -58,6 +63,13 @@ export function DocumentCard({
   view: MemoView
   /** The version the memo was returned on, when it is returned. */
   returnedVersion?: number
+  /**
+   * The `Returned` board's Changed or Not changed yet beside the heading; with it, Upload a new version is a button
+   * beside Edit in the browser (phones too), and the file's own "Changed since return" is left out.
+   */
+  mark?: ReactNode
+  /** In review, read by someone other than its authors (the `Memo` board). */
+  inReview?: boolean
   onReplace: (next: MemoView) => void
   onUploaded: () => void
   onProblem: (problem: Problem | undefined) => void
@@ -68,7 +80,21 @@ export function DocumentCard({
   const allowed = new Set(view.allowedActions)
   const document = view.document
   const returned = view.status === 'RETURNED'
-  const changed = returned && document && returnedVersion !== undefined && document.number > returnedVersion
+  const changed =
+    (returned || inReview) && document && returnedVersion !== undefined && document.number > returnedVersion
+  const uploadButton = mark !== undefined && allowed.has('UPLOAD_DOCUMENT')
+  const upload = document ? (
+    <FileUpload
+      label={intl.formatMessage(om.uploadNewVersion)}
+      purpose="memo.document"
+      owner={view.id}
+      accept={DOCX}
+      maxBytes={MAX_BYTES}
+      version={{ fileId: document.fileId, fileVersion: document.fileVersion }}
+      look="button"
+      onUploaded={onUploaded}
+    />
+  ) : null
   const approved = view.status === 'APPROVED' || view.status === 'CLOSED'
 
   /** Fill the first document from the type's template (ADR-0048), while the memo has none. */
@@ -96,6 +122,7 @@ export function DocumentCard({
   return (
     <OverviewCard
       title={intl.formatMessage(om.document)}
+      mark={mark}
       aside={allowed.has('UPLOAD_DOCUMENT') ? intl.formatMessage(om.documentHint) : undefined}
     >
       {document ? (
@@ -111,7 +138,9 @@ export function DocumentCard({
               <span className="min-w-0 truncate text-sm font-medium">
                 {approved ? intl.formatMessage(om.approvedDocument, { name: document.name }) : document.name}
               </span>
-              {changed ? <Badge tone="muted">{intl.formatMessage(om.changedSinceReturn)}</Badge> : null}
+              {changed && mark === undefined ? (
+                <Badge tone="muted">{intl.formatMessage(om.changedSinceReturn)}</Badge>
+              ) : null}
             </span>
             <span className="text-xs text-muted-foreground">{line}</span>
           </div>
@@ -126,9 +155,10 @@ export function DocumentCard({
                 {intl.formatMessage(om.editInBrowser)}
               </Button>
             ) : null}
+            {uploadButton ? upload : null}
             {allowed.has('VIEW_DOCUMENT') ? (
               <Button
-                variant="outline"
+                variant={inReview ? 'default' : 'outline'}
                 className={allowed.has('EDIT_DOCUMENT') ? 'sm:hidden' : undefined}
                 render={<Link to="/memos/$memoId/document" params={{ memoId: view.id }} search={{ mode: 'view' }} />}
               >
@@ -175,7 +205,9 @@ export function DocumentCard({
         <p className="text-sm text-muted-foreground">{intl.formatMessage(om.noDocument)}</p>
       )}
       {allowed.has('EDIT_DOCUMENT') ? (
-        <p className="text-xs text-muted-foreground sm:hidden">{intl.formatMessage(om.phoneReadOnly)}</p>
+        <p className="text-xs text-muted-foreground sm:hidden">
+          {intl.formatMessage(uploadButton ? rtm.phoneUpload : om.phoneReadOnly)}
+        </p>
       ) : null}
       {allowed.has('FILL_FROM_TEMPLATE') ? (
         <div className="flex flex-col items-start gap-1">
@@ -185,7 +217,7 @@ export function DocumentCard({
           <p className="text-xs text-muted-foreground">{intl.formatMessage(mm.fillFromTemplateHint)}</p>
         </div>
       ) : null}
-      {allowed.has('UPLOAD_DOCUMENT') ? (
+      {allowed.has('UPLOAD_DOCUMENT') && !(uploadButton && document) ? (
         <FileUpload
           label={intl.formatMessage(document ? om.uploadNewVersion : om.uploadDocument)}
           purpose="memo.document"

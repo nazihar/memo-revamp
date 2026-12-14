@@ -120,13 +120,13 @@ function said(verb: string, rest?: string): (name: string) => boolean {
 }
 
 describe('next task (redesign E05 T13)', () => {
-  it('says "1 of 3 in My tasks" with previous and next; J opens task 2 and K does nothing on the first', async () => {
+  it('says "1 of 3 waiting for you" with previous and next; J opens task 2 and K does nothing on the first', async () => {
     const user = userEvent.setup()
     server.use(...handlers(THREE))
     const { router, container } = await openFromMyTasks('m1')
 
     const nav = await screen.findByRole('navigation', { name: 'Your tasks' })
-    expect(nav).toHaveTextContent('1 of 3 in My tasks')
+    expect(nav).toHaveTextContent('1 of 3 waiting for you')
     expect(within(nav).getByRole('button', { name: 'No previous task: this is the first' })).toBeDisabled()
     const next = within(nav).getByRole('link', { name: 'Next task: Credit Risk unit budget, FY2027' })
     expect(next).toHaveAttribute('href', '/memos/m2')
@@ -141,7 +141,7 @@ describe('next task (redesign E05 T13)', () => {
     // The queue travels in history state: nothing of it in the address.
     expect(router.state.location.search).toEqual({})
     expect(router.state.location.hash).toBe('')
-    expect(await screen.findByRole('navigation', { name: 'Your tasks' })).toHaveTextContent('2 of 3 in My tasks')
+    expect(await screen.findByRole('navigation', { name: 'Your tasks' })).toHaveTextContent('2 of 3 waiting for you')
 
     await user.keyboard('k')
     expect(await screen.findByRole('heading', { level: 1, name: SUBJECTS.m1 })).toBeInTheDocument()
@@ -159,7 +159,7 @@ describe('next task (redesign E05 T13)', () => {
     )
     const { router } = await openFromMyTasks('m1')
     const nav = await screen.findByRole('navigation', { name: 'Your tasks' })
-    expect(nav).toHaveTextContent('1 of 4 in My tasks')
+    expect(nav).toHaveTextContent('1 of 4 waiting for you')
     expect(within(nav).getByRole('link', { name: `Next task: ${SUBJECTS.m2}` })).toHaveAttribute('href', '/memos/m2')
 
     await user.keyboard('{Control>}j{/Control}')
@@ -186,7 +186,7 @@ describe('next task (redesign E05 T13)', () => {
     const dialog = await screen.findByRole('dialog')
     const box = within(dialog).getByRole('checkbox', { name: 'Open my next task after this' })
     expect(box).toBeChecked()
-    expect(box).toHaveAccessibleDescription('Next: Credit Risk unit budget, FY2027 (2 of 3 in My tasks)')
+    expect(box).toHaveAccessibleDescription('Next: Credit Risk unit budget, FY2027 (2 of 3 waiting for you)')
     await expectNoA11yViolations(container.ownerDocument.body)
     await user.click(within(dialog).getByRole('button', { name: 'Approve' }))
 
@@ -235,13 +235,13 @@ describe('next task (redesign E05 T13)', () => {
     server.use(...handlers([row('m1')]))
     const { router } = await openFromMyTasks('m1')
     const nav = await screen.findByRole('navigation', { name: 'Your tasks' })
-    expect(nav).toHaveTextContent('1 of 1 in My tasks')
+    expect(nav).toHaveTextContent('1 of 1 waiting for you')
     expect(within(nav).getByRole('button', { name: 'No next task: this is the last' })).toBeDisabled()
 
     await user.click(screen.getByRole('button', { name: 'Approve' }))
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByRole('checkbox', { name: 'Open my next task after this' })).toHaveAccessibleDescription(
-      'This is your last task in My tasks.',
+      'This is the last memo waiting for you.',
     )
     await user.click(within(dialog).getByRole('button', { name: 'Approve' }))
 
@@ -250,7 +250,7 @@ describe('next task (redesign E05 T13)', () => {
     })
     expect(
       await screen.findByRole('group', {
-        name: said('Approved', 'That was your last task: My tasks is clear.'),
+        name: said('Approved', 'That was the last one: nothing else waits for you.'),
       }),
     ).toBeInTheDocument()
   })

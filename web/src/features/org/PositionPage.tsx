@@ -181,7 +181,7 @@ export function PositionPage({ positionId }: { positionId: string }) {
   )
   const headerActions = manage ? (
     phone ? (
-      <ResponsiveMenu label={intl.formatMessage(omt.moreForPosition, terms)} size="icon">
+      <ResponsiveMenu label={intl.formatMessage(omt.moreForPosition, terms)} size="icon" outline>
         <ResponsiveMenuItem
           onSelect={() => {
             setPending({ kind: 'edit' })

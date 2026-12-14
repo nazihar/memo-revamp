@@ -126,6 +126,10 @@ abstract class RecusalActionsFixture : RecusalLeakFixture() {
         val mine = read("/api/v1/me/actions", person.session)
         clean(person, mine)
         assertThat(mine.response.contentAsString).doesNotContain(CANARY_ACTION)
+        // Its search (2026-12-14): the canary's own words find nothing the list would not show.
+        val searched = post("/api/v1/me/actions/query", person.session, """{"q":"CANARY"}""")
+        clean(person, searched)
+        assertThat(searched.response.contentAsString).doesNotContain(CANARY_ACTION)
         // E07 T5: the other tabs of "My actions" and their counts.
         listOf("TO_VERIFY", "CONTRIBUTING").forEach { tab ->
             val other = read("/api/v1/me/actions?tab=$tab", person.session)

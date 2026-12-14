@@ -12,7 +12,7 @@ import { FormDialog } from '@/components/ui/form-dialog'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { referenceOf } from './memo-fields'
 import { mm, statusLabels } from './memo-messages'
-import { statusTone } from './memo-status'
+import { statusIcon, statusTone } from './memo-status'
 import { LINK_ORDER } from './page/tab-summaries'
 import { linkKinds, tm } from './parts-messages'
 
@@ -230,7 +230,9 @@ function LinkList({
             <span className="truncate font-medium">{link.subject}</span>
             <span className="font-mono text-xs text-muted-foreground">{referenceOf(intl, link.reference)}</span>
           </Link>
-          <Badge tone={statusTone[link.status]}>{intl.formatMessage(statusLabels[link.status])}</Badge>
+          <Badge tone={statusTone[link.status]} icon={statusIcon[link.status]}>
+            {intl.formatMessage(statusLabels[link.status])}
+          </Badge>
           {onRemove && link.removable ? (
             <Button
               variant="ghost"

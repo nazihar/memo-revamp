@@ -43,6 +43,7 @@ export function useReplaceMemo(memoId: string) {
       queryClient.invalidateQueries({ queryKey: listMemoForumSubmissionsQueryKey({ path: { memoId } }) }),
       queryClient.invalidateQueries({ queryKey: listMyTasksInfiniteQueryKey({ query: { limit: 25 } }) }),
       queryClient.invalidateQueries({ queryKey: listMyMemosInfiniteQueryKey({ query: { box: 'sent', limit: 25 } }) }),
+      queryClient.invalidateQueries({ queryKey: [{ _id: 'queryMyMemos' }] }),
     ])
   }
 }

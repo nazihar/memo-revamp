@@ -154,9 +154,8 @@ test.describe('Home as a unit head', () => {
 test.describe('Home’s counts and the Inbox badge', () => {
   test.use({ role: 'user' })
 
-  /** "Inbox, 8 tasks waiting", or "Inbox" when nothing waits. */
-  const inboxName = (waiting: number) =>
-    waiting === 0 ? 'Inbox' : waiting === 1 ? 'Inbox, 1 task waiting' : `Inbox, ${String(waiting)} tasks waiting`
+  /** "Inbox, 8 waiting for you", or "Inbox" when nothing waits. */
+  const inboxName = (waiting: number) => (waiting === 0 ? 'Inbox' : `Inbox, ${String(waiting)} waiting for you`)
 
   test.describe('1280 px', () => {
     test.use({ viewport: { width: 1280, height: 900 } })
@@ -171,17 +170,23 @@ test.describe('Home’s counts and the Inbox badge', () => {
       await expect(tiles.nth(0)).toHaveAccessibleName(/^Waiting for you: \d+\. (Oldest: .+ working days|Open Inbox)$/)
       await expect(tiles.nth(1)).toHaveAccessibleName(/^Overdue: \d+\. (Show them|Show it|Nothing overdue)$/)
       await expect(tiles.nth(1)).toHaveAttribute('href', '/inbox?due=overdue')
-      await expect(tiles.nth(2)).toHaveAccessibleName(/^Your memos in review: \d+\. (Sent|None)$/)
+      await expect(tiles.nth(2)).toHaveAccessibleName(/^Your memos in review: \d+\. (Ongoing|None)$/)
       await expect(tiles.nth(3)).toHaveAccessibleName(
         /^Returned to you: \d+\. (Change and resubmit|Nothing to change)$/,
       )
-      const waiting = Number(/: (\d+)\./.exec((await tiles.nth(0).getAttribute('aria-label')) ?? '')?.[1])
+      // The badge counts what Waiting for you does: the open tasks and the memos sent back (2026-12-14).
+      const figure = async (n: number) =>
+        Number(/: (\d+)\./.exec((await tiles.nth(n).getAttribute('aria-label')) ?? '')?.[1])
+      const waiting = (await figure(0)) + (await figure(3))
 
       const nav = page.getByRole('navigation', { name: 'Main navigation' })
       const inbox = nav.getByRole('link', { name: /^Inbox/ })
       await expect(inbox).toHaveAccessibleName(inboxName(waiting))
       const mine = page.getByRole('region', { name: 'Your memos' })
-      await expect(mine.getByRole('link', { name: 'Sent and drafts' })).toHaveAttribute('href', '/inbox?tab=sent')
+      await expect(mine.getByRole('link', { name: 'Ongoing' })).toHaveAttribute(
+        'href',
+        '/inbox?tab=progress&part=wrote',
+      )
       expect(await sideways(page)).toBe(0)
       await app.checkA11y()
 
@@ -202,22 +207,31 @@ test.describe('Home’s counts and the Inbox badge', () => {
       await expect(nav).not.toHaveAttribute('data-collapsible', 'icon')
     })
 
-    test('the Returned tile’s address shows Sent’s returned memos, with All / Returned / In review', async ({
+    test('the Returned and In review tiles’ addresses: the memos sent back, and Ongoing narrowed to yours in review', async ({
       app,
       page,
     }) => {
-      await app.visit('/inbox?tab=sent&status=RETURNED')
-      const filter = page.getByRole('tablist', { name: 'Which memos' })
-      await expect(filter.getByRole('tab')).toHaveText(['All', 'Returned', 'In review'])
-      await expect(filter.getByRole('tab', { name: 'Returned' })).toHaveAttribute('aria-selected', 'true')
-      const table = page.getByRole('table', { name: 'Sent' })
-      await expect(table.or(page.getByText('None of your memos is back with you.')).first()).toBeVisible()
+      // Returned (more than one, or none): Waiting for you, asking only "Change and resubmit" (2026-12-14).
+      await app.visit('/inbox?tab=tasks&ask=resubmit')
+      await expect(page.getByRole('button', { name: 'Asks you to: Change and resubmit' })).toBeVisible()
+      await expect(
+        page
+          .getByRole('region', { name: /^Sent back to you/ })
+          .or(page.getByText('Nothing matches.'))
+          .first(),
+      ).toBeVisible()
       await app.checkA11y()
 
-      await filter.getByRole('tab', { name: 'In review' }).click()
-      await expect(page).toHaveURL(/\/inbox\?tab=sent&status=IN_REVIEW$/)
-      await filter.getByRole('tab', { name: 'All' }).click()
-      await expect(page).toHaveURL(/\/inbox\?tab=sent$/)
+      // In review: Ongoing, the memos the person wrote, in review.
+      await app.visit('/inbox?tab=progress&part=wrote&status=review')
+      await expect(page.getByRole('tab', { name: 'Ongoing', selected: true })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Your part: I wrote' })).toBeVisible()
+      await expect(page.getByRole('button', { name: /^Status: / })).toBeVisible()
+      await expect(
+        page.getByRole('table', { name: 'Ongoing' }).or(page.getByText('Nothing matches.')).first(),
+      ).toBeVisible()
+      await page.getByRole('button', { name: 'Clear filters' }).first().click()
+      await expect(page).toHaveURL(/\/inbox\?tab=progress$/)
       await app.checkA11y()
     })
   })

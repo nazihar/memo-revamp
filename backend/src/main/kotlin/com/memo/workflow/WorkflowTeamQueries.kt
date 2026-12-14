@@ -34,18 +34,21 @@ class WorkflowTeamQueries(
     private val calendars: Calendars,
     private val queries: WorkflowQueries,
 ) {
-    /** Open tasks held by any of [assignees], newest first or by due time; nothing for an empty team. */
+    /** Open tasks held by any of [assignees], newest first or by due time, on [subject] when given; nothing for an empty team. */
     fun openTasksOf(
         assignees: Collection<UUID>,
         cursor: String?,
         limit: Int,
         byDue: Boolean = false,
         overdueAt: Instant? = null,
+        subject: SubjectFilter? = null,
     ): TaskPage =
         if (assignees.isEmpty()) {
             TaskPage(emptyList(), null)
         } else {
-            queries.page(limit, byDue) { tasks.open(assignees, false, cursor?.let(Cursors::decode), it, overdueAt, byDue) }
+            queries.page(limit, byDue) {
+                tasks.open(assignees, false, cursor?.let(Cursors::decode), it, overdueAt, byDue, subject = subject)
+            }
         }
 
     /**
@@ -56,7 +59,8 @@ class WorkflowTeamQueries(
         assignees: Collection<UUID>,
         overdueAt: Instant?,
         now: Instant,
-    ): OpenTaskCount = tasks.countOpen(assignees, overdueAt, now)
+        subject: SubjectFilter? = null,
+    ): OpenTaskCount = tasks.countOpen(assignees, overdueAt, now, subject)
 
     /** Every open task of [assignees], at most [cap] (for counts). */
     fun allOpenTasksOf(

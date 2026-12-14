@@ -1,7 +1,7 @@
 import type { Browser, Page } from '@playwright/test'
 import { memoAction, memoStatus, routeTo, uploadDocument } from '../cycle'
 import { openMemoAction } from '../decide'
-import { addApprover, saveApprovers } from '../draft'
+import { addApprover, draftStep, saveApprovers } from '../draft'
 import { expect, test } from '../fixtures'
 import { expectVisibleFocus, LOOKS, lookOf, sideways, stopsInMain } from '../focus'
 import { chooseMemoType } from '../memo-type'
@@ -49,15 +49,13 @@ test.describe('as the initiator', () => {
     await app.visit(memoUrl)
     await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Back to Inbox' })).toBeVisible()
-    await expect(page.getByRole('button', { name: /^Watch/ })).toHaveAttribute('aria-pressed', /true|false/)
+    // The initiator's page in review (the Sent board): where it is now above the tabs, the timeline as the Overview,
+    // no Watch (they follow it already) and no History tab (the timeline is its history).
+    await expect(page.getByRole('region', { name: 'Where it is now' })).toBeVisible()
+    await expect(page.getByRole('list', { name: 'Steps of this round' })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Watch/ })).toHaveCount(0)
     // Each tab with its count where it has one (T17).
-    await expect(tabs(page).getByRole('tab')).toHaveText([
-      'Overview',
-      /^Note sheet/,
-      /^Attachments/,
-      /^Linked memos/,
-      'History',
-    ])
+    await expect(tabs(page).getByRole('tab')).toHaveText(['Overview', /^Note sheet/, /^Attachments/, /^Linked memos/])
     const aside = page.getByRole('complementary', { name: 'Status and people' })
     const main = await tabs(page).boundingBox()
     const side = await aside.boundingBox()
@@ -101,19 +99,16 @@ test.describe('as the initiator', () => {
 
     await app.visit(memoUrl)
     await expect(memoStatus(page, 'Returned')).toBeVisible()
-    await expect(page.getByRole('tablist')).toHaveCount(0)
-    const rows = page.getByRole('navigation', { name: 'More about this memo' })
-    await expect(rows.getByRole('link')).toHaveText([/^Note sheet/, /^Attachments/, /^Linked memos/, /^History/])
-    // Each row with its summary (T17, design §4.5).
-    await expect(rows.getByRole('link', { name: 'Attachments' })).toHaveAccessibleDescription(/^(No files|\d+ files?)$/)
-    await expect(rows.getByRole('link', { name: 'History' })).toHaveAccessibleDescription(/^Returned /)
+    // Back with its author (the `Returned` board, 2026-12-13): Why it came back quotes the remark, and the tabs stay,
+    // as pills on a phone; rows that open each part are for the memos returned to someone else.
+    await expect(page.getByRole('region', { name: 'Why it came back' })).toContainText('Please add the annex.')
+    await expect(tabs(page)).toHaveAttribute('data-look', 'pills')
+    await expect(tabs(page).getByRole('tab')).toHaveText(['Overview', /^Note sheet/, /^Attachments/, /^Linked memos/])
+    await expect(page.getByRole('navigation', { name: 'More about this memo' })).toHaveCount(0)
     await app.checkA11y()
-    await rows.getByRole('link', { name: 'Note sheet' }).click()
-    await expect(page.getByRole('heading', { level: 2, name: 'Note sheet' })).toBeVisible()
-    await expect(page.getByText('Please add the annex.')).toBeVisible()
+    await tabs(page).getByRole('tab', { name: 'Note sheet' }).click()
+    await expect(page).toHaveURL(/[?&]tab=notes/)
     await app.checkA11y()
-    await page.getByRole('link', { name: 'Back to the memo' }).click()
-    await expect(rows).toBeVisible()
   })
 
   test('a memo that does not exist reads the same as one the person may not see', async ({ app, page }) => {
@@ -129,25 +124,26 @@ test.describe('as the initiator', () => {
 })
 
 /**
- * The new memo page and Edit details (redesign E05 T10, design §10.2–§10.3): the kit's form page with the type first,
- * the steps beside it from 1024 px and under it on a phone, in light, dark and Arabic; Edit details as a side sheet.
+ * The new memo page (the `NewMemo` board, 2026-12-13): the type and the subject, then what comes next on the draft, in
+ * light, dark and Arabic, one column at every width; on the draft, the pencil beside the subject changes it in a dialog.
  */
 test.describe('a new memo (T10)', () => {
   test.use({ role: 'user' })
 
-  test('"Required." under Subject with the focus there, the steps beside the form; Edit details as a side sheet', async ({
+  test('"Required." under Subject with the focus there, what comes next on the draft; the subject changed on the draft', async ({
     app,
     page,
   }) => {
     test.setTimeout(120_000)
     await app.visit('/memos/new')
     await expect(page.getByRole('heading', { level: 1, name: 'New memo' })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Back to Inbox' })).toBeVisible()
-    const steps = page.getByRole('complementary', { name: 'From draft to decision' })
-    await expect(steps.getByRole('listitem')).toHaveCount(4)
+    // A few types are choices, many a list (how many depends on what the stack's tenant has built).
     await expect(
-      page.getByRole('group', { name: /^Memo type/ }).or(page.getByRole('combobox', { name: 'Memo type' })),
+      page.getByRole('radio', { name: /^General memo/ }).or(page.getByRole('combobox', { name: 'Memo type' })),
     ).toBeVisible()
+    const next = page.getByRole('region', { name: 'Next, on the draft' })
+    await expect(next).toBeVisible()
+    await expect(next.getByRole('listitem').last()).toHaveText(/Approvers$/)
 
     // Nothing typed: the kit's rhythm, the button never disabled.
     await page.getByRole('button', { name: 'Create draft' }).click()
@@ -155,9 +151,6 @@ test.describe('a new memo (T10)', () => {
     await expect(page.getByText('Required.')).toBeVisible()
     await expect(subject).toBeFocused()
     await expect(subject).toHaveAttribute('aria-invalid', 'true')
-    const form = await subject.boundingBox()
-    const side = await steps.boundingBox()
-    expect(side!.x).toBeGreaterThan(form!.x + form!.width - 1)
     await app.checkA11y()
 
     await chooseTheme(page, 'Dark')
@@ -165,40 +158,40 @@ test.describe('a new memo (T10)', () => {
     await app.checkA11y()
     await chooseLanguage(page, 'العربية')
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-    await expect(page.getByRole('heading', { level: 2, name: 'من المسودة إلى القرار' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 2, name: 'بعد ذلك، في المسودة' })).toBeVisible()
     await app.checkA11y()
     await chooseLanguage(page, 'English')
     await chooseTheme(page, 'System')
 
-    // 390 px: one column, the steps after the form.
+    // 390 px: one column, what comes next above Create draft.
     await page.setViewportSize({ width: 390, height: 844 })
     await app.visit('/memos/new')
-    const create = await page.getByRole('button', { name: 'Create draft' }).boundingBox()
-    const below = await steps.boundingBox()
-    expect(below!.y).toBeGreaterThan(create!.y)
+    const below = await page.getByRole('button', { name: 'Create draft' }).boundingBox()
+    const above = await next.boundingBox()
+    expect(below!.y).toBeGreaterThan(above!.y)
+    expect(await sideways(page)).toBe(0)
     await app.checkA11y()
 
-    // A draft, then Edit details: a side sheet with the subject as it is.
+    // A draft, then the pencil beside its subject: a dialog with the subject as it is.
     await page.setViewportSize({ width: 1280, height: 900 })
     const title = `E2E new memo page ${String(Date.now())}`
     await chooseMemoType(page, 'General memo')
     await subject.fill(title)
     await page.getByRole('button', { name: 'Create draft' }).click()
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
-    await page.getByRole('button', { name: 'Edit details' }).click()
-    const sheet = page.getByRole('dialog', { name: 'Edit details' })
-    await expect(sheet.getByRole('textbox', { name: /Subject/ })).toHaveValue(title)
-    await expect(sheet.getByRole('combobox', { name: /Memo type/ })).toBeVisible()
+    await page.getByRole('button', { name: 'Change the subject or classification' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Change the subject or classification' })
+    await expect(dialog.getByRole('textbox', { name: /Subject/ })).toHaveValue(title)
     await app.checkA11y()
-    await sheet.getByRole('button', { name: 'Cancel' }).click()
-    await expect(sheet).toBeHidden()
+    await dialog.getByRole('button', { name: 'Cancel' }).click()
+    await expect(dialog).toBeHidden()
   })
 })
 
 test.describe('the draft (T18)', () => {
   test.use({ role: 'user' })
 
-  test('stacked sections and the readiness checklist: Submit points at what is left, then submits', async ({
+  test('numbered steps and the submit panel: Submit opens the step still to do, then submits', async ({
     app,
     page,
   }) => {
@@ -211,31 +204,38 @@ test.describe('the draft (T18)', () => {
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
     const memoUrl = page.url()
 
-    // No tabs on a draft: the sections are stacked, and the checklist counts what is left.
+    // No tabs on a draft (the `Draft` board, 2026-12-13): the steps, More options closed, and the submit panel.
     await expect(page.getByRole('tablist')).toHaveCount(0)
-    await expect(page.getByRole('region', { name: 'Document' })).toBeVisible()
-    await expect(page.getByRole('region', { name: 'Approvers' })).toBeVisible()
-    await expect(page.getByRole('region', { name: 'Optional' })).toBeVisible()
-    const checklist = page.getByRole('list', { name: '2 things before you submit' })
-    await expect(checklist).toBeVisible()
+    const steps = page.getByRole('list', { name: 'Steps' })
+    await expect(steps.getByRole('listitem')).toHaveCount(2)
+    await expect(draftStep(page, 'Document')).toBeVisible()
+    await expect(draftStep(page, 'Approvers')).toBeVisible()
+    await expect(page.getByRole('button', { name: /^More options/ })).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.getByRole('status').filter({ hasText: '2 steps left' })).toBeVisible()
+    await expect(page.getByText('Still to do: Document and Approvers.')).toBeVisible()
     await expect(page.getByText('Only you and your co-authors can see this draft.')).toBeVisible()
     await app.checkA11y()
 
-    // Not ready: Submit stays enabled and takes the focus to the list.
+    // Not ready: Submit stays enabled and opens the first step still to do, with the focus on it. The document is
+    // that step, open from the start; closed, Submit opens it again.
+    await draftStep(page, 'Document')
+      .getByLabel(/Upload your own Word file$/)
+      .waitFor({ state: 'attached' })
+    await draftStep(page, 'Approvers').getByRole('button', { name: 'Edit', exact: true }).click()
+    await expect(draftStep(page, 'Document').getByRole('button', { name: 'Add the document' })).toBeVisible()
     await page.getByRole('button', { name: 'Submit for approval' }).click()
-    await expect(checklist).toBeFocused()
+    await expect(draftStep(page, 'Document')).toBeFocused()
+    await expect(draftStep(page, 'Document').getByLabel(/Upload your own Word file$/)).toBeAttached()
     await expect(page.getByRole('dialog')).toHaveCount(0)
 
     await uploadDocument(page, title)
-    await expect(page.getByRole('list', { name: '1 thing before you submit' })).toBeVisible()
+    await expect(page.getByRole('status').filter({ hasText: '1 step left' })).toBeVisible()
     await addApprover(page, 'Head of Cr', /Demo Head of Credit/)
-    // Added, not saved: the unsaved bar, and the checklist asks for the save.
-    const approvers = page.getByRole('region', { name: 'Approvers' })
-    await expect(approvers.getByText('Unsaved changes')).toBeVisible()
-    await expect(page.getByText('Save your changes to the approvers')).toBeVisible()
+    // Added, not saved: the unsaved bar.
+    await expect(draftStep(page, 'Approvers').getByText('Unsaved changes')).toBeVisible()
     await app.checkA11y()
     await saveApprovers(page)
-    await expect(page.getByRole('list', { name: 'Ready to submit' })).toBeVisible()
+    await expect(page.getByRole('status').filter({ hasText: 'Ready to submit' })).toBeVisible()
     await expect(page.getByText('Goes to Demo Head of Credit first.')).toBeVisible()
 
     await memoAction(page, memoUrl, 'Submit')
@@ -300,12 +300,13 @@ test.describe('the approver’s page at every width (T20)', () => {
         expect(await sideways(page)).toBe(0)
 
         const tabsBox = (await tabs.boundingBox())!
-        const bar = (await decisions.boundingBox())!
         if (width < 640) {
-          // One column: the tabs as pills, the decisions in a bar along the bottom of the window.
+          // One column: the tabs as pills, the decisions in a bar along the bottom of the window (the bar may hold a
+          // line above the buttons, so the fixed bar is measured, not the toolbar in it).
           await expect(tabs).toHaveAttribute('data-look', 'pills')
-          expect(Math.round(bar.y + bar.height)).toBe(900)
-          expect(Math.round(bar.width)).toBe(width)
+          const fixed = (await page.locator('[data-slot="decision-bar"]').boundingBox())!
+          expect(Math.round(fixed.y + fixed.height)).toBe(900)
+          expect(Math.round(fixed.width)).toBe(width)
         } else {
           const aside = (await page.getByRole('complementary', { name: w.aside }).boundingBox())!
           if (width >= 1024) {
@@ -387,7 +388,7 @@ test.describe('400 % zoom (T20)', () => {
   test.describe('the initiator', () => {
     test.use({ role: 'user', viewport: { width: 320, height: 256 } })
 
-    test('a returned memo’s rows, the draft and the new memo reflow to 320 px, each control focusable in view', async ({
+    test('a returned memo, the draft and the new memo reflow to 320 px, each control focusable in view', async ({
       app,
       page,
       browser,
@@ -430,7 +431,7 @@ test.describe('400 % zoom (T20)', () => {
 
       await page.setViewportSize({ width: 320, height: 256 })
       await app.visit(memoUrl)
-      await expect(page.getByRole('navigation', { name: 'More about this memo' })).toBeVisible()
+      await expect(page.getByRole('region', { name: 'Why it came back' })).toBeVisible()
       expect(await sideways(page)).toBe(0)
       expectVisibleFocus(await stopsInMain(page))
     })

@@ -113,7 +113,7 @@ test.describe('an action from a condition', () => {
     // The resolution is numbered by its job; the action takes the number into its source (a new version) before anyone acts.
     await resolutionNumber(page, meeting.item)
 
-    // The director finds it under My actions and says how it is going.
+    // The director finds it under Committee actions and says how it is going.
     const director = await pageAs(browser, 'director')
     await openFromMyActions(director, condition)
     const actionUrl = director.url()

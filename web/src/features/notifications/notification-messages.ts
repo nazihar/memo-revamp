@@ -30,10 +30,10 @@ export const nm = defineMessages({
     defaultMessage:
       'Followed memos tell you when a step is decided, a note is added or the memo closes. Anything that needs you always reaches you at once.',
   },
-  autoWatch: { id: 'notifications.watch.auto', defaultMessage: 'Follow memos I create or act on' },
+  autoWatch: { id: 'notifications.watch.auto', defaultMessage: 'Follow memos I act on' },
   autoWatchHint: {
     id: 'notifications.watch.autoHint',
-    defaultMessage: 'You can still follow or unfollow any memo yourself.',
+    defaultMessage: 'You always follow the memos you write. You can still follow or unfollow any other memo yourself.',
   },
   watchEmail: { id: 'notifications.watch.email', defaultMessage: 'Email me about followed memos' },
   watchEmailDIGEST: { id: 'notifications.watch.email.digest', defaultMessage: 'Daily digest (default)' },
@@ -319,7 +319,7 @@ const kindsWithValues = defineMessages<{
   memoWatched: {
     id: 'notificationKinds.memoWatched',
     defaultMessage:
-      '{count, plural, one {News} other {# updates}} on memo {reference}: {reason, select, INITIATED {you started it} ACTED {you acted on it} MENTIONED {you were mentioned on it} other {you follow it}}',
+      '{count, plural, one {News} other {# updates}} on memo {reference}: {reason, select, INITIATED {you started it} COAUTHORED {you co-author it} ACTED {you acted on it} MENTIONED {you were mentioned on it} other {you follow it}}',
   },
   forumMembershipChanged: {
     id: 'notificationKinds.forumMembershipChanged',

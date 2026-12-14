@@ -20,21 +20,26 @@ class InboxBulkIT : MemoIntegrationTest() {
     @Autowired lateinit var mfaSeeding: MfaSeeding
 
     @Test
-    fun `watch and unwatch report each memo's outcome, and a memo the person cannot read is not found`() {
+    fun `watch and unwatch report each memo's outcome, a memo the person cannot read is not found, and authors cannot stop`() {
         val alice = person()
         val bob = person()
+        val dave = person()
         val mine = aDraft(alice)
         val other = aDraft(alice)
         val hidden = aDraft(bob)
         val random = UUID.randomUUID().toString()
+        listOf(mine, other).forEach {
+            post("/api/v1/memos/$it/shares", alice.session, """{"userId":"${dave.id}","reason":"For the file"}""")
+        }
 
-        val result = bulk(alice, "UNWATCH", mine, other)
-        assertThat(outcomes(result)).containsExactly(mine to "OK", other to "OK")
-        val watched = bulk(alice, "WATCH", mine, hidden, random)
-        assertThat(outcomes(watched)).containsExactly(mine to "OK", hidden to "NOT_FOUND", random to "NOT_FOUND")
-        assertThat(read("/api/v1/memos/$mine/watch", alice.session).json()["reason"].asString()).isEqualTo("MANUAL")
-        assertThat(read("/api/v1/memos/$other/watch", alice.session).json()["watching"].asBoolean()).isFalse()
-        Audit.assertAudited(tenant.id, "inbox.bulk.performed", null, alice.id.toString())
+        // The initiator always follows her own memos.
+        assertThat(outcomes(bulk(alice, "UNWATCH", mine))).containsExactly(mine to "FORBIDDEN")
+        val watched = bulk(dave, "WATCH", mine, other, hidden, random)
+        assertThat(outcomes(watched)).containsExactly(mine to "OK", other to "OK", hidden to "NOT_FOUND", random to "NOT_FOUND")
+        assertThat(outcomes(bulk(dave, "UNWATCH", other))).containsExactly(other to "OK")
+        assertThat(read("/api/v1/memos/$mine/watch", dave.session).json()["reason"].asString()).isEqualTo("MANUAL")
+        assertThat(read("/api/v1/memos/$other/watch", dave.session).json()["watching"].asBoolean()).isFalse()
+        Audit.assertAudited(tenant.id, "inbox.bulk.performed", null, dave.id.toString())
     }
 
     @Test

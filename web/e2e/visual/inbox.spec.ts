@@ -1,12 +1,19 @@
 import type { Page } from '@playwright/test'
-import type { BoxPage, InboxPage, InboxSummary, TeamPage, WatchingPage } from '../../src/api/generated/types.gen'
+import type {
+  InboxPage,
+  InboxSummary,
+  MemoListQuery,
+  MyMemoItem,
+  MyMemoPage,
+  TeamPage,
+} from '../../src/api/generated/types.gen'
 import { expect, test } from '../fixtures'
 
 /**
- * Visual regression (nightly) of the Inbox (redesign E04, design §4): My tasks with its columns, due tones, an unread
+ * Visual regression (nightly) of the Inbox (redesign E04, design §4): Waiting for you with its columns, due tones, an unread
  * row, a shared and a claimed task and a restricted one; the Team tab of a unit head (overdue first, the line above the
- * table, the filter buttons), its selection, bulk bar and reassign dialog; Watching with status and why; and Sent as a
- * table with its status filter, light and dark × LTR and RTL. On a phone: My tasks as cards with Filters and the sort,
+ * table, the filter buttons), its selection, bulk bar and reassign dialog; Ongoing (your part, where it is, the bell)
+ * and Ended (2026-12-14), light and dark × LTR and RTL; Waiting for you shows a memo sent back above the tasks. On a phone: Waiting for you as cards with Filters and the sort,
  * and the Team cards in Select mode with the bulk bar at the bottom. The API is mocked with fixed data typed by the
  * generated client; the clock is fixed, so the due times are stable. Re-rendered at E04 T14; the Approvals dashboard's
  * shots moved to `account.spec.ts` at E06 T10.
@@ -152,78 +159,132 @@ const team: TeamPage = {
   ],
 }
 
-const watching: WatchingPage = {
+/** A row of the Inbox's memo lists (`POST /inbox/memos/query`), with what most rows share. */
+const memo = (over: Partial<MyMemoItem> & Pick<MyMemoItem, 'id' | 'subject'>): MyMemoItem => ({
+  reference: null,
+  type: credit,
+  status: 'IN_REVIEW',
+  round: 1,
+  part: 'APPROVER',
+  waiting: false,
+  mentioned: false,
+  holders: [],
+  updatedAt: '2026-11-09T08:00:00Z',
+  watching: false,
+  authored: false,
+  unread: false,
+  ...over,
+})
+
+/** Ongoing: one waiting for the reader, one they approved and watch, one of theirs with a committee. */
+const ongoing: MyMemoPage = {
   items: [
-    {
-      memoId: 'm42',
+    memo({
+      id: 'm42',
       reference: 'M-2026-00042',
       subject: 'Office lease extension',
-      reason: 'INITIATED',
-      since: '2026-11-09T08:00:00Z',
-      status: 'IN_REVIEW',
+      waiting: true,
+      stepName: 'Approve',
+      holders: [{ id: 'p1', name: 'Demo Head of Credit' }],
+      initiator: { id: 'p9', name: 'Meghna Rahman' },
       unread: true,
-    },
-    {
-      memoId: 'm31',
-      reference: 'M-2026-00031',
-      subject: 'Branch generator replacement',
-      reason: 'ACTED',
-      since: '2026-11-05T08:00:00Z',
-      status: 'RETURNED',
-      unread: false,
-    },
-    {
-      memoId: 'm7',
-      reference: null,
-      subject: 'Branch rent review 2027',
-      reason: 'MANUAL',
-      since: '2026-11-01T08:00:00Z',
-      status: 'APPROVED',
-      unread: false,
-    },
+    }),
+    memo({
+      id: 'v1',
+      reference: 'M-2026-00019',
+      subject: 'Credit policy update for SME lending',
+      lastAction: 'APPROVE',
+      lastActionAt: '2026-11-08T09:00:00Z',
+      stepName: 'Decide',
+      holders: [{ id: 'p4', name: 'Demo Director' }],
+      updatedAt: '2026-11-08T09:00:00Z',
+      watching: true,
+    }),
+    memo({
+      id: 'v2',
+      reference: 'M-2026-00039',
+      subject: 'Annual credit risk appetite statement',
+      type: general,
+      part: 'INITIATOR',
+      withForum: 'Management Credit Committee',
+      updatedAt: '2026-11-04T09:00:00Z',
+      watching: true,
+      authored: true,
+    }),
   ],
   nextCursor: null,
   total: 3,
 }
 
-/** Sent (`GET /memos?box=sent`): one returned with its remark, one in review, one with a committee. */
-const sent: BoxPage = {
+/** Ended: approved, rejected and withdrawn, each with the reader's part. */
+const ended: MyMemoPage = {
   items: [
-    {
+    memo({
+      id: 'e1',
+      reference: 'M-2026-00031',
+      subject: 'Office lease extension',
+      status: 'APPROVED',
+      lastAction: 'APPROVE',
+      lastActionAt: '2026-11-07T09:00:00Z',
+      endedAt: '2026-11-08T09:00:00Z',
+      watching: true,
+    }),
+    memo({
+      id: 'e2',
+      reference: 'M-2026-00027',
+      subject: 'Branch generator replacement',
+      status: 'REJECTED',
+      part: 'OPINION',
+      lastAction: 'OPINION',
+      lastActionAt: '2026-11-02T09:00:00Z',
+      endedAt: '2026-11-05T09:00:00Z',
+    }),
+    memo({
+      id: 'e3',
+      reference: null,
+      subject: 'Branch rent review 2027',
+      type: general,
+      status: 'WITHDRAWN',
+      part: 'INITIATOR',
+      endedAt: '2026-11-01T09:00:00Z',
+      watching: true,
+      authored: true,
+    }),
+  ],
+  nextCursor: null,
+  total: 3,
+}
+
+/** Sent back to the reader, above Waiting for you's tasks. */
+const returned: MyMemoPage = {
+  items: [
+    memo({
       id: 'r1',
       subject: 'Branch network risk review, Q3',
       reference: 'M-2026-00044',
       round: 2,
       status: 'RETURNED',
-      holders: [],
+      part: 'INITIATOR',
       updatedAt: '2026-11-09T10:00:00Z',
       returned: {
         at: '2026-11-09T10:00:00Z',
         by: { id: 'p4', name: 'Demo Director' },
         remark: 'Add the Sylhet figures.',
       },
-    },
-    {
-      id: 'v1',
-      subject: 'Credit policy update for SME lending',
-      reference: 'M-2026-00019',
-      round: 1,
-      status: 'IN_REVIEW',
-      holders: [{ id: 'p4', name: 'Demo Director' }],
-      updatedAt: '2026-11-08T09:00:00Z',
-    },
-    {
-      id: 'v2',
-      subject: 'Annual credit risk appetite statement',
-      reference: 'M-2026-00039',
-      round: 1,
-      status: 'IN_REVIEW',
-      holders: [],
-      withForum: 'Management Credit Committee',
-      updatedAt: '2026-11-04T09:00:00Z',
-    },
+      watching: true,
+      authored: true,
+    }),
   ],
   nextCursor: null,
+  total: 1,
+}
+
+/** The memo lists by the view the body asks for. */
+const memoLists: Record<string, MyMemoPage> = {
+  ONGOING: ongoing,
+  ENDED: ended,
+  RETURNED: returned,
+  DRAFTS: { items: [], nextCursor: null, total: 0 },
 }
 
 /** The bulk bar, in English or Arabic. */
@@ -261,9 +322,13 @@ async function setUp(page: Page, theme: string, locale: string) {
   await page.route('**/api/v1/inbox/summary', (route) => route.fulfill({ json: summary }))
   await page.route('**/api/v1/inbox/tasks/query?*', (route) => route.fulfill({ json: tasks }))
   await page.route('**/api/v1/inbox/tasks/query', (route) => route.fulfill({ json: tasks }))
+  // The Team tab shows once its probe (`GET /inbox/team?limit=1`) answers; the tab's list is the POST.
   await page.route('**/api/v1/inbox/team?*', (route) => route.fulfill({ json: team }))
-  await page.route('**/api/v1/inbox/watching?*', (route) => route.fulfill({ json: watching }))
-  await page.route('**/api/v1/memos?*', (route) => route.fulfill({ json: sent }))
+  await page.route('**/api/v1/inbox/team/query', (route) => route.fulfill({ json: team }))
+  await page.route('**/api/v1/inbox/memos/query', (route) => {
+    const body = route.request().postDataJSON() as MemoListQuery
+    return route.fulfill({ json: memoLists[body.view] })
+  })
 }
 
 /** The tab's panel, once its rows (table rows, or cards on a phone) have come. */
@@ -307,20 +372,20 @@ for (const variant of [variants[0], variants[2]]) {
     await expect(page).toHaveScreenshot(`team-reassign-${variant.name}.png`)
   })
 
-  test(`watching — ${variant.name}`, async ({ app, page }) => {
+  test(`ongoing — ${variant.name}`, async ({ app, page }) => {
     await setUp(page, variant.theme, variant.locale)
-    await app.visit('/inbox?tab=watching')
+    await app.visit('/inbox?tab=progress')
     await rowsShown(page)
     await expect(page.getByRole('tabpanel').getByRole('table').getByRole('row')).toHaveCount(4)
-    await expect(page).toHaveScreenshot(`watching-${variant.name}.png`, { fullPage: true })
+    await expect(page).toHaveScreenshot(`ongoing-${variant.name}.png`, { fullPage: true })
   })
 
-  test(`sent — ${variant.name}`, async ({ app, page }) => {
+  test(`ended — ${variant.name}`, async ({ app, page }) => {
     await setUp(page, variant.theme, variant.locale)
-    await app.visit('/inbox?tab=sent')
-    await rowsShown(page, 'Credit policy update for SME lending')
+    await app.visit('/inbox?tab=done')
+    await rowsShown(page)
     await expect(page.getByRole('tabpanel').getByRole('table').getByRole('row')).toHaveCount(4)
-    await expect(page).toHaveScreenshot(`sent-${variant.name}.png`, { fullPage: true })
+    await expect(page).toHaveScreenshot(`ended-${variant.name}.png`, { fullPage: true })
   })
 }
 
@@ -332,7 +397,8 @@ test.describe('phone', () => {
       await setUp(page, variant.theme, variant.locale)
       await app.visit('/inbox')
       await rowsShown(page)
-      await expect(page.getByRole('tabpanel').getByRole('listitem')).toHaveCount(4)
+      // The memo sent back above the four tasks (2026-12-14).
+      await expect(page.getByRole('tabpanel').getByRole('listitem')).toHaveCount(5)
       await app.checkA11y()
       await expect(page).toHaveScreenshot(`phone-tasks-${variant.name}.png`, { fullPage: true })
     })

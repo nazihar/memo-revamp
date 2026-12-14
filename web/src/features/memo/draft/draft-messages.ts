@@ -130,6 +130,71 @@ export const drm = defineMessages({
   submit: { id: 'memoPage.draft.submit', defaultMessage: 'Submit for approval' },
   notReady: { id: 'memoPage.draft.submit.notReady', defaultMessage: 'Finish the list above to submit.' },
   readyNote: { id: 'memoPage.draft.submit.ready', defaultMessage: 'Ready to submit.' },
+
+  // Steps (the `Draft` board, 2026-12-13)
+  rename: { id: 'memoPage.draft.rename', defaultMessage: 'Change the subject or classification' },
+  stepEdit: { id: 'memoPage.draft.step.edit', defaultMessage: 'Edit' },
+  stepFillIn: { id: 'memoPage.draft.step.fillIn', defaultMessage: 'Fill in' },
+  detailsLead: {
+    id: 'memoPage.draft.step.details.lead',
+    defaultMessage: 'What the approvers need to know. The template is filled from these.',
+  },
+  detailsNone: {
+    id: 'memoPage.draft.step.details.none',
+    defaultMessage: 'Nothing given yet. Every field is optional.',
+  },
+  saveContinue: { id: 'memoPage.draft.step.details.save', defaultMessage: 'Save and continue' },
+  saveGaps: {
+    id: 'memoPage.draft.step.details.gaps',
+    defaultMessage: 'You can save with gaps. Fields not marked optional are needed before you submit.',
+  },
+  documentLead: {
+    id: 'memoPage.draft.step.document.lead',
+    defaultMessage: 'The memo itself, as the approvers will read it.',
+  },
+  documentChoose: {
+    id: 'memoPage.draft.step.document.choose',
+    defaultMessage: 'The memo itself, as the approvers will read it. Start from the template or bring your own.',
+  },
+  addDocument: { id: 'memoPage.draft.step.document.add', defaultMessage: 'Add the document' },
+  documentUploadTodo: { id: 'memoPage.draft.step.document.uploadTodo', defaultMessage: 'Upload a Word file' },
+  documentChooseUpload: {
+    id: 'memoPage.draft.step.document.chooseUpload',
+    defaultMessage: 'The memo itself, as the approvers will read it, as a Word file.',
+  },
+  uploadOwn: { id: 'memoPage.draft.step.document.upload', defaultMessage: 'Upload your own Word file' },
+  uploadOwnHint: {
+    id: 'memoPage.draft.step.document.upload.hint',
+    defaultMessage: 'Drop it here, or choose it. Word (.docx), up to 25 MB, checked for viruses.',
+  },
+  approversNeeded: {
+    id: 'memoPage.draft.step.approvers.needed',
+    defaultMessage: 'In order. Each gets the memo after the one before approves.',
+  },
+  more: { id: 'memoPage.draft.more', defaultMessage: 'More options' },
+  moreSummary: {
+    id: 'memoPage.draft.more.summary',
+    defaultMessage: 'Attachments, linked memos, co-authors, sharing, interests and notes',
+  },
+  sharing: { id: 'memoPage.draft.sharing', defaultMessage: 'Sharing and copies' },
+  sharingNone: {
+    id: 'memoPage.draft.sharing.none',
+    defaultMessage: 'Nobody yet. Share it to let someone read it; copies are sent when you submit or after approval.',
+  },
+  notes: { id: 'memoPage.draft.notes', defaultMessage: 'Notes' },
+  notesNone: {
+    id: 'memoPage.draft.notes.none',
+    defaultMessage: 'Notes are kept with the memo and cannot be edited.',
+  },
+  notesAction: { id: 'memoPage.draft.notes.action', defaultMessage: 'Notes' },
+  coauthorsAdd: { id: 'memoPage.draft.coauthors.add', defaultMessage: 'Add' },
+  allDone: { id: 'memoPage.draft.submit.allDone', defaultMessage: 'Every step is done.' },
+  pressToFinish: {
+    id: 'memoPage.draft.submit.pressToFinish',
+    defaultMessage: 'Pressing it takes you to the next step to finish.',
+  },
+  stepsLabel: { id: 'memoPage.draft.steps', defaultMessage: 'Steps' },
+  nobodyToday: { id: 'memoPage.draft.step.approvers.nobody', defaultMessage: 'Nobody can take it today' },
 })
 
 export const drmv = defineMessages<{
@@ -154,7 +219,50 @@ export const drmv = defineMessages<{
   approversDone: { count: number; doa: string }
   approversPosition: { position: string }
   firstHolder: { holder: string }
+  detailsNeeded: { fields: string; count: number }
+  templateFromDetails: { type: string }
+  templateFromSubject: { type: string }
+  approversFixedLead: { type: string }
+  stepsLeft: { count: number }
+  stillToDo: { steps: string }
+  removeName: { name: string }
+  chainMode: { title: string; mode: string }
+  approversStuck: { step: string }
+  sharedWith: { names: string }
+  copiedTo: { names: string }
 }>({
+  detailsNeeded: {
+    id: 'memoPage.draft.step.details.needed',
+    defaultMessage: '{fields} {count, plural, one {is} other {are}} still needed',
+  },
+  templateFromDetails: {
+    id: 'memoPage.draft.step.document.template',
+    defaultMessage: 'The {type} template, filled with your details from step 1. Then you edit it in the browser.',
+  },
+  templateFromSubject: {
+    id: 'memoPage.draft.step.document.template.subject',
+    defaultMessage: 'The {type} template, filled with the subject and classification. Then you edit it in the browser.',
+  },
+  approversFixedLead: {
+    id: 'memoPage.draft.step.approvers.fixed',
+    defaultMessage: 'Set by the {type} workflow. Each gets the memo after the one before approves.',
+  },
+  stepsLeft: {
+    id: 'memoPage.draft.submit.left',
+    defaultMessage: '{count, plural, =0 {Ready to submit} one {# step left} other {# steps left}}',
+  },
+  stillToDo: { id: 'memoPage.draft.submit.todo', defaultMessage: 'Still to do: {steps}.' },
+  removeName: { id: 'memoPage.draft.remove', defaultMessage: 'Remove {name}' },
+  approversStuck: {
+    id: 'memoPage.draft.step.approvers.stuck',
+    defaultMessage: 'Nobody can take the {step} step today. Submitted now, the memo would wait there.',
+  },
+  chainMode: {
+    id: 'memoPage.draft.step.approvers.mode',
+    defaultMessage: '{title} · {mode, select, ALL {all of them} other {any one}}',
+  },
+  sharedWith: { id: 'memoPage.draft.sharing.shared', defaultMessage: 'Shared with {names}' },
+  copiedTo: { id: 'memoPage.draft.sharing.copied', defaultMessage: 'Copied to {names}' },
   documentLine: { id: 'memoPage.draft.document.line', defaultMessage: 'Version {number} · uploaded {time}' },
   templateHint: {
     id: 'memoPage.draft.document.template.hint',

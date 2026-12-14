@@ -13,8 +13,8 @@ import { expect, test } from '../fixtures'
 
 /**
  * Visual regression (nightly) of the Phase 3 E01 screens (test plan, T8): the memo-type page on its Form tab (field list
- * and live preview), light/dark × LTR/RTL; and the new-memo form with the type chosen and its details, LTR/RTL and on a
- * phone. The API is mocked with fixed data typed by the generated API types; baselines are rendered on Linux in the
+ * and live preview), light/dark × LTR/RTL; and the new-memo form with the type chosen and what comes next on the draft (2026-12-13), LTR/RTL
+ * and on a phone. The API is mocked with fixed data typed by the generated API types; baselines are rendered on Linux in the
  * Playwright container (web/e2e/README.md).
  */
 const variants = [
@@ -224,11 +224,12 @@ for (const variant of variants) {
 }
 
 for (const variant of [variants[0], variants[2]]) {
-  test(`new memo with details — ${variant.name}`, async ({ app, page }) => {
+  test(`new memo with the type chosen — ${variant.name}`, async ({ app, page }) => {
     await setUp(page, variant.theme, variant.locale)
     await app.visit('/memos/new')
     await page.getByRole('radio').nth(1).check()
-    await expect(page.getByRole('radio')).toHaveCount(6)
+    // Only the type and the subject here (2026-12-13): the type's details wait for the draft.
+    await expect(page.getByRole('radio')).toHaveCount(3)
     await expect(page).toHaveScreenshot(`new-memo-${variant.name}.png`, { fullPage: true })
   })
 }
@@ -236,11 +237,12 @@ for (const variant of [variants[0], variants[2]]) {
 test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
-  test('new memo with details on a phone', async ({ app, page }) => {
+  test('new memo with the type chosen on a phone', async ({ app, page }) => {
     await setUp(page, 'light', 'en')
     await app.visit('/memos/new')
     await page.getByRole('radio').nth(1).check()
-    await expect(page.getByRole('radio')).toHaveCount(6)
+    // Only the type and the subject here (2026-12-13): the type's details wait for the draft.
+    await expect(page.getByRole('radio')).toHaveCount(3)
     await expect(page).toHaveScreenshot('phone-new-memo.png', { fullPage: true })
   })
 })

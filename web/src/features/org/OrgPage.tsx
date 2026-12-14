@@ -347,7 +347,7 @@ function UnitPanel({
     </Button>
   )
   const more = (
-    <ResponsiveMenu label={intl.formatMessage(omt.moreForUnit, terms)} size="icon">
+    <ResponsiveMenu label={intl.formatMessage(omt.moreForUnit, terms)} size="icon" outline>
       <ResponsiveMenuItem
         onSelect={() => {
           onAction('addUnit')

@@ -1,4 +1,5 @@
 import { docx } from '../docx'
+import { startFromTemplate } from '../draft'
 import { expect, test } from '../fixtures'
 import { chooseMemoType, memoTypeVersion, publishMemoType } from '../memo-type'
 import { pageAs } from '../roles'
@@ -61,10 +62,13 @@ test.describe('as a tenant admin', () => {
     const author = await pageAs(browser, 'user')
     await author.goto('/memos/new')
     await chooseMemoType(author, typeName)
-    await expect(author.getByText(`The document starts from the ${typeName} template`, { exact: false })).toBeVisible()
+    await expect(
+      author.getByText(`The document can start from the ${typeName} template`, { exact: false }),
+    ).toBeVisible()
     await author.getByLabel('Subject').fill(`E2E from a template ${stamp}`)
     await author.getByRole('button', { name: 'Create draft' }).click()
     await expect(author.getByRole('heading', { level: 1, name: `E2E from a template ${stamp}` })).toBeVisible()
-    await expect(author.getByText(/^Version 1 ·/)).toBeVisible()
+    // The draft's document step offers the template (the `Draft` board, 2026-12-13): version 1 is made from it.
+    await startFromTemplate(author)
   })
 })

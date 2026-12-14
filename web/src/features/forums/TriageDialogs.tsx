@@ -226,6 +226,8 @@ export function TriageDialog({
       }
       submitLabel={action === 'accept' && onAgenda.chosen ? onAgenda.submitLabel : submits[action]}
       destructive={action === 'decline'}
+      // Returning a paper sends it back to its author: the amber of Returned, as on a memo (2026-12-13).
+      {...(action === 'return' ? { tone: 'return' as const } : {})}
       onSubmit={submit}
       onClose={onClose}
     >

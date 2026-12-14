@@ -1,6 +1,6 @@
 // My tasks' reading pane (redesign E04 T13, design §7): the switch at 1400 px and wider, remembered; the 380 px list
 // with J, K, ↓, ↑ and Enter; the 300 ms rest before a memo is read; the pane from E05's parts; the next task after a
-// decision and "My tasks is clear."; `task=` in the address. My tasks and the memos answer from MSW.
+// decision and "Nothing else waits for you."; `task=` in the address. My tasks and the memos answer from MSW.
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -113,7 +113,7 @@ function handlers(rows: InboxItem[], reads: string[] = [], decided: string[] = [
 
 /** The list, once its rows have come. */
 async function list() {
-  const rows = await screen.findByRole('list', { name: 'My tasks' })
+  const rows = await screen.findByRole('list', { name: 'Waiting for you' })
   await within(rows).findAllByRole('button')
   return rows
 }
@@ -133,7 +133,7 @@ describe('the reading pane (redesign E04 T13)', () => {
     const first = renderRoute('/inbox')
     const toggle = await screen.findByRole('switch', { name: 'Reading pane' }, { timeout: 10_000 })
     expect(toggle).not.toBeChecked()
-    expect(await screen.findByRole('table', { name: 'My tasks' })).toBeInTheDocument()
+    expect(await screen.findByRole('table', { name: 'Waiting for you' })).toBeInTheDocument()
 
     await user.click(toggle)
     expect(localStorage.getItem(PREFERENCE_KEYS.readingPane)).toBe('on')
@@ -144,7 +144,7 @@ describe('the reading pane (redesign E04 T13)', () => {
     // A narrower window opens memos as pages, whatever the switch says.
     media.wide = false
     renderRoute('/inbox')
-    expect(await screen.findByRole('table', { name: 'My tasks' })).toBeInTheDocument()
+    expect(await screen.findByRole('table', { name: 'Waiting for you' })).toBeInTheDocument()
     expect(screen.queryByRole('switch', { name: 'Reading pane' })).toBeNull()
     expect(screen.queryByRole('region', { name: 'Selected memo' })).toBeNull()
   })
@@ -186,7 +186,7 @@ describe('the reading pane (redesign E04 T13)', () => {
     expect(current(rows)).toHaveTextContent(SUBJECTS.m2)
 
     // Not while typing in a field.
-    await user.type(screen.getByRole('searchbox', { name: 'Filter tasks' }), 'j')
+    await user.type(screen.getByRole('searchbox', { name: 'Search what waits for you' }), 'j')
     expect(current(rows)).toHaveTextContent(SUBJECTS.m2)
   })
 
@@ -225,7 +225,9 @@ describe('the reading pane (redesign E04 T13)', () => {
       await user.click(within(dialog).getByRole('button', { name: 'Approve' }))
       if (next) expect(await within(pane()).findByRole('heading', { name: SUBJECTS[next] })).toBeInTheDocument()
     }
-    expect(await within(pane()).findByRole('status')).toHaveTextContent('My tasks is clear.Nothing is waiting for you.')
+    expect(await within(pane()).findByRole('status')).toHaveTextContent(
+      'Nothing else waits for you.New tasks show here as they reach you.',
+    )
     expect(screen.getAllByText('Done.').length).toBeGreaterThan(0)
   })
 

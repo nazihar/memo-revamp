@@ -559,6 +559,9 @@ class PaperLeakIT : RecusalFixture() {
             Surface.ACTIONS to { p, person ->
                 clean(p, person, read("/api/v1/meetings/${p.meeting.id}/actions", person.session))
                 clean(p, person, read("/api/v1/me/actions", person.session))
+                // Its search (2026-12-14): no filter, and the canaries' own word, which must find none of them.
+                clean(p, person, post("/api/v1/me/actions/query", person.session, "{}"))
+                clean(p, person, post("/api/v1/me/actions/query", person.session, """{"q":"CANARY"}"""))
                 p.actions.forEach { (id, title) ->
                     val one = read("/api/v1/actions/$id", person.session)
                     if (title in p.canaries(person)) {

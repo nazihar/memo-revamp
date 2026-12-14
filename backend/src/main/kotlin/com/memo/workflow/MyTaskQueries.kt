@@ -4,6 +4,7 @@ import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
 import com.memo.common.web.Cursors
 import com.memo.workflow.calendar.BusinessCalendar
+import com.memo.workflow.internal.Asked
 import com.memo.workflow.internal.Calendars
 import com.memo.workflow.internal.DueWindow
 import com.memo.workflow.internal.TaskQueryStore
@@ -19,11 +20,16 @@ enum class TaskSort { DUE, NEWEST, OLDEST }
 /** My tasks' due filter: past due; due before the end of the next working day; due later; no due time. */
 enum class DueFilter { OVERDUE, SOON, LATER, NONE }
 
-/** What My tasks asks for: the subjects' filter (built by their module), the due filter and the order. */
+/**
+ * What My tasks asks for: the subjects' filter (built by their module), the due filter, what the holder is asked to do
+ * (any of [actions]; all when empty), who handed the task on ([from]) and the order.
+ */
 data class TaskQuery(
     val subject: SubjectFilter? = null,
     val due: DueFilter? = null,
     val sort: TaskSort = TaskSort.DUE,
+    val actions: Set<TaskAction> = emptySet(),
+    val from: UUID? = null,
 )
 
 /**
@@ -65,13 +71,22 @@ class MyTaskQueries(
         val window = query.due?.let { DueWindow(it, now, soon) }
         val page =
             queries.page(limit, sort = query.sort) {
-                tasks.open(listOf(user), false, cursor?.let(Cursors::decode), it, sort = query.sort, subject = query.subject, due = window)
+                tasks.open(
+                    listOf(user),
+                    false,
+                    cursor?.let(Cursors::decode),
+                    it,
+                    sort = query.sort,
+                    subject = query.subject,
+                    due = window,
+                    asked = Asked(query.actions, query.from),
+                )
             }
         val total =
             when {
                 cursor != null -> null
                 page.nextCursor == null -> page.items.size
-                else -> tasks.countMine(user, query.subject, window)
+                else -> tasks.countMine(user, query.subject, window, Asked(query.actions, query.from))
             }
         return MyTaskPage(page.items, page.nextCursor, total, soon)
     }

@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from '../auth'
 import { triageMenu } from '../cycle'
-import { docx } from '../docx'
+import { fillDetails, uploadWordFile } from '../draft'
 import { openMemoAction } from '../decide'
 import { expect, test } from '../fixtures'
 import { committeeId, MeetingApi, myId, type Draft } from '../meetings'
@@ -62,18 +62,15 @@ test.describe('as the initiator', () => {
     await app.visit('/memos/new')
     await chooseMemoType(page, 'Credit proposal')
     await page.getByLabel('Subject').fill(subject)
-    await page.getByRole('textbox', { name: /Customer/ }).fill('Delta Textiles Ltd')
-    await page.getByRole('textbox', { name: /Facility amount/ }).fill('12000000')
-    await page.getByRole('radio', { name: 'Term loan' }).check()
     await page.getByRole('button', { name: 'Create draft' }).click()
     await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
     const memoUrl = page.url()
-    await page.getByLabel('Upload a Word file').setInputFiles({
-      name: 'proposal.docx',
-      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      buffer: docx('Term loan of BDT 12 million'),
+    await fillDetails(page, async (details) => {
+      await details.getByRole('textbox', { name: /Customer/ }).fill('Delta Textiles Ltd')
+      await details.getByRole('textbox', { name: /Facility amount/ }).fill('12000000')
+      await details.getByRole('radio', { name: 'Term loan' }).check()
     })
-    await expect(page.getByText(/^Version 1 ·/)).toBeVisible()
+    await uploadWordFile(page, 'Term loan of BDT 12 million', 'proposal.docx')
     await act(page, memoUrl, 'Submit')
 
     // The credit desk recommends; the route then waits for the committee instead of going to the authority.
@@ -173,11 +170,9 @@ test.describe('as the initiator', () => {
     await api.send(`/meetings/${meeting.id}/start`, {}, { version: current.version })
     await api.send(`/meetings/${meeting.id}/attendance/arrivals`, { userIds: members, mode: 'IN_PERSON' })
 
-    // The route's committee step says when the committee meets (redesign E05 T11, design §6).
+    // Where it is now says when the committee meets (the `Sent` board, 2026-12-13).
     await page.goto(memoUrl)
-    await expect(
-      page.getByRole('region', { name: 'Approvers' }).getByText(/^(Meeting of|Not yet · meeting of) /),
-    ).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Where it is now' }).getByText(/Meeting of /)).toBeVisible()
 
     // The secretary records the committee's decision and marks the meeting as held.
     await secretary.goto(`/meetings/${meeting.id}`)

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from '../auth'
-import { docx } from '../docx'
+import { fillDetails, uploadWordFile } from '../draft'
 import { openMemoAction } from '../decide'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
@@ -43,12 +43,7 @@ test.describe('as the initiator', () => {
     await page.getByRole('button', { name: 'Create draft' }).click()
     await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
     const memoUrl = page.url()
-    await page.getByLabel('Upload a Word file').setInputFiles({
-      name: 'facility.docx',
-      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      buffer: docx('Working capital facility'),
-    })
-    await expect(page.getByText(/^Version 1 ·/)).toBeVisible()
+    await uploadWordFile(page, 'Working capital facility', 'facility.docx')
     await act(page, memoUrl, 'Submit')
     await expect(status(page, 'In review')).toBeVisible()
 
@@ -91,18 +86,15 @@ test.describe('as the initiator', () => {
       await app.visit('/memos/new')
       await chooseMemoType(page, 'Credit proposal')
       await page.getByLabel('Subject').fill(`E2E band ${amount} ${stamp}`)
-      await page.getByRole('textbox', { name: /Customer/ }).fill('Demo Traders Ltd')
-      await page.getByRole('textbox', { name: /Facility amount/ }).fill(amount)
-      await page.getByRole('radio', { name: 'Working capital' }).check()
       await page.getByRole('button', { name: 'Create draft' }).click()
       await expect(page.getByRole('heading', { level: 1, name: `E2E band ${amount} ${stamp}` })).toBeVisible()
       const memoUrl = page.url()
-      await page.getByLabel('Upload a Word file').setInputFiles({
-        name: 'proposal.docx',
-        mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        buffer: docx(`Credit proposal for ${amount}`),
+      await fillDetails(page, async (details) => {
+        await details.getByRole('textbox', { name: /Customer/ }).fill('Demo Traders Ltd')
+        await details.getByRole('textbox', { name: /Facility amount/ }).fill(amount)
+        await details.getByRole('radio', { name: 'Working capital' }).check()
       })
-      await expect(page.getByText(/^Version 1 ·/)).toBeVisible()
+      await uploadWordFile(page, `Credit proposal for ${amount}`, 'proposal.docx')
       await act(page, memoUrl, 'Submit')
       // Credit proposals are numbered on submit in their own series.
       await expect(page.getByText(/CR\/\d{4}-\d{2}\/\d{4}/).first()).toBeVisible()

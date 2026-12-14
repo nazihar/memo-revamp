@@ -49,7 +49,7 @@ function TenantIdentity() {
 
 /**
  * A count at the end of a menu entry (the Inbox's, redesign E04 design §5): [text] is what shows ("8", "99+"), hidden
- * from screen readers; [name] gives the entry's name with the count in words ("Inbox, 8 tasks waiting") from its label,
+ * from screen readers; [name] gives the entry's name with the count in words ("Inbox, 8 waiting for you") from its label,
  * read by screen readers and repeated by the collapsed entry's tooltip. Collapsed, the icon has a dot instead.
  */
 export interface MenuBadge {

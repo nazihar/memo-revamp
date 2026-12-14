@@ -20,8 +20,9 @@ import org.springframework.http.HttpStatus
 import java.util.UUID
 
 /**
- * Following memos (design E05 §4, flow J; test plan E05 T4): by hand for readers only (audited), automatically for the
- * initiator, those who act and those mentioned (unless turned off); news to followers but never to the actor, in the app
+ * Following memos (design E05 §4, flow J; test plan E05 T4): by hand for readers only (audited); always for the
+ * initiator and co-authors, who cannot stop and whose memos stay off the Watching list; automatically for those who act
+ * and those mentioned (unless turned off); news to followers but never to the actor, in the app
  * after a quiet spell and by email at once or in the digest; watches dropped once the person may not read the memo; the
  * Watching list's status and total (redesign E04 T1); and the inbox by due time.
  */
@@ -35,23 +36,53 @@ class MemoWatchIT : MemoIntegrationTest() {
     private val outbox by lazy { MailOutbox(keys, json) }
 
     @Test
-    fun `a reader follows and unfollows by hand, and others cannot`() {
+    fun `a reader follows and unfollows by hand, others cannot, and the authors always follow`() {
         val alice = person()
+        val dave = person()
         val memo = aDraft(alice)
-        // The initiator follows from the start.
+        // The initiator follows from the start, cannot stop, and does not see her own memo under Watching.
         assertThat(watch(alice, memo).json()["reason"].asString()).isEqualTo("INITIATED")
+        val refused = mvc.sendJson(HttpMethod.DELETE, tenant, "/api/v1/memos/$memo/watch", alice.session, "{}", emptyMap())
+        assertThat(refused).hasStatus(HttpStatus.CONFLICT)
+        assertThat(refused.json()["reason"].asString()).isEqualTo("AUTHOR_FOLLOWS")
+        assertThat(put("/api/v1/memos/$memo/watch", alice.session, "{}", null).json()["reason"].asString()).isEqualTo("INITIATED")
+        assertThat(read("/api/v1/inbox/watching", alice.session).json()["items"].size()).isZero()
 
-        assertThat(mvc.sendJson(HttpMethod.DELETE, tenant, "/api/v1/memos/$memo/watch", alice.session, "{}", emptyMap()))
+        post("/api/v1/memos/$memo/shares", alice.session, """{"userId":"${dave.id}","reason":"For the file"}""")
+        assertThat(put("/api/v1/memos/$memo/watch", dave.session, "{}", null).json()["reason"].asString()).isEqualTo("MANUAL")
+        Audit.assertAudited(tenant.id, "memo.watch.added", memo)
+        assertThat(read("/api/v1/inbox/watching", dave.session).json()["items"][0]["memoId"].asString()).isEqualTo(memo)
+        assertThat(mvc.sendJson(HttpMethod.DELETE, tenant, "/api/v1/memos/$memo/watch", dave.session, "{}", emptyMap()))
             .hasStatus(HttpStatus.NO_CONTENT)
         Audit.assertAudited(tenant.id, "memo.watch.removed", memo)
-        assertThat(watch(alice, memo).json()["watching"].asBoolean()).isFalse()
-
-        val again = put("/api/v1/memos/$memo/watch", alice.session, "{}", null)
-        assertThat(again.json()["reason"].asString()).isEqualTo("MANUAL")
-        Audit.assertAudited(tenant.id, "memo.watch.added", memo)
-        assertThat(read("/api/v1/inbox/watching", alice.session).json()["items"][0]["memoId"].asString()).isEqualTo(memo)
+        assertThat(watch(dave, memo).json()["watching"].asBoolean()).isFalse()
 
         assertThat(put("/api/v1/memos/$memo/watch", person().session, "{}", null)).hasStatus(HttpStatus.NOT_FOUND)
+    }
+
+    @Test
+    fun `co-authors follow from when they are named, whatever their setting, until they are dropped`() {
+        val alice = person()
+        val bob = person()
+        val carol = person()
+        assertThat(put("/api/v1/me/watch-settings", alice.session, """{"autoWatch":false,"email":"DIGEST"}""", null)).hasStatusOk()
+        assertThat(put("/api/v1/me/watch-settings", bob.session, """{"autoWatch":false,"email":"DIGEST"}""", null)).hasStatusOk()
+        val memo = aDraft(alice)
+        // The initiator follows even with following turned off.
+        assertThat(watch(alice, memo).json()["reason"].asString()).isEqualTo("INITIATED")
+
+        val both = """{"userIds":["${bob.id}","${carol.id}"]}"""
+        assertThat(put("/api/v1/memos/$memo/coauthors", alice.session, both, null)).hasStatusOk()
+        assertThat(watch(bob, memo).json()["reason"].asString()).isEqualTo("COAUTHORED")
+        assertThat(watch(carol, memo).json()["reason"].asString()).isEqualTo("COAUTHORED")
+        assertThat(mvc.sendJson(HttpMethod.DELETE, tenant, "/api/v1/memos/$memo/watch", bob.session, "{}", emptyMap()))
+            .hasStatus(HttpStatus.CONFLICT)
+        assertThat(read("/api/v1/inbox/watching", bob.session).json()["items"].size()).isZero()
+
+        // Carol is dropped: her follow goes with it.
+        assertThat(put("/api/v1/memos/$memo/coauthors", alice.session, """{"userIds":["${bob.id}"]}""", null)).hasStatusOk()
+        assertThat(count("select count(*) from memo_watch where memo_id = '$memo' and user_id = '${carol.id}'")).isZero()
+        assertThat(watch(bob, memo).json()["reason"].asString()).isEqualTo("COAUTHORED")
     }
 
     @Test

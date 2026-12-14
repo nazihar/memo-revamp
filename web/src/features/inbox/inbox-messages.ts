@@ -1,11 +1,10 @@
 import { defineMessages } from 'react-intl'
 
 /**
- * The inbox's Watching and Team tabs, the bulk bar and its results (Phase 3 E05 flows I and J). They load with `/inbox`
- * (the `inbox` catalogue part).
+ * The inbox's Team tab, the bulk bar and its results (Phase 3 E05 flows I and J). They load with `/inbox` (the `inbox`
+ * catalogue part).
  */
 export const im = defineMessages({
-  tabWatching: { id: 'inbox.tab.watching', defaultMessage: 'Watching' },
   tabTeam: { id: 'inbox.tab.team', defaultMessage: 'Team' },
   watch: { id: 'inbox.bulk.watch', defaultMessage: 'Watch' },
   failed: { id: 'inbox.bulk.failed', defaultMessage: 'That did not work. Try again.' },
@@ -62,48 +61,22 @@ export const imv = defineMessages<{
   itemResult: { id: 'inbox.bulk.itemResult', defaultMessage: '{name}: {result}' },
 })
 
-/** The Inbox's frame (redesign E04 T5, design §4.1): the header, the tabs and the Drafts, Sent and Closed tables. */
+/** The Inbox's frame (2026-12-14): the header and the tabs. */
 export const fm = defineMessages({
   title: { id: 'inbox.title', defaultMessage: 'Inbox' },
-  lead: { id: 'inbox.lead', defaultMessage: 'Memos waiting for you, and the memos you write.' },
-  tabTasks: { id: 'inbox.tab.tasks', defaultMessage: 'My tasks' },
+  lead: {
+    id: 'inbox.lead',
+    defaultMessage: 'What waits for you, your drafts, and every memo you have a part in, ongoing or ended.',
+  },
+  tabTasks: { id: 'inbox.tab.tasks', defaultMessage: 'Waiting for you' },
   tabDrafts: { id: 'inbox.tab.drafts', defaultMessage: 'Drafts' },
-  tabSent: { id: 'inbox.tab.sent', defaultMessage: 'Sent' },
-  tabClosed: { id: 'inbox.tab.closed', defaultMessage: 'Closed' },
-  colMemo: { id: 'inbox.box.col.memo', defaultMessage: 'Memo' },
-  colStatus: { id: 'inbox.box.col.status', defaultMessage: 'Status' },
-  colWith: { id: 'inbox.box.col.with', defaultMessage: 'With' },
-  colUpdated: { id: 'inbox.box.col.updated', defaultMessage: 'Updated' },
-  nobody: { id: 'inbox.box.nobody', defaultMessage: '—' },
-  emptyDrafts: { id: 'inbox.box.empty.drafts', defaultMessage: 'You have no drafts.' },
-  emptyDraftsText: {
-    id: 'inbox.box.empty.drafts.text',
-    defaultMessage: 'Memos you start but have not submitted yet appear here.',
-  },
-  emptySent: { id: 'inbox.box.empty.sent', defaultMessage: 'None of your memos is in review.' },
-  emptySentText: {
-    id: 'inbox.box.empty.sent.text',
-    defaultMessage: 'Memos you submitted appear here while they move through approval.',
-  },
-  sentFilter: { id: 'inbox.box.sent.filter', defaultMessage: 'Which memos' },
-  sentAll: { id: 'inbox.box.sent.all', defaultMessage: 'All' },
-  emptyReturned: { id: 'inbox.box.empty.returned', defaultMessage: 'None of your memos is back with you.' },
-  emptyReturnedText: {
-    id: 'inbox.box.empty.returned.text',
-    defaultMessage: 'A memo returned to you for changes appears here until you resubmit it.',
-  },
-  emptyClosed: { id: 'inbox.box.empty.closed', defaultMessage: 'No closed memos yet.' },
-  emptyClosedText: {
-    id: 'inbox.box.empty.closed.text',
-    defaultMessage: 'Approved, rejected and withdrawn memos you wrote end up here.',
-  },
+  tabProgress: { id: 'inbox.tab.progress', defaultMessage: 'Ongoing' },
+  tabDone: { id: 'inbox.tab.done', defaultMessage: 'Ended' },
 })
 
 /** The frame's messages with values. */
 export const fmv = defineMessages<{
   tabCount: { tab: string; count: number }
-  withForum: { committee: string }
 }>({
   tabCount: { id: 'inbox.tab.count', defaultMessage: '{tab}, {count, number}' },
-  withForum: { id: 'inbox.box.withForum', defaultMessage: 'With the {committee}' },
 })

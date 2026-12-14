@@ -83,6 +83,15 @@ export interface DecisionDialogProps {
  * opens and reused on every retry, through step-up too, so a double submit acts once. A conflict reloads the memo and
  * says so. On phones the dialog is the kit's bottom sheet with the action first.
  */
+/** The confirm button's colour: the status the action leads to (Reject stays red through `destructive`). */
+const TONES: Partial<Record<DecisionKind, 'approve' | 'submit' | 'return'>> = {
+  approve: 'approve',
+  recommend: 'approve',
+  submit: 'submit',
+  resubmit: 'submit',
+  return: 'return',
+}
+
 export function DecisionDialog({ memo, kind, onClose, onDone, nextTask }: DecisionDialogProps) {
   const intl = useIntl()
   const queryClient = useQueryClient()
@@ -164,6 +173,7 @@ export function DecisionDialog({ memo, kind, onClose, onDone, nextTask }: Decisi
       submitLabel={intl.formatMessage(actionButtons[kind])}
       cancelLabel={intl.formatMessage(kind === 'discard' ? dm.keepIt : mm.cancel)}
       destructive={rule.destructive}
+      {...(TONES[kind] ? { tone: TONES[kind] } : {})}
       onSubmit={confirm}
       onClose={onClose}
     >
@@ -372,5 +382,6 @@ async function refreshAfterDecision(queryClient: QueryClient, next: MemoView): P
     queryClient.invalidateQueries({ queryKey: listMemoForumSubmissionsQueryKey({ path: { memoId: id } }) }),
     queryClient.invalidateQueries({ queryKey: listMyTasksInfiniteQueryKey({ query: { limit: 25 } }) }),
     queryClient.invalidateQueries({ queryKey: listMyMemosInfiniteQueryKey({ query: { box: 'sent', limit: 25 } }) }),
+    queryClient.invalidateQueries({ queryKey: [{ _id: 'queryMyMemos' }] }),
   ])
 }

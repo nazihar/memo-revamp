@@ -1,15 +1,90 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, type QueryKey } from '@tanstack/react-query'
 import { getMyActionsOptions } from '@/api/generated/@tanstack/react-query.gen'
-import type { MyActionCounts } from '@/api/generated/types.gen'
+import { queryMyActions } from '@/api/generated/sdk.gen'
+import type { MyActionCounts, MyActionsQuery } from '@/api/generated/types.gen'
+import { isProblem } from '@/api/http'
 
 const total = (c: MyActionCounts | undefined) => (c ? c.mine + c.toVerify + c.contributing : 0)
 
 /**
  * The counts for the inbox's "My actions" tab: asked once with the smallest page. The tab's name carries what waits for
  * the person, to do and to verify ("My actions, 3"; the Inbox frame, redesign E04 T5). A person with no actions sees no
- * new tab (principle 6), unless they open it by its address.
+ * new tab (principle 6), unless they open it by its address. They are never filtered: the tab's search and filters
+ * narrow its list, not its badge.
  */
 export function useMyActionCounts(): { counts?: MyActionCounts; visible: boolean } {
   const counts = useQuery(getMyActionsOptions({ query: { tab: 'MINE', limit: 1 } })).data?.counts
   return { counts, visible: total(counts) > 0 }
+}
+
+/** The words the Status filter offers (2026-12-14): the word each action shows today. */
+export type ActionRagFilter = 'OVERDUE' | 'DUE_SOON' | 'AT_RISK' | 'ON_TRACK' | 'TO_VERIFY'
+export const ACTION_RAG_FILTERS: readonly ActionRagFilter[] = [
+  'OVERDUE',
+  'DUE_SOON',
+  'AT_RISK',
+  'ON_TRACK',
+  'TO_VERIFY',
+]
+
+/** What narrows My actions: a committee, the words shown and the person's words (each off when absent). */
+export interface MyActionsFilter {
+  forumId?: string
+  rags: readonly ActionRagFilter[]
+  q?: string
+}
+
+/** Nothing narrows the list. */
+export const NO_ACTION_FILTER: MyActionsFilter = { rags: [] }
+
+/** Whether [filter] narrows the list at all. */
+export function isFiltered(filter: MyActionsFilter): boolean {
+  return filter.forumId !== undefined || filter.rags.length > 0 || (filter.q ?? '') !== ''
+}
+
+/**
+ * `POST /me/actions/query`'s body for the list [tab] narrowed by [filter], [limit] rows a batch (the cursor is added
+ * per page). The words go in the body, never in a URL (AGENTS.md §3.4).
+ */
+export function myActionsBody(
+  tab: NonNullable<MyActionsQuery['tab']>,
+  filter: MyActionsFilter,
+  limit: number,
+): MyActionsQuery {
+  return {
+    tab,
+    limit,
+    ...(filter.forumId ? { forumId: filter.forumId } : {}),
+    ...(filter.rags.length > 0 ? { rags: [...filter.rags] } : {}),
+    ...(filter.q ? { q: filter.q } : {}),
+  }
+}
+
+/**
+ * The key part that matches every My actions list asked by POST, whatever its body. Whatever invalidates `getMyActions`
+ * (a change to an action) invalidates this too.
+ */
+export const MY_ACTIONS_QUERY_KEY = [{ _id: 'queryMyActions' }] as const
+
+/** A My actions list's query key, the shape of the generated keys. */
+export function myActionsQueryKey(body: MyActionsQuery) {
+  return [{ _id: 'queryMyActions', _infinite: true, body }] as const satisfies QueryKey
+}
+
+/**
+ * The infinite query behind My actions in the Inbox (without the paging, which `useShowMore` adds). `queryMyActions` is
+ * a POST, so the words stay out of the address and the access logs; only a mutation is generated for it, hence this
+ * hand-made query.
+ */
+export function myActionsOptions(body: MyActionsQuery) {
+  return {
+    queryKey: myActionsQueryKey(body),
+    queryFn: async ({ pageParam, signal }: { pageParam: string | undefined; signal: AbortSignal }) => {
+      const page = pageParam ? { ...body, cursor: pageParam } : body
+      const { data } = await queryMyActions({ body: page, signal, throwOnError: true })
+      return data
+    },
+    // Refusals (the words' rate limit, a bad body) would only repeat; a lost connection may not.
+    retry: (count: number, error: unknown) => count < 1 && !isProblem(error),
+  }
 }

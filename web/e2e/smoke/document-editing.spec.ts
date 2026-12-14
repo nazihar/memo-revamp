@@ -1,4 +1,4 @@
-import { docx } from '../docx'
+import { uploadWordFile } from '../draft'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 
@@ -22,12 +22,7 @@ test.describe('as the initiator', () => {
     await chooseMemoType(page, 'General memo')
     await page.getByRole('button', { name: 'Create draft' }).click()
     await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
-    await page.getByLabel('Upload a Word file').setInputFiles({
-      name: 'memo.docx',
-      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      buffer: docx('Version 1'),
-    })
-    await expect(page.getByText(/^Version 1 ·/)).toBeVisible()
+    await uploadWordFile(page, 'Version 1', 'memo.docx')
 
     await page.getByRole('link', { name: 'Edit in the browser' }).click()
     await expect(page.getByRole('heading', { level: 1, name: /^Editing/ })).toBeVisible()

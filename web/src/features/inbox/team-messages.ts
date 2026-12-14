@@ -1,7 +1,7 @@
 import { defineMessages } from 'react-intl'
 
 /**
- * The Team tab (redesign E04 design §4.5; Phase 3 E05 flow I): its filters, the line above the table, the columns, the
+ * The Team tab (redesign E04 design §4.5; Phase 3 E05 flow I): its search and filters, the line above the table, the columns, the
  * due chip and Reassign. They load with `/inbox` (the `inbox` catalogue part).
  */
 export const tm = defineMessages({
@@ -10,16 +10,20 @@ export const tm = defineMessages({
     defaultMessage: 'The team view is for unit heads and people given it. You do not oversee a unit.',
   },
   noun: { id: 'inbox.team.noun', defaultMessage: 'team tasks' },
+  region: { id: 'inbox.team.region', defaultMessage: 'Search and filter your team’s tasks' },
+  words: { id: 'inbox.team.words', defaultMessage: 'Search your team’s tasks' },
+  wordsPlaceholder: { id: 'inbox.team.words.placeholder', defaultMessage: 'Search subject or reference…' },
   filterUnit: { id: 'inbox.team.filter.unit', defaultMessage: 'Unit' },
-  filterAllUnits: { id: 'inbox.team.filter.allTeams', defaultMessage: 'All the units I oversee' },
-  searchUnits: { id: 'inbox.team.filter.search', defaultMessage: 'Search units' },
   noUnits: { id: 'inbox.team.filter.none', defaultMessage: 'No units found.' },
-  filterStatus: { id: 'inbox.team.filter.status', defaultMessage: 'Status' },
-  statusPending: { id: 'inbox.team.status.pending', defaultMessage: 'Pending' },
+  filterDue: { id: 'inbox.team.filter.due', defaultMessage: 'Due' },
+  /** The Due filter's default: every open task, overdue or not (the address's `status=pending`, or none). */
+  dueAll: { id: 'inbox.team.filter.due.all', defaultMessage: 'All open' },
   statusOverdue: { id: 'inbox.team.status.overdue', defaultMessage: 'Overdue' },
   filterPerson: { id: 'inbox.team.filter.person', defaultMessage: 'Person' },
   /** The Person filter's value when the address names someone whose name the page has not seen (a link, a reload). */
   personChosen: { id: 'inbox.team.filter.personChosen', defaultMessage: 'Chosen person' },
+  /** The phone sheet's button while the count is on its way. */
+  showAll: { id: 'inbox.team.filters.showAll', defaultMessage: 'Show tasks' },
   colMemo: { id: 'inbox.team.col.memo', defaultMessage: 'Memo' },
   colHeldBy: { id: 'inbox.team.col.heldBy', defaultMessage: 'Held by' },
   colDue: { id: 'inbox.team.col.due', defaultMessage: 'Due' },
@@ -29,8 +33,13 @@ export const tm = defineMessages({
     id: 'inbox.team.restricted.noUnit',
     defaultMessage: 'You are not cleared to read it; you can still reassign the task.',
   },
-  empty: { id: 'inbox.team.empty', defaultMessage: 'No task matches.' },
-  emptyText: { id: 'inbox.team.empty.text', defaultMessage: 'Change the unit, status or person to see more.' },
+  empty: { id: 'inbox.team.noOpen', defaultMessage: 'No open tasks' },
+  emptyText: {
+    id: 'inbox.team.noOpen.text',
+    defaultMessage: 'The open tasks of the people in the units you oversee show here.',
+  },
+  noMatch: { id: 'inbox.team.noMatch', defaultMessage: 'Nothing matches.' },
+  noMatchText: { id: 'inbox.team.noMatch.text', defaultMessage: 'Try other words, or clear the filters.' },
   dueTomorrow: { id: 'inbox.team.due.tomorrow', defaultMessage: 'Due tomorrow' },
   reassign: { id: 'inbox.bulk.reassign', defaultMessage: 'Reassign…' },
 
@@ -59,6 +68,7 @@ export const tmv = defineMessages<{
   dueInDays: { days: number }
   dueOn: { date: string }
   reassignLead: { count: number }
+  show: { count: number }
 }>({
   line: {
     id: 'inbox.team.line',
@@ -87,6 +97,7 @@ export const tmv = defineMessages<{
     defaultMessage: '{days, plural, one {Due in # day} other {Due in # days}}',
   },
   dueOn: { id: 'inbox.team.due.on', defaultMessage: 'Due {date}' },
+  show: { id: 'inbox.team.filters.show', defaultMessage: '{count, plural, one {Show # task} other {Show # tasks}}' },
   reassignLead: {
     id: 'inbox.reassign.lead',
     defaultMessage:

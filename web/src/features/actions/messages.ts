@@ -28,7 +28,7 @@ export const am = plain(
     referenceCommittee: { id: 'actions.referenceCommittee', defaultMessage: '{reference} · {committee}' },
 
     // "My actions" in the inbox (flow AK; redesign E04 T9). The tab's count is the Inbox frame's ("My actions, 5").
-    tabActions: { id: 'actions.inbox.tab', defaultMessage: 'My actions' },
+    tabActions: { id: 'actions.inbox.tab', defaultMessage: 'Committee actions' },
     listsLabel: { id: 'actions.inbox.lists', defaultMessage: 'Which actions' },
     listMine: { id: 'actions.inbox.mine', defaultMessage: 'To do ({count, number})' },
     listVerify: { id: 'actions.inbox.verify', defaultMessage: 'To verify ({count, number})' },
@@ -51,6 +51,18 @@ export const am = plain(
     open: { id: 'actions.open', defaultMessage: 'Open' },
     rowTitle: { id: 'actions.inbox.rowTitle', defaultMessage: '{reference} {title}' },
     rowLine: { id: 'actions.inbox.rowLine', defaultMessage: '{committee} · {due}' },
+    // Search and filters (2026-12-14: every Inbox tab has them); the toolbar's own words are the Inbox's.
+    filtersLabel: { id: 'actions.inbox.filters', defaultMessage: 'Search and filter committee actions' },
+    wordsLabel: { id: 'actions.inbox.words', defaultMessage: 'Search actions' },
+    wordsPlaceholder: { id: 'actions.inbox.wordsPlaceholder', defaultMessage: 'Search actions…' },
+    filterCommittee: { id: 'actions.inbox.filterCommittee', defaultMessage: '{Forum}' },
+    filterCommitteeNone: { id: 'actions.inbox.filterCommitteeNone', defaultMessage: 'No {forums} yet' },
+    filterStatus: { id: 'actions.inbox.filterStatus', defaultMessage: 'Status' },
+    showActions: {
+      id: 'actions.inbox.show',
+      defaultMessage: 'Show {count, plural, one {# action} other {# actions}}',
+    },
+    noMatch: { id: 'actions.inbox.noMatch', defaultMessage: 'Nothing matches.' },
 
     // The key.
     keyTitle: { id: 'actions.key.title', defaultMessage: 'Key' },

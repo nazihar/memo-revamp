@@ -41,6 +41,27 @@ class MemoReadable(
         .from(MEMO_PARTICIPANT)
         .where(MEMO_PARTICIPANT.MEMO_ID.eq(memoId), MEMO_PARTICIPANT.USER_ID.eq(user), active())
 
+    /**
+     * Memos in which [user] has an active participant row, of one of [kinds] when given (the Inbox's memo lists, which are
+     * by part, 2026-12-14): a way in itself, without the unit grants and without classification.
+     */
+    fun involved(
+        user: UUID,
+        kinds: Collection<ParticipantKind>? = null,
+    ): Condition =
+        DSL.exists(
+            participant(MEMO.ID, user).and(kinds?.let { k -> MEMO_PARTICIPANT.KIND.`in`(k.map { it.name }) } ?: DSL.noCondition()),
+        )
+
+    /** The kind of [user]'s active participant row of the memo, as a column of a query over `memo`. */
+    fun kindField(user: UUID): Field<String?> =
+        DSL.field(
+            DSL
+                .select(MEMO_PARTICIPANT.KIND)
+                .from(MEMO_PARTICIPANT)
+                .where(MEMO_PARTICIPANT.MEMO_ID.eq(MEMO.ID), MEMO_PARTICIPANT.USER_ID.eq(user), active()),
+        )
+
     /** An active participant row: not revoked, and not a lapsed share. */
     fun active(): Condition =
         MEMO_PARTICIPANT.REVOKED_AT.isNull.and(MEMO_PARTICIPANT.EXPIRES_AT.isNull.or(MEMO_PARTICIPANT.EXPIRES_AT.gt(now())))

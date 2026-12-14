@@ -7,6 +7,7 @@ import {
   CircleDot,
   CircleMinus,
   CircleX,
+  Clock3,
   Contrast,
   TriangleAlert,
   type LucideIcon,
@@ -15,17 +16,19 @@ import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 /**
- * - `neutral`: Draft, Withdrawn, Discarded, Cancelled.
- * - `warn`: In review, Returned, Due soon.
- * - `ok`: Approved, Closed.
+ * - `neutral`: Draft, Withdrawn, Discarded, Cancelled, Closed.
+ * - `info`: In review: with someone, nothing wrong (2026-12-13: the blue of the Submit button).
+ * - `warn`: Returned, Due soon.
+ * - `ok`: Approved.
  * - `danger`: Rejected.
  * - `overdue`: solid red, kept for overdue only — the one thing that needs action now.
  * - `muted`: note actions, classification; smaller, no icon.
  */
-export type Tone = 'neutral' | 'warn' | 'ok' | 'danger' | 'overdue' | 'muted'
+export type Tone = 'neutral' | 'info' | 'warn' | 'ok' | 'danger' | 'overdue' | 'muted'
 
 const tones: Record<Tone, { className: string; icon: LucideIcon | null }> = {
   neutral: { className: 'border-border text-text-2', icon: CircleMinus },
+  info: { className: 'border-info-border bg-info-bg text-info-fg', icon: Clock3 },
   warn: { className: 'border-status-warn-border bg-status-warn-bg text-status-warn-fg', icon: CircleDot },
   ok: { className: 'border-status-ok-border bg-status-ok-bg text-status-ok-fg', icon: CircleCheck },
   danger: { className: 'border-status-danger-border bg-status-danger-bg text-status-danger-fg', icon: CircleX },

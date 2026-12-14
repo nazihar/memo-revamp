@@ -1,10 +1,14 @@
 import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { FileText, Link2, TriangleAlert } from 'lucide-react'
+import { ChevronRight, Link2, Lock, TriangleAlert } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
-import { getMemoOptions, getMemoTypeFormOptions, listMemoTypesOptions } from '@/api/generated/@tanstack/react-query.gen'
+import {
+  getMemoOptions,
+  listClassificationLevelsOptions,
+  listMemoTypesOptions,
+} from '@/api/generated/@tanstack/react-query.gen'
 import { createMemo } from '@/api/generated/sdk.gen'
 import type { MemoRequest, MemoTypeOption, MemoView } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
@@ -14,12 +18,11 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { formatFormError, required, useAppForm, type Refusal } from '@/components/ui/form'
 import { newIdempotencyKey } from '@/lib/idempotency'
-import { cn } from '@/lib/utils'
-import { cm, cmLegacy } from './create/create-messages'
+import { cm } from './create/create-messages'
 import { referenceOf } from './memo-fields'
 import { mm } from './memo-messages'
 import { memoFormValues, memoRefusal, memoRequestOf, useTypeChange, type MemoForm } from './memo-form'
-import { ClassificationField, SubjectField, TypeDetailsFields } from './MemoFields'
+import { ClassificationField, SubjectField } from './MemoFields'
 import { MemoTypeChooser } from './MemoTypeChooser'
 
 /** A memo that can be followed up: numbered and readable, never a draft or a discarded one (X5). */
@@ -28,10 +31,10 @@ function followable(memo: MemoView): boolean {
 }
 
 /**
- * `/memos/new` (redesign E05 T10, design §10.2, the `NewMemo` board): a `FormPage` of 760 px at most. The type first
- * (card choices up to six, a list above that), then subject and classification, then the type's own fields (ADR-0043);
- * "From draft to decision" beside it. A draft saves with required details still empty; submit checks them. The draft
- * opens next, for the document and the approvers.
+ * `/memos/new` (redesign E05 T10, design §10.2; the `NewMemo` board redrawn on 2026-12-13): one column of 680 px at
+ * most that asks only what a draft needs. The type first (cards up to six, each with what the type does; a list above
+ * that), then the subject, then the classification as one line (the type's default, with Change), and what comes next
+ * on the draft. The type's details are not asked here: they are step 1 of the draft, so they are filled in one place.
  *
  * `?followsUp={id}` (X5) names that memo above the form with Remove, chooses its type, and sends `followsUpId`, so the
  * draft is created with its FOLLOWS_UP link in the same transaction. A memo that cannot be followed up says so in an
@@ -48,8 +51,6 @@ export function NewMemoPage({ followsUp }: { followsUp?: string }) {
 
   const typeId = useSelector(form.store, (s) => s.values.typeId)
   const type = types.data?.find((t) => t.id === typeId)
-  const details = useQuery({ ...getMemoTypeFormOptions({ path: { id: typeId } }), enabled: type?.hasFields === true })
-  const fields = type?.hasFields ? (details.data?.fields ?? []) : []
 
   const followed = useQuery({
     ...getMemoOptions({ path: { id: followsUp ?? '' } }),
@@ -91,64 +92,43 @@ export function NewMemoPage({ followsUp }: { followsUp?: string }) {
         title={<span id="new-memo-title">{intl.formatMessage(mm.createTitle)}</span>}
         description={intl.formatMessage(cm.lead)}
       />
-      <div className="flex flex-wrap items-start gap-5">
-        <div className="flex max-w-[47.5rem] min-w-0 flex-[999_1_32rem] flex-col gap-5">
-          {followsUp ? (
-            <FollowsUpBanner memo={followed.data} failed={followed.isError} onRemove={removeFollowUp} />
-          ) : null}
-          <FormPage
-            form={form}
-            submitLabel={intl.formatMessage(mm.create)}
-            discard={false}
-            problemMessage={problemMessage}
-            actions={
-              <>
-                <p className="me-auto self-center text-xs text-muted-foreground">{intl.formatMessage(cm.savedNote)}</p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => void navigate({ to: '/inbox', search: { tab: 'drafts' } })}
-                >
-                  {intl.formatMessage(mm.cancel)}
-                </Button>
-              </>
-            }
-            onSubmit={async (values) => {
-              const body: MemoRequest = memoRequestOf(values, 'filled')
-              if (followsUp) body.followsUpId = followsUp
-              const created = await createMemo({ headers: { 'Idempotency-Key': key }, body, throwOnError: true })
-              await navigate({ to: '/memos/$memoId', params: { memoId: created.data.id } })
-            }}
-          >
-            <div className="flex flex-col gap-5">
-              <TypeChoice form={form} types={types.data} onChange={changeType} />
-              {type?.template ? (
-                <p role="note" className="-mt-2 flex items-center gap-2 text-[0.8125rem] text-muted-foreground">
-                  <FileText aria-hidden="true" className="size-3.5 shrink-0" />
-                  {intl.formatMessage(cmLegacy.template, { type: type.name })}
-                </p>
-              ) : null}
-              <div className="flex flex-col gap-4 border-t pt-5">
-                <SubjectField form={form} hint={intl.formatMessage(cm.subjectHint)} />
-                <ClassificationField form={form} className="max-w-[22.5rem]" />
-              </div>
-              {fields.length > 0 && type ? (
-                <div className="border-t pt-5">
-                  <fieldset className="flex min-w-0 flex-col gap-4">
-                    <legend className="text-sm font-semibold">
-                      {intl.formatMessage(cmLegacy.details, { type: type.name })}
-                    </legend>
-                    <p className="-mt-3 text-[0.8125rem] text-muted-foreground">
-                      {intl.formatMessage(cmLegacy.detailsLead)}
-                    </p>
-                    <TypeDetailsFields form={form} fields={fields} columns />
-                  </fieldset>
-                </div>
-              ) : null}
-            </div>
-          </FormPage>
-        </div>
-        <NextSteps type={type} />
+      <div className="flex max-w-[42.5rem] min-w-0 flex-col gap-5">
+        {followsUp ? (
+          <FollowsUpBanner memo={followed.data} failed={followed.isError} onRemove={removeFollowUp} />
+        ) : null}
+        <FormPage
+          form={form}
+          submitLabel={intl.formatMessage(mm.create)}
+          discard={false}
+          problemMessage={problemMessage}
+          actions={
+            <>
+              <p className="me-auto basis-full self-center text-xs text-muted-foreground sm:basis-auto">
+                {intl.formatMessage(cm.savedNote)}
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => void navigate({ to: '/inbox', search: { tab: 'drafts' } })}
+              >
+                {intl.formatMessage(mm.cancel)}
+              </Button>
+            </>
+          }
+          onSubmit={async (values) => {
+            const body: MemoRequest = memoRequestOf(values, 'never')
+            if (followsUp) body.followsUpId = followsUp
+            const created = await createMemo({ headers: { 'Idempotency-Key': key }, body, throwOnError: true })
+            await navigate({ to: '/memos/$memoId', params: { memoId: created.data.id } })
+          }}
+        >
+          <div className="flex flex-col gap-7">
+            <TypeChoice form={form} types={types.data} onChange={changeType} />
+            <SubjectField form={form} hint={intl.formatMessage(cm.subjectHint)} />
+            <ClassificationLine form={form} type={type} />
+            {type ? <NextOnDraft type={type} /> : null}
+          </div>
+        </FormPage>
       </div>
     </section>
   )
@@ -252,46 +232,81 @@ function FollowsUpBanner({
   )
 }
 
-/** "From draft to decision" (the board's aside): the four steps, the last as the type numbers its memos. */
-function NextSteps({ type }: { type: MemoTypeOption | undefined }) {
+/**
+ * Classification as one line (the board): the type's default level with Change; Change, or a level already chosen,
+ * shows the list (the type's default first, then the levels up to the person's clearance).
+ */
+function ClassificationLine({ form, type }: { form: MemoForm; type: MemoTypeOption | undefined }) {
+  const intl = useIntl()
+  const levels = useQuery(listClassificationLevelsOptions())
+  const chosen = useSelector(form.store, (s) => s.values.classificationId)
+  const [open, setOpen] = useState(false)
+  if (open || chosen !== '') return <ClassificationField form={form} className="max-w-[22.5rem]" />
+  const named = levels.data?.find((l) => l.id === type?.defaultClassificationId)?.name
+  const level = named ?? intl.formatMessage(mm.typeDefault)
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="text-sm font-medium">{intl.formatMessage(mm.classification)}</span>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-muted px-2 py-0.5 text-sm font-medium">
+          <Lock aria-hidden="true" className="size-3" />
+          {level}
+        </span>
+        {named ? (
+          <span className="text-sm text-muted-foreground">{intl.formatMessage(cm.classificationLine)}</span>
+        ) : null}
+        <Button
+          type="button"
+          variant="link"
+          size="sm"
+          aria-label={intl.formatMessage(cm.classificationChangeLabel, { level })}
+          onClick={() => {
+            setOpen(true)
+          }}
+        >
+          {intl.formatMessage(cm.classificationChange)}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+/** "Next, on the draft" (the board): the draft's steps for this type, and where its document comes from. */
+function NextOnDraft({ type }: { type: MemoTypeOption }) {
   const intl = useIntl()
   const steps = [
-    [cm.stepDetails, cm.stepDetailsText],
-    [cm.stepDocument, cm.stepDocumentText],
-    [cm.stepApprovers, cm.stepApproversText],
-    [cm.stepSubmit, type?.numberingMoment === 'ON_APPROVAL' ? cm.stepSubmitOnApproval : cm.stepSubmitOnSubmit],
-  ] as const
+    ...(type.hasFields ? [intl.formatMessage(cm.nextDetails, { type: type.name })] : []),
+    intl.formatMessage(cm.nextDocument),
+    intl.formatMessage(cm.nextApprovers),
+  ]
+  const note = !type.template
+    ? intl.formatMessage(cm.nextOwnFile)
+    : intl.formatMessage(type.hasFields ? cm.nextTemplateDetails : cm.nextTemplate, { type: type.name })
   return (
-    <aside
-      aria-labelledby="new-memo-steps"
-      className="flex max-w-80 min-w-0 flex-[1_1_16rem] flex-col gap-3 rounded-lg border bg-card px-4 py-3.5"
+    <section
+      aria-labelledby="new-memo-next"
+      className="flex flex-col gap-2.5 rounded-lg border bg-muted/40 px-4 py-3.5"
     >
-      <h2 id="new-memo-steps" className="text-sm font-semibold">
-        {intl.formatMessage(cm.steps)}
+      <h2 id="new-memo-next" className="text-[0.8125rem] font-medium">
+        {intl.formatMessage(cm.next)}
       </h2>
-      <ol className="flex flex-col">
-        {steps.map(([title, text], i) => (
-          <li key={title.id} className="flex gap-2.5">
-            <div aria-hidden="true" className="flex w-5 shrink-0 flex-col items-center">
-              <span
-                className={cn(
-                  'inline-flex size-5 items-center justify-center rounded-full text-[0.6875rem] font-semibold',
-                  i === 0 ? 'bg-primary text-primary-foreground' : 'border-[1.5px] border-border text-muted-foreground',
-                )}
-              >
-                {intl.formatNumber(i + 1)}
-              </span>
-              {i < steps.length - 1 ? <span className="my-0.5 min-h-3 w-0.5 flex-1 bg-border" /> : null}
-            </div>
-            <div className="flex min-w-0 flex-col gap-px pb-3">
-              <span className={cn('text-[0.8125rem] font-medium', i > 0 && 'text-muted-foreground')}>
-                {intl.formatMessage(title)}
-              </span>
-              <span className="text-xs text-muted-foreground">{intl.formatMessage(text)}</span>
-            </div>
+      <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-2 text-[0.8125rem]">
+        {steps.map((step, i) => (
+          <li key={step} className="inline-flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="inline-flex size-5 items-center justify-center rounded-full border-[1.5px] text-[0.6875rem] font-semibold text-muted-foreground"
+            >
+              {intl.formatNumber(i + 1)}
+            </span>
+            {step}
+            {i < steps.length - 1 ? (
+              <ChevronRight aria-hidden="true" className="size-3.5 text-muted-foreground rtl:rotate-180" />
+            ) : null}
           </li>
         ))}
       </ol>
-    </aside>
+      <p className="text-xs text-muted-foreground">{note}</p>
+    </section>
   )
 }

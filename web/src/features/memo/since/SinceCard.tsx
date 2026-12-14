@@ -12,6 +12,7 @@ import type { MemoView, MemoVisitView, SinceChanges, SinceDecision } from '@/api
 import { Button } from '@/components/ui/button'
 import { CompareVersions } from '../CompareVersions'
 import { FilePreviewDialog } from '../FilePreviewDialog'
+import { isolated } from '../memo-fields'
 import { useDiff } from '../use-diff'
 import { sm, smv } from './since-messages'
 import { useVisit } from './useVisit'
@@ -180,7 +181,7 @@ function Changes({
       </div>
       {mine?.remark ? (
         <p className="rounded-md bg-muted/60 px-2.5 py-2 text-[0.8125rem] text-text-1">
-          {intl.formatMessage(smv.asked, { remark: mine.remark })}
+          {intl.formatMessage(smv.asked, { remark: isolated(mine.remark) })}
         </p>
       ) : null}
       <ul className="flex flex-col">
@@ -188,8 +189,8 @@ function Changes({
           <Line
             key={`r-${r.at}`}
             icon={Repeat}
-            title={intl.formatMessage(smv.resubmitted, { name: r.by.name, time: time(r.at) })}
-            detail={r.remark ? intl.formatMessage(smv.quoted, { remark: r.remark }) : undefined}
+            title={intl.formatMessage(smv.resubmitted, { name: isolated(r.by.name), time: isolated(time(r.at)) })}
+            detail={r.remark ? intl.formatMessage(smv.quoted, { remark: isolated(r.remark) }) : undefined}
           />
         ))}
         {document ? (

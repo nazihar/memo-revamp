@@ -1,0 +1,15 @@
+# The memo pages and the Inbox's tabs (2026-12-14, docs/plan/web-redesign/epic-11-improvements/log/memo-pages.md): the
+# searches the Inbox's tabs run. Each is a POST with a JSON body, so the words never travel in a URL (AGENTS.md §3.4).
+epic: REDESIGN-MEMO-PAGES
+endpoints:
+  # Drafts, Ongoing, Ended and the memos sent back: the caller's own part in memos they may read (MyMemosIT). Open to
+  # everyone signed in.
+  - { endpoint: "POST /api/v1/inbox/memos/query", rule: signedIn, body: { view: "ONGOING" } }
+  # The team view with words: the same scope as `GET /inbox/team` (a head seat or inbox.team.read, granted on purpose),
+  # which no matrix subject has.
+  - endpoint: "POST /api/v1/inbox/team/query"
+    rule: signedIn
+    body: { status: "OVERDUE" }
+    expect: { user: 403, tenantAdmin: 403, tenantAdminStale: 403 }
+  # Committee actions with words and RAG: the same rule as `GET /me/actions` (ActionAccess), open to everyone signed in.
+  - { endpoint: "POST /api/v1/me/actions/query", rule: signedIn, body: { tab: "MINE" } }

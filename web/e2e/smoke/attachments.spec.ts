@@ -1,4 +1,4 @@
-import { docx } from '../docx'
+import { draftStep, moreOptionsRow, uploadWordFile } from '../draft'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
@@ -51,23 +51,11 @@ test.describe('as the initiator', () => {
     const memoUrl = page.url()
 
     // The document, twice.
-    for (const [label, text, version] of [
-      ['Upload a Word file', 'Branch refurbishment, budget 2 million', /^Version 1 ·/],
-      ['Upload a new version', 'Branch refurbishment, budget 3 million', /^Version 2 ·/],
-    ] as const) {
-      await page.getByLabel(label).setInputFiles({
-        name: 'refurbishment.docx',
-        mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        buffer: docx(text),
-      })
-      await expect(page.getByText(version)).toBeVisible()
-    }
+    await uploadWordFile(page, 'Branch refurbishment, budget 2 million', 'refurbishment.docx')
+    await uploadWordFile(page, 'Branch refurbishment, budget 3 million', 'refurbishment.docx', 2)
 
-    // A co-author.
-    const coauthors = page.getByRole('region', { name: 'Co-authors' })
-    // Added in its dialog (redesign E05 T15).
-    await coauthors.getByRole('button', { name: 'Add a co-author' }).click()
-    const addCoauthor = page.getByRole('dialog', { name: 'Add a co-author' })
+    // A co-author, from its row of More options (the `Draft` board, 2026-12-13), added in its dialog.
+    const addCoauthor = await moreOptionsRow(page, 'Add a co-author', 'Add a co-author')
     await pickInDirectory(
       addCoauthor.getByRole('combobox', { name: 'Person', exact: true }),
       'Head of Cr',
@@ -75,12 +63,15 @@ test.describe('as the initiator', () => {
     )
     await addCoauthor.getByRole('button', { name: 'Add', exact: true }).click()
     await expect(addCoauthor).toBeHidden()
-    await expect(coauthors.getByRole('listitem').filter({ hasText: 'Demo Head of Credit' })).toBeVisible()
+    await expect(
+      page
+        .getByRole('region', { name: /^More options/ })
+        .getByRole('listitem')
+        .filter({ hasText: 'Demo Head of Credit' }),
+    ).toBeVisible()
 
-    // An attachment, previewed; on a draft the attachments are a row of the optional parts, opened in a dialog
-    // (redesign E05 T18).
-    await page.getByRole('region', { name: 'Optional' }).getByRole('button', { name: 'Add file' }).click()
-    const attachmentsDialog = page.getByRole('dialog', { name: 'Attachments' })
+    // An attachment, previewed; on a draft the attachments are a row of More options, opened in a dialog.
+    const attachmentsDialog = await moreOptionsRow(page, 'Add file', 'Attachments')
     const attachments = attachmentsDialog.getByRole('region', { name: 'Attachments' })
     await attachments
       .getByLabel('Add an attachment')
@@ -101,8 +92,8 @@ test.describe('as the initiator', () => {
     await attachmentsDialog.getByRole('button', { name: 'Close' }).last().click()
     await expect(attachmentsDialog).toBeHidden()
 
-    // Comparing the two versions of the document, from the Document section.
-    await page.getByRole('region', { name: 'Document' }).getByRole('button', { name: 'Compare versions' }).click()
+    // Comparing the two versions of the document, from the document step.
+    await draftStep(page, 'Document').getByRole('button', { name: 'Compare versions' }).click()
     const compare = page.getByRole('dialog', { name: 'Compare versions' })
     await expect(
       compare.getByText(/^(\d+ changes?|No changes|The text of this version is not available yet)/).first(),
@@ -114,8 +105,9 @@ test.describe('as the initiator', () => {
     await coauthor.goto(memoUrl)
     await expect(coauthor.getByRole('heading', { level: 1, name: subject })).toBeVisible()
     await expect(coauthor.getByText(/You are a co-author/)).toBeVisible()
-    await coauthor.getByRole('region', { name: 'Optional' }).getByRole('button', { name: 'Add file' }).click()
-    const theirs = coauthor.getByRole('dialog', { name: 'Attachments' }).getByRole('region', { name: 'Attachments' })
+    const theirs = (await moreOptionsRow(coauthor, 'Add file', 'Attachments')).getByRole('region', {
+      name: 'Attachments',
+    })
     await expect(theirs.getByLabel('Add an attachment')).toBeVisible()
     // Not cleared for Internal: the attachment shows only that it exists.
     await expect(theirs.getByText('Restricted attachment')).toBeVisible()

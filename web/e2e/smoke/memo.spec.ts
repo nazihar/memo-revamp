@@ -5,7 +5,7 @@ import { openMemoAction } from '../decide'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
-import { addApprover } from '../draft'
+import { addApprover, uploadWordFile } from '../draft'
 
 /**
  * The first-slice journey (E01 test plan, T10; D1 scenario): create → upload → route → submit → return → version 2 →
@@ -49,8 +49,7 @@ test.describe('as the initiator', () => {
     const memoUrl = page.url()
     await app.checkA11y()
 
-    await upload(page, 'Upload a Word file', 'Version 1')
-    await expect(page.getByText(/^Version 1 ·/)).toBeVisible()
+    await uploadWordFile(page, 'Version 1')
     for (const [search, name] of [
       ['Head of Cr', /Demo Head of Credit/],
       ['Director', /Demo Director/],
@@ -74,7 +73,7 @@ test.describe('as the initiator', () => {
     await expect(why).toContainText('Please add the annex.')
     await upload(page, 'Upload a new version', 'Version 2 with the annex')
     await expect(page.getByText(/^Version 2 ·/)).toBeVisible()
-    await expect(page.getByRole('region', { name: 'Document' }).getByText('Changed', { exact: true })).toBeVisible()
+    await expect(page.getByRole('region', { name: /^Document/ }).getByText('Changed', { exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Compare with version 1' })).toBeVisible()
     await act(page, memoUrl, 'Resubmit')
     // The history by round is on the note sheet, its own tab (redesign E05 §4.3).

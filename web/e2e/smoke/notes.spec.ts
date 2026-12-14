@@ -1,3 +1,4 @@
+import { openDraftNotes } from '../draft'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
@@ -24,8 +25,9 @@ test.describe('as the initiator', () => {
     await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
     const memoUrl = page.url()
 
-    // On a draft the note sheet is the last of the stacked sections (redesign E05 T18).
-    await page.getByRole('button', { name: 'Write a note' }).click()
+    // On a draft the notes are a row of More options (the `Draft` board, 2026-12-13), opened in a dialog.
+    const notes = await openDraftNotes(page)
+    await notes.getByRole('button', { name: 'Write a note' }).click()
     const dialog = page.getByRole('dialog', { name: 'Write a note' })
     const editor = dialog.getByRole('textbox', { name: 'Note' })
     await editor.click()
@@ -50,10 +52,11 @@ test.describe('as the initiator', () => {
 
     // The person mentioned now reads the memo and the note.
     const theirs = await pageAs(browser, 'headCredit')
-    await theirs.goto(`${memoUrl}?tab=notes`)
+    await theirs.goto(memoUrl)
     await expect(theirs.getByRole('heading', { level: 1, name: subject })).toBeVisible()
+    const theirNotes = await openDraftNotes(theirs)
     await expect(
-      theirs.getByRole('region', { name: /^Round 1/ }).getByText('Rent schedule', { exact: true }),
+      theirNotes.getByRole('region', { name: /^Round 1/ }).getByText('Rent schedule', { exact: true }),
     ).toBeVisible()
     await theirs.context().close()
   })

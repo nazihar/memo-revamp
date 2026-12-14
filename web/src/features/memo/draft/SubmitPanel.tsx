@@ -56,7 +56,11 @@ export function SubmitPanel({
 
   if (bar) {
     return (
-      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center gap-3 border-t bg-background/95 px-4 py-3 backdrop-blur">
+      // The decision bar's slot: what the browser scrolls to, a focused control included, stops above it.
+      <div
+        data-slot="decision-bar"
+        className="fixed inset-x-0 bottom-0 z-20 flex items-center gap-3 border-t bg-background/95 px-4 py-3 backdrop-blur"
+      >
         <span className="flex w-28 shrink-0 flex-col gap-1.5">
           <span className="text-sm font-semibold" role="status">
             {title}

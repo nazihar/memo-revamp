@@ -1,8 +1,7 @@
-import { docx } from '../docx'
 import { expect, test } from '../fixtures'
 import { chooseMemoType, memoTypeVersion, publishMemoType } from '../memo-type'
 import { pageAs } from '../roles'
-import { addApprover } from '../draft'
+import { addApprover, fillDetails, uploadWordFile } from '../draft'
 
 /**
  * The Phase 3 E01 journey (test plan, T8): an administrator builds a memo type with a required amount and a `TA-` number
@@ -84,20 +83,18 @@ test.describe('as a tenant admin', () => {
     await author.goto('/memos/new')
     await chooseMemoType(author, typeName)
     await author.getByLabel('Subject').fill(`E2E typed memo ${stamp}`)
-    await author.getByRole('textbox', { name: /Facility amount/ }).fill('1250000')
     await author.getByRole('button', { name: 'Create draft' }).click()
     await expect(author.getByRole('heading', { level: 1, name: `E2E typed memo ${stamp}` })).toBeVisible()
     const memoUrl = author.url()
+    // Its details are the draft's first step.
+    await fillDetails(author, async (fields) => {
+      await fields.getByRole('textbox', { name: /Facility amount/ }).fill('1250000')
+    })
     await expect(author.getByText(/^Unnumbered — numbered when submitted/)).toBeVisible()
     const details = author.getByRole('region', { name: `${typeName} details` })
     await expect(details.getByText(/BDT\s1,250,000\.00/)).toBeVisible()
 
-    await author.getByLabel('Upload a Word file').setInputFiles({
-      name: 'memo.docx',
-      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      buffer: docx('A memo of a type built in the browser'),
-    })
-    await expect(author.getByText(/^Version 1 ·/)).toBeVisible()
+    await uploadWordFile(author, 'A memo of a type built in the browser', 'memo.docx')
     await addApprover(author, 'Director', /Demo Director/)
     await author.getByRole('button', { name: 'Save approvers' }).click()
     await expect(author.getByText('Approvers saved.')).toBeVisible()

@@ -1,7 +1,7 @@
 import { expect, type Browser, type Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from './auth'
-import { docx } from './docx'
 import { openMemoAction } from './decide'
+import { fillDetails, uploadWordFile } from './draft'
 import { assertNoA11yViolations } from './fixtures'
 import { chooseMemoType } from './memo-type'
 import { pageAs } from './roles'
@@ -35,18 +35,15 @@ export async function creditProposalToCommittee(browser: Browser, subject: strin
   await page.goto('/memos/new')
   await chooseMemoType(page, 'Credit proposal')
   await page.getByLabel('Subject').fill(subject)
-  await page.getByRole('textbox', { name: /Customer/ }).fill('Delta Textiles Ltd')
-  await page.getByRole('textbox', { name: /Facility amount/ }).fill('12000000')
-  await page.getByRole('radio', { name: 'Term loan' }).check()
   await page.getByRole('button', { name: 'Create draft' }).click()
   await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
   const memoUrl = page.url()
-  await page.getByLabel('Upload a Word file').setInputFiles({
-    name: 'proposal.docx',
-    mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    buffer: docx(`Term loan for ${subject}`),
+  await fillDetails(page, async (details) => {
+    await details.getByRole('textbox', { name: /Customer/ }).fill('Delta Textiles Ltd')
+    await details.getByRole('textbox', { name: /Facility amount/ }).fill('12000000')
+    await details.getByRole('radio', { name: 'Term loan' }).check()
   })
-  await expect(page.getByText(/^Version 1 ·/)).toBeVisible()
+  await uploadWordFile(page, `Term loan for ${subject}`, 'proposal.docx')
   await act(page, memoUrl, 'Submit')
   const head = await pageAs(browser, 'headCredit')
   await act(head, memoUrl, 'Recommend')

@@ -1,11 +1,10 @@
 import type { Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from '../auth'
-import { docx } from '../docx'
 import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
 import { pickInDirectory } from '../picker'
-import { addApprover } from '../draft'
+import { addApprover, uploadWordFile } from '../draft'
 
 /**
  * The team view and bulk actions (Phase 3 E05 test plan T8, flow I): the head of credit starts a memo for Demo User, who
@@ -23,12 +22,7 @@ async function sendMemo(page: Page, subject: string, type: string, approver?: { 
   await page.getByRole('button', { name: 'Create draft' }).click()
   await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
   const url = page.url()
-  await page.getByLabel('Upload a Word file').setInputFiles({
-    name: 'memo.docx',
-    mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    buffer: docx(subject),
-  })
-  await expect(page.getByText(/^Version 1 ·/)).toBeVisible()
+  await uploadWordFile(page, subject, 'memo.docx')
   if (approver) {
     await addApprover(page, approver.search, approver.name)
     await page.getByRole('button', { name: 'Save approvers' }).click()

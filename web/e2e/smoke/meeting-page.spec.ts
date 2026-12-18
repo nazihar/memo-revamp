@@ -27,14 +27,17 @@ function item(page: Page, line: string): Locator {
   return page.getByRole('listitem').filter({ hasText: line }).first()
 }
 
-/** Buttons and links of the agenda smaller than 44 by 44 CSS pixels (WCAG 2.5.5 as the design asks, flow P). */
+/**
+ * Buttons of the agenda too small to press (flow P). The `Meeting` boards as redrawn on 2026-12-17: 44 by 44 CSS pixels on phones
+ * (E09-D2, the room); the kit's sizes on a computer, at least 24 by 24 (WCAG 2.5.8), and 44 on a touch screen.
+ */
 async function smallTargets(page: Page): Promise<string[]> {
-  const targets = page.locator('main section').getByRole('button')
+  const least = (page.viewportSize()?.width ?? 1280) < 640 ? 44 : 24
   const small: string[] = []
-  for (const target of await targets.all()) {
+  for (const target of await page.locator('main section').getByRole('button').all()) {
     if (!(await target.isVisible())) continue
     const box = await target.boundingBox()
-    if (box && (box.height < 44 || box.width < 44)) {
+    if (box && (box.height < least || box.width < least)) {
       small.push(
         `${(await target.getAttribute('aria-label')) ?? (await target.innerText())}: ${String(box.width)}×${String(box.height)}`,
       )
@@ -124,12 +127,12 @@ test.describe('as a committee member', () => {
     // The director reads the agenda: the restricted item is a line, the in-camera section is there for a member.
     await app.visit(`/meetings/${meeting.id}`)
     await expect(page.getByRole('heading', { level: 2, name: 'Agenda' })).toBeVisible()
-    await expect(page.getByText('Large exposures — papers restricted')).toBeVisible()
+    await expect(item(page, 'Large exposures')).toContainText('Papers restricted')
     await expect(page.getByText('Chief Risk Officer objectives')).toBeVisible()
     expect(await smallTargets(page)).toEqual([])
 
     // Opens the paper with the keyboard; Back to the agenda returns focus, and the paper is ticked as opened.
-    const open = page.getByRole('button', { name: /^risk-appetite\.pdf · 1 page/ })
+    const open = page.getByRole('button', { name: 'risk-appetite.pdf' })
     await open.focus()
     await open.press('Enter')
     // The open paper is in the address (redesign E09 T5), so the browser's Back closes the viewer.
@@ -176,9 +179,12 @@ test.describe('as a committee member', () => {
     await expect(changes).toBeHidden()
     await expect(show).toBeFocused()
 
-    // At 400 % zoom (320 CSS pixels wide) nothing scrolls sideways, the revision list included (WCAG 1.4.10).
+    // At 400 % zoom (320 CSS pixels wide) nothing scrolls sideways, the revisions in About this meeting included
+    // (WCAG 1.4.10).
     await page.setViewportSize({ width: 320, height: 800 })
-    await expect(page.getByRole('combobox', { name: 'Revision of the agenda' })).toBeVisible()
+    await expect(
+      page.getByRole('region', { name: 'About this meeting' }).getByRole('button', { name: /^Revision 1, / }),
+    ).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
       0,
     )

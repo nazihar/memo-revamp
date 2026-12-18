@@ -75,6 +75,11 @@ export type ActionFieldsRequest = {
     title?: string | null;
 };
 
+export type ActionMark = {
+    at: string;
+    by: ActionPerson;
+};
+
 export type ActionMemoResponse = {
     kind: 'RAISED' | 'LINKED';
     linkedAt: string;
@@ -3643,8 +3648,10 @@ export type MyActionsQuery = {
     cursor?: string | null;
     forumId?: string | null;
     limit?: number | null;
+    parts?: Array<'MINE' | 'TO_VERIFY' | 'CONTRIBUTING'> | null;
     q?: string | null;
     rags?: Array<'DRAFT' | 'CLOSED' | 'CANCELLED' | 'TO_VERIFY' | 'OVERRIDE_RED' | 'OVERRIDE_AMBER' | 'OVERRIDE_GREEN' | 'OVERDUE' | 'OFF_TRACK' | 'DUE_SOON' | 'AT_RISK' | 'NO_RECENT_UPDATE' | 'ON_TRACK'> | null;
+    sort?: 'DUE' | 'CHANGED';
     tab?: 'MINE' | 'TO_VERIFY' | 'CONTRIBUTING';
 };
 
@@ -3652,8 +3659,15 @@ export type MyActionsResponse = {
     counts: MyActionCounts;
     items: Array<ActionSummary>;
     keys: Array<CommitteeRagKey>;
+    markedDone: {
+        [key: string]: ActionMark;
+    };
     nextCursor?: string | null;
+    parts: {
+        [key: string]: 'MINE' | 'TO_VERIFY' | 'CONTRIBUTING';
+    };
     tab: 'MINE' | 'TO_VERIFY' | 'CONTRIBUTING';
+    total: number;
 };
 
 export type MyClearance = {
@@ -5220,6 +5234,7 @@ export type ScopeUnit = {
 };
 
 export type SearchFacetsView = {
+    source: Array<FacetView>;
     status: Array<FacetView>;
     type: Array<FacetView>;
     unit: Array<FacetView>;
@@ -5271,6 +5286,7 @@ export type SearchResultView = {
     snippet: Array<SnippetPart>;
     status: string;
     subject: string;
+    title: Array<SnippetPart>;
     typeId: string;
     typeName: string;
     unitId?: string | null;

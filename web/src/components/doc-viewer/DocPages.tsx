@@ -81,7 +81,7 @@ export default function DocPages({
         {intl.formatMessage(said)}
       </p>
       {again ? (
-        <Button variant="outline" size="room" onClick={onTryAgain}>
+        <Button variant="outline" onClick={onTryAgain}>
           {intl.formatMessage(dv.tryAgain)}
         </Button>
       ) : null}

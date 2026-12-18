@@ -21,8 +21,12 @@ test.describe('the account menu', () => {
     await expect(trigger).toContainText('Demo User')
     await trigger.click()
     const menu = page.getByRole('menu')
-    for (const name of ['My security', 'My committees', 'My meetings', 'Notification settings', 'Sign out']) {
+    for (const name of ['My security', 'Notification settings', 'Sign out']) {
       await expect(menu.getByRole('menuitem', { name })).toBeVisible()
+    }
+    // Committees, Mine (2026-12-15) and Meetings (2026-12-17) are in the sidebar, not here.
+    for (const name of ['My committees', 'My meetings']) {
+      await expect(menu.getByRole('menuitem', { name })).toHaveCount(0)
     }
     await expect(menu.getByRole('menuitem', { name: /^Language/ })).toBeVisible()
     await expect(menu.getByRole('group', { name: 'Theme' }).getByRole('menuitemradio')).toHaveCount(3)

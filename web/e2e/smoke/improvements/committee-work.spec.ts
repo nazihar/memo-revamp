@@ -9,7 +9,7 @@ import { pageAs } from '../../roles'
 /**
  * E11 T7, "Your committee work" on Home (`design.md §5`, IMPROVEMENTS 58): the demo's company secretary, secretary of
  * every demo committee, sees the card under Needs your decision. A credit proposal waits for the Management Credit
- * Committee's triage; its line leads to the committee's Submissions tab, and after the paper is accepted Home counts
+ * Committee's triage; its line leads to the committee's Papers tab, and after the paper is accepted Home counts
  * one fewer. The card is checked with axe and the CSP fixture at 1440 and 390 px in English and Arabic, by keyboard and
  * at 400 % zoom. A member and the chair get no card.
  */
@@ -63,7 +63,7 @@ async function everyLook(page: Page, app: App, check: (arabic: boolean) => Promi
 test.describe('Your committee work, as the committee secretary', () => {
   test.use({ role: 'secretary' })
 
-  test('follows the triage line to the Submissions tab, and Home counts one fewer after the paper is accepted', async ({
+  test('follows the triage line to the Papers tab, and Home counts one fewer after the paper is accepted', async ({
     app,
     page,
     browser,
@@ -109,7 +109,7 @@ test.describe('Your committee work, as the committee secretary', () => {
       await expect(page.locator('a[href^="/dashboards/approvals"]')).toHaveCount(0)
     })
 
-    // By keyboard: the line opens the committee on its Submissions tab, where the paper is accepted from its row's
+    // By keyboard: the line opens the committee on its Papers tab, where the paper is accepted from its row's
     // Triage menu (a desktop table: phones show cards).
     await page.setViewportSize(WIDTHS[0])
     await line.focus()
@@ -118,14 +118,14 @@ test.describe('Your committee work, as the committee secretary', () => {
     await expect
       .poll(() => new URL(page.url()).pathname + new URL(page.url()).search)
       .toBe(`/committees/${mcc}?tab=submissions`)
-    await expect(page.getByRole('tab', { name: /^Submissions/ })).toHaveAttribute('aria-selected', 'true')
+    await expect(page.getByRole('tab', { name: /^Papers/ })).toHaveAttribute('aria-selected', 'true')
     await app.checkA11y()
     const triage = triageMenu(page, subject)
     await triage.focus()
     await triage.press('Enter')
-    await page.getByRole('menuitem', { name: 'Accept…' }).press('Enter')
+    await page.getByRole('menuitem', { name: 'Accept', exact: true }).press('Enter')
     const dialog = page.getByRole('dialog', { name: 'Accept the paper' })
-    await dialog.getByRole('button', { name: 'Accept' }).press('Enter')
+    await dialog.getByRole('button', { name: 'Accept', exact: true }).press('Enter')
     await expect(page.getByText('Paper accepted.')).toBeVisible()
     await expect(triage).toHaveCount(0)
 

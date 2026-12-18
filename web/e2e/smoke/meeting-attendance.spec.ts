@@ -87,12 +87,13 @@ test.describe('attendance and quorum at the meeting', () => {
 
     // Starts the meeting from its page; the register is the tab the secretary lands on.
     await app.visit(`/meetings/${created.id}`)
-    await press(page.getByRole('button', { name: /^Actions for / }))
-    await page.getByRole('menuitem', { name: 'Start the meeting…' }).press('Enter')
-    await press(page.getByRole('dialog').getByRole('button', { name: 'Start the meeting' }))
+    await press(
+      page.getByRole('toolbar', { name: 'Meeting actions' }).getByRole('button', { name: 'Start the meeting' }),
+    )
+    await press(page.getByRole('dialog').getByRole('button', { name: 'Start the meeting', exact: true }))
     await expect(page.getByRole('tab', { name: 'Attendance' })).toHaveAttribute('aria-selected', 'true')
     await expect(page.getByRole('heading', { name: /^Attendance — MCC \d+\/\d{4}$/ })).toBeVisible()
-    const banner = page.getByRole('region', { name: 'Quorum' })
+    const banner = page.getByRole('region', { name: 'Where the meeting stands' })
     await expect(banner).toContainText('Not quorate — the meeting is waiting for quorum')
 
     // Everyone who said yes is here: quorate.
@@ -138,8 +139,8 @@ test.describe('attendance and quorum at the meeting', () => {
     await page.setViewportSize({ width: 1280, height: 720 })
 
     // The quorum of the item by name.
-    await press(banner.getByRole('button', { name: 'Quorum by item…' }))
-    const byItem = page.getByRole('dialog', { name: 'Quorum by item' })
+    await press(banner.getByRole('button', { name: 'Quorum by item', exact: true }))
+    const byItem = page.getByRole('dialog', { name: 'Quorum by item', exact: true })
     await expect(byItem).toContainText(new RegExp(`Quorum for item \\d+ ${LIMIT}`))
     await expect(byItem).toContainText('Needed: 3 of 4.')
     await expect(byItem).toContainText(/Counted \(3\): .*Demo Director \(chair\)/)
@@ -173,11 +174,10 @@ test.describe('attendance and quorum at the meeting', () => {
     await checkPageA11y(page)
 
     // Marking the meeting as held says what will happen, then numbers the resolution (the release job, in seconds).
-    await press(page.getByRole('button', { name: /^Actions for / }))
-    await page.getByRole('menuitem', { name: 'Mark as held…' }).press('Enter')
+    await press(page.getByRole('toolbar', { name: 'Meeting actions' }).getByRole('button', { name: 'Mark as held' }))
     const held = page.getByRole('dialog', { name: /as held\?$/ })
     await expect(held).toContainText(/1 decision is recorded\. 1 is a resolution and will be numbered/)
-    await press(held.getByRole('button', { name: 'Mark as held' }))
+    await press(held.getByRole('button', { name: 'Mark as held', exact: true }))
     await expect(async () => {
       await page.reload()
       await expect(

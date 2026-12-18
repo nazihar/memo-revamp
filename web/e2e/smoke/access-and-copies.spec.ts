@@ -48,7 +48,7 @@ test.describe('as the initiator', () => {
     // Copy to the head of finance, after approval (the default): on a draft, from the Sharing and copies row of More
     // options (the `Draft` board, 2026-12-13).
     const more = page.getByRole('region', { name: /^More options/ })
-    const copyTo = await moreOptionsRow(page, 'Copy to…', 'Copy to')
+    const copyTo = await moreOptionsRow(page, 'Copy to', 'Copy to')
     await pick(copyTo, 'Add a person', 'Head of Fin', /Demo Head of Finance/)
     await expect(copyTo.getByRole('combobox', { name: 'When to send to Demo Head of Finance' })).toContainText(
       'After approval',

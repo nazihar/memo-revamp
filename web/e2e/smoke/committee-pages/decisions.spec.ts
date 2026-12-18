@@ -148,7 +148,7 @@ for (const width of WIDTHS) {
       await page.keyboard.press('Escape')
       await expect(ruling).toBeHidden()
 
-      await page.getByRole('button', { name: 'Record a declaration…' }).click()
+      await page.getByRole('button', { name: 'Record a declaration', exact: true }).click()
       const record = page.getByRole('dialog', { name: 'Record a declaration of interest' })
       await expectLongForm(record, width)
       await app.checkA11y()

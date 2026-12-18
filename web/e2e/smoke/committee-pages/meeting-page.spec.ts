@@ -68,13 +68,17 @@ async function publishedMccMeeting(
   return { id: meeting.id, name: `Management Credit Committee — ${scheduled.label ?? title}` }
 }
 
-/** The meeting page's buttons smaller than 44 by 44 CSS pixels (Rules §11, decision 7; `smallTargets`). */
+/**
+ * The meeting page's buttons too small to press (Rules §11; `smallTargets`). The `Meeting` boards as redrawn on 2026-12-17: 44 by 44 CSS pixels on phones
+ * (E09-D2, the room); the kit's sizes on a computer, at least 24 by 24 (WCAG 2.5.8), and 44 on a touch screen.
+ */
 async function smallTargets(page: Page): Promise<string[]> {
+  const least = (page.viewportSize()?.width ?? 1280) < 640 ? 44 : 24
   const small: string[] = []
   for (const target of await page.locator('main section').getByRole('button').all()) {
     if (!(await target.isVisible())) continue
     const box = await target.boundingBox()
-    if (box && (box.height < 44 || box.width < 44)) {
+    if (box && (box.height < least || box.width < least)) {
       small.push(
         `${(await target.getAttribute('aria-label')) ?? (await target.innerText())}: ${String(box.width)}×${String(box.height)}`,
       )
@@ -103,7 +107,9 @@ for (const width of WIDTHS) {
       const back = page.getByRole('link', { name: 'Back to Management Credit Committee' })
       expect((await back.boundingBox())?.y ?? 0).toBeLessThan((await heading.boundingBox())?.y ?? 0)
       await expect(page.getByText(/Dhaka time$/).first()).toHaveCSS('font-size', isPhone(width) ? '16px' : '17px')
-      await expect(page.getByRole('region', { name: 'Will you attend?' })).toBeVisible()
+      await expect(
+        page.getByRole('region', { name: 'Where the meeting stands' }).getByRole('group', { name: 'Will you attend?' }),
+      ).toBeVisible()
       await expect(page.getByRole('heading', { level: 2, name: 'Agenda' })).toBeVisible()
       await expect(page.getByRole('tablist')).toHaveCount(0)
       await expect(page.getByRole('region', { name: 'About this meeting' })).toContainText('Ordinary')
@@ -123,12 +129,11 @@ for (const width of WIDTHS) {
       await expect(page).not.toHaveURL(/[?&]paper=/)
       await expect(paper).toBeFocused()
 
-      // My meetings: the meeting under Coming up, with the answer asked for.
+      // Meetings: the meeting under Coming up, its name the link, with the answer asked for.
       await app.visit('/me/meetings')
-      const coming = page.getByRole('region', { name: 'Coming up' })
-      const card = coming.getByRole('article', { name: `${meeting.name} · In person` })
-      await expect(card).toBeVisible()
-      await expect(card.getByRole('link', { name: /^Open the meeting / })).toBeVisible()
+      await expect(page.getByRole('tab', { name: /^Coming up/, selected: true })).toBeVisible()
+      await expect(page.getByRole('link', { name: meeting.name })).toHaveAttribute('href', /\/meetings\//)
+      await expect(page.getByRole('group', { name: `Will you attend? ${meeting.name}` })).toBeVisible()
     })
   })
 }
@@ -137,7 +142,7 @@ for (const width of WIDTHS) {
   test.describe(`the meeting page for its secretary at ${String(width)} px`, () => {
     test.use({ ...at(width), role: as.secretary })
 
-    test('the officers’ tabs: underlined on desktop, pills on a phone; the ⋯ menu by state', async ({
+    test('the officers’ tabs: underlined on desktop, pills on a phone; the next step and the ⋯ menu by state', async ({
       app,
       page,
       browser,
@@ -151,12 +156,16 @@ for (const width of WIDTHS) {
       await expect(tabs).toHaveAttribute('data-look', isPhone(width) ? 'pills' : 'underline')
       await expect(tabs.getByRole('tab')).toHaveText(['Agenda', 'Invitations and replies', 'Declarations'])
       expect(await smallTargets(page)).toEqual([])
-      const menu = page.getByRole('button', { name: `Actions for ${meeting.name}` })
+      // The step that moves the meeting on is a button (in the bar at the foot on a phone); the rest are under ⋯.
+      const tools = page.getByRole('toolbar', { name: 'Meeting actions' })
+      await expect(tools.getByRole('button', { name: 'Start the meeting' })).toBeVisible()
+      const menu = tools.getByRole('button', { name: `More actions for ${meeting.name}` })
       await menu.click()
       const items = isPhone(width)
-        ? page.getByRole('dialog', { name: `Actions for ${meeting.name}` })
-        : page.getByRole('menu', { name: `Actions for ${meeting.name}` })
-      await expect(items).toContainText('Start the meeting…')
+        ? page.getByRole('dialog', { name: `More actions for ${meeting.name}` })
+        : page.getByRole('menu', { name: `More actions for ${meeting.name}` })
+      await expect(items).toContainText('Reschedule')
+      await expect(items).toContainText(isPhone(width) ? 'Agenda builder' : 'Cancel the meeting')
       await app.checkA11y()
       await page.keyboard.press('Escape')
       await expect(menu).toBeFocused()

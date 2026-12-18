@@ -77,10 +77,12 @@ test.describe('replies to an invitation', () => {
 
     // The director answers "Yes, online" with the keyboard; focus moves to the saved answer.
     await app.visit(`/meetings/${created.id}`)
-    const card = page.getByRole('region', { name: 'Will you attend?' })
+    const card = page.getByRole('region', { name: 'Where the meeting stands' })
     const answers = card.getByRole('group', { name: 'Will you attend?' })
     await expect(answers.getByRole('button', { name: 'Yes, in person' })).toBeVisible()
-    await expect(card.getByRole('link', { name: 'Add to my calendar' })).toBeVisible()
+    await expect(
+      page.getByRole('toolbar', { name: 'Meeting actions' }).getByRole('link', { name: 'Add to my calendar' }),
+    ).toBeVisible()
     expect(await smallTargets(card)).toEqual([])
     const online = answers.getByRole('button', { name: 'Yes, online' })
     await online.focus()
@@ -113,7 +115,7 @@ test.describe('replies to an invitation', () => {
 
     // In Arabic, right to left, still without serious axe findings.
     await toArabic(page)
-    await expect(page.getByRole('region', { name: 'هل ستحضر؟' })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'أين وصل الاجتماع' })).toBeVisible()
     await checkPageA11y(page)
     await toEnglish(page)
 
@@ -122,7 +124,7 @@ test.describe('replies to an invitation', () => {
     await alternate.goto(`/meetings/${created.id}`)
     await expect(
       alternate
-        .getByRole('region', { name: 'Will you attend?' })
+        .getByRole('region', { name: 'Where the meeting stands' })
         .getByText('You are attending in place of Demo Director.'),
     ).toBeVisible()
     await alternate.context().close()
@@ -132,7 +134,7 @@ test.describe('replies to an invitation', () => {
     await secretary.getByRole('tab', { name: 'Invitations and replies' }).click()
     const table = secretary.getByRole('table', { name: 'Invitations and replies' })
     await row(table, 'Demo Board Member').getByRole('button', { name: 'Actions for Demo Board Member' }).click()
-    await secretary.getByRole('menuitem', { name: 'Record an answer…' }).click()
+    await secretary.getByRole('menuitem', { name: 'Record an answer', exact: true }).click()
     const record = secretary.getByRole('dialog', { name: 'Record an answer for Demo Board Member' })
     await expect(record).toContainText('Demo Board Member will be told that you recorded this answer.')
     await record.getByRole('radio', { name: 'Yes, in person' }).check()

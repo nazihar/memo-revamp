@@ -1,6 +1,7 @@
 import {
   Bookmark,
   CalendarClock,
+  CalendarDays,
   ChartColumn,
   ChartNoAxesColumn,
   FileClock,
@@ -78,6 +79,7 @@ export const ANONYMOUS: Viewer = { signedIn: false, permissions: [] }
 const messages = defineMessages({
   home: { id: 'nav.home', defaultMessage: 'Home' },
   inbox: { id: 'nav.inbox', defaultMessage: 'Inbox' },
+  meetings: { id: 'nav.meetings', defaultMessage: 'Meetings' },
   savedSearches: { id: 'nav.savedSearches', defaultMessage: 'Saved searches' },
   dashboard: { id: 'nav.dashboard', defaultMessage: 'Dashboard' },
   analytics: { id: 'nav.analytics', defaultMessage: '{Forum} analytics' },
@@ -134,6 +136,18 @@ export const ADMIN_PERMISSIONS = [
 export const navigation: NavItem[] = [
   { id: 'home', to: '/', label: messages.home, icon: House, group: 'work', audience: 'signedIn', enabled: true },
   { id: 'inbox', to: '/inbox', label: messages.inbox, icon: Inbox, group: 'work', audience: 'signedIn', enabled: true },
+  {
+    // My meetings (flow N3; 2026-12-17 it left the account menu): in the menu for people with a seat in office and
+    // oversight, as Decisions; anyone may open it, and guests reach it from the home page's My meetings card.
+    id: 'meetings',
+    to: '/me/meetings',
+    label: messages.meetings,
+    icon: CalendarDays,
+    group: 'work',
+    audience: 'signedIn',
+    menuAudience: { seatOrAnyOf: ['forum.read', 'forums.manage'] },
+    enabled: true,
+  },
   {
     id: 'savedSearches',
     to: '/search/saved',

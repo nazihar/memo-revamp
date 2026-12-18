@@ -34,7 +34,7 @@ for (const width of WIDTHS) {
         await page.getByRole('button', { name: /^Filters/ }).click()
         const sheet = page.getByRole('dialog', { name: 'Filters' })
         await expect(sheet.getByRole('button', { name: 'Clear' })).toBeVisible()
-        await expect(sheet.getByRole('group', { name: 'Search in' })).toBeVisible()
+        await expect(sheet.getByRole('group', { name: 'Date' })).toBeVisible()
         await app.checkA11y()
         await sheet.getByRole('group', { name: 'Status' }).getByRole('checkbox').first().click()
         // Nothing searches until Show results.

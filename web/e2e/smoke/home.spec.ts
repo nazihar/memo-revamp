@@ -73,7 +73,9 @@ test.describe('Home as the demo approver', () => {
         await first.click()
         await expect(page).toHaveURL((url) => url.pathname === '/search' && url.hash.startsWith('#q='))
         await expect(page.getByRole('heading', { level: 1, name: 'Search' })).toBeVisible()
-        await expect(page.getByRole('list', { name: 'Results' }).or(page.getByText(/^No memos match\./))).toBeVisible()
+        await expect(
+          page.getByRole('list', { name: 'Results' }).or(page.getByText('No memos match', { exact: true })),
+        ).toBeVisible()
         await page.goBack()
       }
       await card.getByRole('link', { name: 'All' }).click()
@@ -214,9 +216,11 @@ test.describe('Home’s counts and the Inbox badge', () => {
       // Returned (more than one, or none): Waiting for you, asking only "Change and resubmit" (2026-12-14).
       await app.visit('/inbox?tab=tasks&ask=resubmit')
       await expect(page.getByRole('button', { name: 'Asks you to: Change and resubmit' })).toBeVisible()
+      // Each memo sent back is a row of the list, "Change and resubmit" (the `InboxTasks` board).
       await expect(
         page
-          .getByRole('region', { name: /^Sent back to you/ })
+          .getByRole('table', { name: 'Waiting for you' })
+          .getByText('Change and resubmit')
           .or(page.getByText('Nothing matches.'))
           .first(),
       ).toBeVisible()

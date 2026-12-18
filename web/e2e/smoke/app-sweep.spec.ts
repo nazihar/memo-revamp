@@ -184,10 +184,12 @@ test.describe('every page in two looks (E10 T2)', () => {
               const address = await open(page, route, app.visit)
               await expectLook(page, look, address, route.path)
             }
-            // The one redirect: /analytics opens the committee analytics.
+            // The redirects: /analytics opens the committee analytics, /me/committees opens Committees on Mine.
             if (group.role === 'secretary') {
               await app.visit('/analytics')
               await expect(page).toHaveURL(/\/analytics\/committees$/)
+              await app.visit('/me/committees')
+              await expect(page).toHaveURL(/\/committees$/)
             }
           })
         })
@@ -331,7 +333,7 @@ test.describe('the operator console’s skip link (E10 T2)', () => {
 /**
  * The minutes as the secretary and a reader see them in each state, at 320 × 256 px. The demo's held meeting has its
  * minutes approved, so the sweep alone never sees the other states' buttons; on dev, where they were circulated,
- * "Ask someone else for comments…" (298 px) pushed the page 7 px sideways (E10 T2). The page's own answer is the
+ * "Ask someone else for comments" (298 px) pushed the page 7 px sideways (E10 T2). The page's own answer is the
  * real one with the state and what the viewer may do changed; the rest is the stack's.
  */
 const MINUTES_STATES: { name: string; patch: Partial<MinutesResponse> }[] = [

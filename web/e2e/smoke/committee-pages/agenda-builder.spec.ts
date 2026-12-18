@@ -49,7 +49,9 @@ for (const width of WIDTHS) {
       await expect(title).toHaveText(/^Agenda: /)
       // Above the title (E03, Rules §5).
       expect((await back.boundingBox())?.y ?? 0).toBeLessThan((await title.boundingBox())?.y ?? 0)
-      await expect(page.getByText('Draft · not published yet')).toBeVisible()
+      // The state beside the title, and where the agenda stands in the banner (the Agenda board, 2026-12-16).
+      await expect(page.locator('[data-slot=badge]').filter({ hasText: 'Not published yet' })).toBeVisible()
+      await expect(page.getByRole('region', { name: 'Where the agenda stands' })).toBeVisible()
       const row = page.getByRole('list', { name: 'For decision' }).getByRole('listitem').filter({ hasText: item })
       await expect(row).toContainText('20 min')
       // The page never scrolls sideways.
@@ -71,9 +73,9 @@ for (const width of WIDTHS) {
         : page.getByRole('menu', { name: `Actions for ${item}` })
       await expect(menu).toBeVisible()
       const command = isPhone(width) ? 'button' : 'menuitem'
-      for (const name of ['Move up', 'Move to position…']) await expect(menu.getByRole(command, { name })).toBeVisible()
+      for (const name of ['Move up', 'Move to position']) await expect(menu.getByRole(command, { name })).toBeVisible()
       await app.checkA11y()
-      await menu.getByRole(command, { name: 'Who can see this…' }).click()
+      await menu.getByRole(command, { name: 'Who can see this', exact: true }).click()
 
       const sheet = page.getByRole('dialog', { name: `· ${item}` })
       await expect(sheet.getByRole('radio', { name: 'Only these people' })).toBeVisible()

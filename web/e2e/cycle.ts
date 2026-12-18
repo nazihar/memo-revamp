@@ -88,7 +88,7 @@ export async function creditMemoToCommittee(
 }
 
 /**
- * The Triage menu of the paper [subject] on the committee's Submissions tab: "Triage ▾", named after the memo's number
+ * The Triage menu of the paper [subject] on the committee's Papers tab: "Triage ▾", named after the memo's number
  * ("Triage CR/2026-27/0042", redesign E09 T4), so the row is found by the subject.
  */
 export function triageMenu(page: Page, subject: string): Locator {
@@ -98,18 +98,18 @@ export function triageMenu(page: Page, subject: string): Locator {
     .getByRole('button', { name: /^Triage / })
 }
 
-/** E02 (flow M): the secretary accepts the paper [subject] from the committee's Submissions tab, by keyboard. */
+/** E02 (flow M): the secretary accepts the paper [subject] from the committee's Papers tab, by keyboard. */
 export async function acceptPaper(secretary: Page, committee: string, subject: string): Promise<void> {
   await secretary.goto('/committees')
   await secretary.getByRole('link', { name: committee }).click()
-  await secretary.getByRole('tab', { name: /^Submissions/ }).press('Enter')
+  await secretary.getByRole('tab', { name: /^Papers/ }).press('Enter')
   const triage = triageMenu(secretary, subject)
   await triage.focus()
   await triage.press('Enter')
-  await secretary.getByRole('menuitem', { name: 'Accept…' }).press('Enter')
+  await secretary.getByRole('menuitem', { name: 'Accept', exact: true }).press('Enter')
   const dialog = secretary.getByRole('dialog', { name: 'Accept the paper' })
   await expect(dialog.getByText(/The memo keeps waiting for the committee’s decision/)).toBeVisible()
-  await dialog.getByRole('button', { name: 'Accept' }).press('Enter')
+  await dialog.getByRole('button', { name: 'Accept', exact: true }).press('Enter')
   await expect(secretary.getByText('Paper accepted.')).toBeVisible()
   await expect(triage).toHaveCount(0)
 }
@@ -188,7 +188,7 @@ export async function scheduleNowAndPlace(
     const menu = rowMenu(page, subject)
     await menu.focus()
     await menu.press('Enter')
-    await page.getByRole('menuitem', { name: 'Papers…' }).press('Enter')
+    await page.getByRole('menuitem', { name: 'Papers', exact: true }).press('Enter')
     const pack = page.getByRole('dialog').filter({ has: page.getByRole('heading', { level: 2, name: subject }) })
     // The memo's document is the item's one paper.
     await pack.getByRole('button', { name: /^Actions for the paper Paper: / }).press('Enter')
@@ -238,7 +238,7 @@ export async function chairAgreesAndPublish(
 /** E05 (`meeting-replies.spec`, flow V): the member on [page] answers "Will you attend?" with "Yes, in person". */
 export async function answerYesInPerson(page: Page, meetingId: string): Promise<void> {
   await page.goto(`/meetings/${meetingId}`)
-  const card = page.getByRole('region', { name: 'Will you attend?' })
+  const card = page.getByRole('region', { name: 'Where the meeting stands' })
   const yes = card.getByRole('group', { name: 'Will you attend?' }).getByRole('button', { name: 'Yes, in person' })
   await yes.focus()
   await yes.press('Enter')
@@ -265,7 +265,9 @@ export async function declareInterest(page: Page, meetingId: string, item: strin
   await expect(
     page.getByText('Thank you. The secretary and the chair have been told. You will not see this item’s papers.'),
   ).toBeVisible()
-  await expect(page.getByRole('heading', { level: 4, name: `${item} — You declared an interest` })).toBeVisible()
+  // The item's line says so in a badge (the `Meeting` boards, 2026-12-17).
+  const line = page.getByRole('heading', { level: 4, name: item })
+  await expect(page.getByRole('listitem').filter({ has: line }).first()).toContainText('You declared an interest')
 }
 
 /** The table row whose row header is [name]. */
@@ -280,11 +282,19 @@ export async function press(target: Locator): Promise<void> {
   await target.press('Enter')
 }
 
-/** The meeting page's menu command [command] ("Start the meeting…", "Mark as held…"). */
+/**
+ * The meeting page's command [command]: the step that moves the meeting on ("Start the meeting", "Mark as held") is a
+ * button of its "Meeting actions" toolbar; the others are in that toolbar's ⋯ menu ("More actions for {meeting}").
+ */
 export async function meetingCommand(page: Page, command: string): Promise<void> {
-  // The meeting's own menu, in its header: "Actions for {committee} — {label}" (rows of a tab have their own).
-  await press(page.getByRole('button', { name: /^Actions for .+ — / }).first())
-  await page.getByRole('menuitem', { name: command }).press('Enter')
+  const tools = page.getByRole('toolbar', { name: 'Meeting actions' })
+  const step = tools.getByRole('button', { name: command, exact: true })
+  if ((await step.count()) > 0) {
+    await press(step)
+    return
+  }
+  await press(tools.getByRole('button', { name: /^More actions for / }))
+  await page.getByRole('menuitem', { name: command, exact: true }).press('Enter')
 }
 
 /** Reads [path] again until [text] shows, each visit waiting a moment for the page to load (`minutes-approval.spec`). */
@@ -320,46 +330,50 @@ export async function minutesByCirculation(
 ): Promise<void> {
   const minutes = `/meetings/${meetingId}/minutes`
   await page.goto(`/meetings/${meetingId}`)
-  await press(page.getByRole('region', { name: 'Minutes' }).getByRole('link', { name: 'Open the minutes' }))
-  await expect(page.getByRole('heading', { name: /^Minutes — Management Credit Committee/ })).toBeVisible()
+  await press(page.getByRole('toolbar', { name: 'Meeting actions' }).getByRole('link', { name: 'Open the minutes' }))
+  await expect(page.getByRole('heading', { level: 1, name: /^Minutes of / })).toBeVisible()
   await press(page.getByRole('button', { name: 'Make the draft' }))
-  await expect(page.getByText(/^Draft ready \(version 1, /)).toBeVisible({ timeout: 60_000 })
+  await expect(page.getByRole('region', { name: 'The draft' })).toContainText('Version', { timeout: 60_000 })
   await expect(page.getByRole('button', { name: 'Send to the chair' })).toBeEnabled({ timeout: 60_000 })
   await checkPageA11y(page)
   await press(page.getByRole('button', { name: 'Send to the chair' }))
   await press(page.getByRole('dialog', { name: 'Send the draft to the chair?' }).getByRole('button', { name: 'Send' }))
-  await expect(page.getByText(/^The draft is with Demo Director for review\.$/)).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Where the minutes stand' })).toContainText(
+    'With Demo Director for review',
+  )
 
   const chair = await pageAs(browser, 'director')
   await chair.goto(minutes)
-  await press(
-    chair.getByRole('region', { name: /— ready for your review$/ }).getByRole('button', { name: 'Ready to circulate' }),
-  )
+  await press(chair.getByRole('region', { name: 'Your review' }).getByRole('button', { name: 'Ready to circulate' }))
   await expect(chair.getByText('You agreed the draft. It is now circulated for comments.')).toBeVisible()
 
   const member = await pageAs(browser, answering)
   await member.goto(minutes)
-  const card = member.getByRole('region', { name: /^Draft minutes of Management Credit Committee/ })
-  await expect(card).toContainText(/Please send any comments by /)
-  await press(card.getByRole('button', { name: 'No comments' }))
+  const actions = member.getByRole('toolbar', { name: 'Minutes actions' })
+  const standing = member.getByRole('region', { name: 'Where the minutes stand' })
+  await expect(standing).toContainText(/Send any comments by /)
+  await press(actions.getByRole('button', { name: 'No comments' }))
   await press(
     member
       .getByRole('dialog', { name: 'Tell the secretary you have no comments on these minutes?' })
       .getByRole('button', { name: 'No comments' }),
   )
-  await expect(card.getByText(/^You told the secretary you have no comments\./)).toBeVisible()
+  await expect(standing).toContainText('You told the secretary you have no comments.')
   await member.context().close()
 
   const name = answering === 'headFinance' ? 'Demo Head of Finance' : 'Demo Head of Credit'
   await readUntil(page, minutes, `No comments: ${name}`)
-  await press(page.getByRole('button', { name: 'End the comment period now…' }))
+  await press(page.getByRole('button', { name: 'More actions for the minutes' }))
+  await page.getByRole('menuitem', { name: 'End the comment period now', exact: true }).press('Enter')
   const end = page.getByRole('dialog', { name: 'End the comment period now?' })
   await end.getByRole('textbox', { name: /Reason/ }).fill('The chair asked to approve today')
   await press(end.getByRole('button', { name: 'End the comment period' }))
-  await expect(page.getByText(/^Waiting for Demo Director to approve\.$/)).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Where the minutes stand' })).toContainText(
+    'Waiting for Demo Director to approve',
+  )
 
   await chair.goto(minutes)
-  const approve = chair.getByRole('region', { name: /^Approve the minutes of / })
+  const approve = chair.getByRole('toolbar', { name: 'Minutes actions' })
   await checkPageA11y(chair)
   await press(approve.getByRole('button', { name: 'Approve the minutes' }))
   await confirmIfAsked(chair, demoSecret('MEMO_DEMO_TOTP_SECRET'), chair.getByText(/^Approved on /))
@@ -373,11 +387,11 @@ export async function minutesByCirculation(
  */
 export async function findInRegister(page: Page, query: string, expected: string): Promise<Locator> {
   await page.goto('/decisions')
-  const register = page.getByRole('search', { name: 'Decisions' })
+  const register = page.getByRole('search', { name: 'Search and filter decisions' })
+  // The words search once they rest (2026-12-17: the Inbox's toolbar); the line over the table says what was found.
   await register.getByRole('searchbox', { name: 'Words, a resolution number or a memo number' }).fill(query)
-  await register.getByRole('button', { name: 'Search' }).click()
-  await expect(page.getByRole('heading', { level: 2, name: /^Showing \d+ decisions?$/ })).toBeFocused()
-  const row = page.getByRole('article').filter({ has: page.getByRole('link', { name: expected }) })
+  await expect(page.getByText(/^[\d,]+ decisions? · best match first$/)).toBeVisible()
+  const row = page.getByRole('row').filter({ has: page.getByRole('link', { name: expected }) })
   await expect(row).toHaveCount(1)
   return row
 }

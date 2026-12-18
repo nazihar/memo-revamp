@@ -84,7 +84,6 @@ export function DocViewer({ use, title, open, onClose, onOpened }: DocViewerProp
         start: (
           <Button
             variant="outline"
-            size="room"
             onClick={() => {
               dialog.close()
             }}

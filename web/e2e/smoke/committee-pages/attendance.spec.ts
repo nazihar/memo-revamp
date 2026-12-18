@@ -89,7 +89,7 @@ for (const width of WIDTHS) {
       const sheet = phone
         ? page.getByRole('dialog', { name: `Actions for ${member}` })
         : page.getByRole('menu', { name: `Actions for ${member}` })
-      await expect(sheet).toContainText('Record an answer…')
+      await expect(sheet).toContainText('Record an answer')
       await app.checkA11y()
       await page.keyboard.press('Escape')
       await expect(sheet).toBeHidden()
@@ -100,7 +100,7 @@ for (const width of WIDTHS) {
       await expect(page.getByRole('tab', { name: 'Attendance' })).toHaveAttribute('aria-selected', 'true')
       const register = page.getByRole('tabpanel', { name: 'Attendance' })
       await expect(register.getByRole('heading', { name: /^Attendance — MCC \d+\/\d{4}$/ })).toBeVisible()
-      const banner = page.getByRole('region', { name: 'Quorum' })
+      const banner = page.getByRole('region', { name: 'Where the meeting stands' })
       await expect(banner).toContainText('Not quorate — the meeting is waiting for quorum')
       await expect(banner).toContainText('No decision can be recorded until quorum is restored.')
       const members = phone
@@ -127,7 +127,7 @@ for (const width of WIDTHS) {
       const menu = phone
         ? page.getByRole('dialog', { name: `More for ${member}` })
         : page.getByRole('menu', { name: `More for ${member}` })
-      await expect(menu).toContainText('Left at another time…')
+      await expect(menu).toContainText('Left at another time')
       await app.checkA11y()
       await page.keyboard.press('Escape')
       await expect(menu).toBeHidden()

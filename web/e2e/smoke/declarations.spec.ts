@@ -34,13 +34,17 @@ function item(page: Page, title: string): Locator {
     .first()
 }
 
-/** Buttons of the agenda and the declarations panel smaller than 44 by 44 CSS pixels (flow S). */
+/**
+ * Buttons of the agenda and the declarations panel too small to press (flow S). The `Meeting` boards as redrawn on 2026-12-17: 44 by 44 CSS pixels on phones
+ * (E09-D2, the room); the kit's sizes on a computer, at least 24 by 24 (WCAG 2.5.8), and 44 on a touch screen.
+ */
 async function smallTargets(page: Page): Promise<string[]> {
+  const least = (page.viewportSize()?.width ?? 1280) < 640 ? 44 : 24
   const small: string[] = []
   for (const target of await page.locator('main section').getByRole('button').all()) {
     if (!(await target.isVisible())) continue
     const box = await target.boundingBox()
-    if (box && (box.height < 44 || box.width < 44)) {
+    if (box && (box.height < least || box.width < least)) {
       small.push(
         `${(await target.getAttribute('aria-label')) ?? (await target.innerText())}: ${String(box.width)}×${String(box.height)}`,
       )
@@ -115,9 +119,9 @@ test.describe('declarations of interest', () => {
 
     // Flow S: the member sees the panel, and the item's paper until they declare.
     await app.visit(`/meetings/${created.id}`)
-    const panel = page.getByRole('region', { name: 'Declarations of interest' })
+    const panel = page.getByRole('region', { name: 'Your declarations' })
     await expect(panel).toContainText('Please read the agenda and tell us about any interest.')
-    await expect(item(page, LOAN).getByRole('button', { name: /^delta-textiles\.pdf · / })).toBeVisible()
+    await expect(item(page, LOAN).getByRole('button', { name: 'delta-textiles.pdf' })).toBeVisible()
     expect(await smallTargets(page)).toEqual([])
 
     // Declares with the keyboard: leaving the room is the default.
@@ -138,10 +142,8 @@ test.describe('declarations of interest', () => {
     ).toBeVisible()
 
     // The recused line: the title and why, no paper, and "My declaration" keeps the focus.
-    await expect(
-      page.getByRole('heading', { level: 4, name: new RegExp(`^\\d+ ${LOAN} — You declared an interest$`) }),
-    ).toBeVisible()
     const recused = item(page, LOAN)
+    await expect(recused).toContainText('You declared an interest')
     await expect(recused).toContainText(
       'You will be asked to leave the room for this item. Its papers are not shown to you.',
     )
@@ -161,7 +163,7 @@ test.describe('declarations of interest', () => {
     await review.getByRole('button', { name: 'I have declared my interests in this agenda' }).press('Enter')
     await expect(page.getByText('Thank you. Your review of the agenda is recorded.')).toBeVisible()
     await expect(panel).toContainText('You confirmed your declarations for revision 1 of the agenda.')
-    await expect(page.getByRole('heading', { level: 2, name: 'Declarations of interest' })).toBeFocused()
+    await expect(page.getByRole('heading', { level: 2, name: 'Your declarations' })).toBeFocused()
     expect(await smallTargets(page)).toEqual([])
     await app.checkA11y()
 
@@ -182,12 +184,12 @@ test.describe('declarations of interest', () => {
     await secretary.goto(`/meetings/${created.id}`)
     await secretary.getByRole('tab', { name: 'Declarations' }).press('Enter')
     const officers = secretary.getByRole('region', { name: 'Declarations of interest' })
-    await expect(officers).toContainText('Reviewed: 1 of')
+    await expect(officers.getByRole('region', { name: 'Reviewed the agenda for interests' })).toContainText('1 of')
     const loanBlock = officers.getByRole('region', { name: new RegExp(`^Item \\d+ ${LOAN}$`) })
     await expect(loanBlock).toContainText('Demo Head of Finance')
     await expect(loanBlock).toContainText('Leaving the room')
     await expect(loanBlock).toContainText('“My brother-in-law is a director of Delta Textiles.”')
-    await officers.getByRole('button', { name: 'Record a declaration…' }).press('Enter')
+    await officers.getByRole('button', { name: 'Record a declaration', exact: true }).press('Enter')
     const record = secretary.getByRole('dialog', { name: 'Record a declaration of interest' })
     await chooseOption(record.getByRole('combobox', { name: 'Member', exact: true }), {
       containing: 'Demo Head of Credit',
@@ -243,7 +245,7 @@ test.describe('declarations of interest', () => {
     await expect(rows.filter({ hasText: 'Demo Head of Credit' })).toContainText('Taking part')
     await assertNoA11yViolations(admin)
     const download = admin.waitForEvent('download')
-    await admin.getByRole('button', { name: 'Export to Excel' }).press('Enter')
+    await admin.getByRole('button', { name: 'Export', exact: true }).press('Enter')
     expect((await download).suggestedFilename()).toMatch(/\.xlsx$/)
     await expect(admin.getByText('The workbook has been downloaded.')).toBeVisible()
     await toArabic(admin)

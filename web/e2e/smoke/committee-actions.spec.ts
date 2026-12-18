@@ -1,4 +1,5 @@
 import { expect, test } from '../fixtures'
+import { pressAction } from '../committee-pages'
 import { checkPageA11y, committeeId, dayFromNow, MeetingApi, myId } from '../meetings'
 import { pageAs } from '../roles'
 import { pickInDirectory } from '../picker'
@@ -41,17 +42,15 @@ test.describe('as an action’s owner', () => {
     const reference = issued.reference ?? ''
     expect(reference).toMatch(/^BRC A\d+\/\d{4}$/)
 
-    // Committee actions (redesign E04 T9; My actions until 2026-12-14): To do is the pressed pill; the row has the colour in words and the action's link.
+    // Committee actions (2026-12-15: one table like the other tabs): the row says the director's part, its colour in
+    // words and the action's link.
     await app.visit('/inbox?tab=actions')
-    await expect(
-      page
-        .getByRole('group', { name: 'Which actions' })
-        .getByRole('button', { name: /^To do \(\d+\)$/, pressed: true }),
-    ).toBeVisible()
     const row = page.getByRole('table', { name: 'Committee actions' }).getByRole('row').filter({ hasText: title })
     await expect(row).toBeVisible()
+    await expect(row).toContainText(`${reference} · `)
+    await expect(row).toContainText('Assigned to youYou own it')
     await expect(row.locator('[data-rag]')).toHaveText(/On track|Due soon|No recent update/)
-    await row.getByRole('link', { name: `${reference} ${title}` }).click()
+    await row.getByRole('link', { name: title }).click()
 
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
     await expect(page.getByText(`${reference} · Board Risk Committee`)).toBeVisible()
@@ -88,7 +87,7 @@ test.describe('as the committee’s secretary', () => {
 
     await app.visit(`/committees/${brc}?tab=actions`)
     const tracker = page.getByRole('region', { name: /— Actions$/ })
-    await expect(tracker.getByRole('group', { name: 'Totals' })).toBeVisible()
+    await expect(tracker.getByRole('search', { name: 'Search and filter the actions' })).toBeVisible()
     await checkPageA11y(page)
 
     await tracker.getByRole('button', { name: 'New action' }).click()
@@ -113,9 +112,16 @@ test.describe('as the committee’s secretary', () => {
 
     await row.getByRole('link', { name: reference }).click()
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
-    const officer = page.getByRole('region', { name: 'For the committee’s officers' })
-    await expect(officer.getByRole('button', { name: 'Change the owner' })).toBeVisible()
-    await expect(officer.getByRole('button', { name: 'Cancel the action' })).toBeVisible()
+    // The officer's actions: Change the owner and Cancel the action under ⋯.
+    await expect(page.getByRole('link', { name: 'Back to Board Risk Committee' })).toBeVisible()
+    await pressAction(page, 'Change the owner')
+    const changeOwner = page.getByRole('dialog', { name: 'Change the owner' })
+    await expect(changeOwner).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(changeOwner).toBeHidden()
+    await page.getByRole('button', { name: 'More actions for the action' }).click()
+    await expect(page.getByRole('menuitem', { name: 'Cancel the action' })).toBeVisible()
+    await page.keyboard.press('Escape')
     await checkPageA11y(page)
   })
 })

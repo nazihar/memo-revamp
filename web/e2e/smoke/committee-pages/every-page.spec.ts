@@ -54,7 +54,6 @@ async function addressesOf(page: Page, group: Group): Promise<string[]> {
         '/committees',
         `/committees/${mcc}`,
         ...(papers[0] ? [`/committees/${mcc}/submissions/${papers[0].id}`] : []),
-        '/me/committees',
         '/me/meetings',
         `/meetings/${held}`,
         `/meetings/${held}/minutes`,
@@ -74,7 +73,8 @@ async function addressesOf(page: Page, group: Group): Promise<string[]> {
         ...(actions.items[0] ? [`/actions/${actions.items[0].id}`] : []),
         '/analytics/committees',
         `/analytics/committees/${mcc}`,
-        `/analytics/committees/${mcc}/attendance`,
+        `/analytics/committees/${mcc}?tab=decisions`,
+        `/analytics/committees/${mcc}?tab=meetings`,
         ...(member ? [`/analytics/committees/${mcc}/attendance/${member.id}`] : []),
       ]
     }
@@ -84,7 +84,7 @@ async function addressesOf(page: Page, group: Group): Promise<string[]> {
     }
     case 'member': {
       const held = await heldMeetingOfMcc(api)
-      return ['/me/committees', '/me/meetings', `/meetings/${held}`, `/meetings/${held}/minutes`]
+      return ['/committees', '/me/meetings', `/meetings/${held}`, `/meetings/${held}/minutes`]
     }
   }
 }

@@ -114,12 +114,14 @@ export async function conditionAsDraftAction(page: Page, meeting: DecidedMeeting
 
 /** Marks the meeting as held with its drafts sent to their owners (ticked by default), as the toast says. */
 export async function markHeldSendingDrafts(page: Page): Promise<void> {
-  await page.getByRole('button', { name: /^Actions for / }).press('Enter')
-  await page.getByRole('menuitem', { name: 'Mark as held…' }).press('Enter')
+  await page
+    .getByRole('toolbar', { name: 'Meeting actions' })
+    .getByRole('button', { name: 'Mark as held', exact: true })
+    .press('Enter')
   const held = page.getByRole('dialog', { name: /as held\?$/ })
   const send = held.getByRole('checkbox', { name: /^Send the \d+ draft actions? to (its owner|their owners) now$/ })
   await expect(send).toBeChecked()
-  await held.getByRole('button', { name: 'Mark as held' }).press('Enter')
+  await held.getByRole('button', { name: 'Mark as held', exact: true }).press('Enter')
   await expect(held).toBeHidden()
   await expect(
     page.getByText(/^The meeting is held\. \d+ actions? (was|were) sent to (its owner|their owners)\.$/).first(),
@@ -128,7 +130,8 @@ export async function markHeldSendingDrafts(page: Page): Promise<void> {
 
 /** The action called [title] in [person]'s Committee actions; opens it. */
 export async function openFromMyActions(page: Page, title: string): Promise<Locator> {
-  await page.goto('/inbox?tab=actions')
+  // Every part: the person may own it, verify it or be named on it.
+  await page.goto('/inbox?tab=actions&list=all')
   const row = page.getByRole('link').filter({ hasText: title })
   await expect(row).toBeVisible()
   await row.click()

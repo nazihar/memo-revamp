@@ -57,7 +57,7 @@ test.describe('as the initiator', () => {
     await searchFor(page, word)
     const result = page.getByRole('listitem').filter({ has: page.getByRole('link', { name: subject }) })
     await expect(result).toBeVisible()
-    await expect(result.getByText(/^Found in: a note by /)).toBeVisible()
+    await expect(result.getByText(/^In a note by .*:$/)).toBeVisible()
     await expect(result.locator('mark', { hasText: word })).toBeVisible()
     expect(
       requests.filter((url) => url.includes(word)),
@@ -75,7 +75,7 @@ test.describe('as the initiator', () => {
     await expect(page.getByText('Search saved.')).toBeVisible()
     await page.getByRole('button', { name: 'View saved searches' }).click()
     await expect(page).toHaveURL((url) => url.pathname === '/search/saved')
-    const row = page.getByRole('listitem').filter({ has: page.getByRole('link', { name: `Quokka ${stamp}` }) })
+    const row = page.getByRole('row').filter({ has: page.getByRole('link', { name: `Quokka ${stamp}` }) })
     await expect(row.getByText(`“${word}”`)).toBeVisible()
     await row.getByRole('link', { name: `Quokka ${stamp}`, exact: true }).click()
     await expect(page.getByRole('link', { name: subject })).toBeVisible()
@@ -92,7 +92,7 @@ test.describe('as the initiator', () => {
     const other = await pageAs(browser, 'headFinance')
     await other.goto('/inbox')
     await searchFor(other, word)
-    await expect(other.getByText(/^No memos match\./)).toBeVisible()
+    await expect(other.getByText('No memos match', { exact: true })).toBeVisible()
     await expect(other.getByRole('link', { name: subject })).toHaveCount(0)
     await other.context().close()
   })
@@ -127,7 +127,7 @@ test.describe('as the initiator', () => {
       await searchFor(page, word)
       await expect(page.getByRole('link', { name: subject })).toBeVisible({ timeout: 3000 })
     }).toPass({ timeout: 120_000, intervals: [3000] })
-    await expect(page.getByText('Found in: an attachment, rent-schedule.txt')).toBeVisible()
+    await expect(page.getByText('In rent-schedule.txt:')).toBeVisible()
   })
 })
 

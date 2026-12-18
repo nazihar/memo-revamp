@@ -30,8 +30,8 @@ describe('Button sizes (ADR-0072, Rules §4)', () => {
   })
 
   it('wraps a room button’s label inside its box rather than push a 320 px page sideways (E10 T2)', () => {
-    render(<Button size="room">Ask someone else for comments…</Button>)
-    const room = classes('Ask someone else for comments…')
+    render(<Button size="room">Ask someone else for comments</Button>)
+    const room = classes('Ask someone else for comments')
     expect(room).toEqual(expect.arrayContaining(['max-w-full', 'whitespace-normal']))
     expect(room).not.toContain('whitespace-nowrap')
   })

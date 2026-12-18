@@ -49,7 +49,7 @@ test.describe('phone', () => {
  */
 async function committeeWorkShown(page: Page) {
   await homeCardsShown(page)
-  // The card loads lazily: its triage line links to the committee's Submissions tab, in either language.
+  // The card loads lazily: its triage line links to the committee's Papers tab, in either language.
   await expect(page.getByRole('main').locator('a[href*="tab=submissions"]')).toBeVisible()
 }
 

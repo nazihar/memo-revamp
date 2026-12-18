@@ -7,7 +7,7 @@ import {
   resolutionNumber,
   said,
 } from '../actions'
-import { chooseOption } from '../choose'
+import { pressAction } from '../committee-pages'
 import { expect, test } from '../fixtures'
 import { checkPageA11y, committeeId, dayFromNow, MeetingApi, myId } from '../meetings'
 import { pageAs } from '../roles'
@@ -66,19 +66,23 @@ test.describe('a new date', () => {
 
     // The owner asks for a later date with a reason; until it is agreed, the date stays.
     await openAction(director, `/actions/${draft.id}`, title)
-    await director.getByRole('button', { name: 'Ask for a new date' }).click()
+    await pressAction(director, 'Ask for a new date')
     const ask = director.getByRole('dialog', { name: 'Ask for a new date' })
     await ask.getByLabel('New date').fill(dayFromNow(60))
     await ask.getByRole('textbox', { name: /Why/ }).fill('The second quarter’s figures come a month later.')
     await checkPageA11y(director)
     await ask.getByRole('button', { name: 'Ask for this date' }).click()
     await expect(said(director, 'Your request was sent. The date stays the same until it is agreed.')).toBeFocused()
-    await expect(director.getByText(/New date requested: .+. Until it is agreed, the action stays due /)).toBeVisible()
+    const standing = director.getByRole('region', { name: 'Where the action stands' })
+    await expect(standing).toContainText(/^Demo Director asked to move the date to /)
+    await expect(standing).toContainText(/Until it is agreed, the action stays due /)
 
     // The secretary agrees on the action page.
     await openAction(page, `/actions/${draft.id}`, title)
-    const officer = page.getByRole('region', { name: 'For the committee’s officers' })
-    await officer.getByRole('button', { name: 'Answer the date request' }).click()
+    await page
+      .getByRole('region', { name: 'Where the action stands' })
+      .getByRole('button', { name: 'Answer the request' })
+      .click()
     const answer = page.getByRole('dialog', { name: 'The owner asks for a new date' })
     await expect(answer).toContainText('Demo Director asks for')
     await answer.getByRole('radio', { name: 'Agree to the new date' }).check()
@@ -134,7 +138,7 @@ test.describe('an action from a condition', () => {
     await done.getByRole('textbox', { name: /What was done/ }).fill('Both reports are in; the desk has checked them.')
     await done.getByRole('button', { name: 'Mark as done' }).click()
     await expect(said(director, /^Sent to the .+ secretary to verify\./)).toBeFocused()
-    await expect(director.locator('[data-rag]').first()).toHaveText('Done, to be verified')
+    await expect(director.locator('[data-rag]').first()).toHaveText('Marked done')
     await director.context().close()
 
     await openAction(page, actionUrl, condition)
@@ -165,10 +169,13 @@ test.describe('the demo’s actions', () => {
     // The tracker, every status: each state in words with its icon, never by colour alone.
     await app.visit(`/committees/${brc}?tab=actions`)
     const tracker = page.getByRole('region', { name: /— Actions$/ })
-    await chooseOption(tracker.getByRole('combobox', { name: 'Status' }), 'All')
+    // Status is the list kit's filter button (2026-12-15): one choice, here every status.
+    await tracker.getByRole('button', { name: 'Status' }).click()
+    await page.getByRole('radio', { name: 'All' }).check()
+    await expect(tracker.getByRole('button', { name: 'Status: All' })).toBeVisible()
     const row = (title: string) => tracker.getByRole('row').filter({ hasText: title })
     await expect(row(RUPSHA).locator('[data-rag]')).toHaveText('Overdue')
-    await expect(row(INSURANCE).locator('[data-rag]')).toHaveText('Done, to be verified')
+    await expect(row(INSURANCE).locator('[data-rag]')).toHaveText('Marked done')
     await expect(row(FUNDING)).toContainText('(rev. 1)')
     await expect(row(STRESS).locator('[data-rag]')).toHaveText('Cancelled')
     await checkPageA11y(page)
@@ -181,7 +188,7 @@ test.describe('the demo’s actions', () => {
     const review = list.find((m) => m.title === 'Quarterly risk review')
     if (!review) throw new Error('no quarterly risk review')
     await app.visit(`/meetings/${review.id}/action-report`)
-    await expect(page.getByRole('heading', { level: 1, name: /^Action taken report — / })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: /^Action taken report for / })).toBeVisible()
     const headings = await page.getByRole('heading', { level: 2 }).allTextContents()
     const order = [
       'Proposed to close',

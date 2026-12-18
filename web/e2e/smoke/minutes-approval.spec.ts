@@ -100,13 +100,13 @@ test.describe('drafting, reviewing, circulating and approving the minutes', () =
     await api.send(`/meetings/${created.id}/end`, {}, { version: current.version })
     const minutes = `/meetings/${created.id}/minutes`
 
-    // The secretary makes the draft from the meeting page's Minutes card.
+    // The secretary makes the draft: "Open the minutes" in the meeting page's header once the meeting is held.
     await app.visit(`/meetings/${created.id}`)
-    await press(page.getByRole('region', { name: 'Minutes' }).getByRole('link', { name: 'Open the minutes' }))
-    await expect(page.getByRole('heading', { name: /^Minutes — Management Credit Committee/ })).toBeVisible()
-    await expect(page.getByRole('navigation', { name: 'Steps' })).toContainText('Comment period ended')
+    await press(page.getByRole('toolbar', { name: 'Meeting actions' }).getByRole('link', { name: 'Open the minutes' }))
+    await expect(page.getByRole('heading', { level: 1, name: /^Minutes of / })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Steps' })).toContainText('Comment period ended')
     await press(page.getByRole('button', { name: 'Make the draft' }))
-    await expect(page.getByText(/^Draft ready \(version 1, /)).toBeVisible({ timeout: 60_000 })
+    await expect(page.getByRole('region', { name: 'The draft' })).toContainText('Version', { timeout: 60_000 })
     // The steps wait until the draft's blocks are checked (the page polls meanwhile).
     await expect(page.getByRole('button', { name: 'Send to the chair' })).toBeEnabled({ timeout: 60_000 })
     await checkPageA11y(page)
@@ -114,12 +114,14 @@ test.describe('drafting, reviewing, circulating and approving the minutes', () =
     await press(
       page.getByRole('dialog', { name: 'Send the draft to the chair?' }).getByRole('button', { name: 'Send' }),
     )
-    await expect(page.getByText(/^The draft is with Demo Director for review\.$/)).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Where the minutes stand' })).toContainText(
+      'With Demo Director for review',
+    )
 
     // The chair sends it back with a comment.
     const chair = await pageAs(browser, 'director')
     await chair.goto(minutes)
-    const review = chair.getByRole('region', { name: /— ready for your review$/ })
+    const review = chair.getByRole('region', { name: 'Your review' })
     await expect(review).toBeVisible()
     await checkPageA11y(chair)
     await review.getByRole('textbox', { name: /Comments to the secretary/ }).fill('Add the recovery figures')
@@ -135,23 +137,20 @@ test.describe('drafting, reviewing, circulating and approving the minutes', () =
       page.getByRole('dialog', { name: 'Send the draft to the chair?' }).getByRole('button', { name: 'Send' }),
     )
     // The chair's page is read once the draft is with them (it failed locally once, read before the send landed).
-    await expect(page.getByText(/^The draft is with .+ for review\.$/).first()).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Where the minutes stand' })).toContainText(/^With .+ for review/)
     await chair.goto(minutes)
-    await press(
-      chair
-        .getByRole('region', { name: /— ready for your review$/ })
-        .getByRole('button', { name: 'Ready to circulate' }),
-    )
+    await press(chair.getByRole('region', { name: 'Your review' }).getByRole('button', { name: 'Ready to circulate' }))
     await expect(chair.getByText('You agreed the draft. It is now circulated for comments.')).toBeVisible()
 
     // A member says "No comments".
     const member = await pageAs(browser, 'headCredit')
     await member.goto(minutes)
-    const card = member.getByRole('region', { name: /^Draft minutes of Management Credit Committee/ })
-    await expect(card).toContainText(/Please send any comments by /)
+    const actions = member.getByRole('toolbar', { name: 'Minutes actions' })
+    const standing = member.getByRole('region', { name: 'Where the minutes stand' })
+    await expect(standing).toContainText(/Send any comments by /)
     // Reads the minutes in the document viewer (redesign E09 T3): their copy, or, where the copy cannot be made (the
     // smoke stack has no document server), the viewer saying so in the copy's words. Escape is Back to the minutes.
-    const read = card.getByRole('button', { name: 'Read the minutes' })
+    const read = actions.getByRole('button', { name: 'Read the minutes' })
     await press(read)
     const viewer = member.getByRole('dialog', { name: /^Draft minutes of Management Credit Committee/ })
     await expect(viewer.getByRole('button', { name: 'Back to the minutes' })).toBeVisible()
@@ -167,28 +166,33 @@ test.describe('drafting, reviewing, circulating and approving the minutes', () =
     await member.keyboard.press('Escape')
     await expect(viewer).toBeHidden()
     await expect(read).toBeFocused()
-    await press(card.getByRole('button', { name: 'No comments' }))
+    await press(actions.getByRole('button', { name: 'No comments' }))
     await press(
       member
         .getByRole('dialog', { name: 'Tell the secretary you have no comments on these minutes?' })
         .getByRole('button', { name: 'No comments' }),
     )
-    await expect(card.getByText(/^You told the secretary you have no comments\./)).toBeVisible()
+    await expect(standing).toContainText('You told the secretary you have no comments.')
     await member.context().close()
 
     // The secretary sees the answer and ends the comment period early.
     await until(page, minutes, 'No comments: Demo Head of Credit')
     await checkPageA11y(page)
-    await press(page.getByRole('button', { name: 'End the comment period now…' }))
+    await press(page.getByRole('button', { name: 'More actions for the minutes' }))
+    await page.getByRole('menuitem', { name: 'End the comment period now', exact: true }).press('Enter')
     const end = page.getByRole('dialog', { name: 'End the comment period now?' })
     await end.getByRole('textbox', { name: /Reason/ }).fill('The chair asked to approve today')
     await press(end.getByRole('button', { name: 'End the comment period' }))
-    await expect(page.getByText(/^Waiting for Demo Director to approve\.$/)).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Where the minutes stand' })).toContainText(
+      'Waiting for Demo Director to approve',
+    )
 
     // The chair approves with their authenticator; in Arabic the approval reads right to left without findings.
     await chair.goto(minutes)
-    const approve = chair.getByRole('region', { name: /^Approve the minutes of / })
-    await expect(approve).toContainText('When you approve, the minutes are locked and kept as the permanent record.')
+    const approve = chair.getByRole('toolbar', { name: 'Minutes actions' })
+    await expect(chair.getByRole('region', { name: 'Where the minutes stand' })).toContainText(
+      'When you approve, the minutes are locked and kept as the permanent record.',
+    )
     await checkPageA11y(chair)
     await chooseLanguage(chair, 'العربية')
     await expect(chair.locator('html')).toHaveAttribute('dir', 'rtl')

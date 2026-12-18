@@ -166,19 +166,19 @@ button{font-family:inherit}
                   </span>
                   <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 18px; margin-top: 2px">
                     <sc-if value="{{r.isApprove}}" hint-placeholder-val="{{true}}">
-                      <svg style="color: var(--text-3)" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
+                      <svg style="color: var(--ok-fg)" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
                     </sc-if>
                     <sc-if value="{{r.isRecommend}}" hint-placeholder-val="{{false}}">
-                      <svg style="color: var(--text-3)" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"></path><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.130 3.13 0 0 1 3 3.88Z"></path></svg>
+                      <svg style="color: var(--info-fg)" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"></path><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.130 3.13 0 0 1 3 3.88Z"></path></svg>
                     </sc-if>
                     <sc-if value="{{r.isOpinion}}" hint-placeholder-val="{{false}}">
-                      <svg style="color: var(--text-3)" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                      <svg style="color: var(--info-fg)" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
                     </sc-if>
                     <sc-if value="{{r.isRevise}}" hint-placeholder-val="{{false}}">
                       <svg style="color: var(--warn-fg)" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"></path></svg>
                     </sc-if>
                     <sc-if value="{{r.isAnswer}}" hint-placeholder-val="{{false}}">
-                      <svg style="color: var(--text-3)" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg>
+                      <svg style="color: var(--info-fg)" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg>
                     </sc-if>
                     <span style="font-weight: 500">{{r.action}}</span>
                     <span style="color: var(--muted-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">· from {{r.from}} · {{r.receivedShort}}</span>
@@ -313,23 +313,26 @@ button{font-family:inherit}
       </div>
     </sc-if>
 
-    <!-- My actions -->
-    <sc-if value="{{isActions}}" hint-placeholder-val="{{false}}">
-      <div style="display: flex; flex-direction: column; gap: 12px; padding: 4px 0 16px">
-        <div role="group" aria-label="Which actions" style="display: flex; gap: 8px; overflow-x: auto; padding: 0 16px; scrollbar-width: none"><sc-for list="{{actLists}}" as="al" hint-placeholder-count="3"><button type="button" aria-pressed="{{al.aria}}" onClick="{{al.pick}}" style="{{al.style}}">{{al.label}}</button></sc-for></div>
-        <sc-if value="{{hasActs}}" hint-placeholder-val="{{true}}">
-        <ul style="list-style: none; margin: 0 16px; padding: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--card)">
-          <sc-for list="{{acts}}" as="ac" hint-placeholder-count="3">
-            <li style="{{ac.rowStyle}}"><a href="ActionPhone.dc.html" class="hrow" style="display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 16px; color: var(--fg); text-decoration: none">
-              <span style="{{ac.ragStyle}}"><span aria-hidden="true" style="{{ac.dot}}"></span>{{ac.word}}</span>
-              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500"><span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; font-variant-numeric: tabular-nums">{{ac.ref}}</span> {{ac.title}}</span><span style="font-size: 13px; color: var(--muted-fg)">{{ac.line}}</span></span>
-              
-            </a></li>
+    <!-- Committee actions: what committees gave the reader, or asked them to verify or help with (like the other tabs) -->
+    <sc-if value="{{ac.show}}" hint-placeholder-val="{{false}}">
+      <div style="display: flex; flex-direction: column">
+        <span style="padding: 0 16px 8px; font-size: 13px; color: var(--muted-fg)">{{ac.line}}</span>
+        <ul aria-label="Committee actions" style="list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border)">
+          <sc-for list="{{ac.rows}}" as="r" hint-placeholder-count="6">
+            <li style="display: flex; padding: 12px 16px; border-bottom: 1px solid var(--hover)">
+              <a href="ActionPhone.dc.html" style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; text-decoration: none; color: var(--fg)">
+                <span style="font-weight: 500; line-height: 20px">{{r.title}}</span>
+                <span style="display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--muted-fg)"><span style="flex-shrink: 0; {{r.chipStyle}}"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{r.icon}}"></path></svg>{{r.word}}</span><span style="font-family: 'Geist Mono', ui-monospace, monospace">{{r.ref}}</span></span>
+                <span style="font-size: 13px; line-height: 18px; color: var(--fg)">{{r.part}} <span style="color: var(--muted-fg)">· {{r.committee}}</span></span>
+                <span style="font-size: 12px; line-height: 16px"><span style="{{r.dueStyle}}">Due {{r.due}}</span><span style="color: var(--muted-fg)">{{r.phoneDue}}</span></span>
+              </a>
+            </li>
           </sc-for>
         </ul>
-        </sc-if>
-        <sc-if value="{{noActs}}" hint-placeholder-val="{{false}}"><div style="margin: 0 16px; padding: 40px 20px; border: 1px dashed var(--border); border-radius: 10px; text-align: center; font-size: 14px; color: var(--muted-fg)">{{actEmpty}}</div></sc-if>
-        <div style="margin: 0 16px; "><div aria-label="Key" role="group" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 12px; color: var(--muted-fg)"><span style="font-weight: 600; color: var(--text-2)">Key</span><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: var(--danger-fg)"></span>Overdue or off track</span><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: var(--warn-fg)"></span>Due within 3 working days, at risk, or no recent update</span><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: var(--ok-fg)"></span>On track</span><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: var(--info-fg)"></span>Done, to be verified</span></div></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 16px 24px">
+          <button type="button" class="ghost" style="height: 40px; padding: 0 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font-size: 14px; font-weight: 500; color: var(--fg)">Show more</button>
+          <span style="font-size: 12px; line-height: 16px; color: var(--muted-fg); text-align: center">{{ac.foot}}</span>
+        </div>
       </div>
     </sc-if>
 
@@ -357,7 +360,7 @@ button{font-family:inherit}
   <sc-if value="{{selectingTeam}}" hint-placeholder-val="{{false}}">
     <div role="toolbar" aria-label="Bulk actions" style="flex-shrink: 0; display: flex; align-items: center; gap: 4px; padding: 8px 8px 8px 16px; border-top: 1px solid var(--primary-hover); background: var(--primary); color: var(--primary-fg)">
       <span style="flex: 1; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums">{{tm.selCount}} selected</span>
-      <button type="button" style="{{tBulkStyle}}" disabled="{{tNoSel}}" onClick="{{openReassign}}">Reassign…</button>
+      <button type="button" style="{{tBulkStyle}}" disabled="{{tNoSel}}" onClick="{{openReassign}}">Reassign</button>
       <button type="button" style="{{tBulkStyle}}" disabled="{{tNoSel}}">Watch</button>
     </div>
   </sc-if>
@@ -409,6 +412,10 @@ button{font-family:inherit}
         <span style="flex: 1">Inbox</span>
         <span style="font-size: 12px; color: var(--text-3)">8</span>
       </a>
+      <a href="MyMeetingsPhone.dc.html" class="nav-item" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 10px; border-radius: 8px; text-decoration: none; color: var(--fg)">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path><path d="M16 18h.01"></path></svg>
+        Meetings
+      </a>
       <a href="SavedPhone.dc.html" class="nav-item" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 10px; border-radius: 8px; text-decoration: none; color: var(--fg)">
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path></svg>
         Saved searches
@@ -449,7 +456,7 @@ button{font-family:inherit}
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["system","light","dark"],"default":"system"},"tab":{"editor":"enum","options":["tasks","drafts","progress","done","actions","team"],"default":"tasks"},"part":{"editor":"enum","options":["all","wrote","decided","opinion","copy","mentioned","committee"],"default":"all"},"reassign":{"editor":"boolean","default":false},"list":{"editor":"enum","options":["mine","verify","involved"],"default":"mine"},"empty":{"editor":"boolean","default":false},"filtersOpen":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["system","light","dark"],"default":"system"},"tab":{"editor":"enum","options":["tasks","drafts","progress","done","actions","team"],"default":"tasks"},"part":{"editor":"enum","options":["all","wrote","decided","opinion","copy","mentioned","committee"],"default":"all"},"reassign":{"editor":"boolean","default":false},"empty":{"editor":"boolean","default":false},"filtersOpen":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   data() {
     return [
@@ -473,7 +480,8 @@ class Component extends DCLogic {
     // Search and filters: one toolbar on every tab (phones: Filters opens a sheet). The words match the subject, the
     // reference and the people on a row; each tab keeps its own words and choices.
     const qs = st.qs || {};
-    const fv = st.fv || {};
+    // Committee actions open on the two that need you: given to you, and waiting for you to verify.
+    const fv = Object.assign({ 'actions.part': ['owner', 'verify'] }, st.fv || {});
     const AUTO = 'auto';
     const DUE = [['overdue', 'Overdue'], ['soon', 'Due today or tomorrow'], ['later', 'Due later'], ['none', 'No due date']];
     const SPECS = {
@@ -490,13 +498,14 @@ class Component extends DCLogic {
         ['outcome', 'Outcome', 'status', ['Approved', 'Rejected', 'Withdrawn', 'Cancelled', 'Closed']], ['type', 'Memo type', 'type', AUTO],
         ['ended', 'Ended', 'age', [['30', 'In the last 30 days'], ['90', 'In the last 90 days'], ['365', 'In the last year']], true]] },
       actions: { region: 'Search and filter committee actions', search: 'Search actions or committees…', sort: 'Due first', noun: ['action', 'actions'], chips: [
-        ['committee', 'Committee', 'committee', AUTO], ['state', 'Status', 'word', ['Overdue', 'Due soon', 'At risk', 'On track', 'Done, to be verified']]] },
+        ['part', 'Your part', 'partKey', [['owner', 'Assigned to you'], ['verify', 'You verify it'], ['involved', 'Involved']]],
+        ['committee', 'Committee', 'committee', AUTO], ['state', 'Status', 'word', ['Overdue', 'Due soon', 'At risk', 'On track', 'Marked done']]] },
       team: { region: 'Search and filter your team’s tasks', search: 'Search subject, reference or person…', sort: 'Overdue first', noun: ['task', 'tasks'], chips: [
         ['unit', 'Unit', 'unit', AUTO], ['due', 'Due', 'dueKind', DUE]] }
     };
     const pass = (tid, d) => {
       const q = (qs[tid] || '').trim().toLowerCase();
-      if (q && ![d.subject, d.ref, d.from, d.where, d.whereLine, d.partLine, d.title, d.committee, d.holder].some((x) => x && String(x).toLowerCase().indexOf(q) >= 0)) return false;
+      if (q && ![d.subject, d.ref, d.from, d.where, d.whereLine, d.partLine, d.title, d.committee, d.holder, d.meeting].some((x) => x && String(x).toLowerCase().indexOf(q) >= 0)) return false;
       return SPECS[tid].chips.every((c) => {
         const on = fv[tid + '.' + c[0]] || [];
         if (!on.length) return true;
@@ -538,37 +547,50 @@ class Component extends DCLogic {
       });
     });
 
-    // My actions: GET /me/actions?tab=mine|verify|involved (each page carries the three counts and the key's due-soon days).
-    const actList = st.actList || this.props.list || 'mine';
-    const RAG = { red: 'border: 1px solid var(--danger-border); background: var(--danger-bg); color: var(--danger-fg)', amber: 'border: 1px solid var(--warn-border); background: var(--warn-bg); color: var(--warn-fg)',
-                  green: 'border: 1px solid var(--ok-border); background: var(--ok-bg); color: var(--ok-fg)', blue: 'border: 1px solid var(--info-fg); background: var(--info-bg); color: var(--info-fg)' };
-    const A = (rag, word, ref, title, committee, due) => ({ rag: rag, word: word, ref: ref, title: title, committee: committee, line: committee + ' · ' + due });
-    const ACTS = {
-      mine: [A('red', 'Overdue', 'MCC A12/2026', 'Report the security cover of Meghna Agro after the revaluation', 'Management Credit Committee', 'due 12 Nov'),
-             A('amber', 'Due soon', 'MCC A14/2026', 'Re-run the stress test on the agro portfolio', 'Management Credit Committee', 'due 19 Nov'),
-             A('green', 'On track', 'BRC A9/2026', 'Update the credit risk appetite limits for SME lending', 'Board Risk Committee', 'due 28 Nov (originally 14 Nov, revised once)')],
-      verify: [A('blue', 'Done, to be verified', 'MCC A10/2026', 'Collect the missing guarantees for Padma Textiles', 'Management Credit Committee', 'marked done by Tanvir Ahmed on 16 Nov')],
-      involved: [A('amber', 'At risk', 'BRC A7/2026', 'Close the audit finding on collateral records', 'Board Risk Committee', 'due 25 Nov'),
-                 A('green', 'On track', 'MCC A11/2026', 'Review the watch list for the jute sector', 'Management Credit Committee', 'due 4 Dec')]
+    // Committee actions (2026-12-15, like the other tabs): POST /me/actions/query, the reader's three lists in one table.
+    // Your part: the action is given to you (owner), you verify it once it is marked done, or you are named on it.
+    const ACT_TONE = { red: 'border: 1px solid var(--danger-border); background: var(--danger-bg); color: var(--danger-fg)', amber: 'border: 1px solid var(--warn-border); background: var(--warn-bg); color: var(--warn-fg)',
+                       green: 'border: 1px solid var(--ok-border); background: var(--ok-bg); color: var(--ok-fg)', blue: 'border: 1px solid var(--info-border); background: var(--info-bg); color: var(--info-fg)' };
+    const ACT_ICON = {
+      'Overdue': 'M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01',
+      'Due soon': 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0M12 6v6l4 2',
+      'At risk': 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0M12 8v4M12 16h.01',
+      'On track': 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0m7 0 2 2 4-4',
+      'Marked done': 'M18 6 7 17l-5-5M22 10l-7.5 7.5L13 16'
     };
-    const EMPTY_ACT = { mine: 'You have no actions. Actions given to you by a committee will appear here.', verify: 'Nothing is waiting for you to verify. Actions marked as done that you check will appear here.',
-                        involved: 'You are not named on anyone else’s action. Actions you help with will appear here.' };
-    const actRows = this.props.empty ? [] : ACTS[actList].filter((d) => pass('actions', d));
-    const listBase = 'display: inline-flex; align-items: center; height: ' + (true ? '44px' : '32px') + '; padding: 0 12px; border-radius: 8px; font-size: ' + (true ? '14px' : '13px') + '; font-weight: 500; cursor: pointer; white-space: nowrap; flex-shrink: 0; ';
+    const PART_WORDS = { owner: 'Assigned to you', verify: 'You verify it', involved: 'Involved' };
+    const A = (ord, rag, word, ref, meeting, title, committee, partKey, partLine, due, dueLine, changed) => ({ ord: ord, rag: rag, word: word, ref: ref, meeting: meeting, title: title,
+      committee: committee, partKey: partKey, part: PART_WORDS[partKey], partLine: partLine, due: due, dueLine: dueLine, changed: changed });
+    const ACTS = [
+      A(1, 'red', 'Overdue', 'MCC A12/2026', 'MCC 10/2026', 'Report the security cover of Meghna Agro after the revaluation', 'Management Credit Committee', 'owner', 'You own it', '12 Nov', '3 days overdue', '10 Nov, 16:20'),
+      A(2, 'blue', 'Marked done', 'MCC A10/2026', 'MCC 10/2026', 'Collect the missing guarantees for Padma Textiles', 'Management Credit Committee', 'verify', 'Marked done by Tanvir Ahmed, 16 Nov', '15 Nov', 'Done before the date', '16 Nov, 09:05'),
+      A(3, 'amber', 'Due soon', 'MCC A14/2026', 'MCC 11/2026', 'Re-run the stress test on the agro portfolio', 'Management Credit Committee', 'owner', 'You own it', '19 Nov', 'In 2 working days', '14 Nov, 11:40'),
+      A(4, 'amber', 'At risk', 'BRC A7/2026', 'BRC 4/2026', 'Close the audit finding on collateral records', 'Board Risk Committee', 'involved', 'Sadia Islam owns it', '25 Nov', 'No update for 12 days', '3 Nov, 15:10'),
+      A(5, 'green', 'On track', 'BRC A9/2026', 'BRC 4/2026', 'Update the credit risk appetite limits for SME lending', 'Board Risk Committee', 'owner', 'You own it', '28 Nov', 'Revised once, was 14 Nov', '12 Nov, 10:30'),
+      A(6, 'green', 'On track', 'MCC A11/2026', 'MCC 10/2026', 'Review the watch list for the jute sector', 'Management Credit Committee', 'involved', 'Imran Hossain owns it', '4 Dec', '', '11 Nov, 14:00')
+    ];
+    const actRows = this.props.empty ? [] : ACTS.filter((d) => pass('actions', d)).sort((x, y) => x.ord - y.ord);
+    const waitingActs = ACTS.filter((d) => d.partKey === 'owner' || d.partKey === 'verify').length;
+    const nActs = (n) => n + (n === 1 ? ' action' : ' actions');
+    const actParts = fv['actions.part'] || [];
     const actVals = {
       isActions: tab === 'actions',
-      actLists: [['mine', 'To do'], ['verify', 'To verify'], ['involved', 'I’m involved']].map(([id, l]) => ({ label: l + ' (' + (this.props.empty ? 0 : ACTS[id].filter((d) => pass('actions', d)).length) + ')', aria: id === actList ? 'true' : 'false', pick: () => this.setState({ actList: id }),
-        style: listBase + (id === actList ? 'border: 1px solid var(--primary); background: var(--primary); color: var(--primary-fg)' : 'border: 1px solid var(--border); background: var(--bg); color: var(--fg)') })),
-      acts: actRows.map((a, i) => Object.assign({}, a, { ragStyle: 'flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 500; white-space: nowrap; ' + RAG[a.rag],
-        dot: 'width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0', rowStyle: (i > 0 ? 'border-top: 1px solid var(--hover); ' : '') })),
-      hasActs: actRows.length > 0, noActs: actRows.length === 0 && (!!this.props.empty || ACTS[actList].length === 0), actEmpty: EMPTY_ACT[actList]
+      ac: { show: tab === 'actions' && !this.props.empty && actRows.length > 0,
+        rows: actRows.map((a) => Object.assign({}, a, {
+          chipStyle: 'display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 500; white-space: nowrap; ' + ACT_TONE[a.rag],
+          icon: ACT_ICON[a.word],
+          dueStyle: a.rag === 'red' ? 'color: var(--danger-fg); font-weight: 500' : 'color: var(--fg)',
+          phoneDue: a.dueLine ? ' · ' + a.dueLine : '' })),
+        line: nActs(actRows.length) + (actParts.length === 2 && actParts.indexOf('owner') >= 0 && actParts.indexOf('verify') >= 0
+          ? ' given to you or waiting for you to verify' : ' you have a part in') + ' · due first',
+        foot: 'Open an action to post progress, mark it done, or verify it.' }
     };
     const tabDefs = [
       { id: 'tasks', label: 'Waiting for you', count: data.length },
       { id: 'drafts', label: 'Drafts' },
       { id: 'progress', label: 'Ongoing' },
       { id: 'done', label: 'Ended' },
-      { id: 'actions', label: 'Committee actions', count: 3 },
+      { id: 'actions', label: 'Committee actions', count: waitingActs },
       { id: 'team', label: 'Team' }
     ];
     const tabBase = 'flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 18px; font-size: 13px; font-weight: 500; white-space: nowrap; ';
@@ -735,7 +757,7 @@ class Component extends DCLogic {
     // The toolbar: words, the tab's own filters, the sort; set filters read "Name: value" and Clear filters resets them.
     const sp = SPECS[tab] || SPECS.tasks;
     const srcOf = { tasks: data.filter((d) => !d.restricted), drafts: draftData, progress: progress, done: done,
-      actions: [].concat(ACTS.mine, ACTS.verify, ACTS.involved), team: team.filter((d) => !d.restricted) };
+      actions: ACTS, team: team.filter((d) => !d.restricted) };
     const chipOpen = st.chipOpen !== undefined ? st.chipOpen : (this.props.filtersOpen && !PHONE ? sp.chips[0][0] : '');
     const putFv = (k, v) => { const nx = Object.assign({}, fv); nx[k] = v; this.setState({ fv: nx }); };
     const tick = 'display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; box-sizing: border-box; flex-shrink: 0; ';
@@ -804,6 +826,7 @@ class Component extends DCLogic {
       drafts: ['You have no drafts.', 'Memos you start but have not submitted yet appear here.'],
       progress: ['Nothing ongoing.', 'Memos you write, decide on, or are copied, shared or mentioned in appear here while they move.'],
       done: ['Nothing has ended yet.', 'Memos you had a part in stay here once they are approved, rejected, withdrawn or closed.'],
+      actions: ['You have no committee actions.', 'Actions a committee gives you, asks you to verify or names you on appear here.', false],
       team: ['No task matches.', 'Change the unit, status or person to see more.']
     };
     const e = empty[tab] || ['', ''];
@@ -814,7 +837,7 @@ class Component extends DCLogic {
       themeClass: (this.state && this.state.theme) || this.props.theme || 'system',
       tabs: tabs,
       isTasks: tab === 'tasks', tasksTable: tab === 'tasks' && rows.length > 0,
-      notTasks: (tab === 'drafts' && !!this.props.empty) || ((tab === 'progress' || tab === 'done') && !!this.props.empty), ...actVals,
+      notTasks: (tab === 'drafts' && !!this.props.empty) || ((tab === 'progress' || tab === 'done' || tab === 'actions') && !!this.props.empty), ...actVals,
       selectingTasks: selecting && tab === 'tasks', selectingTeam: selecting && tab === 'team',
       tNoSel: t.selCount === 0,
       tBulkStyle: 'height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; font-size: 13px; font-weight: 500; ' + (t.selCount === 0 ? 'color: var(--muted-fg)' : 'color: var(--primary-fg)'),

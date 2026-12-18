@@ -588,6 +588,40 @@
       "x": 1520,
       "y": 6600
     },
+    "InboxDone.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "title": "Inbox · Ended — Desktop",
+      "w": 1440,
+      "x": 2070,
+      "y": 3560
+    },
+    "InboxDonePhone.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Inbox · Ended — Phone",
+      "w": 390,
+      "x": 3590,
+      "y": 3560
+    },
+    "InboxProgress.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "title": "Inbox · Ongoing — Desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 3560
+    },
+    "InboxProgressPhone.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Inbox · Ongoing — Phone",
+      "w": 390,
+      "x": 1520,
+      "y": 3560
+    },
     "InboxReading.dc.html": {
       "expand": "fill",
       "h": 1000,
@@ -787,25 +821,6 @@
       "w": 390,
       "x": 1520,
       "y": 12280
-    },
-    "MyCommittees.dc.html": {
-      "expand": "fill",
-      "h": 900,
-      "is_interactive": true,
-      "page": "committees",
-      "title": "My committees — Desktop",
-      "w": 1440,
-      "x": 0,
-      "y": 4340
-    },
-    "MyCommitteesPhone.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "page": "committees",
-      "title": "My committees — Phone",
-      "w": 390,
-      "x": 1520,
-      "y": 4340
     },
     "MyMeetings.dc.html": {
       "expand": "fill",
@@ -1494,40 +1509,6 @@
       "w": 390,
       "x": 1520,
       "y": 12700
-    },
-    "InboxProgress.dc.html": {
-      "expand": "fill",
-      "h": 900,
-      "is_interactive": true,
-      "title": "Inbox · Ongoing — Desktop",
-      "w": 1440,
-      "x": 0,
-      "y": 3560
-    },
-    "InboxProgressPhone.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "title": "Inbox · Ongoing — Phone",
-      "w": 390,
-      "x": 1520,
-      "y": 3560
-    },
-    "InboxDone.dc.html": {
-      "expand": "fill",
-      "h": 900,
-      "is_interactive": true,
-      "title": "Inbox · Ended — Desktop",
-      "w": 1440,
-      "x": 2070,
-      "y": 3560
-    },
-    "InboxDonePhone.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "title": "Inbox · Ended — Phone",
-      "w": 390,
-      "x": 3590,
-      "y": 3560
     }
   },
   "createdOnFiles": {
@@ -1619,7 +1600,7 @@
     "cmListTitle",
     "cmPageTitle",
     "cmPaperTitle",
-    "cmMineTitle",
+    "committeesMerged",
     "mtMineTitle",
     "mtPageTitle",
     "mtAgendaTitle",
@@ -1645,7 +1626,27 @@
     "fullWindowEditorDoc",
     "fullWindowEditorMinutes",
     "newMemoProposal",
-    "draftProposal"
+    "draftProposal",
+    "InboxDoneTitle",
+    "inboxTabsProposal",
+    "committeePageProposed",
+    "paperPageProposed",
+    "agendaPageProposed",
+    "meetingPageProposed",
+    "declarationsRegisterProposed",
+    "resolutionProposed",
+    "minutesProposed",
+    "actionProposed",
+    "actionReportProposed",
+    "meetingPageRedrawn",
+    "meetingTabsRedrawn",
+    "decisionsRedrawn",
+    "myMeetingsRedrawn",
+    "analyticsRedrawn",
+    "savedRedrawn",
+    "committeesRedrawn",
+    "orgRedrawn",
+    "homeRedrawn"
   ],
   "notes": {
     "InboxActionsTitle": {
@@ -1655,6 +1656,14 @@
       "w": 240,
       "x": 0,
       "y": 6340
+    },
+    "InboxDoneTitle": {
+      "kind": "title1",
+      "maxW": 1910,
+      "text": "Inbox · Ended",
+      "w": 240,
+      "x": 2070,
+      "y": 3300
     },
     "InboxReadingPhone": {
       "fill": "blue",
@@ -1833,15 +1842,6 @@
       "x": 0,
       "y": 0
     },
-    "cmMineTitle": {
-      "kind": "title1",
-      "maxW": 1910,
-      "page": "committees",
-      "text": "My committees",
-      "w": 240,
-      "x": 0,
-      "y": 4080
-    },
     "cmPageTitle": {
       "kind": "title1",
       "maxW": 1910,
@@ -1860,6 +1860,15 @@
       "x": 0,
       "y": 2720
     },
+    "committeesMerged": {
+      "fill": "blue",
+      "page": "committees",
+      "size": 24,
+      "text": "Decided (2026-12-15): one Committees page, with My committees folded in\n\n• Three views, as segmented tabs like the Inbox: Mine (the default), All and Former. The tabs only show when there is more than one.\n• Mine: the committees you sit on or are about to join, with your role, your term, the chair and the next meeting. An upcoming seat shows “Starts on …”.\n• All: only for people who see every committee (forum.read or forum.manage): the directory as before, with the term warnings and the status. Everyone else already sees only their own committees, so All would repeat Mine.\n• Former: only when you used to sit on one. The name is not a link, because you can no longer open it; only your own membership is shown.\n• The account menu loses My committees. Home’s line is now “Your committees” and opens Mine. /me/committees opens Committees on Mine, so old links still work.\n• Tweaks: viewer (member or admin), tab and empty.\n• API: nothing new. As My committees does today, Mine and Former come from GET /api/v1/me/forums, the chair and type from GET /api/v1/forums, and the next meeting from your meetings. All is GET /api/v1/forums.",
+      "w": 900,
+      "x": 0,
+      "y": 4080
+    },
     "committeesNote": {
       "fill": "blue",
       "size": 24,
@@ -1872,7 +1881,7 @@
       "fill": "blue",
       "page": "committees",
       "size": 24,
-      "text": "Committees: what is designed here\n\n• Committees, a committee’s page (Members, Meetings, Submissions, Resolutions, Actions, History, Policy), a paper with its triage, and My committees. My meetings, a meeting, the agenda builder and the minutes are below, with their own note. So are the outcomes (a resolution, the decisions register, the declarations register, the action taken report, an action), committee analytics and committee types.\n• The `viewer` tweak on the committee page shows it as the app does for a member (Farhana Rahman), the secretary (Nasrin Akter) and an administrator (forums.manage): Submissions and Resolutions are for officers; Add member for the secretary and administrators; Clone, Edit and Dissolve for administrators. A secretary cannot act on the chair, a secretary or their own row. The boards keep Farhana’s sidebar whichever viewer is chosen.\n• `dialog` and `error` show every dialog with its field errors and its refusal, which shows inside the dialog. Long forms are a side sheet on desktop and a tall bottom sheet on phones.\n• Wording, rules and vocabularies are the app’s (features/forums, meetings, resolutions, actions). Exceptions, on purpose: required fields carry the star like every other board (the app marks optional ones only); back links say “Back to Committees”.\n• API: nothing new.",
+      "text": "Committees: what is designed here\n\n• Committees, a committee’s page (Members, Meetings, Submissions, Resolutions, Actions, History, Policy), and a paper with its triage. Committees has three views: Mine, All and Former (the decided note on the left). My meetings, a meeting, the agenda builder and the minutes are below, with their own note. So are the outcomes (a resolution, the decisions register, the declarations register, the action taken report, an action), committee analytics and committee types.\n• The `viewer` tweak on the committee page shows it as the app does for a member (Farhana Rahman), the secretary (Nasrin Akter) and an administrator (forums.manage): Submissions and Resolutions are for officers; Add member for the secretary and administrators; Clone, Edit and Dissolve for administrators. A secretary cannot act on the chair, a secretary or their own row. The boards keep Farhana’s sidebar whichever viewer is chosen.\n• `dialog` and `error` show every dialog with its field errors and its refusal, which shows inside the dialog. Long forms are a side sheet on desktop and a tall bottom sheet on phones.\n• Wording, rules and vocabularies are the app’s (features/forums, meetings, resolutions, actions). Exceptions, on purpose: required fields carry the star like every other board (the app marks optional ones only); back links say “Back to Committees”.\n• API: nothing new.",
       "w": 620,
       "x": 2030,
       "y": 260
@@ -1999,6 +2008,14 @@
       "w": 240,
       "x": 0,
       "y": 27140
+    },
+    "inboxTabsProposal": {
+      "fill": "blue",
+      "size": 24,
+      "text": "Proposed (2026-12-14): Inbox tabs by purpose\n\n• Waiting for you: what needs you now. Decisions, opinions and questions, and your own memos sent back to you.\n• Drafts: memos you write or co-write, not sent yet.\n• Ongoing: every memo still moving that you have a part in.\n• Ended: every memo that ended that you had a part in, kept for good.\n• Committee actions: actions a committee gave you (was My actions).\n• Team: unit heads only, unchanged.\n\nYour part, as a column and a filter: wrote, co-wrote, approver (with what you did), opinion, answered, copy, shared, mentioned, committee. It comes from the memo’s participants and your tasks, never from following.\n\nWatch is notifications only. The Watching tab goes. Each row in Ongoing and Ended has a bell button: ringing while you get the memo’s updates, plain when you don’t. On the memo, the same bell sits beside ⋯ for everyone but its authors, who always get its updates. The bell never hides or lists a memo.\n\nEvery tab has search and its own filters (phones: a Filters sheet), plus Clear filters:\n• Waiting for you: asks you to, memo type, due, from.\n• Drafts: started by, memo type.\n• Ongoing: your part, status, memo type, updates (watching or not).\n• Ended: your part, outcome, memo type, when it ended.\n• Committee actions: committee, status.\n• Team: unit, due.\nSearch matches the subject, the reference and the people on a row.\n\nSent and Closed fold into Ongoing and Ended (Your part: I wrote).",
+      "w": 620,
+      "x": 4060,
+      "y": 3560
     },
     "inboxTitle": {
       "kind": "title1",
@@ -2565,21 +2582,165 @@
       "x": 2030,
       "y": 12700
     },
-    "InboxDoneTitle": {
-      "kind": "title1",
-      "maxW": 1910,
-      "text": "Inbox · Ended",
-      "w": 240,
-      "x": 2070,
-      "y": 3300
-    },
-    "inboxTabsProposal": {
-      "x": 4060,
-      "y": 3560,
+    "committeePageProposed": {
+      "fill": "blue",
+      "page": "committees",
+      "size": 24,
       "w": 620,
+      "x": 2030,
+      "y": 1520,
+      "text": "Proposed (2026-12-15): a committee’s page, simpler\n\n• A strip under the title with what people come for: the next meeting, your seat, the quorum today, and the papers waiting (officers) and open actions, each a way into its tab.\n• Five tabs, not seven: Members, Meetings, Papers (officers), Decisions, Actions. History is Members’ second view (In office | Every term). Policy moves to “About this committee” (a side sheet; a tall bottom sheet on phones).\n• About, in four groups: People (chair, vice-chairs, secretaries, members in office with a way to the list); Where it sits (type and what it is for, classification badge, reports to and the committees reporting to it, as links); Its code (code, short name, how resolutions and meetings are numbered); Its rules as short rows (quorum with its conditions under it, outcomes with “counts as” only when the name differs and a Numbered tag, member marks when the type has some, terms, papers), led by “These rules come from its type… Every committee of this type follows them.” Administrators get Edit in its header and “Change them in the committee type”. A dissolved committee says when and why at the top (tweak: dissolved).\n• Decisions replaces both the Resolutions tab and the “Decisions of this committee” button: members get it too (the register filtered to the committee, as the button showed); officers keep Check the numbering, administrators Set the starting number.\n• Papers counts only what waits for triage (2), not everything open.\n• Every in-tab view is the Inbox’s segmented control. Filters are the list kit’s, as on the Inbox: the search box, dashed filter buttons that turn solid and name the choice (“Status: Overdue or off track”), “Sort: Due date”; on phones the search has its own row and the filters one Filters sheet. Actions: Status, Owner, Meeting (the coloured totals fold into Status, their counts in its menu); Decisions: Year; Members: In office on (today unless chosen). New action, Export and Ask owners for an update sit at the right.\n• Phones: one ⋯ beside the title holds About, Add member (officers) and Clone, Edit, Dissolve (administrators).\n• Tweaks: viewer, tab, members (inOffice, everyTerm), about, dissolved, papers, meetings, dialog, error.\n• API: nothing new. The strip uses what the page already loads (the committee, its meetings, its open papers, the action counts)."
+    },
+    "paperPageProposed": {
+      "fill": "blue",
+      "page": "committees",
+      "size": 24,
+      "w": 620,
+      "x": 2030,
+      "y": 2980,
+      "text": "Proposed (2026-12-16): a paper, simpler to triage\n\n• The title is the memo’s subject; under it its number, “Paper for the Management Credit Committee”, the purpose and who sent it, with Late or Waiting too long beside the status.\n• A banner says where the paper stands and what happens next: waiting for you to triage (when it was sent and the next meeting), waiting too long (when the secretaries were reminded), late for the next meeting (the chair must agree), on the agenda of a meeting (item, with Open the meeting), deferred (to when, and why), decided (the outcome and resolution, with Open the resolution) or returned (the reason).\n• Triage in the header: Accept and Return for more information, the rest under ⋯ (Defer, Refer to another committee, Edit cover sheet, then Decline in red). On phones: Accept in a bar at the foot, and ⋯ opens a sheet with the others.\n• The cover sheet (purpose, resolution sought, presenter, target meeting) has its own Edit; the meeting pack lists what members will get: the memo, then its attachments, each with Open.\n• On the right: the memo (number, type, classification, from, its key details, Open the memo), its route with the committee’s step marked “Here now” and what comes after, and the paper so far (with the earlier paper when it was sent before).\n• The chair reads it without triage; the author gets “Back to the memo” and the same page in their words.\n• In the committee’s Papers list, the whole row opens the paper (the memo has its own link on the paper).\n• Everywhere (2026-12-16): an action’s name no longer ends in “…”, even when it opens a dialog. Placeholders (“Search memos…”) and progress (“Saving…”) keep it.\n\nTweaks: viewer (secretary, chair, author), status, flags (late, waiting too long, sent before), dialog, error."
+    },
+    "agendaPageProposed": {
+      "fill": "blue",
+      "page": "committees",
+      "size": 24,
+      "w": 620,
+      "x": 2030,
+      "y": 10420,
+      "text": "Proposed (2026-12-16): the agenda builder, said like the paper\n\n• The title is short: “Agenda: MCC 12/2026”, with the agenda’s state beside it (Not published yet, Changes not published, Published · revision 2, Meeting in progress, Closed to changes). Under it: the committee, the date and time, the place.\n• Preview and Publish revision n sit in the header. Publish shows only when there is something to publish. Preview opens the dialog, where you pick whom to preview as (the row above the agenda goes).\n• A banner says where the agenda stands and what happens next: waiting for the chair’s agreement (with Record the chair’s agreement), changes the members do not see yet, published, meeting in progress, held. Under it, three facts: papers due, the chair’s agreement, what members read.\n• A paper on the agenda and in Ready for an agenda opens the paper’s page. The tray says what Add does (“Add puts one at the end of Credit proposals”) and marks a late paper.\n• On phones: Publish and Preview in a bar at the foot; Ready for an agenda comes before the agenda, since adding papers is the job.\n• The chair reads the same page without Preview or Publish; their agreement panel stays under the banner.\n\nTweaks: viewer, stage, changes (published with or without unpublished changes), late, recused, dialog, error."
+    },
+    "meetingPageProposed": {
+      "fill": "blue",
+      "page": "committees",
+      "size": 24,
+      "w": 620,
+      "x": 2030,
+      "y": 7260,
+      "text": "Proposed (2026-12-16): the meeting page, said like the paper and the agenda\n\n• The title is short: “MCC 12/2026”, with its state beside it. Under it: the committee, the date and time, the place (“In person” only, for someone who may read but was not invited).\n• The next step is in the header: Schedule, Start the meeting, Mark as held, Open the minutes. Beside it: Agenda builder (it leaves the foot of the page) and ⋯ with the rest (Edit settings, Reschedule, Add to my calendar, Cancel the meeting). Members get Join the meeting and Add to my calendar there.\n• One banner says where the meeting stands, in place of the date block, the reply card, the quorum card and the minutes card. Members: Will you attend? (the answers in the banner), You said … with Change my answer and the note, The meeting moved. Secretaries: replies so far (See the replies), quorum while it runs (Quorum by item), the minutes are next once held. Also: a draft, cancelled with the reason, read-only.\n• How, where and the joining instructions move to About this meeting.\n• For the secretaries, a paper on the agenda opens the paper’s page.\n• On phones: the next step and ⋯ in a bar at the foot (Join the meeting and Agenda builder are in ⋯); members get Join the meeting or Add to my calendar there.\n• Also: when several minutes are up for noting, item 3 shows the first 3 and “Show 9 more”; someone who may not see the meeting reads “Ask the committee’s secretary to add you”, not “share the memo”.\n\nTweaks: viewer, mode, state, reply, quorum, late, ruling, recused, tab, dialog, error."
+    },
+    "declarationsRegisterProposed": {
+      "fill": "blue",
+      "page": "committees",
+      "size": 24,
+      "w": 620,
+      "x": 2030,
+      "y": 18220,
+      "text": "Proposed (2026-12-16): the register of declarations, in the list kit of the Inbox and a committee’s Actions tab\n\n• Filters are the list kit’s: dashed buttons that turn solid and name the choice (“Committee: Management Credit Committee”), each with Clear, and Clear filters. They apply at once: no Search button, no boxed form. Member shows only once a committee is chosen (its members). Meeting date opens two dates and names the range.\n• Export sits at the right of the filters, as on the Actions tab. The line under them says the order (newest first) and what the export holds.\n• The table reads like the Actions tab: Member (with how it was made, and “A correction” when so), Item (with its meeting and date), Interest, Decision (with its note), State last as a badge with an icon (Waiting for a decision stands out). No Details to open. A row opens the meeting’s Declarations tab, where the chair rules. Show more at the right.\n• Someone who may not read the register sees one panel that says so, with no filters and no export.\n• On phones: Filters (one sheet, choices as pills, the dates as two fields) and Export in one row; each card leads with its state badge, then the item, the member and meeting, the interest, the decision, how it was made.\n• No search box and no Sort: the register has neither (it is always newest first). API: nothing new.\n\nTweaks: viewer (admin, member), empty. Open a filter to see its menu; on phones, Filters opens the sheet."
+    },
+    "resolutionProposed": {
+      "fill": "blue",
+      "page": "committees",
+      "size": 24,
+      "w": 620,
+      "x": 2690,
+      "y": 15200,
+      "text": "Proposed (2026-12-17): a resolution, in the kit of the paper and the meeting\n\n• The back link names the meeting (“Back to MCC 12/2026”). The title is the item’s (“Credit line renewal for Meghna Agro”) with In force or Void beside it; the line under it holds the number, “Resolution of the Management Credit Committee”, the meeting and date, and the item number, as the paper’s line does. A title the reader may not see falls back to “Resolution MCC/2026/031”.\n• Issue a certified extract sits at the header’s right for a secretary who may issue one (in force, not recused, the memo moved on), in a bar at the foot on phones. No other actions: the app has none.\n• A banner says where it stands: in force since the day it was numbered, and whether the minutes are approved (an extract says so); void since when, with the reason quoted; or, for a reader who declared an interest, that they see the outcome, text and conditions only.\n• The resolution is a card: the outcome in capitals, the text, the conditions, valid until.\n• Certified extracts are a card of rows like the meeting pack: when and by whom, what it says about the minutes, its pages, the fingerprint, and Open at the right. Being made and could not be made show in the row. Readers the server does not show them to see no card.\n• On the right: About this resolution (number, committee, meeting, item, numbered, minutes) with Open in the register, and The memo (number, when it moved on) with Open the memo, for readers of the memo. Under the resolution on phones.\n• API: nothing new.\n\nTweaks: viewer (member, secretary, recused), state (in force, void), minutes (not yet approved, approved), extract (none, being made, ready, failed), dialog, error."
+    },
+    "minutesProposed": {
+      "fill": "blue",
+      "page": "committees",
+      "size": 24,
+      "w": 620,
+      "x": 2030,
+      "y": 12280,
+      "text": "Proposed (2026-12-17): the minutes, in the kit of the paper, the meeting and the resolution\n\n• The back link names the meeting (“Back to MCC 11/2026”). The title is “Minutes of MCC 11/2026” with the stage beside it; the line under it holds the committee, the day the meeting was held and how the minutes are approved.\n• The actions sit at the header’s right: the stage’s main action, an outline button or two, the rest under ⋯. On phones the first goes in a bar at the foot and the rest in a sheet. Secretary: Draft → Open in the editor, Send to the chair (⋯ Circulate for comments, Read my copy, See someone’s copy); chair’s review → Record the chair’s agreement, Open in the editor (⋯ Read my copy, Take back to draft); circulated → Open in the editor (⋯ Ask someone else for comments, End the comment period now, Read my copy, See someone’s copy, Take back to draft); waiting → Read my copy; approved → Read the minutes. A reader: Read the minutes, Suggest a correction, No comments. The chair: Read the draft and Suggest changes while reviewing; Approve the minutes and Read the final minutes at the end.\n• A banner says where the minutes stand: the chair’s comments when the draft came back (quoted), with the chair since when, comments by when and how many have answered (with Change the deadline), the comment period’s count while the chair approves, approved on what day by whom.\n• The work of the stage is in cards: The draft (version, saved when and by whom; in Draft, Fill an item again and Make the whole draft again), Comments (each suggestion with a note, Adopt and Do not adopt; who said no comments), Your review (the chair’s comments, Send back with comments, Ready to circulate), Your comments (a reader’s, with the reply), The record (version, fingerprint, who approved and how, Check) and Corrections.\n• On the right: the five steps, and About these minutes (meeting, held on, approval, and the dates of the stage). Under the cards on phones.\n• A reader who may not read them yet sees the header and a locked empty state that says when they can.\n• “Not yet” on the chair’s approval is dropped: the back link does the same. API: nothing new.\n\nTweaks: viewer (member, secretary, chair), stage, dialog, error."
+    },
+    "actionProposed": {
+      "fill": "blue",
+      "page": "committees",
+      "size": 24,
+      "w": 620,
+      "x": 2030,
+      "y": 21540,
+      "text": "Proposed (2026-12-17): an action, in the kit of the paper, the meeting, the resolution and the minutes\n\n• Back link: an officer’s goes to the committee’s actions (“Back to Management Credit Committee”), everyone else’s to My actions. The title is the action’s, with its colour in words on the action pill (Due soon, Overdue, Marked done, Closed, Draft) and High priority beside it; the line under it holds the reference (“Draft action” before it is sent), the committee and the due date.\n• The actions sit at the header’s right, the owner’s and the officers’ together (no more “What you can do” and “For the committee’s officers” rows): the main one, an outline or two, the rest under ⋯; on phones the first goes in a bar at the foot and the rest in a sheet. Owner: Mark as done, Post an update, I have started (⋯ Ask for a new date, Raise a memo, Link an existing memo). Secretary: a draft → Send to the owner, Edit (⋯ Discard the draft); under way → Record an update for the owner, Change the date (⋯ Edit, Change the owner, Set the colour, Keep out of the next report, Link an existing memo, Cancel the action); marked done → Verify, Link an existing memo (⋯ Change the owner, Cancel the action); closed → Reopen. A member has none.\n• A banner says where it stands: due and when, overdue by how many working days, a new date asked for (the reason quoted, Answer the request for an officer), marked done and waiting to be verified, closed and by whom, or a draft not sent yet. The colour set by hand and a reader’s declared interest are lines in it.\n• Cards: What is asked (the committee’s words quoted, then the details), Follow-up memos (rows with the memo’s state), and the Timeline (newest first, with evidence).\n• On the right, About this action: reference, committee, owner, also involved, due (and where it started), from (the meeting and item, linked), priority, sent, closed. Under the timeline’s place on phones.\n• A draft the reader may not see: “This action is not there, or it is not yours to see” with Go to my actions.\n• API: nothing new.\n\nTweaks: viewer (owner, secretary, member), state (draft, open, in progress, marked done, closed), dateRequest, overdue, dialog, error."
+    },
+    "actionReportProposed": {
+      "fill": "blue",
+      "page": "committees",
+      "size": 24,
+      "w": 620,
+      "x": 2030,
+      "y": 19480,
+      "text": "Proposed (2026-12-17): the action taken report, in the kit of the paper, the meeting, the minutes and the action\n\n• “Back to MCC 12/2026” above the title (it was at the page’s end); the title “Action taken report for MCC 12/2026” with the revision beside it (“Revision 1, not the latest” in amber for an earlier one); the line under it holds the committee, the meeting day and when it was built.\n• Print at the header’s right; for an officer at the meeting, Close what the committee agreed beside it, as the main action, opening a dialog (the form was a card under the sections). On phones the first goes in a bar at the foot, Print under ⋯.\n• A banner says where the report stands: fixed when the agenda was published (and what “since the last meeting” means); for an officer, the actions proposed to close that are theirs to close at the meeting, then how many were closed; for an earlier revision, that it is not the latest, with Read the latest. The held-back count (officers only) is a row in About this report.\n• Each section is a numbered card (“1. Proposed to close (1)”, with “The committee is asked to agree.” or “For noting.” under it), its rows: the reference and title (a link to the action), the colour in words on the action pill, the owner, date and source, what was said last, and follow-up memos with their state. An empty section says None.\n• On the right, About this report (the meeting, the committee, the revision with the others as links instead of the dropdown, when it was built, since when, held back) and the Key, one colour a line.\n• API: nothing new.\n\nTweaks: viewer (member, secretary), revision (latest, earlier), dialog (none, close)."
+    },
+    "meetingPageRedrawn": {
+      "fill": "blue",
+      "page": "committees",
+      "size": 24,
+      "w": 620,
+      "x": 2680,
+      "y": 7260,
+      "text": "Proposed (2026-12-17): the meeting page, easier to read (the owner: the agenda was text, hard to read)\n\n• Two columns, as on the paper and the report: the agenda on the left; on the right, Your declarations (Review and declare), About this meeting (committee, when, how, where, kind, classification, and the agenda’s revision with the earlier one as a link instead of the dropdown) and, for the secretaries, Guests. On phones the right column follows the agenda.\n• The agenda’s head says what it is: “Revision 2 · 9 items · 09:00–10:30”, with Print the agenda. One note says what changed since you last looked, with Show changes; each change is marked on the item or the paper it concerns, once.\n• Each section is a card (Opening, Credit proposals, For noting, Close) with its time span; For noting says it is taken together without discussion.\n• Each item: its time and length in a column on the left (in the line under the title on phones); the number and title; what it is for as a badge (For decision in blue, the others grey), with Late paper, Changed or Papers restricted beside it, and the presenter; what the committee is asked, set apart; its papers as a compact list (name, pages, Added or Opened). The minutes and the action taken report are rows of the same list.\n• Declare an interest is a quiet button at the item’s end (13 bordered buttons before); Ask to discuss this item stays on the items for noting. A decision, once held, is a green box under the item.\n• From this meeting (in the right column, for every reader once the meeting starts): the minutes and where they stand, the resolutions by number (and, for the secretaries, See every decision), the actions raised (the committee’s actions, shown for this meeting) and the action taken report. Before it starts the card is For this meeting: the last minutes and the action taken report. A member could not reach these from the meeting before.\n• The reply’s note for the secretary opens with Add a note for the secretary, instead of a box that is always there.\n• API: nothing new.\n\nTweaks: as before (viewer, mode, state, reply, quorum, late, ruling, recused, tab, dialog, error)."
+    },
+    "meetingTabsRedrawn": {
+      "fill": "blue",
+      "page": "committees",
+      "size": 24,
+      "w": 620,
+      "x": 2680,
+      "y": 8760,
+      "text": "Proposed (2026-12-17): the meeting page at the kit’s sizes, and two tabs redrawn (the owner: buttons and text too large; Invitations and replies and Declarations need to improve)\n\n• Sizes: the meeting page, its tabs, its sheets and its dialogs take the kit’s sizes, as every other page: text 14px, buttons 32px (quiet ones 28px), 44px on phones and touch screens. The larger “room” sizes (17px text, 44px buttons everywhere) are retired; the boards always drew the kit’s.\n• Invitations and replies: when the invitations went out, with Resend, on one line. The replies as tiles: Yes (in person · online), Apologies (and who sends an alternate), Not yet (by when), Members attending. The quorum forecast in one box, green when quorate, amber when not; items short for the same reason as the whole meeting are not listed again, and the others are grouped into one line (“Items 5 and 6: 1 of 3 needed”), instead of one line per item. The table: the role under the name (an alternate indented under the member), the reply as a badge with the note under it, how they replied with who recorded it, the invitation (Not delivered as a red badge), and the ⋯ menu. On phones one card per person.\n• Declarations: the heading with the agenda revision it is for, the committee register and Record a declaration at its end. Who has reviewed the agenda in a card: “5 of 8” with a bar, the names not yet, Remind them now. Each item a card with a head like the agenda’s sections and the count; each declaration: the name and its state, how and when it was made, the interest set apart, and, while the chair has not decided, an amber line “Waiting for Abdul Kader to decide” with Record the chair’s decision (Decide for the chair). Withdraw is a quiet red button at the row’s end. With no declarations, one line in a card.\n• API: nothing new.\n\nTweaks: tab replies or declarations; quorum met or lost for the forecast; ruling; viewer."
+    },
+    "decisionsRedrawn": {
+      "fill": "blue",
+      "page": "committees",
+      "size": 24,
+      "w": 620,
+      "x": 2680,
+      "y": 10060,
+      "text": "Proposed (2026-12-17): the Decisions page, on the Inbox’s pattern\n\n• Before: a form of eight labelled fields and a Search button above the results (a whole screen on phones), the counts as two lines of links, and each decision as five lines in capitals.\n• One line of tools, as in the Inbox: the search box (Enter searches), then chips for Committee, Outcome and Date (dashed while empty, solid once set), Resolutions only, More filters (committee type, memo type, state, and only those with conditions, dissent, to be ratified, corrected or with validity passed), and Sort on the right. The counts by committee and by outcome move into the chips’ menus, with the note that outcome counts include only decisions you can see in full.\n• The decisions as a table, as the Inbox: the decision (linked to its resolution) with its memo number and committee under it; the outcome as a badge (green approved or sanctioned, grey noted or withdrawn, amber deferred, referred or returned, red rejected) with its conditions, dissent or ratification under it; the resolution number in mono with where it stands (in force, minutes approved, sent to the memo), a red Void badge when void, “No number” for a decision without one; the meeting and item, linked, with the date. A restricted item: a lock, “Restricted item”, no outcome.\n• Under the table: “8 of 112 shown” and Show more. No match: a card with Clear filters.\n• Phones: the search box, Filters (a sheet with every filter, Clear filters and “Show 112 decisions”) and the sort; one card per decision.\n• Export stays at the top right for oversight.\n• API: nothing new.\n\nTweaks: viewer, results, moreFilters, menu (committee or outcome open), dialog, error."
+    },
+    "myMeetingsRedrawn": {
+      "fill": "blue",
+      "page": "committees",
+      "size": 24,
+      "w": 620,
+      "x": 2680,
+      "y": 11160,
+      "text": "Built (2026-12-17): Meetings, in the sidebar and in the kit of the Inbox (the owner: it needs reviewing, and why is it in the account menu; then: name it Meetings, tabs like the others, and a way to create a meeting)\n\n• Before: one tall card per meeting (date, title, agenda, your answer, then a separate Open meeting button), about 200 px each, every meeting of the period on one page (the demo director’s is 19,500 px tall); Minutes to read with solid buttons; “Dhaka time” on every card; no filter.\n• Sidebar: Meetings in Work, after Inbox; the page is titled Meetings (the home card keeps My meetings), for people with a seat in office and oversight (as Decisions); it leaves the account menu. Guests reach it from the home card.\n• Minutes to read: compact rows, an outline Open the minutes each.\n• Schedule a meeting in the header, for the secretaries and administrators of an active committee: one committee opens its sheet; more, a menu asks For which committee? first.\n• Tabs Coming up and Past 30 days, segmented as on Committees and the Inbox (pills on a phone), counts in chips; a Committee filter and, on Coming up, “Waiting for your reply”. “Times are Dhaka time.” once.\n• The meetings as the kit table (the owner: not like others), the committee Meetings tab’s columns: Date (with the time and zone), Meeting (the link, the agenda’s state under it), How, Status, Your answer (or Will you attend? with the two answers); a search field first and the list’s line (4 meetings · soonest first), as on Decisions; cards on a phone. Before that: meetings grouped by day, one row each: the time, the meeting (the link opens it; no Open meeting button), how and where, the agenda’s state and changes since you looked; on the right the meeting’s state as a badge when it is not simply scheduled (Held, In progress, Minutes approved, Cancelled), and your answer, or “Will you attend?” with the two answers as small buttons (Apologies opens its dialog, as now).\n• 20 rows, then Show more.\n• Phones: the same rows as cards; the answers as two 44 px buttons side by side; Filters opens the sheet.\n• API: nothing new.\n\nTweaks: tab (coming or past), reply, empty, dialog, error."
+    },
+    "analyticsRedrawn": {
+      "fill": "blue",
+      "page": "committees",
+      "size": 24,
+      "w": 620,
+      "x": 2680,
+      "y": 12260,
+      "text": "Proposed (2026-12-17): Committee analytics in the list kit (the owner: review committee analytics)\n\n• Before: drawn in Phase 4, before the kit. The overview is a card per committee with a six-line Measure / Value / Detail table, so four committees are 2,600 px and a committee with no meetings is a card of “None”; the period and the committee are labelled selects; a committee is four cards (two with a chart beside the table, repeating it); attendance per member is a page of its own; on a phone every table becomes Value / Detail pairs.\n• Period: a solid button as the sort (“Period: Last 12 months”; it always has a value), a menu of the presets; Choose dates opens From and To in its popover. The committee is a dashed filter (oversight), as on Decisions; Filters on a phone.\n• Overview: the list’s line (4 committees · the dates), then the kit table, a committee a row: Committee (and meetings held), Attendance, Overdue now, Closed on time, Time to decision, Deferred, Papers on time; each figure links to where it comes from, the row opens the committee; a dash where there is nothing to count. Under it: decision figures count only the decisions you can see in full. Cards on a phone.\n• A committee: “Back to Committee analytics” above the title (as on the meeting page), the period, one line of figures (the dates · 12 meetings held · attendance 86%), then tabs Attendance, Actions, Decisions, Meetings (segmented, pills on a phone; the tab is in the address, so the overview’s figures open the right one):\n   – Attendance: the per-member table (it was its own page; its address opens this tab), the sort, Export for the annual report (oversight) on the right;\n   – Actions: the sentence, overdue by owner, a link to the overdue actions;\n   – Decisions: Count working days as a toggle; time to decision and items deferred by quarter, the bar in the row (no chart beside the table);\n   – Meetings: papers on time per meeting, the state as a badge, 50 then Show more.\n• A member: back to the committee’s attendance, the period, the sentence (Attended 10 of 12 …), the meetings as the kit table with the attendance as a badge (In person, Remotely, Apologies, Absent) and joined late or left early beside it.\n• API: nothing new.\n\nTweaks: viewer (member or oversight), tab."
+    },
+    "savedRedrawn": {
+      "fill": "blue",
+      "page": "committees",
+      "size": 24,
+      "w": 620,
+      "x": 2680,
+      "y": 13260,
+      "text": "Proposed (2026-12-17): Saved searches in the list kit (the owner: review saved searches)\n\n• Before: drawn 2026-12-15 “like the Inbox”, before the kit reached Meetings, Decisions and analytics: a bare list, the name not underlined, “Saved Dec 12” (no year) at the end of the criteria, the find box only above ten, the count and an explanation as loose text under the list, a second Go to Search in the empty state; on a phone the title in a bar of its own with a search icon for New search.\n• Header as on Meetings: the title, the lead, New search (a full button on a phone too).\n• The toolbar’s words field, always there: “A name or words”, matching the name or the search’s words.\n• The list’s line: 12 of 50 saved · newest first.\n• The kit table: Saved search (the name underlined, the row opens it; under it the words and what differs from a plain search), Saved (the full date), Rename and Delete; the explanation is the table’s footer. Cards with ⋯ on a phone.\n• Empty: the message alone (New search is in the header).\n• API: nothing new."
+    },
+    "committeesRedrawn": {
+      "fill": "blue",
+      "page": "committees",
+      "size": 24,
+      "w": 620,
+      "x": 2680,
+      "y": 14060,
+      "text": "Proposed (2026-12-17): Committees in the list kit (the owner: review committees)\n\n• Before: drawn 2026-12-15, before the kit’s later steps on Meetings, Decisions, analytics and Saved searches: the names underlined only on hover, no words field, no list line, the next meeting one long line (date · times); on a phone rows edge to edge with a chevron, no card.\n• The toolbar’s words field, “A name or code”, when there is a committee to find.\n• The list’s line: 3 committees · next meeting first (All: by name; Former: the latest ended first).\n• The name underlined, the row’s link.\n• The next meeting as on Meetings: the date (the link), the times under it.\n• Cards on a phone, no chevrons.\n• Unchanged: the tabs Mine, All (those who see every committee), Former; the columns; New committee.\n• API: nothing new."
+    },
+    "orgRedrawn": {
       "fill": "blue",
       "size": 24,
-      "text": "Proposed (2026-12-14): Inbox tabs by purpose\n\n• Waiting for you: what needs you now. Decisions, opinions and questions, and your own memos sent back to you.\n• Drafts: memos you write or co-write, not sent yet.\n• Ongoing: every memo still moving that you have a part in.\n• Ended: every memo that ended that you had a part in, kept for good.\n• Committee actions: actions a committee gave you (was My actions).\n• Team: unit heads only, unchanged.\n\nYour part, as a column and a filter: wrote, co-wrote, approver (with what you did), opinion, answered, copy, shared, mentioned, committee. It comes from the memo’s participants and your tasks, never from following.\n\nWatch is notifications only. The Watching tab goes. Each row in Ongoing and Ended has a bell button: ringing while you get the memo’s updates, plain when you don’t. On the memo, the same bell sits beside ⋯ for everyone but its authors, who always get its updates. The bell never hides or lists a memo.\n\nEvery tab has search and its own filters (phones: a Filters sheet), plus Clear filters:\n• Waiting for you: asks you to, memo type, due, from.\n• Drafts: started by, memo type.\n• Ongoing: your part, status, memo type, updates (watching or not).\n• Ended: your part, outcome, memo type, when it ended.\n• Committee actions: committee, status.\n• Team: unit, due.\nSearch matches the subject, the reference and the people on a row.\n\nSent and Closed fold into Ongoing and Ended (Your part: I wrote)."
+      "w": 620,
+      "x": 2000,
+      "y": 50280,
+      "text": "Proposed (2026-12-17): Organisation beside the lists reviewed before (the owner: review Organisation)\n\n• Before: the positions’ titles underlined only on hover, a chevron on every row, the sub-units as buttons with a chevron, the path’s links underlined only on hover, “Since Jan 1, 2026” under the Since heading, the Head badge with the “none” icon, and the units panel as long as the tree (22 SME Credit units make the page 1,500 px tall).\n• The position’s title underlined, the row’s link; no chevrons.\n• Each sub-unit is a link to it, its name underlined; no chevrons.\n• The path’s units underlined, as links.\n• Since: the date alone (the heading says Since); on a phone’s card, “since 1 Mar 2023”.\n• Head: a plain grey label, not a state with an icon.\n• The units panel stays in view while the unit scrolls, and scrolls on its own.\n• The board says what the page says: Positions: 5 · Vacant: 1, Sub-units: 2, Add top unit."
+    },
+    "homeRedrawn": {
+      "fill": "blue",
+      "size": 24,
+      "w": 620,
+      "x": 2000,
+      "y": -1600,
+      "text": "Proposed (2026-12-17), not built (the owner, 2026-12-18: no): Home beside the pages reviewed before (the owner: review Home)\n\n• Before: memo subjects, committee names, saved searches and the cards’ links (Open Inbox, See all) underlined only on hover; chevrons on the tiles, on each committee-work line and on Your committees; a meeting as its committee with the number in code type, an Open meeting button, and the time and place run together; Your committees one link, its “·” left at the line’s end when the names wrap.\n• Every link underlined: memo subjects, the cards’ links, the tiles’ last line, the committee’s name and each work line, saved searches, Most overdue.\n• No chevrons.\n• A meeting named as on Meetings (“Management Credit Committee — MCC 12/2026”), underlined, the link to it; its time, then how and where; no Open meeting button. The date tile, the agenda and Will you attend? stay.\n• Your committees: each committee a link to its page, the names in a sentence.\n• Phones: a subject wraps to two lines, not cut; the subject is not 44 px tall on its own.\n• The board says what the page says: Ongoing, Open Inbox, All my meetings, times as on Meetings."
     }
   },
   "order": [
@@ -2715,8 +2876,6 @@
     "CommitteePhone.dc.html",
     "Paper.dc.html",
     "PaperPhone.dc.html",
-    "MyCommittees.dc.html",
-    "MyCommitteesPhone.dc.html",
     "MyMeetings.dc.html",
     "MyMeetingsPhone.dc.html",
     "Meeting.dc.html",

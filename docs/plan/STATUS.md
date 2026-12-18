@@ -2,9 +2,15 @@
 
 > Read at the start of every session; update at the end (see `AGENTS.md §0`). Keep this page short and current. Move history into the phase folder's `log.md`.
 
-**Last updated:** 2026-12-14 (UTC+06:00) by Claude (agent), the memo pages and the Inbox's tabs
+**Last updated:** 2026-12-18 (UTC+06:00) by Claude (agent), the committee pages and the lists
 
 ## Current position
+- **The committee pages and the lists, reviewed and built live with the owner** (2026-12-15..18; branch `redesign/memo-pages-2`, one PR):
+  - One Committees page (Mine, All, Former); a committee's page with five tabs and About this committee.
+  - The paper, the agenda builder, the meeting page, the declarations register, a resolution, the minutes, an action and the action taken report in one kit: a short title with the state, actions in the header, one banner for where it stands.
+  - Decisions, Meetings (now in the sidebar), Committee analytics, Saved searches, Committees and Organisation in the Inbox's list kit; the Inbox's Committee actions as one table; Search marks the words in a result's title and counts where they were found.
+  - Home was redrawn but not built (the owner, 2026-12-18).
+  - Log: `web-redesign/epic-11-improvements/log/memo-pages-2.md`.
 - **The memo pages and the Inbox, built live with the owner** (2026-12-13/14; branch `redesign/memo-pages`, one PR):
   - New memo asks only for the type and the subject; the draft is three steps (ADR-0048 amended: the template is filled from the draft).
   - New reading, status, returned and ended pages after submission.

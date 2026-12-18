@@ -24,6 +24,17 @@ textarea{font-family:inherit}
 .ghost:hover{background:var(--muted)}
 .tab:hover{color:var(--fg)}
 .lrow:hover{background:var(--subtle)}
+.srow{position:relative}
+.srow:first-child{border-radius:10px 10px 0 0}
+.srow:last-child{border-radius:0 0 10px 10px}
+.srow:only-child{border-radius:10px}
+.srow .open::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0}
+.srow .open:focus-visible{outline:none}
+.srow:has(.open:focus-visible){box-shadow:inset 0 0 0 2px var(--ring)}
+.srow .acts{position:relative;z-index:1}
+.tipbtn{position:relative}
+.tipbtn::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);padding:4px 8px;border-radius:6px;background:var(--primary);color:var(--primary-fg);font-size:12px;line-height:16px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .1s;z-index:5}
+.tipbtn:hover::after,.tipbtn:focus-visible::after{opacity:1}
 .primary:hover{background:var(--primary-hover)}
 .danger:hover{background:var(--destructive-hover)}
 .sidebar.collapsed{flex-basis:56px !important}
@@ -70,6 +81,10 @@ textarea{font-family:inherit}
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
         <span class="lbl" style="flex: 1">Inbox</span>
         <span class="lbl" style="font-size: 12px; font-weight: 500; color: var(--text-3); font-variant-numeric: tabular-nums">8</span>
+      </a>
+      <a href="MyMeetings.dc.html" class="nav-item" title="Meetings" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 6px; text-decoration: none; color: var(--fg)">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path><path d="M16 18h.01"></path></svg>
+        <span class="lbl">Meetings</span>
       </a>
       <a href="#" class="nav-item" title="Saved searches" aria-current="page" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 6px; text-decoration: none; color: var(--fg); background: var(--active); font-weight: 500">
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path></svg>
@@ -144,65 +159,7 @@ textarea{font-family:inherit}
 
     <!-- Content -->
     <main style="flex: 1; padding: 20px 24px 32px; display: flex; flex-direction: column; gap: 16px; min-width: 0">
-      <div style="width: 100%; display: flex; flex-direction: column; gap: 16px">
-
-        <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">
-          <div style="display: flex; flex-direction: column; gap: 2px">
-            <h1 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">Saved searches</h1>
-            <p style="margin: 0; font-size: 14px; color: var(--muted-fg)">Only you see these. Each one shows what you may read when you open it.</p>
-          </div>
-          <a href="Search.dc.html" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 8px; background: var(--primary); color: var(--primary-fg); font-size: 14px; font-weight: 500; text-decoration: none">
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-            New search
-          </a>
-        </div>
-
-        <sc-if value="{{hasItems}}" hint-placeholder-val="{{true}}">
-          <ul style="list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--card)">
-            <sc-for list="{{items}}" as="s" hint-placeholder-count="5">
-              <li class="lrow" style="{{s.rowStyle}}">
-                <span aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: var(--muted); color: var(--text-2); flex-shrink: 0">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path></svg>
-                </span>
-                <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1">
-                  <sc-if value="{{s.viewing}}" hint-placeholder-val="{{true}}">
-                    <a href="Search.dc.html" style="font-size: 15px; font-weight: 500; color: var(--fg); text-decoration: none">{{s.name}}</a>
-                  </sc-if>
-                  <div style="display: flex; flex-wrap: wrap; gap: 6px">
-                    <sc-for list="{{s.criteria}}" as="c" hint-placeholder-count="3">
-                      <span style="{{c.style}}">{{c.text}}</span>
-                    </sc-for>
-                  </div>
-                  <span style="font-size: 12px; color: var(--muted-fg)">{{s.meta}}</span>
-                </div>
-                <sc-if value="{{s.viewing}}" hint-placeholder-val="{{true}}">
-                  <div style="display: flex; align-items: center; gap: 4px; flex-shrink: 0">
-                    <a href="Search.dc.html" class="ghost" style="display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--fg); font-size: 12px; font-weight: 500; text-decoration: none">Open</a>
-                    <button type="button" class="ghost" onClick="{{s.rename}}" aria-haspopup="dialog" aria-label="{{s.renameLabel}}" title="Rename" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: var(--text-3); cursor: pointer">
-                      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"></path></svg>
-                    </button>
-                    <button type="button" class="ghost" onClick="{{s.askDelete}}" aria-label="{{s.deleteLabel}}" title="Delete" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: var(--text-3); cursor: pointer">
-                      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
-                    </button>
-                  </div>
-                </sc-if>
-              </li>
-            </sc-for>
-          </ul>
-          <span style="font-size: 12px; color: var(--muted-fg)">Newest first. Each saved search keeps its words, filters and sort; results are worked out again when you open it.</span>
-        </sc-if>
-
-        <sc-if value="{{empty}}" hint-placeholder-val="{{false}}">
-          <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 56px 24px; border: 1px dashed var(--border); border-radius: 10px; text-align: center">
-            <span aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 8px; background: var(--muted); color: var(--fg)">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path></svg>
-            </span>
-            <span style="font-weight: 500; font-size: 16px">No saved searches yet</span>
-            <span style="font-size: 14px; color: var(--muted-fg); max-width: 380px">Run a search and choose Save this search.</span>
-            <a href="Search.dc.html" style="display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-size: 14px; font-weight: 500; text-decoration: none">Go to Search</a>
-          </div>
-        </sc-if>
-      </div>
+<div style="display: flex; flex-direction: column; gap: 16px"><div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px"><div style="display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 420px"><h1 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">Saved searches</h1><p style="margin: 0; font-size: 14px; color: var(--muted-fg); max-width: 760px">Only you see these. Each one shows what you may read when you open it.</p></div><a href="Search.dc.html" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 8px; background: var(--primary); color: var(--primary-fg); font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>New search</a></div><sc-if value="{{hasItems}}" hint-placeholder-val="{{true}}"><div style="display: flex; flex-direction: column; gap: 16px"><div role="search" aria-label="Search saved searches" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><div style="position: relative; width: 360px; max-width: 100%"><span aria-hidden="true" style="position: absolute; left: 10px; top: 8px; display: flex; color: var(--muted-fg)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg></span><input type="search" aria-label="A name or words" placeholder="A name or words" value="{{nq}}" onChange="{{typeNq}}" style="width: 100%; height: 32px; padding: 0 10px 0 34px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-family: inherit; font-size: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); outline: none"></div></div><p aria-live="polite" style="margin: 0; font-size: 13px; color: var(--muted-fg)">{{countLine}}</p><sc-if value="{{hasRows}}" hint-placeholder-val="{{true}}"><div role="table" aria-label="Saved searches" style="border: 1px solid var(--border); border-radius: 10px; background: var(--card); min-width: 0"><div role="row" style="display: grid; grid-template-columns: minmax(0, 1fr) 150px 80px"><span role="columnheader" style="height: 40px; padding: 0 12px; display: flex; align-items: center; font-weight: 500; color: var(--muted-fg); font-size: 12px; white-space: nowrap">Saved search</span><span role="columnheader" style="height: 40px; padding: 0 12px; display: flex; align-items: center; font-weight: 500; color: var(--muted-fg); font-size: 12px; white-space: nowrap">Saved</span><span role="columnheader" style="height: 40px; padding: 0 12px; display: flex; align-items: center; font-weight: 500; color: var(--muted-fg); font-size: 12px; white-space: nowrap"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Actions</span></span></div><sc-for list="{{items}}" as="s" hint-placeholder-count="12"><div role="row" style="display: grid; grid-template-columns: minmax(0, 1fr) 150px 80px; border-top: 1px solid var(--border); cursor: pointer"><span role="rowheader" style="display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; min-width: 0"><a href="Search.dc.html" style="align-self: flex-start; max-width: 100%; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--fg); text-decoration: underline; text-decoration-color: var(--border-strong, var(--border)); text-underline-offset: 4px">{{s.name}}</a><span style="font-size: 12px; line-height: 18px; color: var(--muted-fg)"><span style="font-weight: 600; color: var(--text-2)">{{s.words}}</span>{{s.rest}}</span></span><span role="cell" style="padding: 10px 12px; font-size: 14px; white-space: nowrap">{{s.saved}}</span><span role="cell" style="display: flex; align-items: flex-start; justify-content: flex-end; gap: 2px; padding: 6px 8px"><button type="button" class="ghost tipbtn" data-tip="Rename" onClick="{{s.rename}}" aria-haspopup="dialog" aria-label="{{s.renameLabel}}" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 0; border-radius: 6px; background: transparent; color: var(--text-3); cursor: pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"></path></svg></button><button type="button" class="ghost tipbtn" data-tip="Delete" onClick="{{s.askDelete}}" aria-haspopup="dialog" aria-label="{{s.deleteLabel}}" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 0; border-radius: 6px; background: transparent; color: var(--text-3); cursor: pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg></button></span></div></sc-for><div style="border-top: 1px solid var(--border); padding: 8px 12px; font-size: 13px; color: var(--muted-fg)">Each saved search keeps its words, filters and sort; the results are worked out again when you open it.</div></div></sc-if><sc-if value="{{noMatch}}" hint-placeholder-val="{{false}}"><div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 24px; border: 1px dashed var(--border); border-radius: 10px; text-align: center"><span style="font-weight: 500; font-size: 15px">No saved search matches “{{nq}}”</span><span style="font-size: 14px; color: var(--muted-fg)">Names and the searches’ words are searched here. To search memos, use Search.</span><button type="button" class="ghost" onClick="{{clearNq}}" style="height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-size: 14px; font-weight: 500; cursor: pointer">Clear</button></div></sc-if></div></sc-if><sc-if value="{{empty}}" hint-placeholder-val="{{false}}"><div style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 56px 24px; border: 1px dashed var(--border); border-radius: 10px; text-align: center"><span aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 8px; background: var(--muted); color: var(--fg)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path></svg></span><span style="font-weight: 500; font-size: 16px">No saved searches yet</span><span style="font-size: 14px; color: var(--muted-fg); max-width: 380px">Run a search and choose Save this search.</span></div></sc-if></div>
     </main>
   </div>
 
@@ -253,11 +210,18 @@ textarea{font-family:inherit}
 class Component extends DCLogic {
   base() {
     return [
-      { id: 's1', name: 'Meghna Agro — everything', meta: 'Saved 12 Nov · changed 14 Nov', criteria: [['q', 'Meghna'], ['in', 'Details, notes, documents'], ['sort', 'Relevance']] },
-      { id: 's2', name: 'Credit renewals in review', meta: 'Saved 3 Nov', criteria: [['q', 'renewal'], ['f', 'Status: In review'], ['f', 'Type: Credit proposal'], ['sort', 'Newest first']] },
-      { id: 's3', name: 'Large exposures this year', meta: 'Saved 21 Oct', criteria: [['q', 'exposure'], ['f', 'Amount ≥ BDT 100,000,000'], ['f', 'From 1 Jan 2026'], ['sort', 'Newest first']] },
-      { id: 's4', name: 'Legacy credit files (imported)', meta: 'Saved 9 Sep', criteria: [['q', 'overdraft'], ['in', 'Documents only'], ['f', 'Origin: Imported'], ['sort', 'Relevance']] },
-      { id: 's5', name: 'Audit findings, Internal Audit', meta: 'Saved 2 Aug · changed 30 Aug', criteria: [['q', 'audit finding'], ['f', 'Type: Audit'], ['f', 'Unit: Internal Audit'], ['sort', 'Relevance']] }
+      { id: 's1', name: 'Meghna Agro — everything', q: 'Meghna', saved: '12 Dec 2026' },
+      { id: 's2', name: 'Credit renewals in review', q: 'renewal', f: ['In review', 'Credit proposal'], newest: true, saved: '3 Dec 2026' },
+      { id: 's3', name: 'Large exposures this year', q: 'exposure', f: ['Amount ≥ BDT 100,000,000', 'From 1 Jan 2026'], newest: true, saved: '21 Nov 2026' },
+      { id: 's4', name: 'Legacy credit files (imported)', q: 'overdraft', f: ['Imported'], found: 'Documents', saved: '9 Nov 2026' },
+      { id: 's5', name: 'Audit findings, Internal Audit', q: 'audit finding', f: ['Audit', 'Internal Audit'], saved: '2 Nov 2026' },
+      { id: 's6', name: 'Board risk notes', q: 'risk appetite', f: ['Board Risk Committee'], found: 'Notes', saved: '28 Oct 2026' },
+      { id: 's7', name: 'Padma Textiles', q: 'Padma Textiles', saved: '20 Oct 2026' },
+      { id: 's8', name: 'Rejected proposals this year', q: 'proposal', f: ['Rejected', 'From 1 Jan 2026'], newest: true, saved: '11 Oct 2026' },
+      { id: 's9', name: 'Treasury limits', q: 'limit', f: ['Treasury'], saved: '30 Sep 2026' },
+      { id: 's10', name: 'IT procurement', q: 'procurement', f: ['Procurement', 'IT'], saved: '14 Sep 2026' },
+      { id: 's11', name: 'New branches', q: 'new branch', newest: true, saved: '29 Aug 2026' },
+      { id: 's12', name: 'Policy waivers', q: 'waiver', f: ['Policy exception'], found: 'Details, notes', saved: '2 Aug 2026' }
     ];
   }
   renderVals() {
@@ -266,38 +230,28 @@ class Component extends DCLogic {
     const deleted = st.deleted || {};
     const editing = st.editing || '';
     const confirm = st.confirm || '';
+    const nq = st.nq || '';
     const list = this.props.empty ? [] : this.base().filter((s) => !deleted[s.id]);
-    const chipStyles = {
-      q: "display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; background: var(--muted); color: var(--fg); font-size: 12px; font-weight: 600",
-      in: 'display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--border); color: var(--text-2); font-size: 12px',
-      f: 'display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--border); color: var(--text-2); font-size: 12px',
-      sort: 'display: inline-flex; align-items: center; height: 22px; padding: 0 2px; color: var(--muted-fg); font-size: 12px'
+    const rest = (s) => {
+      const parts = (s.f || []).slice();
+      if (s.found) parts.push('Found in: ' + s.found);
+      if (s.newest) parts.push('Newest first');
+      return parts.length ? ' · ' + parts.join(' · ') : '';
     };
-    const items = list.map((s, i) => {
-      const name = names[s.id] || s.name;
-      const isEditing = editing === s.id;
+    const nameOf = (s) => names[s.id] || s.name;
+    const shown = nq.trim() ? list.filter((s) => (nameOf(s) + ' ' + s.q).toLowerCase().indexOf(nq.trim().toLowerCase()) >= 0) : list;
+    const items = shown.map((s, i) => {
+      const name = nameOf(s);
       return {
         name: name,
-        meta: s.meta,
-        viewing: true,
-        editing: false,
-        draft: st.draft !== undefined && isEditing ? st.draft : name,
-        hintId: 'sd-hint-' + s.id,
-        onDraft: (e) => this.setState({ draft: e && e.target ? e.target.value : '' }),
-        saveName: (e) => {
-          if (e && e.preventDefault) e.preventDefault();
-          const v = (st.draft !== undefined ? st.draft : name).trim();
-          const n = Object.assign({}, names);
-          if (v) n[s.id] = v;
-          this.setState({ names: n, editing: '', draft: undefined });
-        },
-        cancel: () => this.setState({ editing: '', draft: undefined }),
+        words: '“' + s.q + '”',
+        saved: s.saved,
+        rest: rest(s),
         rename: () => this.setState({ editing: s.id, draft: name }),
         askDelete: () => this.setState({ confirm: s.id }),
         renameLabel: 'Rename ' + name,
         deleteLabel: 'Delete ' + name,
-        criteria: s.criteria.map((c) => ({ text: c[0] === 'q' ? '“' + c[1] + '”' : (c[0] === 'in' ? 'In: ' + c[1] : (c[0] === 'sort' ? '· ' + c[1] : c[1])), style: chipStyles[c[0]] })),
-        rowStyle: 'display: flex; align-items: flex-start; gap: 12px; padding: 14px 12px 14px 16px' + (i > 0 ? '; border-top: 1px solid var(--hover)' : '')
+        rowStyle: 'display: flex; align-items: center; gap: 12px; padding: 10px 8px 10px 16px' + (i > 0 ? '; border-top: 1px solid var(--hover)' : '')
       };
     });
     const editItem = this.base().find((x) => x.id === editing);
@@ -313,8 +267,15 @@ class Component extends DCLogic {
     return {
       themeClass: (this.state && this.state.theme) || this.props.theme || 'system',
       items: items,
-      hasItems: items.length > 0,
-      empty: items.length === 0,
+      hasItems: list.length > 0,
+      hasRows: items.length > 0,
+      noMatch: list.length > 0 && items.length === 0,
+      empty: list.length === 0,
+      showFind: list.length > 10 || !!nq,
+      nq: nq,
+      typeNq: (e) => this.setState({ nq: e && e.target ? e.target.value : '' }),
+      clearNq: () => this.setState({ nq: '' }),
+      countLine: nq.trim() ? items.length + ' of ' + list.length + ' match' : list.length + ' of 50 saved · newest first',
       renameOpen: !!editing,
       renameDraft: renameName,
       onRenameDraft: (e) => this.setState({ draft: e && e.target ? e.target.value : '' }),

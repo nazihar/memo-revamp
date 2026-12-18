@@ -28,7 +28,8 @@ async function smallTargets(region: Locator): Promise<string[]> {
   for (const target of await region.locator('button, a').all()) {
     if (!(await target.isVisible())) continue
     const box = await target.boundingBox()
-    if (box && (box.height < least || box.width < least)) {
+    // Firefox lays out in fractions of a pixel: 43.9999 is 44.
+    if (box && (box.height + 0.01 < least || box.width + 0.01 < least)) {
       small.push(`${(await target.innerText()).trim()}: ${String(box.width)}×${String(box.height)}`)
     }
   }

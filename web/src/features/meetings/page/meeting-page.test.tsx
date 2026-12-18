@@ -10,6 +10,7 @@ import type {
   MemberSectionResponse,
   MyDeclarationsResponse,
   PublishedRevisionResponse,
+  RepliesResponse,
 } from '@/api/generated/types.gen'
 import { partsForPath } from '@/i18n/catalogue-parts'
 import {
@@ -336,44 +337,63 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
       'decisions',
       'actionsOfficer',
     ])
-    // Times: the meeting's clock and the reader's own, with the city.
-    expect(screen.getByText('Saturday, December 12, 2026')).toBeInTheDocument()
-    expect(plain(screen.getByText(/Dhaka time/))).toBe('10:00 AM – 1:00 PM Dhaka time')
+    // Times: the meeting's clock and the reader's own, with the city; in About this meeting, the day and the times.
+    expect(plain(screen.getByText(/Dec 12, 2026 · .* Dhaka time/))).toBe(
+      'Sat, Dec 12, 2026 · 10:00 AM – 1:00 PM Dhaka time',
+    )
+    const about = screen.getByRole('region', { name: 'About this meeting' })
+    // The day, and the times under it.
+    expect(plain(within(about).getByText('When').nextSibling as Element)).toBe(
+      'Sat, Dec 12, 202610:00 AM – 1:00 PM Dhaka time',
+    )
     expect(plain(screen.getByText(/your time/))).toBe('(4:00 – 7:00 AM your time, London)')
     expect(screen.getByRole('link', { name: /Join the meeting/ })).toHaveAttribute('href', 'https://meet.example/abc')
 
-    // Sections, purposes in words and times on the meeting's clock.
+    // The agenda's head: its revision, how many items, and its times (the `Meeting` boards, 2026-12-17).
+    expect(plain(within(agendaRegion).getByText(/^Revision 2 · /))).toBe('Revision 2 · 8 items · 10:00 AM – 1:00 PM')
+    // Sections as cards with their times, purposes as badges and times on the meeting's clock.
     expect(
       within(agendaRegion)
         .getAllByRole('heading', { level: 3 })
         .map((h) => h.textContent),
     ).toEqual(['Opening', 'For decision', 'Consent items', 'Members’ private session'])
-    expect(plain(itemNamed('1 Welcome and apologies'))).toContain('10:00 AM · For noting')
+    expect(plain(itemNamed('1 Welcome and apologies'))).toContain('10:00 AM')
+    expect(itemNamed('1 Welcome and apologies')).toHaveTextContent('For noting')
     const loan = itemNamed('5 Term loan, Delta Textiles')
-    expect(plain(loan)).toContain('10:25 AM · For decision')
-    expect(loan).toHaveTextContent('Presenter: Head of Credit · Late paper')
-    expect(loan).toHaveTextContent('To approve a term loan of BDT 60 million subject to conditions.')
-    expect(loan).toHaveTextContent('Changed: paper replaced')
+    expect(plain(loan)).toContain('10:25 AM')
+    expect(within(loan).getByText('For decision')).toHaveAttribute('data-tone', 'info')
+    expect(within(loan).getByText('Late paper')).toHaveAttribute('data-tone', 'warn')
+    expect(within(loan).getByText('Paper replaced')).toHaveAttribute('data-tone', 'warn')
+    expect(loan).toHaveTextContent('Presenter: Head of Credit')
+    expect(loan).toHaveTextContent(
+      'The committee is askedTo approve a term loan of BDT 60 million subject to conditions.',
+    )
     const papers = within(loan).getByRole('list', { name: 'Papers for 5 Term loan, Delta Textiles' })
-    expect(within(papers).getByRole('button', { name: 'Paper: CR/HO-CR/2026-27/0042 · 9 pages' })).toBeInTheDocument()
-    expect(papers).toHaveTextContent('Changed: replaced with a new version')
+    const replaced = within(papers).getByRole('button', { name: 'Paper: CR/HO-CR/2026-27/0042' }).closest('li')
+    expect(replaced).toHaveTextContent('9 pages')
+    expect(replaced).toHaveTextContent('New version')
     expect(papers).toHaveTextContent('Being prepared: it can be read shortly.')
     // FULL, TITLE and HIDDEN lines (design §1.9).
-    expect(itemNamed('6 Market risk limits — papers restricted')).not.toHaveTextContent('For decision ·')
+    const limits = itemNamed('6 Market risk limits')
+    expect(limits).toHaveTextContent('Papers restricted')
+    expect(limits).not.toHaveTextContent('Presenter')
     // A title-only line has no papers; the reader sees its title, so may declare an interest (E04 T6).
     expect(
-      within(itemNamed('6 Market risk limits — papers restricted'))
+      within(limits)
         .getAllByRole('button')
         .map((b) => b.textContent),
     ).toEqual(['Declare an interest'])
     expect(itemNamed('7 Restricted item')).toBeInTheDocument()
-    expect(plain(itemNamed('Break'))).toContain('11:25 AM · 10 min')
+    expect(plain(itemNamed('Break'))).toContain('11:25 AM')
+    expect(plain(itemNamed('Break'))).toContain('10 min')
     // "Opened" ticks.
     expect(itemNamed('3 Minutes of the last meeting')).toHaveTextContent('Opened')
     expect(loan).not.toHaveTextContent('Opened')
     // Consent and members-only sections.
     const consent = screen.getByRole('region', { name: 'Consent items' })
-    expect(consent).toHaveTextContent('Taken together without discussion')
+    expect(consent).toHaveTextContent(
+      'Taken together without discussion. Ask to discuss an item before the meeting if you want to.',
+    )
     expect(
       within(consent).getByRole('button', { name: 'Ask to discuss this item: 8 Quarterly compliance report' }),
     ).toBeInTheDocument()
@@ -396,9 +416,12 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
     server.use(...handlers())
     renderRoute('/meetings/m1')
 
-    expect(await screen.findByText('The agenda changed on December 10, 2026 (revision 2).')).toBeInTheDocument()
-    expect(screen.getByText('“Updated credit paper after the valuation”')).toBeInTheDocument()
-    expect(screen.getByText('2 changes since you last looked')).toBeInTheDocument()
+    expect(await screen.findByText('2 changes since you last looked')).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'The agenda changed on December 10, 2026 (revision 2). “Updated credit paper after the valuation” Each change is marked on its item.',
+      ),
+    ).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Show changes' }))
     const dialog = await screen.findByRole('dialog', { name: 'Changes since you last looked' })
     expect(within(dialog).getByRole('heading', { name: 'Revision 2, December 10, 2026' })).toBeInTheDocument()
@@ -428,7 +451,7 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
     server.use(...handlers())
     const { router } = renderRoute('/meetings/m1')
 
-    const paper = await screen.findByRole('button', { name: 'Paper: CR/HO-CR/2026-27/0042 · 9 pages' })
+    const paper = await screen.findByRole('button', { name: 'Paper: CR/HO-CR/2026-27/0042' })
     await user.click(paper)
     const viewer = await screen.findByRole('dialog', { name: 'Paper: CR/HO-CR/2026-27/0042' })
     // The open paper has its own address, pushed onto the history.
@@ -456,7 +479,7 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
     server.use(...handlers())
     const { router } = renderRoute('/meetings/m1')
 
-    const paper = await screen.findByRole('button', { name: 'Compliance report Q3 · 12 pages' })
+    const paper = await screen.findByRole('button', { name: 'Compliance report Q3' })
     await user.click(paper)
     await screen.findByRole('dialog', { name: 'Compliance report Q3' })
     expect(router.state.location.search).toEqual({ paper: 'p8', revision: 2 })
@@ -497,7 +520,7 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
       expect(router.state.location.search).toEqual({})
     })
     expect(router.history.location.pathname).toBe('/meetings/m1')
-    expect(await screen.findByRole('button', { name: 'Paper: CR/HO-CR/2026-27/0042 · 9 pages' })).toHaveFocus()
+    expect(await screen.findByRole('button', { name: 'Paper: CR/HO-CR/2026-27/0042' })).toHaveFocus()
   }, 20_000)
 
   it('shows the agenda with a short message for a paper it does not carry', async () => {
@@ -518,7 +541,7 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
     server.use(...handlers())
     renderRoute('/meetings/m1')
 
-    await user.click(await screen.findByRole('button', { name: 'Security valuation report · 5 pages' }))
+    await user.click(await screen.findByRole('button', { name: 'Security valuation report' }))
     const viewer = await screen.findByRole('dialog', { name: 'Security valuation report' })
     expect(
       await within(viewer).findByText('This paper is still being prepared. Try again in a few minutes.'),
@@ -637,28 +660,23 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
     server.use(...handlers(calls))
     renderRoute('/meetings/m1')
 
-    // The revisions are a Combobox (redesign E02 T6c): open it, then choose.
-    const picker = await screen.findByRole('combobox', { name: 'Revision of the agenda' })
-    await waitFor(() => {
-      expect(picker).toHaveTextContent('Revision 2, December 10, 2026 (the latest)')
-    })
-    await user.click(picker)
-    const listbox = await screen.findByRole('listbox')
-    await waitFor(() => {
-      expect(
-        within(listbox)
-          .getAllByRole('option')
-          .map((o) => o.textContent),
-      ).toEqual(['Revision 2, December 10, 2026 (the latest)', 'Revision 1, December 4, 2026'])
-    })
-    await user.click(within(listbox).getByRole('option', { name: 'Revision 1, December 4, 2026' }))
+    // The revisions are in About this meeting: the one shown, then the others as links (the `Meeting` boards, 2026-12-17).
+    const about = await screen.findByRole('region', { name: 'About this meeting' })
+    const row = within(about).getByText('Agenda').nextSibling as Element
+    expect(row).toHaveTextContent('Revision 2, the latestPublished Dec 10, 2026')
+    await user.click(await within(about).findByRole('button', { name: 'Revision 1, Dec 4, 2026' }))
     expect(
       await screen.findByText('You are reading revision 1 of December 4, 2026, an earlier version of the agenda.'),
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Ask to discuss/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /^Withdraw/ })).toBeNull()
-    expect(itemNamed('5 Term loan, Delta Textiles')).not.toHaveTextContent('Changed:')
-    await user.click(screen.getByRole('button', { name: 'Paper: CR/HO-CR/2026-27/0042 · 9 pages' }))
+    expect(itemNamed('5 Term loan, Delta Textiles')).not.toHaveTextContent('Paper replaced')
+    expect(
+      within(screen.getByRole('region', { name: 'About this meeting' })).getByRole('button', {
+        name: 'Revision 2, the latest',
+      }),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Paper: CR/HO-CR/2026-27/0042' }))
     await screen.findByRole('dialog', { name: 'Paper: CR/HO-CR/2026-27/0042' })
     await waitFor(() => {
       expect(pdf.urls).toEqual(['/api/v1/meetings/m1/papers/p1/content?revision=1&kind=PDF'])
@@ -710,12 +728,16 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
         .getAllByRole('heading', { level: 3 })
         .map((h) => h.textContent),
     ).toEqual(['For decision'])
-    expect(itemNamed('5 Term loan, Delta Textiles — papers restricted')).toBeInTheDocument()
+    expect(itemNamed('5 Term loan, Delta Textiles')).toHaveTextContent('Papers restricted')
     expect(itemNamed('10 Restricted item')).toBeInTheDocument()
     expect(within(agendaRegion).queryByText('Members only')).toBeNull()
-    expect(within(agendaRegion).queryByRole('button', { name: /pages|Ask/ })).toBeNull()
-    expect(screen.getByText('The agenda changed on December 10, 2026 (revision 2).')).toBeInTheDocument()
-    expect(screen.getByText('“Updated credit paper after the valuation”')).toBeInTheDocument()
+    expect(within(agendaRegion).queryByRole('list', { name: /^Papers for/ })).toBeNull()
+    expect(within(agendaRegion).queryByRole('button', { name: /Ask/ })).toBeNull()
+    expect(
+      screen.getByText(
+        'The agenda changed on December 10, 2026 (revision 2). “Updated credit paper after the valuation”',
+      ),
+    ).toBeInTheDocument()
     await waitFor(() => {
       expect(calls.seen).toEqual([{ revision: 2 }])
     })
@@ -772,12 +794,10 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
     server.use(...handlers(calls, { agenda: recused }))
     renderRoute('/meetings/m1')
 
-    expect(
-      await screen.findByRole('heading', { level: 4, name: '5 Term loan, Delta Textiles — You declared an interest' }),
-    ).toBeInTheDocument()
-    expect(
-      itemNamed('6 Restricted item — Waiting for the chair’s decision, papers withheld until then'),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 4, name: '5 Term loan, Delta Textiles' })).toBeInTheDocument()
+    expect(itemNamed('5 Term loan, Delta Textiles')).toHaveTextContent('You declared an interest')
+    expect(itemNamed('5 Term loan, Delta Textiles')).not.toHaveTextContent('Papers restricted')
+    expect(itemNamed('6 Restricted item')).toHaveTextContent('Waiting for the chair')
     // Nothing of the item but its line, why, and "My declaration" (E04 T6).
     expect(
       within(itemNamed(/^5 /))
@@ -827,7 +847,7 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
     server.use(...handlers(undefined, { meeting: { ...meeting, ...london }, agenda: { ...agenda, ...london } }))
     renderRoute('/meetings/m1')
 
-    expect(plain(await screen.findByText(/London time/))).toBe('4:00 – 7:00 AM London time')
+    expect(plain(await screen.findByText(/London time/))).toBe('Sat, Dec 12, 2026 · 4:00 – 7:00 AM London time')
     expect(screen.queryByText(/your time/)).toBeNull()
   }, 20_000)
 
@@ -857,10 +877,12 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
     )
     renderRoute('/me/meetings')
 
-    const cards = await screen.findAllByRole('article')
-    expect(cards[0]).toHaveTextContent('Agenda published · 2 changes since you last looked')
-    expect(cards[1]).toHaveTextContent('Agenda published')
-    expect(cards[1]).not.toHaveTextContent('since you last looked')
+    const [first, second] = (await screen.findAllByRole('link', { name: 'Board Risk Committee — BRC 3/2026' })).map(
+      (link) => link.closest('tr') as HTMLElement,
+    )
+    expect(first).toHaveTextContent('Agenda published · 2 changes since you last looked')
+    expect(second).toHaveTextContent('Agenda published')
+    expect(second).not.toHaveTextContent('since you last looked')
   }, 20_000)
 
   it('reads right to left in Arabic without accessibility violations', async () => {
@@ -879,13 +901,13 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
 })
 
 describe('the meeting page’s frame (redesign E09 T5, design §4.2)', () => {
-  it('reads in one column at the room’s size for a member: back link above the title, no tabs, About this meeting', async () => {
+  it('reads at the kit’s size for a member: back link above the title, no tabs, About this meeting beside the agenda', async () => {
     server.use(...handlers())
     const { container } = renderRoute('/meetings/m1')
 
     const title = await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })
     const page = title.closest('section')
-    expect(page).toHaveClass('text-room')
+    expect(page).toHaveClass('text-sm')
     const back = screen.getByRole('link', { name: 'Back to Board Risk Committee' })
     expect(back).toHaveAttribute('href', '/committees/f1?tab=meetings')
     expect(back.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -896,15 +918,20 @@ describe('the meeting page’s frame (redesign E09 T5, design §4.2)', () => {
     expect(within(about).getByText('Kind').nextSibling).toHaveTextContent('Ordinary')
     expect(await within(about).findByText('Confidential')).toBeInTheDocument()
     // How and where as the board's list: the join button for a hybrid meeting.
-    expect(screen.getByText('How').nextSibling).toHaveTextContent('Hybrid')
+    expect(within(about).getByText('How').nextSibling).toHaveTextContent('Hybrid')
+    expect(within(about).getByRole('link', { name: 'Board Risk Committee' })).toHaveAttribute(
+      'href',
+      '/committees/f1?tab=meetings',
+    )
+    expect(about.closest('aside')).toHaveAccessibleName('About the meeting')
     expect(screen.getByRole('link', { name: /Join the meeting/ })).toHaveAttribute('href', 'https://meet.example/abc')
     // A member sees no guests and no agenda builder.
     expect(screen.queryByRole('region', { name: 'Guests' })).toBeNull()
-    expect(screen.queryByRole('region', { name: 'Agenda builder' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Agenda builder' })).toBeNull()
     await expectNoA11yViolations(container)
   }, 20_000)
 
-  it('gives the officers the tabs, underlined on desktop and as pills on a phone, with the builder last', async () => {
+  it('gives the officers the tabs, underlined on desktop and as pills on a phone, and the next step in the header', async () => {
     const officer = { ...meeting, relation: 'OFFICER' as const, canManage: true }
     server.use(...handlers(undefined, { meeting: officer }))
     const desktop = renderRoute('/meetings/m1')
@@ -916,7 +943,18 @@ describe('the meeting page’s frame (redesign E09 T5, design §4.2)', () => {
         .getAllByRole('tab')
         .map((t) => t.textContent),
     ).toEqual(['Agenda', 'Invitations and replies', 'Declarations'])
-    expect(screen.getByRole('region', { name: 'Agenda builder' })).toBeInTheDocument()
+    // The header (the `Meeting` boards, 2026-12-16): Agenda builder, the step that moves the meeting on, and ⋯.
+    const tools = screen.getByRole('toolbar', { name: 'Meeting actions' })
+    expect(within(tools).getByRole('link', { name: 'Agenda builder' })).toHaveAttribute('href', '/meetings/m1/agenda')
+    expect(within(tools).getByRole('button', { name: 'Start the meeting' })).toBeInTheDocument()
+    await userEvent.click(within(tools).getByRole('button', { name: /^More actions for / }))
+    expect((await screen.findAllByRole('menuitem')).map((i) => i.textContent)).toEqual([
+      'Edit settings',
+      'Reschedule',
+      'Add to my calendar',
+      'Cancel the meeting',
+    ])
+    await userEvent.keyboard('{Escape}')
     expect(screen.getByRole('region', { name: 'Guests' })).toHaveTextContent('N. Hossain')
     desktop.unmount()
 
@@ -925,5 +963,53 @@ describe('the meeting page’s frame (redesign E09 T5, design §4.2)', () => {
     expect(
       await screen.findByRole('tablist', { name: 'Parts of the meeting page' }, { timeout: 5000 }),
     ).toHaveAttribute('data-look', 'pills')
+    // On phones the next step is in a bar at the foot.
+    const bar = screen.getByRole('toolbar', { name: 'Meeting actions' })
+    expect(bar).toHaveAttribute('data-slot', 'decision-bar')
+    expect(within(bar).getByRole('button', { name: 'Start the meeting' })).toBeInTheDocument()
+  }, 20_000)
+
+  it('tells the officers how many have replied, and links each paper on the agenda to its page', async () => {
+    const officer = { ...meeting, relation: 'OFFICER' as const, canManage: true }
+    const counts = { inPerson: 3, remote: 1, apologies: 1, stale: 1, noAnswer: 2, total: 8 }
+    server.use(
+      ...handlers(undefined, { meeting: officer }),
+      http.get(`${API}/meetings/m1/rsvps`, () =>
+        HttpResponse.json<RepliesResponse>({ meetingId: 'm1', canRecord: true, counts, members: counts }),
+      ),
+      // The draft says which paper each item carries, under the agenda's own item ids.
+      http.get(`${API}/meetings/m1/agenda/draft`, () =>
+        HttpResponse.json({
+          sections: [{ id: 's2', items: [{ id: 'i5', submissionId: 'sub5', subItems: [] }] }],
+        }),
+      ),
+    )
+    renderRoute('/meetings/m1')
+
+    const banner = await screen.findByRole('region', { name: 'Where the meeting stands' })
+    expect(await within(banner).findByText('Scheduled: 5 of 8 have replied')).toBeInTheDocument()
+    expect(banner).toHaveTextContent('3 have not answered')
+    await userEvent.click(within(banner).getByRole('button', { name: 'See the replies' }))
+    expect(await screen.findByRole('tab', { name: 'Invitations and replies', selected: true })).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Agenda' }))
+    expect(await screen.findByRole('link', { name: 'Term loan, Delta Textiles' })).toHaveAttribute(
+      'href',
+      '/committees/f1/submissions/sub5',
+    )
+    // An item with no paper behind it stays a plain heading.
+    expect(screen.queryByRole('link', { name: /Welcome and apologies/ })).toBeNull()
+  }, 20_000)
+
+  it('tells a reader who cannot see the meeting whom to ask', async () => {
+    server.use(...handlers())
+    // Added after, so it answers first.
+    server.use(http.get(`${API}/meetings/m1`, () => HttpResponse.json({ status: 404 }, { status: 404 })))
+    renderRoute('/meetings/m1')
+    expect(
+      await screen.findByText('If you should see it, ask the committee’s secretary to add you.', undefined, {
+        timeout: 5000,
+      }),
+    ).toBeInTheDocument()
   }, 20_000)
 })

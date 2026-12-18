@@ -91,7 +91,6 @@ export function RecordSheet({
   return (
     <FormDialog
       side
-      large
       form={form}
       title={intl.formatMessage(om.recordTitle)}
       description={intl.formatMessage(held ? om.correctionExplain : om.recordExplain)}
@@ -188,7 +187,6 @@ export function RecordSheet({
       >
         {(field) => (
           <field.RadioField
-            size="room"
             inline
             listClassName="gap-x-4 gap-y-3"
             label={intl.formatMessage(om.how)}
@@ -208,7 +206,6 @@ export function RecordSheet({
       <form.AppField name="intent">
         {(field) => (
           <field.RadioField
-            size="room"
             inline
             listClassName="gap-x-4 gap-y-3"
             label={intl.formatMessage(om.theyWill)}

@@ -8,7 +8,7 @@ import { rm, rmt, rmv } from './messages'
 export type Answer = NonNullable<ReplyResponse['answer']>
 export type How = NonNullable<ReplyResponse['how']>
 
-/** 44 px (with `size="room"`), wrapping on a narrow phone: the answers are for directors (E03 principle 5). */
+/** Wrapping on a narrow phone: the answers can be long (E03 principle 5). */
 export const BIG = 'h-auto whitespace-normal'
 
 /** Whether "Add to my calendar" is offered: the audience and the officers of a meeting still to come (404 otherwise). */

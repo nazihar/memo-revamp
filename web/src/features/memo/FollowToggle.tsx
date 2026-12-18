@@ -4,6 +4,7 @@ import { useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
 import { pm } from './page/page-messages'
 import { useWatch, watchReason } from './watch'
+import { WatchTip } from './WatchTip'
 
 /**
  * Watch a memo (flow J; redesign E05 D15; 2026-12-14: notifications only, a visible bell beside More options): an icon
@@ -19,18 +20,22 @@ export function FollowToggle({ memoId }: { memoId: string }) {
   const reason = watchReason(intl, status)
   return (
     <>
-      <Button
-        variant="outline"
-        size="icon"
-        aria-label={intl.formatMessage(pm.watch)}
-        aria-pressed={watching}
-        aria-describedby={reason ? hintId : undefined}
-        title={intl.formatMessage(watching ? pm.watchingTitle : pm.watchTitle)}
-        disabled={busy}
-        onClick={() => void toggle()}
-      >
-        {watching ? <BellRing aria-hidden="true" className="text-primary" /> : <Bell aria-hidden="true" />}
-      </Button>
+      <WatchTip tip={intl.formatMessage(watching ? pm.watchingTitle : pm.watchTitle)}>
+        {(tipId) => (
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label={intl.formatMessage(pm.watch)}
+            aria-pressed={watching}
+            // While on, why updates come says more than the tooltip; the pressed state says a click stops it.
+            aria-describedby={reason ? hintId : tipId}
+            disabled={busy}
+            onClick={() => void toggle()}
+          >
+            {watching ? <BellRing aria-hidden="true" className="text-primary" /> : <Bell aria-hidden="true" />}
+          </Button>
+        )}
+      </WatchTip>
       {reason ? (
         <span id={hintId} className="sr-only">
           {reason}

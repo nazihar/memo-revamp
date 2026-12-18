@@ -13,6 +13,7 @@ import {
   day,
   fieldLabels,
   isCorrected,
+  linkedName,
   personText,
   shortHash,
   size,
@@ -295,9 +296,7 @@ export function LegacyApprovals({ legacy }: { legacy: LegacyMemoView }) {
       ) : (
         <ol className="flex flex-col gap-3">
           {legacy.approvals.map((a) => {
-            const name = a.person.user
-              ? intl.formatMessage(lmv.linkedPerson, { name: a.person.name, user: a.person.user.name })
-              : a.person.name
+            const name = linkedName(intl, a.person)
             const date = day(intl, a.decidedOn)
             return (
               <li key={a.ordinal} className="flex gap-2.5 text-sm">

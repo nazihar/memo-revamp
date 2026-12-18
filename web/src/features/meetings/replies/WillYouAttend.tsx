@@ -1,87 +1,62 @@
 import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
-import { CalendarPlus, Check, TriangleAlert } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type RefObject } from 'react'
+import { CircleCheck, CircleHelp, Plus, TriangleAlert } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { getMyMeetingRsvpOptions } from '@/api/generated/@tanstack/react-query.gen'
-import type { MeetingResponse, MeetingSummaryResponse, MyRsvpResponse } from '@/api/generated/types.gen'
+import type { MeetingResponse, MyRsvpResponse } from '@/api/generated/types.gen'
+import { StateBanner } from '@/components/page/StateBanner'
+import { STATE_EDGE, type StateTone } from '@/components/page/state-tones'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { useAppForm, useFormSubmit } from '@/components/ui/form'
 import { NoteField } from '@/features/meetings/declarations/fields'
 import { atMost } from '@/features/meetings/declarations/validators'
-import { ROOM_CARD, ROOM_HEADING, ROOM_WARN } from '../page/room'
+import { cn } from '@/lib/utils'
+import { sm, smv } from '../page/messages'
 import { ApologiesDialog, MAX_NOTE } from './ApologiesDialog'
 import { rm, rmv } from './messages'
 import { useAnswer } from './useAnswer'
-import { BIG, calendarOffered, howWords, meetingWhen, offeredFor, shortWhen, type Answer } from './words'
-
-/**
- * "Add to my calendar": the meeting as a calendar file (`GET /meetings/{id}/calendar.ics`, PUBLISH), with the reminder
- * that a calendar's Accept and Decline do not reach the secretary.
- */
-export function CalendarLink({ meeting: m }: { meeting: Pick<MeetingSummaryResponse, 'id' | 'status' | 'relation'> }) {
-  const intl = useIntl()
-  const hintId = useId()
-  if (!calendarOffered(m)) return null
-  return (
-    <div className="flex flex-col gap-1.5 print:hidden">
-      <div>
-        <Button
-          variant="outline"
-          size="room"
-          render={<a href={`/api/v1/meetings/${m.id}/calendar.ics`} download aria-describedby={hintId} />}
-        >
-          <CalendarPlus aria-hidden="true" />
-          {intl.formatMessage(rm.addToCalendar)}
-        </Button>
-      </div>
-      <p id={hintId} className="text-sm text-muted-foreground">
-        {intl.formatMessage(rm.calendarHint)}
-      </p>
-    </div>
-  )
-}
+import { BIG, howWords, meetingWhen, offeredFor, shortWhen, type Answer } from './words'
 
 /**
  * "Will you attend?" on the meeting page (flow V2–V4) for whoever answers the meeting (a member, an alternate standing
- * in, a guest; `rsvp` on the meeting): the answers the meeting's mode offers as large buttons, a yes saved at once and
- * apologies through their dialog (V3, with the alternate); then "You said: Yes, online (12 Nov, 10:14)" with "Change my
- * answer" and a note for the secretary. After a new date or time, the old answer is shown "for the old time" and the
- * question is asked again (V4). From the start of the meeting the answer is shown without changes. "Add to my calendar"
- * closes the card. The `Meeting` board's card (redesign E09 T5): an 18 px heading, the room's size, 44 px answers.
+ * in, a guest; `rsvp` on the meeting), said in the page's banner (the `Meeting` boards, 2026-12-16): the answers the
+ * meeting's mode offers as large buttons in it, a yes saved at once and apologies through their dialog (V3, with the
+ * alternate), with the reply-by date and that a calendar's Accept and Decline do not reach the secretary. Answered, it
+ * says "You said: Yes, online" with when, "Change my answer" and the note for the secretary. After a new date or time
+ * it asks again: "The meeting moved: will you still attend?" (V4). From the start of the meeting the answer is shown
+ * without changes.
  */
 export function WillYouAttend({ meeting: m }: { meeting: MeetingResponse }) {
-  const intl = useIntl()
   const shown = m.rsvp != null && m.status !== 'DRAFT' && m.status !== 'CANCELLED'
   const mine = useQuery({ ...getMyMeetingRsvpOptions({ path: { meetingId: m.id } }), enabled: shown })
-  const titleId = useId()
   if (!shown) return null
+  // One banner throughout, so the region stays the same while the answer loads.
   return (
-    <section aria-labelledby={titleId} className={`${ROOM_CARD} print:hidden`}>
-      {mine.isPending ? (
-        <>
-          <h2 id={titleId} className={ROOM_HEADING}>
-            {intl.formatMessage(rm.title)}
-          </h2>
+    <Question
+      meeting={m}
+      mine={mine.data}
+      waiting={
+        mine.isPending ? (
           <LoadingState rows={1} />
-        </>
-      ) : mine.isError ? (
-        <>
-          <h2 id={titleId} className={ROOM_HEADING}>
-            {intl.formatMessage(rm.title)}
-          </h2>
+        ) : mine.isError ? (
           <ErrorState error={mine.error} onRetry={() => void mine.refetch()} />
-        </>
-      ) : (
-        <Question meeting={m} mine={mine.data} titleId={titleId} />
-      )}
-      <CalendarLink meeting={m} />
-    </section>
+        ) : null
+      }
+    />
   )
 }
 
-function Question({ meeting: m, mine, titleId }: { meeting: MeetingResponse; mine: MyRsvpResponse; titleId: string }) {
+function Question({
+  meeting: m,
+  mine,
+  waiting,
+}: {
+  meeting: MeetingResponse
+  mine: MyRsvpResponse | undefined
+  waiting: ReactNode
+}) {
   const intl = useIntl()
   const answer = useAnswer(m.id)
   const [changing, setChanging] = useState(false)
@@ -89,16 +64,15 @@ function Question({ meeting: m, mine, titleId }: { meeting: MeetingResponse; min
   const [busy, setBusy] = useState(false)
   const [refusal, setRefusal] = useState<string>()
   const [done, setDone] = useState<string>()
-  // Where focus goes after the next render: to the saved answer, or to the answers when they open again.
+  // The note for the secretary opens on request (the `Meeting` boards, 2026-12-17), or open when there is one.
+  const [noteOpen, setNoteOpen] = useState(false)
+  // Where focus goes after the next render: to the banner's title (the saved answer), or to the answers.
   const focus = useRef<'result' | 'answers' | undefined>(undefined)
   const setFocus = (to: 'result' | 'answers') => {
     focus.current = to
   }
   const resultRef = useRef<HTMLParagraphElement>(null)
   const answersRef = useRef<HTMLDivElement>(null)
-
-  const asking = mine.canAnswer && (!mine.answer || mine.stale || changing)
-  const offered = mine.offered.length ? mine.offered : offeredFor(m.mode)
 
   // The wanted target may not be drawn yet (the answer is saved, then the meeting reloads): keep asking until it is,
   // so focus never falls to the page (WCAG 2.4.3; CI showed it on a busy runner).
@@ -113,6 +87,24 @@ function Question({ meeting: m, mine, titleId }: { meeting: MeetingResponse; min
     target.focus()
     focus.current = undefined
   })
+
+  if (!mine) {
+    return (
+      <StateBanner
+        label={intl.formatMessage(sm.whereItStands)}
+        tone="info"
+        icon={CircleHelp}
+        title={intl.formatMessage(rm.title)}
+        titleRef={resultRef}
+        className="print:hidden"
+      >
+        {waiting}
+      </StateBanner>
+    )
+  }
+  const asking = mine.canAnswer && (!mine.answer || mine.stale || changing)
+  const offered = mine.offered.length ? mine.offered : offeredFor(m.mode)
+  const stale = Boolean(mine.answer && mine.stale && mine.forStartsAt)
 
   const send = async (body: { answer: Answer; alternateAttends?: boolean; note?: string | null }, saved: string) => {
     setBusy(true)
@@ -152,43 +144,97 @@ function Question({ meeting: m, mine, titleId }: { meeting: MeetingResponse; min
         timeZone: 'UTC',
       })
     : undefined
+  const staleWas =
+    stale && mine.answer && mine.forStartsAt
+      ? intl.formatMessage(rmv.staleWas, {
+          answer: intl.formatMessage(rm[mine.answer]),
+          when: meetingWhen(intl, mine.forStartsAt, m.timeZone),
+        })
+      : undefined
+  const standingIn = mine.standingInFor
+    ? intl.formatMessage(rmv.standingInFor, { name: mine.standingInFor.name })
+    : undefined
+
+  // What the banner says: asked (again), answered, or not answered once answers have closed.
+  let tone: StateTone
+  let Icon = CircleHelp
+  let title: string
+  const lines: ReactNode[] = standingIn ? [standingIn] : []
+  if (asking && stale && !changing) {
+    tone = 'warn'
+    Icon = TriangleAlert
+    title = intl.formatMessage(sm.moved)
+    if (staleWas) lines.push(staleWas)
+  } else if (asking) {
+    tone = 'info'
+    title = intl.formatMessage(rm.title)
+    if (replyBy) lines.push(intl.formatMessage(rmv.replyBy, { date: replyBy }))
+    if (!changing) lines.push(intl.formatMessage(rm.calendarHint))
+  } else if (mine.answer) {
+    const at = mine.answeredAt ? shortWhen(intl, mine.answeredAt) : undefined
+    tone = mine.answer === 'APOLOGIES' ? 'neutral' : 'ok'
+    Icon = CircleCheck
+    title =
+      mine.answer === 'APOLOGIES'
+        ? intl.formatMessage(rm.sentApologies)
+        : intl.formatMessage(rmv.youSaid, { answer: intl.formatMessage(rm[mine.answer]) })
+    if (staleWas) lines.push(staleWas)
+    else if (at) lines.push(intl.formatMessage(smv.answeredOn, { at }))
+    if (mine.answer === 'APOLOGIES' && mine.alternateAttends) {
+      lines.push(
+        mine.alternateStandingIn && mine.alternate
+          ? intl.formatMessage(rmv.alternateAttends, { name: mine.alternate.name })
+          : intl.formatMessage(rm.alternateNotStanding),
+      )
+    }
+    if (mine.recordedBy && mine.how && mine.how !== 'IN_APP') {
+      lines.push(intl.formatMessage(rmv.recordedBy, { name: mine.recordedBy.name, how: howWords(intl, mine.how) }))
+    }
+    lines.push(intl.formatMessage(mine.canAnswer ? sm.canChange : rm.closed))
+  } else {
+    tone = 'neutral'
+    title = intl.formatMessage(rm.noReply)
+    if (m.status === 'IN_PROGRESS') lines.push(intl.formatMessage(rm.closed))
+  }
+  const canChange = mine.canAnswer && mine.answer && !mine.stale && !changing
 
   return (
-    <>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id={titleId} className={ROOM_HEADING}>
-          {intl.formatMessage(rm.title)}
-        </h2>
-        {asking && replyBy ? (
-          <p className="text-sm text-muted-foreground">{intl.formatMessage(rmv.replyBy, { date: replyBy })}</p>
-        ) : null}
-      </div>
-      {mine.standingInFor ? <p>{intl.formatMessage(rmv.standingInFor, { name: mine.standingInFor.name })}</p> : null}
-      {mine.answer && mine.stale && mine.forStartsAt ? (
-        <div role="note" className={ROOM_WARN}>
-          <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          <div className="flex flex-col gap-1">
-            <p>
-              {intl.formatMessage(rmv.staleWas, {
-                answer: intl.formatMessage(rm[mine.answer]),
-                when: meetingWhen(intl, mine.forStartsAt, m.timeZone),
-              })}
-            </p>
-            {mine.canAnswer ? (
-              <p>{intl.formatMessage(rmv.staleNow, { when: meetingWhen(intl, m.startsAt, m.timeZone) })}</p>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
+    <StateBanner
+      label={intl.formatMessage(sm.whereItStands)}
+      tone={tone}
+      icon={Icon}
+      title={title}
+      lines={lines}
+      titleRef={resultRef}
+      className="print:hidden"
+      action={
+        canChange ? (
+          <Button
+            variant="outline"
+            onClick={() => {
+              setDone(undefined)
+              setChanging(true)
+              setFocus('answers')
+            }}
+          >
+            {intl.formatMessage(rm.changeAnswer)}
+          </Button>
+        ) : undefined
+      }
+    >
       {asking ? (
-        <>
-          <div ref={answersRef} role="group" aria-labelledby={titleId} className="flex flex-wrap gap-2">
+        <div className="flex flex-col gap-2 sm:ps-[50px]">
+          <div
+            ref={answersRef}
+            role="group"
+            aria-label={intl.formatMessage(rm.title)}
+            className="flex flex-wrap gap-2 max-sm:flex-col"
+          >
             {offered.map((choice) => (
               <Button
                 key={choice}
                 variant={changing && !mine.stale && mine.answer === choice ? 'default' : 'outline'}
                 aria-pressed={changing && !mine.stale ? mine.answer === choice : undefined}
-                size="room"
                 className={BIG}
                 disabled={busy}
                 onClick={() => void choose(choice)}
@@ -201,7 +247,6 @@ function Question({ meeting: m, mine, titleId }: { meeting: MeetingResponse; min
             <div>
               <Button
                 variant="ghost"
-                size="room"
                 onClick={() => {
                   setChanging(false)
                   setFocus('result')
@@ -211,43 +256,36 @@ function Question({ meeting: m, mine, titleId }: { meeting: MeetingResponse; min
               </Button>
             </div>
           ) : null}
-        </>
-      ) : mine.answer ? (
-        <Answered mine={mine} resultRef={resultRef} />
-      ) : (
-        <p ref={resultRef} tabIndex={-1}>
-          {intl.formatMessage(rm.noReply)}
-        </p>
-      )}
-      {!mine.canAnswer && m.status === 'IN_PROGRESS' ? (
-        <p className="text-sm text-muted-foreground">{intl.formatMessage(rm.closed)}</p>
+        </div>
       ) : null}
-      {mine.canAnswer && mine.answer && !mine.stale && !changing ? (
-        <div className="flex flex-col gap-3">
+      {canChange ? (
+        noteOpen || mine.note ? (
+          <div className={cn('border-t pt-2.5', STATE_EDGE[tone])}>
+            <NoteForm
+              key={mine.version ?? 0}
+              mine={mine}
+              focusOnMount={noteOpen && !mine.note}
+              onSave={(note) =>
+                send(
+                  { answer: mine.answer ?? 'APOLOGIES', alternateAttends: mine.alternateAttends, note },
+                  intl.formatMessage(rm.noteSaved),
+                )
+              }
+            />
+          </div>
+        ) : (
           <div>
             <Button
               variant="outline"
-              size="room"
               onClick={() => {
-                setDone(undefined)
-                setChanging(true)
-                setFocus('answers')
+                setNoteOpen(true)
               }}
             >
-              {intl.formatMessage(rm.changeAnswer)}
+              <Plus aria-hidden="true" />
+              {intl.formatMessage(rm.addNote)}
             </Button>
           </div>
-          <NoteForm
-            key={mine.version ?? 0}
-            mine={mine}
-            onSave={(note) =>
-              send(
-                { answer: mine.answer ?? 'APOLOGIES', alternateAttends: mine.alternateAttends, note },
-                intl.formatMessage(rm.noteSaved),
-              )
-            }
-          />
-        </div>
+        )
       ) : null}
       {refusal ? (
         <p
@@ -276,43 +314,7 @@ function Question({ meeting: m, mine, titleId }: { meeting: MeetingResponse; min
           }}
         />
       ) : null}
-    </>
-  )
-}
-
-/** "✓ You said: Yes, online (12 Nov, 10:14)", who stands in, and who recorded it on the member's behalf. */
-function Answered({ mine, resultRef }: { mine: MyRsvpResponse; resultRef: RefObject<HTMLParagraphElement | null> }) {
-  const intl = useIntl()
-  const answer = mine.answer
-  if (!answer) return null
-  const at = mine.answeredAt ? shortWhen(intl, mine.answeredAt) : undefined
-  const said =
-    answer === 'APOLOGIES'
-      ? at
-        ? intl.formatMessage(rmv.apologiesAt, { at })
-        : intl.formatMessage(rm.sentApologies)
-      : at
-        ? intl.formatMessage(rmv.youSaidAt, { answer: intl.formatMessage(rm[answer]), at })
-        : intl.formatMessage(rmv.youSaid, { answer: intl.formatMessage(rm[answer]) })
-  return (
-    <div className="flex flex-col gap-1">
-      <p ref={resultRef} tabIndex={-1} className="flex items-start gap-2">
-        <Check aria-hidden="true" className="mt-1 size-4 shrink-0 text-status-ok-fg" />
-        {said}
-      </p>
-      {answer === 'APOLOGIES' && mine.alternateAttends ? (
-        mine.alternateStandingIn && mine.alternate ? (
-          <p>{intl.formatMessage(rmv.alternateAttends, { name: mine.alternate.name })}</p>
-        ) : (
-          <p>{intl.formatMessage(rm.alternateNotStanding)}</p>
-        )
-      ) : null}
-      {mine.recordedBy && mine.how && mine.how !== 'IN_APP' ? (
-        <p className="text-sm text-muted-foreground">
-          {intl.formatMessage(rmv.recordedBy, { name: mine.recordedBy.name, how: howWords(intl, mine.how) })}
-        </p>
-      ) : null}
-    </div>
+    </StateBanner>
   )
 }
 
@@ -323,11 +325,18 @@ function Answered({ mine, resultRef }: { mine: MyRsvpResponse; resultRef: RefObj
 function NoteForm({
   mine,
   onSave,
+  focusOnMount = false,
 }: {
   mine: MyRsvpResponse
   onSave: (note: string | null) => Promise<string | undefined>
+  /** Opened by "Add a note for the secretary": the box takes focus. */
+  focusOnMount?: boolean
 }) {
   const intl = useIntl()
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (focusOnMount) box.current?.querySelector('textarea')?.focus()
+  }, [focusOnMount])
   const form = useAppForm({ defaultValues: { note: mine.note ?? '' } })
   const { ref, submit, busy } = useFormSubmit(form)
   const note = useSelector(form.store, (st) => st.values.note)
@@ -345,19 +354,21 @@ function NoteForm({
         })
       }}
     >
-      <form.AppField name="note" validators={{ onDynamic: atMost(MAX_NOTE, intl.formatMessage(rm.noteHint)) }}>
-        {(field) => (
-          <NoteField
-            label={intl.formatMessage(rm.noteLabel)}
-            optionalLabel={intl.formatMessage(rm.optional)}
-            // The hint is the rule; once broken it is the error instead, said once.
-            hint={field.state.meta.errors.length ? undefined : intl.formatMessage(rm.noteHint)}
-          />
-        )}
-      </form.AppField>
+      <div ref={box}>
+        <form.AppField name="note" validators={{ onDynamic: atMost(MAX_NOTE, intl.formatMessage(rm.noteHint)) }}>
+          {(field) => (
+            <NoteField
+              label={intl.formatMessage(rm.noteLabel)}
+              optionalLabel={intl.formatMessage(rm.optional)}
+              // The hint is the rule; once broken it is the error instead, said once.
+              hint={field.state.meta.errors.length ? undefined : intl.formatMessage(rm.noteHint)}
+            />
+          )}
+        </form.AppField>
+      </div>
       {changed ? (
         <div>
-          <Button type="submit" variant="outline" size="room" disabled={busy}>
+          <Button type="submit" variant="outline" disabled={busy}>
             {intl.formatMessage(rm.saveNote)}
           </Button>
         </div>

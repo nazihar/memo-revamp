@@ -80,10 +80,24 @@ export function isCorrected(legacy: LegacyMemoView, field: LegacyField): boolean
   return legacy.corrections.some((c) => c.field === field)
 }
 
+/**
+ * A legacy person as the earlier system named them, with the user they are linked to only when that user's name differs
+ * (2026-12-15: "Demo User (linked: Demo User)" said the name twice).
+ */
+export function linkedName(intl: IntlShape, person: LegacyPersonView): string {
+  const user = person.user?.name
+  return user && !sameName(person.name, user)
+    ? intl.formatMessage(lmv.linkedPerson, { name: person.name, user })
+    : person.name
+}
+
+/** [linkedName], and "as given; not linked to a user" for someone linked to no user. */
 export function personText(intl: IntlShape, person: LegacyPersonView): string {
-  return person.user
-    ? intl.formatMessage(lmv.linkedPerson, { name: person.name, user: person.user.name })
-    : intl.formatMessage(lmv.unlinkedPerson, { name: person.name })
+  return person.user ? linkedName(intl, person) : intl.formatMessage(lmv.unlinkedPerson, { name: person.name })
+}
+
+function sameName(a: string, b: string): boolean {
+  return a.trim().localeCompare(b.trim(), undefined, { sensitivity: 'accent' }) === 0
 }
 
 export function errorText(intl: IntlShape, code: string | undefined): string {

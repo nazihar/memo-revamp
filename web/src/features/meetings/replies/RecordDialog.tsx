@@ -32,7 +32,7 @@ const ANSWER_LABEL = { IN_PERSON: rm.replyInPerson, REMOTE: rm.replyRemote, APOL
  * with their alternate when they send apologies from a member's seat, how they told you (required) and a note; the
  * person is told. `PUT /meetings/{id}/rsvps/{userId}` with an `Idempotency-Key` and, once they have an answer, its
  * version as `If-Match`; a stale version reloads the panel and says so. Four fields at most: a centred dialog (redesign
- * E09 T6, design §3.2), at the room's size.
+ * E09 T6, design §3.2), at the kit's sizes.
  */
 export function RecordDialog({
   meeting,
@@ -67,7 +67,6 @@ export function RecordDialog({
 
   return (
     <FormDialog
-      large
       form={form}
       title={intl.formatMessage(rmv.recordTitle, { name: reply.name })}
       description={intl.formatMessage(rmv.recordTold, { name: reply.name })}
@@ -117,7 +116,6 @@ export function RecordDialog({
       >
         {(field) => (
           <field.RadioField
-            size="room"
             inline
             listClassName="gap-x-4 gap-y-3"
             label={intl.formatMessage(rm.recordAnswer)}
@@ -128,7 +126,7 @@ export function RecordDialog({
       {member && answer === 'APOLOGIES' ? (
         <form.AppField name="alternate">
           {(field) => (
-            <Label className="cursor-pointer gap-3 text-base font-normal">
+            <Label className="cursor-pointer gap-3 text-sm font-normal">
               <Checkbox
                 checked={field.state.value}
                 onCheckedChange={(checked) => {
@@ -146,7 +144,6 @@ export function RecordDialog({
       >
         {(field) => (
           <field.RadioField
-            size="room"
             inline
             listClassName="gap-x-4 gap-y-3"
             label={intl.formatMessage(rm.recordHow)}

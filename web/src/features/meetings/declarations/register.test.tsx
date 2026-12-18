@@ -128,7 +128,9 @@ interface State {
   exports: URLSearchParams[]
 }
 
-function setup(options: { permissions?: string[]; refuse?: number; exportStatus?: number[] } = {}): State {
+function setup(
+  options: { permissions?: string[]; refuse?: number; exportStatus?: number[]; empty?: boolean } = {},
+): State {
   const state: State = { reads: [], exports: [] }
   const statuses = [...(options.exportStatus ?? [200])]
   server.use(
@@ -143,6 +145,7 @@ function setup(options: { permissions?: string[]; refuse?: number; exportStatus?
       if (options.refuse) {
         return HttpResponse.json({ status: options.refuse, title: 'Refused' }, { status: options.refuse })
       }
+      if (options.empty) return HttpResponse.json<DeclarationRegisterResponse>({ items: [], nextCursor: null })
       return HttpResponse.json<DeclarationRegisterResponse>(params.get('cursor') === 'c2' ? second : first)
     }),
     http.get(`${API}/declarations/export`, ({ request }) => {
@@ -175,46 +178,70 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('the register of declarations (Phase 4 E04 T8, flow U)', () => {
-  it('lists declarations across committees newest first, with restricted rows, details and keyset paging', async () => {
+describe('the register of declarations (Phase 4 E04 T8, flow U; the Declarations board)', () => {
+  it('lists declarations across committees newest first, each row opening the meeting’s declarations', async () => {
     const user = userEvent.setup()
     const state = setup()
     const { container } = renderRoute('/declarations')
 
     expect(partsForPath('/declarations')).toEqual(['declarations'])
     expect(await screen.findByRole('heading', { name: 'Register of declarations of interest' })).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Declarations of interest in the committees you oversee. A row opens the meeting’s declarations.',
+      ),
+    ).toBeInTheDocument()
     // In the menu for oversight access.
     expect(
       (await screen.findAllByRole('link', { name: 'Declarations of interest' })).some(
         (l) => l.getAttribute('href') === '/declarations',
       ),
     ).toBe(true)
+    // The list kit: dashed filters, no search box, Export at the end, and the line under the toolbar.
+    const toolbar = screen.getByRole('search', { name: 'Filter the register' })
+    expect(within(toolbar).queryByRole('searchbox')).toBeNull()
+    expect(within(toolbar).getByRole('button', { name: 'Committee' })).toBeInTheDocument()
+    expect(within(toolbar).getByRole('button', { name: 'State' })).toBeInTheDocument()
+    expect(within(toolbar).getByRole('button', { name: 'Meeting date' })).toBeInTheDocument()
+    // The member filter waits for a committee.
+    expect(within(toolbar).queryByRole('button', { name: 'Member' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument()
+    expect(screen.getByText('Newest first.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Export takes the rows under these filters, at most 20,000, and is recorded in the audit log.'),
+    ).toBeInTheDocument()
+
     const table = await screen.findByRole('table', { name: 'Declarations of interest, newest first' })
     expect(await within(table).findByText('Brother-in-law is a director of Delta Textiles.')).toBeInTheDocument()
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((h) => h.textContent),
+    ).toEqual(['Member', 'Item', 'Interest', 'Decision', 'State'])
     const rows = within(table).getAllByRole('row')
-    expect(rows[1]).toHaveTextContent('BRC 3/2026')
-    expect(rows[1]).toHaveTextContent('5 Term loan, Delta Textiles')
-    expect(rows[1]).toHaveTextContent(/Demo DirectorBy email, recorded by Company Secretary/)
-    expect(rows[1]).toHaveTextContent('Leaving the room')
-    expect(rows[2]).toHaveTextContent('Taking part')
-    expect(rows[2]).toHaveTextContent(
-      /S\. Ali decided: may take part, .*; recorded by Company Secretary \(by phone\)\./,
+    const [, loan, stress] = rows
+    if (!loan || !stress) throw new Error('no rows')
+    expect(within(loan).getByRole('rowheader')).toHaveTextContent(
+      /^Demo DirectorBy email, recorded by Company Secretary/,
+    )
+    expect(within(loan).getByRole('link', { name: '5 Term loan, Delta Textiles' })).toHaveAttribute(
+      'href',
+      '/meetings/m1?tab=declarations',
+    )
+    expect(loan).toHaveTextContent('BRC 3/2026 · Dec 12, 2026')
+    expect(loan).toHaveTextContent('Leaving the room')
+    expect(loan.querySelector('[data-tone]')).toHaveAttribute('data-tone', 'neutral')
+    expect(stress.querySelector('[data-tone]')).toHaveAttribute('data-tone', 'ok')
+    expect(stress).toHaveTextContent('Taking part')
+    expect(stress).toHaveTextContent(
+      /S\. Ali decided: may take part, .*; recorded by Company Secretary \(by phone\)\. Note: “Shareholding below 0\.1%\.”/,
     )
     expect(state.reads[0]?.toString()).toBe('')
-
-    // A row's details: 44 px on touch screens (the register is not a room page, Rules §11), then how it was made and
-    // decided.
-    const stress = rows[2]
-    if (!stress) throw new Error('no second row')
-    const details = within(stress).getByText('Details')
-    expect(details.className).toMatch(/(^|\s)touch:min-h-11(\s|$)/)
-    await user.click(details)
-    expect(rows[2]).toHaveTextContent('Note: “Shareholding below 0.1%.”')
     await expectNoA11yViolations(container)
 
     // Show more: the next batch by its cursor.
     await user.click(screen.getByRole('button', { name: 'Show more' }))
-    expect(await within(table).findByText('ALCO 9/2026')).toBeInTheDocument()
+    expect(await within(table).findByText(/ALCO 9\/2026/)).toBeInTheDocument()
     expect(state.reads.at(-1)?.get('cursor')).toBe('c2')
     const restricted = within(table).getAllByRole('row').at(-1)
     if (!restricted) throw new Error('no last row')
@@ -224,36 +251,28 @@ describe('the register of declarations (Phase 4 E04 T8, flow U)', () => {
     expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull()
   }, 30_000)
 
-  it('filters by committee, member, dates and state, and exports the rows under the filters', async () => {
+  it('filters at once by committee, member, state and dates, and exports the rows under the filters', async () => {
     const user = userEvent.setup()
     const state = setup({ exportStatus: [200, 429] })
     renderRoute('/declarations?forumId=f1')
 
-    // Committee and Member are Comboboxes and State a Select (redesign E02 T6c): open, then choose.
-    const committee = await screen.findByRole('combobox', { name: 'Committee' })
-    await waitFor(() => {
-      expect(committee).toHaveTextContent('Board Risk Committee')
-    })
+    // The committee from the address is chosen; its members can now be chosen.
+    const committee = await screen.findByRole('button', { name: 'Committee: Board Risk Committee' })
     await waitFor(() => {
       expect(state.reads.at(-1)?.get('forumId')).toBe('f1')
     })
-    const member = screen.getByRole('combobox', { name: 'Member' })
-    expect(member).toHaveTextContent('Any')
+    await user.click(screen.getByRole('button', { name: 'Member' }))
+    await user.click(await screen.findByRole('radio', { name: 'Demo Director' }))
     await waitFor(() => {
-      expect(member).toBeEnabled()
+      expect(Object.fromEntries(state.reads.at(-1) ?? [])).toEqual({ forumId: 'f1', userId: 'u2' })
     })
-    await user.click(member)
-    await waitFor(() => {
-      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Demo Director'])
-    })
-    await user.click(screen.getByRole('option', { name: 'Demo Director' }))
-    await user.click(screen.getByRole('combobox', { name: 'State' }))
-    await user.click(await screen.findByRole('option', { name: 'Waiting for a decision' }))
-    await user.type(screen.getByLabelText('From'), '2026-01-01')
-    await user.type(screen.getByLabelText('To'), '2026-12-31')
-    // The filters are a FormPage (redesign E02 T6c): they apply with Search, as in the decision register.
-    expect(Object.fromEntries(state.reads.at(-1) ?? [])).toEqual({ forumId: 'f1' })
-    await user.click(screen.getByRole('button', { name: 'Search' }))
+    expect(screen.getByRole('button', { name: 'Member: Demo Director' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'State' }))
+    await user.click(await screen.findByRole('radio', { name: 'Waiting for a decision' }))
+    await user.click(screen.getByRole('button', { name: 'Meeting date' }))
+    await user.type(await screen.findByLabelText('From'), '01/01/2026')
+    await user.type(screen.getByLabelText('To'), '31/12/2026')
     await waitFor(() => {
       expect(Object.fromEntries(state.reads.at(-1) ?? [])).toEqual({
         forumId: 'f1',
@@ -263,8 +282,10 @@ describe('the register of declarations (Phase 4 E04 T8, flow U)', () => {
         to: '2026-12-31',
       })
     })
+    await user.keyboard('{Escape}')
+    expect(await screen.findByRole('button', { name: 'Meeting date: Jan 1, 2026 – Dec 31, 2026' })).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Export to Excel' }))
+    await user.click(screen.getByRole('button', { name: 'Export' }))
     expect(await screen.findByText('The workbook has been downloaded.')).toBeInTheDocument()
     expect(created).toHaveBeenCalledTimes(1)
     expect(Object.fromEntries(state.exports[0] ?? [])).toEqual({
@@ -275,29 +296,40 @@ describe('the register of declarations (Phase 4 E04 T8, flow U)', () => {
       to: '2026-12-31',
     })
     // Rate-limited: said in words.
-    await user.click(screen.getByRole('button', { name: 'Export to Excel' }))
+    await user.click(screen.getByRole('button', { name: 'Export' }))
     expect(
       await screen.findByText('You have exported this register several times in the last hour. Try again later.'),
     ).toBeInTheDocument()
 
-    // Choosing all committees again clears the member.
-    await user.click(screen.getByRole('combobox', { name: 'Committee' }))
-    await user.click(await screen.findByRole('button', { name: 'Clear Board Risk Committee' }))
-    expect(screen.getByRole('combobox', { name: 'Member' })).toBeDisabled()
-    expect(screen.getByRole('combobox', { name: 'Member' })).toHaveAccessibleDescription(
-      'Choose a committee to pick one of its members.',
-    )
+    // Clearing the committee clears the member, and its filter goes.
+    await user.click(committee)
+    await user.click(await screen.findByRole('button', { name: 'Clear' }))
+    await waitFor(() => {
+      expect(Object.fromEntries(state.reads.at(-1) ?? [])).toEqual({
+        state: 'AWAITING_RULING',
+        from: '2026-01-01',
+        to: '2026-12-31',
+      })
+    })
+    expect(screen.queryByRole('button', { name: /^Member/ })).toBeNull()
+    // Clear filters: every filter off.
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+    await waitFor(() => {
+      expect(state.reads.at(-1)?.toString()).toBe('')
+    })
   }, 30_000)
 
-  it('is for oversight and officers only: others read why, and cannot export', async () => {
+  it('is for oversight and officers only: others read why, and nothing else', async () => {
     setup({ permissions: [], refuse: 403 })
     renderRoute('/declarations')
+    expect(await screen.findByText('You cannot read this register')).toBeInTheDocument()
     expect(
-      await screen.findByText(
+      screen.getByText(
         'This register is for auditors and administrators, and for the secretaries and chairs of each committee.',
       ),
     ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Export to Excel' })).toBeDisabled()
+    expect(screen.queryByRole('search')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Export' })).toBeNull()
     // Not in the menu without oversight access.
     expect(
       screen
@@ -307,6 +339,18 @@ describe('the register of declarations (Phase 4 E04 T8, flow U)', () => {
     expect(screen.queryByRole('table')).toBeNull()
   }, 30_000)
 
+  it('says when nothing matches, with Clear filters', async () => {
+    const user = userEvent.setup()
+    const state = setup({ empty: true })
+    renderRoute('/declarations?forumId=f1')
+    expect(await screen.findByText('No declarations match these filters.')).toBeInTheDocument()
+    const clears = screen.getAllByRole('button', { name: 'Clear filters' })
+    await user.click(clears.at(-1) ?? clears[0]!)
+    await waitFor(() => {
+      expect(state.reads.at(-1)?.toString()).toBe('')
+    })
+  }, 30_000)
+
   it('reads right to left in Arabic without accessibility violations', async () => {
     setup()
     const { container } = renderRoute('/declarations', { locale: 'ar' })
@@ -314,11 +358,11 @@ describe('the register of declarations (Phase 4 E04 T8, flow U)', () => {
     expect(document.documentElement).toHaveAttribute('dir', 'rtl')
     const table = await screen.findByRole('table', { name: 'الإفصاحات عن المصالح، الأحدث أولًا' })
     expect((await within(table).findAllByText('سيغادر القاعة')).length).toBeGreaterThan(0)
-    expect(screen.getByRole('button', { name: 'تصدير إلى Excel' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'تصدير' })).toBeInTheDocument()
     await expectNoA11yViolations(container)
   }, 30_000)
 
-  it('on a phone, each row is a card titled “{member} · {state}”, with Search and Show more (E09 T11)', async () => {
+  it('on a phone: one Filters sheet, and cards with the item, the state and one line each', async () => {
     const user = userEvent.setup()
     media.phone = true
     const state = setup()
@@ -326,25 +370,39 @@ describe('the register of declarations (Phase 4 E04 T8, flow U)', () => {
     const list = await screen.findByRole('list', { name: 'Declarations of interest, newest first' })
     expect(screen.queryByRole('table')).toBeNull()
     const cards = await within(list).findAllByRole('listitem')
-    const titles = cards.map((c) => c.querySelector('[data-row-title]')?.textContent)
-    expect(titles).toEqual(['Demo Director · Leaving the room', 'R. Khan · Taking part'])
+    expect(cards.map((c) => c.querySelector('[data-row-title]')?.textContent)).toEqual([
+      '5 Term loan, Delta Textiles',
+      '7 Liquidity stress results',
+    ])
     const [first, second] = cards
-    // The meeting and the item on one line, joined by "·" (drawn by the stylesheet, so not in the text).
+    expect(first?.querySelector('[data-phone-end]')).toHaveTextContent('Leaving the room')
+    // The member, the meeting and the day on one line, joined by "·" (drawn by the stylesheet, so not in the text).
     expect(Array.from(first?.querySelector('[data-phone-line="1"]')?.children ?? []).map((c) => c.textContent)).toEqual(
-      ['BRC 3/2026, Dec 12, 2026', 'item 5 Term loan, Delta Textiles'],
+      ['Demo Director', 'BRC 3/2026', 'Dec 12, 2026'],
     )
     expect(first?.querySelector('[data-phone-line="2"]')).toHaveTextContent(
       'Brother-in-law is a director of Delta Textiles.',
     )
-    expect(first?.querySelector('[data-phone-line="3"]')).toHaveTextContent(/^By email, recorded by Company Secretary/)
-    expect(second?.querySelector('[data-phone-line="4"]')).toHaveTextContent(
+    expect(first?.querySelector('[data-phone-line="4"]')).toHaveTextContent(/^By email, recorded by Company Secretary/)
+    expect(second?.querySelector('[data-phone-line="3"]')).toHaveTextContent(
       /^S\. Ali decided: may take part, .*Note: “Shareholding below 0\.1%\.”$/,
     )
-    expect(screen.getByRole('button', { name: 'Search' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument()
     await expectNoA11yViolations(container)
 
     await user.click(screen.getByRole('button', { name: 'Show more' }))
-    expect(await within(list).findByText('T. Islam · Leaving the room')).toBeInTheDocument()
+    expect(await within(list).findByText('4 Restricted item')).toBeInTheDocument()
     expect(state.reads.at(-1)?.get('cursor')).toBe('c2')
+
+    // The Filters sheet: each filter as choices, the dates as two fields; the list follows at once.
+    await user.click(screen.getByRole('button', { name: 'Filters' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Filters' })
+    expect(within(sheet).getByRole('group', { name: 'Meeting date' })).toBeInTheDocument()
+    await user.click(within(sheet).getByRole('radio', { name: 'Waiting for a decision' }))
+    await waitFor(() => {
+      expect(state.reads.at(-1)?.get('state')).toBe('AWAITING_RULING')
+    })
+    await user.click(within(sheet).getByRole('button', { name: 'Show declarations' }))
+    expect(await screen.findByRole('button', { name: 'Filters (1)' })).toBeInTheDocument()
   }, 30_000)
 })

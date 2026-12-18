@@ -386,8 +386,10 @@ describe('managing declarations (Phase 4 E04 T7, flow T)', () => {
     await user.click(await screen.findByRole('tab', { name: 'Declarations' }))
     const panel = await screen.findByRole('region', { name: 'Declarations of interest' })
 
-    expect(panel).toHaveTextContent('Revision 2 published')
-    expect(panel).toHaveTextContent('Reviewed: 3 of 5')
+    expect(panel).toHaveTextContent('For revision 2 of the agenda')
+    const reviews = within(panel).getByRole('region', { name: 'Reviewed the agenda for interests' })
+    expect(reviews).toHaveTextContent('3 of 5')
+    expect(within(reviews).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '3')
     expect(panel).toHaveTextContent('Not yet: N. Rahman (reminded) and K. Hossain')
 
     const loan = itemBlock('Item 5 Term loan, Delta Textiles')
@@ -415,7 +417,8 @@ describe('managing declarations (Phase 4 E04 T7, flow T)', () => {
     const restricted = itemBlock('Item 8 Restricted item')
     expect(restricted).toHaveTextContent(/S\. Ali decided: may take part, .*\. Note: “Not material\.”/)
     expect(itemBlock('Item 9 Treasury mandate')).toHaveTextContent('Waiting for T. Islam to decide.')
-    for (const button of within(panel).getAllByRole('button')) expect(button.className).toMatch(/(^|\s)min-h-11(\s|$)/)
+    for (const button of within(panel).getAllByRole('button'))
+      expect(button.className).toMatch(/(^|\s)touch:(min-h-11|size-11)(\s|$)/)
     expect(within(panel).getByRole('link', { name: 'Register of declarations for this committee' })).toHaveAttribute(
       'href',
       '/declarations?forumId=f1',
@@ -448,7 +451,7 @@ describe('managing declarations (Phase 4 E04 T7, flow T)', () => {
       },
     })
     const panel = await openTab(user)
-    const record = within(panel).getByRole('button', { name: 'Record a declaration…' })
+    const record = within(panel).getByRole('button', { name: 'Record a declaration' })
     record.focus()
     await user.keyboard('{Enter}')
     const sheet = await screen.findByRole('dialog', { name: 'Record a declaration of interest' })
@@ -520,7 +523,7 @@ describe('managing declarations (Phase 4 E04 T7, flow T)', () => {
     const user = userEvent.setup()
     setup({ meeting: meetingFor({ status: 'IN_PROGRESS' }) })
     const panel = await openTab(user)
-    await user.click(within(panel).getByRole('button', { name: 'Record a declaration…' }))
+    await user.click(within(panel).getByRole('button', { name: 'Record a declaration' }))
     const sheet = await screen.findByRole('dialog', { name: 'Record a declaration of interest' })
     expect(within(sheet).getByRole('radio', { name: 'At the meeting' })).toBeChecked()
     expect(within(sheet).queryByRole('textbox', { name: /Why the record is being corrected/ })).toBeNull()
@@ -532,7 +535,7 @@ describe('managing declarations (Phase 4 E04 T7, flow T)', () => {
     const panel = await openTab(user)
     // Once held, nothing but the secretary's correction: no decisions, no withdrawals except as a correction.
     expect(within(panel).queryByRole('button', { name: /Record the chair’s decision/ })).toBeNull()
-    await user.click(within(panel).getByRole('button', { name: 'Record a declaration…' }))
+    await user.click(within(panel).getByRole('button', { name: 'Record a declaration' }))
     const sheet = await screen.findByRole('dialog', { name: 'Record a declaration of interest' })
     expect(sheet).toHaveTextContent('Correcting the record of a held meeting')
     expect(within(sheet).getByRole('textbox', { name: /Why the record is being corrected/ })).toBeInTheDocument()
@@ -689,7 +692,7 @@ describe('managing declarations (Phase 4 E04 T7, flow T)', () => {
       ],
     })
     const panel = await openTab(user)
-    expect(within(panel).queryByRole('button', { name: 'Record a declaration…' })).toBeNull()
+    expect(within(panel).queryByRole('button', { name: 'Record a declaration' })).toBeNull()
     expect(within(panel).queryByRole('button', { name: /^Withdraw/ })).toBeNull()
     expect(within(itemBlock('Item 7 Liquidity stress results')).queryByRole('button')).toBeNull()
     const treasury = itemBlock('Item 9 Treasury mandate')
@@ -718,12 +721,12 @@ describe('managing declarations (Phase 4 E04 T7, flow T)', () => {
     await user.click(await screen.findByRole('tab', { name: 'الإفصاحات' }))
     const panel = await screen.findByRole('region', { name: 'الإفصاح عن المصالح' })
     expect(document.documentElement).toHaveAttribute('dir', 'rtl')
-    expect(panel).toHaveTextContent('نُشرت النسخة 2')
+    expect(panel).toHaveTextContent('للنسخة 2 من جدول الأعمال')
     expect(panel).toHaveTextContent('بانتظار قرار S. Ali.')
     expect(panel).toHaveTextContent(
       'حتى لو حضر جميع الأعضاء، لا يمكن البتّ في البند 6: أفصح 3 من أصل 7 من الأعضاء عن مصلحة، وتحتاج اللجنة إلى 4 (لا يُحتسب الأعضاء ذوو المصلحة).',
     )
-    await user.click(within(panel).getByRole('button', { name: 'تسجيل إفصاح…' }))
+    await user.click(within(panel).getByRole('button', { name: 'تسجيل إفصاح' }))
     expect(await screen.findByRole('dialog', { name: 'تسجيل إفصاح عن مصلحة' })).toBeInTheDocument()
     await expectNoA11yViolations(container)
   }, 30_000)

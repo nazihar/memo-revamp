@@ -99,7 +99,7 @@ function ItemQuorum({ meeting: m, item, items }: { meeting: MeetingResponse; ite
   const ctx: Context = { items, timeZone: m.timeZone, events: register.data?.events ?? [] }
   return (
     <section aria-label={itemTitle(intl, item)} className="flex flex-col gap-3">
-      <h3 className="text-lg font-semibold">
+      <h3 className="text-base font-semibold">
         {intl.formatMessage(amv.byItemHeading, { item: itemTitle(intl, item) })}
       </h3>
       <p>{intl.formatMessage(amv.needed, { needed: q.needed, basis: q.basis })}</p>

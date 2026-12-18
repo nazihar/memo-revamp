@@ -31,7 +31,6 @@ export const mm = defineMessages({
   SPECIAL: { id: 'meetings.kind.special', defaultMessage: 'Special' },
   special: { id: 'meetings.kind.specialMeeting', defaultMessage: 'Special meeting' },
   // States
-  draftHint: { id: 'meetings.draftHint', defaultMessage: 'Only the secretaries and the chair see a draft.' },
   // The meeting's page
   where: { id: 'meetings.where', defaultMessage: 'Where' },
   how: { id: 'meetings.how', defaultMessage: 'How' },
@@ -61,14 +60,14 @@ export const mm = defineMessages({
   },
   actions: { id: 'meetings.actions', defaultMessage: 'Meeting actions' },
   // Actions
-  editSettings: { id: 'meetings.action.edit', defaultMessage: 'Edit settings…' },
-  changeTimes: { id: 'meetings.action.changeTimes', defaultMessage: 'Change the date and time…' },
-  reschedule: { id: 'meetings.action.reschedule', defaultMessage: 'Reschedule…' },
-  scheduleAction: { id: 'meetings.action.schedule', defaultMessage: 'Schedule…' },
-  start: { id: 'meetings.action.start', defaultMessage: 'Start the meeting…' },
-  end: { id: 'meetings.action.end', defaultMessage: 'Mark as held…' },
-  cancel: { id: 'meetings.action.cancel', defaultMessage: 'Cancel the meeting…' },
-  discard: { id: 'meetings.action.discard', defaultMessage: 'Discard the draft…' },
+  editSettings: { id: 'meetings.action.edit', defaultMessage: 'Edit settings' },
+  changeTimes: { id: 'meetings.action.changeTimes', defaultMessage: 'Change the date and time' },
+  reschedule: { id: 'meetings.action.reschedule', defaultMessage: 'Reschedule' },
+  scheduleAction: { id: 'meetings.action.schedule', defaultMessage: 'Schedule' },
+  start: { id: 'meetings.action.start', defaultMessage: 'Start the meeting' },
+  end: { id: 'meetings.action.end', defaultMessage: 'Mark as held' },
+  cancel: { id: 'meetings.action.cancel', defaultMessage: 'Cancel the meeting' },
+  discard: { id: 'meetings.action.discard', defaultMessage: 'Discard the draft' },
   // The forms
   kindLegend: { id: 'meetings.form.kind', defaultMessage: 'Kind of meeting' },
   title: { id: 'meetings.form.title', defaultMessage: 'Title' },
@@ -224,8 +223,20 @@ export const mym = defineMessages({
   cardAgenda: { id: 'meetings.card.agenda', defaultMessage: 'Agenda published' },
   openMeeting: { id: 'meetings.open', defaultMessage: 'Open meeting' },
   myTitle: { id: 'meetings.mine.title', defaultMessage: 'My meetings' },
+  // The page's own title, as the sidebar names it (2026-12-17); the home card keeps My meetings.
+  pageTitle: { id: 'meetings.mine.pageTitle', defaultMessage: 'Meetings' },
   myUpcoming: { id: 'meetings.mine.upcoming', defaultMessage: 'Coming up' },
-  myRecent: { id: 'meetings.mine.recent', defaultMessage: 'Recent' },
+  myPast: { id: 'meetings.mine.past', defaultMessage: 'Past 30 days' },
+  myPastEmpty: { id: 'meetings.mine.pastEmpty', defaultMessage: 'No meetings in the last 30 days.' },
+  myFilteredEmpty: { id: 'meetings.mine.filteredEmpty', defaultMessage: 'No meetings match these filters.' },
+  myFilters: { id: 'meetings.mine.filters', defaultMessage: 'Filter my meetings' },
+  myWaiting: { id: 'meetings.mine.waiting', defaultMessage: 'Waiting for your reply' },
+  myWords: { id: 'meetings.mine.words', defaultMessage: 'Words, a meeting number or a place' },
+  mySoonest: { id: 'meetings.mine.soonest', defaultMessage: 'soonest first' },
+  myLatest: { id: 'meetings.mine.latest', defaultMessage: 'latest first' },
+  myColAnswer: { id: 'meetings.mine.colAnswer', defaultMessage: 'Your answer' },
+  myGuestPart: { id: 'meetings.mine.guestPart', defaultMessage: 'you attend as a guest' },
+  agendaNotYet: { id: 'meetings.home.agendaNotYet', defaultMessage: 'Agenda not published yet' },
   myEmpty: { id: 'meetings.mine.empty', defaultMessage: 'No meetings coming up.' },
   myAll: { id: 'meetings.mine.all', defaultMessage: 'All my meetings' },
   asGuest: { id: 'meetings.mine.asGuest', defaultMessage: 'You attend as a guest.' },
@@ -245,7 +256,6 @@ export const mmv = defineMessages<{
   dot: { first: string; second: string }
   withDetail: { label: string; detail: string }
   backTo: { name: string }
-  cancelledBecause: { reason: string }
   removeGuest: { name: string }
   removeGuestTitle: { name: string }
   addGuestTitle: { name: string }
@@ -259,7 +269,19 @@ export const mmv = defineMessages<{
   endTitle: { name: string }
   nextMeeting: { when: string }
   cardChanges: { count: number }
+  myTab: { tab: string; count: number }
+  myShow: { count: number }
+  mySummary: { count: number; order: string }
 }>({
+  myTab: { id: 'meetings.mine.tabCount', defaultMessage: '{tab} ({count, number})' },
+  myShow: {
+    id: 'meetings.mine.show',
+    defaultMessage: '{count, plural, =0 {Show no meetings} one {Show # meeting} other {Show # meetings}}',
+  },
+  mySummary: {
+    id: 'meetings.mine.summary',
+    defaultMessage: '{count, plural, =0 {No meetings} one {# meeting} other {# meetings}} · {order}',
+  },
   cardChanges: {
     id: 'meetings.card.changes',
     defaultMessage: '{count, plural, one {# change} other {# changes}} since you last looked',
@@ -276,7 +298,6 @@ export const mmv = defineMessages<{
   dot: { id: 'meetings.dot', defaultMessage: '{first} · {second}' },
   withDetail: { id: 'meetings.withDetail', defaultMessage: '{label} ({detail})' },
   backTo: { id: 'meetings.backTo', defaultMessage: 'Back to {name}' },
-  cancelledBecause: { id: 'meetings.cancelledBecause', defaultMessage: 'Cancelled. Reason: {reason}' },
   removeGuest: { id: 'meetings.guests.removeNamed', defaultMessage: 'Remove {name}' },
   removeGuestTitle: { id: 'meetings.guests.removeTitle', defaultMessage: 'Remove {name} as a guest?' },
   addGuestTitle: { id: 'meetings.guests.addTitle', defaultMessage: 'Add a guest to {name}' },
@@ -299,6 +320,8 @@ type TermMessage =
   | 'FORUM_DISSOLVED'
   | 'typeNotPublished'
   | 'myLead'
+  | 'myCommittee'
+  | 'scheduleWhich'
 
 /** Messages that name the committee with the organisation's terms. */
 export const mmt = defineMessages<Record<TermMessage, TermValues>>({
@@ -326,6 +349,8 @@ export const mmt = defineMessages<Record<TermMessage, TermValues>>({
   },
   myLead: {
     id: 'meetings.mine.lead',
-    defaultMessage: 'The meetings you attend, and those of the {forums} you run, from the last 30 days on.',
+    defaultMessage: 'The meetings you attend, and those of the {forums} you run.',
   },
+  myCommittee: { id: 'meetings.mine.committee', defaultMessage: '{Forum}' },
+  scheduleWhich: { id: 'meetings.mine.scheduleWhich', defaultMessage: 'For which {forum}?' },
 })

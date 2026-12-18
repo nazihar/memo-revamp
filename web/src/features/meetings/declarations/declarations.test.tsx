@@ -266,11 +266,10 @@ describe('declaring an interest on the meeting page (Phase 4 E04 T6, flow S)', (
       within(sheet).getByRole('radio', { name: /I will leave the room for this item\. \(recommended\)/ }),
     ).toBeChecked()
     expect(within(sheet).getByRole('radio', { name: /I ask the chair to decide/ })).not.toBeChecked()
-    // 44 px targets on every button of the sheet. The dialog's own Close is 32 px on desktop and 44 px on touch screens
-    // (`touch:size-11`, ADR-0072).
+    // The kit's sizes on every button of the sheet: 44 px on phones and touch screens (`touch:`, ADR-0072).
     for (const button of within(sheet).getAllByRole('button')) {
       if (button.getAttribute('aria-label') !== 'Close')
-        expect(button.className).toMatch(/(^|\s)(min-h-11|size-11)(\s|$)/)
+        expect(button.className).toMatch(/(^|\s)touch:(min-h-11|size-11)(\s|$)/)
     }
 
     // Nothing said: the field says what to do, and nothing is sent.
@@ -300,12 +299,13 @@ describe('declaring an interest on the meeting page (Phase 4 E04 T6, flow S)', (
       intent: 'LEAVE',
     })
 
-    // The recused line: number, time, purpose and title, why, and "My declaration" (which keeps the focus).
-    const line = await screen.findByRole('heading', {
-      level: 4,
-      name: '5 Term loan, Delta Textiles — You declared an interest',
+    // The recused line: number, time and title, "You declared an interest", why, and "My declaration" (which keeps the
+    // focus).
+    const li = await waitFor(() => {
+      const found = itemNamed('5 Term loan, Delta Textiles')
+      expect(found).toHaveTextContent('You declared an interest')
+      return found
     })
-    const li = line.closest('li') as HTMLElement
     expect(li).toHaveTextContent('You will be asked to leave the room for this item. Its papers are not shown to you.')
     expect(within(li).queryByRole('button', { name: /Paper:/ })).toBeNull()
     const myDeclaration = within(li).getByRole('button', { name: 'My declaration: 5 Term loan, Delta Textiles' })
@@ -345,12 +345,11 @@ describe('declaring an interest on the meeting page (Phase 4 E04 T6, flow S)', (
     ).toBeInTheDocument()
     expect(calls.bodies).toEqual([{ nature: 'I hold shares in Delta Textiles.', intent: 'ASK_CHAIR' }])
     expect(calls.keys[0]).toMatch(UUID)
-    const li = (
-      await screen.findByRole('heading', {
-        level: 4,
-        name: '5 Term loan, Delta Textiles — Waiting for the chair’s decision, papers withheld until then',
-      })
-    ).closest('li') as HTMLElement
+    const li = await waitFor(() => {
+      const found = itemNamed('5 Term loan, Delta Textiles')
+      expect(found).toHaveTextContent('Waiting for the chair')
+      return found
+    })
     expect(li).toHaveTextContent('You asked the chair to decide whether you may take part.')
     expect(li).not.toHaveTextContent('You will be asked to leave the room')
     expect(within(li).getByRole('button', { name: 'My declaration: 5 Term loan, Delta Textiles' })).toBeInTheDocument()
@@ -448,7 +447,7 @@ describe('declaring an interest on the meeting page (Phase 4 E04 T6, flow S)', (
     renderRoute('/meetings/m1')
 
     // The panel lists the member's declarations; the line opens the same sheet.
-    const panel = await screen.findByRole('region', { name: 'Declarations of interest' })
+    const panel = await screen.findByRole('region', { name: 'Your declarations' })
     expect(panel).toHaveTextContent('You confirmed your declarations for revision 2 of the agenda.')
     expect(panel).toHaveTextContent('You — will leave the room for item 5 Term loan, Delta Textiles')
     const opener = within(itemNamed(/^5 Term loan/)).getByRole('button', {
@@ -461,7 +460,7 @@ describe('declaring an interest on the meeting page (Phase 4 E04 T6, flow S)', (
     expect(sheet).toHaveTextContent('You chose: I will leave the room for this item.')
     for (const button of within(sheet).getAllByRole('button')) {
       if (button.getAttribute('aria-label') !== 'Close')
-        expect(button.className).toMatch(/(^|\s)(min-h-11|size-11)(\s|$)/)
+        expect(button.className).toMatch(/(^|\s)touch:(min-h-11|size-11)(\s|$)/)
     }
 
     await user.click(within(sheet).getByRole('button', { name: 'Ask the chair to decide instead' }))
@@ -476,14 +475,16 @@ describe('declaring an interest on the meeting page (Phase 4 E04 T6, flow S)', (
     await waitFor(() => {
       expect(opener).toHaveFocus()
     })
-    await screen.findByRole('heading', { level: 4, name: /Waiting for the chair’s decision/ })
+    await waitFor(() => {
+      expect(itemNamed(/^5 Term loan/)).toHaveTextContent('Waiting for the chair')
+    })
 
     // Withdraw: a reason is required; a refusal is said in words; then it goes, with the new version.
     await user.click(opener)
     sheet = await screen.findByRole('dialog', { name: /^Your declaration/ })
     expect(sheet).toHaveTextContent('Waiting for the chair’s decision. The papers are withheld until then.')
     expect(within(sheet).getByRole('button', { name: 'I will leave the room instead' })).toBeInTheDocument()
-    await user.click(within(sheet).getByRole('button', { name: 'Withdraw this declaration…' }))
+    await user.click(within(sheet).getByRole('button', { name: 'Withdraw this declaration' }))
     const confirm = await screen.findByRole('dialog', {
       name: 'Withdraw your declaration — 5 Term loan, Delta Textiles?',
     })
@@ -558,7 +559,7 @@ describe('declaring an interest on the meeting page (Phase 4 E04 T6, flow S)', (
     )
     renderRoute('/meetings/m1')
 
-    const panel = await screen.findByRole('region', { name: 'Declarations of interest' })
+    const panel = await screen.findByRole('region', { name: 'Your declarations' })
     expect(panel).toHaveTextContent('Please read the agenda and tell us about any interest.')
     expect(panel).toHaveTextContent('2 new items to review')
     await user.click(within(panel).getByRole('button', { name: 'Review and declare' }))
@@ -598,12 +599,12 @@ describe('declaring an interest on the meeting page (Phase 4 E04 T6, flow S)', (
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).toBeNull()
     })
-    const after = screen.getByRole('region', { name: 'Declarations of interest' })
+    const after = screen.getByRole('region', { name: 'Your declarations' })
     expect(after).toHaveTextContent('You confirmed your declarations for revision 3 of the agenda.')
     expect(after).not.toHaveTextContent('to review')
     // "Review and declare" has gone with the items to review: focus goes to the panel's heading.
     await waitFor(() => {
-      expect(screen.getByRole('heading', { level: 2, name: 'Declarations of interest' })).toHaveFocus()
+      expect(screen.getByRole('heading', { level: 2, name: 'Your declarations' })).toHaveFocus()
     })
   }, 30_000)
 
@@ -649,7 +650,7 @@ describe('declaring an interest on the meeting page (Phase 4 E04 T6, flow S)', (
     // Declare where the member sees the title (in full, or by title only); never on "Restricted item", a break or a
     // standing item.
     expect(
-      within(itemNamed('6 Market risk limits — papers restricted')).getByRole('button', {
+      within(itemNamed('6 Market risk limits')).getByRole('button', {
         name: 'Declare an interest: 6 Market risk limits',
       }),
     ).toBeInTheDocument()
@@ -666,7 +667,7 @@ describe('declaring an interest on the meeting page (Phase 4 E04 T6, flow S)', (
     const first = renderRoute('/meetings/m1')
     expect(await screen.findByRole('heading', { level: 4, name: '5 Term loan, Delta Textiles' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Declare an interest/ })).toBeNull()
-    expect(screen.queryByRole('region', { name: 'Declarations of interest' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Your declarations' })).toBeNull()
     expect(state.mineReads).toBe(0)
     first.unmount()
 
@@ -697,7 +698,7 @@ describe('declaring an interest on the meeting page (Phase 4 E04 T6, flow S)', (
     server.use(...handlers(state))
     const { container } = renderRoute('/meetings/m1', { locale: 'ar' })
 
-    const panel = await screen.findByRole('region', { name: 'الإفصاح عن المصالح' })
+    const panel = await screen.findByRole('region', { name: 'إفصاحاتك' })
     expect(document.documentElement).toHaveAttribute('dir', 'rtl')
     expect(panel).toHaveTextContent('3 بنود للمراجعة')
     expect(itemNamed(/^6 Market risk limits/)).toHaveTextContent(

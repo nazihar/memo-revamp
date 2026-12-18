@@ -159,7 +159,7 @@ describe('Will you attend? (Phase 4 E05 T7, flow V)', () => {
     server.use(...handlers(calls))
     renderRoute('/meetings/m1')
 
-    const card = await screen.findByRole('region', { name: 'Will you attend?' })
+    const card = await screen.findByRole('region', { name: 'Where the meeting stands' })
     expect(partsForPath('/meetings/m1')).toContain('meetingReplies')
     expect(await within(card).findByText('Please reply by Thursday, December 10')).toBeInTheDocument()
     const answers = await within(card).findByRole('group', { name: 'Will you attend?' })
@@ -168,11 +168,14 @@ describe('Will you attend? (Phase 4 E05 T7, flow V)', () => {
         .getAllByRole('button')
         .map((b) => b.textContent),
     ).toEqual(['Yes, in person', 'Yes, online', 'No, I send my apologies'])
-    // "Add to my calendar" is the calendar file, with why the calendar's own buttons do not answer.
-    const calendar = within(card).getByRole('link', { name: 'Add to my calendar' })
+    // Why the calendar's own buttons do not answer, in the banner; "Add to my calendar" in the header is the file.
+    expect(card).toHaveTextContent(
+      'Your calendar’s Accept and Decline buttons do not reach the secretary: answer here.',
+    )
+    const tools = screen.getByRole('toolbar', { name: 'Meeting actions' })
+    const calendar = within(tools).getByRole('link', { name: 'Add to my calendar' })
     expect(calendar).toHaveAttribute('href', '/api/v1/meetings/m1/calendar.ics')
     expect(calendar).toHaveAttribute('download')
-    expect(calendar).toHaveAccessibleDescription(/Accept and Decline buttons do not reach the secretary/)
 
     await user.click(within(answers).getByRole('button', { name: 'Yes, online' }))
     const said = await within(card).findByText(/You said: Yes, online/)
@@ -261,7 +264,7 @@ describe('Will you attend? (Phase 4 E05 T7, flow V)', () => {
     server.use(...handlers(calls, { mine: answered, answer: () => problem(412, {}) }))
     renderRoute('/meetings/m1')
 
-    const card = await screen.findByRole('region', { name: 'Will you attend?' })
+    const card = await screen.findByRole('region', { name: 'Where the meeting stands' })
     expect(await within(card).findByText(/You said: Yes, in person/)).toBeInTheDocument()
     await user.click(within(card).getByRole('button', { name: 'Change my answer' }))
     expect(within(card).getByRole('button', { name: 'Yes, in person' })).toHaveAttribute('aria-pressed', 'true')
@@ -300,20 +303,16 @@ describe('Will you attend? (Phase 4 E05 T7, flow V)', () => {
       }),
     )
     renderRoute('/meetings/m1')
-    const card = await screen.findByRole('region', { name: 'Will you attend?' })
+    const card = await screen.findByRole('region', { name: 'Where the meeting stands' })
     const notice = await within(card).findByText(/for the old time/)
     expect(notice.textContent.replace(/\s+/g, ' ')).toBe(
       'You replied “Yes, in person” for the old time (Saturday, December 12 at 10:00 AM).',
     )
-    expect(
-      within(card)
-        .getByText(/The meeting is now on/)
-        .textContent.replace(/\s+/g, ' '),
-    ).toBe('The meeting is now on Saturday, December 12 at 2:00 PM. Will you attend?')
+    expect(within(card).getByText('The meeting moved: will you still attend?')).toBeInTheDocument()
     expect(within(card).getByRole('group', { name: 'Will you attend?' })).toBeInTheDocument()
   }, 20_000)
 
-  it('answers from a My meetings card, loading the answer first for its version', async () => {
+  it('answers from a row of Meetings, loading the answer first for its version', async () => {
     const user = userEvent.setup()
     const calls: Calls = { puts: [], mineReads: 0 }
     const soon = new Date(Date.now() + 3 * 86_400_000)
@@ -338,14 +337,12 @@ describe('Will you attend? (Phase 4 E05 T7, flow V)', () => {
     server.use(...handlers(calls), myMeetingsHandler([summary]))
     const { container } = renderRoute('/me/meetings')
 
-    const card = await screen.findByRole('article', { name: /Board Risk Committee/ })
-    expect(card).toHaveTextContent('Please reply')
-    const answers = within(card).getByRole('group', { name: /Will you attend\? Board Risk Committee/ })
+    const answers = await screen.findByRole('group', { name: 'Will you attend? Board Risk Committee — BRC 3/2026' })
     expect(
       within(answers)
         .getAllByRole('button')
         .map((b) => b.textContent),
-    ).toEqual(['Yes, in person', 'No, I send my apologies'])
+    ).toEqual(['Yes, in person', 'Apologies'])
     await expectNoA11yViolations(container)
     await user.click(within(answers).getByRole('button', { name: 'Yes, in person' }))
     await waitFor(() => {
@@ -360,10 +357,10 @@ describe('Will you attend? (Phase 4 E05 T7, flow V)', () => {
     const calls: Calls = { puts: [], mineReads: 0 }
     server.use(...handlers(calls))
     const { container } = renderRoute('/meetings/m1', { locale: 'ar' })
-    const card = await screen.findByRole('region', { name: 'هل ستحضر؟' })
+    const card = await screen.findByRole('region', { name: 'أين وصل الاجتماع' })
     expect(document.documentElement).toHaveAttribute('dir', 'rtl')
     expect(await within(card).findByRole('button', { name: 'نعم، عبر الإنترنت' })).toBeInTheDocument()
-    expect(within(card).getByRole('link', { name: 'أضِفه إلى تقويمي' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'أضِفه إلى تقويمي' })).toBeInTheDocument()
     await expectNoA11yViolations(container)
   }, 20_000)
 })
@@ -540,27 +537,25 @@ describe('Invitations and replies (Phase 4 E05 T7, flow W)', () => {
 
     await user.click(await screen.findByRole('tab', { name: 'Invitations and replies' }))
     const table = await screen.findByRole('table', { name: 'Invitations and replies' })
-    expect(screen.getByText(/^Replies:/)).toHaveTextContent(
-      'Replies: 2 yes (1 in person, 1 online) · 1 apology · 3 not yet · 0 for the old time',
-    )
-    expect(screen.getByText('Members: 2 of 5 said they will attend.')).toBeInTheDocument()
+    const tiles = screen.getByRole('group', { name: 'Replies so far' })
+    expect(tiles).toHaveTextContent('Yes21 in person · 1 online')
+    expect(tiles).toHaveTextContent('Apologies1')
+    expect(tiles).toHaveTextContent('Not yet3')
+    expect(tiles).not.toHaveTextContent('For the old time')
+    expect(tiles).toHaveTextContent('Members attending2 of 5')
     const rows = within(table).getAllByRole('row').slice(1)
     // The alternate right after the member they stand in for.
-    expect(rows.map((r) => within(r).getByRole('rowheader').textContent)).toEqual([
-      'Dr F. Karim',
-      'Demo Director',
-      'A. Rahman',
-      'M. Hossain',
-      'S. Ali',
-      'Nadia Karim',
-    ])
+    // The name, with the role under it.
+    expect(rows.map((r) => within(r).getByRole('rowheader').firstElementChild?.firstElementChild?.textContent)).toEqual(
+      ['Dr F. Karim', 'Demo Director', 'A. Rahman', 'M. Hossain', 'S. Ali', 'Nadia Karim'],
+    )
     expect(rows[0]).toHaveTextContent('Yes, in person')
     expect(rows[0]).toHaveTextContent('Note: “I will join after 11:00”')
     expect(rows[0]).toHaveTextContent('in memo')
     expect(rows[1]).toHaveTextContent('Apologies — alternate attends')
     expect(rows[2]).toHaveTextContent('Alternate for Demo Director')
     expect(rows[3]).toHaveTextContent('Not yet')
-    expect(rows[3]).toHaveTextContent('Not delivered: the update of')
+    expect(rows[3]).toHaveTextContent('Not deliveredThe update of')
     expect(rows[4]).toHaveTextContent('by phone')
     expect(rows[4]).toHaveTextContent('Recorded by Nadia Karim on')
     expect(rows[4]).toHaveTextContent('“called the office”')
@@ -570,7 +565,7 @@ describe('Invitations and replies (Phase 4 E05 T7, flow W)', () => {
     await user.keyboard('{Escape}')
 
     await user.click(within(rowOf(rows, 3)).getByRole('button', { name: 'Actions for M. Hossain' }))
-    await user.click(await screen.findByRole('menuitem', { name: 'Record an answer…' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Record an answer' }))
     const dialog = await screen.findByRole('dialog', { name: 'Record an answer for M. Hossain' })
     expect(dialog).toHaveTextContent('M. Hossain will be told that you recorded this answer.')
     await user.click(within(dialog).getByRole('radio', { name: 'Apologies' }))
@@ -603,7 +598,7 @@ describe('Invitations and replies (Phase 4 E05 T7, flow W)', () => {
     renderRoute('/meetings/m1')
     await user.click(await screen.findByRole('tab', { name: 'Invitations and replies' }))
     await user.click(await screen.findByRole('button', { name: 'Actions for S. Ali' }))
-    await user.click(await screen.findByRole('menuitem', { name: 'Record an answer…' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Record an answer' }))
     const dialog = await screen.findByRole('dialog', { name: 'Record an answer for S. Ali' })
     expect(within(dialog).getByRole('radio', { name: 'Yes, online' })).toBeChecked()
     await user.click(within(dialog).getByRole('radio', { name: 'Email' }))
@@ -634,11 +629,11 @@ describe('Invitations and replies (Phase 4 E05 T7, flow W)', () => {
     )
     renderRoute('/meetings/m1')
     await user.click(await screen.findByRole('tab', { name: 'Invitations and replies' }))
-    const row = (await screen.findByRole('rowheader', { name: 'Farhana Rahman' })).closest('tr')
+    const row = (await screen.findByRole('rowheader', { name: /^Farhana Rahman/ })).closest('tr')
     if (!row) throw new Error('no row')
     expect(row).toHaveTextContent('No invitation: they cannot sign in or are not cleared for this meeting')
     await user.click(within(row).getByRole('button', { name: 'Actions for Farhana Rahman' }))
-    expect((await screen.findAllByRole('menuitem')).map((i) => i.textContent)).toEqual(['Record an answer…'])
+    expect((await screen.findAllByRole('menuitem')).map((i) => i.textContent)).toEqual(['Record an answer'])
   }, 20_000)
 
   it('resends to those who have not replied, and says when it is too soon in words', async () => {
@@ -661,13 +656,13 @@ describe('Invitations and replies (Phase 4 E05 T7, flow W)', () => {
     expect(calls.resends[0]?.key).toMatch(UUID)
   }, 20_000)
 
-  it('resends to everyone who has not replied from "Resend…"', async () => {
+  it('resends to everyone who has not replied from "Resend"', async () => {
     const user = userEvent.setup()
     const calls: PanelCalls = { records: [], resends: [] }
     server.use(...panelHandlers(calls))
     renderRoute('/meetings/m1')
     await user.click(await screen.findByRole('tab', { name: 'Invitations and replies' }))
-    await user.click(await screen.findByRole('button', { name: 'Resend…' }))
+    await user.click(await screen.findByRole('button', { name: 'Resend' }))
     const dialog = await screen.findByRole('dialog', { name: 'Resend the invitation' })
     await user.click(within(dialog).getByRole('button', { name: 'Resend the invitation' }))
     await waitFor(() => {
@@ -682,21 +677,56 @@ describe('Invitations and replies (Phase 4 E05 T7, flow W)', () => {
     server.use(...panelHandlers({ records: [], resends: [] }))
     renderRoute('/meetings/m1')
     await user.click(await screen.findByRole('tab', { name: 'Invitations and replies' }))
-    expect(
-      await screen.findByText('If everyone who said yes attends: quorate — 5 of 7 members, 4 needed.'),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByText('Item 5: not quorate even then — 3 of 4 needed (2 members have declared an interest).'),
-    ).toBeInTheDocument()
+    const box = await screen.findByRole('region', {
+      name: 'Quorate if everyone who said yes attends, but not for every item',
+    })
+    expect(box).toHaveTextContent('5 of 7 members, 4 needed.')
+    expect(within(box).getByText('Item 5: 3 of 4 needed, as 2 members have declared an interest.')).toBeInTheDocument()
     // An item the officer is recused from: the numbers only, without the count of declarations.
-    expect(screen.getByText('Item 6: not quorate even then — 3 of 4 needed.')).toBeInTheDocument()
-    expect(screen.queryByText(/^Item 1:/)).toBeNull()
+    expect(within(box).getByText('Item 6: 3 of 4 needed.')).toBeInTheDocument()
+    expect(box).not.toHaveTextContent(/Items? 1\b/)
+  }, 20_000)
+
+  it('says items short by the same numbers in one line, and not again those short as the whole meeting is', async () => {
+    const user = userEvent.setup()
+    const numbers = (present: number, quorate = false) => ({
+      quorate,
+      basis: 7,
+      needed: 4,
+      present,
+      unmet: quorate ? [] : [{ kind: 'COUNT' as const, needed: 4, actual: present }],
+    })
+    const item = (n: string, present: number, declared: number) => ({
+      itemId: `i${n}`,
+      number: n,
+      quorum: numbers(present),
+      declared,
+      viewerRecused: false,
+    })
+    server.use(
+      http.get(`${API}/meetings/m1/quorum/forecast`, () =>
+        HttpResponse.json<QuorumForecastResponse>({
+          meetingId: 'm1',
+          meeting: numbers(3),
+          items: [item('1', 3, 0), item('2', 3, 0), item('3', 3, 0), item('5', 1, 2), item('6', 1, 2)],
+        }),
+      ),
+      ...panelHandlers({ records: [], resends: [] }),
+    )
+    renderRoute('/meetings/m1')
+    await user.click(await screen.findByRole('tab', { name: 'Invitations and replies' }))
+    const box = await screen.findByRole('region', { name: 'Not quorate even if everyone who said yes attends' })
+    expect(box).toHaveTextContent('3 of 7 members, 4 needed.')
+    expect(
+      within(box).getByText('Items 5 and 6: 1 of 4 needed, as 2 members have declared an interest.'),
+    ).toBeInTheDocument()
+    expect(box).not.toHaveTextContent(/Items? 1\b/)
   }, 20_000)
 
   it('is for officers only: a member sees no tab', async () => {
     server.use(...handlers({ puts: [], mineReads: 0 }))
     renderRoute('/meetings/m1')
-    await screen.findByRole('region', { name: 'Will you attend?' })
+    await screen.findByRole('region', { name: 'Where the meeting stands' })
     expect(screen.queryByRole('tab', { name: 'Invitations and replies' })).toBeNull()
   }, 20_000)
 
@@ -726,10 +756,10 @@ describe('Invitations and replies on the redesigned meeting page (E09 T6)', () =
     expect(ali).toHaveTextContent('S. Ali')
     expect(ali).toHaveTextContent('Yes, online')
     expect(ali).toHaveTextContent('by phone · Recorded by Nadia Karim on')
-    expect(cards[3]).toHaveTextContent('Not delivered: the update of')
+    expect(cards[3]).toHaveTextContent('Not deliveredThe update of')
     await user.click(within(ali).getByRole('button', { name: 'Actions for S. Ali' }))
     const sheet = await screen.findByRole('dialog', { name: 'Actions for S. Ali' })
-    expect(within(sheet).getByRole('button', { name: 'Record an answer…' })).toBeInTheDocument()
+    expect(within(sheet).getByRole('button', { name: 'Record an answer' })).toBeInTheDocument()
     await expectNoA11yViolations(container)
   }, 30_000)
 
@@ -738,10 +768,12 @@ describe('Invitations and replies on the redesigned meeting page (E09 T6)', () =
     server.use(...panelHandlers({ records: [], resends: [] }))
     renderRoute('/meetings/m1?tab=replies')
     const table = await screen.findByRole('table', { name: 'Invitations and replies' })
-    const row = within(table).getByRole('rowheader', { name: 'M. Hossain' }).closest('tr')
+    const row = within(table)
+      .getByRole('rowheader', { name: /^M\. Hossain/ })
+      .closest('tr')
     if (!row) throw new Error('no row')
     await user.click(within(row).getByRole('button', { name: 'Actions for M. Hossain' }))
-    await user.click(await screen.findByRole('menuitem', { name: 'Record an answer…' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Record an answer' }))
     const dialog = await screen.findByRole('dialog', { name: 'Record an answer for M. Hossain' })
     expect(dialog).not.toHaveAttribute('data-side')
   }, 30_000)

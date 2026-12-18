@@ -24,7 +24,6 @@ export function WhatChangedDialog({ changes, onClose }: { changes: WhatChangedRe
       footer={
         <Button
           variant="outline"
-          size="room"
           onClick={() => {
             dialog.close()
           }}
@@ -33,7 +32,7 @@ export function WhatChangedDialog({ changes, onClose }: { changes: WhatChangedRe
         </Button>
       }
     >
-      <div className="flex flex-col gap-5 text-room">
+      <div className="flex flex-col gap-5 text-sm">
         {changes.revisions.map((revision) => (
           <section
             key={revision.number}

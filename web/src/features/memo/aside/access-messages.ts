@@ -94,7 +94,7 @@ export const am = defineMessages<{
     defaultMessage: 'You received a copy of this memo for information. You cannot act on it.',
   },
   share: { id: 'memoPage.access.share', defaultMessage: 'Share' },
-  copyTo: { id: 'memoPage.access.copyTo', defaultMessage: 'Copy to…' },
+  copyTo: { id: 'memoPage.access.copyTo', defaultMessage: 'Copy to' },
   receipts: { id: 'memoPage.access.receipts', defaultMessage: 'Copies and receipts' },
   revoke: { id: 'memoPage.access.revoke', defaultMessage: 'Revoke' },
   sent: { id: 'memoPage.access.sent', defaultMessage: 'Sent' },

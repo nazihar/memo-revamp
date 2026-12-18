@@ -162,7 +162,8 @@ describe('late papers for the person who decides (Phase 4 E04, design §1.7 as b
     expect(late).toHaveTextContent('For decision')
     // A title the rule withholds: "Restricted item", "A restricted paper".
     expect(late).toHaveTextContent('A restricted paper, for 8 Restricted item')
-    for (const button of within(late).getAllByRole('button')) expect(button.className).toMatch(/(^|\s)min-h-11(\s|$)/)
+    for (const button of within(late).getAllByRole('button'))
+      expect(button.className).toMatch(/(^|\s)touch:(min-h-11|size-11)(\s|$)/)
     await expectNoA11yViolations(container)
 
     await user.click(

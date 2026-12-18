@@ -25,7 +25,7 @@ export interface Shortfall {
 export function NotQuorateNotice({ quorum }: { quorum: Shortfall }) {
   const intl = useIntl()
   return (
-    <p role="status" className="rounded-md border border-destructive/40 bg-status-danger-bg p-3 text-base">
+    <p role="status" className="rounded-md border border-destructive/40 bg-status-danger-bg p-3 text-sm">
       {intl.formatMessage(amv.noDecisionNotQuorate, { present: quorum.present, needed: quorum.needed })}
     </p>
   )
@@ -93,12 +93,12 @@ export function QuorumOverrideDialog({
         }}
         title={intl.formatMessage(am.overrideTitle)}
         footer={
-          <Button variant="outline" size="room" onClick={onClose}>
+          <Button variant="outline" onClick={onClose}>
             {intl.formatMessage(am.close)}
           </Button>
         }
       >
-        <div role="alert" className="flex flex-col gap-2 text-base">
+        <div role="alert" className="flex flex-col gap-2 text-sm">
           <p>{intl.formatMessage(amt.OVERRIDE_NOT_ALLOWED, terms)}</p>
           <p>{intl.formatMessage(amv.noDecisionNotQuorate, numbers)}</p>
         </div>
@@ -108,7 +108,6 @@ export function QuorumOverrideDialog({
 
   return (
     <FormDialog
-      large
       form={form}
       title={intl.formatMessage(am.overrideTitle)}
       description={intl.formatMessage(amv.overrideNotQuorate, numbers)}
@@ -117,7 +116,7 @@ export function QuorumOverrideDialog({
       onSubmit={submit}
       onClose={onClose}
     >
-      <p className="text-base">{intl.formatMessage(amt.overrideRules, terms)}</p>
+      <p className="touch:text-base">{intl.formatMessage(amt.overrideRules, terms)}</p>
       <form.AppField
         name="reason"
         validators={{
@@ -138,7 +137,7 @@ export function QuorumOverrideDialog({
           />
         )}
       </form.AppField>
-      <p className="text-base">{intl.formatMessage(am.overrideTold)}</p>
+      <p className="touch:text-base">{intl.formatMessage(am.overrideTold)}</p>
     </FormDialog>
   )
 }

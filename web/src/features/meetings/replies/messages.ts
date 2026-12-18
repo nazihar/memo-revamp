@@ -13,8 +13,9 @@ export const rm = defineMessages({
   IN_PERSON: { id: 'meetingReplies.answer.inPerson', defaultMessage: 'Yes, in person' },
   REMOTE: { id: 'meetingReplies.answer.remote', defaultMessage: 'Yes, online' },
   APOLOGIES: { id: 'meetingReplies.answer.apologies', defaultMessage: 'No, I send my apologies' },
+  // The short answer on a My meetings row, beside the yes (the dialog that opens says the rest)
+  apologiesShort: { id: 'meetingReplies.answer.apologiesShort', defaultMessage: 'Apologies' },
   sentApologies: { id: 'meetingReplies.sentApologies', defaultMessage: 'You sent your apologies' },
-  pleaseReply: { id: 'meetingReplies.pleaseReply', defaultMessage: 'Please reply' },
   replyAgain: { id: 'meetingReplies.replyAgain', defaultMessage: 'Reply again: the time changed' },
   noReply: { id: 'meetingReplies.noReply', defaultMessage: 'You did not reply.' },
   closed: {
@@ -27,6 +28,7 @@ export const rm = defineMessages({
   apologiesSaved: { id: 'meetingReplies.apologiesSaved', defaultMessage: 'Your apologies are recorded.' },
   // The note
   noteLabel: { id: 'meetingReplies.note.label', defaultMessage: 'A note for the secretary' },
+  addNote: { id: 'meetingReplies.note.add', defaultMessage: 'Add a note for the secretary' },
   optional: { id: 'meetingReplies.optional', defaultMessage: '(optional)' },
   noteHint: {
     id: 'meetingReplies.note.hint',
@@ -88,14 +90,22 @@ export const rm = defineMessages({
     id: 'meetingReplies.panel.cancelled',
     defaultMessage: 'The meeting is cancelled: everyone invited was sent the cancellation.',
   },
-  resendAction: { id: 'meetingReplies.resend.action', defaultMessage: 'Resend…' },
+  resendAction: { id: 'meetingReplies.resend.action', defaultMessage: 'Resend' },
   colName: { id: 'meetingReplies.col.name', defaultMessage: 'Name' },
-  colRole: { id: 'meetingReplies.col.role', defaultMessage: 'Role' },
   colReply: { id: 'meetingReplies.col.reply', defaultMessage: 'Reply' },
-  colHow: { id: 'meetingReplies.col.how', defaultMessage: 'How' },
+  colHow: { id: 'meetingReplies.col.how', defaultMessage: 'How they replied' },
   colInvitation: { id: 'meetingReplies.col.invitation', defaultMessage: 'Invitation' },
   colActions: { id: 'meetingReplies.col.actions', defaultMessage: 'Actions' },
   none: { id: 'meetingReplies.none', defaultMessage: '—' },
+  // The replies so far, as tiles
+  tilesLabel: { id: 'meetingReplies.tiles.label', defaultMessage: 'Replies so far' },
+  tileYes: { id: 'meetingReplies.tiles.yes', defaultMessage: 'Yes' },
+  tileApologies: { id: 'meetingReplies.tiles.apologies', defaultMessage: 'Apologies' },
+  tileNotYet: { id: 'meetingReplies.tiles.notYet', defaultMessage: 'Not yet' },
+  tileStale: { id: 'meetingReplies.tiles.stale', defaultMessage: 'For the old time' },
+  tileStaleSub: { id: 'meetingReplies.tiles.staleSub', defaultMessage: 'Asked to reply again' },
+  tileMembers: { id: 'meetingReplies.tiles.members', defaultMessage: 'Members attending' },
+  notDelivered: { id: 'meetingReplies.invite.notDelivered', defaultMessage: 'Not delivered' },
   nobody: { id: 'meetingReplies.panel.nobody', defaultMessage: 'Nobody is invited to this meeting yet.' },
   // Roles
   MEMBER: { id: 'meetingReplies.role.member', defaultMessage: 'Member' },
@@ -130,7 +140,7 @@ export const rm = defineMessages({
   UNINVITE: { id: 'meetingReplies.kind.uninvite', defaultMessage: 'invitation withdrawn' },
   CANCEL: { id: 'meetingReplies.kind.cancel', defaultMessage: 'cancellation' },
   // Record an answer (flow W2)
-  record: { id: 'meetingReplies.record.action', defaultMessage: 'Record an answer…' },
+  record: { id: 'meetingReplies.record.action', defaultMessage: 'Record an answer' },
   recordAnswer: { id: 'meetingReplies.record.answer', defaultMessage: 'Answer' },
   recordAlternate: { id: 'meetingReplies.record.alternate', defaultMessage: 'Their alternate will attend' },
   recordHow: { id: 'meetingReplies.record.how', defaultMessage: 'How did they tell you?' },
@@ -177,11 +187,8 @@ export const rm = defineMessages({
 /** Messages with values. */
 export const rmv = defineMessages<{
   youSaid: { answer: string }
-  youSaidAt: { answer: string; at: string }
-  apologiesAt: { at: string }
   replyBy: { date: string }
   staleWas: { answer: string; when: string }
-  staleNow: { when: string }
   standingInFor: { name: string }
   alternateAttends: { name: string }
   yourAlternate: { name: string }
@@ -190,15 +197,17 @@ export const rmv = defineMessages<{
   recordedBy: { name: string; how: string }
   invitationsSent: { at: string }
   sentWithLast: { at: string; last: string }
-  repliesLine: { yes: number; inPerson: number; remote: number; apologies: number; noAnswer: number; stale: number }
-  membersLine: { attending: number; total: number }
+  tileYesSub: { inPerson: number; remote: number }
+  tileAlternates: { count: number }
+  tileMembersValue: { attending: number; total: number }
+  standsFor: { name: string; member: string }
   alternateFor: { name: string }
   staleReply: { answer: string }
   recordedNote: { name: string; at: string; note: string }
   recordedOn: { name: string; at: string }
   memberNote: { note: string }
   sentOn: { kind: string; at: string }
-  failedOn: { kind: string; at: string }
+  failedDetail: { kind: string; at: string }
   retrying: { attempts: number }
   withdrawnOn: { at: string }
   cancelSentOn: { at: string }
@@ -216,14 +225,11 @@ export const rmv = defineMessages<{
   alternateNoneFor: { name: string }
 }>({
   youSaid: { id: 'meetingReplies.youSaid', defaultMessage: 'You said: {answer}' },
-  youSaidAt: { id: 'meetingReplies.youSaidAt', defaultMessage: 'You said: {answer} ({at})' },
-  apologiesAt: { id: 'meetingReplies.apologiesAt', defaultMessage: 'You sent your apologies ({at})' },
   replyBy: { id: 'meetingReplies.replyBy', defaultMessage: 'Please reply by {date}' },
   staleWas: {
     id: 'meetingReplies.stale.was',
     defaultMessage: 'You replied “{answer}” for the old time ({when}).',
   },
-  staleNow: { id: 'meetingReplies.stale.now', defaultMessage: 'The meeting is now on {when}. Will you attend?' },
   standingInFor: { id: 'meetingReplies.standingInFor', defaultMessage: 'You are attending in place of {name}.' },
   alternateAttends: { id: 'meetingReplies.alternate.attends', defaultMessage: '{name} will attend in your place.' },
   yourAlternate: { id: 'meetingReplies.alternate.yours', defaultMessage: 'Your alternate is {name}.' },
@@ -239,15 +245,13 @@ export const rmv = defineMessages<{
     id: 'meetingReplies.panel.sentWithLast',
     defaultMessage: 'Invitations sent {at} · last message {last}',
   },
-  repliesLine: {
-    id: 'meetingReplies.panel.replies',
-    defaultMessage:
-      'Replies: {yes} yes ({inPerson} in person, {remote} online) · {apologies} {apologies, plural, one {apology} other {apologies}} · {noAnswer} not yet · {stale} for the old time',
+  tileYesSub: { id: 'meetingReplies.tiles.yesSub', defaultMessage: '{inPerson} in person · {remote} online' },
+  tileAlternates: {
+    id: 'meetingReplies.tiles.alternates',
+    defaultMessage: '{count, plural, one {# sends an alternate} other {# send an alternate}}',
   },
-  membersLine: {
-    id: 'meetingReplies.panel.members',
-    defaultMessage: 'Members: {attending} of {total} said they will attend.',
-  },
+  tileMembersValue: { id: 'meetingReplies.tiles.membersValue', defaultMessage: '{attending} of {total}' },
+  standsFor: { id: 'meetingReplies.tiles.standsFor', defaultMessage: '{name} for {member}' },
   alternateFor: { id: 'meetingReplies.role.alternateFor', defaultMessage: 'Alternate for {name}' },
   staleReply: { id: 'meetingReplies.reply.stale', defaultMessage: '{answer} (for the old time)' },
   recordedNote: {
@@ -257,7 +261,7 @@ export const rmv = defineMessages<{
   recordedOn: { id: 'meetingReplies.reply.recordedOn', defaultMessage: 'Recorded by {name} on {at}' },
   memberNote: { id: 'meetingReplies.reply.note', defaultMessage: 'Note: “{note}”' },
   sentOn: { id: 'meetingReplies.invite.sentOn', defaultMessage: 'Sent {at} ({kind})' },
-  failedOn: { id: 'meetingReplies.invite.failedOn', defaultMessage: 'Not delivered: the {kind} of {at} failed' },
+  failedDetail: { id: 'meetingReplies.invite.failedDetail', defaultMessage: 'The {kind} of {at} failed' },
   retrying: {
     id: 'meetingReplies.invite.retrying',
     defaultMessage: 'Not sent yet: {attempts, plural, one {# attempt} other {# attempts}}, trying again',

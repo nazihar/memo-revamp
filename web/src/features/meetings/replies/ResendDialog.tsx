@@ -132,7 +132,6 @@ export function ResendDialog({
       <form.AppField name="who">
         {(field) => (
           <field.RadioField
-            size="room"
             label={intl.formatMessage(rm.resendWho)}
             listClassName="gap-3"
             itemClassName="gap-3"

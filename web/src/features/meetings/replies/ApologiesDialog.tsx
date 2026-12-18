@@ -33,7 +33,6 @@ export function ApologiesDialog({
 
   return (
     <FormDialog
-      large
       form={form}
       title={intl.formatMessage(rm.APOLOGIES)}
       description={alternate ? intl.formatMessage(rmv.yourAlternate, { name: alternate.name }) : undefined}
@@ -46,7 +45,6 @@ export function ApologiesDialog({
         <form.AppField name="alternate">
           {(field) => (
             <field.RadioField
-              size="room"
               aria-label={intl.formatMessage(rmv.yourAlternate, { name: alternate.name })}
               listClassName="gap-2"
               itemClassName="gap-3 rounded-md p-1"

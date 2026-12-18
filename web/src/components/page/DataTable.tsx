@@ -332,10 +332,14 @@ export function DataTable<T extends RowData>({
                 {boxes ? <div className="pt-0.5">{selectRow(row)}</div> : null}
                 {/* At least 4rem for the title: where a long badge leaves less (320 px, 400 % zoom), the badge and the
                     actions wrap below together rather than squeeze it to a letter a line and push the page sideways
-                    (E10 T2). */}
+                    (E10 T2). The title is two lines at most, all of it while its link has the focus (WCAG 2.4.11). */}
                 <div data-phone-main="" className="flex min-w-0 flex-1 basis-16 flex-col gap-0.5">
                   {of('title').map((cell) => (
-                    <div key={cell.id} data-row-title="" className="line-clamp-2 text-sm font-medium">
+                    <div
+                      key={cell.id}
+                      data-row-title=""
+                      className="line-clamp-2 text-sm font-medium focus-within:line-clamp-none"
+                    >
                       {render(cell)}
                     </div>
                   ))}

@@ -12,20 +12,22 @@ import { pageAs } from '../roles'
  * - Demo Head of Credit sees that they attend in the director's place;
  * - the secretary records Demo Board Member's "Yes, in person" given by phone, and the Invitations and replies tab shows
  *   both answers with how each came.
- * Every target of "Will you attend?" is at least 44 px, and axe finds nothing serious in English or Arabic.
+ * Every target of "Will you attend?" is at least 24 px on a computer and 44 px on a phone (the kit's sizes; the larger
+ * "room" sizes were retired on 2026-12-17), and axe finds nothing serious in English or Arabic.
  */
 interface Meeting {
   id: string
   version: number
 }
 
-/** Buttons and links of [region] smaller than 44 by 44 CSS pixels (flow V). */
+/** Buttons and links of [region] smaller than 24 by 24 CSS pixels, or 44 by 44 below 640 px (flow V; `touch:`). */
 async function smallTargets(region: Locator): Promise<string[]> {
+  const least = (region.page().viewportSize()?.width ?? 1280) < 640 ? 44 : 24
   const small: string[] = []
   for (const target of await region.locator('button, a').all()) {
     if (!(await target.isVisible())) continue
     const box = await target.boundingBox()
-    if (box && (box.height < 44 || box.width < 44)) {
+    if (box && (box.height < least || box.width < least)) {
       small.push(`${(await target.innerText()).trim()}: ${String(box.width)}×${String(box.height)}`)
     }
   }

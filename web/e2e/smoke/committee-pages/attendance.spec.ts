@@ -13,13 +13,17 @@ import { committeeId, MeetingApi, type Draft } from '../../meetings'
 
 // E09 T6: attendance, invitations and the quorum on the meeting page, for its secretary.
 
-/** The buttons in [scope] smaller than 44 by 44 CSS pixels (the attendance page's targets, Rules §11). */
+/**
+ * The buttons in [scope] smaller than 24 by 24 CSS pixels, or 44 by 44 below 640 px (Rules §11; the kit's sizes and
+ * `touch:`, the larger "room" sizes retired on 2026-12-17).
+ */
 async function smallIn(scope: Locator): Promise<string[]> {
+  const least = (scope.page().viewportSize()?.width ?? 1280) < 640 ? 44 : 24
   const small: string[] = []
   for (const target of await scope.getByRole('button').all()) {
     if (!(await target.isVisible())) continue
     const box = await target.boundingBox()
-    if (box && (box.height < 44 || box.width < 44)) {
+    if (box && (box.height < least || box.width < least)) {
       small.push(
         `${(await target.getAttribute('aria-label')) ?? (await target.innerText())}: ${String(box.width)}×${String(box.height)}`,
       )
@@ -64,7 +68,7 @@ for (const width of WIDTHS) {
   test.describe(`attendance, invitations and the quorum at ${String(width)} px`, () => {
     test.use({ ...at(width), role: as.secretary })
 
-    test('the replies and the register as a table or cards, one-press arrivals, the quorum banner, 44 px targets', async ({
+    test('the replies and the register as a table or cards, one-press arrivals, the quorum banner, targets big enough', async ({
       app,
       page,
     }) => {
@@ -76,7 +80,7 @@ for (const width of WIDTHS) {
       // Invitations and replies: a table in a card on desktop, one card per person on a phone.
       await app.visit(`/meetings/${meeting.id}?tab=replies`)
       const replies = page.getByRole('tabpanel', { name: 'Invitations and replies' })
-      await expect(replies.getByText(/^Replies:/)).toBeVisible()
+      await expect(replies.getByRole('group', { name: 'Replies so far' })).toBeVisible()
       if (phone) {
         await expect(replies.getByRole('list', { name: 'Invitations and replies' })).toBeVisible()
         await expect(replies.getByRole('table')).toHaveCount(0)

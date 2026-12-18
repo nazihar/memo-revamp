@@ -38,12 +38,12 @@ export function HomeSection({
   )
 }
 
-/** The header's link of a card: 13 px, 44 px tall on touch screens. */
+/** The header's link of a card: 13 px, 24 px tall (WCAG 2.5.8) and 44 px on touch screens, neither moving the header. */
 export function HeaderLink({ children, ...props }: LinkProps & { children: ReactNode }) {
   return (
     <Link
       {...props}
-      className="inline-flex items-center text-[0.8125rem] font-medium underline-offset-4 hover:underline touch:-my-3 touch:min-h-11"
+      className="-my-1 inline-flex min-h-6 items-center text-[0.8125rem] font-medium underline-offset-4 hover:underline touch:-my-3 touch:min-h-11"
     >
       {children}
     </Link>

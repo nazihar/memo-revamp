@@ -425,7 +425,7 @@ function About({
               onClick={() => {
                 onRevision(n === latest ? undefined : n)
               }}
-              className="w-fit cursor-pointer text-start text-[0.8125rem] underline underline-offset-4 hover:decoration-2"
+              className="inline-flex min-h-6 w-fit cursor-pointer items-center text-start text-[0.8125rem] underline underline-offset-4 hover:decoration-2"
             >
               {intl.formatMessage(n === latest ? am.reportRevisionLatest : am.reportRevisionN, { n })}
             </button>

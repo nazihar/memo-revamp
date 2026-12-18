@@ -15,14 +15,15 @@ import { pageAs } from '../../roles'
 // E09 T5: the meeting page and My meetings (design §4.2). The company secretary sets up a Management Credit Committee
 // meeting through the API (a published agenda with one item and its paper); Demo Head of Finance, a member, reads it.
 /**
- * A scheduled MCC meeting [days] from now with a published agenda: one item with a paper. Its id, and its full name
- * ("Management Credit Committee — MCC 13/2026") once scheduling has numbered it.
+ * A scheduled MCC meeting [days] from now with a published agenda: one item with a paper. Its id, its full name
+ * ("Management Credit Committee — MCC 13/2026", as My meetings shows it) and its number ("MCC 13/2026", the meeting
+ * page's title and its ⋯ menu's name since 2026-12-17) once scheduling has numbered it.
  */
 async function publishedMccMeeting(
   browser: Browser,
   title: string,
   days: number,
-): Promise<{ id: string; name: string }> {
+): Promise<{ id: string; name: string; label: string }> {
   const secretary = await pageAs(browser, as.secretary)
   const api = new MeetingApi(secretary)
   const mcc = await committeeId(api, 'MCC')
@@ -65,7 +66,8 @@ async function publishedMccMeeting(
   // Scheduling numbers the meeting ("MCC 13/2026"); the meeting itself says so.
   const scheduled = await api.get<{ label: string | null }>(`/meetings/${meeting.id}`)
   await secretary.context().close()
-  return { id: meeting.id, name: `Management Credit Committee — ${scheduled.label ?? title}` }
+  const label = scheduled.label ?? title
+  return { id: meeting.id, name: `Management Credit Committee — ${label}`, label }
 }
 
 /**
@@ -101,12 +103,11 @@ for (const width of WIDTHS) {
       const meeting = await publishedMccMeeting(browser, title, 30)
 
       await app.visit(`/meetings/${meeting.id}`)
-      const heading = page.getByRole('heading', { level: 1, name: meeting.name })
+      const heading = page.getByRole('heading', { level: 1, name: meeting.label })
       await expect(heading).toBeVisible()
-      // "Back to the committee" above the title; one column at the room's size; no officer's tab for a member.
+      // "Back to the committee" above the title; one column; no officer's tab for a member.
       const back = page.getByRole('link', { name: 'Back to Management Credit Committee' })
       expect((await back.boundingBox())?.y ?? 0).toBeLessThan((await heading.boundingBox())?.y ?? 0)
-      await expect(page.getByText(/Dhaka time$/).first()).toHaveCSS('font-size', isPhone(width) ? '16px' : '17px')
       await expect(
         page.getByRole('region', { name: 'Where the meeting stands' }).getByRole('group', { name: 'Will you attend?' }),
       ).toBeVisible()
@@ -159,11 +160,11 @@ for (const width of WIDTHS) {
       // The step that moves the meeting on is a button (in the bar at the foot on a phone); the rest are under ⋯.
       const tools = page.getByRole('toolbar', { name: 'Meeting actions' })
       await expect(tools.getByRole('button', { name: 'Start the meeting' })).toBeVisible()
-      const menu = tools.getByRole('button', { name: `More actions for ${meeting.name}` })
+      const menu = tools.getByRole('button', { name: `More actions for ${meeting.label}` })
       await menu.click()
       const items = isPhone(width)
-        ? page.getByRole('dialog', { name: `More actions for ${meeting.name}` })
-        : page.getByRole('menu', { name: `More actions for ${meeting.name}` })
+        ? page.getByRole('dialog', { name: `More actions for ${meeting.label}` })
+        : page.getByRole('menu', { name: `More actions for ${meeting.label}` })
       await expect(items).toContainText('Reschedule')
       await expect(items).toContainText(isPhone(width) ? 'Agenda builder' : 'Cancel the meeting')
       await app.checkA11y()

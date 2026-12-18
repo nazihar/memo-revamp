@@ -165,7 +165,7 @@ export async function scheduleNowAndPlace(
   await page.getByRole('link', { name: title }).click()
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
   const meetingId = new URL(page.url()).pathname.split('/').pop() ?? ''
-  await page.getByRole('link', { name: 'Open the agenda builder' }).click()
+  await page.getByRole('link', { name: 'Agenda builder', exact: true }).click()
   const builder = page.url()
 
   await page.getByRole('button', { name: 'Start' }).click()

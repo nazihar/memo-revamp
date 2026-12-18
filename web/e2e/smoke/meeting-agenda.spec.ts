@@ -87,7 +87,7 @@ test.describe('as the company secretary', () => {
     )
     await page.setViewportSize({ width: 1280, height: 720 })
     await page.getByRole('link', { name: meetingTitle }).click()
-    await page.getByRole('link', { name: 'Open the agenda builder' }).click()
+    await page.getByRole('link', { name: 'Agenda builder', exact: true }).click()
     const builder = page.url()
 
     // Start from the committee's standard agenda and place the paper from the tray.

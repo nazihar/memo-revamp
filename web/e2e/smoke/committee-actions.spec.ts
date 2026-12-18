@@ -47,13 +47,14 @@ test.describe('as an action’s owner', () => {
     await app.visit('/inbox?tab=actions')
     const row = page.getByRole('table', { name: 'Committee actions' }).getByRole('row').filter({ hasText: title })
     await expect(row).toBeVisible()
-    await expect(row).toContainText(`${reference} · `)
+    await expect(row).toContainText(reference)
     await expect(row).toContainText('Assigned to youYou own it')
     await expect(row.locator('[data-rag]')).toHaveText(/On track|Due soon|No recent update/)
     await row.getByRole('link', { name: title }).click()
 
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
-    await expect(page.getByText(`${reference} · Board Risk Committee`)).toBeVisible()
+    await expect(page.getByText(reference, { exact: true }).first()).toBeVisible()
+    await expect(page.getByText('Board Risk Committee', { exact: true }).first()).toBeVisible()
     await checkPageA11y(page)
 
     await page.getByRole('button', { name: 'Post an update' }).click()

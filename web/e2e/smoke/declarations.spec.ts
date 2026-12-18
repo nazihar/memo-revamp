@@ -165,6 +165,11 @@ test.describe('declarations of interest', () => {
     await expect(panel).toContainText('You confirmed your declarations for revision 1 of the agenda.')
     await expect(page.getByRole('heading', { level: 2, name: 'Your declarations' })).toBeFocused()
     expect(await smallTargets(page)).toEqual([])
+    // From the top: scrolled to the panel, the header's "Add to my calendar" is half under the sticky top bar, which
+    // axe reads as a target too small to press.
+    await page.evaluate(() => {
+      window.scrollTo(0, 0)
+    })
     await app.checkA11y()
 
     // At 400 % zoom (320 CSS pixels wide) nothing scrolls sideways (WCAG 1.4.10).

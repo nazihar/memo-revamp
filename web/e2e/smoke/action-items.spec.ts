@@ -121,7 +121,12 @@ test.describe('an action from a condition', () => {
     const director = await pageAs(browser, 'director')
     await openFromMyActions(director, condition)
     const actionUrl = director.url()
-    const reference = ((await director.getByText(/^MCC A\d+\/\d{4} · /).textContent()) ?? '').split(' · ')[0] ?? ''
+    const reference = (
+      (await director
+        .getByText(/^MCC A\d+\/\d{4}$/)
+        .first()
+        .textContent()) ?? ''
+    ).trim()
     expect(reference).toMatch(/^MCC A\d+\/\d{4}$/)
     await checkPageA11y(director)
     await director.getByRole('button', { name: 'Post an update' }).click()

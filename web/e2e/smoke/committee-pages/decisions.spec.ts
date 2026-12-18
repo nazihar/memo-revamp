@@ -107,8 +107,6 @@ for (const width of WIDTHS) {
       await page.getByRole('navigation', { name: 'Agenda' }).getByRole('button', { name: T7_LIMIT }).click()
       const panel = page.getByRole('region', { name: ` — ${T7_LIMIT}` })
       await expect(panel.getByText(/^APPROVED/)).toBeVisible()
-      // The room's reading size on the panel: 17 px from 640 px, 16 on phones.
-      await expect(panel).toHaveCSS('font-size', isPhone(width) ? '16px' : '17px')
 
       // Correct the decision: a side sheet (a tall bottom sheet on phones) with the whole form.
       const correct = panel.getByRole('button', { name: 'Correct', exact: true })

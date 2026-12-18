@@ -221,6 +221,19 @@
         },
         "type" : "object"
       },
+      "ActionMark" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "by" : {
+            "$ref" : "#/components/schemas/ActionPerson"
+          }
+        },
+        "required" : [ "at", "by" ],
+        "type" : "object"
+      },
       "ActionMemoResponse" : {
         "properties" : {
           "kind" : {
@@ -11432,6 +11445,13 @@
             "format" : "int32",
             "type" : [ "integer", "null" ]
           },
+          "parts" : {
+            "items" : {
+              "enum" : [ "MINE", "TO_VERIFY", "CONTRIBUTING" ],
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          },
           "q" : {
             "type" : [ "string", "null" ]
           },
@@ -11441,6 +11461,10 @@
               "type" : "string"
             },
             "type" : [ "array", "null" ]
+          },
+          "sort" : {
+            "enum" : [ "DUE", "CHANGED" ],
+            "type" : [ "string", "null" ]
           },
           "tab" : {
             "enum" : [ "MINE", "TO_VERIFY", "CONTRIBUTING" ],
@@ -11466,15 +11490,32 @@
             },
             "type" : "array"
           },
+          "markedDone" : {
+            "additionalProperties" : {
+              "$ref" : "#/components/schemas/ActionMark"
+            },
+            "type" : "object"
+          },
           "nextCursor" : {
             "type" : [ "string", "null" ]
+          },
+          "parts" : {
+            "additionalProperties" : {
+              "enum" : [ "MINE", "TO_VERIFY", "CONTRIBUTING" ],
+              "type" : "string"
+            },
+            "type" : "object"
           },
           "tab" : {
             "enum" : [ "MINE", "TO_VERIFY", "CONTRIBUTING" ],
             "type" : "string"
+          },
+          "total" : {
+            "format" : "int32",
+            "type" : "integer"
           }
         },
-        "required" : [ "counts", "items", "keys", "tab" ],
+        "required" : [ "counts", "items", "keys", "markedDone", "parts", "tab", "total" ],
         "type" : "object"
       },
       "MyClearance" : {
@@ -15819,6 +15860,12 @@
       },
       "SearchFacetsView" : {
         "properties" : {
+          "source" : {
+            "items" : {
+              "$ref" : "#/components/schemas/FacetView"
+            },
+            "type" : "array"
+          },
           "status" : {
             "items" : {
               "$ref" : "#/components/schemas/FacetView"
@@ -15838,7 +15885,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "status", "type", "unit" ],
+        "required" : [ "source", "status", "type", "unit" ],
         "type" : "object"
       },
       "SearchPageView" : {
@@ -16019,6 +16066,12 @@
           "subject" : {
             "type" : "string"
           },
+          "title" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SnippetPart"
+            },
+            "type" : "array"
+          },
           "typeId" : {
             "format" : "uuid",
             "type" : "string"
@@ -16038,7 +16091,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "foundIn", "memoId", "origin", "snippet", "status", "subject", "typeId", "typeName", "updatedAt" ],
+        "required" : [ "foundIn", "memoId", "origin", "snippet", "status", "subject", "title", "typeId", "typeName", "updatedAt" ],
         "type" : "object"
       },
       "SectionRequest" : {

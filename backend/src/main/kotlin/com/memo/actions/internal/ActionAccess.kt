@@ -10,6 +10,7 @@ import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumPolicies
 import com.memo.identity.UserSummaries
 import com.memo.jooq.tables.references.ACTIONS_CONTRIBUTOR
+import com.memo.jooq.tables.references.ACTIONS_ENTRY
 import com.memo.jooq.tables.references.ACTIONS_ITEM
 import com.memo.meeting.AgendaItemRef
 import com.memo.meeting.ItemColumns
@@ -130,7 +131,8 @@ class ActionAccess(
      * - TO_VERIFY: the actions done whose verification the actor holds or may claim (a pool);
      * - CONTRIBUTING: the open actions the actor is a contributor of.
      * Each tab's count comes from the same predicate as its rows. Every tab is involvement, so a person recused from an
-     * item never finds another's action of it here.
+     * item never finds another's action of it here. [parts] lists several tabs in one table (the Inbox, 2026-12-15), each
+     * row with the reader's part in it; [sort] orders them by due date or by the latest update, newest first.
      */
     fun mine(
         tab: MyActionsTab,
@@ -138,7 +140,18 @@ class ActionAccess(
         cursor: String?,
         limit: Int,
         filter: MyActionsFilter = MyActionsFilter(),
+    ): MyActionsResponse = mine(setOf(tab), forumId, cursor, limit, filter)
+
+    /** [mine] of several tabs in one list (the Inbox's Committee actions), by [sort]. */
+    fun mine(
+        parts: Set<MyActionsTab>,
+        forumId: UUID?,
+        cursor: String?,
+        limit: Int,
+        filter: MyActionsFilter = MyActionsFilter(),
+        sort: MyActionsSort = MyActionsSort.DUE,
     ): MyActionsResponse {
+        require(parts.isNotEmpty()) { "no part" }
         val viewer = viewers.actor()
         val a = ACTIONS_ITEM
         val forum = forumId?.let { a.FORUM_ID.eq(it) } ?: DSL.noCondition()
@@ -152,23 +165,57 @@ class ActionAccess(
         val rags = filter.rags.takeIf { it.isNotEmpty() }?.let { r -> RagRule.field(org.today()).`in`(r.map { it.name }) }
         val narrowed = DSL.and(listOfNotNull(forum, words, rags))
         val conditions = MyActionsTab.entries.associateWith { tabCondition(viewer, it).and(narrowed) }
-        val condition = conditions.getValue(tab)
+        val condition = DSL.or(parts.map { conditions.getValue(it) })
+        // The reader's part in a row: the first of the parts listed that holds it, in the tabs' order.
+        val listed = MyActionsTab.entries.filter { it in parts }
+        val partOf =
+            listed
+                .drop(1)
+                .fold(DSL.`when`(tabCondition(viewer, listed.first()), DSL.inline(listed.first().name))) { c, p ->
+                    c.`when`(tabCondition(viewer, p), DSL.inline(p.name))
+                }.otherwise(DSL.inline(listed.last().name))
+        val changed = DSL.coalesce(a.LAST_UPDATE_AT, a.ISSUED_AT, a.CREATED_AT)
         val size = limit.coerceIn(1, MAX_LIMIT)
         val after =
             cursor?.let(Cursors::decode)?.let { (at, id) ->
-                DSL.row(a.DUE_DATE, a.ID).gt(DSL.row(DSL.inline(at.atOffset(ZoneOffset.UTC).toLocalDate()), DSL.inline(id)))
+                when (sort) {
+                    MyActionsSort.DUE -> {
+                        DSL.row(a.DUE_DATE, a.ID).gt(DSL.row(DSL.inline(at.atOffset(ZoneOffset.UTC).toLocalDate()), DSL.inline(id)))
+                    }
+
+                    MyActionsSort.CHANGED -> {
+                        DSL.row(changed, a.ID).lt(DSL.row(DSL.inline(at.atOffset(ZoneOffset.UTC)), DSL.inline(id)))
+                    }
+                }
             } ?: DSL.noCondition()
-        val rows =
+        val order = if (sort == MyActionsSort.DUE) listOf(a.DUE_DATE.asc(), a.ID.asc()) else listOf(changed.desc(), a.ID.desc())
+        val found =
             tenantDsl
                 .current()
-                .select(a.asterisk(), RagRule.field(org.today()).`as`(RAG))
+                .select(a.asterisk(), RagRule.field(org.today()).`as`(RAG), partOf.`as`(PART), changed.`as`(CHANGED))
                 .from(a)
                 .where(condition, after)
-                .orderBy(a.DUE_DATE, a.ID)
+                .orderBy(order)
                 .limit(size + 1)
-                .fetch { it.into(a).actionRow() to RagWord.valueOf(it.get(RAG, String::class.java)) }
+                .fetch {
+                    Triple(
+                        it.into(a).actionRow() to RagWord.valueOf(it.get(RAG, String::class.java)),
+                        MyActionsTab.valueOf(it.get(PART, String::class.java)),
+                        it.get(CHANGED, java.time.OffsetDateTime::class.java),
+                    )
+                }
+        val rows = found.map { it.first }
         val page = rows.take(size)
-        val next = if (rows.size > size) page.last().first.let { Cursors.encode(day(checkNotNull(it.dueDate)), it.id) } else null
+        val next =
+            if (found.size > size) {
+                val last = found[size - 1]
+                when (sort) {
+                    MyActionsSort.DUE -> Cursors.encode(day(checkNotNull(last.first.first.dueDate)), last.first.first.id)
+                    MyActionsSort.CHANGED -> Cursors.encode(last.third.toInstant(), last.first.first.id)
+                }
+            } else {
+                null
+            }
         val counts = conditions.mapValues { (_, it) -> tenantDsl.current().fetchCount(a, it) }
         val keys =
             page.map { it.first.forumId }.distinct().map { forum ->
@@ -176,7 +223,7 @@ class ActionAccess(
                 CommitteeRagKey(forum, policy.amberWorkingDays, policy.staleWorkingDays.takeIf { it != ActionsPolicy.OFF })
             }
         return MyActionsResponse(
-            tab,
+            MyActionsTab.entries.first { it in parts },
             summaries(page),
             next,
             MyActionCounts(
@@ -185,7 +232,33 @@ class ActionAccess(
                 counts.getValue(MyActionsTab.CONTRIBUTING),
             ),
             keys,
+            found.take(size).associate { it.first.first.id to it.second },
+            tenantDsl.current().fetchCount(a, condition),
+            markedDone(page.map { it.first }.filter { it.status == ActionStatus.DONE_PENDING }.map { it.id }),
         )
+    }
+
+    /** Who marked each of [ids] as done, and when: the latest DONE entry of each (one query, then the names). */
+    private fun markedDone(ids: List<UUID>): Map<UUID, ActionMark> {
+        if (ids.isEmpty()) return emptyMap()
+        val e = ACTIONS_ENTRY
+        val marks =
+            tenantDsl
+                .current()
+                .select(e.ACTION_ID, e.ACTOR_ID, e.AT)
+                .distinctOn(e.ACTION_ID)
+                .from(e)
+                .where(e.ACTION_ID.`in`(ids), e.KIND.eq(ActionClosure.DONE))
+                .orderBy(e.ACTION_ID, e.SEQ.desc())
+                .fetch {
+                    Triple(
+                        checkNotNull(it.get(e.ACTION_ID)),
+                        checkNotNull(it.get(e.ACTOR_ID)),
+                        checkNotNull(it.get(e.AT)).toInstant(),
+                    )
+                }
+        val names = users.names(marks.map { it.second }.toSet())
+        return marks.associate { (id, actor, at) -> id to ActionMark(ActionPerson(actor, names[actor].orEmpty()), at) }
     }
 
     /** Whether [viewer] sees the action [actionId] of [forumId] (the writing services' 404). */
@@ -431,6 +504,8 @@ class ActionAccess(
         const val NOT_CLEARED = "NOT_CLEARED"
         private const val MAX_LIMIT = 100
         private const val RAG = "rag"
+        private const val PART = "part"
+        private const val CHANGED = "changed"
         private const val OVERRIDE = "OVERRIDE_"
         private val OPEN = listOf(ActionStatus.OPEN, ActionStatus.IN_PROGRESS, ActionStatus.DONE_PENDING)
 

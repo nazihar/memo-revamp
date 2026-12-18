@@ -30,6 +30,7 @@ class SearchResults(
         val ids = page.map { it.memoId }
         val summaries = source.summaries(ids)
         val snippets = finder.snippets(ids, q, scope)
+        val titles = finder.marked(summaries.mapValues { it.value.subject }, q)
         val unitNames = units.units(page.mapNotNull { it.originUnitId })
         val authors = noteAuthors(snippets.values)
         return page.mapNotNull { c ->
@@ -39,6 +40,7 @@ class SearchResults(
                 memoId = c.memoId,
                 number = summary.reference,
                 subject = summary.subject,
+                title = titles[c.memoId]?.let(SnippetParts::of) ?: listOf(SnippetPart(summary.subject, false)),
                 typeId = c.typeId,
                 typeName = summary.typeName,
                 status = c.status,
@@ -55,13 +57,23 @@ class SearchResults(
     /**
      * The facets (E06-c): each counted with every filter but its own, so the values not chosen stay listed with their
      * counts. [broad] is the candidate set without the status, type and unit filters (null when none of them is set: then
-     * [candidates] is that set); [criteria] says which of the three are set.
+     * [candidates] is that set); [criteria] says which of the three are set. [everywhere] is the candidate set looked for
+     * in all three places (null when the criteria already look everywhere): Found in is counted on it.
      */
     fun facets(
         candidates: List<SearchCandidate>,
         broad: List<SearchCandidate>? = null,
         criteria: SearchCriteria = SearchCriteria(),
+        everywhere: List<SearchCandidate>? = null,
     ): SearchFacetsView {
+        val placed = everywhere ?: candidates
+        val sources =
+            listOf(
+                SearchSource.METADATA to placed.count { it.inDetails },
+                SearchSource.NOTES to placed.count { it.inNotes },
+                SearchSource.DOCUMENTS to placed.count { it.inDocuments },
+            ).filter { it.second > 0 }
+                .map { (place, count) -> place.name.lowercase().let { FacetView(it, it, count) } }
         val base = broad ?: candidates
         val byStatus = base.filter { criteria.keepsType(it) && criteria.keepsUnit(it) }
         val byType = base.filter { criteria.keepsStatus(it) && criteria.keepsUnit(it) }
@@ -72,6 +84,7 @@ class SearchResults(
             status = facet(byStatus.groupingBy { it.status }.eachCount()) { it },
             type = facet(byType.groupingBy { it.typeId }.eachCount()) { types[it].orEmpty() },
             unit = facet(byUnit.mapNotNull { it.originUnitId }.groupingBy { it }.eachCount()) { unitNames[it]?.name.orEmpty() },
+            source = sources,
         )
     }
 

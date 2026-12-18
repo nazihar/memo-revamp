@@ -13,6 +13,7 @@ import com.memo.actions.internal.ActionTracker
 import com.memo.actions.internal.ActionTrackerWorkbook
 import com.memo.actions.internal.ActionsDaily
 import com.memo.actions.internal.Confidence
+import com.memo.actions.internal.MyActionsSort
 import com.memo.actions.internal.MyActionsTab
 import com.memo.actions.internal.OwnerInput
 import com.memo.actions.internal.OwnerKind
@@ -157,6 +158,23 @@ class ActionsVolumeIT : MeetingVolumeSupport() {
         assertThat(verify.counts.toVerify).isGreaterThan(PAGE)
         measure("my actions, to verify (secretary of $FORUMS: ${verify.counts.toVerify})", MINE_BUDGET_MS, people.secretary) {
             access.mine(MyActionsTab.TO_VERIFY, null, null, PAGE)
+        }
+        // The Inbox's one table (2026-12-15): every part at once, within the same budget; paged by either order, each
+        // row comes once.
+        val every = MyActionsTab.entries.toSet()
+        measure("my actions, every part (director)", MINE_BUDGET_MS, people.director) { access.mine(every, null, null, PAGE) }
+        val total = mine.counts.mine + mine.counts.toVerify + mine.counts.contributing
+        for (sort in MyActionsSort.entries) {
+            val seen = mutableListOf<java.util.UUID>()
+            var cursor: String? = null
+            do {
+                val page = asUser(people.director) { access.mine(every, null, cursor, 100, sort = sort) }
+                seen += page.items.map { it.id }
+                assertThat(page.parts.keys).containsExactlyInAnyOrderElementsOf(page.items.map { it.id })
+                cursor = page.nextCursor
+            } while (cursor != null)
+            assertThat(seen).doesNotHaveDuplicates().hasSizeLessThanOrEqualTo(total).hasSizeGreaterThanOrEqualTo(mine.counts.mine)
+            assertThat(seen).hasSize(asUser(people.director) { access.mine(every, null, null, 1, sort = sort) }.total)
         }
     }
 

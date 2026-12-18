@@ -5,6 +5,7 @@ import com.memo.actions.internal.ActionRejectedException
 import com.memo.actions.internal.ActionStatus
 import com.memo.actions.internal.CloseAgreedRequest
 import com.memo.actions.internal.MyActionsQuery
+import com.memo.actions.internal.MyActionsSort
 import com.memo.actions.internal.MyActionsTab
 import com.memo.actions.internal.RagWord
 import com.memo.actions.internal.VerifyDecision
@@ -85,6 +86,40 @@ class ActionClosureIT : ActionFixture() {
         assertThat(tab(others[0], MyActionsTab.MINE).counts.contributing).isEqualTo(1)
         assertThat(tab(secretary, MyActionsTab.MINE).items.map { it.id }).containsExactly(id)
         assertThat(tab(secretary, MyActionsTab.TO_VERIFY).items).isEmpty()
+        // The Inbox's one table (2026-12-15): every part at once, each row saying the reader's, in either order.
+        val every = MyActionsTab.entries.toSet()
+        for (sort in MyActionsSort.entries) {
+            val all = { account: com.memo.identity.UserAccount ->
+                asUser(account) { actionAccess.mine(every, null, null, 50, sort = sort) }
+            }
+            assertThat(all(secretary).parts).containsExactly(
+                org.assertj.core.api.Assertions
+                    .entry(id, MyActionsTab.MINE),
+            )
+            assertThat(all(secretary2).parts).containsExactly(
+                org.assertj.core.api.Assertions
+                    .entry(id, MyActionsTab.TO_VERIFY),
+            )
+            assertThat(all(others[0]).parts).containsExactly(
+                org.assertj.core.api.Assertions
+                    .entry(id, MyActionsTab.CONTRIBUTING),
+            )
+            assertThat(all(secretary).total).isEqualTo(1)
+            // Who marked it as done, and when: the verifier's line.
+            assertThat(
+                all(secretary2)
+                    .markedDone
+                    .getValue(id)
+                    .by.id,
+            ).isEqualTo(secretary.id.value)
+            assertThat(
+                all(secretary2)
+                    .markedDone
+                    .getValue(id)
+                    .by.name,
+            ).isNotBlank()
+        }
+        assertThat(asUser(secretary2) { actionAccess.mine(setOf(MyActionsTab.MINE), null, null, 50) }.items).isEmpty()
 
         // The owner and the contributor never verify; sending back needs a remark.
         assertThat(outcome(secretary) { verify(id, VerifyDecision.CLOSE) }).isEqualTo("403 NOT_VERIFIER")

@@ -26,6 +26,8 @@ data class SearchResultView(
     /** The memo's number; null while it has none. */
     val number: String?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val subject: String,
+    /** The subject with the search's words marked (2026-12-15: a result's title shows its matches). */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val title: List<SnippetPart> = listOf(SnippetPart(subject, false)),
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val typeId: UUID,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val typeName: String,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val status: String,
@@ -49,6 +51,11 @@ data class SearchFacetsView(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val status: List<FacetView>,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val type: List<FacetView>,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val unit: List<FacetView>,
+    /**
+     * Where the words were found (2026-12-15, "Found in"): `metadata`, `notes` and `documents`, each counted with every
+     * filter but where to look; a memo found in two places counts in both. A place with no memo is left out.
+     */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val source: List<FacetView> = emptyList(),
 )
 
 /** A page of results. [count] is exact up to the cap; [capped] says there were more ("2,000+"). */

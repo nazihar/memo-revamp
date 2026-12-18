@@ -4,6 +4,8 @@ import com.memo.common.tenant.TenantDsl
 import com.memo.jooq.tables.references.SEARCH_FIND
 import com.memo.jooq.tables.references.SEARCH_SNIPPETS
 import com.memo.memo.MemoOrigin
+import org.jooq.impl.DSL
+import org.jooq.impl.SQLDataType
 import org.springframework.dao.DataAccessException
 import org.springframework.stereotype.Component
 import java.math.BigDecimal
@@ -159,6 +161,32 @@ class SearchFinder(
         }
     }
 
+    /**
+     * [texts] (a page's subjects, by memo) whole, with the words of [q] marked between U+E000 and U+E001 as the snippets
+     * are: the same English stemming as the search, so "valuations" marks "valuation". Text with no match comes back as is.
+     */
+    fun marked(
+        texts: Map<UUID, String>,
+        q: String,
+    ): Map<UUID, String> {
+        if (texts.isEmpty() || q.isBlank()) return emptyMap()
+        val ids = texts.keys.toList()
+        val values = ids.map { texts.getValue(it) }.toTypedArray()
+        return timed {
+            tenantDsl
+                .current()
+                .resultQuery(
+                    "select s.n, ts_headline('english'::regconfig, s.t, websearch_to_tsquery('english'::regconfig, {0}), {1}) " +
+                        "from unnest({2}) with ordinality as s(t, n)",
+                    DSL.`val`(q),
+                    DSL.`val`(MARK_ALL),
+                    DSL.`val`(values, SQLDataType.CLOB.array()),
+                ).queryTimeout(TIMEOUT_SECONDS)
+                .fetch { r -> ids[(r.get(0, Long::class.java) - 1).toInt()] to r.get(1, String::class.java).orEmpty() }
+                .toMap()
+        }
+    }
+
     private fun now(): OffsetDateTime = OffsetDateTime.now(clock).withOffsetSameInstant(ZoneOffset.UTC)
 
     private fun <T> timed(query: () -> T): T =
@@ -177,5 +205,8 @@ class SearchFinder(
         const val DEFAULT_CAP = 2000
         const val TIMEOUT_SECONDS = 2
         private const val QUERY_CANCELED = "57014"
+
+        /** ts_headline options: the whole text, matches between U+E000 and U+E001 (as `search_snippets` marks them). */
+        private const val MARK_ALL = "StartSel=,StopSel=,HighlightAll=true"
     }
 }

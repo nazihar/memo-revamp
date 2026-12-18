@@ -36,12 +36,16 @@ class SearchService(
         // E06-c: with a status, type or unit chosen, one more call without those three so each facet keeps its other values.
         val faceted = criteria.statuses != null || criteria.types != null || criteria.units != null
         val broad = if (faceted) finder.find(criteria.copy(statuses = null, types = null, units = null), scope, CAP).take(CAP) else null
+        // Found in (2026-12-15): with where to look narrowed, one more call that looks everywhere, so each place keeps its count.
+        val narrowed = !(criteria.inDetails && criteria.inNotes && criteria.inDocuments)
+        val everywhere =
+            if (narrowed) finder.find(criteria.copy(inDetails = true, inNotes = true, inDocuments = true), scope, CAP).take(CAP) else null
         val view =
             SearchPageView(
                 results = results.views(page, query.q, scope),
                 count = candidates.size,
                 capped = found.size > CAP,
-                facets = results.facets(candidates, broad, criteria),
+                facets = results.facets(candidates, broad, criteria, everywhere),
                 cursor = page.lastOrNull()?.takeIf { rest.size > page.size }?.let { SearchCursor.encode(query.sort, it) },
             )
         record("search", query, view.count, view.capped, page.map { it.memoId })

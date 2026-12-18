@@ -42,7 +42,7 @@ export function HistoryDialog({
       ) : history.isError ? (
         <ErrorState error={history.error} onRetry={() => void history.refetch()} />
       ) : (
-        <ol className="flex flex-col text-base">
+        <ol className="flex flex-col text-sm">
           {history.data.entries.map((e) => (
             <li key={e.seq} className="flex flex-col gap-0.5 border-t py-2.5 first:border-t-0 first:pt-0">
               <span className="font-semibold">{intl.formatMessage(dmv.historyEntry, { outcome: e.outcomeLabel })}</span>

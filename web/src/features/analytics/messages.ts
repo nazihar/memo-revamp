@@ -21,6 +21,9 @@ export const am = defineMessages({
   from: { id: 'analytics.period.from', defaultMessage: 'From' },
   to: { id: 'analytics.period.to', defaultMessage: 'To' },
   apply: { id: 'analytics.period.apply', defaultMessage: 'Show' },
+  periodPrefix: { id: 'analytics.period.prefix', defaultMessage: 'Period:' },
+  // A period with one end open (only To given): the server's own start.
+  periodOpen: { id: 'analytics.period.open', defaultMessage: '…' },
   periodTooLong: {
     id: 'analytics.period.tooLong',
     defaultMessage: 'A period can be at most 10 years. Choose a shorter one.',
@@ -30,25 +33,35 @@ export const am = defineMessages({
     defaultMessage: 'The period must end on or after the day it starts.',
   },
 
-  colMeasure: { id: 'analytics.col.measure', defaultMessage: 'Measure' },
-  colValue: { id: 'analytics.col.value', defaultMessage: 'Value' },
-  colDetail: { id: 'analytics.col.detail', defaultMessage: 'Detail' },
   measureAttendance: { id: 'analytics.measure.attendance', defaultMessage: 'Attendance' },
-  measureOverdue: { id: 'analytics.measure.overdue', defaultMessage: 'Actions overdue now' },
-  measureClosed: { id: 'analytics.measure.closed', defaultMessage: 'Actions closed on time' },
   measureTiming: { id: 'analytics.measure.timing', defaultMessage: 'Time to decision' },
-  measureDeferred: { id: 'analytics.measure.deferred', defaultMessage: 'Items deferred' },
   measurePapers: { id: 'analytics.measure.papers', defaultMessage: 'Papers on time' },
-  noMeetingsPart: { id: 'analytics.summary.noMeetings', defaultMessage: 'no meetings held' },
   noMeetings: { id: 'analytics.noMeetings', defaultMessage: 'No meeting was held in this period.' },
-  noActionsClosed: { id: 'analytics.noActionsClosed', defaultMessage: 'No action was closed in this period.' },
-  noDecisions: { id: 'analytics.noDecisions', defaultMessage: 'No decision you can see in full.' },
   tooFew: { id: 'analytics.tooFew', defaultMessage: 'Too few decisions to show a typical time' },
   noDeadline: { id: 'analytics.noDeadline', defaultMessage: 'No meeting had a papers deadline.' },
   none: { id: 'analytics.none', defaultMessage: 'None' },
+  // The overview's table and a committee's tabs (the CommitteeAnalytics boards, 2026-12-17)
+  colOverdueNow: { id: 'analytics.col.overdueNow', defaultMessage: 'Overdue now' },
+  colClosedOnTime: { id: 'analytics.col.closedOnTime', defaultMessage: 'Closed on time' },
+  median: { id: 'analytics.median', defaultMessage: 'median' },
+  tooFewShort: { id: 'analytics.tooFewShort', defaultMessage: 'Too few to show' },
+  noMeetingsHeld: { id: 'analytics.noMeetingsHeld', defaultMessage: 'No meeting held' },
+  decisionBasis: {
+    id: 'analytics.decisionBasis',
+    defaultMessage: 'Decision figures count only the decisions you can see in full.',
+  },
+  tabAttendance: { id: 'analytics.tab.attendance', defaultMessage: 'Attendance' },
+  tabActions: { id: 'analytics.tab.actions', defaultMessage: 'Actions' },
+  tabDecisions: { id: 'analytics.tab.decisions', defaultMessage: 'Decisions' },
+  tabMeetings: { id: 'analytics.tab.meetings', defaultMessage: 'Meetings' },
+  orderNameLine: { id: 'analytics.attendance.orderNameLine', defaultMessage: 'by name' },
+  orderRateLine: { id: 'analytics.attendance.orderRateLine', defaultMessage: 'by rate, highest first' },
+  seatShortIN_PERSON: { id: 'analytics.seat.short.inPerson', defaultMessage: 'In person' },
+  seatShortREMOTE: { id: 'analytics.seat.short.remote', defaultMessage: 'Remotely' },
+  seatShortAPOLOGIES: { id: 'analytics.seat.short.apologies', defaultMessage: 'Apologies' },
+  seatShortABSENT: { id: 'analytics.seat.short.absent', defaultMessage: 'Absent' },
   notShown: { id: 'analytics.notShown', defaultMessage: 'Not shown' },
 
-  linkAttendance: { id: 'analytics.link.attendance', defaultMessage: 'Attendance per member' },
   // Into the decision register (E08 T6, design §2.6)
   linkDecisions: { id: 'analytics.link.decisions', defaultMessage: 'Open these decisions' },
   linkDeferred: { id: 'analytics.link.deferred', defaultMessage: 'Open deferred items' },
@@ -96,7 +109,6 @@ export const am = defineMessages({
   papersNone: { id: 'analytics.papers.none', defaultMessage: 'No meeting was held in this period.' },
 
   // AV, attendance per member
-  attendanceTitle: { id: 'analytics.attendance.title', defaultMessage: 'Attendance' },
   export: { id: 'analytics.attendance.export', defaultMessage: 'Export for the annual report' },
   exported: { id: 'analytics.attendance.exported', defaultMessage: 'The attendance workbook has been downloaded.' },
   exportFailed: { id: 'analytics.attendance.exportFailed', defaultMessage: 'The export could not be made. Try again.' },
@@ -112,8 +124,6 @@ export const am = defineMessages({
   colApologies: { id: 'analytics.col.apologies', defaultMessage: 'Apologies' },
   colAbsent: { id: 'analytics.col.absent', defaultMessage: 'Absent' },
   colRate: { id: 'analytics.col.rate', defaultMessage: 'Rate' },
-  sortByName: { id: 'analytics.sort.name', defaultMessage: 'Sort by name' },
-  sortByRate: { id: 'analytics.sort.rate', defaultMessage: 'Sort by rate' },
   order: { id: 'analytics.attendance.order', defaultMessage: 'Order' },
   orderName: { id: 'analytics.attendance.orderName', defaultMessage: 'By name' },
   orderRate: { id: 'analytics.attendance.orderRate', defaultMessage: 'By rate, highest first' },
@@ -140,10 +150,6 @@ export const am = defineMessages({
   roleMEMBER: { id: 'analytics.role.member', defaultMessage: 'Member' },
   roleSTANDING_INVITEE: { id: 'analytics.role.standingInvitee', defaultMessage: 'Standing invitee' },
   roleOBSERVER: { id: 'analytics.role.observer', defaultMessage: 'Observer' },
-  seatIN_PERSON: { id: 'analytics.seat.inPerson', defaultMessage: 'Attended in person' },
-  seatREMOTE: { id: 'analytics.seat.remote', defaultMessage: 'Attended remotely' },
-  seatAPOLOGIES: { id: 'analytics.seat.apologies', defaultMessage: 'Apologies' },
-  seatABSENT: { id: 'analytics.seat.absent', defaultMessage: 'Absent' },
   byAlternateWord: { id: 'analytics.seat.byAlternate', defaultMessage: 'represented by their alternate' },
   joinedLateWord: { id: 'analytics.seat.joinedLate', defaultMessage: 'joined late' },
   leftEarlyWord: { id: 'analytics.seat.leftEarly', defaultMessage: 'left early' },
@@ -151,24 +157,9 @@ export const am = defineMessages({
 
 /** Messages with values. */
 export const amv = defineMessages<{
-  showing: { from: string; to: string }
-  summaryAttendance: { rate: string; meetings: number }
-  summaryOverdue: { count: number }
-  summaryMedian: { days: number }
-  summary: { attendance: string; actions: string; timing: string }
   basis: { count: number }
   ofTotal: { part: number; total: number }
-  overdueDetail: { over90: number; revised: number }
-  closedDetail: { percent: string; agreed: number }
-  atMeetings: { meetings: number }
-  deferredDetail: { percent: string; twice: number }
-  papersDetail: { percent: string }
-  papersDetailLate: { percent: string; late: string }
-  showingRole: { showing: string; role: string }
   byMemoType: { list: string }
-  timingValue: { days: number }
-  timingDetail: { p90: number; decisions: number }
-  timingFew: { decisions: number }
   lateCounts: { items: number; papers: number }
   days: { days: number }
   quarter: { quarter: number; year: string }
@@ -183,7 +174,6 @@ export const amv = defineMessages<{
   meetingOf: { date: string }
   ownerHolder: { owner: string; holder: string }
   attendanceHeading: { committee: string }
-  attendanceLead: { meetings: number; rate: string }
   ownRow: { forum: string; attended: number; expected: number; rate: string; overall: string }
   expectedFrom: { expected: number; from: string }
   expectedTo: { expected: number; to: string }
@@ -192,67 +182,43 @@ export const amv = defineMessages<{
   memberHeading: { name: string }
   memberLead: { attended: number; expected: number; rate: string }
   attendedOf: { attended: number; expected: number }
-  seatWithNotes: { seat: string; notes: string }
+  periodDates: { from: string; to: string }
+  periodNamed: { period: string }
+  dot: { first: string; second: string }
+  showCommittees: { count: number; forum: string; forums: string }
+  overviewLine: { count: number; forum: string; forums: string; from: string; to: string }
+  meetingsHeld: { count: number }
+  over90: { count: number }
+  cardAttendance: { rate: string }
+  cardOverdue: { count: number }
+  cardClosed: { part: number; total: number }
+  cardTiming: { days: number }
+  cardDeferred: { part: number; total: number }
+  cardPapers: { part: number; total: number }
+  heldAndRate: { meetings: number; rate: string }
+  ownersLine: { count: number }
+  cardAges: { a: number; b: number; c: number }
+  cardRevised: { count: number }
+  cardDecisions: { count: number }
+  cardMedian: { median: number; p90: number }
+  cardDeferredShare: { count: number; share: string }
+  meetingsLine: { count: number }
+  cardAttendedOf: { attended: string }
+  membersLine: { count: number; order: string }
+  cardAttended: { attended: number; expected: string }
+  cardRemote: { count: number }
+  cardApologies: { apologies: string }
+  cardAbsent: { count: number }
+  backTo: { name: string }
+  memberLine: { count: number; from: string; to: string }
 }>({
-  showing: { id: 'analytics.showing', defaultMessage: 'Showing {from} – {to}' },
-  summaryAttendance: {
-    id: 'analytics.summary.attendance',
-    defaultMessage: '{rate} attendance at {meetings, plural, one {# meeting} other {# meetings}}',
-  },
-  summaryOverdue: {
-    id: 'analytics.summary.overdue',
-    defaultMessage: '{count, plural, =0 {no actions overdue} one {# action overdue} other {# actions overdue}}',
-  },
-  summaryMedian: {
-    id: 'analytics.summary.median',
-    defaultMessage: 'decisions took a median of {days, plural, one {# day} other {# days}}',
-  },
-  summary: { id: 'analytics.summary', defaultMessage: '{attendance} · {actions} · {timing}' },
   basis: {
     id: 'analytics.basis',
     defaultMessage:
       '{count, plural, =0 {No decision you can see in full in this period.} one {Based on # decision you can see in full.} other {Based on # decisions you can see in full.}}',
   },
   ofTotal: { id: 'analytics.ofTotal', defaultMessage: '{part} of {total}' },
-  overdueDetail: {
-    id: 'analytics.overdue.detail',
-    defaultMessage:
-      '{over90, plural, =0 {none over 90 days} other {# over 90 days}}; {revised, plural, =0 {no date changed} one {# with its date changed} other {# with their date changed}}',
-  },
-  closedDetail: {
-    id: 'analytics.closed.detail',
-    defaultMessage: '{percent} by the original date; {agreed} by the agreed date',
-  },
-  atMeetings: {
-    id: 'analytics.attendance.atMeetings',
-    defaultMessage: 'at {meetings, plural, one {# meeting} other {# meetings}}',
-  },
-  deferredDetail: {
-    id: 'analytics.deferred.detail',
-    defaultMessage:
-      '{percent}; {twice, plural, =0 {no item deferred twice} one {# item deferred twice} other {# items deferred twice}}',
-  },
-  papersDetail: {
-    id: 'analytics.papers.detail',
-    defaultMessage: '{percent} of meetings published by the papers deadline',
-  },
-  papersDetailLate: {
-    id: 'analytics.papers.detailLate',
-    defaultMessage: '{percent} of meetings published by the papers deadline; {late}',
-  },
-  showingRole: { id: 'analytics.member.showingRole', defaultMessage: '{showing} · {role}' },
   byMemoType: { id: 'analytics.byMemoType', defaultMessage: 'By memo type: {list}' },
-  timingValue: { id: 'analytics.timing.value', defaultMessage: '{days, plural, one {# day} other {# days}}' },
-  timingDetail: {
-    id: 'analytics.timing.detail',
-    defaultMessage:
-      'median; 9 in 10 within {p90, plural, one {# day} other {# days}} ({decisions, plural, one {# decision} other {# decisions}})',
-  },
-  timingFew: {
-    id: 'analytics.timing.few',
-    defaultMessage:
-      'Too few decisions to show a typical time ({decisions, plural, one {# decision} other {# decisions}})',
-  },
   lateCounts: {
     id: 'analytics.papers.lateCounts',
     defaultMessage:
@@ -301,10 +267,6 @@ export const amv = defineMessages<{
   meetingOf: { id: 'analytics.meetingOf', defaultMessage: 'Meeting of {date}' },
   ownerHolder: { id: 'analytics.ownerHolder', defaultMessage: '{owner} ({holder})' },
   attendanceHeading: { id: 'analytics.attendance.heading', defaultMessage: '{committee} — attendance' },
-  attendanceLead: {
-    id: 'analytics.attendance.lead',
-    defaultMessage: '{meetings, plural, one {# meeting held} other {# meetings held}}. Overall attendance {rate}.',
-  },
   ownRow: {
     id: 'analytics.attendance.ownRow',
     defaultMessage:
@@ -320,7 +282,73 @@ export const amv = defineMessages<{
     defaultMessage: 'Attended {attended} of {expected, plural, one {# meeting} other {# meetings}} ({rate}).',
   },
   attendedOf: { id: 'analytics.attendedOf', defaultMessage: '{attended} of {expected}' },
-  seatWithNotes: { id: 'analytics.seatWithNotes', defaultMessage: '{seat} ({notes})' },
+  periodDates: { id: 'analytics.period.dates', defaultMessage: '{from} – {to}' },
+  periodNamed: { id: 'analytics.period.named', defaultMessage: 'Period: {period}' },
+  dot: { id: 'analytics.dot', defaultMessage: '{first} · {second}' },
+  showCommittees: {
+    id: 'analytics.showCommittees',
+    defaultMessage: '{count, plural, =0 {Show no {forums}} one {Show # {forum}} other {Show # {forums}}}',
+  },
+  overviewLine: {
+    id: 'analytics.overview.line',
+    defaultMessage: '{count, plural, =0 {No {forums}} one {# {forum}} other {# {forums}}} · {from} – {to}',
+  },
+  meetingsHeld: {
+    id: 'analytics.meetingsHeld',
+    defaultMessage: '{count, plural, =0 {No meeting held} one {# meeting held} other {# meetings held}}',
+  },
+  over90: { id: 'analytics.over90', defaultMessage: '{count, plural, =0 {none over 90 days} other {# over 90 days}}' },
+  cardAttendance: { id: 'analytics.card.attendance', defaultMessage: '{rate} attendance' },
+  cardOverdue: { id: 'analytics.card.overdue', defaultMessage: '{count, number} overdue' },
+  cardClosed: { id: 'analytics.card.closed', defaultMessage: '{part} of {total} closed on time' },
+  cardTiming: {
+    id: 'analytics.card.timing',
+    defaultMessage: 'decisions in {days, plural, one {# day} other {# days}}',
+  },
+  cardDeferred: { id: 'analytics.card.deferred', defaultMessage: '{part} of {total} deferred' },
+  cardPapers: { id: 'analytics.card.papers', defaultMessage: 'papers on time {part} of {total}' },
+  heldAndRate: {
+    id: 'analytics.heldAndRate',
+    defaultMessage: '{meetings, plural, one {# meeting held} other {# meetings held}} · attendance {rate}',
+  },
+  ownersLine: {
+    id: 'analytics.actions.ownersLine',
+    defaultMessage: '{count, plural, one {# owner with overdue actions} other {# owners with overdue actions}}',
+  },
+  cardAges: { id: 'analytics.card.ages', defaultMessage: '{a} for 1–30 days · {b} for 31–90 days · {c} over 90 days' },
+  cardRevised: {
+    id: 'analytics.card.revised',
+    defaultMessage:
+      '{count, plural, =0 {no date changed} one {# with its date changed} other {# with their date changed}}',
+  },
+  cardDecisions: {
+    id: 'analytics.card.decisions',
+    defaultMessage: '{count, plural, one {# decision} other {# decisions}}',
+  },
+  cardMedian: {
+    id: 'analytics.card.median',
+    defaultMessage:
+      'median {median, plural, one {# day} other {# days}} · 9 in 10 within {p90, plural, one {# day} other {# days}}',
+  },
+  cardDeferredShare: { id: 'analytics.card.deferredShare', defaultMessage: '{count, number} deferred · {share}' },
+  meetingsLine: {
+    id: 'analytics.papers.line',
+    defaultMessage: '{count, plural, one {# meeting} other {# meetings}} · latest first',
+  },
+  cardAttendedOf: { id: 'analytics.card.attendedOf', defaultMessage: 'attendance {attended}' },
+  membersLine: {
+    id: 'analytics.attendance.line',
+    defaultMessage: '{count, plural, one {# member} other {# members}} · {order}',
+  },
+  cardAttended: { id: 'analytics.card.attended', defaultMessage: 'attended {attended} of {expected}' },
+  cardRemote: { id: 'analytics.card.remote', defaultMessage: '{count, number} remote' },
+  cardApologies: { id: 'analytics.card.apologies', defaultMessage: 'apologies {apologies}' },
+  cardAbsent: { id: 'analytics.card.absent', defaultMessage: '{count, number} absent' },
+  backTo: { id: 'analytics.backTo', defaultMessage: 'Back to {name}' },
+  memberLine: {
+    id: 'analytics.member.line',
+    defaultMessage: '{count, plural, one {# meeting} other {# meetings}} · {from} – {to} · latest first',
+  },
 })
 
 type TermMessage =
@@ -329,13 +357,12 @@ type TermMessage =
   | 'notFound'
   | 'toOverview'
   | 'committee'
-  | 'allCommittees'
-  | 'searchCommittees'
-  | 'noCommittees'
   | 'linkDetail'
   | 'linkMeetings'
-  | 'linkBackToDetail'
   | 'exportHint'
+  | 'overviewFilters'
+  | 'backToOverview'
+  | 'linkActions'
 
 /** Texts that name the committee: they take the organisation's terms (ADR-0032). */
 export const amt = defineMessages<Record<TermMessage, TermValues>>({
@@ -351,12 +378,11 @@ export const amt = defineMessages<Record<TermMessage, TermValues>>({
   },
   toOverview: { id: 'analytics.toOverview', defaultMessage: 'All {forum} analytics' },
   committee: { id: 'analytics.committee', defaultMessage: '{Forum}' },
-  allCommittees: { id: 'analytics.allCommittees', defaultMessage: 'All my {forums}' },
-  searchCommittees: { id: 'analytics.searchCommittees', defaultMessage: 'Search {forums}' },
-  noCommittees: { id: 'analytics.noCommittees', defaultMessage: 'No {forums} found.' },
   linkDetail: { id: 'analytics.link.detail', defaultMessage: '{Forum} detail' },
   linkMeetings: { id: 'analytics.link.meetings', defaultMessage: 'Meetings of this {forum}' },
-  linkBackToDetail: { id: 'analytics.link.backToDetail', defaultMessage: 'Back to the {forum} detail' },
+  overviewFilters: { id: 'analytics.overview.filters', defaultMessage: 'The period and the {forum}' },
+  backToOverview: { id: 'analytics.backToOverview', defaultMessage: 'Back to {Forum} analytics' },
+  linkActions: { id: 'analytics.link.actions', defaultMessage: 'The {forum}’s actions' },
   exportHint: {
     id: 'analytics.attendance.exportHint',
     defaultMessage:

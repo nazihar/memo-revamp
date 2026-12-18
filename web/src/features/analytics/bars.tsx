@@ -39,32 +39,3 @@ export function DataBar({
     </span>
   )
 }
-
-/**
- * Labelled bars beside a table (a table-first `Figure`'s chart, already hidden there), as the boards draw them: each
- * row its name above its bar, the value label past the bar's end; a row without a value says so in words instead of a
- * bar. The top padding lines the first bar up with the table's first row where they stand side by side.
- */
-export function BarList({
-  rows,
-  max,
-}: {
-  rows: { key: string; name: string; value: number | null; label: string }[]
-  max?: number
-}) {
-  const top = max ?? Math.max(0, ...rows.map((r) => r.value ?? 0))
-  return (
-    <ul data-bar-list="" className="flex flex-col gap-2.5 xl:pt-8">
-      {rows.map((row) => (
-        <li key={row.key} className="flex flex-col gap-0.5">
-          <span className="text-xs text-muted-foreground">{row.name}</span>
-          {row.value === null ? (
-            <span className="text-xs text-muted-foreground">{row.label}</span>
-          ) : (
-            <DataBar value={row.value} max={top} label={row.label} tall />
-          )}
-        </li>
-      ))}
-    </ul>
-  )
-}

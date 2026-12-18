@@ -25,44 +25,58 @@ export const am = plain(
     notFoundHint: { id: 'actions.notFoundHint', defaultMessage: 'The actions given to you are under My actions.' },
     goToMyActions: { id: 'actions.goToMyActions', defaultMessage: 'Go to My actions' },
     draftReference: { id: 'actions.draftReference', defaultMessage: 'Draft action' },
-    referenceCommittee: { id: 'actions.referenceCommittee', defaultMessage: '{reference} · {committee}' },
 
-    // "My actions" in the inbox (flow AK; redesign E04 T9). The tab's count is the Inbox frame's ("My actions, 5").
+    // Committee actions in the Inbox (2026-12-15, like the other tabs): one table of the reader's three parts. The tab's
+    // count is the Inbox frame's: what waits for the reader, given to them or to verify.
     tabActions: { id: 'actions.inbox.tab', defaultMessage: 'Committee actions' },
-    listsLabel: { id: 'actions.inbox.lists', defaultMessage: 'Which actions' },
-    listMine: { id: 'actions.inbox.mine', defaultMessage: 'To do ({count, number})' },
-    listVerify: { id: 'actions.inbox.verify', defaultMessage: 'To verify ({count, number})' },
-    listInvolved: { id: 'actions.inbox.involved', defaultMessage: 'I’m involved ({count, number})' },
-    emptyMine: {
-      id: 'actions.inbox.emptyMine',
-      defaultMessage: 'You have no actions. Actions given to you by a {forum} will appear here.',
+    emptyTitle: { id: 'actions.inbox.empty', defaultMessage: 'You have no committee actions.' },
+    emptyText: {
+      id: 'actions.inbox.emptyText',
+      defaultMessage: 'Actions a {forum} gives you, asks you to verify or names you on appear here.',
     },
-    emptyVerify: {
-      id: 'actions.inbox.emptyVerify',
-      defaultMessage: 'Nothing is waiting for you to verify. Actions marked as done that you check will appear here.',
-    },
-    emptyInvolved: {
-      id: 'actions.inbox.emptyInvolved',
-      defaultMessage: 'You are not named on anyone else’s action. Actions you help with will appear here.',
-    },
+    noun: { id: 'actions.inbox.noun', defaultMessage: 'actions' },
+    foot: { id: 'actions.inbox.foot', defaultMessage: 'Open an action to post progress, mark it done, or verify it.' },
     // The table's columns; Show more is the table's own.
-    colStatus: { id: 'actions.inbox.colStatus', defaultMessage: 'Status' },
     colAction: { id: 'actions.inbox.colAction', defaultMessage: 'Action' },
-    open: { id: 'actions.open', defaultMessage: 'Open' },
-    rowTitle: { id: 'actions.inbox.rowTitle', defaultMessage: '{reference} {title}' },
-    rowLine: { id: 'actions.inbox.rowLine', defaultMessage: '{committee} · {due}' },
-    // Search and filters (2026-12-14: every Inbox tab has them); the toolbar's own words are the Inbox's.
+    colPart: { id: 'actions.inbox.colPart', defaultMessage: 'Your part' },
+    colCommittee: { id: 'actions.inbox.colCommittee', defaultMessage: '{Forum}' },
+    colStatus: { id: 'actions.inbox.colStatus', defaultMessage: 'Status' },
+    colDue: { id: 'actions.inbox.colDue', defaultMessage: 'Due' },
+    colUpdated: { id: 'actions.inbox.colUpdated', defaultMessage: 'Latest update' },
+    rowSource: { id: 'actions.inbox.rowSource', defaultMessage: '{reference} · {source}' },
+    // Your part: the action is given to the reader, they verify it once it is marked done, or they are named on it.
+    partMINE: { id: 'actions.inbox.part.mine', defaultMessage: 'Assigned to you' },
+    partTO_VERIFY: { id: 'actions.inbox.part.verify', defaultMessage: 'You verify it' },
+    partCONTRIBUTING: { id: 'actions.inbox.part.involved', defaultMessage: 'Involved' },
+    youOwnIt: { id: 'actions.inbox.youOwnIt', defaultMessage: 'You own it' },
+    ownsIt: { id: 'actions.inbox.ownsIt', defaultMessage: '{name} owns it' },
+    markedDoneBy: { id: 'actions.inbox.markedDoneBy', defaultMessage: 'Marked done by {name}, {date}' },
+    // The Due column's second line: how late the action is, or how its date moved.
+    daysOverdue: {
+      id: 'actions.inbox.daysOverdue',
+      defaultMessage: '{count, plural, one {# day} other {# days}} overdue',
+    },
+    revisedWas: {
+      id: 'actions.inbox.revisedWas',
+      defaultMessage: 'Revised {count, plural, =1 {once} =2 {twice} other {# times}}, was {original}',
+    },
+    phoneDue: { id: 'actions.inbox.phoneDue', defaultMessage: 'Due {date}' },
+    // Search, filters and the order (2026-12-14: every Inbox tab has them); the toolbar's own words are the Inbox's.
     filtersLabel: { id: 'actions.inbox.filters', defaultMessage: 'Search and filter committee actions' },
     wordsLabel: { id: 'actions.inbox.words', defaultMessage: 'Search actions' },
-    wordsPlaceholder: { id: 'actions.inbox.wordsPlaceholder', defaultMessage: 'Search actions…' },
+    wordsPlaceholder: { id: 'actions.inbox.wordsPlaceholder', defaultMessage: 'Search actions or {forums}…' },
+    filterPart: { id: 'actions.inbox.filterPart', defaultMessage: 'Your part' },
     filterCommittee: { id: 'actions.inbox.filterCommittee', defaultMessage: '{Forum}' },
     filterCommitteeNone: { id: 'actions.inbox.filterCommitteeNone', defaultMessage: 'No {forums} yet' },
     filterStatus: { id: 'actions.inbox.filterStatus', defaultMessage: 'Status' },
+    sortDue: { id: 'actions.inbox.sortDue', defaultMessage: 'Due first' },
+    sortChanged: { id: 'actions.inbox.sortChanged', defaultMessage: 'Latest update first' },
     showActions: {
       id: 'actions.inbox.show',
       defaultMessage: 'Show {count, plural, one {# action} other {# actions}}',
     },
     noMatch: { id: 'actions.inbox.noMatch', defaultMessage: 'Nothing matches.' },
+    noMatchText: { id: 'actions.inbox.noMatchText', defaultMessage: 'Try other words, or clear the filters.' },
 
     // The key.
     keyTitle: { id: 'actions.key.title', defaultMessage: 'Key' },
@@ -74,13 +88,13 @@ export const am = plain(
     },
     keyAmberPlain: { id: 'actions.key.amberPlain', defaultMessage: 'Due soon, at risk, or no recent update' },
     keyGreen: { id: 'actions.key.green', defaultMessage: 'On track' },
-    keyBlue: { id: 'actions.key.blue', defaultMessage: 'Done, to be verified' },
+    keyBlue: { id: 'actions.key.blue', defaultMessage: 'Marked done, waiting to be verified' },
 
     // Red, amber and green in words (design §1.5): the word always comes with its icon and colour.
     ragDRAFT: { id: 'actions.rag.draft', defaultMessage: 'Draft' },
     ragCLOSED: { id: 'actions.rag.closed', defaultMessage: 'Closed' },
     ragCANCELLED: { id: 'actions.rag.cancelled', defaultMessage: 'Cancelled' },
-    ragTO_VERIFY: { id: 'actions.rag.toVerify', defaultMessage: 'Done, to be verified' },
+    ragTO_VERIFY: { id: 'actions.rag.toVerify', defaultMessage: 'Marked done' },
     ragOVERRIDE_RED: { id: 'actions.rag.overrideRed', defaultMessage: 'Red, set by hand' },
     ragOVERRIDE_AMBER: { id: 'actions.rag.overrideAmber', defaultMessage: 'Amber, set by hand' },
     ragOVERRIDE_GREEN: { id: 'actions.rag.overrideGreen', defaultMessage: 'Green, set by hand' },
@@ -95,12 +109,6 @@ export const am = plain(
     overrideUntil: { id: 'actions.rag.overrideUntil', defaultMessage: 'until {date}' },
 
     // Status and confidence.
-    statusDRAFT: { id: 'actions.status.draft', defaultMessage: 'Draft' },
-    statusOPEN: { id: 'actions.status.open', defaultMessage: 'Not started' },
-    statusIN_PROGRESS: { id: 'actions.status.inProgress', defaultMessage: 'In progress' },
-    statusDONE_PENDING: { id: 'actions.status.donePending', defaultMessage: 'Done, waiting to be verified' },
-    statusCLOSED: { id: 'actions.status.closed', defaultMessage: 'Closed' },
-    statusCANCELLED: { id: 'actions.status.cancelled', defaultMessage: 'Cancelled' },
     confidenceON_TRACK: { id: 'actions.confidence.onTrack', defaultMessage: 'On track' },
     confidenceAT_RISK: { id: 'actions.confidence.atRisk', defaultMessage: 'At risk' },
     confidenceOFF_TRACK: { id: 'actions.confidence.offTrack', defaultMessage: 'Off track' },
@@ -139,35 +147,102 @@ export const am = plain(
     also: { id: 'actions.page.also', defaultMessage: 'Also' },
     dueLabel: { id: 'actions.page.dueLabel', defaultMessage: 'Due' },
     from: { id: 'actions.page.from', defaultMessage: 'From' },
-    fromWithTitle: { id: 'actions.page.fromWithTitle', defaultMessage: '{label}: {title}' },
-    openSourceMeeting: { id: 'actions.page.openMeeting', defaultMessage: 'Open the meeting' },
-    asked: { id: 'actions.page.asked', defaultMessage: 'What the {forum} asked' },
     details: { id: 'actions.page.details', defaultMessage: 'Details' },
-    status: { id: 'actions.page.status', defaultMessage: 'Where it stands' },
-    statusStep: { id: 'actions.page.statusStep', defaultMessage: '{status} · {step}' },
     priorityHigh: { id: 'actions.page.priorityHigh', defaultMessage: 'High priority' },
     recusedNote: {
       id: 'actions.page.recused',
       defaultMessage:
         'You declared an interest in the item this action comes from. You see the action because you are named on it, but not the item or its papers.',
     },
-    pendingRequest: {
-      id: 'actions.page.pendingRequest',
-      defaultMessage: 'New date requested: {date}. Until it is agreed, the action stays due {current}.',
-    },
-    pendingRequestBy: { id: 'actions.page.pendingRequestBy', defaultMessage: 'Asked by {name}: “{reason}”' },
-    closedOn: { id: 'actions.page.closedOn', defaultMessage: 'Closed on {date}.' },
-    cancelledWhy: { id: 'actions.page.cancelledWhy', defaultMessage: 'Cancelled ({kind}): {reason}' },
     reopened: {
       id: 'actions.page.reopened',
       defaultMessage: 'Reopened {count, plural, one {once} =2 {twice} other {# times}}.',
     },
-    whatNext: { id: 'actions.page.whatNext', defaultMessage: 'What you can do' },
-    nothingToDo: { id: 'actions.page.nothingToDo', defaultMessage: 'There is nothing for you to do on this action.' },
     verifyLater: {
       id: 'actions.page.verifyLater',
       defaultMessage: 'Sent to the {forum} secretary to verify. You will be told when it is closed.',
     },
+
+    // The action page in the kit of the paper, the meeting and the minutes (the `Action` boards, 2026-12-17).
+    backToMyActions: { id: 'actions.page.backToMyActions', defaultMessage: 'Back to my actions' },
+    backToCommittee: { id: 'actions.page.backToCommittee', defaultMessage: 'Back to {committee}' },
+    metaDue: { id: 'actions.page.metaDue', defaultMessage: 'Due {date}' },
+    metaNoDue: { id: 'actions.page.metaNoDue', defaultMessage: 'No due date' },
+    actionsLabel: { id: 'actions.page.actions', defaultMessage: 'Action’s actions' },
+    moreActions: { id: 'actions.page.more', defaultMessage: 'More actions for the action' },
+    whereItStands: { id: 'actions.page.whereItStands', defaultMessage: 'Where the action stands' },
+    aboutAside: { id: 'actions.page.aboutAside', defaultMessage: 'About the action' },
+    about: { id: 'actions.page.about', defaultMessage: 'About this action' },
+    standDraft: { id: 'actions.stand.draft', defaultMessage: 'Draft: not sent to the owner yet' },
+    standDraftOwner: {
+      id: 'actions.stand.draftOwner',
+      defaultMessage: '{owner} sees it once you send it. Check the owner and the due date first.',
+    },
+    standDraftNoOwner: {
+      id: 'actions.stand.draftNoOwner',
+      defaultMessage: 'Choose its owner and due date, then send it.',
+    },
+    standRequest: { id: 'actions.stand.request', defaultMessage: '{name} asked to move the date to {date}' },
+    standRequestAnswer: {
+      id: 'actions.stand.requestAnswer',
+      defaultMessage: 'Until you answer, the action stays due {current}.',
+    },
+    standRequestWait: {
+      id: 'actions.stand.requestWait',
+      defaultMessage: 'Until it is agreed, the action stays due {current}.',
+    },
+    answerRequest: { id: 'actions.stand.answerRequest', defaultMessage: 'Answer the request' },
+    standOverdueLine: { id: 'actions.stand.overdueLine', defaultMessage: 'It was due on {date}.' },
+    standOverdueYou: {
+      id: 'actions.stand.overdueYou',
+      defaultMessage: 'Post an update to say where it stands, or ask for a new date.',
+    },
+    standDue: {
+      id: 'actions.stand.due',
+      defaultMessage: 'Due on {date}, {days, plural, =0 {today} one {tomorrow} other {in # days}}',
+    },
+    standDuePast: { id: 'actions.stand.duePast', defaultMessage: 'Due on {date}' },
+    standNoDue: { id: 'actions.stand.noDue', defaultMessage: 'No due date' },
+    standNotStartedYou: {
+      id: 'actions.stand.notStartedYou',
+      defaultMessage: 'Not started yet. Post an update when you start, and mark it as done when it is.',
+    },
+    standNotStarted: { id: 'actions.stand.notStarted', defaultMessage: '{owner} has not started it yet.' },
+    standInProgress: { id: 'actions.stand.inProgress', defaultMessage: 'In progress.' },
+    standLastYou: {
+      id: 'actions.stand.lastYou',
+      defaultMessage: 'Your last update was on {date}: {confidence}.',
+    },
+    standLast: { id: 'actions.stand.last', defaultMessage: 'The last update was on {date}: {confidence}.' },
+    standLastPlain: { id: 'actions.stand.lastPlain', defaultMessage: 'The last update was on {date}.' },
+    standDone: { id: 'actions.stand.done', defaultMessage: 'Marked as done on {date}, waiting to be verified' },
+    standDoneNoDate: { id: 'actions.stand.doneNoDate', defaultMessage: 'Marked as done, waiting to be verified' },
+    standDoneVerify: {
+      id: 'actions.stand.doneVerify',
+      defaultMessage: 'Read what the owner wrote and the evidence in the timeline, then verify it to close the action.',
+    },
+    standDoneOthers: { id: 'actions.stand.doneOthers', defaultMessage: 'The {forum} secretary verifies it.' },
+    standClosed: { id: 'actions.stand.closed', defaultMessage: 'Closed on {date}' },
+    standClosedNoDate: { id: 'actions.stand.closedNoDate', defaultMessage: 'Closed' },
+    standCancelled: { id: 'actions.stand.cancelled', defaultMessage: 'Cancelled: {kind}' },
+    askedTitle: { id: 'actions.page.askedTitle', defaultMessage: 'What is asked' },
+    askedSub: {
+      id: 'actions.page.askedSub',
+      defaultMessage: 'The {forum}’s words, and the details the secretary added.',
+    },
+    memosSub: { id: 'actions.memos.sub', defaultMessage: 'Memos raised from this action or linked to it.' },
+    timelineSub: {
+      id: 'actions.timeline.sub',
+      defaultMessage: 'Newest first. Entries are never changed; a correction is its own entry.',
+    },
+    aboutReference: { id: 'actions.about.reference', defaultMessage: 'Reference' },
+    referencePending: { id: 'actions.about.referencePending', defaultMessage: 'Given when it is sent' },
+    aboutCommittee: { id: 'actions.about.committee', defaultMessage: '{Forum}' },
+    aboutPriority: { id: 'actions.about.priority', defaultMessage: 'Priority' },
+    priorityHIGH: { id: 'actions.about.priorityHigh', defaultMessage: 'High' },
+    priorityNORMAL: { id: 'actions.about.priorityNormal', defaultMessage: 'Normal' },
+    aboutSent: { id: 'actions.about.sent', defaultMessage: 'Sent' },
+    aboutClosed: { id: 'actions.about.closed', defaultMessage: 'Closed' },
 
     // The buttons.
     postUpdate: { id: 'actions.do.postUpdate', defaultMessage: 'Post an update' },
@@ -240,7 +315,7 @@ export const am = plain(
     doneWhat: { id: 'actions.done.what', defaultMessage: 'What was done' },
     doneHint: {
       id: 'actions.done.hint',
-      defaultMessage: 'Someone other than you checks it and closes it. Until then it shows as done, to be verified.',
+      defaultMessage: 'Someone other than you checks it and closes it. Until then it shows as Marked done.',
     },
     doneSend: { id: 'actions.done.send', defaultMessage: 'Mark as done' },
     doneSent: {
@@ -314,7 +389,6 @@ export const am = plain(
     system: { id: 'actions.timeline.system', defaultMessage: 'the system' },
     forOwner: { id: 'actions.timeline.forOwner', defaultMessage: '{name} for {owner} ({how})' },
     quoted: { id: 'actions.quoted', defaultMessage: '“{text}”' },
-    withNote: { id: 'actions.withNote', defaultMessage: '{label} — {note}' },
     withConfidence: { id: 'actions.timeline.withConfidence', defaultMessage: '{headline} · {confidence}' },
     sectionNumbered: { id: 'actions.report.sectionNumbered', defaultMessage: '{number, number}. {heading}' },
     correction: { id: 'actions.timeline.correction', defaultMessage: 'Correction to an earlier update' },
@@ -466,27 +540,89 @@ export const am = plain(
     fieldRemarkRequired: { id: 'actions.field.remarkRequired', defaultMessage: 'Say what is missing to send it back.' },
 
     // The action taken report (flow AO).
-    reportOf: { id: 'actions.report.of', defaultMessage: 'Action taken report — {committee}, {meeting}' },
-    reportOfCommittee: { id: 'actions.report.ofCommittee', defaultMessage: 'Action taken report — {committee}' },
-    reportBuilt: {
-      id: 'actions.report.built',
-      defaultMessage: 'Built when the agenda was published on {date} at {time}. It does not change.',
+    // The report in the kit of the paper, the meeting, the minutes and the action (the `ActionReport` boards, 2026-12-17).
+    reportFor: { id: 'actions.report.for', defaultMessage: 'Action taken report for {meeting}' },
+    reportBackTo: { id: 'actions.report.backTo', defaultMessage: 'Back to {meeting}' },
+    reportRevisionBadge: { id: 'actions.report.revisionBadge', defaultMessage: 'Revision {n, number}' },
+    reportRevisionOld: { id: 'actions.report.revisionOld', defaultMessage: 'Revision {n, number}, not the latest' },
+    reportMetaMeeting: { id: 'actions.report.metaMeeting', defaultMessage: 'Meeting on {date}' },
+    reportMetaBuilt: { id: 'actions.report.metaBuilt', defaultMessage: 'Built {date}, {time}' },
+    reportActions: { id: 'actions.report.actions', defaultMessage: 'Report actions' },
+    reportMoreActions: { id: 'actions.report.moreActions', defaultMessage: 'More actions for the report' },
+    reportStands: { id: 'actions.report.stands', defaultMessage: 'Where the report stands' },
+    reportFixedTitle: {
+      id: 'actions.report.fixedTitle',
+      defaultMessage: 'Built when the agenda was published on {date} at {time}',
     },
+    reportFixedLine: { id: 'actions.report.fixedLine', defaultMessage: 'It does not change.' },
+    reportEarlierTitle: {
+      id: 'actions.report.earlierTitle',
+      defaultMessage: 'This is the report of revision {n, number} of the agenda',
+    },
+    reportEarlierLine: {
+      id: 'actions.report.earlierLine',
+      defaultMessage: 'Revision {latest, number} is the latest. Each revision’s report stays as it was built.',
+    },
+    reportReadLatest: { id: 'actions.report.readLatest', defaultMessage: 'Read the latest' },
+    reportToCloseTitle: {
+      id: 'actions.report.toCloseTitle',
+      defaultMessage:
+        '{count, plural, one {# action is proposed to close} other {# actions are proposed to close}}: the {forum} is asked to agree',
+    },
+    reportToCloseLine: {
+      id: 'actions.report.toCloseLine',
+      defaultMessage: 'At the meeting, close the ones the {forum} agreed.',
+    },
+    reportClosedTitle: {
+      id: 'actions.report.closedTitle',
+      defaultMessage: '{count, plural, one {# action was closed} other {# actions were closed}} as the {forum} agreed',
+    },
+    reportClosedLine: {
+      id: 'actions.report.closedLine',
+      defaultMessage: 'Each records that it was agreed at this meeting, under its item.',
+    },
+    sectionAsk: { id: 'actions.report.section.ask', defaultMessage: 'The {forum} is asked to agree.' },
+    sectionNoting: { id: 'actions.report.section.noting', defaultMessage: 'For noting.' },
+    reportAbout: { id: 'actions.report.about', defaultMessage: 'About this report' },
+    reportAboutAside: { id: 'actions.report.aboutAside', defaultMessage: 'About the report' },
+    aboutMeeting: { id: 'actions.report.aboutMeeting', defaultMessage: 'Meeting' },
+    aboutRevision: { id: 'actions.report.aboutRevision', defaultMessage: 'Revision' },
+    aboutRevisionLatest: { id: 'actions.report.aboutRevisionLatest', defaultMessage: '{n, number}, the latest' },
+    aboutBuilt: { id: 'actions.report.aboutBuilt', defaultMessage: 'Built' },
+    aboutBuiltValue: { id: 'actions.report.aboutBuiltValue', defaultMessage: '{date}, {time}' },
+    aboutBuiltHint: {
+      id: 'actions.report.aboutBuiltHint',
+      defaultMessage: 'When the agenda was published. It does not change.',
+    },
+    aboutSince: { id: 'actions.report.aboutSince', defaultMessage: 'Since' },
+    aboutSinceValue: { id: 'actions.report.aboutSinceValue', defaultMessage: '{meeting} began' },
+    aboutSinceHint: {
+      id: 'actions.report.aboutSinceHint',
+      defaultMessage: 'What “since the last meeting” means here',
+    },
+    aboutSinceStart: { id: 'actions.report.aboutSinceStart', defaultMessage: 'No earlier meeting' },
+    aboutSinceStartHint: {
+      id: 'actions.report.aboutSinceStartHint',
+      defaultMessage: 'Every closed and cancelled action is listed.',
+    },
+    aboutHeldBack: { id: 'actions.report.aboutHeldBack', defaultMessage: 'Held back' },
+    aboutHeldBackValue: {
+      id: 'actions.report.aboutHeldBackValue',
+      defaultMessage: '{count, plural, one {# action} other {# actions}}',
+    },
+    aboutHeldBackHint: {
+      id: 'actions.report.aboutHeldBackHint',
+      defaultMessage: 'By the secretary. Only officers see this.',
+    },
+    reportOfCommittee: { id: 'actions.report.ofCommittee', defaultMessage: 'Action taken report — {committee}' },
     reportSince: {
       id: 'actions.report.since',
       defaultMessage: '“Since the last meeting” means since {meeting} began.',
     },
-    reportSinceStart: {
-      id: 'actions.report.sinceStart',
-      defaultMessage: 'There was no earlier meeting: every closed and cancelled action is listed.',
-    },
     reportPrint: { id: 'actions.report.print', defaultMessage: 'Print' },
     reportPrintHint: { id: 'actions.report.printHint', defaultMessage: 'Opens your rows as a PDF, to print or keep.' },
-    reportRevision: { id: 'actions.report.revision', defaultMessage: 'Agenda revision' },
     reportRevisionN: { id: 'actions.report.revisionN', defaultMessage: 'Revision {n, number}' },
-    reportRevisionLatest: { id: 'actions.report.revisionLatest', defaultMessage: 'Revision {n, number} (latest)' },
-    reportRevisionSearch: { id: 'actions.report.revisionSearch', defaultMessage: 'Search revisions' },
-    reportRevisionNone: { id: 'actions.report.revisionNone', defaultMessage: 'No revisions found.' },
+    reportRevisionLatest: { id: 'actions.report.revisionLatest', defaultMessage: 'Revision {n, number}, the latest' },
     reportBack: { id: 'actions.report.back', defaultMessage: 'Back to the meeting' },
     reportNoneHint: {
       id: 'actions.report.noneHint',
@@ -498,17 +634,17 @@ export const am = plain(
     },
     sectionTO_CLOSE: {
       id: 'actions.report.section.toClose',
-      defaultMessage: 'Proposed to close ({count, number}) — the {forum} is asked to agree',
+      defaultMessage: 'Proposed to close ({count, number})',
     },
     sectionOVERDUE: { id: 'actions.report.section.overdue', defaultMessage: 'Overdue ({count, number})' },
     sectionOPEN: { id: 'actions.report.section.open', defaultMessage: 'Open ({count, number})' },
     sectionCLOSED: {
       id: 'actions.report.section.closed',
-      defaultMessage: 'Closed since the last meeting, for noting ({count, number})',
+      defaultMessage: 'Closed since the last meeting ({count, number})',
     },
     sectionCANCELLED: {
       id: 'actions.report.section.cancelled',
-      defaultMessage: 'Cancelled since the last meeting, for noting ({count, number})',
+      defaultMessage: 'Cancelled since the last meeting ({count, number})',
     },
     sectionCORRECTIONS: {
       id: 'actions.report.section.corrections',
@@ -520,11 +656,6 @@ export const am = plain(
       defaultMessage:
         'And {count, plural, one {# more open action} other {# more open actions}}: see the {forum}’s tracker.',
     },
-    reportHeldBack: {
-      id: 'actions.report.heldBack',
-      defaultMessage:
-        '{count, plural, one {# action was held back by the secretary} other {# actions were held back by the secretary}}. Only officers see this line.',
-    },
     rowOwner: { id: 'actions.report.row.owner', defaultMessage: 'Owner: {owner}' },
     rowOwnerHolder: { id: 'actions.report.row.ownerHolder', defaultMessage: 'Owner: {owner} (held by {holder})' },
     rowDone: { id: 'actions.report.row.done', defaultMessage: 'Done {date}' },
@@ -533,11 +664,6 @@ export const am = plain(
     rowLatest: { id: 'actions.report.row.latest', defaultMessage: '{date}: “{text}”' },
     rowLatestUndated: { id: 'actions.report.row.latestUndated', defaultMessage: '“{text}”' },
     rowMemos: { id: 'actions.report.row.memos', defaultMessage: 'Follow-up memos, as they stand now' },
-    rowMemo: { id: 'actions.report.row.memo', defaultMessage: 'Memo {reference}: {subject} ({status})' },
-    rowMemoUnnumbered: {
-      id: 'actions.report.row.memoUnnumbered',
-      defaultMessage: 'Memo not yet numbered: {subject} ({status})',
-    },
     correctionApproved: { id: 'actions.report.correctionApproved', defaultMessage: '{label} (approved {date})' },
   }),
 )
@@ -549,9 +675,7 @@ export const am = plain(
  */
 export const al = plain(
   defineMessages({
-    reportLink: { id: 'actionLinks.report.link', defaultMessage: 'Action taken report (as published on {date})' },
     reportNothing: { id: 'actionLinks.report.nothing', defaultMessage: 'Nothing to report' },
-    reportOpen: { id: 'actionLinks.report.open', defaultMessage: 'Open the report' },
     countTO_CLOSE: { id: 'actionLinks.count.toClose', defaultMessage: '{count, plural, other {# proposed to close}}' },
     countOVERDUE: { id: 'actionLinks.count.overdue', defaultMessage: '{count, plural, other {# overdue}}' },
     countOPEN: { id: 'actionLinks.count.open', defaultMessage: '{count, plural, other {# open}}' },

@@ -92,7 +92,7 @@ export function DecisionsPanel({ meeting: m }: { meeting: MeetingResponse }) {
       />
     )
   }
-  if (!items.length) return <p className="text-lg">{intl.formatMessage(dm.noItems)}</p>
+  if (!items.length) return <p className="text-base">{intl.formatMessage(dm.noItems)}</p>
 
   const minutesInReview = IN_REVIEW.includes(minutes.data?.state ?? '')
   const notesEditable = recording && (minutes.data == null || minutes.data.state === 'DRAFT')
@@ -110,7 +110,7 @@ export function DecisionsPanel({ meeting: m }: { meeting: MeetingResponse }) {
           {intl.formatMessage(dm.heading)}
         </h2>
         {nowItem ? (
-          <p className="text-base text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {intl.formatMessage(dmv.now, { item: itemName(intl, nowItem) })}
           </p>
         ) : null}
@@ -137,7 +137,6 @@ export function DecisionsPanel({ meeting: m }: { meeting: MeetingResponse }) {
               {recording && items.some((i) => i.sectionId === sid && !i.lifted && !byItem.has(i.id)) ? (
                 <Button
                   variant="outline"
-                  size="room"
                   className="h-auto whitespace-normal"
                   onClick={() => {
                     setConsent(sid)
@@ -210,7 +209,7 @@ function ItemList({
               type="button"
               aria-current={i.id === current ? 'true' : undefined}
               className={cn(
-                'flex min-h-11 w-full items-start gap-2 rounded-lg border bg-background px-3 py-2 text-start text-base',
+                'flex min-h-9 w-full items-start gap-2 rounded-lg border bg-background px-3 py-2 text-start text-sm touch:min-h-11',
                 i.id === current ? 'border-primary' : 'hover:bg-accent',
               )}
               onClick={() => {
@@ -345,7 +344,6 @@ function ItemPanel({
               {canCorrect ? (
                 <Button
                   variant="outline"
-                  size="room"
                   onClick={() => {
                     setCorrecting(true)
                   }}
@@ -355,7 +353,6 @@ function ItemPanel({
               ) : null}
               <Button
                 variant="outline"
-                size="room"
                 onClick={() => {
                   setHistory(true)
                 }}

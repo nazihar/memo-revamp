@@ -417,7 +417,7 @@ export function DecisionForm({
             <label
               key={o.kind}
               className={cn(
-                'flex cursor-pointer items-center gap-3 rounded-md border px-3 py-2.5 text-base',
+                'flex cursor-pointer items-center gap-3 rounded-md border px-3 py-2.5 text-sm',
                 draft.outcome === o.kind && 'border-primary bg-primary/5 font-semibold',
                 released && 'cursor-not-allowed opacity-70',
               )}
@@ -429,7 +429,7 @@ export function DecisionForm({
         </RadioGroup>
         {errors.outcome ? <p className="text-sm text-destructive">{errors.outcome}</p> : null}
         {released ? (
-          <p id={`${formId}-released`} className="rounded-md bg-muted/50 p-3 text-base">
+          <p id={`${formId}-released`} className="rounded-md bg-muted/50 p-3 text-sm">
             {intl.formatMessage(dm.RELEASED)} {intl.formatMessage(dm.releasedOutcome)}
           </p>
         ) : null}
@@ -447,7 +447,7 @@ export function DecisionForm({
             dir="auto"
             rows={4}
             maxLength={MAX_TEXT}
-            className="field-sizing-content min-h-24 text-base"
+            className="field-sizing-content min-h-24 touch:text-base"
             value={draft.text}
             onChange={(e) => {
               set({ text: e.target.value })
@@ -499,7 +499,7 @@ export function DecisionForm({
             }}
           >
             {DEFER_MODES.map((mode) => (
-              <label key={mode} className="flex cursor-pointer items-center gap-3 py-1 text-base">
+              <label key={mode} className="flex cursor-pointer items-center gap-3 py-1 text-sm">
                 <RadioGroupItem value={mode} />
                 {intl.formatMessage(mode === 'next' ? dm.deferNext : mode === 'date' ? dm.deferDate : dm.deferMeeting)}
               </label>
@@ -541,7 +541,7 @@ export function DecisionForm({
                 )}
               </Field>
             ) : (
-              <p className="text-base text-muted-foreground">{intl.formatMessage(dm.noLaterMeetings)}</p>
+              <p className="text-sm text-muted-foreground">{intl.formatMessage(dm.noLaterMeetings)}</p>
             )
           ) : null}
           {errors.deferTo && draft.deferMode === 'next' ? (
@@ -569,7 +569,7 @@ export function DecisionForm({
               )}
             </Field>
           ) : (
-            <p className="text-base text-muted-foreground">{intl.formatMessage(dmt.noCommittees, terms)}</p>
+            <p className="text-sm text-muted-foreground">{intl.formatMessage(dmt.noCommittees, terms)}</p>
           )}
           <Field label={intl.formatMessage(dm.referReason)} error={errors.referReason} required>
             {(p) => (
@@ -578,7 +578,7 @@ export function DecisionForm({
                 dir="auto"
                 rows={2}
                 maxLength={MAX_REASON}
-                className="field-sizing-content min-h-16 text-base"
+                className="field-sizing-content min-h-16 touch:text-base"
                 value={draft.referReason}
                 onChange={(e) => {
                   set({ referReason: e.target.value })
@@ -661,7 +661,7 @@ export function DecisionForm({
                   <Input
                     {...p}
                     inputMode="numeric"
-                    className="text-base tabular-nums"
+                    className="tabular-nums touch:text-base"
                     aria-invalid={errors.votes ? true : undefined}
                     value={draft[key]}
                     onChange={(e) => {
@@ -672,7 +672,9 @@ export function DecisionForm({
               </Field>
             ))}
           </div>
-          {seats ? <p className="text-base">{intl.formatMessage(dmv.votersLine, { count: eligible.length })}</p> : null}
+          {seats ? (
+            <p className="touch:text-base">{intl.formatMessage(dmv.votersLine, { count: eligible.length })}</p>
+          ) : null}
           {errors.votes ? (
             <p role="alert" className="text-sm text-destructive">
               {errors.votes}
@@ -713,7 +715,7 @@ export function DecisionForm({
                 dir="auto"
                 rows={2}
                 maxLength={MAX_REASON}
-                className="field-sizing-content min-h-16 text-base"
+                className="field-sizing-content min-h-16 touch:text-base"
                 value={draft.reason}
                 onChange={(e) => {
                   set({ reason: e.target.value })
@@ -722,7 +724,7 @@ export function DecisionForm({
             )}
           </Field>
           {decision.drifted ? (
-            <label className="flex cursor-pointer items-center gap-3 text-base">
+            <label className="flex cursor-pointer items-center gap-3 text-sm">
               <Checkbox
                 checked={draft.recheck}
                 onCheckedChange={(checked) => {
@@ -736,18 +738,13 @@ export function DecisionForm({
       ) : null}
 
       {returnToDraft && correcting ? (
-        <p className="rounded-md border border-status-warn-fg/40 bg-status-warn-bg p-3 text-base">
+        <p className="rounded-md border border-status-warn-fg/40 bg-status-warn-bg p-3 text-sm">
           {intl.formatMessage(dm.minutesInReview)}
         </p>
       ) : null}
 
       {refusal ? (
-        <p
-          ref={refusalRef}
-          tabIndex={-1}
-          role="alert"
-          className="rounded-md border border-destructive/40 p-3 text-base"
-        >
+        <p ref={refusalRef} tabIndex={-1} role="alert" className="rounded-md border border-destructive/40 p-3 text-sm">
           {refusal}
         </p>
       ) : null}
@@ -758,7 +755,7 @@ export function DecisionForm({
   const buttons = (
     <>
       {onCancel ? (
-        <Button type="button" variant="outline" size="room" onClick={onCancel}>
+        <Button type="button" variant="outline" onClick={onCancel}>
           {intl.formatMessage(dm.cancel)}
         </Button>
       ) : null}
@@ -766,7 +763,6 @@ export function DecisionForm({
         quorumOverride !== 'NEVER' ? (
           <Button
             type="button"
-            size="room"
             disabled={busy}
             onClick={() => {
               const local = validate()
@@ -783,7 +779,7 @@ export function DecisionForm({
           </Button>
         ) : null
       ) : (
-        <Button type="submit" size="room" disabled={busy}>
+        <Button type="submit" disabled={busy}>
           {intl.formatMessage(correcting ? dm.correctSubmit : dm.record)}
         </Button>
       )}
@@ -817,7 +813,7 @@ export function DecisionForm({
           form={{ ref: formRef, onSubmit: submit }}
           footer={buttons}
         >
-          <div className="flex flex-col gap-5 text-base">
+          <div className="flex flex-col gap-5 text-sm">
             {lead}
             {fields}
           </div>
@@ -865,7 +861,6 @@ function Disclosure({
       <Button
         type="button"
         variant="ghost"
-        size="room"
         aria-expanded={open}
         aria-controls={id}
         className="h-auto justify-start whitespace-normal px-3 text-start font-medium"
@@ -917,7 +912,7 @@ function Conditions({
               aria-label={intl.formatMessage(dmv.conditionLabel, { number: i + 1 })}
               aria-invalid={error && !conditions.some((x) => x.trim()) ? true : undefined}
               maxLength={MAX_CONDITION}
-              className="flex-1 text-base"
+              className="flex-1 touch:text-base"
               value={c}
               onChange={(e) => {
                 onChange(conditions.map((x, j) => (j === i ? e.target.value : x)))
@@ -940,7 +935,7 @@ function Conditions({
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
       {conditions.length < MAX_CONDITIONS ? (
         <div>
-          <Button type="button" variant="outline" size="room" onClick={add}>
+          <Button type="button" variant="outline" onClick={add}>
             <Plus aria-hidden="true" />
             {intl.formatMessage(dm.addCondition)}
           </Button>
@@ -985,7 +980,7 @@ function People({
           {errors.people}
         </p>
       ) : null}
-      {people.length === 0 ? <p className="text-base">{intl.formatMessage(dm.noVoters)}</p> : null}
+      {people.length === 0 ? <p className="touch:text-base">{intl.formatMessage(dm.noVoters)}</p> : null}
       <ul className="flex flex-col divide-y">
         {people.map((p) => {
           const mine = named[p.id]
@@ -993,7 +988,7 @@ function People({
           return (
             <li key={p.id} className="flex flex-col gap-2 py-2" data-error={error ? 'true' : undefined}>
               <fieldset>
-                <legend id={`${formId}-person-${p.id}`} className="text-base font-medium">
+                <legend id={`${formId}-person-${p.id}`} className="text-sm font-medium">
                   {p.name}
                 </legend>
                 <RadioGroup
@@ -1012,7 +1007,7 @@ function People({
                       ['ABSTAIN', dm.abstained],
                     ] as const
                   ).map(([kind, label]) => (
-                    <label key={kind} className="flex cursor-pointer items-center gap-2 py-1 text-base">
+                    <label key={kind} className="flex cursor-pointer items-center gap-2 py-1 text-sm">
                       <RadioGroupItem value={kind} aria-invalid={error ? true : undefined} />
                       {intl.formatMessage(label)}
                     </label>
@@ -1027,7 +1022,7 @@ function People({
                       {...f}
                       dir="auto"
                       maxLength={MAX_DISSENT_REASON}
-                      className="text-base"
+                      className="touch:text-base"
                       value={mine.reason}
                       onChange={(e) => {
                         onChange({ ...named, [p.id]: { kind: 'DISSENT', reason: e.target.value } })
@@ -1066,5 +1061,5 @@ function TookNoPart({
         ),
       ]
   if (!names.length) return null
-  return <p className="text-base">{intl.formatMessage(dmv.tookNoPart, { names: intl.formatList(names) })}</p>
+  return <p className="touch:text-base">{intl.formatMessage(dmv.tookNoPart, { names: intl.formatList(names) })}</p>
 }

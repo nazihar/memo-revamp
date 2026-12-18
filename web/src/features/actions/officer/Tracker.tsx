@@ -1,24 +1,26 @@
 import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { CircleCheck, CircleDot, Contrast, Download, Plus, TriangleAlert, type LucideIcon } from 'lucide-react'
+import { Download, Plus } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { getForumActionsInfiniteOptions, listForumMeetingsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { askForActionUpdates, exportForumActions } from '@/api/generated/sdk.gen'
-import type { ActionSummary, ForumResponse, GetForumActionsData } from '@/api/generated/types.gen'
+import type { ActionSummary, ForumResponse } from '@/api/generated/types.gen'
 import { isProblem, PROBLEM, type Problem } from '@/api/http'
 import { DataTable, type DataTableColumn, type ShowMoreState } from '@/components/page/DataTable'
+import { FilterButton } from '@/components/page/FilterButton'
+import { SortButton } from '@/components/page/SortButton'
 import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
-import { ComboboxSelect } from '@/components/ui/combobox'
-import { Input } from '@/components/ui/input'
-import { SimpleSelect } from '@/components/ui/select'
+import { Label } from '@/components/ui/label'
+import { RadioField } from '@/components/ui/radio-field'
 import { useToast } from '@/components/ui/toast-context'
+import { useMe } from '@/features/auth/session'
+import { ListFilters } from '@/features/inbox/ListFilters'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { usePhone } from '@/lib/use-media-query'
-import { cn } from '@/lib/utils'
 import { am } from '../messages'
 import { RagBadge, RagKey } from '../RagBadge'
 import { day, ownerWords, referenceWords } from '../words'
@@ -26,57 +28,39 @@ import { ActionForm } from './ActionForm'
 import { ao } from './messages'
 import { officerRefusal } from './problems'
 import { refreshActions, todayIso } from './shared'
+import { PAGE, statusQuery, type StatusChoice, type TrackerQuery, type TrackerSort } from './tracker-query'
 
-type Query = NonNullable<GetForumActionsData['query']>
-type StatusFilter = 'OPEN' | 'ALL' | 'DRAFT' | 'TO_VERIFY' | 'CLOSED' | 'CANCELLED'
-type ColourFilter = 'ALL' | 'OVERDUE' | 'RED' | 'AMBER' | 'GREEN' | 'BLUE'
-type OwnerFilter = 'ANYONE' | 'PERSON' | 'POSITION'
+type Query = TrackerQuery
+type Sort = TrackerSort
+type OwnerKind = 'ME' | 'PERSON' | 'POSITION'
 
-const STATUSES: Record<StatusFilter, Query['status']> = {
-  OPEN: ['OPEN', 'IN_PROGRESS', 'DONE_PENDING'],
-  ALL: undefined,
-  DRAFT: ['DRAFT'],
-  TO_VERIFY: ['DONE_PENDING'],
-  CLOSED: ['CLOSED'],
-  CANCELLED: ['CANCELLED'],
-}
-const COLOURS: ColourFilter[] = ['ALL', 'OVERDUE', 'RED', 'AMBER', 'GREEN', 'BLUE']
-const SORTS: NonNullable<Query['sort']>[] = ['DUE', 'UPDATED', 'REFERENCE']
-const TOTALS: {
-  colour: 'RED' | 'AMBER' | 'GREEN' | 'BLUE'
-  key: 'red' | 'amber' | 'green' | 'toVerify'
-  icon: LucideIcon
-  tone: string
-}[] = [
-  { colour: 'RED', key: 'red', icon: TriangleAlert, tone: 'bg-status-danger-bg text-status-danger-fg' },
-  { colour: 'AMBER', key: 'amber', icon: CircleDot, tone: 'bg-status-warn-bg text-status-warn-fg' },
-  { colour: 'GREEN', key: 'green', icon: CircleCheck, tone: 'bg-status-ok-bg text-status-ok-fg' },
-  { colour: 'BLUE', key: 'toVerify', icon: Contrast, tone: 'bg-status-neutral-bg text-status-neutral-fg' },
-]
+const COLOURS = ['RED', 'AMBER', 'GREEN', 'BLUE'] as const
+const CHOICES: readonly StatusChoice[] = [...COLOURS, 'CLOSED', 'DRAFT', 'ALL']
+const SORTS: readonly Sort[] = ['DUE', 'UPDATED', 'REFERENCE']
+const TOTAL_OF = { RED: 'red', AMBER: 'amber', GREEN: 'green', BLUE: 'toVerify' } as const
 
 /**
- * The committee's action tracker (flow AN, design §1.14 "As built in T8"): "New action" (a direct draft) and "Export"
- * for those the server allows; filters by status, colour, owner (a person or a position), meeting and words, and the
- * sort; the totals per colour in words with their icons, each a toggle for that colour (the totals keep every filter but
- * the colour, as the server counts them); "Ask owners for an update" for the secretaries; the rows (a table, cards on a
- * phone, the status word first) each opening the action page; and the key with this committee type's numbers. Members
- * see the same list without the officers' buttons, and nothing from an item they declared an interest in: the server
- * leaves those rows out of the list and the counts.
+ * The committee's action tracker (flow AN; 2026-12-15, the Committee boards: the list kit's toolbar, as on the Inbox).
+ * The words, then Status (one choice, with the totals per colour in its menu: the server counts them under every filter
+ * but the colour), Owner (me, a person or a position), Meeting and the sort; on phones the words on their own row and
+ * one Filters sheet. "Ask owners for an update" (secretaries), "Export" and "New action" sit at the toolbar's end for
+ * those the server allows. The rows (a table, cards on a phone, the status word first) each open the action page; then
+ * the key with this committee type's numbers. Members see the same list without the officers' buttons, and nothing from
+ * an item they declared an interest in: the server leaves those rows out of the list and the counts.
  */
-export function Tracker({ forum }: { forum: ForumResponse }) {
+export function Tracker({ forum, meeting }: { forum: ForumResponse; meeting?: string | undefined }) {
   const intl = useIntl()
   const terms = useTerms()
   const toast = useToast()
   const queryClient = useQueryClient()
-  const headingId = useId()
-  const [status, setStatus] = useState<StatusFilter>('OPEN')
-  const [colour, setColour] = useState<ColourFilter>('ALL')
-  const [ownerKind, setOwnerKind] = useState<OwnerFilter>('ANYONE')
+  const ownerId = useId()
+  const me = useMe()
+  const [status, setStatus] = useState<StatusChoice>()
+  const [ownerKind, setOwnerKind] = useState<OwnerKind>()
   const [owner, setOwner] = useState<Picked>()
-  const [meetingId, setMeetingId] = useState('')
-  const [text, setText] = useState('')
+  const [meetingId, setMeetingId] = useState(meeting ?? '')
   const [term, setTerm] = useState('')
-  const [sort, setSort] = useState<NonNullable<Query['sort']>>('DUE')
+  const [sort, setSort] = useState<Sort>('DUE')
   const [creating, setCreating] = useState(false)
   const [exporting, setExporting] = useState(false)
   const [asking, setAsking] = useState(false)
@@ -90,21 +74,13 @@ export function Tracker({ forum }: { forum: ForumResponse }) {
   const say = (t: string) => {
     setSaid((s) => ({ text: t, times: s.times + 1 }))
   }
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setTerm(text.trim())
-    }, 300)
-    return () => {
-      clearTimeout(timer)
-    }
-  }, [text])
 
+  const ownerFilter = ownerKind === 'ME' ? me.data?.id : owner?.id
   const query: Query = {
     sort,
-    limit: 50,
-    ...(STATUSES[status] ? { status: STATUSES[status] } : {}),
-    ...(colour === 'OVERDUE' ? { overdue: true } : colour !== 'ALL' ? { rag: colour } : {}),
-    ...(ownerKind !== 'ANYONE' && owner ? { owner: owner.id } : {}),
+    limit: PAGE,
+    ...statusQuery(status),
+    ...(ownerFilter ? { owner: ownerFilter } : {}),
     ...(meetingId ? { meetingId } : {}),
     ...(term ? { text: term.slice(0, 200) } : {}),
   }
@@ -184,15 +160,131 @@ export function Tracker({ forum }: { forum: ForumResponse }) {
   }
   // The server's rule (can.askForUpdates, once a day); after asking here the button gives way to the words.
   const askable = can.askForUpdates && !askedNow
-  const filtered = status !== 'OPEN' || colour !== 'ALL' || Boolean(owner) || Boolean(meetingId) || Boolean(term)
+  const ownerOn = ownerKind === 'ME' || Boolean(owner)
+  const filtered = status !== undefined || ownerOn || Boolean(meetingId)
+  const clearFilters = () => {
+    setStatus(undefined)
+    setOwnerKind(undefined)
+    setOwner(undefined)
+    setMeetingId('')
+  }
+  // The totals per colour hold for the open actions: they go with the colour choices while the list shows those.
+  const counted = status === undefined || status === 'ALL' || (COLOURS as readonly string[]).includes(status)
+  const statusLabel = (c: StatusChoice) => intl.formatMessage(ao[`status${c}`])
+
+  const ownerButton = (
+    <FilterButton
+      label={intl.formatMessage(ao.filterOwner)}
+      value={ownerKind === 'ME' ? intl.formatMessage(ao.ownerMe) : owner?.label}
+      onClear={() => {
+        setOwnerKind(undefined)
+        setOwner(undefined)
+      }}
+      className="w-80"
+    >
+      {(close) => (
+        <div className="flex flex-col gap-3">
+          <RadioField<OwnerKind>
+            aria-label={intl.formatMessage(ao.filterOwner)}
+            value={ownerKind ?? null}
+            onValueChange={(next) => {
+              setOwnerKind(next)
+              setOwner(undefined)
+              if (next === 'ME') close()
+            }}
+            options={[
+              { value: 'ME', label: intl.formatMessage(ao.ownerMe) },
+              { value: 'PERSON', label: intl.formatMessage(ao.ownerPerson) },
+              { value: 'POSITION', label: intl.formatMessage(ao.ownerPosition) },
+            ]}
+          />
+          {ownerKind === 'PERSON' || ownerKind === 'POSITION' ? (
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={ownerId}>{intl.formatMessage(ao.ownerWho)}</Label>
+              <PeoplePicker
+                key={ownerKind}
+                id={ownerId}
+                kind={ownerKind === 'PERSON' ? 'user' : 'position'}
+                {...(owner ? { value: owner } : {})}
+                onChange={(next) => {
+                  setOwner(next)
+                  if (next) close()
+                }}
+              />
+            </div>
+          ) : null}
+        </div>
+      )}
+    </FilterButton>
+  )
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id={headingId} className="text-base font-semibold">
-          {intl.formatMessage(ao.trackerTitle, { name: forum.name })}
-        </h2>
-        <div className="flex flex-wrap gap-2">
+    <section aria-label={intl.formatMessage(ao.trackerTitle, { name: forum.name })} className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <ListFilters
+          label={intl.formatMessage(ao.findActions)}
+          words={term}
+          wordsLabel={intl.formatMessage(ao.search)}
+          placeholder={intl.formatMessage(ao.search)}
+          onWords={setTerm}
+          filters={[
+            {
+              id: 'status',
+              label: intl.formatMessage(ao.filterStatus),
+              kind: 'one',
+              options: CHOICES.map((c) => ({
+                value: c,
+                label: statusLabel(c),
+                ...(counted && c in TOTAL_OF ? { count: totals[TOTAL_OF[c as keyof typeof TOTAL_OF]] } : {}),
+              })),
+              value: status ? [status] : [],
+              onChange: (values) => {
+                setStatus(CHOICES.find((c) => c === values[values.length - 1]))
+              },
+              className: 'w-72',
+            },
+            {
+              id: 'meeting',
+              label: intl.formatMessage(ao.filterMeeting),
+              kind: 'one',
+              options: (meetings.data?.items ?? []).map((mt) => ({
+                value: mt.id,
+                label:
+                  mt.label ?? mt.title ?? intl.formatDate(mt.startsAt, { dateStyle: 'medium', timeZone: mt.timeZone }),
+              })),
+              value: meetingId ? [meetingId] : [],
+              onChange: (values) => {
+                setMeetingId(values[values.length - 1] ?? '')
+              },
+              none: intl.formatMessage(ao.meetingNoneFound),
+              className: 'w-72',
+            },
+          ]}
+          extra={{ node: ownerButton, active: ownerOn }}
+          sort={
+            <SortButton<Sort>
+              value={sort}
+              onValueChange={setSort}
+              options={SORTS.map((s) => ({ value: s, label: intl.formatMessage(ao[`sort${s}`]) }))}
+            />
+          }
+          showLabel={intl.formatMessage(am.showActions, { count: matching })}
+          onClear={clearFilters}
+        />
+        <div className="ms-auto flex flex-wrap items-center gap-2">
+          {askable ? (
+            <Button variant="outline" disabled={asking} onClick={() => void ask()}>
+              {intl.formatMessage(ao.askUpdates)}
+            </Button>
+          ) : can.askedToday || askedNow ? (
+            <p className="text-sm text-muted-foreground">{intl.formatMessage(ao.askedToday)}</p>
+          ) : null}
+          {can.export ? (
+            <Button variant="outline" disabled={exporting} onClick={() => void download()}>
+              <Download aria-hidden="true" />
+              {intl.formatMessage(ao.export)}
+            </Button>
+          ) : null}
           {can.raise ? (
             <Button
               onClick={() => {
@@ -203,164 +295,13 @@ export function Tracker({ forum }: { forum: ForumResponse }) {
               {intl.formatMessage(ao.newAction)}
             </Button>
           ) : null}
-          {can.export ? (
-            <Button variant="outline" disabled={exporting} onClick={() => void download()}>
-              <Download aria-hidden="true" />
-              {intl.formatMessage(ao.export)}
-            </Button>
-          ) : null}
         </div>
       </div>
-
-      {/* Two columns on phones, one row from 640 px (redesign E09 T4, the CommitteePhone board). */}
-      <fieldset className="grid grid-cols-2 items-end gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
-        <legend className="sr-only">{intl.formatMessage(ao.filters)}</legend>
-        <Labelled label={intl.formatMessage(ao.filterStatus)}>
-          {(id) => (
-            <SimpleSelect
-              id={id}
-              value={status}
-              onValueChange={setStatus}
-              options={(Object.keys(STATUSES) as StatusFilter[]).map((s) => ({
-                value: s,
-                label: intl.formatMessage(ao[`status${s}`]),
-              }))}
-            />
-          )}
-        </Labelled>
-        <Labelled label={intl.formatMessage(ao.filterColour)}>
-          {(id) => (
-            <SimpleSelect
-              id={id}
-              value={colour}
-              onValueChange={setColour}
-              options={COLOURS.map((c) => ({
-                value: c,
-                label: intl.formatMessage(
-                  c === 'ALL' ? ao.colourALL : c === 'OVERDUE' ? ao.colourOVERDUE : ao[`colourFilter${c}`],
-                ),
-              }))}
-            />
-          )}
-        </Labelled>
-        <Labelled label={intl.formatMessage(ao.filterOwner)}>
-          {(id) => (
-            <SimpleSelect<OwnerFilter>
-              id={id}
-              value={ownerKind}
-              onValueChange={(next) => {
-                setOwnerKind(next)
-                setOwner(undefined)
-              }}
-              options={[
-                { value: 'ANYONE', label: intl.formatMessage(ao.ownerANYONE) },
-                { value: 'PERSON', label: intl.formatMessage(ao.ownerPerson) },
-                { value: 'POSITION', label: intl.formatMessage(ao.ownerPosition) },
-              ]}
-            />
-          )}
-        </Labelled>
-        {ownerKind !== 'ANYONE' ? (
-          <Labelled label={intl.formatMessage(ao.ownerWho)} className="col-span-2 sm:w-64">
-            {(id) => (
-              <PeoplePicker
-                key={ownerKind}
-                id={id}
-                kind={ownerKind === 'PERSON' ? 'user' : 'position'}
-                {...(owner ? { value: owner } : {})}
-                onChange={setOwner}
-              />
-            )}
-          </Labelled>
-        ) : null}
-        <Labelled label={intl.formatMessage(ao.filterMeeting)}>
-          {(id) => (
-            // The committee's meetings, a growing list: a Combobox (redesign E02 T6c, design §5).
-            <ComboboxSelect
-              id={id}
-              className="w-full sm:w-56"
-              value={meetingId}
-              onValueChange={(next) => {
-                setMeetingId(next ?? '')
-              }}
-              options={[
-                { value: '', label: intl.formatMessage(ao.meetingANY) },
-                ...(meetings.data?.items ?? []).map((mt) => ({
-                  value: mt.id,
-                  label:
-                    mt.label ??
-                    mt.title ??
-                    intl.formatDate(mt.startsAt, { dateStyle: 'medium', timeZone: mt.timeZone }),
-                })),
-              ]}
-              searchLabel={intl.formatMessage(ao.meetingSearch)}
-              emptyText={intl.formatMessage(ao.meetingNoneFound)}
-            />
-          )}
-        </Labelled>
-        <Labelled label={intl.formatMessage(ao.search)} className="sm:w-56">
-          {(id) => (
-            <Input
-              id={id}
-              type="search"
-              maxLength={200}
-              value={text}
-              onChange={(e) => {
-                setText(e.target.value)
-              }}
-            />
-          )}
-        </Labelled>
-        <Labelled label={intl.formatMessage(ao.sort)}>
-          {(id) => (
-            <SimpleSelect
-              id={id}
-              value={sort}
-              onValueChange={setSort}
-              options={SORTS.map((s) => ({ value: s, label: intl.formatMessage(ao[`sort${s}`]) }))}
-            />
-          )}
-        </Labelled>
-      </fieldset>
-
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div role="group" aria-label={intl.formatMessage(ao.totals)} className="flex flex-wrap gap-2">
-          {TOTALS.map((t) => {
-            const Icon = t.icon
-            const pressed = colour === t.colour
-            return (
-              <button
-                key={t.colour}
-                type="button"
-                aria-pressed={pressed}
-                data-rag={t.colour}
-                className={cn(
-                  'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium touch:min-h-11',
-                  t.tone,
-                  pressed ? 'border-foreground' : 'border-transparent',
-                )}
-                onClick={() => {
-                  setColour(pressed ? 'ALL' : t.colour)
-                }}
-              >
-                <Icon aria-hidden="true" className="size-4 shrink-0" />
-                {intl.formatMessage(ao[`total${t.colour}`], { count: totals[t.key] })}
-              </button>
-            )
-          })}
-        </div>
-        {askable ? (
-          <Button variant="outline" disabled={asking} onClick={() => void ask()}>
-            {intl.formatMessage(ao.askUpdates)}
-          </Button>
-        ) : can.askedToday || askedNow ? (
-          <p className="text-sm text-muted-foreground">{intl.formatMessage(ao.askedToday)}</p>
-        ) : null}
-      </div>
-      <p className="text-sm text-muted-foreground">
-        {intl.formatMessage(ao.totalsMore, { closed: totals.closed, drafts: totals.drafts })}
-      </p>
-      <p aria-live="polite" className="text-sm">
+      {/* How many match, for screen readers as the filters change; shown when a filter or words narrow a list. */}
+      <p
+        aria-live="polite"
+        className={items.length > 0 && (filtered || term) ? 'text-sm text-muted-foreground' : 'sr-only'}
+      >
         {intl.formatMessage(ao.matching, { count: matching })}
       </p>
       <p
@@ -373,7 +314,24 @@ export function Tracker({ forum }: { forum: ForumResponse }) {
       </p>
 
       {items.length === 0 ? (
-        <p className="text-lg">{intl.formatMessage(filtered ? ao.noneMatch : ao.empty)}</p>
+        filtered || term ? (
+          <EmptyState
+            title={intl.formatMessage(ao.noneMatch)}
+            action={
+              <Button
+                variant="outline"
+                onClick={() => {
+                  clearFilters()
+                  setTerm('')
+                }}
+              >
+                {intl.formatMessage(ao.clearFilters)}
+              </Button>
+            }
+          />
+        ) : (
+          <EmptyState title={intl.formatMessage(ao.empty)} />
+        )
       ) : (
         <Rows
           caption={intl.formatMessage(ao.trackerTitle, { name: forum.name })}
@@ -407,26 +365,6 @@ export function Tracker({ forum }: { forum: ForumResponse }) {
         />
       ) : null}
     </section>
-  )
-}
-
-function Labelled({
-  label,
-  className,
-  children,
-}: {
-  label: string
-  className?: string
-  children: (id: string) => React.ReactNode
-}) {
-  const id = useId()
-  return (
-    <div className={cn('flex min-w-0 flex-col gap-1', className)}>
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-      </label>
-      {children(id)}
-    </div>
   )
 }
 

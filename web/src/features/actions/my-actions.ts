@@ -42,18 +42,26 @@ export function isFiltered(filter: MyActionsFilter): boolean {
   return filter.forumId !== undefined || filter.rags.length > 0 || (filter.q ?? '') !== ''
 }
 
+/** The reader's part in an action: they own or hold it, they verify it, or they are named on it. */
+export type ActionPart = NonNullable<MyActionsQuery['tab']>
+
+/** The order of the list: due first, or the latest update first. */
+export type ActionSort = NonNullable<MyActionsQuery['sort']>
+
 /**
- * `POST /me/actions/query`'s body for the list [tab] narrowed by [filter], [limit] rows a batch (the cursor is added
- * per page). The words go in the body, never in a URL (AGENTS.md §3.4).
+ * `POST /me/actions/query`'s body for the parts [parts] (one table, 2026-12-15) narrowed by [filter], in [sort] order,
+ * [limit] rows a batch (the cursor is added per page). The words go in the body, never in a URL (AGENTS.md §3.4).
  */
 export function myActionsBody(
-  tab: NonNullable<MyActionsQuery['tab']>,
+  parts: readonly ActionPart[],
   filter: MyActionsFilter,
   limit: number,
+  sort: ActionSort = 'DUE',
 ): MyActionsQuery {
   return {
-    tab,
+    parts: [...parts],
     limit,
+    ...(sort === 'DUE' ? {} : { sort }),
     ...(filter.forumId ? { forumId: filter.forumId } : {}),
     ...(filter.rags.length > 0 ? { rags: [...filter.rags] } : {}),
     ...(filter.q ? { q: filter.q } : {}),

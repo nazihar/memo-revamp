@@ -25,7 +25,7 @@ import {
   signedInSession,
 } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute, renderWithProviders } from '@/test/render'
-import { InTheRegisterLink } from './links'
+import { OpenInRegisterButton } from './links'
 import { parseRegisterSearch, searchBody } from './register-params'
 
 const API = `${API_ORIGIN}/api/v1`
@@ -227,8 +227,16 @@ const seat: MyForumResponse = {
   attributes: [],
 }
 
-const results = () => screen.findByRole('list', { name: 'Decisions' }, { timeout: 5000 })
-const count = (text: string | RegExp) => screen.findByRole('heading', { level: 2, name: text }, { timeout: 5000 })
+/** The decisions' table (its caption) and its rows, without the header row. */
+const results = () => screen.findByRole('table', { name: 'Decisions' }, { timeout: 5000 })
+const rowsOf = async () =>
+  within(await results())
+    .getAllByRole('row')
+    .slice(1)
+/** The line over the table that says how many were found, in which order (announced as it changes). */
+const summary = (text: string | RegExp) => screen.findByText(text, {}, { timeout: 5000 })
+const toolbar = () => within(screen.getByRole('search', { name: 'Search and filter decisions' }))
+const words = () => screen.getByRole('searchbox', { name: 'Words, a resolution number or a memo number' })
 
 const created = vi.fn(() => 'blob:register')
 
@@ -245,7 +253,7 @@ afterEach(() => {
 })
 
 describe('the decision register (Phase 4 E08 T6, flow AS)', () => {
-  it('lists decisions newest first, in full or as restricted lines that say why, with links to the meeting and memo', async () => {
+  it('lists decisions newest first as a table, in full or as restricted lines that say why', async () => {
     scopeHandler()
     server.use(myForumsHandler([seat]))
     const bodies = searchHandler()
@@ -258,135 +266,139 @@ describe('the decision register (Phase 4 E08 T6, flow AS)', () => {
     expect(
       (await screen.findAllByRole('link', { name: 'Decisions' })).some((l) => l.getAttribute('href') === '/decisions'),
     ).toBe(true)
-    await count('Showing 3 decisions')
+    const said = await summary('3 decisions · newest first')
+    expect(said).toHaveAttribute('aria-live', 'polite')
     // No words: newest first, every committee, page of 50.
     expect(bodies[0]).toEqual({ limit: 50 })
 
-    const list = await results()
-    const [first, second, third] = within(list).getAllByRole('article')
-    // In full: title (to the meeting where it was decided), number and its state, outcome, exceptions, state, memo.
-    const open = within(first!).getByRole('link', { name: 'Liquidity contingency plan, annual review' })
-    // A resolution opens its own page; the meeting and the memo keep their links.
-    expect(open).toHaveAttribute('href', '/resolutions/r13')
-    expect(within(first!).getByRole('link', { name: 'Meeting BRC 3/2026' })).toHaveAttribute('href', '/meetings/m3')
-    expect(first).toHaveTextContent('Resolution BRC/2026/013In force')
-    expect(first).toHaveTextContent('Approved with conditions')
-    expect(first).toHaveTextContent('2 conditions · with dissent · valid until Mar 10, 2027')
-    expect(first).toHaveTextContent(
-      'Dec 12, 2026 · BRC 3/2026, item 4 · Board Risk Committee · Minutes approved Jan 9, 2027',
+    const table = await results()
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((h) => h.textContent),
+    ).toEqual(['Decision', 'Outcome', 'Resolution', 'Meeting'])
+    const [first, second, third] = await rowsOf()
+    // In full: the title opens the resolution; the memo, the committee, the outcome and its exceptions, the number and
+    // where it stands, the meeting and its date.
+    expect(within(first!).getByRole('link', { name: 'Liquidity contingency plan, annual review' })).toHaveAttribute(
+      'href',
+      '/resolutions/r13',
     )
-    expect(within(first!).getByRole('link', { name: 'Memo POL-2026-00031' })).toHaveAttribute('href', '/memos/memo31')
+    expect(within(first!).getByRole('link', { name: 'POL-2026-00031' })).toHaveAttribute('href', '/memos/memo31')
+    expect(first).toHaveTextContent('POL-2026-00031Board Risk Committee')
+    expect(within(first!).getByText('Approved with conditions')).toHaveAttribute('data-tone', 'ok')
+    expect(first).toHaveTextContent('2 conditions · with dissent · valid until Mar 10, 2027')
+    expect(first).toHaveTextContent('BRC/2026/013In force · Minutes approved Jan 9, 2027')
+    expect(within(first!).getByRole('link', { name: 'BRC 3/2026, item 4' })).toHaveAttribute('href', '/meetings/m3')
+    expect(first).toHaveTextContent('Dec 12, 2026')
 
-    // A restricted line: number, meeting, item and why, in words; never a title, an outcome or a link.
-    expect(second).toHaveAccessibleName('Restricted item')
-    expect(second).toHaveTextContent('Resolution BRC/2026/014In force')
-    expect(second).toHaveTextContent('You declared an interest in this item.')
-    expect(second).toHaveTextContent('BRC 3/2026, item 5')
-    expect(within(second!).queryAllByRole('link')).toHaveLength(0)
+    // A restricted line: the number, the meeting and why, in words; never a title, an outcome or a memo.
+    expect(second).toHaveTextContent('Restricted item')
+    expect(second).toHaveTextContent('You declared an interestBoard Risk Committee')
+    expect(second).toHaveTextContent('Not shown')
+    expect(second).toHaveTextContent('BRC/2026/014In force · Numbered')
+    expect(
+      within(second!)
+        .getAllByRole('link')
+        .map((l) => l.textContent),
+    ).toEqual(['BRC 3/2026, item 5'])
 
-    // States in words; a decision without a number says so.
-    expect(third).toHaveTextContent('No resolution number')
+    // A decision without a number says so, and opens the meeting where it was taken.
+    expect(third).toHaveTextContent('No number')
     expect(third).toHaveTextContent('Recorded at the meeting')
-    expect(third).toHaveTextContent('Noted')
-    // A decision without a number opens the meeting where it was taken, with no second link to the same place.
+    expect(within(third!).getByText('Noted')).toHaveAttribute('data-tone', 'neutral')
     expect(within(third!).getByRole('link', { name: 'Quarterly credit portfolio report' })).toHaveAttribute(
       'href',
       '/meetings/m7',
     )
-    expect(within(third!).queryByRole('link', { name: /^Meeting / })).not.toBeInTheDocument()
-
-    // Facets lead to the register narrowed to them; outcome counts are of rows seen in full.
-    const facets = screen.getByText('By committee').closest('dl') as HTMLElement
-    expect(within(facets).getByRole('link', { name: 'Management Credit Committee (1)' })).toHaveAttribute(
-      'href',
-      `/decisions?committee=${MCC}`,
-    )
-    expect(within(facets).getByRole('link', { name: 'Noted (1)' })).toHaveAttribute('href', '/decisions?outcome=NOTED')
-    expect(within(facets).getByRole('link', { name: '2025 (0)' })).toHaveAttribute(
-      'href',
-      '/decisions?from=2025-01-01&to=2025-12-31',
-    )
-    expect(screen.getByText('Outcome counts include only decisions you can see in full.')).toBeInTheDocument()
+    // Under the table: how many are shown of how many; one page, so no Show more.
+    expect(screen.getByText('3 of 3 shown')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
     await expectNoA11yViolations(container)
   })
 
-  it('applies the filters with Search, shows each as a chip that removes it, and resets them all', async () => {
+  it('applies each filter at once, with the counts in the Committee and Outcome menus, and clears them all', async () => {
     const user = userEvent.setup()
     scopeHandler()
     const bodies = searchHandler((body) => (body.outcomes ? page([full]) : page([full, line, noted])))
     const { router } = renderRoute('/decisions')
-    await count('Showing 3 decisions')
+    await summary('3 decisions · newest first')
 
-    await choose(user, 'Committee', 'Board Risk Committee')
-    await user.type(screen.getByLabelText('From'), '2026-01-01')
-    await user.type(screen.getByLabelText('To'), '2026-12-31')
-    await choose(user, 'Outcome', 'Approved with conditions')
-    await user.click(screen.getByRole('checkbox', { name: 'Resolutions only' }))
-    await user.click(screen.getByRole('button', { name: 'More filters' }))
-    expect(screen.getByRole('button', { name: 'More filters' })).toHaveAttribute('aria-expanded', 'true')
-    await user.click(screen.getByRole('checkbox', { name: 'With dissent' }))
+    // Committee: each with how many decisions it has.
+    await user.click(toolbar().getByRole('button', { name: 'Committee' }))
+    expect(await screen.findByRole('radio', { name: 'Management Credit Committee (1)' })).toBeInTheDocument()
+    await user.click(screen.getByRole('radio', { name: 'Board Risk Committee (2)' }))
+    await waitFor(() => {
+      expect(bodies.at(-1)).toEqual({ forumIds: [BRC], limit: 50 })
+    })
+    expect(toolbar().getByRole('button', { name: 'Committee: Board Risk Committee' })).toBeInTheDocument()
+
+    // Outcome: the counts are of decisions seen in full, and the menu says so.
+    await user.click(toolbar().getByRole('button', { name: 'Outcome' }))
+    expect(await screen.findByText('Counts include only decisions you can see in full.')).toBeInTheDocument()
+    await user.click(screen.getByRole('radio', { name: 'Approved with conditions (1)' }))
+    await summary('1 decision · newest first')
+
+    await user.click(toolbar().getByRole('button', { name: 'Date' }))
+    await user.type(await screen.findByLabelText('From'), '2026-01-01{Enter}')
+    await waitFor(() => {
+      expect(bodies.at(-1)?.from).toBe('2026-01-01')
+    })
+    await user.type(screen.getByLabelText('To'), '2026-12-31{Enter}')
+    await waitFor(() => {
+      expect(bodies.at(-1)?.to).toBe('2026-12-31')
+    })
+    await user.keyboard('{Escape}')
+    await waitFor(() => {
+      expect(toolbar().getByRole('button', { name: 'Date: Jan 1, 2026 – Dec 31, 2026' })).toBeInTheDocument()
+    })
+
+    const resolutions = toolbar().getByRole('button', { name: 'Resolutions only' })
+    expect(resolutions).toHaveAttribute('aria-pressed', 'false')
+    await user.click(resolutions)
+    await waitFor(() => {
+      expect(toolbar().getByRole('button', { name: 'Resolutions only' })).toHaveAttribute('aria-pressed', 'true')
+    })
+
+    await user.click(toolbar().getByRole('button', { name: 'More filters' }))
+    const more = await screen.findByRole('dialog', { name: 'More filters' })
+    await user.click(within(more).getByRole('checkbox', { name: 'With dissent' }))
     await choose(user, 'Memo type', 'Credit proposal')
     await choose(user, 'State', 'Minutes approved')
-    // Nothing is searched until Search.
-    expect(bodies).toHaveLength(1)
-    await user.click(screen.getByRole('button', { name: 'Search' }))
-
-    const heading = await count('Showing 1 decision')
-    expect(bodies.at(-1)).toEqual({
-      forumIds: [BRC],
-      from: '2026-01-01',
-      to: '2026-12-31',
-      outcomes: ['APPROVED_WITH_CONDITIONS'],
-      resolutionsOnly: true,
-      states: ['FINAL'],
-      memoTypeIds: ['mt1'],
-      flags: ['WITH_DISSENT'],
-      limit: 50,
-    })
-    // Focus moves to the count, which says what was found (and is announced).
     await waitFor(() => {
-      expect(heading).toHaveFocus()
+      expect(bodies.at(-1)).toEqual({
+        forumIds: [BRC],
+        from: '2026-01-01',
+        to: '2026-12-31',
+        outcomes: ['APPROVED_WITH_CONDITIONS'],
+        resolutionsOnly: true,
+        states: ['FINAL'],
+        memoTypeIds: ['mt1'],
+        flags: ['WITH_DISSENT'],
+        limit: 50,
+      })
     })
-    expect(heading).toHaveAttribute('aria-live', 'polite')
+    await user.keyboard('{Escape}')
+    expect(toolbar().getByRole('button', { name: 'More filters (3)' })).toBeInTheDocument()
     expect(router.state.location.search).toMatchObject({ committee: BRC, outcome: 'APPROVED_WITH_CONDITIONS' })
-
-    const chips = screen.getByRole('list', { name: 'Active filters' })
-    expect(
-      within(chips)
-        .getAllByRole('button')
-        .map((b) => b.textContent),
-    ).toEqual([
-      'Committee: Board Risk Committee',
-      'From: Jan 1, 2026',
-      'To: Dec 31, 2026',
-      'Outcome: Approved with conditions',
-      'Resolutions only',
-      'With dissent',
-      'Memo type: Credit proposal',
-      'State: Minutes approved',
-    ])
     expect(
       screen.getByText(
         'Restricted items are not matched by words, an outcome, a memo type or an exception. A resolution number still finds them.',
       ),
     ).toBeInTheDocument()
+
     // Number order is offered once one committee is chosen.
-    await user.click(screen.getByRole('combobox', { name: 'Order' }))
-    expect(await screen.findByRole('option', { name: 'Number order' })).toBeInTheDocument()
+    await user.click(toolbar().getByRole('button', { name: 'Sort: Newest first' }))
+    expect(await screen.findByRole('menuitemradio', { name: 'Number order' })).toBeInTheDocument()
     await user.keyboard('{Escape}')
 
-    await user.click(within(chips).getByRole('button', { name: 'Remove filter Outcome: Approved with conditions' }))
-    await count('Showing 3 decisions')
-    expect(bodies.at(-1)?.outcomes).toBeUndefined()
-    expect(bodies.at(-1)?.forumIds).toEqual([BRC])
-
-    // Reset goes back to the whole register (the first search, still in the cache).
-    await user.click(screen.getByRole('button', { name: 'Reset' }))
+    // Clear filters goes back to the whole register (the first search, still in the cache).
+    await user.click(toolbar().getByRole('button', { name: 'Clear filters' }))
     await waitFor(() => {
       expect(router.state.location.search).toEqual({})
     })
-    await count('Showing 3 decisions')
-    expect(screen.queryByRole('list', { name: 'Active filters' })).not.toBeInTheDocument()
+    await summary('3 decisions · newest first')
+    expect(toolbar().getByRole('button', { name: 'Committee' })).toBeInTheDocument()
   })
 
   it('says an end date before the start at the field, without searching', async () => {
@@ -394,12 +406,21 @@ describe('the decision register (Phase 4 E08 T6, flow AS)', () => {
     scopeHandler()
     const bodies = searchHandler()
     renderRoute('/decisions')
-    await count('Showing 3 decisions')
-    await user.type(screen.getByLabelText('From'), '2026-06-01')
+    await summary('3 decisions · newest first')
+    await user.click(toolbar().getByRole('button', { name: 'Date' }))
+    await user.type(await screen.findByLabelText('From'), '2026-06-01')
+    await waitFor(() => {
+      expect(bodies.at(-1)).toEqual({ from: '2026-06-01', limit: 50 })
+    })
+    const searched = bodies.length
     await user.type(screen.getByLabelText('To'), '2026-01-01')
-    await user.click(screen.getByRole('button', { name: 'Search' }))
-    expect(screen.getByLabelText('To')).toHaveAccessibleDescription('The end date must be on or after the start date.')
-    expect(bodies).toHaveLength(1)
+    await user.tab()
+    await waitFor(() => {
+      expect(screen.getByLabelText('To')).toHaveAccessibleDescription(
+        'The end date must be on or after the start date.',
+      )
+    })
+    expect(bodies).toHaveLength(searched)
   })
 
   it('finds a resolution by its number, keeping the words in the address fragment only, and checks the numbers', async () => {
@@ -426,22 +447,20 @@ describe('the decision register (Phase 4 E08 T6, flow AS)', () => {
       }),
     )
     const { router } = renderRoute(`/decisions?committee=${BRC}`)
-    await count('Showing 3 decisions')
+    await summary('3 decisions · newest first')
 
-    await user.type(
-      screen.getByRole('searchbox', { name: 'Words, a resolution number or a memo number' }),
-      'BRC/2026/014',
-    )
-    await user.click(screen.getByRole('button', { name: 'Search' }))
-    await count('Showing 1 decision')
+    // The words search once they rest.
+    await user.type(words(), 'BRC/2026/014')
+    await summary('1 decision · best match first')
     expect(bodies.at(-1)).toEqual({ text: 'BRC/2026/014', forumIds: [BRC], limit: 50 })
     // The words are in the fragment, never in the query string.
     expect(router.state.location.hash).toBe('q=BRC%2F2026%2F014')
     expect(router.state.location.search).toEqual({ committee: BRC })
     // The restricted line is found by its number.
-    expect(within(await results()).getByRole('article')).toHaveTextContent('Resolution BRC/2026/014')
+    const [found] = await rowsOf()
+    expect(found).toHaveTextContent('BRC/2026/014')
     // With words, the order may be the best match.
-    expect(screen.getByRole('combobox', { name: 'Order' })).toHaveTextContent('Best match')
+    expect(toolbar().getByRole('button', { name: 'Sort: Best match' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Check the numbers' }))
     expect(
@@ -459,34 +478,48 @@ describe('the decision register (Phase 4 E08 T6, flow AS)', () => {
         : page([full, line, noted], { total: 4, nextCursor: 'c1' }),
     )
     renderRoute('/decisions')
-    await count('Showing 4 decisions')
-    await user.click(screen.getByRole('button', { name: 'Show more decisions' }))
-    await waitFor(() => {
-      expect(within(screen.getByRole('list', { name: 'Decisions' })).getAllByRole('article')).toHaveLength(4)
+    await summary('4 decisions · newest first')
+    expect(screen.getByText('3 of 4 shown')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
+    await waitFor(async () => {
+      expect(await rowsOf()).toHaveLength(4)
     })
     expect(bodies.at(-1)).toEqual({ limit: 50, cursor: 'c1' })
-    const added = within(screen.getByRole('list', { name: 'Decisions' })).getAllByRole('article')[3]!
-    expect(added).toHaveTextContent('This item is restricted to named members.')
+    const added = (await rowsOf())[3]!
+    expect(added).toHaveTextContent('Restricted to named members')
+    expect(added).toHaveTextContent('No number')
     await waitFor(() => {
       expect(added).toHaveFocus()
     })
-    expect(screen.queryByRole('button', { name: 'Show more decisions' })).not.toBeInTheDocument()
+    expect(screen.getByText('4 of 4 shown')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
   })
 
   it('says when nothing matches, and when nothing has been recorded yet', async () => {
+    const user = userEvent.setup()
     scopeHandler()
-    searchHandler(() => page([], { facets: { forums: [], outcomes: [], years: [] } }))
+    searchHandler((body) =>
+      body.outcomes ? page([], { facets: { forums: [], outcomes: [], years: [] } }) : page([full, line, noted]),
+    )
     const filtered = renderRoute('/decisions?outcome=DEFERRED')
     expect(await screen.findByText('No decisions match.', {}, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.getByText('Try a wider date range or fewer filters.')).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: 'Reset' }).length).toBeGreaterThan(0)
+    const clear = screen.getAllByRole('button', { name: 'Clear filters' })
+    // The toolbar's and the empty state's.
+    expect(clear).toHaveLength(2)
+    await user.click(clear[1]!)
+    await waitFor(() => {
+      expect(filtered.router.state.location.search).toEqual({})
+    })
+    await summary('3 decisions · newest first')
     filtered.unmount()
 
+    searchHandler(() => page([], { facets: { forums: [], outcomes: [], years: [] } }))
     renderRoute('/decisions')
     expect(
       await screen.findByText('No decision has been recorded in your committees yet.', {}, { timeout: 5000 }),
     ).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Reset' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument()
   })
 
   it('explains the register to someone without a scope', async () => {
@@ -497,40 +530,41 @@ describe('the decision register (Phase 4 E08 T6, flow AS)', () => {
       await screen.findByText('You are not a member or officer of any committee.', {}, { timeout: 5000 }),
     ).toBeInTheDocument()
     expect(screen.getByText('The register is for committee members, officers and oversight.')).toBeInTheDocument()
-    expect(screen.queryByRole('search', { name: 'Decisions' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('search', { name: 'Search and filter decisions' })).not.toBeInTheDocument()
   })
 
-  it('says each refusal in words, where it belongs', async () => {
+  it('says each refusal in words', async () => {
     const user = userEvent.setup()
     scopeHandler()
     let next: Answer = problem(422, [{ field: 'text', code: 'TOO_MANY_TERMS' }])
     searchHandler((body) => (body.text || body.forumIds ? next : page([full])))
     renderRoute('/decisions')
-    await count('Showing 1 decision')
-    const words = screen.getByRole('searchbox', { name: 'Words, a resolution number or a memo number' })
+    await summary('1 decision · newest first')
 
-    await user.type(words, 'one two three four five six seven eight nine ten eleven twelve thirteen')
-    await user.click(screen.getByRole('button', { name: 'Search' }))
-    await waitFor(() => {
-      expect(
-        screen.getByRole('searchbox', { name: 'Words, a resolution number or a memo number' }),
-      ).toHaveAccessibleDescription(/Use at most 12 words\./)
-    })
+    await user.type(words(), 'one two three four five six seven eight nine ten eleven twelve thirteen')
+    expect(await screen.findByText('Use at most 12 words.', {}, { timeout: 5000 })).toHaveAttribute('role', 'alert')
 
     next = problem(429)
-    await user.type(screen.getByRole('searchbox', { name: /Words/ }), ' again')
-    await user.click(screen.getByRole('button', { name: 'Search' }))
+    await user.type(words(), ' again')
     expect(
-      await screen.findByText('You have searched many times in the last minute. Wait a moment, then try again.'),
+      await screen.findByText(
+        'You have searched many times in the last minute. Wait a moment, then try again.',
+        {},
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument()
 
     next = problem(422, [{ field: 'forumIds', code: 'FORUM_OUT_OF_SCOPE' }])
-    await user.clear(screen.getByRole('searchbox', { name: /Words/ }))
-    await choose(user, 'Committee', 'Management Credit Committee')
-    await user.click(screen.getByRole('button', { name: 'Search' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'This committee is not in your register. Choose one from the list, or reset the filters.',
-    )
+    await user.clear(words())
+    await user.click(toolbar().getByRole('button', { name: 'Committee' }))
+    await user.click(await screen.findByRole('radio', { name: /^Management Credit Committee/ }))
+    expect(
+      await screen.findByText(
+        'This committee is not in your register. Choose one from the list, or reset the filters.',
+        {},
+        { timeout: 5000 },
+      ),
+    ).toHaveAttribute('role', 'alert')
   })
 
   it('keeps a well-formed address and drops the rest, and never takes words from the query string', () => {
@@ -567,9 +601,9 @@ describe('the decision register (Phase 4 E08 T6, flow AS)', () => {
     searchHandler()
     const { container } = renderRoute('/decisions', { locale: 'ar' })
     expect(await screen.findByRole('heading', { level: 1, name: 'القرارات' }, { timeout: 5000 })).toBeInTheDocument()
-    await screen.findByRole('heading', { level: 2, name: 'تُعرض 3 قرارات' }, { timeout: 5000 })
+    await summary('3 قرارات · الأحدث أولًا')
     expect(document.documentElement.dir).toBe('rtl')
-    expect(screen.getByText('أفصحت عن مصلحة في هذا البند.')).toBeInTheDocument()
+    expect(screen.getByText('أفصحت عن مصلحة')).toBeInTheDocument()
     await expectNoA11yViolations(container)
   })
 })
@@ -597,16 +631,16 @@ describe('exporting for auditors (flow AT)', () => {
         }),
     )
     renderRoute(`/decisions?committee=${BRC}&from=2026-01-01&to=2026-12-31&flag=WITH_DISSENT`)
-    await count('Showing 2 decisions')
+    await summary('2 decisions · newest first')
 
     // Export is in the page's header, beside the title (redesign E09 T11, the Decisions board), before the search.
-    const exportButton = screen.getByRole('button', { name: 'Export…' })
+    const exportButton = screen.getByRole('button', { name: 'Export' })
     expect(screen.getByRole('heading', { level: 1, name: 'Decisions' }).compareDocumentPosition(exportButton)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     )
-    expect(exportButton.compareDocumentPosition(screen.getByRole('search', { name: 'Decisions' }))).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    )
+    expect(
+      exportButton.compareDocumentPosition(screen.getByRole('search', { name: 'Search and filter decisions' })),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     await user.click(exportButton)
     const dialog = await screen.findByRole('dialog', { name: 'Export decisions' })
     expect(dialog).toHaveTextContent('2 decisions match your filters:')
@@ -645,8 +679,8 @@ describe('exporting for auditors (flow AT)', () => {
       )
     exportHandler(() => answer())
     renderRoute('/decisions')
-    await count('Showing 2,412 decisions')
-    await user.click(screen.getByRole('button', { name: 'Export…' }))
+    await summary('2,412 decisions · newest first')
+    await user.click(screen.getByRole('button', { name: 'Export' }))
     const dialog = await screen.findByRole('dialog', { name: 'Export decisions' })
 
     await user.click(within(dialog).getByRole('radio', { name: 'PDF' }))
@@ -686,8 +720,8 @@ describe('exporting for auditors (flow AT)', () => {
     scopeHandler({ ...scope, canExport: false, canCheckNumbers: false })
     searchHandler()
     renderRoute(`/decisions?committee=${MCC}`)
-    await count('Showing 3 decisions')
-    expect(screen.queryByRole('button', { name: 'Export…' })).not.toBeInTheDocument()
+    await summary('3 decisions · newest first')
+    expect(screen.queryByRole('button', { name: 'Export' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Check the numbers' })).not.toBeInTheDocument()
   })
 })
@@ -712,10 +746,10 @@ describe('the register in the menu', () => {
   })
 })
 
-describe('In the register (design §1.6)', () => {
+describe('Open in the register (design §1.6)', () => {
   function renderLink() {
     const root = createRootRoute({
-      component: () => <InTheRegisterLink forumId={BRC} resolutionNumber="BRC/2026/014" named />,
+      component: () => <OpenInRegisterButton forumId={BRC} resolutionNumber="BRC/2026/014" />,
     })
     const router = createRouter({ routeTree: root, history: createMemoryHistory({ initialEntries: ['/'] }) })
     return renderWithProviders(<RouterProvider router={router as never} />)
@@ -724,7 +758,7 @@ describe('In the register (design §1.6)', () => {
   it('opens the register filtered to the committee, with the resolution number as the words', async () => {
     scopeHandler()
     renderLink()
-    const link = await screen.findByRole('link', { name: 'Resolution BRC/2026/014 in the register' })
+    const link = await screen.findByRole('link', { name: 'Open in the register' })
     expect(link).toHaveAttribute('href', `/decisions?committee=${BRC}#q=BRC%2F2026%2F014`)
   })
 
@@ -779,7 +813,7 @@ describe('In the register (design §1.6)', () => {
     )
     const { container } = renderRoute('/resolutions/r14')
     expect(partsForPath('/resolutions/r14')).toEqual(expect.arrayContaining(['resolutions', 'registerLinks']))
-    expect(await screen.findByRole('link', { name: 'In the register' }, { timeout: 5000 })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Open in the register' }, { timeout: 5000 })).toHaveAttribute(
       'href',
       `/decisions?committee=${BRC}#q=BRC%2F2026%2F014`,
     )

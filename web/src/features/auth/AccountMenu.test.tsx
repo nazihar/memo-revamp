@@ -26,12 +26,12 @@ describe('account menu', () => {
       within(menu)
         .getAllByRole('menuitem')
         .map((item) => item.textContent),
-    ).toEqual(['My security', 'My committees', 'My meetings', 'Notification settings', 'LanguageEnglish', 'Sign out'])
+    ).toEqual(['My security', 'Notification settings', 'LanguageEnglish', 'Sign out'])
     const theme = within(menu).getByRole('group', { name: 'Theme' })
     expect(
       within(theme)
         .getAllByRole('menuitemradio')
-        .map((item) => item.textContent),
+        .map((item) => item.getAttribute('aria-label')),
     ).toEqual(['System', 'Light', 'Dark'])
     expect(within(theme).getByRole('menuitemradio', { name: 'System' })).toHaveAttribute('aria-checked', 'true')
   })

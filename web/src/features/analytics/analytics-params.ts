@@ -3,7 +3,8 @@
  * this module imports nothing (no messages, no queries), or they would load with every first page.
  *
  * The period is a preset (`period=2y`) or two dates (`from=2026-01-01&to=2026-12-31`); absent, the server's default,
- * the last 12 months. The overview may narrow to one committee (`committee=<id>`); the attendance table may sort by rate.
+ * the last 12 months. The overview may narrow to one committee (`committee=<id>`). A committee's page has tabs
+ * (`tab=actions`, `decisions` or `meetings`; Attendance without one), and its attendance may sort by rate.
  */
 export const PRESETS = ['2y', '5y', 'thisYear', 'lastYear'] as const
 export type Preset = (typeof PRESETS)[number]
@@ -20,6 +21,14 @@ export interface OverviewSearch extends PeriodSearch {
 
 export interface AttendanceSearch extends PeriodSearch {
   sort?: 'rate'
+}
+
+/** A committee's tabs (the CommitteeAnalyticsDetail boards, 2026-12-17); Attendance is the first. */
+export const DETAIL_TABS = ['attendance', 'actions', 'decisions', 'meetings'] as const
+export type DetailTab = (typeof DETAIL_TABS)[number]
+
+export interface DetailSearch extends AttendanceSearch {
+  tab?: Exclude<DetailTab, 'attendance'>
 }
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/
@@ -47,6 +56,11 @@ export function parseOverviewSearch(search: Record<string, unknown>): OverviewSe
 
 export function parseAttendanceSearch(search: Record<string, unknown>): AttendanceSearch {
   return { ...parsePeriodSearch(search), ...(search.sort === 'rate' ? { sort: 'rate' as const } : {}) }
+}
+
+export function parseDetailSearch(search: Record<string, unknown>): DetailSearch {
+  const tab = DETAIL_TABS.find((t) => t !== 'attendance' && t === search.tab)
+  return { ...parseAttendanceSearch(search), ...(tab && tab !== 'attendance' ? { tab } : {}) }
 }
 
 /** The period part of an address, to carry from one analytics page to the next. */

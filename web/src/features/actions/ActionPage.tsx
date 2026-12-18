@@ -1,55 +1,69 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import {
   getActionEntriesQueryKey,
   getActionOptions,
   getActionQueryKey,
 } from '@/api/generated/@tanstack/react-query.gen'
-import { startAction } from '@/api/generated/sdk.gen'
+import { clearActionRag, startAction } from '@/api/generated/sdk.gen'
 import type { ActionResponse } from '@/api/generated/types.gen'
+import { BackLink } from '@/components/page/BackLink'
 import { LoadingState, pageStateFor } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { CardFrame } from '@/features/memo/aside/state-card'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
+import { usePhone } from '@/lib/use-media-query'
+import { cn } from '@/lib/utils'
+import { ActionBanner } from './ActionBanner'
 import { ActionDialog, type ActionDialogKind } from './ActionDialogs'
+import { ActionToolbar, type ActionKey } from './ActionToolbar'
 import { FollowUpMemos, LinkMemoDialog, RaiseMemoDialog } from './FollowUpMemos'
-import { OfficerActions } from './officer/OfficerActions'
 import { am } from './messages'
 import { MY_ACTIONS_QUERY_KEY } from './my-actions'
+import { Warnings } from './officer/ActionForm'
+import { OfficerDialog, type OfficerKind } from './officer/OfficerDialogs'
+import { ao } from './officer/messages'
+import { officerRefusal } from './officer/problems'
+import { ifMatch } from './officer/shared'
 import { actionRefusal, staleRefusal } from './problems'
 import { RagBadge } from './RagBadge'
 import { Timeline } from './Timeline'
-import { overrideWords } from './timeline-words'
-import { cancelWord, day, ownerWords, referenceWords, statusWord } from './words'
+import { day, dayOf, ownerWords, referenceWords } from './words'
 
-type Open = ActionDialogKind | 'raiseMemo' | 'linkMemo'
+type Open = Exclude<ActionKey, 'start' | 'clearColour'>
+
+const ACTION_DIALOGS: readonly string[] = [
+  'update',
+  'requestDue',
+  'changeDue',
+  'done',
+  'verify',
+] satisfies ActionDialogKind[]
 
 /**
- * `/actions/{id}`, the action page (flow AL, design §1.6–§1.11): what is asked, by whom and by when in words; where it
- * comes from as far as the viewer may see (a recused owner gets the item's number only, with no link); "Post an update",
- * "I have started", "Ask for a new date", "Raise a memo", "Link an existing memo", "Mark as done" (and "Verify" for the
- * verifier), each shown only when the server says the viewer may; the officers' own buttons (T10, OfficerActions); follow-up
- * memos; the timeline. After each change the
- * page says what happened in a live region and moves focus there. An action the viewer may not see is "not there" (404).
- *
- * Laid out as the Action board (redesign E09 T10, design §4.6): the reference and committee with the colour in words, the
- * title, the facts as rows, "What you can do" as a visible heading over the viewer's buttons, the officers' section,
- * follow-up memos and the timeline. A draft reads "Draft action" with the dashed pill; its officers get Send to the
- * owner, Edit and Discard the draft.
+ * `/actions/{id}`, the action page (flow AL, design §1.6–§1.11; the `Action` boards, 2026-12-17, in the kit of the paper,
+ * the meeting and the minutes): a way back (an officer's to the committee's actions, everyone else's to My actions); the
+ * title with its colour in words and High priority, and under it the reference, the committee and the due date; the
+ * actions at the header's end, the owner's and the officers' together (in a bar at the foot on phones); a banner that
+ * says where the action stands; then cards: what is asked, the follow-up memos and the timeline; and beside them "About
+ * this action". After each change the page says what happened in a live region and moves focus there. An action the
+ * viewer may not see is "not there" (404).
  */
 export function ActionPage({ actionId }: { actionId: string }) {
   const intl = useIntl()
   const queryClient = useQueryClient()
+  const phone = usePhone()
+  const terms = useTerms()
   const action = useQuery(getActionOptions({ path: { actionId } }))
   const [open, setOpen] = useState<Open>()
   // What the page last said, and a count that moves focus to it each time (after the dialog returned focus to its opener).
   const [said, setSaid] = useState({ text: '', times: 0 })
-  const [starting, setStarting] = useState(false)
+  const [busy, setBusy] = useState(false)
   const saidRef = useRef<HTMLParagraphElement>(null)
-  const terms = useTerms()
   useEffect(() => {
     if (said.times > 0) saidRef.current?.focus()
   }, [said])
@@ -66,9 +80,9 @@ export function ActionPage({ actionId }: { actionId: string }) {
     ])
   }
   /** A change went through: show the action as it is now and say so. */
-  const done = (next: ActionResponse, sentence: string) => {
+  const done = (next: ActionResponse | undefined, sentence: string) => {
     setOpen(undefined)
-    queryClient.setQueryData(getActionQueryKey({ path: { actionId } }), next)
+    if (next) queryClient.setQueryData(getActionQueryKey({ path: { actionId } }), next)
     void reload()
     announce(sentence)
   }
@@ -96,7 +110,7 @@ export function ActionPage({ actionId }: { actionId: string }) {
   const can = a.can
 
   const start = async () => {
-    setStarting(true)
+    setBusy(true)
     try {
       const next = await startAction({
         path: { actionId: a.id },
@@ -109,25 +123,29 @@ export function ActionPage({ actionId }: { actionId: string }) {
       if (staleRefusal(problem)) void reload()
       announce(actionRefusal(intl, terms, problem))
     } finally {
-      setStarting(false)
+      setBusy(false)
     }
   }
+  const clearColour = async () => {
+    setBusy(true)
+    try {
+      const next = await clearActionRag({ path: { actionId: a.id }, headers: ifMatch(a), throwOnError: true })
+      done(next.data, intl.formatMessage(ao.colourCleared))
+    } catch (problem) {
+      void reload()
+      announce(officerRefusal(intl, terms, problem))
+    } finally {
+      setBusy(false)
+    }
+  }
+  const pick = (key: ActionKey) => {
+    if (key === 'start') void start()
+    else if (key === 'clearColour') void clearColour()
+    else setOpen(key)
+  }
 
-  const offer = (when: boolean, key: Open | 'start', label: string, primary = false) =>
-    when ? [{ key, label, primary }] : []
-  // One primary button: "Mark as done" when the owner may, else "Post an update" (principle 6).
-  const buttons = [
-    ...offer(can.update, 'update', intl.formatMessage(am.postUpdate), !can.markDone),
-    ...offer(can.start, 'start', intl.formatMessage(am.started)),
-    ...offer(can.requestDue, 'requestDue', intl.formatMessage(am.askNewDate)),
-    ...offer(can.changeDue && !can.requestDue, 'changeDue', intl.formatMessage(am.changeDate)),
-    ...offer(can.raiseMemo, 'raiseMemo', intl.formatMessage(am.raiseMemo)),
-    ...offer(can.linkMemo, 'linkMemo', intl.formatMessage(am.linkMemo)),
-    ...offer(can.markDone, 'done', intl.formatMessage(am.markDone), true),
-    ...offer(can.verify, 'verify', intl.formatMessage(am.verify), true),
-  ]
-  // An officer with buttons of their own (OfficerActions) is not told there is nothing to do.
-  const officerCan = [
+  // An officer goes back to the committee's actions; everyone else to their own.
+  const officer = [
     can.edit,
     can.issue,
     can.discard,
@@ -138,225 +156,235 @@ export function ActionPage({ actionId }: { actionId: string }) {
     can.cancel,
     can.reopen,
     can.holdBack,
+    can.verify,
   ].some(Boolean)
-  // "What you can do" is for everyone but an officer whose buttons are all in their own section.
-  const canSection = buttons.length > 0 || !officerCan
-  const press = (key: Open | 'start') => {
-    if (key === 'start') void start()
-    else setOpen(key)
-  }
+  const toolbar = <ActionToolbar action={a} phone={phone} busy={busy} onPick={pick} />
+  const asked = !!a.context || !!a.description
 
   return (
-    <article aria-labelledby="action-title" className="flex max-w-225 flex-col gap-4">
-      <header className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[0.9375rem] text-muted-foreground sm:text-base">
-            {intl.formatMessage(am.referenceCommittee, {
-              reference: referenceWords(intl, a.reference),
-              committee: a.committee,
-            })}
-          </p>
-          <RagBadge rag={a.rag} />
-        </div>
-        <h1 id="action-title" className="text-xl leading-tight font-semibold sm:text-2xl">
-          {a.title}
-        </h1>
-        {a.overdueWorkingDays ? (
-          <p className="font-medium text-status-danger-fg">
-            {intl.formatMessage(am.overdueBy, { days: a.overdueWorkingDays })}
-          </p>
-        ) : null}
-        {a.rag.override ? <p className="text-sm text-muted-foreground">{overrideWords(intl, a.rag.override)}</p> : null}
-        {a.priority === 'HIGH' ? (
-          <Badge tone="warn" className="self-start">
-            {intl.formatMessage(am.priorityHigh)}
-          </Badge>
-        ) : null}
-      </header>
-
-      {a.viewerRecused ? (
-        <p
-          role="note"
-          className="rounded-md border border-status-warn-fg/40 bg-status-warn-bg px-4 py-3 text-status-warn-fg"
-        >
-          {intl.formatMessage(am.recusedNote)}
-        </p>
-      ) : null}
-
-      <Facts action={a} />
-
-      <p
-        ref={saidRef}
-        tabIndex={-1}
-        role="status"
-        className="font-medium focus-visible:outline-2 focus-visible:outline-ring empty:hidden"
-      >
-        {said.text}
-      </p>
-
-      {canSection ? (
-        <section aria-labelledby="action-next" className="flex flex-col gap-2.5 border-y py-3.5">
-          <h2 id="action-next" className="text-base font-semibold">
-            {intl.formatMessage(am.whatNext)}
-          </h2>
-          {buttons.length ? (
-            <div className="flex flex-wrap gap-2">
-              {buttons.map((b) => (
-                <Button
-                  key={b.key}
-                  variant={b.primary ? 'default' : 'outline'}
-                  disabled={b.key === 'start' && starting}
-                  onClick={() => {
-                    press(b.key)
-                  }}
-                >
-                  {b.label}
-                </Button>
-              ))}
+    <article aria-labelledby="action-title" className={cn('flex flex-col gap-5', phone && 'pb-20')}>
+      <div className="flex flex-col gap-2">
+        {officer ? (
+          <BackLink to={`/committees/${a.forumId}`} search={{ tab: 'actions' }} className="mb-0 w-fit">
+            {intl.formatMessage(am.backToCommittee, { committee: a.committee })}
+          </BackLink>
+        ) : (
+          <BackLink to="/inbox" search={{ tab: 'actions' }} className="mb-0 w-fit">
+            {intl.formatMessage(am.backToMyActions)}
+          </BackLink>
+        )}
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-1.5">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
+              <h1 id="action-title" dir="auto" className="text-xl font-semibold tracking-tight">
+                {a.title}
+              </h1>
+              <RagBadge rag={a.rag} />
+              {a.priority === 'HIGH' ? <Badge tone="warn">{intl.formatMessage(am.priorityHigh)}</Badge> : null}
             </div>
-          ) : (
-            <p className="text-[0.9375rem]">
-              {a.status === 'DONE_PENDING'
-                ? intl.formatMessage(am.verifyLater, terms)
-                : intl.formatMessage(am.nothingToDo)}
-            </p>
-          )}
-        </section>
-      ) : null}
+            <Meta
+              parts={[
+                a.reference ? (
+                  <span className="font-mono text-text-2">{a.reference}</span>
+                ) : (
+                  intl.formatMessage(am.draftReference)
+                ),
+                a.committee,
+                a.dueDate
+                  ? intl.formatMessage(am.metaDue, { date: day(intl, a.dueDate, 'medium') })
+                  : intl.formatMessage(am.metaNoDue),
+              ]}
+            />
+          </div>
+          {!phone ? toolbar : null}
+        </div>
+      </div>
 
-      <OfficerActions
-        action={a}
-        busy={starting}
-        onDone={(next, sentence) => {
-          if (next) queryClient.setQueryData(getActionQueryKey({ path: { actionId } }), next)
-          void reload()
-          announce(sentence)
-        }}
-        onStale={() => void reload()}
-      />
-
-      <FollowUpMemos action={a} />
-      <Timeline action={a} />
+      <div className="flex flex-wrap items-start gap-6">
+        <div className="flex max-w-[780px] min-w-0 flex-[999_1_520px] flex-col gap-4">
+          <ActionBanner
+            action={a}
+            onAnswer={() => {
+              setOpen('decideDue')
+            }}
+          />
+          <p
+            ref={saidRef}
+            tabIndex={-1}
+            role="status"
+            className={cn('text-sm font-medium outline-none', !said.text && 'sr-only')}
+          >
+            {said.text}
+          </p>
+          {a.warnings.length && (can.edit || can.issue) ? (
+            <Warnings action={a} title={intl.formatMessage(ao.warningsOnPage)} />
+          ) : null}
+          {asked ? (
+            <CardFrame
+              id="action-asked"
+              title={intl.formatMessage(am.askedTitle)}
+              sub={a.context && a.description ? intl.formatMessage(am.askedSub, terms) : undefined}
+            >
+              {a.context ? (
+                <blockquote
+                  dir="auto"
+                  className="border-s-[3px] border-border-strong ps-3 text-[0.9375rem] leading-[23px] whitespace-pre-line"
+                >
+                  {intl.formatMessage(am.quoted, { text: a.context })}
+                </blockquote>
+              ) : null}
+              {a.description ? (
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-[0.8125rem] font-medium">{intl.formatMessage(am.details)}</span>
+                  <p dir="auto" className="text-sm whitespace-pre-line">
+                    {a.description}
+                  </p>
+                </div>
+              ) : null}
+            </CardFrame>
+          ) : null}
+          <FollowUpMemos action={a} />
+          {/* On phones "About this action" comes before the timeline. */}
+          {phone ? <About action={a} /> : null}
+          <Timeline action={a} />
+        </div>
+        {!phone ? (
+          <aside
+            aria-label={intl.formatMessage(am.aboutAside)}
+            className="flex max-w-[360px] min-w-0 flex-[1_1_300px] flex-col gap-4"
+          >
+            <About action={a} />
+          </aside>
+        ) : null}
+      </div>
+      {phone ? toolbar : null}
 
       {open === 'raiseMemo' ? (
         <RaiseMemoDialog action={a} onClose={close} />
       ) : open === 'linkMemo' ? (
         <LinkMemoDialog action={a} onClose={close} onDone={done} onStale={() => void reload()} />
+      ) : open && ACTION_DIALOGS.includes(open) ? (
+        <ActionDialog
+          kind={open as ActionDialogKind}
+          action={a}
+          onClose={close}
+          onDone={done}
+          onStale={() => void reload()}
+        />
       ) : open ? (
-        <ActionDialog kind={open} action={a} onClose={close} onDone={done} onStale={() => void reload()} />
+        <OfficerDialog
+          kind={open as OfficerKind}
+          action={a}
+          onClose={close}
+          onDone={done}
+          onStale={() => void reload()}
+        />
       ) : null}
     </article>
   )
 }
 
-/**
- * One fact of the action: a term and its description (a definition list, read in order), a row under a hairline; the
- * term beside it from 640 px, above it on phones.
- */
-function Fact({ term, children }: { term: string; children: ReactNode }) {
+/** The line under the title; each part carries its dot in front, and the dot that starts a line is clipped. */
+function Meta({ parts }: { parts: ReactNode[] }) {
   return (
-    <div className="flex flex-col gap-0.5 border-t border-hover py-2 first:border-t-0 sm:grid sm:grid-cols-[200px_1fr] sm:gap-3">
-      <dt className="text-sm text-muted-foreground">{term}</dt>
-      <dd className="min-w-0 text-[0.9375rem]">{children}</dd>
+    <p className="overflow-hidden text-[0.8125rem] text-muted-foreground">
+      <span className="-ms-5 flex flex-wrap gap-y-1">
+        {parts.map((part, i) => (
+          <span key={i} className="flex min-w-0">
+            <span aria-hidden="true" className="w-5 shrink-0 text-center before:content-['·']" />
+            <span className="min-w-0">{part}</span>
+          </span>
+        ))}
+      </span>
+    </p>
+  )
+}
+
+/** A row of the card's facts: the label at the start, the value beside it. */
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-[108px_1fr] gap-2.5 py-2.5 first:pt-0 last:pb-0">
+      <dt className="text-[0.8125rem] text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 break-words">{children}</dd>
     </div>
   )
 }
 
-/** Owner, also involved, due (with where it started), source, what the committee asked, details and where it stands. */
-function Facts({ action: a }: { action: ActionResponse }) {
+/**
+ * The reference, the committee, the owner and who else is involved, the due date (and where it started), where the action
+ * comes from (the meeting, linked, and the item's title when the server gives it: a recused owner gets the number only,
+ * with no link), the priority, when it was sent and when it was closed.
+ */
+function About({ action: a }: { action: ActionResponse }) {
   const intl = useIntl()
   const terms = useTerms()
-  const sourceId = useId()
   const owner = ownerWords(intl, a.owner)
   const source = a.source
-  // The item's title only when the server gives it (the title rule); a recused owner gets the number only, with no link.
-  const from = source.itemTitle
-    ? intl.formatMessage(am.fromWithTitle, { label: source.label, title: source.itemTitle })
-    : source.label
-  const status = a.stepName
-    ? intl.formatMessage(am.statusStep, { status: statusWord(intl, a.status), step: a.stepName })
-    : statusWord(intl, a.status)
+  const revised = a.dueDate && a.dueRevisions > 0 && a.originalDueDate && a.originalDueDate !== a.dueDate
   return (
-    <dl className="flex flex-col">
-      {owner ? <Fact term={intl.formatMessage(am.owner)}>{owner}</Fact> : null}
-      {a.contributors.length ? (
-        <Fact term={intl.formatMessage(am.also)}>
-          {intl.formatList(
-            a.contributors.map((c) => c.name),
-            { type: 'conjunction' },
+    <CardFrame id="action-about" title={intl.formatMessage(am.about)}>
+      <dl className="flex flex-col divide-y divide-border/60 text-sm">
+        <Row label={intl.formatMessage(am.aboutReference)}>
+          {a.reference ? (
+            <span className="font-mono text-[0.8125rem]">{referenceWords(intl, a.reference)}</span>
+          ) : (
+            intl.formatMessage(am.referencePending)
           )}
-        </Fact>
-      ) : null}
-      <Fact term={intl.formatMessage(am.dueLabel)}>
-        <span>{a.dueDate ? day(intl, a.dueDate) : intl.formatMessage(am.noDue)}</span>
-        {a.dueDate && a.dueRevisions > 0 && a.originalDueDate && a.originalDueDate !== a.dueDate ? (
-          <span className="block text-sm text-muted-foreground">
-            {intl.formatMessage(am.dueOriginally, { original: day(intl, a.originalDueDate), count: a.dueRevisions })}
-          </span>
-        ) : null}
-        {a.pendingRequest ? (
-          <span className="mt-1 block">
-            {intl.formatMessage(am.pendingRequest, {
-              date: day(intl, a.pendingRequest.newDate),
-              current: a.dueDate ? day(intl, a.dueDate) : intl.formatMessage(am.noDue),
-            })}
-            <span className="block text-[0.8125rem] text-muted-foreground">
-              {intl.formatMessage(am.pendingRequestBy, {
-                name: a.pendingRequest.requestedBy.name,
-                reason: a.pendingRequest.reason,
-              })}
-            </span>
-          </span>
-        ) : null}
-      </Fact>
-      <Fact term={intl.formatMessage(am.from)}>
-        <span id={sourceId}>
-          {source.note ? intl.formatMessage(am.withNote, { label: from, note: source.note }) : from}
-        </span>
-        {source.meetingId && source.itemTitle && !a.viewerRecused ? (
+        </Row>
+        <Row label={intl.formatMessage(am.aboutCommittee, terms)}>
           <Link
-            to="/meetings/$meetingId"
-            params={{ meetingId: source.meetingId }}
-            aria-describedby={sourceId}
-            className="ms-3 inline-flex items-center text-sm text-primary underline underline-offset-4"
+            to="/committees/$forumId"
+            params={{ forumId: a.forumId }}
+            className="underline underline-offset-4 hover:decoration-2"
           >
-            {intl.formatMessage(am.openSourceMeeting)}
+            {a.committee}
           </Link>
+        </Row>
+        {owner ? <Row label={intl.formatMessage(am.owner)}>{owner}</Row> : null}
+        {a.contributors.length ? (
+          <Row label={intl.formatMessage(am.also)}>
+            {intl.formatList(
+              a.contributors.map((c) => c.name),
+              { type: 'conjunction' },
+            )}
+          </Row>
         ) : null}
-      </Fact>
-      {a.context ? (
-        <Fact term={intl.formatMessage(am.asked, terms)}>
-          <span dir="auto" className="whitespace-pre-line">
-            {intl.formatMessage(am.quoted, { text: a.context })}
+        <Row label={intl.formatMessage(am.dueLabel)}>
+          <span className="flex flex-col">
+            {a.dueDate ? day(intl, a.dueDate, 'medium') : intl.formatMessage(am.noDue)}
+            {revised && a.originalDueDate ? (
+              <span className="text-xs text-muted-foreground">
+                {intl.formatMessage(am.dueOriginally, {
+                  original: day(intl, a.originalDueDate, 'medium'),
+                  count: a.dueRevisions,
+                })}
+              </span>
+            ) : null}
           </span>
-        </Fact>
-      ) : null}
-      {a.description ? (
-        <Fact term={intl.formatMessage(am.details)}>
-          <span className="whitespace-pre-line">{a.description}</span>
-        </Fact>
-      ) : null}
-      <Fact term={intl.formatMessage(am.status)}>
-        <span>{status}</span>
+        </Row>
+        <Row label={intl.formatMessage(am.from)}>
+          <span className="flex flex-col">
+            {source.meetingId && source.itemTitle && !a.viewerRecused ? (
+              <Link
+                to="/meetings/$meetingId"
+                params={{ meetingId: source.meetingId }}
+                className="w-fit underline underline-offset-4 hover:decoration-2"
+              >
+                {source.label}
+              </Link>
+            ) : (
+              <span>{source.label}</span>
+            )}
+            {source.itemTitle ? <span className="text-xs text-muted-foreground">{source.itemTitle}</span> : null}
+            {source.note ? <span className="text-xs text-muted-foreground">{source.note}</span> : null}
+          </span>
+        </Row>
+        <Row label={intl.formatMessage(am.aboutPriority)}>{intl.formatMessage(am[`priority${a.priority}`])}</Row>
+        {a.issuedAt ? <Row label={intl.formatMessage(am.aboutSent)}>{dayOf(intl, a.issuedAt)}</Row> : null}
         {a.closedAt && a.status === 'CLOSED' ? (
-          <span className="block text-sm text-muted-foreground">
-            {intl.formatMessage(am.closedOn, { date: intl.formatDate(a.closedAt, { dateStyle: 'long' }) })}
-          </span>
+          <Row label={intl.formatMessage(am.aboutClosed)}>{dayOf(intl, a.closedAt)}</Row>
         ) : null}
-        {a.status === 'CANCELLED' && a.cancelKind ? (
-          <span className="block text-sm text-muted-foreground">
-            {intl.formatMessage(am.cancelledWhy, {
-              kind: cancelWord(intl, a.cancelKind),
-              reason: a.cancelReason ?? '',
-            })}
-          </span>
-        ) : null}
-        {a.reopenCount > 0 ? (
-          <span className="block text-sm text-muted-foreground">
-            {intl.formatMessage(am.reopened, { count: a.reopenCount })}
-          </span>
-        ) : null}
-      </Fact>
-    </dl>
+      </dl>
+    </CardFrame>
   )
 }

@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { FileText, Lock } from 'lucide-react'
 import { useSelector } from '@tanstack/react-form'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 import {
   getActionEntriesQueryKey,
@@ -21,6 +21,7 @@ import { FormDialog } from '@/components/ui/form-dialog'
 import { Input } from '@/components/ui/input'
 import { useMyAccess } from '@/features/access/access'
 import { statusLabels } from '@/features/memo/memo-messages'
+import { CardFrame } from '@/features/memo/aside/state-card'
 import { MemoTypeChooser } from '@/features/memo/MemoTypeChooser'
 import { statusIcon, statusTone } from '@/features/memo/memo-status'
 import { useTerms } from '@/features/terms/terms'
@@ -46,27 +47,24 @@ function MemoStatusBadge({ status }: { status?: string | null }) {
 }
 
 /**
- * The action's follow-up memos (flow AP, design §1.11): those the viewer reads with their number, subject and status, each
- * opening the memo; the others as "A follow-up memo (you do not have access)" with the status only for the verifier and
- * the secretaries. An approved memo on an open action reminds the owner that it is theirs to mark as done.
+ * The action's follow-up memos (flow AP, design §1.11; a card on the `Action` boards, 2026-12-17): those the viewer reads
+ * as a row with the memo's number, subject, how it follows the action and its status, each opening the memo; the others
+ * as "A follow-up memo (you do not have access)" with the status only for the verifier and the secretaries. An approved
+ * memo on an open action reminds the owner that it is theirs to mark as done.
  */
 export function FollowUpMemos({ action }: { action: ActionResponse }) {
   const intl = useIntl()
-  const headingId = useId()
   const approved = action.memos.some((m) => m.status === 'APPROVED')
   const open = action.status === 'OPEN' || action.status === 'IN_PROGRESS'
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-2">
-      <h2 id={headingId} className="text-base font-semibold">
-        {intl.formatMessage(am.memos)}
-      </h2>
+    <CardFrame id="action-memos" title={intl.formatMessage(am.memos)} sub={intl.formatMessage(am.memosSub)}>
       {action.memos.length === 0 ? (
         <p className="text-sm text-muted-foreground">{intl.formatMessage(am.memosNone)}</p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="-my-2 flex flex-col divide-y divide-border/60">
           {action.memos.map((m) => (
             <li key={m.memoId}>
-              <MemoLine memo={m} />
+              <MemoRow memo={m} />
             </li>
           ))}
         </ul>
@@ -76,7 +74,45 @@ export function FollowUpMemos({ action }: { action: ActionResponse }) {
           {intl.formatMessage(am.memoApprovedNext)}
         </p>
       ) : null}
-    </section>
+    </CardFrame>
+  )
+}
+
+/** One follow-up memo in the card: a file tile, the memo's number and subject (a link), how it follows, its status. */
+function MemoRow({ memo: m }: { memo: ActionMemoResponse }) {
+  const intl = useIntl()
+  const kind = intl.formatMessage(m.kind === 'RAISED' ? am.memoRaisedKind : am.memoLinkedKind)
+  return (
+    <div className="flex flex-wrap items-center gap-3 py-2.5">
+      <span
+        aria-hidden="true"
+        className="flex size-8.5 shrink-0 items-center justify-center rounded-md bg-muted text-text-2"
+      >
+        {m.readable ? <FileText className="size-4.5" /> : <Lock className="size-4.5" />}
+      </span>
+      <span className="flex min-w-0 flex-[1_1_12.5rem] flex-col gap-px">
+        {m.readable ? (
+          <Link
+            to="/memos/$memoId"
+            params={{ memoId: m.memoId }}
+            className="text-sm font-medium underline-offset-4 hover:underline"
+          >
+            {intl.formatMessage(am.memoLine, {
+              reference: (
+                <span className="font-mono text-[0.8125rem]">
+                  {m.reference ?? intl.formatMessage(am.memoUnnumbered)}
+                </span>
+              ),
+              subject: m.subject ?? '',
+            })}
+          </Link>
+        ) : (
+          <span className="text-sm">{intl.formatMessage(am.memoHidden)}</span>
+        )}
+        <span className="text-xs text-muted-foreground">{kind}</span>
+      </span>
+      <MemoStatusBadge status={m.status} />
+    </div>
   )
 }
 

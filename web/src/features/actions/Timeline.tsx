@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
-import { useId } from 'react'
 import { useIntl } from 'react-intl'
 import { getActionEntriesOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { ActionResponse } from '@/api/generated/types.gen'
 import { ErrorState, LoadingState } from '@/components/page/States'
+import { CardFrame } from '@/features/memo/aside/state-card'
 import { useTerms } from '@/features/terms/terms'
 import { EvidenceLinks } from './Evidence'
 import { am } from './messages'
@@ -12,19 +12,16 @@ import { headlineOf } from './timeline-words'
 /**
  * The action's timeline (design §1.6, flow AL), newest first: updates with what was written, how it is going and their
  * evidence; date changes with the old and new date; owner changes, the colour set by hand, verification, memos and the
- * source's corrections. Entries are never edited: a correction is its own entry, marked as one.
+ * source's corrections. Entries are never edited: a correction is its own entry, marked as one. A card on the `Action`
+ * boards (2026-12-17).
  */
 export function Timeline({ action }: { action: ActionResponse }) {
   const intl = useIntl()
   const terms = useTerms()
-  const headingId = useId()
   // The page's version is in the key's neighbourhood: every change of the action reloads the timeline (invalidated).
   const entries = useQuery(getActionEntriesOptions({ path: { actionId: action.id } }))
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-2">
-      <h2 id={headingId} className="text-base font-semibold">
-        {intl.formatMessage(am.timeline)}
-      </h2>
+    <CardFrame id="action-timeline" title={intl.formatMessage(am.timeline)} sub={intl.formatMessage(am.timelineSub)}>
       {entries.isPending ? (
         <LoadingState rows={3} />
       ) : entries.isError ? (
@@ -32,11 +29,11 @@ export function Timeline({ action }: { action: ActionResponse }) {
       ) : entries.data.entries.length === 0 ? (
         <p className="text-sm text-muted-foreground">{intl.formatMessage(am.timelineEmpty)}</p>
       ) : (
-        <ol className="flex flex-col">
+        <ol className="-mb-2 flex flex-col">
           {entries.data.entries.map((e) => (
             <li
               key={e.seq}
-              className="flex flex-col gap-1 border-t border-hover py-2.5 sm:grid sm:grid-cols-[110px_1fr] sm:gap-3"
+              className="flex flex-col gap-0.5 border-t border-hover py-2.5 sm:grid sm:grid-cols-[96px_1fr] sm:gap-3"
             >
               <time dateTime={e.at} className="text-[0.8125rem] text-muted-foreground tabular-nums">
                 {intl.formatDate(e.at, { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -57,6 +54,6 @@ export function Timeline({ action }: { action: ActionResponse }) {
           ))}
         </ol>
       )}
-    </section>
+    </CardFrame>
   )
 }

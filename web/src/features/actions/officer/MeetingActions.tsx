@@ -35,7 +35,7 @@ function useSaid() {
       ref={ref}
       tabIndex={-1}
       role="status"
-      className="text-base font-medium whitespace-pre-line focus-visible:outline-2 focus-visible:outline-ring empty:hidden"
+      className="text-sm font-medium whitespace-pre-line focus-visible:outline-2 focus-visible:outline-ring empty:hidden"
     >
       {said.text}
     </p>
@@ -76,7 +76,6 @@ function ActionRow({
       {a.status === 'DRAFT' && onEdit ? (
         <Button
           variant="outline"
-          size="room"
           aria-label={intl.formatMessage(ao.editNamed, { title: a.title })}
           onClick={() => {
             onEdit(a)
@@ -87,7 +86,6 @@ function ActionRow({
       ) : (
         <Button
           variant="outline"
-          size="room"
           render={
             <Link
               to="/actions/$actionId"
@@ -139,7 +137,6 @@ export function MakeActionButton({ index, onPress }: { index: number; onPress: (
   return (
     <Button
       variant="outline"
-      size="room"
       className="ms-2 align-middle"
       aria-label={intl.formatMessage(ao.makeActionNamed, { number: index + 1 })}
       onClick={onPress}
@@ -232,7 +229,6 @@ export function ItemActions({
         <div>
           <Button
             variant="outline"
-            size="room"
             onClick={() => {
               form.raise(from())
             }}
@@ -296,7 +292,7 @@ export function MeetingActions({ meeting: m }: { meeting: MeetingResponse }) {
       </h2>
       <p className="text-sm text-muted-foreground">{intl.formatMessage(ao.meetingActionsHint)}</p>
       {sent || drafts ? (
-        <ul className="flex flex-col gap-1 text-base">
+        <ul className="flex flex-col gap-1 text-sm">
           {sent ? <li>{intl.formatMessage(ao.sentLine, { count: sent })}</li> : null}
           {drafts ? <li className="font-medium">{intl.formatMessage(ao.draftsLine, { count: drafts })}</li> : null}
         </ul>
@@ -316,14 +312,13 @@ export function MeetingActions({ meeting: m }: { meeting: MeetingResponse }) {
       )}
       <div className="flex flex-wrap gap-2">
         {canSend ? (
-          <Button size="room" disabled={sending} onClick={() => void send()}>
+          <Button disabled={sending} onClick={() => void send()}>
             {intl.formatMessage(ao.sendDrafts, { count: drafts })}
           </Button>
         ) : null}
         {raising ? (
           <Button
             variant="outline"
-            size="room"
             onClick={() => {
               form.raise({ kind: 'MEETING', meeting: m })
             }}
@@ -362,7 +357,7 @@ export function HeldDraftsLine({
   }, [drafts])
   if (!drafts) return null
   return (
-    <label htmlFor={id} className="mt-2 flex cursor-pointer items-center gap-3 text-base">
+    <label htmlFor={id} className="mt-2 flex cursor-pointer items-center gap-3 text-sm">
       <Checkbox
         id={id}
         checked={send}
